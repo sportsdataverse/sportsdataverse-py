@@ -25,6 +25,8 @@ def verify(frame: pl.DataFrame, season: int, *, weekly: bool) -> str:
         keys.append("through_week")
     if frame.select(keys).is_duplicated().any() or frame.drop_nulls([*keys, "adj_net"]).height != frame.height:
         raise ValueError("Missing rating, missing key or duplicate team snapshot")
+    if not frame["adj_net"].is_finite().all():
+        raise ValueError("Ratings must be finite")
     # The prediction API intentionally warns on legacy frames even with strict=True.
     # The publication gate must also refuse those, without changing the public API.
     with warnings.catch_warnings():

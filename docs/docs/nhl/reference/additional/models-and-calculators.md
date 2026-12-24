@@ -1,10 +1,10 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_xg"
-sidebar_label: "Models and calculators: ImpactConfig–nhl_xg"
+title: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting"
+sidebar_label: "Models and calculators: ImpactConfig–nhl_shooting"
 sidebar_position: 7
-description: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_xg — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_xg
+# NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting
 
 ### ImpactConfig {#ImpactConfig}
 
@@ -560,6 +560,36 @@ from sportsdataverse.nhl.nhl_prediction_constants import get_constants
 get_constants("nhl").margin_sd
 ```
 
+### load_shot_quality_models {#load_shot_quality_models}
+
+`load_shot_quality_models(model_dir: 'str | Path | None' = None) -> 'dict'`
+
+Load the shot-quality boosters and the penalty-shot constant.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `model_dir` | `str \| Path \| None` | `None` | a directory holding the model files; `None` reads the `nhl_xg_models` release through the same checked cache as `ensure_xg_models`, against this model's own manifest, `xg_v2_meta.json`. |
+
+**Returns**
+
+`("goal" | "outcome" | "on_goal", "early" | "recent")` to its `xgboost.Booster`, and `"ps"` to the chance a penalty shot scores.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The release does not carry these models. |
+| `AssetFetchError` | The models could not be fetched and none are cached, or a file is not the one the manifest names (another process may be refreshing the cache). |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import load_shot_quality_models
+models = load_shot_quality_models("tests/fixtures/nhl_player_impact/xg_v2_models")
+```
+
 ### load_xg_models {#load_xg_models}
 
 `load_xg_models(model_dir: 'str | Path | None' = None) -> 'dict'`
@@ -634,6 +664,109 @@ from sportsdataverse._common.metrics import mae
 mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
 ```
 
+### nhl_arena_adjusted_shots {#nhl_arena_adjusted_shots}
+
+`nhl_arena_adjusted_shots(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Shot distance and location with each arena's recording habit taken out.
+
+The method is the one Schuckers and Curro proposed: the distances recorded in a team's home games are matched,
+quantile by quantile, to those in the same team's road games, and the shot is moved along its own line to the net.
+Each season is fitted on its own, and every rink's change is shrunk by the share of the spread between rinks that
+chance explains, so a season whose rinks agree is left almost alone. Pass whole seasons: a rink with fewer than
+500 offensive-zone shots, or a team with fewer on the road, isn't changed.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_nhl_pbp_full()` plays, one or more whole seasons. |
+| `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
+
+**Returns**
+
+one row per unblocked shot with a location. `distance` is as recorded, in feet from the middle of the goal line; the `arena_adjusted_*` columns are corrected. `arena_adjusted_x` and `arena_adjusted_y` are on the rink as `x_fixed` and `y_fixed` are, and the `_abs` ones drop the sign. Shots from outside the offensive zone, or from behind the goal line, keep their location, and so do all shots of the 2020 playoffs, which were played in two rinks. Other neutral-site games count as home games. No shot is moved past the boards.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `distance` | Float64 | Feet from the net as recorded. |
+| `arena_adjusted_distance` | Float64 | Feet from the net with the arena's recording habit taken out. |
+| `arena_adjusted_x` | Float64 | x of the corrected spot, on the same line to the net and in the same direction as x_fixed. |
+| `arena_adjusted_y` | Float64 | y of the corrected spot, on the same line to the net as recorded. |
+| `arena_adjusted_x_abs` | Float64 | arena_adjusted_x without its sign. |
+| `arena_adjusted_y_abs` | Float64 | arena_adjusted_y without its sign. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column this needs. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nhl import load_nhl_pbp_full, nhl_arena_adjusted_shots
+shots = nhl_arena_adjusted_shots(load_nhl_pbp_full([2012]))
+
+# Pipeline next step (one line)
+
+shots.with_columns(moved=pl.col("arena_adjusted_distance") - pl.col("distance")).describe()
+```
+
+### nhl_deserve_to_win {#nhl_deserve_to_win}
+
+`nhl_deserve_to_win(shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+How often each team would win a game if its shots were taken again, by exact calculation.
+
+Each flurry scores at most once, with the chance that any of its shots goes in. A team's goals are
+the sum of those independent yes/no draws, so the score distribution is computed exactly instead
+of simulated. `home_deserve_to_win` is the chance of leading after regulation plus half the
+chance of a tie. Only regulation shots at a goalie count: empty-net and overtime shots
+depend on the score, not the other way round.
+
+It describes the shots, not the future: over 2025-26 and 2026-27 to date, the team above 50% won
+about 57% of games, and a side at 84% won about 68%, because goaltending and trailing teams'
+extra shots are not in it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | `nhl_shot_value` output, whole games. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+one row per game with a shot, in the order the games appear.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `home_abbr` | String | The home team, abbreviated. |
+| `away_abbr` | String | The away team, abbreviated. |
+| `home_xg` | Float64 | Home team's expected goals in regulation, empty-net shots left out. |
+| `away_xg` | Float64 | Away team's expected goals in regulation, empty-net shots left out. |
+| `home_flurry_adjusted_xg` | Float64 | Home team's flurry-adjusted expected goals on the same shots. |
+| `away_flurry_adjusted_xg` | Float64 | Away team's flurry-adjusted expected goals on the same shots. |
+| `home_goals` | Int64 | Goals the home team scored outside the shootout. |
+| `away_goals` | Int64 | Goals the away team scored outside the shootout. |
+| `home_win_prob` | Float64 | Chance the home team outscores the other when every flurry is played out once. |
+| `tie_prob` | Float64 | Chance the teams score the same number. |
+| `away_win_prob` | Float64 | Chance the away team outscores the other when every flurry is played out once. |
+| `home_deserve_to_win` | Float64 | home_win_prob plus half of tie_prob. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import load_nhl_pbp_full, nhl_deserve_to_win, nhl_shot_value
+games = nhl_deserve_to_win(nhl_shot_value(load_nhl_pbp_full([2026]), xg_scored=True))
+games.sort("home_deserve_to_win").head()
+```
+
 ### nhl_expected_assists {#nhl_expected_assists}
 
 `nhl_expected_assists(pbp: 'pl.DataFrame', *, league: 'str' = 'nhl', xg_model: 'ShotXGModel | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -689,9 +822,107 @@ out = nhl_expected_assists(pbp)
 out_pwhl = nhl_expected_assists(pwhl_pbp, league="pwhl")
 ```
 
+### nhl_goalie_games {#nhl_goalie_games}
+
+`nhl_goalie_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+One row per goalie, game and situation: time in goal, shots and expected goals faced, goals saved.
+
+`situation` is read from the goalie's side: `5v4` means their own team has the power play. Shots into an
+empty net belong to nobody, and neither does a shot the plays name no goalie for.
+
+Every column of `nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
+`goals_saved_above_expected` is `xg` less `goals`, unadjusted; `nhl_goalie_gsax` rates goalies from it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | the `load_nhl_pbp_full`-shaped frame `shots` came from, line changes included. |
+| `shots` | `DataFrame` |  | `nhl_shot_value` output for the same games. |
+| `shifts` | `DataFrame \| None` | `None` | line changes for plays that carry none, as in `nhl_skater_games`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+one row per goalie, game and situation played, plus `all`. `started` marks the goalie in net when the game began. Games without line changes are absent.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `player_id` | Int64 | Player id of the goalie. |
+| `team_abbr` | String | The goalie's team. |
+| `opponent_abbr` | String | The other team. |
+| `is_home` | Boolean | True for the home team. |
+| `started` | Boolean | True for the goalie who was in goal first for the team. |
+| `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
+| `ice_time` | Int64 | Seconds in goal. |
+| `goals_saved_above_expected` | Float64 | Expected goals faced less goals allowed. |
+| `saves` | Int64 | Shots on goal faced less goals allowed. |
+| `shot_attempts` | Int64 | Faced in goal: shot attempts, blocked ones included. |
+| `unblocked_attempts` | Int64 | Faced in goal: unblocked attempts: shots on goal, misses and goals. |
+| `shots_on_goal` | Int64 | Faced in goal: shots on goal, goals included. |
+| `goals` | Int64 | Faced in goal: goals. |
+| `xg` | Float64 | Faced in goal: expected goals. |
+| `flurry_adjusted_xg` | Float64 | Faced in goal: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `score_venue_adjusted_xg` | Float64 | Faced in goal: expected goals weighted for the score and venue at 5v5. |
+| `flurry_score_venue_adjusted_xg` | Float64 | Faced in goal: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `score_venue_adjusted_attempts` | Float64 | Faced in goal: shot attempts weighted for the score and venue at 5v5. |
+| `score_venue_adjusted_unblocked` | Float64 | Faced in goal: unblocked attempts weighted for the score and venue at 5v5. |
+| `rebound_shots` | Int64 | Faced in goal: unblocked shots that were rebounds. |
+| `rebound_goals` | Int64 | Faced in goal: goals scored on rebounds. |
+| `rebound_xg` | Float64 | Faced in goal: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | Faced in goal: expected goals of the rebounds the shots really left. |
+| `low_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg under 0.08. |
+| `low_danger_xg` | Float64 | Faced in goal: expected goals of the low-danger shots. |
+| `low_danger_goals` | Int64 | Faced in goal: goals on low-danger shots. |
+| `medium_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg from 0.08 up to 0.20. |
+| `medium_danger_xg` | Float64 | Faced in goal: expected goals of the medium-danger shots. |
+| `medium_danger_goals` | Int64 | Faced in goal: goals on medium-danger shots. |
+| `high_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg of 0.20 and over. |
+| `high_danger_xg` | Float64 | Faced in goal: expected goals of the high-danger shots. |
+| `high_danger_goals` | Int64 | Faced in goal: goals on high-danger shots. |
+| `rebounds_generated` | Int64 | Faced in goal: shots the same team followed with a rebound shot. |
+| `shots_frozen` | Int64 | Faced in goal: shots the goalie covered within three seconds. |
+| `shots_play_stopped` | Int64 | Faced in goal: shots followed by another whistle within three seconds. |
+| `shots_continued_in_zone` | Int64 | Faced in goal: shots after which play went on in the attacking zone. |
+| `shots_continued_out_of_zone` | Int64 | Faced in goal: shots after which play went on outside the attacking zone. |
+| `x_rebound` | Float64 | Faced in goal: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `x_frozen` | Float64 | Faced in goal: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `x_stopped` | Float64 | Faced in goal: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `x_in_zone` | Float64 | Faced in goal: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `x_out_of_zone` | Float64 | Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `x_on_goal` | Float64 | Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `created_xg` | Float64 | Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `penalties_taken` | Int64 | Penalties the goalie took. |
+| `penalty_minutes` | Int64 | Penalty minutes of the goalie's own penalties. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` or `shifts` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nhl import load_nhl_pbp_full, nhl_goalie_games, nhl_shot_value
+pbp = load_nhl_pbp_full([2026])
+goalies = nhl_goalie_games(pbp, nhl_shot_value(pbp, xg_scored=True))
+
+# Goals saved above expected this season
+
+whole = goalies.filter(pl.col("situation") == "all")
+whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort("goals_saved_above_expected")
+```
+
 ### nhl_goalie_gsax {#nhl_goalie_gsax}
 
-`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`.
 
@@ -741,424 +972,197 @@ print(gsax.sort("gsax", descending=True))
 gsax.filter(pl.col("shots") >= 10).sort("gsax_per_60", descending=True).head()
 ```
 
-### nhl_skater_rapm {#nhl_skater_rapm}
+### nhl_line_games {#nhl_line_games}
 
-`nhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', lam: 'float | None' = None, as_of: 'int | None' = None, strength_states: 'list[str] | None' = None, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_line_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', positions: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes.
+Forward trios and defence pairs at 5v5: ice time together, and shots for and against, per game.
 
-Builds shift stints (`build_stints`), the sparse off/def design matrix
-(`build_design`), and solves the weighted ridge (`weighted_ridge`). Offensive
-rating is the `off_<player>` coefficient; defensive rating is the **negated**
-`def_<player>` coefficient (suppressing xG-against is positive value) --
-`xg_rapm = xg_rapm_off + xg_rapm_def`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
-| `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- selects the ridge lambda-grid via `LEAGUE_CONSTANTS` when `lam` is not given. |
-| `lam` | `float \| None` | `None` | an explicit ridge penalty; `None` selects via game-grouped k-fold CV over `LEAGUE_CONSTANTS[league].rapm_lambda_grid` (whole games held out; with a single game the stint is the unit, so its stints fall on both sides of a split). |
-| `as_of` | `int \| None` | `None` | forwarded to `build_stints` -- the leakage-boundary cutoff. |
-| `strength_states` | `list[str] \| None` | `None` | restrict the design matrix to these `strength_state` values (e.g. `["5v5"]` for an even-strength-only fit, as used by `nhl_skater_war`'s `ev_off`/`ev_def` components so they don't overlap with `nhl_special_teams_value`'s PP/PK components). `None` (default) uses every strength state, matching the general-purpose all-situations RAPM. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-| `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-| `_stints` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built stints frame, bypassing `pbp`/`shifts`/scoring (not part of the public contract). |
-
-**Returns**
-
-`player_id:Int64, xg_rapm_off:Float64, xg_rapm_def:Float64, xg_rapm:Float64, toi_minutes:Float64`. Empty input returns a zero-row frame with this schema.
-
-No returns table is published for this function: no capture: it runs longer than the capture allows even on 53 games (build_stints makes one eager filter per shift change).
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
-pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
-print(rapm.sort("xg_rapm", descending=True).head(10))
-```
-
-### nhl_skater_war {#nhl_skater_war}
-
-`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
+A line is exactly three forwards (or two defencemen) on the ice together with both teams at five
+skaters and both goalies in; seconds with four forwards and one defenceman belong to no line. Sum
+over `game_id` for a season. Unlike `nhl_unit_ratings`, which rates trios of any position, nothing
+is shared out or shrunk here: these are the plain totals.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
-| `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`/`nhl_skater_rapm`/ `nhl_special_teams_value`. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-| `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-
-**Returns**
-
-`player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. `ev_off`/`ev_def` are `(5v5-only RAPM rate - replacement level) * EV TOI/60`, the replacement level on the RAPM scale (`ImpactConfig.replacement_rapm`), so a league-average skater earns positive EV GAR; `gar` sums every component; `war = gar / goals_per_win`. Empty input returns a zero-row frame with this schema.
-
-No returns table is published for this function: no capture: it runs longer than the capture allows even on 53 games (build_stints makes one eager filter per shift change).
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl.nhl_war import nhl_skater_war
-pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-war = nhl_skater_war(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
-print(war.sort("war", descending=True).head(10))
-```
-
-### nhl_team_ratings {#nhl_team_ratings}
-
-`nhl_team_ratings(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, pbp: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, schedule: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings.
-
-Loads pbp + schedule for `seasons` (or takes them preloaded), restricts
-to even strength, applies the as-of-date leakage split if requested,
-opponent-adjusts + shrinks both the xG rate (primary) and the
-realized-goal rate (concurrent sanity rating) via
-`adjust_rate_opponent`, and derives off/def/net ranks.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). Only played regular-season games of these seasons are rated (a scheduled game with no pbp, not yet played or postponed, is left out). Several seasons are pooled into one solve and every row is labeled with the first season; call once per season, or use `nhl_team_ratings_history`, for per-season ratings. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves HFA/avg/shrink_k via `sportsdataverse.nhl.nhl_prediction_constants.get_constants`. |
-| `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are used (the leakage boundary for a predictive backtest). |
-| `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads it. Passing it skips the download, so many as-of calls can share one load. |
-| `schedule` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_schedules(seasons)` frame; `None` loads it. |
+| `pbp` | `DataFrame` |  | the `load_nhl_pbp_full`-shaped frame `shots` came from, line changes included. |
+| `shots` | `DataFrame` |  | `nhl_shot_value` output for the same games. |
+| `positions` | `DataFrame` |  | a frame with `player_id` and `position` or `position_code` (`"D"`, `"LD"` or `"RD"` for defencemen). |
+| `shifts` | `DataFrame \| None` | `None` | line changes for plays that carry none, as in `nhl_skater_games`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (season, team). Empty input seasons return a zero-row frame with the documented schema.
+one row per line and game, most ice time first. `unit_ids` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`. `ice_time_rank` is 1 for the team's most used line (or pair) of the game. Every line that shared a second has a row; MoneyPuck counts and ranks only those with about 15 seconds, so filter `ice_time >= 15` first to compare with its lines. `on_for_*` / `on_against_*` hold every column of `nhl_shot_value_summary` plus each side's hits, takeaways, giveaways, faceoffs won, blocks and penalties while the line was on. `on_against_penalties_taken` runs about 10% low for trios: on a delayed call the line's team often has a sixth skater on for its goalie, and four forwards are no line.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season year (echoed from arg). |
-| `team` | String | Team name. |
-| `adj_xgf` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-for rate of the team. It is the primary offensive rating, where higher is better. |
-| `adj_xga` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-against rate of the team. It is the primary defensive rating, where lower is better. |
-| `adj_xg_net` | Float64 | Net opponent-adjusted, shrunk even-strength expected-goals rating of the team, combining the for and against xG rates. Higher is better. |
-| `adj_gf` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals scored. It is computed alongside the xG rating as a realized-goal sanity check. |
-| `adj_ga` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals allowed. It is computed alongside the xG rating as a realized-goal sanity check, where lower is better. |
-| `games` | Int64 | Games played. |
-| `off_rank` | Int64 | Ordinal rank of the team's adj_xgf among the rated teams, where 1 is the highest adjusted xG-for rate. Ties get distinct ranks. |
-| `def_rank` | Int64 | Ordinal rank of the team's adj_xga among the rated teams, where 1 is the lowest adjusted xG-against rate. Ties get distinct ranks. |
-| `net_rank` | Int64 | Ordinal rank of the team's adj_xg_net among the rated teams, where 1 is the best net xG rating. Ties get distinct ranks. |
-| `net_z` | Float64 | Z-score of the team's adj_xg_net relative to the mean and standard deviation across the rated teams. It is 0.0 when that spread is zero or undefined. |
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `team_abbr` | String | The line's team. |
+| `opponent_abbr` | String | The other team. |
+| `is_home` | Boolean | True for the home team. |
+| `line_type` | String | line for three forwards, pair for two defenders. |
+| `unit_ids` | String | The players' ids in ascending order, joined by a hyphen. |
+| `ice_time` | Int64 | Seconds the line spent on the ice together at 5v5. |
+| `ice_time_rank` | Int64 | Rank of the line's ice time among its team's lines (or pairs) of the game, 1 for the most. |
+| `on_for_shot_attempts` | Int64 | Line on the ice, its team: shot attempts, blocked ones included. |
+| `on_for_unblocked_attempts` | Int64 | Line on the ice, its team: unblocked attempts: shots on goal, misses and goals. |
+| `on_for_shots_on_goal` | Int64 | Line on the ice, its team: shots on goal, goals included. |
+| `on_for_goals` | Int64 | Line on the ice, its team: goals. |
+| `on_for_xg` | Float64 | Line on the ice, its team: expected goals. |
+| `on_for_flurry_adjusted_xg` | Float64 | Line on the ice, its team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `on_for_score_venue_adjusted_xg` | Float64 | Line on the ice, its team: expected goals weighted for the score and venue at 5v5. |
+| `on_for_flurry_score_venue_adjusted_xg` | Float64 | Line on the ice, its team: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `on_for_score_venue_adjusted_attempts` | Float64 | Line on the ice, its team: shot attempts weighted for the score and venue at 5v5. |
+| `on_for_score_venue_adjusted_unblocked` | Float64 | Line on the ice, its team: unblocked attempts weighted for the score and venue at 5v5. |
+| `on_for_rebound_shots` | Int64 | Line on the ice, its team: unblocked shots that were rebounds. |
+| `on_for_rebound_goals` | Int64 | Line on the ice, its team: goals scored on rebounds. |
+| `on_for_rebound_xg` | Float64 | Line on the ice, its team: expected goals of the rebound shots. |
+| `on_for_rebound_xg_generated` | Float64 | Line on the ice, its team: expected goals of the rebounds the shots really left. |
+| `on_for_low_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg under 0.08. |
+| `on_for_low_danger_xg` | Float64 | Line on the ice, its team: expected goals of the low-danger shots. |
+| `on_for_low_danger_goals` | Int64 | Line on the ice, its team: goals on low-danger shots. |
+| `on_for_medium_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg from 0.08 up to 0.20. |
+| `on_for_medium_danger_xg` | Float64 | Line on the ice, its team: expected goals of the medium-danger shots. |
+| `on_for_medium_danger_goals` | Int64 | Line on the ice, its team: goals on medium-danger shots. |
+| `on_for_high_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg of 0.20 and over. |
+| `on_for_high_danger_xg` | Float64 | Line on the ice, its team: expected goals of the high-danger shots. |
+| `on_for_high_danger_goals` | Int64 | Line on the ice, its team: goals on high-danger shots. |
+| `on_for_rebounds_generated` | Int64 | Line on the ice, its team: shots the same team followed with a rebound shot. |
+| `on_for_shots_frozen` | Int64 | Line on the ice, its team: shots the goalie covered within three seconds. |
+| `on_for_shots_play_stopped` | Int64 | Line on the ice, its team: shots followed by another whistle within three seconds. |
+| `on_for_shots_continued_in_zone` | Int64 | Line on the ice, its team: shots after which play went on in the attacking zone. |
+| `on_for_shots_continued_out_of_zone` | Int64 | Line on the ice, its team: shots after which play went on outside the attacking zone. |
+| `on_for_x_rebound` | Float64 | Line on the ice, its team: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `on_for_x_frozen` | Float64 | Line on the ice, its team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `on_for_x_stopped` | Float64 | Line on the ice, its team: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `on_for_x_in_zone` | Float64 | Line on the ice, its team: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `on_for_x_out_of_zone` | Float64 | Line on the ice, its team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `on_for_x_on_goal` | Float64 | Line on the ice, its team: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `on_for_created_xg` | Float64 | Line on the ice, its team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_for_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_shot_attempts` | Int64 | Line on the ice, the other team: shot attempts, blocked ones included. |
+| `on_against_unblocked_attempts` | Int64 | Line on the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
+| `on_against_shots_on_goal` | Int64 | Line on the ice, the other team: shots on goal, goals included. |
+| `on_against_goals` | Int64 | Line on the ice, the other team: goals. |
+| `on_against_xg` | Float64 | Line on the ice, the other team: expected goals. |
+| `on_against_flurry_adjusted_xg` | Float64 | Line on the ice, the other team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `on_against_score_venue_adjusted_xg` | Float64 | Line on the ice, the other team: expected goals weighted for the score and venue at 5v5. |
+| `on_against_flurry_score_venue_adjusted_xg` | Float64 | Line on the ice, the other team: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `on_against_score_venue_adjusted_attempts` | Float64 | Line on the ice, the other team: shot attempts weighted for the score and venue at 5v5. |
+| `on_against_score_venue_adjusted_unblocked` | Float64 | Line on the ice, the other team: unblocked attempts weighted for the score and venue at 5v5. |
+| `on_against_rebound_shots` | Int64 | Line on the ice, the other team: unblocked shots that were rebounds. |
+| `on_against_rebound_goals` | Int64 | Line on the ice, the other team: goals scored on rebounds. |
+| `on_against_rebound_xg` | Float64 | Line on the ice, the other team: expected goals of the rebound shots. |
+| `on_against_rebound_xg_generated` | Float64 | Line on the ice, the other team: expected goals of the rebounds the shots really left. |
+| `on_against_low_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg under 0.08. |
+| `on_against_low_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the low-danger shots. |
+| `on_against_low_danger_goals` | Int64 | Line on the ice, the other team: goals on low-danger shots. |
+| `on_against_medium_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20. |
+| `on_against_medium_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the medium-danger shots. |
+| `on_against_medium_danger_goals` | Int64 | Line on the ice, the other team: goals on medium-danger shots. |
+| `on_against_high_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg of 0.20 and over. |
+| `on_against_high_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the high-danger shots. |
+| `on_against_high_danger_goals` | Int64 | Line on the ice, the other team: goals on high-danger shots. |
+| `on_against_rebounds_generated` | Int64 | Line on the ice, the other team: shots the same team followed with a rebound shot. |
+| `on_against_shots_frozen` | Int64 | Line on the ice, the other team: shots the goalie covered within three seconds. |
+| `on_against_shots_play_stopped` | Int64 | Line on the ice, the other team: shots followed by another whistle within three seconds. |
+| `on_against_shots_continued_in_zone` | Int64 | Line on the ice, the other team: shots after which play went on in the attacking zone. |
+| `on_against_shots_continued_out_of_zone` | Int64 | Line on the ice, the other team: shots after which play went on outside the attacking zone. |
+| `on_against_x_rebound` | Float64 | Line on the ice, the other team: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `on_against_x_frozen` | Float64 | Line on the ice, the other team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `on_against_x_stopped` | Float64 | Line on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `on_against_x_in_zone` | Float64 | Line on the ice, the other team: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `on_against_x_out_of_zone` | Float64 | Line on the ice, the other team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `on_against_x_on_goal` | Float64 | Line on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `on_against_created_xg` | Float64 | Line on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_against_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_hits` | Int64 | Line on the ice, its team: hits given. |
+| `on_for_takeaways` | Int64 | Line on the ice, its team: takeaways. |
+| `on_for_giveaways` | Int64 | Line on the ice, its team: giveaways. |
+| `on_for_defensive_zone_giveaways` | Int64 | Line on the ice, its team: giveaways in their own zone. |
+| `on_for_faceoffs_won` | Int64 | Line on the ice, its team: faceoffs won. |
+| `on_for_blocks` | Int64 | Line on the ice, its team: shots blocked, a teammate's own shot left out. |
+| `on_for_penalties_taken` | Int64 | Line on the ice, its team: penalties taken. |
+| `on_for_penalty_minutes` | Int64 | Line on the ice, its team: minutes of the penalties taken. |
+| `on_against_hits` | Int64 | Line on the ice, the other team: hits given. |
+| `on_against_takeaways` | Int64 | Line on the ice, the other team: takeaways. |
+| `on_against_giveaways` | Int64 | Line on the ice, the other team: giveaways. |
+| `on_against_defensive_zone_giveaways` | Int64 | Line on the ice, the other team: giveaways in their own zone. |
+| `on_against_faceoffs_won` | Int64 | Line on the ice, the other team: faceoffs won. |
+| `on_against_blocks` | Int64 | Line on the ice, the other team: shots blocked, a teammate's own shot left out. |
+| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call. |
+| `on_against_penalty_minutes` | Int64 | Line on the ice, the other team: minutes of the penalties taken. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `league` has no constants. |
+| `ValueError` | `pbp` or `shifts` lacks a column the calculation needs. |
 
 **Example**
 
 ```python
 import polars as pl
-from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings
-
-ratings = nhl_team_ratings(2023)
-print(ratings.sort("net_rank").head())
-
-# As-of-date leakage-safe rating
-
-import datetime as dt
-ratings = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1))
-
-# Several as-of dates from one download
-
-from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_schedules
-pbp, sched = load_nhl_pbp_full([2023]), load_nhl_schedules([2023])
-jan = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1), pbp=pbp, schedule=sched)
-feb = nhl_team_ratings(2023, as_of_date=dt.date(2023, 2, 1), pbp=pbp, schedule=sched)
-
-# Pipeline next step (one line)
-
-ratings.filter(pl.col("team") == "TOR")
+from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_line_games, nhl_shot_value
+pbp = load_nhl_pbp_full([2026])
+lines = nhl_line_games(pbp, nhl_shot_value(pbp, xg_scored=True), load_nhl_rosters([2026]))
+lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
 ```
 
-### nhl_team_ratings_history {#nhl_team_ratings_history}
+### nhl_shooting_talent {#nhl_shooting_talent}
 
-`nhl_team_ratings_history(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_dates: 'Iterable[_dt.date] | None' = None, pbp: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, schedule: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_shooting_talent(shots: 'pl.DataFrame', positions: 'pl.DataFrame | None' = None, *, priors: 'dict[str, tuple[float, float]] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-The as-of team ratings for every game date of a season, from one load.
+Each shooter's finishing talent: goals per expected goal, shrunk to their position's average.
 
-For each season and each as-of date `d`, the rows are exactly
-`nhl_team_ratings(season, as_of_date=d)` with an `as_of_date` column
-added: the ratings each team carried into that day, built only from
-regular-season games strictly before `d`. The pbp and schedule are loaded
-once per season (or taken preloaded) and the per-game rates are built once,
-so a season costs one download instead of one per date. Each season is rated
-on its own, as a per-season `nhl_team_ratings(season, ...)` call is.
+Goals are treated as Poisson with mean `talent * xg` and talent as Gamma around the position
+average, so `talent = (goals + k) / (xg + k / mean)`. `k` is how many expected goals of evidence
+the average is worth (62 for forwards, 109 for defencemen): a season is a fraction of that, so
+one hot year moves the number little. Checked on seasons it had not seen, a forward's own talent predicted their
+goals better than the average forward's did in 2023-24 and 2024-25 and about as well in 2025-26. A defenceman's
+never did, so read theirs as the average.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves the rating constants, as in `nhl_team_ratings`. |
-| `as_of_dates` | `Iterable[date] \| None` | `None` | the dates to snapshot. `None` uses every scheduled regular-season game date through the first one after the season's last played game (so an in-progress season gets the snapshot for its next game day, and no repeats beyond it). Each date is applied to every season, as `nhl_team_ratings(season, as_of_date=d)` would be. A date with no earlier game in a season (such as the season's first game date) yields no rows for that season. |
-| `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads each season's pbp once. |
-| `schedule` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_schedules(seasons)` frame; `None` loads each season's schedule once. |
+| `shots` | `DataFrame` |  | `nhl_shot_value` output, ideally several seasons. Empty-net shots are left out. |
+| `positions` | `DataFrame \| None` | `None` | a frame with `player_id` and `position`, or `position_code` as `load_nhl_rosters` names it (`"D"`, `"LD"` or `"RD"` for defencemen; goalies are dropped; anyone else, or everyone when `None`, uses the forward average). |
+| `priors` | `dict[str, tuple[float, float]] \| None` | `None` | `{"F": (k, mean), "D": (k, mean)}` to use instead of the fitted NHL ones. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (season, as_of_date, team), ordered by season, then as_of_date, then team. No rated date returns a zero-row frame with this schema.
+one row per shooter, best talent first. `talent_adjusted_xg` is `xg * talent`.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season's end year (2024 for 2023-24). |
-| `as_of_date` | Date | Date the snapshot is for; the ratings use only that season's regular-season games strictly before it. |
-| `team` | String | Team abbreviation (e.g. "TOR"). |
-| `adj_xgf` | Float64 | Opponent-adjusted even-strength xG for per game, shrunk toward the league mean by games played. |
-| `adj_xga` | Float64 | Opponent-adjusted even-strength xG against per game, shrunk toward the league mean by games played. |
-| `adj_xg_net` | Float64 | adj_xgf minus adj_xga. |
-| `adj_gf` | Float64 | Opponent-adjusted even-strength goals for per game, shrunk the same way (a sanity rating beside the xG one). |
-| `adj_ga` | Float64 | Opponent-adjusted even-strength goals against per game, shrunk the same way. |
-| `games` | Int64 | Regular-season games the team played before as_of_date. |
-| `off_rank` | Int64 | Rank of adj_xgf among the teams rated on that date, 1 the highest. |
-| `def_rank` | Int64 | Rank of adj_xga among the teams rated on that date, 1 the lowest. |
-| `net_rank` | Int64 | Rank of adj_xg_net among the teams rated on that date, 1 the highest. |
-| `net_z` | Float64 | adj_xg_net as a z-score across the teams rated on that date. |
+| `shooter_id` | Int64 | Player id of the shooter. |
+| `position_group` | String | F for forwards, D for defenders; F when no positions are given. |
+| `unblocked_attempts` | Int64 | Unblocked attempts at a goalie. |
+| `goals` | Int64 | Goals on those attempts. |
+| `xg` | Float64 | Expected goals of those attempts. |
+| `goals_above_expected` | Float64 | goals minus xg. |
+| `talent` | Float64 | Goals per expected goal, shrunk toward the average of the position group; 1.1 scores 10% more than expected. |
+| `talent_se` | Float64 | Standard deviation of the talent estimate. |
+| `talent_adjusted_xg` | Float64 | xg times talent. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `league` has no constants. |
+| `ValueError` | `positions` lacks a column the calculation needs. |
 
 **Example**
 
 ```python
-import polars as pl
-from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings_history
-
-history = nhl_team_ratings_history(2024)
-print(history.filter(pl.col("team") == "TOR").tail())
-```
-
-### nhl_unit_ratings {#nhl_unit_ratings}
-
-`nhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', unit_type: 'str' = 'forward_line', min_toi: 'float' = 20.0, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
-| `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`/`nhl_skater_rapm`. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
-| `unit_type` | `str` | `'forward_line'` | `"forward_line"` (3-skater combinations) or `"defense_pair"` (2-skater combinations) -- see the module's data-availability caveat. |
-| `min_toi` | `float` | `20.0` | minimum minutes-together for a unit to be reported. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-| `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-| `_stints` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built stints frame. |
-| `_rapm` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built skater-RAPM frame (paired with `_stints`; both must be given together to bypass real computation). |
-
-**Returns**
-
-`team:Utf8, unit_ids:Utf8 (sorted "id-id-id"), unit_players:Utf8, toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64, on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64`. Empty input returns a zero-row frame with this schema.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team name. |
-| `unit_ids` | String | Player ids of the skaters in the unit, sorted ascending and joined with hyphens in "id-id-id" form; three ids for forward lines, two for defense pairs. |
-| `unit_players` | String | Identifier string for the unit's skaters. It is currently built the same way as unit_ids, as sorted player ids joined with hyphens, not player names. |
-| `toi_minutes` | Float64 | Time on ice in minutes. |
-| `on_ice_xgf` | Float64 | Expected goals for while the unit was on ice together. Each stint's xG is split evenly across every same-size skater combination on the ice in that stint. |
-| `on_ice_xga` | Float64 | Expected goals against while the unit was on ice together. Each stint's xG is split evenly across every same-size skater combination on the ice in that stint. |
-| `on_ice_xgf_pct` | Float64 | Share of on-ice expected goals in the unit's favor, as a 0-1 fraction: on_ice_xgf / (on_ice_xgf + on_ice_xga). It is 0.5 when both are zero. |
-| `summed_rapm` | Float64 | Sum of the unit members' individual xG-based RAPM ratings, which are per 60 minutes and combine offense and defense. Players without a rating count as 0. |
-| `unit_value` | Float64 | Shrinkage-blended unit rating that weights summed_rapm by toi_minutes / (toi_minutes + K) and the team's mean summed_rapm by the remainder, so units with little ice time are pulled toward the team average. The table is sorted by this value, descending. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
-pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
-print(units.sort("unit_value", descending=True).head(10))
-```
-
-### nhl_xg {#nhl_xg}
-
-`nhl_xg(pbp: 'pl.DataFrame', *, model_dir: 'str | Path | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Score every unblocked shot in `pbp` with the published `nhl_xg_models` boosters.
-
-Ports fastRhockey's `helper_nhl_calculate_xg` -- routes 5v5 shots (including missing strength) to the 5v5
-booster and every other strength state to the special-teams booster, overrides
-penalty shots with the constant `xg_model_ps`, then left-joins `xg` back onto
-`pbp` by `(game_id, event_id)`. Attaches the danger/distance/angle expansion
-(`add_shot_geometry`) after scoring.
-
-**Historical calibration.** The 2026-11-13 release replaced the April
-boosters after the producer corrected rink orientation and restricted the
-5v5 fit to 5v5 shots. Replaying this scorer on the 17 completed seasons
-from 2009-10 through 2025-26 reproduced the published shot probabilities.
-Observed goals divided by summed xG on scored unblocked shots were 1.002
-at 5v5 (1,431,744 shots) and 0.997 at other strengths (405,228 shots),
-excluding shootouts and penalty shots. These are descriptive checks on
-the historical corpus. See the
-[producer holdout](https://github.com/sportsdataverse/fastRhockey-nhl-data/pull/27)
-for independent evaluation.
-
-Explicit local directories and offline caches can still contain the old
-boosters, which inflated historical totals through 2023-24 by roughly
-25-30% ([issue 444](https://github.com/sportsdataverse/sportsdataverse-py/issues/444)).
-Use the default online cache to refresh from the release manifest. Recompute
-saved aggregates from the corrected play-by-play if they used the old fit.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
-| `model_dir` | `str \| Path \| None` | `None` | booster directory; `None` downloads-and-caches on first use (see `ensure_xg_models`). Offline callers should pass the committed fixture dir. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- selects the danger-zone geometry bands (the PWHL borrows the NHL boosters themselves; see `xg_booster_league`). |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`pbp` with `xg:Float64`, `distance_to_net:Float64`, `shot_angle:Float64`, `shot_danger:Utf8` appended (null/absent for non-shot rows). Empty input returns the input frame with a null `xg` column.
-
-| col_name | type | description |
-|---|---|---|
-| `event_type` | String | Standardized event type code. |
-| `event` | String | Event description label. |
-| `secondary_type` | String | Secondary event type (e.g. shot type). |
-| `event_team_abbr` | String | Abbreviation of the team credited with the event. |
-| `event_team_type` | String | Whether the event team is home or away. |
-| `description` | String | Full text description of the event. |
-| `period` | Int64 | Period number. |
-| `period_type` | String | Period type (REG/OT/SO). |
-| `period_time` | String | Elapsed time in the period (MM:SS). |
-| `period_seconds` | Int64 | Elapsed seconds in the period. |
-| `period_seconds_remaining` | Int64 | Seconds remaining in the period. |
-| `period_time_remaining` | String | Time remaining in the period (MM:SS). |
-| `game_seconds` | Int64 | Elapsed seconds in the game. |
-| `game_seconds_remaining` | Int64 | Seconds remaining in regulation. |
-| `home_score` | Int64 | Home team final score. |
-| `away_score` | Int64 | Away team final score. |
-| `event_player_1_name` | String | Name of the primary event player. |
-| `event_player_1_type` | String | Role of the primary event player. |
-| `event_player_1_id` | Int64 | Player id of the primary event player. |
-| `event_player_2_name` | String | Name of the secondary event player. |
-| `event_player_2_type` | String | Role of the secondary event player. |
-| `event_player_2_id` | Int64 | Player id of the secondary event player. |
-| `event_player_3_name` | String | Name of the tertiary event player. |
-| `event_player_3_type` | String | Role of the tertiary event player. |
-| `event_player_3_id` | Int64 | Player ID of the tertiary event player. |
-| `event_goalie_name` | String | Name of the goalie on the event. |
-| `event_goalie_id` | Int64 | Player id of the goalie on the event. |
-| `penalty_severity` | String | Severity of the penalty. |
-| `penalty_minutes` | Int64 | Penalty minutes. |
-| `strength_state` | String | Strength state (e.g. 5v5, 5v4). |
-| `strength_code` | String | Strength state code (e.g., all, even, pp, pk). |
-| `strength` | String | Strength label (Even, Power Play, Shorthanded). |
-| `empty_net` | Boolean | Whether the net was empty. |
-| `extra_attacker` | Boolean | Whether an extra attacker was on the ice. |
-| `x` | Int64 | Raw x-coordinate of the event. |
-| `y` | Int64 | Raw y-coordinate of the event. |
-| `x_fixed` | Int64 | Normalized x coordinate (home shoots right). |
-| `y_fixed` | Int64 | Normalized y coordinate (home shoots right). |
-| `shot_distance` | Float64 | Distance of the shot from the net. |
-| `shot_angle` | Float64 | Angle of the shot relative to the net. |
-| `home_skaters` | Int64 | Number of home skaters on the ice. |
-| `away_skaters` | Int64 | Number of away skaters on the ice. |
-| `home_on_1` | String | Name of home skater 1 on the ice. |
-| `home_on_2` | String | Name of home skater 2 on the ice. |
-| `home_on_3` | String | Name of home skater 3 on the ice. |
-| `home_on_4` | String | Name of home skater 4 on the ice. |
-| `home_on_5` | String | Name of home skater 5 on the ice. |
-| `home_on_6` | String | Name of home skater 6 on the ice. |
-| `home_on_7` | String | Name of home skater 7 on the ice. |
-| `away_on_1` | String | Name of away skater 1 on the ice. |
-| `away_on_2` | String | Name of away skater 2 on the ice. |
-| `away_on_3` | String | Name of away skater 3 on the ice. |
-| `away_on_4` | String | Name of away skater 4 on the ice. |
-| `away_on_5` | String | Name of away skater 5 on the ice. |
-| `away_on_6` | String | Name of away skater 6 on the ice. |
-| `away_on_7` | String | Name of away skater 7 on the ice. |
-| `home_goalie` | String | Name of the home goalie on the ice. |
-| `away_goalie` | String | Name of the away goalie on the ice. |
-| `num_on` | Int64 | Number of players coming on (line change). |
-| `players_on` | String | Names of players coming on. |
-| `num_off` | Int64 | Number of players going off (line change). |
-| `players_off` | String | Names of players going off. |
-| `game_id` | Int64 | Unique game identifier. |
-| `season` | String | Season year (echoed from arg). |
-| `season_type` | String | Season type code (echoed from arg). |
-| `home_abbr` | String | Home team abbreviation. |
-| `away_abbr` | String | Away team abbreviation. |
-| `event_idx` | Int64 | Sequential event index within the game. |
-| `event_id` | Int64 | ESPN event id (echoed from arg). |
-| `pptReplayUrl` | String | URL to the play replay, if available. |
-| `away_goalie_in` | Int64 | Whether the away goalie is on the ice (1/0). |
-| `home_goalie_in` | Int64 | Whether the home goalie is on the ice (1/0). |
-| `reason` | String | Reason for the event (e.g. stoppage reason). |
-| `secondaryReason` | String | Secondary reason for a stoppage. |
-| `ids_on` | String | Player ids coming on. |
-| `ids_off` | String | Player ids going off. |
-| `home_on_1_id` | Int64 | Player id of home skater 1 on the ice. |
-| `away_on_1_id` | Int64 | Player id of away skater 1 on the ice. |
-| `home_on_2_id` | Int64 | Player id of home skater 2 on the ice. |
-| `away_on_2_id` | Int64 | Player id of away skater 2 on the ice. |
-| `home_on_3_id` | Int64 | Player id of home skater 3 on the ice. |
-| `away_on_3_id` | Int64 | Player id of away skater 3 on the ice. |
-| `home_on_4_id` | Int64 | Player id of home skater 4 on the ice. |
-| `away_on_4_id` | Int64 | Player id of away skater 4 on the ice. |
-| `home_on_5_id` | Int64 | Player id of home skater 5 on the ice. |
-| `away_on_5_id` | Int64 | Player id of away skater 5 on the ice. |
-| `home_on_6_id` | Int64 | Player id of home skater 6 on the ice. |
-| `away_on_6_id` | Int64 | Player id of away skater 6 on the ice. |
-| `home_on_7_id` | Int64 | Player id of home skater 7 on the ice. |
-| `away_on_7_id` | Int64 | Player id of away skater 7 on the ice. |
-| `home_goalie_id` | Int64 | Player ID of the home goalie on the ice. |
-| `away_goalie_id` | Int64 | Player ID of the away goalie on the ice. |
-| `game_date` | String | Game date. |
-| `xg` | Float64 | Expected goals value for the shot event. |
-| `distance_to_net` | Float64 | Distance in feet from the event location (x_fixed, y) to the center of the nearer goal, using the league's goal-line x coordinate. Computed for every row that has coordinates, not only shots; null when x_fixed or y is missing. |
-| `shot_danger` | String | Danger-zone label for the shot, assigned from league-specific rink geometry bands based on shot location; null for non-shot rows. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | A shot frame lacks a required booster feature such as `shot_distance` or `shot_angle`. Supply the producer geometry before scoring. For HockeyTech play-by-play use `pwhl_shot_xg`. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl.nhl_xg import nhl_xg
-pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-scored = nhl_xg(pbp, model_dir="tests/fixtures/nhl_player_impact/xg_models")
-print(scored.filter(pl.col("xg").is_not_null()).height)
-
-# Pandas round-trip
-
-scored_pd = nhl_xg(pbp, return_as_pandas=True)
+from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shooting_talent, nhl_shot_value
+shots = nhl_shot_value(load_nhl_pbp_full([2024, 2025, 2026]), xg_scored=True)
+nhl_shooting_talent(shots).head(10)
 ```

@@ -1,0 +1,119 @@
+"""Audit a scheduled quality run against the exact registry at its revision.
+
+Run from a full clone with gh authenticated: python -m tools.nightly_status
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+from tools.main_checks import api
+from tools.run_mutants import load_registry
+from tools.weekly_checks import Audit, evidence, included, pages
+
+REPAIR = "77495af7d3b6"
+UAB = "cfb-fumble-teams-kicker"
+SHARDS = 12
+
+
+def registry_at(sha):
+    """Read data only. Never import Python from the historical checkout."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "registry.yaml"
+        path.write_bytes(subprocess.check_output(["git", "show", f"{sha}:tests/mutants/registry.yaml"]))
+        return load_registry(path)
+
+
+def _manifest(rows):
+    return {
+        row["id"]: (index % SHARDS, hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest())
+        for index, row in enumerate(rows)
+    }
+
+
+def audit_nightly(run, jobs, reports, registry):
+    """Require all shard names, jobs, case IDs and definitions, even on green runs."""
+    if (run["event"], run["head_branch"], run["path"]) != ("schedule", "main", ".github/workflows/quality.yml"):
+        raise ValueError("expected a scheduled quality run on main")
+    sha, attempt = run["head_sha"], run["run_attempt"]
+    expected = _manifest(registry)
+    missing = set(expected)
+    names = {f"mutation-nightly-{i}-{attempt}": i for i in range(SHARDS)}
+    problems = []
+    outcomes = {}
+    seen = set()
+    for source, rows in reports:
+        name = source["artifact"]
+        if (source["id"], source["run_attempt"], source["checkout"]) != (run["id"], attempt, sha):
+            problems.append(f"wrong run, attempt or checkout for {name}")
+            continue
+        if name not in names or name in seen or not rows:
+            problems.append(f"unexpected, repeated or empty shard {name}")
+            continue
+        seen.add(name)
+        for row in rows:
+            key = row["id"]
+            if key not in missing or expected[key] != (names[name], row["definition"]):
+                problems.append(f"unexpected, duplicate or mismatched case {key} in {name}")
+                continue
+            outcomes[key] = row["status"]
+            missing.remove(key)
+
+    expected_jobs = {f"mutation registry ({i + 1}/{SHARDS})" for i in range(SHARDS)}
+    valid_jobs = [
+        job for job in jobs if (job["run_id"], job["run_attempt"], job["head_sha"]) == (run["id"], attempt, sha)
+    ]
+    ok = Counter(job["name"] for job in valid_jobs if job["conclusion"] == "success")
+    coverage = [j for j in valid_jobs if j["name"] == "coverage delta (offline suite)"]
+    coverage_passed = (
+        len(coverage) == 1
+        and coverage[0]["conclusion"] == "success"
+        and any(s["name"].startswith("coverage delta (") and s["conclusion"] == "success" for s in coverage[0]["steps"])
+    )
+    failures = {k: status for k, status in outcomes.items() if status != "killed"}
+    after_repair = included(REPAIR, sha)
+    incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
+    recovered = (
+        after_repair
+        and run["conclusion"] == "success"
+        and coverage_passed
+        and seen == names.keys()
+        and outcomes.get(UAB) == "killed"
+        and not (incomplete or problems or missing or failures)
+    )
+    return {
+        "run": run["id"],
+        "attempt": attempt,
+        "revision": sha,
+        "includes_repair": after_repair,
+        "coverage_passed": coverage_passed,
+        "missing_artifacts": sorted(names.keys() - seen),
+        "unverified_jobs": incomplete,
+        "outcomes": dict(Counter(outcomes.values())),
+        "uab": outcomes.get(UAB),
+        "not_killed": failures,
+        "missing_cases": sorted(missing),
+        "problems": problems,
+        "recovered": recovered,
+    }
+
+
+def main():
+    run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
+    audit = Audit()
+    files = pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
+    reports = evidence({run["id"]: run}, files, audit)
+    result = audit_nightly(run, audit.jobs(run), reports, registry_at(run["head_sha"]))
+    if audit.errors:
+        result.update(recovered=False, unavailable=audit.errors)
+    print(json.dumps(result, indent=2))
+    return 0 if result["recovered"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

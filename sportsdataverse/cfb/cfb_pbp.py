@@ -403,17 +403,6 @@ def _prepare_plays(drives: _Mapping[str, dict[str, object] | list[dict[str, obje
     return _clean_feed(plays)
 
 
-#: A stated yardage: "no gain", "12 yds", "a loss of 9 yards", "-2 yards", "a 25 yard touchdown".
-#: The unit is required, so a spot ("to the Bayl 24") is never read as yardage, and a spot that
-#: does carry one ("to the 50 yard line") is recognized and refused.
-_STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\s+line)?"
-
-#: A loss stated after the number -- ESPN's 2021+ vendor text, "rush middle for 3 yards loss", "caught
-#: at ARK23, for 1 yard loss", "for a 2 yard loss" -- which the "for N" readers take as a gain.
-_FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
-# How Yahoo, Fox and CBS word a run: "rushed up the middle for 7 yard gain", "rushed to ARKS End Zone for 75 yards",
-# "scrambles to CC 14 for 3 yards". ESPN writes "run for" / "rush for". Group 1 is the distance (signed on Fox).
-_VENDOR_RUN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for (-?\d+) yards?\b"
 #: "JIMMERSON, A. rush up middle for 5 yards to the USM9, fumble forced by": stats.ncaa.org's runs before 2021 say where
 #: they went, and so do a few ESPN safeties ("rush over left guard for a loss of 1 yard").
 _RUN_WITH_HOLE_RE = (
@@ -423,8 +412,7 @@ _RUN_WITH_HOLE_RE = (
 _VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
 # A completion in their short form: "J.Daniels complete to M.Pittman." (CBS, Fox), "passed to Tre Harris for 3 yard gain".
 _VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to (?:[A-Z]|ncaaf\.p\.)|\bCatch made by\b"
-# Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
-_VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
+
 # Fox and CBS names, "N.Weishar", "E.St.Brown" or "C.Van Andel", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
 # runs 12 yards for a touchdown." (2017-20), "J.Milroe pass complete. Catch made by K.Law for 22 yards. TOUCHDOWN."
 _VENDOR_NAME = r"[A-Z][\w'\-]*(?:\.(?:(?:Van|Von|Vander|De|Del|Der|Den|La|Le|Di|Da|Dos|St|El) )*[A-Z][\w'\-]*)+(?: (?:Jr|Sr)\.?| I{2,3}\b| IV\b)?"
@@ -446,14 +434,6 @@ _VENDOR_XP_RE = (
     r"(" + _VENDOR_NAME + r"|[A-Z][\w'\-]+(?: [A-Z][\w'\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
 )
 _VENDOR_PAT_RE = r"\(([^()]+?) (made|missed) PAT\)"
-# A completion's text up to a lateral that follows the catch (group 1); the lateral's own
-# yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
-# (2014+: "for 7 yds to the ND 40 lat. to Jordan Faison for a loss of 1 yard"); the word forms
-# follow ``football.espn_text``'s rush-clause cut.
-_LATERAL_AFTER_CATCH_RE = r"(?is)(complete\b.*?)\s*,?\s*\b(?:lateral(?:s|l?ed)?\b|lat\.).*"
-#: The returner clause with no "for": "Shaun Carney return -2 yards to the AFA10" (2005-2007) and
-#: the vendor template's "#16 M.Beltran, Jr. return 18 yards", whatever the name's shape.
-_RETURN_N_YARDS_RE = r"(?i)\breturn (-?\d+ yards?)\b"
 
 
 #: Play types whose touchdown belongs to a returner, a recovering defender or a kick, never to
@@ -461,8 +441,6 @@ _RETURN_N_YARDS_RE = r"(?i)\breturn (-?\d+ yards?)\b"
 _NOT_OFFENSE_TD_TYPE_RE = r"(?i)interception|fumble|punt|kickoff|blocked|safety|defensive"
 
 
-#: A return clause before the out-of-bounds token: the returner went out, the kick did not.
-_RETURNER_STEPPED_OUT_RE = r"(?i)\breturn\w*\b.*out[- ]of[- ]bounds"
 #: Penalties named for out of bounds that say nothing about where the kick went: "PENALTY ... Blocking Out Of
 #: Bounds" on a fair catch (401856802), "PENALTY UCLA Return From Out Of Bounds" after a punt that did go out
 #: (401752900). "Kickoff Out of Bounds" stays: that penalty is the kick going out.
@@ -472,13 +450,6 @@ _KICK_OOB_PENALTY_NAMES_RE = r"(?i)blocking out[- ]of[- ]bounds|return from out[
 #: "fair catch by #16 C.Cobb at ASU01". Side-free on purpose: a free kick must travel 10 yards from
 #: the kicker's 35 (20 after a safety), so a number of 25 or less is the receiver's own side.
 _FAIR_CATCH_SPOT_RE = r"(?i)fair (?:catch|caught)(?: by .{0,40}?)? at (?:the )?[A-Za-z&.' ()-]*?(\d+)"
-
-
-def _is_fair_catch() -> pl.Expr:
-    """The text says the kick was fair-caught. "Illegal fair catch signal" names a foul, not a catch:
-    401012318103849901 ("return for no gain to the Tenn 35 ... Illegal Fair Catch Signal ... to the Tenn 3")
-    snaps at 97, and none of the five such 2018+ kickoffs snaps at the 25."""
-    return pl.col("text").str.replace_all(r"(?i)fair catch signal", "").str.contains(r"(?i)fair catch|fair caught")
 
 
 def _fair_catch_spot() -> pl.Expr:
@@ -508,30 +479,6 @@ def _points_on_row(score_col: str) -> pl.Expr:
     """What one team's best score so far gained on the row (0 before its first score, 0 on a feed drop)."""
     best = pl.col(score_col).cum_max().forward_fill().fill_null(0)
     return best - best.shift(1, fill_value=0)
-
-
-def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
-    """The first stated yardage in *tail*, before any penalty clause; 0 for "no gain", negative for "-N" / "a loss of N".
-
-    The return-yardage chains used to read "the first number after the clause", unsigned: "return
-    for -55 yds" stored 55, and a return with no stated yardage stored its spot -- "return for no gain
-    to the Bayl 24" stored 24. ``before_fumble`` also stops at a fumble, for kick, punt and interception
-    returns: in "returned by Montel Harris, fumbled, recovered by BC Montel Harris at the BC 7, Montel
-    Harris for 18 yards" the 18 yards is the recovery's advance, not the return.
-    """
-    if before_fumble:
-        tail = tail.str.replace(r"(?i)\bfumble.*$", "")
-    g = tail.str.replace(r"(?i)\bpenalty\b.*$", "").str.extract_groups(_STATED_YARDS_RE)
-    n = g.struct.field("4").cast(pl.Int32)
-    return (
-        pl.when(g.struct.field("1").is_not_null())
-        .then(pl.lit(0, dtype=pl.Int32))
-        .when(g.struct.field("5").is_not_null())
-        .then(pl.lit(None, dtype=pl.Int32))
-        .when(g.struct.field("2").is_not_null() | g.struct.field("3").is_not_null())
-        .then(-n)
-        .otherwise(n)
-    )
 
 
 #: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
@@ -815,7 +762,21 @@ def _norm_player_name(name: str | None) -> str:
 
 from sportsdataverse.cfb import _end_state, _scores
 from sportsdataverse.cfb._end_state import _in_same_half
+from sportsdataverse.cfb._yardage import (
+    _RETURNER_STEPPED_OUT_RE,
+    _VENDOR_RUN_RE,
+    _fumble_return_by_spots as _fumble_return_by_spots,
+    _is_fair_catch,
+    _punt_for_yards,
+    add_yardage as _add_yardage,
+)
 from sportsdataverse.cfb._play_labels import classify_plays as _classify_plays
+from sportsdataverse.cfb._wp_derivation import (
+    _apply_wp_derivation,
+    _first_shootout_period,
+    _next,
+    _ot_no_touchdown_before,
+)
 from sportsdataverse.cfb.model_vars import (
     CFB_KICKOFF_START_IS_KICK_SPOT_FROM,
     defense_score_vec,
@@ -831,7 +792,7 @@ from sportsdataverse.cfb.model_vars import (
     OT_SHOOTOUT_FROM_PERIOD,
     OT_SHARED_TIMEOUT_FROM,
     int_vec,
-    cfb_kickoff_out_of_bounds_spot_expr,
+    cfb_kickoff_out_of_bounds_spot_expr as cfb_kickoff_out_of_bounds_spot_expr,
     kickoff_turnovers,
     kickoff_vec,
     normalplay,
@@ -1546,11 +1507,6 @@ def _type_espn_scored_rows(play_df: pl.DataFrame) -> pl.DataFrame:
 _TWO_POINT_TRY_TYPES = ("Two-Point Conversion Good", "Two-Point Conversion Missed", "Two Point Pass", "Two Point Rush")
 
 
-def _next(col: pl.Expr, skip: pl.Expr) -> pl.Expr:
-    """``col`` on the first row after this one that is not ``skip``."""
-    return pl.when(skip).then(None).otherwise(col).backward_fill().shift(-1)
-
-
 #: The text of a try the defense returned for two, whatever ESPN typed the row. Shapes,
 #: all 2007-13 (2014+ ESPN types the row "Defensive 2pt Conversion" itself): "... returned
 #: for 2-point defensive conversion by X", "... returned by X for defensive PAT", "...
@@ -1563,42 +1519,6 @@ _DEFENSIVE_TRY_RETURN = (
     r"|returned\b.{0,60}\bfor (?:a )?(?:two|2)[- ]?point(?:s\b| conversion)"
     r"|missed pat returned"
 )
-
-
-def _first_shootout_period() -> pl.Expr:
-    """Season-specific first shootout period, null before the rule existed."""
-    shootout_from = pl.lit(None, dtype=pl.Int64)
-    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
-        shootout_from = pl.when(pl.col("season") >= first_season).then(first_period).otherwise(shootout_from)
-    return shootout_from
-
-
-def _ot_no_touchdown_before(columns: _Collection[str]) -> pl.Expr:
-    """Overtime rows where a try row is a two-point shootout attempt, not a touchdown's try.
-
-    The season's rule set (:data:`~sportsdataverse.cfb.model_vars.OT_SHOOTOUT_FROM_PERIOD`)
-    decides: none before 2019; in 2019-20 every period from the fifth overtime (period 9) on,
-    from 2021 every period from the third (period 7) on. ESPN's period label is not reliable
-    in overtime, so a shootout-era row labeled earlier also counts when its last play
-    (dead-ball rows skipped) was not a touchdown: 401628439 (2024) files its attempts as
-    period 5. And a row labeled inside the shootout counts even after a touchdown, which
-    ESPN files out of order (401112489's winning try, period 10, follows the two
-    second-overtime touchdowns). A touchdown ESPN typed as the play ("... fumbled, recovered
-    by Navy Jake Zuzek in the end zone for a TD", typed "Rush", 322802005 in overtime)
-    counts by its text.
-    """
-    dead = pl.col("type.text").is_in(_CLOCK_STOPPAGES) | _penalty_before_try()
-
-    def last(col: str) -> pl.Expr:
-        return pl.when(dead).then(None).otherwise(pl.col(col)).forward_fill().shift(1)
-
-    last_td = last("type.text").str.contains("(?i)touchdown").fill_null(False)
-    if "td_play" in columns:
-        last_td = last_td | (last("td_play") == True).fill_null(False)  # noqa: E712
-    shootout_from = _first_shootout_period()
-    period = pl.col("period.number")
-    in_shootout = (period >= 5) & ((period >= shootout_from) | ~last_td)
-    return shootout_from.is_not_null() & in_shootout
 
 
 def _shootout_attempt() -> pl.Expr:
@@ -1784,466 +1704,6 @@ def _ot_shootout_state_wp(play_df: pl.DataFrame, naive: bool) -> tuple[np.ndarra
     # linescore.
     impossible = f["untied"].to_numpy()
     return f["mask"].to_numpy(), np.where(impossible, np.nan, before), np.where(impossible, np.nan, after)
-
-
-def _tied_ot_handoff(df: pl.DataFrame) -> pl.Expr:
-    """Require consecutive overtime rounds and a confirmed tie on the next snap (401862694805)."""
-    required = {"period.number", "start.homeScore", "start.awayScore", "end.homeScore", "end.awayScore"}
-    # A period assigned to the score alone can split a drive (401404157).
-    # Keep the existing order diagnostic and never bridge a reversing feed.
-    if not required <= set(df.columns) or not df["period.number"].is_sorted():
-        return pl.lit(False)
-    timeout = pl.col("type.text") == "Timeout"
-    period = pl.col("period.number")
-    return (
-        (period >= 5)
-        & (_next(period, timeout) == period + 1)
-        & (pl.col("end.homeScore") == pl.col("end.awayScore"))
-        & (_next(pl.col("start.homeScore"), timeout) == pl.col("end.homeScore"))
-        & (_next(pl.col("start.awayScore"), timeout) == pl.col("end.awayScore"))
-    ).fill_null(False)
-
-
-def _apply_wp_derivation(
-    play_df: pl.DataFrame,
-    wp_before_raw: np.ndarray,
-    wp_touchback_raw: np.ndarray,
-    wp_after_raw: np.ndarray,
-    suffix: str = "",
-    wp_after_flip_raw: np.ndarray | None = None,
-) -> pl.DataFrame:
-    """Apply the win-probability game-logic derivation to a set of raw model
-    predictions, writing suffixed output columns. With ``suffix=""`` this emits
-    the canonical ``wp_before`` / ``wp_after`` / ``wpa`` (+ home/away/def) columns;
-    with ``suffix="_naive"`` it emits the spread-free analogues. The adjustment
-    chain (kickoff touchback, end-of-half, change-of-possession, end-of-game) is
-    model-independent, so spread and naive share it verbatim.
-    """
-    wb = f"wp_before{suffix}"
-    wt = f"wp_touchback{suffix}"
-    wa = f"wp_after{suffix}"
-    dwb = f"def_wp_before{suffix}"
-    hwb = f"home_wp_before{suffix}"
-    awb = f"away_wp_before{suffix}"
-    lwb = f"lead_wp_before{suffix}"
-    lwb2 = f"lead_wp_before2{suffix}"
-    dwa = f"def_wp_after{suffix}"
-    hwa = f"home_wp_after{suffix}"
-    awa = f"away_wp_after{suffix}"
-    wpa = f"wpa{suffix}"
-    # B5: the penalty-assessed-on-kickoff play takes the touchback wp_before too
-    # (0.36-live L5095), alongside the existing kickoff_vec substitution. The flag is
-    # only present on the full-pipeline frame; guard on its presence so the helper
-    # stays callable on a minimal synthetic frame (kickoff-only fallback).
-    touchback_mask = pl.col("type.text").is_in(kickoff_vec)
-    if "penalty_assessed_on_kickoff" in play_df.columns:
-        touchback_mask = touchback_mask.or_(pl.col("penalty_assessed_on_kickoff") == True)
-    # Game-ender win-prob (the two status_type_completed branches below) must reflect
-    # the END-possession team's actual final score, not pos_score_diff_end. On a
-    # possession-flipping final play whose type is absent from end_change_vec (notably
-    # a SAFETY), pos_score_diff_end stays in the pos_team perspective while the
-    # home/away mapping keys off end.pos_team.id -> the losing team wrongly gets 1.0.
-    # Deriving the winner from the absolute end score relative to end.pos_team.id is
-    # perspective-consistent with that mapping and changes no model feature.
-    # Guard: synthetic test frames omit end.homeScore/end.awayScore; fall back to
-    # pos_score_diff_end so those tests remain valid (status_type_completed=False
-    # means the game-ender branches never fire on synthetic data anyway).
-    if "end.homeScore" in play_df.columns and "end.awayScore" in play_df.columns:
-        # B7: stated from the START-possession team's point of view, because that is
-        # the perspective wp_after carries everywhere else (see the mapping below).
-        # The game-ender branches are the only ones that would otherwise be written in
-        # the END team's terms, and on a possession-flipping final play -- a safety, a
-        # pick six -- the two differ.
-        end_team_score_diff = (
-            pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId"))
-            .then(pl.col("end.homeScore").cast(pl.Int64) - pl.col("end.awayScore").cast(pl.Int64))
-            .otherwise(pl.col("end.awayScore").cast(pl.Int64) - pl.col("end.homeScore").cast(pl.Int64))
-        )
-    else:
-        end_team_score_diff = pl.col("pos_score_diff_end")
-
-    # The game's last play: a game that ends on a Timeout row ends on the play before it (C-NF-12),
-    # which ends the game whatever WP the trailing Timeout row was scored at.
-    real_play = pl.col("type.text").fill_null("") != "Timeout"
-    last_play_number = pl.when(real_play).then(pl.col("game_play_number")).max()
-
-    # Dead-ball rows between a touchdown and its try: the clock stoppages and a penalty
-    # walked off before the try. The penalty inherits the touchdown's end state like a
-    # timeout, instead of the model's placeholder (282710130: the touchdown ends at 0.081,
-    # the penalty started at 0.799).
-    t = pl.col("type.text")
-    dead_ball = t.is_in(_CLOCK_STOPPAGES) | _penalty_before_try()
-
-    def _last_play(col: str) -> pl.Expr:
-        # ``col`` on the last row before this one that is not a dead-ball row
-        return pl.when(dead_ball).then(None).otherwise(pl.col(col)).forward_fill().shift(1)
-
-    # The touchdown before a try row is the last play before it that is not a dead-ball
-    # row. What it hands over is its end state scored for its END team: the model's
-    # own end prediction when it kept its frame, and the end view restated with the end
-    # team's margin (``_wa_flip``, as B14 uses it) when ESPN flipped a scoring play's
-    # end.team to the scorer -- a pick-six, a punt or fumble return. The plain end view of
-    # such a row is the scorer at its own 1 trailing by the lead it just took.
-    td_start, td_end = _last_play("start.pos_team.id"), _last_play("end.pos_team.id")
-    td_kept_frame = td_start == td_end
-    td_flipped_score = (
-        (td_start != td_end)
-        & (_last_play("scoringPlay") == True)  # noqa: E712
-        # a two-point try of an overtime shootout is a scoring play whose end team is the
-        # next team to try; it is not a touchdown to hand over from
-        & ~_last_play("type.text").is_in(_TRY_TYPES)
-    )
-    td_wp_after = pl.when(td_kept_frame).then(_last_play(wa)).otherwise(_last_play(f"_wa_flip{suffix}"))
-    # The row takes it when it is a try of the touchdown's end team, or a clock stoppage
-    # just before a try when either the stoppage or the try is that team's. ESPN credits a
-    # stoppage to either team, so the value is restated for the stoppage's own team.
-    team = pl.col("start.pos_team.id")
-    before_try = dead_ball & _next(t, dead_ball).is_in(_TRY_TYPES)
-    takes_over = (t.is_in(_TRY_TYPES) & (td_end == team)) | (
-        before_try & ((td_end == team) | (td_end == _next(team, dead_ball)))
-    )
-    # A try ESPN typed as a snap or a penalty (400548445: a two-point "pass incomplete" after the
-    # touchdown; 401636876: a "Penalty" two-point attempt) takes over too. Unpinned, its board was the
-    # model's placeholder, and once wp_after chained the touchdown and its try traded about 0.6 of WPA.
-    # It follows a scoring touchdown in its period and is neither a typed try nor a kickoff: a "Penalty"
-    # whose text names the attempt, or a row of the touchdown's end team snapped from the try spot or
-    # named as an attempt. The spot keeps out the next possession's first snap, which ESPN files under
-    # the same overtime period (401643724: Hankerson's run from the 25).
-    if {"text", "period.number", "start.yardsToEndzone"} <= set(play_df.columns):
-        at_try = pl.col("start.yardsToEndzone").is_in([2, 3]) | pl.col("text").str.contains(_TRY_ATTEMPT_TEXT)
-        untyped_try = (
-            _last_play("type.text").str.contains("Touchdown")
-            & (_last_play("scoringPlay") == True)  # noqa: E712
-            & (_last_play("period.number") == pl.col("period.number"))
-            & ~dead_ball
-            & ~t.is_in(list(_TRY_TYPES) + list(kickoff_vec))
-            & ~pl.col("text").str.contains("(?i)kick ?off")  # a kickoff ESPN typed "Fumble" (401754610)
-            & pl.when(t == "Penalty")
-            .then(pl.col("text").str.contains(_TRY_ATTEMPT_TEXT))
-            .otherwise((team == td_end) & at_try)
-        ).fill_null(False)
-        takes_over = takes_over | untyped_try
-    # An overtime shootout attempt (``_ot_no_touchdown_before``: the season's rule set,
-    # ``model_vars.OT_SHOOTOUT_FROM_PERIOD``) is not a try after a touchdown, typed or not. ESPN often
-    # leaves its team empty and the fill copies the previous attempt's (401282146: Finley's and Young's
-    # attempts both 333), so each attempt took the other team's end state (17 of 31 pairs).
-    if "period.number" in play_df.columns:
-        takes_over = takes_over & ~_ot_no_touchdown_before(play_df.columns)
-    # A try hands over the same way: its wp_after is the next row's wp_before, restated for
-    # the try's team. After a try the next row is the kickoff (or the penalty walked off on
-    # it), whose wp_before is the receiver's touchback view; a try that ends a half hands to
-    # the second-half kickoff, the board at the break. The model's own end state scored
-    # ESPN's placeholder for the try's end (down -1, 70 yards out). An overtime try is
-    # followed by the next possession's snap, not a kickoff, and keeps it.
-    stoppage = t.is_in(_CLOCK_STOPPAGES)
-    # A penalty walked off on the kickoff spot after the try (282432641: "Extra Point
-    # Missed", "Penalty", "Kickoff", all 8:32) is dead-ball the same way: the try hands
-    # to the kickoff through it, and the penalty row sits on that board.
-    # every penalty in a run walked off before the kickoff (a stoppage may sit between them)
-    penalty_before_kick = (t == "Penalty") & _next(touchback_mask.fill_null(False), stoppage | (t == "Penalty"))
-    skip_after_try = stoppage | penalty_before_kick
-    # the kickoff's wp_before as it will stand once the touchback overlay below has run
-    kick_team = _next(team, skip_after_try)
-    kick_wb = _next(pl.when(touchback_mask).then(pl.col(wt)).otherwise(pl.col(wb)), skip_after_try)
-    # A made field goal hands over the same way: the kicking team kicks off next. Its own
-    # end state is the kicker's snap at the spot with the points counted -- a team that
-    # has the ball -- which the model read as possession: 11.0% of 2025's made field
-    # goals missed the next row's board by more than 5 points, up to 50 late in the
-    # fourth (Louisville's tying kick in 401754554 published +30.9%; the board says +3.4).
-    try_to_kickoff = (
-        (t.is_in(_TRY_TYPES) | penalty_before_kick | (t == "Field Goal Good"))
-        & _next(touchback_mask.fill_null(False), skip_after_try)
-        & team.is_not_null()
-        & kick_team.is_not_null()
-    )
-    kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
-    # the team of the row lead_wp_before is read from (EX-3.4-b: never a Timeout row)
-    lead_team = _next(team, t == "Timeout")
-    # its period and half: a board carries across a quarter of one half, not into another overtime period
-    # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
-    # (a minimal frame without period.number/half, as the unit tests build, chains everywhere)
-    lead_same_stretch = (
-        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout")) | _tied_ot_handoff(play_df)
-        if {"period.number", "half"} <= set(play_df.columns)
-        else pl.lit(True)
-    )
-    # and the next real row has a board of its own: _next back-fills nulls, so without this a row
-    # before a board-less row would borrow a later row's board but restate it for the next row's team
-    lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
-    # A penalty before a shootout attempt carries the upcoming attempt's board, just
-    # like a timeout. Otherwise 401866418877 borrows a penalty's placeholder WP and
-    # the successful two-point rush loses 42 percentage points for the scoring team.
-    shootout_penalty = (
-        _penalty_before_try() & _ot_no_touchdown_before(play_df.columns)
-        if "period.number" in play_df.columns
-        else pl.lit(False)
-    )
-
-    return (
-        play_df.with_columns(
-            # NaN = a value deliberately left unknown (_ot_shootout_state_wp's impossible scores)
-            pl.lit(wp_before_raw).fill_nan(None).alias(wb),
-            pl.lit(wp_touchback_raw).alias(wt),
-            pl.lit(wp_after_raw).fill_nan(None).alias(wa),
-            # kept aside: the model's own end-state WP, for the one row that has no
-            # next play to borrow from (B14 below)
-            pl.lit(wp_after_raw).fill_nan(None).alias(f"_wa_raw{suffix}"),
-            pl.lit(wp_after_flip_raw if wp_after_flip_raw is not None else wp_after_raw).alias(f"_wa_flip{suffix}"),
-        )
-        .with_columns(
-            pl.when(touchback_mask)
-            .then(pl.col(wt))
-            # A try row starts where the touchdown ended: row N's wp_after is row N+1's
-            # wp_before within a possession. The model read the try's placeholder start
-            # as a live snap at the 3 and ran 0.04 above the touchdown's end state (the
-            # board with the TD counted, the other team about to receive) on 2014-26
-            # tries, 0.14 in 401234597. A timeout between the two scores the same
-            # placeholder, so it inherits too, stated for its own team. After a return or
-            # defensive touchdown the try is the end team's, and the touchdown's own wp_after
-            # (borrowed from the next row below) is this value restated for the team that
-            # gave up the score. The NFL twin (nfl/ep_wp.py) does the same.
-            .when(takes_over & (td_kept_frame | td_flipped_score) & team.is_not_null())
-            .then(pl.when(team == td_end).then(td_wp_after).otherwise(1 - td_wp_after))
-            .when(penalty_before_kick & kick_team.is_not_null())
-            .then(kick_board)
-            .otherwise(pl.col(wb))
-            .alias(wb),
-        )
-        .with_columns(
-            # ACC-0304: an overtime Timeout row is filed under whichever team called it, with the
-            # start state of the row before, so the overtime rules value a stale, often impossible
-            # state: 401677087's three "Timeout San José State" rows before the first overtime snap
-            # read 0.94 / 0.89 / 0.92 between a 0.50 horn and a 0.51 first snap (27 of 281 overtime
-            # Timeout rows in 2014-25 sat more than 0.10 off the next snap's board). The row is a
-            # stoppage: it takes the next real snap's board in its period, restated for its team. Its
-            # WPA stays 0 (wp_after = wp_before below) and the chain already reads past it.
-            # A regulation Timeout is the same stoppage and takes the next snap's board in its half:
-            # the booster scored its stale start (often the previous play's, at the previous clock),
-            # and in the 404 reprocessed 2014-25 overtime games 44 of the 3,192 regulation Timeout rows with
-            # a next snap in the same quarter sat more than 0.10 off its board, up to 0.62 (401012878, 1:46 left).
-            pl.when(
-                ((t == "Timeout") | shootout_penalty)
-                & lead_has_board
-                & lead_same_stretch
-                & lead_team.is_not_null()
-                & team.is_not_null()
-            )
-            .then(
-                pl.when(lead_team == team)
-                .then(_next(pl.col(wb), t == "Timeout"))
-                .otherwise(1 - _next(pl.col(wb), t == "Timeout"))
-            )
-            # A game in progress whose newest row is that Timeout has no next snap yet and keeps the row's
-            # own value until it posts: ESPN usually stamps the Timeout with the coming snap's start state
-            # (the previous snap's board is further off: > 0.10 on 57 of 252 such 2014-25 rows).
-            .otherwise(pl.col(wb))
-            .alias(wb),
-        )
-        .with_columns(
-            (1 - pl.col(wb)).alias(dwb),
-        )
-        .with_columns(
-            pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId"))
-            .then(pl.col(wb))
-            .otherwise(pl.col(dwb))
-            .alias(hwb),
-            pl.when(pl.col("start.pos_team.id") != pl.col("homeTeamId"))
-            .then(pl.col(wb))
-            .otherwise(pl.col(dwb))
-            .alias(awb),
-        )
-        .with_columns(
-            # EX-3.4-b: the board a play hands to is the next real row's; a Timeout row is
-            # filed under the team that called it with the stale start state of the play
-            # before (401856679: the interception read OU's pre-pick board, 0.52, not 0.37);
-            # lead_wp_before2 is the real row after that. Only Timeout rows are skipped, not
-            # _CLOCK_STOPPAGES: the End Period / End of Half branches below read that row's board.
-            _next(pl.col(wb), pl.col("type.text") == "Timeout").alias(lwb),
-            _next(_next(pl.col(wb), pl.col("type.text") == "Timeout"), pl.col("type.text") == "Timeout").alias(lwb2),
-        )
-        .with_columns(
-            # a stoppage just before a try took the touchdown's wp_after above and does not move it
-            pl.when(pl.col("type.text").is_in(["Timeout"]) | before_try)
-            .then(pl.col(wb))
-            .when(
-                (pl.col("status_type_completed") == True)
-                .and_(
-                    (pl.col("lead_play_type").is_null()).or_(
-                        pl.col("game_play_number") == last_play_number,
-                    ),
-                )
-                .and_(end_team_score_diff > 0),
-            )
-            .then(1.0)
-            .when(
-                (pl.col("status_type_completed") == True)
-                .and_(
-                    (pl.col("lead_play_type").is_null()).or_(
-                        pl.col("game_play_number") == last_play_number,
-                    ),
-                )
-                .and_(end_team_score_diff < 0),
-            )
-            .then(0.0)
-            # left unknown on purpose: not borrowed from a later row past the null boards
-            .when(pl.lit(wp_after_raw).is_nan())
-            .then(None)
-            .when(try_to_kickoff)
-            .then(kick_board)
-            # the play that ends a half borrows the next real play's wp_before, past a Timeout
-            # row (C-NF-12): 401761665's timeout before overtime is filed to the other team.
-            # Keyed on that play's team either way, as cfbfastR does (create_wpa_naive.R
-            # wpa_base_nxt_ind / wpa_change_nxt_ind on lead_pos_team2), not on this play's own
-            # possession change (R832-6: 401858224's tying field goal kept its team and took
-            # the model's 0.476, not 1 - overtime's first wp_before, 0.498).
-            .when(
-                (pl.col("end_of_half") == True)
-                .and_(pl.col("start.pos_team.id") == lead_team)
-                .and_(pl.col("type.text") != "Timeout"),
-            )
-            .then(pl.col(lwb))
-            .when(
-                (pl.col("end_of_half") == True)
-                .and_(pl.col("start.pos_team.id") != lead_team)
-                .and_(pl.col("type.text") != "Timeout"),
-            )
-            .then(1 - pl.col(lwb))
-            .when(
-                (pl.col("end_of_half") == True)
-                .and_(pl.col("start.pos_team_receives_2H_kickoff") == False)
-                .and_(pl.col("type.text") == "Timeout"),
-            )
-            .then(pl.col(wa))
-            .when(
-                (pl.col("lead_play_type").is_in(["End Period", "End of Half"])).and_(
-                    pl.col("change_of_pos_team") == False,
-                ),
-            )
-            .then(pl.col(lwb))
-            .when(
-                (pl.col("lead_play_type").is_in(["End Period", "End of Half"])).and_(
-                    pl.col("change_of_pos_team") == True,
-                ),
-            )
-            .then(1 - pl.col(lwb))
-            # B6: the flip below converts lead_wp_before -- which is stated in the
-            # NEXT play's possession perspective -- into this row's perspective. That
-            # is only a conversion when the next play really is the other team's
-            # possession. It usually is: on a punt or a turnover, lead_pos_team is the
-            # end possession team, so 1 - lead_wp_before is correct, and 97.0% of the
-            # 36,591 rows reaching this branch across 2022-24 are that case.
-            #
-            # The other 2.4% (867 rows) have lead_pos_team == start.pos_team.id -- the
-            # next row belongs to the SAME possession this row started with, so
-            # lead_wp_before is already in this row's perspective and flipping it
-            # returns the complement. A penalty on a kickoff that forces a re-kick is
-            # the clearest generator: the re-kick row carries the kicking team again,
-            # and 30.6% of re-kick kickoff penalties came out flipped against 0.25% of
-            # the rest. Punts (390) and missed field goals (94) dominate by count.
-            #
-            # Left uncorrected these are not small errors. 515 of the 867 published a
-            # |WPA| above 0.5 -- wp 0.020 -> 0.982 on an unsportsmanlike-conduct flag --
-            # and the subset's mean WPA sat at +0.145 where WPA should center on zero.
-            # Taking lead_wp_before unflipped leaves 6 above 0.5 and a mean of +0.011.
-            #
-            # Scoring plays follow the same rule (the NFL twin in nfl/ep_wp.py already
-            # does). They used to take lead_wp_before unflipped, which only holds when
-            # the next row is the start team's: the kickoff after a defensive touchdown.
-            # After a defensive two-point conversion the TD team kicks off, so the next
-            # row is the returner's; in 401858228 that published wp 0.999 -> 0.003 on a
-            # 24 -> 22 point lead. A safety's free kick and a defensive score's own try
-            # row are the same case: on a 311-game sample the 23 such rows (12 of them
-            # safeties) went from mean |WPA| 0.72, 16 above 0.5, to 0.05 and none.
-            .when(
-                (pl.col("start.pos_team.id") != pl.col("end.pos_team.id")).and_(
-                    lead_team == pl.col("start.pos_team.id"),
-                ),
-            )
-            .then(pl.col(lwb))
-            .when(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
-            .then(1 - pl.col(lwb))
-            # ACC-0222: every other play hands over too, as the NFL does (nflfastR: wpa = lead wp - wp).
-            # The model's own end state read ESPN's end block, which on 9-13% of plays is not the next
-            # snap's start (spot, clock, a dead-ball row between), so per-game WPA summed to the result
-            # only on average. The next real play's board, restated for this play's team, makes it telescope.
-            .when(lead_has_board & lead_team.is_not_null() & team.is_not_null() & lead_same_stretch)
-            .then(pl.when(lead_team == team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
-            .otherwise(pl.col(wa))
-            .alias(wa),
-        )
-        .with_columns(
-            # B14: the most recent play of a game IN PROGRESS. Every possession-change
-            # branch above borrows the NEXT play's wp_before, and the last row of a
-            # live game has no next play yet, so wp_after -- and with it wpa and the
-            # home/away exports -- came out null and rendered as 0.0% on the site,
-            # on exactly the row people are looking at ("4th & 1, turnover on downs:
-            # WP after 0.0%, WPA 0.0%"). The game-ender branches do not apply; the
-            # game is not complete.
-            #
-            # The raw end-state prediction is NOT usable here as it stands. Its
-            # features are end-perspective except end.pos_score_diff, which is the
-            # START team's, so on a possession change the model scores an
-            # inconsistent row -- measured against the lead-derived value on six
-            # games across 2005-2026, raw and its complement both miss by 0.15-0.79.
-            # Restating the score differential as -end.pos_score_diff makes the row
-            # consistent, and the complement of THAT lands within 0.001-0.03 on
-            # ordinary turnovers (the residual misses are Timeouts and re-kick
-            # penalties, where the lead-derived value is the questionable side).
-            # Rows with no possession change keep the raw value, as .otherwise does.
-            pl.when(
-                pl.col(wa)
-                .is_null()
-                .and_(pl.col(lwb).is_null())
-                .and_(pl.col("status_type_completed") != True)
-                .and_(pl.col(f"_wa_flip{suffix}").is_not_null())
-                .and_(pl.lit(wp_after_raw).is_not_nan()),  # a shootout attempt left unknown stays unknown
-            )
-            .then(
-                pl.when(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
-                .then(1 - pl.col(f"_wa_flip{suffix}"))
-                .otherwise(pl.col(f"_wa_raw{suffix}")),
-            )
-            .otherwise(pl.col(wa))
-            .alias(wa),
-        )
-        .drop([f"_wa_raw{suffix}", f"_wa_flip{suffix}"])
-        .with_columns(
-            (1 - pl.col(wa)).alias(dwa),
-        )
-        .with_columns(
-            # B7: wp_after is stated in the START-possession team's perspective, so the
-            # home/away split must key off start.pos_team.id. It keyed off
-            # end.pos_team.id -- the same team on most plays, the OTHER team on every
-            # possession change -- so home_wp_after and away_wp_after came out
-            # complemented on exactly those rows.
-            #
-            # Measured against the identity that home WP at the end of a play equals
-            # home WP at the start of the next, over published 2023-24:
-            #
-            #   group                       n         end-map   start-map
-            #   possession unchanged        289,741    0.0061     0.0061   (same team)
-            #   changed + non-scoring        24,332    0.6797     0.0099
-            #   changed + scoring               654    0.6131     0.1475
-            #   changed + onside kick            11    0.6824     0.1271
-            #   end of half                   1,859    0.0929     0.0072
-            #
-            # 17,125 of the 24,332 possession-change non-scoring rows were off by more
-            # than 0.5. wpa never showed it: that is wp_after minus wp_before, and both
-            # sit in the same perspective, so the error cancels there and surfaces only
-            # in the home/away exports.
-            pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId"))
-            .then(pl.col(wa))
-            .otherwise(pl.col(dwa))
-            .alias(hwa),
-            pl.when(pl.col("start.pos_team.id") != pl.col("homeTeamId"))
-            .then(pl.col(wa))
-            .otherwise(pl.col(dwa))
-            .alias(awa),
-        )
-        .with_columns(
-            (pl.col(wa) - pl.col(wb)).alias(wpa),
-        )
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -4390,28 +3850,6 @@ _PUNT_OUTCOME_RE = r"(?i)return|fair catch|fair caught|downed|out-of-bounds|out 
 _PUNT_FIELD_OUTCOME_RE = r"(?i)fair catch|fair caught|downed|out-of-bounds|out of bounds|returned|returns for"
 
 
-def _punt_for_yards() -> pl.Expr:
-    """The punt's distance as the "punt for" clause states it, null when the clause states none.
-
-    The number is read only where it is followed by "yards"/"yds": "punt for 43 yards", "punt for -20 yds for a
-    SAFETY" (401032076). "punt for no gain" is 0 and "punt for a loss of 12 yards" is -12. Taking the first number
-    anywhere after "punt for" read 32 from "Team punt for no gain to the Alab 32" (282992633) and 1 from
-    "punt for a 1ST down" (a fake); 64 distinct corpus texts (70 plays) changed, every one a "no gain", a signed
-    distance or a clause with no distance.
-    """
-    text = pl.col("text")
-    return (
-        # Yahoo "punted for 53 yards. Isaiah Spencer returned punt for 4 yards", Fox and CBS "punts 49 yards to WIS 25"
-        pl.when(text.str.contains(r"(?i)\b(?:punted for|punts) -?\d+ yards?\b"))
-        .then(text.str.extract(r"(?i)\b(?:punted for|punts) (-?\d+) yards?\b", 1).cast(pl.Int32))
-        .when(text.str.contains(r"(?i)punt for no gain"))
-        .then(pl.lit(0, pl.Int32))
-        .when(text.str.contains(r"(?i)punt for a loss of \d+"))
-        .then(-1 * text.str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
-        .otherwise(text.str.extract(r"(?i)punt for (-?\d+) (?:yds?|yards?)\b", 1).cast(pl.Int32))
-    )
-
-
 def _restore_change_of_possession_spots(df: pl.DataFrame) -> pl.DataFrame:
     """Orient confirmed turnovers and returns toward the new offense's end zone.
 
@@ -4810,36 +4248,6 @@ def _unmirror_kick_landings(play_df: pl.DataFrame, next_start: pl.Expr | None = 
         *_set("yds_punted", new_punt, length),
         *_set("yds_punt_return", new_punt & two_sided, back),
     )
-
-
-#: The vendor template's fumble return, whose two spots state its length: "recovered by MOST #7 D.Wesolak at LU36
-#: #7 D.Wesolak return for loss of 64 yards to the LU06".
-_FUMBLE_RETURN_SPOTS_RE = (
-    r"recovered by ([A-Z&.]+) +#\S+ [^()#]*?at ([A-Z&.]+) ?(\d{2}) #\S+ [^()#]*?return (for loss of )?(\d+) yards? "
-    r"to the ([A-Z&.]+) ?(\d{2})"
-)
-
-
-def _fumble_return_by_spots() -> pl.Expr:
-    """The fumble return between two spots on one side of the field, when the stated length contradicts them.
-
-    Three of the 77 vendor fumble returns on one side in the 2025-26 release do: "recovered by MOST ... at LU36
-    ... return for loss of 64 yards to the LU06" (401757299) gained 30, "recovered by UTEP ... at NIU47 ... return
-    for loss of 3 yards to the NIU31" (401864550) gained 16, and 401858264's GT 22 to GT 22 is no gain. Null on
-    every other text. Moving toward the goal line of the side's own team is a loss for that team only, so the
-    recoverer must be named by an abbreviation; one that only extends the side's ("GSU" at "GS 09") names neither.
-    """
-    g = pl.col("text").str.extract_groups(_FUMBLE_RETURN_SPOTS_RE)
-    team, side = g.struct.field("1"), g.struct.field("2")
-    toward_goal = g.struct.field("3").cast(pl.Int32) - g.struct.field("7").cast(pl.Int32)
-    gain = (
-        pl.when(team == side)
-        .then(-toward_goal)
-        .when(~team.str.starts_with(side) & ~side.str.starts_with(team))
-        .then(toward_goal)
-    )
-    stated = g.struct.field("5").cast(pl.Int32) * pl.when(g.struct.field("4").is_null()).then(1).otherwise(-1)
-    return pl.when((side == g.struct.field("6")) & (gain != stated)).then(gain)
 
 
 def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataFrame:
@@ -9843,437 +9251,7 @@ class CFBPlayProcess(object):
         return play_df
 
     def __add_yardage_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
-        # A5 (0.36-live): some ESPN feeds (the 2024 Week 1 batch) report
-        # statYardage==0 on completions that actually gained yards (the text carries
-        # no "for N yards"). Rebuild the yardage from the yardline delta -- on RAW
-        # yardlines, since this runs before __process_epa clamps end-of-half to 99 --
-        # using ``start - (100 - end)`` when the play flipped possession (cross-team)
-        # and ``start - end`` otherwise. Gated on the ``completion`` flag (NOT a
-        # "complete to" text match -- that substring also matches "incomplete to" and
-        # would wrongly rebuild incompletions), and on non-penalty plays
-        # (penalty_detail null) so the penalty-residual chain below -- which only fires
-        # when penalty_detail is set -- is untouched. Completions are never
-        # interceptions, so A3's interception handling is also unaffected.
-        play_df = play_df.with_columns(
-            statYardage=pl.when(
-                (pl.col("completion") == True)
-                .and_(pl.col("statYardage") == 0)
-                .and_(pl.col("penalty_detail").is_null())
-                .and_(pl.col("start.team.id") != pl.col("end.team.id")),
-            )
-            .then((pl.col("start.yardsToEndzone") - (100 - pl.col("end.yardsToEndzone"))).cast(pl.Int64))
-            .when(
-                (pl.col("completion") == True)
-                .and_(pl.col("statYardage") == 0)
-                .and_(pl.col("penalty_detail").is_null()),
-            )
-            .then((pl.col("start.yardsToEndzone") - pl.col("end.yardsToEndzone")).cast(pl.Int64))
-            .otherwise(pl.col("statYardage")),
-        )
-        # The offense's gain ends at the turnover: every "for N yards" after an
-        # interception or a lost fumble is the defender's return, and reading past the
-        # clause booked it as receiving / rushing yards (O3). The guards still read the
-        # whole text, so the "intercepted" -> 0 branches below still fire.
-        # 2005-06 adds the fumble's own advance to the gain: "for 27 yards for no gain, fumbled at the Rice 10".
-        _gain_text = _espn_text.before_turnover("cleaned_text").str.replace(
-            r"(?i)(\bfor (?:a loss of )?\d+ yards?) for no gain", "${1}"
-        )
-        # An interception return ends at the returner's fumble: "returned for 20 yards, fumbled, ... for no gain"
-        _pick_text = pl.col("text").str.replace(r"(?i)\bfumble.*$", "")
-        # The receiver's own gain ends at a lateral after the catch: "complete to X ... for 12
-        # yards to the UTEP37 lateral to Y for 3 yards loss" read the lateral's "3 yards loss"
-        # as the catch's (401757309896: -3 for a 12-yard catch).
-        _catch_text = _gain_text.str.replace(_LATERAL_AFTER_CATCH_RE, "${1}")
-        # A run's stated loss is read up to the turnover first, and past it only when the text
-        # carries it nowhere else: 2023 files some fumbled runs twice ("run for 7 yds ... fumbled,
-        # ... rush middle for 7 yards loss ..."), the loss only in the second copy (43 rows).
-        _rush_loss_yards = pl.coalesce(
-            _gain_text.str.extract(_FOR_N_YARDS_LOSS_RE), pl.col("cleaned_text").str.extract(_FOR_N_YARDS_LOSS_RE)
-        ).cast(pl.Int32)
-        play_df = play_df.with_columns(
-            # Rush yardage reads cleaned_text (direction word stripped) so
-            # "rush middle for 5 yards" -> "rush for 5 yards" matches; raw `text`
-            # silently missed every direction-carrying rush on modern ESPN feeds.
-            # The run's own "no gain" only: in "run for a loss of 4 yards ... fumbled, recovered by Delaw Joe Walker,
-            # return for no gain" it is the recovery's (last branch below when the run states no yards at all).
-            yds_rushed=pl.when((pl.col("rush") == True).and_(_gain_text.str.contains("(?i)for no gain")))
-            .then(0)
-            # "a" is optional: 2005 writes "rush for loss of 1 yard to the Wyom32" (EX-1.2-a).
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains("(?i)run for (?:a )?loss of")))
-            .then(-1 * _gain_text.str.extract(r"(?i)run for (?:a )?loss of (\d+)").cast(pl.Int32))
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains("(?i)rush for (?:a )?loss of")))
-            .then(-1 * _gain_text.str.extract(r"(?i)rush for (?:a )?loss of (\d+)").cast(pl.Int32))
-            # ESPN "for N yds loss" (0.36-live port) -- ahead of "rush for", which reads it as a gain.
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(_FOR_N_YARDS_LOSS_RE)))
-            .then(-1 * _rush_loss_yards)
-            # The five guards below (run for / rush for / Yd Run / Yd Rush / Yard Rush) name the number
-            # their reader extracts, so a text the reader cannot parse falls through instead of stopping
-            # on a null (EX-1.2-a): "1 Yd Run (X Run for Two-Point Conversion)" is not a "run for N", and
-            # "Joseph Banyard rush ..." is not a "N Yard Rush". The "rushed" and kneel branches are not
-            # guarded that way, and the guards read cleaned_text while the readers stop at the turnover.
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)run for -?\d")))
-            .then(_gain_text.str.extract(r"(?i)run for (-?\d+)").cast(pl.Int32))
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)rush for -?\d")))
-            .then(_gain_text.str.extract(r"(?i)rush for (-?\d+)").cast(pl.Int32))
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)\d+ Yd Run")))
-            .then(_gain_text.str.extract(r"(?i)(\d+) Yd Run").cast(pl.Int32))
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)\d+ Yd Rush")))
-            .then(_gain_text.str.extract(r"(?i)(\d+) Yd Rush").cast(pl.Int32))
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)\d+ Yard Rush")))
-            .then(_gain_text.str.extract(r"(?i)(\d+) Yard Rush").cast(pl.Int32))
-            # ESPN "N yds gain" phrasing (0.36-live port)
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)\d+ y\w*ds gain")))
-            .then(_gain_text.str.extract(r"(?i)(\d+) y\w*ds gain").cast(pl.Int32))
-            .when(
-                (pl.col("rush") == True)
-                .and_(pl.col("cleaned_text").str.contains("(?i)rushed"))
-                .and_(pl.col("cleaned_text").str.contains("(?i)touchdown") == False),
-            )
-            # "yards?": 2004-05 writes "rushed up the middle for 1 yard." (EX-1.2-a)
-            .then(_gain_text.str.extract(r"(?i)for (-?\d+) yards?\b").cast(pl.Int32))
-            .when(
-                (pl.col("rush") == True)
-                .and_(pl.col("cleaned_text").str.contains("(?i)rushed"))
-                .and_(pl.col("cleaned_text").str.contains("(?i)touchdown") == True),
-            )
-            .then(
-                pl.coalesce(
-                    _gain_text.str.extract(r"(?i)for a (\d+) yard"), _gain_text.str.extract(_VENDOR_RUN_RE)
-                ).cast(pl.Int32)
-            )
-            .when((pl.col("rush") == True).and_(_gain_text.str.contains(_VENDOR_RUN_RE)))
-            .then(_gain_text.str.extract(_VENDOR_RUN_RE).cast(pl.Int32))
-            # Kneels: "Kneel down by TEAM at WVU48 (team loss of 2)", "... for loss of 2 yards",
-            # or "D. Brown takes a knee" with no number. The text wins -- 2024 vendor kneels
-            # often carry statYardage 0 beside "(team loss of 2)" -- then ESPN's statYardage.
-            .when((pl.col("rush") == True).and_(pl.col("kneel_down") == True).and_(pl.col("penalty_detail").is_null()))
-            .then(
-                pl.coalesce(
-                    -1 * pl.col("cleaned_text").str.extract(r"(?i)loss of (\d+)").cast(pl.Int32),
-                    pl.col("statYardage").cast(pl.Int32),
-                )
-            )
-            # Any other rush no reader matched: a vendor rush that states no yardage ("Wolff,Hayden
-            # rush left (Murdock,Red)."), a jersey-numbered one, or the 2004-13 directional form
-            # ("rush up the middle for 21 yards", the direction words between "rush" and "for").
-            # statYardage equals the text-parsed yards on 99.98% of plain rushes (2008, 2011,
-            # 2016, 2024, 2025), so it stands in. Not on fumbles or flags, where it can carry the
-            # return or the enforcement (a foul named without "penalty" sets only penalty_detail).
-            .when(
-                (pl.col("rush") == True)
-                .and_(pl.col("fumble_vec").fill_null(False) == False)
-                .and_(pl.col("penalty_flag").fill_null(False) == False)
-                .and_(pl.col("penalty_detail").is_null())
-            )
-            .then(pl.col("statYardage").cast(pl.Int32))
-            # A fumbled or flagged rush whose verb and yardage are split by direction words ("rush
-            # over left tackle for 3 yards, ... SMU penalty 15 yard personal foul", "rush over right
-            # guard for 11 yards, fumbled, ... recovered by Cal"): the text states the carry, read
-            # up to the turnover. After the statYardage stand-in, so only these rows move.
-            .when(
-                (pl.col("rush") == True).and_(
-                    _gain_text.str.contains(r"(?i)\b(?:rush|run)\b[^,]*? for (?:a )?loss of \d")
-                )
-            )
-            .then(-1 * _gain_text.str.extract(r"(?i)\b(?:rush|run)\b[^,]*? for (?:a )?loss of (\d+)").cast(pl.Int32))
-            .when(
-                (pl.col("rush") == True).and_(_gain_text.str.contains(r"(?i)\b(?:rush|run)\b[^,]*? for -?\d+ yards?\b"))
-            )
-            .then(_gain_text.str.extract(r"(?i)\b(?:rush|run)\b[^,]*? for (-?\d+) yards?\b").cast(pl.Int32))
-            .when((pl.col("rush") == True).and_(pl.col("cleaned_text").str.contains("(?i)for no gain")))
-            .then(0)
-            .otherwise(None),
-            # Receiving yardage reads cleaned_text so the "complete to" guard fires
-            # on modern "complete short middle to ..." phrasing (raw `text` left it
-            # null on every completion, zeroing the receiving box-score yards).
-            yds_receiving=pl.when(
-                (pl.col("pass") == True)
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                .and_(_catch_text.str.contains(r"(?i)for no gain")),
-            )
-            .then(0)
-            .when(
-                (pl.col("pass") == True)
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                # "for loss of 6 yds" (no "a") is a loss too, as on the rush side
-                .and_(_catch_text.str.contains(r"(?i)for (?:a )?loss of")),
-            )
-            .then(-1 * _catch_text.str.extract(r"(?i)for (?:a )?loss of (\d+)").cast(pl.Int32))
-            .when(
-                (pl.col("pass") == True)
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                # up to the turnover only: a review's "(Original Play: ... pass complete ... for 3
-                # yards loss)" after a sack's fumble is not this play's catch (401856783)
-                .and_(_catch_text.str.contains(_FOR_N_YARDS_LOSS_RE)),
-            )
-            .then(-1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
-            .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)complete to")))
-            .then(_catch_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
-            .when((pl.col("pass") == True).and_(_catch_text.str.contains(_VENDOR_CATCH_RE)))
-            .then(
-                pl.coalesce(
-                    -1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32),
-                    _catch_text.str.extract(_VENDOR_CATCH_RE).cast(pl.Int32),
-                )
-            )
-            .when(
-                (pl.col("pass") == True).and_(
-                    pl.col("cleaned_text").str.contains(
-                        r"(?i)incomplete|(?i) sacked|(?i)intercepted|(?i)pass defensed",
-                    ),
-                ),
-            )
-            .then(0)
-            .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)incompletion")))
-            .then(0)
-            .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)Yd pass")))
-            .then(_gain_text.str.extract(r"(?i)(\d+) Yd pass").cast(pl.Int32))
-            .otherwise(None),
-            yds_int_return=pl.when(
-                (pl.col("pass") == True)
-                .and_(pl.col("int_td") == True)
-                .and_(pl.col("text").str.contains(r"(?i)Yd Interception Return")),
-            )
-            .then(pl.col("text").str.extract(r"(?i)(.+)Yd Interception Return").str.extract(r"(\d+)").cast(pl.Int32))
-            .when(
-                (pl.col("pass") == True).and_(pl.col("int") == True).and_(_pick_text.str.contains(r"(?i)for no gain")),
-            )
-            .then(0)
-            .when(
-                (pl.col("pass") == True)
-                .and_(pl.col("int") == True)
-                .and_(_pick_text.str.contains(r"(?i)for a loss of")),
-            )
-            .then(-1 * _pick_text.str.extract(r"(?i)for a loss of (\d+)").cast(pl.Int32))
-            .when(
-                (pl.col("pass") == True).and_(pl.col("int") == True).and_(pl.col("text").str.contains(r"(?i)for a TD")),
-            )
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return\s+for (.+)"), before_fumble=True))
-            .when(
-                (pl.col("pass") == True)
-                .and_(pl.col("int") == True)
-                .and_(pl.col("text").str.contains(_RETURN_N_YARDS_RE))
-            )
-            .then(_signed_yards(pl.col("text").str.extract(_RETURN_N_YARDS_RE, 1)))
-            .when((pl.col("pass") == True).and_(pl.col("int") == True))
-            .then(
-                _signed_yards(
-                    pl.col("text").str.replace("for a 1st", "").str.extract(r"(?i)for (.+)"), before_fumble=True
-                ),
-            )
-            .otherwise(None),
-            yds_kickoff=pl.when(pl.col("kickoff_play") == True)
-            # "S. Turner kick for 65 yds,J. Price return for 100 yds for a TD" -- the 2025 short
-            # form drops the "off", and every such row came out null
-            .then(pl.col("text").str.extract(r"(?i)kick(?:off)? for (.+)").str.extract(r"(\d+)").cast(pl.Int32))
-            .otherwise(None),
-            yds_kickoff_return=pl.when((pl.col("kickoff_play") == True).and_(pl.col("kickoff_tb") == True))
-            .then(100 - cfb_touchback_yardline_expr(pl.col("season")))
-            .when(
-                (pl.col("kickoff_play") == True)
-                .and_(pl.col("fumble_vec") == False)
-                .and_(pl.col("text").str.contains(r"(?i)for no gain").or_(_is_fair_catch())),
-            )
-            .then(0)
-            .when(
-                (pl.col("kickoff_play") == True)
-                .and_(pl.col("fumble_vec") == False)
-                .and_(pl.col("text").str.contains(r"(?i)out-of-bounds|out of bounds"))
-                .and_(pl.col("text").str.contains(_RETURNER_STEPPED_OUT_RE) == False),
-            )
-            .then(cfb_kickoff_out_of_bounds_spot_expr(pl.col("season")))
-            .when((pl.col("kickoff_downed") == True).or_(pl.col("kickoff_fair_catch") == True))
-            .then(0)
-            .when((pl.col("kickoff_play") == True).and_(pl.col("text").str.contains(r"(?i)returned by")))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)returned by (.+)"), before_fumble=True))
-            .when((pl.col("kickoff_play") == True).and_(pl.col("text").str.contains(r"(?i)return\s+for")))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return\s+for (.+)"), before_fumble=True))
-            .when((pl.col("kickoff_play") == True).and_(pl.col("text").str.contains(_RETURN_N_YARDS_RE)))
-            .then(_signed_yards(pl.col("text").str.extract(_RETURN_N_YARDS_RE, 1)))
-            .otherwise(None),
-            # A tipped punt keeps the yards its text states ("punt 30 yards to the TROY44 blocked by ..."), as in 42 of
-            # the 58 such games' ESPN box scores. A blocked punt with no yardage is zero.
-            yds_punted=pl.when((pl.col("punt") == True).and_(pl.col("punt_blocked") == True))
-            .then(
-                pl.coalesce(
-                    _punt_for_yards(),
-                    pl.col("text").str.extract(r"(?i)\bpunt (-?\d+) (?:yds?|yards?)\b", 1).cast(pl.Int32),
-                    pl.lit(0),
-                )
-            )
-            .when(pl.col("punt") == True)
-            .then(_punt_for_yards())
-            .otherwise(None),
-            yds_punt_return=pl.when((pl.col("punt") == True).and_(pl.col("punt_tb") == True))
-            .then(20)
-            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)fair catch|fair caught")))
-            .then(0)
-            .when(
-                (pl.col("punt") == True).and_(
-                    (pl.col("punt_downed") == True)
-                    .or_(pl.col("punt_oob") == True)
-                    .or_(pl.col("punt_fair_catch") == True),
-                ),
-            )
-            .then(0)
-            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)no return|no gain")))
-            .then(0)
-            # Losses first: the generic branches grab the first unsigned int,
-            # so "returns for a loss of 9 yards" stored +9 (2,482 rows measured).
-            # Read inside the return clause: in "punt for a loss of 8 yards, returned by Ryne Robinson
-            # for a loss of 56 yards" the first loss is the punt's (262522509). 40 characters hold the name: 20
-            # left 116 losses null ("returned by Jerome Touchstone for a loss of 3 yards", 252532305).
-            .when(
-                (pl.col("punt") == True).and_(
-                    pl.col("text").str.contains(r"(?i)return(?:s|ed)?[^,]{0,40}? for a loss of \d+")
-                )
-            )
-            .then(
-                -1 * pl.col("text").str.extract(r"(?i)return(?:s|ed)?[^,]{0,40}? for a loss of (\d+)", 1).cast(pl.Int32)
-            )
-            # Dominant 2005-2013 shape, previously never matched: 18,746 real
-            # returns carried NULL yardage ("...punt for 39 yards, returned by
-            # Haruki Nakamura for 1 yard to the Cincy 16.").
-            .when(
-                (pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)returned by .{2,40}? for -?\d+ yard"))
-            )
-            .then(pl.col("text").str.extract(r"(?i)returned by .{2,40}? for (-?\d+) yard", 1).cast(pl.Int32))
-            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)returned -?\d+ yards")))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)returned (.+)"), before_fumble=True))
-            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(_RETURN_N_YARDS_RE)))
-            .then(_signed_yards(pl.col("text").str.extract(_RETURN_N_YARDS_RE, 1)))
-            .when((pl.col("punt") == True).and_(pl.col("punt_blocked") == False))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)returns for (.+)"), before_fumble=True))
-            .when((pl.col("punt") == True).and_(pl.col("punt_blocked") == True))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return\s+for (.+)"), before_fumble=True))
-            .otherwise(None),
-            # "return for 3 yds" (2014+) and "returned for a 33 yard touchdown" (2004-06), read after
-            # the fumble: an interception or punt return before it is not the fumble's return
-            # ("pass intercepted by X, returned for 19 yards, fumbled by X ..." returned nothing)
-            yds_fumble_return=pl.when((pl.col("fumble_vec") == True).and_(pl.col("kickoff_play") == False))
-            .then(
-                pl.when(_fumble_return_by_spots().is_not_null())
-                .then(_fumble_return_by_spots())
-                .when(pl.col("text").str.contains("(?i)fumbl"))
-                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
-                .otherwise(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
-            )
-            .otherwise(None),
-            # The first number after "sacked" is the YARDLINE in 2004-2007 text --
-            # "sacked by Pierre Bell at the ECaro 48 for a loss of 8 yards" -- so the
-            # positional grab stored -48 for an 8-yard sack. 2,227 of 2,283 sacks in
-            # 2005 disagreed with their own "loss of N" clause, 1,393 of them by more
-            # than 25 yards. The stated loss is authoritative wherever it appears
-            # (98%+ of sack rows in every era); the positional grab is the fallback.
-            # Two stated forms carry the loss: "for a loss of N yards" (2004-2013) and
-            # "sacked by X for N yds" (2014+; 2025's vendor feed writes "for -6 yds"). A sack row with neither -- "sacked by
-            # Wendell Chavis, fumbled at the SMU 30, recovered by ..." -- states no
-            # loss at all, and the old positional grab returned the yardline (-30) for
-            # it. Null is the honest value there; a number that is really a yardline
-            # is the defect class this branch exists to remove.
-            yds_sacked=pl.when(pl.col("sack") == True)
-            .then(
-                pl.coalesce(
-                    -1 * pl.col("text").str.extract(r"(?i)loss of (\d+)", 1).cast(pl.Int32, strict=False),
-                    -1
-                    * pl.col("text").str.extract(r"(?i)sacked\b[^,]*?\bfor -?(\d+) y", 1).cast(pl.Int32, strict=False),
-                    pl.when(pl.col("text").str.contains(r"(?i)sacked\b[^,.]*?\bfor no gain")).then(pl.lit(0, pl.Int32)),
-                )
-            )
-            .otherwise(None),
-        ).with_columns(
-            # a declined / offsetting foul moves no yards unless the text then enforces another
-            # ("PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to TTU37"). The old
-            # test read penalty_detail labels ("Penalty Declined") it is never given: a named foul keeps its name.
-            yds_penalty=pl.when(
-                ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)) & ~_penalty_enforced()
-            )
-            .then(0)
-            .when(pl.col("yds_penalty").is_not_null())
-            .then(pl.col("yds_penalty"))
-            .when(
-                (pl.col("penalty_detail").is_not_null())
-                .and_(pl.col("yds_penalty").is_null())
-                .and_(pl.col("rush") == True),
-            )
-            .then(pl.col("statYardage") - pl.col("yds_rushed"))
-            .when(
-                (pl.col("penalty_detail").is_not_null())
-                .and_(pl.col("yds_penalty").is_null())
-                .and_(pl.col("int") == True),
-            )
-            .then(pl.col("statYardage") - pl.col("yds_int_return"))
-            .when(
-                (pl.col("penalty_detail").is_not_null())
-                .and_(pl.col("yds_penalty").is_null())
-                .and_(pl.col("pass") == True)
-                .and_(pl.col("sack") == False)
-                .and_(pl.col("type.text") != "Pass Incompletion"),
-            )
-            .then(pl.col("statYardage") - pl.col("yds_receiving"))
-            .when(
-                (pl.col("penalty_detail").is_not_null())
-                .and_(pl.col("yds_penalty").is_null())
-                .and_(pl.col("pass") == True)
-                .and_(pl.col("sack") == False)
-                .and_(pl.col("type.text") == "Pass Incompletion"),
-            )
-            .then(pl.col("statYardage"))
-            .when(
-                (pl.col("penalty_detail").is_not_null())
-                .and_(pl.col("yds_penalty").is_null())
-                .and_(pl.col("pass") == True)
-                .and_(pl.col("sack") == True),
-            )
-            .then(pl.col("statYardage") - pl.col("yds_sacked"))
-            .when(pl.col("type.text") == "Penalty")
-            .then(pl.col("statYardage"))
-            .otherwise(None),
-        )
-        # A completion whose text states no gain the readers above know -- 2025's "X pass to Y
-        # for 4 yds" (no "complete"), 2024's "pass complete to Y for a 1ST down" (no yardage at
-        # all) -- takes ESPN's statYardage: it equals the stated gain on all 79 such 2025 rows and
-        # the field-position change on all 874 such 2024 rows. The completion flag keeps
-        # incompletions and sacks out; a play with a penalty or a fumble is left alone, since its
-        # statYardage can carry the enforcement or the return.
-        play_df = play_df.with_columns(
-            yds_receiving=pl.coalesce(
-                pl.col("yds_receiving"),
-                pl.when(
-                    (pl.col("pass") == True)  # noqa: E712
-                    & (pl.col("completion") == True)  # noqa: E712
-                    & pl.col("penalty_detail").is_null()
-                    & (pl.col("fumble_vec").fill_null(False) == False)  # noqa: E712
-                ).then(pl.col("statYardage").cast(pl.Int32)),
-            )
-        )
-        # The 2025 vendor template writes special teams in the NFL-like jersey style
-        # -- "#43 M.Chiumento punt 43 yards to the OSU36 #0 B.Inniss return 16 yards
-        # to the TEX48 (#81 N.Townsend), out of bounds", "#49 M.Diomede kickoff 65
-        # yards to the TEX00, Touchback", "#96 C.Hawkins field goal attempt from 26
-        # yards GOOD" -- which none of the "for N yards" / "returned by" branches
-        # above read (every kick, punt, field-goal and return yardage came out null
-        # on those games). The older phrasings keep their values; the jersey clauses
-        # only fill what is still null, except a jersey return clause, which wins
-        # over the flag-derived 0 (its ", out of bounds" tail is the returner's).
-        _jersey_return = _espn_text.jersey_return_yards()
-        play_df = play_df.with_columns(
-            yds_kickoff=pl.when(pl.col("kickoff_play") == True)
-            .then(pl.coalesce(pl.col("yds_kickoff"), _espn_text.jersey_kickoff_yards()))
-            .otherwise(pl.col("yds_kickoff")),
-            yds_punted=pl.when((pl.col("punt") == True).and_(pl.col("punt_blocked") == False))
-            .then(pl.coalesce(pl.col("yds_punted"), _espn_text.jersey_punt_yards()))
-            .otherwise(pl.col("yds_punted")),
-            yds_fg=pl.coalesce(pl.col("yds_fg"), _espn_text.jersey_fg_yards()),
-            yds_punt_return=pl.when((pl.col("punt") == True).and_(_jersey_return.is_not_null()))
-            .then(_jersey_return)
-            .otherwise(pl.col("yds_punt_return")),
-            yds_kickoff_return=pl.when(
-                (pl.col("kickoff_play") == True).and_(pl.col("kickoff_tb") == False).and_(_jersey_return.is_not_null()),
-            )
-            .then(_jersey_return)
-            .otherwise(pl.col("yds_kickoff_return")),
-        )
+        play_df = _add_yardage(play_df, _penalty_enforced())
         return _unmirror_kick_landings(_derive_special_teams_from_field_position(play_df))
 
     def __add_air_yards_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:

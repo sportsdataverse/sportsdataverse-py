@@ -182,6 +182,10 @@ compared paired); the owner chose "as is" over a signed paired difference. Both 
 | `nhl_player_impact_constants.LEAGUE_CONSTANTS["nhl"].league_xg_rate_pp` / `league_xg_rate_pk` (4.99) | `tools/fit_nhl_special_teams_rates.py` | tracked; reads the `nhl_pbp_full` / `nhl_shifts` release assets (network, about 50 minutes a season), scores them with the published `nhl_xg_models` boosters and pools every special-teams stint's power-play xG per 60. No offline re-derivation test. Refit 2026-11-17 after `build_stints` stopped dropping eventless intervals and stopped carrying a strength across an unexplained skater-count change (was 5.91). Refit after every xG retrain, since the rate is on the boosters' scale. The PWHL values (5.4) are **seeded** |
 | `nhl_player_impact_constants.LEAGUE_CONSTANTS["nhl"].replacement_ev_off` / `replacement_ev_def` / `league_xg_rate_ev` (2.26 / 2.91 / 2.55) | `tools/fit_nhl_replacement_level.py` | tracked; reads the `nhl_pbp_full` / `nhl_shifts` release assets (network, about 2.5 hours a season), scores them with the published `nhl_xg_models` boosters, fits the 5v5 RAPM the WAR uses and takes the TOI-weighted RAPM of the skaters below the league-wide top 18 x n_teams by 5v5 TOI as the replacement level (a league-wide cut, since skaters change teams and the shift chart has no positions) (`tests/tools/test_fit_nhl_replacement_level.py` checks the pooling and the pool offline; no offline re-derivation of the values). Refit after every xG retrain. The PWHL values (1.6 / 2.2 / 2.1) are **seeded** |
 | `nhl_prediction_constants.LEAGUE_CONSTANTS["nhl"].hfa` / `margin_sd` / `total_scale` / `avg_xgf` (0.0298 / 0.5109 / 2.3189 / 2.00) | `tools/models/nhl_prediction/fit_pregame.py` | tracked; reads the `nhl_pbp_full` / `nhl_schedules` release assets (network, about a minute with a warm cache) and walks the 2022-23 season with as-of-date ratings: `hfa` and `margin_sd` are fitted jointly by Brier, `total_scale` is the OLS slope of the realized total, and `avg_xgf` is the mean of the 2022-23 .. 2025-26 even-strength xG-for per team-game. No offline re-derivation test. Re-run 2026-11-18 on the 2026-11-14 republish: `hfa` / `margin_sd` / `total_scale` reproduce to 4 dp and `avg_xgf` to the shipped 2 dp (the seasons average 1.999). Refit after every xG retrain. `avg_total_goals` (6.05) is a **seeded** published reference, though the script prints the realized mean |
+| `nhl_shot_value.SCORE_VENUE_WEIGHTS` (5v5 shot weights by home lead, -3 to 3) | `tools/fit_nhl_shot_value.py weights` | tracked; reads the `nhl_pbp_full` release assets of 2021-22 to 2025-26 (network), and weights each side by half over its share of the attempts, unblocked shots or expected goals at that lead. No offline re-derivation test. PWHL shots use the same weights: their shares differ by no more than two standard errors at any lead except a tie |
+| `nhl_shot_value.TALENT_PRIORS` (`F` 62.0, 0.965; `D` 109.0, 1.010) | `tools/fit_nhl_shot_value.py talent` | tracked; reads the `nhl_pbp_full` release assets of 2010-11 to 2025-26 and rosters (network), fits a Gamma-Poisson prior per position on 2010-11 to 2024-25 and scores it on 2025-26. Refit when the released expected goals change |
+| `nhl_shot_value.REBOUND_XG` (0.116) | `tools/fit_nhl_shot_value.py rebounds` | tracked; the mean expected goals of a rebound shot over 2023-24 to 2025-26, scored with the second-generation models. Refit with them |
+| `pwhl_player_impact.PWHL_TALENT_PRIORS` (`F` 32.7, 0.941; `D` 28.5, 0.846) | `tools/fit_nhl_shot_value.py pwhl-talent` | tracked; reads the `pwhl_pbp` and roster release assets of 2023-24 to 2026-27 to date (network); fitted on every season, so in-sample |
 | `mbb_prediction_constants.LEAGUE_CONSTANTS["mens" / "womens"].hfa` / `margin_sd` / `em_scale` / `avg_tempo` / `bubble_adj_em` (the college pregame model) | `tools/models/mbb_prediction/fit_pregame.py` | tracked since 2026-11-26 (it was the gitignored `dev/mbb_prediction/fit_pregame.py`); offline, reads the committed `tests/fixtures/{m,w}bb_prediction` 2024 fixtures and walks the 2024 season date by date, iterated to a fixed point in `hfa`; `avg_tempo` is that season's mean possessions per 40 minutes. On today's engine it gives the women's values to 2e-4; the men's to 4 dp with `--keep-zero-turnover-games` (the engine's zero-turnover game drop came after the fit). `--score` / `--compare` score two variants paired on later seasons. A refit at the college free-throw weight 0.475 passed its pre-registered 2025-2026 pregame gate; the engine stays at 0.44 by the owner's decision, since the player WAR constants and the recruiting and transfer models fit on it would all need refitting for a negligible gain (`mbb_team_ratings.raw_game_efficiency` comment). `tests/tools/test_fit_pregame.py` checks its clustered SE; no offline re-derivation test of the constants |
 | `mbb_prediction_constants.PREGAME_PROB_CALIBRATION` (`womens` 1.1603, `mens` 1.0: the `rated_priors` probability temperature, default prior blend only) | `tools/models/mbb_prediction/fit_pregame_calibration.py` | tracked; pre-registered 2026-12-02. `build` reads the schedule / team-box releases (network) and runs `mbb_pregame_projections` per season; `fit` minimizes pooled TRAIN log loss on 2015-2020 and 2022-2025; `score` is the one 2026 held-out pass, refused a second time. The run records are committed next to the script (`pregame_calibration_frozen.json`, `pregame_calibration_holdout.json`). Women adopted, all four rules passed; men failed R1 and stay 1.0. `tests/mbb/test_mbb_pregame_projection.py` pins the constants to the frozen record and the women's value on the real 2025 season |
 | `cfb_hierarchical.HIER_MARGIN_SD` (16.15); a priori: `PRIOR_HFA_LOC` / `PRIOR_HFA_SCALE` (2.5 / 3.0) and the EM starts | cfbfastR-cfb-data `python/cfb_model_build/cfb_higher_models/hierarchical.py` (`gate_metrics`, run by `python -m cfb_model_build.cfb_higher_models hierarchical`) | tracked in that repo; `HIER_MARGIN_SD` is the sd of `margin - pred_margin` over the 2015-2025 walk-forward (6,201 games, 2026-11-26) that the stage 34 gate scores its win probabilities with. The priors and starts are copied from the same module, not fitted. The served strengths are refit at call time (no artifact); refit `HIER_MARGIN_SD` with each season-end stage 34 rescore |
@@ -207,12 +211,28 @@ The scripts use released inputs plus the 2025 and 2026 captures. Draft, transfer
 and recruiting depend on the shipped scoring recipes. Their historical diagnostics
 are conditional on those fits, so they do not establish an independent holdout.
 
-On the captured player seasons and ratings, archetype centers and recruiting
-and transfer coefficients agreed within 6e-12 for both leagues. Replaying box
-BPM with current game boxes moved coefficients by up to 0.057. The men's draft
-fit differed by up to 0.060, with different archetype shares under the runtime
-minute floor. The women's draft fit differed by under 6e-7. Retain the shipped
-artifacts and recover the original inputs before claiming exact reproduction.
+Run `python -m pytest -q -s tests/contracts/test_frozen_college_fits.py` to
+replay both 2025 and 2026 cohorts against the July 7 fits. The frozen player
+seasons, team ratings, rosters, recruits and draft outcomes come from
+`e44f3e42bca`. The four game-box captures retain only the trainer's ten
+`_GAME_COLS`, in order, from `{league}/player_box/parquet/player_box_{year}.parquet`.
+
+| League | Producer snapshot | 2025 rows | 2026 rows | Matched team games | Draft entrants / picks |
+|---|---|---:|---:|---:|---:|
+| Men | [hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data/tree/3c6b6dd508e96d360e76c14a6a09b266b0778a8e/mbb/player_box/parquet) | 207,623 | 196,876 | 22,996 | 7,356 / 98 |
+| Women | [wehoop-wbb-data](https://github.com/sportsdataverse/wehoop-wbb-data/tree/142a9afdc533d033508aa37d809f769bcac628bb/wbb/player_box/parquet) | 164,618 | 168,228 | 21,736 | 7,241 / 65 |
+
+Current boxes shifted BPM coefficients by up to 0.057. The dated boxes
+reproduce game-level predictions to within 1e-8. The men's draft artifact
+used center assignments for its 150-minute training universe. Scoring only
+today's 300-minute role table lost 1,177 assignments. The historical replay
+isolates this difference and leaves public eligibility intact. The women's
+draft design uses position and team strength. Each draft trainer holds out
+one year at a time, then fits both years. On the final design, log picks
+agree to within 1e-8 and numerical logistic optimization reproduces
+probabilities to within 1e-5. No independent performance claim follows from
+these reconstruction checks. Archetype centers, recruiting and transfer
+coefficients previously agreed within 6e-12 for both leagues.
 
 ## Known gaps
 

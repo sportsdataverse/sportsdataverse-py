@@ -86,6 +86,29 @@ shell); no other public source surfaced verifiable real Stuff+ numbers in plain 
 session. Rather than fabricate a "published leaderboard sample" (which would violate the repo's
 "validate against real captures, never synthetic" rule under a misleading label), **this fixture
 and the corresponding third oracle leg (Task 2.4 §b, Spearman vs published rank) are deferred**.
-The Stuff+ gate ships on the two fully-real legs: (a) internal calibration (mean = 100) and
-(b) Spearman vs the real `savant_pitch_arsenal_stats_2024.parquet` run-value column. Revisit if a
-scriptable, non-JS public Stuff+ source becomes available.
+The old negated-rate tests check compatibility. The signed pitcher gate is
+`python -m tools.models.mlb_pitching.pitcher_reference`. It exits 1 for the
+current incumbents. Both miss their unchanged signed floors on the 42 joined
+2024 fixture arsenals. Separate checks establish the sign with a real walk,
+strikeout and homer and compare published relief against batting value.
+
+The 2025 and 2026 Savant arsenal tables were retrieved on December 24, 2026
+from `https://baseballsavant.mlb.com/leaderboard/pitch-arsenal-stats?year=YEAR&csv=true`.
+Keep player_id (renamed pitcher), pitch_type, pitches and run_value_per_100.
+The 507 and 522 reference rows respectively join 495 and 514 eligible
+regular-season arsenals. The two `incumbent_arsenals_YEAR.parquet` projections
+record counts, mean batting value per 100 pitches and the means of the two
+public pitch-level scores for groups with at least ten pitches. Recompute
+them with `--downloads DIRECTORY` pointing at the digest-pinned Statcast files
+from `tools/models/mlb_pitching/partition.json`. The reference CSV and season
+releases are separate captures. Their coverage and exact rates can differ.
+
+| Season | Batting value vs Savant | Stuff+ vs Savant | Command+ vs Savant |
+|---|---:|---:|---:|
+| 2024 fixture | −0.9993 | −0.2211 | −0.0602 |
+| 2025 | −0.9858 | 0.0267 | 0.0722 |
+| 2026 | −0.9837 | 0.0344 | 0.1707 |
+
+The held-out seasons clear the 0.04 Command+ floor and miss the 0.20 Stuff+
+floor. Recalibration cannot change these ranks. Leave the weights in place
+while both signed rank failures and calibration are reviewed.

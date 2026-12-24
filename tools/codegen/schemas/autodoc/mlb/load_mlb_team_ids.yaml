@@ -1,0 +1,30 @@
+schema: load_mlb_team_ids
+kind: dataframe
+columns:
+- name: year_id
+  type: integer
+  description: ''
+- name: lg_id
+  type: character
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: franch_id
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: team_id_br
+  type: character
+  description: ''
+- name: team_id_retro
+  type: character
+  description: ''
+- name: mlb_team_id
+  type: integer
+  description: ''
+- name: espn_team_id
+  type: integer
+  description: ''

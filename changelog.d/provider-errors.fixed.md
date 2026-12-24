@@ -1,0 +1,1 @@
+- **Downloads:** Propagate unexpected adapter errors without retrying the request. (#1917)

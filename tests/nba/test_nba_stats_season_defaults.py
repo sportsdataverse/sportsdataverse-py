@@ -157,6 +157,24 @@ def test_wrappers_send_the_latest_season_with_rows(monkeypatch, day, nba, gleagu
     assert _sent(wnba_stats.wnba_stats_leaguedashteamstats)["Season"] == wnba
 
 
+@pytest.mark.parametrize(
+    "day,nba,wnba",
+    [
+        (date(2026, 7, 31), "2025-26", "2026"),
+        (date(2026, 8, 1), "2026-27", "2026"),
+        (date(2026, 10, 22), "2026-27", "2026"),  # opening week: the finished season has no games left
+        (date(2027, 1, 1), "2026-27", "2027"),
+        (date(2027, 4, 1), "2026-27", "2027"),
+    ],
+    ids=str,
+)
+def test_next_games_ask_for_the_season_still_to_be_played(monkeypatch, day, nba, wnba):
+    monkeypatch.setattr(rt, "date", _on(day))
+    assert _sent(nba_stats.nba_stats_playernextngames)["Season"] == nba
+    assert _sent(nba_stats.nba_stats_playernextngames, league_id="20")["Season"] == nba
+    assert _sent(wnba_stats.wnba_stats_playernextngames)["Season"] == wnba
+
+
 # One wrapper per SeasonType argument name; every one sends the wire key ``SeasonType``.
 _SEASON_TYPE_ARGS = [
     (nba_stats.nba_stats_leaguedashplayerstats, "season_type_all_star"),

@@ -1,4 +1,8 @@
 import importlib
+from pathlib import Path
+
+import pytest
+import yaml
 
 
 def test_nba_stats_module_imports_and_has_workhorse():
@@ -34,7 +38,9 @@ def test_nba_stats_module_imports_and_has_workhorse():
     assert hasattr(mod, "nba_stats_dunkscoreleaders")
     # the NBA Cup standings joined at 135 (2026-12-22)
     assert hasattr(mod, "nba_stats_iststandings")
-    assert len(mod.__all__) == 135  # live or capture-confirmed-live stats endpoints
+    # a player's remaining schedule joined at 136 (2026-12-24): the sweep's sample was an off-season call with no rows
+    assert hasattr(mod, "nba_stats_playernextngames")
+    assert len(mod.__all__) == 136  # live or capture-confirmed-live stats endpoints
 
 
 def test_wnba_stats_module_imports():
@@ -50,3 +56,33 @@ def test_wnba_stats_module_imports():
     assert hasattr(mod, "wnba_stats_gravityleaders")
     assert not hasattr(mod, "wnba_stats_handlescore")
     assert len(mod.__all__) == 113  # live or capture-confirmed-live stats endpoints
+
+
+def _endpoints(stem: str) -> dict:
+    path = Path(__file__).resolve().parents[2] / "tools" / "codegen" / "endpoints" / f"{stem}.yaml"
+    return {e["path"].split("/")[-1]: e for e in yaml.safe_load(path.read_text(encoding="utf-8"))["endpoints"]}
+
+
+def _query_keys(endpoint: dict) -> set[str]:
+    return {p.get("query_key", p["name"]) for p in endpoint["extra_params"]}
+
+
+@pytest.mark.parametrize("stem", ["nba_stats", "wnba_stats", "nbagl_stats"])
+def test_game_logs_send_the_opponent_key_the_server_reads(stem):
+    # Probed 2026-12-24 on the NBA: OppTeamID returned every row (922 player games, 904 team games), OpponentTeamID
+    # 38 and 30. The WNBA and G League do the same: 6,587 player games against 441, and 10,550 against 329.
+    for slug in ("playergamelogs", "teamgamelogs"):
+        keys = _query_keys(_endpoints(stem)[slug])
+        assert "OpponentTeamID" in keys
+        assert "OppTeamID" not in keys
+
+
+def test_the_nba_cup_filter_is_nba_only():
+    # ISTRound filters on stats.nba.com for LeagueID=00; the WNBA host answered it with no teams (2026-12-24).
+    nba = {name for name, e in _endpoints("nba_stats").items() if "ISTRound" in _query_keys(e)}
+    # Asked with and without it on 2026-12-24: the rows changed on 41 endpoints and stayed the same on these.
+    assert len(nba) == 41
+    assert not nba & {f"playerdashboardby{s}" for s in ("clutch", "gamesplits", "lastngames", "teamperformance")}
+    assert "playerdashptshotdefend" not in nba  # HTTP 500 with the filter
+    for stem in ("wnba_stats", "nbagl_stats"):
+        assert not [name for name, e in _endpoints(stem).items() if "ISTRound" in _query_keys(e)]
