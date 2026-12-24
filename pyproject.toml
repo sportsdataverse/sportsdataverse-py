@@ -792,6 +792,7 @@ files = [
     "sportsdataverse/nfl/pff_parsers.py",
     "sportsdataverse/nfl/pff_league.py",
     "sportsdataverse/nfl/utils_date.py",
+    "sportsdataverse/nfl/vendor_wording.py",
     "sportsdataverse/mlb/mlb_statcast_runtime.py",
     "sportsdataverse/_fox_layout.py",
     "sportsdataverse/_parser_common.py",
