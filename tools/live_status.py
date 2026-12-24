@@ -1,0 +1,99 @@
+"""Verify the scheduled Torvik, live and notebook results together.
+
+The notebook step continues on error, so use its archived pytest summary.
+Run from a full checkout with python -m tools.live_status.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import re
+import zipfile
+
+from tools.main_checks import api, timestamp
+from tools.torvik_status import scheduled_result
+from tools.weekly_checks import Audit, included, pages
+
+
+def notebook_summary(blob: bytes) -> dict:
+    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+        if archive.namelist() != ["pytest-notebooks.log"]:
+            raise ValueError("unexpected notebook archive")
+        entry = archive.infolist()[0]
+        if entry.file_size > 16_000_000:
+            raise ValueError("oversized notebook log")
+        log = archive.read(entry).decode("utf-8", errors="replace")
+    last = log.strip().splitlines()[-1:] or [""]
+    summary = last[0].strip("= ")
+    result = re.fullmatch(r"([0-9]+ [a-z]+(?:, [0-9]+ [a-z]+)*) in ([0-9]+(?:\.[0-9]+)?)s(?: \([0-9:]+\))?", summary)
+    if not result:
+        raise ValueError("missing final notebook pytest summary")
+    counts = {label: int(n) for n, label in (item.split() for item in result[1].split(", "))}
+    clean = set(counts) <= {"passed", "warning", "warnings"} and counts.get("passed", 0) > 0
+    return {"counts": counts, "seconds": float(result[2]), "passed": clean}
+
+
+def notebook_result(run, audit):
+    # Notebook artifacts have no attempt suffix. Never attribute an earlier log to a rerun.
+    if run["run_attempt"] != 1 or run["status"] != "completed":
+        return {"unverified": "not a completed first attempt"}
+    files = [f for f in pages(f"runs/{run['id']}/artifacts", "artifacts", audit) if f["name"] == "pytest-notebooks-log"]
+    if len(files) != 1 or files[0]["expired"]:
+        return {"unverified": "missing, duplicate or expired notebook log"}
+    artifact = files[0]
+    source = artifact["workflow_run"]
+    if source["id"] != run["id"] or source["head_sha"] != run["head_sha"]:
+        return {"unverified": "notebook revision mismatch"}
+    blob = audit.read(f"artifacts/{artifact['id']}/zip")
+    if blob is None or artifact.get("digest") != "sha256:" + hashlib.sha256(blob).hexdigest():
+        return {"unverified": "notebook download or checksum failure"}
+    try:
+        return notebook_summary(blob)
+    except (ValueError, zipfile.BadZipFile, RuntimeError) as exc:
+        return {"unverified": str(exc)}
+
+
+def live_report(run, jobs, notebook):
+    if run["path"] != ".github/workflows/live-tests-cron.yml":
+        raise ValueError("unexpected live workflow")
+    matching = [
+        job
+        for job in jobs
+        if job["run_id"] == run["id"]
+        and job["run_attempt"] == run["run_attempt"]
+        and job["head_sha"] == run["head_sha"]
+        and job["name"].startswith("pytest --live (")
+    ]
+    result = scheduled_result(run, matching)
+    steps = [s for job in matching for s in job["steps"] if s["name"] == "Run remaining live tests"]
+    live = steps[0]["conclusion"] if len(steps) == 1 else None
+    elapsed = None
+    if len(matching) == 1 and matching[0]["completed_at"] and matching[0]["started_at"]:
+        elapsed = (timestamp(matching[0]["completed_at"]) - timestamp(matching[0]["started_at"])).total_seconds()
+    repaired = included("77495af7d3b6", run["head_sha"])
+    passed = (
+        repaired
+        and result["suite"] == "success"
+        and result["torvik"] == "passed"
+        and live == "success"
+        and notebook.get("passed") is True
+        and len(matching) == 1
+        and matching[0]["conclusion"] == "success"
+    )
+    return dict(result, includes_repair=repaired, live=live, notebook=notebook, job_seconds=elapsed, recovered=passed)
+
+
+def main():
+    run = api("actions/workflows/live-tests-cron.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
+    audit = Audit()
+    result = live_report(run, audit.jobs(run), notebook_result(run, audit))
+    if audit.errors:
+        result.update(recovered=False, unavailable=audit.errors)
+    print(json.dumps(result, indent=2))
+    return 0 if result["recovered"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

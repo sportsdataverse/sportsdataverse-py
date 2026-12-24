@@ -1,7 +1,7 @@
 ---
 title: "MLB dataset loaders — NCAA (stats.ncaa.org)"
 sidebar_label: "NCAA (stats.ncaa.org)"
-sidebar_position: 1
+sidebar_position: 2
 description: "MLB dataset loaders — NCAA (stats.ncaa.org) — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

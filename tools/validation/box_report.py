@@ -148,7 +148,9 @@ def _misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], rates: p
     stat = min(counts, key=lambda s: (-counts[s], s))
     examples = src.misses(ours, official, key, [stat]).select(*key, "official", rebuilt=c("ours"))
     example = examples.sort(key).row(0, named=True)
-    return {"misses": counts, "example": {"stat": stat, **example}}
+    matched = ours.filter(pl.all_horizontal([c(col) == example[col] for col in key]))
+    kind = "missing rebuilt row" if matched.is_empty() else "different value"
+    return {"example_kind": kind, "misses": counts, "example": {"stat": stat, **example}}
 
 
 def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
@@ -343,6 +345,11 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                     for col in (
                         "games",
                         "games_without_box",
+                        "ours_only",
+                        "repeated_rows",
+                        "stats",
+                        "example_kind",
+                        "stats_without_numbers",
                         "games_without_plays",
                         "nonzero_exact_pct",
                         "misses",
