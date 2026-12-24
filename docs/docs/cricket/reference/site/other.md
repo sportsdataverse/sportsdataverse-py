@@ -153,7 +153,7 @@ Summary.
 | `team_id` | String | ESPN identifier of the team the row belongs to. |
 | `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
 | `winner` | Boolean | Whether the team won the game. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row whose player ESPN does not settle. |
+| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
 | `jersey` | String | Athlete's jersey number, stored as text. |
 | `starter` | Boolean | True when the athlete is listed as a starter for the game. |
