@@ -114,7 +114,12 @@ def test_text_is_kept_as_text_and_trimmed(csv_dir):
         ("Batting", "ruthba01,1927,1,NYA,", "ruthba01,1927,1,BOS,", "batting: 1 rows name a team season not in teams"),
         ("Parks", "LOS03", "LOS99", "park_key values are not in parks, first LOS03"),
         ("TeamsFranchises", "SEA,", "SEX,", "franch_id values are not in teams_franchises, first SEA"),
+        ("CollegePlaying", "columbia", "columbus", "school_id values are not in schools, first columbus"),
         ("Batting", ",192,29,8,60,", ",192,29,8,59,", "home runs are not the sum of their batters', first"),
+        ("Teams", ",TOR,TOR,TOR", ",TOR,TOR,TOR,", "has 49 values, not 48"),
+        ("Batting", "ruthba01,1927,1,NYA,AL,151,", "ruthba01,1927,1,NYA,AL,151,0,", "has 23 values, not 22"),
+        ("Batting", "ruthba01,1927,1,NYA,AL,151,", "ruthba01,1927,1,NYA,AL,", "has 21 values, not 22"),
+        ("Batting", "ruthba01,1927,", '"ruthba01"x,1927,', "Batting.csv is not a UTF-8 CSV file"),
     ],
 )
 def test_the_build_stops_on_a_table_that_is_wrong(csv_dir, tmp_path, excerpt_sized, file, old, new, message):
@@ -126,7 +131,7 @@ def test_the_build_stops_on_a_table_that_is_wrong(csv_dir, tmp_path, excerpt_siz
 
 
 def test_the_build_stops_on_a_missing_or_short_table_and_on_another_edition(csv_dir, tmp_path, monkeypatch, request):
-    with pytest.raises(build.CheckError, match="people has 379 rows; the 2025 edition had 24,270"):
+    with pytest.raises(build.CheckError, match="people has 380 rows; the 2025 edition had 24,270"):
         _build(csv_dir, tmp_path / "out")
     request.getfixturevalue("excerpt_sized")
     with pytest.raises(build.CheckError, match="teams ends in 2025, not 2026"):
@@ -134,6 +139,62 @@ def test_the_build_stops_on_a_missing_or_short_table_and_on_another_edition(csv_
     (csv_dir / "Schools.csv").unlink()
     with pytest.raises(build.CheckError, match="Schools.csv is missing"):
         _build(csv_dir, tmp_path / "out")
+
+
+def test_the_build_stops_on_a_file_cut_short_or_in_another_encoding(csv_dir, tmp_path, excerpt_sized):
+    path = csv_dir / "Salaries.csv"
+    whole = path.read_bytes()
+    path.write_bytes(whole[:-3])  # the last salary loses a digit and its line break, and still parses
+    with pytest.raises(build.CheckError, match="Salaries.csv does not end with a line break"):
+        _build(csv_dir, tmp_path / "out")
+    path.write_bytes(whole.replace(b"AL", b"\xc9L", 1))
+    with pytest.raises(build.CheckError, match="Salaries.csv is not a UTF-8 CSV file"):
+        _build(csv_dir, tmp_path / "out")
+
+
+@pytest.mark.parametrize("name", [n for n in build.TABLES if "year_id" in build.SCHEMAS[n]])
+def test_a_yearly_table_has_to_reach_the_edition(csv_dir, name):
+    tables = {n: build.read_table(n, csv_dir) for n in build.TABLES}
+    tables[name] = tables[name].filter(pl.col("year_id") < 2025)
+    sized = {n: t._replace(rows=tables[n].height) for n, t in TABLES}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(build, "TABLES", sized)
+        if name in build.ENDED:
+            build.check_edition(tables, 2025)
+        else:
+            with pytest.raises(build.CheckError, match=f"^{name} ends in "):
+                build.check_edition(tables, 2025)
+
+
+def test_a_table_may_lose_two_rows_in_a_hundred_and_no_more(csv_dir, monkeypatch):
+    tables = {n: build.read_table(n, csv_dir) for n in build.TABLES}
+    sized = {n: t._replace(rows=tables[n].height) for n, t in TABLES}
+    people = tables["people"].height
+    monkeypatch.setattr(build, "TABLES", sized | {"people": sized["people"]._replace(rows=int(people / 0.98))})
+    build.check_edition(tables, 2025)
+    monkeypatch.setattr(build, "TABLES", sized | {"people": sized["people"]._replace(rows=int(people / 0.98) + 1)})
+    with pytest.raises(build.CheckError, match=f"people has {people} rows"):
+        build.check_edition(tables, 2025)
+
+
+def test_every_modern_teams_home_runs_are_checked_and_no_older_ones(csv_dir):
+    tables = {n: build.read_table(n, csv_dir) for n in build.TABLES}
+    teams = tables["teams"]
+    for year, team in teams.select("year_id", "team_id").rows():
+        one = (pl.col("year_id") == year) & (pl.col("team_id") == team)
+        tables["teams"] = teams.with_columns(hr=pl.when(one).then(pl.col("hr") + 1).otherwise(pl.col("hr")))
+        if team in ("BS1", "HG"):  # the National Association and the Negro Leagues
+            build.check(tables)
+        else:
+            with pytest.raises(build.CheckError, match=rf"first \({year}, '{team}'"):
+                build.check(tables)
+
+
+def test_write_stops_when_a_file_does_not_read_back(csv_dir, tmp_path, excerpt_sized, monkeypatch):
+    monkeypatch.setattr(build.pl, "read_parquet", lambda path: pl.DataFrame())
+    with pytest.raises(build.CheckError, match="people.parquet does not read back"):
+        _build(csv_dir, tmp_path / "out")
+    assert not (tmp_path / "out" / "SHA256SUMS").exists()
 
 
 def test_write_gives_every_file_its_credit_and_its_hash(csv_dir, tmp_path, excerpt_sized):
@@ -149,21 +210,28 @@ def test_write_gives_every_file_its_credit_and_its_hash(csv_dir, tmp_path, excer
         _build(csv_dir, out)
 
 
-def _github(monkeypatch, out: Path, *, view: tuple[int, str] = (0, ""), lose: str = "") -> list[list[str]]:
-    """Stand in for the ``gh`` calls ``upload`` makes; ``lose`` is a file that does not arrive."""
+def _github(
+    monkeypatch, *, view: tuple[int, str] = (0, ""), lose: str = "", damage: str = "", digest: bool = True
+) -> list[list[str]]:
+    """Stand in for the ``gh`` calls ``upload`` makes; ``lose`` never arrives, ``damage`` arrives as other bytes."""
     calls: list[list[str]] = []
     there: dict[str, str] = {}
 
     def send(files, tag, **_):
         calls.append(["upload", tag])
-        there.update({p.name: build._sha256(p) for p in files if p.name != lose})
+        there.update({p.name: "0" * 64 if p.name == damage else build._sha256(p) for p in files if p.name != lose})
 
     def gh(args):
-        calls.append(args[:3])
-        return json.dumps({"assets": [{"name": n, "digest": f"sha256:{d}"} for n, d in there.items()]})
+        calls.append(args)
+        return json.dumps(
+            {"assets": [{"name": n, "digest": f"sha256:{d}" if digest else None} for n, d in there.items()]}
+        )
 
-    seen = type("Ran", (), {"returncode": view[0], "stderr": view[1]})
-    monkeypatch.setattr("subprocess.run", lambda *a, **k: seen)
+    def run(args, **_):
+        calls.append(args[1:])
+        return type("Ran", (), {"returncode": view[0], "stderr": view[1]})
+
+    monkeypatch.setattr("subprocess.run", run)
     monkeypatch.setattr("sportsdataverse.release._gh_env", dict)
     monkeypatch.setattr("sportsdataverse.release._invoke_gh", gh)
     monkeypatch.setattr("sportsdataverse.release.sportsdataverse_upload", send)
@@ -174,27 +242,55 @@ def test_upload(csv_dir, tmp_path, excerpt_sized, monkeypatch, capsys):
     out = tmp_path / "out"
     _build(csv_dir, out)
     only = ["--out", str(out), "--upload-only"]
+    repo = "sportsdataverse/sportsdataverse-data"
+    view = ["release", "view", "mlb_lahman", "-R", repo]
+    after = [["upload", "mlb_lahman"], ["api", f"repos/{repo}/releases/tags/mlb_lahman"]]
 
-    calls = _github(monkeypatch, out, view=(1, "release not found"))
+    calls = _github(monkeypatch, view=(1, "release not found"))
     assert build.main(only) == 0
-    assert calls[0] == ["release", "create", "mlb_lahman"] and ["upload", "mlb_lahman"] in calls
+    create = calls[1]
+    assert calls == [view, create, *after]
+    assert create[:-1] == ["release", "create", "mlb_lahman", "-R", repo, "--title", "mlb_lahman", "--notes"]
+    # The data repository's own license is another one, so the release page states this one, and the credit.
+    assert build.LAHMAN_NOTICE.format(edition=2025) in create[-1] and "under the same license" in create[-1]
     assert "all 29 files are on mlb_lahman" in capsys.readouterr().out
 
-    calls = _github(monkeypatch, out)
+    calls = _github(monkeypatch)
     assert build.main(only) == 0
-    assert ["release", "create", "mlb_lahman"] not in calls
+    assert calls == [view, ["release", "edit", "mlb_lahman", "-R", repo, "--notes", create[-1]], *after]
 
-    _github(monkeypatch, out, lose="people.parquet")
-    with pytest.raises(SystemExit, match=r"1 files are not on the release as built \(\['people.parquet'\]\)"):
-        build.main(only)
 
-    calls = _github(monkeypatch, out, view=(1, "HTTP 401: Bad credentials"))
+@pytest.mark.parametrize(
+    ("github", "message"),
+    [
+        ({"lose": "people.parquet"}, r"1 files are not on the release as built \(\['people.parquet'\]\)"),
+        ({"damage": "teams.parquet"}, r"1 files are not on the release as built \(\['teams.parquet'\]\)"),
+        ({"digest": False}, "29 files are not on the release as built"),
+    ],
+)
+def test_upload_says_when_the_release_does_not_hold_the_build(
+    csv_dir, tmp_path, excerpt_sized, monkeypatch, github, message
+):
+    _build(csv_dir, tmp_path / "out")
+    _github(monkeypatch, **github)
+    with pytest.raises(SystemExit, match=message):
+        build.main(["--out", str(tmp_path / "out"), "--upload-only"])
+
+
+def test_upload_sends_nothing_without_github_or_a_finished_build(csv_dir, tmp_path, excerpt_sized, monkeypatch):
+    out = tmp_path / "out"
+    only = ["--out", str(out), "--upload-only"]
+    _build(csv_dir, out)
+    calls = _github(monkeypatch, view=(1, "HTTP 401: Bad credentials"))
     with pytest.raises(SystemExit, match="Bad credentials"):
         build.main(only)
-    assert not calls
+    assert [c[1] for c in calls] == ["view"]
 
     (out / "schools.parquet").write_bytes(b"changed")
-    calls = _github(monkeypatch, out)
+    calls = _github(monkeypatch)
     with pytest.raises(build.CheckError, match="is not the build SHA256SUMS describes"):
+        build.main(only)
+    (out / "SHA256SUMS").unlink()
+    with pytest.raises(build.CheckError, match="holds no finished build"):
         build.main(only)
     assert not calls

@@ -15,6 +15,7 @@ The build stops, and publishes nothing, when a header changes or a table breaks 
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -205,6 +206,9 @@ def _dtype(column: str) -> pl.DataType:
     return pl.Boolean() if column in _FLAG else pl.Int64()
 
 
+#: Tables that stop before the edition's season: split seasons, positions before 1956, and two SABR no longer updates.
+ENDED = {"teams_half", "managers_half", "fielding_of", "college_playing", "salaries"}
+
 SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     name: {column_name(c): _dtype(column_name(c)) for c in table.header.split()} for name, table in TABLES.items()
 }
@@ -218,13 +222,32 @@ def _stop(message: str) -> None:
     raise CheckError(f"{message}; nothing published")
 
 
+def _whole(path: Path) -> None:
+    """Stop on a file cut short, or a row without the header's number of values: polars would fill in nulls."""
+    data = path.read_bytes()
+    if not data.endswith(b"\n"):
+        _stop(f"{path.name} does not end with a line break, so it may be cut short")
+    try:
+        rows = csv.reader(data.decode("utf-8-sig").splitlines(keepends=True), strict=True)
+        width = len(next(rows))
+        for row in rows:
+            if len(row) != width:
+                _stop(f"{path.name} line {rows.line_num} has {len(row)} values, not {width}")
+    except (UnicodeDecodeError, csv.Error) as error:
+        raise CheckError(f"{path.name} is not a UTF-8 CSV file ({error}); nothing published") from error
+
+
 def read_table(name: str, csv_dir: Path) -> pl.DataFrame:
     """One source CSV, typed. A header or a value that does not fit stops the build."""
     table = TABLES[name]
     path = csv_dir / f"{table.file}.csv"
     if not path.exists():
         _stop(f"{path} is missing")
-    raw = pl.read_csv(path, infer_schema=False)
+    _whole(path)
+    try:
+        raw = pl.read_csv(path, infer_schema=False)
+    except pl.exceptions.PolarsError as error:
+        raise CheckError(f"{path.name} is not a CSV file ({error}); nothing published") from error
     if raw.columns != table.header.split():
         _stop(f"{path.name} has the columns {raw.columns}, not {table.header.split()}")
     text = raw.rename(column_name).with_columns(pl.all().str.strip_chars().replace("", None))
@@ -270,7 +293,8 @@ def check(tables: dict[str, pl.DataFrame]) -> None:
     resolve("home_games", "park_key", "parks", "park_key")
     resolve("college_playing", "school_id", "schools", "school_id")
 
-    # Before 1920, and in the Negro Leagues, SABR's notes say team and player totals need not agree.
+    # From 1920 on they agree for every AL and NL team. Before that three teams' differ in the 2025 edition (CHN 1912,
+    # NY1 1913, BUF 1914), and SABR's notes say Negro League player totals need not add up to the team's.
     players = tables["batting"].group_by("year_id", "team_id").agg(players=pl.col("hr").sum())
     modern = tables["teams"].filter(pl.col("lg_id").is_in(["AL", "NL"]) & (pl.col("year_id") >= 1920))
     off = modern.join(players, on=["year_id", "team_id"], how="left").filter(pl.col("hr").ne_missing(pl.col("players")))
@@ -280,12 +304,16 @@ def check(tables: dict[str, pl.DataFrame]) -> None:
 
 
 def check_edition(tables: dict[str, pl.DataFrame], edition: int) -> None:
-    """Stop unless this is a whole database that ends with the ``edition`` season."""
+    """Stop unless every table has its rows and, where SABR still adds to it, reaches the ``edition`` season."""
     for name, frame in tables.items():
         if frame.height < 0.98 * TABLES[name].rows:
             _stop(f"{name} has {frame.height:,} rows; the 2025 edition had {TABLES[name].rows:,}")
-    for name in ("teams", "batting", "pitching", "fielding"):
-        if (last := tables[name]["year_id"].max()) != edition:
+    for name, frame in tables.items():
+        if "year_id" not in frame.columns or name in ENDED:
+            continue
+        # The Hall of Fame votes in January, so a winter edition can hold the next year's ballot.
+        expected = (edition, edition + 1) if name == "hall_of_fame" else (edition,)
+        if (last := frame["year_id"].max()) not in expected:
             _stop(f"{name} ends in {last}, not {edition}")
 
 
@@ -302,7 +330,12 @@ numbers, dates and Y/N flags, blanks as null, spaces around text trimmed. No val
 
 - `lg_id` NA is the National Association (1871 to 1875), not a missing value.
 - Not kept up by the source: salaries end in 2016, schools and college playing in 2014.
-- Blank means unknown, most often in the Negro Leagues, where player totals need not add up to team totals.
+- A null in a statistic means unknown or not kept that season. In flags, dates and notes it can also mean "no" or
+  "does not apply" (`tie`, `death_year`, `div_win`).
+- Some zeros and one filler also mean unknown: `attendance` 0 before 1912, fielding `inn_outs` 0 in the 1925 NNL and
+  ECL, and in the 1914 and 1915 Federal League `bfp` 0 and `ba_opp` 9.99.
+- Negro League player statistics cover all major league opponents, team wins and losses only league games, so player
+  totals need not add up to team totals.
 - `retro_id` and `bbref_id` in `people` join to Retrosheet, and through the Chadwick register to MLB's player ids.
 - Built: {built} (UTC) with `tools/build_lahman.py` in sportsdataverse-py.
 
@@ -353,12 +386,18 @@ def upload(out: Path) -> None:
     if present != listed:
         _stop(f"{out} is not the build SHA256SUMS describes")
     listed[sums.name] = _sha256(sums)
+    # The repository's own license is CC BY 4.0, so the release page itself has to name this one.
+    credit = next(
+        line for line in (out / "README.md").read_text("utf-8").splitlines() if line.startswith("**The Lahman")
+    )
+    notes = f"{credit}\n\nThese parquet files are an adaptation, under the same license. README.md lists the changes."
     view = subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True, text=True, env=_gh_env())
     if view.returncode and "not found" not in view.stderr.lower():
         raise SystemExit(f"gh release view {TAG} failed: {view.stderr.strip()}")  # auth or network, not absence
     if view.returncode:
-        notes = "The Lahman Baseball Database as parquet, under CC BY-SA 3.0. Credit and changes are in README.md."
         _invoke_gh(["release", "create", TAG, "-R", REPO, "--title", TAG, "--notes", notes])
+    else:
+        _invoke_gh(["release", "edit", TAG, "-R", REPO, "--notes", notes])
     sportsdataverse_upload([out / n for n in listed], TAG, pkg_function="sportsdataverse.mlb.load_mlb_lahman_*()")
     release: dict[str, Any] = json.loads(_invoke_gh(["api", f"repos/{REPO}/releases/tags/{TAG}"]))
     there = {a["name"]: (a.get("digest") or "").removeprefix("sha256:") for a in release["assets"]}
