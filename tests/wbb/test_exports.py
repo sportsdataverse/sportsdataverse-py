@@ -25,6 +25,7 @@ def test_wbb_exposes_only_declared_imports():
                 "sportsdataverse.wbb.wbb_espn_ext",
                 "sportsdataverse.wbb.wbb_fox_ext",
                 "sportsdataverse.wbb.wbb_loaders",
+                "sportsdataverse.wbb.wbb_yahoo_ext",
             }
             assert set(provider.__all__) <= names
         else:

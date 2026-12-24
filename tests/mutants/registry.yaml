@@ -2480,7 +2480,7 @@
   group: basketball-coordinates
   finding: R844-3
   file: sportsdataverse/_espn_basketball_pbp.py
-  snippet: 'FREE_THROW = r"(?i)free ?throw"'
+  snippet: 'FREE_THROW = r"(?i)free[ _]?throw"'
   mutant: 'FREE_THROW = "Free Throw"'
   test: tests/validation/test_basketball_coordinates.py -k "published_rows and mbb"
   expected: kill

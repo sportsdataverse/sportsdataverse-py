@@ -23,7 +23,7 @@ from sportsdataverse.mbb.mbb_play_by_play import helper_mbb_play_by_play
 from sportsdataverse.nba import nba_pbp
 from sportsdataverse.nba.nba_play_by_play import helper_nba_play_by_play
 from sportsdataverse.wbb import wbb_pbp
-from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
+from sportsdataverse.wbb.wbb_play_by_play import _fill_free_throw_value, helper_wbb_play_by_play
 from sportsdataverse.wnba import wnba_pbp
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
@@ -122,6 +122,26 @@ def test_made_free_throws_with_zero_score_value_count_one(monkeypatch: pytest.Mo
     assert out["score_source"].unique().to_list() == ["rebuilt"]
     assert _last(out) == (114, 105) and (espn["home"][-1], espn["away"][-1]) == (112, 105)
     assert _never_falls(out)
+    made = out.filter(pl.col("scoring_play"))
+    assert set(made.filter(pl.col("type_text").str.contains("Free Throw"))["score_value"]) == {1}
+    assert made["score_value"].sum() == 114 + 105
+
+
+def test_free_throw_value_fills_only_made_free_throws_with_no_value() -> None:
+    rows = [
+        (True, 0, "Free Throw - 1 of 2", 1),
+        (True, None, "MadeFreeThrow", 1),
+        (True, 0, "Free_Throw_Clear_Path_1_of_2", 1),  # WNBA 2013-2018
+        (True, 2, "Jump Shot", 2),
+        (True, 0, "Layup Shot", 0),
+        (False, 0, "Free Throw - 2 of 2", 0),
+        (None, 0, "Free Throw - 1 of 1", 0),
+        (True, 0, None, 0),
+    ]
+    cols = {"scoring_play": pl.Boolean, "score_value": pl.Int32, "type_text": pl.String, "want": pl.Int32}
+    df = pl.DataFrame(rows, schema=cols, orient="row")
+    out = _fill_free_throw_value(df)
+    assert out["score_value"].to_list() == df["want"].to_list() and out.schema == df.schema
 
 
 def test_existing_nba_fixture_rebuilds_its_one_dip(monkeypatch: pytest.MonkeyPatch) -> None:

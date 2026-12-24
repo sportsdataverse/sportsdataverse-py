@@ -61,15 +61,15 @@ def espn_nba_pbp(
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
-        (``load_nba_pbp``) for that season, then the labeled actor roles
+        (``load_nba_pbp``), the labeled actor roles
         (``{role}_player_id`` / ``{role}_player_name`` for the shooter, assist, block, steal,
         turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
-        ``shot_distance`` (feet), which the published releases predate; a pandas frame with
+        ``shot_distance`` (feet) among them, then any column the release lacks; a pandas frame with
         ``return_as_pandas=True``.
-        Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
+        Zero rows, with every column of the release, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
-        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
+        ``order_repair`` and ``order_source`` (String) where the release has them (a zero-row frame always has them).
         With ``v3_placement=True``, the rows in the placed order, with those three and ``v3_game_id`` (String)
         and ``v3_action_number`` (Int64) after ``score_source``.
 

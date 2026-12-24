@@ -24,7 +24,6 @@ LEGACY = {
     ("_basketball_possession_context", "nba.nba_second_chance"),
     ("_common_espn_parsers", "golf.golf_espn_parsers"),
     ("_common_espn_parsers", "tennis.tennis_espn_parsers"),
-    ("_espn_basketball_pbp", "basketball.espn_v3_placement"),
     ("basketball.espn_v3_placement", "nba.nba_enhanced_pbp"),
     ("dl_utils", "mbb.mbb_ncaa_fetch"),
     ("football.spring_football_constants", "nfl.model_vars"),
