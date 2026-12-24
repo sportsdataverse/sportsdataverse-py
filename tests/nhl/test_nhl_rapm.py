@@ -362,3 +362,20 @@ def test_cv_select_lambda_rejects_misaligned_groups():
     X, y, w, _ = build_design(_multi_game_stints())
     with pytest.raises(ValueError, match="groups for"):
         _cv_select_lambda(X, y, w, [10.0, 100.0], groups=np.arange(X.shape[0] - 2))
+
+
+def test_build_stints_ignores_line_change_rows():
+    # 486 of this game's 766 rows are line changes. Their goalie and strength describe a moment mid-change:
+    # read as events, they labelled skaters-on-ice wrongly for more of the game.
+    events = pl.read_parquet(FIX / "events_with_changes.parquet").with_columns(xg=pl.lit(0.0))
+    shifts = pl.read_parquet(FIX / "shifts_with_changes.parquet")
+    changes = pl.col("event_type") == "CHANGE"
+    assert events.filter(changes).height == 486
+    stints = build_stints(shifts, events)
+    assert stints.height > 0
+    assert stints.equals(build_stints(shifts, events.filter(~changes)))
+    # the strength label names the skaters on the ice for 96.3% of the game, 91.8% when the changes were read
+    n_home, n_away = pl.col("home_ids").list.len(), pl.col("away_ids").list.len()
+    named = pl.col("strength_state") == pl.format("{}v{}", n_home, n_away)
+    named |= pl.col("strength_state") == pl.format("{}v{}", n_away, n_home)
+    assert stints.filter(named)["duration"].sum() / stints["duration"].sum() == pytest.approx(0.9625, abs=1e-4)
