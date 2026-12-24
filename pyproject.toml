@@ -269,7 +269,7 @@ include = ["sportsdataverse*", "sdv_docs*", "sdv_cli*"]
 [tool.setuptools.package-data]
 # ``py.typed`` is the PEP 561 marker that tells downstream type checkers this
 # package ships inline type information.
-sportsdataverse = ["cfb/models/*", "cfb/ncaa_pbp/data/*", "cricket/models/*", "golf/pgatour_queries/*.graphql", "mbb/data/*", "mbb/models/*", "mlb/models/*", "nba/data/*", "nba/models/*", "nfl/data/*.json", "nfl/models/*", "nfl/shield_pbp/data/*", "nhl/models/*", "soccer/data/*", "soccer/models/*", "wbb/data/*", "registry/*.yaml", "schemas/raw/*.yaml", "scrape/ncaa/data/*", "validation/*.yaml", "py.typed"]
+sportsdataverse = ["cfb/models/*", "cfb/ncaa_pbp/data/*", "cricket/models/*", "golf/pgatour_queries/*.graphql", "hockeytech/models/*", "mbb/data/*", "mbb/models/*", "mlb/models/*", "nba/data/*", "nba/models/*", "nfl/data/*.json", "nfl/models/*", "nfl/shield_pbp/data/*", "nhl/models/*", "soccer/data/*", "soccer/models/*", "wbb/data/*", "registry/*.yaml", "schemas/raw/*.yaml", "scrape/ncaa/data/*", "validation/*.yaml", "py.typed"]
 
 
 
@@ -426,8 +426,11 @@ files = [
     "sportsdataverse/golf/pgatour_parsers.py",
     "sportsdataverse/hockeytech/_analytics.py",
     "sportsdataverse/hockeytech/_client.py",
+    "sportsdataverse/hockeytech/_game_tables.py",
     "sportsdataverse/hockeytech/_leagues.py",
     "sportsdataverse/hockeytech/_parsers.py",
+    "sportsdataverse/hockeytech/_shot_model.py",
+    "sportsdataverse/hockeytech/_strength.py",
     "sportsdataverse/lacrosse/pll_parsers.py",
     "sportsdataverse/mbb/mbb_adjustment_ledger.py",
     "sportsdataverse/mbb/mbb_pbp.py",

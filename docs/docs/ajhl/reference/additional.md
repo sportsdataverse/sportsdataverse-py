@@ -366,7 +366,7 @@ a module namespace via `globals().update(...)`.
 
 **Returns**
 
-Keys are the public function names (e.g. `"ahl_schedule"`).
+Keys are the public function names (e.g. `"ahl_schedule"`). The leagues of `_shot_model.SHOT_LEAGUES` get five shot tables on top of the thirteen every league has.
 
 ## Dates and seasons
 

@@ -11,6 +11,57 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 ## HockeyTech / LeagueStat
 
+### qmjhl_arena_adjusted_shots {#qmjhl_arena_adjusted_shots}
+
+`qmjhl_arena_adjusted_shots(pbp: 'Any', *, return_as_pandas: 'bool' = False) -> 'Any'`
+
+QMJHL shot locations with each arena's recording habit taken out.
+
+Give it whole seasons: an arena is compared with the same teams' road games, and one with under 500 shots
+stays as recorded. `xg` in the other tables is of the locations as recorded.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `Any` |  | `qmjhl_pbp` output of one or more finished games, stacked in game order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per shot on goal: `event_id` as in the shot values, `distance` as recorded, and the `arena_adjusted_*` distance and coordinates, in feet. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `distance` | Float64 | Feet from the net as recorded. |
+| `arena_adjusted_distance` | Float64 | Feet from the net with the arena's recording habit taken out. |
+| `arena_adjusted_x` | Float64 | x of the corrected spot, on the same line to the net and in the same direction as x_coord_fixed. |
+| `arena_adjusted_y` | Float64 | y of the corrected spot, on the same line to the net as recorded. |
+| `arena_adjusted_x_abs` | Float64 | arena_adjusted_x without its sign. |
+| `arena_adjusted_y_abs` | Float64 | arena_adjusted_y without its sign. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse as sdv
+games = sdv.qmjhl_schedule(season=2026).head(5)
+pbp = pl.concat([sdv.qmjhl_pbp(g) for g in games['game_id']], how='diagonal_relaxed')
+rows = sdv.qmjhl_arena_adjusted_shots(pbp)
+
+# Pipeline next step (one line)
+
+rows.with_columns(moved=pl.col('arena_adjusted_distance') - pl.col('distance')).describe()
+```
+
 ### qmjhl_game_corsi {#qmjhl_game_corsi}
 
 `qmjhl_game_corsi(game_id: 'int', return_as_pandas: 'bool' = False) -> 'Any'`
@@ -81,6 +132,80 @@ QMJHL game summary — dict of frames (game/goals/penalties/shots_by_period/thre
 |---|---|
 | `NoDataError` | The feed answered 404. |
 | `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
+
+### qmjhl_goalie_games {#qmjhl_goalie_games}
+
+`qmjhl_goalie_games(pbp: 'Any', *, return_as_pandas: 'bool' = False) -> 'Any'`
+
+One row per QMJHL goalie, game and situation: time, shots faced, goals saved above expected.
+
+`situation` is `all`, `5v5`, `5v4` (on the power play), `4v5` or `other`,
+seen from the goalie's team. Shots on an empty net are nobody's.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `Any` |  | `qmjhl_pbp` output of one or more finished games, stacked in game order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`started`, `ice_time` in seconds, `goals_saved_above_expected`, `saves`, and of the shots faced `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds. A penalty shot that misses the net counts as one faced; the feed doesn't tell it from a save. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `player_id` | Int64 | Player id of the goalie. |
+| `team_abbr` | String | Name of the goalie's team. |
+| `opponent_abbr` | String | Name of the other team. |
+| `is_home` | Boolean | True for the home team. |
+| `started` | Boolean | True for the goalie who was in goal first for the team. |
+| `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
+| `ice_time` | Int64 | Seconds in goal. |
+| `goals_saved_above_expected` | Float64 | Expected goals faced less goals allowed. |
+| `saves` | Int64 | Shots on goal faced less goals allowed. |
+| `shots_on_goal` | Int64 | Faced in goal: shots on goal, goals included. |
+| `goals` | Int64 | Faced in goal: goals. |
+| `xg` | Float64 | Faced in goal: expected goals. |
+| `flurry_adjusted_xg` | Float64 | Faced in goal: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `rebound_shots` | Int64 | Faced in goal: shots on goal that were rebounds. |
+| `rebound_goals` | Int64 | Faced in goal: goals scored on rebounds. |
+| `rebound_xg` | Float64 | Faced in goal: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | Faced in goal: expected goals of the rebounds the shots really left. |
+| `low_danger_shots` | Int64 | Faced in goal: shots on goal with an xg under 0.08. |
+| `low_danger_xg` | Float64 | Faced in goal: expected goals of the low-danger shots. |
+| `low_danger_goals` | Int64 | Faced in goal: goals on low-danger shots. |
+| `medium_danger_shots` | Int64 | Faced in goal: shots on goal with an xg from 0.08 up to 0.20. |
+| `medium_danger_xg` | Float64 | Faced in goal: expected goals of the medium-danger shots. |
+| `medium_danger_goals` | Int64 | Faced in goal: goals on medium-danger shots. |
+| `high_danger_shots` | Int64 | Faced in goal: shots on goal with an xg of 0.20 and over. |
+| `high_danger_xg` | Float64 | Faced in goal: expected goals of the high-danger shots. |
+| `high_danger_goals` | Int64 | Faced in goal: goals on high-danger shots. |
+| `rebounds_generated` | Int64 | Faced in goal: shots the same team followed with a rebound shot. |
+| `penalties_taken` | Int64 | Penalties the goalie took. |
+| `penalty_minutes` | Int64 | Penalty minutes of the goalie's own penalties. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse as sdv
+games = sdv.qmjhl_schedule(season=2026).head(5)
+pbp = pl.concat([sdv.qmjhl_pbp(g) for g in games['game_id']], how='diagonal_relaxed')
+rows = sdv.qmjhl_goalie_games(pbp)
+
+# Pipeline next step (one line)
+
+rows.filter(pl.col('situation') == 'all').group_by('player_id').agg(pl.col('goals_saved_above_expected').sum())
+```
 
 ### qmjhl_leaders {#qmjhl_leaders}
 
@@ -293,6 +418,142 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 | `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
 | `ValueError` | No season matches `season`. |
 
+### qmjhl_shooter_games {#qmjhl_shooter_games}
+
+`qmjhl_shooter_games(pbp: 'Any', *, return_as_pandas: 'bool' = False) -> 'Any'`
+
+What each QMJHL shooter did in each game, from the shots of `qmjhl_shot_value`.
+
+A skater without a shot on goal has no row, and there is no ice time: the feed has no shift charts.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `Any` |  | `qmjhl_pbp` output of one or more finished games, stacked in game order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per shooter and game: `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `player_id` | Int64 | Player id of the shooter. |
+| `team_abbr` | String | Name of the shooter's team. |
+| `opponent_abbr` | String | Name of the other team. |
+| `is_home` | Boolean | True for the home team. |
+| `shots_on_goal` | Int64 | The shooter's own: shots on goal, goals included. |
+| `goals` | Int64 | The shooter's own: goals. |
+| `xg` | Float64 | The shooter's own: expected goals. |
+| `flurry_adjusted_xg` | Float64 | The shooter's own: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `rebound_shots` | Int64 | The shooter's own: shots on goal that were rebounds. |
+| `rebound_goals` | Int64 | The shooter's own: goals scored on rebounds. |
+| `rebound_xg` | Float64 | The shooter's own: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | The shooter's own: expected goals of the rebounds the shots really left. |
+| `low_danger_shots` | Int64 | The shooter's own: shots on goal with an xg under 0.08. |
+| `low_danger_xg` | Float64 | The shooter's own: expected goals of the low-danger shots. |
+| `low_danger_goals` | Int64 | The shooter's own: goals on low-danger shots. |
+| `medium_danger_shots` | Int64 | The shooter's own: shots on goal with an xg from 0.08 up to 0.20. |
+| `medium_danger_xg` | Float64 | The shooter's own: expected goals of the medium-danger shots. |
+| `medium_danger_goals` | Int64 | The shooter's own: goals on medium-danger shots. |
+| `high_danger_shots` | Int64 | The shooter's own: shots on goal with an xg of 0.20 and over. |
+| `high_danger_xg` | Float64 | The shooter's own: expected goals of the high-danger shots. |
+| `high_danger_goals` | Int64 | The shooter's own: goals on high-danger shots. |
+| `rebounds_generated` | Int64 | The shooter's own: shots the same team followed with a rebound shot. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse as sdv
+games = sdv.qmjhl_schedule(season=2026).head(5)
+pbp = pl.concat([sdv.qmjhl_pbp(g) for g in games['game_id']], how='diagonal_relaxed')
+rows = sdv.qmjhl_shooter_games(pbp)
+
+# Pipeline next step (one line)
+
+rows.group_by('player_id').agg(pl.col('goals', 'xg').sum())
+```
+
+### qmjhl_shot_value {#qmjhl_shot_value}
+
+`qmjhl_shot_value(pbp: 'Any', *, return_as_pandas: 'bool' = False) -> 'Any'`
+
+QMJHL shots on goal with expected goals, danger, rebounds and flurries.
+
+`xg` comes from a model fitted on the four leagues whose feed locates every shot on goal. The feed names no
+skaters except at goals, so `strength_state` is worked out from the penalties, the goals that end them
+and the goalie changes. A pulled goalie shows as `empty_net` only on goals, where the feed says so.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `Any` |  | `qmjhl_pbp` output of one or more finished games, stacked in game order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per shot on goal, shootouts left out: who, where in the game, `strength_state` (shooting team first), `is_goal`, `xg`, `danger`, `is_rebound`, `flurry_id`, `flurry_adjusted_xg`, `rebound_xg_generated`, and `x` / `y` / `distance` in feet, the net shot at being at x = 89 (a negative x is most often a spot recorded at the wrong end). A flurry is one team's run of shots without a whistle; the faceoffs show where. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `period` | Int64 | Period number; 4 and up are overtime. |
+| `period_type` | String | REGULAR or OVERTIME; shootouts are left out. |
+| `game_seconds` | Int64 | Seconds played since the opening faceoff. |
+| `event_type` | String | SHOT or GOAL. |
+| `team_abbr` | String | Name of the team that shot. |
+| `opponent_abbr` | String | Name of the team shot at. |
+| `is_home` | Boolean | True when the home team shot. |
+| `shooter_id` | Int64 | Player id of the shooter. |
+| `goalie_id` | Int64 | Player id of the goalie in the net shot at; null on goals into an empty net. |
+| `strength_state` | String | Skaters on the ice, the shooting team's first (5v4), worked out from penalties, goals and goalie changes. |
+| `empty_net` | Boolean | True on a goal into an empty net; the feed says so only on goals. |
+| `score_diff` | Int64 | Shooting team's lead before the shot. |
+| `is_goal` | Boolean | True for a goal. |
+| `xg` | Float64 | Expected goals: the chance the shot scores. |
+| `danger` | String | low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over). |
+| `is_rebound` | Boolean | True when the same team's previous shot on goal was at most three seconds earlier. |
+| `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count, the end of the period does. Null for a period's last play when the feed has no end-of-period row, and when the next play is timed earlier. |
+| `flurry_id` | Int64 | Number of the flurry within its game: the shots on goal of one team in one stretch of pressure. |
+| `flurry_adjusted_xg` | Float64 | xg times the chance that none of the earlier shots of the flurry scored. |
+| `rebound_xg_generated` | Float64 | Expected goals of the rebound the shot really left, 0 when it left none. |
+| `x` | Float64 | Feet from center ice toward the net shot at, which is at 89; a negative x is most often a spot recorded at the wrong end. |
+| `y` | Float64 | Feet from the middle of the rink, seen from the shooter: the sign means the same side for both teams. |
+| `distance` | Float64 | Feet from the net as recorded. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse as sdv
+games = sdv.qmjhl_schedule(season=2026).head(5)
+pbp = pl.concat([sdv.qmjhl_pbp(g) for g in games['game_id']], how='diagonal_relaxed')
+rows = sdv.qmjhl_shot_value(pbp)
+
+# Pipeline next step (one line)
+
+rows.sort('xg', descending=True).head()
+```
+
 ### qmjhl_standings {#qmjhl_standings}
 
 `qmjhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
@@ -340,6 +601,103 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 |---|---|
 | `NoDataError` | The feed answered 404. |
 | `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
+
+### qmjhl_team_games {#qmjhl_team_games}
+
+`qmjhl_team_games(pbp: 'Any', *, return_as_pandas: 'bool' = False) -> 'Any'`
+
+One row per QMJHL team, game and situation: time, shot value for and against, penalties.
+
+`situation` is `all`, `5v5`, `5v4` (on the power play), `4v5` or `other`,
+seen from the team. The four add up to `all`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `Any` |  | `qmjhl_pbp` output of one or more finished games, stacked in game order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`ice_time` in seconds, then `for_*` and `against_*`: `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds, penalties, and faceoffs or hits where the feed has them. `*_share` is the team's part of the two; recompute it after summing. A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `team_abbr` | String | Name of the team the row is about. |
+| `opponent_abbr` | String | Name of the other team. |
+| `is_home` | Boolean | True for the home team. |
+| `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
+| `ice_time` | Int64 | Seconds the team played in this situation. |
+| `shots_on_goal_share` | Float64 | The team's part of both sides' shots on goal; null when there were none. |
+| `goal_share` | Float64 | The team's part of both sides' goals; null when there were none. |
+| `xg_share` | Float64 | The team's part of both sides' expected goals; null when there were none. |
+| `for_shots_on_goal` | Int64 | The team: shots on goal, goals included. |
+| `for_goals` | Int64 | The team: goals. |
+| `for_xg` | Float64 | The team: expected goals. |
+| `for_flurry_adjusted_xg` | Float64 | The team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `for_rebound_shots` | Int64 | The team: shots on goal that were rebounds. |
+| `for_rebound_goals` | Int64 | The team: goals scored on rebounds. |
+| `for_rebound_xg` | Float64 | The team: expected goals of the rebound shots. |
+| `for_rebound_xg_generated` | Float64 | The team: expected goals of the rebounds the shots really left. |
+| `for_low_danger_shots` | Int64 | The team: shots on goal with an xg under 0.08. |
+| `for_low_danger_xg` | Float64 | The team: expected goals of the low-danger shots. |
+| `for_low_danger_goals` | Int64 | The team: goals on low-danger shots. |
+| `for_medium_danger_shots` | Int64 | The team: shots on goal with an xg from 0.08 up to 0.20. |
+| `for_medium_danger_xg` | Float64 | The team: expected goals of the medium-danger shots. |
+| `for_medium_danger_goals` | Int64 | The team: goals on medium-danger shots. |
+| `for_high_danger_shots` | Int64 | The team: shots on goal with an xg of 0.20 and over. |
+| `for_high_danger_xg` | Float64 | The team: expected goals of the high-danger shots. |
+| `for_high_danger_goals` | Int64 | The team: goals on high-danger shots. |
+| `for_rebounds_generated` | Int64 | The team: shots the same team followed with a rebound shot. |
+| `for_hits` | Int64 | The team: hits given. |
+| `for_faceoffs_won` | Int64 | The team: faceoffs won. |
+| `for_penalties_taken` | Int64 | The team: penalties taken, bench penalties included. |
+| `for_penalty_minutes` | Int64 | The team: penalty minutes, bench penalties included. |
+| `against_shots_on_goal` | Int64 | The other team: shots on goal, goals included. |
+| `against_goals` | Int64 | The other team: goals. |
+| `against_xg` | Float64 | The other team: expected goals. |
+| `against_flurry_adjusted_xg` | Float64 | The other team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `against_rebound_shots` | Int64 | The other team: shots on goal that were rebounds. |
+| `against_rebound_goals` | Int64 | The other team: goals scored on rebounds. |
+| `against_rebound_xg` | Float64 | The other team: expected goals of the rebound shots. |
+| `against_rebound_xg_generated` | Float64 | The other team: expected goals of the rebounds the shots really left. |
+| `against_low_danger_shots` | Int64 | The other team: shots on goal with an xg under 0.08. |
+| `against_low_danger_xg` | Float64 | The other team: expected goals of the low-danger shots. |
+| `against_low_danger_goals` | Int64 | The other team: goals on low-danger shots. |
+| `against_medium_danger_shots` | Int64 | The other team: shots on goal with an xg from 0.08 up to 0.20. |
+| `against_medium_danger_xg` | Float64 | The other team: expected goals of the medium-danger shots. |
+| `against_medium_danger_goals` | Int64 | The other team: goals on medium-danger shots. |
+| `against_high_danger_shots` | Int64 | The other team: shots on goal with an xg of 0.20 and over. |
+| `against_high_danger_xg` | Float64 | The other team: expected goals of the high-danger shots. |
+| `against_high_danger_goals` | Int64 | The other team: goals on high-danger shots. |
+| `against_rebounds_generated` | Int64 | The other team: shots the same team followed with a rebound shot. |
+| `against_hits` | Int64 | The other team: hits given. |
+| `against_faceoffs_won` | Int64 | The other team: faceoffs won. |
+| `against_penalties_taken` | Int64 | The other team: penalties taken, bench penalties included. |
+| `against_penalty_minutes` | Int64 | The other team: penalty minutes, bench penalties included. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse as sdv
+games = sdv.qmjhl_schedule(season=2026).head(5)
+pbp = pl.concat([sdv.qmjhl_pbp(g) for g in games['game_id']], how='diagonal_relaxed')
+rows = sdv.qmjhl_team_games(pbp)
+
+# Pipeline next step (one line)
+
+rows.filter(pl.col('situation') == '5v5').group_by('team_abbr').agg(pl.col('for_xg', 'against_xg').sum())
+```
 
 ### qmjhl_team_roster {#qmjhl_team_roster}
 

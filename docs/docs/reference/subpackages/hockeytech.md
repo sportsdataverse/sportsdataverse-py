@@ -30,7 +30,7 @@ league's family makes is built from it (PWHL play-by-play uses its own key).
 | `site_id` | `int` |  | The feed's `site_id` query value. |
 | `base_url` | `str` |  | The feed endpoint (`lscluster.hockeytech.com` or `cluster.leaguestat.com`). |
 | `pbp_style` | `Literal['hockeytech_a', 'hockeytech_b']` |  | Payload-dialect label, `"hockeytech_a"` or `"hockeytech_b"`. Both parse through the same play-by-play parser onto one 600x300 canvas. |
-| `ot_period_length` | `int` |  | Regular-season overtime length in seconds, from the league's rulebook. Informational: no parser reads it. |
+| `ot_period_length` | `int` |  | Regular-season overtime length in seconds, from the league's rulebook. No parser reads it; the shot tables use it to tell a playoff overtime (longer, five a side) from a regular-season one. |
 
 **Example**
 
