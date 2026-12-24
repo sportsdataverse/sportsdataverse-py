@@ -460,7 +460,7 @@ One row per shot on goal, shootouts left out: who, where in the game, `strength_
 | `period` | Int64 | Period number; 4 and up are overtime. |
 | `period_type` | String | REGULAR or OVERTIME; shootouts are left out. |
 | `game_seconds` | Int64 | Seconds played since the opening faceoff. |
-| `event_type` | String | SHOT or GOAL. |
+| `event_type` | String | SHOT for a shot on goal that was saved, GOAL for one that scored. |
 | `team_abbr` | String | Name of the team that shot. |
 | `opponent_abbr` | String | Name of the team shot at. |
 | `is_home` | Boolean | True when the home team shot. |
