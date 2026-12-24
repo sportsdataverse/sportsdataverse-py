@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -140,6 +141,24 @@ def beats_baseline(league: str, model: xgb.Booster, before: pl.DataFrame, last: 
     return bool(mean + 2 * se < 0)
 
 
+def write_card(path: Path, early: list[int], last: int) -> None:
+    """The booster's card, beside it: its inputs, seasons and hash, read back from the file that ships."""
+    model = xgb.Booster(model_file=str(path))
+    card = {
+        "model_type": "hockeytech_shot_xg",
+        "features": model.feature_names,
+        "num_boost_round": model.num_boosted_rounds(),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "training_seasons": [*early, last],
+        "gate_training_seasons": early,
+        "gate_holdout_season": last,
+        "leagues": list(SHOT_LEAGUES),
+        "fitting_script": "tools/fit_hockeytech_xg.py",
+        "source": "The gate fits the earlier seasons and scores the holdout; the shipped booster is refitted on both",
+    }
+    path.with_suffix(".card.json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def fit(args: argparse.Namespace) -> None:
     if len(args.seasons) < 2:
         raise SystemExit("fit needs two seasons or more: the last one tests the others")
@@ -172,6 +191,7 @@ def fit(args: argparse.Namespace) -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     model.save_model(out)
+    write_card(out, early, last)
     print("wrote", out, model.num_boosted_rounds(), "rounds", out.stat().st_size, "bytes")
 
 

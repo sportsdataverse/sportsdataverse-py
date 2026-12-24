@@ -20,7 +20,7 @@ at. "Byte-identical" means the bundled file's sha256 equals the GitHub release
 asset's `digest` (checked 2026-10-22; the CFB column is checked against a pin of the release on
 every PR and against the release itself nightly, see [Publishing a CFB model](#publishing-a-cfb-model)).
 
-## Bundled boosters (32)
+## Bundled boosters (34)
 
 ### CFB (`sportsdataverse/cfb/models/`, 11)
 

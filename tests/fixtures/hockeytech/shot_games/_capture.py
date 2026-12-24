@@ -14,7 +14,7 @@ from typing import Any
 from sportsdataverse.hockeytech import hockeytech_api
 
 GAMES = {
-    "ahl": (1028742, 1027826, 1028197, 1027696, 1027260),
+    "ahl": (1028742, 1027826, 1028197, 1027696, 1027260, 1027384, 1027461),
     "ohl": (28211, 28288, 28455, 28209),
     "qmjhl": (31937, 31961, 31944),
     "echl": (24320, 25334, 24823),

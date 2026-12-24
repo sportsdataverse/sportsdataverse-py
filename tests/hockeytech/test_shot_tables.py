@@ -1,4 +1,4 @@
-"""The AHL, OHL, QMJHL and ECHL shot, team and goalie tables against the leagues' own box scores, 15 real games.
+"""The AHL, OHL, QMJHL and ECHL shot, team and goalie tables against the leagues' own box scores, 17 real games.
 
 ``tests/fixtures/hockeytech/shot_games`` holds each game's play-by-play beside the box its league published: regulation
 games, overtimes, shootouts, a game without a goal, penalty shots, a triple-overtime playoff game and a 13-second goalie change.
@@ -16,16 +16,19 @@ import pytest
 
 from sportsdataverse.hockeytech import LEAGUES, enrich_pbp
 from sportsdataverse.hockeytech._family import build_family
+from sportsdataverse.hockeytech._game_tables import _inputs, _with_whistles
 from sportsdataverse.hockeytech._parsers import parse_pbp
 from sportsdataverse.hockeytech._shot_model import FEATURE_NAMES, PENALTY_SHOT_XG, SHOT_LEAGUES, _booster, shot_inputs
 from sportsdataverse.hockeytech._strength import (
     _Change,
+    _changes,
     _five_a_side,
+    _one_id_per_goalie,
     _taking_turns,
-    _with_returns,
     game_strength,
     with_clock,
 )
+from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value
 
 FIX = Path(__file__).parent.parent / "fixtures" / "hockeytech" / "shot_games"
 GAMES = [tuple(p.name.split(".")[0].split("_")) for p in sorted(FIX.glob("*.json.gz"))]
@@ -133,8 +136,9 @@ def test_the_length_of_a_game(league: str, game: int, seconds: int) -> None:
 def test_strengths_at_goals_match_the_skaters_the_feed_names() -> None:
     """The plus and minus lists name the skaters on the ice; penalty shots have none.
 
-    The one goal that differs came after one minor each. The QMJHL's lists name five a side at half of such goals and
-    four at the other half; the other leagues' nearly always name four, so four it is.
+    Two goals differ. The QMJHL's came after one minor each: its lists name five a side at just over half of such goals,
+    the other leagues' four at nearly all, so four it is. The AHL's came in overtime after the first of two overlapping
+    minors ran out and before the whistle that takes the fifth skater off, which the feed does not record.
     """
     checked, differ = 0, []
     for league, number in GAMES:
@@ -154,8 +158,8 @@ def test_strengths_at_goals_match_the_skaters_the_feed_names() -> None:
             checked += 1
             if [min(n, 5) for n in ours] != on:
                 differ.append((league, number, goal["time_of_period"], ours, tuple(on)))
-    assert differ == [("qmjhl", "31961", "19:02", (4, 4), (5, 5))]
-    assert checked == 100
+    assert differ == [("ahl", "1027461", "4:46", (4, 3), (5, 4)), ("qmjhl", "31961", "19:02", (4, 4), (5, 5))]
+    assert checked == 112
 
 
 def test_a_penalty_shot_has_the_constant_and_no_other_shot_does() -> None:
@@ -174,21 +178,6 @@ def test_a_swap_whose_new_goalie_comes_first_leaves_nobody_out() -> None:
     assert [c.what for c in _taking_turns([*swap, late])] == [(0, 1), (0, 2)]
     pulled = (_Change(9, 1, 2, "net", (0, None)), 2)
     assert _taking_turns([*swap, pulled])[-1].what == (0, None)
-
-
-def test_a_goalie_called_off_early_comes_back() -> None:
-    """Before 55:00 within three minutes or at the next period; from there on only when the feed says so."""
-
-    def net(t: int, goalie: int | None) -> _Change:
-        return _Change(t, 1, t, "net", (0, goalie))
-
-    def added(*nets: _Change) -> list[int]:
-        return [c.t for c in _with_returns(list(nets)) if c.row == -1]
-
-    assert added(net(0, 31), net(600, None)) == [780]
-    assert added(net(0, 31), net(1150, None)) == [1200]
-    assert added(net(0, 31), net(600, None), net(640, 31)) == []
-    assert added(net(0, 31), net(3400, None)) == []
 
 
 def test_the_bundled_model_reads_the_inputs_we_build() -> None:
@@ -214,6 +203,65 @@ def test_a_flurry_ends_without_a_faceoff_to_end_it() -> None:
         assert (longest <= 30) == (league in ("ahl", "echl")), (league, number, longest)
 
 
+def test_a_whistle_follows_every_play_with_more_than_half_a_minute_of_silence() -> None:
+    """A goalie change is no play, a gap of 30 seconds is no silence, and the next period's first play ends nothing."""
+    even = 0
+    for league, number in GAMES:
+        if league not in ("ahl", "echl"):
+            continue
+        plays = _inputs(_load(league, int(number))[1], league)[0]
+        seen = plays.filter(pl.col("event_type") != "GOALIE_CHANGE").select("period", "game_seconds").rows()
+        pairs = [(a[1], b[1] - a[1]) for a, b in zip(seen, seen[1:]) if a[0] == b[0]]
+        even += sum(gap == 30 for _, gap in pairs)
+        whistled = _with_whistles(plays)
+        stops = whistled.filter(pl.col("event_type") == "STOP")
+        assert stops["game_seconds"].to_list() == [t + 30 for t, gap in pairs if gap > 30]
+        assert whistled.filter(pl.col("event_type") != "STOP").equals(plays)
+    assert even == 11
+
+
+def test_the_whistles_change_the_flurries_only() -> None:
+    """Every other column says what the feed says: the next play can be minutes away, not 30 seconds."""
+    for league, number in GAMES:
+        plays, _, shots = _inputs(_load(league, int(number))[1], league)
+        plain = nhl_shot_value(plays, xg_scored=True)
+        changed = [c for c in plain.columns if not plain[c].equals(shots[c])]
+        assert all(c.startswith("flurry_") for c in changed), changed
+        assert bool(changed) == (league in ("ahl", "echl")), (league, number)
+    shots = _table("ahl", "shot_value", _load("ahl", 1027260)[1])
+    assert shots["seconds_until_next_event"].max() == 310
+
+
+def test_a_penalty_shows_who_is_off_and_for_how_long() -> None:
+    """A minor, a double minor and a major cost a skater; a ten-minute misconduct costs none."""
+
+    def penalty(minutes: float) -> list:
+        # row, second, event, home, scored, minutes, player, goalie, leaving
+        return [c.what for c in _changes([(7, 65, "penalty", True, False, minutes, 31, None, None)]) if c.row < 0]
+
+    assert [penalty(m) for m in (2.0, 4.0, 5.0)] == [[([(s, 31)], [])] for s in (120, 240, 300)]
+    assert penalty(10.0) == []
+
+
+def test_only_a_shot_nobody_in_the_net_claims_moves_to_the_goalie_in_the_net() -> None:
+    """A goalie of the game's changes keeps the shots, so does one with no goalie in the net to take them."""
+
+    def after(*rows: tuple) -> list[int | None]:
+        columns = ["game_id", "event", "goalie_id", "_home", "_home_net", "_away_net"]
+        return _one_id_per_goalie(pl.DataFrame(list(rows), schema=columns, orient="row"))["goalie_id"].to_list()
+
+    came_on = (1, "goalie_change", 31, False, None, 31)
+    assert after(came_on, (1, "shot", 99, True, None, 31)) == [31, 31]
+    assert after(came_on, (1, "shot", 99, True, None, None)) == [31, 99]
+    # 31 faced a shot, so 99 is someone else
+    assert after(came_on, (1, "shot", 31, True, None, 31), (1, "shot", 99, True, None, 31)) == [31, 31, 99]
+    # 40 came on too, so a shot at 40 is one at 40
+    both = (came_on, (1, "goalie_change", 40, False, None, 40))
+    assert after(*both, (1, "shot", 40, True, None, 31)) == [31, 40, 40]
+    # another game's changes say nothing
+    assert after(came_on, (2, "shot", 31, True, None, 50)) == [31, 50]
+
+
 def test_a_power_play_goal_in_overtime_is_no_playoff_game() -> None:
     """Five against three happens at three a side; five against four, or five each, only in the playoffs."""
     plays = with_clock(_load("ahl", 1027826)[1])
@@ -224,8 +272,60 @@ def test_a_power_play_goal_in_overtime_is_no_playoff_game() -> None:
         lists = {f"{s}_player_{n}_id": k < on for s, on in (("plus", plus), ("minus", minus)) for k, n in enumerate(_N)}
         return _five_a_side(plays.with_columns(pl.when(last & on).then(1).alias(c) for c, on in lists.items()), 300)
 
-    assert at(5, 3) == at(4, 3) == at(3, 3) == set()
+    assert at(5, 3) == at(4, 3) == at(3, 3) == at(4, 4) == at(4, 5) == set()
     assert at(5, 5) == at(5, 4) == {1027826}
+
+
+def test_five_against_four_after_two_overlapping_minors_is_no_playoff_game() -> None:
+    """AHL 1027461, a regular-season overtime: minors 37 seconds apart, and a goal at 5 v 4 once the first was over."""
+    plays = with_clock(_load("ahl", 1027461)[1])
+    goal = plays.filter((pl.col("event") == "goal") & (pl.col("_period") == 4))
+    assert sum(goal[f"plus_player_{n}_id"][0] is not None for n in _N) == 5
+    assert sum(goal[f"minus_player_{n}_id"][0] is not None for n in _N) == 4
+    assert _five_a_side(plays, 300) == set()
+    overtime = game_strength(plays, 300)[0].filter(pl.col("_period") == 4)
+    assert overtime.select("skaters_home", "skaters_away").row(0) == (3, 3)
+    # with one of the two minors it would be a playoff goal: the misconduct called later takes nobody off
+    first = plays.filter((pl.col("event") == "penalty") & (pl.col("_period") == 4))["_row"][0]
+    assert _five_a_side(plays.filter(pl.col("_row") != first), 300) == {1027461}
+
+
+def test_an_overtime_past_the_regular_seasons_is_a_playoff_one() -> None:
+    """AHL 1027696, three overtimes: its second alone says so, and so does the first once it is past five minutes."""
+    plays = with_clock(_load("ahl", 1027696)[1])
+    plays = plays.drop(c for c in plays.columns if c.startswith(("plus_player", "minus_player")))
+    into = pl.col("_t") - 1200 * (pl.col("_period") - 1)
+    assert _five_a_side(plays.filter(pl.col("_period") <= 4), 300) == {1027696}
+    assert _five_a_side(plays.filter((pl.col("_period") <= 4) & (into <= 300)), 300) == set()
+    assert _five_a_side(plays.filter((pl.col("_period") == 5) & (into <= 300)), 300) == {1027696}
+
+
+@pytest.mark.parametrize(
+    ("league", "game", "second", "strength", "x", "y", "xg"),
+    [
+        ("ahl", 1027461, 573, "5v4", 71.0, -6.8, 0.1894),
+        ("ohl", 28209, 910, "5v3", 42.33, -9.35, 0.1518),
+        ("qmjhl", 31937, 560, "4v5", 78.0, 22.67, 0.0269),
+        ("echl", 24320, 291, "5v4", 72.0, -18.7, 0.1255),
+    ],
+)
+def test_a_shot_keeps_its_place_strength_and_value(
+    league: str, game: int, second: int, strength: str, x: float, y: float, xg: float
+) -> None:
+    """One shot of a team with a man more or less in each league, valued when the model was fitted."""
+    shot = _table(league, "shot_value", _load(league, game)[1]).filter(pl.col("game_seconds") == second)
+    assert shot["strength_state"].to_list() == [strength]
+    assert shot.select("x", "y", "xg").row(0) == (
+        pytest.approx(x, abs=0.01),
+        pytest.approx(y, abs=0.01),
+        pytest.approx(xg, abs=0.0001),
+    )
+
+
+def test_a_goal_into_an_empty_net_has_the_constant() -> None:
+    shots = _table("ohl", "shot_value", _load("ohl", 28211)[1]).filter(pl.col("game_seconds").is_in([3509, 3558]))
+    assert shots["is_goal"].to_list() == [True, True]
+    assert shots["xg"].to_list() == [0.985, 0.985]
 
 
 def test_nearer_shots_are_worth_more() -> None:

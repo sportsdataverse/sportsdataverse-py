@@ -111,8 +111,9 @@ _MADE = re.compile("created_xg$|score_venue_adjusted")
 _CLOSING = ("game_seconds", "period", "period_type", "event_type", "empty_net")
 
 
-#: Seconds between two shots of one team after which a whistle in between is likelier than not. In 2024-26 a faceoff
-#: came between 48% of the pairs 25 to 30 seconds apart and 52% of those 30 to 35 apart, in the OHL and the QMJHL alike.
+#: Seconds between two shots of one team after which a whistle in between is likelier than not, when the first did not
+#: score. In 2024-26 a faceoff came between 48% of the pairs 25 to 30 seconds apart and 52% of those 30 to 35 apart, in
+#: the OHL and the QMJHL alike.
 _ALIVE = 30
 
 
@@ -154,8 +155,11 @@ def _inputs(pbp: pl.DataFrame, league: str) -> tuple[pl.DataFrame, pl.DataFrame,
     )
     shootouts = pbp.filter(pl.col("event") == "shootout").select(pl.col("game_id").cast(pl.Int64)).unique()
     contract = _with_ends(hockeytech_contract(plays, f"{league}_pbp"), shootouts, overtime)
-    whistled = contract if league in _ONLY_IN["faceoffs_won"] else _with_whistles(contract)
-    return contract, chart, nhl_shot_value(whistled, xg_scored=True)
+    shots = nhl_shot_value(contract, xg_scored=True)
+    if league not in _ONLY_IN["faceoffs_won"]:  # the made-up whistles may end a flurry and tell nothing else
+        whistled = nhl_shot_value(_with_whistles(contract), xg_scored=True)
+        shots = shots.with_columns(whistled.select(c for c in shots.columns if c.startswith("flurry_")))
+    return contract, chart, shots
 
 
 def _seen(columns: list[str], league: str) -> list[str]:
