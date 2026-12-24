@@ -58,6 +58,7 @@ from sportsdataverse.wbb.wbb_lineup_stats import (
     get_stats_diff,
 )
 from sportsdataverse.wbb.wbb_loaders import *
+from sportsdataverse.wbb.wbb_yahoo_ext import *
 
 # The generated modules are skipped by mypy. Name the bindings used by typed callers.
 from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_team_box, load_wbb_player_boxscore, load_wbb_schedule
@@ -621,12 +622,14 @@ from sportsdataverse.wbb import (
     wbb_team_stats,
     wbb_teams,
     wbb_win_prob,
+    wbb_yahoo_ext,
 )
 
 __all__ = [
     *wbb_espn_ext.__all__,
     *wbb_fox_ext.__all__,
     *wbb_loaders.__all__,
+    *wbb_yahoo_ext.__all__,
     "ABSOLUTE_POSITION_FIXES",
     "AFFECTED_PARTIAL_FIELDNAMES",
     "ALLOWED_ERRORS",
@@ -1185,6 +1188,7 @@ __all__ = [
     "wbb_transfer_moves",
     "wbb_transfer_projection",
     "wbb_win_prob",
+    "wbb_yahoo_ext",
     "weighted_avg",
     "win_prob_from_margin",
 ]

@@ -1,0 +1,300 @@
+"""Yahoo Sports basketball play-by-play, shared by the NBA, WNBA and college wrappers.
+
+One game comes from Yahoo's ``playbookBoxscore`` query. A play carries a text with player ids in it
+(``"[nba.p.6427] makes a 12-foot jumper"``), a play type and, for shots, rebounds and fouls, a
+``playInfo`` block. ``playInfo`` is the better witness: it names the blocker and the assister in seasons
+whose text leaves them out, and gives a free throw's value where the text calls it a "shot in the lane".
+
+Yahoo leaves earlier versions of a play in the list, so counting rows overstates fouls, turnovers and
+free throws. Every row is kept and the earlier versions are marked ``is_repeat``.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Set, Union
+
+import polars as pl
+
+from sportsdataverse.football.yahoo_common import _lineups, _resolve_game, _text
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+PBP_SCHEMA: Dict[str, Any] = {
+    "game_id": pl.Utf8,
+    "play_id": pl.Int64,
+    "play_number": pl.Int64,
+    "period": pl.Int64,
+    "clock": pl.Utf8,
+    "clock_seconds": pl.Float64,
+    "play_type": pl.Utf8,
+    "text": pl.Utf8,
+    "is_repeat": pl.Boolean,
+    "home_team_id": pl.Utf8,
+    "away_team_id": pl.Utf8,
+    "home_score": pl.Int64,
+    "away_score": pl.Int64,
+    "team_id": pl.Utf8,
+    "player_id": pl.Utf8,
+    "player_name": pl.Utf8,
+    "is_field_goal": pl.Boolean,
+    "is_free_throw": pl.Boolean,
+    "is_made": pl.Boolean,
+    "shot_value": pl.Int64,
+    "shot_distance": pl.Int64,
+    "assist_player_id": pl.Utf8,
+    "assist_player_name": pl.Utf8,
+    "block_player_id": pl.Utf8,
+    "block_player_name": pl.Utf8,
+    "rebound_type": pl.Utf8,
+    "is_turnover": pl.Boolean,
+    "turnover_type": pl.Utf8,
+    "steal_player_id": pl.Utf8,
+    "steal_player_name": pl.Utf8,
+    "foul_type": pl.Utf8,
+    "is_technical": pl.Boolean,
+    "fouled_player_id": pl.Utf8,
+    "fouled_player_name": pl.Utf8,
+    "side_of_basket": pl.Utf8,
+    "sideline_offset": pl.Float64,
+    "baseline_offset": pl.Float64,
+}
+
+_ID = re.compile(r"\[([a-z]+\.p\.\d+)\]")
+_FEET = re.compile(r"\b(\d+)-foot\b")
+#: "the second free throw": without the number, two throws of one trip read the same.
+_NUMBERED_THROW = re.compile(r"\b(?:first|second|third) free throw\b")
+_TURNOVER_KIND = re.compile(r"^Turnover: (?P<kind>.+?)(?: on \[[^\]]+\])?$")
+#: Fouls the box score does not charge as personal fouls.
+_TECHNICAL = {"technical", "double_technical", "delay_technical", "taunting_technical", "defensive_3_seconds"}
+#: How far apart a live version and the final version of one play can be on the clock.
+_VERSION_SECONDS = 4.0
+#: Play types that say the ball was in play again, which ends a run of versions of one whistle.
+_LIVE = {"SHOT", "REBOUND", "PERIOD", "JUMPBALL"}
+
+
+def _who(value: Any) -> Optional[str]:
+    """A player id, or None for Yahoo's "nobody" (``nba.p.0``)."""
+    text = str(value or "")
+    return text if text and not text.endswith(".p.0") else None
+
+
+def _seconds(clock: Optional[str]) -> Optional[float]:
+    """``"3:45"`` -> 225.0, ``":44.1"`` -> 44.1."""
+    minutes, _, seconds = str(clock or "").rpartition(":")
+    try:
+        return int(minutes or 0) * 60 + float(seconds)
+    except ValueError:
+        return None
+
+
+def _offset(value: Any) -> Optional[float]:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _turnover_kind(text: str) -> Optional[str]:
+    """The kind of turnover the text names, or None when it only says "turnover"."""
+    if text.startswith("Bad pass by"):
+        return "bad pass"
+    if text.endswith("goes out of bounds"):
+        return "out of bounds"
+    if text.endswith("loses the ball"):
+        return "lost ball"
+    match = _TURNOVER_KIND.match(text)
+    kind = match["kind"].lower() if match else ""
+    return kind if kind and kind != "turnover" else None
+
+
+def _only_once(row: Mapping[str, Any]) -> bool:
+    """True for a play that cannot happen twice on one clock reading with the same words."""
+    if row["is_free_throw"]:
+        return bool(_NUMBERED_THROW.search(row["_raw"]))
+    if row["is_field_goal"]:
+        return bool(row["is_made"])
+    return row["_kind"] is not None and row["player_id"] is not None
+
+
+def _is_draft(play_id: Optional[int]) -> bool:
+    """True for a version entered live, before the play got its final id (final ids end in 0)."""
+    return play_id is not None and play_id >= 1_000_000 and play_id % 10 != 0
+
+
+def _mark_repeats(rows: List[Dict[str, Any]]) -> None:
+    """Set ``is_repeat`` on every row a later (or final) version of the same play replaces."""
+    run: List[Dict[str, Any]] = []
+    seen: Set[Any] = set()
+
+    def close() -> None:
+        for kind in ("FOUL", "TURNOVER"):
+            same = [r for r in run if r["_kind"] == kind]
+            final = [r for r in same if not _is_draft(r["play_id"])]
+            drafts = [r for r in same if _is_draft(r["play_id"])]
+            for r in drafts:
+                r["is_repeat"] = any(_near(r, f) for f in final)
+            same = [r for r in same if not r["is_repeat"]]
+            kept: List[Dict[str, Any]] = []
+            for r in same:
+                old = next((k for k in kept if _same_whistle(k, r)), None)
+                if old is None:
+                    kept.append(r)
+                elif r["player_id"] is None:  # the vaguer version came second
+                    r["is_repeat"] = True
+                else:
+                    old["is_repeat"] = True
+                    kept[kept.index(old)] = r
+        run.clear()
+
+    for r in rows:
+        if _only_once(r):
+            key = (r["period"], r["clock"], r["play_type"], r["_raw"])
+            r["is_repeat"] = key in seen
+            seen.add(key)
+        if r["play_type"] in _LIVE:
+            close()
+        elif r["_kind"] and not r["is_repeat"]:
+            run.append(r)
+    close()
+
+
+def _read_short_steals(rows: List[Dict[str, Any]], clubs: Mapping[str, str], home: Any, away: Any) -> None:
+    """Settle the college rows that say only "X steal".
+
+    Through 2021-22 X is the thief and the turnover has a row of its own on the same clock. In 2022-23 and
+    2023-24 there is no such row and X is the player who lost the ball, which the box scores confirm.
+    """
+    short = [r for r in rows if r["play_type"] == "STEAL" and r["player_id"] is None]
+    beside = {(r["period"], r["clock"]) for r in rows if r["play_type"] == "TURNOVER"}
+    paired = sum((r["period"], r["clock"]) in beside for r in short)
+    names_loser = 2 * paired < len(short)
+    for r in short:
+        who = r["steal_player_id"]
+        club = clubs.get(who or "") or r["_team"]
+        if names_loser:
+            r.update(player_id=who, player_name=r["steal_player_name"], team_id=club, is_turnover=True)
+            r.update(steal_player_id=None, steal_player_name=None)
+        else:
+            r["team_id"] = {home: away, away: home}.get(club)
+
+
+def _near(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    """Two rows close enough on the clock to be versions of one play."""
+    if a["clock_seconds"] is None or b["clock_seconds"] is None:
+        return True
+    return abs(a["clock_seconds"] - b["clock_seconds"]) <= _VERSION_SECONDS
+
+
+def _same_whistle(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    """Two rows of one run about the same foul or turnover."""
+    if a["is_technical"] != b["is_technical"]:
+        return False
+    if not _is_draft(a["play_id"]) and a["clock"] != b["clock"]:
+        return False
+    return a["player_id"] is None or b["player_id"] is None or a["player_id"] == b["player_id"]
+
+
+def _play(play: Mapping[str, Any], names: Mapping[str, str], clubs: Mapping[str, str]) -> Dict[str, Any]:
+    """One Yahoo play as a row (without the game's own columns)."""
+    raw = re.sub(r"\s+", " ", play.get("text") or "").strip().rstrip(".")
+    info = play.get("playInfo") or {}
+    kind = play.get("playTypeId")
+    ids = _ID.findall(raw)
+    first = ids[0] if ids else None
+    row: Dict[str, Any] = dict.fromkeys(PBP_SCHEMA)
+    row.update(
+        play_id=play.get("playId"),
+        period=play.get("period"),
+        clock=play.get("gameClock"),
+        clock_seconds=_seconds(play.get("gameClock")),
+        play_type=kind,
+        text=_text(raw, names).replace("[", "").replace("]", "") or None,
+        is_repeat=False,
+        home_score=play.get("homeScore"),
+        away_score=play.get("awayScore"),
+        is_field_goal=False,
+        is_free_throw=False,
+        is_turnover=False,
+        player_id=first,
+        _raw=raw,
+        _kind=None,
+        _team=None,
+    )
+    if kind == "SHOT":
+        value = info.get("points")
+        feet = _FEET.search(raw)
+        row.update(
+            player_id=_who(info.get("shootingPlayerId")) or first,
+            is_free_throw=value == 1,
+            is_field_goal=value != 1,
+            is_made=bool(info.get("ifShotMade")),
+            shot_value=value or None,
+            shot_distance=int(feet[1]) if feet else None,
+            assist_player_id=_who(info.get("assistingPlayerId")),
+            block_player_id=_who(info.get("blockerId")),
+            side_of_basket=str(info["sideOfBasket"]).lower() if info.get("sideOfBasket") else None,
+            sideline_offset=_offset(info.get("sidelineOffsetPercentage")),
+            baseline_offset=_offset(info.get("baselineOffsetPercentage")),
+        )
+    elif kind == "REBOUND":
+        low = raw.lower()
+        row["rebound_type"] = next((k for k in ("offensive", "defensive") if k in low), "team")
+    elif kind == "FOUL":
+        foul = str(info.get("foulTypeId") or "").replace("FOUL_", "").lower()
+        row.update(
+            _kind=kind,
+            player_id=_who(info.get("foulingPlayerId")) or first,
+            foul_type=foul or None,
+            is_technical=foul in _TECHNICAL,
+            fouled_player_id=_who(info.get("fouledPlayerId")),
+        )
+    elif kind == "TURNOVER":
+        row.update(_kind="TURNOVER", is_turnover=True, turnover_type=_turnover_kind(raw))
+    elif kind == "STEAL":
+        # "X steals the ball from Y" is Y's turnover; the college "X steal" is settled by _read_short_steals
+        loser = ids[1] if len(ids) > 1 else None
+        row.update(_kind="TURNOVER" if loser else None, is_turnover=loser is not None)
+        row.update(steal_player_id=first, player_id=loser, _team=play.get("teamId"))
+    # Yahoo files some plays under the other team; the lineup the player is in settles it
+    row["team_id"] = clubs.get(row["player_id"] or "") or (None if kind == "STEAL" else play.get("teamId"))
+    for role in ("player", "assist_player", "block_player", "steal_player", "fouled_player"):
+        row[f"{role}_name"] = names.get(row[f"{role}_id"] or "")
+    return row
+
+
+def parse_yahoo_basketball_pbp(raw: Any) -> List[Dict[str, Any]]:
+    """Every play of one Yahoo basketball game, oldest first.
+
+    Args:
+        raw: The ``playbookBoxscore`` payload, or the game object inside it.
+
+    Returns:
+        One dict per play with the :data:`PBP_SCHEMA` keys; empty when Yahoo has no plays for the game.
+    """
+    game = _resolve_game(raw) or {}
+    names, clubs = _lineups(game)
+    home, away = game.get("homeTeamId"), game.get("awayTeamId")
+    rows = [_play(p, names, clubs) for p in reversed(game.get("playByPlay") or [])]
+    _read_short_steals(rows, clubs, home, away)
+    _mark_repeats(rows)
+    for number, row in enumerate(rows, start=1):
+        row.update(game_id=game.get("gameId"), play_number=number, home_team_id=home, away_team_id=away)
+        for key in ("_raw", "_kind", "_team"):
+            del row[key]
+    return rows
+
+
+def yahoo_basketball_pbp(
+    game_id: str, *, college: bool, return_parsed: bool, return_as_pandas: bool, **kwargs: Any
+) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    """Fetch and read one game for a league wrapper."""
+    from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_boxscore
+
+    flag = {"is_college_basketball" if college else "is_pro_basketball": "true"}
+    raw = yahoo_playbook_boxscore(game_id=game_id, return_parsed=False, **flag, **kwargs)
+    if not return_parsed:
+        return raw
+    frame = pl.DataFrame(parse_yahoo_basketball_pbp(raw), schema=PBP_SCHEMA)
+    return frame.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else frame
