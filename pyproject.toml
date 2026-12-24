@@ -1474,6 +1474,8 @@ files = [
     "sportsdataverse/cfb/cfb_two_point.py",
     "sportsdataverse/cfb/_end_state.py",
     "sportsdataverse/cfb/_play_labels.py",
+    "sportsdataverse/cfb/_wp_derivation.py",
+    "sportsdataverse/cfb/_yardage.py",
     "sportsdataverse/cfb/fox_pbp/__init__.py",
     "sportsdataverse/cfb/fox_pbp/to_espn_summary.py",
     "sportsdataverse/cfb/model_cards.py",

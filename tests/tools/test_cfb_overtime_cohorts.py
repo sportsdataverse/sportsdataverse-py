@@ -1,0 +1,41 @@
+"""Real #626, current and 2026 captures, with independent team checks."""
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.validation.cfb_overtime_cohorts import compare, opening_snaps
+
+FIXTURE = Path(__file__).parents[1] / "cfb/fixtures/wp_overtime"
+
+
+def test_original_and_current_openings_reconcile_by_game_and_period():
+    report = compare(FIXTURE)
+    old, new = report["original"], report["current"]
+    assert (old["starts"], old["wins"], old["games"]) == (38, 29, 36)
+    assert old["predicted"] == pytest.approx(0.882922872)
+    assert (new["all"]["starts"], new["all"]["wins"], new["all"]["games"]) == (41, 31, 39)
+    assert new["all"]["gap_ci95"] == pytest.approx([-0.017235756, 0.235625059])
+    assert report["shared_starts"] == 37
+    assert len(report["renumbered_or_changed"]) == 4
+    assert [r["game_id"] for r in report["original_only"]] == [401404065]
+    assert [r["game_id"] for r in report["current_only"]] == [401525831, 401525905, 401634106, 401643724]
+    assert [new[k]["starts"] for k in ("ordinary", "forced_try", "shootout_period")] == [36, 3, 2]
+    assert [new[k]["starts"] for k in ("inside_25", "at_25", "beyond_25")] == [17, 23, 1]
+    assert new["beyond_25"]["gap_ci95"] is None
+
+
+def test_2026_evaluation_uses_only_separate_games_and_no_unobserved_periods():
+    original = pl.read_parquet(FIXTURE / "overtime_2022_2025.parquet")
+    holdout = pl.read_parquet(FIXTURE / "overtime_2026.parquet")
+    assert holdout["season"].unique().to_list() == [2026]
+    assert set(holdout["game_id"]).isdisjoint(original["game_id"])
+    assert holdout["start.pos_team.id"].null_count() == 0
+    assert holdout.height == 471 and holdout["game_id"].n_unique() == 38
+    stats = compare(FIXTURE)["season_holdout_2026"]
+    assert stats["all"]["starts"] == 6 and stats["all"]["wins"] == 5
+    assert stats["first_team_scored_but_tied"]["starts"] == 1
+    assert stats["forced_try"] == stats["shootout_period"] == {"starts": 0, "games": 0}
+    with pytest.raises(ValueError, match="duplicate snap"):
+        opening_snaps(pl.concat([holdout, holdout.head(1)]))

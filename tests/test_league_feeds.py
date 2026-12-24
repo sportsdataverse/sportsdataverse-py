@@ -336,6 +336,45 @@ def test_world_rugby_unknown_home_team_does_not_move_the_away_team():
     assert row["home_team_name"] is None and row["away_team_name"] == away
 
 
+def _nrl_timeline(*events: dict) -> pl.DataFrame:
+    return _parser("nrl", "parse_nrl_match_timeline")({"matchId": 20171111230, "timeline": list(events)})
+
+
+def test_nrl_field_goal_listed_twice_is_one_row():
+    # sharks-v-bulldogs, 2017 round 12: the page lists the winning field goal of a 9-8 match twice
+    missed = {"title": "1 Point Field Goal-Missed", "type": "OnePointFieldGoalMissed", "gameSeconds": 4428}
+    made = {"title": "1 Point Field Goal-Made", "type": "OnePointFieldGoal", "gameSeconds": 4660}
+    who = {"playerId": 501183, "teamId": 500028}
+    made = {**made, **who, "homeScore": 9, "awayScore": 8}
+    later = {**made, "gameSeconds": 4700, "homeScore": 10}
+    error = {"title": "Error", "type": "Error", "gameSeconds": 4710, **who}
+    out = _nrl_timeline({**missed, **who}, made, {**made, "content": {"contentId": 1}}, later, error, error)
+    # a second field goal stays, and so does a repeated error: the league's error counts include it
+    assert out["game_seconds"].to_list() == [4428, 4660, 4700, 4710, 4710]
+    assert out["event_number"].to_list() == [1, 2, 3, 4, 5]
+
+
+def test_nrl_malformed_field_goal_is_a_warning_not_a_crash():
+    goal = {"title": "1 Point Field Goal-Made", "type": "OnePointFieldGoal", "gameSeconds": 5, "playerId": [1]}
+    with pytest.warns(SchemaDriftWarning, match=r"player_id.*home_score"):
+        out = _nrl_timeline(goal, {**goal, "homeScore": {}})
+    assert out["player_id"].to_list() == [None, None]
+    with pytest.warns(SchemaDriftWarning, match="game_seconds"):
+        out = _nrl_timeline({**goal, "playerId": 1, "gameSeconds": []})
+    assert out["game_seconds"].to_list() == [None]
+
+
+def test_nrl_before_2013_has_no_event_times_and_no_repeated_field_goal():
+    # roosters-v-raiders, 2000 round 12: every event between kick-off and full time is at second 0
+    kick_off = {"title": "KICK OFF", "type": "GameTime", "gameSeconds": 0, "teamId": 0}
+    goal = {"title": "1 Point Field Goal-Made", "type": "OnePointFieldGoal", "gameSeconds": 0, "playerId": 855}
+    goal = {**goal, "teamId": 500001, "homeScore": 15, "awayScore": 12}
+    full_time = {"title": "FULL TIME", "type": "GameTime", "gameSeconds": 4800, "teamId": 0}
+    out = _nrl_timeline(kick_off, goal, goal, {**goal, "playerId": 856}, full_time)
+    assert out["game_seconds"].to_list() == [0, None, None, 4800]
+    assert out["player_id"].to_list() == [None, 855, 856, None]
+
+
 def test_nrl_match_path_opens_the_match():
     schedule = _frame("nrl", "schedule")
     assert _load("nrl", "match_lineups")["_request"]["match_path"] in set(schedule["match_path"])

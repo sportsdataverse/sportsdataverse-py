@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [CFB ratings publication review](#cfb-ratings-publication-review)
+  - [Coordinated producer rehearsal](#coordinated-producer-rehearsal)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -23,3 +24,28 @@ The two JSON files are the unchanged local candidate manifests from the [CFB pro
 - `gop.parquet` uses a separate 2014–23 fit on 5,674 games and 1,202 holdout games from 2024–25. All 607 overlapping 2025 game keys, predictor values and outcomes match. Compare this fit against the frozen reference coefficients in the producer's `gop_holdout_compare.py`. This is evidence about the independent GOP fit only.
 
 The independent refit reduced margin MAE from 13.0776 to 12.8228. Brier score moved from 0.1957 to 0.1947. The producer's paired bootstrap interval for the Brier change spanned zero (−0.0025 to +0.0004). The GOP result alone cannot authorize a consumer model replacement.
+
+## Coordinated producer rehearsal
+
+Run `python -m tools.validation.cfb_ratings_stage STAGED PUBLIC` with all six
+`cfb_ratings[_weekly]_YEAR.parquet` files in each directory. Use untouched
+release files for PUBLIC. An exact comparison with the frozen 2025 home
+and away inputs returns nonzero on any change, including roundoff. The
+report identifies the staged bytes and rechecks both original holdouts.
+A clean report still requires a separate release decision.
+
+On 2026-12-24, sdv-py `3984a1be3f6f` ran with cfbfastR-cfb-data
+`124782b99736` and cfbfastR-cfb-raw `69ba13550106`. Point the producer's
+`CFB_RAW_ROOT` at the latter checkout. Supply the former's season
+`play_by_play` and `cfb_schedules` Parquet files to the two ratings loaders,
+then run `cfb_ratings(year)` and the producer's
+`build_ratings_weekly(year, today=date(2026, 12, 24))`. Apply producer
+`conform_ids` to each before writing STAGED.
+
+All six staged files matched the published keys and passed the strict scale
+and engine checks. Counts by season and week were 134 and 2,079 in 2024,
+136 and 2,132 in 2025, and 138 and 2,025 in 2026. All six public files still
+lacked the engine ID. The staged 2025 weekly inputs differed for 249 of 607
+held-out games, by at most 1.11 × 10⁻¹⁶ (rounded). Reproduce the exact inputs
+or independently review a new fit before replacing the frozen evidence.
+Do not stamp the legacy data or use this rehearsal to authorize a backfill.

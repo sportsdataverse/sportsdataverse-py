@@ -28,3 +28,45 @@ These fixtures retain only the four games and columns used by the check.
 Do not infer scoring plays from the final totals. Retain both years on hold
 until corrected events and lineups resolve the differences. A fresh fit and
 comparison with 2025–27 controls still require separate release review.
+
+**Additional evidence, checked 2026-12-24.** The released schedules and all
+740 disputed possessions still match the original projections. In
+`nba_v2_events.parquet`, retain each game's complete event sequence from
+hoopR-nba-stats-data `396decb7e328`, archive/nba_stats_pbp_v2. In
+`nba_v2_lines.json`, retain the team IDs, period scores and total from the
+LineScore result of hoopR-nba-stats-raw `e4eb6da6494a`, boxscoresummaryv2.
+These are two NBA feeds. Agreement between them is useful for diagnosis
+but does not constitute independent provider confirmation.
+
+- 0029600070. Cleveland's quarters total 101 and Denver's 86. The same
+  table lists 108 and 79 as final totals. Denver player 36 scores seven
+  points in V2 events 317, 320 and 330. The
+  [Nuggets media guide, page 128](https://kseblobstorage.blob.core.windows.net/sitefiles/Nuggets%20PDF/2026-27%20Denver%20Nuggets%20Media%20Guide.pdf#page=128)
+  supports 101–86. The lineup and roster records still need correction.
+- 0029600332. V2 stops with 19 seconds remaining at 123–81. The quarter
+  totals agree with 123–83. The missing Fuller basket is unverified.
+- 0029600370. V2 ends at 0:01 with an unattributed event. The last score
+  is 91–76. The quarter totals are 93–79. The two player differences
+  cannot establish when or on which possessions those points were scored.
+- 0020300778. The [ESPN ending](https://www.espn.com/nba/playbyplay/_/gameId/240218003)
+  shows 120–98 after Steve Smith's dunk at 0:13.9 and at the end of the
+  game. Jeffries has five points and no made threes in the ESPN box.
+  NBA V2 event 462 credits him with a three at 0:00. The contradiction
+  remains. `espn_240218003.json` retains the game crosswalk, final three
+  rows and player box fields from hoopR-nba-data `82b5cf01bff6` for 2004.
+
+Run `python -m tools.validation.nba_release_review DIRECTORY 1997 2004`
+on **complete** public schedule, possessions and player impact files, plus
+`nba_player_impact_card.json`. This checks individual offensive and defensive
+possession counts even if the strict reader rejects the card. Both years
+covered all 1,189 scheduled finals. Neither had a verified alignment stamp.
+
+| Season | Regular possessions | Players only in fit | Common players with different offense / defense counts |
+| --- | ---: | --- | ---: |
+| 1997 | 217,364 | 1477 | 305 / 315 |
+| 2004 | 216,873 | None | 346 / 348 |
+
+The possession releases on December 23 postdate both December 22 impact
+files. Matching the four disputed scores alone cannot verify these fits.
+Recheck the complete seasons against corrected feeds and fresh producer
+cards before reconsidering the hold.
