@@ -25,7 +25,7 @@ not plays are skipped when looking for the previous play, and a previous play ne
 
 **Returns**
 
-`game_id`, `event_id`, `season_end` and the `SHOT_FEATURES` columns. An input the feed does not give is null; the yes/no inputs are 0 when unknown. |col_name |types |description | |:--------------------|:-------|:------------------------------------------------------------------------------------| |game_id |integer |Game id. | |event_id |integer |Event id, unique within a game. | |season_end |integer |Season as its end year. | |distance |double |Feet from the shot to the middle of the net. | |angle |double |Degrees off the line straight out from the net. | |x_attack |double |Shot x with the attacked net at x = 89. | |y_abs |double |Feet from the middle of the ice. | |last_x_attack |double |Previous play's x in the same frame. | |last_y_side |double |Previous play's y, positive on the side the shot came from. | |seconds_since_last |double |Seconds since the previous play. | |puck_speed |double |Feet a second between the previous play and the shot. | |angle_change |double |Degrees between the previous play and the shot, seen from the net. | |y_off_wing |double |Shot y, positive when it came from the shooter's off wing (right side for a left shot).|
+`game_id`, `event_id`, `season_end` and the `SHOT_FEATURES` columns. An input the feed does not give is null; the yes/no inputs are 0 when unknown.
 
 | col_name | type | description |
 |---|---|---|
@@ -113,7 +113,7 @@ Score every unblocked shot: the chance it scores, and the chance of each thing t
 
 **Returns**
 
-`pbp` in its own row order with these columns added, replacing any `xg` it carried. They are null on rows that are not unblocked shots. A penalty shot gets the constant chance that one scores, no `x_on_goal`, and the rest in `x_stopped`, because play stops after it. Shootout attempts stay null. |col_name |types |description | |:-------------|:------|:----------------------------------------------------------------------------------| |xg |double |Chance the shot scores. | |x_rebound |double |Chance of a rebound shot by the same team within three seconds. | |x_frozen |double |Chance the goalie covers it. | |x_stopped |double |Chance of another whistle within three seconds. | |x_in_zone |double |Chance play goes on in the attacking zone. | |x_out_of_zone |double |Chance play goes on outside it. | |x_on_goal |double |Chance the shot is on goal. |
+`pbp` in its own row order with these columns added, replacing any `xg` it carried. They are null on rows that are not unblocked shots. A penalty shot gets the constant chance that one scores, no `x_on_goal`, and the rest in `x_stopped`, because play stops after it. Shootout attempts stay null.
 
 | col_name | type | description |
 |---|---|---|
@@ -228,6 +228,7 @@ Score every unblocked shot: the chance it scores, and the chance of each thing t
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_shot_quality
 shots = nhl_shot_quality(load_nhl_pbp_full([2026]), load_nhl_rosters([2026]))
 
@@ -367,8 +368,10 @@ One row per shot attempt with danger, rebound, outcome, flurry-adjusted and scor
   one who taps it in: a rebound shot counts 0, and every shot adds its chance of a rebound times what the
   average rebound is worth. All of them, and the two adjusted versions of `created_xg`, are null when
   `pbp` was scored any other way.
-* `rebound_xg_generated` is the xG of the rebound the shot really left, 0 when it left none.
-* `seconds_until_next_event` runs to the next play; line changes and delayed-penalty signals don't count.
+* `rebound_xg_generated` is the xG of the rebound the shot really left, 0 when it left none and null when the
+  rebound has no xG.
+* `seconds_until_next_event` runs to the next play or the end of the period; line changes and
+  delayed-penalty signals don't count.
 
 Shootouts are left out. A penalty shot is its own flurry and never a rebound. A blocked shot has no xG and only the
 attempt columns.
@@ -411,7 +414,7 @@ one row per attempt, in file order. Empty input gives a zero-row frame.
 | `danger` | String | low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over). |
 | `is_rebound` | Boolean | True when the same team's previous unblocked shot was at most three seconds earlier with nothing but live play between. |
 | `outcome` | String | What came of the unblocked shot: goal, rebound, frozen, stopped, in_zone or out_of_zone. Null for a blocked shot. |
-| `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count. Null for a blocked shot and for the last play of a period. |
+| `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count, the end of the period does. Null for a blocked shot, for a period's last play when the feed has no end-of-period row, and when the next play is timed earlier. |
 | `flurry_id` | Int64 | Number of the flurry within its game: the unblocked shots of one team in one stretch of pressure. |
 | `flurry_adjusted_xg` | Float64 | xg times the chance that none of the earlier shots of the flurry scored. |
 | `attempt_weight` | Float64 | 5v5 weight of a shot attempt for the score and venue; 1 at other strengths. |
@@ -427,7 +430,7 @@ one row per attempt, in file order. Empty input gives a zero-row frame.
 | `created_xg` | Float64 | Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it. |
 | `score_venue_adjusted_created_xg` | Float64 | created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg. |
 | `flurry_score_venue_adjusted_created_xg` | Float64 | score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg. |
-| `rebound_xg_generated` | Float64 | Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot. |
+| `rebound_xg_generated` | Float64 | Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot and for a rebound without expected goals. |
 
 **Raises**
 
@@ -438,6 +441,7 @@ one row per attempt, in file order. Empty input gives a zero-row frame.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value
 shots = nhl_shot_value(load_nhl_pbp_full([2026]), xg_scored=True)
 print(shots.shape)
@@ -725,6 +729,7 @@ one row per skater, game and situation played. Games without line changes are ab
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value, nhl_skater_games
 pbp = load_nhl_pbp_full([2026])
 games = nhl_skater_games(pbp, nhl_shot_value(pbp, xg_scored=True))

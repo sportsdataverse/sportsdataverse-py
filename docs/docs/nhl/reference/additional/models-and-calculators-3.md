@@ -12,7 +12,7 @@ description: "NHL — additional Python functions — Models and calculators: nh
 
 Sum `nhl_skater_games` over a season or any other grouping, and add the shares.
 
-`games_played` counts games, `ice_time_rank` becomes the average rank, and four pairs of shares say
+`games_played` counts the games the skater dressed for, in every situation; `ice_time_rank` becomes the average rank, and four pairs of shares say
 how much of the play belonged to the skater's team: `on_ice_*_share` with them on the ice,
 `bench_*_share` with them off it, for shot attempts, unblocked attempts, goals and expected goals.
 
@@ -33,7 +33,7 @@ one row per group, most ice time first.
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
 | `player_id` | Int64 | Player id of the skater. |
 | `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
-| `games_played` | Int64 | Games with ice time in the situation. |
+| `games_played` | Int64 | Games the skater dressed for, the same in every situation even where they never played in it. |
 | `ice_time` | Int64 | Seconds on the ice. |
 | `bench_time` | Int64 | Seconds the team played in this situation without the skater. |
 | `ice_time_rank` | Float64 | Average rank of the ice time within the team, 1 for the most. |
@@ -381,6 +381,7 @@ five rows per team and game, zeros where a situation never came up. Games withou
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value, nhl_team_games
 pbp = load_nhl_pbp_full([2026])
 teams = nhl_team_games(pbp, nhl_shot_value(pbp, xg_scored=True))

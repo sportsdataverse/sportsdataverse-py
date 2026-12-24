@@ -162,7 +162,9 @@ def _outcomes(p: pl.DataFrame) -> pl.DataFrame:
         .otherwise(pl.lit("out_of_zone"))
     )
     shots = plays.filter(pl.col("event_type").is_in(_UNBLOCKED))
-    return shots.select("rid", "_nxg", outcome=outcome, seconds_until_next_event="_ndt").select(
+    return shots.select(
+        "rid", "_nxg", outcome=outcome, seconds_until_next_event=pl.when(pl.col("_ndt") >= 0).then("_ndt")
+    ).select(
         pl.all().exclude("_nxg"),
         rebound_xg_generated=pl.when(pl.col("outcome") == "rebound").then("_nxg").otherwise(0.0),
     )
@@ -234,8 +236,10 @@ def nhl_shot_value(
       one who taps it in: a rebound shot counts 0, and every shot adds its chance of a rebound times what the
       average rebound is worth. All of them, and the two adjusted versions of ``created_xg``, are null when
       ``pbp`` was scored any other way.
-    * ``rebound_xg_generated`` is the xG of the rebound the shot really left, 0 when it left none.
-    * ``seconds_until_next_event`` runs to the next play; line changes and delayed-penalty signals don't count.
+    * ``rebound_xg_generated`` is the xG of the rebound the shot really left, 0 when it left none and null when the
+      rebound has no xG.
+    * ``seconds_until_next_event`` runs to the next play or the end of the period; line changes and
+      delayed-penalty signals don't count.
 
     Shootouts are left out. A penalty shot is its own flurry and never a rebound. A blocked shot has no xG and only the
     attempt columns.
@@ -257,6 +261,7 @@ def nhl_shot_value(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value
             shots = nhl_shot_value(load_nhl_pbp_full([2026]), xg_scored=True)
             print(shots.shape)
@@ -284,6 +289,18 @@ def nhl_shot_value(
     )
     out = _values(*_attempt_rows(_named_goalies(p)))
     return _as_pandas(out) if return_as_pandas else out
+
+
+def _shooting_first() -> pl.Expr:
+    """``strength_state`` with the shooting team's skaters first.
+
+    The NHL files put the team the event is logged to first, the blocker's on a blocked shot; the PWHL's put the home
+    team first.
+    """
+    ours = pl.when("is_home").then("home_skaters").otherwise("away_skaters")
+    theirs = pl.when("is_home").then("away_skaters").otherwise("home_skaters")
+    backwards = pl.col("strength_state") == pl.format("{}v{}", theirs, ours)
+    return pl.when(backwards).then(pl.format("{}v{}", ours, theirs)).otherwise("strength_state")
 
 
 def _attempt_rows(p: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -317,6 +334,7 @@ def _attempt_rows(p: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
             is_unblocked=pl.col("event_type") != "BLOCKED_SHOT",
             is_on_goal=pl.col("event_type").is_in(["SHOT", "GOAL"]),
             is_goal=pl.col("event_type") == "GOAL",
+            strength_state=_shooting_first(),
             _five=((pl.col("strength_state") == "5v5") & (pl.col("empty_net").cast(pl.Boolean).fill_null(False).not_()) & pl.col("_ps").not_()).fill_null(False),
         )
         .join(_flurries(p), on="rid", how="left")

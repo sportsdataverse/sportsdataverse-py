@@ -37,7 +37,9 @@ and goalie, three `goalie_out_*` columns, and five id columns as integers. No ot
 | `penalty_shot_pbp.parquet` | `load_pwhl_pbp([2025])` | 186 | game 161, which has a penalty shot (event `penaltyshot`, 16:56 of the first) and overtime; all 107 columns, read 2026-12-24 |
 | `penalty_shot_shifts.parquet` | `load_pwhl_shifts([2025])` | 900 | game 161; all 14 columns, read 2026-12-24 |
 | `goalie_changes.parquet` | `load_pwhl_pbp([2025])` | 21 | the `goalie_change` rows of games 137, 158 and 160, where a goalie was replaced; the 29 columns they fill, read 2026-12-24 |
-| `arena_shots.parquet` | `load_pwhl_pbp([2025, 2026])` | 13,109 | every `shot` row of both seasons (235 games); the 31 columns the arena correction needs, read 2026-12-24 |
+| `arena_shots.parquet` | `load_pwhl_pbp([2025, 2026])` | 13,109 | every `shot` row of both seasons (235 games); the 32 columns the arena correction needs, read 2026-12-24 |
+| `late_pull_pbp.parquet` | `load_pwhl_pbp([2026])` | 159 | game 329, with a shot at an empty net while a penalty is served; all 107 columns, read 2026-12-24 |
+| `late_pull_shifts.parquet` | `load_pwhl_shifts([2026])` | 787 | game 329; all 14 columns, read 2026-12-24 |
 
 Facts the tests rely on, measured on these slices: shift `start_s` / `end_s` are seconds left on
 the period clock; the adapted pbp and shift chart both end at 3600 / 3900 / 3900 / 3600 / 3600 game seconds;

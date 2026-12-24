@@ -246,6 +246,8 @@ The rows feed `nhl_shot_value_summary` and `nhl_deserve_to_win` unchanged. Three
 The feed has no missed shots, so unblocked attempts are shots on goal. It has no whistle rows, so `outcome` is
 never `frozen`; `stopped` is a faceoff or a penalty within 3 seconds. The 5v5 score and venue weights are
 the NHL's: PWHL teams' share of attempts by score, 2023-24 to 2026-27, is within two standard errors of them.
+A shot whose strength the feed marks invalid keeps a null `strength_state` and weights of 1; the game tables
+carry the last known strength forward instead.
 
 **Parameters**
 
@@ -284,7 +286,7 @@ the schema of `nhl_shot_value`, one row per attempt.
 | `danger` | String | low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over). |
 | `is_rebound` | Boolean | True when the same team's previous unblocked shot was at most three seconds earlier with nothing but live play between. |
 | `outcome` | String | What came of the unblocked shot: goal, rebound, frozen, stopped, in_zone or out_of_zone. Null for a blocked shot. |
-| `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count. Null for a blocked shot and for the last play of a period. |
+| `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count, the end of the period does. Null for a blocked shot, for a period's last play when the feed has no end-of-period row, and when the next play is timed earlier. |
 | `flurry_id` | Int64 | Number of the flurry within its game: the unblocked shots of one team in one stretch of pressure. |
 | `flurry_adjusted_xg` | Float64 | xg times the chance that none of the earlier shots of the flurry scored. |
 | `attempt_weight` | Float64 | 5v5 weight of a shot attempt for the score and venue; 1 at other strengths. |
@@ -300,7 +302,7 @@ the schema of `nhl_shot_value`, one row per attempt.
 | `created_xg` | Float64 | Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it. |
 | `score_venue_adjusted_created_xg` | Float64 | created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg. |
 | `flurry_score_venue_adjusted_created_xg` | Float64 | score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg. |
-| `rebound_xg_generated` | Float64 | Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot. |
+| `rebound_xg_generated` | Float64 | Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot and for a rebound without expected goals. |
 
 **Raises**
 

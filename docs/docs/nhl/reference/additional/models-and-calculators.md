@@ -522,7 +522,7 @@ The resolved directory containing `xg_model_5v5.json`, `xg_model_st.json` and (e
 | `AssetFetchError` | The manifest could not be fetched and no copy is cached, or a downloaded booster does not match the manifest (the release may be mid-update; try again shortly). |
 | `ValueError` | Neither the fetched nor the cached manifest pins both boosters. |
 | `requests.RequestException` | A booster that is missing or stale in the cache could not be downloaded (after the retries of `download`). |
-| `NoDataError` | A missing or stale booster, or the manifest with no copy cached, is not on the release (404). |
+| `NoDataError` | A missing or stale booster is not on the release (404). |
 
 **Example**
 
@@ -581,7 +581,7 @@ Load the shot-quality boosters and the penalty-shot constant.
 | Exception | Description |
 |---|---|
 | `NoDataError` | The release does not carry these models. |
-| `AssetFetchError` | The models could not be fetched and none are cached. |
+| `AssetFetchError` | The models could not be fetched and none are cached, or a file is not the one the manifest names (another process may be refreshing the cache). |
 
 **Example**
 
@@ -685,7 +685,7 @@ chance explains, so a season whose rinks agree is left almost alone. Pass whole 
 
 **Returns**
 
-one row per unblocked shot with a location. `distance` is as recorded, in feet from the middle of the goal line; the `arena_adjusted_*` columns are corrected. `arena_adjusted_x` and `arena_adjusted_y` are on the rink as `x_fixed` and `y_fixed` are, and the `_abs` ones drop the sign. Shots from outside the offensive zone, or from behind the goal line, keep their location.
+one row per unblocked shot with a location. `distance` is as recorded, in feet from the middle of the goal line; the `arena_adjusted_*` columns are corrected. `arena_adjusted_x` and `arena_adjusted_y` are on the rink as `x_fixed` and `y_fixed` are, and the `_abs` ones drop the sign. Shots from outside the offensive zone, or from behind the goal line, keep their location, and so do all shots of the 2020 playoffs, which were played in two rinks. Other neutral-site games count as home games. No shot is moved past the boards.
 
 | col_name | type | description |
 |---|---|---|
@@ -707,6 +707,7 @@ one row per unblocked shot with a location. `distance` is as recorded, in feet f
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, nhl_arena_adjusted_shots
 shots = nhl_arena_adjusted_shots(load_nhl_pbp_full([2012]))
 
@@ -908,6 +909,7 @@ one row per goalie, game and situation played, plus `all`. `started` marks the g
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, nhl_goalie_games, nhl_shot_value
 pbp = load_nhl_pbp_full([2026])
 goalies = nhl_goalie_games(pbp, nhl_shot_value(pbp, xg_scored=True))
@@ -993,7 +995,7 @@ is shared out or shrunk here: these are the plain totals.
 
 **Returns**
 
-one row per line and game, most ice time first. `unit_ids` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`. `ice_time_rank` is 1 for the team's most used line (or pair) of the game. Every line that shared a second has a row; MoneyPuck counts and ranks only those with about 15 seconds, so filter `ice_time >= 15` first to compare with its lines. `on_for_*` / `on_against_*` hold every column of `nhl_shot_value_summary` plus each side's hits, takeaways, giveaways, faceoffs won, blocks and penalties while the line was on.
+one row per line and game, most ice time first. `unit_ids` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`. `ice_time_rank` is 1 for the team's most used line (or pair) of the game. Every line that shared a second has a row; MoneyPuck counts and ranks only those with about 15 seconds, so filter `ice_time >= 15` first to compare with its lines. `on_for_*` / `on_against_*` hold every column of `nhl_shot_value_summary` plus each side's hits, takeaways, giveaways, faceoffs won, blocks and penalties while the line was on. `on_against_penalties_taken` runs about 10% low for trios: on a delayed call the line's team often has a sixth skater on for its goalie, and four forwards are no line.
 
 | col_name | type | description |
 |---|---|---|
@@ -1094,7 +1096,7 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 | `on_against_defensive_zone_giveaways` | Int64 | Line on the ice, the other team: giveaways in their own zone. |
 | `on_against_faceoffs_won` | Int64 | Line on the ice, the other team: faceoffs won. |
 | `on_against_blocks` | Int64 | Line on the ice, the other team: shots blocked, a teammate's own shot left out. |
-| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. |
+| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call. |
 | `on_against_penalty_minutes` | Int64 | Line on the ice, the other team: minutes of the penalties taken. |
 
 **Raises**
@@ -1106,6 +1108,7 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_line_games, nhl_shot_value
 pbp = load_nhl_pbp_full([2026])
 lines = nhl_line_games(pbp, nhl_shot_value(pbp, xg_scored=True), load_nhl_rosters([2026]))

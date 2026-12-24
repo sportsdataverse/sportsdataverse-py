@@ -30,3 +30,16 @@ def test_only_the_season_whose_rinks_disagree_is_corrected(pbp: pl.DataFrame) ->
     # Minnesota's and Ottawa's scorers put shots near the net, Boston's and Montréal's far from it
     assert rinks["Minnesota Frost"] > 2 and rinks["Ottawa Charge"] > 1.5
     assert rinks["Boston Fleet"] < -2 and rinks["Montréal Victoire"] < -2
+
+
+def test_a_corrected_shot_stays_on_its_own_side_of_the_ice(pbp: pl.DataFrame) -> None:
+    """The feed's fixed coordinates turn the rink half round, so its plain ``y`` is the mirror image of them."""
+    plays = adapt_pwhl_pbp(pbp)
+    assert plays.sort("event_id")["y_fixed"].sum() == pytest.approx(pbp["y_coord_fixed"].sum())
+    out = pwhl_arena_adjusted_shots(pbp).join(plays, on=["game_id", "event_id"], validate="1:1")
+    still = out.filter(pl.col("season") == 20252026)
+    assert (still["arena_adjusted_y"] - still["y_fixed"]).abs().max() < 1e-9
+    assert (still["arena_adjusted_x"] - still["x_fixed"]).abs().max() < 1e-9
+    wide = out.filter(pl.col("y_fixed").abs() > 1, pl.col("arena_adjusted_distance") > 0)
+    assert wide.height > 10_000
+    assert (wide["arena_adjusted_y"].sign() == wide["y_fixed"].sign()).all()

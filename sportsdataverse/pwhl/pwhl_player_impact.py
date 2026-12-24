@@ -368,6 +368,8 @@ def pwhl_shot_value(
     The feed has no missed shots, so unblocked attempts are shots on goal. It has no whistle rows, so ``outcome`` is
     never ``frozen``; ``stopped`` is a faceoff or a penalty within 3 seconds. The 5v5 score and venue weights are
     the NHL's: PWHL teams' share of attempts by score, 2023-24 to 2026-27, is within two standard errors of them.
+    A shot whose strength the feed marks invalid keeps a null ``strength_state`` and weights of 1; the game tables
+    carry the last known strength forward instead.
 
     Args:
         pbp: a ``load_pwhl_pbp`` frame (adapted, see the module docstring) or a frame already shaped like
@@ -423,6 +425,7 @@ def pwhl_arena_adjusted_shots(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.pwhl import load_pwhl_pbp, pwhl_arena_adjusted_shots
             shots = pwhl_arena_adjusted_shots(load_pwhl_pbp(2025))
 
@@ -515,6 +518,9 @@ def pwhl_line_games(
 ) -> pl.DataFrame | pd.DataFrame:
     """PWHL forward trios and defence pairs at 5v5, per game -- shim over :func:`nhl_line_games`.
 
+    The feed has no giveaways, takeaways or missed shots: the giveaway and takeaway columns are 0, and attempts are
+    shots on goal and blocked shots.
+
     Args:
         pbp: a ``load_pwhl_pbp`` frame.
         shifts: the ``load_pwhl_shifts`` frame of the same games.
@@ -531,6 +537,7 @@ def pwhl_line_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts, pwhl_line_games
             lines = pwhl_line_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_rosters(2025))
             lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
@@ -566,6 +573,7 @@ def pwhl_team_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_team_games
             teams = pwhl_team_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
             teams.filter(pl.col("situation") == "5v5").group_by("team_abbr").agg(pl.col("for_xg", "against_xg").sum())
@@ -603,6 +611,7 @@ def pwhl_goalie_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_goalie_games
             goalies = pwhl_goalie_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
             goalies.filter(pl.col("situation") == "all").group_by("player_id").agg(pl.col("ice_time", "xg", "goals").sum())

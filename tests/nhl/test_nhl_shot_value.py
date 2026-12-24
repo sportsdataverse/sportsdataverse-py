@@ -252,3 +252,15 @@ def test_empty_and_incomplete_input(pbp: pl.DataFrame, shots: pl.DataFrame) -> N
         nhl_shot_value(pbp.drop("x_fixed"), xg_scored=True)
     pandas = nhl_shot_value(pbp, xg_scored=True, return_as_pandas=True)
     assert pandas["flurry_id"].dtype == "Int64"
+
+
+def test_strength_state_puts_the_shooting_team_first(pbp: pl.DataFrame, shots: pl.DataFrame) -> None:
+    """The league's own column starts with the team the play is credited to: the blocker's, on a blocked shot."""
+    on = pbp.select("game_id", "event_id", "home_skaters", "away_skaters").unique(["game_id", "event_id"])
+    j = shots.join(on, on=["game_id", "event_id"]).filter(pl.col("strength_state").str.contains(r"^\d+v\d+$"))
+    own = pl.when("is_home").then("home_skaters").otherwise("away_skaters")
+    other = pl.when("is_home").then("away_skaters").otherwise("home_skaters")
+    j = j.with_columns(want=pl.format("{}v{}", own, other))
+    uneven = j.filter(pl.col("home_skaters") != pl.col("away_skaters"))
+    assert uneven.filter(~pl.col("is_unblocked")).height > 10
+    assert uneven["strength_state"].to_list() == uneven["want"].to_list()

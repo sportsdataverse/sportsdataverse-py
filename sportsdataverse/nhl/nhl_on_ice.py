@@ -280,20 +280,31 @@ def _charts(p: pl.DataFrame, changes: pl.DataFrame, goalies: pl.DataFrame) -> An
         yield g, _Chart([r[1:] for r in rows], sides.setdefault(g, {}), in_goal.get(g, set()), end[g], plays)
 
 
+def _on_at(c: _Chart, t: int, kind: str) -> int:
+    """The chart's second that shows who was on for a play at ``t``.
+
+    The one before it, since a line change logged at the play's own second came after it; a faceoff is the other way
+    round, taken by the players who just came on.
+    """
+    last = c.on.shape[1] - 1
+    return min(t, last - 1) if kind == "FACEOFF" else max(min(t, last) - 1, 0)
+
+
 def _charted_nets(p: pl.DataFrame, charts: dict[int, _Chart]) -> pl.DataFrame:
     """Plays without on-ice columns, with who was in goal read off the chart: ``*_goalie_in`` and ``*_goalie_id``.
 
-    The second before the play, as for the skaters. Plays that name the goalie themselves keep that name.
+    The second before the play, or a faceoff's own, as for the skaters. Plays that name the goalie keep that name.
     """
     if "home_goalie_in" in p.columns or any(c in p.columns for _, c in _ON_ICE):
         return p
     if not any(c.goalie.any() for c in charts.values()):
         return p
     rows: dict[str, list[Any]] = {"home_in": [], "away_in": [], "home_who": [], "away_who": []}
-    for g, t in p.select("game_id", "game_seconds").iter_rows():
+    for g, t, kind in p.select("game_id", "game_seconds", "event_type").iter_rows():
         c = charts.get(g)
+        at = None if c is None or t is None else _on_at(c, t, kind)
         for side, h in (("home", True), ("away", False)):
-            who = None if c is None or t is None else c.goalie_at(h, max(min(t, c.on.shape[1] - 1) - 1, 0))
+            who = None if c is None or at is None else c.goalie_at(h, at)
             rows[f"{side}_in"].append(None if c is None or not c.goalie.any() else int(who is not None))
             rows[f"{side}_who"].append(who)
     extra = pl.DataFrame(rows, schema=dict.fromkeys(rows, pl.Int64()))
@@ -305,11 +316,23 @@ def _charted_nets(p: pl.DataFrame, charts: dict[int, _Chart]) -> pl.DataFrame:
     ).drop(list(rows))  # fmt: skip
 
 
+def _filled(out: pl.DataFrame, columns: list[str] | None = None) -> pl.DataFrame:
+    """Nulls the joins left in the numeric ``columns`` as 0.
+
+    The chances of what follows a shot stay null in a game whose plays carry none (an older model scored it).
+    """
+    columns = [c for c, t in out.schema.items() if t.is_numeric()] if columns is None else columns
+    chance = {c for c in columns if c.startswith("x_") or "_x_" in c or c.endswith("created_xg")}
+    known = {c: pl.col(c).is_not_null().any().over("game_id") for c in chance}
+    return out.with_columns(
+        pl.when(known[c]).then(pl.col(c).fill_null(0)) if c in chance else pl.col(c).fill_null(0) for c in columns
+    )
+
+
 def _present(here: pl.DataFrame, charts: dict[int, _Chart] | None) -> pl.DataFrame:
     """``ids_home`` / ``ids_away``: the skaters on the ice at each play of ``here``, in its row order.
 
-    The play's own columns say so. Without them it is the chart's second before the play, since a line change logged at
-    the play's own second came after it; a faceoff is the other way round, taken by the players who just came on.
+    The play's own columns say so. Without them it is the chart, at the second :func:`_on_at` gives.
     """
     if any(c in here.columns for _, c in _ON_ICE):
         lists = {
@@ -323,8 +346,7 @@ def _present(here: pl.DataFrame, charts: dict[int, _Chart] | None) -> pl.DataFra
         if c is None or t is None:
             found.append({"ids_home": [], "ids_away": []})
         else:
-            last = c.on.shape[1] - 1
-            found.append(_second(c, min(t, last - 1) if kind == "FACEOFF" else max(min(t, last) - 1, 0)))
+            found.append(_second(c, _on_at(c, t, kind)))
     return pl.DataFrame(found, schema={"ids_home": pl.List(pl.Int64()), "ids_away": pl.List(pl.Int64())})
 
 
@@ -539,6 +561,7 @@ def nhl_skater_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value, nhl_skater_games
             pbp = load_nhl_pbp_full([2026])
             games = nhl_skater_games(pbp, nhl_shot_value(pbp, xg_scored=True))
@@ -572,11 +595,7 @@ def nhl_skater_games(
     out = out.join(_after_shifts(sh, p, a), on=_KEYS, how="left")
     out = out.join(_team_totals(a), on=["game_id", "home", "situation"], how="left")
     out = out.with_columns([pl.lit(0, dtype=pl.Int64).alias(c) for c in _BOX if c not in out.columns])
-    model = [c for c in out.columns if c.removeprefix("on_for_").removeprefix("on_against_").startswith("x_") or c.endswith("created_xg")]  # fmt: skip
-    carried = {c: out[c].null_count() < out.height for c in model}
-    out = out.with_columns(
-        [pl.col(c).fill_null(0) for c in out.columns if out.schema[c].is_numeric() and carried.get(c, True)]
-    )
+    out = _filled(out)
     out = _finished_skaters(out, p, place)
     return _as_pandas(out) if return_as_pandas else out
 
@@ -722,7 +741,7 @@ def nhl_skater_totals(
 ) -> pl.DataFrame | pd.DataFrame:
     """Sum :func:`nhl_skater_games` over a season or any other grouping, and add the shares.
 
-    ``games_played`` counts games, ``ice_time_rank`` becomes the average rank, and four pairs of shares say
+    ``games_played`` counts the games the skater dressed for, in every situation; ``ice_time_rank`` becomes the average rank, and four pairs of shares say
     how much of the play belonged to the skater's team: ``on_ice_*_share`` with them on the ice,
     ``bench_*_share`` with them off it, for shot attempts, unblocked attempts, goals and expected goals.
 
@@ -857,7 +876,8 @@ def nhl_line_games(
         counts and ranks only those with about 15 seconds, so filter ``ice_time >= 15`` first to compare
         with its lines. ``on_for_*`` / ``on_against_*`` hold every column of
         :func:`nhl_shot_value_summary` plus each side's hits, takeaways, giveaways, faceoffs won, blocks and
-        penalties while the line was on.
+        penalties while the line was on. ``on_against_penalties_taken`` runs about 10% low for trios: on a
+        delayed call the line's team often has a sixth skater on for its goalie, and four forwards are no line.
 
     Raises:
         ValueError: ``pbp`` or ``shifts`` lacks a column the calculation needs.
@@ -865,6 +885,7 @@ def nhl_line_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_line_games, nhl_shot_value
             pbp = load_nhl_pbp_full([2026])
             lines = nhl_line_games(pbp, nhl_shot_value(pbp, xg_scored=True), load_nhl_rosters([2026]))
@@ -896,8 +917,7 @@ def nhl_line_games(
         )
     )
     value = [c for c in out.columns if c.startswith("on_")]
-    carried = {c: out[c].null_count() < out.height for c in value if "_x_" in c or c.endswith("created_xg")}
-    out = out.with_columns([pl.col(c).fill_null(0) for c in value if carried.get(c, True)])
+    out = _filled(out, value)
     lead = ["season", "game_id", "team_abbr", "opponent_abbr", "is_home", "line_type", "unit_ids"]
     lead += ["ice_time", "ice_time_rank"]
     out = out.select(*lead, *value).sort("ice_time", "game_id", "unit_ids", descending=[True, False, False])

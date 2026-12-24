@@ -100,3 +100,26 @@ def test_a_missing_column_is_named(pbp: pl.DataFrame) -> None:
         nhl_arena_adjusted_shots(pbp.drop("home_abbr"))
     with pytest.raises(ValueError, match="y_fixed"):
         nhl_arena_adjusted_shots(pbp.drop("y_fixed"))
+
+
+def test_the_2020_playoffs_are_left_out_of_the_fit_and_the_correction(pbp: pl.DataFrame) -> None:
+    """These games' own shots, relabelled as played in the Toronto and Edmonton bubbles: no rink's habits apply."""
+    ids = pbp["game_id"].unique().sort()
+    bubble = ids[:100].to_list()
+    new = {g: 2019030000 + n for n, g in enumerate(bubble)}
+    out = nhl_arena_adjusted_shots(pbp.with_columns(pl.col("game_id").replace(new)))
+    there = out.filter(pl.col("game_id") // 10_000 == 201903)
+    was = pbp.with_columns(pl.col("game_id").replace(new)).join(there, on=["game_id", "event_id"])
+    assert was.height > 7_000
+    assert (was["arena_adjusted_distance"] - was["distance"]).abs().max() == 0
+    rest = nhl_arena_adjusted_shots(pbp.filter(~pl.col("game_id").is_in(bubble)))
+    order = ["game_id", "event_id"]
+    mine = out.filter(pl.col("game_id") // 10_000 != 201903).sort(order)
+    assert mine.equals(rest.sort(order))
+
+
+def test_no_shot_is_moved_past_the_side_boards(moved: pl.DataFrame) -> None:
+    """Unlimited, the correction puts some of these shots 49 feet from the middle of an 85-foot rink."""
+    inside = moved.filter(pl.col("y_fixed").abs() <= 42.5)
+    assert inside["arena_adjusted_y"].abs().max() <= 42.5 + 1e-9
+    assert (inside["arena_adjusted_y"].abs() > 42.5 - 1e-9).sum() > 10  # some do stop there

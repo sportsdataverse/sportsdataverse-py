@@ -141,6 +141,7 @@ the schema of `nhl_team_games`, five rows per team and game.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_team_games
 teams = pwhl_team_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 teams.filter(pl.col("situation") == "5v5").group_by("team_abbr").agg(pl.col("for_xg", "against_xg").sum())

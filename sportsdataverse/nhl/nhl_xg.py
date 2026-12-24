@@ -25,6 +25,7 @@ import json
 import os
 import re
 import tempfile
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -173,8 +174,10 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
         ValueError: neither the fetched nor the cached manifest pins both boosters.
         requests.RequestException: a booster that is missing or stale in the cache
             could not be downloaded (after the retries of ``download``).
-        NoDataError: a missing or stale booster, or the manifest with no copy cached, is
-            not on the release (404).
+        NoDataError: a missing or stale booster is not on the release (404).
+
+    Warns:
+        UserWarning: the release's manifest could not be read, so the cached one was used.
 
     Example:
         Quick start::
@@ -221,11 +224,17 @@ def _ensure_release_models(model_dir: str | Path | None, manifest_name: str, boo
         manifest = _read_manifest(raw, manifest_name, boosters)
     except (requests.RequestException, NoDataError, ValueError) as exc:
         if not cached.is_file():
-            if isinstance(exc, NoDataError):
+            if isinstance(exc, NoDataError) and manifest_name != _XG_MANIFEST:  # v2 may not be out yet
                 raise NoDataError(f"the nhl_xg_models release has no {manifest_name}") from exc
             raise AssetFetchError(f"could not fetch the nhl_xg_models release manifest: {exc}") from exc
         raw = None
         manifest = _read_manifest(cached.read_bytes(), manifest_name, boosters)  # offline: the last manifest seen
+        warnings.warn(
+            f"the nhl_xg_models release's {manifest_name} could not be read ({exc}); using the cached copy, "
+            "which may be out of date",
+            UserWarning,
+            stacklevel=2,
+        )
     staged: dict[str, bytes] = {}
     for fn in boosters:
         pin = manifest["files"][fn]

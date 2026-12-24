@@ -28,6 +28,7 @@ from sportsdataverse.nhl.nhl_on_ice import (
     _Chart,
     _charted_nets,
     _charts,
+    _filled,
     _positions,
     _prepare,
     _summed,
@@ -46,14 +47,6 @@ _GOALIE_BOX = ("penalties_taken", "penalty_minutes")
 #: Seconds in a period, regulation and playoff overtime alike.
 _PERIOD = 1200
 _SHARES = (("shot_attempts", "attempt"), ("unblocked_attempts", "unblocked"), ("goals", "goal"), ("xg", "xg"))
-
-
-def _filled(out: pl.DataFrame, skip: tuple[str, ...] = ()) -> pl.DataFrame:
-    """Nulls left by the joins as 0, except in the chances of plays that carry none."""
-    keep = {c for c in out.columns if ("x_" in c or c.endswith("created_xg")) and out[c].null_count() == out.height}
-    return out.with_columns(
-        [pl.col(c).fill_null(0) for c, t in out.schema.items() if t.is_numeric() and c not in keep and c not in skip]
-    )
 
 
 def _teams(p: pl.DataFrame) -> pl.DataFrame:
@@ -101,6 +94,7 @@ def nhl_team_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value, nhl_team_games
             pbp = load_nhl_pbp_full([2026])
             teams = nhl_team_games(pbp, nhl_shot_value(pbp, xg_scored=True))
@@ -293,6 +287,7 @@ def nhl_goalie_games(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl import load_nhl_pbp_full, nhl_goalie_games, nhl_shot_value
             pbp = load_nhl_pbp_full([2026])
             goalies = nhl_goalie_games(pbp, nhl_shot_value(pbp, xg_scored=True))
@@ -392,7 +387,7 @@ class _Box:
 
     def first(self, t: int) -> tuple[int, int]:
         """``(length, seconds left)`` of the term that ends first, ``(0, 0)`` for an empty box."""
-        over = min((x for x in self.serving if x[0] < t), key=lambda x: x[1], default=None)
+        over = min((x for x in self.serving if x[0] <= t), key=lambda x: x[1], default=None)
         return (over[2], over[1] - t) if over else (0, 0)
 
 
@@ -598,8 +593,9 @@ def nhl_shot_shift_context(
         "game_id", "event_id", "game_seconds", "is_home", "shooter_id", "_drop"
     ).iter_rows():
         taken.setdefault(g, []).append(tuple(shot))
-    clock = _penalty_clock(p, taken, league == "pwhl")
-    rows = _context_rows(_charts(p, changes, goalies), taken, clock, pos)
+    charts = dict(_charts(p, changes, goalies))
+    clock = _penalty_clock(_charted_nets(p, charts), taken, league == "pwhl")
+    rows = _context_rows(charts.items(), taken, clock, pos)
     names = [f"{d}_{k}{t}" for d in ("for", "against") for k, _ in _GROUPS for t in _TIMES]
     columns = ["game_id", "event_id", "shooter_time_on_ice", "time_since_faceoff"]
     columns += [f"{d}_{k}" for d in ("for", "against") for k in ("forwards", "defence")] + names

@@ -12,7 +12,14 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nhl import nhl_line_games, nhl_shot_value, nhl_skater_games, nhl_skater_totals
+from sportsdataverse.nhl import (
+    nhl_goalie_games,
+    nhl_line_games,
+    nhl_shot_value,
+    nhl_skater_games,
+    nhl_skater_totals,
+    nhl_team_games,
+)
 
 FIX = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact"
 NO_OT_CHART = 2025020384
@@ -168,11 +175,21 @@ def test_line_time_is_the_seconds_its_players_share(games: pl.DataFrame, pbp, sh
 
 
 def test_line_counts_match_a_recount_from_the_players_on_each_play(pbp, shots, positions) -> None:
-    """Hits, giveaways and faceoffs won at 5v5, counted from the skaters the plays themselves list."""
+    """Hits, blocks, penalties and the like at 5v5, counted from the skaters the plays themselves list."""
     lines = nhl_line_games(pbp, shots, positions)
     pos = {i: "D" if "D" in p else p for i, p in positions.iter_rows()}
     kinds = {"HIT": "hits", "TAKEAWAY": "takeaways", "GIVEAWAY": "giveaways", "FACEOFF": "faceoffs_won"}
-    plays = pbp.filter(pl.col("event_type").is_in(list(kinds)) & (pl.col("strength_state") == "5v5"))
+    kinds |= {"BLOCKED_SHOT": "blocks", "PENALTY": "penalties_taken"}
+    # a delayed call finds the other team with a sixth skater on for its goalie
+    delayed = pl.concat_list("home_skaters", "away_skaters").list.sort() == [5, 6]
+    empty = pl.when(pl.col("home_skaters") == 6).then("home_goalie_in").otherwise("away_goalie_in") == 0
+    pulled = pl.when(pl.col("home_skaters") == 6).then("home_abbr").otherwise("away_abbr")
+    delayed = delayed & empty & (pl.col("event_type") == "PENALTY") & (pl.col("event_team_abbr") != pulled)
+    plays = pbp.filter(
+        pl.col("event_type").is_in(list(kinds)),
+        (pl.col("strength_state") == "5v5") | delayed,
+        (pl.col("reason") != "teammate-blocked").fill_null(True),
+    )
     want: dict[tuple, int] = {}
     for r in plays.iter_rows(named=True):
         for side in ("home", "away"):
@@ -182,13 +199,44 @@ def test_line_counts_match_a_recount_from_the_players_on_each_play(pbp, shots, p
             front = [i for i in skaters if i not in back]
             way = "for" if r["event_team_abbr"] == r[f"{side}_abbr"] else "against"
             for unit, size in ((front, 3), (back, 2)):
-                if len(unit) == size:
-                    key = (r["game_id"], "-".join(map(str, unit)), f"on_{way}_{kinds[r['event_type']]}")
-                    want[key] = want.get(key, 0) + 1
-    columns = [f"on_{w}_{k}" for w in ("for", "against") for k in kinds.values()]
+                counts = {kinds[r["event_type"]]: 1}
+                if r["event_type"] == "PENALTY":
+                    counts["penalty_minutes"] = int(r["penalty_minutes"])
+                own = 1 if r["event_team_abbr"] == r["home_abbr"] else -1
+                if r["event_type"] == "GIVEAWAY" and r["x_fixed"] * own < -25:
+                    counts["defensive_zone_giveaways"] = 1
+                for name, n in counts.items() if len(unit) == size else ():
+                    key = (r["game_id"], "-".join(map(str, unit)), f"on_{way}_{name}")
+                    want[key] = want.get(key, 0) + n
+    names = [*kinds.values(), "penalty_minutes", "defensive_zone_giveaways"]
+    columns = [f"on_{w}_{k}" for w in ("for", "against") for k in names]
+    want = {k: n for k, n in want.items() if n}
+    assert {c for *_, c in want} == set(columns)
     got = {(g, u, c): n for g, u, c, n in lines.unpivot(columns, index=["game_id", "unit_ids"]).iter_rows() if n}
     assert len(want) > 500
     assert got == want
+
+
+def test_a_game_an_older_model_scored_stays_unknown_beside_one_that_was_not(pbp, shots, positions) -> None:
+    """The chances of what follows a shot: null for the games without them, 0 for a player with no shot otherwise."""
+    old, new = pbp["game_id"].unique().sort()[:2]
+    chance = [c for c in shots.columns if c.startswith("x_") or c.endswith("created_xg")]
+    known = pl.when(pl.col("game_id") != old).then(pl.lit(0.25))
+    mixed = shots.filter(pl.col("game_id").is_in([old, new])).with_columns(known.alias(c) for c in chance)
+    plays = pbp.filter(pl.col("game_id").is_in([old, new]))
+    tables = {
+        "skaters": nhl_skater_games(plays, mixed, positions=positions),
+        "lines": nhl_line_games(plays, mixed, positions),
+        "teams": nhl_team_games(plays, mixed),
+        "goalies": nhl_goalie_games(plays, mixed),
+    }
+    for name, t in tables.items():
+        found = [c for c in t.columns if c.startswith("x_") or "_x_" in c or c.endswith("created_xg")]
+        assert found, name
+        there, gone = t.filter(pl.col("game_id") == new), t.filter(pl.col("game_id") == old)
+        assert there.select(found).null_count().sum_horizontal().item() == 0, name
+        assert gone.select(found).null_count().row(0) == (gone.height,) * len(found), name
+        assert gone["game_id"].len() > 0, name
 
 
 def test_the_ice_time_rank_restarts_for_each_teams_lines_and_pairs(pbp, shots, positions) -> None:

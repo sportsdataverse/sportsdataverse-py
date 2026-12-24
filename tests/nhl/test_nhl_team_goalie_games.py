@@ -327,6 +327,14 @@ def test_one_players_second_penalty_follows_the_first() -> None:
     """2023020506: two minors on one player at one second leave the team short for four minutes."""
     twice = [(100, "PENALTY", True, 2, 5, 5, 8), (100, "PENALTY", True, 2, 5, 5, 8)]
     assert _clock(twice, [101, 219, 221, 339, 340]) == [(120, 119), (120, 1), (120, 119), (120, 1), (0, 0)]
+    # in the second one ends the next is already running, so the team is never at full strength
+    assert _clock(twice, [220]) == [(120, 120)]
+    assert _clock([(100, "PENALTY", True, 2, 5, 5)] * 2 + [(110, "PENALTY", True, 2, 5, 5)], [220]) == [(120, 120)]
+    # a goal in the second the next one starts ends that one, whether it was his own or one that had waited
+    goal = (220, "GOAL", False, None, 4, 5)
+    assert _clock([*twice, goal], [221]) == [(0, 0)]
+    waited = [(100, "PENALTY", True, 5, 5, 5), *((t, "PENALTY", True, 2, 5, 5) for t in (100, 110))]
+    assert _clock([*waited, (220, "GOAL", False, None, 3, 5)], [219, 221]) == [(120, 1), (300, 179)]
 
 
 def test_a_match_penalty_is_five_minutes_whatever_it_is_logged_as() -> None:

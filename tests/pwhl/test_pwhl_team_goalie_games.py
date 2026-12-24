@@ -11,6 +11,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.nhl.nhl_on_ice import _charted_nets, _charts, _prepare, _present
 from sportsdataverse.pwhl import (
     pwhl_goalie_games,
     pwhl_shot_shift_context,
@@ -18,6 +19,7 @@ from sportsdataverse.pwhl import (
     pwhl_team_games,
 )
 from sportsdataverse.pwhl._impact_contract import pwhl_goalie_changes
+from sportsdataverse.pwhl.pwhl_player_impact import _on_ice_inputs
 
 FIX = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact"
 
@@ -138,6 +140,28 @@ def test_goalie_changes_without_the_goalie_who_came_out() -> None:
     known = moves(plays)
     assert any(len(on) == 2 for *_, on, off in known)
     assert moves(plays.drop("goalie_out_id")) == known
+
+
+def test_faceoffs_are_taken_by_players_and_goalies_on_the_ice(inputs) -> None:
+    """A line change at a faceoff's own second came before it, and a goalie's return with it."""
+    plays, chart, _ = _on_ice_inputs(*inputs, None, "test")
+    p, changes, goalies = _prepare(plays, chart)
+    charts = dict(_charts(p, changes, goalies))
+    nets = _charted_nets(p, charts)
+    draws = nets.hstack(_present(p, charts)).filter(pl.col("event_type") == "FACEOFF")
+    winners = draws.filter(pl.col("event_player_1_id").is_not_null())
+    on = pl.concat_list("ids_home", "ids_away").list.contains(pl.col("event_player_1_id").cast(pl.Int64))
+    assert winners.height > 250
+    # 86% of them, against 41% a second earlier; the other shifts start a few seconds late in the league's own chart
+    assert winners.select(on).to_series().mean() > 0.8
+
+
+def test_a_penalty_while_a_net_is_empty_is_still_being_served(positions) -> None:
+    """Game 329 (New York at Boston): the clock reads who is in goal off the chart, as the plays don't say."""
+    pbp, shifts = _read("late_pull_pbp"), _read("late_pull_shifts")
+    context = pwhl_shot_shift_context(pbp, shifts, positions)
+    shot = context.filter(pl.col("event_id") == 840).select("for_penalty_length", "for_penalty_time_left")
+    assert shot.rows() == [(120, 27)]
 
 
 def test_shot_context_reads_the_group_on_the_ice(inputs, positions) -> None:

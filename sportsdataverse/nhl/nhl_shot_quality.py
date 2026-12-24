@@ -16,7 +16,7 @@ goal, so a player count read at the shot tells the model whether it went in.
 
 from __future__ import annotations
 
-import json
+import hashlib
 import math
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -26,7 +26,8 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._xgb import xgb_threads as _xgb_threads
-from sportsdataverse.nhl.nhl_xg import _ensure_release_models
+from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.nhl.nhl_xg import _ensure_release_models, _read_manifest
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -99,7 +100,7 @@ def nhl_shot_features(
         polars.DataFrame: ``game_id``, ``event_id``, ``season_end`` and the ``SHOT_FEATURES`` columns. An input the
         feed does not give is null; the yes/no inputs are 0 when unknown.
 
-        |col_name             |types   |description                                                                          |
+        |col_name             |type    |description                                                                          |
         |:--------------------|:-------|:------------------------------------------------------------------------------------|
         |game_id              |integer |Game id.                                                                             |
         |event_id             |integer |Event id, unique within a game.                                                      |
@@ -241,7 +242,8 @@ def load_shot_quality_models(model_dir: str | Path | None = None) -> dict:
 
     Raises:
         NoDataError: the release does not carry these models.
-        AssetFetchError: the models could not be fetched and none are cached.
+        AssetFetchError: the models could not be fetched and none are cached, or a file is not the one the manifest
+            names (another process may be refreshing the cache).
 
     Example:
         Quick start::
@@ -252,11 +254,16 @@ def load_shot_quality_models(model_dir: str | Path | None = None) -> dict:
     import xgboost as xgb
 
     d = _ensure_release_models(model_dir, _MANIFEST, _BOOSTERS)
-    out: dict = {"ps": json.loads((d / _MANIFEST).read_text())["xg_model_ps"]}
+    manifest = _read_manifest((d / _MANIFEST).read_bytes(), _MANIFEST, _BOOSTERS)
+    out: dict = {"ps": manifest["xg_model_ps"]}
     for part in _PARTS:
         for era in ("early", "recent"):
             booster = xgb.Booster({"nthread": _xgb_threads()})
-            booster.load_model(str(d / f"xg_v2_{part}_{era}.json"))
+            name = f"xg_v2_{part}_{era}.json"
+            raw = (d / name).read_bytes()
+            if hashlib.sha256(raw).hexdigest() != manifest["files"][name]:
+                raise AssetFetchError(f"{d / name} is not the file {_MANIFEST} names; load the models again")
+            booster.load_model(bytearray(raw))
             out[(part, era)] = booster
     return out
 
@@ -284,7 +291,7 @@ def nhl_shot_quality(
         are null on rows that are not unblocked shots. A penalty shot gets the constant chance that one scores, no
         ``x_on_goal``, and the rest in ``x_stopped``, because play stops after it. Shootout attempts stay null.
 
-        |col_name      |types  |description                                                                        |
+        |col_name      |type   |description                                                                        |
         |:-------------|:------|:----------------------------------------------------------------------------------|
         |xg            |double |Chance the shot scores.                                                            |
         |x_rebound     |double |Chance of a rebound shot by the same team within three seconds.                    |
@@ -301,6 +308,7 @@ def nhl_shot_quality(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_shot_quality
             shots = nhl_shot_quality(load_nhl_pbp_full([2026]), load_nhl_rosters([2026]))
 

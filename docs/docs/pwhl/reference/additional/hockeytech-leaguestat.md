@@ -47,6 +47,7 @@ the schema of `nhl_arena_adjusted_shots`, one row per shot on goal. `event_id` i
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.pwhl import load_pwhl_pbp, pwhl_arena_adjusted_shots
 shots = pwhl_arena_adjusted_shots(load_pwhl_pbp(2025))
 
@@ -313,6 +314,7 @@ the schema of `nhl_goalie_games`.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_goalie_games
 goalies = pwhl_goalie_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 goalies.filter(pl.col("situation") == "all").group_by("player_id").agg(pl.col("ice_time", "xg", "goals").sum())
@@ -432,6 +434,9 @@ df.filter(pl.col("type_formatted") == "Goals").head()
 
 PWHL forward trios and defence pairs at 5v5, per game -- shim over `nhl_line_games`.
 
+The feed has no giveaways, takeaways or missed shots: the giveaway and takeaway columns are 0, and attempts are
+shots on goal and blocked shots.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -545,7 +550,7 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | `on_against_defensive_zone_giveaways` | Int64 | Line on the ice, the other team: giveaways in their own zone. |
 | `on_against_faceoffs_won` | Int64 | Line on the ice, the other team: faceoffs won. |
 | `on_against_blocks` | Int64 | Line on the ice, the other team: shots blocked, a teammate's own shot left out. |
-| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. |
+| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call. |
 | `on_against_penalty_minutes` | Int64 | Line on the ice, the other team: minutes of the penalties taken. |
 
 **Raises**
@@ -557,6 +562,7 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts, pwhl_line_games
 lines = pwhl_line_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_rosters(2025))
 lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()

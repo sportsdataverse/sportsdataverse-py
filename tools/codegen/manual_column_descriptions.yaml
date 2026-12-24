@@ -116336,10 +116336,10 @@ nhl_shot_value:
   x_on_goal: Chance the shot is on goal; null for a penalty shot, and for every shot when the plays were scored by nhl_xg.
   created_xg: 'Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals
     of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it.'
-  seconds_until_next_event: 'Seconds to the next play; line changes and delayed-penalty signals don''t count. Null for a blocked shot and for the last play of a period.'
+  seconds_until_next_event: 'Seconds to the next play; line changes and delayed-penalty signals don''t count, the end of the period does. Null for a blocked shot, for a period''s last play when the feed has no end-of-period row, and when the next play is timed earlier.'
   score_venue_adjusted_created_xg: 'created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg.'
   flurry_score_venue_adjusted_created_xg: 'score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg.'
-  rebound_xg_generated: 'Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot.'
+  rebound_xg_generated: 'Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot and for a rebound without expected goals.'
 nhl_shot_value_summary:
   shooter_id: Player id of the shooter (the default grouping; the column is whatever `by` names).
   shot_attempts: Shot attempts, blocked ones included.
@@ -116491,10 +116491,10 @@ pwhl_shot_value:
   x_on_goal: Chance the shot is on goal; null for a penalty shot, and for every shot when the plays were scored by nhl_xg.
   created_xg: 'Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals
     of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it.'
-  seconds_until_next_event: 'Seconds to the next play; line changes and delayed-penalty signals don''t count. Null for a blocked shot and for the last play of a period.'
+  seconds_until_next_event: 'Seconds to the next play; line changes and delayed-penalty signals don''t count, the end of the period does. Null for a blocked shot, for a period''s last play when the feed has no end-of-period row, and when the next play is timed earlier.'
   score_venue_adjusted_created_xg: 'created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg.'
   flurry_score_venue_adjusted_created_xg: 'score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg.'
-  rebound_xg_generated: 'Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot.'
+  rebound_xg_generated: 'Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot and for a rebound without expected goals.'
 pwhl_shooting_talent:
   shooter_id: Player id of the shooter.
   position_group: F for forwards, D for defenders; F when no positions are given.
@@ -116707,7 +116707,7 @@ nhl_skater_totals:
   season: Season as its two years, 20252026 for 2025-26.
   player_id: Player id of the skater.
   situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
-  games_played: Games with ice time in the situation.
+  games_played: Games the skater dressed for, the same in every situation even where they never played in it.
   ice_time: Seconds on the ice.
   bench_time: Seconds the team played in this situation without the skater.
   ice_time_rank: Average rank of the ice time within the team, 1 for the most.
@@ -117011,7 +117011,7 @@ nhl_line_games:
   on_against_defensive_zone_giveaways: 'Line on the ice, the other team: giveaways in their own zone.'
   on_against_faceoffs_won: 'Line on the ice, the other team: faceoffs won.'
   on_against_blocks: 'Line on the ice, the other team: shots blocked, a teammate''s own shot left out.'
-  on_against_penalties_taken: 'Line on the ice, the other team: penalties taken.'
+  on_against_penalties_taken: 'Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call.'
   on_against_penalty_minutes: 'Line on the ice, the other team: minutes of the penalties taken.'
 pwhl_skater_games:
   season: Season as its two years, 20252026 for 2025-26.
@@ -117318,7 +117318,7 @@ pwhl_line_games:
   on_against_defensive_zone_giveaways: 'Line on the ice, the other team: giveaways in their own zone.'
   on_against_faceoffs_won: 'Line on the ice, the other team: faceoffs won.'
   on_against_blocks: 'Line on the ice, the other team: shots blocked, a teammate''s own shot left out.'
-  on_against_penalties_taken: 'Line on the ice, the other team: penalties taken.'
+  on_against_penalties_taken: 'Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call.'
   on_against_penalty_minutes: 'Line on the ice, the other team: minutes of the penalties taken.'
 nhl_team_games:
   season: Season as its two years, 20252026 for 2025-26.

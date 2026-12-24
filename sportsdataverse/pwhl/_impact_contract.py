@@ -63,6 +63,7 @@ IMPACT_PBP_CONTRACT: dict[str, pl.DataType] = {
     "x": pl.Float64(),
     "y": pl.Float64(),
     "x_fixed": pl.Float64(),
+    "y_fixed": pl.Float64(),
     "xg": pl.Float64(),
     "empty_net": pl.Boolean(),
     "strength_state": pl.Utf8(),
@@ -92,8 +93,8 @@ IMPACT_SHIFTS_CONTRACT: dict[str, pl.DataType] = {
 
 _PBP_SOURCE = (
     "game_id", "event", "event_type", "team_id", "period_of_game", "time_of_period", "x_coord", "y_coord",
-    "x_coord_fixed", "player_id", "player_two_id", "goal", "goalie_id", "home_win", "empty_net", "game_season", "home_team",
-    "home_team_id", "away_team", "away_team_id", "strength_state", "strength_state_valid", "skaters_home",
+    "x_coord_fixed", "y_coord_fixed", "player_id", "player_two_id", "goal", "goalie_id", "home_win", "empty_net",
+    "game_season", "home_team", "home_team_id", "away_team", "away_team_id", "strength_state", "strength_state_valid", "skaters_home",
     "skaters_away",
 )  # fmt: skip
 _SHIFTS_SOURCE = ("game_id", "player_id", "home", "period", "start_s", "end_s")
@@ -236,6 +237,7 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             x=pl.col("x_coord").cast(pl.Float64),
             y=pl.col("y_coord").cast(pl.Float64),
             x_fixed=pl.col("x_coord_fixed").cast(pl.Float64),
+            y_fixed=pl.col("y_coord_fixed").cast(pl.Float64),
             xg=pl.when(pl.col("event") == "penaltyshot").then(pl.lit(_PS_DEFAULT)).otherwise(pl.col("_xg")),
             empty_net=(pl.col("_empty_net") == "1").fill_null(False),
             _faced=shot & ((pl.col("_empty_net") == "1").fill_null(False) == False),

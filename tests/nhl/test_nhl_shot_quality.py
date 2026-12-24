@@ -108,7 +108,8 @@ def test_every_shot_ends_somewhere(pbp: pl.DataFrame, scored: pl.DataFrame) -> N
     total = scored.filter(shot).select(pl.sum_horizontal(CHANCES)).to_series()
     assert scored.filter(shot).select(CHANCES).null_count().sum_horizontal().item() == 0
     np.testing.assert_allclose(total, 1.0, atol=1e-9)
-    assert scored.filter(~shot).select(CHANCES).drop_nulls().height == 0
+    # and nothing else has a chance, in any of the columns
+    assert set(scored.select(CHANCES).null_count().row(0)) == {(~shot).sum()}
 
 
 def test_penalty_shots_get_the_constant(pbp: pl.DataFrame, scored: pl.DataFrame) -> None:
