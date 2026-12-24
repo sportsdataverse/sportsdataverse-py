@@ -57398,6 +57398,26 @@ nba_live_boxscore:
   officials.name: Official's display name.
   officials.name_i: Official's first initial and last name, e.g. Z. Zarba.
   officials.person_id: NBA/WNBA person id of the on-court official.
+nba_live_odds:
+  away_team_id: Away team's NBA team id.
+  book_country_code: Two-letter country code of the sportsbook's site, e.g. US for FanDuel.
+  book_id: Sportradar id of the sportsbook, e.g. sr:book:391.
+  book_name: Name of the sportsbook.
+  book_url: The sportsbook's link as the feed gives it.
+  game_id: 10-digit NBA game id, zero-padded.
+  home_team_id: Home team's NBA team id.
+  market_group_name: Part of the game the market covers; regular in every row captured.
+  market_name: 'Betting market: 2way (moneyline) or spread.'
+  market_odds_type_id: 'Id of the market type: 1 for 2way, 4 for spread.'
+  odds: Current price in decimal odds, the total returned per unit staked.
+  odds_field_id: 'Id of the outcome: 1 home and 2 away on 2way, 10 home and 12 away on spread.'
+  odds_trend: Direction of the latest price move, up or down; null when the feed gives none.
+  opening_odds: First price the sportsbook posted, in decimal odds.
+  opening_spread: First point spread the sportsbook posted for the side; null on the 2way market.
+  spread: Current point spread for the side; null on the 2way market.
+  sr_id: Sportradar match id with its prefix, e.g. sr:match:73720022.
+  sr_match_id: Sportradar match id as a number.
+  type: 'Side the price is on: home or away.'
 nba_live_pbp:
   action_number: Action id from the liveData feed's actionNumber field, assigned in the order actions are logged rather than strictly in game order (an action logged late gets a higher number than plays that followed it); sort by order_number for game order.
   action_type: Action category from the feed, lower-cased, e.g. 2pt, 3pt, foul, substitution, or turnover.
@@ -57456,6 +57476,74 @@ nba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+nba_live_scoreboard:
+  games.away_in_bonus: The feed's bonus flag for the away team while the game is on, as text; null once the game is final.
+  games.away_leader_assists: Assists by the away team's leading player.
+  games.away_leader_jersey_num: Jersey number of the away team's leading player, as text.
+  games.away_leader_name: Name of the away team's leading player.
+  games.away_leader_person_id: NBA person id of the away team's leading player.
+  games.away_leader_player_slug: URL slug of the away team's leading player; null when the feed leaves it out.
+  games.away_leader_points: Points by the away team's leading player.
+  games.away_leader_position: Listed position of the away team's leading player, e.g. G or G-F.
+  games.away_leader_rebounds: Rebounds by the away team's leading player.
+  games.away_leader_team_tricode: Team abbreviation of the away team's leading player.
+  games.away_losses: Away team's season losses; includes this game once it is final.
+  games.away_score: Away team's points so far, or the final score.
+  games.away_seed: Away team's playoff seed; null in the regular season.
+  games.away_team_city: Away team's city or market name.
+  games.away_team_id: Away team's NBA team id.
+  games.away_team_name: Away team's nickname, without the city.
+  games.away_team_tricode: Away team's three-letter abbreviation.
+  games.away_timeouts_remaining: Timeouts the away team has left.
+  games.away_wins: Away team's season wins; includes this game once it is final.
+  games.game_clock: Time left in the period, as the feed writes it; empty once the game is final.
+  games.game_code: Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20261223/DETATL.
+  games.game_date: Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row.
+  games.game_et: Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC.
+  games.game_id: 10-digit NBA game id, zero-padded.
+  games.game_label: Event the game belongs to, e.g. Emirates NBA Cup or East - First Round; empty for an ordinary game.
+  games.game_status: 'Game state: 1 scheduled, 2 in progress, 3 final.'
+  games.game_status_text: 'Game state as shown on the league''s site: tip-off time, period and clock, or Final.'
+  games.game_sub_label: Second line of the event label, e.g. the group or game number; empty for an ordinary game.
+  games.game_subtype: Special game type set by the league, e.g. in-season or in-season-knockout; empty for an ordinary game.
+  games.game_time_utc: Scheduled tip-off in UTC, ISO-8601.
+  games.home_in_bonus: The feed's bonus flag for the home team while the game is on, as text; null once the game is final.
+  games.home_leader_assists: Assists by the home team's leading player.
+  games.home_leader_jersey_num: Jersey number of the home team's leading player, as text.
+  games.home_leader_name: Name of the home team's leading player.
+  games.home_leader_person_id: NBA person id of the home team's leading player.
+  games.home_leader_player_slug: URL slug of the home team's leading player; null when the feed leaves it out.
+  games.home_leader_points: Points by the home team's leading player.
+  games.home_leader_position: Listed position of the home team's leading player, e.g. G or G-F.
+  games.home_leader_rebounds: Rebounds by the home team's leading player.
+  games.home_leader_team_tricode: Team abbreviation of the home team's leading player.
+  games.home_losses: Home team's season losses; includes this game once it is final.
+  games.home_score: Home team's points so far, or the final score.
+  games.home_seed: Home team's playoff seed; null in the regular season.
+  games.home_team_city: Home team's city or market name.
+  games.home_team_id: Home team's NBA team id.
+  games.home_team_name: Home team's nickname, without the city.
+  games.home_team_tricode: Home team's three-letter abbreviation.
+  games.home_timeouts_remaining: Timeouts the home team has left.
+  games.home_wins: Home team's season wins; includes this game once it is final.
+  games.if_necessary: True for a playoff game played only if the series is still undecided.
+  games.is_neutral: True when the game is played at a neutral site.
+  games.pb_odds_odds: Price in the feed's own odds slot; 0.0 when the feed carries none.
+  games.pb_odds_suspended: 1 when the price in the feed's own odds slot is suspended, else 0.
+  games.pb_odds_team: Team tricode in the feed's own odds slot; null when the feed carries no price there.
+  games.period: Current period number, 5 and up for overtime; the last period played once the game is final.
+  games.po_round_desc: Playoff round name; empty outside the playoffs.
+  games.regulation_periods: Number of periods in regulation (4).
+  games.series_conference: Conference of the playoff series; empty outside a series.
+  games.series_game_number: Game number within a playoff series, as text, e.g. Game 3; empty outside a series.
+  games.series_text: Playoff series standing as text, e.g. BOS leads 1-0; Preseason in the preseason, empty for an ordinary game.
+  periods.game_id: 10-digit NBA game id, zero-padded.
+  periods.home_away: 'home or away: which side the team is on.'
+  periods.period: Period number, 5 and up for overtime.
+  periods.period_type: REGULAR or OVERTIME.
+  periods.score: Points the team scored in the period.
+  periods.team_id: NBA team id of the team the row is about.
+  periods.team_tricode: Three-letter abbreviation of the team the row is about.
 live_espn_pbp_detail:
   foul_drawn_player_id: ESPN athlete id of the opponent who drew the foul (the live feed's foulDrawnPersonId through the id map, the same id space as athlete_id_1); null when no player drew it (e.g. a technical foul) or the person is not in the id map.
   foul_drawn_player_name: Name of the opponent who drew the foul, from the id map, else the feed's last name (foulDrawnPlayerName); null when no player drew it.
@@ -68737,13 +68825,15 @@ playerindex:
   roster_status: 'Roster status flag: 1 when the player is on a current roster, 0 otherwise.'
   stats_timeframe: Time value for stats timeframe in the NBA or WNBA Stats result set.
 playernextngames:
+  game_date: Scheduled date as text, e.g. 'DEC 27, 2026'.
   home_team_abbreviation: Home team's three-letter tricode (e.g. 'LAL').
   home_team_nickname: Home team's nickname (e.g. 'Lakers').
-  home_wl: Home team's win-loss record entering the upcoming game.
+  home_team_name: Home team's city, without the nickname (e.g. 'Cleveland').
+  home_wl: Home team's win-loss record at the time of the request, the same on every row of a team.
   visitor_team_abbreviation: Abbreviation of the visiting team in the upcoming game.
-  visitor_team_name: Full name of the visiting team in the upcoming game.
+  visitor_team_name: Visiting team's city, without the nickname (e.g. 'Washington').
   visitor_team_nickname: Nickname of the visiting team in the upcoming game.
-  visitor_wl: Visiting team's win-loss record entering the upcoming game.
+  visitor_wl: Visiting team's win-loss record at the time of the request, the same on every row of a team.
 playerprofilev2:
   player_age: NBA or WNBA Stats value for player age in the playerprofilev2 result set.
   player_team_id: Team id of the player's current team in the NextGame set.
@@ -73079,7 +73169,7 @@ summary:
   standings.ties: Number of tied games in the team's record.
   standings.wins: Number of wins in the team's record.
   at_vs: Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road.
-  athlete_id: ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name.
+  athlete_id: ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give.
   athlete_name: Display name of the athlete.
   away_team_id: ESPN identifier of the away team.
   event_id: ESPN identifier of the game (event).
@@ -76155,6 +76245,74 @@ wnba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+wnba_live_scoreboard:
+  games.away_in_bonus: The feed's bonus flag for the away team while the game is on, as text; null once the game is final.
+  games.away_leader_assists: Assists by the away team's leading player.
+  games.away_leader_jersey_num: Jersey number of the away team's leading player, as text.
+  games.away_leader_name: Name of the away team's leading player.
+  games.away_leader_person_id: WNBA person id of the away team's leading player.
+  games.away_leader_player_slug: URL slug of the away team's leading player; null when the feed leaves it out.
+  games.away_leader_points: Points by the away team's leading player.
+  games.away_leader_position: Listed position of the away team's leading player, e.g. G or G-F.
+  games.away_leader_rebounds: Rebounds by the away team's leading player.
+  games.away_leader_team_tricode: Team abbreviation of the away team's leading player.
+  games.away_losses: Away team's season losses; includes this game once it is final.
+  games.away_score: Away team's points so far, or the final score.
+  games.away_seed: Away team's playoff seed; null in the regular season.
+  games.away_team_city: Away team's city or market name.
+  games.away_team_id: Away team's WNBA team id.
+  games.away_team_name: Away team's nickname, without the city.
+  games.away_team_tricode: Away team's three-letter abbreviation.
+  games.away_timeouts_remaining: Timeouts the away team has left.
+  games.away_wins: Away team's season wins; includes this game once it is final.
+  games.game_clock: Time left in the period, as the feed writes it; empty once the game is final.
+  games.game_code: Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20260816/LVANYL.
+  games.game_date: Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row.
+  games.game_et: Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC.
+  games.game_id: 10-digit WNBA game id, zero-padded.
+  games.game_label: Event the game belongs to, such as a playoff round; empty for an ordinary game.
+  games.game_status: 'Game state: 1 scheduled, 2 in progress, 3 final.'
+  games.game_status_text: 'Game state as shown on the league''s site: tip-off time, period and clock, or Final.'
+  games.game_sub_label: Second line of the event label, e.g. the group or game number; empty for an ordinary game.
+  games.game_subtype: Special game type set by the league; empty for an ordinary game.
+  games.game_time_utc: Scheduled tip-off in UTC, ISO-8601.
+  games.home_in_bonus: The feed's bonus flag for the home team while the game is on, as text; null once the game is final.
+  games.home_leader_assists: Assists by the home team's leading player.
+  games.home_leader_jersey_num: Jersey number of the home team's leading player, as text.
+  games.home_leader_name: Name of the home team's leading player.
+  games.home_leader_person_id: WNBA person id of the home team's leading player.
+  games.home_leader_player_slug: URL slug of the home team's leading player; null when the feed leaves it out.
+  games.home_leader_points: Points by the home team's leading player.
+  games.home_leader_position: Listed position of the home team's leading player, e.g. G or G-F.
+  games.home_leader_rebounds: Rebounds by the home team's leading player.
+  games.home_leader_team_tricode: Team abbreviation of the home team's leading player.
+  games.home_losses: Home team's season losses; includes this game once it is final.
+  games.home_score: Home team's points so far, or the final score.
+  games.home_seed: Home team's playoff seed; null in the regular season.
+  games.home_team_city: Home team's city or market name.
+  games.home_team_id: Home team's WNBA team id.
+  games.home_team_name: Home team's nickname, without the city.
+  games.home_team_tricode: Home team's three-letter abbreviation.
+  games.home_timeouts_remaining: Timeouts the home team has left.
+  games.home_wins: Home team's season wins; includes this game once it is final.
+  games.if_necessary: True for a playoff game played only if the series is still undecided.
+  games.is_neutral: True when the game is played at a neutral site.
+  games.pb_odds_odds: Price in the feed's own odds slot; 0.0 when the feed carries none.
+  games.pb_odds_suspended: 1 when the price in the feed's own odds slot is suspended, else 0.
+  games.pb_odds_team: Team tricode in the feed's own odds slot; null when the feed carries no price there.
+  games.period: Current period number, 5 and up for overtime; the last period played once the game is final.
+  games.po_round_desc: Playoff round name; empty outside the playoffs.
+  games.regulation_periods: Number of periods in regulation (4).
+  games.series_conference: Conference of the playoff series; empty outside a series.
+  games.series_game_number: Game number within a playoff series, as text, e.g. Game 3; empty outside a series.
+  games.series_text: Playoff series standing as text, e.g. LVA leads 1-0; Preseason in the preseason, empty for an ordinary game.
+  periods.game_id: 10-digit WNBA game id, zero-padded.
+  periods.home_away: 'home or away: which side the team is on.'
+  periods.period: Period number, 5 and up for overtime.
+  periods.period_type: REGULAR or OVERTIME.
+  periods.score: Points the team scored in the period.
+  periods.team_id: WNBA team id of the team the row is about.
+  periods.team_tricode: Three-letter abbreviation of the team the row is about.
 wnba_referee_assignments:
   officials.away_team_abbr: Three-letter abbreviation of the away team.
   officials.away_team_id: 10-digit team id of the away team.
@@ -95105,6 +95263,65 @@ load_mlb_chadwick_countries:
   key_ioc: International Olympic Committee country code.
   key_fifa: FIFA country code.
   name_full_en: Country's name in English.
+mlb_playerid_lookup:
+  name_first: First name (as commonly used)
+  name_last: Last name, suffix not included
+  name_given: Given (full first and middle) name
+  name_suffix: Name suffix (Jr., III, ...)
+  name_nick: Nickname, where the register has one
+  birth_year: Year the person was born
+  mlb_played_first: First season played in the major leagues
+  mlb_played_last: Last season played in the major leagues
+  key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id
+  key_retro: Retrosheet person id, such as troum001
+  key_bbref: Baseball-Reference major-league player id
+  key_fangraphs: FanGraphs major-league player id, the number in the address of a player's FanGraphs page
+mlb_playerid_reverse_lookup:
+  name_first: First name (as commonly used)
+  name_last: Last name, suffix not included
+  name_given: Given (full first and middle) name
+  name_suffix: Name suffix (Jr., III, ...)
+  name_nick: Nickname, where the register has one
+  birth_year: Year the person was born
+  mlb_played_first: First season played in the major leagues
+  mlb_played_last: Last season played in the major leagues
+  key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id
+  key_retro: Retrosheet person id, such as troum001
+  key_bbref: Baseball-Reference major-league player id
+  key_fangraphs: FanGraphs major-league player id, the number in the address of a player's FanGraphs page
+load_mlb_team_ids:
+  year_id: Season the row describes
+  lg_id: League the team played in that season
+  team_id: Lahman team id that season
+  franch_id: Lahman franchise id, the same through moves and renames
+  name: Team name that season
+  team_id_br: Team id Baseball-Reference uses
+  team_id_retro: Team id Retrosheet uses
+  mlb_team_id: MLB Stats API and Statcast id of the club the franchise is today
+  espn_team_id: ESPN id of the club the franchise is today
+mlb_spin_direction_comparison:
+  season: Season the comparison covers
+  player_id: Pitcher's MLB id
+  player_name: Pitcher, last name first
+  pitch_hand: Throwing hand, R or L
+  pitch_a: First pitch's Savant code
+  pitch_b: Second pitch's Savant code
+  n_pitches_a: Times the first pitch was thrown
+  n_pitches_b: Times the second pitch was thrown
+  release_speed_a: First pitch's average speed, mph
+  release_speed_b: Second pitch's average speed, mph
+  spin_rate_a: First pitch's average spin, rpm
+  spin_rate_b: Second pitch's average spin, rpm
+  movement_inches_a: First pitch's average movement, inches
+  movement_inches_b: Second pitch's average movement, inches
+  active_spin_a: Share of the first pitch's spin that makes it move, 0 to 1
+  active_spin_b: Share of the second pitch's spin that makes it move, 0 to 1
+  measured_direction_a: First pitch's spin direction measured at release, degrees
+  measured_direction_b: Second pitch's spin direction measured at release, degrees
+  inferred_direction_a: First pitch's spin direction inferred from its movement, degrees
+  inferred_direction_b: Second pitch's spin direction inferred from its movement, degrees
+  measured_diff: "Second pitch's measured direction minus the first's, degrees, the short way round: from -180 up to, not including, 180"
+  inferred_diff: "Second pitch's inferred direction minus the first's, degrees, the short way round: from -180 up to, not including, 180"
 load_mlb_chadwick_links:
   key_person: Register person key (key_person in load_mlb_chadwick_register).
   source: 'Site the id is for: tsncards (The Sporting News contract cards) or findagrave.'
@@ -110794,16 +111011,16 @@ nrl_match_lineups:
   captain: True for the captain; null otherwise.
 nrl_match_timeline:
   match_id: NRL id of the match.
-  event_number: Order of the event in the match, from 1.
-  game_seconds: Match clock in seconds.
+  event_number: Place of the event in this table, from 1, in NRL.com's order without the repeated field goals; events of one second are not always in order.
+  game_seconds: Match clock in seconds; before 2013 null for every event but kick-off and full time.
   type: Kind of event, such as Try, Penalty or Interchange.
   title: Headline of the event.
   description: Further detail, such as the outcome of a challenge.
   team_id: NRL id of the club; null for clock events.
   player_id: NRL id of the player.
   off_player_id: Player leaving the field in an interchange.
-  home_score: Score of the home team after the event.
-  away_score: Score of the away team after the event.
+  home_score: Score of the home team after the event, given on scoring and video referee events; null while it has none. Before 2013 one score, often short of the final one, on every scoring event.
+  away_score: Score of the away team after the event, given on scoring and video referee events; null while it has none. Before 2013 one score, often short of the final one, on every scoring event.
 nrl_match_team_stats:
   match_id: NRL id of the match.
   home_away: home or away side of the match.
@@ -110827,7 +111044,7 @@ nrl_match_player_stats:
   all_runs: Runs with the ball.
   bomb_kicks: High kicks (bombs) put up.
   cross_field_kicks: Kicks across the field.
-  conversions: Conversions kicked.
+  conversions: Conversions kicked; before 2013 penalty goals are counted here too.
   conversion_attempts: Conversions tried.
   dummy_half_runs: Runs from dummy half.
   dummy_half_run_metres: Metres run from dummy half.
@@ -110838,7 +111055,7 @@ nrl_match_player_stats:
   forced_drop_out_kicks: Kicks that forced a goal-line drop-out.
   forty_thirty_kicks: 40/30 kicks made.
   forty_twenty_kicks: 40/20 kicks made.
-  goals: Goals as the NRL publishes them; 0 even for kickers, so use conversions and penalty_goals.
+  goals: NRL.com sends 0 for every player; use tries, conversions and penalty_goals.
   goal_conversion_rate: Percentage of kicks at goal made.
   grubber_kicks: Grubber kicks along the ground.
   handling_errors: Errors in handling the ball.
@@ -110868,7 +111085,7 @@ nrl_match_player_stats:
   play_the_ball_average_speed: Average play-the-ball time in seconds.
   penalties: Penalties conceded by the player.
   points: Points scored by the player.
-  penalty_goals: Penalty goals kicked.
+  penalty_goals: Penalty goals kicked; 0 before 2013, when NRL.com counts them in conversions.
   post_contact_metres: Metres made after first contact.
   receipts: Times the player received the ball.
   ruck_infringements: Ruck infringements conceded.
@@ -117034,3 +117251,1918 @@ tennis_matches:
   player_2_set_4_tiebreak: 'Points the second side won in the set 4 tiebreak; null when the set had none.'
   player_2_set_5: 'Games the second side won in set 5; null when the set was not played.'
   player_2_set_5_tiebreak: 'Points the second side won in the set 5 tiebreak; null when the set had none.'
+nhl_shot_value:
+  game_id: The league's id for the game.
+  event_id: Event id, unique within a game.
+  season: Season as its two years, 20252026 for 2025-26.
+  period: Period number; 4 is overtime and 5 the shootout of a regular-season game.
+  period_type: REGULAR, OVERTIME or SHOOTOUT.
+  game_seconds: Seconds played since the opening faceoff.
+  event_type: SHOT, MISSED_SHOT, GOAL or BLOCKED_SHOT.
+  team_abbr: Team that took the attempt, for a blocked shot too.
+  opponent_abbr: Team the attempt was taken against.
+  is_home: True when the home team took the attempt.
+  shooter_id: Player id of the shooter.
+  goalie_id: Player id of the opponent's goalie; null when the net was empty.
+  strength_state: Skaters on the ice, the shooting team's first (5v4).
+  empty_net: True when the net shot at had no goalie.
+  score_diff: Shooting team's lead before the attempt.
+  is_unblocked: True for a shot on goal, a miss or a goal.
+  is_on_goal: True for a shot on goal or a goal.
+  is_goal: True for a goal.
+  xg: 'Expected goals: the chance the shot scores. Null for a blocked shot.'
+  danger: low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over).
+  is_rebound: True when the same team's previous unblocked shot was at most three seconds earlier with nothing but live play
+    between.
+  outcome: 'What came of the unblocked shot: goal, rebound, frozen, stopped, in_zone or out_of_zone. Null for a blocked shot.'
+  flurry_id: 'Number of the flurry within its game: the unblocked shots of one team in one stretch of pressure.'
+  flurry_adjusted_xg: xg times the chance that none of the earlier shots of the flurry scored.
+  attempt_weight: 5v5 weight of a shot attempt for the score and venue; 1 at other strengths.
+  unblocked_weight: 5v5 weight of an unblocked attempt for the score and venue; 1 at other strengths.
+  score_venue_adjusted_xg: xg times the 5v5 weight of expected goals for the score and venue.
+  flurry_score_venue_adjusted_xg: flurry_adjusted_xg times the 5v5 weight of expected goals for the score and venue.
+  x_rebound: Chance the same team takes a rebound shot within three seconds. Null when the plays were scored by nhl_xg, which
+    does not give it.
+  x_frozen: Chance the goalie covers the puck within three seconds. Null when the plays were scored by nhl_xg, which does
+    not give it.
+  x_stopped: Chance of another whistle within three seconds. Null when the plays were scored by nhl_xg, which does not give
+    it.
+  x_in_zone: Chance play goes on in the attacking zone. Null when the plays were scored by nhl_xg, which does not give it.
+  x_out_of_zone: Chance play goes on outside the attacking zone. Null when the plays were scored by nhl_xg, which does not
+    give it.
+  x_on_goal: Chance the shot is on goal; null for a penalty shot, and for every shot when the plays were scored by nhl_xg.
+  created_xg: 'Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals
+    of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it.'
+  seconds_until_next_event: 'Seconds to the next play; line changes and delayed-penalty signals don''t count, the end of the period does. Null for a blocked shot, for a period''s last play when the feed has no end-of-period row, and when the next play is timed earlier.'
+  score_venue_adjusted_created_xg: 'created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg.'
+  rebound_xg_generated: 'Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot and for a rebound without expected goals.'
+nhl_shot_value_summary:
+  shooter_id: Player id of the shooter (the default grouping; the column is whatever `by` names).
+  shot_attempts: Shot attempts, blocked ones included.
+  unblocked_attempts: 'Unblocked attempts: shots on goal, misses and goals.'
+  shots_on_goal: Shots on goal, goals included.
+  goals: Goals scored, shootouts left out.
+  xg: Expected goals.
+  flurry_adjusted_xg: Expected goals with each shot of a flurry counted only as far as the earlier ones had not scored.
+  score_venue_adjusted_xg: Expected goals weighted for the score and venue at 5v5.
+  flurry_score_venue_adjusted_xg: Flurry-adjusted expected goals weighted for the score and venue at 5v5.
+  score_venue_adjusted_attempts: Shot attempts weighted for the score and venue at 5v5.
+  score_venue_adjusted_unblocked: Unblocked attempts weighted for the score and venue at 5v5.
+  rebound_shots: Unblocked shots that were rebounds.
+  rebound_goals: Goals scored on rebounds.
+  rebound_xg: Expected goals of the rebound shots.
+  low_danger_shots: Unblocked shots with an xg under 0.08.
+  low_danger_xg: Expected goals of the low-danger shots.
+  low_danger_goals: Goals on low-danger shots.
+  medium_danger_shots: Unblocked shots with an xg from 0.08 up to 0.20.
+  medium_danger_xg: Expected goals of the medium-danger shots.
+  medium_danger_goals: Goals on medium-danger shots.
+  high_danger_shots: Unblocked shots with an xg of 0.20 and over.
+  high_danger_xg: Expected goals of the high-danger shots.
+  high_danger_goals: Goals on high-danger shots.
+  rebounds_generated: Shots the same team followed with a rebound shot.
+  shots_frozen: Shots the goalie covered within three seconds.
+  shots_play_stopped: Shots followed by another whistle within three seconds.
+  shots_continued_in_zone: Shots after which play went on in the attacking zone.
+  shots_continued_out_of_zone: Shots after which play went on outside the attacking zone.
+  x_rebound: Expected rebounds generated. Null when the plays were scored by nhl_xg.
+  x_frozen: Expected shots covered by the goalie. Null when the plays were scored by nhl_xg.
+  x_stopped: Expected other whistles. Null when the plays were scored by nhl_xg.
+  x_in_zone: Expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg.
+  x_out_of_zone: Expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg.
+  x_on_goal: Expected shots on goal. Null when the plays were scored by nhl_xg.
+  created_xg: 'Expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every
+    shot. Null when the plays were scored by nhl_xg.'
+  rebound_xg_generated: 'Expected goals of the rebounds the shots really left.'
+  score_venue_adjusted_created_xg: 'Created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'Created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+nhl_shooting_talent:
+  shooter_id: Player id of the shooter.
+  position_group: F for forwards, D for defenders; F when no positions are given.
+  unblocked_attempts: Unblocked attempts at a goalie.
+  goals: Goals on those attempts.
+  xg: Expected goals of those attempts.
+  goals_above_expected: goals minus xg.
+  talent: Goals per expected goal, shrunk toward the average of the position group; 1.1 scores 10% more than expected.
+  talent_se: Standard deviation of the talent estimate.
+  talent_adjusted_xg: xg times talent.
+nhl_deserve_to_win:
+  game_id: The league's id for the game.
+  home_abbr: The home team, abbreviated.
+  away_abbr: The away team, abbreviated.
+  home_xg: Home team's expected goals in regulation, empty-net shots left out.
+  away_xg: Away team's expected goals in regulation, empty-net shots left out.
+  home_flurry_adjusted_xg: Home team's flurry-adjusted expected goals on the same shots.
+  away_flurry_adjusted_xg: Away team's flurry-adjusted expected goals on the same shots.
+  home_goals: Goals the home team scored outside the shootout.
+  away_goals: Goals the away team scored outside the shootout.
+  home_win_prob: Chance the home team outscores the other when every flurry is played out once.
+  tie_prob: Chance the teams score the same number.
+  away_win_prob: Chance the away team outscores the other when every flurry is played out once.
+  home_deserve_to_win: home_win_prob plus half of tie_prob.
+nhl_shot_features:
+  game_id: The league's id for the game.
+  event_id: Event id, unique within a game.
+  season_end: Season as its end year.
+  distance: Feet from the shot to the middle of the net.
+  angle: Degrees off the line straight out from the net.
+  x_attack: Shot x with the attacked net at x = 89.
+  y_abs: Feet from the middle of the ice.
+  is_empty_net: 1 when the net shot at has no goalie.
+  skaters_for: Skaters of the shooting team on the ice.
+  skaters_against: Skaters of the other team on the ice.
+  type_wrist: 1 for a wrist shot.
+  type_snap: 1 for a snap shot.
+  type_slap: 1 for a slap shot.
+  type_backhand: 1 for a backhand.
+  type_wrap: 1 for a wrap-around.
+  type_tip: 1 for a tip-in.
+  type_deflect: 1 for a deflection.
+  type_poke: 1 when the shot was a poke at the puck.
+  type_bat: 1 for a batted puck.
+  type_between: 1 for a shot between the legs.
+  type_cradle: 1 for a cradled (lacrosse-style) shot.
+  seconds_since_last: Seconds since the previous play of the period.
+  distance_from_last: Feet from the previous play to the shot.
+  last_x_attack: Previous play's x with the attacked net at x = 89.
+  last_y_side: Previous play's y, positive on the side the shot came from.
+  last_same_team: 1 when the shooting team made the previous play.
+  puck_speed: Feet a second between the previous play and the shot.
+  angle_change: Degrees between the previous play and the shot, seen from the net.
+  own_rebound: 1 when the previous play was a shot by the same team at most three seconds earlier.
+  off_rush: 1 when the previous play was outside the attacking zone at most four seconds earlier.
+  last_faceoff: 1 when the previous play was a faceoff.
+  last_giveaway: 1 when the previous play was a giveaway.
+  last_takeaway: 1 when the previous play was a takeaway.
+  last_blocked_shot: 1 when the previous play was a blocked shot.
+  last_hit: 1 when the previous play was a hit.
+  last_shot: 1 when the previous play was a shot on goal.
+  last_missed_shot: 1 when the previous play was a missed shot.
+  last_goal: 1 when the previous play was a goal.
+  last_stop: 1 when the previous play was a stoppage.
+  last_penalty: 1 when the previous play was a penalty.
+  shooter_is_defence: 1 for a defender; null when the shooter is not in `players`.
+  shooter_shoots_right: 1 for a right shot; null when the shooter is not in `players`.
+  y_off_wing: Shot y, positive when it came from the shooter's off wing, the right side for a left shot; null when the shooter
+    is not in `players`.
+pwhl_shot_value:
+  game_id: The league's id for the game.
+  event_id: Event id, unique within a game.
+  season: Season as its two years, 20252026 for 2025-26.
+  period: Period number; 4 is overtime and 5 the shootout of a regular-season game.
+  period_type: REGULAR, OVERTIME or SHOOTOUT.
+  game_seconds: Seconds played since the opening faceoff.
+  event_type: SHOT, MISSED_SHOT, GOAL or BLOCKED_SHOT.
+  team_abbr: Team that took the attempt, for a blocked shot too.
+  opponent_abbr: Team the attempt was taken against.
+  is_home: True when the home team took the attempt.
+  shooter_id: Player id of the shooter.
+  goalie_id: Player id of the opponent's goalie; null when the net was empty.
+  strength_state: Skaters on the ice, the shooting team's first (5v4).
+  empty_net: True when the net shot at had no goalie.
+  score_diff: Shooting team's lead before the attempt.
+  is_unblocked: True for a shot on goal, a miss or a goal.
+  is_on_goal: True for a shot on goal or a goal.
+  is_goal: True for a goal.
+  xg: 'Expected goals: the chance the shot scores. Null for a blocked shot.'
+  danger: low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over).
+  is_rebound: True when the same team's previous unblocked shot was at most three seconds earlier with nothing but live play
+    between.
+  outcome: 'What came of the unblocked shot: goal, rebound, frozen, stopped, in_zone or out_of_zone. Null for a blocked shot.'
+  flurry_id: 'Number of the flurry within its game: the unblocked shots of one team in one stretch of pressure.'
+  flurry_adjusted_xg: xg times the chance that none of the earlier shots of the flurry scored.
+  attempt_weight: 5v5 weight of a shot attempt for the score and venue; 1 at other strengths.
+  unblocked_weight: 5v5 weight of an unblocked attempt for the score and venue; 1 at other strengths.
+  score_venue_adjusted_xg: xg times the 5v5 weight of expected goals for the score and venue.
+  flurry_score_venue_adjusted_xg: flurry_adjusted_xg times the 5v5 weight of expected goals for the score and venue.
+  x_rebound: Chance the same team takes a rebound shot within three seconds. Null when the plays were scored by nhl_xg, which
+    does not give it.
+  x_frozen: Chance the goalie covers the puck within three seconds. Null when the plays were scored by nhl_xg, which does
+    not give it.
+  x_stopped: Chance of another whistle within three seconds. Null when the plays were scored by nhl_xg, which does not give
+    it.
+  x_in_zone: Chance play goes on in the attacking zone. Null when the plays were scored by nhl_xg, which does not give it.
+  x_out_of_zone: Chance play goes on outside the attacking zone. Null when the plays were scored by nhl_xg, which does not
+    give it.
+  x_on_goal: Chance the shot is on goal; null for a penalty shot, and for every shot when the plays were scored by nhl_xg.
+  created_xg: 'Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals
+    of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it.'
+  seconds_until_next_event: 'Seconds to the next play; line changes and delayed-penalty signals don''t count, the end of the period does. Null for a blocked shot, for a period''s last play when the feed has no end-of-period row, and when the next play is timed earlier.'
+  score_venue_adjusted_created_xg: 'created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg.'
+  rebound_xg_generated: 'Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot and for a rebound without expected goals.'
+pwhl_shooting_talent:
+  shooter_id: Player id of the shooter.
+  position_group: F for forwards, D for defenders; F when no positions are given.
+  unblocked_attempts: Unblocked attempts at a goalie.
+  goals: Goals on those attempts.
+  xg: Expected goals of those attempts.
+  goals_above_expected: goals minus xg.
+  talent: Goals per expected goal, shrunk toward the average of the position group; 1.1 scores 10% more than expected.
+  talent_se: Standard deviation of the talent estimate.
+  talent_adjusted_xg: xg times talent.
+nhl_shot_quality:
+  xg: Chance the shot scores. Null on rows that are not unblocked shots.
+  x_rebound: Chance the same team takes a rebound shot within three seconds. Null on rows that are not unblocked shots.
+  x_frozen: Chance the goalie covers the puck within three seconds. Null on rows that are not unblocked shots.
+  x_stopped: Chance of another whistle within three seconds. Null on rows that are not unblocked shots.
+  x_in_zone: Chance play goes on in the attacking zone. Null on rows that are not unblocked shots.
+  x_out_of_zone: Chance play goes on outside the attacking zone. Null on rows that are not unblocked shots.
+  x_on_goal: Chance the shot is on goal; null for a penalty shot. Null on rows that are not unblocked shots.
+nhl_skater_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  player_id: Player id of the skater.
+  position: Position, as `positions` gives it; null without one.
+  team_abbr: The skater's team.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  ice_time: Seconds on the ice.
+  bench_time: Seconds the team played in this situation without the skater.
+  ice_time_rank: Rank of the ice time within the team and game, 1 for the most; forwards and defenders apart when positions
+    are given.
+  game_score: Game Score (Dom Luszczyszyn, 2016), on `all` rows; null on the others.
+  shifts: Shifts the player began.
+  shift_starts_offensive: Shifts begun on a faceoff in the attacking zone.
+  shift_starts_defensive: Shifts begun on a faceoff in the defensive zone.
+  shift_starts_neutral: Shifts begun on a faceoff in the neutral zone.
+  shift_starts_fly: Shifts begun on a change on the fly.
+  shift_ends_offensive: Shifts ended on a faceoff in the attacking zone.
+  shift_ends_defensive: Shifts ended on a faceoff in the defensive zone.
+  shift_ends_neutral: Shifts ended on a faceoff in the neutral zone.
+  shift_ends_fly: Shifts ended on a change on the fly.
+  hits: Hits the player gave.
+  takeaways: Takeaways by the player.
+  giveaways: Giveaways by the player.
+  defensive_zone_giveaways: Giveaways in the own zone.
+  faceoffs_won: Faceoffs the player won.
+  faceoffs_lost: Faceoffs the player lost.
+  primary_assists: Goals the player had the first assist on.
+  secondary_assists: Second assists.
+  blocks: Opponent shots blocked.
+  penalties_taken: Penalties taken.
+  penalties_drawn: Penalties drawn.
+  penalty_minutes: Minutes of the penalties taken.
+  penalty_minutes_drawn: Minutes of the penalties drawn.
+  shot_attempts: 'The skater''s own: shot attempts, blocked ones included.'
+  unblocked_attempts: 'The skater''s own: unblocked attempts: shots on goal, misses and goals.'
+  shots_on_goal: 'The skater''s own: shots on goal, goals included.'
+  goals: 'The skater''s own: goals.'
+  xg: 'The skater''s own: expected goals.'
+  flurry_adjusted_xg: 'The skater''s own: expected goals with each shot of a flurry counted only as far as the earlier ones
+    had not scored.'
+  score_venue_adjusted_xg: 'The skater''s own: expected goals weighted for the score and venue at 5v5.'
+  flurry_score_venue_adjusted_xg: 'The skater''s own: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  score_venue_adjusted_attempts: 'The skater''s own: shot attempts weighted for the score and venue at 5v5.'
+  score_venue_adjusted_unblocked: 'The skater''s own: unblocked attempts weighted for the score and venue at 5v5.'
+  rebound_shots: 'The skater''s own: unblocked shots that were rebounds.'
+  rebound_goals: 'The skater''s own: goals scored on rebounds.'
+  rebound_xg: 'The skater''s own: expected goals of the rebound shots.'
+  low_danger_shots: 'The skater''s own: unblocked shots with an xg under 0.08.'
+  low_danger_xg: 'The skater''s own: expected goals of the low-danger shots.'
+  low_danger_goals: 'The skater''s own: goals on low-danger shots.'
+  medium_danger_shots: 'The skater''s own: unblocked shots with an xg from 0.08 up to 0.20.'
+  medium_danger_xg: 'The skater''s own: expected goals of the medium-danger shots.'
+  medium_danger_goals: 'The skater''s own: goals on medium-danger shots.'
+  high_danger_shots: 'The skater''s own: unblocked shots with an xg of 0.20 and over.'
+  high_danger_xg: 'The skater''s own: expected goals of the high-danger shots.'
+  high_danger_goals: 'The skater''s own: goals on high-danger shots.'
+  rebounds_generated: 'The skater''s own: shots the same team followed with a rebound shot.'
+  shots_frozen: 'The skater''s own: shots the goalie covered within three seconds.'
+  shots_play_stopped: 'The skater''s own: shots followed by another whistle within three seconds.'
+  shots_continued_in_zone: 'The skater''s own: shots after which play went on in the attacking zone.'
+  shots_continued_out_of_zone: 'The skater''s own: shots after which play went on outside the attacking zone.'
+  x_rebound: 'The skater''s own: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  x_frozen: 'The skater''s own: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  x_stopped: 'The skater''s own: expected other whistles. Null when the plays were scored by nhl_xg.'
+  x_in_zone: 'The skater''s own: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  x_out_of_zone: 'The skater''s own: expected shots after which play goes on outside it. Null when the plays were scored by
+    nhl_xg.'
+  x_on_goal: 'The skater''s own: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  created_xg: 'The skater''s own: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds
+    expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_for_shot_attempts: 'Skater on the ice, their team: shot attempts, blocked ones included.'
+  on_for_unblocked_attempts: 'Skater on the ice, their team: unblocked attempts: shots on goal, misses and goals.'
+  on_for_shots_on_goal: 'Skater on the ice, their team: shots on goal, goals included.'
+  on_for_goals: 'Skater on the ice, their team: goals.'
+  on_for_xg: 'Skater on the ice, their team: expected goals.'
+  on_for_flurry_adjusted_xg: 'Skater on the ice, their team: expected goals with each shot of a flurry counted only as far
+    as the earlier ones had not scored.'
+  on_for_score_venue_adjusted_xg: 'Skater on the ice, their team: expected goals weighted for the score and venue at 5v5.'
+  on_for_flurry_score_venue_adjusted_xg: 'Skater on the ice, their team: flurry-adjusted expected goals weighted for the score
+    and venue at 5v5.'
+  on_for_score_venue_adjusted_attempts: 'Skater on the ice, their team: shot attempts weighted for the score and venue at
+    5v5.'
+  on_for_score_venue_adjusted_unblocked: 'Skater on the ice, their team: unblocked attempts weighted for the score and venue
+    at 5v5.'
+  on_for_rebound_shots: 'Skater on the ice, their team: unblocked shots that were rebounds.'
+  on_for_rebound_goals: 'Skater on the ice, their team: goals scored on rebounds.'
+  on_for_rebound_xg: 'Skater on the ice, their team: expected goals of the rebound shots.'
+  on_for_low_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg under 0.08.'
+  on_for_low_danger_xg: 'Skater on the ice, their team: expected goals of the low-danger shots.'
+  on_for_low_danger_goals: 'Skater on the ice, their team: goals on low-danger shots.'
+  on_for_medium_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_for_medium_danger_xg: 'Skater on the ice, their team: expected goals of the medium-danger shots.'
+  on_for_medium_danger_goals: 'Skater on the ice, their team: goals on medium-danger shots.'
+  on_for_high_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg of 0.20 and over.'
+  on_for_high_danger_xg: 'Skater on the ice, their team: expected goals of the high-danger shots.'
+  on_for_high_danger_goals: 'Skater on the ice, their team: goals on high-danger shots.'
+  on_for_rebounds_generated: 'Skater on the ice, their team: shots the same team followed with a rebound shot.'
+  on_for_shots_frozen: 'Skater on the ice, their team: shots the goalie covered within three seconds.'
+  on_for_shots_play_stopped: 'Skater on the ice, their team: shots followed by another whistle within three seconds.'
+  on_for_shots_continued_in_zone: 'Skater on the ice, their team: shots after which play went on in the attacking zone.'
+  on_for_shots_continued_out_of_zone: 'Skater on the ice, their team: shots after which play went on outside the attacking
+    zone.'
+  on_for_x_rebound: 'Skater on the ice, their team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  on_for_x_frozen: 'Skater on the ice, their team: expected shots covered by the goalie. Null when the plays were scored by
+    nhl_xg.'
+  on_for_x_stopped: 'Skater on the ice, their team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_for_x_in_zone: 'Skater on the ice, their team: expected shots after which play goes on in the attacking zone. Null when
+    the plays were scored by nhl_xg.'
+  on_for_x_out_of_zone: 'Skater on the ice, their team: expected shots after which play goes on outside it. Null when the
+    plays were scored by nhl_xg.'
+  on_for_x_on_goal: 'Skater on the ice, their team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_for_created_xg: 'Skater on the ice, their team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_against_shot_attempts: 'Skater on the ice, the other team: shot attempts, blocked ones included.'
+  on_against_unblocked_attempts: 'Skater on the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  on_against_shots_on_goal: 'Skater on the ice, the other team: shots on goal, goals included.'
+  on_against_goals: 'Skater on the ice, the other team: goals.'
+  on_against_xg: 'Skater on the ice, the other team: expected goals.'
+  on_against_flurry_adjusted_xg: 'Skater on the ice, the other team: expected goals with each shot of a flurry counted only
+    as far as the earlier ones had not scored.'
+  on_against_score_venue_adjusted_xg: 'Skater on the ice, the other team: expected goals weighted for the score and venue
+    at 5v5.'
+  on_against_flurry_score_venue_adjusted_xg: 'Skater on the ice, the other team: flurry-adjusted expected goals weighted for
+    the score and venue at 5v5.'
+  on_against_score_venue_adjusted_attempts: 'Skater on the ice, the other team: shot attempts weighted for the score and venue
+    at 5v5.'
+  on_against_score_venue_adjusted_unblocked: 'Skater on the ice, the other team: unblocked attempts weighted for the score
+    and venue at 5v5.'
+  on_against_rebound_shots: 'Skater on the ice, the other team: unblocked shots that were rebounds.'
+  on_against_rebound_goals: 'Skater on the ice, the other team: goals scored on rebounds.'
+  on_against_rebound_xg: 'Skater on the ice, the other team: expected goals of the rebound shots.'
+  on_against_low_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg under 0.08.'
+  on_against_low_danger_xg: 'Skater on the ice, the other team: expected goals of the low-danger shots.'
+  on_against_low_danger_goals: 'Skater on the ice, the other team: goals on low-danger shots.'
+  on_against_medium_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_against_medium_danger_xg: 'Skater on the ice, the other team: expected goals of the medium-danger shots.'
+  on_against_medium_danger_goals: 'Skater on the ice, the other team: goals on medium-danger shots.'
+  on_against_high_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg of 0.20 and over.'
+  on_against_high_danger_xg: 'Skater on the ice, the other team: expected goals of the high-danger shots.'
+  on_against_high_danger_goals: 'Skater on the ice, the other team: goals on high-danger shots.'
+  on_against_rebounds_generated: 'Skater on the ice, the other team: shots the same team followed with a rebound shot.'
+  on_against_shots_frozen: 'Skater on the ice, the other team: shots the goalie covered within three seconds.'
+  on_against_shots_play_stopped: 'Skater on the ice, the other team: shots followed by another whistle within three seconds.'
+  on_against_shots_continued_in_zone: 'Skater on the ice, the other team: shots after which play went on in the attacking
+    zone.'
+  on_against_shots_continued_out_of_zone: 'Skater on the ice, the other team: shots after which play went on outside the attacking
+    zone.'
+  on_against_x_rebound: 'Skater on the ice, the other team: expected rebounds generated. Null when the plays were scored by
+    nhl_xg.'
+  on_against_x_frozen: 'Skater on the ice, the other team: expected shots covered by the goalie. Null when the plays were
+    scored by nhl_xg.'
+  on_against_x_stopped: 'Skater on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_against_x_in_zone: 'Skater on the ice, the other team: expected shots after which play goes on in the attacking zone.
+    Null when the plays were scored by nhl_xg.'
+  on_against_x_out_of_zone: 'Skater on the ice, the other team: expected shots after which play goes on outside it. Null when
+    the plays were scored by nhl_xg.'
+  on_against_x_on_goal: 'Skater on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_against_created_xg: 'Skater on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  after_shift_for_shot_attempts: 'In the five seconds after the skater changed on the fly, their team: shot attempts, blocked
+    ones included.'
+  after_shift_for_unblocked_attempts: 'In the five seconds after the skater changed on the fly, their team: unblocked attempts:
+    shots on goal, misses and goals.'
+  after_shift_for_xg: 'In the five seconds after the skater changed on the fly, their team: expected goals.'
+  after_shift_against_shot_attempts: 'In the five seconds after the skater changed on the fly, the other team: shot attempts,
+    blocked ones included.'
+  after_shift_against_unblocked_attempts: 'In the five seconds after the skater changed on the fly, the other team: unblocked
+    attempts: shots on goal, misses and goals.'
+  after_shift_against_xg: 'In the five seconds after the skater changed on the fly, the other team: expected goals.'
+  bench_for_shot_attempts: 'Skater off the ice, their team: shot attempts, blocked ones included.'
+  bench_for_unblocked_attempts: 'Skater off the ice, their team: unblocked attempts: shots on goal, misses and goals.'
+  bench_for_goals: 'Skater off the ice, their team: goals.'
+  bench_for_xg: 'Skater off the ice, their team: expected goals.'
+  bench_against_shot_attempts: 'Skater off the ice, the other team: shot attempts, blocked ones included.'
+  bench_against_unblocked_attempts: 'Skater off the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  bench_against_goals: 'Skater off the ice, the other team: goals.'
+  bench_against_xg: 'Skater off the ice, the other team: expected goals.'
+  rebound_xg_generated: 'The skater''s own: expected goals of the rebounds the shots really left.'
+  score_venue_adjusted_created_xg: 'The skater''s own: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'The skater''s own: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_rebound_xg_generated: 'Skater on the ice, their team: expected goals of the rebounds the shots really left.'
+  on_for_score_venue_adjusted_created_xg: 'Skater on the ice, their team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_flurry_score_venue_adjusted_created_xg: 'Skater on the ice, their team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_rebound_xg_generated: 'Skater on the ice, the other team: expected goals of the rebounds the shots really left.'
+  on_against_score_venue_adjusted_created_xg: 'Skater on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_flurry_score_venue_adjusted_created_xg: 'Skater on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+nhl_skater_totals:
+  season: Season as its two years, 20252026 for 2025-26.
+  player_id: Player id of the skater.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  games_played: Games the skater dressed for, the same in every situation even where they never played in it.
+  ice_time: Seconds on the ice.
+  bench_time: Seconds the team played in this situation without the skater.
+  ice_time_rank: Average rank of the ice time within the team, 1 for the most.
+  game_score: Game Score added up over the games; null outside `all`.
+  on_ice_attempt_share: Share of both teams' shot attempts that were the skater's team's, with the skater on the ice.
+  on_ice_unblocked_share: Share of both teams' unblocked attempts that were the skater's team's, with the skater on the ice.
+  on_ice_goal_share: Share of both teams' goals that were the skater's team's, with the skater on the ice.
+  on_ice_xg_share: Share of both teams' expected goals that were the skater's team's, with the skater on the ice.
+  bench_attempt_share: Share of both teams' shot attempts that were the skater's team's, with the skater off the ice.
+  bench_unblocked_share: Share of both teams' unblocked attempts that were the skater's team's, with the skater off the ice.
+  bench_goal_share: Share of both teams' goals that were the skater's team's, with the skater off the ice.
+  bench_xg_share: Share of both teams' expected goals that were the skater's team's, with the skater off the ice.
+  shifts: Shifts the player began.
+  shift_starts_offensive: Shifts begun on a faceoff in the attacking zone.
+  shift_starts_defensive: Shifts begun on a faceoff in the defensive zone.
+  shift_starts_neutral: Shifts begun on a faceoff in the neutral zone.
+  shift_starts_fly: Shifts begun on a change on the fly.
+  shift_ends_offensive: Shifts ended on a faceoff in the attacking zone.
+  shift_ends_defensive: Shifts ended on a faceoff in the defensive zone.
+  shift_ends_neutral: Shifts ended on a faceoff in the neutral zone.
+  shift_ends_fly: Shifts ended on a change on the fly.
+  hits: Hits the player gave.
+  takeaways: Takeaways by the player.
+  giveaways: Giveaways by the player.
+  defensive_zone_giveaways: Giveaways in the own zone.
+  faceoffs_won: Faceoffs the player won.
+  faceoffs_lost: Faceoffs the player lost.
+  primary_assists: Goals the player had the first assist on.
+  secondary_assists: Second assists.
+  blocks: Opponent shots blocked.
+  penalties_taken: Penalties taken.
+  penalties_drawn: Penalties drawn.
+  penalty_minutes: Minutes of the penalties taken.
+  penalty_minutes_drawn: Minutes of the penalties drawn.
+  shot_attempts: 'The skater''s own: shot attempts, blocked ones included.'
+  unblocked_attempts: 'The skater''s own: unblocked attempts: shots on goal, misses and goals.'
+  shots_on_goal: 'The skater''s own: shots on goal, goals included.'
+  goals: 'The skater''s own: goals.'
+  xg: 'The skater''s own: expected goals.'
+  flurry_adjusted_xg: 'The skater''s own: expected goals with each shot of a flurry counted only as far as the earlier ones
+    had not scored.'
+  score_venue_adjusted_xg: 'The skater''s own: expected goals weighted for the score and venue at 5v5.'
+  flurry_score_venue_adjusted_xg: 'The skater''s own: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  score_venue_adjusted_attempts: 'The skater''s own: shot attempts weighted for the score and venue at 5v5.'
+  score_venue_adjusted_unblocked: 'The skater''s own: unblocked attempts weighted for the score and venue at 5v5.'
+  rebound_shots: 'The skater''s own: unblocked shots that were rebounds.'
+  rebound_goals: 'The skater''s own: goals scored on rebounds.'
+  rebound_xg: 'The skater''s own: expected goals of the rebound shots.'
+  low_danger_shots: 'The skater''s own: unblocked shots with an xg under 0.08.'
+  low_danger_xg: 'The skater''s own: expected goals of the low-danger shots.'
+  low_danger_goals: 'The skater''s own: goals on low-danger shots.'
+  medium_danger_shots: 'The skater''s own: unblocked shots with an xg from 0.08 up to 0.20.'
+  medium_danger_xg: 'The skater''s own: expected goals of the medium-danger shots.'
+  medium_danger_goals: 'The skater''s own: goals on medium-danger shots.'
+  high_danger_shots: 'The skater''s own: unblocked shots with an xg of 0.20 and over.'
+  high_danger_xg: 'The skater''s own: expected goals of the high-danger shots.'
+  high_danger_goals: 'The skater''s own: goals on high-danger shots.'
+  rebounds_generated: 'The skater''s own: shots the same team followed with a rebound shot.'
+  shots_frozen: 'The skater''s own: shots the goalie covered within three seconds.'
+  shots_play_stopped: 'The skater''s own: shots followed by another whistle within three seconds.'
+  shots_continued_in_zone: 'The skater''s own: shots after which play went on in the attacking zone.'
+  shots_continued_out_of_zone: 'The skater''s own: shots after which play went on outside the attacking zone.'
+  x_rebound: 'The skater''s own: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  x_frozen: 'The skater''s own: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  x_stopped: 'The skater''s own: expected other whistles. Null when the plays were scored by nhl_xg.'
+  x_in_zone: 'The skater''s own: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  x_out_of_zone: 'The skater''s own: expected shots after which play goes on outside it. Null when the plays were scored by
+    nhl_xg.'
+  x_on_goal: 'The skater''s own: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  created_xg: 'The skater''s own: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds
+    expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_for_shot_attempts: 'Skater on the ice, their team: shot attempts, blocked ones included.'
+  on_for_unblocked_attempts: 'Skater on the ice, their team: unblocked attempts: shots on goal, misses and goals.'
+  on_for_shots_on_goal: 'Skater on the ice, their team: shots on goal, goals included.'
+  on_for_goals: 'Skater on the ice, their team: goals.'
+  on_for_xg: 'Skater on the ice, their team: expected goals.'
+  on_for_flurry_adjusted_xg: 'Skater on the ice, their team: expected goals with each shot of a flurry counted only as far
+    as the earlier ones had not scored.'
+  on_for_score_venue_adjusted_xg: 'Skater on the ice, their team: expected goals weighted for the score and venue at 5v5.'
+  on_for_flurry_score_venue_adjusted_xg: 'Skater on the ice, their team: flurry-adjusted expected goals weighted for the score
+    and venue at 5v5.'
+  on_for_score_venue_adjusted_attempts: 'Skater on the ice, their team: shot attempts weighted for the score and venue at
+    5v5.'
+  on_for_score_venue_adjusted_unblocked: 'Skater on the ice, their team: unblocked attempts weighted for the score and venue
+    at 5v5.'
+  on_for_rebound_shots: 'Skater on the ice, their team: unblocked shots that were rebounds.'
+  on_for_rebound_goals: 'Skater on the ice, their team: goals scored on rebounds.'
+  on_for_rebound_xg: 'Skater on the ice, their team: expected goals of the rebound shots.'
+  on_for_low_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg under 0.08.'
+  on_for_low_danger_xg: 'Skater on the ice, their team: expected goals of the low-danger shots.'
+  on_for_low_danger_goals: 'Skater on the ice, their team: goals on low-danger shots.'
+  on_for_medium_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_for_medium_danger_xg: 'Skater on the ice, their team: expected goals of the medium-danger shots.'
+  on_for_medium_danger_goals: 'Skater on the ice, their team: goals on medium-danger shots.'
+  on_for_high_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg of 0.20 and over.'
+  on_for_high_danger_xg: 'Skater on the ice, their team: expected goals of the high-danger shots.'
+  on_for_high_danger_goals: 'Skater on the ice, their team: goals on high-danger shots.'
+  on_for_rebounds_generated: 'Skater on the ice, their team: shots the same team followed with a rebound shot.'
+  on_for_shots_frozen: 'Skater on the ice, their team: shots the goalie covered within three seconds.'
+  on_for_shots_play_stopped: 'Skater on the ice, their team: shots followed by another whistle within three seconds.'
+  on_for_shots_continued_in_zone: 'Skater on the ice, their team: shots after which play went on in the attacking zone.'
+  on_for_shots_continued_out_of_zone: 'Skater on the ice, their team: shots after which play went on outside the attacking
+    zone.'
+  on_for_x_rebound: 'Skater on the ice, their team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  on_for_x_frozen: 'Skater on the ice, their team: expected shots covered by the goalie. Null when the plays were scored by
+    nhl_xg.'
+  on_for_x_stopped: 'Skater on the ice, their team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_for_x_in_zone: 'Skater on the ice, their team: expected shots after which play goes on in the attacking zone. Null when
+    the plays were scored by nhl_xg.'
+  on_for_x_out_of_zone: 'Skater on the ice, their team: expected shots after which play goes on outside it. Null when the
+    plays were scored by nhl_xg.'
+  on_for_x_on_goal: 'Skater on the ice, their team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_for_created_xg: 'Skater on the ice, their team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_against_shot_attempts: 'Skater on the ice, the other team: shot attempts, blocked ones included.'
+  on_against_unblocked_attempts: 'Skater on the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  on_against_shots_on_goal: 'Skater on the ice, the other team: shots on goal, goals included.'
+  on_against_goals: 'Skater on the ice, the other team: goals.'
+  on_against_xg: 'Skater on the ice, the other team: expected goals.'
+  on_against_flurry_adjusted_xg: 'Skater on the ice, the other team: expected goals with each shot of a flurry counted only
+    as far as the earlier ones had not scored.'
+  on_against_score_venue_adjusted_xg: 'Skater on the ice, the other team: expected goals weighted for the score and venue
+    at 5v5.'
+  on_against_flurry_score_venue_adjusted_xg: 'Skater on the ice, the other team: flurry-adjusted expected goals weighted for
+    the score and venue at 5v5.'
+  on_against_score_venue_adjusted_attempts: 'Skater on the ice, the other team: shot attempts weighted for the score and venue
+    at 5v5.'
+  on_against_score_venue_adjusted_unblocked: 'Skater on the ice, the other team: unblocked attempts weighted for the score
+    and venue at 5v5.'
+  on_against_rebound_shots: 'Skater on the ice, the other team: unblocked shots that were rebounds.'
+  on_against_rebound_goals: 'Skater on the ice, the other team: goals scored on rebounds.'
+  on_against_rebound_xg: 'Skater on the ice, the other team: expected goals of the rebound shots.'
+  on_against_low_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg under 0.08.'
+  on_against_low_danger_xg: 'Skater on the ice, the other team: expected goals of the low-danger shots.'
+  on_against_low_danger_goals: 'Skater on the ice, the other team: goals on low-danger shots.'
+  on_against_medium_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_against_medium_danger_xg: 'Skater on the ice, the other team: expected goals of the medium-danger shots.'
+  on_against_medium_danger_goals: 'Skater on the ice, the other team: goals on medium-danger shots.'
+  on_against_high_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg of 0.20 and over.'
+  on_against_high_danger_xg: 'Skater on the ice, the other team: expected goals of the high-danger shots.'
+  on_against_high_danger_goals: 'Skater on the ice, the other team: goals on high-danger shots.'
+  on_against_rebounds_generated: 'Skater on the ice, the other team: shots the same team followed with a rebound shot.'
+  on_against_shots_frozen: 'Skater on the ice, the other team: shots the goalie covered within three seconds.'
+  on_against_shots_play_stopped: 'Skater on the ice, the other team: shots followed by another whistle within three seconds.'
+  on_against_shots_continued_in_zone: 'Skater on the ice, the other team: shots after which play went on in the attacking
+    zone.'
+  on_against_shots_continued_out_of_zone: 'Skater on the ice, the other team: shots after which play went on outside the attacking
+    zone.'
+  on_against_x_rebound: 'Skater on the ice, the other team: expected rebounds generated. Null when the plays were scored by
+    nhl_xg.'
+  on_against_x_frozen: 'Skater on the ice, the other team: expected shots covered by the goalie. Null when the plays were
+    scored by nhl_xg.'
+  on_against_x_stopped: 'Skater on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_against_x_in_zone: 'Skater on the ice, the other team: expected shots after which play goes on in the attacking zone.
+    Null when the plays were scored by nhl_xg.'
+  on_against_x_out_of_zone: 'Skater on the ice, the other team: expected shots after which play goes on outside it. Null when
+    the plays were scored by nhl_xg.'
+  on_against_x_on_goal: 'Skater on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_against_created_xg: 'Skater on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  after_shift_for_shot_attempts: 'In the five seconds after the skater changed on the fly, their team: shot attempts, blocked
+    ones included.'
+  after_shift_for_unblocked_attempts: 'In the five seconds after the skater changed on the fly, their team: unblocked attempts:
+    shots on goal, misses and goals.'
+  after_shift_for_xg: 'In the five seconds after the skater changed on the fly, their team: expected goals.'
+  after_shift_against_shot_attempts: 'In the five seconds after the skater changed on the fly, the other team: shot attempts,
+    blocked ones included.'
+  after_shift_against_unblocked_attempts: 'In the five seconds after the skater changed on the fly, the other team: unblocked
+    attempts: shots on goal, misses and goals.'
+  after_shift_against_xg: 'In the five seconds after the skater changed on the fly, the other team: expected goals.'
+  bench_for_shot_attempts: 'Skater off the ice, their team: shot attempts, blocked ones included.'
+  bench_for_unblocked_attempts: 'Skater off the ice, their team: unblocked attempts: shots on goal, misses and goals.'
+  bench_for_goals: 'Skater off the ice, their team: goals.'
+  bench_for_xg: 'Skater off the ice, their team: expected goals.'
+  bench_against_shot_attempts: 'Skater off the ice, the other team: shot attempts, blocked ones included.'
+  bench_against_unblocked_attempts: 'Skater off the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  bench_against_goals: 'Skater off the ice, the other team: goals.'
+  bench_against_xg: 'Skater off the ice, the other team: expected goals.'
+  rebound_xg_generated: 'The skater''s own: expected goals of the rebounds the shots really left.'
+  score_venue_adjusted_created_xg: 'The skater''s own: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'The skater''s own: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_rebound_xg_generated: 'Skater on the ice, their team: expected goals of the rebounds the shots really left.'
+  on_for_score_venue_adjusted_created_xg: 'Skater on the ice, their team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_flurry_score_venue_adjusted_created_xg: 'Skater on the ice, their team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_rebound_xg_generated: 'Skater on the ice, the other team: expected goals of the rebounds the shots really left.'
+  on_against_score_venue_adjusted_created_xg: 'Skater on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_flurry_score_venue_adjusted_created_xg: 'Skater on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+nhl_line_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  team_abbr: The line's team.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  line_type: line for three forwards, pair for two defenders.
+  unit_ids: The players' ids in ascending order, joined by a hyphen.
+  ice_time: Seconds the line spent on the ice together at 5v5.
+  on_for_shot_attempts: 'Line on the ice, its team: shot attempts, blocked ones included.'
+  on_for_unblocked_attempts: 'Line on the ice, its team: unblocked attempts: shots on goal, misses and goals.'
+  on_for_shots_on_goal: 'Line on the ice, its team: shots on goal, goals included.'
+  on_for_goals: 'Line on the ice, its team: goals.'
+  on_for_xg: 'Line on the ice, its team: expected goals.'
+  on_for_flurry_adjusted_xg: 'Line on the ice, its team: expected goals with each shot of a flurry counted only as far as
+    the earlier ones had not scored.'
+  on_for_score_venue_adjusted_xg: 'Line on the ice, its team: expected goals weighted for the score and venue at 5v5.'
+  on_for_flurry_score_venue_adjusted_xg: 'Line on the ice, its team: flurry-adjusted expected goals weighted for the score
+    and venue at 5v5.'
+  on_for_score_venue_adjusted_attempts: 'Line on the ice, its team: shot attempts weighted for the score and venue at 5v5.'
+  on_for_score_venue_adjusted_unblocked: 'Line on the ice, its team: unblocked attempts weighted for the score and venue at
+    5v5.'
+  on_for_rebound_shots: 'Line on the ice, its team: unblocked shots that were rebounds.'
+  on_for_rebound_goals: 'Line on the ice, its team: goals scored on rebounds.'
+  on_for_rebound_xg: 'Line on the ice, its team: expected goals of the rebound shots.'
+  on_for_low_danger_shots: 'Line on the ice, its team: unblocked shots with an xg under 0.08.'
+  on_for_low_danger_xg: 'Line on the ice, its team: expected goals of the low-danger shots.'
+  on_for_low_danger_goals: 'Line on the ice, its team: goals on low-danger shots.'
+  on_for_medium_danger_shots: 'Line on the ice, its team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_for_medium_danger_xg: 'Line on the ice, its team: expected goals of the medium-danger shots.'
+  on_for_medium_danger_goals: 'Line on the ice, its team: goals on medium-danger shots.'
+  on_for_high_danger_shots: 'Line on the ice, its team: unblocked shots with an xg of 0.20 and over.'
+  on_for_high_danger_xg: 'Line on the ice, its team: expected goals of the high-danger shots.'
+  on_for_high_danger_goals: 'Line on the ice, its team: goals on high-danger shots.'
+  on_for_rebounds_generated: 'Line on the ice, its team: shots the same team followed with a rebound shot.'
+  on_for_shots_frozen: 'Line on the ice, its team: shots the goalie covered within three seconds.'
+  on_for_shots_play_stopped: 'Line on the ice, its team: shots followed by another whistle within three seconds.'
+  on_for_shots_continued_in_zone: 'Line on the ice, its team: shots after which play went on in the attacking zone.'
+  on_for_shots_continued_out_of_zone: 'Line on the ice, its team: shots after which play went on outside the attacking zone.'
+  on_for_x_rebound: 'Line on the ice, its team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  on_for_x_frozen: 'Line on the ice, its team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  on_for_x_stopped: 'Line on the ice, its team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_for_x_in_zone: 'Line on the ice, its team: expected shots after which play goes on in the attacking zone. Null when the
+    plays were scored by nhl_xg.'
+  on_for_x_out_of_zone: 'Line on the ice, its team: expected shots after which play goes on outside it. Null when the plays
+    were scored by nhl_xg.'
+  on_for_x_on_goal: 'Line on the ice, its team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_for_created_xg: 'Line on the ice, its team: expected goals made: shots that were not rebounds, plus the expected goals
+    of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_against_shot_attempts: 'Line on the ice, the other team: shot attempts, blocked ones included.'
+  on_against_unblocked_attempts: 'Line on the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  on_against_shots_on_goal: 'Line on the ice, the other team: shots on goal, goals included.'
+  on_against_goals: 'Line on the ice, the other team: goals.'
+  on_against_xg: 'Line on the ice, the other team: expected goals.'
+  on_against_flurry_adjusted_xg: 'Line on the ice, the other team: expected goals with each shot of a flurry counted only
+    as far as the earlier ones had not scored.'
+  on_against_score_venue_adjusted_xg: 'Line on the ice, the other team: expected goals weighted for the score and venue at
+    5v5.'
+  on_against_flurry_score_venue_adjusted_xg: 'Line on the ice, the other team: flurry-adjusted expected goals weighted for
+    the score and venue at 5v5.'
+  on_against_score_venue_adjusted_attempts: 'Line on the ice, the other team: shot attempts weighted for the score and venue
+    at 5v5.'
+  on_against_score_venue_adjusted_unblocked: 'Line on the ice, the other team: unblocked attempts weighted for the score and
+    venue at 5v5.'
+  on_against_rebound_shots: 'Line on the ice, the other team: unblocked shots that were rebounds.'
+  on_against_rebound_goals: 'Line on the ice, the other team: goals scored on rebounds.'
+  on_against_rebound_xg: 'Line on the ice, the other team: expected goals of the rebound shots.'
+  on_against_low_danger_shots: 'Line on the ice, the other team: unblocked shots with an xg under 0.08.'
+  on_against_low_danger_xg: 'Line on the ice, the other team: expected goals of the low-danger shots.'
+  on_against_low_danger_goals: 'Line on the ice, the other team: goals on low-danger shots.'
+  on_against_medium_danger_shots: 'Line on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_against_medium_danger_xg: 'Line on the ice, the other team: expected goals of the medium-danger shots.'
+  on_against_medium_danger_goals: 'Line on the ice, the other team: goals on medium-danger shots.'
+  on_against_high_danger_shots: 'Line on the ice, the other team: unblocked shots with an xg of 0.20 and over.'
+  on_against_high_danger_xg: 'Line on the ice, the other team: expected goals of the high-danger shots.'
+  on_against_high_danger_goals: 'Line on the ice, the other team: goals on high-danger shots.'
+  on_against_rebounds_generated: 'Line on the ice, the other team: shots the same team followed with a rebound shot.'
+  on_against_shots_frozen: 'Line on the ice, the other team: shots the goalie covered within three seconds.'
+  on_against_shots_play_stopped: 'Line on the ice, the other team: shots followed by another whistle within three seconds.'
+  on_against_shots_continued_in_zone: 'Line on the ice, the other team: shots after which play went on in the attacking zone.'
+  on_against_shots_continued_out_of_zone: 'Line on the ice, the other team: shots after which play went on outside the attacking
+    zone.'
+  on_against_x_rebound: 'Line on the ice, the other team: expected rebounds generated. Null when the plays were scored by
+    nhl_xg.'
+  on_against_x_frozen: 'Line on the ice, the other team: expected shots covered by the goalie. Null when the plays were scored
+    by nhl_xg.'
+  on_against_x_stopped: 'Line on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_against_x_in_zone: 'Line on the ice, the other team: expected shots after which play goes on in the attacking zone. Null
+    when the plays were scored by nhl_xg.'
+  on_against_x_out_of_zone: 'Line on the ice, the other team: expected shots after which play goes on outside it. Null when
+    the plays were scored by nhl_xg.'
+  on_against_x_on_goal: 'Line on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_against_created_xg: 'Line on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  ice_time_rank: 'Rank of the line''s ice time among its team''s lines (or pairs) of the game, 1 for the most.'
+  on_for_rebound_xg_generated: 'Line on the ice, its team: expected goals of the rebounds the shots really left.'
+  on_for_score_venue_adjusted_created_xg: 'Line on the ice, its team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_flurry_score_venue_adjusted_created_xg: 'Line on the ice, its team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_rebound_xg_generated: 'Line on the ice, the other team: expected goals of the rebounds the shots really left.'
+  on_against_score_venue_adjusted_created_xg: 'Line on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_flurry_score_venue_adjusted_created_xg: 'Line on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_hits: 'Line on the ice, its team: hits given.'
+  on_for_takeaways: 'Line on the ice, its team: takeaways.'
+  on_for_giveaways: 'Line on the ice, its team: giveaways.'
+  on_for_defensive_zone_giveaways: 'Line on the ice, its team: giveaways in their own zone.'
+  on_for_faceoffs_won: 'Line on the ice, its team: faceoffs won.'
+  on_for_blocks: 'Line on the ice, its team: shots blocked, a teammate''s own shot left out.'
+  on_for_penalties_taken: 'Line on the ice, its team: penalties taken.'
+  on_for_penalty_minutes: 'Line on the ice, its team: minutes of the penalties taken.'
+  on_against_hits: 'Line on the ice, the other team: hits given.'
+  on_against_takeaways: 'Line on the ice, the other team: takeaways.'
+  on_against_giveaways: 'Line on the ice, the other team: giveaways.'
+  on_against_defensive_zone_giveaways: 'Line on the ice, the other team: giveaways in their own zone.'
+  on_against_faceoffs_won: 'Line on the ice, the other team: faceoffs won.'
+  on_against_blocks: 'Line on the ice, the other team: shots blocked, a teammate''s own shot left out.'
+  on_against_penalties_taken: 'Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call.'
+  on_against_penalty_minutes: 'Line on the ice, the other team: minutes of the penalties taken.'
+pwhl_skater_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  player_id: Player id of the skater.
+  position: Position, as `positions` gives it; null without one.
+  team_abbr: The skater's team.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  ice_time: Seconds on the ice.
+  bench_time: Seconds the team played in this situation without the skater.
+  ice_time_rank: Rank of the ice time within the team and game, 1 for the most; forwards and defenders apart when positions
+    are given.
+  game_score: Game Score (Dom Luszczyszyn, 2016), on `all` rows; null on the others.
+  shifts: Shifts the player began.
+  shift_starts_offensive: Shifts begun on a faceoff in the attacking zone.
+  shift_starts_defensive: Shifts begun on a faceoff in the defensive zone.
+  shift_starts_neutral: Shifts begun on a faceoff in the neutral zone.
+  shift_starts_fly: Shifts begun on a change on the fly.
+  shift_ends_offensive: Shifts ended on a faceoff in the attacking zone.
+  shift_ends_defensive: Shifts ended on a faceoff in the defensive zone.
+  shift_ends_neutral: Shifts ended on a faceoff in the neutral zone.
+  shift_ends_fly: Shifts ended on a change on the fly.
+  hits: Hits the player gave.
+  takeaways: Takeaways by the player.
+  giveaways: Giveaways by the player.
+  defensive_zone_giveaways: Giveaways in the own zone.
+  faceoffs_won: Faceoffs the player won.
+  faceoffs_lost: Faceoffs the player lost.
+  primary_assists: Goals the player had the first assist on.
+  secondary_assists: Second assists.
+  blocks: Opponent shots blocked.
+  penalties_taken: Penalties taken.
+  penalties_drawn: Penalties drawn.
+  penalty_minutes: Minutes of the penalties taken.
+  penalty_minutes_drawn: Minutes of the penalties drawn.
+  shot_attempts: 'The skater''s own: shot attempts, blocked ones included.'
+  unblocked_attempts: 'The skater''s own: unblocked attempts: shots on goal, misses and goals.'
+  shots_on_goal: 'The skater''s own: shots on goal, goals included.'
+  goals: 'The skater''s own: goals.'
+  xg: 'The skater''s own: expected goals.'
+  flurry_adjusted_xg: 'The skater''s own: expected goals with each shot of a flurry counted only as far as the earlier ones
+    had not scored.'
+  score_venue_adjusted_xg: 'The skater''s own: expected goals weighted for the score and venue at 5v5.'
+  flurry_score_venue_adjusted_xg: 'The skater''s own: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  score_venue_adjusted_attempts: 'The skater''s own: shot attempts weighted for the score and venue at 5v5.'
+  score_venue_adjusted_unblocked: 'The skater''s own: unblocked attempts weighted for the score and venue at 5v5.'
+  rebound_shots: 'The skater''s own: unblocked shots that were rebounds.'
+  rebound_goals: 'The skater''s own: goals scored on rebounds.'
+  rebound_xg: 'The skater''s own: expected goals of the rebound shots.'
+  low_danger_shots: 'The skater''s own: unblocked shots with an xg under 0.08.'
+  low_danger_xg: 'The skater''s own: expected goals of the low-danger shots.'
+  low_danger_goals: 'The skater''s own: goals on low-danger shots.'
+  medium_danger_shots: 'The skater''s own: unblocked shots with an xg from 0.08 up to 0.20.'
+  medium_danger_xg: 'The skater''s own: expected goals of the medium-danger shots.'
+  medium_danger_goals: 'The skater''s own: goals on medium-danger shots.'
+  high_danger_shots: 'The skater''s own: unblocked shots with an xg of 0.20 and over.'
+  high_danger_xg: 'The skater''s own: expected goals of the high-danger shots.'
+  high_danger_goals: 'The skater''s own: goals on high-danger shots.'
+  rebounds_generated: 'The skater''s own: shots the same team followed with a rebound shot.'
+  shots_frozen: 'The skater''s own: shots the goalie covered within three seconds.'
+  shots_play_stopped: 'The skater''s own: shots followed by another whistle within three seconds.'
+  shots_continued_in_zone: 'The skater''s own: shots after which play went on in the attacking zone.'
+  shots_continued_out_of_zone: 'The skater''s own: shots after which play went on outside the attacking zone.'
+  x_rebound: 'The skater''s own: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  x_frozen: 'The skater''s own: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  x_stopped: 'The skater''s own: expected other whistles. Null when the plays were scored by nhl_xg.'
+  x_in_zone: 'The skater''s own: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  x_out_of_zone: 'The skater''s own: expected shots after which play goes on outside it. Null when the plays were scored by
+    nhl_xg.'
+  x_on_goal: 'The skater''s own: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  created_xg: 'The skater''s own: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds
+    expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_for_shot_attempts: 'Skater on the ice, their team: shot attempts, blocked ones included.'
+  on_for_unblocked_attempts: 'Skater on the ice, their team: unblocked attempts: shots on goal, misses and goals.'
+  on_for_shots_on_goal: 'Skater on the ice, their team: shots on goal, goals included.'
+  on_for_goals: 'Skater on the ice, their team: goals.'
+  on_for_xg: 'Skater on the ice, their team: expected goals.'
+  on_for_flurry_adjusted_xg: 'Skater on the ice, their team: expected goals with each shot of a flurry counted only as far
+    as the earlier ones had not scored.'
+  on_for_score_venue_adjusted_xg: 'Skater on the ice, their team: expected goals weighted for the score and venue at 5v5.'
+  on_for_flurry_score_venue_adjusted_xg: 'Skater on the ice, their team: flurry-adjusted expected goals weighted for the score
+    and venue at 5v5.'
+  on_for_score_venue_adjusted_attempts: 'Skater on the ice, their team: shot attempts weighted for the score and venue at
+    5v5.'
+  on_for_score_venue_adjusted_unblocked: 'Skater on the ice, their team: unblocked attempts weighted for the score and venue
+    at 5v5.'
+  on_for_rebound_shots: 'Skater on the ice, their team: unblocked shots that were rebounds.'
+  on_for_rebound_goals: 'Skater on the ice, their team: goals scored on rebounds.'
+  on_for_rebound_xg: 'Skater on the ice, their team: expected goals of the rebound shots.'
+  on_for_low_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg under 0.08.'
+  on_for_low_danger_xg: 'Skater on the ice, their team: expected goals of the low-danger shots.'
+  on_for_low_danger_goals: 'Skater on the ice, their team: goals on low-danger shots.'
+  on_for_medium_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_for_medium_danger_xg: 'Skater on the ice, their team: expected goals of the medium-danger shots.'
+  on_for_medium_danger_goals: 'Skater on the ice, their team: goals on medium-danger shots.'
+  on_for_high_danger_shots: 'Skater on the ice, their team: unblocked shots with an xg of 0.20 and over.'
+  on_for_high_danger_xg: 'Skater on the ice, their team: expected goals of the high-danger shots.'
+  on_for_high_danger_goals: 'Skater on the ice, their team: goals on high-danger shots.'
+  on_for_rebounds_generated: 'Skater on the ice, their team: shots the same team followed with a rebound shot.'
+  on_for_shots_frozen: 'Skater on the ice, their team: shots the goalie covered within three seconds.'
+  on_for_shots_play_stopped: 'Skater on the ice, their team: shots followed by another whistle within three seconds.'
+  on_for_shots_continued_in_zone: 'Skater on the ice, their team: shots after which play went on in the attacking zone.'
+  on_for_shots_continued_out_of_zone: 'Skater on the ice, their team: shots after which play went on outside the attacking
+    zone.'
+  on_for_x_rebound: 'Skater on the ice, their team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  on_for_x_frozen: 'Skater on the ice, their team: expected shots covered by the goalie. Null when the plays were scored by
+    nhl_xg.'
+  on_for_x_stopped: 'Skater on the ice, their team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_for_x_in_zone: 'Skater on the ice, their team: expected shots after which play goes on in the attacking zone. Null when
+    the plays were scored by nhl_xg.'
+  on_for_x_out_of_zone: 'Skater on the ice, their team: expected shots after which play goes on outside it. Null when the
+    plays were scored by nhl_xg.'
+  on_for_x_on_goal: 'Skater on the ice, their team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_for_created_xg: 'Skater on the ice, their team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_against_shot_attempts: 'Skater on the ice, the other team: shot attempts, blocked ones included.'
+  on_against_unblocked_attempts: 'Skater on the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  on_against_shots_on_goal: 'Skater on the ice, the other team: shots on goal, goals included.'
+  on_against_goals: 'Skater on the ice, the other team: goals.'
+  on_against_xg: 'Skater on the ice, the other team: expected goals.'
+  on_against_flurry_adjusted_xg: 'Skater on the ice, the other team: expected goals with each shot of a flurry counted only
+    as far as the earlier ones had not scored.'
+  on_against_score_venue_adjusted_xg: 'Skater on the ice, the other team: expected goals weighted for the score and venue
+    at 5v5.'
+  on_against_flurry_score_venue_adjusted_xg: 'Skater on the ice, the other team: flurry-adjusted expected goals weighted for
+    the score and venue at 5v5.'
+  on_against_score_venue_adjusted_attempts: 'Skater on the ice, the other team: shot attempts weighted for the score and venue
+    at 5v5.'
+  on_against_score_venue_adjusted_unblocked: 'Skater on the ice, the other team: unblocked attempts weighted for the score
+    and venue at 5v5.'
+  on_against_rebound_shots: 'Skater on the ice, the other team: unblocked shots that were rebounds.'
+  on_against_rebound_goals: 'Skater on the ice, the other team: goals scored on rebounds.'
+  on_against_rebound_xg: 'Skater on the ice, the other team: expected goals of the rebound shots.'
+  on_against_low_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg under 0.08.'
+  on_against_low_danger_xg: 'Skater on the ice, the other team: expected goals of the low-danger shots.'
+  on_against_low_danger_goals: 'Skater on the ice, the other team: goals on low-danger shots.'
+  on_against_medium_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_against_medium_danger_xg: 'Skater on the ice, the other team: expected goals of the medium-danger shots.'
+  on_against_medium_danger_goals: 'Skater on the ice, the other team: goals on medium-danger shots.'
+  on_against_high_danger_shots: 'Skater on the ice, the other team: unblocked shots with an xg of 0.20 and over.'
+  on_against_high_danger_xg: 'Skater on the ice, the other team: expected goals of the high-danger shots.'
+  on_against_high_danger_goals: 'Skater on the ice, the other team: goals on high-danger shots.'
+  on_against_rebounds_generated: 'Skater on the ice, the other team: shots the same team followed with a rebound shot.'
+  on_against_shots_frozen: 'Skater on the ice, the other team: shots the goalie covered within three seconds.'
+  on_against_shots_play_stopped: 'Skater on the ice, the other team: shots followed by another whistle within three seconds.'
+  on_against_shots_continued_in_zone: 'Skater on the ice, the other team: shots after which play went on in the attacking
+    zone.'
+  on_against_shots_continued_out_of_zone: 'Skater on the ice, the other team: shots after which play went on outside the attacking
+    zone.'
+  on_against_x_rebound: 'Skater on the ice, the other team: expected rebounds generated. Null when the plays were scored by
+    nhl_xg.'
+  on_against_x_frozen: 'Skater on the ice, the other team: expected shots covered by the goalie. Null when the plays were
+    scored by nhl_xg.'
+  on_against_x_stopped: 'Skater on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_against_x_in_zone: 'Skater on the ice, the other team: expected shots after which play goes on in the attacking zone.
+    Null when the plays were scored by nhl_xg.'
+  on_against_x_out_of_zone: 'Skater on the ice, the other team: expected shots after which play goes on outside it. Null when
+    the plays were scored by nhl_xg.'
+  on_against_x_on_goal: 'Skater on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_against_created_xg: 'Skater on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  after_shift_for_shot_attempts: 'In the five seconds after the skater changed on the fly, their team: shot attempts, blocked
+    ones included.'
+  after_shift_for_unblocked_attempts: 'In the five seconds after the skater changed on the fly, their team: unblocked attempts:
+    shots on goal, misses and goals.'
+  after_shift_for_xg: 'In the five seconds after the skater changed on the fly, their team: expected goals.'
+  after_shift_against_shot_attempts: 'In the five seconds after the skater changed on the fly, the other team: shot attempts,
+    blocked ones included.'
+  after_shift_against_unblocked_attempts: 'In the five seconds after the skater changed on the fly, the other team: unblocked
+    attempts: shots on goal, misses and goals.'
+  after_shift_against_xg: 'In the five seconds after the skater changed on the fly, the other team: expected goals.'
+  bench_for_shot_attempts: 'Skater off the ice, their team: shot attempts, blocked ones included.'
+  bench_for_unblocked_attempts: 'Skater off the ice, their team: unblocked attempts: shots on goal, misses and goals.'
+  bench_for_goals: 'Skater off the ice, their team: goals.'
+  bench_for_xg: 'Skater off the ice, their team: expected goals.'
+  bench_against_shot_attempts: 'Skater off the ice, the other team: shot attempts, blocked ones included.'
+  bench_against_unblocked_attempts: 'Skater off the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  bench_against_goals: 'Skater off the ice, the other team: goals.'
+  bench_against_xg: 'Skater off the ice, the other team: expected goals.'
+  rebound_xg_generated: 'The skater''s own: expected goals of the rebounds the shots really left.'
+  score_venue_adjusted_created_xg: 'The skater''s own: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'The skater''s own: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_rebound_xg_generated: 'Skater on the ice, their team: expected goals of the rebounds the shots really left.'
+  on_for_score_venue_adjusted_created_xg: 'Skater on the ice, their team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_flurry_score_venue_adjusted_created_xg: 'Skater on the ice, their team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_rebound_xg_generated: 'Skater on the ice, the other team: expected goals of the rebounds the shots really left.'
+  on_against_score_venue_adjusted_created_xg: 'Skater on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_flurry_score_venue_adjusted_created_xg: 'Skater on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+pwhl_line_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  team_abbr: The line's team.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  line_type: line for three forwards, pair for two defenders.
+  unit_ids: The players' ids in ascending order, joined by a hyphen.
+  ice_time: Seconds the line spent on the ice together at 5v5.
+  on_for_shot_attempts: 'Line on the ice, its team: shot attempts, blocked ones included.'
+  on_for_unblocked_attempts: 'Line on the ice, its team: unblocked attempts: shots on goal, misses and goals.'
+  on_for_shots_on_goal: 'Line on the ice, its team: shots on goal, goals included.'
+  on_for_goals: 'Line on the ice, its team: goals.'
+  on_for_xg: 'Line on the ice, its team: expected goals.'
+  on_for_flurry_adjusted_xg: 'Line on the ice, its team: expected goals with each shot of a flurry counted only as far as
+    the earlier ones had not scored.'
+  on_for_score_venue_adjusted_xg: 'Line on the ice, its team: expected goals weighted for the score and venue at 5v5.'
+  on_for_flurry_score_venue_adjusted_xg: 'Line on the ice, its team: flurry-adjusted expected goals weighted for the score
+    and venue at 5v5.'
+  on_for_score_venue_adjusted_attempts: 'Line on the ice, its team: shot attempts weighted for the score and venue at 5v5.'
+  on_for_score_venue_adjusted_unblocked: 'Line on the ice, its team: unblocked attempts weighted for the score and venue at
+    5v5.'
+  on_for_rebound_shots: 'Line on the ice, its team: unblocked shots that were rebounds.'
+  on_for_rebound_goals: 'Line on the ice, its team: goals scored on rebounds.'
+  on_for_rebound_xg: 'Line on the ice, its team: expected goals of the rebound shots.'
+  on_for_low_danger_shots: 'Line on the ice, its team: unblocked shots with an xg under 0.08.'
+  on_for_low_danger_xg: 'Line on the ice, its team: expected goals of the low-danger shots.'
+  on_for_low_danger_goals: 'Line on the ice, its team: goals on low-danger shots.'
+  on_for_medium_danger_shots: 'Line on the ice, its team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_for_medium_danger_xg: 'Line on the ice, its team: expected goals of the medium-danger shots.'
+  on_for_medium_danger_goals: 'Line on the ice, its team: goals on medium-danger shots.'
+  on_for_high_danger_shots: 'Line on the ice, its team: unblocked shots with an xg of 0.20 and over.'
+  on_for_high_danger_xg: 'Line on the ice, its team: expected goals of the high-danger shots.'
+  on_for_high_danger_goals: 'Line on the ice, its team: goals on high-danger shots.'
+  on_for_rebounds_generated: 'Line on the ice, its team: shots the same team followed with a rebound shot.'
+  on_for_shots_frozen: 'Line on the ice, its team: shots the goalie covered within three seconds.'
+  on_for_shots_play_stopped: 'Line on the ice, its team: shots followed by another whistle within three seconds.'
+  on_for_shots_continued_in_zone: 'Line on the ice, its team: shots after which play went on in the attacking zone.'
+  on_for_shots_continued_out_of_zone: 'Line on the ice, its team: shots after which play went on outside the attacking zone.'
+  on_for_x_rebound: 'Line on the ice, its team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  on_for_x_frozen: 'Line on the ice, its team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  on_for_x_stopped: 'Line on the ice, its team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_for_x_in_zone: 'Line on the ice, its team: expected shots after which play goes on in the attacking zone. Null when the
+    plays were scored by nhl_xg.'
+  on_for_x_out_of_zone: 'Line on the ice, its team: expected shots after which play goes on outside it. Null when the plays
+    were scored by nhl_xg.'
+  on_for_x_on_goal: 'Line on the ice, its team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_for_created_xg: 'Line on the ice, its team: expected goals made: shots that were not rebounds, plus the expected goals
+    of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  on_against_shot_attempts: 'Line on the ice, the other team: shot attempts, blocked ones included.'
+  on_against_unblocked_attempts: 'Line on the ice, the other team: unblocked attempts: shots on goal, misses and goals.'
+  on_against_shots_on_goal: 'Line on the ice, the other team: shots on goal, goals included.'
+  on_against_goals: 'Line on the ice, the other team: goals.'
+  on_against_xg: 'Line on the ice, the other team: expected goals.'
+  on_against_flurry_adjusted_xg: 'Line on the ice, the other team: expected goals with each shot of a flurry counted only
+    as far as the earlier ones had not scored.'
+  on_against_score_venue_adjusted_xg: 'Line on the ice, the other team: expected goals weighted for the score and venue at
+    5v5.'
+  on_against_flurry_score_venue_adjusted_xg: 'Line on the ice, the other team: flurry-adjusted expected goals weighted for
+    the score and venue at 5v5.'
+  on_against_score_venue_adjusted_attempts: 'Line on the ice, the other team: shot attempts weighted for the score and venue
+    at 5v5.'
+  on_against_score_venue_adjusted_unblocked: 'Line on the ice, the other team: unblocked attempts weighted for the score and
+    venue at 5v5.'
+  on_against_rebound_shots: 'Line on the ice, the other team: unblocked shots that were rebounds.'
+  on_against_rebound_goals: 'Line on the ice, the other team: goals scored on rebounds.'
+  on_against_rebound_xg: 'Line on the ice, the other team: expected goals of the rebound shots.'
+  on_against_low_danger_shots: 'Line on the ice, the other team: unblocked shots with an xg under 0.08.'
+  on_against_low_danger_xg: 'Line on the ice, the other team: expected goals of the low-danger shots.'
+  on_against_low_danger_goals: 'Line on the ice, the other team: goals on low-danger shots.'
+  on_against_medium_danger_shots: 'Line on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  on_against_medium_danger_xg: 'Line on the ice, the other team: expected goals of the medium-danger shots.'
+  on_against_medium_danger_goals: 'Line on the ice, the other team: goals on medium-danger shots.'
+  on_against_high_danger_shots: 'Line on the ice, the other team: unblocked shots with an xg of 0.20 and over.'
+  on_against_high_danger_xg: 'Line on the ice, the other team: expected goals of the high-danger shots.'
+  on_against_high_danger_goals: 'Line on the ice, the other team: goals on high-danger shots.'
+  on_against_rebounds_generated: 'Line on the ice, the other team: shots the same team followed with a rebound shot.'
+  on_against_shots_frozen: 'Line on the ice, the other team: shots the goalie covered within three seconds.'
+  on_against_shots_play_stopped: 'Line on the ice, the other team: shots followed by another whistle within three seconds.'
+  on_against_shots_continued_in_zone: 'Line on the ice, the other team: shots after which play went on in the attacking zone.'
+  on_against_shots_continued_out_of_zone: 'Line on the ice, the other team: shots after which play went on outside the attacking
+    zone.'
+  on_against_x_rebound: 'Line on the ice, the other team: expected rebounds generated. Null when the plays were scored by
+    nhl_xg.'
+  on_against_x_frozen: 'Line on the ice, the other team: expected shots covered by the goalie. Null when the plays were scored
+    by nhl_xg.'
+  on_against_x_stopped: 'Line on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  on_against_x_in_zone: 'Line on the ice, the other team: expected shots after which play goes on in the attacking zone. Null
+    when the plays were scored by nhl_xg.'
+  on_against_x_out_of_zone: 'Line on the ice, the other team: expected shots after which play goes on outside it. Null when
+    the plays were scored by nhl_xg.'
+  on_against_x_on_goal: 'Line on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  on_against_created_xg: 'Line on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected
+    goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
+  ice_time_rank: 'Rank of the line''s ice time among its team''s lines (or pairs) of the game, 1 for the most.'
+  on_for_rebound_xg_generated: 'Line on the ice, its team: expected goals of the rebounds the shots really left.'
+  on_for_score_venue_adjusted_created_xg: 'Line on the ice, its team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_flurry_score_venue_adjusted_created_xg: 'Line on the ice, its team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_rebound_xg_generated: 'Line on the ice, the other team: expected goals of the rebounds the shots really left.'
+  on_against_score_venue_adjusted_created_xg: 'Line on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_against_flurry_score_venue_adjusted_created_xg: 'Line on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  on_for_hits: 'Line on the ice, its team: hits given.'
+  on_for_takeaways: 'Line on the ice, its team: takeaways.'
+  on_for_giveaways: 'Line on the ice, its team: giveaways.'
+  on_for_defensive_zone_giveaways: 'Line on the ice, its team: giveaways in their own zone.'
+  on_for_faceoffs_won: 'Line on the ice, its team: faceoffs won.'
+  on_for_blocks: 'Line on the ice, its team: shots blocked, a teammate''s own shot left out.'
+  on_for_penalties_taken: 'Line on the ice, its team: penalties taken.'
+  on_for_penalty_minutes: 'Line on the ice, its team: minutes of the penalties taken.'
+  on_against_hits: 'Line on the ice, the other team: hits given.'
+  on_against_takeaways: 'Line on the ice, the other team: takeaways.'
+  on_against_giveaways: 'Line on the ice, the other team: giveaways.'
+  on_against_defensive_zone_giveaways: 'Line on the ice, the other team: giveaways in their own zone.'
+  on_against_faceoffs_won: 'Line on the ice, the other team: faceoffs won.'
+  on_against_blocks: 'Line on the ice, the other team: shots blocked, a teammate''s own shot left out.'
+  on_against_penalties_taken: 'Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call.'
+  on_against_penalty_minutes: 'Line on the ice, the other team: minutes of the penalties taken.'
+nhl_team_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  team_abbr: The team the row is about.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  ice_time: Seconds the team played in this situation.
+  attempt_share: The team's part of both sides' shot attempts; null when there were none.
+  unblocked_share: The team's part of both sides' unblocked attempts; null when there were none.
+  goal_share: The team's part of both sides' goals; null when there were none.
+  xg_share: The team's part of both sides' expected goals; null when there were none.
+  for_shot_attempts: 'The team: shot attempts, blocked ones included.'
+  for_unblocked_attempts: 'The team: unblocked attempts: shots on goal, misses and goals.'
+  for_shots_on_goal: 'The team: shots on goal, goals included.'
+  for_goals: 'The team: goals.'
+  for_xg: 'The team: expected goals.'
+  for_flurry_adjusted_xg: 'The team: expected goals with each shot of a flurry counted only as far as the earlier ones had
+    not scored.'
+  for_score_venue_adjusted_xg: 'The team: expected goals weighted for the score and venue at 5v5.'
+  for_flurry_score_venue_adjusted_xg: 'The team: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  for_score_venue_adjusted_attempts: 'The team: shot attempts weighted for the score and venue at 5v5.'
+  for_score_venue_adjusted_unblocked: 'The team: unblocked attempts weighted for the score and venue at 5v5.'
+  for_rebound_shots: 'The team: unblocked shots that were rebounds.'
+  for_rebound_goals: 'The team: goals scored on rebounds.'
+  for_rebound_xg: 'The team: expected goals of the rebound shots.'
+  for_low_danger_shots: 'The team: unblocked shots with an xg under 0.08.'
+  for_low_danger_xg: 'The team: expected goals of the low-danger shots.'
+  for_low_danger_goals: 'The team: goals on low-danger shots.'
+  for_medium_danger_shots: 'The team: unblocked shots with an xg from 0.08 up to 0.20.'
+  for_medium_danger_xg: 'The team: expected goals of the medium-danger shots.'
+  for_medium_danger_goals: 'The team: goals on medium-danger shots.'
+  for_high_danger_shots: 'The team: unblocked shots with an xg of 0.20 and over.'
+  for_high_danger_xg: 'The team: expected goals of the high-danger shots.'
+  for_high_danger_goals: 'The team: goals on high-danger shots.'
+  for_rebounds_generated: 'The team: shots the same team followed with a rebound shot.'
+  for_shots_frozen: 'The team: shots the goalie covered within three seconds.'
+  for_shots_play_stopped: 'The team: shots followed by another whistle within three seconds.'
+  for_shots_continued_in_zone: 'The team: shots after which play went on in the attacking zone.'
+  for_shots_continued_out_of_zone: 'The team: shots after which play went on outside the attacking zone.'
+  for_x_rebound: 'The team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  for_x_frozen: 'The team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  for_x_stopped: 'The team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  for_x_in_zone: 'The team: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  for_x_out_of_zone: 'The team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg.'
+  for_x_on_goal: 'The team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  for_created_xg: 'The team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected
+    from every shot. Null when the plays were scored by nhl_xg.'
+  for_hits: 'The team: hits given.'
+  for_takeaways: 'The team: takeaways.'
+  for_giveaways: 'The team: giveaways.'
+  for_defensive_zone_giveaways: 'The team: giveaways in the own zone.'
+  for_faceoffs_won: 'The team: faceoffs won.'
+  for_blocks: 'The team: opponent shots blocked.'
+  for_penalties_taken: 'The team: penalties taken, bench penalties included.'
+  for_penalty_minutes: 'The team: penalty minutes, bench penalties included.'
+  against_shot_attempts: 'The other team: shot attempts, blocked ones included.'
+  against_unblocked_attempts: 'The other team: unblocked attempts: shots on goal, misses and goals.'
+  against_shots_on_goal: 'The other team: shots on goal, goals included.'
+  against_goals: 'The other team: goals.'
+  against_xg: 'The other team: expected goals.'
+  against_flurry_adjusted_xg: 'The other team: expected goals with each shot of a flurry counted only as far as the earlier
+    ones had not scored.'
+  against_score_venue_adjusted_xg: 'The other team: expected goals weighted for the score and venue at 5v5.'
+  against_flurry_score_venue_adjusted_xg: 'The other team: flurry-adjusted expected goals weighted for the score and venue
+    at 5v5.'
+  against_score_venue_adjusted_attempts: 'The other team: shot attempts weighted for the score and venue at 5v5.'
+  against_score_venue_adjusted_unblocked: 'The other team: unblocked attempts weighted for the score and venue at 5v5.'
+  against_rebound_shots: 'The other team: unblocked shots that were rebounds.'
+  against_rebound_goals: 'The other team: goals scored on rebounds.'
+  against_rebound_xg: 'The other team: expected goals of the rebound shots.'
+  against_low_danger_shots: 'The other team: unblocked shots with an xg under 0.08.'
+  against_low_danger_xg: 'The other team: expected goals of the low-danger shots.'
+  against_low_danger_goals: 'The other team: goals on low-danger shots.'
+  against_medium_danger_shots: 'The other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  against_medium_danger_xg: 'The other team: expected goals of the medium-danger shots.'
+  against_medium_danger_goals: 'The other team: goals on medium-danger shots.'
+  against_high_danger_shots: 'The other team: unblocked shots with an xg of 0.20 and over.'
+  against_high_danger_xg: 'The other team: expected goals of the high-danger shots.'
+  against_high_danger_goals: 'The other team: goals on high-danger shots.'
+  against_rebounds_generated: 'The other team: shots the same team followed with a rebound shot.'
+  against_shots_frozen: 'The other team: shots the goalie covered within three seconds.'
+  against_shots_play_stopped: 'The other team: shots followed by another whistle within three seconds.'
+  against_shots_continued_in_zone: 'The other team: shots after which play went on in the attacking zone.'
+  against_shots_continued_out_of_zone: 'The other team: shots after which play went on outside the attacking zone.'
+  against_x_rebound: 'The other team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  against_x_frozen: 'The other team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  against_x_stopped: 'The other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  against_x_in_zone: 'The other team: expected shots after which play goes on in the attacking zone. Null when the plays were
+    scored by nhl_xg.'
+  against_x_out_of_zone: 'The other team: expected shots after which play goes on outside it. Null when the plays were scored
+    by nhl_xg.'
+  against_x_on_goal: 'The other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  against_created_xg: 'The other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds
+    expected from every shot. Null when the plays were scored by nhl_xg.'
+  against_hits: 'The other team: hits given.'
+  against_takeaways: 'The other team: takeaways.'
+  against_giveaways: 'The other team: giveaways.'
+  against_defensive_zone_giveaways: 'The other team: giveaways in the own zone.'
+  against_faceoffs_won: 'The other team: faceoffs won.'
+  against_blocks: 'The other team: the team''s shots they blocked.'
+  against_penalties_taken: 'The other team: penalties taken, bench penalties included.'
+  against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
+  for_rebound_xg_generated: 'The team: expected goals of the rebounds the shots really left.'
+  for_score_venue_adjusted_created_xg: 'The team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  for_flurry_score_venue_adjusted_created_xg: 'The team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  against_rebound_xg_generated: 'The other team: expected goals of the rebounds the shots really left.'
+  against_score_venue_adjusted_created_xg: 'The other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  against_flurry_score_venue_adjusted_created_xg: 'The other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+pwhl_team_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  team_abbr: The team the row is about.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  ice_time: Seconds the team played in this situation.
+  attempt_share: The team's part of both sides' shot attempts; null when there were none.
+  unblocked_share: The team's part of both sides' unblocked attempts; null when there were none.
+  goal_share: The team's part of both sides' goals; null when there were none.
+  xg_share: The team's part of both sides' expected goals; null when there were none.
+  for_shot_attempts: 'The team: shot attempts, blocked ones included.'
+  for_unblocked_attempts: 'The team: unblocked attempts: shots on goal, misses and goals.'
+  for_shots_on_goal: 'The team: shots on goal, goals included.'
+  for_goals: 'The team: goals.'
+  for_xg: 'The team: expected goals.'
+  for_flurry_adjusted_xg: 'The team: expected goals with each shot of a flurry counted only as far as the earlier ones had
+    not scored.'
+  for_score_venue_adjusted_xg: 'The team: expected goals weighted for the score and venue at 5v5.'
+  for_flurry_score_venue_adjusted_xg: 'The team: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  for_score_venue_adjusted_attempts: 'The team: shot attempts weighted for the score and venue at 5v5.'
+  for_score_venue_adjusted_unblocked: 'The team: unblocked attempts weighted for the score and venue at 5v5.'
+  for_rebound_shots: 'The team: unblocked shots that were rebounds.'
+  for_rebound_goals: 'The team: goals scored on rebounds.'
+  for_rebound_xg: 'The team: expected goals of the rebound shots.'
+  for_low_danger_shots: 'The team: unblocked shots with an xg under 0.08.'
+  for_low_danger_xg: 'The team: expected goals of the low-danger shots.'
+  for_low_danger_goals: 'The team: goals on low-danger shots.'
+  for_medium_danger_shots: 'The team: unblocked shots with an xg from 0.08 up to 0.20.'
+  for_medium_danger_xg: 'The team: expected goals of the medium-danger shots.'
+  for_medium_danger_goals: 'The team: goals on medium-danger shots.'
+  for_high_danger_shots: 'The team: unblocked shots with an xg of 0.20 and over.'
+  for_high_danger_xg: 'The team: expected goals of the high-danger shots.'
+  for_high_danger_goals: 'The team: goals on high-danger shots.'
+  for_rebounds_generated: 'The team: shots the same team followed with a rebound shot.'
+  for_shots_frozen: 'The team: shots the goalie covered within three seconds.'
+  for_shots_play_stopped: 'The team: shots followed by another whistle within three seconds.'
+  for_shots_continued_in_zone: 'The team: shots after which play went on in the attacking zone.'
+  for_shots_continued_out_of_zone: 'The team: shots after which play went on outside the attacking zone.'
+  for_x_rebound: 'The team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  for_x_frozen: 'The team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  for_x_stopped: 'The team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  for_x_in_zone: 'The team: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  for_x_out_of_zone: 'The team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg.'
+  for_x_on_goal: 'The team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  for_created_xg: 'The team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected
+    from every shot. Null when the plays were scored by nhl_xg.'
+  for_hits: 'The team: hits given.'
+  for_takeaways: 'The team: takeaways.'
+  for_giveaways: 'The team: giveaways.'
+  for_defensive_zone_giveaways: 'The team: giveaways in the own zone.'
+  for_faceoffs_won: 'The team: faceoffs won.'
+  for_blocks: 'The team: opponent shots blocked.'
+  for_penalties_taken: 'The team: penalties taken, bench penalties included.'
+  for_penalty_minutes: 'The team: penalty minutes, bench penalties included.'
+  against_shot_attempts: 'The other team: shot attempts, blocked ones included.'
+  against_unblocked_attempts: 'The other team: unblocked attempts: shots on goal, misses and goals.'
+  against_shots_on_goal: 'The other team: shots on goal, goals included.'
+  against_goals: 'The other team: goals.'
+  against_xg: 'The other team: expected goals.'
+  against_flurry_adjusted_xg: 'The other team: expected goals with each shot of a flurry counted only as far as the earlier
+    ones had not scored.'
+  against_score_venue_adjusted_xg: 'The other team: expected goals weighted for the score and venue at 5v5.'
+  against_flurry_score_venue_adjusted_xg: 'The other team: flurry-adjusted expected goals weighted for the score and venue
+    at 5v5.'
+  against_score_venue_adjusted_attempts: 'The other team: shot attempts weighted for the score and venue at 5v5.'
+  against_score_venue_adjusted_unblocked: 'The other team: unblocked attempts weighted for the score and venue at 5v5.'
+  against_rebound_shots: 'The other team: unblocked shots that were rebounds.'
+  against_rebound_goals: 'The other team: goals scored on rebounds.'
+  against_rebound_xg: 'The other team: expected goals of the rebound shots.'
+  against_low_danger_shots: 'The other team: unblocked shots with an xg under 0.08.'
+  against_low_danger_xg: 'The other team: expected goals of the low-danger shots.'
+  against_low_danger_goals: 'The other team: goals on low-danger shots.'
+  against_medium_danger_shots: 'The other team: unblocked shots with an xg from 0.08 up to 0.20.'
+  against_medium_danger_xg: 'The other team: expected goals of the medium-danger shots.'
+  against_medium_danger_goals: 'The other team: goals on medium-danger shots.'
+  against_high_danger_shots: 'The other team: unblocked shots with an xg of 0.20 and over.'
+  against_high_danger_xg: 'The other team: expected goals of the high-danger shots.'
+  against_high_danger_goals: 'The other team: goals on high-danger shots.'
+  against_rebounds_generated: 'The other team: shots the same team followed with a rebound shot.'
+  against_shots_frozen: 'The other team: shots the goalie covered within three seconds.'
+  against_shots_play_stopped: 'The other team: shots followed by another whistle within three seconds.'
+  against_shots_continued_in_zone: 'The other team: shots after which play went on in the attacking zone.'
+  against_shots_continued_out_of_zone: 'The other team: shots after which play went on outside the attacking zone.'
+  against_x_rebound: 'The other team: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  against_x_frozen: 'The other team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  against_x_stopped: 'The other team: expected other whistles. Null when the plays were scored by nhl_xg.'
+  against_x_in_zone: 'The other team: expected shots after which play goes on in the attacking zone. Null when the plays were
+    scored by nhl_xg.'
+  against_x_out_of_zone: 'The other team: expected shots after which play goes on outside it. Null when the plays were scored
+    by nhl_xg.'
+  against_x_on_goal: 'The other team: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  against_created_xg: 'The other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds
+    expected from every shot. Null when the plays were scored by nhl_xg.'
+  against_hits: 'The other team: hits given.'
+  against_takeaways: 'The other team: takeaways.'
+  against_giveaways: 'The other team: giveaways.'
+  against_defensive_zone_giveaways: 'The other team: giveaways in the own zone.'
+  against_faceoffs_won: 'The other team: faceoffs won.'
+  against_blocks: 'The other team: the team''s shots they blocked.'
+  against_penalties_taken: 'The other team: penalties taken, bench penalties included.'
+  against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
+  for_rebound_xg_generated: 'The team: expected goals of the rebounds the shots really left.'
+  for_score_venue_adjusted_created_xg: 'The team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  for_flurry_score_venue_adjusted_created_xg: 'The team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  against_rebound_xg_generated: 'The other team: expected goals of the rebounds the shots really left.'
+  against_score_venue_adjusted_created_xg: 'The other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  against_flurry_score_venue_adjusted_created_xg: 'The other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+nhl_goalie_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  player_id: Player id of the goalie.
+  team_abbr: The goalie's team.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  started: True for the goalie who was in goal first for the team.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  ice_time: Seconds in goal.
+  goals_saved_above_expected: Expected goals faced less goals allowed.
+  saves: Shots on goal faced less goals allowed.
+  shot_attempts: 'Faced in goal: shot attempts, blocked ones included.'
+  unblocked_attempts: 'Faced in goal: unblocked attempts: shots on goal, misses and goals.'
+  shots_on_goal: 'Faced in goal: shots on goal, goals included.'
+  goals: 'Faced in goal: goals.'
+  xg: 'Faced in goal: expected goals.'
+  flurry_adjusted_xg: 'Faced in goal: expected goals with each shot of a flurry counted only as far as the earlier ones had
+    not scored.'
+  score_venue_adjusted_xg: 'Faced in goal: expected goals weighted for the score and venue at 5v5.'
+  flurry_score_venue_adjusted_xg: 'Faced in goal: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  score_venue_adjusted_attempts: 'Faced in goal: shot attempts weighted for the score and venue at 5v5.'
+  score_venue_adjusted_unblocked: 'Faced in goal: unblocked attempts weighted for the score and venue at 5v5.'
+  rebound_shots: 'Faced in goal: unblocked shots that were rebounds.'
+  rebound_goals: 'Faced in goal: goals scored on rebounds.'
+  rebound_xg: 'Faced in goal: expected goals of the rebound shots.'
+  low_danger_shots: 'Faced in goal: unblocked shots with an xg under 0.08.'
+  low_danger_xg: 'Faced in goal: expected goals of the low-danger shots.'
+  low_danger_goals: 'Faced in goal: goals on low-danger shots.'
+  medium_danger_shots: 'Faced in goal: unblocked shots with an xg from 0.08 up to 0.20.'
+  medium_danger_xg: 'Faced in goal: expected goals of the medium-danger shots.'
+  medium_danger_goals: 'Faced in goal: goals on medium-danger shots.'
+  high_danger_shots: 'Faced in goal: unblocked shots with an xg of 0.20 and over.'
+  high_danger_xg: 'Faced in goal: expected goals of the high-danger shots.'
+  high_danger_goals: 'Faced in goal: goals on high-danger shots.'
+  rebounds_generated: 'Faced in goal: shots the same team followed with a rebound shot.'
+  shots_frozen: 'Faced in goal: shots the goalie covered within three seconds.'
+  shots_play_stopped: 'Faced in goal: shots followed by another whistle within three seconds.'
+  shots_continued_in_zone: 'Faced in goal: shots after which play went on in the attacking zone.'
+  shots_continued_out_of_zone: 'Faced in goal: shots after which play went on outside the attacking zone.'
+  x_rebound: 'Faced in goal: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  x_frozen: 'Faced in goal: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  x_stopped: 'Faced in goal: expected other whistles. Null when the plays were scored by nhl_xg.'
+  x_in_zone: 'Faced in goal: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  x_out_of_zone: 'Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg.'
+  x_on_goal: 'Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  created_xg: 'Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected
+    from every shot. Null when the plays were scored by nhl_xg.'
+  penalties_taken: Penalties the goalie took.
+  penalty_minutes: Penalty minutes of the goalie's own penalties.
+  rebound_xg_generated: 'Faced in goal: expected goals of the rebounds the shots really left.'
+  score_venue_adjusted_created_xg: 'Faced in goal: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'Faced in goal: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+pwhl_goalie_games:
+  season: Season as its two years, 20252026 for 2025-26.
+  game_id: The league's id for the game.
+  player_id: Player id of the goalie.
+  team_abbr: The goalie's team.
+  opponent_abbr: The other team.
+  is_home: True for the home team.
+  started: True for the goalie who was in goal first for the team.
+  situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
+  ice_time: Seconds in goal.
+  goals_saved_above_expected: Expected goals faced less goals allowed.
+  saves: Shots on goal faced less goals allowed.
+  shot_attempts: 'Faced in goal: shot attempts, blocked ones included.'
+  unblocked_attempts: 'Faced in goal: unblocked attempts: shots on goal, misses and goals.'
+  shots_on_goal: 'Faced in goal: shots on goal, goals included.'
+  goals: 'Faced in goal: goals.'
+  xg: 'Faced in goal: expected goals.'
+  flurry_adjusted_xg: 'Faced in goal: expected goals with each shot of a flurry counted only as far as the earlier ones had
+    not scored.'
+  score_venue_adjusted_xg: 'Faced in goal: expected goals weighted for the score and venue at 5v5.'
+  flurry_score_venue_adjusted_xg: 'Faced in goal: flurry-adjusted expected goals weighted for the score and venue at 5v5.'
+  score_venue_adjusted_attempts: 'Faced in goal: shot attempts weighted for the score and venue at 5v5.'
+  score_venue_adjusted_unblocked: 'Faced in goal: unblocked attempts weighted for the score and venue at 5v5.'
+  rebound_shots: 'Faced in goal: unblocked shots that were rebounds.'
+  rebound_goals: 'Faced in goal: goals scored on rebounds.'
+  rebound_xg: 'Faced in goal: expected goals of the rebound shots.'
+  low_danger_shots: 'Faced in goal: unblocked shots with an xg under 0.08.'
+  low_danger_xg: 'Faced in goal: expected goals of the low-danger shots.'
+  low_danger_goals: 'Faced in goal: goals on low-danger shots.'
+  medium_danger_shots: 'Faced in goal: unblocked shots with an xg from 0.08 up to 0.20.'
+  medium_danger_xg: 'Faced in goal: expected goals of the medium-danger shots.'
+  medium_danger_goals: 'Faced in goal: goals on medium-danger shots.'
+  high_danger_shots: 'Faced in goal: unblocked shots with an xg of 0.20 and over.'
+  high_danger_xg: 'Faced in goal: expected goals of the high-danger shots.'
+  high_danger_goals: 'Faced in goal: goals on high-danger shots.'
+  rebounds_generated: 'Faced in goal: shots the same team followed with a rebound shot.'
+  shots_frozen: 'Faced in goal: shots the goalie covered within three seconds.'
+  shots_play_stopped: 'Faced in goal: shots followed by another whistle within three seconds.'
+  shots_continued_in_zone: 'Faced in goal: shots after which play went on in the attacking zone.'
+  shots_continued_out_of_zone: 'Faced in goal: shots after which play went on outside the attacking zone.'
+  x_rebound: 'Faced in goal: expected rebounds generated. Null when the plays were scored by nhl_xg.'
+  x_frozen: 'Faced in goal: expected shots covered by the goalie. Null when the plays were scored by nhl_xg.'
+  x_stopped: 'Faced in goal: expected other whistles. Null when the plays were scored by nhl_xg.'
+  x_in_zone: 'Faced in goal: expected shots after which play goes on in the attacking zone. Null when the plays were scored
+    by nhl_xg.'
+  x_out_of_zone: 'Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg.'
+  x_on_goal: 'Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg.'
+  created_xg: 'Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected
+    from every shot. Null when the plays were scored by nhl_xg.'
+  penalties_taken: Penalties the goalie took.
+  penalty_minutes: Penalty minutes of the goalie's own penalties.
+  rebound_xg_generated: 'Faced in goal: expected goals of the rebounds the shots really left.'
+  score_venue_adjusted_created_xg: 'Faced in goal: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+  flurry_score_venue_adjusted_created_xg: 'Faced in goal: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg.'
+nhl_shot_shift_context:
+  game_id: The league's id for the game.
+  event_id: Event id of the shot.
+  shooter_time_on_ice: Seconds since the shooter came on; null when the shift chart lacks them.
+  time_since_faceoff: Seconds since the last faceoff.
+  for_forwards: Forwards the shooting side had on the ice.
+  for_defence: Defenders the shooting side had on the ice.
+  against_forwards: Forwards the defending side had on the ice.
+  against_defence: Defenders the defending side had on the ice.
+  for_average_time_on_ice: Average time on the ice, in seconds, of the shooting side's skaters.
+  for_max_time_on_ice: Longest time on the ice, in seconds, of the shooting side's skaters.
+  for_min_time_on_ice: Shortest time on the ice, in seconds, of the shooting side's skaters.
+  for_forwards_average_time_on_ice: Average time on the ice, in seconds, of the shooting side's forwards.
+  for_forwards_max_time_on_ice: Longest time on the ice, in seconds, of the shooting side's forwards.
+  for_forwards_min_time_on_ice: Shortest time on the ice, in seconds, of the shooting side's forwards.
+  for_defence_average_time_on_ice: Average time on the ice, in seconds, of the shooting side's defenders.
+  for_defence_max_time_on_ice: Longest time on the ice, in seconds, of the shooting side's defenders.
+  for_defence_min_time_on_ice: Shortest time on the ice, in seconds, of the shooting side's defenders.
+  against_average_time_on_ice: Average time on the ice, in seconds, of the defending side's skaters.
+  against_max_time_on_ice: Longest time on the ice, in seconds, of the defending side's skaters.
+  against_min_time_on_ice: Shortest time on the ice, in seconds, of the defending side's skaters.
+  against_forwards_average_time_on_ice: Average time on the ice, in seconds, of the defending side's forwards.
+  against_forwards_max_time_on_ice: Longest time on the ice, in seconds, of the defending side's forwards.
+  against_forwards_min_time_on_ice: Shortest time on the ice, in seconds, of the defending side's forwards.
+  against_defence_average_time_on_ice: Average time on the ice, in seconds, of the defending side's defenders.
+  against_defence_max_time_on_ice: Longest time on the ice, in seconds, of the defending side's defenders.
+  against_defence_min_time_on_ice: Shortest time on the ice, in seconds, of the defending side's defenders.
+  shooter_time_on_ice_since_faceoff: Seconds since the shooter came on, or since the last faceoff when that is later.
+  for_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the shooting side's skaters, counted from
+    the last faceoff when that is later.
+  for_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the shooting side's skaters, counted from the
+    last faceoff when that is later.
+  for_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the shooting side's skaters, counted from the
+    last faceoff when that is later.
+  for_forwards_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the shooting side's forwards, counted
+    from the last faceoff when that is later.
+  for_forwards_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the shooting side's forwards, counted
+    from the last faceoff when that is later.
+  for_forwards_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the shooting side's forwards, counted
+    from the last faceoff when that is later.
+  for_defence_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the shooting side's defenders, counted
+    from the last faceoff when that is later.
+  for_defence_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the shooting side's defenders, counted
+    from the last faceoff when that is later.
+  for_defence_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the shooting side's defenders, counted
+    from the last faceoff when that is later.
+  against_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the defending side's skaters, counted
+    from the last faceoff when that is later.
+  against_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the defending side's skaters, counted from
+    the last faceoff when that is later.
+  against_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the defending side's skaters, counted from
+    the last faceoff when that is later.
+  against_forwards_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the defending side's forwards,
+    counted from the last faceoff when that is later.
+  against_forwards_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the defending side's forwards, counted
+    from the last faceoff when that is later.
+  against_forwards_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the defending side's forwards,
+    counted from the last faceoff when that is later.
+  against_defence_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the defending side's defenders,
+    counted from the last faceoff when that is later.
+  against_defence_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the defending side's defenders, counted
+    from the last faceoff when that is later.
+  against_defence_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the defending side's defenders,
+    counted from the last faceoff when that is later.
+  for_penalty_length: Seconds of the shooting side's penalty that ends first; 0 when it is serving none.
+  for_penalty_time_left: Seconds left of the shooting side's penalty that ends first; 0 when it is serving none.
+  against_penalty_length: Seconds of the defending side's penalty that ends first; 0 when it is serving none.
+  against_penalty_time_left: Seconds left of the defending side's penalty that ends first; 0 when it is serving none.
+  rest_difference: The shooting side's average time on the ice since the faceoff less the defending side's; below zero, the
+    defence is the more tired.
+  change_difference: The time on the ice since the faceoff of the shooting side's freshest skater less that of the defending
+    side's.
+pwhl_shot_shift_context:
+  game_id: The league's id for the game.
+  event_id: Event id of the shot.
+  shooter_time_on_ice: Seconds since the shooter came on; null when the shift chart lacks them.
+  time_since_faceoff: Seconds since the last faceoff.
+  for_forwards: Forwards the shooting side had on the ice.
+  for_defence: Defenders the shooting side had on the ice.
+  against_forwards: Forwards the defending side had on the ice.
+  against_defence: Defenders the defending side had on the ice.
+  for_average_time_on_ice: Average time on the ice, in seconds, of the shooting side's skaters.
+  for_max_time_on_ice: Longest time on the ice, in seconds, of the shooting side's skaters.
+  for_min_time_on_ice: Shortest time on the ice, in seconds, of the shooting side's skaters.
+  for_forwards_average_time_on_ice: Average time on the ice, in seconds, of the shooting side's forwards.
+  for_forwards_max_time_on_ice: Longest time on the ice, in seconds, of the shooting side's forwards.
+  for_forwards_min_time_on_ice: Shortest time on the ice, in seconds, of the shooting side's forwards.
+  for_defence_average_time_on_ice: Average time on the ice, in seconds, of the shooting side's defenders.
+  for_defence_max_time_on_ice: Longest time on the ice, in seconds, of the shooting side's defenders.
+  for_defence_min_time_on_ice: Shortest time on the ice, in seconds, of the shooting side's defenders.
+  against_average_time_on_ice: Average time on the ice, in seconds, of the defending side's skaters.
+  against_max_time_on_ice: Longest time on the ice, in seconds, of the defending side's skaters.
+  against_min_time_on_ice: Shortest time on the ice, in seconds, of the defending side's skaters.
+  against_forwards_average_time_on_ice: Average time on the ice, in seconds, of the defending side's forwards.
+  against_forwards_max_time_on_ice: Longest time on the ice, in seconds, of the defending side's forwards.
+  against_forwards_min_time_on_ice: Shortest time on the ice, in seconds, of the defending side's forwards.
+  against_defence_average_time_on_ice: Average time on the ice, in seconds, of the defending side's defenders.
+  against_defence_max_time_on_ice: Longest time on the ice, in seconds, of the defending side's defenders.
+  against_defence_min_time_on_ice: Shortest time on the ice, in seconds, of the defending side's defenders.
+  shooter_time_on_ice_since_faceoff: Seconds since the shooter came on, or since the last faceoff when that is later.
+  for_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the shooting side's skaters, counted from
+    the last faceoff when that is later.
+  for_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the shooting side's skaters, counted from the
+    last faceoff when that is later.
+  for_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the shooting side's skaters, counted from the
+    last faceoff when that is later.
+  for_forwards_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the shooting side's forwards, counted
+    from the last faceoff when that is later.
+  for_forwards_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the shooting side's forwards, counted
+    from the last faceoff when that is later.
+  for_forwards_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the shooting side's forwards, counted
+    from the last faceoff when that is later.
+  for_defence_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the shooting side's defenders, counted
+    from the last faceoff when that is later.
+  for_defence_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the shooting side's defenders, counted
+    from the last faceoff when that is later.
+  for_defence_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the shooting side's defenders, counted
+    from the last faceoff when that is later.
+  against_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the defending side's skaters, counted
+    from the last faceoff when that is later.
+  against_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the defending side's skaters, counted from
+    the last faceoff when that is later.
+  against_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the defending side's skaters, counted from
+    the last faceoff when that is later.
+  against_forwards_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the defending side's forwards,
+    counted from the last faceoff when that is later.
+  against_forwards_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the defending side's forwards, counted
+    from the last faceoff when that is later.
+  against_forwards_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the defending side's forwards,
+    counted from the last faceoff when that is later.
+  against_defence_average_time_on_ice_since_faceoff: Average time on the ice, in seconds, of the defending side's defenders,
+    counted from the last faceoff when that is later.
+  against_defence_max_time_on_ice_since_faceoff: Longest time on the ice, in seconds, of the defending side's defenders, counted
+    from the last faceoff when that is later.
+  against_defence_min_time_on_ice_since_faceoff: Shortest time on the ice, in seconds, of the defending side's defenders,
+    counted from the last faceoff when that is later.
+  for_penalty_length: Seconds of the shooting side's penalty that ends first; 0 when it is serving none.
+  for_penalty_time_left: Seconds left of the shooting side's penalty that ends first; 0 when it is serving none.
+  against_penalty_length: Seconds of the defending side's penalty that ends first; 0 when it is serving none.
+  against_penalty_time_left: Seconds left of the defending side's penalty that ends first; 0 when it is serving none.
+  rest_difference: The shooting side's average time on the ice since the faceoff less the defending side's; below zero, the
+    defence is the more tired.
+  change_difference: The time on the ice since the faceoff of the shooting side's freshest skater less that of the defending
+    side's.
+load_mlb_lahman_people:
+  bats: 'Batting hand: R, L or B for both.'
+  bbref_id: 'Baseball Reference id (bbrefID). Joins key_bbref in load_mlb_chadwick_register(). 12 ids sit on two people each.'
+  birth_city: 'City of birth; null when unknown.'
+  birth_country: 'Country of birth; null when unknown.'
+  birth_day: 'Day of birth; null when unknown.'
+  birth_month: 'Month of birth; null when unknown.'
+  birth_state: 'State of birth; null when unknown.'
+  birth_year: 'Year of birth; null when unknown.'
+  death_city: 'City of death; null for the living or unknown.'
+  death_country: 'Country of death; null for the living or unknown.'
+  death_day: 'Day of death; null for the living or unknown.'
+  death_month: 'Month of death; null for the living or unknown.'
+  death_state: 'State of death; null for the living or unknown.'
+  death_year: 'Year of death; null for the living or unknown.'
+  debut: 'Date of the first major league game; null for people who never played in one, and for nearly all who played only in the Negro Leagues.'
+  final_game: 'Date of the last major league game (finalGame); null for players still active, for many last seen in 2023 or 2024, and for nearly everyone without a debut date.'
+  height: 'Height in inches.'
+  id: 'Row number in the source; no other table uses it.'
+  name_first: 'First name the player used.'
+  name_given: 'Given names, usually first and middle.'
+  name_last: 'Last name, with no suffix split off.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. One row each: players, managers and others with a Hall of Fame vote or award.'
+  retro_id: 'Retrosheet id (retroID). Joins the load_mlb_retrosheet_* player ids, and key_retro in load_mlb_chadwick_register(), whose key_mlbam is MLB''s id. 21 ids sit on two people each, so check a join for repeated rows.'
+  throws: 'Throwing hand: R or L; B or S, on six people, for both.'
+  weight: 'Playing weight in pounds.'
+load_mlb_lahman_teams:
+  ab: 'Official at bats.'
+  attendance: 'Home attendance for the season.'
+  bb: 'Walks drawn by the team''s batters.'
+  bba: 'Walks allowed by the team.'
+  bpf: 'Three-year park factor for batters; 100 is neutral.'
+  cg: 'Complete games by the team''s pitchers.'
+  cs: 'Times the team was caught stealing.'
+  div_id: 'Division: E, C or W; null in a season without divisions.'
+  div_win: 'True for a division winner; null in a season without division winners, 1994 included.'
+  doubles: 'Doubles (2B in the source).'
+  dp: 'Double plays turned by the team.'
+  e: 'Errors by the team.'
+  er: 'Earned runs allowed.'
+  era: 'Team earned run average.'
+  fp: 'Team fielding percentage.'
+  franch_id: 'Franchise id (franchID), the same across a team''s moves and renames. Joins teams to teams_franchises.'
+  g: 'Games played by the team.'
+  g_home: 'Home games played (Ghome).'
+  h: 'Hits by the team''s batters.'
+  ha: 'Hits allowed by the team.'
+  hbp: 'Times the team''s batters were hit by a pitch. Null for AL and NL teams from 1876 to 1886 and 1911 to 1969; for 1911 on, sum the batting table.'
+  hr: 'Home runs by the team''s batters.'
+  hra: 'Home runs allowed by the team.'
+  ip_outs: 'Outs pitched, innings times 3 (IPouts).'
+  l: 'Losses. For Negro League teams, only games within the league; for independent teams, all games.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  lg_win: 'True for the league champion; null where the source has no answer.'
+  name: 'Team''s full name that season.'
+  park: 'Name of the team''s home ballpark.'
+  ppf: 'Three-year park factor for pitchers; 100 is neutral.'
+  r: 'Runs scored, not runs allowed.'
+  ra: 'Runs scored by opponents.'
+  rank: 'Position in the division''s or league''s final standings.'
+  sb: 'Bases stolen by the batter or team.'
+  sf: 'Sacrifice flies by the team''s batters. Null for AL and NL teams before 1970; for 1954 to 1969, sum the batting table.'
+  sho: 'Shutouts by the team''s pitchers.'
+  so: 'Strikeouts by the team''s batters.'
+  soa: 'Strikeouts by the team''s pitchers.'
+  sv: 'Saves by the team''s pitchers.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. With year_id it is the key of the other tables'' team columns.'
+  team_id_br: 'Team id used by Baseball Reference (teamIDBR).'
+  team_id_lahman45: 'Team id used in version 4.5 of this database (teamIDlahman45).'
+  team_id_retro: 'Team id used by Retrosheet (teamIDretro). Joins the load_mlb_retrosheet_* team columns.'
+  triples: 'Triples (3B in the source).'
+  w: 'Wins. For Negro League teams, only games within the league, while player statistics cover all major league opponents; for independent teams, all games.'
+  wc_win: 'True for a wild card team; null in a season without wild cards.'
+  ws_win: 'True for the World Series winner; null where the source has no answer, as in a season without one.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_teams_franchises:
+  active: 'Y for a franchise still playing, N for one that is not, NA for a National Association franchise.'
+  franch_id: 'Franchise id (franchID), the same across a team''s moves and renames. Joins teams to teams_franchises.'
+  franch_name: 'Franchise name (franchName).'
+  na_assoc: 'Franchise id on the other side of the National Association (NAassoc): on an Association franchise the later one it became, such as ATL for BNA, and on the later one the Association franchise.'
+load_mlb_lahman_teams_half:
+  div_id: 'Division: E, C or W; null in a season without divisions.'
+  div_win: 'The source holds only N (false) and blank here.'
+  g: 'Games played in the half.'
+  half: 'Half of the split season: 1 or 2.'
+  l: 'Losses in the half.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  rank: 'Position in the half''s standings.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Wins in the half.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_parks:
+  city: 'City the ballpark is in.'
+  country: 'Country, as an abbreviation.'
+  id: 'Id in the source, from 256 up; no other table uses it.'
+  park_alias: 'Other names of the ballpark, separated by semicolons.'
+  park_key: 'Ballpark id (parkkey), such as NYC16. Joins home_games, and parkid in load_mlb_retrosheet_ballparks() for all but 30 parks.'
+  park_name: 'Name of the ballpark.'
+  state: 'State or province.'
+load_mlb_lahman_home_games:
+  attendance: 'Total attendance at the park for the team''s games. 0 on 190 rows up to 1911 means unknown; the zeros of 2020 are real.'
+  games: 'Home games the team played at the park.'
+  lg_id: 'League (leaguekey in the source). NA is the National Association, not a missing value.'
+  openings: 'Dates with attendance; fewer than games when there were doubleheaders. 0 on 190 rows up to 1911 means unknown.'
+  park_key: 'Ballpark id (parkkey), such as NYC16. Joins home_games to parks.'
+  span_first: 'Date of the team''s first home game at the park that season.'
+  span_last: 'Date of the team''s last home game at the park that season.'
+  team_id: 'Lahman team id for that season (teamkey in the source). Join teams on year_id and team_id.'
+  year_id: 'Season, as a year (yearkey in the source).'
+load_mlb_lahman_batting:
+  ab: 'Official at bats.'
+  bb: 'Walks, intentional ones included.'
+  cs: 'Times caught stealing.'
+  doubles: 'Doubles (2B in the source).'
+  g: 'Games played in the season with that team.'
+  gidp: 'Times grounded into a double play.'
+  h: 'Hits by the batter.'
+  hbp: 'Times hit by a pitch.'
+  hr: 'Home runs by the batter.'
+  ibb: 'Intentional walks received.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs scored, not runs allowed.'
+  rbi: 'Runs batted in (RBI).'
+  sb: 'Bases stolen by the batter or team.'
+  sf: 'Sacrifice flies; null before the statistic was kept.'
+  sh: 'Sacrifice hits (bunts).'
+  so: 'Strikeouts by the batter.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  triples: 'Triples (3B in the source).'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_pitching:
+  ba_opp: 'Opponents'' batting average (BAOpp), as published. 9.99, on 173 Federal League rows of 1914 and 1915, stands for missing; four 1925 Negro League values above 1 are errors.'
+  bb: 'Walks issued by the pitcher.'
+  bfp: 'Batters faced by the pitcher (BFP). 0 on 68 Federal League rows of 1914 and 1915 whose pitcher recorded outs: unknown there.'
+  bk: 'Balks committed.'
+  cg: 'Complete games pitched.'
+  er: 'Earned runs allowed.'
+  era: 'Earned run average, as published; null when no out was recorded.'
+  g: 'Games the pitcher appeared in.'
+  gf: 'Games finished in relief.'
+  gidp: 'Double plays grounded into by opposing batters.'
+  gs: 'Games started as pitcher.'
+  h: 'Hits allowed by the pitcher.'
+  hbp: 'Batters hit by a pitch.'
+  hr: 'Home runs allowed.'
+  ibb: 'Intentional walks issued.'
+  ip_outs: 'Outs recorded, innings pitched times 3 (IPouts).'
+  l: 'Losses charged to the pitcher.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs allowed, earned or not.'
+  sf: 'Sacrifice flies by opposing batters.'
+  sh: 'Sacrifice hits by opposing batters.'
+  sho: 'Shutouts pitched.'
+  so: 'Strikeouts by the pitcher.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  sv: 'Saves credited to the pitcher.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Wins credited to the pitcher.'
+  wp: 'Wild pitches thrown.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_fielding:
+  a: 'Assists in the field.'
+  cs: 'Runners caught stealing by the catcher.'
+  dp: 'Double plays taken part in.'
+  e: 'Errors in the field.'
+  g: 'Games at the position.'
+  gs: 'Games started at the position.'
+  inn_outs: 'Time in the field as outs, innings times 3 (InnOuts). Null when unknown; so is 0 on most 1925 rows of the NNL and ECL.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  pb: 'Passed balls, for catchers.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  po: 'Putouts in the field.'
+  pos: 'Position: P, C, 1B, 2B, 3B, SS or OF, with a few PH and PR rows in the Negro Leagues.'
+  sb: 'Bases stolen against the catcher.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  wp: 'Wild pitches while catching; 0 or null at other positions.'
+  year_id: 'Season, as a year (yearID).'
+  zr: 'Zone rating (ZR). The source fills it only for some catchers, 1954 to 1969.'
+load_mlb_lahman_fielding_of:
+  g_cf: 'Games in center field (Gcf).'
+  g_lf: 'Games in left field (Glf).'
+  g_rf: 'Games in right field (Grf).'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_fielding_of_split:
+  a: 'Assists in the field.'
+  cs: 'Always 0 or null: a catcher''s column.'
+  dp: 'Double plays taken part in.'
+  e: 'Errors in the field.'
+  g: 'Games at the position.'
+  gs: 'Games started at the position.'
+  inn_outs: 'Time in the field as outs, innings times 3 (InnOuts). 0 means unknown on most 1925 rows of the NNL and ECL.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  pb: 'Always 0 or null: a catcher''s column.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  po: 'Putouts in the field.'
+  pos: 'Outfield position: LF, CF or RF.'
+  sb: 'Nearly always 0 or null: a catcher''s column.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  wp: 'Always null: the source has the column but no value.'
+  year_id: 'Season, as a year (yearID).'
+  zr: 'Always null: the source has the column but no value.'
+load_mlb_lahman_appearances:
+  g_1b: 'Games as first baseman.'
+  g_2b: 'Games as second baseman.'
+  g_3b: 'Games as third baseman.'
+  g_all: 'Total games played.'
+  g_batting: 'Games in which the player batted.'
+  g_c: 'Games as catcher.'
+  g_cf: 'Games as center fielder.'
+  g_defense: 'Games in which the player played in the field.'
+  g_dh: 'Games as designated hitter.'
+  g_lf: 'Games as left fielder.'
+  g_of: 'Games as an outfielder; a game at two outfield positions counts once.'
+  g_p: 'Games as pitcher.'
+  g_ph: 'Games as pinch hitter.'
+  g_pr: 'Games as pinch runner.'
+  g_rf: 'Games as right fielder.'
+  g_ss: 'Games as shortstop.'
+  gs: 'Games started at any position.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_managers:
+  g: 'Games managed with the team.'
+  inseason: 'Order of the managers within the team''s season, from 1.'
+  l: 'Games lost as manager.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman id (playerID) of the manager. Joins people.'
+  plyr_mgr: 'True for a player-manager (plyrMgr); null for three managers.'
+  rank: 'Team''s position in the final standings.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Games won as manager.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_managers_half:
+  g: 'Games managed in the half.'
+  half: 'Half of the split season: 1 or 2.'
+  inseason: 'Order of the managers within the team''s season, from 1.'
+  l: 'Games lost in the half.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman id (playerID) of the manager. Joins people.'
+  rank: 'Team''s position in the half''s standings.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Games won in the half.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_batting_post:
+  ab: 'Official at bats.'
+  bb: 'Walks, intentional ones included.'
+  cs: 'Times caught stealing.'
+  doubles: 'Doubles (2B in the source).'
+  g: 'Games played in the round.'
+  gidp: 'Times grounded into a double play.'
+  h: 'Hits by the batter.'
+  hbp: 'Times hit by a pitch.'
+  hr: 'Home runs by the batter.'
+  ibb: 'Intentional walks received.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs scored, not runs allowed.'
+  rbi: 'Runs batted in (RBI).'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  sb: 'Bases stolen by the batter or team.'
+  sf: 'Sacrifice flies; null before the statistic was kept.'
+  sh: 'Sacrifice hits (bunts).'
+  so: 'Strikeouts by the batter.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  triples: 'Triples (3B in the source).'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_pitching_post:
+  ba_opp: 'Opponents'' batting average (BAOpp), as published.'
+  bb: 'Walks issued by the pitcher.'
+  bfp: 'Batters faced by the pitcher (BFP).'
+  bk: 'Balks committed.'
+  cg: 'Complete games pitched.'
+  er: 'Earned runs allowed.'
+  era: 'Earned run average, as published; null when no out was recorded.'
+  g: 'Games pitched in the round.'
+  gf: 'Games finished in relief.'
+  gidp: 'Double plays grounded into by opposing batters.'
+  gs: 'Games started as pitcher.'
+  h: 'Hits allowed by the pitcher.'
+  hbp: 'Batters hit by a pitch.'
+  hr: 'Home runs allowed.'
+  ibb: 'Intentional walks issued.'
+  ip_outs: 'Outs recorded, innings pitched times 3 (IPouts).'
+  l: 'Losses charged to the pitcher.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs allowed, earned or not.'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  sf: 'Sacrifice flies by opposing batters.'
+  sh: 'Sacrifice hits by opposing batters.'
+  sho: 'Shutouts pitched.'
+  so: 'Strikeouts by the pitcher.'
+  sv: 'Saves credited to the pitcher.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Wins credited to the pitcher.'
+  wp: 'Wild pitches thrown.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_fielding_post:
+  a: 'Assists in the field.'
+  cs: 'Runners caught stealing by the catcher.'
+  dp: 'Double plays taken part in.'
+  e: 'Errors in the field.'
+  g: 'Games at the position.'
+  gs: 'Games started at the position.'
+  inn_outs: 'Time in the field as outs, innings times 3 (InnOuts).'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  pb: 'Passed balls, for catchers.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  po: 'Putouts in the field.'
+  pos: 'Position: P, C, 1B, 2B, 3B, SS, LF, CF or RF.'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  sb: 'Bases stolen against the catcher.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  tp: 'Triple plays taken part in.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_series_post:
+  lg_id_loser: 'League of the series loser (lgIDloser).'
+  lg_id_winner: 'League of the series winner (lgIDwinner).'
+  losses: 'Games the series winner lost.'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  team_id_loser: 'Lahman team id of the series loser (teamIDloser).'
+  team_id_winner: 'Lahman team id of the series winner (teamIDwinner).'
+  ties: 'Tied games in the series.'
+  wins: 'Games the series winner won.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_all_star:
+  game_id: 'Retrosheet game id, such as ALS195607100; null for the Negro League games and for 1945, when no game was played.'
+  game_num: 'Game number; 0 when one game was played that season, null in the Negro Leagues, whose rows sum the season''s games.'
+  gp: '1 when the player got into the game, 0 when not; up to 2 in a Negro League row, which sums the season''s games.'
+  lg_id: 'League the player represented, East, West, North and South sides included.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  starting_pos: 'Position number of a starter (1 pitcher to 9 right field, 10 for DH). Text, since a row can list several: one per game in the Negro Leagues, such as 8;8, and 1;10 for Ohtani in 2021.'
+  team_id: 'Lahman team id (teamID). Join teams on year_id and team_id; five rows of the 1937 and 1939 North-South games are not there.'
+  year_id: 'Season of the All-Star game (yearID).'
+load_mlb_lahman_awards_players:
+  award_id: 'Name of the award (awardID), such as Most Valuable Player.'
+  lg_id: 'League (lgID): AL or NL, ML for an award given across both, or AA for the American Association on two rows of the 1880s.'
+  notes: 'Position for a fielding or batting award given by position, or the month or week of a periodic one.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  tie: 'True when the award was shared; null otherwise. The source marks only ties.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_awards_managers:
+  award_id: 'Name of the award (awardID), such as BBWAA Manager of the Year.'
+  lg_id: 'League (lgID): AL or NL, or ML for an award given across both.'
+  notes: 'Notes about the award.'
+  player_id: 'Lahman id (playerID) of the manager. Joins people.'
+  tie: 'True when the award was shared; null otherwise. The source marks only ties.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_awards_share_players:
+  award_id: 'Name of the award (awardID), such as Most Valuable Player.'
+  lg_id: 'League (lgID): AL or NL, or ML for an award given across both.'
+  player_id: 'Lahman player id (playerID) of the candidate. Joins people.'
+  points_max: 'Most points a candidate could receive.'
+  points_won: 'Points received in the voting.'
+  votes_first: 'First-place votes received.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_awards_share_managers:
+  award_id: 'Name of the award (awardID), such as BBWAA Manager of the Year.'
+  lg_id: 'League (lgID): AL or NL.'
+  player_id: 'Lahman id (playerID) of the manager voted on. Joins people.'
+  points_max: 'Most points a candidate could receive.'
+  points_won: 'Points received in the voting.'
+  votes_first: 'First-place votes received.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_hall_of_fame:
+  ballots: 'Ballots cast in that vote.'
+  category: 'What the candidate was considered as, such as Player or Manager.'
+  inducted: 'True when that vote elected the candidate; null for the 14 candidates of the 2007 Veterans vote on contributors.'
+  needed: 'Votes needed for election.'
+  needed_note: 'Note about the threshold or the record in special votes.'
+  player_id: 'Lahman player id (playerID) of the candidate. Joins people.'
+  voted_by: 'Body that voted, such as BBWAA or Veterans (votedBy).'
+  votes: 'Votes received by the candidate.'
+  year_id: 'Year of the ballot (yearid in the source).'
+load_mlb_lahman_college_playing:
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  school_id: 'School id (schoolID). Joins schools.'
+  year_id: 'Year the player played for the school; null when unknown, as for the Negro Leagues.'
+load_mlb_lahman_schools:
+  city: 'City the school is in.'
+  country: 'Country, as an abbreviation.'
+  name_full: 'Full name of the school.'
+  school_id: 'School id (schoolID). An older name of a school adds the first year it was used, such as illinoisst1857.'
+  state: 'State or province.'
+load_mlb_lahman_salaries:
+  lg_id: 'League (lgID): AL or NL.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  salary: 'Salary for the season in US dollars, not adjusted for inflation.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  year_id: 'Season, as a year (yearID).'
+nhl_arena_adjusted_shots:
+  game_id: 'The league''s id for the game.'
+  event_id: 'Event id, unique within a game.'
+  distance: 'Feet from the net as recorded.'
+  arena_adjusted_distance: 'Feet from the net with the arena''s recording habit taken out.'
+  arena_adjusted_x: 'x of the corrected spot, on the same line to the net and in the same direction as x_fixed.'
+  arena_adjusted_y: 'y of the corrected spot, on the same line to the net as recorded.'
+  arena_adjusted_x_abs: 'arena_adjusted_x without its sign.'
+  arena_adjusted_y_abs: 'arena_adjusted_y without its sign.'
+pwhl_arena_adjusted_shots:
+  game_id: 'The league''s id for the game.'
+  event_id: 'Event id, unique within a game.'
+  distance: 'Feet from the net as recorded.'
+  arena_adjusted_distance: 'Feet from the net with the arena''s recording habit taken out.'
+  arena_adjusted_x: 'x of the corrected spot, on the same line to the net and in the same direction as x_fixed.'
+  arena_adjusted_y: 'y of the corrected spot, on the same line to the net as recorded.'
+  arena_adjusted_x_abs: 'arena_adjusted_x without its sign.'
+  arena_adjusted_y_abs: 'arena_adjusted_y without its sign.'

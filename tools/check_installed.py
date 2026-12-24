@@ -20,10 +20,55 @@ def check_files(package: Path) -> None:
             raise FileNotFoundError(f"Missing wheel resource: {name}")
 
 
-def verify(site: Path) -> None:
+def verify_loader(sdv) -> None:
+    """Exercise discovery and both return backends on the same captured game."""
+    from inspect import signature
+
+    import polars as pl
+    from sportsdataverse import _codegen_runtime
+    from sportsdataverse.mbb import load_mbb_pbp
+
+    # In isolated mode only add the tools directory, never the checkout root.
+    sys.path.append(str(Path(__file__).resolve().parent))
+    try:
+        from benchmark_import import _MBB, _capture
+    finally:
+        sys.path.pop()
+
+    if sdv.load_mbb_pbp is not load_mbb_pbp:
+        raise RuntimeError("Root loader differs from league export")
+    params = signature(load_mbb_pbp).parameters
+    if list(params) != ["seasons", "return_as_pandas"] or params["return_as_pandas"].default is not False:
+        raise RuntimeError("Installed MBB loader signature changed")
+    original = _codegen_runtime._release_bytes
+    try:
+        _codegen_runtime._release_bytes = _capture
+        plays = load_mbb_pbp([2024])
+        pandas_plays = sdv.load_mbb_pbp([2024], return_as_pandas=True)
+    finally:
+        _codegen_runtime._release_bytes = original
+    if plays.shape != (284, 63) or set(plays["game_id"]) != {401574445}:
+        raise RuntimeError("Unexpected installed MBB capture")
+    captured = pl.read_parquet(_MBB)
+    original_columns = plays.select(captured.columns)
+    if original_columns.schema != captured.schema or not original_columns.equals(captured):
+        raise RuntimeError("Installed loader changed the capture")
+    converted = pl.from_pandas(pandas_plays)
+    if plays.schema != converted.schema or not plays.equals(converted):
+        raise RuntimeError("Captured MBB pandas output differs from Polars")
+
+
+def verify(site: Path, *, minimal: bool = False) -> None:
     sys.path.insert(0, str(site))
+    if minimal:
+        # Exercise the opposite import order in the two isolated installations.
+        from sportsdataverse import mbb
+
     import sportsdataverse as sdv
     import sdv_cli
+
+    if minimal and mbb is not sdv.mbb:
+        raise RuntimeError("League import differs from the loader namespace")
 
     package = site / "sportsdataverse"
     if (
@@ -32,8 +77,24 @@ def verify(site: Path) -> None:
     ):
         raise RuntimeError("Imports escaped the wheel installation")
     check_files(package)
+    verify_loader(sdv)
     if "load_mbb_pbp" not in sdv.list_functions()["mbb"]:
         raise RuntimeError("Installed loader missing from discovery")
+    if minimal:
+        from importlib.util import find_spec
+
+        for name in ("pdfplumber", "matplotlib"):
+            if find_spec(name) is not None:
+                raise RuntimeError(f"Minimal test unexpectedly has {name} installed")
+        from sportsdataverse.nba.nba_official_injury import _parse_pdf
+
+        try:
+            _parse_pdf(b"")
+        except ImportError as exc:
+            if "sportsdataverse[pdf]" not in str(exc):
+                raise
+        else:
+            raise RuntimeError("Missing PDF support must explain how to install the extra")
     dist = metadata.distribution("sportsdataverse")
     (entry,) = dist.entry_points.select(group="console_scripts", name="sdv")
     if entry.load()(["--help"]) not in (None, 0):
@@ -55,12 +116,13 @@ def build(source: Path, target: Path) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--minimal", action="store_true", help="Require a base install without the PDF extra")
     parser.add_argument("--base", type=Path)
     parser.add_argument("--types", action="store_true", help="Check typed consumers against the installed wheel")
     parser.add_argument("--runs", type=int, default=1)
     args = parser.parse_args()
     if args.verify:
-        verify(args.verify.resolve())
+        verify(args.verify.resolve(), minimal=args.minimal)
         return
     script = Path(__file__).resolve()
     sources = [("base", args.base.resolve())] if args.base else []
@@ -69,7 +131,10 @@ def main():
         for label, source in sources:
             site = Path(tmp) / label
             build(source, site)
-            subprocess.run([sys.executable, "-I", str(script), "--verify", str(site)], cwd=tmp, check=True)
+            verify_cmd = [sys.executable, "-I", str(script), "--verify", str(site)]
+            if args.minimal:
+                verify_cmd.append("--minimal")
+            subprocess.run(verify_cmd, cwd=tmp, check=True)
             if args.types and label == "candidate":
                 consumer = source / "tests" / "typing"
                 # Copy the program outside the checkout. Mypy resolves the installed package first.
@@ -81,6 +146,8 @@ def main():
                     cwd=site,
                     check=True,
                 )
+            if args.minimal:
+                continue  # Windows peak memory reporting needs the optional psutil package.
             # Use the same benchmark, assets and interpreter for both builds.
             cmd = [
                 sys.executable,

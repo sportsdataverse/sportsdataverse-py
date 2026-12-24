@@ -25,6 +25,7 @@ import json
 import os
 import re
 import tempfile
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -38,7 +39,7 @@ from sportsdataverse.nhl.nhl_player_impact_constants import booster_cache_dir, g
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["load_xg_models", "ensure_xg_models", "prepare_xg_features", "add_shot_geometry", "nhl_xg"]
+__all__ = ["add_shot_geometry", "ensure_xg_models", "load_xg_models", "nhl_xg", "prepare_xg_features"]
 
 _PS_DEFAULT = 0.3202197
 _XG_RELEASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_xg_models"
@@ -103,18 +104,18 @@ def _sha256(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
 
-def _read_manifest(raw: bytes) -> dict:
-    """Parse a release manifest; raise ``ValueError`` unless it pins both boosters."""
+def _read_manifest(raw: bytes, name: str = _XG_MANIFEST, boosters: tuple[str, ...] = _XG_BOOSTERS) -> dict:
+    """Parse a release manifest; raise ``ValueError`` unless it pins every booster."""
     m = json.loads(raw)
     pins = m.get("files") if isinstance(m, dict) else None
     if not (
         isinstance(pins, dict)
         and "xg_model_ps" in m
-        and all(re.fullmatch(r"[0-9a-f]{64}", str(pins.get(fn, ""))) for fn in _XG_BOOSTERS)
+        and all(re.fullmatch(r"[0-9a-f]{64}", str(pins.get(fn, ""))) for fn in boosters)
     ):
         raise ValueError(
-            f"the nhl_xg_models release manifest {_XG_MANIFEST} is not in the expected format: "
-            f"it must carry xg_model_ps and a sha256 for each of {', '.join(_XG_BOOSTERS)}"
+            f"the nhl_xg_models release manifest {name} is not in the expected format: "
+            f"it must carry xg_model_ps and a sha256 for each of {', '.join(boosters)}"
         )
     return m
 
@@ -175,18 +176,33 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
             could not be downloaded (after the retries of ``download``).
         NoDataError: a missing or stale booster is not on the release (404).
 
+    Warns:
+        UserWarning: the release's manifest could not be read, so the cached one was used.
+
     Example:
         Quick start::
 
             from sportsdataverse.nhl.nhl_xg import ensure_xg_models
             d = ensure_xg_models()  # downloads on first use, re-checked every load
     """
+    return _ensure_release_models(model_dir, _XG_MANIFEST, _XG_BOOSTERS)
+
+
+def _has_models(local: Path, manifest_name: str, boosters: tuple[str, ...]) -> bool:
+    """Whether ``local`` holds every booster; one that does but lacks its v2 manifest raises."""
+    if not all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in boosters):
+        return False
+    if manifest_name != _XG_MANIFEST and not (local / manifest_name).is_file():
+        raise FileNotFoundError(f"{local} holds the boosters but not {manifest_name}, which goes with them")
+    return True
+
+
+def _ensure_release_models(model_dir: str | Path | None, manifest_name: str, boosters: tuple[str, ...]) -> Path:
+    """``ensure_xg_models`` for one manifest and the boosters it pins."""
     import requests
 
-    if model_dir is not None:
-        local = Path(model_dir)
-        if all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in _XG_BOOSTERS):
-            return local
+    if model_dir is not None and _has_models(Path(model_dir), manifest_name, boosters):
+        return Path(model_dir)
     d = booster_cache_dir(model_dir)
     d.mkdir(parents=True, exist_ok=True)
 
@@ -201,18 +217,26 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
         r.raise_for_status()  # download returns, rather than raises, a spent retryable status
         return r.content
 
-    cached = d / _XG_MANIFEST
+    cached = d / manifest_name
     raw: bytes | None
     try:
-        raw = get(_XG_MANIFEST)
-        manifest = _read_manifest(raw)
+        raw = get(manifest_name)
+        manifest = _read_manifest(raw, manifest_name, boosters)
     except (requests.RequestException, NoDataError, ValueError) as exc:
         if not cached.is_file():
+            if isinstance(exc, NoDataError) and manifest_name != _XG_MANIFEST:  # v2 may not be out yet
+                raise NoDataError(f"the nhl_xg_models release has no {manifest_name}") from exc
             raise AssetFetchError(f"could not fetch the nhl_xg_models release manifest: {exc}") from exc
         raw = None
-        manifest = _read_manifest(cached.read_bytes())  # offline: the last manifest seen
+        manifest = _read_manifest(cached.read_bytes(), manifest_name, boosters)  # offline: the last manifest seen
+        warnings.warn(
+            f"the nhl_xg_models release's {manifest_name} could not be read ({exc}); using the cached copy, "
+            "which may be out of date",
+            UserWarning,
+            stacklevel=2,
+        )
     staged: dict[str, bytes] = {}
-    for fn in _XG_BOOSTERS:
+    for fn in boosters:
         pin = manifest["files"][fn]
         if _sha256(d / fn) == pin:
             continue
@@ -224,7 +248,7 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
             )
         staged[fn] = data
     # Commit only a complete, verified set, the manifest last (see _commit_set).
-    _commit_set(d, staged | ({_XG_MANIFEST: raw} if raw is not None else {}))
+    _commit_set(d, staged | ({manifest_name: raw} if raw is not None else {}))
     return d
 
 
@@ -441,7 +465,7 @@ def nhl_xg(
     model_dir: str | Path | None = None,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Score every unblocked shot in ``pbp`` with the published ``nhl_xg_models`` boosters.
 
     Ports fastRhockey's ``helper_nhl_calculate_xg`` -- routes 5v5 shots (including missing strength) to the 5v5
@@ -552,3 +576,33 @@ def nhl_xg(
         out = out.sort("event_idx")
     out = add_shot_geometry(out, league=league)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def _named_goalies(pbp: pl.DataFrame) -> pl.DataFrame:
+    """``home_goalie_id`` / ``away_goalie_id`` with the goalie the league names on a shot, where it names one.
+
+    The two columns come from the shift chart, which misses a goalie on up to one shot in a hundred and now and then
+    lists the wrong one. ``event_goalie_id`` is the league's own answer for a shot on that net. The shootout is left
+    alone: it has no goalies on the ice.
+    """
+    if not {"event_goalie_id", "event_team_abbr", "home_abbr", "home_goalie_id", "away_goalie_id"} <= set(pbp.columns):
+        return pbp
+    faced = pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"])
+    if "period_type" in pbp.columns:
+        faced &= (pl.col("period_type") != "SHOOTOUT").fill_null(True)
+    by_home = pl.col("event_team_abbr") == pl.col("home_abbr")
+    named = pl.col("event_goalie_id").cast(pl.Int64)
+    out = [
+        pl.coalesce(pl.when(faced & shot).then(named), pl.col(c).cast(pl.Int64)).alias(c)
+        for c, shot in (("home_goalie_id", by_home.not_()), ("away_goalie_id", by_home))
+    ]
+    if {"event_goalie_name", "home_goalie", "away_goalie"} <= set(pbp.columns):
+        out += [
+            pl.coalesce(
+                pl.when(faced & shot & (named != pl.col(f"{c}_id")).fill_null(True)).then("event_goalie_name"),
+                c,
+                pl.when(faced & shot).then("event_goalie_name"),
+            ).alias(c)
+            for c, shot in (("home_goalie", by_home.not_()), ("away_goalie", by_home))
+        ]
+    return pbp.with_columns(out)

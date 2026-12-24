@@ -458,7 +458,10 @@ def _offline(monkeypatch, status: int, headers: dict | None = None):
     return calls, sleeps
 
 
-@pytest.mark.parametrize("host", ["api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com"])
+@pytest.mark.parametrize(
+    "host",
+    ["api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com", "www.fotmob.com"],
+)
 def test_a_403_from_a_permanent_403_host_is_not_retried(monkeypatch, host):
     calls, sleeps = _offline(monkeypatch, 403)
     assert download(f"https://{host}/x", num_retries=15).status_code == 403
@@ -1000,3 +1003,27 @@ def test_missing_keys_have_independent_array_fallbacks() -> None:
     assert key_check(payload, "boxscore").flags.writeable
     assert key_check(payload, "boxscore", None) is None
     assert key_check(payload, "boxscore", first) is first
+
+
+@pytest.mark.parametrize("error_type", [AttributeError, RuntimeError, KeyError])
+def test_transport_defect_is_not_retried(monkeypatch, error_type):
+    calls = []
+
+    def broken(self, url, **kwargs):
+        calls.append(url)
+        raise error_type("provider adapter failed")
+
+    monkeypatch.setattr(requests.Session, "get", broken)
+    monkeypatch.setattr("sportsdataverse.dl_utils._wait", lambda *args: pytest.fail("unexpected retry"))
+    with pytest.raises(error_type, match="provider adapter failed"):
+        download("https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams", num_retries=3)
+    assert len(calls) == 1
+
+
+def test_adapter_error_on_twin_propagates_without_replaying_primary(monkeypatch):
+    calls, sleeps = _by_host(
+        monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": AttributeError("adapter error")}
+    )
+    with pytest.raises(AttributeError, match="adapter error"):
+        download(_SITE, num_retries=3)
+    assert (calls, sleeps) == ([_SITE, _WEB], [])

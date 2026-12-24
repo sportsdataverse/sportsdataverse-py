@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import functools
 import json
+import warnings
 from collections import defaultdict
 from pathlib import Path
 
@@ -67,7 +68,10 @@ def test_prob_2pt_has_one_documented_dtype():
     # C-M7 (task 2.17). Documented `double`, Float64 when the model scored and when it did not:
     # 400791508 scores tries and fourth downs, 221013007 (2002) does not. first_down_prob had the
     # same Float32/Float64 split (TH-11).
-    if _try_load(_WP_MODEL_FILE) is None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # the loader's "cannot load": skipped just below
+        model = _try_load(_WP_MODEL_FILE)
+    if model is None:
         pytest.skip(f"{_WP_MODEL_FILE} cannot be loaded (offline, empty cache): the two-point model cannot score")
     dtypes = {
         (g, c): run(g, fourth_down_models=True).plays.schema[c]

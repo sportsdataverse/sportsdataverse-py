@@ -20,6 +20,8 @@ The register is published under ODC-By 1.0 (Chadwick Baseball Bureau,
 | `names.csv` | header + first 5 lines of `data/names.csv` at commit `836c6e8` (2026-12-02) | 5 | `dc5bfdcf991c2ce31b6fb30a4884ef378b2528ea31ef1359797600759867994d` |
 | `countries.csv` | header + first 5 lines of `data/countries.csv` at commit `836c6e8` (2026-12-02) | 5 | `d0fd293dcaff044ba5c1d79a933cdcb1e28030255cd803935f229568affb13f3` |
 | `links.csv` | header + first 5 lines of `data/links.csv` at commit `836c6e8` (2026-12-02) | 5 | `ebbcca4a83f08b04c7c31c4958597d7d08474e4b12f9ca4d164f87207563a123` |
+| `lookup-sample.csv` | header + every line of the register read on 2026-12-24 whose last name is Trout, Acuña, Griffey, Ohtani, Yastrzemski or Judge | 86 | `501fc2da85c4c55c661fd15676edf48e865730c0144a1b3f4f326b98ba9496f5` |
+| `lookup-expected.json` | name and id lookups with the `key_mlbam` each must find in `lookup-sample.csv` | n/a | `e66b293ec02c547ac185ed5274fd79dcce1f552ce96d330942254c26647abc37` |
 
 The test serves the other 14 shards as the real header line with no rows. Captured 2026-11-26.
 

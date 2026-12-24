@@ -33,3 +33,34 @@ python -m tools.compare_cfb_lines "$CFB/betting/json" --summaries "$CFB/json/raw
 ```
 
 The offline regression fixture projects the betting fields of game 400869222 and compresses its unchanged raw summary. Both runs inject explicit inputs and disable participant fetching.
+
+**Staging the provenance check.** The 2026-12-24 rehearsal used sdv-py
+`3984a1be3f6f` on the import path of cfbfastR-cfb-raw `69ba13550106`
+and cfbfastR-cfb-data `124782b99736`. Their checked-in locks still point
+to `601239e35468` and `caa538d429fb` respectively. The processor read the archived
+`betting.odds_full` from the latter's `final_401628455.json` in place of
+its network call. The raw producer's `capture_betting`, the data producer's
+Python and R reshapers and the Python loader agreed on the ESPN BET close,
+home −48.5 and total 55.5. The test JSON retains each provider, endpoint
+reference and quote fields used in selection. The 911 rows in
+`tests/cfb/betting_2023.parquet` are the unmodified public
+`espn_cfb_betting` release. Both concatenation orders leave the legacy
+rows unlabelled.
+
+The processor request and the later `odds_full` request are separate. The
+historical exercise proves the selection on those bytes only. None of
+the 5,040 core outputs in the 23,024 raw files supplied a capture timestamp.
+The updated archive still yields the same 590 changed game IDs. Do not
+use commit time, a kickoff date, or the later request as a substitute for
+a timestamp on the exact response used to select the line.
+
+For a production candidate run
+`python -m tools.validation.cfb_betting_release 2024 2025 2026 --directory STAGED --captures DATED`.
+Each staged core game needs a trusted `DATED/GAME_ID.json` containing
+`response` (the complete ESPN core response used for that selection),
+`observed_at` (when the response was received), and `kickoff` (from the
+schedule). Both times must include UTC offsets. The check compares the
+game and book references, spread, total, favorite, availability and
+quote period, then requires observation strictly before kickoff. The
+capture collector and schedule remain trust inputs. Without
+`--captures` the command only verifies release columns and labels.

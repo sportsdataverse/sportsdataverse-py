@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+import pandas as pd
 import polars as pl
 import pytest
 import yaml
@@ -146,3 +148,76 @@ def test_a_failed_register_file_raises(monkeypatch):
     monkeypatch.setattr("sportsdataverse._codegen_runtime.download", lambda *a, **k: _Resp(b"", 503))
     with pytest.raises(AssetFetchError):
         mlb.load_mlb_chadwick_names()
+
+
+# --- mlb_playerid_lookup / mlb_playerid_reverse_lookup, on real register rows ---
+
+LOOKUPS = json.loads((FIX / "lookup-expected.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def register() -> pl.DataFrame:
+    """86 real register rows: everyone called Trout, Acuña, Griffey, Ohtani, Yastrzemski or Judge."""
+    text = pl.read_csv(FIX / "lookup-sample.csv", infer_schema_length=0)
+    return text.with_columns(
+        pl.col("^(key_mlbam|key_fangraphs|birth_year|mlb_played_first|mlb_played_last)$").cast(pl.Int64)
+    )
+
+
+@pytest.mark.parametrize("case", LOOKUPS["search"], ids=lambda c: "-".join([*c["args"], *c["kwargs"]]))
+def test_lookup_finds_the_expected_players(register, case):
+    found = mlb.mlb_playerid_lookup(*case["args"], register=register, **case["kwargs"])
+    # Similar names tie, so the set of players is what counts, not their order.
+    assert sorted(found["key_mlbam"]) == sorted(set(case["key_mlbam"]))
+
+
+@pytest.mark.parametrize("case", LOOKUPS["reverse_lookup"], ids=lambda c: c["key_type"])
+def test_reverse_lookup_finds_the_expected_players(register, case):
+    found = mlb.mlb_playerid_reverse_lookup(case["player_ids"], case["key_type"], register=register)
+    assert found["key_mlbam"].to_list() == case["key_mlbam"]
+
+
+def test_lookup_several_players_keeps_their_order(register):
+    found = mlb.mlb_playerid_lookup(
+        players=[("Trout", "Mike"), ("Judge", "Aaron"), ("Trout", "Dizzy")], register=register
+    )
+    assert found["key_mlbam"].to_list() == [545361, 592450, 123479]
+
+
+def test_lookup_outside_the_major_leagues(register):
+    assert mlb.mlb_playerid_lookup("Trout", register=register).height == 3
+    everyone = mlb.mlb_playerid_lookup("Trout", mlb_only=False, register=register)
+    assert everyone.height == register.filter(pl.col("name_last") == "Trout").height > 3
+
+
+def test_reverse_lookup_any_takes_every_kind_of_id(register):
+    for player_id in (545361, "545361", "troum001", "troutmi01", 10155):
+        found = mlb.mlb_playerid_reverse_lookup(player_id, "any", register=register)
+        assert found["name_first"].to_list() == ["Mike"], player_id
+
+
+def test_reverse_lookup_takes_a_pandas_column_with_a_gap(register):
+    ids = pd.Series([545361, None, 592450])
+    assert ids.dtype == "float64"
+    found = mlb.mlb_playerid_reverse_lookup(ids, register=register)
+    assert sorted(found["name_last"]) == ["Judge", "Trout"]
+    # One cell of a pandas column is a numpy scalar, not an int.
+    one = pd.Series([545361])[0]
+    assert mlb.mlb_playerid_reverse_lookup(one, register=register)["name_last"].to_list() == ["Trout"]
+
+
+def test_lookups_download_the_register_when_none_is_given(served):
+    assert mlb.mlb_playerid_lookup("Trout", "Mike")["key_retro"].to_list() == ["troum001"]
+    assert mlb.mlb_playerid_reverse_lookup([400085])["name_last"].to_list() == ["Suzuki"]
+    assert len(served) == 32
+
+
+def test_lookup_arguments(register):
+    with pytest.raises(ValueError, match="either last"):
+        mlb.mlb_playerid_lookup(register=register)
+    with pytest.raises(ValueError, match="either last"):
+        mlb.mlb_playerid_lookup("Trout", players=[("Trout", "Mike")], register=register)
+    with pytest.raises(ValueError, match="key_type"):
+        mlb.mlb_playerid_reverse_lookup([1], "espn", register=register)
+    pandas = mlb.mlb_playerid_lookup("Nobody", register=register, return_as_pandas=True)
+    assert len(pandas) == 0 and list(pandas.columns)[:2] == ["name_first", "name_last"]

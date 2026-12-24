@@ -4033,7 +4033,7 @@ endpoints:
     type: str
   - default: null
     name: oppteamid
-    query_key: OppTeamID
+    query_key: OpponentTeamID
     type: str
   - default: ''
     name: outcome_nullable
@@ -5863,7 +5863,7 @@ endpoints:
     type: str
   - default: '0'
     name: opp_team_id_nullable
-    query_key: OppTeamID
+    query_key: OpponentTeamID
     type: str
   - default: ''
     name: outcome_nullable

@@ -239,3 +239,123 @@ mlb_ids = (
     .select("key_mlbam", "key_bbref", "key_fangraphs", "key_retro", "name_first", "name_last")
 )
 ```
+
+### mlb_playerid_lookup {#mlb_playerid_lookup}
+
+`mlb_playerid_lookup(last: 'str | None' = None, first: 'str | None' = None, *, players: 'Sequence[tuple[str, str | None]] | None' = None, fuzzy: 'bool' = False, ignore_accents: 'bool' = False, mlb_only: 'bool' = True, register: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Find players' ids (MLBAM, Retrosheet, Baseball-Reference, FanGraphs) from their names.
+
+Names are matched whole and without regard to case, against the Chadwick Baseball Bureau
+register. baseballr's `playerid_lookup()` matches part of a name (`"Trout"` also finds
+`"Troutman"`); this one does not.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `last` | `str` | `None` | Last name. Leave it out when `players` is given. |
+| `first` | `str` | `None` | First name as commonly used (`"Mike"`, not `"Michael"`). Without it, every player with the last name is returned. |
+| `players` | `Sequence[tuple[str, str \| None]]` | `None` | Several `(last, first)` pairs to look up in one call, in place of `last` and `first`. Rows come back in the order of the pairs. |
+| `fuzzy` | `bool` | `False` | When a name matches nobody, return the 5 most similar names instead. |
+| `ignore_accents` | `bool` | `False` | Treat accented letters as plain ones, so `"Acuna"` finds `"Acuña"`. |
+| `mlb_only` | `bool` | `True` | Search only people with a major league record (default). False searches the whole register: minor leaguers, foreign leagues, umpires and college players too. |
+| `register` | `pl.DataFrame` | `None` | A register from `load_mlb_chadwick_register` to search. Without it the register is downloaded on every call, so pass one when making many lookups. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
+
+**Returns**
+
+One row per matching player; no rows when nobody matches.
+
+| col_name | type | description |
+|---|---|---|
+| `name_first` | String | First name (as commonly used) |
+| `name_last` | String | Last name, suffix not included |
+| `name_given` | String | Given (full first and middle) name |
+| `name_suffix` | String | Name suffix (Jr., III, ...) |
+| `name_nick` | String | Nickname, where the register has one |
+| `birth_year` | Int64 | Year the person was born |
+| `mlb_played_first` | Int64 | First season played in the major leagues |
+| `mlb_played_last` | Int64 | Last season played in the major leagues |
+| `key_mlbam` | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
+| `key_retro` | String | Retrosheet person id, such as troum001 |
+| `key_bbref` | String | Baseball-Reference major-league player id |
+| `key_fangraphs` | Int64 | FanGraphs major-league player id, the number in the address of a player's FanGraphs page |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | Neither or both of `last` and `players` were given. |
+| `NoDataError` | The register moved or renamed its files. |
+| `AssetFetchError` | The register could not be read. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import mlb_playerid_lookup
+mlb_playerid_lookup("Trout", "Mike")
+
+# Several players from one download
+
+from sportsdataverse.mlb import load_mlb_chadwick_register
+people = load_mlb_chadwick_register()
+mlb_playerid_lookup(players=[("Trout", "Mike"), ("Judge", "Aaron")], register=people)
+
+# A misspelled name
+
+mlb_playerid_lookup("Yastremski", "Carl", fuzzy=True)
+```
+
+### mlb_playerid_reverse_lookup {#mlb_playerid_reverse_lookup}
+
+`mlb_playerid_reverse_lookup(player_ids: 'Iterable[int | str] | int | str', key_type: 'str' = 'mlbam', *, register: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Find players' names and other ids from one provider's ids.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_ids` | `Iterable[int \| str] \| int \| str` |  | One id or several. |
+| `key_type` | `str` | `'mlbam'` | Whose ids they are: `"mlbam"` (MLB Stats API and Statcast, the default), `"retro"`, `"bbref"`, `"fangraphs"`, or `"any"` to look in all four. An MLBAM and a FanGraphs id can be the same number, so `"any"` can return two people for one id. |
+| `register` | `pl.DataFrame` | `None` | A register from `load_mlb_chadwick_register` to search. Without it the register is downloaded on every call, so pass one when making many lookups. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
+
+**Returns**
+
+One row per person found, in register order; an unknown id adds no row.
+
+| col_name | type | description |
+|---|---|---|
+| `name_first` | String | First name (as commonly used) |
+| `name_last` | String | Last name, suffix not included |
+| `name_given` | String | Given (full first and middle) name |
+| `name_suffix` | String | Name suffix (Jr., III, ...) |
+| `name_nick` | String | Nickname, where the register has one |
+| `birth_year` | Int64 | Year the person was born |
+| `mlb_played_first` | Int64 | First season played in the major leagues |
+| `mlb_played_last` | Int64 | Last season played in the major leagues |
+| `key_mlbam` | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
+| `key_retro` | String | Retrosheet person id, such as troum001 |
+| `key_bbref` | String | Baseball-Reference major-league player id |
+| `key_fangraphs` | Int64 | FanGraphs major-league player id, the number in the address of a player's FanGraphs page |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `key_type` is not one of the names above. |
+| `NoDataError` | The register moved or renamed its files. |
+| `AssetFetchError` | The register could not be read. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import mlb_playerid_reverse_lookup
+mlb_playerid_reverse_lookup([545361, 592450])
+
+# From Retrosheet ids
+
+mlb_playerid_reverse_lookup(["troum001", "judga001"], key_type="retro")
+```

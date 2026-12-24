@@ -1,0 +1,42 @@
+schema: nhl_deserve_to_win
+kind: dataframe
+columns:
+- name: game_id
+  type: integer
+  description: ''
+- name: home_abbr
+  type: character
+  description: ''
+- name: away_abbr
+  type: character
+  description: ''
+- name: home_xg
+  type: double
+  description: ''
+- name: away_xg
+  type: double
+  description: ''
+- name: home_flurry_adjusted_xg
+  type: double
+  description: ''
+- name: away_flurry_adjusted_xg
+  type: double
+  description: ''
+- name: home_goals
+  type: integer
+  description: ''
+- name: away_goals
+  type: integer
+  description: ''
+- name: home_win_prob
+  type: double
+  description: ''
+- name: tie_prob
+  type: double
+  description: ''
+- name: away_win_prob
+  type: double
+  description: ''
+- name: home_deserve_to_win
+  type: double
+  description: ''

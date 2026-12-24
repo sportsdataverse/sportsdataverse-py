@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1241,
+      "value": 1249,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1196,
+      "value": 1203,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -647,6 +647,8 @@
       "sportsdataverse/cfb/_scores.py",
       "sportsdataverse/cfb/_season_type.py",
       "sportsdataverse/cfb/_team_codes.py",
+      "sportsdataverse/cfb/_wp_derivation.py",
+      "sportsdataverse/cfb/_yardage.py",
       "sportsdataverse/cfb/cbs_pbp/__init__.py",
       "sportsdataverse/cfb/cbs_pbp/game_id.py",
       "sportsdataverse/cfb/cbs_pbp/participants.py",
@@ -1263,6 +1265,7 @@
       "sportsdataverse/nhl/__init__.py",
       "sportsdataverse/nhl/nhl_api_web_extra.py",
       "sportsdataverse/nhl/nhl_api_web_parsers.py",
+      "sportsdataverse/nhl/nhl_arena.py",
       "sportsdataverse/nhl/nhl_edge_parsers.py",
       "sportsdataverse/nhl/nhl_edge_value.py",
       "sportsdataverse/nhl/nhl_expected_assists.py",
@@ -1275,6 +1278,7 @@
       "sportsdataverse/nhl/nhl_market.py",
       "sportsdataverse/nhl/nhl_microstat_constants.py",
       "sportsdataverse/nhl/nhl_microstat_pbp.py",
+      "sportsdataverse/nhl/nhl_on_ice.py",
       "sportsdataverse/nhl/nhl_pbp.py",
       "sportsdataverse/nhl/nhl_penalty_value.py",
       "sportsdataverse/nhl/nhl_player_impact_constants.py",
@@ -1285,8 +1289,11 @@
       "sportsdataverse/nhl/nhl_records_extra.py",
       "sportsdataverse/nhl/nhl_records_parsers.py",
       "sportsdataverse/nhl/nhl_schedule.py",
+      "sportsdataverse/nhl/nhl_shot_quality.py",
+      "sportsdataverse/nhl/nhl_shot_value.py",
       "sportsdataverse/nhl/nhl_special_teams.py",
       "sportsdataverse/nhl/nhl_stats_rest_parsers.py",
+      "sportsdataverse/nhl/nhl_team_goalie_games.py",
       "sportsdataverse/nhl/nhl_team_ratings.py",
       "sportsdataverse/nhl/nhl_teams.py",
       "sportsdataverse/nhl/nhl_unit_ratings.py",
@@ -1611,6 +1618,7 @@
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/yahoo_snapshots.py",
       "tools/benchmark_import.py",
+      "tools/build_lahman.py",
       "tools/build_retrosheet.py",
       "tools/build_soccer_world_cup.py",
       "tools/codegen/autodoc.py",
@@ -1646,7 +1654,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,241 explicit mypy targets, including 1,196 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,249 explicit mypy targets, including 1,203 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

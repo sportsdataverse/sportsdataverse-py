@@ -20,17 +20,30 @@ Those files are what the `pwhl_pbp`, `pwhl_shifts`, `pwhl_schedules`, `pwhl_game
 Sliced on 2026-10-12 with `polars.read_parquet(...).filter(pl.col("game_id").is_in([105, 106, 107, 108, 109]))`;
 every column and value is as published.
 
+`play_by_play_2025_slice.parquet` was read again on 2026-12-24 with `load_pwhl_pbp([2025])` and the same filter,
+after the 2026-12-23 republish filled the second player. Against the 2026-10-12 slice it has 545 more
+`player_two_id` values (the visiting faceoff taker, the shot blocker and the player hit), 10 shootout attempts with their shooter
+and goalie, three `goalie_out_*` columns, and five id columns as integers. No other value differs.
+
 | File | Source file | Rows | Notes |
 |---|---|---|---|
-| `play_by_play_2025_slice.parquet` | `pwhl/pbp/parquet/play_by_play_2025.parquet` | 932 | all 104 columns |
+| `play_by_play_2025_slice.parquet` | `pwhl/pbp/parquet/play_by_play_2025.parquet` | 932 | all 107 columns; refreshed 2026-12-24 (below) |
 | `shifts_2025_slice.parquet` | `pwhl/shifts/parquet/shifts_2025.parquet` | 3792 | all 14 columns |
 | `pwhl_schedule_2025_slice.parquet` | `pwhl/schedules/parquet/pwhl_schedule_2025.parquet` | 5 | `game_json_url` dropped (an R `glue` extension column) |
 | `game_info_2025_slice.parquet` | `pwhl/game_info/parquet/game_info_2025.parquet` | 5 | all 24 columns |
 | `skater_box_2025_slice.parquet` | `pwhl/skater_box/parquet/skater_box_2025.parquet` | 189 | all 22 columns |
+| `goalie_box_2025_slice.parquet` | `load_pwhl_goalie_boxscores([2025])` | 24 | games 105-109 and 161, player names dropped; read 2026-12-24 |
+| `team_box_2025_slice.parquet` | `load_pwhl_team_boxscores([2025])` | 12 | games 105-109 and 161; read 2026-12-24 |
+| `penalty_shot_pbp.parquet` | `load_pwhl_pbp([2025])` | 186 | game 161, which has a penalty shot (event `penaltyshot`, 16:56 of the first) and overtime; all 107 columns, read 2026-12-24 |
+| `penalty_shot_shifts.parquet` | `load_pwhl_shifts([2025])` | 900 | game 161; all 14 columns, read 2026-12-24 |
+| `goalie_changes.parquet` | `load_pwhl_pbp([2025])` | 21 | the `goalie_change` rows of games 137, 158 and 160, where a goalie was replaced; the 29 columns they fill, read 2026-12-24 |
+| `arena_shots.parquet` | `load_pwhl_pbp([2025, 2026])` | 13,109 | every `shot` row of both seasons (235 games); the 32 columns the arena correction needs, read 2026-12-24 |
+| `late_pull_pbp.parquet` | `load_pwhl_pbp([2026])` | 159 | game 329, with a shot at an empty net while a penalty is served; all 107 columns, read 2026-12-24 |
+| `late_pull_shifts.parquet` | `load_pwhl_shifts([2026])` | 787 | game 329; all 14 columns, read 2026-12-24 |
 
 Facts the tests rely on, measured on these slices: shift `start_s` / `end_s` are seconds left on
 the period clock; the adapted pbp and shift chart both end at 3600 / 3900 / 3900 / 3600 / 3600 game seconds;
-faceoff rows name only the home taker (`player_id`, with `home_win`); every goal row follows the
+faceoff rows name the home taker in `player_id` and the visiting one in `player_two_id`, with `home_win`; every goal row follows the
 scoring `shot` row (`goal == True`). 296 on-net shots (25 goals), enough for `pwhl_shot_xg` to fit
 its coordinate logistic (under 200 it falls back to a constant rate): sum(xg) = 24.998,
 xG / goals = 0.9999. 122 of the 296 shots are typed `Default` by the feed (28.6% over all of 2025)

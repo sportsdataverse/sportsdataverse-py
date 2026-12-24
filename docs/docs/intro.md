@@ -73,8 +73,8 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Football (Spring & Canadian) | [UFL](ufl/) | `sportsdataverse.football.ufl` | ESPN (116): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 1, Hand-written wrappers 1 |
 | Football (Spring & Canadian) | [XFL](xfl/) | `sportsdataverse.football.xfl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Football (Spring & Canadian) | [CFL](cfl/) | `sportsdataverse.football.cfl` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |
-| Basketball | [NBA](nba/) | `sportsdataverse.nba` | ESPN (128), sportsdataverse-data releases (79), NBA Stats API (140), NBA.com Inside the Game (3), NBA Official Injury Report (3), Fox Sports API (26), Basketball-Reference (9), RealGM (18), Public model datasets (7) |
-| Basketball | [WNBA](wnba/) | `sportsdataverse.wnba` | ESPN (129), sportsdataverse-data releases (51), WNBA Stats API (115), WNBA Official Injury Report (3), Fox Sports API (26) |
+| Basketball | [NBA](nba/) | `sportsdataverse.nba` | ESPN (128), sportsdataverse-data releases (79), NBA Stats API (143), NBA.com Inside the Game (3), NBA Official Injury Report (3), Fox Sports API (26), Basketball-Reference (9), RealGM (18), Public model datasets (7) |
+| Basketball | [WNBA](wnba/) | `sportsdataverse.wnba` | ESPN (129), sportsdataverse-data releases (51), WNBA Stats API (116), WNBA Official Injury Report (3), Fox Sports API (26) |
 | Basketball | [NBA G League](nbagl/) | `sportsdataverse.nbagl` | ESPN (114), G League Stats API (94) |
 | Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (41), stats.ncaa.org (139), KenPom (32), Bart Torvik T-Rank (6), Fox Sports API (27) |
 | Basketball | [Women's college basketball](wbb/) | `sportsdataverse.wbb` | ESPN (134), sportsdataverse-data releases (40), stats.ncaa.org (114), Bart Torvik Women's T-Rank (1), Fox Sports API (27), Her Hoop Stats (5) |
@@ -115,7 +115,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (International leagues) | [CBA](cba/) | `sportsdataverse.basketball.cba` | CBA data API (China) (27) |
 | Basketball (International leagues) | [Basketligaen](dbl/) | `sportsdataverse.basketball.dbl` | Basketligaen (Denmark, Sportality) (27): Basketligaen site API (www.basketligaen.dk/api, Denmark; Sportality) 25, Hand-written wrappers 2 |
 | Hockey | [NHL](nhl/) | `sportsdataverse.nhl` | ESPN (121), sportsdataverse-data releases (43), NHL Web API (39), NHL EDGE (35), NHL Stats REST (21), NHL Records (50), Fox Sports API (25) |
-| Hockey | [PWHL](pwhl/) | `sportsdataverse.pwhl` | ESPN (4), sportsdataverse-data releases (27), HockeyTech / LeagueStat (26) |
+| Hockey | [PWHL](pwhl/) | `sportsdataverse.pwhl` | ESPN (4), sportsdataverse-data releases (27), HockeyTech / LeagueStat (34) |
 | Hockey (College hockey) | [Men's college hockey](mch/) | `sportsdataverse.hockey.mch` | ESPN (120): site API (v2) 24, web API (v3) 6, core API (v2) 89, FPI API (fitt v3) 1 |
 | Hockey (College hockey) | [Women's college hockey](wch/) | `sportsdataverse.hockey.wch` | ESPN (120): site API (v2) 24, web API (v3) 6, core API (v2) 89, FPI API (fitt v3) 1 |
 | Hockey (Minor & junior (HockeyTech)) | [AHL](ahl/) | `sportsdataverse.hockey.ahl` | HockeyTech / LeagueStat (11) |
@@ -150,7 +150,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Hockey (Europe) | [Ligue Magnus](magnus/) | `sportsdataverse.hockey.magnus` | Ligue Magnus (11) |
 | Hockey (Europe) | [KHL](khl/) | `sportsdataverse.hockey.khl` | KHL (site REST + webcaster API) (25): KHL site REST (www.khl.ru/rest) 14, KHL webcaster mobile API (khl.api.webcaster.pro) 9, Hand-written wrappers 2 |
 | Hockey (Europe) | [VHL](vhl/) | `sportsdataverse.hockey.vhl` | VHL (14): (vhlru.ru server-rendered pages, parsed) 13, Hand-written wrappers 1 |
-| Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (127), sportsdataverse-data releases (43), MLB Stats API (80), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (4), Retrosheet (23), Fox Sports API (23) |
+| Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (127), sportsdataverse-data releases (71), MLB Stats API (80), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (6), Retrosheet (23), Fox Sports API (23) |
 | Baseball (College baseball & softball) | [College baseball](college_baseball/) | `sportsdataverse.baseball.college_baseball` | ESPN (125), stats.ncaa.org (3) |
 | Baseball (College baseball & softball) | [College softball](college_softball/) | `sportsdataverse.baseball.college_softball` | ESPN (122): site API (v2) 24, web API (v3) 6, core API (v2) 88, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 3 |
 | Soccer | [Soccer (all)](soccer/) | `sportsdataverse.soccer` | ESPN (114), sportsdataverse-data releases (8), American Soccer Analysis (16), FotMob (14), UEFA (7), FIFA (9), Football-Data.co.uk (3), OpenLigaDB (11), kloppy open event data (8), reep football id register (1), Transfermarkt dataset (CC0) (7) |
