@@ -152,6 +152,7 @@ from sportsdataverse.nba import fox_nba_team_roster as _raw_fox_nba_team_roster
 from sportsdataverse.nba import fox_nba_team_stats as _raw_fox_nba_team_stats
 from sportsdataverse.nba import fox_nba_teams as _raw_fox_nba_teams
 from sportsdataverse.nba import nba_stats_leaguedashptstats as _raw_nba_stats_leaguedashptstats
+from sportsdataverse.nba import yahoo_nba_pbp as _raw_yahoo_nba_pbp
 from sportsdataverse.nba import AdjRapmModel as AdjRapmModel  # noqa: F401
 from sportsdataverse.nba import AgingCurve as AgingCurve  # noqa: F401
 from sportsdataverse.nba import BoxPriorModel as BoxPriorModel  # noqa: F401
@@ -1121,6 +1122,7 @@ __all__ = [
     "win_prob_from_margin",
     "wp_variants",
     "xpoints_baseline",
+    "yahoo_nba_pbp",
     "year_to_season",
     "zone_value_map",
 ]
@@ -2930,3 +2932,17 @@ def nba_stats_leaguedashptstats(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_nba_stats_leaguedashptstats(*args, **kwargs)
+
+
+def yahoo_nba_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nba.yahoo_nba_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nba.yahoo_nba_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nba.yahoo_nba_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_yahoo_nba_pbp(*args, **kwargs)

@@ -114,7 +114,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 - [`nhl_team_ratings_history`](reference/additional/models-and-calculators-3#nhl_team_ratings_history)
 - [`nhl_unit_ratings`](reference/additional/models-and-calculators-3#nhl_unit_ratings)
 - [`nhl_xg`](reference/additional/models-and-calculators-3#nhl_xg)
-- [`prepare_xg_features`](reference/additional/models-and-calculators-3#prepare_xg_features)
+- [`prepare_xg_features`](reference/additional/models-and-calculators-4#prepare_xg_features)
 - [`spearman_corr`](reference/additional/models-and-calculators-4#spearman_corr)
 - [`team_fullname_to_abbr`](reference/additional/models-and-calculators-4#team_fullname_to_abbr)
 - [`team_game_xg_rates`](reference/additional/models-and-calculators-4#team_game_xg_rates)

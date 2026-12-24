@@ -9293,7 +9293,7 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |:--------------------------------|:-------|
         |year                             |Int32   |
         |week                             |Int32   |
-        |id_play                          |Float64 |
+        |id_play                          |Int64   |
         |game_id                          |Int32   |
         |game_play_number                 |Float64 |
         |half_play_number                 |Float64 |
@@ -9662,6 +9662,8 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
 
             load_cfb_pbp_r(seasons=2024)
     """
+    from sportsdataverse.cfb._play_ids import _id_play_int64  # deferred: the hook may call this module
+
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2014:
@@ -9672,6 +9674,7 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         if df is None:
             missing.append(season)
             continue
+        df = _id_play_int64(df, season)
         frames.append(df)
     if missing:
         cli_warn("load_cfb_pbp_r: no data for season(s) {missing} (skipped)".format(missing=missing))
@@ -9679,6 +9682,9 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp_r")
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["id_play"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

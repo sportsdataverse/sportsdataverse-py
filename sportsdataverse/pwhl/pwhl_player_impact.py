@@ -44,6 +44,7 @@ from sportsdataverse.pwhl._impact_contract import (
     adapt_pwhl_pbp,
     is_hockeytech_pbp,
     pwhl_goalie_changes,
+    with_stated_strength,
 )
 
 if TYPE_CHECKING:
@@ -234,8 +235,8 @@ def pwhl_unit_ratings(
             ``pbp`` (see :func:`sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is
             an in-sample fit: the goals in ``pbp`` shape the xG the ratings are fit to. For a
             backtest, pass a model fit on prior seasons only.
-        **kwargs: forwarded to :func:`nhl_unit_ratings` (e.g. ``unit_type``,
-            ``min_toi``, ``return_as_pandas``).
+        **kwargs: forwarded to :func:`nhl_unit_ratings` (e.g. ``unit_type``, ``min_toi``,
+            ``return_as_pandas``, or ``strength_states``: 5v5 unless given).
 
     Returns:
         Same schema as :func:`nhl_unit_ratings`: ``team:Utf8, unit_ids:Utf8,
@@ -667,9 +668,7 @@ def _on_ice_inputs(
     if not is_hockeytech_pbp(pbp):
         raise ValueError(f"{fn_name} reads load_pwhl_pbp frames; use the nhl_ function for NHL-shaped plays")
     plays, chart = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=xg_model)
-    chart = pl.concat([chart, pwhl_goalie_changes(pbp)], how="diagonal").sort(
-        "game_id", "game_seconds", maintain_order=True
-    )
+    chart = with_stated_strength(pl.concat([chart, pwhl_goalie_changes(pbp)], how="diagonal"), pbp)
     shots = nhl_shot_value(plays, xg_scored=True, league="pwhl")
     assert isinstance(shots, pl.DataFrame)
     return plays, chart, shots

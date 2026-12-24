@@ -111,8 +111,8 @@ def nhl_unit_ratings(
     Returns:
         polars.DataFrame: ``team:Utf8, unit_ids:Utf8 (sorted "id-id-id"),
         unit_players:Utf8, toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64,
-        on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64``. Empty input
-        returns a zero-row frame with this schema.
+        on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64``, at 5v5 unless
+        ``strength_states`` says otherwise. Empty input returns a zero-row frame with this schema.
 
     Example:
         Quick start::

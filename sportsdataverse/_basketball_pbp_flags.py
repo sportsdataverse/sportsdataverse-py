@@ -135,7 +135,7 @@ _FOUL_CLASS = (
     (r"take foul|personal ?take", "take"),
     (r"shooting ?block", "shooting_block"),
     (r"personal ?block", "blocking"),
-    (r"technical|tech ?foul|flopping|hanging|\bbench\b", "technical"),
+    (r"technical|tech ?foul|flopping|hanging", "technical"),
     (r"\bshooting\b", "shooting"),
     (r"\bcharge\b", "charge"),
     (r"\boffensive\b", "offensive"),
@@ -145,6 +145,8 @@ _FOUL_CLASS = (
     (r"double personal", "double_personal"),
     (r"inbound", "inbound"),
     (r"personal", "personal"),
+    # last: one 2002 WNBA game calls every player "- Bench" ("- Bench Shooting Foul")
+    (r"\bbench\b", "technical"),
 )
 _TURNOVER_TYPE = (
     (r"offensive goaltending", "offensive_goaltending"),
@@ -175,6 +177,7 @@ _TURNOVER_TYPE = (
     (r"^24[ -]sec", "shot_clock"),
     (r"excess timeout", "excess_timeout"),
     (r"out of bounds", "out_of_bounds"),
+    (r"\bisolation\b", "isolation"),
 )
 #: First match wins, on the text and then on ``type_text``. A bare "Lane" or "Double Lane" is a type only.
 _VIOLATIONS = (
@@ -200,6 +203,9 @@ _BLOCK_TEXT = r"\bblocks\b|\bblocked by\b"
 _SHOT_NAME = r"^.*?\b(?:made|missed|makes|misses)\b"
 _ASSIST_CLAUSE = r"assisted by .*|\([^)]*assists?\)"
 _NEEDED = ("game_id", "type_text", "text")
+#: "DaH'Neisha Blige", a South Carolina State player whose id ESPN also puts on other teams' own rebounds, turnovers
+#: and timeouts (5 college games of 2026-27). A real player's id is never on a timeout, so the timeouts tell them apart.
+_TEAM_STAND_IN = 5324810
 #: the roles masks that rule out a timeout
 _PLAYS = ("ft", "fga", "tov", "foul", "rebound", "sub", "steal_row", "block_row")
 #: read when present; a missing one is an all-null column (an older or participant-less payload)
@@ -342,7 +348,10 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     reb_side = _text_first(r"\b(offensive|defensive|dead ?-?ball)(?: team)? ?reb", tx, tt)
     # a missing athlete marks a team rebound or turnover; a shot or free throw needs the text to say so
     # ... but only in a game that names athletes at all (a participant-less payload names none)
-    no_athlete = pl.col("athlete_id_1").is_null() & pl.col("athlete_id_1").is_not_null().any().over("game_id")
+    player = pl.col("athlete_id_1").is_not_null()
+    stand_in = (pl.col("athlete_id_1") == _TEAM_STAND_IN).fill_null(False)
+    stand_in &= (stand_in & _is_timeout(tt, tx)).any().over("game_id")
+    no_athlete = (~player & player.any().over("game_id")) | stand_in
     team = ((reb | tov) & no_athlete) | ((reb | tov | pl.col("is_field_goal") | ftr) & says_team)
     return [
         # the type first: where the two disagree (NBA and WNBA 2013-17) the text's numbers are the wrong ones

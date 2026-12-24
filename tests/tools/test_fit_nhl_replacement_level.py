@@ -64,7 +64,8 @@ def _fake_season(monkeypatch, stints, rapm):
     monkeypatch.setattr(fit, "load_nhl_pbp_full", lambda seasons: pl.DataFrame({"home_abbr": ["BUF"]}))
     monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: pbp)
     monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: stints)
-    monkeypatch.setattr(fit, "nhl_skater_rapm", lambda *a, **k: rapm)
+    monkeypatch.setattr(fit, "selected_penalty", lambda stints: 40000.0)
+    monkeypatch.setattr(fit, "nhl_skater_rapm", lambda *a, lam, **k: rapm if lam == 40000.0 else None)
 
 
 _STINTS = pl.DataFrame({"strength_state": ["5v5"], "duration": [3600], "xgf_home": [1.0], "xgf_away": [1.0]})
@@ -104,3 +105,15 @@ def test_an_empty_replacement_pool_fails_the_fit(monkeypatch, capsys):
     _fake_season(monkeypatch, _STINTS, _RAPM)  # one skater, 18 regulars for the one team: no pool
     assert fit.main(["--seasons", "2025"]) == 1
     assert "2025: no replacement pool" in capsys.readouterr().err
+
+
+def test_the_penalty_it_logs_is_the_one_the_rapm_selects():
+    fixtures = _ROOT / "tests" / "fixtures" / "nhl_player_impact"
+    pbp, shifts = (pl.read_parquet(fixtures / f"{name}_sample.parquet") for name in ("pbp", "shifts"))
+    models = str(fixtures / "xg_models")
+    scored = fit.score_shots(pbp, xg_scored=False, xg_model="v1", players=None, model_dir=models, league="nhl")
+    stints = fit.build_stints(shifts, scored)
+    chosen = fit.nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints)
+    given = fit.nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints, lam=fit.selected_penalty(stints))
+    assert chosen.sort("player_id").equals(given.sort("player_id"))
+    assert not given.equals(fit.nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints, lam=1.0))

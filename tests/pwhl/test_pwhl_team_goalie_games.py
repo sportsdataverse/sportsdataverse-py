@@ -156,12 +156,15 @@ def test_faceoffs_are_taken_by_players_and_goalies_on_the_ice(inputs) -> None:
     assert winners.select(on).to_series().mean() > 0.8
 
 
-def test_a_penalty_while_a_net_is_empty_is_still_being_served(positions) -> None:
-    """Game 329 (New York at Boston): the clock reads who is in goal off the chart, as the plays don't say."""
+def test_a_short_handed_goal_ends_the_minor(positions) -> None:
+    """Game 329 (New York at Boston): a minor at 3269, and at 3296 the short side scores into an empty net.
+
+    The PWHL lets the player out of the box for that, so the shot at 3362 is one at even strength.
+    """
     pbp, shifts = _read("late_pull_pbp"), _read("late_pull_shifts")
     context = pwhl_shot_shift_context(pbp, shifts, positions)
-    shot = context.filter(pl.col("event_id") == 840).select("for_penalty_length", "for_penalty_time_left")
-    assert shot.rows() == [(120, 27)]
+    shots = context.filter(pl.col("event_id").is_in([827, 840]))
+    assert shots.select("for_penalty_length", "for_penalty_time_left").rows() == [(120, 93), (0, 0)]
 
 
 def test_shot_context_reads_the_group_on_the_ice(inputs, positions) -> None:

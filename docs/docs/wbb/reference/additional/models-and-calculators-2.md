@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment"
 sidebar_label: "Models and calculators: build_productivity–wbb_adjustment"
-sidebar_position: 11
+sidebar_position: 12
 description: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment

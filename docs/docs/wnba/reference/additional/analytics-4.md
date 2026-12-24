@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: wnba_playoff–wnba_team"
 sidebar_label: "Analytics: wnba_playoff–wnba_team"
-sidebar_position: 12
+sidebar_position: 13
 description: "WNBA — additional Python functions — Analytics: wnba_playoff–wnba_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: wnba_playoff–wnba_team

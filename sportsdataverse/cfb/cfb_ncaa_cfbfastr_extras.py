@@ -30,9 +30,11 @@ def _norm_team(name: "str | None") -> str:
 _SUFFIX_TOKENS = frozenset({"jr", "jr.", "sr", "sr.", "ii", "ii.", "iii", "iii.", "iv", "iv.", "v", "v."})
 
 #: "Last, Suffix,First" (2025: "Didio, Jr.,Mark") and the 2019 pages' "LAST, Suffix"
-#: with no first name at all ("GILLIAM, Jr."). A roman-numeral suffix carries no
-#: period, which is what keeps a "Smith,V." first initial out of this branch.
-_LAST_SUFFIX_FIRST_RE = re.compile(r"^(?P<last>[^,]+),\s*(?P<suffix>Jr\.?|Sr\.?|II|III|IV|V)(?:,\s*(?P<first>.+))?$")
+#: with no first name at all ("GILLIAM, Jr."). "V" is a suffix only when a first name
+#: follows it: alone after the comma it is an initial ("LEE,V" is V. Lee).
+_LAST_SUFFIX_FIRST_RE = re.compile(
+    r"^(?P<last>[^,]+),\s*(?P<suffix>J[Rr]\.?|S[Rr]\.?|II|III|IV|V(?=,))(?:,\s*(?P<first>.+))?$"
+)
 
 
 def _title_token(token: str) -> str:
@@ -45,10 +47,10 @@ def _title_token(token: str) -> str:
     and "O'BRIEN" -> "O'Brien"; an all-caps "MCDONALD" cannot be told from a real
     "Mcdonald", so it is not guessed at.
     """
-    letters = re.sub(r"[^A-Za-z]", "", token)
+    letters = re.sub(r"[\W\d_]", "", token)
     if len(letters) < 3 or not letters.isupper() or token.lower() in _SUFFIX_TOKENS or letters.upper() == "TEAM":
         return token
-    return re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), token)
+    return re.sub(r"[^\W\d_]+", lambda m: m.group(0).capitalize(), token)
 
 
 def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "str | None":
@@ -68,11 +70,17 @@ def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "
     if teams and any(_norm_team(name) == _norm_team(t) for t in teams):
         return "TEAM"
     m = _LAST_SUFFIX_FIRST_RE.match(name)
+    # "Pace, JR" is a man called JR; only a shouted surname's "KILLINS, JR." or "McNAIR, JR." is a suffix
+    if m and not m.group("first") and m.group("suffix")[:2] in ("JR", "SR") and not m.group("last")[-2:].isupper():
+        m = None
     if m:
         parts = [m.group("first"), m.group("last"), m.group("suffix")]
     elif "," in name:
         last, first = name.split(",", 1)
-        parts = [first, last]
+        # "King, Don III": the suffix still goes last
+        words = first.split()
+        tail = [words.pop()] if len(words) > 1 and words[-1].lower() in _SUFFIX_TOKENS - {"v."} else []
+        parts = [" ".join(words), last, *tail]
     else:
         parts = [name]
     return " ".join(_title_token(tok) for part in parts if part for tok in part.split())

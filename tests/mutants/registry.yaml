@@ -6018,12 +6018,12 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/pwhl/_impact_contract.py
-  snippet: '[pl.col(c).forward_fill().over("game_id").alias(c) for c in state]'
-  mutant: '[pl.col(c).alias(c) for c in state]'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  snippet: "        .sort(\"game_seconds\")\n        .join_asof(strength.sort(\"game_seconds\"), on=\"game_seconds\", by=\"game_id\", check_sortedness=False)\n    )\n    out = ("
+  mutant: "    )\n    out = ("
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: >-
-    CHANGE rows (and invalid-strength events) without the carried strength leave about half the
+    CHANGE rows without the replayed strength leave about half the
     stint-seconds with a null strength_state, which the 5v5 RAPM inside WAR and the PP/PK split drop.
 
 - id: pwhl-impact-goalies-off-shift-chart
@@ -6042,7 +6042,7 @@
   file: sportsdataverse/pwhl/_impact_contract.py
   snippet: '            _on=base + period_len - pl.col("start_s"),'
   mutant: '            _on=base + pl.col("start_s"),'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: shift start_s is seconds LEFT on the period clock; read as elapsed the stints no longer tile the games.
 
@@ -6125,7 +6125,7 @@
   file: sportsdataverse/pwhl/_impact_contract.py
   snippet: 'pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left")'
   mutant: 'pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"].reverse()), on="_row", how="left")'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: pwhl_shot_xg rows attached to the wrong shots keep the level band but lose the goal/save ranking.
 
@@ -6155,7 +6155,7 @@
   file: sportsdataverse/nhl/nhl_special_teams.py
   snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: R846-3 -- the special-teams engine must keep a given xG.
 
@@ -6209,6 +6209,33 @@
   expected: kill
   note: R846-2 -- 0.1.5 callers passing league= get a DeprecationWarning, not a TypeError or silence.
 
+- id: pwhl-strength-a-short-handed-goal-ends-the-minor
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: '            elif self.jailbreak and len(scoring.serving) > len(scored_on.serving):'
+  mutant: '            elif False and len(scoring.serving) > len(scored_on.serving):'
+  test: tests/pwhl/test_pwhl_strength.py::test_a_short_handed_goal_ends_the_minor_in_the_pwhl_alone
+  expected: kill
+  note: the PWHL lets the player out of the box when the short side scores.
+- id: pwhl-strength-ice-time-by-the-replayed-count
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_on_ice.py
+  snippet: "        if not rows:\n            return self.count"
+  mutant: "        if True:\n            return self.count"
+  test: tests/pwhl/test_pwhl_strength.py::test_ice_time_and_shots_share_one_strength
+  expected: kill
+  note: the PWHL chart lacks skaters, so its own counts put about a fifth of the 5v5 time elsewhere.
+- id: pwhl-strength-the-shot-model-reads-the-replay
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/pwhl/pwhl_xg_proxy.py
+  snippet: '    if set(STRENGTH_SOURCE).issubset(pbp.columns):'
+  mutant: '    if False:'
+  test: tests/pwhl/test_pwhl_strength.py::test_the_shot_model_counts_the_replayed_skaters
+  expected: kill
+  note: at the second of a goal the shift chart has the next line on, so a power-play goal trained as an even one.
 - id: nhl-unit-ratings-rapm-at-the-unit-strength
   group: pwhl-impact-routing
   finding: ACC-0322
@@ -15795,8 +15822,8 @@
   group: cfb-0245
   finding: ACC-2026-0245
   file: sportsdataverse/cfb/_yardage.py
-  snippet: '            .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))'
-  mutant: '            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))'
+  snippet: '                    .str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")'
+  mutant: '                    .str.extract(r"(?i)return(?:ed)?\s+for (.+)")'
   test: tests/cfb/test_cfb_turnover_scorer.py
   expected: kill
   note: >-

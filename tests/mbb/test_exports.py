@@ -41,6 +41,7 @@ def test_mbb_named_exports_and_generated_providers():
         "sportsdataverse.mbb.mbb_espn_ext",
         "sportsdataverse.mbb.mbb_fox_ext",
         "sportsdataverse.mbb.mbb_loaders",
+        "sportsdataverse.mbb.mbb_yahoo_ext",
     }
 
 

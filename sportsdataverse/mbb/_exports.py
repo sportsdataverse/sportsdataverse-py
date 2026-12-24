@@ -532,6 +532,7 @@ HANDWRITTEN = (
     "mbb_transfer_moves",
     "mbb_transfer_projection",
     "mbb_win_prob",
+    "mbb_yahoo_ext",
     "misspellings",
     "most_recent_mbb_season",
     "name_in_v0_box_format",

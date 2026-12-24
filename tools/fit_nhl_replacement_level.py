@@ -66,6 +66,13 @@ def replacement_pool(rapm: pl.DataFrame, n_regulars: int) -> tuple[float, float,
     return off, dfn, pool.height
 
 
+def selected_penalty(stints: pl.DataFrame) -> float:
+    """The ridge penalty ``nhl_skater_rapm`` picks for the 5v5 ``stints``, on its own so that the log records it."""
+    even = stints.filter(pl.col("strength_state") == "5v5")
+    x, y, w, _ = build_design(even)
+    return _cv_select_lambda(x, y, w, get_constants("nhl").rapm_lambda_grid, groups=_design_groups(even))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seasons", type=int, nargs="+", required=True, help="END years, e.g. 2025 = 2024-25")
@@ -92,9 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         if not league > 0:  # 5v5 time but no scored shot: a feature/schema break, not a zero-xG season
             print(f"{season}: no 5v5 xG over {secs / 3600:.0f} h (did the shot model score any shot?)", file=sys.stderr)
             return 1
-        # the penalty nhl_skater_rapm would select, chosen here so the log records it
-        x, y, w, _ = build_design(ev := stints.filter(pl.col("strength_state") == "5v5"))
-        lam = _cv_select_lambda(x, y, w, get_constants("nhl").rapm_lambda_grid, groups=_design_groups(ev))
+        lam = selected_penalty(stints)
         rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), lam=lam, strength_states=["5v5"], _stints=stints)
         n_teams = scored["home_abbr"].drop_nulls().n_unique()
         n_reg = REGULARS_PER_TEAM * n_teams

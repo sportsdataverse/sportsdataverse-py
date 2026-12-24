@@ -45,7 +45,7 @@ on ice, with defense signed so that positive means suppression. The replacement
 rates are team on-ice levels, so each skater's share of the unit's gap to the
 league average is a fifth of it. For the NHL both rates are fitted from the
 replacement pool's own RAPM (`tools/fit_nhl_replacement_level.py`), so the pool as
-a whole earns zero EV GAR; the PWHL rates are seeds.
+a whole earns zero EV GAR; the PWHL's come from `tools/fit_pwhl_impact_rates.py`.
 
 **Returns**
 
@@ -55,7 +55,7 @@ a whole earns zero EV GAR; the PWHL rates are seeds.
 
 ```python
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-off, dfn = get_constants("nhl").replacement_rapm()  # (-0.034, -0.098)
+off, dfn = get_constants("nhl").replacement_rapm()  # (-0.038, -0.018)
 ```
 
 ### LeagueConstants {#LeagueConstants}

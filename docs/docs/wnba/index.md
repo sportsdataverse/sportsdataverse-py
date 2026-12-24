@@ -13,8 +13,9 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 51 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 116 | none (curl_cffi chrome TLS impersonation) |
 | [WNBA Official Injury Report](#wnba-official-injury-report) | `www.wnba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
+| [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 141 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 142 | — |
 
 ## ESPN {#espn}
 
@@ -46,6 +47,12 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | Reference | Functions |
 |---|---:|
 | [Hand-written wrappers](reference/additional/wnba-official-injury-report) | 3 |
+
+## Yahoo Sports Shangrila {#yahoo-sports-shangrila}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/yahoo-sports-shangrila) | 1 |
 
 ## Fox Sports API {#fox-sports-api}
 

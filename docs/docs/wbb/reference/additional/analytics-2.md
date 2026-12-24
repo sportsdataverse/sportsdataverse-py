@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_epv"
 sidebar_label: "Analytics: ncaa_wbb–wbb_epv"
-sidebar_position: 14
+sidebar_position: 15
 description: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_epv — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_epv

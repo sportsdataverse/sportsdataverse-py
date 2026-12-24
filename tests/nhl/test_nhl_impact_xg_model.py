@@ -83,8 +83,8 @@ def test_v2_changes_only_the_rates_on_the_xg_scale():
         "league_xg_rate_pp",
         "league_xg_rate_pk",
     }
-    # tools/fit_nhl_replacement_level.py --xg-model v2: the pool's own level, off -0.0616 and def -0.0771
-    assert v2.replacement_rapm() == pytest.approx((-0.0616, -0.0771), abs=0.002)
+    # tools/fit_nhl_replacement_level.py --xg-model v2: the pool's own level, off -0.0446 and def -0.0160
+    assert v2.replacement_rapm() == pytest.approx((-0.0446, -0.0160), abs=0.002)
 
 
 def test_special_teams_v2_is_measured_against_the_v2_rate():
@@ -152,7 +152,7 @@ def test_unit_ratings_keep_team_names_when_the_stints_are_given():
     pbp, shifts = _games()
     scored = _scored_v2()
     stints = build_stints(shifts, scored)
-    rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), _stints=stints)
+    rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), strength_states=["5v5"], _stints=stints)
     given = nhl_unit_ratings(scored, shifts, min_toi=0.0, _stints=stints, _rapm=rapm)
     assert_frame_equal(given, nhl_unit_ratings(scored, shifts, min_toi=0.0, xg_scored=True))
     assert not {"home", "away"} & set(given["team"].to_list())

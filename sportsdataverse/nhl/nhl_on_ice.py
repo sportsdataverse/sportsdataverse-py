@@ -140,7 +140,7 @@ class _Chart:
         end: int,
         seen: list[tuple[int, bool | None, bool | None]] | None = None,
     ):
-        events = _changes_by_player(changes, sides)
+        events = _changes_by_player([c[:4] for c in changes], sides)
         self.players = sorted(events)
         self.home = np.array([sides[i] for i in self.players], dtype=bool)
         self.goalie = np.array([i in goalies for i in self.players], dtype=bool)
@@ -158,11 +158,20 @@ class _Chart:
             self._uncharted_goalie(h, seen or [])
         # a chart without goalies can't show an empty net
         full = self.in_net[True] & self.in_net[False] if self.goalie.any() else np.ones(end + 1, dtype=bool)
+        self.stated = self._stated_skaters([(c[0], *c[4:]) for c in changes if len(c) > 4 and c[4] is not None], end)
         self.masks: dict[bool, dict[str, np.ndarray]] = {h: self._seconds(h, full, end) for h in (True, False)}
+
+    def _stated_skaters(self, rows: list[tuple[int, int, int]], end: int) -> dict[bool, np.ndarray]:
+        """The skaters of each side as the line changes state them, or as the chart has them when they don't."""
+        if not rows:
+            return self.count
+        times = np.array([t for t, *_ in rows])
+        at = np.searchsorted(times, np.arange(end + 1), side="right") - 1
+        return {h: np.array([r[1 if h else 2] for r in rows])[np.maximum(at, 0)] for h in (True, False)}
 
     def _seconds(self, home: bool, full: np.ndarray, end: int) -> dict[str, np.ndarray]:
         """Which seconds belong to each situation, from one side."""
-        own, other = self.count[home], self.count[not home]
+        own, other = self.stated[home], self.stated[not home]
         m = {
             "5v5": full & (own == 5) & (other == 5),
             "5v4": full & (own == 5) & (other == 4),
@@ -170,7 +179,8 @@ class _Chart:
         }
         m["other"] = ~(m["5v5"] | m["5v4"] | m["4v5"])
         m["other"][end:] = False  # nobody plays the second the game ends on
-        m["other"][self.count[True] + self.count[False] == 0] = False  # a stretch the chart lacks
+        for seconds in m.values():
+            seconds[self.count[True] + self.count[False] == 0] = False  # a stretch the chart lacks
         return m
 
     def _uncharted_goalie(self, home: bool, seen: list[tuple[int, bool | None, bool | None]]) -> None:
@@ -247,7 +257,16 @@ def _prepare(pbp: pl.DataFrame, shifts: pl.DataFrame | None) -> tuple[pl.DataFra
         changes = (
             shifts.with_columns(pl.col("game_id", "game_seconds").cast(pl.Int64))
             .join(teams, on="game_id")
-            .select("game_id", "game_seconds", "ids_on", "ids_off", home=pl.col("team_abbr") == pl.col("home_abbr"))
+            .select(
+                "game_id",
+                "game_seconds",
+                "ids_on",
+                "ids_off",
+                # a chart that lacks skaters (the PWHL's) states how many each side has from that second on
+                *[c for c in ("home_skaters", "away_skaters") if "home_skaters" in shifts.columns],
+                home=pl.col("team_abbr") == pl.col("home_abbr"),
+            )
+            .select(pl.exclude("home_skaters", "away_skaters"), pl.col("^(home|away)_skaters$"))
         )
     changes = changes.filter(pl.col("game_seconds").is_not_null()).sort("game_id", "game_seconds", maintain_order=True)
     goalies = _goalies(p)
