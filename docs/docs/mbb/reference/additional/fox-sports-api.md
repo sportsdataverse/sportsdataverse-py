@@ -425,8 +425,8 @@ df = fox_mbb_odds("...")
 
 MBB play-by-play (one row per play; period-based).
 
-Many games have no plays. In most games checked from 2017-18 to 2019-20 the score stays 0-0, and some steals
-and rebounds are missing.
+Many games have no plays. In most games checked from 2017-18 to 2019-20 the score stays 0-0. Some steals and
+rebounds are missing in any season.
 
 **Parameters**
 

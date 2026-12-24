@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — Yahoo Sports Shangrila �
 
 ### yahoo_wnba_pbp {#yahoo_wnba_pbp}
 
-`yahoo_wnba_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`yahoo_wnba_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Yahoo WNBA play-by-play, one row per play, oldest first.
 
@@ -22,7 +22,7 @@ Against the WNBA's own box score, 98% of team totals match over 112 games from 2
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"wnba.g.20260919018"`). `load_wnba_schedule_crosswalk` maps ESPN ids to it. |
+| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"wnba.g.20260919018"`). `load_wnba_schedule_crosswalk` has it by ESPN id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) read the plays into a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 

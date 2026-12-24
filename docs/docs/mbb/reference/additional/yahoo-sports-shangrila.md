@@ -8,21 +8,22 @@ description: "Men's college basketball — additional Python functions — Yahoo
 
 ### yahoo_mbb_pbp {#yahoo_mbb_pbp}
 
-`yahoo_mbb_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`yahoo_mbb_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Yahoo men's college basketball play-by-play, one row per play, oldest first.
 
 Yahoo leaves earlier versions of a play in its list, mostly fouls and turnovers. They are kept and
 marked `is_repeat`: filter them out before counting anything.
 
-From 2022-23 on, 88% to 99% of team totals match the box score. Before that Yahoo names no assists or blocks,
-leaves many players as ids and its score can run out of order, so 62% to 75% match. Many games have no plays.
+From 2022-23 on, 88% to 99% of team totals match the box score, against 62% to 75% in earlier
+seasons. Through November 2022 Yahoo names no assists or blocks, leaves many players as ids, and its score can
+run out of order. Many games have no plays.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"ncaab.g.202511150610"`). `load_mbb_schedule_crosswalk` maps ESPN ids to it. |
+| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"ncaab.g.202511150610"`). `load_mbb_schedule_crosswalk` has it by ESPN id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) read the plays into a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 

@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — Yah
 
 ### yahoo_wbb_pbp {#yahoo_wbb_pbp}
 
-`yahoo_wbb_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`yahoo_wbb_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Yahoo women's college basketball play-by-play, one row per play, oldest first.
 
@@ -21,7 +21,7 @@ Few games have plays: 6 of 70 asked, from 2020-21 to 2026-27. In those 6, 97% of
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"ncaaw.g.202302110617"`). `load_wbb_schedule_crosswalk` maps ESPN ids to it. |
+| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"ncaaw.g.202302110617"`). `load_wbb_schedule_crosswalk` has it by ESPN id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) read the plays into a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 

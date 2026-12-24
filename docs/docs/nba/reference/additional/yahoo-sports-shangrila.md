@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Yahoo Sports Shangrila —
 
 ### yahoo_nba_pbp {#yahoo_nba_pbp}
 
-`yahoo_nba_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`yahoo_nba_pbp(game_id: 'str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Yahoo NBA play-by-play, one row per play, oldest first.
 
@@ -16,13 +16,14 @@ Yahoo leaves earlier versions of a play in its list, mostly fouls and turnovers.
 marked `is_repeat`: filter them out before counting anything.
 
 Against the NBA's own box score, 98% of team totals match over 140 games from 2013-14 to 2026-27, and at
-least 92% in every season. The usual miss is one or two fouls or turnovers in 2020-21 and 2025-26 games.
+least 92% in every season. 2025-26 is the season to watch: 12 of 20 team foul totals and 14 of 20 turnover totals
+match, and the rest are off by one or two.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"nba.g.2026031816"`). `load_nba_schedule_crosswalk` maps ESPN ids to it. |
+| `game_id` | `str` |  | Dotted Yahoo game id (e.g. `"nba.g.2026031816"`). `load_nba_schedule_crosswalk` has it by ESPN id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) read the plays into a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
