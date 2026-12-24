@@ -534,8 +534,8 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
         if m := _RE_KICK_NO_RETURN.match(body):
             distance = int(m.group("n") or 65)
             if m.group("n") and not m.group("how"):
-                landed = _spot(opponent, possession, 100 - (35 + distance))
-                return f"{kicker} kicks {distance} yards from {possession} 35 to {landed}.{tail}", True
+                spot = _spot(opponent, possession, 100 - (35 + distance))
+                return f"{kicker} kicks {distance} yards from {possession} 35 to {spot}.{tail}", True
             ending = ", Touchback." if "touchback" in (m.group("how"), m.group("bare")) else "."
             return f"{kicker} kicks {distance} yards from {possession} 35 to end zone{ending}{tail}", True
         if m := _RE_KICK_RETURN.match(body):
