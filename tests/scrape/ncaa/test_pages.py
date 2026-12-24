@@ -220,7 +220,7 @@ def _player(player_id: int, *career: int) -> str:
         f'<td nowrap>\n   <a href="/players/{i}">20{24 - n}-{25 - n}</a>\n </td><td> <a href="/teams/7">USC </a></td>'
         for n, i in enumerate(career)
     )
-    return _page(f"players/{player_id}", rows)
+    return _page(f"players/{player_id}", f"{rows}</table>")
 
 
 def test_one_page_a_career_and_the_newest_season_first(tmp_path, monkeypatch):
@@ -246,6 +246,24 @@ def test_a_few_players_the_site_never_serves_do_not_hold_up_the_older_seasons(tm
     assert P.player_page_paths(tmp_path, {**football, "players/1": 2025}) == list(football)[:20]
     P._store(P.page_file(tmp_path, list(football)[19]), "")
     assert P.player_page_paths(tmp_path, {**football, "players/1": 2025}) == [*list(football)[:19], "players/1"]
+
+
+def test_only_the_career_table_names_the_seasons_of_a_career(tmp_path):
+    page = _player(21, 21).replace("</table>", '</table><a href="/players/11">2024-25</a>', 1)
+    assert "/players/11" in page
+    P._store(P.page_file(tmp_path, "players/21"), page)
+    assert P.player_page_paths(tmp_path, {"players/21": 2026, "players/11": 2025}) == ["players/11"]
+
+
+def test_a_bad_player_id_reaches_no_file(tmp_path):
+    outside = tmp_path / "x.html.gz"
+    outside.write_bytes(b"not gzip")  # read as a damaged page, it would be deleted
+    (tmp_path / "out/pages/stats.ncaa.org/players").mkdir(parents=True)
+    path = "players/../../../../x"
+    assert P.page_file(tmp_path / "out", path).resolve() == outside
+    with pytest.raises(ValueError, match="no page kind"):
+        P.player_page_paths(tmp_path / "out", {path: 2026})
+    assert outside.exists()
 
 
 def test_a_career_that_came_with_an_older_season_is_not_asked_for_again(tmp_path):

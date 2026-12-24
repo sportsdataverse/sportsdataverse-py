@@ -254,7 +254,8 @@ def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
 
     A player has another id every season, and any of them shows the whole career. So a season's players are named
     only once the newer seasons are stored, without those whose career is on one of their pages. A few pages left of
-    a season (under ten, or 1%) do not hold up the older ones: they may be pages the site never serves.
+    a season (under ten, or 1%) do not hold up the older ones: they may be pages the site never serves. The careers
+    of those few can be fetched twice, by the id left over and by an older one.
 
     A page is stored as it was on the day of its capture. An active player's has the season then in progress as well,
     with the statistics up to that day.
@@ -268,6 +269,9 @@ def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
     Returns:
         Site paths that are not stored yet; none once every career is.
 
+    Raises:
+        ValueError: A path is no player page's, e.g. from a damaged roster; nothing was read.
+
     Example:
         Quick start::
 
@@ -279,6 +283,7 @@ def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
     """
     seasons: dict[int, list[str]] = {}
     for path, year in players.items():
+        _marker(path)  # an id with "../" in it would name a file outside *out*
         seasons.setdefault(year, []).append(path)
     left: list[str] = []
     known: set[str] = set()  # the ids of every career stored so far
@@ -291,7 +296,8 @@ def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
             if page is None:
                 missing.append(path)
             else:  # one page at a time: a football season's are gigabytes together
-                known.update(_CAREER_RE.findall(page))
+                table = page.partition('id="career_totals_')[2].partition("</table>")[0]
+                known.update(_CAREER_RE.findall(table))
         missing = [path for path in missing if path not in known]
         left += missing
         if len(missing) >= max(_OUTAGE, len(seasons[year]) // 100):
