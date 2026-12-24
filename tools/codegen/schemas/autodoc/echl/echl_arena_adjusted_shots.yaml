@@ -1,0 +1,27 @@
+schema: echl_arena_adjusted_shots
+kind: dataframe
+columns:
+- name: game_id
+  type: integer
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: distance
+  type: double
+  description: ''
+- name: arena_adjusted_distance
+  type: double
+  description: ''
+- name: arena_adjusted_x
+  type: double
+  description: ''
+- name: arena_adjusted_y
+  type: double
+  description: ''
+- name: arena_adjusted_x_abs
+  type: double
+  description: ''
+- name: arena_adjusted_y_abs
+  type: double
+  description: ''

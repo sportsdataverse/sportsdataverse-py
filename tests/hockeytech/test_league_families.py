@@ -17,7 +17,11 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from sportsdataverse.hockeytech._shot_model import SHOT_LEAGUES
 from tests.conftest import load_fixture
+
+#: The tables only the leagues whose feed locates every shot on goal have.
+SHOT_TABLES = {"shot_value", "shooter_games", "team_games", "goalie_games", "arena_adjusted_shots"}
 
 LEAGUES = [
     "ahl",
@@ -151,7 +155,7 @@ def test_league_pandas_roundtrip(patched_api, lg):
 
 
 def test_all_four_leagues_share_one_surface():
-    """The four families expose the same ``<lg>_*`` function set (one codebase)."""
+    """The four families expose the same ``<lg>_*`` function set (one codebase), the shot tables apart."""
     surfaces = {}
     for lg in LEAGUES:
         mod = importlib.import_module(f"sportsdataverse.hockey.{lg}")
@@ -159,7 +163,8 @@ def test_all_four_leagues_share_one_surface():
     ref = surfaces["ahl"]
     assert len(ref) >= 10
     for lg in LEAGUES[1:]:
-        assert surfaces[lg] == ref, f"{lg} surface diverges from ahl"
+        tables = set() if lg in SHOT_LEAGUES else SHOT_TABLES
+        assert surfaces[lg] == ref - tables, f"{lg} surface diverges from ahl"
 
 
 _GAME_42 = {

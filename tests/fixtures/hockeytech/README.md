@@ -9,7 +9,8 @@
 # HockeyTech fixtures
 
 Captured JSON payloads from `lscluster.hockeytech.com` / `cluster.leaguestat.com`
-(JSONP `angular.callbacks._N(...)` wrapper already stripped). Provenance:
+(JSONP `angular.callbacks._N(...)` wrapper already stripped). The whole games behind the AHL, OHL, QMJHL and
+ECHL shot tables are in `shot_games/`, with a README of their own. Provenance:
 
 | stem | league | endpoint | game/season |
 |------|--------|----------|-------------|

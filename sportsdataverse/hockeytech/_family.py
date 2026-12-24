@@ -48,6 +48,108 @@ _GAME_ARGS = (
     "    return_as_pandas: Return a pandas DataFrame instead of polars.\n\n"
 )
 
+_TABLE_ARGS = (
+    "Args:\n"
+    "    pbp: ``{lg}_pbp`` output of one or more finished games, stacked in game order.\n"
+    "        Stack a whole playoff season rather than one game: the feed does not mark playoff\n"
+    "        overtime, and a single game's can be read as a three-a-side one.\n"
+    "    return_as_pandas: Return a pandas DataFrame instead of polars.\n\n"
+)
+_TABLE_RAISES = "\n\nRaises:\n    ValueError: ``pbp`` lacks a column the calculation needs."
+_SHOTS = "``xg`` comes from a model fitted on the four leagues whose feed locates every shot on goal."
+_VALUE = (
+    "``shots_on_goal``, ``goals``, ``xg``, ``flurry_adjusted_xg``, the\n"
+    "        same split by danger (``low`` / ``medium`` / ``high``) and for rebounds (``shots_on_goal`` counts a\n"
+    "        penalty shot that misses, as the feed doesn't tell it from a save)"
+)
+
+
+#: Where a flurry ends, by whether the feed lists faceoffs.
+_FLURRY = {True: "the faceoffs show where", False: "without faceoffs in the feed, 30 quiet seconds count as one"}
+
+
+def _table_docs(league: str, name: str) -> dict[str, str]:
+    """The docstrings of the shot tables, by the ending of the function's name."""
+    situations = "``all``, ``5v5``, ``5v4`` (on the power play), ``4v5`` or ``other``"
+    texts = {
+        "shot_value": (
+            f"{name} shots on goal with expected goals, danger, rebounds and flurries.\n\n{_SHOTS} The feed names no\n"
+            "skaters except at goals, so ``strength_state`` is worked out from the penalties, the goals that end them\n"
+            "and the goalie changes. A pulled goalie shows as ``empty_net`` only on goals, where the feed says so.\n\n"
+            "Two values are fixed, not the model's: 0.268 for a penalty shot, and 0.989 for a goal into an empty net.\n"
+            "The feed marks an empty net on goals alone, so leave those rows out when you judge the model.",
+            "One row per shot on goal, and per penalty shot, which the feed lists even when it misses the net;\n"
+            "        shootouts left out: who, where in the game, ``strength_state``\n"
+            "        (shooting team first), ``is_goal``, ``xg``, ``danger``, ``is_rebound``, ``flurry_id``,\n"
+            "        ``flurry_adjusted_xg``, ``rebound_xg_generated``, and ``x`` / ``y`` / ``distance`` in feet, the net\n"
+            "        shot at being at x = 89 (a negative x is most often a spot recorded at the wrong end). A flurry is one\n"
+            f"        team's run of shots without a whistle; {_FLURRY[league in ('ohl', 'qmjhl')]}.",
+            "sort('xg', descending=True).head()",
+        ),
+        "shooter_games": (
+            f"What each {name} shooter did in each game, from the shots of ``{league}_shot_value``.\n\n"
+            "A skater without a shot on goal or a penalty shot has no row, and there is no ice time: the feed has no\n"
+            "shift charts.",
+            f"One row per shooter and game: {_VALUE}.",
+            "group_by('player_id').agg(pl.col('goals', 'xg').sum())",
+        ),
+        "team_games": (
+            f"One row per {name} team, game and situation: time, shot value for and against, penalties.\n\n"
+            f"``situation`` is {situations},\nseen from the team. The four add up to ``all``.",
+            f"``ice_time`` in seconds, then ``for_*`` and ``against_*``:\n        {_VALUE},\n"
+            "        penalties, and faceoffs or hits where the feed has them. ``*_share`` is the team's part of\n"
+            "        the two; recompute it after summing.",
+            "filter(pl.col('situation') == '5v5').group_by('team_abbr').agg(pl.col('for_xg', 'against_xg').sum())",
+        ),
+        "goalie_games": (
+            f"One row per {name} goalie, game and situation: time, shots faced, goals saved above expected.\n\n"
+            f"``situation`` is {situations},\nseen from the goalie's team. Shots on an empty net are nobody's.",
+            f"``started``, ``ice_time`` in seconds, ``goals_saved_above_expected``, ``saves``, and of the\n"
+            f"        shots faced {_VALUE}.\n"
+            "        A penalty shot that misses the net counts as one faced; the feed doesn't tell it from a save.",
+            "filter(pl.col('situation') == 'all').group_by('player_id').agg(pl.col('goals_saved_above_expected').sum())",
+        ),
+        "arena_adjusted_shots": (
+            f"{name} shot locations with each arena's recording habit taken out.\n\n"
+            "Give it whole seasons: an arena is compared with the same teams' road games, and one with under 500 shots\n"
+            "stays as recorded. ``xg`` in the other tables is of the locations as recorded.",
+            "One row per shot with a location (a few penalty shots have none): ``event_id`` as in the shot values,\n"
+            "        ``distance`` as recorded, and the\n"
+            "        ``arena_adjusted_*`` distance and coordinates, in feet.",
+            "with_columns(moved=pl.col('arena_adjusted_distance') - pl.col('distance')).describe()",
+        ),
+    }
+    docs = {}
+    for table, (about, returns, then) in texts.items():
+        fn = f"{league}_{table}"
+        docs[table] = (
+            f"{about}\n\n{_TABLE_ARGS.format(lg=league)}Returns:\n    polars.DataFrame: {returns}\n        {_PANDAS}"
+            f"{_TABLE_RAISES}\n\nExample:\n    Quick start::\n\n        import polars as pl\n"
+            f"        import sportsdataverse as sdv\n        games = sdv.{league}_schedule(season=2026).head(5)\n"
+            f"        pbp = pl.concat([sdv.{league}_pbp(g) for g in games['game_id']], how='diagonal_relaxed')\n"
+            f"        rows = sdv.{fn}(pbp)\n\n    Pipeline next step (one line)::\n\n        rows.{then}"
+        )
+    return docs
+
+
+def _shot_tables(league: str, name: str) -> dict[str, Any]:
+    """The shot tables of a league whose feed locates every shot on goal; none for the others."""
+    from sportsdataverse.hockeytech._shot_model import SHOT_LEAGUES  # lazy: the NHL modules are heavy
+
+    def mint(table: str, doc: str) -> Any:
+        def fn(pbp: Any, *, return_as_pandas: bool = False) -> Any:
+            from sportsdataverse.hockeytech import _game_tables
+
+            return getattr(_game_tables, f"league_{table}")(pbp, league, return_as_pandas)
+
+        fn.__name__ = fn.__qualname__ = f"{league}_{table}"
+        fn.__doc__ = doc
+        return fn
+
+    if league not in SHOT_LEAGUES:
+        return {}
+    return {f"{league}_{table}": mint(table, doc) for table, doc in _table_docs(league, name).items()}
+
 
 def build_family(league: str) -> dict[str, Any]:
     """Return a dict of public callables for *league*.
@@ -65,7 +167,8 @@ def build_family(league: str) -> dict[str, Any]:
     Returns
     -------
     dict[str, callable]
-        Keys are the public function names (e.g. ``"ahl_schedule"``).
+        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
+        on top of the thirteen every league has.
     """
     from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
 
@@ -460,4 +563,5 @@ def build_family(league: str) -> dict[str, Any]:
         f"{lg}_game_shifts": _game_shifts,
         f"{lg}_player_toi": _player_toi,
         f"{lg}_game_corsi": _game_corsi,
+        **_shot_tables(lg, cfg.name),
     }

@@ -231,7 +231,11 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
     for key in ("game_id", "player_id"):
         aligned = on_net[key].cast(pl.Int64).eq_missing(scored[key].cast(pl.Int64)).all()
         assert aligned, f"pwhl_shot_xg rows are not in pbp order ({key})"
-    pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left")
+    return hockeytech_contract(pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left"))
+
+
+def hockeytech_contract(pbp: pl.DataFrame, what: str = "adapted PWHL pbp") -> pl.DataFrame:
+    """The mapping behind :func:`adapt_pwhl_pbp`, for a frame that already carries ``_row`` and each shot's ``_xg``."""
     period, elapsed = _period_clock()
     # `game_season` is the calendar year of the game, so an autumn game carries the year before its season's end:
     # read the season off the date where there is one
@@ -298,7 +302,9 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
             y=pl.col("y_coord").cast(pl.Float64),
             x_fixed=pl.col("x_coord_fixed").cast(pl.Float64),
             y_fixed=pl.col("y_coord_fixed").cast(pl.Float64),
-            xg=pl.when(pl.col("event") == "penaltyshot").then(pl.lit(_PS_DEFAULT)).otherwise(pl.col("_xg")),
+            xg=pl.when(pl.col("event") == "penaltyshot")
+            .then(pl.coalesce(pl.col("_xg"), pl.lit(_PS_DEFAULT)))
+            .otherwise(pl.col("_xg")),
             empty_net=(pl.col("_empty_net") == "1").fill_null(False),
             _faced=shot & ((pl.col("_empty_net") == "1").fill_null(False) == False),
             strength_state=pl.when(valid).then(pl.col("strength_state")),
@@ -333,7 +339,7 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
         .with_columns(pl.col("game_id").cast(pl.Int64))
         .select(list(IMPACT_PBP_CONTRACT))
     )
-    return _check_contract(out, IMPACT_PBP_CONTRACT, "adapted PWHL pbp")
+    return _check_contract(out, IMPACT_PBP_CONTRACT, what)
 
 
 def _recovered_open_shifts(work: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:

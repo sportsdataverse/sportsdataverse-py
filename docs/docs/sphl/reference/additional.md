@@ -29,7 +29,7 @@ a module namespace via `globals().update(...)`.
 
 **Returns**
 
-Keys are the public function names (e.g. `"ahl_schedule"`).
+Keys are the public function names (e.g. `"ahl_schedule"`). The AHL, OHL, QMJHL and ECHL get five shot tables on top of the thirteen every league has.
 
 ### sphl_game_corsi {#sphl_game_corsi}
 
