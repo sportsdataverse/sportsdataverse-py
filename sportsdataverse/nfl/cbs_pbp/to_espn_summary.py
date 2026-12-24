@@ -948,6 +948,8 @@ def _cbs_nfl_to_espn_summary(
     #: Who had the ball after the last row and where (from the home goal line), for a row CBS files under no drive.
     last_club: Optional[str] = None
     last_spot: Optional[int] = None
+    #: The drive and club of the last row, when CBS filed it in the other club's drive.
+    misfiled: tuple[str, str] | None = None
 
     for play in ordered:
         subplays = list((play.get("subplays") or {}).get("subplay") or [])
@@ -988,8 +990,12 @@ def _cbs_nfl_to_espn_summary(
         if drive_owner:
             # ESPN credits a kickoff to the KICKING team; CBS files it under the receiving
             # team's drive, so the kickoff row is the one place the drive's owner is wrong.
-            offense = _other_team(drive_owner, home_cbs_id, away_cbs_id) if kickoff else drive_owner
-            if stated := _misfiled_snap(play, types, text, drive_owner):
+            snapped, offense = offense, _other_team(drive_owner, home_cbs_id, away_cbs_id) if kickoff else drive_owner
+            stated = _misfiled_snap(play, types, text, drive_owner)
+            if not stated and misfiled == (str(play.get("drive_id")), snapped) and _INTERCEPTION_SUBPLAYS & set(types):
+                stated = snapped  # the same misfiled series, ended by an interception
+            misfiled = (str(play.get("drive_id")), stated) if stated else None
+            if stated:
                 offense = stated
         elif kickoff and (kicked := _KICKOFF_FROM_RE.search(text)):
             # With no drive to go by the row can name either club, but a kickoff is taken from the kicker's own side.

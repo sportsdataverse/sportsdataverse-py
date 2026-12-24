@@ -987,3 +987,46 @@ def test_a_flag_with_no_drive_stays_with_the_club_that_had_the_ball():
     summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], flag, *ordered[at + 1 :]], None, scoreboard, CLE_JAX_ROW)
     before = _row(summary, ordered[at - 1]["id"])
     assert _row(summary, flag["id"])["start"]["team"] == before["start"]["team"]
+
+
+def test_an_interception_after_a_misfiled_snap_belongs_to_the_passer():
+    """401220190 (2020): P.Rivers' last two throws were filed in the Bengals' drive, the second one picked off."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    kinds = [[s.get("type") for s in p["subplays"]["subplay"] or []] for p in ordered]
+    at = next(
+        i
+        for i in range(3, len(ordered))
+        if kinds[i] in (["Rush"], ["IncompletePass"], ["CompletePass"])
+        and str(ordered[i].get("down")) == "2"
+        and ordered[i - 1]["drive_id"] == ordered[i]["drive_id"]
+        and str(ordered[i - 1].get("down")) == "1"
+        and len(kinds[i - 1]) == 1
+    )
+    passer = str(ordered[at]["team_in_possession"])
+    other = next(c for c in clubs if c != passer)
+    owners = _drive_teams(ordered, None, 2020)
+    drive = max((d for d in owners if owners[d] == other), key=lambda d: sum(p["drive_id"] == d for p in ordered))
+    first = {**ordered[at - 1], "drive_id": drive}
+    picked = {
+        **ordered[at],
+        "description": "P.Rivers pass deep left INTERCEPTED by J.Bates at CIN 12. J.Bates to CIN 12 for no gain.",
+        "drive_id": drive,
+        "team_in_possession": other,
+        "subplays": {
+            "subplay": [
+                {"type": "Interception", "order": "1", "interception": {"yards_to_endzone": "60"}},
+                {"type": "InterceptionReturn", "order": "2", "interception_return": {"team_in_possession": other}},
+            ]
+        },
+    }
+    row = {**CLE_JAX_ROW, "season": 2020}
+    summary, _ = _cbs_nfl_to_espn_summary(
+        [*ordered[: at - 1], first, picked, *ordered[at + 1 :]], None, scoreboard, row
+    )
+    assert _row(summary, first["id"])["start"]["team"] == _row(summary, picked["id"])["start"]["team"]
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, row)
+    assert _row(summary, picked["id"])["start"]["team"] == _row(kept, ordered[at]["id"])["start"]["team"]
