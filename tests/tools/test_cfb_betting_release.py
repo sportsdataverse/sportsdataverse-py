@@ -5,18 +5,19 @@ items through CFBPlayProcess (beda69f59ba), cfbfastR-cfb-raw capture_betting
 and the cfbfastR-cfb-data Python reshaper. No live quote or manual labels.
 """
 
+import json
 from pathlib import Path
 
 import polars as pl
 import pytest
 
 from sportsdataverse.cfb import cfb_loaders
-from tools.validation.cfb_betting_release import verify
+from tools.validation.cfb_betting_release import verify, verify_captures, verify_response
 
 CAPTURE = Path(__file__).parents[1] / "cfb" / "core_401628455.parquet"
 
 
-def test_release_matches_loader_and_empty_schema(monkeypatch):
+def test_release_matches_loader_and_empty_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     capture = pl.read_parquet(CAPTURE)
     monkeypatch.setattr(cfb_loaders, "_read_release_parquet", lambda _: capture)
     load = cfb_loaders.load_cfb_betting
@@ -26,9 +27,52 @@ def test_release_matches_loader_and_empty_schema(monkeypatch):
         assert verify(out, 2024) == 1
 
 
-def test_incomplete_release_is_not_ready():
+def test_incomplete_release_is_not_ready() -> None:
     capture = pl.read_parquet(CAPTURE)
     with pytest.raises(ValueError, match="odds_provider"):
         verify(capture.drop("odds_provider", "odds_line_type"), 2024)
     with pytest.raises(ValueError, match="401628455"):
         verify(capture.with_columns(pl.lit(None, dtype=pl.String).alias("odds_line_type")), 2024)
+
+
+@pytest.mark.parametrize("years", [[2023, 2024], [2024, 2023]])
+def test_mixed_seasons_keep_unlabelled_legacy_rows(monkeypatch: pytest.MonkeyPatch, years: list[int]) -> None:
+    old = pl.read_parquet(CAPTURE.with_name("betting_2023.parquet"))
+    current = pl.read_parquet(CAPTURE)
+    sources = {"betting_2023.parquet": old, "betting_2024.parquet": current}
+    monkeypatch.setattr(cfb_loaders, "_read_release_parquet", lambda url: sources[url.rsplit("/", 1)[1]])
+    mixed = cfb_loaders.load_cfb_betting(years)
+    legacy = mixed.filter(pl.col("season") == 2023)
+    assert legacy.height == 911
+    assert legacy.select(old.columns).equals(old)
+    for name in ("odds_provider", "odds_line_type", "over_under_available"):
+        assert legacy[name].null_count() == 911
+    assert verify(mixed.filter(pl.col("season") == 2024), 2024) == 1
+
+
+def test_core_response_reproduces_only_the_named_game_and_quote() -> None:
+    response = json.loads(CAPTURE.with_suffix(".json").read_bytes())
+    row = pl.read_parquet(CAPTURE).row(0, named=True)
+    verify_response(row, response)
+    with pytest.raises(ValueError, match="Wrong game"):
+        verify_response({**row, "game_id": 401523986}, response)
+    with pytest.raises(ValueError, match="odds_line_type"):
+        verify_response({**row, "odds_line_type": "open"}, response)
+    with pytest.raises(ValueError, match="game_spread"):
+        verify_response({**row, "game_spread": None}, response)
+    with pytest.raises(ValueError, match="partial"):
+        verify_response(row, {**response, "items": response["items"][:1]})
+
+
+def test_undated_historical_response_cannot_prove_a_pregame_observation(tmp_path: Path) -> None:
+    response = json.loads(CAPTURE.with_suffix(".json").read_bytes())
+    capture = {"kickoff": "2024-08-31T19:30Z", "response": response}
+    path = tmp_path / "401628455.json"
+    frame = pl.read_parquet(CAPTURE)
+    path.write_text(json.dumps(capture), encoding="utf8")
+    with pytest.raises(ValueError, match="timezone-aware"):
+        verify_captures(frame, tmp_path)
+    # At kickoff is already too late, even when recorded with another UTC offset.
+    path.write_text(json.dumps({**capture, "observed_at": "2024-08-31T15:30-04:00"}), encoding="utf8")
+    with pytest.raises(ValueError, match="before kickoff"):
+        verify_captures(frame, tmp_path)

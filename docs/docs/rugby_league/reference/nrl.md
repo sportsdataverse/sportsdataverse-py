@@ -13,6 +13,8 @@ toc_max_heading_level: 2
 
 > **Note:** Match functions take `match_path` from `nrl_schedule`, not a number. `champion_data_*` has more NRL player statistics per match under other ids.
 
+> **Note:** Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from `tries` and `conversions` (penalty goals included) of `nrl_match_player_stats`. In 1998-2006 the site's own scores and player statistics often disagree.
+
 **See also** (this API family):
 
 - [NRL.com](https://www.nrl.com/draw/) — draw, ladder and match centre
@@ -198,16 +200,16 @@ A match's tries, kicks, penalties, errors and interchanges in order.
 | col_name | type | description |
 |---|---|---|
 | `match_id` | Int64 | NRL id of the match. |
-| `event_number` | Int64 | Order of the event in the match, from 1. |
-| `game_seconds` | Int64 | Match clock in seconds. |
+| `event_number` | Int64 | Place of the event in this table, from 1, in NRL.com's order without the repeated field goals; events of one second are not always in order. |
+| `game_seconds` | Int64 | Match clock in seconds; before 2013 null for every event but kick-off and full time. |
 | `type` | String | Kind of event, such as Try, Penalty or Interchange. |
 | `title` | String | Headline of the event. |
 | `description` | String | Further detail, such as the outcome of a challenge. |
 | `team_id` | Int64 | NRL id of the club; null for clock events. |
 | `player_id` | Int64 | NRL id of the player. |
 | `off_player_id` | Int64 | Player leaving the field in an interchange. |
-| `home_score` | Int64 | Score of the home team after the event. |
-| `away_score` | Int64 | Score of the away team after the event. |
+| `home_score` | Int64 | Score of the home team after the event, given on scoring and video referee events; null while it has none. Before 2013 one score, often short of the final one, on every scoring event. |
+| `away_score` | Int64 | Score of the away team after the event, given on scoring and video referee events; null while it has none. Before 2013 one score, often short of the final one, on every scoring event. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -299,7 +301,7 @@ Player statistics of a match, one row per player.
 | `all_runs` | Int64 | Runs with the ball. |
 | `bomb_kicks` | Int64 | High kicks (bombs) put up. |
 | `cross_field_kicks` | Int64 | Kicks across the field. |
-| `conversions` | Int64 | Conversions kicked. |
+| `conversions` | Int64 | Conversions kicked; before 2013 penalty goals are counted here too. |
 | `conversion_attempts` | Int64 | Conversions tried. |
 | `dummy_half_runs` | Int64 | Runs from dummy half. |
 | `dummy_half_run_metres` | Int64 | Metres run from dummy half. |
@@ -310,7 +312,7 @@ Player statistics of a match, one row per player.
 | `forced_drop_out_kicks` | Int64 | Kicks that forced a goal-line drop-out. |
 | `forty_thirty_kicks` | Int64 | 40/30 kicks made. |
 | `forty_twenty_kicks` | Int64 | 40/20 kicks made. |
-| `goals` | Int64 | Goals as the NRL publishes them; 0 even for kickers, so use conversions and penalty_goals. |
+| `goals` | Int64 | NRL.com sends 0 for every player; use tries, conversions and penalty_goals. |
 | `goal_conversion_rate` | Float64 | Percentage of kicks at goal made. |
 | `grubber_kicks` | Int64 | Grubber kicks along the ground. |
 | `handling_errors` | Int64 | Errors in handling the ball. |
@@ -340,7 +342,7 @@ Player statistics of a match, one row per player.
 | `play_the_ball_average_speed` | Float64 | Average play-the-ball time in seconds. |
 | `penalties` | Int64 | Penalties conceded by the player. |
 | `points` | Int64 | Points scored by the player. |
-| `penalty_goals` | Int64 | Penalty goals kicked. |
+| `penalty_goals` | Int64 | Penalty goals kicked; 0 before 2013, when NRL.com counts them in conversions. |
 | `post_contact_metres` | Int64 | Metres made after first contact. |
 | `receipts` | Int64 | Times the player received the ball. |
 | `ruck_infringements` | Int64 | Ruck infringements conceded. |

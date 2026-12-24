@@ -273,8 +273,32 @@ def parse_nrl_match_lineups(raw: Any, return_as_pandas: bool = False) -> pl.Data
     )
 
 
+def _timeline_events(raw: Any) -> list[dict]:
+    """The events of a match page, without the repeats and the clock times that are not real.
+
+    NRL.com lists some made field goals twice (up to 2017), alike in time and score, and a match before 2013 has 0
+    as the time of every event between kick-off and full time.
+    """
+    events: list[dict] = []
+    field_goals: list[list] = []
+    for event in nodes(raw, "timeline"):
+        if event.get("type") in ("OnePointFieldGoal", "TwoPointFieldGoal"):
+            goal = [event.get(k) for k in ("gameSeconds", "teamId", "playerId", "homeScore", "awayScore")]
+            if goal in field_goals:
+                continue
+            field_goals.append(goal)
+        if event.get("gameSeconds") == 0 and event.get("title") != "KICK OFF":
+            event = {**event, "gameSeconds": None}
+        events.append(event)
+    return events
+
+
 def parse_nrl_match_timeline(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """One row per event of a match.
+
+    A made field goal that the page lists twice is one row. Before 2013 the page has event times only for
+    kick-off and full time (``game_seconds`` is null on the rest) and names a player once per kind of event
+    however often it happened. All scoring events of such a match carry one score, often below the final one.
 
     Args:
         raw: The match page data.
@@ -284,8 +308,7 @@ def parse_nrl_match_timeline(raw: Any, return_as_pandas: bool = False) -> pl.Dat
         A frame with :data:`TIMELINE` columns.
     """
     rows = [
-        {**event, "match_id": at(raw, "matchId"), "event_number": i}
-        for i, event in enumerate(nodes(raw, "timeline"), 1)
+        {**event, "match_id": at(raw, "matchId"), "event_number": i} for i, event in enumerate(_timeline_events(raw), 1)
     ]
     return table(rows, TIMELINE, return_as_pandas)
 

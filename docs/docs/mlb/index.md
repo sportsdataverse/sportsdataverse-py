@@ -10,13 +10,13 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 70 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 71 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 80 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
-| [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 4 | none |
+| [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 6 | none |
 | [Retrosheet](#retrosheet) | `www.retrosheet.org` | 23 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 23 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 139 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 143 | — |
 
 ## ESPN {#espn}
 
@@ -34,7 +34,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Reference | Functions |
 |---|---:|
 | [sportsdataverse-data releases](reference/loaders) | 69 |
-| [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 1 |
+| [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 2 |
 
 ## MLB Stats API {#mlb-stats-api}
 
@@ -54,7 +54,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/chadwick-baseball-bureau-register) | 4 |
+| [Hand-written wrappers](reference/additional/chadwick-baseball-bureau-register) | 6 |
 
 ## Retrosheet {#retrosheet}
 
@@ -137,6 +137,10 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 ### Dates and seasons {#dates-and-seasons}
 
 - [`most_recent_mlb_season`](reference/additional/dates-and-seasons#most_recent_mlb_season)
+
+### IDs and crosswalks {#ids-and-crosswalks}
+
+- [`load_mlb_team_ids`](reference/additional/ids-and-crosswalks#load_mlb_team_ids)
 
 
 ## See also

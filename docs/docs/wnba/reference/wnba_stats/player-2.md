@@ -25,7 +25,7 @@ Player game logs.
 | `Location` | `location_nullable` |  |  | `Y` |  |
 | `MeasureType` | `measure_type_player_game_logs_nullable` |  |  | `Y` |  |
 | `Month` | `month_nullable` |  |  | `Y` |  |
-| `OppTeamID` | `oppteamid` |  |  | `Y` |  |
+| `OpponentTeamID` | `oppteamid` |  |  | `Y` |  |
 | `Outcome` | `outcome_nullable` |  |  | `Y` |  |
 | `PORound` | `po_round_nullable` |  |  | `Y` |  |
 | `PerMode` | `per_mode_simple_nullable` |  |  | `Y` |  |
@@ -352,7 +352,7 @@ Playernextngames.
 | `LeagueID` | `league_id` |  |  | `Y` |  |
 | `NumberOfGames` | `number_of_games` |  |  | `Y` |  |
 | `PlayerID` | `player_id` |  |  | `Y` |  |
-| `Season` | `season_all` |  |  | `Y` | Season year, e.g. ``2024``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A WNBA season tips off in mid-May and becomes the default in June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``, mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``) the WNBA rolls over in October, after its mid-September playoffs start; with ``All Star`` in August, after the July game. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.wnba.com answers an empty HTTP 500 or every season summed. |
+| `Season` | `season_all` |  |  | `Y` | Season year, e.g. ``2026``. Defaults at call time to the season still to be played: the calendar year. A finished season answers no rows. |
 | `SeasonType` | `season_type_all_star` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October, ``All Star`` in August. |
 
 ### Returns {#wnba_stats_playernextngames-returns}
@@ -362,18 +362,18 @@ Playernextngames.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
+| `game_date` | String | Scheduled date as text, e.g. 'DEC 27, 2026'. |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `visitor_team_id` | Int64 | Unique identifier for visitor team. |
-| `home_team_name` | String | Home team name. |
-| `visitor_team_name` | String | Full name of the visiting team in the upcoming game. |
+| `home_team_name` | String | Home team's city, without the nickname (e.g. 'Cleveland'). |
+| `visitor_team_name` | String | Visiting team's city, without the nickname (e.g. 'Washington'). |
 | `home_team_abbreviation` | String | Home team's three-letter tricode (e.g. 'LAL'). |
 | `visitor_team_abbreviation` | String | Abbreviation of the visiting team in the upcoming game. |
 | `home_team_nickname` | String | Home team's nickname (e.g. 'Lakers'). |
 | `visitor_team_nickname` | String | Nickname of the visiting team in the upcoming game. |
 | `game_time` | String | Game start time. |
-| `home_wl` | String | Home team's win-loss record entering the upcoming game. |
-| `visitor_wl` | String | Visiting team's win-loss record entering the upcoming game. |
+| `home_wl` | String | Home team's win-loss record at the time of the request, the same on every row of a team. |
+| `visitor_wl` | String | Visiting team's win-loss record at the time of the request, the same on every row of a team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

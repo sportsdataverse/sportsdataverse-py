@@ -396,6 +396,7 @@ from sportsdataverse.mlb import load_mlb_statcast as load_mlb_statcast  # noqa: 
 from sportsdataverse.mlb import load_mlb_stuff_plus as load_mlb_stuff_plus  # noqa: F401
 from sportsdataverse.mlb import load_mlb_team_aliases as load_mlb_team_aliases  # noqa: F401
 from sportsdataverse.mlb import load_mlb_team_group_seasons as load_mlb_team_group_seasons  # noqa: F401
+from sportsdataverse.mlb import load_mlb_team_ids as load_mlb_team_ids  # noqa: F401
 from sportsdataverse.mlb import load_mlb_we_table as load_mlb_we_table  # noqa: F401
 from sportsdataverse.mlb import load_mlb_wpa as load_mlb_wpa  # noqa: F401
 from sportsdataverse.mlb import load_mlb_xera as load_mlb_xera  # noqa: F401
@@ -438,6 +439,8 @@ from sportsdataverse.mlb import mlb_person_stats as mlb_person_stats  # noqa: F4
 from sportsdataverse.mlb import mlb_pitch_classify as mlb_pitch_classify  # noqa: F401
 from sportsdataverse.mlb import mlb_pitch_era as mlb_pitch_era  # noqa: F401
 from sportsdataverse.mlb import mlb_pitch_tunneling as mlb_pitch_tunneling  # noqa: F401
+from sportsdataverse.mlb import mlb_playerid_lookup as mlb_playerid_lookup  # noqa: F401
+from sportsdataverse.mlb import mlb_playerid_reverse_lookup as mlb_playerid_reverse_lookup  # noqa: F401
 from sportsdataverse.mlb import mlb_prop_strikeouts as mlb_prop_strikeouts  # noqa: F401
 from sportsdataverse.mlb import mlb_prop_team_runs as mlb_prop_team_runs  # noqa: F401
 from sportsdataverse.mlb import mlb_props as mlb_props  # noqa: F401
@@ -447,6 +450,7 @@ from sportsdataverse.mlb import mlb_run_expectancy_matrix as mlb_run_expectancy_
 from sportsdataverse.mlb import mlb_schedule as mlb_schedule  # noqa: F401
 from sportsdataverse.mlb import mlb_seasons as mlb_seasons  # noqa: F401
 from sportsdataverse.mlb import mlb_sequence_run_value as mlb_sequence_run_value  # noqa: F401
+from sportsdataverse.mlb import mlb_spin_direction_comparison as mlb_spin_direction_comparison  # noqa: F401
 from sportsdataverse.mlb import mlb_standings as mlb_standings  # noqa: F401
 from sportsdataverse.mlb import mlb_statcast_player as mlb_statcast_player  # noqa: F401
 from sportsdataverse.mlb import mlb_statcast_search as mlb_statcast_search  # noqa: F401
@@ -742,6 +746,7 @@ __all__ = [
     "load_mlb_stuff_plus",
     "load_mlb_team_aliases",
     "load_mlb_team_group_seasons",
+    "load_mlb_team_ids",
     "load_mlb_we_table",
     "load_mlb_wpa",
     "load_mlb_xera",
@@ -823,6 +828,8 @@ __all__ = [
     "mlb_play_analytics",
     "mlb_play_by_play",
     "mlb_play_context_metrics_averages",
+    "mlb_playerid_lookup",
+    "mlb_playerid_reverse_lookup",
     "mlb_prop_strikeouts",
     "mlb_prop_team_runs",
     "mlb_props",
@@ -838,6 +845,7 @@ __all__ = [
     "mlb_seasons",
     "mlb_seasons_all",
     "mlb_sequence_run_value",
+    "mlb_spin_direction_comparison",
     "mlb_sport",
     "mlb_sport_players",
     "mlb_sports",

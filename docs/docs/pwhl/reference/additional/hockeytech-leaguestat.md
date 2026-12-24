@@ -1,10 +1,60 @@
 ---
-title: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–standings"
-sidebar_label: "HockeyTech / LeagueStat: game_corsi–standings"
+title: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule"
+sidebar_label: "HockeyTech / LeagueStat: arena_adjusted–schedule"
 sidebar_position: 2
-description: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–standings — function reference in sdv-py, the SportsDataverse Python package."
+description: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–standings
+# PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule
+
+### pwhl_arena_adjusted_shots {#pwhl_arena_adjusted_shots}
+
+`pwhl_arena_adjusted_shots(pbp: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+PWHL shot locations with each arena's recording habit taken out -- shim over `nhl_arena_adjusted_shots`.
+
+In 2024-25 some rinks recorded shots 3.5 feet nearer the net, or farther from it, than the same teams' road games.
+In 2025-26 the rinks agree to within chance, and nothing is changed.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame, whole seasons. |
+| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel`; it doesn't change the locations, only saves fitting one on `pbp`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+the schema of `nhl_arena_adjusted_shots`, one row per shot on goal. `event_id` is the one `pwhl_shot_value` gives the same plays.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `distance` | Float64 | Feet from the net as recorded. |
+| `arena_adjusted_distance` | Float64 | Feet from the net with the arena's recording habit taken out. |
+| `arena_adjusted_x` | Float64 | x of the corrected spot, on the same line to the net and in the same direction as x_fixed. |
+| `arena_adjusted_y` | Float64 | y of the corrected spot, on the same line to the net as recorded. |
+| `arena_adjusted_x_abs` | Float64 | arena_adjusted_x without its sign. |
+| `arena_adjusted_y_abs` | Float64 | arena_adjusted_y without its sign. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` is not a HockeyTech frame, or a column the calculation needs is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.pwhl import load_pwhl_pbp, pwhl_arena_adjusted_shots
+shots = pwhl_arena_adjusted_shots(load_pwhl_pbp(2025))
+
+# Pipeline next step (one line)
+
+shots.with_columns(moved=pl.col("arena_adjusted_distance") - pl.col("distance")).describe()
+```
 
 ### pwhl_game_corsi {#pwhl_game_corsi}
 
@@ -178,9 +228,101 @@ out = pwhl_game_summary(game_id=164)
 out["goals"].head()
 ```
 
+### pwhl_goalie_games {#pwhl_goalie_games}
+
+`pwhl_goalie_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+One row per PWHL goalie, game and situation -- shim over `nhl_goalie_games`.
+
+Time in goal comes from the play-by-play's own goalie changes, pulled goalies included, since the league's shift
+chart leaves goalies out. Goals against and starts match the league's box scores in every game of 2024-25 and
+2025-26, and time in goal is within a second in 90%. It stops where a game's shift chart does: two of those 235
+charts miss whole periods.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame. |
+| `shifts` | `DataFrame` |  | the `load_pwhl_shifts` frame of the same games. |
+| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel`; `None` fits one on `pbp`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+the schema of `nhl_goalie_games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `player_id` | Int64 | Player id of the goalie. |
+| `team_abbr` | String | The goalie's team. |
+| `opponent_abbr` | String | The other team. |
+| `is_home` | Boolean | True for the home team. |
+| `started` | Boolean | True for the goalie who was in goal first for the team. |
+| `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
+| `ice_time` | Int64 | Seconds in goal. |
+| `goals_saved_above_expected` | Float64 | Expected goals faced less goals allowed. |
+| `saves` | Int64 | Shots on goal faced less goals allowed. |
+| `shot_attempts` | Int64 | Faced in goal: shot attempts, blocked ones included. |
+| `unblocked_attempts` | Int64 | Faced in goal: unblocked attempts: shots on goal, misses and goals. |
+| `shots_on_goal` | Int64 | Faced in goal: shots on goal, goals included. |
+| `goals` | Int64 | Faced in goal: goals. |
+| `xg` | Float64 | Faced in goal: expected goals. |
+| `flurry_adjusted_xg` | Float64 | Faced in goal: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `score_venue_adjusted_xg` | Float64 | Faced in goal: expected goals weighted for the score and venue at 5v5. |
+| `flurry_score_venue_adjusted_xg` | Float64 | Faced in goal: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `score_venue_adjusted_attempts` | Float64 | Faced in goal: shot attempts weighted for the score and venue at 5v5. |
+| `score_venue_adjusted_unblocked` | Float64 | Faced in goal: unblocked attempts weighted for the score and venue at 5v5. |
+| `rebound_shots` | Int64 | Faced in goal: unblocked shots that were rebounds. |
+| `rebound_goals` | Int64 | Faced in goal: goals scored on rebounds. |
+| `rebound_xg` | Float64 | Faced in goal: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | Faced in goal: expected goals of the rebounds the shots really left. |
+| `low_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg under 0.08. |
+| `low_danger_xg` | Float64 | Faced in goal: expected goals of the low-danger shots. |
+| `low_danger_goals` | Int64 | Faced in goal: goals on low-danger shots. |
+| `medium_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg from 0.08 up to 0.20. |
+| `medium_danger_xg` | Float64 | Faced in goal: expected goals of the medium-danger shots. |
+| `medium_danger_goals` | Int64 | Faced in goal: goals on medium-danger shots. |
+| `high_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg of 0.20 and over. |
+| `high_danger_xg` | Float64 | Faced in goal: expected goals of the high-danger shots. |
+| `high_danger_goals` | Int64 | Faced in goal: goals on high-danger shots. |
+| `rebounds_generated` | Int64 | Faced in goal: shots the same team followed with a rebound shot. |
+| `shots_frozen` | Int64 | Faced in goal: shots the goalie covered within three seconds. |
+| `shots_play_stopped` | Int64 | Faced in goal: shots followed by another whistle within three seconds. |
+| `shots_continued_in_zone` | Int64 | Faced in goal: shots after which play went on in the attacking zone. |
+| `shots_continued_out_of_zone` | Int64 | Faced in goal: shots after which play went on outside the attacking zone. |
+| `x_rebound` | Float64 | Faced in goal: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `x_frozen` | Float64 | Faced in goal: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `x_stopped` | Float64 | Faced in goal: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `x_in_zone` | Float64 | Faced in goal: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `x_out_of_zone` | Float64 | Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `x_on_goal` | Float64 | Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `created_xg` | Float64 | Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `penalties_taken` | Int64 | Penalties the goalie took. |
+| `penalty_minutes` | Int64 | Penalty minutes of the goalie's own penalties. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` is not a HockeyTech frame, or a column the calculation needs is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_goalie_games
+goalies = pwhl_goalie_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
+goalies.filter(pl.col("situation") == "all").group_by("player_id").agg(pl.col("ice_time", "xg", "goals").sum())
+```
+
 ### pwhl_goalie_gsax {#pwhl_goalie_gsax}
 
-`pwhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 ④ PWHL goalie GSAx -- shim over `nhl_goalie_gsax` with `league='pwhl'`.
 
@@ -284,6 +426,146 @@ df = pwhl_leaders(season=2025)
 
 import polars as pl
 df.filter(pl.col("type_formatted") == "Goals").head()
+```
+
+### pwhl_line_games {#pwhl_line_games}
+
+`pwhl_line_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', positions: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+PWHL forward trios and defence pairs at 5v5, per game -- shim over `nhl_line_games`.
+
+The feed has no giveaways, takeaways or missed shots: the giveaway and takeaway columns are 0, and attempts are
+shots on goal and blocked shots.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame. |
+| `shifts` | `DataFrame` |  | the `load_pwhl_shifts` frame of the same games. |
+| `positions` | `DataFrame` |  | a frame with `player_id` and `position`, such as `load_pwhl_rosters`. |
+| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel`; `None` fits one on `pbp`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+the schema of `nhl_line_games`, one row per line and game, most ice time first.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | The league's id for the game. |
+| `team_abbr` | String | The line's team. |
+| `opponent_abbr` | String | The other team. |
+| `is_home` | Boolean | True for the home team. |
+| `line_type` | String | line for three forwards, pair for two defenders. |
+| `unit_ids` | String | The players' ids in ascending order, joined by a hyphen. |
+| `ice_time` | Int64 | Seconds the line spent on the ice together at 5v5. |
+| `ice_time_rank` | Int64 | Rank of the line's ice time among its team's lines (or pairs) of the game, 1 for the most. |
+| `on_for_shot_attempts` | Int64 | Line on the ice, its team: shot attempts, blocked ones included. |
+| `on_for_unblocked_attempts` | Int64 | Line on the ice, its team: unblocked attempts: shots on goal, misses and goals. |
+| `on_for_shots_on_goal` | Int64 | Line on the ice, its team: shots on goal, goals included. |
+| `on_for_goals` | Int64 | Line on the ice, its team: goals. |
+| `on_for_xg` | Float64 | Line on the ice, its team: expected goals. |
+| `on_for_flurry_adjusted_xg` | Float64 | Line on the ice, its team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `on_for_score_venue_adjusted_xg` | Float64 | Line on the ice, its team: expected goals weighted for the score and venue at 5v5. |
+| `on_for_flurry_score_venue_adjusted_xg` | Float64 | Line on the ice, its team: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `on_for_score_venue_adjusted_attempts` | Float64 | Line on the ice, its team: shot attempts weighted for the score and venue at 5v5. |
+| `on_for_score_venue_adjusted_unblocked` | Float64 | Line on the ice, its team: unblocked attempts weighted for the score and venue at 5v5. |
+| `on_for_rebound_shots` | Int64 | Line on the ice, its team: unblocked shots that were rebounds. |
+| `on_for_rebound_goals` | Int64 | Line on the ice, its team: goals scored on rebounds. |
+| `on_for_rebound_xg` | Float64 | Line on the ice, its team: expected goals of the rebound shots. |
+| `on_for_rebound_xg_generated` | Float64 | Line on the ice, its team: expected goals of the rebounds the shots really left. |
+| `on_for_low_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg under 0.08. |
+| `on_for_low_danger_xg` | Float64 | Line on the ice, its team: expected goals of the low-danger shots. |
+| `on_for_low_danger_goals` | Int64 | Line on the ice, its team: goals on low-danger shots. |
+| `on_for_medium_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg from 0.08 up to 0.20. |
+| `on_for_medium_danger_xg` | Float64 | Line on the ice, its team: expected goals of the medium-danger shots. |
+| `on_for_medium_danger_goals` | Int64 | Line on the ice, its team: goals on medium-danger shots. |
+| `on_for_high_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg of 0.20 and over. |
+| `on_for_high_danger_xg` | Float64 | Line on the ice, its team: expected goals of the high-danger shots. |
+| `on_for_high_danger_goals` | Int64 | Line on the ice, its team: goals on high-danger shots. |
+| `on_for_rebounds_generated` | Int64 | Line on the ice, its team: shots the same team followed with a rebound shot. |
+| `on_for_shots_frozen` | Int64 | Line on the ice, its team: shots the goalie covered within three seconds. |
+| `on_for_shots_play_stopped` | Int64 | Line on the ice, its team: shots followed by another whistle within three seconds. |
+| `on_for_shots_continued_in_zone` | Int64 | Line on the ice, its team: shots after which play went on in the attacking zone. |
+| `on_for_shots_continued_out_of_zone` | Int64 | Line on the ice, its team: shots after which play went on outside the attacking zone. |
+| `on_for_x_rebound` | Float64 | Line on the ice, its team: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `on_for_x_frozen` | Float64 | Line on the ice, its team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `on_for_x_stopped` | Float64 | Line on the ice, its team: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `on_for_x_in_zone` | Float64 | Line on the ice, its team: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `on_for_x_out_of_zone` | Float64 | Line on the ice, its team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `on_for_x_on_goal` | Float64 | Line on the ice, its team: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `on_for_created_xg` | Float64 | Line on the ice, its team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_for_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_shot_attempts` | Int64 | Line on the ice, the other team: shot attempts, blocked ones included. |
+| `on_against_unblocked_attempts` | Int64 | Line on the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
+| `on_against_shots_on_goal` | Int64 | Line on the ice, the other team: shots on goal, goals included. |
+| `on_against_goals` | Int64 | Line on the ice, the other team: goals. |
+| `on_against_xg` | Float64 | Line on the ice, the other team: expected goals. |
+| `on_against_flurry_adjusted_xg` | Float64 | Line on the ice, the other team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `on_against_score_venue_adjusted_xg` | Float64 | Line on the ice, the other team: expected goals weighted for the score and venue at 5v5. |
+| `on_against_flurry_score_venue_adjusted_xg` | Float64 | Line on the ice, the other team: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `on_against_score_venue_adjusted_attempts` | Float64 | Line on the ice, the other team: shot attempts weighted for the score and venue at 5v5. |
+| `on_against_score_venue_adjusted_unblocked` | Float64 | Line on the ice, the other team: unblocked attempts weighted for the score and venue at 5v5. |
+| `on_against_rebound_shots` | Int64 | Line on the ice, the other team: unblocked shots that were rebounds. |
+| `on_against_rebound_goals` | Int64 | Line on the ice, the other team: goals scored on rebounds. |
+| `on_against_rebound_xg` | Float64 | Line on the ice, the other team: expected goals of the rebound shots. |
+| `on_against_rebound_xg_generated` | Float64 | Line on the ice, the other team: expected goals of the rebounds the shots really left. |
+| `on_against_low_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg under 0.08. |
+| `on_against_low_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the low-danger shots. |
+| `on_against_low_danger_goals` | Int64 | Line on the ice, the other team: goals on low-danger shots. |
+| `on_against_medium_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20. |
+| `on_against_medium_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the medium-danger shots. |
+| `on_against_medium_danger_goals` | Int64 | Line on the ice, the other team: goals on medium-danger shots. |
+| `on_against_high_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg of 0.20 and over. |
+| `on_against_high_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the high-danger shots. |
+| `on_against_high_danger_goals` | Int64 | Line on the ice, the other team: goals on high-danger shots. |
+| `on_against_rebounds_generated` | Int64 | Line on the ice, the other team: shots the same team followed with a rebound shot. |
+| `on_against_shots_frozen` | Int64 | Line on the ice, the other team: shots the goalie covered within three seconds. |
+| `on_against_shots_play_stopped` | Int64 | Line on the ice, the other team: shots followed by another whistle within three seconds. |
+| `on_against_shots_continued_in_zone` | Int64 | Line on the ice, the other team: shots after which play went on in the attacking zone. |
+| `on_against_shots_continued_out_of_zone` | Int64 | Line on the ice, the other team: shots after which play went on outside the attacking zone. |
+| `on_against_x_rebound` | Float64 | Line on the ice, the other team: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `on_against_x_frozen` | Float64 | Line on the ice, the other team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `on_against_x_stopped` | Float64 | Line on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `on_against_x_in_zone` | Float64 | Line on the ice, the other team: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `on_against_x_out_of_zone` | Float64 | Line on the ice, the other team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `on_against_x_on_goal` | Float64 | Line on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `on_against_created_xg` | Float64 | Line on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_against_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_hits` | Int64 | Line on the ice, its team: hits given. |
+| `on_for_takeaways` | Int64 | Line on the ice, its team: takeaways. |
+| `on_for_giveaways` | Int64 | Line on the ice, its team: giveaways. |
+| `on_for_defensive_zone_giveaways` | Int64 | Line on the ice, its team: giveaways in their own zone. |
+| `on_for_faceoffs_won` | Int64 | Line on the ice, its team: faceoffs won. |
+| `on_for_blocks` | Int64 | Line on the ice, its team: shots blocked, a teammate's own shot left out. |
+| `on_for_penalties_taken` | Int64 | Line on the ice, its team: penalties taken. |
+| `on_for_penalty_minutes` | Int64 | Line on the ice, its team: minutes of the penalties taken. |
+| `on_against_hits` | Int64 | Line on the ice, the other team: hits given. |
+| `on_against_takeaways` | Int64 | Line on the ice, the other team: takeaways. |
+| `on_against_giveaways` | Int64 | Line on the ice, the other team: giveaways. |
+| `on_against_defensive_zone_giveaways` | Int64 | Line on the ice, the other team: giveaways in their own zone. |
+| `on_against_faceoffs_won` | Int64 | Line on the ice, the other team: faceoffs won. |
+| `on_against_blocks` | Int64 | Line on the ice, the other team: shots blocked, a teammate's own shot left out. |
+| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. About 10% low for forward trios, which often share the ice with a sixth skater on a delayed call. |
+| `on_against_penalty_minutes` | Int64 | Line on the ice, the other team: minutes of the penalties taken. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` is not a HockeyTech frame, or a column the calculation needs is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts, pwhl_line_games
+lines = pwhl_line_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_rosters(2025))
+lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
 ```
 
 ### pwhl_pbp {#pwhl_pbp}
@@ -918,274 +1200,4 @@ df = pwhl_schedule(season=2025)
 
 import polars as pl
 df.filter(pl.col("game_status") == "Final").head()
-```
-
-### pwhl_scorebar {#pwhl_scorebar}
-
-`pwhl_scorebar(return_as_pandas: 'bool' = False) -> 'Any'`
-
-PWHL live scorebar (today ± 3 days).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per game in the window, as the feed ships it (`id` and the `*_id` columns Int64, the rest String): `id`, `season_id`, `game_date` / `game_date_iso8601`, `scheduled_time`, `home_id` / `home_code` / `home_long_name` / `home_goals`, the same `visitor_*` columns, `period`, `game_clock`, `game_status` / `game_status_string`, `venue_name`, both teams' records, and broadcast URLs. A pandas DataFrame when `return_as_pandas` is True.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | HockeyTech game id, the game_id the single-game functions (pwhl_pbp, pwhl_game_summary) take. |
-| `season_id` | Int64 | Season identifier. |
-| `league_id` | Int64 | HockeyTech league id of the game within the feed (e.g. '1'; AHL '4', SJHL '3'); not always the league_id the standings call sends. |
-| `game_number` | String | Game number within the schedule. |
-| `game_letter` | String | Playoff-series letter (A, B, C, ... one per series), set on every playoff game and empty on regular-season games. |
-| `game_type` | String | Game type the row belongs to. |
-| `quick_score` | String | Unused by the feed: '0' in every captured row (final and scheduled games, 17 leagues), never a score. |
-| `date` | String | Game date as YYYY-MM-DD (date only, no time). |
-| `flo_core_event_id` | Int64 | FloSports core event identifier linking this PWHL game to its FloSports broadcast event record. |
-| `flo_live_event_id` | Int64 | FloSports live-stream event identifier for this PWHL game. |
-| `game_date` | String | Game date. |
-| `game_date_iso8601` | String | Scheduled start as an ISO 8601 date-time with UTC offset (e.g. '2023-12-04T13:00:00-05:00'). |
-| `scheduled_time` | String | Raw scheduled start time for the game as returned by the HockeyTech feed, typically in HH:MM:SS format. |
-| `scheduled_formatted_time` | String | Human-readable local game start time string formatted for display (e.g., "7:00 PM ET"). |
-| `timezone` | String | Time zone of the scheduled start as a tz database name (e.g. 'Canada/Eastern'). |
-| `ticket_url` | String | URL to the official ticketing page where fans can purchase tickets for this game. |
-| `home_id` | Int64 | HockeyTech team id of the home team (the team_id of pwhl_teams, e.g. '1' = Boston), not an ESPN id. |
-| `home_code` | String | Short team code (abbreviation) for the home team (e.g., "BOS", "MIN"). |
-| `home_city` | String | City name of the home team (e.g. 'Boston', 'Minnesota'). |
-| `home_nickname` | String | Franchise nickname for the home team (e.g., "Fleet", "Frost"). |
-| `home_long_name` | String | Full name including city and franchise for the home team (e.g., "Boston Fleet"). |
-| `home_division` | String | Home team division. |
-| `home_goals` | String | Goals scored by the home team in the game so far; the final score once game_status is '4'. |
-| `home_audio_url` | String | URL of the home-team radio or audio broadcast stream for this game. |
-| `home_video_url` | String | URL of the home-team video broadcast stream for this game. |
-| `home_webcast_url` | String | URL of the home-team webcast for online viewing of this game. |
-| `visitor_id` | Int64 | HockeyTech team identifier for the visiting team in this game. |
-| `visitor_code` | String | Short team code (abbreviation) for the visiting team (e.g., "NYR", "OTT"). |
-| `visitor_city` | String | City name of the visiting team (e.g., "New York", "Ottawa"). |
-| `visitor_nickname` | String | Franchise nickname for the visiting team (e.g., "Charge", "Sceptres"). |
-| `visitor_long_name` | String | Full name including city and franchise for the visiting team (e.g., "Ottawa Charge"). |
-| `visiting_division` | String | Visiting team division. |
-| `visitor_goals` | String | Number of goals scored by the visiting team at the current point in the game. |
-| `visitor_audio_url` | String | URL of the visiting-team radio or audio broadcast stream for this game. |
-| `visitor_video_url` | String | URL of the visiting-team video broadcast stream for this game. |
-| `visitor_webcast_url` | String | URL of the visiting-team webcast for online viewing of this game. |
-| `period` | String | Period number. |
-| `period_name_short` | String | Abbreviated name of the current or final game period (e.g., "3rd", "OT"). |
-| `period_name_long` | String | Verbose name of the current or final game period (e.g., "Third Period", "Overtime"). |
-| `game_clock` | String | Game clock as reported by the HockeyTech scorebar feed, a text string showing the time in the current or final period. |
-| `game_summary_url` | String | Game-summary link target, not a full URL: the bare game id in some leagues (e.g. PWHL '74') and a site-relative path in others (e.g. '/game-center/?game_id=4896'). |
-| `home_wins` | String | Home team's wins in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `home_regulation_losses` | String | Home team's regulation losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `home_ot_losses` | String | Home team's overtime losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `home_shootout_losses` | String | Home team's shootout losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `visitor_wins` | String | Visiting team's wins in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `visitor_regulation_losses` | String | Visiting team's regulation losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `visitor_ot_losses` | String | Visiting team's overtime losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `visitor_shootout_losses` | String | Visiting team's shootout losses in its record for this game's season (season_id) as the feed reports it when fetched: the same value on every row of that team-season, not the record as of the game date. |
-| `game_status` | String | Numeric game-status code as text: '1' for a scheduled game, '4' for a final. The label is in game_status_string ('Final', or the start time of a scheduled game). |
-| `intermission` | String | Flag or string indicating whether the game is currently in an intermission period. |
-| `game_status_string` | String | Short status label for the game's current state (e.g., "Final", "In Progress", "Scheduled"). |
-| `game_status_string_long` | String | Verbose status description for the game's current state, including period or overtime context. |
-| `ord` | String | Ordinal sort key used by the HockeyTech scorebar feed to order games within a day. |
-| `venue_name` | String | Name of the venue. |
-| `venue_location` | String | City and/or arena name indicating the physical location where the game is played. |
-| `league_name` | String | League name. |
-| `league_code` | String | Short code identifying the league for this scorebar record (e.g., "PWHL"). |
-| `time_tbd` | String | Scorebar flag string named for a to-be-determined start time; '0' in every sampled row, so the non-zero case was not observed. |
-| `date_tbd` | String | Scorebar flag string named for a to-be-determined game date; '0' in every sampled row, so the non-zero case was not observed. |
-| `timezone_short` | String | Abbreviated timezone label for the game's scheduled start time (e.g., "ET", "CT"). |
-| `home_logo` | String | Home team logo URL. |
-| `visitor_logo` | String | URL of the logo image for the visiting team. |
-| `flo_hockey_url` | String | URL to the FloHockey streaming page for this PWHL game. |
-| `combined_client_code` | String | Combined league-and-client identifier string used by the HockeyTech feed to distinguish multi-tenant deployments. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The feed answered 404. |
-| `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import pwhl_scorebar
-df = pwhl_scorebar()
-
-# Next step
-
-print(df.shape)
-```
-
-### pwhl_skater_rapm {#pwhl_skater_rapm}
-
-`pwhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
-
-② PWHL skater xG RAPM -- shim over `nhl_skater_rapm` with `league='pwhl'`.
-
-Guards on PWHL shift-chart coverage (see the module docstring); returns a documented
-empty frame + `cli_warn` rather than fitting a degenerate ridge when `shifts` is
-too thin.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame (adapted, see the module docstring) or a frame already shaped like `load_nhl_pbp_full`. |
-| `shifts` | `DataFrame` |  | the matching `load_pwhl_shifts` frame, or one shaped like `load_nhl_shifts`. |
-| `model_dir` | `str \| None` | `None` | booster directory for NHL-shaped input (the borrowed NHL xG boosters). |
-| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel` scoring HockeyTech input; `None` fits one on `pbp` (see `sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is an in-sample fit: the goals in `pbp` shape the xG the ratings are fit to. For a backtest, pass a model fit on prior seasons only. |
-
-**Returns**
-
-Same schema as `nhl_skater_rapm`: `player_id:Int64, xg_rapm_off:Float64, xg_rapm_def:Float64, xg_rapm:Float64, toi_minutes:Float64`. A zero-row frame with this schema (+ a `cli_warn`) when PWHL shift coverage is insufficient.
-
-No returns table is published for this function: no capture: since #846 it runs on the published PWHL pbp and shift releases (tested on five real 2025 games) and returns the same schema as its NHL engine, which has no capture of its own.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | A HockeyTech pbp/shift column the NHL contract needs is missing. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
-from sportsdataverse.pwhl.pwhl_player_impact import pwhl_skater_rapm
-rapm = pwhl_skater_rapm(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
-```
-
-### pwhl_skater_war {#pwhl_skater_war}
-
-`pwhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
-
-③ PWHL GAR/WAR composite -- shim over `nhl_skater_war` with `league='pwhl'`.
-
-Guards on PWHL shift-chart coverage (see the module docstring).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame (adapted, see the module docstring) or a frame already shaped like `load_nhl_pbp_full`. |
-| `shifts` | `DataFrame` |  | the matching `load_pwhl_shifts` frame, or one shaped like `load_nhl_shifts`. |
-| `model_dir` | `str \| None` | `None` | booster directory for NHL-shaped input (the borrowed NHL xG boosters). |
-| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel` scoring HockeyTech input; `None` fits one on `pbp` (see `sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is an in-sample fit: the goals in `pbp` shape the xG the ratings are fit to. For a backtest, pass a model fit on prior seasons only. |
-
-**Returns**
-
-Same schema as `nhl_skater_war`: `player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. A zero-row frame with this schema (+ a `cli_warn`) when PWHL shift coverage is insufficient.
-
-No returns table is published for this function: no capture: since #846 it runs on the published PWHL pbp and shift releases (tested on five real 2025 games) and returns the same schema as its NHL engine, which has no capture of its own.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | A HockeyTech pbp/shift column the NHL contract needs is missing. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
-from sportsdataverse.pwhl.pwhl_player_impact import pwhl_skater_war
-war = pwhl_skater_war(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
-```
-
-### pwhl_special_teams_value {#pwhl_special_teams_value}
-
-`pwhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
-
-⑥ PWHL special-teams value -- shim over `nhl_special_teams_value` with `league='pwhl'`.
-
-Guards on PWHL shift-chart coverage (see the module docstring).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame (adapted, see the module docstring) or a frame already shaped like `load_nhl_pbp_full`. |
-| `shifts` | `DataFrame` |  | the matching `load_pwhl_shifts` frame, or one shaped like `load_nhl_shifts`. |
-| `model_dir` | `str \| None` | `None` | booster directory for NHL-shaped input (the borrowed NHL xG boosters). |
-| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel` scoring HockeyTech input; `None` fits one on `pbp` (see `sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is an in-sample fit: the goals in `pbp` shape the xG the ratings are fit to. For a backtest, pass a model fit on prior seasons only. |
-
-**Returns**
-
-Same schema as `nhl_special_teams_value`: `player_id:Int64, pp_toi_minutes:Float64, pk_toi_minutes:Float64, pp_value:Float64, pk_value:Float64`. A zero-row frame with this schema (+ a `cli_warn`) when PWHL shift coverage is insufficient.
-
-No returns table is published for this function: no capture: since #846 it runs on the published PWHL pbp and shift releases (tested on five real 2025 games) and returns the same schema as its NHL engine, which has no capture of its own.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | A HockeyTech pbp/shift column the NHL contract needs is missing. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
-from sportsdataverse.pwhl.pwhl_player_impact import pwhl_special_teams_value
-st = pwhl_special_teams_value(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
-```
-
-### pwhl_standings {#pwhl_standings}
-
-`pwhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
-
-PWHL standings — one row per team.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `games_played`, `losses`, `regulation_wins`, `non_reg_wins`, `non_reg_losses`, `points`, `goals_for`, `goals_against`, `games_remaining`, `percentage` and `overall_rank` (String, as the feed ships them). A pandas DataFrame when `return_as_pandas` is True.
-
-| col_name | type | description |
-|---|---|---|
-| `team_code` | String | Team abbreviation. |
-| `losses` | String | Losses. |
-| `regulation_wins` | String | Wins in regulation. |
-| `points` | Int64 | Total points (goals + assists). |
-| `streak_wl` | String | Present but unpopulated in the sampled PWHL standings (empty string in every row); the name suggests a win/loss streak, but no value was observed to confirm a format. |
-| `goals_for` | String | Goals for. |
-| `goals_against` | String | Goals against. |
-| `non_reg_wins` | String | Non-regulation wins. |
-| `non_reg_losses` | String | Non-regulation losses. |
-| `games_remaining` | String | Games remaining in the season. |
-| `percentage` | String | Points percentage earned by the PWHL team (points divided by maximum possible points), expressed as a decimal between 0 and 1. |
-| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
-| `games_played` | String | Games played. |
-| `team_rank` | Int64 | Team rank in the standings. |
-| `team` | String | Team name. |
-| `wins` | Int64 | Wins. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The feed answered 404. |
-| `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import pwhl_standings
-df = pwhl_standings(season=2025)
-
-# Next step
-
-df.sort("team_rank").head()
 ```
