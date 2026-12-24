@@ -32169,8 +32169,8 @@ ibba_games:
     pre-season, 1008 EuroBasket, 1012 EuroCup, 1013 State Cup).'
   board_name: Competition name in English ('Winner League'); null for external boards.
   board_name_he: Competition name in Hebrew, HTML-unescaped.
-  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games from 2025-26, a news URL for pre-season
-    games, null before 2025-26.'
+  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games, a news URL for pre-season games.
+    An id from before 2020-21 now belongs to another game at Segev.'
   game_date: Local Israel date of the game.
   game_id: 'IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL
     game id (the ig_ space, e.g. 8888 for a pre-season game).'
@@ -32187,7 +32187,7 @@ ibba_games:
   referees_he: Referees' names in Hebrew, comma-separated; ', , ' when unknown.
   round: Round (game number) within the board; null for external games.
   season: 'Season END year as an integer (2026 = 2025-26): the host''s own cYear, no mapping.'
-  segev_game_id: external_id read as an integer Segev game id (digits only), else null; joins ibba_segev_* game_id. Derived
+  segev_game_id: external_id read as an integer Segev game id (digits only) for games from 2020-21 on, else null; joins ibba_segev_* game_id. Derived
     by the parser.
   tickets_url: Ticketing URL; null when none.
   tip_off: 'Tip-off ''HH:MM'', local Israel time, as text; null in 2004-05. It can disagree with Segev (game 26646: 20:15
@@ -32207,8 +32207,8 @@ ibba_games_by_team:
     pre-season, 1008 EuroBasket, 1012 EuroCup, 1013 State Cup).'
   board_name: Competition name in English ('Winner League'); null for external boards.
   board_name_he: Competition name in Hebrew, HTML-unescaped.
-  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games from 2025-26, a news URL for pre-season
-    games, null before 2025-26.'
+  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games, a news URL for pre-season games.
+    An id from before 2020-21 now belongs to another game at Segev.'
   game_date: Local Israel date of the game.
   game_id: 'IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL
     game id (the ig_ space, e.g. 8888 for a pre-season game).'
@@ -32225,7 +32225,7 @@ ibba_games_by_team:
   referees_he: Referees' names in Hebrew, comma-separated; ', , ' when unknown.
   round: Round (game number) within the board; null for external games.
   season: 'Season END year as an integer (2026 = 2025-26): the host''s own cYear, no mapping.'
-  segev_game_id: external_id read as an integer Segev game id (digits only), else null; joins ibba_segev_* game_id. Derived
+  segev_game_id: external_id read as an integer Segev game id (digits only) for games from 2020-21 on, else null; joins ibba_segev_* game_id. Derived
     by the parser.
   tickets_url: Ticketing URL; null when none.
   tip_off: 'Tip-off ''HH:MM'', local Israel time, as text; null in 2004-05. It can disagree with Segev (game 26646: 20:15

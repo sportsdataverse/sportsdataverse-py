@@ -137,6 +137,12 @@ def test_games_derive_the_segev_join_key_and_the_external_flag():
     league = P.parse_ibba_games(_cap("Games@5_0_0_0_26392_2026")).row(0, named=True)
     assert league["segev_game_id"] == 50 and league["external_id"] == "50" and league["is_external"] is False
     ext = P.parse_ibba_games_by_team(_cap("GamesByTeam@10_2026"))
+    row = {"external_id": "642", "game_date": "2007-10-28", "board_id": 1}  # Segev 642 is now a game of 2026-09-27
+    P._derive("games", row)
+    assert row["segev_game_id"] is None and row["external_id"] == "642"
+    row = {"external_id": "15589", "game_date": "2021-03-07", "board_id": 1}
+    P._derive("games", row)
+    assert row["segev_game_id"] == 15589
     assert ext["segev_game_id"].null_count() == ext.height  # a news URL is not a Segev id
     assert ext["external_id"][0].startswith("https://") and ext["is_external"].all()
     old = P.parse_ibba_games(_cap("Games@5_0_0_0_0_2005"))

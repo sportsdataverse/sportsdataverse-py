@@ -37,8 +37,8 @@ dates of birth are dropped, not parsed.
   team-seasons.
 * ``board_id``: a competition (codes 5 league, 10 cup,
   16/26/17 playoff rounds, 33 play-in, 34 Supercup, 1001+ external).
-* ``segev_game_id``: ``ibba_games.external_id`` read as a Segev game id when it is all digits (league games
-  from 2025-26); a news URL for pre-season games gives null. It joins ``ibba_segev_*`` ``game_id``.
+* ``segev_game_id``: ``ibba_games.external_id`` read as a Segev game id when it is all digits, for games
+  from 2020-21 on (older ids now belong to other games, so they give null); a news URL gives null. It joins ``ibba_segev_*`` ``game_id``.
 
 **Season** is the END year and the host's own ``cYear`` (2026 = 2025-26): no mapping.
 """
@@ -284,13 +284,19 @@ def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
     return _as_pandas(df) if as_pandas else df
 
 
+#: Segev reuses the ids of older games: 8 of 8 played games of 2007-08 to 2014-15 answered a game of 2025 or 2026.
+_SEGEV_FROM = "2020-07-01"
+
+
 def _derive(short: str, row: Dict[str, Any]) -> None:
     if short == "box_score":
         j = row.get("jersey")
         row["row_type"] = "team" if j == "_TEAM" else "total" if j == "TOTAL" else "player"
     elif short in ("games", "games_by_team"):
         ext = row.get("external_id")
-        row["segev_game_id"] = int(ext) if ext is not None and ext.isdigit() else None
+        played = row.get("game_date")
+        usable = ext is not None and ext.isdigit() and not (played and str(played)[:10] < _SEGEV_FROM)
+        row["segev_game_id"] = int(ext) if usable else None
         board = row.get("board_id")
         row["is_external"] = None if board is None else board >= 1001
 
