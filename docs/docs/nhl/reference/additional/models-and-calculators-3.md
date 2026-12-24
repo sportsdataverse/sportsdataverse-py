@@ -46,7 +46,7 @@ one row per group, most ice time first.
 | `bench_unblocked_share` | Float64 | Share of both teams' unblocked attempts that were the skater's team's, with the skater off the ice. |
 | `bench_goal_share` | Float64 | Share of both teams' goals that were the skater's team's, with the skater off the ice. |
 | `bench_xg_share` | Float64 | Share of both teams' expected goals that were the skater's team's, with the skater off the ice. |
-| `shifts` | Int64 | Shifts begun. |
+| `shifts` | Int64 | Shifts the player began. |
 | `shift_starts_offensive` | Int64 | Shifts begun on a faceoff in the attacking zone. |
 | `shift_starts_defensive` | Int64 | Shifts begun on a faceoff in the defensive zone. |
 | `shift_starts_neutral` | Int64 | Shifts begun on a faceoff in the neutral zone. |
@@ -55,13 +55,13 @@ one row per group, most ice time first.
 | `shift_ends_defensive` | Int64 | Shifts ended on a faceoff in the defensive zone. |
 | `shift_ends_neutral` | Int64 | Shifts ended on a faceoff in the neutral zone. |
 | `shift_ends_fly` | Int64 | Shifts ended on a change on the fly. |
-| `hits` | Int64 | Hits given. |
-| `takeaways` | Int64 | Takeaways. |
-| `giveaways` | Int64 | Giveaways. |
+| `hits` | Int64 | Hits the player gave. |
+| `takeaways` | Int64 | Takeaways by the player. |
+| `giveaways` | Int64 | Giveaways by the player. |
 | `defensive_zone_giveaways` | Int64 | Giveaways in the own zone. |
-| `faceoffs_won` | Int64 | Faceoffs won. |
-| `faceoffs_lost` | Int64 | Faceoffs lost. |
-| `primary_assists` | Int64 | First assists. |
+| `faceoffs_won` | Int64 | Faceoffs the player won. |
+| `faceoffs_lost` | Int64 | Faceoffs the player lost. |
+| `primary_assists` | Int64 | Goals the player had the first assist on. |
 | `secondary_assists` | Int64 | Second assists. |
 | `blocks` | Int64 | Opponent shots blocked. |
 | `penalties_taken` | Int64 | Penalties taken. |
@@ -262,8 +262,8 @@ five rows per team and game, zeros where a situation never came up. Games withou
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
-| `team_abbr` | String | The team. |
+| `game_id` | Int64 | The league's id for the game. |
+| `team_abbr` | String | The team the row is about. |
 | `opponent_abbr` | String | The other team. |
 | `is_home` | Boolean | True for the home team. |
 | `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |

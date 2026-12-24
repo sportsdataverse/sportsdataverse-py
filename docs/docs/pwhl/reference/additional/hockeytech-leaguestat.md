@@ -205,7 +205,7 @@ the schema of `nhl_goalie_games`.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `player_id` | Int64 | Player id of the goalie. |
 | `team_abbr` | String | The goalie's team. |
 | `opponent_abbr` | String | The other team. |
@@ -397,12 +397,12 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `team_abbr` | String | The line's team. |
 | `opponent_abbr` | String | The other team. |
 | `is_home` | Boolean | True for the home team. |
 | `line_type` | String | line for three forwards, pair for two defenders. |
-| `line_id` | String | The players' ids in ascending order, joined by a hyphen. |
+| `unit_ids` | String | The players' ids in ascending order, joined by a hyphen. |
 | `ice_time` | Int64 | Seconds the line spent on the ice together at 5v5. |
 | `on_for_shot_attempts` | Int64 | Line on the ice, its team: shot attempts, blocked ones included. |
 | `on_for_unblocked_attempts` | Int64 | Line on the ice, its team: unblocked attempts: shots on goal, misses and goals. |
@@ -484,7 +484,7 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 ```python
 from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts, pwhl_line_games
 lines = pwhl_line_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_rosters(2025))
-lines.group_by("line_id").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
+lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
 ```
 
 ### pwhl_pbp {#pwhl_pbp}

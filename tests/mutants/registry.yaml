@@ -18384,3 +18384,33 @@
   test: tests/pwhl/test_pwhl_on_ice_real.py::test_ice_time_is_the_box_score_plus_the_shifts_it_leaves_out
   expected: kill
   note: 'The group on the ice for an overtime winner loses the shift the goal ended.'
+
+- id: nhl-goalie-games-shots-decide
+  group: nhl-goalie-games
+  finding: acc0322-nhl-goalie-games
+  file: sportsdataverse/nhl/nhl_team_goalie_games.py
+  snippet: 'if not there or (len(there) == 1 and {i for _, i in by} <= there):'
+  mutant: 'if True:'
+  test: tests/nhl/test_nhl_team_goalie_games.py::test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none
+  expected: kill
+  note: 'Ice time stays with the goalie the shift chart lists when the shots name somebody else.'
+
+- id: nhl-penalty-clock-two-at-a-time
+  group: nhl-goalie-games
+  finding: acc0322-nhl-goalie-games
+  file: sportsdataverse/nhl/nhl_team_goalie_games.py
+  snippet: 'if len(self.serving) < 2 and'
+  mutant: 'if len(self.serving) < 3 and'
+  test: tests/nhl/test_nhl_team_goalie_games.py::test_a_third_penalty_waits_for_a_place_in_the_box
+  expected: kill
+  note: 'A third penalty runs at once instead of waiting for a place in the box.'
+
+- id: nhl-gsax-named-goalie-first
+  group: nhl-goalie-games
+  finding: acc0322-nhl-goalie-games
+  file: sportsdataverse/nhl/nhl_xg.py
+  snippet: 'pl.coalesce(pl.when(faced & shot).then(named), pl.col(c).cast(pl.Int64)).alias(c)'
+  mutant: 'pl.coalesce(pl.col(c).cast(pl.Int64), pl.when(faced & shot).then(named)).alias(c)'
+  test: tests/nhl/test_nhl_team_goalie_games.py::test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none
+  expected: kill
+  note: 'A shot is charged to the goalie the chart lists, not the one the league names on it.'

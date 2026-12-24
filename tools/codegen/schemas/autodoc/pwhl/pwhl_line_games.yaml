@@ -19,7 +19,7 @@ columns:
 - name: line_type
   type: character
   description: ''
-- name: line_id
+- name: unit_ids
   type: character
   description: ''
 - name: ice_time

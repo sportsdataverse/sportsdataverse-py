@@ -116295,7 +116295,7 @@ tennis_matches:
   player_2_set_5: 'Games the second side won in set 5; null when the set was not played.'
   player_2_set_5_tiebreak: 'Points the second side won in the set 5 tiebreak; null when the set had none.'
 nhl_shot_value:
-  game_id: Game id.
+  game_id: The league's id for the game.
   event_id: Event id, unique within a game.
   season: Season as its two years, 20252026 for 2025-26.
   period: Period number; 4 is overtime and 5 the shootout of a regular-season game.
@@ -116341,7 +116341,7 @@ nhl_shot_value_summary:
   shot_attempts: Shot attempts, blocked ones included.
   unblocked_attempts: 'Unblocked attempts: shots on goal, misses and goals.'
   shots_on_goal: Shots on goal, goals included.
-  goals: Goals.
+  goals: Goals scored, shootouts left out.
   xg: Expected goals.
   flurry_adjusted_xg: Expected goals with each shot of a flurry counted only as far as the earlier ones had not scored.
   score_venue_adjusted_xg: Expected goals weighted for the score and venue at 5v5.
@@ -116384,9 +116384,9 @@ nhl_shooting_talent:
   talent_se: Standard deviation of the talent estimate.
   talent_adjusted_xg: xg times talent.
 nhl_deserve_to_win:
-  game_id: Game id.
-  home_abbr: Home team.
-  away_abbr: Away team.
+  game_id: The league's id for the game.
+  home_abbr: The home team, abbreviated.
+  away_abbr: The away team, abbreviated.
   home_xg: Home team's expected goals in regulation, empty-net shots left out.
   away_xg: Away team's expected goals in regulation, empty-net shots left out.
   home_flurry_adjusted_xg: Home team's flurry-adjusted expected goals on the same shots.
@@ -116398,7 +116398,7 @@ nhl_deserve_to_win:
   away_win_prob: Chance the away team outscores the other when every flurry is played out once.
   home_deserve_to_win: home_win_prob plus half of tie_prob.
 nhl_shot_features:
-  game_id: Game id.
+  game_id: The league's id for the game.
   event_id: Event id, unique within a game.
   season_end: Season as its end year.
   distance: Feet from the shot to the middle of the net.
@@ -116415,7 +116415,7 @@ nhl_shot_features:
   type_wrap: 1 for a wrap-around.
   type_tip: 1 for a tip-in.
   type_deflect: 1 for a deflection.
-  type_poke: 1 for a poke.
+  type_poke: 1 when the shot was a poke at the puck.
   type_bat: 1 for a batted puck.
   type_between: 1 for a shot between the legs.
   type_cradle: 1 for a cradled (lacrosse-style) shot.
@@ -116443,7 +116443,7 @@ nhl_shot_features:
   y_off_wing: Shot y, positive when it came from the shooter's off wing, the right side for a left shot; null when the shooter
     is not in `players`.
 pwhl_shot_value:
-  game_id: Game id.
+  game_id: The league's id for the game.
   event_id: Event id, unique within a game.
   season: Season as its two years, 20252026 for 2025-26.
   period: Period number; 4 is overtime and 5 the shootout of a regular-season game.
@@ -116504,7 +116504,7 @@ nhl_shot_quality:
   x_on_goal: Chance the shot is on goal; null for a penalty shot. Null on rows that are not unblocked shots.
 nhl_skater_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
+  game_id: The league's id for the game.
   player_id: Player id of the skater.
   position: Position, as `positions` gives it; null without one.
   team_abbr: The skater's team.
@@ -116516,7 +116516,7 @@ nhl_skater_games:
   ice_time_rank: Rank of the ice time within the team and game, 1 for the most; forwards and defenders apart when positions
     are given.
   game_score: Game Score (Dom Luszczyszyn, 2016), on `all` rows; null on the others.
-  shifts: Shifts begun.
+  shifts: Shifts the player began.
   shift_starts_offensive: Shifts begun on a faceoff in the attacking zone.
   shift_starts_defensive: Shifts begun on a faceoff in the defensive zone.
   shift_starts_neutral: Shifts begun on a faceoff in the neutral zone.
@@ -116525,13 +116525,13 @@ nhl_skater_games:
   shift_ends_defensive: Shifts ended on a faceoff in the defensive zone.
   shift_ends_neutral: Shifts ended on a faceoff in the neutral zone.
   shift_ends_fly: Shifts ended on a change on the fly.
-  hits: Hits given.
-  takeaways: Takeaways.
-  giveaways: Giveaways.
+  hits: Hits the player gave.
+  takeaways: Takeaways by the player.
+  giveaways: Giveaways by the player.
   defensive_zone_giveaways: Giveaways in the own zone.
-  faceoffs_won: Faceoffs won.
-  faceoffs_lost: Faceoffs lost.
-  primary_assists: First assists.
+  faceoffs_won: Faceoffs the player won.
+  faceoffs_lost: Faceoffs the player lost.
+  primary_assists: Goals the player had the first assist on.
   secondary_assists: Second assists.
   blocks: Opponent shots blocked.
   penalties_taken: Penalties taken.
@@ -116700,7 +116700,7 @@ nhl_skater_totals:
   bench_unblocked_share: Share of both teams' unblocked attempts that were the skater's team's, with the skater off the ice.
   bench_goal_share: Share of both teams' goals that were the skater's team's, with the skater off the ice.
   bench_xg_share: Share of both teams' expected goals that were the skater's team's, with the skater off the ice.
-  shifts: Shifts begun.
+  shifts: Shifts the player began.
   shift_starts_offensive: Shifts begun on a faceoff in the attacking zone.
   shift_starts_defensive: Shifts begun on a faceoff in the defensive zone.
   shift_starts_neutral: Shifts begun on a faceoff in the neutral zone.
@@ -116709,13 +116709,13 @@ nhl_skater_totals:
   shift_ends_defensive: Shifts ended on a faceoff in the defensive zone.
   shift_ends_neutral: Shifts ended on a faceoff in the neutral zone.
   shift_ends_fly: Shifts ended on a change on the fly.
-  hits: Hits given.
-  takeaways: Takeaways.
-  giveaways: Giveaways.
+  hits: Hits the player gave.
+  takeaways: Takeaways by the player.
+  giveaways: Giveaways by the player.
   defensive_zone_giveaways: Giveaways in the own zone.
-  faceoffs_won: Faceoffs won.
-  faceoffs_lost: Faceoffs lost.
-  primary_assists: First assists.
+  faceoffs_won: Faceoffs the player won.
+  faceoffs_lost: Faceoffs the player lost.
+  primary_assists: Goals the player had the first assist on.
   secondary_assists: Second assists.
   blocks: Opponent shots blocked.
   penalties_taken: Penalties taken.
@@ -116869,12 +116869,12 @@ nhl_skater_totals:
   bench_against_xg: 'Skater off the ice, the other team: expected goals.'
 nhl_line_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
+  game_id: The league's id for the game.
   team_abbr: The line's team.
   opponent_abbr: The other team.
   is_home: True for the home team.
   line_type: line for three forwards, pair for two defenders.
-  line_id: The players' ids in ascending order, joined by a hyphen.
+  unit_ids: The players' ids in ascending order, joined by a hyphen.
   ice_time: Seconds the line spent on the ice together at 5v5.
   on_for_shot_attempts: 'Line on the ice, its team: shot attempts, blocked ones included.'
   on_for_unblocked_attempts: 'Line on the ice, its team: unblocked attempts: shots on goal, misses and goals.'
@@ -116963,7 +116963,7 @@ nhl_line_games:
     goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
 pwhl_skater_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
+  game_id: The league's id for the game.
   player_id: Player id of the skater.
   position: Position, as `positions` gives it; null without one.
   team_abbr: The skater's team.
@@ -116975,7 +116975,7 @@ pwhl_skater_games:
   ice_time_rank: Rank of the ice time within the team and game, 1 for the most; forwards and defenders apart when positions
     are given.
   game_score: Game Score (Dom Luszczyszyn, 2016), on `all` rows; null on the others.
-  shifts: Shifts begun.
+  shifts: Shifts the player began.
   shift_starts_offensive: Shifts begun on a faceoff in the attacking zone.
   shift_starts_defensive: Shifts begun on a faceoff in the defensive zone.
   shift_starts_neutral: Shifts begun on a faceoff in the neutral zone.
@@ -116984,13 +116984,13 @@ pwhl_skater_games:
   shift_ends_defensive: Shifts ended on a faceoff in the defensive zone.
   shift_ends_neutral: Shifts ended on a faceoff in the neutral zone.
   shift_ends_fly: Shifts ended on a change on the fly.
-  hits: Hits given.
-  takeaways: Takeaways.
-  giveaways: Giveaways.
+  hits: Hits the player gave.
+  takeaways: Takeaways by the player.
+  giveaways: Giveaways by the player.
   defensive_zone_giveaways: Giveaways in the own zone.
-  faceoffs_won: Faceoffs won.
-  faceoffs_lost: Faceoffs lost.
-  primary_assists: First assists.
+  faceoffs_won: Faceoffs the player won.
+  faceoffs_lost: Faceoffs the player lost.
+  primary_assists: Goals the player had the first assist on.
   secondary_assists: Second assists.
   blocks: Opponent shots blocked.
   penalties_taken: Penalties taken.
@@ -117144,12 +117144,12 @@ pwhl_skater_games:
   bench_against_xg: 'Skater off the ice, the other team: expected goals.'
 pwhl_line_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
+  game_id: The league's id for the game.
   team_abbr: The line's team.
   opponent_abbr: The other team.
   is_home: True for the home team.
   line_type: line for three forwards, pair for two defenders.
-  line_id: The players' ids in ascending order, joined by a hyphen.
+  unit_ids: The players' ids in ascending order, joined by a hyphen.
   ice_time: Seconds the line spent on the ice together at 5v5.
   on_for_shot_attempts: 'Line on the ice, its team: shot attempts, blocked ones included.'
   on_for_unblocked_attempts: 'Line on the ice, its team: unblocked attempts: shots on goal, misses and goals.'
@@ -117238,8 +117238,8 @@ pwhl_line_games:
     goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg.'
 nhl_team_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
-  team_abbr: The team.
+  game_id: The league's id for the game.
+  team_abbr: The team the row is about.
   opponent_abbr: The other team.
   is_home: True for the home team.
   situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
@@ -117342,8 +117342,8 @@ nhl_team_games:
   against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
 pwhl_team_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
-  team_abbr: The team.
+  game_id: The league's id for the game.
+  team_abbr: The team the row is about.
   opponent_abbr: The other team.
   is_home: True for the home team.
   situation: all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net).
@@ -117446,7 +117446,7 @@ pwhl_team_games:
   against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
 nhl_goalie_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
+  game_id: The league's id for the game.
   player_id: Player id of the goalie.
   team_abbr: The goalie's team.
   opponent_abbr: The other team.
@@ -117497,7 +117497,7 @@ nhl_goalie_games:
   penalty_minutes: Penalty minutes of the goalie's own penalties.
 pwhl_goalie_games:
   season: Season as its two years, 20252026 for 2025-26.
-  game_id: Game id.
+  game_id: The league's id for the game.
   player_id: Player id of the goalie.
   team_abbr: The goalie's team.
   opponent_abbr: The other team.
@@ -117547,7 +117547,7 @@ pwhl_goalie_games:
   penalties_taken: Penalties the goalie took.
   penalty_minutes: Penalty minutes of the goalie's own penalties.
 nhl_shot_shift_context:
-  game_id: Game id.
+  game_id: The league's id for the game.
   event_id: Event id of the shot.
   shooter_time_on_ice: Seconds since the shooter came on; null when the shift chart lacks them.
   time_since_faceoff: Seconds since the last faceoff.
@@ -117619,7 +117619,7 @@ nhl_shot_shift_context:
   change_difference: The time on the ice since the faceoff of the shooting side's freshest skater less that of the defending
     side's.
 pwhl_shot_shift_context:
-  game_id: Game id.
+  game_id: The league's id for the game.
   event_id: Event id of the shot.
   shooter_time_on_ice: Seconds since the shooter came on; null when the shift chart lacks them.
   time_since_faceoff: Seconds since the last faceoff.

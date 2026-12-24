@@ -498,7 +498,7 @@ def pwhl_line_games(
 
             from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts, pwhl_line_games
             lines = pwhl_line_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_rosters(2025))
-            lines.group_by("line_id").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
+            lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
     """
     plays, chart, shots = _on_ice_inputs(pbp, shifts, xg_model, "pwhl_line_games")
     return nhl_line_games(plays, shots, positions, shifts=chart, return_as_pandas=return_as_pandas)

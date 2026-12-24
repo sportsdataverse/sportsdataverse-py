@@ -171,7 +171,7 @@ the schema of `nhl_shot_shift_context`, one row per shot.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `event_id` | Int64 | Event id of the shot. |
 | `shooter_time_on_ice` | Int64 | Seconds since the shooter came on; null when the shift chart lacks them. |
 | `time_since_faceoff` | Int64 | Seconds since the last faceoff. |
@@ -262,7 +262,7 @@ the schema of `nhl_shot_value`, one row per attempt.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `event_id` | Int64 | Event id, unique within a game. |
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
 | `period` | Int64 | Period number; 4 is overtime and 5 the shootout of a regular-season game. |
@@ -344,7 +344,7 @@ the schema of `nhl_skater_games`. Sum it with `nhl_skater_totals`.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `player_id` | Int64 | Player id of the skater. |
 | `position` | String | Position, as `positions` gives it; null without one. |
 | `team_abbr` | String | The skater's team. |
@@ -355,7 +355,7 @@ the schema of `nhl_skater_games`. Sum it with `nhl_skater_totals`.
 | `bench_time` | Int64 | Seconds the team played in this situation without the skater. |
 | `ice_time_rank` | Int64 | Rank of the ice time within the team and game, 1 for the most; forwards and defenders apart when positions are given. |
 | `game_score` | Float64 | Game Score (Dom Luszczyszyn, 2016), on `all` rows; null on the others. |
-| `shifts` | Int64 | Shifts begun. |
+| `shifts` | Int64 | Shifts the player began. |
 | `shift_starts_offensive` | Int64 | Shifts begun on a faceoff in the attacking zone. |
 | `shift_starts_defensive` | Int64 | Shifts begun on a faceoff in the defensive zone. |
 | `shift_starts_neutral` | Int64 | Shifts begun on a faceoff in the neutral zone. |
@@ -364,13 +364,13 @@ the schema of `nhl_skater_games`. Sum it with `nhl_skater_totals`.
 | `shift_ends_defensive` | Int64 | Shifts ended on a faceoff in the defensive zone. |
 | `shift_ends_neutral` | Int64 | Shifts ended on a faceoff in the neutral zone. |
 | `shift_ends_fly` | Int64 | Shifts ended on a change on the fly. |
-| `hits` | Int64 | Hits given. |
-| `takeaways` | Int64 | Takeaways. |
-| `giveaways` | Int64 | Giveaways. |
+| `hits` | Int64 | Hits the player gave. |
+| `takeaways` | Int64 | Takeaways by the player. |
+| `giveaways` | Int64 | Giveaways by the player. |
 | `defensive_zone_giveaways` | Int64 | Giveaways in the own zone. |
-| `faceoffs_won` | Int64 | Faceoffs won. |
-| `faceoffs_lost` | Int64 | Faceoffs lost. |
-| `primary_assists` | Int64 | First assists. |
+| `faceoffs_won` | Int64 | Faceoffs the player won. |
+| `faceoffs_lost` | Int64 | Faceoffs the player lost. |
+| `primary_assists` | Int64 | Goals the player had the first assist on. |
 | `secondary_assists` | Int64 | Second assists. |
 | `blocks` | Int64 | Opponent shots blocked. |
 | `penalties_taken` | Int64 | Penalties taken. |
@@ -860,8 +860,8 @@ the schema of `nhl_team_games`, five rows per team and game.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
-| `team_abbr` | String | The team. |
+| `game_id` | Int64 | The league's id for the game. |
+| `team_abbr` | String | The team the row is about. |
 | `opponent_abbr` | String | The other team. |
 | `is_home` | Boolean | True for the home team. |
 | `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |

@@ -693,9 +693,9 @@ one row per game with a shot, in the order the games appear.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id. |
-| `home_abbr` | String | Home team. |
-| `away_abbr` | String | Away team. |
+| `game_id` | Int64 | The league's id for the game. |
+| `home_abbr` | String | The home team, abbreviated. |
+| `away_abbr` | String | The away team, abbreviated. |
 | `home_xg` | Float64 | Home team's expected goals in regulation, empty-net shots left out. |
 | `away_xg` | Float64 | Away team's expected goals in regulation, empty-net shots left out. |
 | `home_flurry_adjusted_xg` | Float64 | Home team's flurry-adjusted expected goals on the same shots. |
@@ -798,7 +798,7 @@ one row per goalie, game and situation played, plus `all`. `started` marks the g
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `player_id` | Int64 | Player id of the goalie. |
 | `team_abbr` | String | The goalie's team. |
 | `opponent_abbr` | String | The other team. |
@@ -939,17 +939,17 @@ is shared out or shrunk here: these are the plain totals.
 
 **Returns**
 
-one row per line and game, most ice time first. `line_id` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`.
+one row per line and game, most ice time first. `unit_ids` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`.
 
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `team_abbr` | String | The line's team. |
 | `opponent_abbr` | String | The other team. |
 | `is_home` | Boolean | True for the home team. |
 | `line_type` | String | line for three forwards, pair for two defenders. |
-| `line_id` | String | The players' ids in ascending order, joined by a hyphen. |
+| `unit_ids` | String | The players' ids in ascending order, joined by a hyphen. |
 | `ice_time` | Int64 | Seconds the line spent on the ice together at 5v5. |
 | `on_for_shot_attempts` | Int64 | Line on the ice, its team: shot attempts, blocked ones included. |
 | `on_for_unblocked_attempts` | Int64 | Line on the ice, its team: unblocked attempts: shots on goal, misses and goals. |
@@ -1032,7 +1032,7 @@ one row per line and game, most ice time first. `line_id` is the players' ids in
 from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_line_games, nhl_shot_value
 pbp = load_nhl_pbp_full([2026])
 lines = nhl_line_games(pbp, nhl_shot_value(pbp, xg_scored=True), load_nhl_rosters([2026]))
-lines.group_by("line_id").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
+lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
 ```
 
 ### nhl_shooting_talent {#nhl_shooting_talent}
@@ -1110,7 +1110,7 @@ not plays are skipped when looking for the previous play, and a previous play ne
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `event_id` | Int64 | Event id, unique within a game. |
 | `season_end` | Int64 | Season as its end year. |
 | `distance` | Float64 | Feet from the shot to the middle of the net. |
@@ -1127,7 +1127,7 @@ not plays are skipped when looking for the previous play, and a previous play ne
 | `type_wrap` | Float64 | 1 for a wrap-around. |
 | `type_tip` | Float64 | 1 for a tip-in. |
 | `type_deflect` | Float64 | 1 for a deflection. |
-| `type_poke` | Float64 | 1 for a poke. |
+| `type_poke` | Float64 | 1 when the shot was a poke at the puck. |
 | `type_bat` | Float64 | 1 for a batted puck. |
 | `type_between` | Float64 | 1 for a shot between the legs. |
 | `type_cradle` | Float64 | 1 for a cradled (lacrosse-style) shot. |

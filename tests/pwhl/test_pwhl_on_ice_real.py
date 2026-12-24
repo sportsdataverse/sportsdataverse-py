@@ -107,7 +107,7 @@ def test_lines_hold_no_more_than_their_players(pbp, shifts, box, games) -> None:
     lines = pwhl_line_games(pbp, shifts, box.select("player_id", "position").unique())
     assert set(lines["line_type"]) == {"line", "pair"}
     per = (
-        lines.with_columns(player_id=pl.col("line_id").str.split("-"))
+        lines.with_columns(player_id=pl.col("unit_ids").str.split("-"))
         .explode("player_id", empty_as_null=True)
         .with_columns(pl.col("player_id").cast(pl.Int64))
         .group_by("game_id", "player_id")

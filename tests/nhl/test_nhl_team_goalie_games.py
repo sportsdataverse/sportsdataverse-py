@@ -170,6 +170,19 @@ def test_without_the_leagues_goalie_the_chart_is_all_there_is(pbp: pl.DataFrame,
     assert him["shots_on_goal"].item() < 38
 
 
+def test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none() -> None:
+    """Against the league's own box: a goalie lost over a period break, a relief game and a starter charted as another."""
+    game = pl.read_parquet(FIX / "goalie_chart_faults_pbp.parquet")
+    box = pl.read_parquet(FIX / "goalie_chart_faults_box.parquet")
+    ours = nhl_goalie_games(game, nhl_shot_value(game, xg_scored=True)).filter(pl.col("situation") == "all")
+    assert ours.select(box.columns).sort("game_id", "player_id").equals(box.sort("game_id", "player_id"))
+
+
+def test_a_game_without_line_changes_has_no_goalie_rows(pbp: pl.DataFrame, shots: pl.DataFrame) -> None:
+    uncharted = pbp.filter((pl.col("game_id") != SPLIT) | (pl.col("event_type") != "CHANGE"))
+    assert set(nhl_goalie_games(uncharted, shots)["game_id"]) == set(pbp["game_id"]) - {SPLIT}
+
+
 def test_starters_and_relief(goalies: pl.DataFrame) -> None:
     whole = goalies.filter(pl.col("situation") == "all")
     assert whole.group_by("game_id", "is_home").agg(pl.col("started").sum())["started"].to_list() == [1] * 8
@@ -251,11 +264,17 @@ def test_the_penalty_clock_never_looks_ahead(pbp, shots, positions, context) -> 
 
 
 def _clock(plays: list[tuple], at: list[int], jailbreak: bool = False) -> list[tuple]:
-    """``(length, left)`` of the home side's penalty at each second. Plays: second, type, home's, minutes, skaters."""
+    """``(length, left)`` of the home side's penalty at each second.
+
+    Plays: second, type, home's, minutes, skaters, then optionally the player, severity and whether home's goalie is in.
+    """
     p = pl.DataFrame(
-        [(1, t, k, "H" if home else "A", "H", m, own, other) for t, k, home, m, own, other in plays],
+        [
+            (1, t, k, "H" if home else "A", "H", m, own, other, *rest, *(None, "Minor", 1)[len(rest) :], 1)
+            for t, k, home, m, own, other, *rest in plays
+        ],
         schema=["game_id", "game_seconds", "event_type", "event_team_abbr", "home_abbr", "penalty_minutes"]
-        + ["home_skaters", "away_skaters"],
+        + ["home_skaters", "away_skaters", "event_player_1_id", "penalty_severity", "home_goalie_in", "away_goalie_in"],
         orient="row",
     )
     out = _penalty_clock(p, {1: [(0, t) for t in at]}, jailbreak)
@@ -286,11 +305,61 @@ def test_equal_penalties_cancel_unless_they_are_a_lone_minor_each() -> None:
     assert _clock([(100, "PENALTY", h, 5, 5, 5) for h in (True, False)], [101]) == [(0, 0)]
     assert _clock([*pair, (100, "PENALTY", True, 2, 5, 5)], [101, 219]) == [(120, 119), (120, 1)]
     assert _clock([*pair, *pair], [101]) == [(0, 0)]
+    # with a man in the box already, a lone minor each cancels too (2023020008 at 780 s)
+    assert _clock([(60, "PENALTY", True, 2, 5, 5), *pair], [101, 180]) == [(120, 79), (0, 0)]
+    # no goal ends the four-a-side minors: the later one goes (2025021037 at 2538 s)
+    later = [(140, "PENALTY", True, 2, 4, 4), (150, "GOAL", False, None, 3, 4)]
+    assert _clock([*pair, *later], [151]) == [(120, 69)]
+    # two minutes against four leave two (2023020480 at 2847 s), and two times two against four leave nothing
+    double = (100, "PENALTY", True, 4, 5, 5)
+    assert _clock([double, pair[1]], [101]) == [(120, 119)]
+    assert _clock([double, pair[1], pair[1]], [101]) == [(0, 0)]
 
 
 def test_a_third_penalty_waits_for_a_place_in_the_box() -> None:
     plays = [(t, "PENALTY", True, 2, 5, 5) for t in (100, 110, 120)]
     assert _clock(plays, [121, 225, 339]) == [(120, 99), (120, 5), (120, 1)]
+    # a goal lets the first out, and the third starts then (2018020279)
+    assert _clock([*plays, (150, "GOAL", False, None, 3, 5)], [151, 235, 269]) == [(120, 79), (120, 35), (120, 1)]
+
+
+def test_one_players_second_penalty_follows_the_first() -> None:
+    """2023020506: two minors on one player at one second leave the team short for four minutes."""
+    twice = [(100, "PENALTY", True, 2, 5, 5, 8), (100, "PENALTY", True, 2, 5, 5, 8)]
+    assert _clock(twice, [101, 219, 221, 339, 340]) == [(120, 119), (120, 1), (120, 119), (120, 1), (0, 0)]
+
+
+def test_a_match_penalty_is_five_minutes_whatever_it_is_logged_as() -> None:
+    for minutes in (5, 10, 15):
+        assert _clock([(100, "PENALTY", True, minutes, 5, 5, 8, "Match")], [101]) == [(300, 299)]
+
+
+def test_a_power_play_goal_into_an_empty_net_still_ends_the_minor() -> None:
+    """2019020511 at 3519 s: five skaters a side, one of them for the goalie."""
+    minor = (100, "PENALTY", True, 2, 5, 5)
+    assert _clock([minor, (150, "GOAL", False, None, 5, 5, None, "Minor", 0)], [151]) == [(0, 0)]
+
+
+@pytest.mark.parametrize("name", ["shot_value_pbp", "goalie_chart_faults_pbp", "pulled_net_penalty_pbp"])
+def test_the_penalty_clock_agrees_with_the_skaters_on_the_ice(name: str) -> None:
+    """All but one attempt: Staal scored five on four in the very second Carlo's double minor ran out."""
+    game = pl.read_parquet(FIX / f"{name}.parquet").filter(pl.col("period") <= 3)
+    skaters = [
+        (pl.col(f"{s}_skaters").cast(pl.Int64) - (pl.col(f"{s}_goalie_in").cast(pl.Int64) == 0).cast(pl.Int64)).alias(s)
+        for s in ("home", "away")
+    ]
+    taken = game.filter(pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "BLOCKED_SHOT", "GOAL"]))
+    taken = taken.with_columns(skaters).filter((pl.col("home") > 2) & (pl.col("away") > 2))
+    seconds: dict[int, list[tuple]] = {}
+    for g, t in taken.select("game_id", "game_seconds").iter_rows():
+        seconds.setdefault(g, []).append((0, t))
+    clock = _penalty_clock(game, seconds, False)
+    off = []
+    for g, t, home, away in taken.select("game_id", "game_seconds", "home", "away").iter_rows():
+        short = [left > 0 for _, left in clock[g, t]]
+        if not all(short) and (home < away, away < home) != tuple(short):
+            off.append((g, t))
+    assert taken.height > 100 and off == ([(SPLIT, 1557)] if name == "shot_value_pbp" else [])
 
 
 def test_faceoff_after_a_goal_does_not_reset_the_goals_own_clock(pbp, shots, context) -> None:
@@ -298,6 +367,16 @@ def test_faceoff_after_a_goal_does_not_reset_the_goals_own_clock(pbp, shots, con
     goals = shots.filter(pl.col("is_goal")).join(context, on=["game_id", "event_id"])
     same = goals.join(pbp.filter(pl.col("event_type") == "FACEOFF"), on=["game_id", "game_seconds"], how="semi")
     assert same.height > 10 and (same["time_since_faceoff"] > 0).all()
+
+
+def test_row_order_does_not_matter(pbp: pl.DataFrame, shots: pl.DataFrame, positions: pl.DataFrame) -> None:
+    game = pbp.with_row_index("event_idx").filter(pl.col("game_id") == SPLIT)
+    some = shots.filter(pl.col("game_id") == SPLIT)
+    a, b = (
+        nhl_shot_shift_context(p, some, positions).sort("event_id")
+        for p in (game, game.sample(fraction=1, shuffle=True, seed=1))
+    )
+    assert a.equals(b)
 
 
 def test_pandas_and_missing_input(pbp: pl.DataFrame, shots: pl.DataFrame, positions: pl.DataFrame) -> None:
@@ -313,3 +392,5 @@ def test_pandas_and_missing_input(pbp: pl.DataFrame, shots: pl.DataFrame, positi
     ):
         with pytest.raises(ValueError, match="ids_on"):
             call(game.drop("ids_on"))
+        with pytest.raises(ValueError, match="event_player_2_id"):
+            call(game.drop("event_player_2_id"))

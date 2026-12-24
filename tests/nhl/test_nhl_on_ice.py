@@ -150,8 +150,8 @@ def test_a_delayed_penalty_is_filed_under_the_play_it_was_called_on(games: pl.Da
 def test_line_time_is_the_seconds_its_players_share(games: pl.DataFrame, pbp, shots, positions) -> None:
     lines = nhl_line_games(pbp, shots, positions)
     assert set(lines["line_type"]) == {"line", "pair"}
-    ids = lines.with_columns(player_id=pl.col("line_id").str.split("-")).explode("player_id", empty_as_null=True)
-    assert ids.group_by("game_id", "line_id", "line_type").len().select("line_type", "len").unique().height == 2
+    ids = lines.with_columns(player_id=pl.col("unit_ids").str.split("-")).explode("player_id", empty_as_null=True)
+    assert ids.group_by("game_id", "unit_ids", "line_type").len().select("line_type", "len").unique().height == 2
     per = ids.with_columns(pl.col("player_id").cast(pl.Int64)).group_by("game_id", "player_id").agg(
         pl.col("ice_time", "on_for_shot_attempts", "on_against_goals").sum()
     )  # fmt: skip

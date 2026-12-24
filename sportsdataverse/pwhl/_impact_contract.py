@@ -341,21 +341,29 @@ def _recovered_open_shifts(work: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFram
 def pwhl_goalie_changes(pbp: pl.DataFrame) -> pl.DataFrame:
     """The ``goalie_change`` plays as :data:`IMPACT_SHIFTS_CONTRACT` line changes: who went in goal, who came out.
 
-    ``is_goalie`` marks them, for a goalie who never faced a shot. Not part of :func:`adapt_pwhl_shifts`, whose readers want skaters only.
+    ``is_goalie`` marks them, for a goalie who never faced a shot. In plays without ``goalie_out_id`` the goalie who
+    comes out is the one who went in at that team's change before. Not part of :func:`adapt_pwhl_shifts`, whose
+    readers want skaters only.
     """
     period, elapsed = _period_clock()
-    out = "goalie_out_id" if "goalie_out_id" in pbp.columns else None
+    came_in, side, when = pl.col("goalie_id").cast(pl.Int64), ["game_id", "team_id"], ["_period", "_elapsed"]
+    if "goalie_out_id" in pbp.columns:
+        came_out = pl.col("goalie_out_id").cast(pl.Int64)
+    else:  # a swap can take two rows of one second
+        now = came_in.max().over(*side, *when)
+        first = pl.int_range(pl.len()).over(*side, *when) == 0
+        came_out = pl.when(first).then(now.shift(1).over(side, order_by=when))
     return (
         pbp.filter(pl.col("event") == "goalie_change")
-        .with_columns(_period=period)
+        .with_columns(_period=period, _elapsed=elapsed)
         .select(
             pl.col("game_id").cast(pl.Int64),
             period=pl.col("_period"),
-            game_seconds=(pl.col("_period") - 1) * _REGULATION_PERIOD_SECONDS + elapsed,
+            game_seconds=(pl.col("_period") - 1) * _REGULATION_PERIOD_SECONDS + pl.col("_elapsed"),
             team_abbr=pl.when(pl.col("team_id") == pl.col("home_team_id")).then("home_team").otherwise("away_team"),
-            ids_on=pl.col("goalie_id").cast(pl.Int64).cast(pl.Utf8).fill_null(""),
+            ids_on=came_in.cast(pl.Utf8).fill_null(""),
             is_goalie=pl.lit(True),
-            ids_off=(pl.lit(None) if out is None else pl.col(out)).cast(pl.Int64).cast(pl.Utf8).fill_null(""),
+            ids_off=came_out.cast(pl.Utf8).fill_null(""),
         )
     )
 

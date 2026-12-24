@@ -164,8 +164,10 @@ that is later: a player who took a breather through a whistle is fresher than th
 * `rest_difference` is the shooting side's average since the faceoff less the defending side's: below zero, the
   defence is the more tired. `change_difference` compares the two sides' freshest skaters the same way.
 * `for_penalty_length` and `for_penalty_time_left` (and `against_*`) are the seconds of the penalty that side
-  is serving that ends first, 0 when it is serving none. A power-play goal ends a minor, equal penalties called
-  together cancel, and misconducts don't count.
+  is serving that ends first, 0 when it is serving none. A power-play goal ends a minor. Equal penalties called
+  together cancel, except a lone minor each with nobody else in the box, which is played four a side and which no
+  goal ends. Two minutes against a double minor leave two. A player's
+  second penalty waits for the first, a team's third for a place in the box, and misconducts don't count.
 
 **Describe with these, don't predict with them.** The league edits its shift charts after goals, so who is listed
 at a goal, and since when, already depends on the goal. For that reason no expected-goals model here reads them.
@@ -187,7 +189,7 @@ one row per shot of `shots` in a game with line changes, keyed by `game_id` and 
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `event_id` | Int64 | Event id of the shot. |
 | `shooter_time_on_ice` | Int64 | Seconds since the shooter came on; null when the shift chart lacks them. |
 | `time_since_faceoff` | Int64 | Seconds since the last faceoff. |
@@ -297,7 +299,7 @@ one row per attempt, in file order. Empty input gives a zero-row frame.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `event_id` | Int64 | Event id, unique within a game. |
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
 | `period` | Int64 | Period number; 4 is overtime and 5 the shootout of a regular-season game. |
@@ -375,7 +377,7 @@ one row per group, most xG first.
 | `shot_attempts` | Int64 | Shot attempts, blocked ones included. |
 | `unblocked_attempts` | Int64 | Unblocked attempts: shots on goal, misses and goals. |
 | `shots_on_goal` | Int64 | Shots on goal, goals included. |
-| `goals` | Int64 | Goals. |
+| `goals` | Int64 | Goals scored, shootouts left out. |
 | `xg` | Float64 | Expected goals. |
 | `flurry_adjusted_xg` | Float64 | Expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
 | `score_venue_adjusted_xg` | Float64 | Expected goals weighted for the score and venue at 5v5. |
@@ -458,7 +460,7 @@ one row per skater, game and situation played. Games without line changes are ab
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `game_id` | Int64 | Game id. |
+| `game_id` | Int64 | The league's id for the game. |
 | `player_id` | Int64 | Player id of the skater. |
 | `position` | String | Position, as `positions` gives it; null without one. |
 | `team_abbr` | String | The skater's team. |
@@ -469,7 +471,7 @@ one row per skater, game and situation played. Games without line changes are ab
 | `bench_time` | Int64 | Seconds the team played in this situation without the skater. |
 | `ice_time_rank` | Int64 | Rank of the ice time within the team and game, 1 for the most; forwards and defenders apart when positions are given. |
 | `game_score` | Float64 | Game Score (Dom Luszczyszyn, 2016), on `all` rows; null on the others. |
-| `shifts` | Int64 | Shifts begun. |
+| `shifts` | Int64 | Shifts the player began. |
 | `shift_starts_offensive` | Int64 | Shifts begun on a faceoff in the attacking zone. |
 | `shift_starts_defensive` | Int64 | Shifts begun on a faceoff in the defensive zone. |
 | `shift_starts_neutral` | Int64 | Shifts begun on a faceoff in the neutral zone. |
@@ -478,13 +480,13 @@ one row per skater, game and situation played. Games without line changes are ab
 | `shift_ends_defensive` | Int64 | Shifts ended on a faceoff in the defensive zone. |
 | `shift_ends_neutral` | Int64 | Shifts ended on a faceoff in the neutral zone. |
 | `shift_ends_fly` | Int64 | Shifts ended on a change on the fly. |
-| `hits` | Int64 | Hits given. |
-| `takeaways` | Int64 | Takeaways. |
-| `giveaways` | Int64 | Giveaways. |
+| `hits` | Int64 | Hits the player gave. |
+| `takeaways` | Int64 | Takeaways by the player. |
+| `giveaways` | Int64 | Giveaways by the player. |
 | `defensive_zone_giveaways` | Int64 | Giveaways in the own zone. |
-| `faceoffs_won` | Int64 | Faceoffs won. |
-| `faceoffs_lost` | Int64 | Faceoffs lost. |
-| `primary_assists` | Int64 | First assists. |
+| `faceoffs_won` | Int64 | Faceoffs the player won. |
+| `faceoffs_lost` | Int64 | Faceoffs the player lost. |
+| `primary_assists` | Int64 | Goals the player had the first assist on. |
 | `secondary_assists` | Int64 | Second assists. |
 | `blocks` | Int64 | Opponent shots blocked. |
 | `penalties_taken` | Int64 | Penalties taken. |

@@ -565,11 +565,11 @@ def nhl_xg(
 
 
 def _named_goalies(pbp: pl.DataFrame) -> pl.DataFrame:
-    """``home_goalie_id`` / ``away_goalie_id`` with the gaps filled from the goalie the league names on the shot.
+    """``home_goalie_id`` / ``away_goalie_id`` with the goalie the league names on a shot, where it names one.
 
-    The two columns come from the shift chart, which misses a goalie on up to one shot in a hundred.
-    ``event_goalie_id`` is the league's own answer for a shot on that net. The shootout is left alone: it has no
-    goalies on the ice.
+    The two columns come from the shift chart, which misses a goalie on up to one shot in a hundred and now and then
+    lists the wrong one. ``event_goalie_id`` is the league's own answer for a shot on that net. The shootout is left
+    alone: it has no goalies on the ice.
     """
     if not {"event_goalie_id", "event_team_abbr", "home_abbr", "home_goalie_id", "away_goalie_id"} <= set(pbp.columns):
         return pbp
@@ -579,12 +579,16 @@ def _named_goalies(pbp: pl.DataFrame) -> pl.DataFrame:
     by_home = pl.col("event_team_abbr") == pl.col("home_abbr")
     named = pl.col("event_goalie_id").cast(pl.Int64)
     out = [
-        pl.coalesce(pl.col(c).cast(pl.Int64), pl.when(faced & shot).then(named)).alias(c)
+        pl.coalesce(pl.when(faced & shot).then(named), pl.col(c).cast(pl.Int64)).alias(c)
         for c, shot in (("home_goalie_id", by_home.not_()), ("away_goalie_id", by_home))
     ]
     if {"event_goalie_name", "home_goalie", "away_goalie"} <= set(pbp.columns):
         out += [
-            pl.coalesce(c, pl.when(faced & shot).then("event_goalie_name")).alias(c)
+            pl.coalesce(
+                pl.when(faced & shot & (named != pl.col(f"{c}_id")).fill_null(True)).then("event_goalie_name"),
+                c,
+                pl.when(faced & shot).then("event_goalie_name"),
+            ).alias(c)
             for c, shot in (("home_goalie", by_home.not_()), ("away_goalie", by_home))
         ]
     return pbp.with_columns(out)

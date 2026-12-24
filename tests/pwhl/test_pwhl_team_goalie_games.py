@@ -126,6 +126,20 @@ def test_goalie_changes_name_both_starters(inputs) -> None:
     assert first.group_by("game_id").len()["len"].to_list() == [2] * pbp["game_id"].n_unique()
 
 
+def test_goalie_changes_without_the_goalie_who_came_out() -> None:
+    """Three real games in which a goalie was replaced: the change before says who left. A swap can be two rows."""
+    plays = pl.read_parquet(FIX / "goalie_changes.parquet")
+    at = ["game_id", "game_seconds", "team_abbr"]
+
+    def moves(p: pl.DataFrame) -> list[tuple]:
+        by = pwhl_goalie_changes(p).group_by(at).agg(pl.col("ids_on", "ids_off").sort())
+        return by.sort(at).rows()
+
+    known = moves(plays)
+    assert any(len(on) == 2 for *_, on, off in known)
+    assert moves(plays.drop("goalie_out_id")) == known
+
+
 def test_shot_context_reads_the_group_on_the_ice(inputs, positions) -> None:
     context = pwhl_shot_shift_context(*inputs, positions)
     known = context.filter(pl.col("shooter_time_on_ice").is_not_null())
