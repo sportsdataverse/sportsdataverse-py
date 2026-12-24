@@ -62,6 +62,10 @@ def test_skater_rapm_fits_shift_chart_skaters(pbp, shifts):
     assert adapted.height == shots.height
     assert adapted["secondary_type"].is_not_null().sum() == typed > 0.5 * shots.height
 
+    # the adapted chart holds the skaters only; build_stints also drops goalies, so check it here
+    on_ice = chart.select(pl.concat_str("ids_on", "ids_off", separator=",").str.extract_all(r"\d+").explode())
+    assert set(on_ice.to_series().drop_nulls().cast(pl.Int64).to_list()) == _skaters(pbp, shifts)
+
     rapm = pwhl_skater_rapm(pbp, shifts, model_dir=MODELS, lam=100.0)
 
     assert rapm.height > 0
@@ -205,6 +209,13 @@ def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
     events = adapt_pwhl_pbp(pbp)
     # The adapter provides its own calibrated PWHL probabilities. Replacing
     # both absent NHL geometry fields with zero silently destroys those levels.
-    assert events["xg"].sum() == pytest.approx(24.99813979606228)
+    # The model is fitted on the shots it scores, so its total stays near the 25 goals whatever the
+    # features are (24.9981 on Windows, 24.9920 on Linux CI). The NHL boosters on zeroed geometry read 69.
+    assert events["xg"].sum() == pytest.approx(25, rel=0.01)
+    # How far goals sit above saved shots does depend on the features: 2.026 to 2.029 across platforms
+    # and solver settings, 1.72 with shot distance and angle zeroed, 1.94 and 2.012 with only x_coord or
+    # y_coord zeroed (the slice carries its own distance and angle), 1.0 for a constant rate.
+    mean_xg = dict(events.group_by("event_type").agg(pl.col("xg").mean()).iter_rows())
+    assert mean_xg["GOAL"] / mean_xg["SHOT"] == pytest.approx(2.027, abs=0.006)
     with pytest.raises(ValueError, match="shot_angle, shot_distance"):
         pwhl_xg(events, model_dir=MODELS)
