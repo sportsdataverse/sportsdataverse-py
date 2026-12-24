@@ -6104,6 +6104,8 @@ class NFLPlayProcess(object):
             .then(-1 * pl.col("text").str.extract(r"(?i)sacked (.+)").str.extract(r"(\d+)").cast(pl.Int32))
             .otherwise(None),
         )
+        # the sack's own words, up to the fumble it caused: "sacked by C.Jordan. J.Freeman fumbled. ... for 10 yards"
+        _sack_text = pl.col("text").str.extract(r"(?is)\b(sacked .*)", 1).str.replace(r"(?is)\bfumble.*", "")
         play_df = play_df.with_columns(
             # ESPN's NFL grammar ("J.Gibbs up the middle to DET 22 for 4 yards",
             # "J.Goff pass short left to A.St. Brown to DET 27 for 5 yards",
@@ -6143,16 +6145,16 @@ class NFLPlayProcess(object):
                 ),
             )
             .otherwise(pl.col("yds_receiving")),
-            yds_sacked=pl.when(
-                (pl.col("sack") == True).and_(pl.col("text").str.contains(_NFL_SACK_YARDS_RE)),
-            )
+            yds_sacked=pl.when((pl.col("sack") == True).and_(_sack_text.str.contains(_NFL_SACK_YARDS_RE)))
             .then(
-                pl.col("text")
-                .str.extract(_NFL_SACK_YARDS_RE, 1)
+                _sack_text.str.extract(_NFL_SACK_YARDS_RE, 1)
                 .str.replace("(?i)no gain", "0")
                 .str.extract(r"(-?\d+)", 1)
                 .cast(pl.Int32, strict=False)
             )
+            # the only yards are the fumble return's: the feed's own, if it has the loss
+            .when((pl.col("sack") == True).and_(pl.col("text").str.contains(_NFL_SACK_YARDS_RE)))
+            .then(pl.when(pl.col("statYardage") < 0).then(pl.col("statYardage").cast(pl.Int32, strict=False)))
             .otherwise(pl.col("yds_sacked")),
         )
         # Special teams and returns in the NFL grammar ("punts 46 yards", "kicks 65

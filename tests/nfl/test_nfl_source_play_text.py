@@ -185,6 +185,20 @@ PLAYS = [
         INCOMPLETE,
         {"passer_player_name": "J.Daniels", "receiver_player_name": "S.Diggs", "completion": False},
     ),
+    # A sack that states no yards: "no gain" is the recovery's. 331208023, 2013
+    (
+        "Ben Roethlisberger sacked by Cameron Wake and Cody Wallace, fumbled, forced by Cameron Wake, recovered by MIAMI "
+        "Randy Starks at the PITTSBURGH 31, Randy Starks for no gain, to the PITTSBURGH 31.",
+        SACK,
+        {"sack": True, "yds_sacked": None},
+    ),
+    # ... while a fumble before the sack leaves the sack's yards alone. 230928007, 2003
+    (
+        "J.Plummer FUMBLES (Aborted) at DEN 30, and recovers at DEN 26. J.Plummer sacked at DEN 21 for -9 yards "
+        "(E.Holmes).",
+        SACK,
+        {"sack": True, "yds_sacked": -9},
+    ),
 ]
 
 
@@ -196,10 +210,13 @@ def _frame() -> pl.DataFrame:
         for d in summary["drives"]["previous"]
         for p in d["plays"][1:-1]
         if p.get("type", {}).get("text") == "Rush" and not p.get("scoringPlay")
-    ][::2]
+    ]
+    rows = rows[::2] + rows[1::2]
     assert len(rows) >= len(PLAYS)
     for row, (text, (type_id, kind), _) in zip(rows, PLAYS):
         row["text"], row["type"] = text, {**row["type"], "id": type_id, "text": kind}
+        if kind == "Sack":
+            row["statYardage"] = 0  # as ESPN has it on a sack that ended in a fumble
     proc = NFLPlayProcess(gameId=401772921)
     proc.espn_nfl_pbp(summary=summary)
     proc.run_processing_pipeline()
