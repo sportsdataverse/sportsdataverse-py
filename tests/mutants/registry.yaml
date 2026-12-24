@@ -211,7 +211,7 @@
 - id: cfb-ot-shootout-threshold-6
   group: cfb-ot-thresholds
   finding: C-M6
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: 'in_shootout = (period >= 5) & ((period >= shootout_from) | ~last_td)'
   mutant: 'in_shootout = (period >= 6) & ((period >= shootout_from) | ~last_td)'
   test: tests/cfb/test_cfb_overtime_eras.py -k "2021_on_every"
@@ -221,7 +221,7 @@
 - id: cfb-ot-shootout-threshold-7
   group: cfb-ot-thresholds
   finding: C-M6
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: 'in_shootout = (period >= 5) & ((period >= shootout_from) | ~last_td)'
   mutant: 'in_shootout = (period >= 7) & ((period >= shootout_from) | ~last_td)'
   test: tests/cfb/test_cfb_overtime_eras.py -k "2021_on_every"
@@ -263,7 +263,7 @@
 - id: cfb-ot-gate-ignores-period
   group: cfb-ot-rule-table
   finding: C-M6
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: 'in_shootout = (period >= 5) & ((period >= shootout_from) | ~last_td)'
   mutant: 'in_shootout = (period >= 5) & (shootout_from.is_not_null() & ~last_td)'
   test: tests/cfb/test_cfb_overtime_eras.py -k "2019_20"
@@ -331,7 +331,7 @@
 - id: cfb-ot-shootout-unknown-as-nan
   group: cfb-ot-shootout-attempts
   finding: R792-7
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: 'pl.lit(wp_before_raw).fill_nan(None).alias(wb),'
   mutant: 'pl.lit(wp_before_raw).alias(wb),'
   test: tests/cfb/test_cfb_overtime_eras.py -k "impossible_espn_scores"
@@ -341,7 +341,7 @@
 - id: cfb-ot-shootout-unknown-borrows-board
   group: cfb-ot-shootout-attempts
   finding: R792-7
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: '.when(pl.lit(wp_after_raw).is_nan())'
   mutant: '.when(pl.lit(False))'
   test: tests/cfb/test_cfb_overtime_eras.py -k "borrow"
@@ -351,7 +351,7 @@
 - id: cfb-ot-shootout-unknown-in-progress-fallback
   group: cfb-ot-shootout-attempts
   finding: R890-5
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: '.and_(pl.lit(wp_after_raw).is_not_nan()),  # a shootout attempt left unknown stays unknown'
   mutant: '.and_(pl.lit(True)),'
   test: tests/cfb/test_cfb_overtime_eras.py -k "in_progress"
@@ -2289,7 +2289,7 @@
 - id: cfb-game-ender-last-real-play
   group: nfl-end-of-half
   finding: C-NF-12
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: 'last_play_number = pl.when(real_play).then(pl.col("game_play_number")).max()'
   mutant: 'last_play_number = pl.col("game_play_number").max()'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "game_last_play_wp_after"
@@ -2301,7 +2301,7 @@
 - id: cfb-half-end-wp-borrows-next-real-play
   group: nfl-end-of-half
   finding: C-NF-12
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: '.and_(pl.col("start.pos_team.id") == lead_team)'
   mutant: '.and_(pl.col("start.pos_team.id") == pl.col("lead_pos_team"))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "regulation_wp_after or half_end_possession_change"
@@ -2317,9 +2317,9 @@
 - id: cfb-half-end-wp-possession-change-borrows-next-real-play
   group: nfl-end-of-half
   finding: C-NF-12
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: ".and_(pl.col(\"start.pos_team.id\") != lead_team)\n                .and_(pl.col(\"type.text\") != \"Timeout\"),\n            )\n            .then(1 - pl.col(lwb))"
-  mutant: ".and_(pl.col(\"start.pos_team.id\") != lead_team)\n                .and_(pl.col(\"type.text\") != \"Timeout\"),\n            )\n            .then(1 - pl.col(wb).shift(-1))"
+  file: sportsdataverse/cfb/_wp_derivation.py
+  snippet: ".and_(pl.col(\"start.pos_team.id\") != lead_team)\n            .and_(pl.col(\"type.text\") != \"Timeout\"),\n        )\n        .then(1 - pl.col(lwb))"
+  mutant: ".and_(pl.col(\"start.pos_team.id\") != lead_team)\n            .and_(pl.col(\"type.text\") != \"Timeout\"),\n        )\n        .then(1 - pl.col(wb).shift(-1))"
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "half_end_possession_change"
   expected: kill
   note: >-
@@ -6358,7 +6358,7 @@
 - id: cfb-ex34b-lead-wp-skips-timeouts
   group: cfb-ex34b
   finding: EX-3.4-b
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: '_next(pl.col(wb), pl.col("type.text") == "Timeout").alias(lwb),'
   mutant: 'pl.col(wb).shift(-1).alias(lwb),'
   test: tests/cfb/test_cfb_timeout_possession.py::test_wp_after_reads_the_next_real_board_across_a_timeout
@@ -6367,7 +6367,7 @@
 - id: cfb-ex34b-lead-team-skips-timeouts
   group: cfb-ex34b
   finding: EX-3.4-b
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: 'lead_team = _next(team, t == "Timeout")'
   mutant: 'lead_team = pl.col("lead_pos_team")'
   test: tests/cfb/test_cfb_timeout_possession.py::test_wp_after_reads_the_next_real_board_across_a_timeout
@@ -6376,7 +6376,7 @@
 - id: cfb-ex34b-lead-wp2-skips-timeouts
   group: cfb-ex34b
   finding: EX-3.4-b
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_wp_derivation.py
   snippet: '_next(_next(pl.col(wb), pl.col("type.text") == "Timeout"), pl.col("type.text") == "Timeout").alias(lwb2),'
   mutant: 'pl.col(wb).shift(-2).alias(lwb2),'
   test: tests/cfb/test_cfb_timeout_possession.py::test_wp_after_reads_the_next_real_board_across_a_timeout
@@ -7261,9 +7261,9 @@
 - id: cfb-half-end-wp-keys-on-the-next-real-plays-team
   group: nfl-end-of-half
   finding: R832-6
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                .and_(pl.col("start.pos_team.id") != lead_team)'
-  mutant: '                .and_(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))'
+  file: sportsdataverse/cfb/_wp_derivation.py
+  snippet: '            .and_(pl.col("start.pos_team.id") != lead_team)'
+  mutant: '            .and_(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "other_teams_next_play"
   expected: kill
   note: >-
@@ -7274,9 +7274,9 @@
 - id: cfb-half-end-wp-next-team-rule-on-every-boundary
   group: nfl-end-of-half
   finding: R966-2
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                .and_(pl.col("start.pos_team.id") != lead_team)'
-  mutant: '                .and_((pl.col("start.pos_team.id") != lead_team) & ((pl.col("start.pos_team.id") != pl.col("end.pos_team.id")) | (pl.col("type.text").shift(-1) == "Timeout")))'
+  file: sportsdataverse/cfb/_wp_derivation.py
+  snippet: '            .and_(pl.col("start.pos_team.id") != lead_team)'
+  mutant: '            .and_((pl.col("start.pos_team.id") != lead_team) & ((pl.col("start.pos_team.id") != pl.col("end.pos_team.id")) | (pl.col("type.text").shift(-1) == "Timeout")))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "continuous_into_the_next_real_play"
   expected: kill
   note: >-
