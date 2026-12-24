@@ -1140,8 +1140,28 @@ _ATTRIBUTION = {
 }
 
 
+def _kick_evidence(bad: pl.DataFrame, columns: list[str]) -> dict[str, int]:
+    """Separate PAT yardage from canceled kickoffs in historical nflverse backfills."""
+    context = ("extra_point_attempt", "play_type", "penalty", "desc")
+    columns.extend(c for c in context if c in bad.columns and c not in columns)
+    if not set(context) <= set(bad.columns) or bad.schema["desc"] != pl.String:
+        return {}
+    pat = (pl.col("extra_point_attempt") == 1).fill_null(False)
+    void = (
+        (pl.col("play_type") == "kickoff")
+        & (pl.col("penalty") == 1)
+        & pl.col("desc").str.ends_with(" - No Play.")
+        & ~pat
+    ).fill_null(False)
+    return bad.select(
+        extra_points=pat.sum(), nullified_kickoffs=void.sum(), unexplained_distances=(~(pat | void)).sum()
+    ).row(0, named=True)
+
+
 def _attribution_evidence(rule: Rule, bad: pl.DataFrame, columns: list[str]) -> dict[str, int]:
     """Explain a source limitation without changing severity or the violation count."""
+    if rule.name == "kick_distance_requires_kick_play":
+        return _kick_evidence(bad, columns)
     if rule.name not in _ATTRIBUTION:
         return {}
     text, name, pattern = _ATTRIBUTION[rule.name]
@@ -1205,7 +1225,11 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         bad = frame.filter(rule.violation)
         evidence = _attribution_evidence(rule, bad, sample_cols)
         sample = bad.select(sample_cols).head(_SAMPLE_N).to_dicts()
-        detail = f"; {evidence['numeric_role_tokens']} with a numeric role token" if evidence else ""
+        detail = (
+            f"; {evidence['numeric_role_tokens']} with a numeric role token"
+            if "numeric_role_tokens" in evidence
+            else ""
+        )
         findings.append(
             Finding(
                 "definitional",

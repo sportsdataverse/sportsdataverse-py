@@ -1,0 +1,98 @@
+[
+  {
+    "game_id": "1999_15_ATL_TEN",
+    "play_id": 205,
+    "desc": "A.Del Greco extra point is GOOD, Center-B.Matthews, Holder-C.Hentrich.",
+    "play_type": "extra_point",
+    "penalty": 0,
+    "extra_point_attempt": 1,
+    "kick_distance": 20,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2000_01_ARI_NYG",
+    "play_id": 824,
+    "desc": "B.Daluiso extra point is GOOD, Center-J.Whittle, Holder-B.Maynard.",
+    "play_type": "extra_point",
+    "penalty": 0,
+    "extra_point_attempt": 1,
+    "kick_distance": 20,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2001_01_ATL_SF",
+    "play_id": 739,
+    "desc": "4-J.Feely extra point is GOOD, Center-48-D.Rackley, Holder-13-C.Mohr.",
+    "play_type": "extra_point",
+    "penalty": 0,
+    "extra_point_attempt": 1,
+    "kick_distance": 20,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2001_02_BAL_CIN",
+    "play_id": 2586,
+    "desc": "5-N.Rackers kicks 74 yards from CIN 30 to BAL -4. 83-P.Johnson, Touchback. PENALTY on CIN-36-B.Bennett, Offside on Free Kick, 5 yards, enforced at CIN 30 - No Play.",
+    "play_type": "kickoff",
+    "penalty": 1,
+    "extra_point_attempt": 0,
+    "kick_distance": 70,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2001_02_PHI_SEA",
+    "play_id": 1563,
+    "desc": "2-D.Akers kicks 70 yards from PHI 30 to end zone, Touchback. PENALTY on PHI-43-D.Moore, Offensive Offside, 5 yards, enforced at PHI 30 - No Play.",
+    "play_type": "kickoff",
+    "penalty": 1,
+    "extra_point_attempt": 0,
+    "kick_distance": 70,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2001_15_BUF_ATL",
+    "play_id": 35,
+    "desc": "17-S.Graham kicks 70 yards from BUF 30 to end zone, Touchback. PENALTY on BUF-41-P.Crosby, Offensive Offside, 5 yards, enforced at BUF 30 - No Play.",
+    "play_type": "kickoff",
+    "penalty": 1,
+    "extra_point_attempt": 0,
+    "kick_distance": 70,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2002_01_ARI_WAS",
+    "play_id": 797,
+    "desc": "7-B.Gramatica extra point is GOOD, Center-48-N.Hodel, Holder-10-S.Player.",
+    "play_type": "extra_point",
+    "penalty": 0,
+    "extra_point_attempt": 1,
+    "kick_distance": 20,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  },
+  {
+    "game_id": "2002_01_NO_TB",
+    "play_id": 3539,
+    "desc": "(Onside Kick formation) 7-M.Gramatica kicks 78 yards from TB 30 to NO -8. 84-M.Lewis, Touchback. PENALTY on TB-35-C.Ivy, Offensive Offside, 5 yards, enforced at TB 30 - No Play.",
+    "play_type": "kickoff",
+    "penalty": 1,
+    "extra_point_attempt": 0,
+    "kick_distance": 70,
+    "kickoff_attempt": 0,
+    "punt_attempt": 0,
+    "field_goal_attempt": 0
+  }
+]
