@@ -189,14 +189,14 @@ def test_season_hook_gets_each_season_and_must_name_a_function(tmp_path):
         "bases:\n  sdv_releases: 'https://example.test/'\n"
         "loaders:\n"
         "  - fn: load_mlb_pbp\n    base: sdv_releases\n    url: 'mlb_pbp/mlb_pbp_{season}.parquet'\n"
-        "    tag: mlb_pbp\n    league: mlb\n    season_hook: 'sportsdataverse.cfb._play_ids:_id_play_int64'\n"
+        "    tag: mlb_pbp\n    league: mlb\n    season_hook: 'sportsdataverse.mlb._game_type:_attach_game_type'\n"
     )
     y.write_text(text, encoding="utf-8")
     rel = spec.load_releases(y)
     src = generate.render_loader_module("mlb", rel.loaders, rel.bases)
     ast.parse(src)
-    assert "from sportsdataverse.cfb._play_ids import _id_play_int64" in src
-    assert "        df = _id_play_int64(df, season)\n        frames.append(df)" in src
-    y.write_text(text.replace("_play_ids:_id_play", "_play_ids._id_play"), encoding="utf-8")
+    assert "from sportsdataverse.mlb._game_type import _attach_game_type" in src
+    assert "        df = _attach_game_type(df, season)\n        frames.append(df)" in src
+    y.write_text(text.replace("_game_type:_attach", "_game_type._attach"), encoding="utf-8")
     with pytest.raises(ValueError, match="season_hook must be 'module:function'"):
         spec.load_releases(y)

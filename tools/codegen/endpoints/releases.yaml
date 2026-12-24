@@ -769,6 +769,9 @@ loaders:
   url: mlb_pbp/mlb_pbp_{season}.parquet
   tag: mlb_pbp
   min_season: 1988
+  season_hook: sportsdataverse.mlb._game_type:_attach_game_type  # does nothing when the file has game_type
+  post_hook_columns:
+    game_type: String
   example_args:
     seasons: 2024
 - fn: load_mlb_pitches

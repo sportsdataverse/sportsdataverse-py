@@ -360,6 +360,8 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
 
             load_mlb_pbp(seasons=2024)
     """
+    from sportsdataverse.mlb._game_type import _attach_game_type  # deferred: the hook may call this module
+
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 1988:
@@ -370,6 +372,7 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
         if df is None:
             missing.append(season)
             continue
+        df = _attach_game_type(df, season)
         frames.append(df)
     if missing:
         cli_warn("load_mlb_pbp: no data for season(s) {missing} (skipped)".format(missing=missing))
