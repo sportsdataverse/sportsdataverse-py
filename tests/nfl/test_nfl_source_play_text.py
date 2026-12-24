@@ -13,7 +13,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nfl import NFLPlayProcess
-from sportsdataverse.nfl.nfl_pbp import _NFL_REVERSED_RECEIVER_RE
+from sportsdataverse.nfl.nfl_pbp import _NFL_REVERSED_RECEIVER_RE, _nfl_side_of_abbrev
 
 GAME = Path(__file__).parent / "fixtures" / "summary_401772921_trimmed.json.gz"
 RUSH, CATCH, SACK = ("5", "Rush"), ("24", "Pass Reception"), ("7", "Sack")
@@ -255,3 +255,41 @@ def test_a_reversal_cut_off_inside_the_name_is_not_read():
     told = "and the play was REVERSED. (No Huddle, Shotgun) B.Roethlisberger pass incomplete deep middle to J.Cotche"
     read = pl.Series([told, told + "ry (M.Gilchrist)."]).str.extract(_NFL_REVERSED_RECEIVER_RE, 1)
     assert read.to_list() == [None, "J.Cotchery"]
+
+
+@pytest.mark.parametrize(
+    ("code", "home", "away", "side"),
+    [
+        ("SD", "LAC", "GB", "home"),
+        ("OAK", "KC", "LV", "away"),
+        ("SL", "LAR", "SD", "home"),
+        ("SD", "LAR", "LAC", "away"),
+    ],
+)
+def test_a_moved_clubs_old_code_is_that_club(code, home, away, side):
+    assert _nfl_side_of_abbrev(code, home, away) == side
+
+
+def test_a_moved_clubs_spot_is_on_its_own_half():
+    """231214024 (2003): NFL.com files the Chargers as LAC and writes "SD 35", which read as the Packers' 35."""
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    row = next(
+        p
+        for d in summary["drives"]["previous"]
+        for p in d["plays"][1:-1]
+        if p["type"]["text"] == "Rush" and not p.get("scoringPlay") and 60 < p["start"]["yardsToEndzone"] < 90
+    )
+    offense, spot = str(row["start"]["team"]["id"]), 100 - row["start"]["yardsToEndzone"]
+    for team in summary["header"]["competitions"][0]["competitors"]:
+        if str(team["team"]["id"]) == offense:
+            team["team"]["abbreviation"] = "LAC"
+    row["type"], row["statYardage"] = {**row["type"], "id": "9", "text": "Fumble Recovery (Own)"}, 0
+    row["text"] = (
+        f"L. Tomlinson up the middle to SD {spot} for no gain. FUMBLES, and recovers at SD {spot}. "
+        f"L. Tomlinson to SD {spot} for no gain (K.Gbaja-Biamila, N.Diggs)."
+    )
+    proc = NFLPlayProcess(gameId=401772921)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    play = next(p for p in proc.plays_json if p["text"] == row["text"])
+    assert (play["rush"], play["yds_rushed"]) == (True, 0)

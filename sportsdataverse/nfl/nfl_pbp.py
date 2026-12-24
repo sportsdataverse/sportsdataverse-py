@@ -492,6 +492,9 @@ _NFL_TEXT_TEAM_ALIASES = {
     "LA": "LAR",
     "SL": "STL",
 }
+# NFL.com and Yahoo file a moved club's old games under its code today, and their play text keeps the code of the day
+# ("SD 35" with home team LAC); both sides of a comparison are folded to one code.
+_NFL_MOVED_CLUBS = {"SD": "LAC", "OAK": "LV", "STL": "LAR"}
 # The suffixes the shared name grammar admits (football.espn_text.ABBREVIATED_NAME):
 # "Jr." / "Sr" after a comma or a space, a whole numeral after a comma or a space,
 # and the vendor feed's "V" / lower-case-L "lll" / "ll".
@@ -577,7 +580,9 @@ def _nfl_side_of_abbrev(abbr: str | None, home: str | None, away: str | None) ->
     neither side (or, degenerately, both)."""
     if not abbr:
         return None
-    a, h, w = _nfl_norm_abbr(abbr), (home or "").upper(), (away or "").upper()
+    a, h, w = (
+        _NFL_MOVED_CLUBS.get(code, code) for code in (_nfl_norm_abbr(abbr), (home or "").upper(), (away or "").upper())
+    )
 
     def _compat(x: str, t: str) -> bool:
         return bool(t) and (x == t or t.startswith(x) or x.startswith(t))
@@ -6764,7 +6769,7 @@ class NFLPlayProcess(object):
             .otherwise(pl.col("awayTeamAbbrev"))
             .str.to_uppercase()
         )
-        on_offense_side = _abbr_compat(enf_abbr, off_abbr)
+        on_offense_side = _abbr_compat(enf_abbr.replace(_NFL_MOVED_CLUBS), off_abbr.replace(_NFL_MOVED_CLUBS))
         enf_y100 = (
             pl.when(enf_abbr.is_null() & (enf_yl == 50))
             .then(pl.lit(50))
@@ -6844,7 +6849,11 @@ class NFLPlayProcess(object):
                 .when(line == 50)
                 .then(line)
                 .when(abbr.is_not_null())
-                .then(pl.when(_abbr_compat(abbr, off_abbr)).then(100 - line).otherwise(line))
+                .then(
+                    pl.when(_abbr_compat(abbr.replace(_NFL_MOVED_CLUBS), off_abbr.replace(_NFL_MOVED_CLUBS)))
+                    .then(100 - line)
+                    .otherwise(line)
+                )
             )
 
         rec_y100 = _spot_y100(_NFL_RECOVERY_SPOT_RE)
