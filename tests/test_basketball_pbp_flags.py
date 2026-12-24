@@ -326,3 +326,37 @@ def test_g_league_two_point_shot_label_also_covers_threes() -> None:
         orient="row",
     )
     assert espn_descriptor_flags(rows)["shot_value"].to_list() == [3, 2, None]
+
+
+def test_a_player_called_bench_gets_the_foul_the_text_names() -> None:
+    rows = [
+        (220719012, "ShootingFoul", "- Bench Shooting Foul"),
+        (220719012, "Offensive Foul", "- Bench Offensive Foul"),
+        (220719012, "LooseBallFoul", "- Bench Loose Ball Foul"),
+        (220719012, "ClearPath Foul", "- Bench Clear Path Foul"),
+        (220719012, "Technical Foul", "- Bench Technical Foul"),
+    ]
+    assert _flags(rows)["foul_class"].to_list() == ["shooting", "offensive", "loose_ball", "clear_path", "technical"]
+
+
+def test_isolation_violation_is_a_turnover_type() -> None:
+    out = _flags([(251209005, "Isolation Violation Turnover", "isolation violation")])
+    assert out["is_turnover"].to_list() == [True] and out["turnover_type_std"].to_list() == ["isolation"]
+
+
+def test_a_player_id_espn_puts_on_timeouts_stands_for_the_team() -> None:
+    """The same id is a real player in 401830088 (2025-26) and the team's in 401918704 (2026-27)."""
+    who = "DaH'Neisha Blige"
+    rows = [
+        (401830088, "Substitution", f"{who} subbing in for South Carolina State", 5324810),
+        (401830088, "Defensive Rebound", f"{who} Defensive Rebound.", 5324810),
+        (401918704, "ShortTimeOut", "Alabama A&M Timeout", 5324810),
+        (401918704, "Dead Ball Rebound", f"{who} Deadball Rebound.", 5324810),
+        (401918704, "Lost Ball Turnover", f"{who} shot clock turnover ", 5324810),
+        (401918704, "Defensive Rebound", "A Player Defensive Rebound.", 1),
+    ]
+    out = espn_descriptor_flags(
+        pl.DataFrame(rows, schema=["game_id", "type_text", "text", "athlete_id_1"], orient="row")
+    )
+    assert out["is_team_play"].to_list() == [False, False, False, True, True, False]
+    assert out["is_team_turnover"].to_list() == [False, False, False, False, True, False]
