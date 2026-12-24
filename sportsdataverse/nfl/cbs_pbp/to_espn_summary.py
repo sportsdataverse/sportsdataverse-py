@@ -191,6 +191,8 @@ _PAT_SUBPLAYS = frozenset({"PointAfterTouchdown", "MissedPointAfterTouchdown"})
 #: A two-point try is a point-after row too, but CBS types it as the ``CompletePass`` or ``Rush``
 #: it was run as (even when the pass fell incomplete), so only the text says so.
 _TWO_POINT_TRY_RE = re.compile(r"(?i)^\s*(?:\([^)]*formation\)\s*)?TWO-POINT CONVERSION ATTEMPT\b")
+#: The first ruling on a try, up to the replay that overturned it, where a second ruling follows (401326383).
+_OVERTURNED_TRY_RE = re.compile(r"(?i)\bthe play was overturned\.\s*(?=.*\bATTEMPT (?:SUCCEEDS|FAILS))")
 _DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
 
 #: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
@@ -398,6 +400,12 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
     return team
 
 
+def _subplays(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
+    """The row's subplays, a kickoff first: CBS lists the fumble or the flag before some kickoffs."""
+    listed = (play.get("subplays") or {}).get("subplay") or []
+    return sorted(listed, key=lambda subplay: subplay.get("type") != "Kickoff")
+
+
 def _drive_teams(
     plays: Sequence[Mapping[str, Any]],
     drives: Optional[Sequence[Mapping[str, Any]]],
@@ -422,12 +430,12 @@ def _drive_teams(
     # a row with no club names club 0, which is never "the other one"
     clubs = sorted({str(p.get("team_in_possession") or "0") for p in plays} - {"0"})
     for play in plays:
-        subplays = (play.get("subplays") or {}).get("subplay") or []
+        subplays = _subplays(play)
         types = [str(s.get("type") or "") for s in subplays]
         if str(play.get("drive_id") or "0") == "0":
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         # a kickoff that a flag wiped out is typed as the penalty alone
-        kickoff = "Kickoff" in types
+        kickoff = types[:1] == ["Kickoff"]
         kicked = kicking_club(play) if kicking_club and (kickoff or set(types) == {"Penalty"}) else None
         if kickoff or kicked:
             team = next((club for club in clubs if club != kicked), "") if kicked in clubs else ""
@@ -548,8 +556,6 @@ def _point_after(pat: Optional[Mapping[str, Any]], text: str) -> Tuple[int, Opti
     lower = _DEFENSIVE_TRY_RE.split(text)[0].lower()
     good = "is good" in lower or "attempt succeeds" in lower
     if "two-point" in lower or "two point" in lower:
-        # a replay can overturn the try, and CBS then states both rulings: the last one stands
-        good = good and lower.rfind("attempt succeeds") >= lower.rfind("attempt fails")
         return (2 if good else 0), {
             "id": 62 if good else 63,
             "text": "Two Point Conversion Good" if good else "Two Point Attempt Failed",
@@ -726,7 +732,7 @@ def _synthesize_admin_rows(
             previous = (previous[0], away_left)
         out.append(play)
         # ``split_pat_rows`` files a touchdown's try under the number after it, so leave that one free
-        offset = 1 if (play.get("type") or {}).get("abbreviation") == "TD" else 0
+        offset = 1 if (play.get("scoringType") or {}).get("abbreviation") == "TD" else 0
         this_period = (play.get("period") or {}).get("number")
         next_period = (emitted[index + 1].get("period") or {}).get("number") if index + 1 < len(emitted) else None
         if this_period and next_period != this_period:
@@ -991,7 +997,7 @@ def _cbs_nfl_to_espn_summary(
     misfiled: tuple[str, str] | None = None
 
     for play in ordered:
-        subplays = list((play.get("subplays") or {}).get("subplay") or [])
+        subplays = _subplays(play)
         types = [str(s.get("type") or "") for s in subplays]
         text = _gsis_penalty_commas(_norm_text(play.get("description"), _TEXT_ABBR_FIXES))
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
@@ -1006,6 +1012,7 @@ def _cbs_nfl_to_espn_summary(
                 notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
                 continue
             target = emitted[last_touchdown]
+            text = _OVERTURNED_TRY_RE.split(text)[-1]  # the ruling a replay took back is no part of the try
             points, after = _point_after(play, text)
             if _NO_PLAY_RE.search(text):
                 continue  # a penalty wiped the try out; its replay comes later, and only that one counts
@@ -1024,8 +1031,8 @@ def _cbs_nfl_to_espn_summary(
         stale_goal = False
         kickoff = bool(types) and types[0] == "Kickoff"
         kick = bool(types) and types[0] in ("Kickoff", "Punt")
-        # a kickoff that a flag wiped out is typed as the penalty alone, and one fumbled away can list that first
-        kicked_off = "Kickoff" in types or set(types) == {"Penalty"}
+        # a kickoff that a flag wiped out is typed as the penalty alone
+        kicked_off = kickoff or set(types) == {"Penalty"}
         kicker = kicker_of(text) if kicked_off else None
         drive_owner = drive_teams.get(str(play.get("drive_id") or ""))
         if kicker:
