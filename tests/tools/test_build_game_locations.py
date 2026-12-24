@@ -99,9 +99,49 @@ def test_a_game_espn_misplaces_takes_the_site_it_was_played_at():
 
 
 def test_every_corrected_game_is_in_the_schedule():
+    college = pl.read_parquet(FIXTURES / "misplaced_home_games.parquet")
+    for league in ("cfb", "mbb"):
+        assert set(build.PLAYED_AT[league]) <= set(college.filter(pl.col("league") == league)["game_id"])
     for league, seasons in {"nba": (2021,), "nhl": (2012, 2016, 2020)}.items():
         ids = {g for s in seasons for g in _shape(league, s)["game_id"]}
         assert {g for g in build.PLAYED_AT[league] if g // 1_000_000 != 2010} <= ids  # no 2010-11 capture
+
+
+def _college(league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The season's home games of the teams ESPN misplaces, as published and as the build reads them."""
+    raw = pl.read_parquet(FIXTURES / "misplaced_home_games.parquet")
+    raw = raw.filter(pl.col("league") == league, pl.col("season") == season).sort("game_id")
+    return raw, build.shape(league, season, raw).sort("game_id")
+
+
+@pytest.mark.parametrize("row", build.WRONG_ARENAS, ids=lambda r: f"{r[0]}-{r[1]}")
+def test_home_games_listed_in_another_schools_arena_move_to_the_teams_own(row):
+    league, team, listed, played, first, last = row
+    moved = {}
+    for season in range(first, last + 1):
+        raw, games = _college(league, season)
+        assert raw["game_id"].to_list() == games["game_id"].to_list()
+        wrong = (raw["home_id"] == team) & (raw["venue_id"] == listed) & ~raw["neutral_site"].fill_null(False)
+        moved[season] = wrong.sum()
+        assert set(games.filter(wrong)["venue_id"]) == {played}
+        kept = (raw["home_id"] == team) & ~wrong & ~raw["game_id"].is_in(list(build.PLAYED_AT.get(league, {})))
+        assert games.filter(kept)["venue_id"].to_list() == raw.filter(kept)["venue_id"].to_list()
+    assert moved[first] and moved[last]  # the seasons named are the ones ESPN gets wrong
+
+
+def test_a_neutral_game_in_that_arena_stays_there():
+    _, games = _college("mbb", 2014)
+    neutral = games.filter(pl.col("home_id") == 2534, pl.col("venue_id") == 2079)
+    assert neutral.select("game_id", "neutral_site").rows() == [(400503909, True), (400503914, True)]
+
+
+def test_east_carolinas_home_is_in_north_carolina():
+    raw, games = _college("mbb", 2005)
+    homes = {
+        n: build._host_homes(g).filter(pl.col("team_id") == 151)["venue_id"].item()
+        for n, g in (("raw", raw), ("built", games))
+    }
+    assert homes == {"raw": 2094, "built": 2201}  # Minneapolis; Greenville, the travel origin of its road games too
 
 
 def test_an_nhl_season_that_misses_a_month_of_espn_is_refused():

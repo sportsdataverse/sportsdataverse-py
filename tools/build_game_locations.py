@@ -122,6 +122,19 @@ WRONG_BUILDINGS: Final = (("nba", 2004), ("nba", 2011), ("nba", 2020), ("nhl", 2
 
 #: Games ESPN gives the wrong site or none, by league and the schedule's game id. None is the host's own building.
 PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
+    "cfb": {272442006: 3679},  # Akron and Army at Cleveland's NFL stadium, listed in Providence
+    "mbb": {
+        220612029: 2105,  # Arkansas-Pine Bluff, listed at the Nassau Coliseum
+        220612448: 2066,  # North Carolina A&T, listed at Wisconsin's Kohl Center
+        # the 2003 SWAC first round, on campus: ESPN lists each of the three games at another host's
+        230702011: 2204,  # Alabama State
+        230702400: 1988,  # Mississippi Valley State
+        230702640: 2165,  # Texas Southern
+        240192561: 20,  # Siena in Albany, listed at Madison Square Garden
+        263640057: 1840,  # Florida and UAB at the Orange Bowl Classic in Sunrise, listed at Miami's arena
+        263642390: 1840,  # Miami and Nebraska there the same day; ESPN names no site
+        400990419: 2470,  # Troy in Dothan, listed in Radford, VA
+    },
     "nba": {401313155: None},  # Toronto's 2020-21 home was Tampa for the whole season
     "nhl": {
         2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
@@ -135,6 +148,44 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         2019020902: 3713,  # the Air Force Academy
     },
 }
+
+#: Teams whose own home games ESPN lists in another school's arena, often one with a similar name: league, team,
+#: listed venue, the team's venue, first and last season. Games ESPN calls neutral keep their venue: Sam Houston did
+#: play two of a 2013 tournament in Nacogdoches (2079).
+WRONG_ARENAS: Final = (
+    ("cfb", 2911, 3990, 4753, 2026, 2026),  # William Jewell: both are Greene Stadiums, in Washington and Liberty, MO
+    ("mbb", 151, 2094, 2201, 2002, 2013),  # East Carolina: Williams Arenas, in Minneapolis and Greenville, NC
+    ("mbb", 2066, 1916, 1924, 2002, 2002),  # Binghamton
+    ("mbb", 2296, 2130, 1945, 2002, 2002),  # Jackson State
+    ("mbb", 2529, 1825, 1916, 2002, 2002),  # Sacred Heart
+    ("mbb", 2534, 2079, 4585, 2014, 2014),  # Sam Houston: Johnson Coliseums, in Nacogdoches and Huntsville
+    ("wbb", 13, 3413, 812, 2012, 2013),  # Cal Poly
+    ("wbb", 70, 789, 2230, 2018, 2019),  # Idaho: Memorial Gymnasiums, in San Francisco and Moscow
+    ("wbb", 84, 2205, 2092, 2012, 2013),  # Indiana
+    ("wbb", 96, 3479, 2100, 2012, 2013),  # Kentucky
+    ("wbb", 139, 2567, 1947, 2012, 2013),  # Saint Louis
+    ("wbb", 140, 2124, 4052, 2012, 2013),  # Kansas City
+    ("wbb", 159, 1242, 2004, 2012, 2013),  # Dartmouth
+    ("wbb", 160, 2112, 1936, 2012, 2013),  # New Hampshire
+    ("wbb", 249, 2223, 1938, 2012, 2013),  # North Texas
+    ("wbb", 324, 1905, 4308, 2012, 2013),  # Coastal Carolina
+    ("wbb", 2011, 2229, 2204, 2012, 2013),  # Alabama State
+    ("wbb", 2032, 1911, 2033, 2012, 2013),  # Arkansas State
+    ("wbb", 2083, 3092, 2208, 2012, 2013),  # Bucknell
+    ("wbb", 2097, 2219, 1906, 2012, 2013),  # Campbell
+    ("wbb", 2217, 2176, 2148, 2012, 2012),  # Fairfield: Alumni Halls, in Annapolis and Fairfield
+    ("wbb", 2229, 2221, 2216, 2012, 2013),  # FIU
+    ("wbb", 2230, 3050, 2007, 2012, 2013),  # Fordham
+    ("wbb", 2413, 3440, 2174, 2012, 2013),  # Morehead State
+    ("wbb", 2463, 2230, 586, 2012, 2013),  # Cal State Northridge
+    ("wbb", 2507, 2176, 4691, 2012, 2013),  # Providence: Alumni Halls again
+    ("wbb", 2523, 3714, 2069, 2012, 2013),  # Robert Morris
+    ("wbb", 2545, 1974, 2040, 2012, 2013),  # Southeastern Louisiana
+    ("wbb", 2603, 2030, 2150, 2012, 2013),  # Saint Joseph's
+    ("wbb", 2649, 684, 2116, 2012, 2013),  # Toledo
+    ("wbb", 2674, 3373, 2159, 2012, 2013),  # Valparaiso
+    ("wbb", 2934, 4042, 2112, 2012, 2013),  # Cal State Bakersfield
+)
 
 #: ESPN's abbreviations for NHL clubs that differ from the NHL's; a club that moved keeps one name on both sides.
 NHL_ABBRS: Final[dict[str, str]] = {
@@ -345,6 +396,12 @@ def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame |
     for lg, listed, played in MISNAMED:
         if lg == league:
             df = df.with_columns(pl.col("venue_id").replace(listed, played))
+    for lg, team, listed, played, first, last in WRONG_ARENAS:
+        if lg == league and first <= season <= last:
+            wrong = (
+                (pl.col("home_id") == team) & (pl.col("venue_id") == listed) & ~pl.col("neutral_site").fill_null(False)
+            )
+            df = df.with_columns(pl.when(wrong).then(played).otherwise("venue_id").alias("venue_id"))
     if league in PLAYED_AT:
         df = df.with_columns(
             pl.col("game_id").replace_strict(PLAYED_AT[league], default=pl.col("venue_id")).alias("venue_id")
