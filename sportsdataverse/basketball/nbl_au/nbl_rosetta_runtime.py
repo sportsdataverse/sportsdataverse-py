@@ -237,7 +237,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
 
     Returns:
         The envelope ``{type, fetched, ttlRemaining, count, source, data}`` with the request
-        stamped under :data:`REQUEST_KEY`.
+        stamped under :data:`REQUEST_KEY`. Exhibitions of another league that were taken out of ``data`` are in the
+        stamp's ``dropped`` list.
 
     Raises:
         NoDataError: the host answered 404 or ``data: []``.

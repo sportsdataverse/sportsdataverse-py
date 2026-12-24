@@ -201,7 +201,7 @@ Season player box (one page of the season player table).
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-base-list`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/player-base-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-base-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100)
+**Valid URL:** [https://data-server.cbaleague.com/api/player-base-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-base-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -286,7 +286,7 @@ Season player offensive rates (one page).
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-offensive-list`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/player-offensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-offensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
+**Valid URL:** [https://data-server.cbaleague.com/api/player-offensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-offensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|

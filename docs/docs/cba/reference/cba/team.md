@@ -18,7 +18,7 @@ The teams of one season as a select list: team id and the season's display name.
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/com-code-tables/getTeam`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2026](https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2026)
+**Valid URL:** [https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2025](https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -94,7 +94,7 @@ Team counts of one season, keyed by match type.
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/team-count/season`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/team-count/season?season=2026](https://data-server.cbaleague.com/api/team-count/season?season=2026)
+**Valid URL:** [https://data-server.cbaleague.com/api/team-count/season?season=2025](https://data-server.cbaleague.com/api/team-count/season?season=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|

@@ -18,7 +18,7 @@ Season player defensive rates (one page).
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-defensive-list`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/player-defensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-defensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
+**Valid URL:** [https://data-server.cbaleague.com/api/player-defensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-defensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -92,7 +92,7 @@ Season player shot-zone profile (one page).
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-shoot-list`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/player-shoot-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-shoot-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
+**Valid URL:** [https://data-server.cbaleague.com/api/player-shoot-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-shoot-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|

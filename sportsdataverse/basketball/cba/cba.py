@@ -907,7 +907,7 @@ def cba_team_options(
     """The teams of one season as a select list: team id and the season's display name.
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/com-code-tables/getTeam``
-    Example URL: https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2026
+    Example URL: https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2025
 
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
@@ -1934,7 +1934,7 @@ def cba_team_counts(
     """Team counts of one season, keyed by match type.
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/team-count/season``
-    Example URL: https://data-server.cbaleague.com/api/team-count/season?season=2026
+    Example URL: https://data-server.cbaleague.com/api/team-count/season?season=2025
 
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
@@ -2290,7 +2290,7 @@ def cba_player_base(
     """Season player box (one page of the season player table).
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/player-base-list``
-    Example URL: https://data-server.cbaleague.com/api/player-base-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100
+    Example URL: https://data-server.cbaleague.com/api/player-base-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100
 
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
@@ -2374,7 +2374,7 @@ def cba_player_offensive(
     """Season player offensive rates (one page).
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/player-offensive-list``
-    Example URL: https://data-server.cbaleague.com/api/player-offensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100
+    Example URL: https://data-server.cbaleague.com/api/player-offensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100
 
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
@@ -2464,7 +2464,7 @@ def cba_player_defensive(
     """Season player defensive rates (one page).
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/player-defensive-list``
-    Example URL: https://data-server.cbaleague.com/api/player-defensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100
+    Example URL: https://data-server.cbaleague.com/api/player-defensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100
 
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
@@ -2554,7 +2554,7 @@ def cba_player_shots(
     """Season player shot-zone profile (one page).
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/player-shoot-list``
-    Example URL: https://data-server.cbaleague.com/api/player-shoot-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100
+    Example URL: https://data-server.cbaleague.com/api/player-shoot-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100
 
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
