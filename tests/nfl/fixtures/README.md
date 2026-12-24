@@ -417,7 +417,7 @@ the task 2.5 touchdown rule got wrong (review PR-808, R808-2/3/4) or one task 2.
 
 ## Era play order (`era_play_order/`, task 2.19)
 
-Eighteen ESPN Site v2 summaries from `nflverse-dev/nfl-raw` `nfl/espn/raw/<season>/<game_id>.json.gz` (source
+Nineteen ESPN Site v2 summaries from `nflverse-dev/nfl-raw` `nfl/espn/raw/<season>/<game_id>.json.gz` (source
 `https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=<game_id>`), trimmed to the same keys as
 the whole-game captures, read by `tests/nfl/test_nfl_era_play_order.py`. The oracle is nflverse
 (`nflverse-dev/nfl-data` `python/.cache/nflverse_pbp/pbp_<season>.parquet`, joined on `game_id` + `play_id`).
@@ -425,6 +425,7 @@ the whole-game captures, read by `tests/nfl/test_nfl_era_play_order.py`. The ora
 | game (nflverse) | nfl-raw commit | play | ESPN | nflverse | finding |
 |---|---|---|---|---|---|
 | 260910005 (`2006_01_NO_CLE`) | 704bd9ad | 2797 / 2819 / 2843 (Q3, 2:00-1:11) | period 4 / 3 / 4 | `qtr` 3 / 3 / 3 | R832-10 (lower only) |
+| 261119022 (`2006_11_DET_ARI`) | 704bd9ad | 1809 / 1838 / 1913 / 1937 | two pairs labelled Q3 on Q2 drives | Q2, punt ends at 4:54 on ARI 14, EPA +1.430044 | #971 |
 | 270930001 (`2007_04_HOU_ATL`) | a62f3dfb | 1000, punt at 14:37, next row Q1's late "End Period" | period 2 | `qtr` 2 | R832-10 (End-row guard) |
 | 271111013 (`2007_10_CHI_OAK`) | 4f540c18 | 1856, Q3 opening kickoff after "End of Half", before a Q2 timeout | period 3 | `qtr` 3 | R832-10 |
 | 281005009 (`2008_05_ATL_GB`) | 4b1d90b6 | 1872, Q3 opening kickoff between two Q2 timeouts | period 3 | `qtr` 3 | R832-10 (clock check) |

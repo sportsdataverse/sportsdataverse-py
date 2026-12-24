@@ -1363,6 +1363,38 @@ def _end_of_game_row() -> pl.Expr:
     return pl.col("text").str.contains(r"(?i)^\s*end of (the )?game").fill_null(False)
 
 
+def _misfiled_q2_pair(plays: pl.DataFrame) -> pl.Expr:
+    """Two consecutive Q3 labels inside a Q2 drive, confirmed by both neighbors and the clock.
+
+    In 3,216 ESPN summaries from 2002–13 this matched 11 pairs. All 22 joined to the same Q2
+    clock in the Shield build. Keep the ordinary single-row rule independent of drive metadata.
+    """
+    if not {"drive.id", "drive.start.period.number", "drive.end.period.number"} <= set(plays.columns):
+        return pl.lit(False)
+    period, secs = pl.col("period.number"), pl.col("_secs")
+    admin = pl.col("type.text").str.to_lowercase().str.starts_with("end ").fill_null(False)
+    inside = (
+        (period == 3)
+        & (pl.col("season") < ESPN_PERIOD_REPAIR_BEFORE)
+        & (pl.col("drive.start.period.number").cast(pl.Int32, strict=False) == 2)
+        & (pl.col("drive.end.period.number").cast(pl.Int32, strict=False) == 2)
+        & ~admin
+    )
+    first = (
+        inside
+        & inside.shift(-1)
+        & (pl.col("drive.id") == pl.col("drive.id").shift(-1))
+        & (period.shift(1) == 2)
+        & (period.shift(-2) == 2)
+        & (secs.shift(1) >= secs)
+        & (secs >= secs.shift(-1))
+        & (secs.shift(-1) >= secs.shift(-2))
+        & (secs.shift(1) > secs.shift(-2))
+        & ~admin.shift(-2)
+    ).fill_null(False)
+    return first | first.shift(1, fill_value=False)
+
+
 def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
     """Sort one game's ESPN plays by ``_order`` and undo ESPN's out-of-place ``period.number`` (R832-10).
 
@@ -1390,7 +1422,14 @@ def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
     return (
         plays.sort("_order", maintain_order=True)
         .with_columns(_secs=secs)
-        .with_columns(pl.when(out_of_place).then(period.shift(1)).otherwise(period).alias("period.number"))
+        .with_columns(
+            pl.when(out_of_place)
+            .then(period.shift(1))
+            .when(_misfiled_q2_pair(plays))
+            .then(2)
+            .otherwise(period)
+            .alias("period.number")
+        )
         .drop("_secs")
     )
 
