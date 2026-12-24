@@ -14,6 +14,7 @@ import yaml
 import sportsdataverse.mlb as mlb
 from sportsdataverse.errors import AssetFetchError, NoDataError, SchemaDriftWarning
 from sportsdataverse.mlb import mlb_retrosheet_runtime as rs
+from tests.codegen.test_runtime_errors import _CASES, _answer_every_transport
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "mlb_retrosheet"
 #: Retrosheet's 2019 plays file has this game twice.
@@ -344,6 +345,17 @@ def test_a_failed_fetch_is_never_an_empty_season(served, monkeypatch, answer, er
         mlb.load_mlb_retrosheet_teams()
     with pytest.raises(error):
         mlb.load_mlb_retrosheet_game_logs(1871)
+
+
+@pytest.mark.parametrize("case", list(_CASES))
+def test_the_file_reader_speaks_the_error_vocabulary(monkeypatch, case):
+    status, body, ctype, want = _CASES[case]
+    calls, blocked = _answer_every_transport(monkeypatch, status, body, ctype)
+    monkeypatch.setattr(rs, "_kept", None)
+    # Its answer is a file, so a 204 is a failed fetch here, not the empty answer it is from a query API.
+    with pytest.raises(AssetFetchError if want == "nothing" else want):
+        rs._archive("downloads/2019/2019csvs.zip")
+    assert calls and blocked == []
 
 
 def test_a_damaged_archive_is_a_failed_fetch(served, monkeypatch):

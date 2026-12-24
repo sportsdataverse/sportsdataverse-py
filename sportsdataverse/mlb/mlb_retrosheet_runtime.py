@@ -126,7 +126,9 @@ def _fetch(url: str) -> bytes:
     with FEED.throttle(), _rt._transport_errors(url):
         # The archives reach 600 MB and are never sent twice in a call, so none belongs in the response cache.
         resp = download(url=url, retry_statuses=_RETRY, cache_ttl=0)
-    _rt._check_no_content(getattr(resp, "status_code", None))
+    # A file's address that answers 204 holds no file: unknown, never an absent season.
+    with _rt._no_content_unknown(_rt._where(url)):
+        _rt._check_no_content(getattr(resp, "status_code", None))
     _rt._check_response(resp, url)
     content: bytes = resp.content
     if content.lstrip()[:1] in (b"", b"<"):
