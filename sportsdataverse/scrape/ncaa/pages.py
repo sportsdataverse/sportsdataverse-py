@@ -256,6 +256,9 @@ def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
     only once the newer seasons are stored, without those whose career is on one of their pages. A few pages left of
     a season (under ten, or 1%) do not hold up the older ones: they may be pages the site never serves.
 
+    A page is stored as it was on the day of its capture. An active player's has the season then in progress as well,
+    with the statistics up to that day.
+
     ponytail: reads every stored page of the seasons done so far on each call, about 1 ms each.
 
     Args:
@@ -289,6 +292,7 @@ def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
                 missing.append(path)
             else:  # one page at a time: a football season's are gigabytes together
                 known.update(_CAREER_RE.findall(page))
+        missing = [path for path in missing if path not in known]
         left += missing
         if len(missing) >= max(_OUTAGE, len(seasons[year]) // 100):
             break
@@ -349,6 +353,8 @@ def _roster_players(rosters: str | Path, years: Iterable[int], teams: Iterable[s
         games = pl.col("games_played" if "games_played" in roster.columns else "gp").cast(pl.Float64)
         ours = pl.col("team_id").cast(pl.Utf8).is_in(list(teams))
         ids = roster.filter(ours & (games > 0))["player_id"].cast(pl.Utf8).drop_nulls().unique(maintain_order=True)
+        if ids.is_empty():
+            raise SystemExit(f"no players of the sport's teams in {file}")
         players |= {f"players/{player}": year for player in ids}
     return players
 
@@ -523,8 +529,6 @@ def _main(argv: list[str] | None = None) -> None:
 
     if args.set == "players":
         players = _roster_players(args.rosters, years, [path.split("/")[1] for path in stats])
-        if not players:
-            raise SystemExit(f"no {args.sport} players found under {args.rosters}")
 
     def todo() -> list[str]:
         if args.set == "players":

@@ -241,8 +241,10 @@ def test_a_few_players_the_site_never_serves_do_not_hold_up_the_older_seasons(tm
     P._store(P.page_file(tmp_path, "players/100"), _player(100, 100))
     assert P.player_page_paths(tmp_path, {**new, "players/1": 2025}) == [*list(new)[1:], "players/1"]
     football = {f"players/{i}": 2026 for i in range(1000, 3000)}  # 20 of 2,000 are 1%, one less is not
-    for path in list(football)[19:]:
+    for path in list(football)[20:]:
         P._store(P.page_file(tmp_path, path), "")
+    assert P.player_page_paths(tmp_path, {**football, "players/1": 2025}) == list(football)[:20]
+    P._store(P.page_file(tmp_path, list(football)[19]), "")
     assert P.player_page_paths(tmp_path, {**football, "players/1": 2025}) == [*list(football)[:19], "players/1"]
 
 
@@ -250,6 +252,12 @@ def test_a_career_that_came_with_an_older_season_is_not_asked_for_again(tmp_path
     players = {"players/21": 2026, "players/11": 2025}  # 21 failed, then 11 brought the same career
     P._store(P.page_file(tmp_path, "players/11"), _player(11, 21, 11))
     assert P.player_page_paths(tmp_path, players) == []
+
+
+def test_second_ids_of_stored_careers_do_not_hold_up_the_older_seasons(tmp_path):
+    second = {f"players/{i}": 2026 for i in range(100, 110)}  # the season's other page has all ten careers
+    P._store(P.page_file(tmp_path, "players/200"), _player(200, *range(100, 110)))
+    assert P.player_page_paths(tmp_path, {**second, "players/200": 2026, "players/1": 2025}) == ["players/1"]
 
 
 @pytest.mark.parametrize("games", [{"games_played": [3, 3, 1, 2, 0]}, {"gp": ["3", "3", "1", "2", "0"]}])
@@ -260,6 +268,8 @@ def test_players_come_from_the_rosters_of_the_sports_own_teams(tmp_path, games):
     assert P._roster_players(tmp_path, [2026], ["13"]) == {"players/5": 2026}
     with pytest.raises(SystemExit, match="2025.parquet"):  # not "nothing left to do"
         P._roster_players(tmp_path, [2025, 2026], ["13"])
+    with pytest.raises(SystemExit, match="no players"):
+        P._roster_players(tmp_path, [2026], ["14"])
 
 
 #: A page of every kind, and the same page of another season, sport, division, period, list, school, team or category.
