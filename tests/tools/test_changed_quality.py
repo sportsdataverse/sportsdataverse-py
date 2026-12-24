@@ -1,7 +1,13 @@
 """Regression checks for changes hidden by a constant project-wide count."""
 
+import shutil
+from collections import Counter
+from pathlib import Path
+
 import pytest
 
+from tools import changed_quality as quality
+from tools import quality_scoreboard as scoreboard
 from tools.changed_quality import findings
 
 
@@ -20,3 +26,47 @@ def test_broad_catches_and_suppressions_are_scoped():
     assert findings(
         "def load():\n    try: pass\n    except (ValueError,Exception): pass  # type: ignore[attr-defined]\n"
     ) == {"load catches broad exceptions": 1, "load uses # type: ignore[attr-defined]": 1}
+
+
+def test_named_findings_match_scoreboard_and_skip_generated_modules(tmp_path):
+    # Use live parser sources so this test follows the actual scoreboard as functions shrink.
+    root = Path(__file__).resolve().parents[2]
+    pkg = tmp_path / "sportsdataverse"
+    pkg.mkdir()
+    shutil.copyfile(root / "pyproject.toml", tmp_path / "pyproject.toml")
+    for source in ("nfl/nfl_pbp.py", "analytics/chain_maps.py"):
+        target = pkg / source
+        target.parent.mkdir()
+        shutil.copyfile(root / "sportsdataverse" / source, target)
+    original = pkg / "analytics/chain_maps.py"
+    shutil.copyfile(original, pkg / "nhl_espn_ext.py")
+    (pkg / "parsed").mkdir()
+    shutil.copyfile(original, pkg / "parsed/nhl.py")
+    (pkg / "generated.py").write_text(
+        f"# {scoreboard.CODEGEN_MARKER}\n" + original.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    measured = quality.inventory(tmp_path)
+    actual = Counter()
+    for (path, name, rule), count in measured.items():
+        assert path in {"sportsdataverse/nfl/nfl_pbp.py", "sportsdataverse/analytics/chain_maps.py"}
+        actual[rule] += count
+    files = scoreboard.handwritten_files(tmp_path)
+    size = scoreboard.measure_size(files)
+    lint, _ = scoreboard.measure_lint(tmp_path, files)
+    assert actual["over 100 lines"] == size["functions_over_100"]
+    assert actual["over 200 lines"] == size["functions_over_200"]
+    assert actual["C901"] == lint["C901"]
+
+
+def test_report_shows_both_sides_of_an_unchanged_total_and_prioritizes_module_edits():
+    before = Counter({("old.py", "Processor.step", "C901"): 2, ("old.py", "Processor.step", "over 100 lines"): 1})
+    after = Counter({("a.py", "Processor.step", "C901"): 1, ("z.py", "Processor.step", "C901"): 1})
+    assert list(quality._compare(before, after, Counter({"z.py": 4, "a.py": 1}))) == [
+        "over 100 lines: 1 -> 0",
+        "over 200 lines: 0 -> 0",
+        "C901: 2 -> 2",
+        "+  4 | z.py | Processor.step | C901 (1)",
+        "+  1 | a.py | Processor.step | C901 (1)",
+        "-  0 | old.py | Processor.step | C901 (2)",
+        "-  0 | old.py | Processor.step | over 100 lines (1)",
+    ]

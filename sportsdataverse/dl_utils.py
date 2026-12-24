@@ -300,7 +300,7 @@ def _espn_via_proxy(send: Any, url: str, logger: logging.Logger, **kwargs: Any) 
             alt = no_espn_data(send(url, proxies={"http": proxy, "https": proxy}, **kwargs))
         except NoDataError:
             raise  # the leg reached ESPN: this URL has no data, and the next leg would only pay to hear it again
-        except Exception as e:  # noqa: BLE001 -- a leg is a bonus: its failure is logged, not raised
+        except (OSError, ValueError) as e:
             logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)
             continue
         if _is_espn_answer(url, alt):
@@ -600,6 +600,11 @@ def download(
         rather than raising -- this runs on every request, so a typo must not take
         the process down.
 
+        Transport failures (``OSError``, including requests connection errors)
+        use the retry budget. An unexpected adapter failure such as an
+        ``AttributeError`` propagates immediately, including on a fallback
+        host. The adapter never gets another attempt for that error.
+
         The waits between retries share one budget of
         :data:`_MAX_TOTAL_RETRY_WAIT` seconds per call (``SDV_PY_HTTP_MAX_WAIT``,
         whole seconds, overrides it; a single ``Retry-After`` is capped at :data:`_MAX_RETRY_AFTER`);
@@ -746,7 +751,7 @@ def download(
                     alt = no_espn_data(
                         send(twin_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
                     )
-                except Exception as e:  # noqa: BLE001 -- the twin is a bonus: its failure is logged, not raised
+                except (NoDataError, OSError, ValueError) as e:
                     _redact_exception(e)
                     logger.warning("%s did not answer: %r", other, e)
                     alt = None
@@ -826,9 +831,13 @@ def download(
             if isinstance(e, TypeError) and json_body is None:
                 raise
             raise ValueError(f"the request body is not valid JSON: {e}") from e
-        except Exception as e:  # noqa: BLE001 -- the retry loop: redacted, retried, and the last one raised after the loop
+        except Exception as e:
             # Before anything logs or re-raises it: requests quotes the URL, key and all.
             _redact_exception(e)
+            # requests.RequestException inherits OSError. Do not replay implementation
+            # defects, especially after a write may already have reached the provider.
+            if not isinstance(e, OSError):
+                raise
             last_exc = e
             remaining = attempts - attempt - 1
             if fetch_url != url:

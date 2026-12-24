@@ -57398,6 +57398,26 @@ nba_live_boxscore:
   officials.name: Official's display name.
   officials.name_i: Official's first initial and last name, e.g. Z. Zarba.
   officials.person_id: NBA/WNBA person id of the on-court official.
+nba_live_odds:
+  away_team_id: Away team's NBA team id.
+  book_country_code: Two-letter country code of the sportsbook's site, e.g. US for FanDuel.
+  book_id: Sportradar id of the sportsbook, e.g. sr:book:391.
+  book_name: Name of the sportsbook.
+  book_url: The sportsbook's link as the feed gives it.
+  game_id: 10-digit NBA game id, zero-padded.
+  home_team_id: Home team's NBA team id.
+  market_group_name: Part of the game the market covers; regular in every row captured.
+  market_name: 'Betting market: 2way (moneyline) or spread.'
+  market_odds_type_id: 'Id of the market type: 1 for 2way, 4 for spread.'
+  odds: Current price in decimal odds, the total returned per unit staked.
+  odds_field_id: 'Id of the outcome: 1 home and 2 away on 2way, 10 home and 12 away on spread.'
+  odds_trend: Direction of the latest price move, up or down; null when the feed gives none.
+  opening_odds: First price the sportsbook posted, in decimal odds.
+  opening_spread: First point spread the sportsbook posted for the side; null on the 2way market.
+  spread: Current point spread for the side; null on the 2way market.
+  sr_id: Sportradar match id with its prefix, e.g. sr:match:73720022.
+  sr_match_id: Sportradar match id as a number.
+  type: 'Side the price is on: home or away.'
 nba_live_pbp:
   action_number: Action id from the liveData feed's actionNumber field, assigned in the order actions are logged rather than strictly in game order (an action logged late gets a higher number than plays that followed it); sort by order_number for game order.
   action_type: Action category from the feed, lower-cased, e.g. 2pt, 3pt, foul, substitution, or turnover.
@@ -57456,6 +57476,74 @@ nba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+nba_live_scoreboard:
+  games.away_in_bonus: The feed's bonus flag for the away team while the game is on, as text; null once the game is final.
+  games.away_leader_assists: Assists by the away team's leading player.
+  games.away_leader_jersey_num: Jersey number of the away team's leading player, as text.
+  games.away_leader_name: Name of the away team's leading player.
+  games.away_leader_person_id: NBA person id of the away team's leading player.
+  games.away_leader_player_slug: URL slug of the away team's leading player; null when the feed leaves it out.
+  games.away_leader_points: Points by the away team's leading player.
+  games.away_leader_position: Listed position of the away team's leading player, e.g. G or G-F.
+  games.away_leader_rebounds: Rebounds by the away team's leading player.
+  games.away_leader_team_tricode: Team abbreviation of the away team's leading player.
+  games.away_losses: Away team's season losses; includes this game once it is final.
+  games.away_score: Away team's points so far, or the final score.
+  games.away_seed: Away team's playoff seed; null in the regular season.
+  games.away_team_city: Away team's city or market name.
+  games.away_team_id: Away team's NBA team id.
+  games.away_team_name: Away team's nickname, without the city.
+  games.away_team_tricode: Away team's three-letter abbreviation.
+  games.away_timeouts_remaining: Timeouts the away team has left.
+  games.away_wins: Away team's season wins; includes this game once it is final.
+  games.game_clock: Time left in the period, as the feed writes it; empty once the game is final.
+  games.game_code: Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20261223/DETATL.
+  games.game_date: Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row.
+  games.game_et: Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC.
+  games.game_id: 10-digit NBA game id, zero-padded.
+  games.game_label: Event the game belongs to, e.g. Emirates NBA Cup or East - First Round; empty for an ordinary game.
+  games.game_status: 'Game state: 1 scheduled, 2 in progress, 3 final.'
+  games.game_status_text: 'Game state as shown on the league''s site: tip-off time, period and clock, or Final.'
+  games.game_sub_label: Second line of the event label, e.g. the group or game number; empty for an ordinary game.
+  games.game_subtype: Special game type set by the league, e.g. in-season or in-season-knockout; empty for an ordinary game.
+  games.game_time_utc: Scheduled tip-off in UTC, ISO-8601.
+  games.home_in_bonus: The feed's bonus flag for the home team while the game is on, as text; null once the game is final.
+  games.home_leader_assists: Assists by the home team's leading player.
+  games.home_leader_jersey_num: Jersey number of the home team's leading player, as text.
+  games.home_leader_name: Name of the home team's leading player.
+  games.home_leader_person_id: NBA person id of the home team's leading player.
+  games.home_leader_player_slug: URL slug of the home team's leading player; null when the feed leaves it out.
+  games.home_leader_points: Points by the home team's leading player.
+  games.home_leader_position: Listed position of the home team's leading player, e.g. G or G-F.
+  games.home_leader_rebounds: Rebounds by the home team's leading player.
+  games.home_leader_team_tricode: Team abbreviation of the home team's leading player.
+  games.home_losses: Home team's season losses; includes this game once it is final.
+  games.home_score: Home team's points so far, or the final score.
+  games.home_seed: Home team's playoff seed; null in the regular season.
+  games.home_team_city: Home team's city or market name.
+  games.home_team_id: Home team's NBA team id.
+  games.home_team_name: Home team's nickname, without the city.
+  games.home_team_tricode: Home team's three-letter abbreviation.
+  games.home_timeouts_remaining: Timeouts the home team has left.
+  games.home_wins: Home team's season wins; includes this game once it is final.
+  games.if_necessary: True for a playoff game played only if the series is still undecided.
+  games.is_neutral: True when the game is played at a neutral site.
+  games.pb_odds_odds: Price in the feed's own odds slot; 0.0 when the feed carries none.
+  games.pb_odds_suspended: 1 when the price in the feed's own odds slot is suspended, else 0.
+  games.pb_odds_team: Team tricode in the feed's own odds slot; null when the feed carries no price there.
+  games.period: Current period number, 5 and up for overtime; the last period played once the game is final.
+  games.po_round_desc: Playoff round name; empty outside the playoffs.
+  games.regulation_periods: Number of periods in regulation (4).
+  games.series_conference: Conference of the playoff series; empty outside a series.
+  games.series_game_number: Game number within a playoff series, as text, e.g. Game 3; empty outside a series.
+  games.series_text: Playoff series standing as text, e.g. BOS leads 1-0; Preseason in the preseason, empty for an ordinary game.
+  periods.game_id: 10-digit NBA game id, zero-padded.
+  periods.home_away: 'home or away: which side the team is on.'
+  periods.period: Period number, 5 and up for overtime.
+  periods.period_type: REGULAR or OVERTIME.
+  periods.score: Points the team scored in the period.
+  periods.team_id: NBA team id of the team the row is about.
+  periods.team_tricode: Three-letter abbreviation of the team the row is about.
 live_espn_pbp_detail:
   foul_drawn_player_id: ESPN athlete id of the opponent who drew the foul (the live feed's foulDrawnPersonId through the id map, the same id space as athlete_id_1); null when no player drew it (e.g. a technical foul) or the person is not in the id map.
   foul_drawn_player_name: Name of the opponent who drew the foul, from the id map, else the feed's last name (foulDrawnPlayerName); null when no player drew it.
@@ -68737,13 +68825,15 @@ playerindex:
   roster_status: 'Roster status flag: 1 when the player is on a current roster, 0 otherwise.'
   stats_timeframe: Time value for stats timeframe in the NBA or WNBA Stats result set.
 playernextngames:
+  game_date: Scheduled date as text, e.g. 'DEC 27, 2026'.
   home_team_abbreviation: Home team's three-letter tricode (e.g. 'LAL').
   home_team_nickname: Home team's nickname (e.g. 'Lakers').
-  home_wl: Home team's win-loss record entering the upcoming game.
+  home_team_name: Home team's city, without the nickname (e.g. 'Cleveland').
+  home_wl: Home team's win-loss record at the time of the request, the same on every row of a team.
   visitor_team_abbreviation: Abbreviation of the visiting team in the upcoming game.
-  visitor_team_name: Full name of the visiting team in the upcoming game.
+  visitor_team_name: Visiting team's city, without the nickname (e.g. 'Washington').
   visitor_team_nickname: Nickname of the visiting team in the upcoming game.
-  visitor_wl: Visiting team's win-loss record entering the upcoming game.
+  visitor_wl: Visiting team's win-loss record at the time of the request, the same on every row of a team.
 playerprofilev2:
   player_age: NBA or WNBA Stats value for player age in the playerprofilev2 result set.
   player_team_id: Team id of the player's current team in the NextGame set.
@@ -76155,6 +76245,74 @@ wnba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+wnba_live_scoreboard:
+  games.away_in_bonus: The feed's bonus flag for the away team while the game is on, as text; null once the game is final.
+  games.away_leader_assists: Assists by the away team's leading player.
+  games.away_leader_jersey_num: Jersey number of the away team's leading player, as text.
+  games.away_leader_name: Name of the away team's leading player.
+  games.away_leader_person_id: WNBA person id of the away team's leading player.
+  games.away_leader_player_slug: URL slug of the away team's leading player; null when the feed leaves it out.
+  games.away_leader_points: Points by the away team's leading player.
+  games.away_leader_position: Listed position of the away team's leading player, e.g. G or G-F.
+  games.away_leader_rebounds: Rebounds by the away team's leading player.
+  games.away_leader_team_tricode: Team abbreviation of the away team's leading player.
+  games.away_losses: Away team's season losses; includes this game once it is final.
+  games.away_score: Away team's points so far, or the final score.
+  games.away_seed: Away team's playoff seed; null in the regular season.
+  games.away_team_city: Away team's city or market name.
+  games.away_team_id: Away team's WNBA team id.
+  games.away_team_name: Away team's nickname, without the city.
+  games.away_team_tricode: Away team's three-letter abbreviation.
+  games.away_timeouts_remaining: Timeouts the away team has left.
+  games.away_wins: Away team's season wins; includes this game once it is final.
+  games.game_clock: Time left in the period, as the feed writes it; empty once the game is final.
+  games.game_code: Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20260816/LVANYL.
+  games.game_date: Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row.
+  games.game_et: Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC.
+  games.game_id: 10-digit WNBA game id, zero-padded.
+  games.game_label: Event the game belongs to, such as a playoff round; empty for an ordinary game.
+  games.game_status: 'Game state: 1 scheduled, 2 in progress, 3 final.'
+  games.game_status_text: 'Game state as shown on the league''s site: tip-off time, period and clock, or Final.'
+  games.game_sub_label: Second line of the event label, e.g. the group or game number; empty for an ordinary game.
+  games.game_subtype: Special game type set by the league; empty for an ordinary game.
+  games.game_time_utc: Scheduled tip-off in UTC, ISO-8601.
+  games.home_in_bonus: The feed's bonus flag for the home team while the game is on, as text; null once the game is final.
+  games.home_leader_assists: Assists by the home team's leading player.
+  games.home_leader_jersey_num: Jersey number of the home team's leading player, as text.
+  games.home_leader_name: Name of the home team's leading player.
+  games.home_leader_person_id: WNBA person id of the home team's leading player.
+  games.home_leader_player_slug: URL slug of the home team's leading player; null when the feed leaves it out.
+  games.home_leader_points: Points by the home team's leading player.
+  games.home_leader_position: Listed position of the home team's leading player, e.g. G or G-F.
+  games.home_leader_rebounds: Rebounds by the home team's leading player.
+  games.home_leader_team_tricode: Team abbreviation of the home team's leading player.
+  games.home_losses: Home team's season losses; includes this game once it is final.
+  games.home_score: Home team's points so far, or the final score.
+  games.home_seed: Home team's playoff seed; null in the regular season.
+  games.home_team_city: Home team's city or market name.
+  games.home_team_id: Home team's WNBA team id.
+  games.home_team_name: Home team's nickname, without the city.
+  games.home_team_tricode: Home team's three-letter abbreviation.
+  games.home_timeouts_remaining: Timeouts the home team has left.
+  games.home_wins: Home team's season wins; includes this game once it is final.
+  games.if_necessary: True for a playoff game played only if the series is still undecided.
+  games.is_neutral: True when the game is played at a neutral site.
+  games.pb_odds_odds: Price in the feed's own odds slot; 0.0 when the feed carries none.
+  games.pb_odds_suspended: 1 when the price in the feed's own odds slot is suspended, else 0.
+  games.pb_odds_team: Team tricode in the feed's own odds slot; null when the feed carries no price there.
+  games.period: Current period number, 5 and up for overtime; the last period played once the game is final.
+  games.po_round_desc: Playoff round name; empty outside the playoffs.
+  games.regulation_periods: Number of periods in regulation (4).
+  games.series_conference: Conference of the playoff series; empty outside a series.
+  games.series_game_number: Game number within a playoff series, as text, e.g. Game 3; empty outside a series.
+  games.series_text: Playoff series standing as text, e.g. LVA leads 1-0; Preseason in the preseason, empty for an ordinary game.
+  periods.game_id: 10-digit WNBA game id, zero-padded.
+  periods.home_away: 'home or away: which side the team is on.'
+  periods.period: Period number, 5 and up for overtime.
+  periods.period_type: REGULAR or OVERTIME.
+  periods.score: Points the team scored in the period.
+  periods.team_id: WNBA team id of the team the row is about.
+  periods.team_tricode: Three-letter abbreviation of the team the row is about.
 wnba_referee_assignments:
   officials.away_team_abbr: Three-letter abbreviation of the away team.
   officials.away_team_id: 10-digit team id of the away team.
@@ -116294,3 +116452,402 @@ tennis_matches:
   player_2_set_4_tiebreak: 'Points the second side won in the set 4 tiebreak; null when the set had none.'
   player_2_set_5: 'Games the second side won in set 5; null when the set was not played.'
   player_2_set_5_tiebreak: 'Points the second side won in the set 5 tiebreak; null when the set had none.'
+load_mlb_lahman_people:
+  bats: 'Batting hand: R, L or B for both.'
+  bbref_id: 'Baseball Reference id (bbrefID). Joins key_bbref in load_mlb_chadwick_register(). 12 ids sit on two people each.'
+  birth_city: 'City of birth; null when unknown.'
+  birth_country: 'Country of birth; null when unknown.'
+  birth_day: 'Day of birth; null when unknown.'
+  birth_month: 'Month of birth; null when unknown.'
+  birth_state: 'State of birth; null when unknown.'
+  birth_year: 'Year of birth; null when unknown.'
+  death_city: 'City of death; null for the living or unknown.'
+  death_country: 'Country of death; null for the living or unknown.'
+  death_day: 'Day of death; null for the living or unknown.'
+  death_month: 'Month of death; null for the living or unknown.'
+  death_state: 'State of death; null for the living or unknown.'
+  death_year: 'Year of death; null for the living or unknown.'
+  debut: 'Date of the first major league game; null for people who never played in one, and for nearly all who played only in the Negro Leagues.'
+  final_game: 'Date of the last major league game (finalGame); null for players still active, for many last seen in 2023 or 2024, and for nearly everyone without a debut date.'
+  height: 'Height in inches.'
+  id: 'Row number in the source; no other table uses it.'
+  name_first: 'First name the player used.'
+  name_given: 'Given names, usually first and middle.'
+  name_last: 'Last name, with no suffix split off.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. One row each: players, managers and others with a Hall of Fame vote or award.'
+  retro_id: 'Retrosheet id (retroID). Joins the load_mlb_retrosheet_* player ids, and key_retro in load_mlb_chadwick_register(), whose key_mlbam is MLB''s id. 21 ids sit on two people each, so check a join for repeated rows.'
+  throws: 'Throwing hand: R or L; B or S, on six people, for both.'
+  weight: 'Playing weight in pounds.'
+load_mlb_lahman_teams:
+  ab: 'Official at bats.'
+  attendance: 'Home attendance for the season.'
+  bb: 'Walks drawn by the team''s batters.'
+  bba: 'Walks allowed by the team.'
+  bpf: 'Three-year park factor for batters; 100 is neutral.'
+  cg: 'Complete games by the team''s pitchers.'
+  cs: 'Times the team was caught stealing.'
+  div_id: 'Division: E, C or W; null in a season without divisions.'
+  div_win: 'True for a division winner; null in a season without division winners, 1994 included.'
+  doubles: 'Doubles (2B in the source).'
+  dp: 'Double plays turned by the team.'
+  e: 'Errors by the team.'
+  er: 'Earned runs allowed.'
+  era: 'Team earned run average.'
+  fp: 'Team fielding percentage.'
+  franch_id: 'Franchise id (franchID), the same across a team''s moves and renames. Joins teams to teams_franchises.'
+  g: 'Games played by the team.'
+  g_home: 'Home games played (Ghome).'
+  h: 'Hits by the team''s batters.'
+  ha: 'Hits allowed by the team.'
+  hbp: 'Times the team''s batters were hit by a pitch. Null for AL and NL teams from 1876 to 1886 and 1911 to 1969; for 1911 on, sum the batting table.'
+  hr: 'Home runs by the team''s batters.'
+  hra: 'Home runs allowed by the team.'
+  ip_outs: 'Outs pitched, innings times 3 (IPouts).'
+  l: 'Losses. For Negro League teams, only games within the league; for independent teams, all games.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  lg_win: 'True for the league champion; null where the source has no answer.'
+  name: 'Team''s full name that season.'
+  park: 'Name of the team''s home ballpark.'
+  ppf: 'Three-year park factor for pitchers; 100 is neutral.'
+  r: 'Runs scored, not runs allowed.'
+  ra: 'Runs scored by opponents.'
+  rank: 'Position in the division''s or league''s final standings.'
+  sb: 'Bases stolen by the batter or team.'
+  sf: 'Sacrifice flies by the team''s batters. Null for AL and NL teams before 1970; for 1954 to 1969, sum the batting table.'
+  sho: 'Shutouts by the team''s pitchers.'
+  so: 'Strikeouts by the team''s batters.'
+  soa: 'Strikeouts by the team''s pitchers.'
+  sv: 'Saves by the team''s pitchers.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. With year_id it is the key of the other tables'' team columns.'
+  team_id_br: 'Team id used by Baseball Reference (teamIDBR).'
+  team_id_lahman45: 'Team id used in version 4.5 of this database (teamIDlahman45).'
+  team_id_retro: 'Team id used by Retrosheet (teamIDretro). Joins the load_mlb_retrosheet_* team columns.'
+  triples: 'Triples (3B in the source).'
+  w: 'Wins. For Negro League teams, only games within the league, while player statistics cover all major league opponents; for independent teams, all games.'
+  wc_win: 'True for a wild card team; null in a season without wild cards.'
+  ws_win: 'True for the World Series winner; null where the source has no answer, as in a season without one.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_teams_franchises:
+  active: 'Y for a franchise still playing, N for one that is not, NA for a National Association franchise.'
+  franch_id: 'Franchise id (franchID), the same across a team''s moves and renames. Joins teams to teams_franchises.'
+  franch_name: 'Franchise name (franchName).'
+  na_assoc: 'Franchise id on the other side of the National Association (NAassoc): on an Association franchise the later one it became, such as ATL for BNA, and on the later one the Association franchise.'
+load_mlb_lahman_teams_half:
+  div_id: 'Division: E, C or W; null in a season without divisions.'
+  div_win: 'The source holds only N (false) and blank here.'
+  g: 'Games played in the half.'
+  half: 'Half of the split season: 1 or 2.'
+  l: 'Losses in the half.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  rank: 'Position in the half''s standings.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Wins in the half.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_parks:
+  city: 'City the ballpark is in.'
+  country: 'Country, as an abbreviation.'
+  id: 'Id in the source, from 256 up; no other table uses it.'
+  park_alias: 'Other names of the ballpark, separated by semicolons.'
+  park_key: 'Ballpark id (parkkey), such as NYC16. Joins home_games, and parkid in load_mlb_retrosheet_ballparks() for all but 30 parks.'
+  park_name: 'Name of the ballpark.'
+  state: 'State or province.'
+load_mlb_lahman_home_games:
+  attendance: 'Total attendance at the park for the team''s games. 0 on 190 rows up to 1911 means unknown; the zeros of 2020 are real.'
+  games: 'Home games the team played at the park.'
+  lg_id: 'League (leaguekey in the source). NA is the National Association, not a missing value.'
+  openings: 'Dates with attendance; fewer than games when there were doubleheaders. 0 on 190 rows up to 1911 means unknown.'
+  park_key: 'Ballpark id (parkkey), such as NYC16. Joins home_games to parks.'
+  span_first: 'Date of the team''s first home game at the park that season.'
+  span_last: 'Date of the team''s last home game at the park that season.'
+  team_id: 'Lahman team id for that season (teamkey in the source). Join teams on year_id and team_id.'
+  year_id: 'Season, as a year (yearkey in the source).'
+load_mlb_lahman_batting:
+  ab: 'Official at bats.'
+  bb: 'Walks, intentional ones included.'
+  cs: 'Times caught stealing.'
+  doubles: 'Doubles (2B in the source).'
+  g: 'Games played in the season with that team.'
+  gidp: 'Times grounded into a double play.'
+  h: 'Hits by the batter.'
+  hbp: 'Times hit by a pitch.'
+  hr: 'Home runs by the batter.'
+  ibb: 'Intentional walks received.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs scored, not runs allowed.'
+  rbi: 'Runs batted in (RBI).'
+  sb: 'Bases stolen by the batter or team.'
+  sf: 'Sacrifice flies; null before the statistic was kept.'
+  sh: 'Sacrifice hits (bunts).'
+  so: 'Strikeouts by the batter.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  triples: 'Triples (3B in the source).'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_pitching:
+  ba_opp: 'Opponents'' batting average (BAOpp), as published. 9.99, on 173 Federal League rows of 1914 and 1915, stands for missing; four 1925 Negro League values above 1 are errors.'
+  bb: 'Walks issued by the pitcher.'
+  bfp: 'Batters faced by the pitcher (BFP). 0 on 68 Federal League rows of 1914 and 1915 whose pitcher recorded outs: unknown there.'
+  bk: 'Balks committed.'
+  cg: 'Complete games pitched.'
+  er: 'Earned runs allowed.'
+  era: 'Earned run average, as published; null when no out was recorded.'
+  g: 'Games the pitcher appeared in.'
+  gf: 'Games finished in relief.'
+  gidp: 'Double plays grounded into by opposing batters.'
+  gs: 'Games started as pitcher.'
+  h: 'Hits allowed by the pitcher.'
+  hbp: 'Batters hit by a pitch.'
+  hr: 'Home runs allowed.'
+  ibb: 'Intentional walks issued.'
+  ip_outs: 'Outs recorded, innings pitched times 3 (IPouts).'
+  l: 'Losses charged to the pitcher.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs allowed, earned or not.'
+  sf: 'Sacrifice flies by opposing batters.'
+  sh: 'Sacrifice hits by opposing batters.'
+  sho: 'Shutouts pitched.'
+  so: 'Strikeouts by the pitcher.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  sv: 'Saves credited to the pitcher.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Wins credited to the pitcher.'
+  wp: 'Wild pitches thrown.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_fielding:
+  a: 'Assists in the field.'
+  cs: 'Runners caught stealing by the catcher.'
+  dp: 'Double plays taken part in.'
+  e: 'Errors in the field.'
+  g: 'Games at the position.'
+  gs: 'Games started at the position.'
+  inn_outs: 'Time in the field as outs, innings times 3 (InnOuts). Null when unknown; so is 0 on most 1925 rows of the NNL and ECL.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  pb: 'Passed balls, for catchers.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  po: 'Putouts in the field.'
+  pos: 'Position: P, C, 1B, 2B, 3B, SS or OF, with a few PH and PR rows in the Negro Leagues.'
+  sb: 'Bases stolen against the catcher.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  wp: 'Wild pitches while catching; 0 or null at other positions.'
+  year_id: 'Season, as a year (yearID).'
+  zr: 'Zone rating (ZR). The source fills it only for some catchers, 1954 to 1969.'
+load_mlb_lahman_fielding_of:
+  g_cf: 'Games in center field (Gcf).'
+  g_lf: 'Games in left field (Glf).'
+  g_rf: 'Games in right field (Grf).'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_fielding_of_split:
+  a: 'Assists in the field.'
+  cs: 'Always 0 or null: a catcher''s column.'
+  dp: 'Double plays taken part in.'
+  e: 'Errors in the field.'
+  g: 'Games at the position.'
+  gs: 'Games started at the position.'
+  inn_outs: 'Time in the field as outs, innings times 3 (InnOuts). 0 means unknown on most 1925 rows of the NNL and ECL.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  pb: 'Always 0 or null: a catcher''s column.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  po: 'Putouts in the field.'
+  pos: 'Outfield position: LF, CF or RF.'
+  sb: 'Nearly always 0 or null: a catcher''s column.'
+  stint: 'Order of the player''s stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  wp: 'Always null: the source has the column but no value.'
+  year_id: 'Season, as a year (yearID).'
+  zr: 'Always null: the source has the column but no value.'
+load_mlb_lahman_appearances:
+  g_1b: 'Games as first baseman.'
+  g_2b: 'Games as second baseman.'
+  g_3b: 'Games as third baseman.'
+  g_all: 'Total games played.'
+  g_batting: 'Games in which the player batted.'
+  g_c: 'Games as catcher.'
+  g_cf: 'Games as center fielder.'
+  g_defense: 'Games in which the player played in the field.'
+  g_dh: 'Games as designated hitter.'
+  g_lf: 'Games as left fielder.'
+  g_of: 'Games as an outfielder; a game at two outfield positions counts once.'
+  g_p: 'Games as pitcher.'
+  g_ph: 'Games as pinch hitter.'
+  g_pr: 'Games as pinch runner.'
+  g_rf: 'Games as right fielder.'
+  g_ss: 'Games as shortstop.'
+  gs: 'Games started at any position.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_managers:
+  g: 'Games managed with the team.'
+  inseason: 'Order of the managers within the team''s season, from 1.'
+  l: 'Games lost as manager.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman id (playerID) of the manager. Joins people.'
+  plyr_mgr: 'True for a player-manager (plyrMgr); null for three managers.'
+  rank: 'Team''s position in the final standings.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Games won as manager.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_managers_half:
+  g: 'Games managed in the half.'
+  half: 'Half of the split season: 1 or 2.'
+  inseason: 'Order of the managers within the team''s season, from 1.'
+  l: 'Games lost in the half.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman id (playerID) of the manager. Joins people.'
+  rank: 'Team''s position in the half''s standings.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Games won in the half.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_batting_post:
+  ab: 'Official at bats.'
+  bb: 'Walks, intentional ones included.'
+  cs: 'Times caught stealing.'
+  doubles: 'Doubles (2B in the source).'
+  g: 'Games played in the round.'
+  gidp: 'Times grounded into a double play.'
+  h: 'Hits by the batter.'
+  hbp: 'Times hit by a pitch.'
+  hr: 'Home runs by the batter.'
+  ibb: 'Intentional walks received.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs scored, not runs allowed.'
+  rbi: 'Runs batted in (RBI).'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  sb: 'Bases stolen by the batter or team.'
+  sf: 'Sacrifice flies; null before the statistic was kept.'
+  sh: 'Sacrifice hits (bunts).'
+  so: 'Strikeouts by the batter.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  triples: 'Triples (3B in the source).'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_pitching_post:
+  ba_opp: 'Opponents'' batting average (BAOpp), as published.'
+  bb: 'Walks issued by the pitcher.'
+  bfp: 'Batters faced by the pitcher (BFP).'
+  bk: 'Balks committed.'
+  cg: 'Complete games pitched.'
+  er: 'Earned runs allowed.'
+  era: 'Earned run average, as published; null when no out was recorded.'
+  g: 'Games pitched in the round.'
+  gf: 'Games finished in relief.'
+  gidp: 'Double plays grounded into by opposing batters.'
+  gs: 'Games started as pitcher.'
+  h: 'Hits allowed by the pitcher.'
+  hbp: 'Batters hit by a pitch.'
+  hr: 'Home runs allowed.'
+  ibb: 'Intentional walks issued.'
+  ip_outs: 'Outs recorded, innings pitched times 3 (IPouts).'
+  l: 'Losses charged to the pitcher.'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  r: 'Runs allowed, earned or not.'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  sf: 'Sacrifice flies by opposing batters.'
+  sh: 'Sacrifice hits by opposing batters.'
+  sho: 'Shutouts pitched.'
+  so: 'Strikeouts by the pitcher.'
+  sv: 'Saves credited to the pitcher.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  w: 'Wins credited to the pitcher.'
+  wp: 'Wild pitches thrown.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_fielding_post:
+  a: 'Assists in the field.'
+  cs: 'Runners caught stealing by the catcher.'
+  dp: 'Double plays taken part in.'
+  e: 'Errors in the field.'
+  g: 'Games at the position.'
+  gs: 'Games started at the position.'
+  inn_outs: 'Time in the field as outs, innings times 3 (InnOuts).'
+  lg_id: 'League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value.'
+  pb: 'Passed balls, for catchers.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  po: 'Putouts in the field.'
+  pos: 'Position: P, C, 1B, 2B, 3B, SS, LF, CF or RF.'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  sb: 'Bases stolen against the catcher.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  tp: 'Triple plays taken part in.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_series_post:
+  lg_id_loser: 'League of the series loser (lgIDloser).'
+  lg_id_winner: 'League of the series winner (lgIDwinner).'
+  losses: 'Games the series winner lost.'
+  round: 'Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series).'
+  team_id_loser: 'Lahman team id of the series loser (teamIDloser).'
+  team_id_winner: 'Lahman team id of the series winner (teamIDwinner).'
+  ties: 'Tied games in the series.'
+  wins: 'Games the series winner won.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_all_star:
+  game_id: 'Retrosheet game id, such as ALS195607100; null for the Negro League games and for 1945, when no game was played.'
+  game_num: 'Game number; 0 when one game was played that season, null in the Negro Leagues, whose rows sum the season''s games.'
+  gp: '1 when the player got into the game, 0 when not; up to 2 in a Negro League row, which sums the season''s games.'
+  lg_id: 'League the player represented, East, West, North and South sides included.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  starting_pos: 'Position number of a starter (1 pitcher to 9 right field, 10 for DH). Text, since a row can list several: one per game in the Negro Leagues, such as 8;8, and 1;10 for Ohtani in 2021.'
+  team_id: 'Lahman team id (teamID). Join teams on year_id and team_id; five rows of the 1937 and 1939 North-South games are not there.'
+  year_id: 'Season of the All-Star game (yearID).'
+load_mlb_lahman_awards_players:
+  award_id: 'Name of the award (awardID), such as Most Valuable Player.'
+  lg_id: 'League (lgID): AL or NL, ML for an award given across both, or AA for the American Association on two rows of the 1880s.'
+  notes: 'Position for a fielding or batting award given by position, or the month or week of a periodic one.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  tie: 'True when the award was shared; null otherwise. The source marks only ties.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_awards_managers:
+  award_id: 'Name of the award (awardID), such as BBWAA Manager of the Year.'
+  lg_id: 'League (lgID): AL or NL, or ML for an award given across both.'
+  notes: 'Notes about the award.'
+  player_id: 'Lahman id (playerID) of the manager. Joins people.'
+  tie: 'True when the award was shared; null otherwise. The source marks only ties.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_awards_share_players:
+  award_id: 'Name of the award (awardID), such as Most Valuable Player.'
+  lg_id: 'League (lgID): AL or NL, or ML for an award given across both.'
+  player_id: 'Lahman player id (playerID) of the candidate. Joins people.'
+  points_max: 'Most points a candidate could receive.'
+  points_won: 'Points received in the voting.'
+  votes_first: 'First-place votes received.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_awards_share_managers:
+  award_id: 'Name of the award (awardID), such as BBWAA Manager of the Year.'
+  lg_id: 'League (lgID): AL or NL.'
+  player_id: 'Lahman id (playerID) of the manager voted on. Joins people.'
+  points_max: 'Most points a candidate could receive.'
+  points_won: 'Points received in the voting.'
+  votes_first: 'First-place votes received.'
+  year_id: 'Season, as a year (yearID).'
+load_mlb_lahman_hall_of_fame:
+  ballots: 'Ballots cast in that vote.'
+  category: 'What the candidate was considered as, such as Player or Manager.'
+  inducted: 'True when that vote elected the candidate; null for the 14 candidates of the 2007 Veterans vote on contributors.'
+  needed: 'Votes needed for election.'
+  needed_note: 'Note about the threshold or the record in special votes.'
+  player_id: 'Lahman player id (playerID) of the candidate. Joins people.'
+  voted_by: 'Body that voted, such as BBWAA or Veterans (votedBy).'
+  votes: 'Votes received by the candidate.'
+  year_id: 'Year of the ballot (yearid in the source).'
+load_mlb_lahman_college_playing:
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  school_id: 'School id (schoolID). Joins schools.'
+  year_id: 'Year the player played for the school; null when unknown, as for the Negro Leagues.'
+load_mlb_lahman_schools:
+  city: 'City the school is in.'
+  country: 'Country, as an abbreviation.'
+  name_full: 'Full name of the school.'
+  school_id: 'School id (schoolID). An older name of a school adds the first year it was used, such as illinoisst1857.'
+  state: 'State or province.'
+load_mlb_lahman_salaries:
+  lg_id: 'League (lgID): AL or NL.'
+  player_id: 'Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources.'
+  salary: 'Salary for the season in US dollars, not adjusted for inflation.'
+  team_id: 'Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id.'
+  year_id: 'Season, as a year (yearID).'

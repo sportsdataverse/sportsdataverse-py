@@ -38,7 +38,7 @@ generated library modules using the same file selection as the quality scoreboar
 <!-- BEGIN generated module inventory -->
 
 **1,196 of 1,196 handwritten modules** are checked by mypy.
-The full gate includes 1,241 paths across the library and tooling.
+The full gate includes 1,242 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
@@ -124,6 +124,9 @@ To reproduce the change frequency, run
 The [quality scoreboard](../../tools/quality_scoreboard.py) measures file and function spans and lists the largest ones.
 Its extra Ruff families are diagnostic counts. For example, a syntax modernization finding carries a different
 maintenance cost from an unused variable or a branch that can silently change scoring.
+
+Use the [function complexity review](../../tools/complexity-review.md) to compare two commits,
+see which functions crossed each threshold and prioritize them by recent module edits.
 
 ## What the first refactor changed
 

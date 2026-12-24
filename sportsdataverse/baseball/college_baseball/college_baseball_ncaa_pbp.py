@@ -53,7 +53,8 @@ __all__ = [
 # initial ("BAINER L", 2012; "C Mcguire", 2024).
 # A word may carry a lower-case prefix ("vanBreusegen", "deMayo", 2022) or a zero typed for an O ("MONTENEGR0", 2012);
 # "Peña" and "Zepeda" + a long dash + "Felix" are 2023; "D?Amor" is a lost apostrophe (2024).
-_WORD = r"(?:(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)(?=[A-Z]))?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ0'\u2019?.\-\u2013]*"
+# "RBI", "SAC" and "SF" are the scorer's tags, never part of a name.
+_WORD = r"(?!(?:RBI|SAC|SF)\b)(?:(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)(?=[A-Z]))?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ0'\u2019?.\-\u2013]*"
 _NAME = rf"{_WORD}(?:\s+{_WORD})*(?:,\s*{_WORD}\.?)?"
 
 # Clause separator inside a description (literal "3a", always followed by a
@@ -98,6 +99,9 @@ _PARTICLE = r"(?:van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.
 # A particle after an initial has one reading only ("D." then "de"): with two, a long row backtracks exponentially.
 _NAME_PART = rf"(?:[A-Z][a-z]?\.\s+(?!{_NOT_NAME}|{_PARTICLE}\b)[a-z]{{2,}}|{_WORD}|{_PARTICLE})"
 _RUNNER = rf"{_NAME_PART}(?:[ ,]+{_NAME_PART})*"
+# A last lower-case word of a name, right before "scored": "Luis o scored" (2017), "N. Burns ll scored" (2024).
+# A scorer's comment is not one: "Two runs scored on the play.", "Wild Pitch that scored Fabian ..." (2022, 2026).
+_LOWER_END = rf"(?:\s+(?!{_NOT_NAME}|(?:unearned|interference|runs?|runners|teams|that)\b)[a-z]+)?"
 # Also ". Bowden" (no first name), "31" (a uniform number for a name, 2017), "curry,c" and "Claxton ward" (one lower-case word, only right before the verb).
 _BY_VERB_RE = re.compile(
     rf"^((?:\.\s*)?(?:[a-z]+,[a-z]+|\d{{1,2}}|(?:\d{{1,2}}\s+)?{_RUNNER}(?:\s+(?!{_NOT_NAME})[a-z]+)?))\s*,?\s+((?:(?:infield )?singled|doubled|tripled|homered|walked|intentionally walked|struck out"
@@ -105,7 +109,9 @@ _BY_VERB_RE = re.compile(
     r"|stole\b).*)$",
     re.DOTALL,
 )
-_SCORED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}|\d{{1,2}}),?\s+scored")  # "Dixon, B, scored" (2013)
+_SCORED_RE = re.compile(
+    rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}{_LOWER_END}|\d{{1,2}}),?\s+scored"
+)  # "Dixon, B, scored" (2013)
 # A runner (or the batter) who moves up and then scores in one clause: "... advanced to third, scored on an error".
 _THEN_SCORED_RE = re.compile(r",\s*(?:scored\b|advanced to home\b(?!.*\bout at))")
 # 2026 pages name the base left too: "advanced from first base to third base".
@@ -214,20 +220,51 @@ _SUB_TEXT_RE = re.compile(
 # clauses on with no separator ("... RBI (0-2) TAYLOR, B. advanced to second HALLUM, C. scored.", 2012) or
 # after a colon (2016-2021), so the 3a/; split alone left them inside the batter's clause.
 _RUNNER_START_RE = re.compile(
-    rf"(?<![A-Za-z'.\-])(?!(?:RBI|SAC|SF)\b)(?:{_RUNNER},?\s+"
+    rf"(?<![A-Za-z0-9'.\-])(?:{_RUNNER}{_LOWER_END}\s+scored|{_RUNNER},?\s+"  # a digit: "E9DF, McColl,Patrick advanced" (2016)
     r"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\b|stole|picked off|caught stealing|failed pickoff)"
     rf"|(?P<dbl>{_NAME}),?\s+(?P=dbl)(?=(?:,\s*unearned)?\s*(?:[.;]|3a|$)))"  # the name must END its clause
 )
-# stats.ncaa.org sometimes prints the runner's name where "scored" belongs, with the RBI count confirming the run:
+# stats.ncaa.org sometimes prints the runner's name where "scored" belongs:
 # a bare doubled name ("Verlin, Nate Verlin, Nate.", 2019) or the name closing its own advance
 # ("Kamrin Markwardt advanced to third on an error by rf, Kamrin Markwardt, unearned.", 2019). The page's own
 # score column misses these runs too.
 _DOUBLED_RE = re.compile(rf"^(?P<n>{_NAME}),?\s+(?P=n)(?:,\s*unearned)?\.?$")
 
 
+# Two runners before one "scored": the page dropped what came between them. A doubled full name is that runner's own
+# run ("D. Palmer D. Palmer Z. Seder scored", 2017); "Dai Dai Otaka" doubles one word, so it is one name. Otherwise both
+# are full names in one style ("CURTIS,Steph CRUZ,J scored", "J. Selden Mi. Nickles scored", "M Stoots W Jackson scored").
+# "May, Jr., D." and "BLANC,JR.,Er" have one word between commas: one name.
+_LAST_FIRST = rf"{_WORD}(?:\s+{_WORD})*,\s*{_WORD}"
+_INITIAL = r"[A-Z](?:[a-z]?\.\s*|\s+)"
+_STUCK_NAME_RE = re.compile(
+    rf"^(?:(?P<n>{_LAST_FIRST}|{_WORD}(?:\s+{_WORD})+),?\s+(?P=n)|{_LAST_FIRST}(?=\s+{_LAST_FIRST})"
+    rf"|{_INITIAL}[A-Z][\w'\u2019\-]+(?:\s+[A-Z][\w'\u2019\-]+)*?(?=\s+{_INITIAL}[A-Z][\w'\u2019\-]))\s+(?=[A-Z])"
+)
+# A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018), "3a Bianco, unearned" (2025).
+_NAME_ONLY_RE = re.compile(rf"^({_RUNNER})(,\s*unearned)?\.*$")
+# Two surnames in one, which only the RBI count shows: "2 RBI (0-2 KS) SMALL MALLOY." (2016).
+# "VAN HORN, J." is one.
+_TWO_SURNAMES_RE = re.compile(
+    r"^(?!(?:VAN|VON|DER|DEL|DELA|DOS|LOS|LAS|SAN|SANTA|SAINT|MAC)\b)([A-Z]{3,}) ([A-Z]{3,}(?:, [A-Z]\.?)?)$"
+)
+# The same name run on to the clause before it: "RBI (0-0) CHRISTMAN.", "2 RBI: KING: GARELLA scored" (2017).
+_TAIL_NAME_RE = re.compile(
+    rf"(?:(?<!\S)(?!(?:by|for|to)\s)[a-z0-9][a-z0-9,]*|\)|:|\bRBI,?)\s+(?P<n>{_RUNNER}(?:,\s*unearned)?\.*)$"
+)
+# "... on an error by de la Cruz": the name after "by" is the fielder's, its lower-case parts included.
+_BY_FIELDER_RE = re.compile(
+    r"\bby\s+(?:(?:shortstop|pitcher|catcher|(?:first|second|third) base\w*|(?:left|right|center) field\w*)\s+$|(?:[A-Z][\w.\-]*\s+)*(?:(?i:van|von|ten|ter|de[lr]?|dela|d[aiou]s?|la|le)\s+)+$)"
+)
+# "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
+_NAME_WORD_RE = re.compile(
+    r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on))\b)"
+)
+
+
 def _name_closes(name: str, clause: str) -> bool:
-    """True when ``name`` repeats as the last item of its own clause (the "scored" slot)."""
-    return re.search(rf",\s*{re.escape(name)}(?:,\s*unearned)?\.?\s*$", clause) is not None
+    """True when ``name`` repeats as the last item of its own clause (the "scored" slot), the RBI tag aside."""
+    return re.search(rf",\s*{re.escape(name)}(?:,\s*unearned)?(?:,\s*(?:\d+ )?RBI)?\.?\s*$", clause) is not None
 
 
 def _clauses(desc: str) -> "list[str]":
@@ -235,7 +272,42 @@ def _clauses(desc: str) -> "list[str]":
     for piece in _SEP_RE.split(desc):  # the separators first, so none is left glued to a clause
         cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if re.search("[A-Za-z]", piece[: m.start()])]
         out += [piece[a:b].strip(" :") for a, b in zip([0, *cuts], [*cuts, len(piece)], strict=True)]
-    return [c for c in out if c]
+    out = [c for c in out if c]
+    if "RBI" in desc:  # a run the page leaves without a verb
+        out = [part for c in out for part in _split_tail_name(c)]
+    return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]
+
+
+def _split_tail_name(clause: str) -> "list[str]":
+    """Give each name that ends a clause its own: "A singled, RBI (0-0) BO." is ["A singled, RBI (0-0)", "BO."]."""
+    names: "list[str]" = []
+    while not _NAME_ONLY_RE.match(clause) and (tail := _TAIL_NAME_RE.search(clause)):
+        if _BY_FIELDER_RE.search(clause[: tail.start("n")]):
+            break
+        # A name that also opens the clause is a run already, whatever the RBI count: "D. Wilson advanced to second on a
+        # throwing error by ss, D. Wilson" (2022; the official score has it). After a steal only the RBI count says so:
+        # "RBI3a K. Hanna stole second, K. Hanna.".
+        full = _NAME_ONLY_RE.sub(r"\1", tail.group("n"))
+        name = full if _name_closes(full, clause) else full.rstrip(".")  # "Jones, A." keeps his initial's period
+        stole = clause.startswith((f"{name} stole second", f"{name} stole third"))
+        if clause.startswith(name) and _name_closes(name, clause) and not stole:
+            break
+        names.insert(0, tail.group("n"))
+        clause = clause[: tail.start("n")].strip(" :")
+    return [clause, *names]
+
+
+def _split_stuck_names(clause: str) -> "list[str]":
+    """Give each runner in a row of names a clause: "A. Bo C. Dy scored" is ["A. Bo", "C. Dy scored"]."""
+    names: "list[str]" = []
+    while (
+        not _DOUBLED_RE.match(clause)
+        and (run := _SCORED_RE.match(clause) or _NAME_ONLY_RE.match(clause))
+        and (stuck := _STUCK_NAME_RE.match(run.group(1)))
+    ):
+        names.append(clause[: stuck.end()].strip(" ,"))
+        clause = clause[stuck.end() :]
+    return [*names, clause]
 
 
 def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
@@ -356,6 +428,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
     }
     # "A. Williams Failed pickoff attempt", "Trey Gossett Scored": the capital made it part of the name
     text = re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
+    text = _NAME_WORD_RE.sub(r"\g<n>", text)
     clauses = _clauses(text)
     if not clauses:
         return out
@@ -376,7 +449,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         ptype, extra = _classify(rest, present)
         if ptype == "runner_advance" and len(clauses) > 1:
             # run-on pages put the cause after the LAST runner ("... advanced to third on a wild pitch.")
-            cause, more = _classify(desc[len(batter or "") :].lstrip(" ,"), present)
+            cause, more = _classify(text[len(batter or "") :].lstrip(" ,"), present)
             if not more.get("is_out"):  # an out in there belongs to a later runner, counted in the loop below
                 ptype, extra = cause, more
         if _COMMENT_RE.search(plow) or (ptype == "unknown" and len(clauses) == 1 and _NOT_A_PLAY_RE.search(plow)):
@@ -444,6 +517,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
                     out["runners_advanced"].append(f"{name}->{base}")
 
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too
+    no_verb = []  # runners named without a verb, and where each belongs among the scorers
     put_out = None  # the first runner caught stealing or picked off after someone else's advance
     for c in clauses if lead_runner else clauses[1:]:
         # a doubled name is a run only on a real play, never in a substitution or a commentary row
@@ -454,6 +528,14 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         if sc:
             out["runs_scored"] += 1
             out["scoring_runners"].append(sc.group(1))
+            continue
+        if _COMMENT_RE.search(c.lower()) and _NAME_ONLY_RE.match(c):  # "Review." names nobody
+            continue
+        if nameless := _NAME_ONLY_RE.match(c):
+            # the row's own last period is not the name's: "McCabe, G.." ends in two (2013), "Schultz,A." in one (2016)
+            ends_row = c is clauses[-1] and not nameless.group(2)
+            name = nameless.group(1).removesuffix("." if ends_row else "")
+            no_verb.append((len(out["scoring_runners"]), name))
             continue
         ac = _ADVANCED_RE.match(c)
         if ac:
@@ -506,6 +588,16 @@ def _decompose(desc: str, present: bool = False) -> "dict":
     if out["play_type"] == "home_run" and out["batter"]:
         out["runs_scored"] += 1
         out["scoring_runners"].append(out["batter"])
+    # "2 RBI CURTIS,Steph CRUZ,J scored": the RBI count says the runner without a verb scored too
+    short = out["rbi"] - out["runs_scored"]
+    surnames = " " not in (out["batter"] or "").split(",")[0]  # "DUBET", "FERGUSON, C."; not "MATT DAVIS"
+    if surnames and len(no_verb) == 1 and (two := _TWO_SURNAMES_RE.match(no_verb[0][1])):
+        # with one RBI the page does not say which of the two scored ("RBI (1-1 BK) MAHONEY REESER.", 2017)
+        no_verb = [(no_verb[0][0], name) for name in two.groups()]
+    if no_verb and short >= len(no_verb):
+        for at, name in reversed(no_verb):
+            out["runs_scored"] += 1
+            out["scoring_runners"].insert(at, name)
     # a standalone "<batter> stole home" primary is also a run.
     if (
         out["play_type"] == "stolen_base"

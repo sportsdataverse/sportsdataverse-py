@@ -5224,7 +5224,7 @@ endpoints:
     type: str
   - default: null
     name: oppteamid
-    query_key: OppTeamID
+    query_key: OpponentTeamID
     type: str
   - default: ''
     name: outcome_nullable
@@ -5760,15 +5760,8 @@ endpoints:
     query_key: PlayerID
     type: str
   - default: null
-    description: 'Season year, e.g. ``2024``. Defaults at call time by a calendar
-      cutoff, the month after a season''s first games, so it can lag the newest rows
-      by a few weeks. A WNBA season tips off in mid-May and becomes the default in
-      June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``,
-      mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``)
-      the WNBA rolls over in October, after its mid-September playoffs start; with
-      ``All Star`` in August, after the July game. A month table cannot follow a lockout
-      or pandemic calendar: pass a season then. Without one stats.wnba.com answers
-      an empty HTTP 500 or every season summed.'
+    description: 'Season year, e.g. ``2026``. Defaults at call time to the season
+      still to be played: the calendar year. A finished season answers no rows.'
     name: season_all
     query_key: Season
     transform: season_latest_with_data
@@ -7559,7 +7552,7 @@ endpoints:
     type: str
   - default: '0'
     name: opp_team_id_nullable
-    query_key: OppTeamID
+    query_key: OpponentTeamID
     type: str
   - default: ''
     name: outcome_nullable

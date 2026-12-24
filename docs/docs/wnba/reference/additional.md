@@ -42,6 +42,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [wnba_live_boxscore](additional/wnba-stats-api.md#wnba_live_boxscore) | Fetch and parse WNBA cdn.wnba.com liveData boxscore for a game. |
 | [wnba_live_pbp](additional/wnba-stats-api.md#wnba_live_pbp) | Fetch and parse WNBA cdn.wnba.com liveData play-by-play for a game. |
+| [wnba_live_scoreboard](additional/wnba-stats-api.md#wnba_live_scoreboard) | Fetch and parse today's WNBA scoreboard from cdn.wnba.com. |
 
 ## WNBA Official Injury Report
 

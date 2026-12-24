@@ -1,0 +1,36 @@
+"""One actual row per shard in Actions run 51367127801, including the UAB survivor."""
+
+import json
+from pathlib import Path
+
+from tools.nightly_status import audit_nightly
+
+
+def _capture():
+    return json.loads((Path(__file__).parents[1] / "fixtures/ci/quality-51367127801.json").read_bytes())
+
+
+def test_scheduled_failure_and_shard_identity():
+    run, jobs, reports, registry = _capture()
+    result = audit_nightly(run, jobs, reports, registry)
+    assert not result["recovered"] and not result["coverage_passed"]
+    assert result["uab"] == "survived"
+    assert result["not_killed"] == {"cfb-fumble-teams-kicker": "survived"}
+    assert result["unverified_jobs"] == ["mutation registry (2/12)"]
+    assert not result["missing_artifacts"] and not result["missing_cases"] and not result["problems"]
+    del reports[1]
+    missing = audit_nightly(run, jobs, reports, registry)
+    assert missing["missing_cases"] == ["cfb-fumble-teams-kicker"]
+    assert missing["missing_artifacts"] == ["mutation-nightly-1-1"]
+    assert missing["uab"] is None and not missing["not_killed"]
+
+
+def test_duplicate_misassigned_and_unlabelled_evidence_is_rejected():
+    run, jobs, reports, registry = _capture()
+    reports[0][1], reports[1][1] = reports[1][1], reports[0][1]
+    reports[2][0]["checkout"] = None
+    reports.append(reports[-1])
+    result = audit_nightly(run, jobs, reports, registry)
+    assert len(result["problems"]) == 4
+    assert len(result["missing_cases"]) == 3
+    assert not result["recovered"]

@@ -22,3 +22,19 @@ def test_both_pillow_paths_are_checked_against_alert_161():
     assert not resolution_report(dict(alert, state="fixed"), captured)["alert_fixed_and_lock_clear"]
     with pytest.raises(ValueError):
         resolution_report(alert, [])
+
+
+def test_wheel_compatibility_is_independent_of_alert_status():
+    # PyPI release JSON on December 24, projected to x64 Windows and manylinux wheels.
+    import json
+
+    from tools.pillow_status import wheel_matrix
+
+    captures = json.loads((Path(__file__).parents[1] / "fixtures/ci/pillow-wheels.json").read_bytes())
+    older = wheel_matrix(captures["12.3.0"])
+    newer = wheel_matrix(captures["13.0.0"])
+    assert all(older["3.10"].values())
+    assert not any(newer["3.10"].values())
+    assert all(newer["3.13"].values())
+    with pytest.raises(ValueError, match="unexpected Pillow wheel"):
+        wheel_matrix(dict(captures["13.0.0"], urls=captures["12.3.0"]["urls"]))

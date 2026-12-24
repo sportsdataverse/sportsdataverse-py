@@ -18323,6 +18323,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -19591,6 +19616,31 @@
           "query_key": "Weight",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -20305,6 +20355,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "Weight",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -21163,6 +21238,31 @@
           "query_key": "Weight",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -21831,6 +21931,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "Weight",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -22567,6 +22692,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "Weight",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -23367,6 +23517,31 @@
           "query_key": "Weight",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -23885,6 +24060,31 @@
           "query_key": "Weight",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -24279,6 +24479,31 @@
           "nullable": true,
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -24845,6 +25070,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -25506,6 +25756,31 @@
           "query_key": "VsDivision",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -26075,6 +26350,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -26693,6 +26993,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -29147,6 +29472,31 @@
           "query_key": "Weight",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -30041,6 +30391,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "Weight",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -31690,6 +32065,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -43925,6 +44325,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -48793,6 +49218,31 @@
           "query_key": "VsDivision",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -50433,6 +50883,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -54546,6 +55021,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -55037,6 +55537,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -56075,6 +56600,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -58623,7 +59173,7 @@
           "name": "oppteamid",
           "nullable": true,
           "pattern": null,
-          "query_key": "OppTeamID",
+          "query_key": "OpponentTeamID",
           "required": false,
           "type": "str"
         },
@@ -58800,6 +59350,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "VsDivision",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -60937,7 +61512,7 @@
         "stats.wnba.com"
       ],
       "league_applicability": {
-        "00": "barren",
+        "00": "live",
         "10": "live",
         "15": "barren",
         "20": "barren"
@@ -66753,6 +67328,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -69865,6 +70465,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "VsDivision",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -73231,6 +73856,31 @@
           "query_key": "VsDivision",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -74963,6 +75613,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -76999,6 +77674,31 @@
           "query_key": "VsDivision",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -79003,6 +79703,31 @@
           "query_key": "VsDivision",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -80464,6 +81189,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -81904,6 +82654,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "VsDivision",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -83396,6 +84171,31 @@
           "query_key": "VsDivision",
           "required": false,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -84343,6 +85143,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -85149,6 +85974,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -85596,6 +86446,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -86290,6 +87165,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -87733,7 +88633,7 @@
           "name": "opp_team_id_nullable",
           "nullable": true,
           "pattern": null,
-          "query_key": "OppTeamID",
+          "query_key": "OpponentTeamID",
           "required": false,
           "type": "str"
         },
@@ -87910,6 +88810,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "VsDivision",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
@@ -91868,6 +92793,31 @@
           "query_key": "VsDivision",
           "required": true,
           "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
+          "type": "str"
         }
       ],
       "result_sets": {
@@ -92820,6 +93770,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -94045,6 +95020,31 @@
           "pattern": "^((Atlantic)|(Central)|(Northwest)|(Pacific)|(Southeast)|(Southwest)|(East)|(West))?$",
           "query_key": "VsDivision",
           "required": true,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
+          "required": false,
           "type": "str"
         }
       ],
@@ -97209,6 +98209,31 @@
           "nullable": true,
           "pattern": null,
           "query_key": "AheadBehind",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "",
+          "enum": [
+            "",
+            "Group",
+            "East Group A",
+            "East Group B",
+            "East Group C",
+            "West Group A",
+            "West Group B",
+            "West Group C",
+            "Knockout",
+            "Championship"
+          ],
+          "example": null,
+          "leagues": [
+            "00"
+          ],
+          "name": "ist_round_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "ISTRound",
           "required": false,
           "type": "str"
         }
