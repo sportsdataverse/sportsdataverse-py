@@ -110271,7 +110271,7 @@ nrl_match_lineups:
   captain: True for the captain; null otherwise.
 nrl_match_timeline:
   match_id: NRL id of the match.
-  event_number: Place of the event in NRL.com's list, from 1; events of one second are not always in order.
+  event_number: Place of the event in this table, from 1, in NRL.com's order without the repeated field goals; events of one second are not always in order.
   game_seconds: Match clock in seconds; before 2013 null for every event but kick-off and full time.
   type: Kind of event, such as Try, Penalty or Interchange.
   title: Headline of the event.

@@ -356,9 +356,12 @@ def test_nrl_field_goal_listed_twice_is_one_row():
 
 def test_nrl_malformed_field_goal_is_a_warning_not_a_crash():
     goal = {"title": "1 Point Field Goal-Made", "type": "OnePointFieldGoal", "gameSeconds": 5, "playerId": [1]}
-    with pytest.warns(SchemaDriftWarning):
+    with pytest.warns(SchemaDriftWarning, match=r"player_id.*home_score"):
         out = _nrl_timeline(goal, {**goal, "homeScore": {}})
     assert out["player_id"].to_list() == [None, None]
+    with pytest.warns(SchemaDriftWarning, match="game_seconds"):
+        out = _nrl_timeline({**goal, "playerId": 1, "gameSeconds": []})
+    assert out["game_seconds"].to_list() == [None]
 
 
 def test_nrl_before_2013_has_no_event_times_and_no_repeated_field_goal():

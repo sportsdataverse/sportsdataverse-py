@@ -287,7 +287,7 @@ def _timeline_events(raw: Any) -> list[dict]:
             if goal in field_goals:
                 continue
             field_goals.append(goal)
-        if not event.get("gameSeconds") and event.get("title") != "KICK OFF":
+        if event.get("gameSeconds") == 0 and event.get("title") != "KICK OFF":
             event = {**event, "gameSeconds": None}
         events.append(event)
     return events

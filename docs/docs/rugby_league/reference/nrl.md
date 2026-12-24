@@ -200,7 +200,7 @@ A match's tries, kicks, penalties, errors and interchanges in order.
 | col_name | type | description |
 |---|---|---|
 | `match_id` | Int64 | NRL id of the match. |
-| `event_number` | Int64 | Place of the event in NRL.com's list, from 1; events of one second are not always in order. |
+| `event_number` | Int64 | Place of the event in this table, from 1, in NRL.com's order without the repeated field goals; events of one second are not always in order. |
 | `game_seconds` | Int64 | Match clock in seconds; before 2013 null for every event but kick-off and full time. |
 | `type` | String | Kind of event, such as Try, Penalty or Interchange. |
 | `title` | String | Headline of the event. |
