@@ -12,7 +12,8 @@ free throws. Every row is kept and the earlier versions are marked ``is_repeat``
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Any
+from collections.abc import Mapping
 
 import polars as pl
 
@@ -21,7 +22,7 @@ from sportsdataverse.football.yahoo_common import _lineups, _resolve_game, _text
 if TYPE_CHECKING:
     import pandas as pd
 
-PBP_SCHEMA: Dict[str, Any] = {
+PBP_SCHEMA: dict[str, Any] = {
     "game_id": pl.Utf8,
     "play_id": pl.Int64,
     "play_number": pl.Int64,
@@ -74,20 +75,20 @@ _VERSION_SECONDS = 4.0
 _LIVE = {"SHOT", "REBOUND", "PERIOD", "JUMPBALL"}
 
 
-def _who(value: Any) -> Optional[str]:
+def _who(value: Any) -> str | None:
     """A player or team id, or None for Yahoo's "nobody" (``nba.p.0``, ``nba.t.0``)."""
     text = str(value or "")
     return text if text and not text.endswith((".p.0", ".t.0")) else None
 
 
-def _whole(value: Any) -> Optional[int]:
+def _whole(value: Any) -> int | None:
     try:
         return int(value)
     except (TypeError, ValueError):
         return None
 
 
-def _seconds(clock: Optional[str]) -> Optional[float]:
+def _seconds(clock: str | None) -> float | None:
     """``"3:45"`` -> 225.0, ``":44.1"`` -> 44.1."""
     minutes, _, seconds = str(clock or "").rpartition(":")
     try:
@@ -96,14 +97,14 @@ def _seconds(clock: Optional[str]) -> Optional[float]:
         return None
 
 
-def _offset(value: Any) -> Optional[float]:
+def _offset(value: Any) -> float | None:
     try:
         return float(value)
     except (TypeError, ValueError):
         return None
 
 
-def _turnover_kind(text: str) -> Optional[str]:
+def _turnover_kind(text: str) -> str | None:
     """The kind of turnover the text names, or None when it only says "turnover"."""
     if text.startswith("Bad pass by"):
         return "bad pass"
@@ -116,7 +117,7 @@ def _turnover_kind(text: str) -> Optional[str]:
     return kind if kind and kind != "turnover" else None
 
 
-def _once_key(row: Mapping[str, Any]) -> Optional[Tuple[Any, ...]]:
+def _once_key(row: Mapping[str, Any]) -> tuple[Any, ...] | None:
     """What a play that cannot happen twice on one clock reading is known by, or None when it can.
 
     A foul listed again between its free throws loses the words about them, so a foul or turnover goes by its
@@ -130,52 +131,59 @@ def _once_key(row: Mapping[str, Any]) -> Optional[Tuple[Any, ...]]:
     return (*at, row["_raw"]) if row["is_field_goal"] and row["is_made"] else None
 
 
-def _is_draft(play_id: Optional[int]) -> bool:
+def _is_draft(play_id: int | None) -> bool:
     """True for a version entered live, before the play got its final id (final ids end in 0)."""
     return play_id is not None and play_id >= 1_000_000 and play_id % 10 != 0
 
 
-def _mark_repeats(rows: List[Dict[str, Any]]) -> None:
-    """Set ``is_repeat`` on every row a later (or final) version of the same play replaces."""
-    run: List[Dict[str, Any]] = []
-    seen: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
-
-    def close() -> None:
-        for kind in ("FOUL", "TURNOVER"):
-            same = [r for r in run if r["_kind"] == kind and not r["is_repeat"]]
-            final = [r for r in same if not _is_draft(r["play_id"])]
-            drafts = [r for r in same if _is_draft(r["play_id"])]
-            for r in drafts:
-                r["is_repeat"] = any(_near(r, f) and r["is_technical"] == f["is_technical"] for f in final)
-            same = [r for r in same if not r["is_repeat"]]
-            kept: List[Dict[str, Any]] = []
-            for r in same:
-                old = next((k for k in kept if _same_whistle(k, r)), None)
-                if old is None:
-                    kept.append(r)
-                elif r["player_id"] is None:  # the vaguer version came second
-                    r["is_repeat"] = True
-                else:
-                    old["is_repeat"] = True
-                    kept[kept.index(old)] = r
-        run.clear()
-
+def _mark_listed_again(rows: list[dict[str, Any]]) -> None:
+    """Mark the extra rows of a play listed twice on one clock reading. The final version stays, else the first row."""
+    seen: dict[tuple[Any, ...], dict[str, Any]] = {}
     for r in rows:
         key = _once_key(r)
-        if key:
-            first = seen.setdefault(key, r)
-            if first is not r:
-                final_came_later = _is_draft(first["play_id"]) and not _is_draft(r["play_id"])
-                (first if final_came_later else r)["is_repeat"] = True
-                seen[key] = r if final_came_later else first
+        if key is None:
+            continue
+        first = seen.setdefault(key, r)
+        if first is not r:
+            final_came_later = _is_draft(first["play_id"]) and not _is_draft(r["play_id"])
+            (first if final_came_later else r)["is_repeat"] = True
+            seen[key] = r if final_came_later else first
+
+
+def _mark_versions(same: list[dict[str, Any]]) -> None:
+    """Mark the earlier versions among the fouls, or the turnovers, of one stoppage."""
+    final = [r for r in same if not _is_draft(r["play_id"])]
+    for r in same:
+        if _is_draft(r["play_id"]):
+            r["is_repeat"] = any(_near(r, f) and r["is_technical"] == f["is_technical"] for f in final)
+    kept: list[dict[str, Any]] = []
+    for r in same:
+        if r["is_repeat"]:
+            continue
+        old = next((k for k in kept if _same_whistle(k, r)), None)
+        if old is None:
+            kept.append(r)
+        elif r["player_id"] is None:  # the vaguer version came second
+            r["is_repeat"] = True
+        else:
+            old["is_repeat"] = True
+            kept[kept.index(old)] = r
+
+
+def _mark_repeats(rows: list[dict[str, Any]]) -> None:
+    """Set ``is_repeat`` on every row another version of the same play replaces."""
+    _mark_listed_again(rows)
+    stoppage: dict[str, list[dict[str, Any]]] = {"FOUL": [], "TURNOVER": []}
+    for r in [*rows, {"play_type": "PERIOD"}]:
         if r["play_type"] in _LIVE:
-            close()
+            for same in stoppage.values():
+                _mark_versions(same)
+                same.clear()
         elif r["_kind"] and not r["is_repeat"]:
-            run.append(r)
-    close()
+            stoppage[r["_kind"]].append(r)
 
 
-def _read_short_steals(rows: List[Dict[str, Any]], clubs: Mapping[str, str], other: Mapping[Any, Any]) -> None:
+def _read_short_steals(rows: list[dict[str, Any]], clubs: Mapping[str, str], other: Mapping[Any, Any]) -> None:
     """Settle the college rows that say only "X steal".
 
     Through 2021-22 X is the thief and the turnover has a row of its own on the same clock. In 2022-23 and
@@ -211,9 +219,9 @@ def _same_whistle(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
     return a["player_id"] is None or b["player_id"] is None or a["player_id"] == b["player_id"]
 
 
-def _own_ids(plays: List[Mapping[str, Any]], clubs: Mapping[str, str]) -> Dict[str, str]:
-    """Temporary player ids to real ones: some WNBA texts use an id no lineup has, beside the real one in ``playInfo``."""
-    real: Dict[str, str] = {}
+def _own_ids(plays: list[Mapping[str, Any]], clubs: Mapping[str, str]) -> dict[str, str]:
+    """Temporary player ids to real ones: some WNBA texts use an id no lineup has, beside the real one in the info."""
+    real: dict[str, str] = {}
     for play in plays:
         ids, info = _ID.findall(play.get("text") or ""), play.get("playInfo") or {}
         who = str(info.get("shootingPlayerId") or info.get("foulingPlayerId") or "")
@@ -224,7 +232,7 @@ def _own_ids(plays: List[Mapping[str, Any]], clubs: Mapping[str, str]) -> Dict[s
 
 def _play(
     play: Mapping[str, Any], names: Mapping[str, str], clubs: Mapping[str, str], real: Mapping[str, str]
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One Yahoo play as a row (without the game's own columns)."""
     raw = re.sub(r"\s+", " ", play.get("text") or "").strip().rstrip(".")
     raw = _ID.sub(lambda m: f"[{real.get(m[1], m[1])}]", raw)
@@ -232,7 +240,7 @@ def _play(
     kind = play.get("playTypeId")
     ids = _ID.findall(raw)
     first = ids[0] if ids else None
-    row: Dict[str, Any] = dict.fromkeys(PBP_SCHEMA)
+    row: dict[str, Any] = dict.fromkeys(PBP_SCHEMA)
     row.update(
         play_id=_whole(play.get("playId")),
         period=_whole(play.get("period")),
@@ -294,7 +302,7 @@ def _play(
     return row
 
 
-def parse_yahoo_basketball_pbp(raw: Any) -> List[Dict[str, Any]]:
+def parse_yahoo_basketball_pbp(raw: Any) -> list[dict[str, Any]]:
     """Every play of one Yahoo basketball game, oldest first.
 
     Args:
@@ -324,11 +332,11 @@ def parse_yahoo_basketball_pbp(raw: Any) -> List[Dict[str, Any]]:
 
 def yahoo_basketball_pbp(
     game_id: str, *, college: bool, return_parsed: bool, return_as_pandas: bool, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fetch and read one game for a league wrapper."""
     from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_boxscore
 
-    flag: Dict[str, Any] = {"is_college_basketball" if college else "is_pro_basketball": "true"}
+    flag: dict[str, Any] = {"is_college_basketball" if college else "is_pro_basketball": "true"}
     raw = yahoo_playbook_boxscore(game_id=game_id, return_parsed=False, **flag, **kwargs)
     if not return_parsed:
         return raw

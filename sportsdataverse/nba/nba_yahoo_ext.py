@@ -6,7 +6,7 @@ A thin wrapper over the shared :mod:`sportsdataverse._yahoo_basketball` reader, 
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -21,18 +21,18 @@ __all__ = ["yahoo_nba_pbp"]
 @overload
 def yahoo_nba_pbp(
     game_id: str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_nba_pbp(
     game_id: str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_nba_pbp(
     game_id: str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[False] = ..., **kwargs: Any
 ) -> pl.DataFrame: ...
 def yahoo_nba_pbp(
     game_id: str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo NBA play-by-play, one row per play, oldest first.
 
     Yahoo leaves earlier versions of a play in its list, mostly fouls and turnovers. They are kept and
@@ -42,7 +42,7 @@ def yahoo_nba_pbp(
     least 92% in every season. The usual miss is one or two fouls or turnovers in 2020-21 and 2025-26 games.
 
     Args:
-        game_id: Dotted Yahoo game id (e.g. ``"nba.g.2026031816"``). ``load_nba_schedule_crosswalk`` maps ESPN ids to it.
+        game_id: Dotted Yahoo game id (e.g. ``"nba.g.2026031816"``). ``load_nba_schedule_crosswalk`` has it by ESPN id.
         return_parsed: If ``True`` (default) read the plays into a DataFrame; if ``False`` return the
             raw JSON ``dict``.
         return_as_pandas: If ``True`` return a pandas DataFrame; otherwise polars. Ignored when
