@@ -535,7 +535,13 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
             distance = int(m.group("n") or 65)
             if m.group("n") and not m.group("how"):
                 spot = _spot(opponent, possession, 100 - (35 + distance))
-                return f"{kicker} kicks {distance} yards from {possession} 35 to {spot}.{tail}", True
+                if fumble_tail and fumble_tail.group("r") == fumble_tail.group("f"):
+                    # no return before it: the returner dropped the kick, which the league calls a muff
+                    ran = fumble_tail.group("res")
+                    fumble = f" {fumble_tail.group('f')} MUFFS catch, and recovers." + (
+                        f" {fumble_tail.group('f')} {_yards_phrase(ran)}." if ran else ""
+                    )
+                return f"{kicker} kicks {distance} yards from {possession} 35 to {spot}.{fumble}{tail}", True
             ending = ", Touchback." if "touchback" in (m.group("how"), m.group("bare")) else "."
             return f"{kicker} kicks {distance} yards from {possession} 35 to end zone{ending}{tail}", True
         if m := _RE_KICK_RETURN.match(body):

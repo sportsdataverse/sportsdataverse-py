@@ -749,3 +749,11 @@ def test_a_row_that_is_only_a_fumble_is_a_bad_snap_from_2021(season, aborted):
     texts = _retold({"RUSH": ["{b} fumbled. {a} recovered fumble"]}, season=season, kind="FUMBLE")
     fumble = next(t for t in texts if t.startswith(_name("nfl.p.30971") + " FUMBLES"))
     assert ("(Aborted)" in fumble) is aborted
+
+
+def test_a_kickoff_the_returner_drops_and_recovers_is_a_muff():
+    """401873016 (2026): the league writes "X.Hutchinson MUFFS catch, and recovers at HST 6. X.Hutchinson ..."."""
+    told = "Tampa Bay kicked off for 64 yards. {c} fumbled. Recovered by {c}, returned for 29 yards"
+    returner = _name("nfl.p.40076")
+    kick = next(t for t in _retold({"RUSH": [told]}, kind="KICKOFF") if "MUFFS" in t)
+    assert kick.endswith(f"{returner} MUFFS catch, and recovers. {returner} for 29 yards.")
