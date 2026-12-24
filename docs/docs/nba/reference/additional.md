@@ -78,6 +78,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_injury_report_slots](additional/nba-official-injury-report.md#nba_injury_report_slots) | Every slot the league's schedule allows on `date`, earliest first. |
 | [nba_injury_report_url](additional/nba-official-injury-report.md#nba_injury_report_url) | The archive URL of the report published at `report_time` (US Eastern). |
 
+## Yahoo Sports Shangrila
+
+| Function | Summary |
+|---|---|
+| [yahoo_nba_pbp](additional/yahoo-sports-shangrila.md#yahoo_nba_pbp) | Yahoo NBA play-by-play, one row per play, oldest first. |
+
 ## Fox Sports API
 
 | Function | Summary |

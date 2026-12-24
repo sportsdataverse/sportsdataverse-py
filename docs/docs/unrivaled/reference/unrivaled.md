@@ -347,7 +347,7 @@ A game's play-by-play: quarter, clock, club, text and running score.
 | `quarter` | Int64 | Quarter of the game, 1 to 4. |
 | `clock` | String | Clock as shown: time left in quarters 1 to 3, time played in quarter 4. |
 | `clock_counts_up` | Boolean | True in quarter 4, which is played to a target score. |
-| `team` | String | Club the play belongs to; missing for a neutral event. |
+| `team` | String | Club the play belongs to; missing for a neutral event. On a block it is the shooter's club, not the blocker's. |
 | `text` | String | Description of the play as published. |
 | `away_score` | Int64 | Away side's score after the play. |
 | `home_score` | Int64 | Home side's score after the play. |

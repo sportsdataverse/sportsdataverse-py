@@ -37,8 +37,8 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,206 of 1,206 handwritten modules** are checked by mypy.
-The full gate includes 1,252 paths across the library and tooling.
+**1,212 of 1,212 handwritten modules** are checked by mypy.
+The full gate includes 1,258 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
@@ -48,7 +48,7 @@ The full gate includes 1,252 paths across the library and tooling.
 | `baseball` | 13 | 13 |
 | `basketball` | 126 | 126 |
 | `boxing` | 5 | 5 |
-| `cfb` | 96 | 96 |
+| `cfb` | 97 | 97 |
 | `cricket` | 7 | 7 |
 | `f1` | 3 | 3 |
 | `field_hockey` | 1 | 1 |
@@ -57,15 +57,15 @@ The full gate includes 1,252 paths across the library and tooling.
 | `hockey` | 69 | 69 |
 | `hockeytech` | 9 | 9 |
 | `lacrosse` | 5 | 5 |
-| `mbb` | 107 | 107 |
+| `mbb` | 108 | 108 |
 | `mlb` | 48 | 48 |
 | `mma` | 4 | 4 |
-| `nba` | 114 | 114 |
+| `nba` | 115 | 115 |
 | `nbagl` | 4 | 4 |
 | `nfl` | 99 | 99 |
 | `nhl` | 39 | 39 |
 | `odds` | 8 | 8 |
-| `package root` | 44 | 44 |
+| `package root` | 45 | 45 |
 | `providers` | 24 | 24 |
 | `pwhl` | 12 | 12 |
 | `racing` | 8 | 8 |
@@ -80,9 +80,9 @@ The full gate includes 1,252 paths across the library and tooling.
 | `venues` | 6 | 6 |
 | `volleyball` | 3 | 3 |
 | `water_polo` | 1 | 1 |
-| `wbb` | 89 | 89 |
+| `wbb` | 90 | 90 |
 | `wexp` | 12 | 12 |
-| `wnba` | 60 | 60 |
+| `wnba` | 61 | 61 |
 
 Every handwritten module is in the gate.
 

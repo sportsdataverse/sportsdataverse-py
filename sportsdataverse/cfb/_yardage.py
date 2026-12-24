@@ -39,6 +39,22 @@ _FUMBLE_RETURN_SPOTS_RE = (
 )
 
 
+#: ESPN's short scoring line names the player who RETURNED the ball: "Barion Brown 99 Yd Kickoff Return (Alex Raynor
+#: Kick)", "Ian Garcia punt for 31 yds, Jordan Watkins 70 Yd Punt Return (Caden Costa Kick)", "Keye Thompson 71 Yd
+#: Fumble Return (Gianni Spetic Kick)". ``{}`` is the kind of return; group 1 is the name, group 2 the yards.
+_SHORT_RETURN = r"(?:^|[,)]\s*|\byds\s+)((?-i:\p{Lu})[^,()\d]{1,39}?(?:, (?:Jr|Sr)\.?)?) (-?\d+) (?:yd|yard)s? (?:{})"
+_SHORT_KICKOFF_RETURN_RE = "(?i)" + _SHORT_RETURN.replace("{}", "kickoff return")
+_SHORT_PUNT_RETURN_RE = "(?i)" + _SHORT_RETURN.replace("{}", "punt return")
+_SHORT_BLOCKED_PUNT_RE = "(?i)" + _SHORT_RETURN.replace("{}", "return of blocked punt")
+_SHORT_BLOCKED_FG_RE = "(?i)" + _SHORT_RETURN.replace("{}", "return of blocked field goal|missed field goal return")
+_SHORT_FUMBLE_RE = "(?i)" + _SHORT_RETURN.replace("{}", "fumble return|fumble recovery")
+
+
+def _short_return_yards(pattern: str) -> pl.Expr:
+    """The yards of a short scoring line, null when the text is not one."""
+    return pl.col("text").str.extract(pattern, 2).cast(pl.Int32)
+
+
 def _is_fair_catch() -> pl.Expr:
     """The text says the kick was fair-caught. "Illegal fair catch signal" names a foul, not a catch:
     401012318103849901 ("return for no gain to the Tenn 35 ... Illegal Fair Catch Signal ... to the Tenn 3")
@@ -344,6 +360,8 @@ def _kickoff_return() -> pl.Expr:
     return (
         pl.when((pl.col("kickoff_play") == True).and_(pl.col("kickoff_tb") == True))
         .then(100 - cfb_touchback_yardline_expr(pl.col("season")))
+        .when((pl.col("kickoff_play") == True).and_(_short_return_yards(_SHORT_KICKOFF_RETURN_RE).is_not_null()))
+        .then(_short_return_yards(_SHORT_KICKOFF_RETURN_RE))
         .when(
             (pl.col("kickoff_play") == True)
             .and_(pl.col("fumble_vec") == False)
@@ -388,9 +406,12 @@ def _punt() -> pl.Expr:
 
 
 def _punt_return() -> pl.Expr:
+    short = pl.coalesce(_short_return_yards(_SHORT_PUNT_RETURN_RE), _short_return_yards(_SHORT_BLOCKED_PUNT_RE))
     return (
         pl.when((pl.col("punt") == True).and_(pl.col("punt_tb") == True))
         .then(20)
+        .when((pl.col("punt") == True).and_(short.is_not_null()))
+        .then(short)
         .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)fair catch|fair caught")))
         .then(0)
         .when(
@@ -451,10 +472,19 @@ def _stated_yards(play_df: pl.DataFrame) -> pl.DataFrame:
         # ("pass intercepted by X, returned for 19 yards, fumbled by X ..." returned nothing)
         yds_fumble_return=pl.when((pl.col("fumble_vec") == True).and_(pl.col("kickoff_play") == False))
         .then(
-            pl.when(_fumble_return_by_spots().is_not_null())
+            pl.when(_short_return_yards(_SHORT_FUMBLE_RE).is_not_null())
+            .then(_short_return_yards(_SHORT_FUMBLE_RE))
+            .when(_fumble_return_by_spots().is_not_null())
             .then(_fumble_return_by_spots())
             .when(pl.col("text").str.contains("(?i)fumbl"))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
+            .then(
+                _signed_yards(
+                    pl.col("text")
+                    # "recovered by Utah Cody Barton , return for 0 yards , return for 13 yds": the second is the return
+                    .str.replace_all(r"(?i)return for 0 yards ,\s+(return for)", "$1")
+                    .str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")
+                )
+            )
             .otherwise(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
         )
         .otherwise(None),

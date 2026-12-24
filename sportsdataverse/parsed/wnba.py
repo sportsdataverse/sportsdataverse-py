@@ -150,6 +150,7 @@ from sportsdataverse.wnba import fox_wnba_team_gamelog as _raw_fox_wnba_team_gam
 from sportsdataverse.wnba import fox_wnba_team_roster as _raw_fox_wnba_team_roster
 from sportsdataverse.wnba import fox_wnba_team_stats as _raw_fox_wnba_team_stats
 from sportsdataverse.wnba import fox_wnba_teams as _raw_fox_wnba_teams
+from sportsdataverse.wnba import yahoo_wnba_pbp as _raw_yahoo_wnba_pbp
 from sportsdataverse.wnba import build_athlete_identity_lookup as build_athlete_identity_lookup  # noqa: F401
 from sportsdataverse.wnba import build_wnba_season_wp as build_wnba_season_wp  # noqa: F401
 from sportsdataverse.wnba import calculate_wnba_player_stats as calculate_wnba_player_stats  # noqa: F401
@@ -682,6 +683,7 @@ __all__ = [
     "wnba_tracking_shot_diet_value",
     "wnba_tracking_touch_value",
     "wnba_win_prob_from_margin",
+    "yahoo_wnba_pbp",
     "zone_value_map",
 ]
 
@@ -2462,3 +2464,17 @@ def fox_wnba_teams(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_fox_wnba_teams(*args, **kwargs)
+
+
+def yahoo_wnba_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``wnba.yahoo_wnba_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.wnba.yahoo_wnba_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.wnba.yahoo_wnba_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_yahoo_wnba_pbp(*args, **kwargs)

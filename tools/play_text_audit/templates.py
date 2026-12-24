@@ -91,6 +91,8 @@ FORCE_VOCAB = frozenset(
 )
 # Vocabulary words that are also surnames: right after a first name they are the name ("Alondre Rush").
 SURNAME_WORDS = frozenset({"Rush", "Short", "Good", "Long", "Ball", "Field", "Block"})  # punter Zachary Block
+# Before a comma and a first name ("RUSH, Cooper", "Pass, J.") the narrative's own "Pass" is a surname too.
+SURNAME_FIRST = SURNAME_WORDS | {"Pass"}
 # A team name written as several words ("MIDDLE TENN", "EASTRN MICHIGAN") before "penalty" is one {T}.
 QUALIFIERS = r"(?i:middle|central|centrl|eastern|eastrn|western|westrn|southern|northern|north|south|east|west|coastal)"
 
@@ -185,13 +187,18 @@ def build_vocab(rows, n_games: int) -> tuple[frozenset[str], frozenset[str]]:
 def name_mask(s: str, vocab: frozenset[str], team_tok: frozenset[str] = frozenset()) -> str:
     """Words -> {P}/{T} unless vocabulary; runs collapse ("J.J. Smith Jr." -> {P}).
 
-    A surname-word right after a name is part of the name ("Alondre Rush"); "Penalty", "Kick" are not."""
+    A surname-word right after a name, or before a comma and a first name, is part of the name ("Alondre Rush",
+    "RUSH, Cooper"); "Penalty", "Kick" are not."""
     s = re.sub(r"\b(Jr|JR|Sr|SR)\.", r"\1", s)  # drop the suffix's period only; a sentence-final one stays
     parts: list[str] = []
     pos, prev_name = 0, False
     for m in WORD_OR_SLOT_RE.finditer(s):
         w, gap = m.group(0), s[pos : m.start()]
-        if w[0] == "{" or w.islower() or w in vocab and not (prev_name and gap == " " and w in SURNAME_WORDS):
+        first = re.match(r",\s?([A-Z][\w'\-]*)", s[m.end() :])
+        surname = (prev_name and gap == " " and w in SURNAME_WORDS) or (
+            w.title() in SURNAME_FIRST and first is not None and first.group(1) not in vocab
+        )
+        if w[0] == "{" or w.islower() or w in vocab and not surname:
             out = w
         else:
             out = "{T}" if w in team_tok else "{P}"
@@ -326,6 +333,9 @@ def _selftest() -> int:
     assert name_mask("pass by J.J. Smith Jr. to the", vocab) == "pass by {P} to the"
     v2 = vocab | {"Rush", "PENALTY", "MIDDLE", "returned", "holding", "Penalty"}
     assert name_mask("returned by Alondre Rush for {N} yds", v2) == "returned by {P} for {N} yds"
+    v2n = v2 | {"RUSH", "Pass", "PASS"}
+    assert name_mask("RUSH, Cooper pass complete to CHILDRESS, B. for", v2n) == "{P} pass complete to {P}. for"
+    assert name_mask("Pass, J. rush up middle for", v2n) == "{P}. rush up middle for"
     v3 = v2 | {"Kick", "Run", "Yd", "pass", "from"}
     assert name_mask("({P} {N} Yd Run (Matthew Quinn Kick)", v3).endswith("({P} Kick)")
     assert name_mask("TEXASSAN Penalty, False Start", v2 | {"False", "Start"}) == "{P} Penalty, False Start"
