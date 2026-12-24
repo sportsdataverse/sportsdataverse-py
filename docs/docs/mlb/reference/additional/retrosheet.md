@@ -65,6 +65,9 @@ Load Retrosheet's batting box scores: one row per player, game and lineup turn a
 Every batting line of every game with a box score, with the lineup spot, pinch-hit and pinch-run flags, the
 opponent and the result.
 
+Each season asked for is read from the `mlb_retrosheet` data release, whose README dates it, and from
+retrosheet.org where the release does not have the season.
+
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
 
@@ -359,6 +362,9 @@ Load Retrosheet's fielding box scores: one row per player, game and position and
 
 Every fielding line of every game with a box score: outs played, putouts, assists, errors and double plays at each
 position (`d_pos`), and passed balls and steals against for catchers.
+
+Each season asked for is read from the `mlb_retrosheet` data release, whose README dates it, and from
+retrosheet.org where the release does not have the season.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
@@ -860,6 +866,9 @@ Load Retrosheet's pitching box scores: one row per pitcher and game and account.
 Every pitching line of every game with a box score, with starts, finishes, decisions and saves. Innings are in
 outs (`p_ipouts`).
 
+Each season asked for is read from the `mlb_retrosheet` data release, whose README dates it, and from
+retrosheet.org where the release does not have the season.
+
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
 
@@ -1017,6 +1026,9 @@ Load Retrosheet's parsed play-by-play: one row per play, back to 1903 (and the 1
 
 Each play carries Retrosheet's own event string and everything read from it: the batter, pitcher and all nine
 fielders, the runners before and after, outs, runs, who fielded the ball, and the pitch sequence where known.
+
+Each season asked for is read from the `mlb_retrosheet` data release, whose README dates it, and from
+retrosheet.org where the release does not have the season.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org". Show that notice (`RETROSHEET_NOTICE`) with anything you publish

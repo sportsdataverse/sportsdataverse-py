@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/people.parquet`
 
 :::caution[Coverage]
-One season-less file: every person in the database, with birth, death, size, hands and career dates, and their Retrosheet and Baseball Reference ids. For MLB player ids, join load_mlb_chadwick_register() with left_on='retro_id', right_on='key_retro'. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: every person in the database, with birth, death, size, hands and career dates, and their Retrosheet and Baseball Reference ids. For MLB player ids, join load_mlb_chadwick_register() with left_on='retro_id', right_on='key_retro'. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_people-returns}
@@ -40,10 +40,10 @@ One season-less file: every person in the database, with birth, death, size, han
 | `height` | Int64 | Height in inches. |
 | `bats` | String | Batting hand: R, L or B for both. |
 | `throws` | String | Throwing hand: R or L; B or S, on six people, for both. |
-| `debut` | Date | Date of the first major league game; null for people who never played in one, and for many Negro Leaguers. |
-| `bbref_id` | String | Baseball Reference id (bbrefID). Joins key_bbref in load_mlb_chadwick_register(). |
-| `final_game` | Date | Date of the last major league game (finalGame); null for most players still active, and for people with no debut. |
-| `retro_id` | String | Retrosheet id (retroID). Joins the load_mlb_retrosheet_* player ids, and key_retro in load_mlb_chadwick_register(), whose key_mlbam is MLB's id. 21 ids sit on two people: keep rows with a debut first. |
+| `debut` | Date | Date of the first major league game; null for people who never played in one, and for nearly all who played only in the Negro Leagues. |
+| `bbref_id` | String | Baseball Reference id (bbrefID). Joins key_bbref in load_mlb_chadwick_register(). 12 ids sit on two people each. |
+| `final_game` | Date | Date of the last major league game (finalGame); null for most players still active, and for nearly everyone without a debut date. |
+| `retro_id` | String | Retrosheet id (retroID). Joins the load_mlb_retrosheet_* player ids, and key_retro in load_mlb_chadwick_register(), whose key_mlbam is MLB's id. 21 ids sit on two people each, so check a join for repeated rows. |
 
 ```python
 load_mlb_lahman_people()
@@ -54,7 +54,7 @@ load_mlb_lahman_people()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per team and season, 1871 on, with standings, team batting, pitching and fielding totals, attendance and park factors. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per team and season, 1871 on, with standings, team batting, pitching and fielding totals, attendance and park factors. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_teams-returns}
@@ -69,8 +69,8 @@ One season-less file: one row per team and season, 1871 on, with standings, team
 | `rank` | Int64 | Position in the division's or league's final standings. |
 | `g` | Int64 | Games played by the team. |
 | `g_home` | Int64 | Home games played (Ghome). |
-| `w` | Int64 | Wins. For Negro League teams, only games within the league, while player statistics cover all major league opponents. |
-| `l` | Int64 | Losses. For Negro League teams, only games within the league. |
+| `w` | Int64 | Wins. For Negro League teams, only games within the league, while player statistics cover all major league opponents; for independent teams, all games. |
+| `l` | Int64 | Losses. For Negro League teams, only games within the league; for independent teams, all games. |
 | `div_win` | Boolean | True for a division winner; null in a season without division winners, 1994 included. |
 | `wc_win` | Boolean | True for a wild card team; null in a season without wild cards. |
 | `lg_win` | Boolean | True for the league champion; null where the source has no answer. |
@@ -85,8 +85,8 @@ One season-less file: one row per team and season, 1871 on, with standings, team
 | `so` | Int64 | Strikeouts by the team's batters. |
 | `sb` | Int64 | Bases stolen by the batter or team. |
 | `cs` | Int64 | Times the team was caught stealing. |
-| `hbp` | Int64 | Times the team's batters were hit by a pitch. |
-| `sf` | Int64 | Sacrifice flies; null before the statistic was kept. |
+| `hbp` | Int64 | Times the team's batters were hit by a pitch. Null for AL and NL teams from 1913 to 1969: sum the batting table. |
+| `sf` | Int64 | Sacrifice flies by the team's batters. Null for AL and NL teams before 1970: sum the batting table. |
 | `ra` | Int64 | Runs scored by opponents. |
 | `er` | Int64 | Earned runs allowed. |
 | `era` | Float64 | Team earned run average. |
@@ -119,7 +119,7 @@ load_mlb_lahman_teams()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams_franchises.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per franchise, tying together the team ids it has used. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per franchise, tying together the team ids it has used. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_teams_franchises-returns}
@@ -140,7 +140,7 @@ load_mlb_lahman_teams_franchises()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams_half.parquet`
 
 :::caution[Coverage]
-One season-less file: team records by half for the split seasons, 1892 to 1981. Negro League rows cover only the half's first-place team, without a record. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: team records by half for the split seasons, 1892 to 1981. Negro League rows cover only the half's first-place team, without a record. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_teams_half-returns}
@@ -167,14 +167,14 @@ load_mlb_lahman_teams_half()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/parks.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per major league ballpark. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per major league ballpark. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_parks-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | Row number in the source; no other table uses it. |
+| `id` | Int64 | Id in the source, from 256 up; no other table uses it. |
 | `park_alias` | String | Other names of the ballpark, separated by semicolons. |
 | `park_key` | String | Ballpark id (parkkey), such as NYC16. Joins home_games, and parkid in load_mlb_retrosheet_ballparks() for all but 30 parks. |
 | `park_name` | String | Name of the ballpark. |
@@ -191,7 +191,7 @@ load_mlb_lahman_parks()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/home_games.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_home_games-returns}
@@ -205,8 +205,8 @@ One season-less file: one row per team, season and ballpark: home games played t
 | `span_first` | Date | Date of the team's first home game at the park that season. |
 | `span_last` | Date | Date of the team's last home game at the park that season. |
 | `games` | Int64 | Home games the team played at the park. |
-| `openings` | Int64 | Dates with attendance; fewer than games when there were doubleheaders. |
-| `attendance` | Int64 | Total attendance at the park for the team's games. |
+| `openings` | Int64 | Dates with attendance; fewer than games when there were doubleheaders. 0 on 190 rows up to 1911 means unknown. |
+| `attendance` | Int64 | Total attendance at the park for the team's games. 0 on 190 rows up to 1911 means unknown; the zeros of 2020 are real. |
 
 ```python
 load_mlb_lahman_home_games()
@@ -217,7 +217,7 @@ load_mlb_lahman_home_games()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/batting.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per player, season and stint with a team, 1871 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per player, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_batting-returns}
@@ -256,7 +256,7 @@ load_mlb_lahman_batting()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/pitching.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per pitcher, season and stint with a team, 1871 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per pitcher, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_pitching-returns}
@@ -281,13 +281,13 @@ One season-less file: one row per pitcher, season and stint with a team, 1871 on
 | `hr` | Int64 | Home runs allowed. |
 | `bb` | Int64 | Walks issued by the pitcher. |
 | `so` | Int64 | Strikeouts by the pitcher. |
-| `ba_opp` | Float64 | Opponents' batting average (BAOpp), as published; a few tiny samples hold impossible values above 1. |
+| `ba_opp` | Float64 | Opponents' batting average (BAOpp), as published. 9.99, on 173 Federal League rows of 1914 and 1915, stands for missing; four 1925 Negro League values above 1 are errors. |
 | `era` | Float64 | Earned run average, as published; null when no out was recorded. |
 | `ibb` | Int64 | Intentional walks issued. |
 | `wp` | Int64 | Wild pitches thrown. |
 | `hbp` | Int64 | Batters hit by a pitch. |
 | `bk` | Int64 | Balks committed. |
-| `bfp` | Int64 | Batters faced by the pitcher (BFP). |
+| `bfp` | Int64 | Batters faced by the pitcher (BFP). 0 on 68 Federal League rows of 1914 and 1915 whose pitcher recorded outs: unknown there. |
 | `gf` | Int64 | Games finished in relief. |
 | `r` | Int64 | Runs allowed, earned or not. |
 | `sh` | Int64 | Sacrifice hits by opposing batters. |
@@ -303,7 +303,7 @@ load_mlb_lahman_pitching()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per player, season, stint and position, 1871 on. Outfield positions are one row, OF: see load_mlb_lahman_fielding_of_split. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per player, season, stint and position, 1871 on. Outfield positions are one row, OF: see load_mlb_lahman_fielding_of_split. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_fielding-returns}
@@ -318,7 +318,7 @@ One season-less file: one row per player, season, stint and position, 1871 on. O
 | `pos` | String | Position: P, C, 1B, 2B, 3B, SS or OF, with a few PH and PR rows in the Negro Leagues. |
 | `g` | Int64 | Games at the position. |
 | `gs` | Int64 | Games started at the position. |
-| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). |
+| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). Null when unknown; so is 0 on most 1925 rows of the NNL and ECL. |
 | `po` | Int64 | Putouts in the field. |
 | `a` | Int64 | Assists in the field. |
 | `e` | Int64 | Errors in the field. |
@@ -338,7 +338,7 @@ load_mlb_lahman_fielding()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_of.parquet`
 
 :::caution[Coverage]
-One season-less file: games by outfield position, 1871 to 1955, without the Negro Leagues. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: games by outfield position, 1871 to 1955, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_fielding_of-returns}
@@ -361,7 +361,7 @@ load_mlb_lahman_fielding_of()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_of_split.parquet`
 
 :::caution[Coverage]
-One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in which the position is known. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in which the position is known: AL and NL from 1954, Negro Leagues and independent teams 1891 to 1948. For earlier AL and NL seasons see load_mlb_lahman_fielding_of. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_fielding_of_split-returns}
@@ -376,7 +376,7 @@ One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in whi
 | `pos` | String | Outfield position: LF, CF or RF. |
 | `g` | Int64 | Games at the position. |
 | `gs` | Int64 | Games started at the position. |
-| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). |
+| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). Null when unknown; so is 0 on most 1925 rows of the NNL and ECL. |
 | `po` | Int64 | Putouts in the field. |
 | `a` | Int64 | Assists in the field. |
 | `e` | Int64 | Errors in the field. |
@@ -396,7 +396,7 @@ load_mlb_lahman_fielding_of_split()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/appearances.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per player, season and team: games at each position. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per player, season and team: games at each position. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_appearances-returns}
@@ -434,7 +434,7 @@ load_mlb_lahman_appearances()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/managers.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per manager, team and season, in order of service. A few Negro League teams have no known manager. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per manager, team and season, in order of service. A few Negro League teams have no known manager. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_managers-returns}
@@ -450,7 +450,7 @@ One season-less file: one row per manager, team and season, in order of service.
 | `w` | Int64 | Games won as manager. |
 | `l` | Int64 | Games lost as manager. |
 | `rank` | Int64 | Team's position in the final standings. |
-| `plyr_mgr` | Boolean | True for a player-manager (plyrMgr). |
+| `plyr_mgr` | Boolean | True for a player-manager (plyrMgr); null for three managers. |
 
 ```python
 load_mlb_lahman_managers()
@@ -461,7 +461,7 @@ load_mlb_lahman_managers()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/managers_half.parquet`
 
 :::caution[Coverage]
-One season-less file: manager records by half for the split seasons, 1892 to 1981. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: manager records by half for the split seasons, 1892 to 1981. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_managers_half-returns}
@@ -488,7 +488,7 @@ load_mlb_lahman_managers_half()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/batting_post.parquet`
 
 :::caution[Coverage]
-One season-less file: postseason batting, one row per player, team and round, 1884 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: postseason batting, one row per player, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_batting_post-returns}
@@ -527,7 +527,7 @@ load_mlb_lahman_batting_post()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/pitching_post.parquet`
 
 :::caution[Coverage]
-One season-less file: postseason pitching, one row per pitcher, team and round, 1884 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: postseason pitching, one row per pitcher, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_pitching_post-returns}
@@ -552,7 +552,7 @@ One season-less file: postseason pitching, one row per pitcher, team and round, 
 | `hr` | Int64 | Home runs allowed. |
 | `bb` | Int64 | Walks issued by the pitcher. |
 | `so` | Int64 | Strikeouts by the pitcher. |
-| `ba_opp` | Float64 | Opponents' batting average (BAOpp), as published; a few tiny samples hold impossible values above 1. |
+| `ba_opp` | Float64 | Opponents' batting average (BAOpp), as published. |
 | `era` | Float64 | Earned run average, as published; null when no out was recorded. |
 | `ibb` | Int64 | Intentional walks issued. |
 | `wp` | Int64 | Wild pitches thrown. |
@@ -574,7 +574,7 @@ load_mlb_lahman_pitching_post()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_post.parquet`
 
 :::caution[Coverage]
-One season-less file: postseason fielding, one row per player, team, round and position, 1903 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: postseason fielding, one row per player, team, round and position, 1903 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_fielding_post-returns}
@@ -589,7 +589,7 @@ One season-less file: postseason fielding, one row per player, team, round and p
 | `pos` | String | Position: P, C, 1B, 2B, 3B, SS, OF, LF, CF or RF. |
 | `g` | Int64 | Games at the position. |
 | `gs` | Int64 | Games started at the position. |
-| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). |
+| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). Null before it was kept. |
 | `po` | Int64 | Putouts in the field. |
 | `a` | Int64 | Assists in the field. |
 | `e` | Int64 | Errors in the field. |
@@ -608,7 +608,7 @@ load_mlb_lahman_fielding_post()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/series_post.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per postseason series, 1884 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per postseason series, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_series_post-returns}
@@ -634,7 +634,7 @@ load_mlb_lahman_series_post()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/all_star.parquet`
 
 :::caution[Coverage]
-One season-less file: All-Star rosters, 1933 on, East-West and other Negro League All-Star games included. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: All-Star rosters, 1933 on, East-West and other Negro League All-Star games included. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_all_star-returns}
@@ -644,7 +644,7 @@ One season-less file: All-Star rosters, 1933 on, East-West and other Negro Leagu
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `year_id` | Int64 | Season of the All-Star game (yearID). |
 | `game_num` | Int64 | Game number; 0 when one game was played that season, null in the Negro Leagues, whose rows sum the season's games. |
-| `game_id` | String | Retrosheet game id, such as ALS195607100; null for the Negro League games. |
+| `game_id` | String | Retrosheet game id, such as ALS195607100; null for the Negro League games and for 1945, when no game was played. |
 | `team_id` | String | Lahman team id (teamID). Join teams on year_id and team_id; a few 1937 and 1939 Negro League sides are not there. |
 | `lg_id` | String | League the player represented, East, West, North and South sides included. |
 | `gp` | Int64 | 1 when the player got into the game, 0 when not; up to 2 in a Negro League row, which sums the season's games. |
@@ -659,7 +659,7 @@ load_mlb_lahman_all_star()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_players.parquet`
 
 :::caution[Coverage]
-One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver Slugger, player of the week and many more. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver Slugger, player of the week and many more. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_awards_players-returns}
@@ -669,7 +669,7 @@ One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver S
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `award_id` | String | Name of the award (awardID), such as Most Valuable Player. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
+| `lg_id` | String | League (lgID): AL or NL, or ML for an award given across both. |
 | `tie` | Boolean | True when the award was shared; null otherwise. The source marks only ties. |
 | `notes` | String | Position for a fielding or batting award given by position, or the month or week of a periodic one. |
 
@@ -682,7 +682,7 @@ load_mlb_lahman_awards_players()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_managers.parquet`
 
 :::caution[Coverage]
-One season-less file: awards won by managers. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: awards won by managers. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_awards_managers-returns}
@@ -690,9 +690,9 @@ One season-less file: awards won by managers. From the Lahman Baseball Database 
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | Lahman id (playerID) of the manager. Joins people. |
-| `award_id` | String | Name of the award (awardID), such as Most Valuable Player. |
+| `award_id` | String | Name of the award (awardID), such as BBWAA Manager of the Year. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
+| `lg_id` | String | League (lgID): AL or NL, or ML for an award given across both. |
 | `tie` | Boolean | True when the award was shared; null otherwise. The source marks only ties. |
 | `notes` | String | Notes about the award. |
 
@@ -705,7 +705,7 @@ load_mlb_lahman_awards_managers()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_share_players.parquet`
 
 :::caution[Coverage]
-One season-less file: voting results for player awards, one row per candidate. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: voting results for player awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_awards_share_players-returns}
@@ -714,7 +714,7 @@ One season-less file: voting results for player awards, one row per candidate. F
 |---|---|---|
 | `award_id` | String | Name of the award (awardID), such as Most Valuable Player. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
+| `lg_id` | String | League (lgID): AL or NL, or ML for an award given across both. |
 | `player_id` | String | Lahman player id (playerID) of the candidate. Joins people. |
 | `points_won` | Int64 | Points received in the voting. |
 | `points_max` | Int64 | Most points a candidate could receive. |
@@ -729,16 +729,16 @@ load_mlb_lahman_awards_share_players()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_share_managers.parquet`
 
 :::caution[Coverage]
-One season-less file: voting results for manager awards, one row per candidate. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: voting results for manager awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_awards_share_managers-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `award_id` | String | Name of the award (awardID), such as Most Valuable Player. |
+| `award_id` | String | Name of the award (awardID), such as BBWAA Manager of the Year. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
+| `lg_id` | String | League (lgID): AL or NL. |
 | `player_id` | String | Lahman id (playerID) of the manager voted on. Joins people. |
 | `points_won` | Int64 | Points received in the voting. |
 | `points_max` | Int64 | Most points a candidate could receive. |
@@ -753,7 +753,7 @@ load_mlb_lahman_awards_share_managers()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/hall_of_fame.parquet`
 
 :::caution[Coverage]
-One season-less file: Hall of Fame voting, one row per candidate and ballot, 1936 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: Hall of Fame voting, one row per candidate and ballot, 1936 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_hall_of_fame-returns}
@@ -766,7 +766,7 @@ One season-less file: Hall of Fame voting, one row per candidate and ballot, 193
 | `ballots` | Int64 | Ballots cast in that vote. |
 | `needed` | Int64 | Votes needed for election. |
 | `votes` | Int64 | Votes received by the candidate. |
-| `inducted` | Boolean | True when that vote elected the candidate. |
+| `inducted` | Boolean | True when that vote elected the candidate; null for the 14 candidates of the 2007 Veterans vote on contributors. |
 | `category` | String | What the candidate was considered as, such as Player or Manager. |
 | `needed_note` | String | Note about the threshold or the record in special votes. |
 
@@ -779,7 +779,7 @@ load_mlb_lahman_hall_of_fame()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/college_playing.parquet`
 
 :::caution[Coverage]
-One season-less file: the colleges players played for. The source has not updated it since 2014. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: the colleges players played for. Seasons end in 2014; colleges of Negro League players have no year. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_college_playing-returns}
@@ -788,7 +788,7 @@ One season-less file: the colleges players played for. The source has not update
 |---|---|---|
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `school_id` | String | School id (schoolID). Joins schools. |
-| `year_id` | Int64 | Year the player played for the school; null when unknown. |
+| `year_id` | Int64 | Year the player played for the school; null when unknown, as for the Negro Leagues. |
 
 ```python
 load_mlb_lahman_college_playing()
@@ -799,14 +799,14 @@ load_mlb_lahman_college_playing()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/schools.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per college in load_mlb_lahman_college_playing. The source has not updated it since 2014. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: one row per college. load_mlb_lahman_college_playing uses all but 165 of the 1,287. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_schools-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `school_id` | String | School id (schoolID). An older name of a school adds its last year, such as illinoisst1857. |
+| `school_id` | String | School id (schoolID). An older name of a school adds the first year it was used, such as illinoisst1857. |
 | `name_full` | String | Full name of the school. |
 | `city` | String | City the school is in. |
 | `state` | String | State or province. |
@@ -821,7 +821,7 @@ load_mlb_lahman_schools()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/salaries.parquet`
 
 :::caution[Coverage]
-One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_salaries-returns}
@@ -830,7 +830,7 @@ One season-less file: player salaries by season, 1985 to 2016, where the source 
 |---|---|---|
 | `year_id` | Int64 | Season, as a year (yearID). |
 | `team_id` | String | Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id. |
-| `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
+| `lg_id` | String | League (lgID): AL or NL. |
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `salary` | Int64 | Salary for the season in US dollars, not adjusted for inflation. |
 

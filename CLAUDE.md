@@ -1415,9 +1415,11 @@ Providers beyond ESPN and the release loaders: NFL.com Shield (`nfl_api`), NFL P
 (LEGACY), MLB Stats API (`mlb_api`), Baseball Savant (`mlb_statcast`) and the Chadwick
 Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk, plus its names, countries and links),
 Retrosheet (`retrosheet`, `load_mlb_retrosheet_*`: every data file set but its daily player, manager and umpire
-logs; 1876-1894 have no box scores or plays, only game logs; its notice goes on anything built from it; never
-fetch its `/boxesetc/` or `/gamelogs/` pages, which robots.txt closes), the Lahman Baseball Database (`load_mlb_lahman_*`,
-27 tables on the `mlb_lahman` release, CC BY-SA 3.0: credit SABR, and data built from it keeps that license;
+logs, season tables read from the `mlb_retrosheet` release that
+`tools/build_retrosheet.py` builds, else from retrosheet.org; 1876-1894 have no box scores or plays, only game logs;
+its notice goes on anything built from it; never fetch its `/boxesetc/` or `/gamelogs/` pages, which robots.txt closes),
+the Lahman Baseball Database (`load_mlb_lahman_*`,
+27 tables on the `mlb_lahman` release, CC BY-SA 3.0: credit SABR, and data adapted from it keeps that license;
 `tools/build_lahman.py` builds it once a year from CSVs a person downloads, never by script), the four
 NHL APIs (`nhl_api_web`, `nhl_edge`, `nhl_stats_rest`, `nhl_records`), `nba_stats` /
 `wnba_stats` / `nbagl_stats`, `kenpom`, `torvik`, `bart_wbb`, Her Hoop Stats, Basketball-Reference, the official NBA and WNBA injury reports (`nba_official`, `wnba_official`), NBA.com Inside the Game blueprint reports (`nba_inside_the_game`),

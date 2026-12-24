@@ -1612,6 +1612,7 @@
       "sportsdataverse/yahoo_snapshots.py",
       "tools/benchmark_import.py",
       "tools/build_lahman.py",
+      "tools/build_retrosheet.py",
       "tools/build_soccer_world_cup.py",
       "tools/codegen/autodoc.py",
       "tools/codegen/build_docs_index.py",

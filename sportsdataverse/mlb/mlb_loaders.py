@@ -2874,7 +2874,7 @@ def load_mlb_lahman_people(return_as_pandas: bool = False):
         |retro_id      |String |
 
     Note:
-        One season-less file: every person in the database, with birth, death, size, hands and career dates, and their Retrosheet and Baseball Reference ids. For MLB player ids, join load_mlb_chadwick_register() with left_on='retro_id', right_on='key_retro'. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: every person in the database, with birth, death, size, hands and career dates, and their Retrosheet and Baseball Reference ids. For MLB player ids, join load_mlb_chadwick_register() with left_on='retro_id', right_on='key_retro'. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -2957,7 +2957,7 @@ def load_mlb_lahman_teams(return_as_pandas: bool = False):
         |team_id_retro    |String  |
 
     Note:
-        One season-less file: one row per team and season, 1871 on, with standings, team batting, pitching and fielding totals, attendance and park factors. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per team and season, 1871 on, with standings, team batting, pitching and fielding totals, attendance and park factors. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -2996,7 +2996,7 @@ def load_mlb_lahman_teams_franchises(return_as_pandas: bool = False):
         |na_assoc    |String |
 
     Note:
-        One season-less file: one row per franchise, tying together the team ids it has used. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per franchise, tying together the team ids it has used. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3041,7 +3041,7 @@ def load_mlb_lahman_teams_half(return_as_pandas: bool = False):
         |l        |Int64   |
 
     Note:
-        One season-less file: team records by half for the split seasons, 1892 to 1981. Negro League rows cover only the half's first-place team, without a record. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: team records by half for the split seasons, 1892 to 1981. Negro League rows cover only the half's first-place team, without a record. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3083,7 +3083,7 @@ def load_mlb_lahman_parks(return_as_pandas: bool = False):
         |country    |String |
 
     Note:
-        One season-less file: one row per major league ballpark. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per major league ballpark. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3127,7 +3127,7 @@ def load_mlb_lahman_home_games(return_as_pandas: bool = False):
         |attendance |Int64  |
 
     Note:
-        One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3184,7 +3184,7 @@ def load_mlb_lahman_batting(return_as_pandas: bool = False):
         |gidp      |Int64  |
 
     Note:
-        One season-less file: one row per player, season and stint with a team, 1871 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per player, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3249,7 +3249,7 @@ def load_mlb_lahman_pitching(return_as_pandas: bool = False):
         |gidp      |Int64   |
 
     Note:
-        One season-less file: one row per pitcher, season and stint with a team, 1871 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per pitcher, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3302,7 +3302,7 @@ def load_mlb_lahman_fielding(return_as_pandas: bool = False):
         |zr        |Int64  |
 
     Note:
-        One season-less file: one row per player, season, stint and position, 1871 on. Outfield positions are one row, OF: see load_mlb_lahman_fielding_of_split. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per player, season, stint and position, 1871 on. Outfield positions are one row, OF: see load_mlb_lahman_fielding_of_split. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3343,7 +3343,7 @@ def load_mlb_lahman_fielding_of(return_as_pandas: bool = False):
         |g_rf      |Int64  |
 
     Note:
-        One season-less file: games by outfield position, 1871 to 1955, without the Negro Leagues. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: games by outfield position, 1871 to 1955, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3396,7 +3396,7 @@ def load_mlb_lahman_fielding_of_split(return_as_pandas: bool = False):
         |zr        |Int64  |
 
     Note:
-        One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in which the position is known. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in which the position is known: AL and NL from 1954, Negro Leagues and independent teams 1891 to 1948. For earlier AL and NL seasons see load_mlb_lahman_fielding_of. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3452,7 +3452,7 @@ def load_mlb_lahman_appearances(return_as_pandas: bool = False):
         |g_pr      |Int64  |
 
     Note:
-        One season-less file: one row per player, season and team: games at each position. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per player, season and team: games at each position. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3497,7 +3497,7 @@ def load_mlb_lahman_managers(return_as_pandas: bool = False):
         |plyr_mgr  |Boolean |
 
     Note:
-        One season-less file: one row per manager, team and season, in order of service. A few Negro League teams have no known manager. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per manager, team and season, in order of service. A few Negro League teams have no known manager. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3542,7 +3542,7 @@ def load_mlb_lahman_managers_half(return_as_pandas: bool = False):
         |rank      |Int64  |
 
     Note:
-        One season-less file: manager records by half for the split seasons, 1892 to 1981. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: manager records by half for the split seasons, 1892 to 1981. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3599,7 +3599,7 @@ def load_mlb_lahman_batting_post(return_as_pandas: bool = False):
         |gidp      |Int64  |
 
     Note:
-        One season-less file: postseason batting, one row per player, team and round, 1884 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: postseason batting, one row per player, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3664,7 +3664,7 @@ def load_mlb_lahman_pitching_post(return_as_pandas: bool = False):
         |gidp      |Int64   |
 
     Note:
-        One season-less file: postseason pitching, one row per pitcher, team and round, 1884 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: postseason pitching, one row per pitcher, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3716,7 +3716,7 @@ def load_mlb_lahman_fielding_post(return_as_pandas: bool = False):
         |cs        |Int64  |
 
     Note:
-        One season-less file: postseason fielding, one row per player, team, round and position, 1903 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: postseason fielding, one row per player, team, round and position, 1903 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3760,7 +3760,7 @@ def load_mlb_lahman_series_post(return_as_pandas: bool = False):
         |ties           |Int64  |
 
     Note:
-        One season-less file: one row per postseason series, 1884 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per postseason series, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3803,7 +3803,7 @@ def load_mlb_lahman_all_star(return_as_pandas: bool = False):
         |starting_pos |String |
 
     Note:
-        One season-less file: All-Star rosters, 1933 on, East-West and other Negro League All-Star games included. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: All-Star rosters, 1933 on, East-West and other Negro League All-Star games included. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3844,7 +3844,7 @@ def load_mlb_lahman_awards_players(return_as_pandas: bool = False):
         |notes     |String  |
 
     Note:
-        One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver Slugger, player of the week and many more. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver Slugger, player of the week and many more. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3885,7 +3885,7 @@ def load_mlb_lahman_awards_managers(return_as_pandas: bool = False):
         |notes     |String  |
 
     Note:
-        One season-less file: awards won by managers. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: awards won by managers. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3927,7 +3927,7 @@ def load_mlb_lahman_awards_share_players(return_as_pandas: bool = False):
         |votes_first |Int64  |
 
     Note:
-        One season-less file: voting results for player awards, one row per candidate. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: voting results for player awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -3969,7 +3969,7 @@ def load_mlb_lahman_awards_share_managers(return_as_pandas: bool = False):
         |votes_first |Int64  |
 
     Note:
-        One season-less file: voting results for manager awards, one row per candidate. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: voting results for manager awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -4013,7 +4013,7 @@ def load_mlb_lahman_hall_of_fame(return_as_pandas: bool = False):
         |needed_note |String  |
 
     Note:
-        One season-less file: Hall of Fame voting, one row per candidate and ballot, 1936 on. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: Hall of Fame voting, one row per candidate and ballot, 1936 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -4051,7 +4051,7 @@ def load_mlb_lahman_college_playing(return_as_pandas: bool = False):
         |year_id   |Int64  |
 
     Note:
-        One season-less file: the colleges players played for. The source has not updated it since 2014. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: the colleges players played for. Seasons end in 2014; colleges of Negro League players have no year. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -4091,7 +4091,7 @@ def load_mlb_lahman_schools(return_as_pandas: bool = False):
         |country   |String |
 
     Note:
-        One season-less file: one row per college in load_mlb_lahman_college_playing. The source has not updated it since 2014. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: one row per college. load_mlb_lahman_college_playing uses all but 165 of the 1,287. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
@@ -4131,7 +4131,7 @@ def load_mlb_lahman_salaries(return_as_pandas: bool = False):
         |salary    |Int64  |
 
     Note:
-        One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database by SABR (CC BY-SA 3.0): credit SABR, and give anything you build from the data the same license.
+        One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::
