@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from math import comb
 from pathlib import Path
 
 import polars as pl
 
 from sportsdataverse.nhl.nhl_player_impact_constants import spearman_corr
+from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
+from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 FIX = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact"
 MODELS = FIX / "xg_models"
@@ -141,3 +144,24 @@ def test_tied_unit_values_sort_by_team_then_unit_ids():
     assert units["unit_value"].n_unique() == 1
     keys = units.select("team", "unit_ids").rows()
     assert keys == sorted(keys) and ("1-2-3" in units["unit_ids"]) and units.height == 3
+
+
+def test_units_are_rated_at_five_on_five_by_default():
+    pbp = nhl_xg(pl.read_parquet(FIX / "pbp_sample.parquet"), model_dir=MODELS)
+    shifts = pl.read_parquet(FIX / "shifts_sample.parquet")
+    stints = build_stints(shifts, pbp)
+    even = stints.filter(pl.col("strength_state") == "5v5")
+    assert 0 < even["duration"].sum() < stints["duration"].sum()
+
+    units = nhl_unit_ratings(pbp, shifts, min_toi=0.0, xg_scored=True)
+    # every trio on the ice in a 5v5 stint gets its seconds, and nothing else counts
+    trios = [comb(len(h), 3) + comb(len(a), 3) for h, a in even.select("home_ids", "away_ids").iter_rows()]
+    seconds = sum(n * d for n, d in zip(trios, even["duration"].to_list()))
+    assert abs(units["toi_minutes"].sum() - seconds / 60) < 1e-6
+    rapm = nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints)
+    value = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list()))
+    summed = [sum(value[int(p)] for p in ids.split("-")) for ids in units["unit_ids"].to_list()]
+    assert max(abs(a - b) for a, b in zip(units["summed_rapm"].to_list(), summed)) < 1e-9
+
+    every = nhl_unit_ratings(pbp, shifts, min_toi=0.0, xg_scored=True, strength_states=None)
+    assert every["toi_minutes"].sum() > units["toi_minutes"].sum()

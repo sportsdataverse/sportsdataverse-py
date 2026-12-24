@@ -5,6 +5,7 @@ standalone ridge with unit-level indicators: unit indicators are collinear with 
 member indicators, so a second ridge would be degenerate (Decision D4 in the design
 spec). A unit's ``unit_value`` is an empirical-Bayes shrinkage blend of its members'
 summed skater-RAPM toward the team mean, weighted by the unit's time-on-ice-together.
+Everything is read at 5v5 unless ``strength_states`` says otherwise.
 
 Data-availability caveat: the sdv-py NHL loader surface does not currently carry a
 per-shift player-position (forward/defenseman) label wired into the stint builder, so
@@ -24,8 +25,9 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -50,6 +52,12 @@ _UNIT_SCHEMA = {
 # (fitting this from data is a documented follow-up, not yet backed by a `dev/` script).
 _SHRINKAGE_K_MINUTES = 30.0
 
+# A line is rated on 5v5 play. Members' all-situations RAPM carries their power-play time: rated on half
+# of a season's games and scored on the other half (trios with 60+ 5v5 minutes in both), summed 5v5 RAPM
+# correlates .25 (2024-25, 1,526 trios) and .27 (2025-26, 1,351) with the trio's 5v5 xG difference per 60,
+# summed all-situations RAPM .11 and .17.
+_EVEN = ["5v5"]
+
 
 def _team_label_map(scored: pl.DataFrame) -> dict[int, tuple[str, str]]:
     if scored.height == 0 or "home_abbr" not in scored.columns:
@@ -72,6 +80,9 @@ def nhl_unit_ratings(
     min_toi: float = 20.0,
     return_as_pandas: bool = False,
     xg_scored: bool = False,
+    xg_model: str = "v1",
+    players: pl.DataFrame | None = None,
+    strength_states: list[str] | None = _EVEN,
     _stints: pl.DataFrame | None = None,
     _rapm: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
@@ -80,7 +91,7 @@ def nhl_unit_ratings(
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``/``nhl_skater_rapm``.
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"``.
         unit_type: ``"forward_line"`` (3-skater combinations) or ``"defense_pair"``
             (2-skater combinations) -- see the module's data-availability caveat.
@@ -88,15 +99,20 @@ def nhl_unit_ratings(
         return_as_pandas: return a pandas DataFrame instead of polars.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
-        _stints: internal test hook -- inject a pre-built stints frame.
-        _rapm: internal test hook -- inject a pre-built skater-RAPM frame (paired with
-            ``_stints``; both must be given together to bypass real computation).
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
+            With ``xg_scored=True`` it names the model the ``xg`` came from.
+        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+        strength_states: the ``strength_state`` values a unit's time, xG and members' RAPM are read
+            from; ``None`` uses every state (a power-play trio then outranks the best 5v5 line).
+        _stints: ``build_stints`` output to reuse (not part of the public contract).
+        _rapm: ``nhl_skater_rapm`` output to reuse with ``_stints``; it must come from the same
+            ``strength_states`` (not part of the public contract).
 
     Returns:
         polars.DataFrame: ``team:Utf8, unit_ids:Utf8 (sorted "id-id-id"),
         unit_players:Utf8, toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64,
-        on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64``. Empty input
-        returns a zero-row frame with this schema.
+        on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64``, at 5v5 unless
+        ``strength_states`` says otherwise. Empty input returns a zero-row frame with this schema.
 
     Example:
         Quick start::
@@ -108,17 +124,25 @@ def nhl_unit_ratings(
             units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
             print(units.sort("unit_value", descending=True).head(10))
     """
+    get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     size = 3 if unit_type == "forward_line" else 2
 
-    if _stints is not None and _rapm is not None:
-        stints, rapm, team_labels = _stints, _rapm, {}
-    else:
+    if _stints is None:
         if pbp.height == 0 or shifts.height == 0:
             return pl.DataFrame(schema=_UNIT_SCHEMA)
-        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
-        stints = build_stints(shifts, scored)
-        rapm = nhl_skater_rapm(pbp, shifts, model_dir=model_dir, league=league, _stints=stints)
-        team_labels = _team_label_map(scored)
+        pbp = score_shots(
+            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+        )
+        _stints = build_stints(shifts, pbp)
+    team_labels = _team_label_map(pbp)
+    rapm = _rapm
+    if rapm is None:
+        rapm = nhl_skater_rapm(
+            pbp, shifts, league=league, strength_states=strength_states, xg_model=xg_model, _stints=_stints
+        )
+    stints = _stints
+    if strength_states is not None:
+        stints = stints.filter(pl.col("strength_state").is_in(strength_states))
 
     if stints.height == 0 or rapm.height == 0:
         return pl.DataFrame(schema=_UNIT_SCHEMA)

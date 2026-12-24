@@ -8,7 +8,9 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
+from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_war import _faceoff_penalty_components, nhl_skater_war
+from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 FIX = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact"
 MODELS = FIX / "xg_models"
@@ -88,6 +90,16 @@ def test_faceoff_penalty_components_exact_on_synthetic_events():
     assert abs(row["pens_goals"][0] - expected_pens) < 1e-9
 
 
+def test_a_faceoff_or_penalty_side_with_no_named_player_makes_no_player():
+    pbp = _synthetic_faceoff_penalty_pbp()
+    named = _faceoff_penalty_components(pbp).sort("player_id")
+    unnamed = pbp.unique(subset="event_type", keep="first").with_columns(
+        event_player_1_id=pl.lit(None, pl.Int64), event_player_2_id=pl.lit(None, pl.Int64)
+    )
+    assert unnamed["event_type"].sort().to_list() == ["FACEOFF", "PENALTY"]
+    assert _faceoff_penalty_components(pl.concat([pbp, unnamed])).sort("player_id").equals(named)
+
+
 def test_faceoff_penalty_components_empty_input_returns_zero_row_frame():
     out = _faceoff_penalty_components(pl.DataFrame())
     assert out.height == 0
@@ -115,7 +127,7 @@ def test_nhl_skater_war_assembles_components_into_gar_and_war(monkeypatch):
     monkeypatch.setattr(nhl_war_mod, "nhl_special_teams_value", lambda *a, **k: st)
     monkeypatch.setattr(nhl_war_mod, "_faceoff_penalty_components", lambda *a, **k: fp)
 
-    war = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}))
+    war = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), _stints=pl.DataFrame({"a": [1]}))
     assert war.height == 2
     row1 = war.filter(pl.col("player_id") == 1)
     cfg = get_constants("nhl")
@@ -126,11 +138,13 @@ def test_nhl_skater_war_assembles_components_into_gar_and_war(monkeypatch):
     assert abs(row1["gar"][0] - gar1) < 1e-6
     assert abs(row1["war"][0] - gar1 / cfg.goals_per_win) < 1e-6
 
-    war_pd = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), return_as_pandas=True)
+    war_pd = nhl_skater_war(
+        pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), _stints=pl.DataFrame({"a": [1]}), return_as_pandas=True
+    )
     assert hasattr(war_pd, "to_dict")
 
 
-@pytest.mark.parametrize(("league", "expected"), [("nhl", (-0.058, -0.072)), ("pwhl", (-0.10, -0.02))])
+@pytest.mark.parametrize(("league", "expected"), [("nhl", (-0.038, -0.018)), ("pwhl", (-0.008, -0.044))])
 def test_replacement_level_is_on_the_rapm_scale(monkeypatch, league, expected):
     # RAPM coefficients are deviations from the league average: an average skater (0, 0) must
     # earn positive EV GAR and a replacement-level skater none. The old team-rate subtraction
@@ -151,7 +165,9 @@ def test_replacement_level_is_on_the_rapm_scale(monkeypatch, league, expected):
     monkeypatch.setattr(nhl_war_mod, "nhl_special_teams_value", lambda *a, **k: empty_st)
     monkeypatch.setattr(nhl_war_mod, "_faceoff_penalty_components", lambda *a, **k: empty_fp)
 
-    war = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), league=league)
+    war = nhl_skater_war(
+        pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), _stints=pl.DataFrame({"a": [1]}), league=league
+    )
     avg = war.filter(pl.col("player_id") == 1)
     rep = war.filter(pl.col("player_id") == 2)
     assert 0 < avg["ev_off"][0] < 5 and 0 < avg["ev_def"][0] < 5
@@ -173,3 +189,15 @@ def test_nhl_skater_war_empty_input_returns_documented_schema():
         "gar",
         "war",
     }
+
+
+def test_a_rating_fitted_before_gives_the_same_war():
+    """A caller with the stints and their 5v5 ratings at hand need not fit them again."""
+    pbp = nhl_xg(pl.read_parquet(FIX / "pbp_sample.parquet"), model_dir=MODELS)
+    shifts = pl.read_parquet(FIX / "shifts_sample.parquet")
+    stints = build_stints(shifts, pbp)
+    rapm = nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints)
+    fitted = nhl_skater_war(pbp, shifts, xg_scored=True)
+    assert nhl_skater_war(pbp, shifts, _stints=stints, _rapm=rapm).equals(fitted)
+    nobody = rapm.with_columns(xg_rapm_off=pl.lit(0.0), xg_rapm_def=pl.lit(0.0))
+    assert not nhl_skater_war(pbp, shifts, _stints=stints, _rapm=nobody).equals(fitted)

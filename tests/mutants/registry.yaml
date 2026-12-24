@@ -6018,12 +6018,12 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/pwhl/_impact_contract.py
-  snippet: '[pl.col(c).forward_fill().over("game_id").alias(c) for c in state]'
-  mutant: '[pl.col(c).alias(c) for c in state]'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  snippet: "        .sort(\"game_seconds\")\n        .join_asof(strength.sort(\"game_seconds\"), on=\"game_seconds\", by=\"game_id\", check_sortedness=False)\n    )\n    out = ("
+  mutant: "    )\n    out = ("
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: >-
-    CHANGE rows (and invalid-strength events) without the carried strength leave about half the
+    CHANGE rows without the replayed strength leave about half the
     stint-seconds with a null strength_state, which the 5v5 RAPM inside WAR and the PP/PK split drop.
 
 - id: pwhl-impact-goalies-off-shift-chart
@@ -6042,7 +6042,7 @@
   file: sportsdataverse/pwhl/_impact_contract.py
   snippet: '            _on=base + period_len - pl.col("start_s"),'
   mutant: '            _on=base + pl.col("start_s"),'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: shift start_s is seconds LEFT on the period clock; read as elapsed the stints no longer tile the games.
 
@@ -6062,7 +6062,7 @@
   file: sportsdataverse/nhl/nhl_war.py
   snippet: '    fo_tab = won.join(lost, on="player_id", how="full", coalesce=True).drop_nulls("player_id").fill_null(0)'
   mutant: '    fo_tab = won.join(lost, on="player_id", how="full", coalesce=True).fill_null(0)'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_war_faceoffs_and_penalties_match_the_feed
+  test: tests/nhl/test_nhl_war.py::test_a_faceoff_or_penalty_side_with_no_named_player_makes_no_player
   expected: kill
   note: an unnamed faceoff side groups under a null id that fill_null turned into a phantom player 0.
 
@@ -6125,7 +6125,7 @@
   file: sportsdataverse/pwhl/_impact_contract.py
   snippet: 'pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left")'
   mutant: 'pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"].reverse()), on="_row", how="left")'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: pwhl_shot_xg rows attached to the wrong shots keep the level band but lose the goal/save ranking.
 
@@ -6143,8 +6143,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_rapm.py
-  snippet: '        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)'
-  mutant: '        scored = nhl_xg(pbp, model_dir=model_dir, league=league)'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_rapm_fits_shift_chart_skaters
   expected: kill
   note: R846-3 -- the RAPM engine must keep a given xG.
@@ -6153,9 +6153,9 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_special_teams.py
-  snippet: '        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)'
-  mutant: '        scored = nhl_xg(pbp, model_dir=model_dir, league=league)'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: R846-3 -- the special-teams engine must keep a given xG.
 
@@ -6183,11 +6183,11 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_war.py
-  snippet: '        pbp, shifts, model_dir=model_dir, league=league, strength_states=["5v5"], xg_scored=xg_scored'
-  mutant: '        pbp, shifts, model_dir=model_dir, league=league, strength_states=["5v5"]'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_war_faceoffs_and_penalties_match_the_feed
   expected: kill
-  note: R846-3 -- WAR's even-strength RAPM must use the given xG.
+  note: R846-3 -- WAR's one set of stints must be built on the given xG.
 
 - id: pwhl-impact-rejects-raw-canvas
   group: pwhl-impact-routing
@@ -6209,16 +6209,144 @@
   expected: kill
   note: R846-2 -- 0.1.5 callers passing league= get a DeprecationWarning, not a TypeError or silence.
 
+- id: pwhl-strength-a-short-handed-goal-ends-the-minor
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: '            elif self.jailbreak and len(scoring.serving) > len(scored_on.serving):'
+  mutant: '            elif False and len(scoring.serving) > len(scored_on.serving):'
+  test: tests/pwhl/test_pwhl_strength.py::test_a_short_handed_goal_ends_the_minor_in_the_pwhl_alone
+  expected: kill
+  note: the PWHL lets the player out of the box when the short side scores.
+- id: hockeytech-strength-a-minor-turned-penalty-shot
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: '    return (pl.col("event") == "penalty") & against &'
+  mutant: '    return pl.lit(False) & against &'
+  test: tests/hockeytech/test_strength.py::test_a_minor_that_became_a_penalty_shot_leaves_nobody_short
+  expected: kill
+  note: the feed lists some minors a penalty shot replaced; the side plays on at five.
+- id: hockeytech-strength-a-playoff-overtime
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: '    return {*found["game_id"], *theirs["game_id"]}'
+  mutant: '    return set()'
+  test: tests/hockeytech/test_strength.py::test_one_playoff_game_tells_of_its_whole_season_id
+  expected: kill
+  note: a playoff overtime is five a side, a regular-season one three.
+- id: hockeytech-strength-a-match-penalty
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'pl.when(minutes == 15).then(5.0)'
+  mutant: 'pl.when(minutes == 15).then(15.0)'
+  test: tests/hockeytech/test_strength.py::test_a_match_penalty_is_five_minutes_short
+  expected: kill
+  note: listed as 15 minutes, five of them short-handed.
+- id: hockeytech-strength-the-overtime-whistle
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'self.lines and change.kind in ("whistle", "penalties")'
+  mutant: 'self.lines and change.kind in ("penalties",)'
+  test: tests/hockeytech/test_strength.py::test_a_man_back_in_overtime_stays_on_until_a_whistle
+  expected: kill
+  note: a returned skater leaves at the next stoppage.
+- id: hockeytech-strength-a-minor-that-waits
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'back = max(0, before'
+  mutant: 'back = (before'
+  test: tests/hockeytech/test_strength.py::test_a_minor_that_waits_its_turn_takes_nobody_off_before_a_whistle
+  expected: kill
+  note: a queued term that starts takes nobody off in open play.
+- id: hockeytech-strength-a-goalie-swap
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'out + _taking_turns(nets)'
+  mutant: 'out + [n[0] for n in nets]'
+  test: tests/hockeytech/test_strength.py::test_a_swap_whose_new_goalie_comes_first_leaves_nobody_out
+  expected: kill
+  note: the old goalie's row after the new one's empties no net.
+- id: hockeytech-strength-a-goalie-who-starts-a-period
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'step + (not starts)'
+  mutant: 'step + 1'
+  test: tests/hockeytech/test_strength.py::test_a_goalie_who_starts_a_period_is_in_the_net_for_its_first_play
+  expected: kill
+  note: the change at 0:00 can follow a play of that second.
+- id: hockeytech-strength-the-faceoff-after-a-penalty
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'step + 1 + after'
+  mutant: 'step + 1'
+  test: tests/hockeytech/test_strength.py::test_the_faceoff_after_a_penalty_has_its_lines
+  expected: kill
+  note: penalty and faceoff share the stoppage's second.
+- id: nhl-war-reuses-the-ratings-given
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_war.py
+  snippet: '    ev_rapm = _rapm'
+  mutant: '    ev_rapm = None'
+  test: tests/nhl/test_nhl_war.py::test_a_rating_fitted_before_gives_the_same_war
+  expected: kill
+  note: the table builder fits one 5v5 RAPM for the ratings, the lines and WAR.
+- id: pwhl-strength-ice-time-by-the-replayed-count
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_on_ice.py
+  snippet: "        if not rows:\n            return self.count"
+  mutant: "        if True:\n            return self.count"
+  test: tests/pwhl/test_pwhl_strength.py::test_ice_time_and_shots_share_one_strength
+  expected: kill
+  note: the PWHL chart lacks skaters, so its own counts put about a fifth of the 5v5 time elsewhere.
+- id: pwhl-strength-the-shot-model-reads-the-replay
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/pwhl/pwhl_xg_proxy.py
+  snippet: '    if set(STRENGTH_SOURCE).issubset(pbp.columns):'
+  mutant: '    if False:'
+  test: tests/pwhl/test_pwhl_strength.py::test_the_shot_model_counts_the_replayed_skaters
+  expected: kill
+  note: at the second of a goal the shift chart has the next line on, so a power-play goal trained as an even one.
+- id: nhl-unit-ratings-rapm-at-the-unit-strength
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '            pbp, shifts, league=league, strength_states=strength_states, xg_model=xg_model, _stints=_stints'
+  mutant: '            pbp, shifts, league=league, strength_states=None, xg_model=xg_model, _stints=_stints'
+  test: tests/nhl/test_nhl_unit_ratings.py::test_units_are_rated_at_five_on_five_by_default
+  expected: kill
+  note: a unit rated on all-situations RAPM carries its members' power-play time and predicts its 5v5 results half as well.
+
+- id: nhl-unit-ratings-time-at-the-unit-strength
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '        stints = stints.filter(pl.col("strength_state").is_in(strength_states))'
+  mutant: '        stints = stints'
+  test: tests/nhl/test_nhl_unit_ratings.py::test_units_are_rated_at_five_on_five_by_default
+  expected: kill
+  note: without the filter a unit's minutes and xG include special teams.
+
 - id: nhl-unit-ratings-honours-xg-scored
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_unit_ratings.py
-  snippet: '        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)'
-  mutant: '        scored = nhl_xg(pbp, model_dir=model_dir, league=league)'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_unit_ratings_label_units_with_pwhl_teams
   expected: kill
   note: >-
-    Review R846-9: with the unconditional re-score, on-ice xGF over all units moves 24.725 -> 68.162
+    Review R846-9: with the unconditional re-score, on-ice xGF over all units moves about threefold
     on the fixture while every other test stays green; the level band kills it.
 
 - id: pwhl-props-skips-season-without-game-info
@@ -18496,3 +18624,53 @@
   test: tests/nhl/test_nhl_team_goalie_games.py::test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none
   expected: kill
   note: 'A shot is charged to the goalie the chart lists, not the one the league names on it.'
+
+- id: nhl-impact-v2-scores-with-v1
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/_impact_xg.py
+  snippet: '    if xg_model == "v2":'
+  mutant: '    if xg_model == "v3":'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_v2_scores_with_the_v2_model
+  expected: kill
+  note: xg_model="v2" that quietly scored with v1 would still return a plausible table.
+
+- id: nhl-special-teams-v2-keeps-v1-rate
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/nhl_special_teams.py
+  snippet: 'get_constants(league, xg_model)'
+  mutant: 'get_constants(league)'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_special_teams_v2_is_measured_against_the_v2_rate
+  expected: kill
+  note: A power play is worth its xG above the league rate, so the rate must be on the same model's scale.
+
+- id: nhl-war-v2-keeps-v1-replacement
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/nhl_war.py
+  snippet: '    cfg = get_constants(league, xg_model)'
+  mutant: '    cfg = get_constants(league)'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_war_v2_is_measured_against_the_v2_rates
+  expected: kill
+  note: WAR on v2 shots against the v1 replacement level would still look like a WAR table.
+
+- id: nhl-war-v2-special-teams-keep-v1-rate
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/nhl_war.py
+  snippet: '    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model=xg_model, _stints=_stints)'
+  mutant: '    st = nhl_special_teams_value(pbp, shifts, league=league, _stints=_stints)'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_war_v2_is_measured_against_the_v2_rates
+  expected: kill
+  note: The special-teams half of WAR must use the same model as the even-strength half.
+
+- id: nhl-fit-replacement-ignores-xg-model
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: tools/fit_nhl_replacement_level.py
+  snippet: '            xg_model=args.xg_model,'
+  mutant: '            xg_model="v1",'
+  test: tests/tools/test_fit_nhl_replacement_level.py::test_the_fit_scores_with_the_model_it_is_asked_for
+  expected: kill
+  note: A refit for v2 that scored with v1 would print v1 rates under the v2 name.

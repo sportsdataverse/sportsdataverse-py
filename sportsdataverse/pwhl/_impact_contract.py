@@ -24,11 +24,9 @@ What the HockeyTech feed cannot supply, and how the adapter handles it:
   ``event_player_3_id`` when that row is in the frame.
 - Season: ``game_season`` is the calendar year of the game, so the season's end year comes from
   ``game_date``.
-- Strength comes from the feed's shift-derived ``strength_state`` (home v away) where
-  ``strength_state_valid``. Elsewhere (430 of the 5,671 on-net shot rows of 2025, 7.6%, are flagged invalid) the
-  row carries the last valid strength of its game, as every inserted ``CHANGE`` row does. A carried
-  strength lags any change the feed only reports at its next event, so strength transitions land
-  late: the seconds after a penalty starts or expires are credited to the previous state.
+- Strength (home v away) is replayed from the penalties, the goals that end them and the goalie changes
+  (:func:`replay_strength`), on every play and every inserted ``CHANGE`` row. The feed's own
+  ``strength_state`` is not read: it counts a shift chart that lacks skaters.
 
 ``secondary_type`` is kept for symmetry with the NHL contract. The adapter supplies PWHL
 probabilities, so use ``xg_scored=True``. It does not construct NHL booster geometry.
@@ -94,8 +92,12 @@ IMPACT_SHIFTS_CONTRACT: dict[str, pl.DataType] = {
 _PBP_SOURCE = (
     "game_id", "event", "event_type", "team_id", "period_of_game", "time_of_period", "x_coord", "y_coord",
     "x_coord_fixed", "y_coord_fixed", "player_id", "player_two_id", "goal", "goalie_id", "home_win", "empty_net",
-    "game_season", "home_team", "home_team_id", "away_team", "away_team_id", "strength_state", "strength_state_valid", "skaters_home",
-    "skaters_away",
+    "game_season", "home_team", "home_team_id", "away_team", "away_team_id", "penalty_length",
+)  # fmt: skip
+#: Columns :func:`replay_strength` reads.
+STRENGTH_SOURCE = (
+    "game_id", "event", "team_id", "period_of_game", "time_of_period", "goal", "goalie_id",
+    "player_two_id", "penalty_length", "home_team", "home_team_id", "away_team",
 )  # fmt: skip
 _SHIFTS_SOURCE = ("game_id", "player_id", "home", "period", "start_s", "end_s")
 
@@ -109,6 +111,7 @@ _EVENT_TYPE = {
 # HockeyTech shot types -> the NHL api-web spellings `nhl_xg` normalizes ("Default" / null -> null).
 _SHOT_TYPE = {"Wrist": "wrist", "Snap": "snap", "Slap": "slap", "Backhand": "backhand", "Tip": "tip-in"}
 _REGULATION_PERIOD_SECONDS = 1200
+_OVERTIME_SECONDS = 300  # a regular-season overtime
 _OPEN_SHIFT_MAX = 90  # seconds; 95% of closed shifts are shorter than 86
 
 
@@ -142,6 +145,58 @@ def _period_clock() -> tuple[pl.Expr, pl.Expr]:
     return period, clock.list.get(0).cast(pl.Int64) * 60 + clock.list.get(1).cast(pl.Int64)
 
 
+def replay_strength(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The plays with the skaters the penalties leave each side, and the same counts as a timeline.
+
+    The feed's own ``strength_state`` counts the shift chart, which lacks a skater on about a tenth of the shots and
+    has the next line on at the second of a goal. On the 1,100 goals of 2024-25 and 2025-26 with skater lists, the
+    replay (:func:`~sportsdataverse.hockeytech._strength.game_strength`) has a power play at 223 of the league's 225
+    power-play goals. The chart has one at 55, and at 201 two seconds before the goal.
+
+    Args:
+        pbp: a ``load_pwhl_pbp``-shaped frame of whole games.
+
+    Returns:
+        tuple[polars.DataFrame, polars.DataFrame]: ``pbp`` with ``skaters_home``, ``skaters_away`` (an extra attacker
+        included), ``strength_state`` and ``strength_state_valid`` replaced, null on shootout rows; and ``game_id``,
+        ``game_seconds``, ``strength_state``, ``home_skaters`` and ``away_skaters`` at each change of either count.
+    """
+    from sportsdataverse.hockeytech._strength import game_strength, with_clock  # it reads this module's clock
+
+    ours = ["skaters_home", "skaters_away", "strength_state", "strength_state_valid"]
+    state = pl.concat_str(["skaters_home", "skaters_away"], separator="v")
+    plays = pbp.drop(ours, strict=False).with_row_index("_source")
+    replayed, chart = game_strength(with_clock(plays), _OVERTIME_SECONDS, jailbreak=True)
+    found = replayed.select("_source", "skaters_home", "skaters_away", strength_state=state)
+    plays = plays.join(found, on="_source", how="left", maintain_order="left").drop("_source")
+
+    def men(column: str) -> pl.Expr:
+        return (
+            pl.col(column).str.split(",").list.eval(pl.element().filter(pl.element() != "")).list.len().cast(pl.Int64)
+        )
+
+    teams = pbp.group_by(pl.col("game_id").cast(pl.Int64)).agg(pl.col("home_team").first())
+    moves = (
+        chart.filter(pl.col("is_goalie") == False)
+        .join(teams, on="game_id")
+        .select(
+            "game_id",
+            "game_seconds",
+            _by=men("ids_on") - men("ids_off"),
+            _home=pl.col("team_abbr") == pl.col("home_team"),
+        )
+        .group_by("game_id", "game_seconds")
+        .agg(
+            home_skaters=pl.col("_by").filter(pl.col("_home")).sum(),
+            away_skaters=pl.col("_by").filter(pl.col("_home").not_()).sum(),
+        )
+        .sort("game_id", "game_seconds")
+        .with_columns(pl.col("home_skaters", "away_skaters").cum_sum().over("game_id"))
+    )
+    timeline = moves.with_columns(strength_state=pl.concat_str(["home_skaters", "away_skaters"], separator="v"))
+    return plays.with_columns(strength_state_valid=pl.col("strength_state").is_not_null()), timeline
+
+
 def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
     """Map a ``load_pwhl_pbp`` frame onto :data:`IMPACT_PBP_CONTRACT`.
 
@@ -162,6 +217,11 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
         ValueError: a source column is missing, or the output breaks the contract.
     """
     _require(pbp, _PBP_SOURCE, "PWHL pbp")
+    return _adapted_plays(replay_strength(pbp)[0], xg_model)
+
+
+def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
+    """:func:`adapt_pwhl_pbp` of plays that have their :func:`replay_strength`."""
     _assert_rink_feet(pbp)
     pbp = pbp.with_row_index("_row")
     # pwhl_shot_xg scores the `event == "shot"` rows and returns them in pbp order.
@@ -465,6 +525,20 @@ def adapt_pwhl_shifts(shifts: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
     return _check_contract(out, IMPACT_SHIFTS_CONTRACT, "adapted PWHL shifts")
 
 
+def with_stated_strength(chart: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
+    """The line changes with ``home_skaters`` / ``away_skaters`` from their second on, by :func:`replay_strength`.
+
+    A second where only the count changes gets a row of its own, with nobody coming or going.
+    """
+    strength = replay_strength(pbp)[1].drop("strength_state")
+    return (
+        pl.concat([chart, strength.select("game_id", "game_seconds")], how="diagonal")
+        .sort("game_seconds", maintain_order=True)
+        .join_asof(strength.sort("game_seconds"), on="game_seconds", by="game_id", check_sortedness=False)
+        .sort("game_id", "game_seconds", maintain_order=True)
+    )
+
+
 def adapt_pwhl_impact_inputs(
     pbp: pl.DataFrame, shifts: pl.DataFrame, *, xg_model: Any = None
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -477,15 +551,15 @@ def adapt_pwhl_impact_inputs(
 
     Returns:
         tuple: ``(pbp, shifts)`` on the NHL contract. Like ``load_nhl_pbp_full``, the pbp carries a
-        ``CHANGE`` row at every line change. A ``CHANGE`` row, and any event the feed flags as
-        invalid strength, takes the last valid strength reported in that game, so a stint with no
-        other event still gets a ``strength_state`` (``build_stints`` reads it off the events
-        inside the stint). The carried strength lags a change the feed only reports at its next
-        event, so strength transitions land late, never early.
+        ``CHANGE`` row at every line change, with the strength from that second on, so a stint with
+        no other event still gets a ``strength_state`` (``build_stints`` reads it off the events
+        inside the stint).
     """
     if not is_hockeytech_pbp(pbp):
         return pbp, shifts
-    events, chart = adapt_pwhl_pbp(pbp, xg_model=xg_model), adapt_pwhl_shifts(shifts, pbp)
+    _require(pbp, _PBP_SOURCE, "PWHL pbp")
+    plays, strength = replay_strength(pbp)
+    events, chart = _adapted_plays(plays, xg_model), adapt_pwhl_shifts(shifts, pbp)
     games = events.group_by("game_id").agg(pl.col("season", "home_abbr", "away_abbr").first())
     changes = (
         chart.select("game_id", "period", "game_seconds", pl.col("team_abbr").alias("event_team_abbr"))
@@ -495,12 +569,12 @@ def adapt_pwhl_impact_inputs(
             period_type=pl.when(pl.col("period") <= 3).then(pl.lit("REGULAR")).otherwise(pl.lit("OVERTIME")),
             empty_net=pl.lit(False),
         )
+        .sort("game_seconds")
+        .join_asof(strength.sort("game_seconds"), on="game_seconds", by="game_id", check_sortedness=False)
     )
-    state = ("strength_state", "home_skaters", "away_skaters")
     out = (
         pl.concat([events, changes], how="diagonal_relaxed")
         .sort("game_id", "game_seconds", maintain_order=True)
-        .with_columns([pl.col(c).forward_fill().over("game_id").alias(c) for c in state])
         .with_columns(
             event_idx=pl.int_range(pl.len(), dtype=pl.Int64),
             event_id=pl.int_range(pl.len(), dtype=pl.Int64).over("game_id"),

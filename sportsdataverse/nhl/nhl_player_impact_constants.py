@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import os
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -80,10 +80,13 @@ class ImpactConfig:
     league_xg_rate_ev: float
     league_xg_rate_pp: float
     league_xg_rate_pk: float
-    # 2024 NHL all-situations design (1,119,562 rows x 2,018 columns): game-grouped 5-fold CV selects
-    # 1000, inside the grid, with either ridge solver; the earlier row-level random folds selected 100.
-    # The 5v5 (nhl_skater_war) and PWHL fits share this grid unmeasured.
-    rapm_lambda_grid: list[float] = field(default_factory=lambda: [10.0, 100.0, 1000.0, 5000.0])
+    # Whole-game 5-fold CV picks from this grid. NHL 5v5 (the WAR and line-rating fits), 2023-2026: 40000 every
+    # season; all situations (2024): 1000. PWHL 5v5, 2025 and 2026: 40000; all situations: 20000. The old top, 5000,
+    # was the grid's edge at 5v5: against the following season's 5v5 results its ratings were twice too spread out
+    # (slope 0.42-0.49; 0.81-0.88 at 40000). The two replacement rates are fitted at the selected penalty: refit them after a grid change.
+    rapm_lambda_grid: list[float] = field(
+        default_factory=lambda: [100.0, 1000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
+    )
     penalty_goal_weight: float = 0.18
     faceoff_goal_weight: float = 0.02
     rink_x_goal_line: float = 89.0
@@ -101,7 +104,7 @@ class ImpactConfig:
         rates are team on-ice levels, so each skater's share of the unit's gap to the
         league average is a fifth of it. For the NHL both rates are fitted from the
         replacement pool's own RAPM (``tools/fit_nhl_replacement_level.py``), so the pool as
-        a whole earns zero EV GAR; the PWHL rates are seeds.
+        a whole earns zero EV GAR; the PWHL's come from ``tools/fit_pwhl_impact_rates.py``.
 
         Returns:
             ``((replacement_ev_off - league_xg_rate_ev) / 5,
@@ -112,7 +115,7 @@ class ImpactConfig:
             Quick start::
 
                 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-                off, dfn = get_constants("nhl").replacement_rapm()  # (-0.058, -0.072)
+                off, dfn = get_constants("nhl").replacement_rapm()  # (-0.038, -0.018)
         """
         return (
             (self.replacement_ev_off - self.league_xg_rate_ev) / 5.0,
@@ -133,53 +136,75 @@ class ImpactConfig:
 LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
     "nhl": ImpactConfig(
         goals_per_win=6.596,
-        # Fitted by `tools/fit_nhl_replacement_level.py` (2026-11-17) on the published xG and the
-        # stints that keep eventless intervals: league = pooled 5v5 xGF/60 per team, 2.698 / 2.510 /
-        # 2.430 / 2.564 (2022-23..2025-26), mean 2.551; the replacement pool (skaters below the top
-        # 18 * n_teams by 5v5 TOI, league-wide) has TOI-weighted RAPM off -0.029 / -0.025 / -0.084 / -0.095 and
-        # def -0.100 / -0.091 / -0.039 / -0.060, means -0.0582 / -0.0726, so rep_off = league +
-        # 5 * off = 2.26 and rep_def = league - 5 * def = 2.91 (replacement_rapm -0.058 / -0.072).
-        # Were 1.9 / 2.6 / 2.5 seeds (-0.12 / -0.02). Refit after every xG retrain.
-        replacement_ev_off=2.26,
-        replacement_ev_def=2.91,
+        # Fitted by `tools/fit_nhl_replacement_level.py` (2026-12-24) on the published xG: league =
+        # pooled 5v5 xGF/60 per team, 2.698 / 2.510 / 2.430 / 2.564 (2022-23..2025-26), mean 2.550;
+        # the replacement pool (skaters below the top 18 * n_teams by 5v5 TOI, league-wide) has
+        # TOI-weighted RAPM off -0.038 / -0.035 / -0.037 / -0.045 and def -0.018 / -0.019 / -0.023 /
+        # -0.015 at the selected penalty (40000 every season), means -0.0384 / -0.0185, so rep_off =
+        # league + 5 * off = 2.36 and rep_def = league - 5 * def = 2.64. At the old grid's 5000 the same
+        # pools read -0.034 / -0.098, five times the defense. Refit after every xG retrain, every rebuild
+        # of the play-by-play or shift files, and every change to `build_stints`, the RAPM or its grid.
+        replacement_ev_off=2.36,
+        replacement_ev_def=2.64,
         league_xg_rate_ev=2.55,
-        # Fitted by `tools/fit_nhl_special_teams_rates.py` (2026-11-17) on the published xG and the
+        # Fitted by `tools/fit_nhl_special_teams_rates.py` (2026-12-24) on the published xG and the
         # stints that keep eventless intervals and drop a strength no event explains: pooled PP
-        # xGF/60 per season 4.911 / 5.198 / 4.771 / 5.074 (2022-23..2025-26), mean 4.99. One number
-        # for both: the PP's shots are the PK's shots against. Was 4.77 before the skater-count
-        # guard, 5.91 on stints that dropped eventless time, before that a 6.2 seed. Refit after
-        # every xG retrain. A pooled mean, so one season's league PP value need not sum to zero,
-        # and it is on the published boosters' scale: a caller passing its own xG
-        # (`xg_scored=True`) compares against a rate of another model.
-        league_xg_rate_pp=4.99,
-        league_xg_rate_pk=4.99,
+        # xGF/60 per season 4.911 / 5.190 / 4.760 / 5.068 (2022-23..2025-26), mean 4.982. One number
+        # for both: the PP's shots are the PK's shots against. Was 4.99 (2026-11-17) on the files
+        # before the December rebuild, 4.77 before the skater-count guard, 5.91 on stints that
+        # dropped eventless time, before that a 6.2 seed. Refit after every xG retrain. A pooled
+        # mean, so one season's league PP value need not sum to zero, and it is on the published
+        # boosters' scale: a caller passing its own xG (`xg_scored=True`) compares against a rate
+        # of another model.
+        league_xg_rate_pp=4.98,
+        league_xg_rate_pk=4.98,
         xg_booster_league="nhl",
     ),
     "pwhl": ImpactConfig(
-        # PWHL constants are approximate seeds (published PWHL analytics are sparse -- ~2
-        # seasons of history as of 2026); revisit as PWHL-native research matures.
-        goals_per_win=6.0,
-        replacement_ev_off=1.6,
-        replacement_ev_def=2.2,
-        league_xg_rate_ev=2.1,
-        league_xg_rate_pp=5.4,
-        league_xg_rate_pk=5.4,
+        goals_per_win=6.0,  # a seed
+        # Fitted by `tools/fit_pwhl_impact_rates.py` (2026-12-24) on 2024-25 and 2025-26 (102 and 133 games), each
+        # season on its own fitted xG and the strength replayed from the penalties: 5v5 xGF/60 per team 1.982 /
+        # 1.856, mean 1.919; PP xGF/60 6.158 / 5.639, mean 5.899; the pool (25 of 139 skaters, 37 of 189) has RAPM off
+        # -0.020 / 0.002 and def -0.064 / -0.025 (penalty 40000 both times), means -0.0087 / -0.0442. The seeds were
+        # 2.1, 5.4 and 1.6 / 2.2 (-0.100 / -0.020).
+        replacement_ev_off=1.88,
+        replacement_ev_def=2.14,
+        league_xg_rate_ev=1.92,
+        league_xg_rate_pp=5.90,
+        league_xg_rate_pk=5.90,
         xg_booster_league="nhl",  # PWHL has no PWHL-trained xG model -- borrows NHL boosters.
     ),
 }
 
+# The NHL rates that sit on the xG scale, for shots scored by ``nhl_shot_quality`` (``xg_model="v2"``). It scores every
+# unblocked shot and rates some differently, so its league totals are not ``nhl_xg``'s. Fitted 2026-12-24 by the same two
+# tools with ``--xg-model v2`` (model version 2026-12-24; refit if the released files differ) on 2022-23..2025-26: league
+# EV 2.656 / 2.610 / 2.542 / 2.606, mean 2.604; pool RAPM off -0.041 / -0.044 / -0.042 / -0.050 and def -0.013 /
+# -0.019 / -0.019 / -0.013 (penalty 40000 every season), means -0.0446 / -0.0160; PP 5.049 / 5.038 / 4.892 / 5.030,
+# mean 5.002.
+_NHL_V2 = replace(
+    LEAGUE_CONSTANTS["nhl"],
+    replacement_ev_off=2.38,
+    replacement_ev_def=2.68,
+    league_xg_rate_ev=2.60,
+    league_xg_rate_pp=5.00,
+    league_xg_rate_pk=5.00,
+)
 
-def get_constants(league: str) -> ImpactConfig:
+
+def get_constants(league: str, xg_model: str = "v1") -> ImpactConfig:
     """Return the ``ImpactConfig`` for ``league``.
 
     Args:
         league: ``"nhl"`` or ``"pwhl"``.
+        xg_model: the shot model the ``xg`` comes from: ``"v1"`` (``nhl_xg``) or ``"v2"`` (``nhl_shot_quality``, NHL
+            only). It moves the league and replacement rates, which are on the model's scale.
 
     Returns:
         The league's ``ImpactConfig``.
 
     Raises:
-        ValueError: if ``league`` is not a registered key of ``LEAGUE_CONSTANTS``.
+        ValueError: ``league`` is not a registered key of ``LEAGUE_CONSTANTS``, or it has no ``xg_model`` rates.
 
     Example:
         Quick start::
@@ -188,10 +213,13 @@ def get_constants(league: str) -> ImpactConfig:
             cfg = get_constants("pwhl")
             print(cfg.xg_booster_league)  # "nhl" -- the borrowed-booster caveat
     """
-    try:
+    if league not in LEAGUE_CONSTANTS:
+        raise ValueError(f"Unknown league {league!r}; expected one of {sorted(LEAGUE_CONSTANTS)}")
+    if xg_model == "v1":
         return LEAGUE_CONSTANTS[league]
-    except KeyError as exc:
-        raise ValueError(f"Unknown league {league!r}; expected one of {sorted(LEAGUE_CONSTANTS)}") from exc
+    if xg_model == "v2" and league == "nhl":
+        return _NHL_V2
+    raise ValueError(f"No {xg_model!r} shot model for {league!r}; expected 'v1', or 'v2' for the NHL")
 
 
 def booster_cache_dir(override: str | Path | None = None) -> Path:
