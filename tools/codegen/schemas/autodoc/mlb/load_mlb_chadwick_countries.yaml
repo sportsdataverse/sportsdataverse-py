@@ -1,0 +1,18 @@
+schema: load_mlb_chadwick_countries
+kind: dataframe
+columns:
+- name: key_iso_alpha2
+  type: character
+  description: ''
+- name: key_iso_alpha3
+  type: character
+  description: ''
+- name: key_ioc
+  type: character
+  description: ''
+- name: key_fifa
+  type: character
+  description: ''
+- name: name_full_en
+  type: character
+  description: ''

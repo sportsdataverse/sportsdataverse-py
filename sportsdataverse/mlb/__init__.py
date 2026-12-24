@@ -27,7 +27,14 @@ from sportsdataverse.mlb.mlb_game_rosters import *
 from sportsdataverse.mlb.mlb_loaders import *
 from sportsdataverse.mlb.mlb_loaders_extra import *
 from sportsdataverse.mlb.mlb_pbp import *
-from sportsdataverse.mlb.mlb_people_register import load_mlb_chadwick_register
+from sportsdataverse.mlb.mlb_people_register import (
+    load_mlb_chadwick_countries,
+    load_mlb_chadwick_links,
+    load_mlb_chadwick_names,
+    load_mlb_chadwick_register,
+)
+from sportsdataverse.mlb.mlb_retrosheet import *
+from sportsdataverse.mlb.mlb_retrosheet_files import *
 from sportsdataverse.mlb.mlb_command_plus import mlb_command_plus
 from sportsdataverse.mlb.mlb_pitch_classify import mlb_pitch_classify
 from sportsdataverse.mlb.mlb_pitch_era import mlb_pitch_era, siera_like, x_era

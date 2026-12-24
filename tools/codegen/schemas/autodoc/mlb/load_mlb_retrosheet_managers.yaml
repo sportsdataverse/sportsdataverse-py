@@ -1,0 +1,18 @@
+schema: load_mlb_retrosheet_managers
+kind: dataframe
+columns:
+- name: id
+  type: character
+  description: ''
+- name: lastname
+  type: character
+  description: ''
+- name: firstname
+  type: character
+  description: ''
+- name: first_g
+  type: date
+  description: ''
+- name: last_g
+  type: date
+  description: ''

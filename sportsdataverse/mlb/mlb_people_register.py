@@ -7,14 +7,20 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _cast_ids_int64, _fetch_csv
+from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64, _fetch_csv
 from sportsdataverse.errors import SchemaDriftWarning
 
 if TYPE_CHECKING:  # pragma: no cover
     import pandas as pd
 
-__all__ = ["load_mlb_chadwick_register"]
+__all__ = [
+    "load_mlb_chadwick_countries",
+    "load_mlb_chadwick_links",
+    "load_mlb_chadwick_names",
+    "load_mlb_chadwick_register",
+]
 
+CHADWICK_REGISTER_URL = "https://raw.githubusercontent.com/chadwickbureau/register/master/data/{name}.csv"
 CHADWICK_REGISTER_PEOPLE_URL = (
     "https://raw.githubusercontent.com/chadwickbureau/register/master/data/people-{shard}.csv"
 )
@@ -152,3 +158,157 @@ def load_mlb_chadwick_register(return_as_pandas: bool = False) -> pl.DataFrame |
             stacklevel=2,
         )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def _register_table(name: str, ints: tuple[str, ...] = ()) -> pl.DataFrame:
+    fn = f"load_mlb_chadwick_{name}"
+    out = _cast_ids_int64(_fetch_csv(CHADWICK_REGISTER_URL.format(name=name), infer_schema_length=0), list(ints))
+    refused = [c for c in ints if c in out.columns and out.schema[c] != pl.Int64]
+    if refused:
+        warnings.warn(
+            f"{fn}: columns {refused} hold values that are not integers; kept as text",
+            SchemaDriftWarning,
+            stacklevel=3,
+        )
+    return out
+
+
+def load_mlb_chadwick_countries(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Load the Chadwick register's country code table.
+
+    License: ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
+
+    Args:
+        return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
+
+    Returns:
+        pl.DataFrame: One row per country.
+
+        | col_name | type | description |
+        |:---|:---|:---|
+        | key_iso_alpha2 | Utf8 | Two-letter ISO 3166 country code. |
+        | key_iso_alpha3 | Utf8 | Three-letter ISO 3166 country code. |
+        | key_ioc | Utf8 | International Olympic Committee country code. |
+        | key_fifa | Utf8 | FIFA country code. |
+        | name_full_en | Utf8 | Country's name in English. |
+
+    Raises:
+        NoDataError: the file answered 404 (the register moved or renamed it).
+        AssetFetchError: the fetch failed (429, 5xx, a dropped connection) or returned something other than CSV.
+        ValueError: the file answered 400 / 422.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import load_mlb_chadwick_countries
+            countries = load_mlb_chadwick_countries()
+
+        One code to another::
+
+            countries.select("key_ioc", "key_fifa", "name_full_en")
+
+    See Also:
+        * `Chadwick register`_ -- the upstream register and its license
+
+    .. _Chadwick register: https://github.com/chadwickbureau/register
+    """
+    out = _register_table("countries")
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def load_mlb_chadwick_links(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Load the Chadwick register's ids at sites outside its main table.
+
+    License: ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
+
+    Args:
+        return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
+
+    Returns:
+        pl.DataFrame: One row per person and site. A person can have several rows for a site.
+
+        | col_name | type | description |
+        |:---|:---|:---|
+        | key_person | Utf8 | Register person key (key_person in load_mlb_chadwick_register). |
+        | source | Utf8 | Site the id is for: tsncards (The Sporting News contract cards) or findagrave. |
+        | value | Utf8 | The person's id on that site, as text. |
+
+    Raises:
+        NoDataError: the file answered 404 (the register moved or renamed it).
+        AssetFetchError: the fetch failed (429, 5xx, a dropped connection) or returned something other than CSV.
+        ValueError: the file answered 400 / 422.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import load_mlb_chadwick_links
+            links = load_mlb_chadwick_links()
+
+        Contract cards at The Sporting News::
+
+            import polars as pl
+            cards = links.filter(pl.col("source") == "tsncards")
+
+    See Also:
+        * `Chadwick register`_ -- the upstream register and its license
+
+    .. _Chadwick register: https://github.com/chadwickbureau/register
+    """
+    # Eight rows name the site tsncardS.
+    out = _register_table("links").with_columns(pl.col("source").str.to_lowercase())
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def load_mlb_chadwick_names(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Load the Chadwick register's table of other names people have gone by.
+
+    License: ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
+
+    Args:
+        return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
+
+    Returns:
+        pl.DataFrame: One row per person and other name: birth names, legal changes, aliases and spellings.
+
+        | col_name | type | description |
+        |:---|:---|:---|
+        | key_person | Utf8 | Register person key (key_person in load_mlb_chadwick_register). |
+        | name_last | Utf8 | Person's last name in the register. |
+        | name_first | Utf8 | Person's first name in the register. |
+        | name_given | Utf8 | Person's given name in the register. |
+        | birth_year | Int64 | Person's birth year. |
+        | birth_month | Int64 | Person's birth month. |
+        | birth_day | Int64 | Person's birth day. |
+        | altname_type | Utf8 | Kind of other name: alias, alt-spelling, birth, legal or anglicized. |
+        | altname_lang | Utf8 | Language code of the other name. |
+        | altname_last | Utf8 | Last name in the other form. |
+        | altname_first | Utf8 | First name in the other form. |
+        | altname_given | Utf8 | Given name in the other form. |
+        | altname_matrilineal | Utf8 | Mother's family name in the other form. |
+        | altname_nick | Utf8 | Nickname in the other form. |
+        | altname_date_start | Utf8 | Date the name came into use, as text. |
+        | altname_date_end | Utf8 | Date the name went out of use, as text. |
+
+    Raises:
+        NoDataError: the file answered 404 (the register moved or renamed it).
+        AssetFetchError: the fetch failed (429, 5xx, a dropped connection) or returned something other than CSV.
+        ValueError: the file answered 400 / 422.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import load_mlb_chadwick_names
+            names = load_mlb_chadwick_names()
+
+        Everyone who played under an alias::
+
+            import polars as pl
+            names.filter(pl.col("altname_type") == "alias")
+
+    See Also:
+        * `Chadwick register`_ -- the upstream register and its license
+
+    .. _Chadwick register: https://github.com/chadwickbureau/register
+    """
+    out = _register_table("names", ("birth_year", "birth_month", "birth_day"))
+    return _as_pandas(out) if return_as_pandas else out

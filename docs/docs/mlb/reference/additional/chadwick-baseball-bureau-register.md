@@ -6,6 +6,152 @@ description: "MLB — additional Python functions — Chadwick Baseball Bureau r
 ---
 # MLB — additional Python functions — Chadwick Baseball Bureau register
 
+### load_mlb_chadwick_countries {#load_mlb_chadwick_countries}
+
+`load_mlb_chadwick_countries(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load the Chadwick register's country code table.
+
+License: ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
+
+**Returns**
+
+One row per country.
+
+| col_name | type | description |
+|---|---|---|
+| `key_iso_alpha2` | String | Two-letter ISO 3166 country code. |
+| `key_iso_alpha3` | String | Three-letter ISO 3166 country code. |
+| `key_ioc` | String | International Olympic Committee country code. |
+| `key_fifa` | String | FIFA country code. |
+| `name_full_en` | String | Country's name in English. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The file answered 404 (the register moved or renamed it). |
+| `AssetFetchError` | The fetch failed (429, 5xx, a dropped connection) or returned something other than CSV. |
+| `ValueError` | The file answered 400 / 422. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import load_mlb_chadwick_countries
+countries = load_mlb_chadwick_countries()
+
+# One code to another
+
+countries.select("key_ioc", "key_fifa", "name_full_en")
+```
+
+### load_mlb_chadwick_links {#load_mlb_chadwick_links}
+
+`load_mlb_chadwick_links(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load the Chadwick register's ids at sites outside its main table.
+
+License: ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
+
+**Returns**
+
+One row per person and site. A person can have several rows for a site.
+
+| col_name | type | description |
+|---|---|---|
+| `key_person` | String | Register person key (key_person in load_mlb_chadwick_register). |
+| `source` | String | Site the id is for: tsncards (The Sporting News contract cards) or findagrave. |
+| `value` | String | The person's id on that site, as text. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The file answered 404 (the register moved or renamed it). |
+| `AssetFetchError` | The fetch failed (429, 5xx, a dropped connection) or returned something other than CSV. |
+| `ValueError` | The file answered 400 / 422. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import load_mlb_chadwick_links
+links = load_mlb_chadwick_links()
+
+# Contract cards at The Sporting News
+
+import polars as pl
+cards = links.filter(pl.col("source") == "tsncards")
+```
+
+### load_mlb_chadwick_names {#load_mlb_chadwick_names}
+
+`load_mlb_chadwick_names(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load the Chadwick register's table of other names people have gone by.
+
+License: ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
+
+**Returns**
+
+One row per person and other name: birth names, legal changes, aliases and spellings.
+
+| col_name | type | description |
+|---|---|---|
+| `key_person` | String | Register person key (key_person in load_mlb_chadwick_register). |
+| `name_last` | String | Person's last name in the register. |
+| `name_first` | String | Person's first name in the register. |
+| `name_given` | String | Person's given name in the register. |
+| `birth_year` | Int64 | Person's birth year. |
+| `birth_month` | Int64 | Person's birth month. |
+| `birth_day` | Int64 | Person's birth day. |
+| `altname_type` | String | Kind of other name: alias, alt-spelling, birth, legal or anglicized. |
+| `altname_lang` | String | Language code of the other name. |
+| `altname_last` | String | Last name in the other form. |
+| `altname_first` | String | First name in the other form. |
+| `altname_given` | String | Given name in the other form. |
+| `altname_matrilineal` | String | Mother's family name in the other form. |
+| `altname_nick` | String | Nickname in the other form. |
+| `altname_date_start` | String | Date the name came into use, as text. |
+| `altname_date_end` | String | Date the name went out of use, as text. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The file answered 404 (the register moved or renamed it). |
+| `AssetFetchError` | The fetch failed (429, 5xx, a dropped connection) or returned something other than CSV. |
+| `ValueError` | The file answered 400 / 422. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import load_mlb_chadwick_names
+names = load_mlb_chadwick_names()
+
+# Everyone who played under an alias
+
+import polars as pl
+names.filter(pl.col("altname_type") == "alias")
+```
+
 ### load_mlb_chadwick_register {#load_mlb_chadwick_register}
 
 `load_mlb_chadwick_register(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -25,7 +171,7 @@ ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived da
 
 **Returns**
 
-One row per person (about 528,000; `key_person` is unique). `key_mlbam` is Int64 and joins the Int64 MLBAM ids of `load_mlb_pbp` (`batter_id`, `pitcher_id`) and `load_mlb_statcast`; `key_npb` keeps its zero padding as Utf8. An Int64 column holding a value upstream that is not an integer comes back as Utf8 with a `SchemaDriftWarning`. | col_name | type | description | |:---|:---|:---| | key_person | Utf8 | Register primary person key (8 hex characters) | | key_uuid | Utf8 | Register UUID for the person | | key_mlbam | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id | | key_retro | Utf8 | Retrosheet person id | | key_bbref | Utf8 | Baseball-Reference major-league player id | | key_bbref_minors | Utf8 | Baseball-Reference minor-league / register id | | key_fangraphs | Int64 | FanGraphs player id | | key_npb | Utf8 | Nippon Professional Baseball player id (zero-padded, 8 digits) | | key_sr_nfl | Utf8 | Sports-Reference pro football id (multi-sport athletes) | | key_sr_nba | Utf8 | Sports-Reference pro basketball id (multi-sport athletes) | | key_sr_nhl | Utf8 | Sports-Reference hockey id (multi-sport athletes) | | key_wikidata | Utf8 | Wikidata entity id | | name_last | Utf8 | Last name | | name_first | Utf8 | First name (as commonly used) | | name_given | Utf8 | Given (full first and middle) name | | name_suffix | Utf8 | Name suffix (Jr., III, ...) | | name_matrilineal | Utf8 | Matrilineal surname | | name_nick | Utf8 | Nickname | | birth_year | Int64 | Birth year | | birth_month | Int64 | Birth month | | birth_day | Int64 | Birth day | | death_year | Int64 | Death year | | death_month | Int64 | Death month | | death_day | Int64 | Death day | | pro_played_first | Int64 | First season played professionally | | pro_played_last | Int64 | Last season played professionally | | mlb_played_first | Int64 | First season played in the major leagues | | mlb_played_last | Int64 | Last season played in the major leagues | | col_played_first | Int64 | First season played in college | | col_played_last | Int64 | Last season played in college | | pro_managed_first | Int64 | First season managed professionally | | pro_managed_last | Int64 | Last season managed professionally | | mlb_managed_first | Int64 | First season managed in the major leagues | | mlb_managed_last | Int64 | Last season managed in the major leagues | | col_managed_first | Int64 | First season managed in college | | col_managed_last | Int64 | Last season managed in college | | pro_umpired_first | Int64 | First season umpired professionally | | pro_umpired_last | Int64 | Last season umpired professionally | | mlb_umpired_first | Int64 | First season umpired in the major leagues | | mlb_umpired_last | Int64 | Last season umpired in the major leagues |
+One row per person (about 528,000; `key_person` is unique). `key_mlbam` is Int64 and joins the Int64 MLBAM ids of `load_mlb_pbp` (`batter_id`, `pitcher_id`) and `load_mlb_statcast`; `key_npb` keeps its zero padding as Utf8. An Int64 column holding a value upstream that is not an integer comes back as Utf8 with a `SchemaDriftWarning`.
 
 | col_name | type | description |
 |---|---|---|

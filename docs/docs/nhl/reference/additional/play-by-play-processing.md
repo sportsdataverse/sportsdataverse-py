@@ -32,7 +32,7 @@ not final. A game whose feed holds no plays (or, with
 
 **Returns**
 
-One row per play across the games, in the order the ids were given. Same columns as `nhl_web_pbp_to_microstat`. |col_name |type | |:------------------------|:-------| |game_id |String | |season |Int64 | |event_idx |Int64 | |period |Int64 | |time_in_period |String | |type_desc_key |String | |event_owner_team_id |String | |zone_code |String | |x_coord |Float64 | |y_coord |Float64 | |situation_code |String | |home_team_id |String | |home_team_defending_side |String | |winning_player_id |String | |losing_player_id |String | |scoring_player_id |String | |assist1_player_id |String | |assist2_player_id |String | |shooting_player_id |String | |committed_player_id |String | |drawn_player_id |String | |penalty_type_code |String | |shot_type |String |
+One row per play across the games, in the order the ids were given. Same columns as `nhl_web_pbp_to_microstat`.
 
 | col_name | type | description |
 |---|---|---|
@@ -129,7 +129,7 @@ filter by game type, so choose the games you pass.
 
 **Returns**
 
-One row per play, in the column order below. Zero payloads, or payloads with no plays, return a zero-row frame with this schema. |col_name |type | |:------------------------|:-------| |game_id |String | |season |Int64 | |event_idx |Int64 | |period |Int64 | |time_in_period |String | |type_desc_key |String | |event_owner_team_id |String | |zone_code |String | |x_coord |Float64 | |y_coord |Float64 | |situation_code |String | |home_team_id |String | |home_team_defending_side |String | |winning_player_id |String | |losing_player_id |String | |scoring_player_id |String | |assist1_player_id |String | |assist2_player_id |String | |shooting_player_id |String | |committed_player_id |String | |drawn_player_id |String | |penalty_type_code |String | |shot_type |String |
+One row per play, in the column order below. Zero payloads, or payloads with no plays, return a zero-row frame with this schema.
 
 | col_name | type | description |
 |---|---|---|

@@ -177,3 +177,27 @@ def test_no_filler_descriptions():
         if len(d) < 15 or d.lower() == col.lower() or _BANNED.match(d):
             bad.append(f"{schema}.{col}: {desc!r}")
     assert not bad, f"filler/low-quality descriptions: {bad[:10]}"
+
+
+def test_a_season_dict_reads_each_tables_own_descriptions(monkeypatch):
+    fake = {
+        "load_mlb_retrosheet_plays": {"gid": "the play's game"},
+        "load_mlb_retrosheet_schedules": {"date": "the scheduled day"},
+        "load_mlb_retrosheet_subset": {"plays.runs": "its own wording"},
+        "_global": {"gid": "shared"},
+    }
+    monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
+    assert gen._manual_col_desc("load_mlb_retrosheet_subset", "plays.gid", "mlb") == "the play's game"
+    assert gen._manual_col_desc("load_mlb_retrosheet_subset", "plays.runs", "mlb") == "its own wording"
+    assert gen._manual_col_desc("load_mlb_retrosheet_wpbl", "schedule.date", "mlb") == "the scheduled day"
+    # A column with no text stays blank, so the coverage gate still names it.
+    assert gen._manual_col_desc("load_mlb_retrosheet_subset", "plays.unknown", "mlb") == ""
+
+
+def test_the_docs_drop_only_a_returns_table_that_ends_the_text():
+    table = "| col_name | type | description |\n|:---|:---|:---|\n| gid | String | Game id. |"
+    assert gen._RETURNS_TABLE_RE.sub("", f"One row per game.\n\n{table}\n") == "One row per game."
+    squashed = " ".join(table.split())
+    assert gen._RETURNS_TABLE_RE.sub("", f"One row per game. {squashed}") == "One row per game."
+    after = f"{table}\n\nNull when unknown."
+    assert gen._RETURNS_TABLE_RE.sub("", after) == after

@@ -1,0 +1,45 @@
+schema: load_mlb_retrosheet_schedules
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: date
+  type: date
+  description: ''
+- name: number
+  type: integer
+  description: ''
+- name: day
+  type: character
+  description: ''
+- name: visitor
+  type: character
+  description: ''
+- name: visitor_league
+  type: character
+  description: ''
+- name: visitor_game
+  type: integer
+  description: ''
+- name: home
+  type: character
+  description: ''
+- name: home_league
+  type: character
+  description: ''
+- name: home_game
+  type: integer
+  description: ''
+- name: day_night
+  type: character
+  description: ''
+- name: location
+  type: character
+  description: ''
+- name: postponed
+  type: character
+  description: ''
+- name: makeup
+  type: character
+  description: ''
