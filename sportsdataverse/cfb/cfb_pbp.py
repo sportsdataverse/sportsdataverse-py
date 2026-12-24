@@ -411,6 +411,41 @@ _STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\
 #: A loss stated after the number -- ESPN's 2021+ vendor text, "rush middle for 3 yards loss", "caught
 #: at ARK23, for 1 yard loss", "for a 2 yard loss" -- which the "for N" readers take as a gain.
 _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
+# How Yahoo, Fox and CBS word a run: "rushed up the middle for 7 yard gain", "rushed to ARKS End Zone for 75 yards",
+# "scrambles to CC 14 for 3 yards". ESPN writes "run for" / "rush for". Group 1 is the distance (signed on Fox).
+_VENDOR_RUN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for (-?\d+) yards?\b"
+#: "JIMMERSON, A. rush up middle for 5 yards to the USM9, fumble forced by": stats.ncaa.org's runs before 2021 say where
+#: they went, and so do a few ESPN safeties ("rush over left guard for a loss of 1 yard").
+_RUN_WITH_HOLE_RE = (
+    r"\brush (?:(?:up|over|around|the|left|right|middle|end|guard|tackle|reverse|quarterback|keeper|scramble|draw|play"
+    r"|option|sneak) ){1,4}for\b"
+)
+_VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
+# A completion in their short form: "J.Daniels complete to M.Pittman." (CBS, Fox), "passed to Tre Harris for 3 yard gain".
+_VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to (?:[A-Z]|ncaaf\.p\.)|\bCatch made by\b"
+# Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
+_VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
+# Fox and CBS names, "N.Weishar", "E.St.Brown" or "C.Van Andel", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
+# runs 12 yards for a touchdown." (2017-20), "J.Milroe pass complete. Catch made by K.Law for 22 yards. TOUCHDOWN."
+_VENDOR_NAME = r"[A-Z][\w'\-]*(?:\.(?:(?:Van|Von|Vander|De|Del|Der|Den|La|Le|Di|Da|Dos|St|El) )*[A-Z][\w'\-]*)+(?: (?:Jr|Sr)\.?| I{2,3}\b| IV\b)?"
+_VENDOR_PASSER_RE = (
+    r"^("
+    + _VENDOR_NAME
+    + r") (?:steps back to pass\. (?:"
+    + _VENDOR_NAME
+    + r" )?)?(?i:(?:pass (?:(?:short|deep|left|right|middle) )*)?(?:in)?complete)\b"
+)
+# "J.McCarthy pass complete to RUT End Zone. Catch made by D.Edwards at RUT End Zone."
+_VENDOR_END_ZONE_CATCH_RE = r"\bcomplete to [A-Z]+ End Zone\. Catch made by (" + _VENDOR_NAME + r")"
+# "K.Eleby scrambles, runs ob at BYU 48 for 6 yards."
+_VENDOR_SCRAMBLER_RE = r"^(" + _VENDOR_NAME + r") scrambles,"
+_VENDOR_SHORT_RECEIVER_RE = r"^" + _VENDOR_NAME + r" complete to (" + _VENDOR_NAME + r")(?:\.|,|$| )"
+# Their extra points: "N.McCord extra point is GOOD." (Fox, CBS) and "(Jared Sackett made PAT)" (Yahoo).
+# The name stops at a sentence: "TOUCHDOWN. T.Pelino extra point is GOOD." is T.Pelino's kick.
+_VENDOR_XP_RE = (
+    r"(" + _VENDOR_NAME + r"|[A-Z][\w'\-]+(?: [A-Z][\w'\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
+)
+_VENDOR_PAT_RE = r"\(([^()]+?) (made|missed) PAT\)"
 # A completion's text up to a lateral that follows the catch (group 1); the lateral's own
 # yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
 # (2014+: "for 7 yds to the ND 40 lat. to Jordan Faison for a loss of 1 yard"); the word forms
@@ -4366,7 +4401,10 @@ def _punt_for_yards() -> pl.Expr:
     """
     text = pl.col("text")
     return (
-        pl.when(text.str.contains(r"(?i)punt for no gain"))
+        # Yahoo "punted for 53 yards. Isaiah Spencer returned punt for 4 yards", Fox and CBS "punts 49 yards to WIS 25"
+        pl.when(text.str.contains(r"(?i)\b(?:punted for|punts) -?\d+ yards?\b"))
+        .then(text.str.extract(r"(?i)\b(?:punted for|punts) (-?\d+) yards?\b", 1).cast(pl.Int32))
+        .when(text.str.contains(r"(?i)punt for no gain"))
         .then(pl.lit(0, pl.Int32))
         .when(text.str.contains(r"(?i)punt for a loss of \d+"))
         .then(-1 * text.str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
@@ -7190,7 +7228,8 @@ def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
                 )
                 # a verb inside the window, never the surname: "Cooper Rush rush for no gain"
                 .str.replace(r"(?i) (?:run|rush) \S.*$|(?i) \d+ Yd Run", "")
-                .str.replace(r" \((.+)\)", ""),
+                .str.replace(r" \((.+)\)", "")
+                .fill_null(pl.col("text").str.extract(_VENDOR_SCRAMBLER_RE)),
             )
             .otherwise(None),
             # --- QB Names -----
@@ -7264,6 +7303,25 @@ def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
                 | pl.col("receiver_player").str.contains(r"^#\d{1,3}$"),
             )
             .then(None)
+            .otherwise(pl.col("receiver_player")),
+        )
+        .with_columns(
+            pass_player=pl.when(pl.col("pass") == True)
+            .then(
+                # the readers above leave "" or "TEAM" where they find nobody
+                pl.when(pl.col("pass_player").str.strip_chars().is_in(["", "TEAM"]) == False)
+                .then(pl.col("pass_player"))
+                .otherwise(pl.coalesce(pl.col("text").str.extract(_VENDOR_PASSER_RE), "pass_player"))
+            )
+            .otherwise(pl.col("pass_player")),
+            receiver_player=pl.when(pl.col("pass") == True)
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_VENDOR_SHORT_RECEIVER_RE),
+                    pl.col("text").str.extract(_VENDOR_END_ZONE_CATCH_RE),
+                    "receiver_player",
+                )
+            )
             .otherwise(pl.col("receiver_player")),
         )
     )
@@ -7529,6 +7587,8 @@ def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
             .then(
                 pl.coalesce(
                     _espn_text.jersey_kicker(),
+                    # the 25 characters below cut into the clock of "(15:00) Sappington,Atticus kickoff 65 yards"
+                    pl.col("text").str.extract(r"^\(\d{1,2}:\d{2}\) ([^#()]{2,40}?) kickoff -?\d", 1),
                     _extract_player_name(pl.col("text"), r"(?i)(.{0,25}) kickoff|(.{0,25}) on-side").str.replace(
                         r"(?i) on-side| kickoff", ""
                     ),
@@ -8597,7 +8657,14 @@ class CFBPlayProcess(object):
                         # "rush middle , fumble by"); "run for" alone left 435 FBS scrimmage
                         # fumbles in 2025 neither rush nor pass. Case-sensitive on purpose:
                         # "(X Run for Two-Point Conversion)" is a try, not this play.
-                        .and_(pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")),
+                        .and_(
+                            pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
+                            # only up to the fumble: "FUMBLES (aborted). Fumble RECOVERED by WAS-W.Rogers at WST 22.
+                            # W.Rogers rushed for -5 yards" tells what came after it
+                            | pl.col("text")
+                            .str.replace(r"(?is)\bfumble.*$", "")
+                            .str.contains("|".join((_RUN_WITH_HOLE_RE, _VENDOR_RUN_RE, _VENDOR_RUN_NO_GAIN_RE)))
+                        ),
                     )
                     # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
                     # run's credited yards in parentheses ("A.Gray rush left for 59 yards gain (10) ... PENALTY"),
@@ -8696,6 +8763,12 @@ class CFBPlayProcess(object):
                             pl.col("text").str.contains(r"(?i)pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
+                    # Yahoo, Fox and CBS completions typed by the fumble that followed
+                    .or_(
+                        pl.col("type.text").str.contains("Fumble")
+                        & pl.col("text").str.contains(_VENDOR_COMPLETE_RE)
+                        & (pl.col("text").str.contains(r"(?i)\bkicks\b|\bpunt(?:s|ed)\b") == False)
+                    )
                     # Interception plays are pass attempts. The branches above
                     # only catch them in the 2005 and 2014+ text formats; 2004
                     # and 2006-2013 interception rows shipped with pass=False
@@ -8754,8 +8827,13 @@ class CFBPlayProcess(object):
                 _both=(pl.col("rush") == True) & (pl.col("pass") == True) & (pl.col("sack_vec") == False),
                 _pass_ruling=pl.when(_ruling_text() == pl.col("text"))
                 .then(
-                    pl.col("text").str.find(r"(?i)pass (?:complete|incomplete|intercepted)")
-                    < pl.col("text").str.find(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
+                    pl.col("text").str.find(
+                        r"(?i:pass (?:complete|incomplete|intercepted))|" + _VENDOR_COMPLETE_RE + r"|\bpassed to\b"
+                    )
+                    < pl.col("text").str.find(
+                        r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)|"
+                        + "|".join((_RUN_WITH_HOLE_RE, _VENDOR_RUN_RE, _VENDOR_RUN_NO_GAIN_RE))
+                    )
                 )
                 .otherwise(
                     _ruling_text().str.contains(r"(?i)pass (?:complete|incomplete|intercepted)")
@@ -9512,7 +9590,7 @@ class CFBPlayProcess(object):
                 yds_fg=pl.coalesce(
                     pl.col("text")
                     .str.extract(
-                        r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yard Field",
+                        r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yards? Field",
                         0,
                     )
                     .str.extract(r"(\d+)")
@@ -9858,7 +9936,13 @@ class CFBPlayProcess(object):
                 .and_(pl.col("cleaned_text").str.contains("(?i)rushed"))
                 .and_(pl.col("cleaned_text").str.contains("(?i)touchdown") == True),
             )
-            .then(_gain_text.str.extract(r"(?i)for a (\d+) yard").cast(pl.Int32))
+            .then(
+                pl.coalesce(
+                    _gain_text.str.extract(r"(?i)for a (\d+) yard"), _gain_text.str.extract(_VENDOR_RUN_RE)
+                ).cast(pl.Int32)
+            )
+            .when((pl.col("rush") == True).and_(_gain_text.str.contains(_VENDOR_RUN_RE)))
+            .then(_gain_text.str.extract(_VENDOR_RUN_RE).cast(pl.Int32))
             # Kneels: "Kneel down by TEAM at WVU48 (team loss of 2)", "... for loss of 2 yards",
             # or "D. Brown takes a knee" with no number. The text wins -- 2024 vendor kneels
             # often carry statYardage 0 beside "(team loss of 2)" -- then ESPN's statYardage.
@@ -9925,6 +10009,13 @@ class CFBPlayProcess(object):
             .then(-1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
             .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)complete to")))
             .then(_catch_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
+            .when((pl.col("pass") == True).and_(_catch_text.str.contains(_VENDOR_CATCH_RE)))
+            .then(
+                pl.coalesce(
+                    -1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32),
+                    _catch_text.str.extract(_VENDOR_CATCH_RE).cast(pl.Int32),
+                )
+            )
             .when(
                 (pl.col("pass") == True).and_(
                     pl.col("cleaned_text").str.contains(
@@ -10086,6 +10177,7 @@ class CFBPlayProcess(object):
                     -1 * pl.col("text").str.extract(r"(?i)loss of (\d+)", 1).cast(pl.Int32, strict=False),
                     -1
                     * pl.col("text").str.extract(r"(?i)sacked\b[^,]*?\bfor -?(\d+) y", 1).cast(pl.Int32, strict=False),
+                    pl.when(pl.col("text").str.contains(r"(?i)sacked\b[^,.]*?\bfor no gain")).then(pl.lit(0, pl.Int32)),
                 )
             )
             .otherwise(None),
@@ -10371,6 +10463,12 @@ class CFBPlayProcess(object):
         ncaa_name = pl.col("text").str.extract(xp_ncaa_re, 1)
         # lower-cased: 2007-13 writes "kick attempt GOOD" (2014+ always "good")
         ncaa_result = pl.col("text").str.extract(xp_ncaa_re, 2).str.to_lowercase()
+        vendor_name = pl.coalesce(
+            pl.col("text").str.extract(_VENDOR_XP_RE, 1), pl.col("text").str.extract(_VENDOR_PAT_RE, 1)
+        )
+        vendor_result = pl.coalesce(
+            pl.col("text").str.extract(_VENDOR_XP_RE, 2), pl.col("text").str.extract(_VENDOR_PAT_RE, 2)
+        ).str.to_lowercase()
 
         def _guard(e: pl.Expr) -> pl.Expr:
             # a captured "name" that is really a 2pt phrase is nulled
@@ -10381,16 +10479,22 @@ class CFBPlayProcess(object):
         old_name = pl.when(folded_kick_row).then(pl.col("text").str.extract(xp_old_re, 1))
         old_result = pl.when(folded_kick_row).then(pl.col("text").str.extract(xp_old_re, 2).str.to_lowercase())
 
-        made = (made_name.is_not_null() | (ncaa_result == pl.lit("good")) | (old_result == pl.lit("good"))).fill_null(
-            False
-        )
+        made = (
+            made_name.is_not_null()
+            | (ncaa_result == pl.lit("good"))
+            | (old_result == pl.lit("good"))
+            | vendor_result.is_in(["good", "made"])
+        ).fill_null(False)
         missed = (
             miss_kw_name.is_not_null()
             | _guard(miss_bare_name).is_not_null()
             | (ncaa_result == pl.lit("failed"))
             | old_result.is_in(["missed", "blocked", "no good"])
+            | vendor_result.is_in(["missed", "blocked", "no good"])
         ).fill_null(False)
-        kicker = pl.coalesce(made_name, miss_kw_name, _guard(miss_bare_name), ncaa_name, old_name).str.strip_chars()
+        kicker = pl.coalesce(
+            made_name, miss_kw_name, _guard(miss_bare_name), ncaa_name, old_name, vendor_name
+        ).str.strip_chars()
 
         # Through 2013 the try is its own row: "Extra point by Dave Rayner (MSU) is good."
         # (2004-06), "Felipe Macias extra point GOOD." (2007-13). The row is the attempt; its

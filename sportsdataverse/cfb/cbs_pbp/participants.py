@@ -36,7 +36,7 @@ from collections.abc import Iterable, Mapping, Sequence
 import polars as pl
 
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.football.cbs_common import _norm_text, _subplay_body
+from sportsdataverse.football.cbs_common import _as_ruled, _norm_text, _subplay_body
 
 #: Key on the id-map row holding ``{cbs player id: espn athlete id}``. Absent today.
 ATHLETE_MAP_KEY = "cbs_espn_athlete_ids"
@@ -175,7 +175,7 @@ def _play_rows(
             if scorer:
                 actors.append(("scorer", scorer[0], scorer[1]))
         named = {(role, name) for role, _, name in actors}
-        for role, name in _text_actors(_norm_text(play.get("description"))):
+        for role, name in _text_actors(_as_ruled(_norm_text(play.get("description")))):
             if (role, name) not in named and not (role == "receiver" and any(r == "receiver" for r, _ in named)):
                 actors.append((role, None, name))
                 named.add((role, name))

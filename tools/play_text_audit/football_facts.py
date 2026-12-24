@@ -40,8 +40,14 @@ ACTIONS = {
 OUTCOMES = {"fumble": "fumble", "touchdown": "touchdown", "safety": "safety", "kneel": "kneel"}
 
 _W = r"[A-Z][\w.'’\-]+"
-NAME = rf"({_W}(?: {_W}){{1,3}}|[A-Z][A-Za-z]?\.{_W}(?:,? (?:Jr\.|Sr\.|II|III|IV))?)"  # "Reid Forrest", "R.Forrest"
-LEAD = r"^(?:\([^)]*\) ?|\d{1,2}:\d{2} |\[[A-Z]+\] |(?:No Huddle-Shotgun|No Huddle|Shotgun|Pistol) |#\d{1,2} )*"
+_SUFFIX = r"(?:Jr\.?|Sr\.?|II|III|IV|V)"
+_CAPS = r"[A-Z][A-Z.'’\-]+"
+# stats.ncaa.org writes the surname first: "Rose III, Larry", "Corral,Matt", "Vander Zee,Reece", "ST. BROWN, AMON"
+_SURNAME_FIRST = (
+    rf"(?:{_W}(?:,? {_SUFFIX})?, ?|{_CAPS} {_CAPS}, |(?:[A-Za-z]\w* )?{_W}(?: {_W})?,)(?:{_W}(?: {_SUFFIX})?|[A-Z]\b)"
+)
+NAME = rf"({_SURNAME_FIRST}|{_W}(?: {_W}){{1,3}}|[A-Z][A-Za-z]?\.{_W}(?:,? (?:Jr\.|Sr\.|II|III|IV))?)"  # "Reid Forrest", "R.Forrest"
+LEAD = r"^(?:\([^)]*\) ?|\d{1,2}:\d{2} |\[[A-Z]+\] |(?:No Huddle-Shotgun|No Huddle|Shotgun|Pistol) |#\d{1,2} |(?:SHOT|NHSG|NH|SG|NOA|WILD), )*"
 TEAM_TAG = r"(?: \([^)]*\))?"
 # role -> (who the text names, parser column, expectation)
 NAMES = {
@@ -55,13 +61,20 @@ NAMES = {
     "punter": (LEAD + NAME + TEAM_TAG + r" punt\b", "punter_player_name", "exp_punt"),
     "kicker": (LEAD + NAME + TEAM_TAG + r" kickoff\b", "kickoff_player_name", "exp_kickoff"),
 }
-NOT_A_PERSON = r"(?i)^(?:team|no huddle|shotgun|pistol)\b"
+NOT_A_PERSON = (
+    r"(?i)^(?:team|no huddle|shotgun|pistol|(?:shot|nhsg|nh|sg|noa|wild),)"  # "NHSG, Rosen": the formation, a lone surname
+    # "pass complete to Baker, PENALTY ..." is no surname-first name
+    r"|, ?(?:qb|penalty|touchdown|clock|timeout|time|fumbled?|tackled|out|end|first|no|kick|td|safety)\b"
+)
 
 
 def _words(name: pl.Expr) -> pl.Expr:
     # "Colón" and "Colon" are one name: split the accent off the letter, then drop it
     words = (
-        name.str.normalize("NFKD")
+        pl.when(name.str.contains(rf", ?{_SUFFIX}$"))
+        .then(name)
+        .otherwise(name.str.replace(r"^([^,]+(?:, (?:Jr|Sr)\.?)?), ?([^,]+)$", "$2 $1"))
+        .str.normalize("NFKD")
         .str.replace_all(r"\p{M}", "")
         .str.to_lowercase()
         .str.replace_all(r"[^\w. \-]", "")

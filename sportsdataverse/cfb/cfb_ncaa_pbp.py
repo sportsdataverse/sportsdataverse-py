@@ -36,21 +36,26 @@ __all__ = ["DRIVE_TITLES_SCHEMA", "PBP_SCHEMA", "parse_cfb_ncaa_drive_titles", "
 
 # A player name, in any of the page generations' forms (case-SENSITIVE inside the
 # case-insensitive play regexes: names are capitalized, the narrative is not):
-#   * official "Last[ Suffix],First" -- "Wilborn Jr.,James", "Smith, Danny", "McKENZIE, D"
+#   * official "Last[ Suffix],First" -- "Wilborn Jr.,James", "Smith, Danny", "McKENZIE, D"; the last name can be
+#     several words, the first of them lowercase -- "Van Dyke,Tyler", "SAINT JUSTE, D.", "de Laura,Jayden"
 #   * 2019-era "First Last" -- "Joe Burrow", "C. Ed.-Helaire", "K. Duncan Jr.", or a lone
 #     surname ("ALEXANDER-STEVE"); anchored by the play verb that follows it
 #   * 2025 jersey style -- "#95 K.Kimble"
 # A suffix can be space- or comma-separated from the surname: the pages print
 # "Brown V,Samuel", "Didio, Jr.,Mark" and (with no first name at all) "GILLIAM, Jr.".
-_SUFFIX = r"(?:,?\s(?:Jr|Sr|II|III|IV|V)\.?)?"
+_SUFFIX = r"(?:,?\s(?:Jr|JR|Sr|SR|II|III|IV|V)\.?)?"
 _TOKEN = r"[A-Z][A-Za-z.'\u2019\-]*"
+_LAST = rf"(?:\b(?:de|la|del|da|di|du|le|van|von|der|den|st\.?)\s){{0,2}}(?:{_TOKEN}\s){{0,2}}[A-Z][A-Za-z.'\u2019\-]+"
+# The word after "Kalija Lipscomb," in "incomplete to Kalija Lipscomb, QB hurry by" starts the next clause, no first name;
+# "Reese,QB" is a player.
+_FIRST = rf"(?!(?:QB hurr(?:y|ied)|PENALTY|TEAM|TOUCHDOWN|TIMEOUT|SAFETY|END)\b){_TOKEN}"
 # The bare-token form ends on a non-word char: without that guard it reads the side code
 # out of a yard-line token ("thrown to NCSU50" -> receiver "NCSU").
 _NAME = (
-    rf"(?-i:[A-Z][A-Za-z.'\u2019\-]+{_SUFFIX},\s?{_TOKEN}|#\d{{1,2}}\s{_TOKEN}"
+    rf"(?-i:{_LAST}{_SUFFIX},\s?{_FIRST}|#\d{{1,2}}\s{_TOKEN}"
     rf"|{_TOKEN}(?:\s{_TOKEN}){{0,2}}{_SUFFIX}(?!\w))"
 )
-_LAST_FIRST_RE = re.compile(rf"^[A-Z][A-Za-z.'\u2019\-]+{_SUFFIX},\s?{_TOKEN}$")
+_LAST_FIRST_RE = re.compile(rf"^{_LAST}{_SUFFIX},\s?{_FIRST}$")
 
 
 def _clean_name(name: "str | None") -> "str | None":
@@ -217,7 +222,9 @@ _CLOCK_RE = re.compile(r"^(?:\((\d{1,2}:\d{2})\)|Clock (\d{1,2}:\d{2}),)\s*")
 _REVIEW_RE = re.compile(r"\s*(?:The previous play is under|\(Original Play:)")
 _RECOVERED_BY_RE = re.compile(r"recovered by (\S+) ")
 # 2025 words, or the 2019-era codes "SH,"/"SHOT,"/"SG,"/"SGUN,"/"NHSG,"/"NH,"/"PSTL,"
-_FORMATION_RE = re.compile(r"^(No Huddle(?:-Shotgun)?|Shotgun|Wildcat|Pistol|(?:SHOT|SGUN|NHSG|PSTL|SG|SH|NH),)\s+")
+_FORMATION_RE = re.compile(
+    r"^(Shotgun, No Huddle|No Huddle, Shotgun|No Huddle(?:-Shotgun)?|Shotgun|Wildcat|Pistol|(?:SHOT|SGUN|NHSG|PSTL|SG|SH|NH),),?\s+"
+)
 # The play's yardage is its FIRST "for ..." clause: "for 7 yards gain" / "for 5 yards
 # loss" (2025), "for loss of 4 yards" / "for 13 yards" (2019-era), "for no gain".
 # Leftmost wins, so a later fumble-advance clause ("..., recovered by VU Smith at
@@ -256,6 +263,9 @@ _PUNT_RE = re.compile(
     re.I,
 )
 _SACK_RE = re.compile(rf"(?P<passer>{_NAME}) sacked", re.I)
+# "Kneel down by Rogers,Will at MSU01" / "de Laura,Jayden". A name with no comma is the team ("Kneel down by
+# Western Ky. at WKU25"), whose kneel the box gives to no player.
+_KNEEL_RE = re.compile(r"kneel down by (?P<rusher>(?:(?! at )[^,])+,(?:(?! at ).)+) at ", re.I)
 _FG_RE = re.compile(rf"(?P<kicker>{_NAME}) field goal", re.I)
 _XP_RE = re.compile(rf"(?P<kicker>{_NAME}) kick attempt", re.I)
 #: play kinds by text marker, in tie-break order: the FIRST marker in the text types the
@@ -272,7 +282,7 @@ _KIND_MARKERS = (
     ("sack", ("sacked",)),
     ("pass", ("pass complete", "pass incomplete", "pass intercepted")),
     ("kneel", ("kneel",)),
-    ("rush", (r"(?<=\s)rush(?:es)?\s",)),
+    ("rush", (r"(?:^|(?<=\s))rush(?:es)?\s",)),
 )
 
 
@@ -369,6 +379,20 @@ _DECOMP_KEYS = (
 
 def _spaces(text: str) -> str:
     return " ".join(text.split())
+
+
+#: "rush middle for 16 yards gain (3) to the BCE41 ... PENALTY": the carry the box credits, up to the foul's spot.
+_CREDITED_RUN_RE = re.compile(r"\bfor \d+ yards? (?:gain|loss) \((-?\d+)\)", re.IGNORECASE)
+
+
+def _credited_run(text: str, gain: "int | None") -> "int | None":
+    """A run's yards after an enforced foul, as stats.ncaa.org's own box counts them.
+
+    Quarter by quarter, 2021-26, the box takes the number in parentheses 1,151 times to 21 when it is no longer than
+    the run, and the whole run 50 times to 3 when it is longer; a number under -20 is penalty yardage, not a carry.
+    """
+    m = _CREDITED_RUN_RE.search(text)
+    return int(m.group(1)) if m and gain is not None and -20 <= int(m.group(1)) <= gain else gain
 
 
 def _yards_gained(text: str) -> "int | None":
@@ -581,9 +605,12 @@ def _decompose_play_text(text: str) -> "dict":
     elif kind == "kneel":
         out["play_type"] = "kneel"
         out["yards_gained"] = _yards_gained(text)
+        m = _KNEEL_RE.search(text)
+        if m:
+            out["rusher"] = m.group("rusher")
     elif kind == "rush":
         out["play_type"] = "rush"
-        out["yards_gained"] = _yards_gained(text)
+        out["yards_gained"] = _credited_run(text, _yards_gained(text))
         m = _RUSH_RE.search(text)
         if m:
             out["rusher"] = m.group("rusher")

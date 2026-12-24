@@ -21,6 +21,8 @@ import sys
 import polars as pl
 
 REVIEW_NOTE = r"(?is)\s*(?:The previous play is under|\(\s*(?:original|overturned) play\s*:).*$"
+# CBS and Fox restate a reversed play: "... complete. ... and the play was overturned. E.Williams ... Pass incomplete"
+REVERSED = r"(?is)^.*\bthe replay official reviewed\b.*?\bthe play was overturned\.\s*(\S.{15,})$"
 
 KEEP = {
     "season": "season",
@@ -184,10 +186,17 @@ def ruling_only(text: pl.Expr) -> pl.Expr:
     """The play as it stands: a replay's review note and the call it reversed say nothing about it."""
     # Villanova's TD Ayo-Durojaiye (2021-23) is a person, not a touchdown
     text = text.str.replace_all(r"\bTD Ayo", "T.D. Ayo")
-    return text.str.replace(REVIEW_NOTE, " The play was reviewed.")
+    return text.str.replace(REVERSED, "$1").str.replace(REVIEW_NOTE, " The play was reviewed.")
 
 
 def _selftest() -> None:
+    redone = (
+        "E.Williams pass complete. Catch made by D.Quarterman for 12 yards. The Replay Official reviewed the pass "
+        "completion and the play was overturned. E.Williams steps back to pass. Pass incomplete intended for D.Quarterman."
+    )
+    stands = "Pass incomplete. The Replay Official reviewed the pass completion and the play was overturned."
+    got = pl.DataFrame({"t": [redone, stands]}).select(ruling_only(pl.col("t")))["t"].to_list()
+    assert got == ["E.Williams steps back to pass. Pass incomplete intended for D.Quarterman.", stands], got
     said = (
         'J.Doe pass incomplete. The previous play is under automatic review - "x". (Original Play: J.Doe pass complete)'
     )

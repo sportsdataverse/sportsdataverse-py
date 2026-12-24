@@ -108,6 +108,16 @@ def _norm_text(description: Optional[str], abbr_fixes: Optional[Mapping[str, str
     return text.strip()
 
 
+#: "... rushed for 4 yards. ... The Replay Official reviewed ... and the play was overturned. F.Bothwell rushed for 2
+#: yards.": the call that was thrown out, up to the play written again as ruled.
+_REVERSED_CALL_RE = re.compile(r"(?is)^.*\bthe replay official reviewed\b.*?\bthe play was overturned\.\s*(?=\S.{15})")
+
+
+def _as_ruled(text: str) -> str:
+    """The play as it stands after a review: its restatement, when CBS writes one."""
+    return _REVERSED_CALL_RE.sub("", text)
+
+
 def _subplay_body(subplay: Mapping[str, Any]) -> Mapping[str, Any]:
     """The one nested object on a CBS subplay (``{"type": "Rush", "order": "1", "rush": {...}}``)."""
     return next((v for v in subplay.values() if isinstance(v, dict)), {})

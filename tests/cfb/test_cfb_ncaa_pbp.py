@@ -718,3 +718,74 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
     )
     assert out["penalty_player"] == "Johnson,Jamier"
     assert all(out[k] is None for k in ("hurrier_1", "broken_up_by", "forced_by", "holder", "tackler_1"))
+
+
+@pytest.mark.parametrize(
+    ("text", "actors"),
+    [
+        # 2013-18
+        ("SAINT JUSTE, D. rush for 2 yards to the UH27 (Looney, James:Mekari, Tony).", {"rusher": "SAINT JUSTE, D."}),
+        ("KILLINS, JR., Adrian rush for 3 yards to the UCF34 (THOMAS, Micah).", {"rusher": "KILLINS, JR., Adrian"}),
+        (
+            "BROWN JR., J. rush for 1 yard to the UT37 (Solomon,A.).",
+            {"rusher": "BROWN JR., J.", "tackler_1": "Solomon,A."},
+        ),
+        ("Newman, J rush up middle for 3 yards to the USU3 (LEFEGED JR, T.).", {"tackler_1": "LEFEGED JR, T."}),
+        ("Shotgun, No Huddle, Jamabo rush for 7 yards to the UCLA32 (Drew, Damariay).", {"rusher": "Jamabo"}),
+        # 2021-26
+        (
+            "Van Dyke,Tyler pass complete to Harley,Mike for 5 yards to the UM33 (Woods,J'Marick).",
+            {"passer": "Van Dyke,Tyler", "receiver": "Harley,Mike"},
+        ),
+        (
+            "(15:00) de Laura,Jayden pass complete to Stribling,De'Zhaun for 7 yards to the WSU32 (Camarena,Evan).",
+            {"passer": "de Laura,Jayden", "receiver": "Stribling,De'Zhaun"},
+        ),
+        (
+            "(10:48) Shotgun McNamara,Cade pass incomplete short left to Vander Zee,Reece thrown to IOWA37",
+            {"receiver": "Vander Zee,Reece", "formation": "Shotgun"},
+        ),
+        ("Kneel down by Rogers,Will at MSU01 for loss of 2 yards.", {"rusher": "Rogers,Will", "play_type": "kneel"}),
+        ("(01:57) Kneel down by Castellanos,Tommy at ALA31 for loss of 2 yards.", {"rusher": "Castellanos,Tommy"}),
+        # the team takes the knee: the box gives it to no player
+        ("Kneel down by Western Ky. at WKU25 for loss of 3 yards.", {"rusher": None, "yards_gained": -3}),
+        # the word after a "First Last," starts the next clause
+        (
+            "Kyle Shurmur pass incomplete to Kalija Lipscomb, QB hurry by Harris, Charles.",
+            {"play_type": "pass", "receiver": "Kalija Lipscomb"},
+        ),
+        (
+            "Adrian Martinez pass incomplete to JD Spielman, PENALTY NIU personal foul (FOSTER, Traysho) 15 yards to "
+            "the NIU19, 1ST DOWN NEB, NO PLAY.",
+            {"receiver": "JD Spielman"},
+        ),
+        # and a player whose first name is QB keeps it
+        (
+            "Shotgun Baxter,CJ rush right for 2 yards gain to the UK38 (Reese,QB; Woodson,Caleb).",
+            {"rusher": "Baxter,CJ", "tackler_1": "Reese,QB", "tackler_2": "Woodson,Caleb"},
+        ),
+        # an enforced foul: the box credits the run to the foul's spot, the number in parentheses, unless it is longer
+        (
+            "No Huddle-Shotgun Taylor,Will rush left for 19 yards gain (12) to the SCS00, End Of Play P"
+            "ENALTY CLE Illegal Block in Back (Ngata,Joseph) 10 yards from SCS07 to SCS17.",
+            {"play_type": "rush", "rusher": "Taylor,Will", "yards_gained": 12},
+        ),
+        (
+            "No Huddle-Shotgun Sherrod,Malik rush left for 2 yards gain (3) to the USU30 (Tafisi,MJ; Ha"
+            "rris,Simeon) PENALTY USU Holding (Migao,Enoka) 10 yards from USU29 to USU19, 1ST DOWN.",
+            {"play_type": "rush", "yards_gained": 2},
+        ),
+        # a run that names no runner (2025) is still a run
+        (
+            "No Huddle-Shotgun rush right for 0 yards to the SCSU07 (Barker,Joshua).",
+            {"play_type": "rush", "rusher": None, "yards_gained": 0, "formation": "No Huddle-Shotgun"},
+        ),
+        (
+            "rush for 4 yards loss to the UCA17 fumbled by at recovered by MSU Shelley,Jason at UCA17, End Of Play.",
+            {"play_type": "rush", "rusher": None, "yards_gained": -4},
+        ),
+    ],
+)
+def test_names_of_several_words_and_kneels_name_the_player(text, actors):
+    row = _decompose_play_text(text)
+    assert {k: row[k] for k in actors} == actors
