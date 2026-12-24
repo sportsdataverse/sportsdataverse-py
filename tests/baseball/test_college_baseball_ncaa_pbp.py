@@ -927,6 +927,33 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
             "Kunert, L. reached on a fielders choice, RBI (0-1 K)3a Smith, T. out at second 2b to ss3a Fry, D..",
             ["Fry, D."],
         ),
+        (
+            "Metzinger singled to right field, advanced to second on the throw, RBI3a Knapczyk advanced to third3a Bianco, unearned.",
+            ["Bianco"],
+        ),  # 2025
+        # the same name run on to the clause before it (2012, 2013, 2017)
+        ("DALL doubled to left center, RBI (0-0) CHRISTMAN.", ["CHRISTMAN"]),
+        ("Munger, R. singled through the left side, advanced to second, RBI (0-1) McCabe, G..", ["McCabe, G."]),
+        ("V.Haddox singled to right field, 2 RBI: Y.Hughes scored: Adams.", ["Y.Hughes", "Adams"]),
+        ("LEIMKUEHLER doubled to right center, 2 RBI (3-2 FSBBBF): KING: GARELLA scored.", ["KING", "GARELLA"]),
+        ("DIROMA homered to right field, 2 RBI, unearned (1-0 B) NELSON, unearned.", ["NELSON", "DIROMA"]),
+        ("Taylor,C homered to right field, 3 RBI Gruber,C Schultz,A.", ["Gruber,C", "Schultz,A.", "Taylor,C"]),  # 2016
+        (
+            "MAHONEY singled up the middle, 2 RBI (1-1 FB): SNIATYNSKI, unearned: REESER.",
+            ["SNIATYNSKI", "REESER"],
+        ),  # 2017
+        # a name with a lower-case end (2017, 2018, 2024)
+        (
+            "Easton G singled to left field, out at second lf to 2b, 2 RBI (2-0 BB): Joseph C scored: Luis o scored.",
+            ["Joseph C", "Luis o"],
+        ),
+        ("Zac Duval doubled down the lf line, RBI Mac Daniel singleton scored.", ["Mac Daniel singleton"]),
+        ("M. Goudeau singled to left field, RBI3a J. Lazo advanced to third3a N. Burns ll scored.", ["N. Burns ll"]),
+        # a scorer's comment about a run is not one more run (2022, 2026)
+        ("Wild Pitch that scored Fabian came on first pitch of at bat to Langford.", []),
+        ("Hartmann's run scored eighth was all one sequence.", []),
+        # made up: two names without a verb and one RBI; the page does not say which one scored
+        ("Bo singled, RBI (0-0)3a C. Dy3a E. Fox.", []),
         ("Dickson singled to right field (1-1)3a Hill advanced to second3a Hammit.", []),  # no RBI, no run
         # the runner, not the pitcher, leads a failed pickoff (2015, 2017)
         ("Davis,J. advanced to third Pierson failed pickoff attempt, scored on an error by p.", ["Pierson"]),
@@ -955,6 +982,10 @@ def test_scorers_are_single_names(description: str, scorers: list) -> None:
         (
             "Garrison, T. struck out swinging (3-2 BBKBFS): Bender, D. interference, out at second 2b unassisted.",
             {"play_type": "strikeout", "outs_on_play": 2, "fielded_position": None},
+        ),
+        (  # with no separator, the out was lost
+            "CORFMAN struck out swinging (0-2) GROGG interference, out at second ss unassisted.",
+            {"play_type": "strikeout", "outs_on_play": 2},
         ),
         (
             "Martorelli,V singled Welsh, J. advanced to second Nethaway, J. interference, out at second 2b unassisted.",

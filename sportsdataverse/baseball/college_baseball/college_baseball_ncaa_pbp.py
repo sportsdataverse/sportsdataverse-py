@@ -99,6 +99,9 @@ _PARTICLE = r"(?:van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.
 # A particle after an initial has one reading only ("D." then "de"): with two, a long row backtracks exponentially.
 _NAME_PART = rf"(?:[A-Z][a-z]?\.\s+(?!{_NOT_NAME}|{_PARTICLE}\b)[a-z]{{2,}}|{_WORD}|{_PARTICLE})"
 _RUNNER = rf"{_NAME_PART}(?:[ ,]+{_NAME_PART})*"
+# A last lower-case word of a name, right before "scored": "Luis o scored" (2017), "N. Burns ll scored" (2024).
+# A scorer's comment is not one: "Two runs scored on the play.", "Wild Pitch that scored Fabian ..." (2022, 2026).
+_LOWER_END = rf"(?:\s+(?!{_NOT_NAME}|(?:unearned|interference|runs?|that)\b)[a-z]+)?"
 # Also ". Bowden" (no first name), "31" (a uniform number for a name, 2017), "curry,c" and "Claxton ward" (one lower-case word, only right before the verb).
 _BY_VERB_RE = re.compile(
     rf"^((?:\.\s*)?(?:[a-z]+,[a-z]+|\d{{1,2}}|(?:\d{{1,2}}\s+)?{_RUNNER}(?:\s+(?!{_NOT_NAME})[a-z]+)?))\s*,?\s+((?:(?:infield )?singled|doubled|tripled|homered|walked|intentionally walked|struck out"
@@ -106,7 +109,9 @@ _BY_VERB_RE = re.compile(
     r"|stole\b).*)$",
     re.DOTALL,
 )
-_SCORED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}|\d{{1,2}}),?\s+scored")  # "Dixon, B, scored" (2013)
+_SCORED_RE = re.compile(
+    rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}{_LOWER_END}|\d{{1,2}}),?\s+scored"
+)  # "Dixon, B, scored" (2013)
 # A runner (or the batter) who moves up and then scores in one clause: "... advanced to third, scored on an error".
 _THEN_SCORED_RE = re.compile(r",\s*(?:scored\b|advanced to home\b(?!.*\bout at))")
 # 2026 pages name the base left too: "advanced from first base to third base".
@@ -215,7 +220,7 @@ _SUB_TEXT_RE = re.compile(
 # clauses on with no separator ("... RBI (0-2) TAYLOR, B. advanced to second HALLUM, C. scored.", 2012) or
 # after a colon (2016-2021), so the 3a/; split alone left them inside the batter's clause.
 _RUNNER_START_RE = re.compile(
-    rf"(?<![A-Za-z0-9'.\-])(?:{_RUNNER},?\s+"  # a digit: "E9DF, McColl,Patrick advanced" (2016)
+    rf"(?<![A-Za-z0-9'.\-])(?:{_RUNNER}{_LOWER_END}\s+scored|{_RUNNER},?\s+"  # a digit: "E9DF, McColl,Patrick advanced" (2016)
     r"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\b|stole|picked off|caught stealing|failed pickoff)"
     rf"|(?P<dbl>{_NAME}),?\s+(?P=dbl)(?=(?:,\s*unearned)?\s*(?:[.;]|3a|$)))"  # the name must END its clause
 )
@@ -231,18 +236,22 @@ _DOUBLED_RE = re.compile(rf"^(?P<n>{_NAME}),?\s+(?P=n)(?:,\s*unearned)?\.?$")
 # are full names in one style ("CURTIS,Steph CRUZ,J scored", "J. Selden Mi. Nickles scored", "M Stoots W Jackson scored").
 # "May, Jr., D." and "BLANC,JR.,Er" have one word between commas: one name.
 _LAST_FIRST = rf"{_WORD}(?:\s+{_WORD})*,\s*{_WORD}"
-_INITIAL = r"(?!(?:St|Jr|Sr)\.)[A-Z](?:[a-z]?\.\s*|\s+)"
+_INITIAL = r"[A-Z](?:[a-z]?\.\s*|\s+)"
 _STUCK_NAME_RE = re.compile(
     rf"^(?:(?P<n>{_LAST_FIRST}|{_WORD}(?:\s+{_WORD})+),?\s+(?P=n)|{_LAST_FIRST}(?=\s+{_LAST_FIRST})"
-    rf"|{_INITIAL}[A-Z][\w'\u2019\-]+(?:\s+(?:[A-Z][\w'\u2019\-]+|[JS]r\.))*?(?=\s+{_INITIAL}[A-Z][\w'\u2019\-]))\s+(?=[A-Z])"
+    rf"|{_INITIAL}[A-Z][\w'\u2019\-]+(?:\s+[A-Z][\w'\u2019\-]+)*?(?=\s+{_INITIAL}[A-Z][\w'\u2019\-]))\s+(?=[A-Z])"
 )
-# A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018). The period after an initial ("Mallison, R.") is the
-# name's own; after a full word, or doubled ("Fry, D.."), it ends the sentence.
-_NAME_ONLY_RE = re.compile(rf"^{_RUNNER}$")
+# A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018), "3a Bianco, unearned" (2025). The period after an
+# initial ("Mallison, R.") is the name's own; after a full word, or doubled ("Fry, D.."), it ends the sentence.
+_NAME_ONLY_RE = re.compile(rf"^({_RUNNER})(?:,\s*unearned)?\.*$")
+# The same name run on to the clause before it: "RBI (0-0) CHRISTMAN.", "2 RBI: KING: GARELLA scored" (2017).
+_TAIL_NAME_RE = re.compile(
+    rf"(?:(?<!\S)(?!(?:by|for|to)\s)[a-z0-9][a-z0-9,]*|\)|:|\bRBI,?)\s+(?P<n>{_RUNNER}(?:,\s*unearned)?\.*)$"
+)
 _SENTENCE_END_RE = re.compile(r"(?<=\.)\.$|(?<=[^\W\d_]{3})\.$")
 # "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
 _NAME_WORD_RE = re.compile(
-    r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on)|stole|failed pickoff)\b)"
+    r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on))\b)"
 )
 
 
@@ -257,13 +266,28 @@ def _clauses(desc: str) -> "list[str]":
         cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if re.search("[A-Za-z]", piece[: m.start()])]
         out += [piece[a:b].strip(" :") for a, b in zip([0, *cuts], [*cuts, len(piece)], strict=True)]
     out = [c for c in out if c]
+    if "RBI" in desc:  # a run the page leaves without a verb
+        out = [part for c in out for part in _split_tail_name(c)]
     return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]
 
 
-def _split_stuck_names(clause: str) -> "list[str]":
-    """Give each runner before one "scored" a clause: "A. Bo C. Dy scored" is ["A. Bo", "C. Dy scored"]."""
+def _split_tail_name(clause: str) -> "list[str]":
+    """Give each name that ends a clause its own: "A singled, RBI (0-0) BO." is ["A singled, RBI (0-0)", "BO."]."""
     names = []
-    while (scored := _SCORED_RE.match(clause)) and (stuck := _STUCK_NAME_RE.match(scored.group(1))):
+    while not _NAME_ONLY_RE.match(clause) and (tail := _TAIL_NAME_RE.search(clause)):
+        names.insert(0, tail.group("n"))
+        clause = clause[: tail.start("n")].strip(" :")
+    return [clause, *names]
+
+
+def _split_stuck_names(clause: str) -> "list[str]":
+    """Give each runner in a row of names a clause: "A. Bo C. Dy scored" is ["A. Bo", "C. Dy scored"]."""
+    names = []
+    while (
+        not _DOUBLED_RE.match(clause)
+        and (run := _SCORED_RE.match(clause) or _NAME_ONLY_RE.match(clause))
+        and (stuck := _STUCK_NAME_RE.match(run.group(1)))
+    ):
         names.append(clause[: stuck.end()].strip(" ,"))
         clause = clause[stuck.end() :]
     return [*names, clause]
@@ -488,8 +512,8 @@ def _decompose(desc: str, present: bool = False) -> "dict":
             out["runs_scored"] += 1
             out["scoring_runners"].append(sc.group(1))
             continue
-        if _NAME_ONLY_RE.match(c):
-            no_verb.append((len(out["scoring_runners"]), _SENTENCE_END_RE.sub("", c)))
+        if nameless := _NAME_ONLY_RE.match(c):
+            no_verb.append((len(out["scoring_runners"]), _SENTENCE_END_RE.sub("", nameless.group(1))))
             continue
         ac = _ADVANCED_RE.match(c)
         if ac:

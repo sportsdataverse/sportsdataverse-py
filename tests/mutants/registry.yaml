@@ -18191,13 +18191,22 @@
   mutant: 'pass'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k scorers_word"
   expected: kill
-  note: "'Bender, D. interference, out at second' loses the out, and the row loses its play type."
+  note: "'GROGG interference, out at second' loses the out, and 'Hurwitz, M. interference' becomes the batter's name."
 - id: bb-scorer-sentence-period-kept
   group: bb-scorer-names
   finding: bb-scorer-names
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '_SENTENCE_END_RE.sub("", c)'
-  mutant: 'c'
+  snippet: '_SENTENCE_END_RE.sub("", nameless.group(1))'
+  mutant: 'nameless.group(1)'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
   expected: kill
   note: "'RBI3a G. Smith.' names the scorer 'G. Smith.', which matches no box score name."
+- id: bb-scorer-tail-name-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'out = [part for c in out for part in _split_tail_name(c)]'
+  mutant: 'pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'RBI (0-0) CHRISTMAN.' loses its run."
