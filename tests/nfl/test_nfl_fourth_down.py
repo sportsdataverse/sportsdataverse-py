@@ -243,10 +243,13 @@ NFL4TH_REPLAY_FLOORS = {
     # down) and further on its worst plays (max |diff| up, go_boost MAE up); the floors for the old pair
     # (74020522 / 56444fc0) were go_wp 0.0126 / 0.0850, fg_wp 0.0133 / 0.0847, punt_wp 0.0124 / 0.0846 and
     # go_boost 0.9629 / 0.6741 / 5.7205. The wp corr floor stays at 0.995.
+    # Two moved on 2026-12-23 on the owner's decision for the punt table fit on 2010-2025 (1325157d): the punt_wp
+    # MAE (0.0109 -> 0.0110) and the go_boost corr (0.9656 -> 0.9652). The new table lands 1.9 yards from the real
+    # 2026 punts on average, the old one 3.1; its go_boost MAE is lower on both slices.
     "go_wp": (0.995, 0.0110, 0.0987, 600),  # 0.998804 / 0.010939 / 0.098658 (606)
     "fg_wp": (0.995, 0.0121, 0.0984, 600),  # 0.998553 / 0.012031 / 0.098320 (606)
-    "punt_wp": (0.995, 0.0109, 0.0982, 440),  # 0.998752 / 0.010876 / 0.098115 (443)
-    "go_boost": (0.9656, 0.7053, 5.1466, 600),  # 0.965683 / 0.705280 / 5.146571 (pct-pts)
+    "punt_wp": (0.995, 0.0110, 0.0982, 440),  # 0.998738 / 0.010918 / 0.098057 (443)
+    "go_boost": (0.9652, 0.7053, 5.1466, 600),  # 0.965287 / 0.678273 / 5.146571 (pct-pts)
 }
 NFL4TH_FULL_FLOORS = {
     # go_wp passes on the new pair (0.998987 / 0.010461 / 0.098658) and keeps its floor, measured on the EP
@@ -255,8 +258,8 @@ NFL4TH_FULL_FLOORS = {
     # 0.0949 and go_boost 0.9587 / 0.6759 / 6.5003.
     "go_wp": (0.995, 0.0122, 0.1061, 4200),  # 0.99863 / 0.012156 / 0.106019
     "fg_wp": (0.995, 0.0115, 0.1101, 4200),  # 0.998681 / 0.011464 / 0.110091
-    "punt_wp": (0.995, 0.0104, 0.0982, 3000),  # 0.998922 / 0.010336 / 0.098115 (n=3,114 finite)
-    "go_boost": (0.9615, 0.7158, 7.6850, 4200),  # 0.961572 / 0.715747 / 7.684905 (pct-pts)
+    "punt_wp": (0.995, 0.0104, 0.0982, 3000),  # 0.998928 / 0.010382 / 0.098057 (n=3,114 finite)
+    "go_boost": (0.9615, 0.7158, 7.6850, 4200),  # 0.961574 / 0.685103 / 7.684905 (pct-pts)
 }
 #: sha256 of the boosters the replay was recorded from (nfl_model_artifacts release: the nfl-data R1 fd refit and
 #: the R1 WP candidate that passed R2; recorded 2026-12-03)
