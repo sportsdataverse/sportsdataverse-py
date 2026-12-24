@@ -820,6 +820,8 @@ def test_play_ids_too_long_for_a_gsis_id_are_numbered_in_order():
     usual, usual_notes = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
     rows, kept = ([p for d in s["drives"]["previous"] for p in d["plays"]] for s in (summary, usual))
     assert max(len(p["id"]) for p in rows) <= 18
+    # ESPN's own 401326127280 is another play, so no made-up id may look like a real one (at most 4 digits)
+    assert min(int(p["id"].removeprefix(CLE_JAX_ROW["espn_event_id"])) for p in rows) >= 100_000
     assert [p["text"] for p in rows] == [p["text"] for p in kept]
     assert any("numbered in order" in n for n in notes) and not any("numbered in order" in n for n in usual_notes)
 

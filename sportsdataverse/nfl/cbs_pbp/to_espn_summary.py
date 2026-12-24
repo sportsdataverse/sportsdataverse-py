@@ -196,6 +196,10 @@ _DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
 #: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
 _MAX_PLAY_ID_DIGITS = 18
 
+#: Play numbers made up here start above every GSIS play id (the highest on file is 5899), so a made-up
+#: id never equals the id ESPN gives a different play of the same game.
+_MADE_UP_PLAY_IDS_FROM = 100_000
+
 #: Subplay types that mean the pass was intercepted. CBS emits ``Interception`` on its own in
 #: 2019-2025 and ``InterceptionReturn`` from 2026; a game can carry either or both.
 _INTERCEPTION_SUBPLAYS = frozenset({"Interception", "InterceptionReturn"})
@@ -929,8 +933,11 @@ def _cbs_nfl_to_espn_summary(
     if renumbered:
         # weeks 1-5 of 2021 carry 13-digit ids, not GSIS play ids: number those plays in order instead,
         # as far apart as GSIS does, so the timeout and period rows made below fit between them
-        ordered = [{**p, "id": 20 * number} for number, p in enumerate(ordered, 1)]
-        notes.append("CBS play ids are too long to be GSIS play ids: plays numbered in order")
+        ordered = [{**p, "id": _MADE_UP_PLAY_IDS_FROM + 20 * number} for number, p in enumerate(ordered, 1)]
+        notes.append(
+            "CBS play ids are too long to be GSIS play ids: plays numbered in order from 100000, "
+            "so the ids match no other source's"
+        )
     receiver_framed = _receiver_framed(ordered)
     season = _int(idmap_row.get("season"), None)
 
