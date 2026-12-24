@@ -1,0 +1,50 @@
+{
+  "2015": {
+    "split": "training",
+    "sha256": "5fdc2a685a0a64f26303a1bf1be3daf9076140b0bd431dbf4391dc1c72b5f0fa"
+  },
+  "2016": {
+    "split": "training",
+    "sha256": "610dcb5e0c35b7b586cf2b803b2c44e7b549775fd5369e66243860f4b1d2ecf5"
+  },
+  "2017": {
+    "split": "training",
+    "sha256": "fd56d429dcaed119dafd87688cd79d2fa66768ce42caab13b1b48a6279c0c0d7"
+  },
+  "2018": {
+    "split": "training",
+    "sha256": "b0f48db4203b25c67bc3841d335af4ce2edb36b078a8d46cce2d7efe589b5445"
+  },
+  "2019": {
+    "split": "training",
+    "sha256": "fee29a5a8efc428bf977a1e0c9e746fb0b87e2eab23f522b005747133798b858"
+  },
+  "2020": {
+    "split": "training",
+    "sha256": "c345a15c1923048833a641de33ee64a7324a46f1125cc1dd83f297455dbc0d97"
+  },
+  "2021": {
+    "split": "training",
+    "sha256": "2a82bb0993f1177d2e0996515ec474bf014956e9ab493bc789ef89f451944ddc"
+  },
+  "2022": {
+    "split": "training",
+    "sha256": "89c8b2763bae2d6f437ea392c7475ebe05601120941ec6aaff18ed24257d0de1"
+  },
+  "2023": {
+    "split": "training",
+    "sha256": "51bc8118097dc634e7e0938c926901bc16c68d59707551fb2f4cd68cd5bdc3f1"
+  },
+  "2024": {
+    "split": "training",
+    "sha256": "f21c4c50c329ce8445d743a50abd154280c70787b5c7b72ba6bbdfe2fdf14570"
+  },
+  "2025": {
+    "split": "holdout",
+    "sha256": "cad455ac9f6a54cee56d3962ac06e6827f26862164113f147a1887b62f6f2d3c"
+  },
+  "2026": {
+    "split": "holdout",
+    "sha256": "09e24c7df9303b3b38d32c216e53774b05fddcc107aa463f34a876909820ea9c"
+  }
+}
