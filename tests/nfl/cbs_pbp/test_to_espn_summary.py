@@ -1200,6 +1200,27 @@ def test_a_kickoff_is_a_kickoff_whatever_cbs_lists_first(first):
     assert (row["type"]["text"], row["start"]) == (same["type"]["text"], same["start"])
 
 
+def test_a_fumbled_kickoff_run_in_by_the_kicking_club_scores_for_it():
+    """401547621, third quarter: CBS names Denver, who fumbled, on New England's recovery and touchdown."""
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    at = next(i for i, p in enumerate(ordered) if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff")
+    fumble = {"team_in_possession": "416", "yards_to_endzone": "65", "yards_on_play": "1"}
+    kick = {"team_in_possession": "434", "yards_to_endzone": "65", "yards_on_play": "66"}
+    subplays = [{"type": "FumbleReturn", "fumble_return": fumble}, {"type": "Kickoff", "kickoff": kick}]
+    text = (
+        "C.Ryland kicks 66 yards from CLE 35 to JAX -1. M.Mims to JAX 9 for 10 yards (M.Mapu). FUMBLES (M.Mapu) - "
+        "RECOVERED by CLE-C.Davis at JAX 1. C.Davis for 1 yard - TOUCHDOWN."
+    )
+    scored = {"score_on_play": "Yes", "short_score": "TD - C. Davis", "team_in_possession": "416"}
+    ordered[at] = {**ordered[at], **scored, "description": text, "subplays": {"subplay": subplays}}
+    summary, _ = _cbs_nfl_to_espn_summary(ordered[: at + 1], drives, scoreboard, CLE_JAX_ROW)
+    row = _row(summary, ordered[at]["id"])
+    assert (row["type"]["text"], row["start"]["team"]["id"]) == ("Kickoff Return Touchdown", "5")
+    home_is_cle = scoreboard["hometeam"]["id"] == "434"
+    assert (row["homeScore"], row["awayScore"]) == ((6, 0) if home_is_cle else (0, 6))
+
+
 def test_a_period_end_and_a_timeout_in_one_gap_get_their_own_ids(cle_jax_summary):
     """401326128 filed both under one id, and the processor dropped one; a touchdown's next id is its try's."""
     from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _synthesize_admin_rows

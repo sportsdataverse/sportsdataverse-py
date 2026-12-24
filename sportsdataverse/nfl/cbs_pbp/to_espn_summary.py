@@ -1058,6 +1058,9 @@ def _cbs_nfl_to_espn_summary(
         final_team = str(_subplay_body(settled[-1]).get("team_in_possession") or offense) if settled else offense
         if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
             final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # 2026 can still name the passer's club
+        recovered = _RECOVERED_BY_RE.findall(text) if kickoff and "FumbleReturn" in types else []
+        if recovered:
+            final_team = club_of(recovered[-1]) or final_team  # the row can name the club that fumbled the kick
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
