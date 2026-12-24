@@ -1013,7 +1013,7 @@ warns once per artifact and nulls its columns; `SDV_PY_MODELS_STRICT=1` (or
 ### Polars version
 
 Constrained to `polars>=2.0,<3`; the lock resolves **2.2** on Python 3.11+ and **2.0** on 3.10. polars 1.x
-is no longer supported, so code may use 2.x-only API. All seven `*_pbp.py` modules were migrated
+is no longer supported, so code may use 2.0 API, but nothing added in 2.1 or 2.2 (it would break on 3.10). All seven `*_pbp.py` modules were migrated
 from the 0.18 surface to 1.x in May 2026 (about 165 call sites) and made 2.0-safe in #719. A
 0.18-style API in this codebase is a bug, not a style preference.
 
