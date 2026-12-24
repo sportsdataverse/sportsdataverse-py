@@ -331,9 +331,10 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     Appends the release's added columns (:func:`enrich_release_pbp`: athlete names, labeled actor
     roles, ``shot_distance`` and the descriptor flags), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
-    release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
+    release's order, so the frame stacks with ``load_<lg>_pbp`` output (``how="diagonal"``: a game
+    lacks the columns its season does not use). An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
-    plus any columns the empty ``pbp`` carries that the release does not.
+    plus any columns the release does not have (``shot_value``, and what the empty ``pbp`` carries).
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` output for one game.

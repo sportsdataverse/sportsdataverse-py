@@ -47117,8 +47117,8 @@ load_mbb_pbp:
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -47959,8 +47959,8 @@ load_nba_pbp:
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -56337,8 +56337,8 @@ load_wbb_pbp:
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -56859,8 +56859,8 @@ load_wnba_pbp:
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -97076,9 +97076,9 @@ espn_mbb_pbp:
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
@@ -97268,9 +97268,9 @@ espn_nba_pbp:
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
@@ -97459,9 +97459,9 @@ espn_wbb_pbp:
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
@@ -97651,9 +97651,9 @@ espn_wnba_pbp:
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
+  is_steal: 'True on a steal: a college row whose text reads ``X Steal.``, whatever its type (older WBB types it ``Lost Ball Turnover``), a ``Steal`` row whose text names no other play, or an
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
+  is_block: 'True on a block: a college row whose text reads ``X Block.``, whatever its type (WBB 2010-13 types it ``PersonalBlock``), a ``Block Shot`` row whose text names no other play, or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist

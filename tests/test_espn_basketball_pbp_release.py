@@ -4,11 +4,9 @@ Payloads are the committed ESPN summary captures in ``tests/fixtures/espn/basket
 (provenance in its README), served as the HTTP body. The release contract is the committed
 ``load_<lg>_pbp`` returns table (``_returns_schemas.SCHEMAS``, captured from the published
 parquets): every column the function emits must be a release column with the release dtype, except
-the processor columns the releases predate (``_espn_basketball_roles.ROLE_COLUMNS``: the labeled actor
-roles and ``shot_distance``, then ``_basketball_pbp_flags.ESPN_DESCRIPTOR_SCHEMA``, then
-``_basketball_possession_context.ESPN_CONTEXT_SCHEMA``), which come last, after the
-release columns, with their own dtypes. A release reprocess carries them into the captured schema; until
-then they are the one allowed extra.
+processor columns a release may lack (from ``_espn_basketball_roles.ROLE_COLUMNS``,
+``_basketball_pbp_flags.ESPN_DESCRIPTOR_SCHEMA`` and ``_basketball_possession_context.ESPN_CONTEXT_SCHEMA``),
+which come last, after the release columns, with their own dtypes.
 """
 
 from __future__ import annotations

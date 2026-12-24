@@ -133,8 +133,7 @@ _MISTYPED_KINDS: tuple[tuple[str, str], ...] = (
 _SHOT_TYPE = r"(?i)shot|dunk|layup|free throw|rebound"
 
 # The columns add_roles appends, in order, with their dtypes (the ids follow ``athlete_id_1``: Int32
-# in all four releases). They are processor columns the published releases predate: a release
-# reprocess carries them into ``load_<lg>_pbp``.
+# in all four releases). ``load_<lg>_pbp`` has them too, in the release's own order.
 ROLE_COLUMNS: dict[str, pl.DataType] = {
     **{c: dt for r in ROLES for c, dt in ((f"{r}_player_id", pl.Int32()), (f"{r}_player_name", pl.String()))},
     "shot_distance": pl.Float64(),
