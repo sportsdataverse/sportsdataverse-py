@@ -140,6 +140,9 @@ def test_games_derive_the_segev_join_key_and_the_external_flag():
     row = {"external_id": "642", "game_date": "2007-10-28", "board_id": 1}  # Segev 642 is now a game of 2026-09-27
     P._derive("games", row)
     assert row["segev_game_id"] is None and row["external_id"] == "642"
+    row = {"external_id": "1721504", "game_date": "2020-07-28", "board_id": 1}  # the last day of 2019-20
+    P._derive("games", row)
+    assert row["segev_game_id"] is None
     row = {"external_id": "15589", "game_date": "2021-03-07", "board_id": 1}
     P._derive("games", row)
     assert row["segev_game_id"] == 15589

@@ -38,7 +38,7 @@ dates of birth are dropped, not parsed.
 * ``board_id``: a competition (codes 5 league, 10 cup,
   16/26/17 playoff rounds, 33 play-in, 34 Supercup, 1001+ external).
 * ``segev_game_id``: ``ibba_games.external_id`` read as a Segev game id when it is all digits, for games
-  from 2020-21 on (older ids now belong to other games, so they give null); a news URL gives null. It joins ``ibba_segev_*`` ``game_id``.
+  from 2020-21 on (older ids are gone or belong to other games now, so they give null); a news URL gives null. It joins ``ibba_segev_*`` ``game_id``.
 
 **Season** is the END year and the host's own ``cYear`` (2026 = 2025-26): no mapping.
 """
@@ -284,8 +284,9 @@ def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
     return _as_pandas(df) if as_pandas else df
 
 
-#: Segev reuses the ids of older games: 8 of 8 played games of 2007-08 to 2014-15 answered a game of 2025 or 2026.
-_SEGEV_FROM = "2020-07-01"
+#: Segev's ids of older games are gone or reused: of 36 games of 2007-08 to 2014-15, 8 answered with a game of 2025 or
+#: 2026 and 28 with nothing; so did all 23 of 2015-16 to 2019-20, which ran to 2020-07-28.
+_SEGEV_FROM = "2020-09-01"
 
 
 def _derive(short: str, row: Dict[str, Any]) -> None:

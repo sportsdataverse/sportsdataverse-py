@@ -17,5 +17,5 @@
 - **BNXT (Belgium and the Netherlands):** a mislabeled period marker no longer refuses a game in `sportpress_game_film`.
   The docs now say that box scores and plays cover every season from 2021-22.
 - **NBL1:** `nbl_rosetta_matches` drops a cross-league exhibition instead of refusing the season (NBL1 2026).
-- **Israel:** `ibba_games` gives no `segev_game_id` before 2020-21: Segev reused those ids, so they returned another
-  game's plays. `external_id` keeps the raw value.
+- **Israel:** `ibba_games` gives no `segev_game_id` before 2020-21: those ids are gone or reused at Segev, so
+  some returned another game's plays. `external_id` keeps the raw value.
