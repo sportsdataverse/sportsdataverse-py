@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: strength_of–weighted_avg"
 sidebar_label: "Analytics: strength_of–weighted_avg"
-sidebar_position: 23
+sidebar_position: 24
 description: "Men's college basketball — additional Python functions — Analytics: strength_of–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: strength_of–weighted_avg

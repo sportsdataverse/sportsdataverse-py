@@ -192,6 +192,7 @@ from sportsdataverse.mbb import torvik_game_stats as _raw_torvik_game_stats
 from sportsdataverse.mbb import torvik_player_stats as _raw_torvik_player_stats
 from sportsdataverse.mbb import torvik_ratings as _raw_torvik_ratings
 from sportsdataverse.mbb import torvik_team_factors as _raw_torvik_team_factors
+from sportsdataverse.mbb import yahoo_mbb_pbp as _raw_yahoo_mbb_pbp
 from sportsdataverse.mbb import AssistEvent as AssistEvent  # noqa: F401
 from sportsdataverse.mbb import AssistInfo as AssistInfo  # noqa: F401
 from sportsdataverse.mbb import BadLineupClump as BadLineupClump  # noqa: F401
@@ -1463,6 +1464,7 @@ __all__ = [
     "validate_lineup",
     "weighted_avg",
     "win_prob_from_margin",
+    "yahoo_mbb_pbp",
 ]
 
 
@@ -3830,3 +3832,17 @@ def torvik_team_factors(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_torvik_team_factors(*args, **kwargs)
+
+
+def yahoo_mbb_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mbb.yahoo_mbb_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mbb.yahoo_mbb_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mbb.yahoo_mbb_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_yahoo_mbb_pbp(*args, **kwargs)

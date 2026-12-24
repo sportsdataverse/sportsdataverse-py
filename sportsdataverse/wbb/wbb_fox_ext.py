@@ -70,6 +70,8 @@ def fox_wbb_pbp(
 ) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
     """WBB play-by-play (one row per play; period-based).
 
+    Few games have plays, and none of those asked before 2025-26 did.
+
     Args:
         game_id: Fox Bifrost event id.
         return_parsed: If ``True`` (default) flatten the pbp layout to a

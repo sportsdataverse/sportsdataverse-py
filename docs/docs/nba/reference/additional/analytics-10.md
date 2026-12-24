@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: players_on–zone_value"
 sidebar_label: "Analytics: players_on–zone_value"
-sidebar_position: 27
+sidebar_position: 28
 description: "NBA — additional Python functions — Analytics: players_on–zone_value — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: players_on–zone_value

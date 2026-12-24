@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1250,
+      "value": 1255,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1204,
+      "value": 1209,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -479,6 +479,7 @@
       "sportsdataverse/_subscription_http.py",
       "sportsdataverse/_temporal.py",
       "sportsdataverse/_xgb.py",
+      "sportsdataverse/_yahoo_basketball.py",
       "sportsdataverse/analytics/__init__.py",
       "sportsdataverse/analytics/basketball_percentiles.py",
       "sportsdataverse/analytics/chain_maps.py",
@@ -988,6 +989,7 @@
       "sportsdataverse/mbb/mbb_transfer_impact.py",
       "sportsdataverse/mbb/mbb_transfer_projection.py",
       "sportsdataverse/mbb/mbb_win_prob.py",
+      "sportsdataverse/mbb/mbb_yahoo_ext.py",
       "sportsdataverse/mbb/ncaa_pbp/__init__.py",
       "sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py",
       "sportsdataverse/mbb/torvik_parsers.py",
@@ -1156,6 +1158,7 @@
       "sportsdataverse/nba/nba_v3_descriptors.py",
       "sportsdataverse/nba/nba_v3_v2_adapter.py",
       "sportsdataverse/nba/nba_war.py",
+      "sportsdataverse/nba/nba_yahoo_ext.py",
       "sportsdataverse/nba/realgm.py",
       "sportsdataverse/nba/tools/__init__.py",
       "sportsdataverse/nba/tools/capture_boxv3_periods.py",
@@ -1545,6 +1548,7 @@
       "sportsdataverse/wbb/wbb_transfer_impact.py",
       "sportsdataverse/wbb/wbb_transfer_projection.py",
       "sportsdataverse/wbb/wbb_win_prob.py",
+      "sportsdataverse/wbb/wbb_yahoo_ext.py",
       "sportsdataverse/wexp/__init__.py",
       "sportsdataverse/wexp/backtest.py",
       "sportsdataverse/wexp/baselines.py",
@@ -1617,6 +1621,7 @@
       "sportsdataverse/wnba/wnba_teams.py",
       "sportsdataverse/wnba/wnba_tracking_value.py",
       "sportsdataverse/wnba/wnba_win_prob.py",
+      "sportsdataverse/wnba/wnba_yahoo_ext.py",
       "sportsdataverse/yahoo_snapshots.py",
       "tools/benchmark_import.py",
       "tools/build_lahman.py",
@@ -1655,7 +1660,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,250 explicit mypy targets, including 1,204 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,255 explicit mypy targets, including 1,209 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

@@ -144,6 +144,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [validate_box_score](additional/stats-ncaa-org-4.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
 | [validate_lineup](additional/stats-ncaa-org-4.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
 
+## Yahoo Sports Shangrila
+
+| Function | Summary |
+|---|---|
+| [yahoo_wbb_pbp](additional/yahoo-sports-shangrila.md#yahoo_wbb_pbp) | Yahoo women's college basketball play-by-play, one row per play, oldest first. |
+
 ## Fox Sports API
 
 | Function | Summary |

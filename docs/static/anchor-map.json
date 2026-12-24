@@ -4828,7 +4828,8 @@
   "validate_box_score": "stats-ncaa-org-5",
   "validate_lineup": "stats-ncaa-org-5",
   "weighted_avg": "analytics-8",
-  "win_prob_from_margin": "models-and-calculators-3"
+  "win_prob_from_margin": "models-and-calculators-3",
+  "yahoo_mbb_pbp": "yahoo-sports-shangrila"
  },
  "/docs/mbb/reference/core": {
   "espn_mbb_award": "other",
@@ -6653,6 +6654,7 @@
   "win_prob_from_margin": "models-and-calculators-5",
   "wp_variants": "models-and-calculators-5",
   "xpoints_baseline": "analytics-10",
+  "yahoo_nba_pbp": "yahoo-sports-shangrila",
   "year_to_season": "dates-and-seasons",
   "zone_value_map": "analytics-10"
  },
@@ -13886,7 +13888,8 @@
   "wbb_transfer_impact": "analytics-6",
   "wbb_transfer_moves": "analytics-6",
   "weighted_avg": "analytics-6",
-  "win_prob_from_margin": "models-and-calculators-3"
+  "win_prob_from_margin": "models-and-calculators-3",
+  "yahoo_wbb_pbp": "yahoo-sports-shangrila"
  },
  "/docs/wbb/reference/core": {
   "espn_wbb_award": "other",
@@ -14785,6 +14788,7 @@
   "wnba_tracking_shot_diet_value": "analytics-6",
   "wnba_tracking_touch_value": "analytics-6",
   "wnba_win_prob_from_margin": "models-and-calculators",
+  "yahoo_wnba_pbp": "yahoo-sports-shangrila",
   "zone_value_map": "analytics-6"
  },
  "/docs/wnba/reference/core": {

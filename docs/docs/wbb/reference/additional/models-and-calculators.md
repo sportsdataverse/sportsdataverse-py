@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_priors"
 sidebar_label: "Models and calculators: AssistEvent–build_priors"
-sidebar_position: 10
+sidebar_position: 11
 description: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_priors — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_priors

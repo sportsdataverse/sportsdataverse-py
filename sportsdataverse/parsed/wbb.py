@@ -157,6 +157,7 @@ from sportsdataverse.wbb import fox_wbb_team_gamelog as _raw_fox_wbb_team_gamelo
 from sportsdataverse.wbb import fox_wbb_team_roster as _raw_fox_wbb_team_roster
 from sportsdataverse.wbb import fox_wbb_team_stats as _raw_fox_wbb_team_stats
 from sportsdataverse.wbb import fox_wbb_teams as _raw_fox_wbb_teams
+from sportsdataverse.wbb import yahoo_wbb_pbp as _raw_yahoo_wbb_pbp
 from sportsdataverse.wbb import AssistEvent as AssistEvent  # noqa: F401
 from sportsdataverse.wbb import AssistInfo as AssistInfo  # noqa: F401
 from sportsdataverse.wbb import BadLineupClump as BadLineupClump  # noqa: F401
@@ -1257,6 +1258,7 @@ __all__ = [
     "wbb_transfer_moves",
     "weighted_avg",
     "win_prob_from_margin",
+    "yahoo_wbb_pbp",
 ]
 
 
@@ -3134,3 +3136,17 @@ def fox_wbb_teams(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_fox_wbb_teams(*args, **kwargs)
+
+
+def yahoo_wbb_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``wbb.yahoo_wbb_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.wbb.yahoo_wbb_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.wbb.yahoo_wbb_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_yahoo_wbb_pbp(*args, **kwargs)
