@@ -112,6 +112,9 @@ def test_text_is_kept_as_text_and_trimmed(csv_dir):
         ("Batting", "ruthba01,1927,", "gehrilo01,1927,", "batting: 2 rows share a key"),
         ("People", "ruthba01", "ruthba99", "player_id values are not in people, first ruthba01"),
         ("Batting", "ruthba01,1927,1,NYA,", "ruthba01,1927,1,BOS,", "batting: 1 rows name a team season not in teams"),
+        ("Salaries", "2001,SEA,AL,", "2001,SEB,AL,", "salaries: 1 rows name a team season not in teams"),
+        ("Salaries", "suzukic01", "suzukic99", "salaries: 1 player_id values are not in people, first suzukic99"),
+        ("People", "2018-03-29", "3/29/2018", "People.csv holds a value of another type"),
         ("Parks", "LOS03", "LOS99", "park_key values are not in parks, first LOS03"),
         ("TeamsFranchises", "SEA,", "SEX,", "franch_id values are not in teams_franchises, first SEA"),
         ("CollegePlaying", "columbia", "columbus", "school_id values are not in schools, first columbus"),
@@ -166,6 +169,29 @@ def test_a_yearly_table_has_to_reach_the_edition(csv_dir, name):
                 build.check_edition(tables, 2025)
 
 
+def test_only_the_hall_of_fame_may_be_a_year_ahead(csv_dir, monkeypatch):
+    tables = _tables(csv_dir)
+    monkeypatch.setattr(build, "TABLES", {n: t._replace(rows=tables[n].height) for n, t in TABLES})
+    ahead = {n: f.with_columns(pl.col("year_id") + 1) for n, f in tables.items() if "year_id" in f.columns}
+    assert tables["hall_of_fame"]["year_id"].max() == 2026  # the January 2026 ballot
+    build.check_edition(tables, 2025)
+    summer = tables["hall_of_fame"].with_columns(pl.col("year_id").clip(upper_bound=2025))
+    build.check_edition(tables | {"hall_of_fame": summer}, 2025)
+    with pytest.raises(build.CheckError, match="^hall_of_fame ends in 2027, not 2025"):
+        build.check_edition(tables | {"hall_of_fame": ahead["hall_of_fame"]}, 2025)
+    for name in set(ahead) - build.ENDED - {"hall_of_fame"}:
+        with pytest.raises(build.CheckError, match=f"^{name} ends in 2026, not 2025"):
+            build.check_edition(tables | {name: ahead[name]}, 2025)
+
+
+def test_a_byte_order_mark_and_odd_line_separators_are_read(csv_dir):
+    path = csv_dir / "Parks.csv"
+    assert path.read_bytes().startswith(b"\xef\xbb\xbf")  # as SABR ships it
+    path.write_bytes(path.read_bytes().replace(b"Waverly Park", "Waverly\u2028Park".encode(), 1))
+    parks = build.read_table("parks", csv_dir)
+    assert parks.columns[0] == "id" and "Waverly\u2028Park" in parks.filter(park_key="WAV01").row(0)
+
+
 def test_a_table_may_lose_two_rows_in_a_hundred_and_no_more(csv_dir, monkeypatch):
     tables = {n: build.read_table(n, csv_dir) for n in build.TABLES}
     sized = {n: t._replace(rows=tables[n].height) for n, t in TABLES}
@@ -177,17 +203,90 @@ def test_a_table_may_lose_two_rows_in_a_hundred_and_no_more(csv_dir, monkeypatch
         build.check_edition(tables, 2025)
 
 
-def test_every_modern_teams_home_runs_are_checked_and_no_older_ones(csv_dir):
-    tables = {n: build.read_table(n, csv_dir) for n in build.TABLES}
+def _tables(csv_dir: Path) -> dict[str, pl.DataFrame]:
+    return {n: build.read_table(n, csv_dir) for n in build.TABLES}
+
+
+def _is(**where: object) -> pl.Expr:
+    return pl.all_horizontal(pl.col(c) == v for c, v in where.items())
+
+
+def test_every_teams_home_runs_are_checked(csv_dir):
+    tables = _tables(csv_dir)
     teams = tables["teams"]
+    assert {"BS1", "HG"} <= set(teams["team_id"])  # the National Association and the Negro Leagues too
     for year, team in teams.select("year_id", "team_id").rows():
-        one = (pl.col("year_id") == year) & (pl.col("team_id") == team)
+        one = _is(year_id=year, team_id=team)
         tables["teams"] = teams.with_columns(hr=pl.when(one).then(pl.col("hr") + 1).otherwise(pl.col("hr")))
-        if team in ("BS1", "HG"):  # the National Association and the Negro Leagues
+        with pytest.raises(build.CheckError, match=rf"^1 teams' home runs .* first \({year}, '{team}'"):
+            build.check(tables)
+
+
+def test_the_three_teams_whose_home_runs_are_known_to_differ_pass(csv_dir, monkeypatch):
+    tables = _tables(csv_dir)
+    one = _is(year_id=1927, team_id="PIT")
+    tables["teams"] = tables["teams"].with_columns(hr=pl.when(one).then(0).otherwise(pl.col("hr")))
+    with pytest.raises(build.CheckError, match="home runs"):
+        build.check(tables)
+    monkeypatch.setattr(build, "HOME_RUNS_OFF", {(1927, "PIT")})
+    build.check(tables)
+
+
+@pytest.mark.parametrize("name", ["batting", "pitching", "fielding", "appearances", "managers", "home_games"])
+def test_a_team_season_without_rows_stops_the_build(csv_dir, name):
+    tables = _tables(csv_dir)
+    tables[name] = tables[name].filter(~_is(year_id=1981, team_id="LAN"))
+    with pytest.raises(build.CheckError, match=rf"^{name}: 1 team seasons have no rows, first \(1981, 'LAN'\)"):
+        build.check(tables)
+
+
+def test_a_negro_league_team_needs_players_but_no_manager_or_home_games(csv_dir):
+    tables = _tables(csv_dir)
+    grays = _is(year_id=1943, team_id="HG")
+    assert not tables["home_games"].filter(grays).height
+    tables["managers"] = tables["managers"].filter(~grays)
+    build.check(tables)
+    tables["fielding"] = tables["fielding"].filter(~grays)
+    with pytest.raises(build.CheckError, match="^fielding: 1 team seasons have no rows"):
+        build.check(tables)
+
+
+@pytest.mark.parametrize("name", ["pitching", "fielding"])
+def test_tables_may_disagree_on_twenty_player_seasons_and_no_more(csv_dir, name):
+    tables = _tables(csv_dir)
+    whole = tables[name]
+    games = {"pitching": "g_p", "fielding": "g_defense"}[name]
+    seasons = tables["appearances"].filter(pl.col(games) > 0).select("year_id", "team_id", "player_id")
+    # Take the players out from teams that keep some, so only the comparison with appearances can notice.
+    spare = seasons.filter(pl.int_range(pl.len()).over("year_id", "team_id") >= 3)
+    for lost in (build.STRAY, build.STRAY + 1):
+        tables[name] = whole.join(spare.head(lost), on=seasons.columns, how="anti")
+        if lost == build.STRAY:
             build.check(tables)
         else:
-            with pytest.raises(build.CheckError, match=rf"first \({year}, '{team}'"):
+            with pytest.raises(build.CheckError, match=f"^{name} lacks 21 player seasons that appearances has"):
                 build.check(tables)
+
+
+def test_appearances_that_lost_players_stop_the_build(csv_dir):
+    tables = _tables(csv_dir)
+    seen = tables["appearances"]
+    tables["appearances"] = seen.filter(pl.int_range(pl.len()).over("year_id", "team_id") < 25)
+    with pytest.raises(build.CheckError, match=r"^batting lacks 0 player seasons .* and has \d+ that it lacks"):
+        build.check(tables)
+
+
+@pytest.mark.parametrize("name", list(build.TABLES))
+def test_a_blank_key_stops_the_build(csv_dir, name):
+    tables = _tables(csv_dir)
+    whole = tables[name]
+    for column in map(build.column_name, build.TABLES[name].key.split()):
+        if (name, column) in build.BLANK_KEYS:
+            continue
+        first = pl.int_range(pl.len()) == 0
+        tables[name] = whole.with_columns(pl.when(first).then(None).otherwise(pl.col(column)).alias(column))
+        with pytest.raises(build.CheckError, match=f"^{name}: 1 rows have no {column}"):
+            build.check(tables)
 
 
 def test_write_stops_when_a_file_does_not_read_back(csv_dir, tmp_path, excerpt_sized, monkeypatch):
@@ -281,10 +380,11 @@ def test_upload_sends_nothing_without_github_or_a_finished_build(csv_dir, tmp_pa
     out = tmp_path / "out"
     only = ["--out", str(out), "--upload-only"]
     _build(csv_dir, out)
-    calls = _github(monkeypatch, view=(1, "HTTP 401: Bad credentials"))
-    with pytest.raises(SystemExit, match="Bad credentials"):
-        build.main(only)
-    assert [c[1] for c in calls] == ["view"]
+    for error in ("HTTP 401: Bad credentials", "HTTP 502: Server Error", "dial tcp: no such host"):
+        calls = _github(monkeypatch, view=(1, error))
+        with pytest.raises(SystemExit, match=error):
+            build.main(only)
+        assert [c[1] for c in calls] == ["view"]
 
     (out / "schools.parquet").write_bytes(b"changed")
     calls = _github(monkeypatch)

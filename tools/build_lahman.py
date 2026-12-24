@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
 import sys
@@ -213,6 +214,18 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     name: {column_name(c): _dtype(column_name(c)) for c in table.header.split()} for name, table in TABLES.items()
 }
 
+#: The key columns that may be blank. A blank in any other key column stops the build.
+BLANK_KEYS = {
+    ("all_star", "game_num"),
+    ("all_star", "game_id"),
+    ("awards_players", "notes"),
+    ("college_playing", "year_id"),
+}
+#: The three team seasons whose home runs are not the sum of their batters' in the 2025 edition, by one each.
+HOME_RUNS_OFF = {(1912, "CHN"), (1913, "NY1"), (1914, "BUF")}
+#: Player seasons that two tables may disagree on. The most in the 2025 edition is 8, of 128,512.
+STRAY = 20
+
 
 class CheckError(SystemExit):
     """A table is not what it should be: nothing is published."""
@@ -228,7 +241,7 @@ def _whole(path: Path) -> None:
     if not data.endswith(b"\n"):
         _stop(f"{path.name} does not end with a line break, so it may be cut short")
     try:
-        rows = csv.reader(data.decode("utf-8-sig").splitlines(keepends=True), strict=True)
+        rows = csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
         width = len(next(rows))
         for row in rows:
             if len(row) != width:
@@ -268,9 +281,12 @@ def read_table(name: str, csv_dir: Path) -> pl.DataFrame:
 
 
 def check(tables: dict[str, pl.DataFrame]) -> None:
-    """Stop unless keys are unique, ids resolve, and team home runs are the sum of their players'."""
+    """Stop unless keys are whole and unique, ids resolve, and the tables agree on who played and on home runs."""
     for name, frame in tables.items():
         key = [column_name(c) for c in TABLES[name].key.split()]
+        for column in key:
+            if frame[column].null_count() and (name, column) not in BLANK_KEYS:
+                _stop(f"{name}: {frame[column].null_count()} rows have no {column}")
         repeated = frame.filter(frame.select(key).is_duplicated())
         if repeated.height:
             _stop(f"{name}: {repeated.height} rows share a key {key}, first {repeated.select(key).row(0)}")
@@ -283,7 +299,7 @@ def check(tables: dict[str, pl.DataFrame]) -> None:
     for name, frame in tables.items():
         if "player_id" in frame.columns:
             resolve(name, "player_id", "people", "player_id")
-        # All-Star rows name a few teams that no season row has: the 1937 and 1939 East-West and North-South sides.
+        # Five All-Star rows, the 1937 and 1939 North-South games, name a side or a club that has no season row.
         if {"year_id", "team_id"} <= set(frame.columns) and name != "all_star":
             unknown = frame.join(tables["teams"], on=["year_id", "team_id"], how="anti")
             if unknown.height:
@@ -293,14 +309,34 @@ def check(tables: dict[str, pl.DataFrame]) -> None:
     resolve("home_games", "park_key", "parks", "park_key")
     resolve("college_playing", "school_id", "schools", "school_id")
 
-    # From 1920 on they agree for every AL and NL team. Before that three teams' differ in the 2025 edition (CHN 1912,
-    # NY1 1913, BUF 1914), and SABR's notes say Negro League player totals need not add up to the team's.
-    players = tables["batting"].group_by("year_id", "team_id").agg(players=pl.col("hr").sum())
-    modern = tables["teams"].filter(pl.col("lg_id").is_in(["AL", "NL"]) & (pl.col("year_id") >= 1920))
-    off = modern.join(players, on=["year_id", "team_id"], how="left").filter(pl.col("hr").ne_missing(pl.col("players")))
-    if off.height:
-        first = off.select("year_id", "team_id", "hr", "players").row(0)
-        _stop(f"{off.height} teams' home runs are not the sum of their batters', first {first}")
+    _check_teams(tables)
+
+
+def _check_teams(tables: dict[str, pl.DataFrame]) -> None:
+    """Stop when a team season has no players, when its players differ by table, or its home runs do not add up."""
+    team, player = ["year_id", "team_id"], ["year_id", "team_id", "player_id"]
+    # The Columbus Turf Club of the 1932 Negro Southern League has a team row and no players.
+    played = tables["teams"].filter(~((pl.col("year_id") == 1932) & (pl.col("team_id") == "COT")))
+    # A few Negro League teams have no known manager, and home games stop short of the Negro Leagues.
+    major = played.filter(pl.col("lg_id").is_in(["AL", "NL"]))
+    wanted = dict.fromkeys(("batting", "pitching", "fielding", "appearances"), played)
+    for name, teams in (wanted | {"managers": major, "home_games": major}).items():
+        missing = teams.join(tables[name], on=team, how="anti")
+        if missing.height:
+            _stop(f"{name}: {missing.height} team seasons have no rows, first {missing.select(team).row(0)}")
+
+    seen = tables["appearances"]
+    for name, games in (("batting", "g_all"), ("pitching", "g_p"), ("fielding", "g_defense")):
+        without = seen.filter(pl.col(games) > 0).join(tables[name], on=player, how="anti").height
+        unseen = tables[name].select(player).unique().join(seen, on=player, how="anti").height
+        if max(without, unseen) > STRAY:
+            _stop(f"{name} lacks {without} player seasons that appearances has, and has {unseen} that it lacks")
+
+    batters = tables["batting"].group_by(team).agg(batters=pl.col("hr").sum())
+    off = tables["teams"].join(batters, on=team, how="left").filter(pl.col("hr").ne_missing(pl.col("batters")))
+    wrong = [row for row in off.select(*team, "hr", "batters").rows() if row[:2] not in HOME_RUNS_OFF]
+    if wrong:
+        _stop(f"{len(wrong)} teams' home runs are not the sum of their batters', first {wrong[0]}")
 
 
 def check_edition(tables: dict[str, pl.DataFrame], edition: int) -> None:
@@ -334,8 +370,8 @@ numbers, dates and Y/N flags, blanks as null, spaces around text trimmed. No val
   "does not apply" (`tie`, `death_year`, `div_win`).
 - Some zeros and one filler also mean unknown: `attendance` 0 before 1912, fielding `inn_outs` 0 in the 1925 NNL and
   ECL, and in the 1914 and 1915 Federal League `bfp` 0 and `ba_opp` 9.99.
-- Negro League player statistics cover all major league opponents, team wins and losses only league games, so player
-  totals need not add up to team totals.
+- A Negro League team's wins and losses count only games within its league, its players' statistics all major league
+  opponents, so its pitchers' wins and losses need not add up to the team's.
 - `retro_id` and `bbref_id` in `people` join to Retrosheet, and through the Chadwick register to MLB's player ids.
 - Built: {built} (UTC) with `tools/build_lahman.py` in sportsdataverse-py.
 

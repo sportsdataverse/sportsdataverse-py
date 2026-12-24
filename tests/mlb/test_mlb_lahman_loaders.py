@@ -38,10 +38,11 @@ def test_there_is_a_loader_for_every_table_and_no_other():
     assert {n.removeprefix("load_mlb_lahman_") for n in dir(mlb) if n.startswith("load_mlb_lahman_")} == set(BUILT)
 
 
-def test_an_absent_file_is_an_empty_table_and_a_warning(monkeypatch):
+@pytest.mark.parametrize("table", BUILT)
+def test_an_absent_file_is_an_empty_table_and_a_warning(monkeypatch, table):
     said: list[str] = []
     monkeypatch.setattr(_mod, "_read_release_parquet", lambda url: None)
     monkeypatch.setattr(_mod, "cli_warn", said.append)
-    empty = mlb.load_mlb_lahman_people()
-    assert (empty.height, empty.schema) == (0, pl.Schema(BUILT["people"]))
-    assert said == ["load_mlb_lahman_people: no published asset (returning an empty frame)"]
+    empty = getattr(mlb, f"load_mlb_lahman_{table}")()
+    assert (empty.height, empty.schema) == (0, pl.Schema(BUILT[table]))
+    assert said == [f"load_mlb_lahman_{table}: no published asset (returning an empty frame)"]

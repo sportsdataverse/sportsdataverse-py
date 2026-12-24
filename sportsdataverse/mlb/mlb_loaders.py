@@ -3127,7 +3127,7 @@ def load_mlb_lahman_home_games(return_as_pandas: bool = False):
         |attendance |Int64  |
 
     Note:
-        One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+        One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. AL, NL, FL and the 19th-century leagues, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 
     Example:
         Quick start::

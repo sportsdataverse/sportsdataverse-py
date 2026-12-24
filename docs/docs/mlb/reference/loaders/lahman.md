@@ -42,7 +42,7 @@ One season-less file: every person in the database, with birth, death, size, han
 | `throws` | String | Throwing hand: R or L; B or S, on six people, for both. |
 | `debut` | Date | Date of the first major league game; null for people who never played in one, and for nearly all who played only in the Negro Leagues. |
 | `bbref_id` | String | Baseball Reference id (bbrefID). Joins key_bbref in load_mlb_chadwick_register(). 12 ids sit on two people each. |
-| `final_game` | Date | Date of the last major league game (finalGame); null for most players still active, and for nearly everyone without a debut date. |
+| `final_game` | Date | Date of the last major league game (finalGame); null for players still active, for many last seen in 2023 or 2024, and for nearly everyone without a debut date. |
 | `retro_id` | String | Retrosheet id (retroID). Joins the load_mlb_retrosheet_* player ids, and key_retro in load_mlb_chadwick_register(), whose key_mlbam is MLB's id. 21 ids sit on two people each, so check a join for repeated rows. |
 
 ```python
@@ -85,8 +85,8 @@ One season-less file: one row per team and season, 1871 on, with standings, team
 | `so` | Int64 | Strikeouts by the team's batters. |
 | `sb` | Int64 | Bases stolen by the batter or team. |
 | `cs` | Int64 | Times the team was caught stealing. |
-| `hbp` | Int64 | Times the team's batters were hit by a pitch. Null for AL and NL teams from 1913 to 1969: sum the batting table. |
-| `sf` | Int64 | Sacrifice flies by the team's batters. Null for AL and NL teams before 1970: sum the batting table. |
+| `hbp` | Int64 | Times the team's batters were hit by a pitch. Null for AL and NL teams from 1876 to 1886 and 1911 to 1969; for 1911 on, sum the batting table. |
+| `sf` | Int64 | Sacrifice flies by the team's batters. Null for AL and NL teams before 1970; for 1954 to 1969, sum the batting table. |
 | `ra` | Int64 | Runs scored by opponents. |
 | `er` | Int64 | Earned runs allowed. |
 | `era` | Float64 | Team earned run average. |
@@ -129,7 +129,7 @@ One season-less file: one row per franchise, tying together the team ids it has 
 | `franch_id` | String | Franchise id (franchID), the same across a team's moves and renames. Joins teams to teams_franchises. |
 | `franch_name` | String | Franchise name (franchName). |
 | `active` | String | Y for a franchise still playing, N for one that is not, NA for a National Association franchise. |
-| `na_assoc` | String | Id of the National Association team the franchise played as (NAassoc). |
+| `na_assoc` | String | Franchise id on the other side of the National Association (NAassoc): on an Association franchise the later one it became, such as ATL for BNA, and on the later one the Association franchise. |
 
 ```python
 load_mlb_lahman_teams_franchises()
@@ -191,7 +191,7 @@ load_mlb_lahman_parks()
 Release: [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/home_games.parquet`
 
 :::caution[Coverage]
-One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. AL, NL, FL and the 19th-century leagues, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
 :::
 
 ### Returns {#load_mlb_lahman_home_games-returns}
@@ -226,7 +226,7 @@ One season-less file: one row per player, season and stint with a team, 1871 on.
 |---|---|---|
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. |
+| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1. |
 | `team_id` | String | Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id. |
 | `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
 | `g` | Int64 | Games played in the season with that team. |
@@ -265,7 +265,7 @@ One season-less file: one row per pitcher, season and stint with a team, 1871 on
 |---|---|---|
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. |
+| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1. |
 | `team_id` | String | Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id. |
 | `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
 | `w` | Int64 | Wins credited to the pitcher. |
@@ -312,7 +312,7 @@ One season-less file: one row per player, season, stint and position, 1871 on. O
 |---|---|---|
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. |
+| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1. |
 | `team_id` | String | Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id. |
 | `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
 | `pos` | String | Position: P, C, 1B, 2B, 3B, SS or OF, with a few PH and PR rows in the Negro Leagues. |
@@ -347,7 +347,7 @@ One season-less file: games by outfield position, 1871 to 1955, without the Negr
 |---|---|---|
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. |
+| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1. |
 | `g_lf` | Int64 | Games in left field (Glf). |
 | `g_cf` | Int64 | Games in center field (Gcf). |
 | `g_rf` | Int64 | Games in right field (Grf). |
@@ -370,13 +370,13 @@ One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in whi
 |---|---|---|
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. |
+| `stint` | Int64 | Order of the player's stints in the season, from 1: a player traded once has stints 1 and 2. 298 player seasons, all in the Negro Leagues or with independent teams, have no stint 1. |
 | `team_id` | String | Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id. |
 | `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
 | `pos` | String | Outfield position: LF, CF or RF. |
 | `g` | Int64 | Games at the position. |
 | `gs` | Int64 | Games started at the position. |
-| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). Null when unknown; so is 0 on most 1925 rows of the NNL and ECL. |
+| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). 0 means unknown on most 1925 rows of the NNL and ECL. |
 | `po` | Int64 | Putouts in the field. |
 | `a` | Int64 | Assists in the field. |
 | `e` | Int64 | Errors in the field. |
@@ -586,10 +586,10 @@ One season-less file: postseason fielding, one row per player, team, round and p
 | `team_id` | String | Lahman team id for that season (teamID), such as NYA. Join teams on year_id and team_id. |
 | `lg_id` | String | League (lgID): AL, NL, earlier major leagues and Negro Leagues. NA is the National Association, not a missing value. |
 | `round` | String | Postseason round code: WS, ALCS, NLCS, ALDS1, NLWC and so on, with Negro League rounds such as NWS (Negro World Series). |
-| `pos` | String | Position: P, C, 1B, 2B, 3B, SS, OF, LF, CF or RF. |
+| `pos` | String | Position: P, C, 1B, 2B, 3B, SS, LF, CF or RF. |
 | `g` | Int64 | Games at the position. |
 | `gs` | Int64 | Games started at the position. |
-| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). Null before it was kept. |
+| `inn_outs` | Int64 | Time in the field as outs, innings times 3 (InnOuts). |
 | `po` | Int64 | Putouts in the field. |
 | `a` | Int64 | Assists in the field. |
 | `e` | Int64 | Errors in the field. |
@@ -645,10 +645,10 @@ One season-less file: All-Star rosters, 1933 on, East-West and other Negro Leagu
 | `year_id` | Int64 | Season of the All-Star game (yearID). |
 | `game_num` | Int64 | Game number; 0 when one game was played that season, null in the Negro Leagues, whose rows sum the season's games. |
 | `game_id` | String | Retrosheet game id, such as ALS195607100; null for the Negro League games and for 1945, when no game was played. |
-| `team_id` | String | Lahman team id (teamID). Join teams on year_id and team_id; a few 1937 and 1939 Negro League sides are not there. |
+| `team_id` | String | Lahman team id (teamID). Join teams on year_id and team_id; five rows of the 1937 and 1939 North-South games are not there. |
 | `lg_id` | String | League the player represented, East, West, North and South sides included. |
 | `gp` | Int64 | 1 when the player got into the game, 0 when not; up to 2 in a Negro League row, which sums the season's games. |
-| `starting_pos` | String | Position number of a starter (1 pitcher to 9 right field, 10 for DH). Text, since a Negro League row can list one per game, such as 8;8. |
+| `starting_pos` | String | Position number of a starter (1 pitcher to 9 right field, 10 for DH). Text, since a row can list several: one per game in the Negro Leagues, such as 8;8, and 1;10 for Ohtani in 2021. |
 
 ```python
 load_mlb_lahman_all_star()
@@ -669,7 +669,7 @@ One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver S
 | `player_id` | String | Lahman player id (playerID), such as ruthba01. Joins every Lahman player table; people has the ids of other sources. |
 | `award_id` | String | Name of the award (awardID), such as Most Valuable Player. |
 | `year_id` | Int64 | Season, as a year (yearID). |
-| `lg_id` | String | League (lgID): AL or NL, or ML for an award given across both. |
+| `lg_id` | String | League (lgID): AL or NL, ML for an award given across both, or AA for the American Association on two rows of the 1880s. |
 | `tie` | Boolean | True when the award was shared; null otherwise. The source marks only ties. |
 | `notes` | String | Position for a fielding or batting award given by position, or the month or week of a periodic one. |
 
