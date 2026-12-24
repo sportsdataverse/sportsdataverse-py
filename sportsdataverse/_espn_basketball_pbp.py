@@ -352,6 +352,5 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
         out = empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
     else:
         out = _with_play_id(enrich_release_pbp(pbp, final))
-        order = list(SCHEMAS[f"loader_schemas:{loader}"])
-        out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
-    return out
+    order = list(SCHEMAS[f"loader_schemas:{loader}"])
+    return out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
