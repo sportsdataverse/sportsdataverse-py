@@ -15777,8 +15777,8 @@
   group: cfb-0245
   finding: ACC-2026-0245
   file: sportsdataverse/cfb/_yardage.py
-  snippet: '            .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))'
-  mutant: '            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))'
+  snippet: '                    .str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")'
+  mutant: '                    .str.extract(r"(?i)return(?:ed)?\s+for (.+)")'
   test: tests/cfb/test_cfb_turnover_scorer.py
   expected: kill
   note: >-

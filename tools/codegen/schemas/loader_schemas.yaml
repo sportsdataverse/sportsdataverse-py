@@ -5222,7 +5222,7 @@ load_cfb_pbp_r:
 - name: week
   type: Int32
 - name: id_play
-  type: Float64
+  type: Int64
 - name: game_id
   type: Int32
 - name: game_play_number

@@ -642,6 +642,7 @@
       "sportsdataverse/cfb/_end_state.py",
       "sportsdataverse/cfb/_epa.py",
       "sportsdataverse/cfb/_ncaa_game.py",
+      "sportsdataverse/cfb/_play_ids.py",
       "sportsdataverse/cfb/_play_labels.py",
       "sportsdataverse/cfb/_play_prep.py",
       "sportsdataverse/cfb/_refiled_plays.py",
