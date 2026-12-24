@@ -41,7 +41,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from itertools import groupby, pairwise
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import polars as pl
@@ -815,7 +815,7 @@ _NHL_KIND = {
     "PERIOD_END": "period",
 }
 #: logged to the blocker, to the team that loses the puck, and to the hitter: the row belongs to the other team.
-#: A shot blocked by the shooter's own teammate (``reason`` "teammate-blocked") is already logged to the shooter's team.
+#: A corrected feed can instead credit a teammate block to the shooting team.
 _NHL_FLIP = {"BLOCKED_SHOT", "GIVEAWAY", "HIT"}
 
 
@@ -846,7 +846,7 @@ def _stretch(out: _Steps, game: str, seg: list[dict], period_end: bool) -> None:
     out.add(game, steps, end, seg[0]["splits"])
 
 
-def nhl_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
+def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "shooter"] = "legacy") -> pl.DataFrame:
     """Steps between whistles for the NHL, seen from the team that won the faceoff.
 
     Not a true possession: the feed has shots, hits, giveaways, takeaways and faceoffs, but no passes or zone entries.
@@ -854,7 +854,10 @@ def nhl_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
     Shootouts are left out (a shootout win adds one goal to a final score and none here).
 
     Args:
-        pbp: ``load_nhl_pbp_full`` rows, in file order. Keep one season type.
+        pbp: ``load_nhl_pbp_full`` rows, in file order. Keep one season type and one attribution convention.
+        teammate_blocks: Use ``"legacy"`` for files that credit a teammate block to the opposing team.
+            Pass ``"shooter"`` when the feed credits it to the shooter’s team. Both use
+            ``reason="teammate-blocked"``, so the reason alone cannot identify the convention.
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``skaters`` and ``score_state`` at the draw. ``points`` are goals.
@@ -873,6 +876,8 @@ def nhl_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
 
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
+    if teammate_blocks not in ("legacy", "shooter"):
+        raise ValueError("teammate_blocks must be 'legacy' or 'shooter'")
     out = _Steps({"skaters": pl.String, "score_state": pl.String})
     p = pbp.filter(
         pl.col("game_id").is_not_null() & (pl.col("event_type") != "CHANGE") & (pl.col("period_type") != "SHOOTOUT")
@@ -884,7 +889,10 @@ def nhl_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
             kind = _NHL_KIND.get(r["event_type"])
             if kind is None:
                 continue
-            flip = r["event_type"] in _NHL_FLIP and r.get("reason") != "teammate-blocked"
+            shooter_credit = (
+                teammate_blocks == "shooter" and r["event_type"] == "BLOCKED_SHOT" and r["reason"] == "teammate-blocked"
+            )
+            flip = r["event_type"] in _NHL_FLIP and not shooter_credit
             home = (r["event_team_type"] == "home") != flip
             if kind in ("faceoff", "period"):
                 if seg:
