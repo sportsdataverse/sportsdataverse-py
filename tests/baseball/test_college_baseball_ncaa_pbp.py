@@ -947,6 +947,10 @@ def test_scorers_are_single_names(description: str, scorers: list) -> None:
             {"batter": "Owens", "play_type": "groundout", "outs_on_play": 1},
         ),
         ("Hurwitz, M. interference, advanced to second.", {"batter": "Hurwitz, M.", "play_type": "runner_advance"}),
+        (
+            "Scott, S. interference, advanced to second3a Kennelly, J. advanced to third.",
+            {"batter": "Scott, S.", "play_type": "runner_advance"},
+        ),
         ("C Putz interference, advanced to second3a S Myers stole third.", {"play_type": "stolen_base"}),
         (
             "Garrison, T. struck out swinging (3-2 BBKBFS): Bender, D. interference, out at second 2b unassisted.",

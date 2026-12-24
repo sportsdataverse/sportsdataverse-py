@@ -18187,8 +18187,8 @@
   group: bb-scorer-names
   finding: bb-scorer-names
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '_clauses(_NAME_WORD_RE.sub(r"\g<n>", text))'
-  mutant: '_clauses(text)'
+  snippet: 'text = _NAME_WORD_RE.sub(r"\g<n>", text)'
+  mutant: 'pass'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k scorers_word"
   expected: kill
   note: "'Bender, D. interference, out at second' loses the out, and the row loses its play type."

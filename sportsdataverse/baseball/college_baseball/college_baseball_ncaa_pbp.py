@@ -387,7 +387,8 @@ def _decompose(desc: str, present: bool = False) -> "dict":
     }
     # "A. Williams Failed pickoff attempt", "Trey Gossett Scored": the capital made it part of the name
     text = re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
-    clauses = _clauses(_NAME_WORD_RE.sub(r"\g<n>", text))
+    text = _NAME_WORD_RE.sub(r"\g<n>", text)
+    clauses = _clauses(text)
     if not clauses:
         return out
     primary = clauses[0]
@@ -407,7 +408,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         ptype, extra = _classify(rest, present)
         if ptype == "runner_advance" and len(clauses) > 1:
             # run-on pages put the cause after the LAST runner ("... advanced to third on a wild pitch.")
-            cause, more = _classify(desc[len(batter or "") :].lstrip(" ,"), present)
+            cause, more = _classify(text[len(batter or "") :].lstrip(" ,"), present)
             if not more.get("is_out"):  # an out in there belongs to a later runner, counted in the loop below
                 ptype, extra = cause, more
         if _COMMENT_RE.search(plow) or (ptype == "unknown" and len(clauses) == 1 and _NOT_A_PLAY_RE.search(plow)):
