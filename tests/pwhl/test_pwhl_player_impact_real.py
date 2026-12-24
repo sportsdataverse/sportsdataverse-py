@@ -212,10 +212,10 @@ def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
     # The model is fitted on the shots it scores, so its total stays near the 25 goals whatever the
     # features are (24.9981 on Windows, 24.9920 on Linux CI). The NHL boosters on zeroed geometry read 69.
     assert events["xg"].sum() == pytest.approx(25, rel=0.01)
-    # How far goals sit above saved shots does depend on the features: 2.027 here, 1.72 with shot
-    # distance and angle zeroed, 1.93 with only the raw coordinates zeroed (the slice carries its own
-    # distance and angle), 1.0 for a constant rate.
+    # How far goals sit above saved shots does depend on the features: 2.026 to 2.029 across platforms
+    # and solver settings, 1.72 with shot distance and angle zeroed, 1.94 and 2.012 with only x_coord or
+    # y_coord zeroed (the slice carries its own distance and angle), 1.0 for a constant rate.
     mean_xg = dict(events.group_by("event_type").agg(pl.col("xg").mean()).iter_rows())
-    assert mean_xg["GOAL"] / mean_xg["SHOT"] == pytest.approx(2.026, rel=0.02)
+    assert mean_xg["GOAL"] / mean_xg["SHOT"] == pytest.approx(2.027, abs=0.006)
     with pytest.raises(ValueError, match="shot_angle, shot_distance"):
         pwhl_xg(events, model_dir=MODELS)
