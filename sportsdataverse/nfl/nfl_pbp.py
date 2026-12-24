@@ -343,7 +343,8 @@ _NFL_SAFETY_CATCH_RE = _NFL_NAME + r" pass (?:(?:short|deep) )?(?:(?:left|right|
 # waited for the snap.
 _NFL_CENTER_FUMBLE_RE = r"(" + _NFL_NAME + r") Aborted\. "
 #: Group 1 is the yards of a sack: "sacked at PHI 28 for -9 yards", "sacked for no gain", "sacked by X for a loss of 0".
-_NFL_SACK_YARDS_RE = r"(?i)\bsacked (?:.*? )?for (-?\d+ yard|no gain)"
+#: The first "for" after it, never the fumble return's: "sacked for -5 yards (T.Walker). FUMBLES, ... J.Latham for no gain."
+_NFL_SACK_YARDS_RE = r"(?i)\bsacked (?:.*? )??for (-?\d+ yard|no gain)"
 _NFL_ABORTED_SNAP_RE = r"FUMBLES \(Aborted\)|" + _NFL_NAME + r" Aborted\. "
 _NFL_FUMBLE_ROW_RUN_RE = (
     _NFL_ABORTED_SNAP_RE
@@ -451,13 +452,15 @@ _NFL_RECOVERED_BY_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-(" + _NFL_NAME + 
 _NFL_FUMBLER_RE = r"(" + _NFL_NAME + r") (?:FUMBLES|MUFFS)"
 _NFL_PUNTER_RE = r"(" + _NFL_NAME + r") punts"
 _NFL_PUNT_BLOCK_RE = r"punt is BLOCKED by (" + _NFL_NAME + r")"
-_NFL_PUNT_RETURNER_RE = r"Center-" + _NFL_NAME + r"\.? (" + _NFL_NAME + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|for )"
+_NFL_PUNT_RETURNER_RE = (
+    r"Center-" + _NFL_NAME + r"\.? (" + _NFL_NAME + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returned punt|for )"
+)
 _NFL_FAIR_CATCH_RE = r"fair catch by (" + _NFL_NAME + r")"
 _NFL_KICKER_RE = r"(" + _NFL_NAME + r") kicks"
 _NFL_KICK_RETURNER_RE = (
     r"(?:to [A-Z]{2,3} -?\d+|end zone|at [A-Z]{2,3} \d+)\. ("
     + _NFL_NAME
-    + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|\(didn't|for )"
+    + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
 )
 _NFL_FG_KICKER_RE = r"(" + _NFL_NAME + r") \d{1,2} yard field goal"
 # 2025 on the text puts the blocker in parentheses ("field goal is BLOCKED (J.Carter)"; nflverse's desc adds a jersey)
@@ -5871,7 +5874,7 @@ class NFLPlayProcess(object):
                 pl.col("text").str.contains(r"(?i)extra point (?:by .{3,40}? is |is )?good\b")
                 | (
                     (pl.col("type.text") == "Extra Point Good")
-                    & ~pl.col("text").str.contains(r"(?i)no good|missed|failed|blocked")
+                    & ~pl.col("text").str.contains(r"(?i)no good|missed|failed|blocked").fill_null(False)
                 )
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ Kick\)")
                 | pl.col("text").str.contains(r"(?i)\([A-Za-z' .-]+ PAT good\)")

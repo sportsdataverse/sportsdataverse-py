@@ -167,6 +167,14 @@ PLAYS = [
         PASS_TD,
         {"passer_player_name": "C.Palmer", "receiver_player_name": "M.Floyd"},
     ),
+    # A strip sack's yards are the sack's, not the recovery's (Yahoo). 401671634, 2024
+    (
+        "M.Rudolph sacked for -5 yards (T.Walker). FUMBLES, recovered by TEN-J.Latham. J.Latham for no gain.",
+        SACK,
+        {"sack": True, "yds_sacked": -5},
+    ),
+    # ESPN's 2005 extra points carry a type and no text. 250908017
+    (None, XP_GOOD, {"xp_attempt": True, "xp_made": True}),
 ]
 
 
@@ -188,8 +196,8 @@ def _frame() -> pl.DataFrame:
     return pl.DataFrame(proc.plays_json, infer_schema_length=None)
 
 
-@pytest.mark.parametrize(("text", "kind", "want"), PLAYS, ids=[p[0][:42] for p in PLAYS])
+@pytest.mark.parametrize(("text", "kind", "want"), PLAYS, ids=[(p[0] or "no text")[:42] for p in PLAYS])
 def test_the_play_is_read_from_its_words(text, kind, want):
-    row = _frame().filter(pl.col("text") == text)
+    row = _frame().filter(pl.col("text").eq_missing(text), pl.col("type.text") == kind[1] if text is None else True)
     assert row.height == 1
     assert row.select(list(want)).to_dicts()[0] == want
