@@ -141,6 +141,8 @@ def test_structure_and_columns() -> None:
 def test_first_last_suffixes() -> None:
     assert _first_last("Wilborn Jr.,James") == "James Wilborn Jr."
     assert _first_last("Jordan III,Tre") == "Tre Jordan III"
+    assert _first_last("McNAIR, JR.") == "McNAIR JR."
+    assert _first_last("Pace, JR") == "JR Pace"
     assert _first_last("Anthony,Malakai") == "Malakai Anthony"
     assert _first_last(None) is None
 

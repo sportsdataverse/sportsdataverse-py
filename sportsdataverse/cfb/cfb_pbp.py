@@ -6817,7 +6817,16 @@ _SPOT_TEAM_RE = r"\b(?:to|at) the ([A-Z][\w&'.\-]*) \d{1,2}\b"
 def _recoverer_after_team() -> pl.Expr:
     """The player in "recovered by <team> <player>", null when the first word is not a team of this game."""
     # the first recovery only: a play printed twice names him again as "Lockett III,Sam"
-    named = pl.col("text").str.extract(r"(?s)recovered by (.+)", 1)
+    # 2023 runs into the next play: "SC DQ Smith Shotgun Leary,Devin pass", "NEV Brendon Lewis Lewis,Brendon rush"
+    named = (
+        pl.col("text")
+        .str.extract(r"(?s)recovered by (.+)", 1)
+        .str.replace(r"(?s)\s+(?:No Huddle|Shotgun|QB Keeper)\b.*", "")
+        .str.replace(
+            r"(?s)\s+\p{Lu}[\w.'’\-]*(?: (?:Jr\.?|Sr\.?|II|III|IV))?(?:, ?\p{Lu}[\w.'’\-]*|,\p{Lu}[\w.'’\-]* \p{Lu}[\w.'’\-]*) (?:rush|pass|sacked)\b.*",
+            "",
+        )
+    )
     team = named.str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 1)
     spots = pl.col("text").str.extract_all(_SPOT_TEAM_RE).list.join("|").str.join("|")
     return pl.when(

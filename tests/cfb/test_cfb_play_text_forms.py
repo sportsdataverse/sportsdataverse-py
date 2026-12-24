@@ -234,7 +234,20 @@ def test_a_sack_fumble_names_both_men(text, sacker, recoverer):
     [
         # printed twice, the second time surname first
         ("Cameron Ward fumbled, recovered by WSU Sam Lockett III No Huddle to the WSU 24 Ward,C fumbled, recovered by WSU "
-         "Lockett III,Sam at the WSU 24", None),
+         "Lockett III,Sam at the WSU 24", "Sam Lockett III"),
+        # the next play's passer follows with nothing between
+        ("DJ Uiagalelei run to the ORST 30 fumbled, recovered by ORST Calvin Hart Jr. Sanders, Shedeur rush for 3 yards",
+         "Calvin Hart Jr."),
+        ("Spencer Rattler pass to the SC 30 fumbled, recovered by SC DQ Smith Shotgun Leary,Devin pass to the SC 25",
+         "DQ Smith"),
+        ("Brendon Lewis run to the NEV 30 fumbled, recovered by NEV Brendon Lewis Lewis,Brendon rush middle for a loss",
+         "Brendon Lewis"),
+        ("Cole Snyder run to the EMU 30 fumbled, recovered by EMU Cole Snyder  Snyder,Cole rush middle for loss of 2",
+         "Cole Snyder"),
+        ("John Busha run to the AFA 30 fumbled, recovered by AFA John Busha QB Keeper BUSHA, John rush to the right",
+         "John Busha"),
+        ("Corey Coleman run to the Bayl 30 fumbled, recovered by Bayl Corey Coleman, Corey Coleman rush for a loss of 2",
+         "Corey Coleman"),
         ("Rocco Becht run to the IowSt 30 fumbled, recovered by IowSt Ben Brahmer", "Ben Brahmer"),
     ],
 )  # fmt: skip
