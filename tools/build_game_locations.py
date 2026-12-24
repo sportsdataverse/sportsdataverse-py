@@ -120,9 +120,56 @@ LATE_MONTHS: Final = {("nhl", 2020): ("202009",)}
 #: Jacksonville.
 WRONG_BUILDINGS: Final = (("nba", 2004), ("nba", 2011), ("nba", 2020), ("nhl", 2016))
 
-#: Games ESPN gives the wrong site or none, by league and the schedule's game id. None is the host's own building.
+#: Games ESPN gives the wrong site or none, by league and the schedule's game id. None is no named site: a home game
+#: falls back to the host's own building, and a neutral one stays unplaced (its site is not in the venue table).
 PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
-    "cfb": {272442006: 3679},  # Akron and Army at Cleveland's NFL stadium, listed in Providence
+    "cfb": {
+        272442006: 3679,  # Akron and Army at Cleveland's NFL stadium, listed in Providence
+        273282755: 3493,  # Grambling and Southern's Bayou Classic in the Superdome, listed in Michigan
+        283410201: 3622,  # the 2008 Big 12 title game in Kansas City, listed at Oklahoma's stadium
+        313300239: 3687,  # Baylor and Texas Tech at the Cowboys' stadium, listed in Waco
+        401553037: 7513,  # Eastern (PA), listed at Eastern New Mexico's field
+        401777990: 11539,  # Jamestown (ND), listed at John Carroll's stadium in Ohio
+        # Webber International's Legion Field is in Florida and not in the venue table; listed in Birmingham's
+        **dict.fromkeys((283202691, 292482691)),
+        # at War Memorial Stadium in Little Rock, listed at the one in Laramie
+        **dict.fromkeys((401834154, 401834155, 401834156, 401934267, 401934269, 401934270), 3983),
+        # bowls of the 2002 season
+        223602649: 3727,  # Motor City, Detroit
+        223600204: 4251,  # Insight, Phoenix
+        223620275: 3604,  # Alamo, San Antonio
+        223640135: 3810,  # Music City, Nashville
+        223650068: 3653,  # Humanitarian, Boise
+        223650259: None,  # San Francisco, in the baseball park
+        # bowls of the 2003 season
+        233500249: 3493,  # New Orleans
+        233520097: 3797,  # GMAC, Mobile
+        233562305: 4013,  # Tangerine, Orlando
+        233570068: 3616,  # Fort Worth
+        233600189: 3727,  # Motor City
+        233610258: 3628,  # Continental Tire, Charlotte
+        233630158: 3604,  # Alamo
+        233642641: 3891,  # Houston
+        233640278: 3935,  # Silicon Valley, San Jose
+        233650002: 3810,  # Music City
+        240010057: 3886,  # Outback, Tampa
+        240010052: 3948,  # Orange, Miami Gardens
+        240030202: 3653,  # Humanitarian
+        # bowls of the 2004 season
+        243560059: 4013,  # Champs Sports, Orlando
+        243582132: 3616,  # Fort Worth
+        243590005: 3610,  # Hawai'i, Honolulu
+        243620278: 3653,  # MPC Computers, Boise
+        243622649: 3727,  # Motor City
+        243630066: 3766,  # Independence, Shreveport
+        243650153: 3628,  # Continental Tire
+        243652426: None,  # Emerald, in San Francisco's baseball park
+        243650025: 3932,  # Holiday, San Diego
+        250010130: 1056,  # Rose, Pasadena
+        250010275: 3886,  # Outback
+        250040030: 3948,  # Orange
+        253610164: 4251,  # the 2005 season's Insight, Phoenix
+    },
     "mbb": {
         220612029: 2105,  # Arkansas-Pine Bluff, listed at the Nassau Coliseum
         220612448: 2066,  # North Carolina A&T, listed at Wisconsin's Kohl Center
@@ -134,6 +181,34 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         263640057: 1840,  # Florida and UAB at the Orange Bowl Classic in Sunrise, listed at Miami's arena
         263642390: 1840,  # Miami and Nebraska there the same day; ESPN names no site
         400990419: 2470,  # Troy in Dothan, listed in Radford, VA
+    },
+    # tournaments of 2011-12 and 2012-13 in the host's own arena, which ESPN lists in another school's
+    "wbb": {
+        **dict.fromkeys(  # Saint Joseph's, the Atlantic 10 tournaments of both seasons included
+            (
+                *(320622184, 320622325, 320622429, 320630179, 320630218, 320630257, 320632168, 320640179, 320640218),
+                *(320650179, 323632378, 323642681, 330670045, 330672086, 330672184, 330672752, 330682168, 330682230),
+                *(330682429, 330682603, 330692168, 330692230),
+            ),
+            2150,
+        ),
+        **dict.fromkeys(  # the 2012 Big 12 tournament in Kansas City's Municipal Auditorium
+            (
+                *(320670197, 320670251, 320680066, 320680201, 320680239, 320680245, 320690201, 320690239),
+                *(320700239,),
+            ),
+            2181,
+        ),
+        **dict.fromkeys((313630002, 313640399, 323280277, 323302294, 323640059, 323650111), 2216),  # FIU
+        **dict.fromkeys((313630261, 313642325, 323640048, 323650048, 323650222), 2004),  # Dartmouth
+        **dict.fromkeys((313630104, 313642426, 323640036, 323650322), 2007),  # Fordham
+        **dict.fromkeys((323360179, 323552261, 323560339), 2116),  # Toledo
+        **dict.fromkeys((323280213, 323292174), 586),  # Cal State Northridge
+        **dict.fromkeys((323222166, 323230338), 2174),  # Morehead State
+        **dict.fromkeys((313502466, 313512466), 2040),  # Southeastern Louisiana
+        **dict.fromkeys((320642172, 320642226), 3471),  # the 2012 Sun Belt tournament in Hot Springs, AR
+        323292617: 812,  # Cal Poly
+        323570302: 2112,  # Cal State Bakersfield
     },
     "nba": {401313155: None},  # Toronto's 2020-21 home was Tampa for the whole season
     "nhl": {
@@ -150,10 +225,19 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
 }
 
 #: Teams whose own home games ESPN lists in another school's arena, often one with a similar name: league, team,
-#: listed venue, the team's venue, first and last season. Games ESPN calls neutral keep their venue: Sam Houston did
-#: play two of a 2013 tournament in Nacogdoches (2079).
-WRONG_ARENAS: Final = (
-    ("cfb", 2911, 3990, 4753, 2026, 2026),  # William Jewell: both are Greene Stadiums, in Washington and Liberty, MO
+#: listed venue, the team's venue (None where the venue table lacks it), first and last season (None while ESPN still
+#: does it). Basketball games ESPN calls neutral keep their venue: Sam Houston did play two of a 2013 tournament in
+#: Nacogdoches (2079). Football ones do not: before 2010 ESPN calls most of these teams' home games neutral.
+WRONG_ARENAS: Final[tuple[tuple[str, int, int, int | None, int, int | None], ...]] = (
+    ("cfb", 13, 3851, 1027, 2003, 2003),  # Cal Poly: Mustang Stadiums, in Owings Mills, MD and San Luis Obispo
+    ("cfb", 302, 3603, 3602, 2008, 2008),  # UC Davis: Aggie Stadiums, in Greensboro and Davis
+    ("cfb", 326, 3643, 3644, 2004, 2008),  # Texas State: Bobcat Stadiums, in Bozeman and San Marcos
+    ("cfb", 2448, 3601, 3603, 2004, 2008),  # North Carolina A&T: in Las Cruces and Greensboro
+    ("cfb", 2586, 3878, None, 2021, None),  # Southwest Baptist (Bolivar, MO), listed at Missouri State's stadium
+    ("cfb", 2612, 3778, None, 2003, 2005),  # Saint Peter's: JFK Stadiums, in Springfield, MO and New Jersey
+    ("cfb", 2803, 3660, 3661, 2009, 2009),  # Bryant: Bulldog Stadiums, in Fresno and Smithfield, RI
+    ("cfb", 2911, 3990, 4753, 2026, None),  # William Jewell: both are Greene Stadiums, in Washington and Liberty, MO
+    ("cfb", 101161, 3877, None, 2024, None),  # Lyon (Batesville, AR): Pioneer Stadiums, listed at Alfred State's
     ("mbb", 151, 2094, 2201, 2002, 2013),  # East Carolina: Williams Arenas, in Minneapolis and Greenville, NC
     ("mbb", 2066, 1916, 1924, 2002, 2002),  # Binghamton
     ("mbb", 2296, 2130, 1945, 2002, 2002),  # Jackson State
@@ -396,12 +480,11 @@ def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame |
     for lg, listed, played in MISNAMED:
         if lg == league:
             df = df.with_columns(pl.col("venue_id").replace(listed, played))
-    for lg, team, listed, played, first, last in WRONG_ARENAS:
-        if lg == league and first <= season <= last:
-            wrong = (
-                (pl.col("home_id") == team) & (pl.col("venue_id") == listed) & ~pl.col("neutral_site").fill_null(False)
-            )
-            df = df.with_columns(pl.when(wrong).then(played).otherwise("venue_id").alias("venue_id"))
+    movable = pl.lit(True) if league == "cfb" else ~pl.col("neutral_site").fill_null(False)
+    for lg, team, listed, own, first, last in WRONG_ARENAS:
+        if lg == league and first <= season <= (last or season):
+            wrong = (pl.col("home_id") == team) & (pl.col("venue_id") == listed) & movable
+            df = df.with_columns(pl.when(wrong).then(pl.lit(own, pl.Int64)).otherwise("venue_id").alias("venue_id"))
     if league in PLAYED_AT:
         df = df.with_columns(
             pl.col("game_id").replace_strict(PLAYED_AT[league], default=pl.col("venue_id")).alias("venue_id")
