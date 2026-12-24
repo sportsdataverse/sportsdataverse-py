@@ -1,3 +1,6 @@
-columns: []
+columns:
+- description: ''
+  name: value
+  type: integer
 kind: dataframe
-schema: seasons
+schema: pff_api_player_seasons

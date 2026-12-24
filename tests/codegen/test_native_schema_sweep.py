@@ -57,9 +57,6 @@ _STALE = {
         "gamefeed",
     ): "the schema documents 9 batted-ball columns; the parser emits 39 pitch columns it lacks",
     ("nfl_api", "game_details_by_slug"): "the schema names replays, which the parser does not emit on the capture",
-    ("pff", "player_passing_summary"): "no columns published (note: player_detail); the parser emits 65",
-    ("pff", "player_position_pivot"): "no columns published (note: opaque); the parser emits 3",
-    ("pff", "player_seasons"): "no columns published; the parser emits value",
     ("pff_api", "player_offense_pass_blocking"): "20 schema columns are missing from the parse of PFF's spec example",
     ("pff_api", "team_leaders"): "the schema appends war/waa (+ _rank/_rank_of/_percentile) by name (gen_pff_api "
     "_V2_LATE_COLUMNS, #1256); PFF's spec example predates them",
@@ -172,3 +169,14 @@ def test_native_schema_rederives_from_its_capture(stem, short, cap):
             and cols[col] != kind
         }
         assert not wrong, f"{sec}: (schema, parser) {wrong}"
+
+
+@pytest.mark.parametrize("short", ["player_passing_summary", "player_position_pivot", "player_seasons"])
+def test_legacy_player_reports_derive_their_documented_columns_from_their_own_capture(short):
+    from tools.codegen.gen_pff import captured_player_schema
+
+    schema = captured_player_schema(short)
+    assert schema == yaml.safe_load((NATIVE / "pff" / f"{short}.yaml").read_text(encoding="utf-8"))
+    assert schema["columns"]
+    for col in schema["columns"]:
+        assert generate.column_description(col, "nfl", "", schema["schema"]), col["name"]

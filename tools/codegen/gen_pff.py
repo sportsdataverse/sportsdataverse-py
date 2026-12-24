@@ -19,7 +19,8 @@ Parser choice keys off the response schema: ``parse_pff_player_detail`` when the
 is ``PlayerDetailEnvelope`` (per-week detail for one player), else ``parse_pff_report``
 (facet leaderboards, matrix reports, and the meta singletons).
 
-Idempotent: same spec -> byte-identical output.
+Three player reports whose spec omits the row fields use their committed captures.
+Idempotent: the same spec and captures give byte-identical output.
 
 Run: ``python tools/codegen/gen_pff.py``
 """
@@ -32,11 +33,18 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 try:  # imported as tools.codegen.<gen> (the tests)
-    from tools.codegen.gen_soccer_common import refs_root, rewrite_schema_dir, write_yaml
+    from tools.codegen.gen_soccer_common import (
+        columns_from_frame,
+        parse_capture,
+        refs_root,
+        rewrite_schema_dir,
+        write_yaml,
+    )
 except ModuleNotFoundError:  # run as a script: this file's directory is sys.path[0]
-    from gen_soccer_common import refs_root, rewrite_schema_dir, write_yaml
+    from gen_soccer_common import columns_from_frame, parse_capture, refs_root, rewrite_schema_dir, write_yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+_INPUTS = ROOT  # tests redirect ROOT to a temporary output tree
 _REFS = refs_root()
 SPEC_PATH = _REFS / "pff" / "pff-premium.openapi.yaml"
 
@@ -144,6 +152,27 @@ def _report_schema(schemas: dict, ref: str, env_keys: List[str], is_player_detai
     return {"schema": slug, "kind": "dataframe", "columns": [], "note": "matrix"}
 
 
+# These reports have separate routes but the same row definitions as the Developer API.
+# Derive the legacy fields from their own captures before sharing a description key.
+_CAPTURED_PLAYER_REPORTS = ("player_passing_summary", "player_position_pivot", "player_seasons")
+
+
+def captured_player_schema(short: str) -> dict:
+    """Recover the field list missing from a legacy player-detail, opaque or scalar envelope."""
+    from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail, parse_pff_report
+
+    parser = parse_pff_player_detail if short == "player_passing_summary" else parse_pff_report
+    frame = parse_capture(_INPUTS / "tests/fixtures/pff" / f"{short}.json", parser)
+    path = _INPUTS / "tools/codegen/schemas/native/pff_api" / f"{short}.yaml"
+    official = yaml.safe_load(path.read_text(encoding="utf-8"))
+    columns = columns_from_frame(frame, [], leaf_fallback=False)
+    if not frame.height or [(c["name"], c["type"]) for c in columns] != [
+        (c["name"], c["type"]) for c in official["columns"]
+    ]:
+        raise ValueError(f"pff: {short} no longer matches the Developer API table; review its descriptions")
+    return {"schema": official["schema"], "kind": "dataframe", "columns": columns}
+
+
 def build() -> tuple[dict, Dict[str, dict]]:
     """Return (endpoint-yaml doc, {schema_slug: returns-schema})."""
     spec = _load_spec()
@@ -187,7 +216,10 @@ def build() -> tuple[dict, Dict[str, dict]]:
                 "returns_schema": f"native/pff/{schema_slug}",
             }
         )
-        schema_docs.setdefault(schema_slug, _report_schema(schemas, ref, env_keys, is_player_detail))
+        report = _report_schema(schemas, ref, env_keys, is_player_detail)
+        if short in _CAPTURED_PLAYER_REPORTS and not report["columns"]:
+            report = captured_player_schema(short)
+        schema_docs.setdefault(schema_slug, report)
 
     doc = {
         "api": "pff",
