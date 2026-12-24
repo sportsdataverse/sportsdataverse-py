@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml"
 sidebar_label: "Models and calculators: AdjRapmModel–fit_reml"
-sidebar_position: 13
+sidebar_position: 14
 description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml

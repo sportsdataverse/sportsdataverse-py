@@ -6804,7 +6804,8 @@ _TEAM_PUNT_BLOCKED_RE = r"^[^,()\d]+ punt blocked, recovered"
 
 #: The whole name in "returned by Roderick Rook-Chungong for 22 yards" or "fair catch by Jayson Foster, PENALTY GSU":
 #: a fixed 25-character window cuts into the next word or stops short.
-_NAME_WORDS = r"\p{Lu}[\w.'’\-]*(?: (?:\p{Lu}[\w.'’\-]*|de|la|van|von)){1,3}?"
+_NAME_WORD = r"\p{Lu}[\w.'\x{2019}\-]*"
+_NAME_WORDS = rf"{_NAME_WORD}(?: (?:{_NAME_WORD}|de|la|van|von)){{1,3}}?"
 _RETURNED_BY_RE = rf"(?:returned|fair catch) by ({_NAME_WORDS})(?: at the | for (?:a loss|a TD|no gain|-?\d)| to the |, PENALTY|, tackled|\.?$)"
 
 #: 2008-24 text puts the recovering team's short name before the player: "recovered by KntSt Aaron Hull at the KntSt 39",
@@ -6823,7 +6824,7 @@ def _recoverer_after_team() -> pl.Expr:
         .str.extract(r"(?s)recovered by (.+)", 1)
         .str.replace(r"(?s)\s+(?:No Huddle|Shotgun|QB Keeper)\b.*", "")
         .str.replace(
-            r"(?s)\s+\p{Lu}[\w.'’\-]*(?: (?:Jr\.?|Sr\.?|II|III|IV))?(?:, ?\p{Lu}[\w.'’\-]*|,\p{Lu}[\w.'’\-]* \p{Lu}[\w.'’\-]*) (?:rush|pass|sacked)\b.*",
+            rf"(?s)\s+{_NAME_WORD}(?: (?:Jr\.?|Sr\.?|II|III|IV))?(?:, ?{_NAME_WORD}|,{_NAME_WORD} {_NAME_WORD}) (?:rush|pass|sacked)\b.*",
             "",
         )
     )

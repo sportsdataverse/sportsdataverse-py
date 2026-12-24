@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: wnba_team–wnba_tracking"
 sidebar_label: "Analytics: wnba_team–wnba_tracking"
-sidebar_position: 13
+sidebar_position: 14
 description: "WNBA — additional Python functions — Analytics: wnba_team–wnba_tracking — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: wnba_team–wnba_tracking

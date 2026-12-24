@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game"
 sidebar_label: "Analytics: calculate_wnba–wnba_game"
-sidebar_position: 9
+sidebar_position: 10
 description: "WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game

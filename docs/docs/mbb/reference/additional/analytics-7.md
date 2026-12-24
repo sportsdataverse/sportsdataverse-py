@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot"
 sidebar_label: "Analytics: ncaa_mbb–regress_shot"
-sidebar_position: 22
+sidebar_position: 23
 description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot

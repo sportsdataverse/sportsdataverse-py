@@ -13,9 +13,10 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 40 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 114 | none (Terms gate + rate rotation) |
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
+| [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 373 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 374 | — |
 
 ## ESPN {#espn}
 
@@ -45,6 +46,12 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | Reference | Functions |
 |---|---:|
 | [Bart Torvik Women's T-Rank (barttorvik.com/ncaaw)](reference/bart_wbb) | 1 |
+
+## Yahoo Sports Shangrila {#yahoo-sports-shangrila}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/yahoo-sports-shangrila) | 1 |
 
 ## Fox Sports API {#fox-sports-api}
 
