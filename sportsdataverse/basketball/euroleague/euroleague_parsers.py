@@ -286,9 +286,10 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
 
     The minute comes from ``MINUTE`` and only the seconds from ``MARKERTIME``: EuroCup up to 2014-15 prints every
     clock of periods 2-4 as ``10:ss`` or ``11:00``, and both competitions (always up to 2015-16, rarely since) print a
-    play on the exact minute one minute too high. ``MINUTE`` keeps counting through both. A play on the exact minute
-    can close its minute or open it, so it is timed only when the timed plays of that minute are all before it or all
-    after it. A game recorded without seconds has no timed play, so all of it stays null.
+    play on the exact minute one minute too high. ``MINUTE`` is right in both cases. A play on the exact minute can
+    close its minute or open it, so it is timed only when the timed plays of that minute are all before it or all after
+    it. Where the two fields agree the printed time stands, unless every timed play of that minute comes later. A game
+    recorded without seconds has no timed play, so all of it stays null.
     """
     parsed: List[Optional[Tuple[int, int, int, int]]] = []  # quarter, minutes left (floor), raw minutes, seconds
     for row in rows:
@@ -309,8 +310,10 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
         if cell:
             quarter, left, raw_minute, seconds = cell
             neighbors = timed.get((quarter, left))
-            if seconds or raw_minute == left:
+            if seconds:
                 seconds_left = 60 * left + seconds
+            elif raw_minute == left:
+                seconds_left = None if neighbors and neighbors[0] > i else 60 * left
             elif neighbors and neighbors[-1] < i:
                 seconds_left = 60 * left
             elif neighbors and neighbors[0] > i:
@@ -340,7 +343,8 @@ def parse_euroleague_pbp(
     last second of a period) up to 2015-16, and on a few plays since, so the minute is read from ``minute``. Null where
     the feed does not settle the time: rows without one (``BP``, ``EP``, ``EG``, ``ND``), a play on the exact minute that
     the plays around it do not place (in a live game, until a later play does), and every row of a game recorded
-    without seconds (all games sampled up to 2010-11, some later).
+    without seconds (all games sampled up to 2010-11, some later). The time is the one the scorer recorded: where the
+    scorer's clock stood still or plays were entered late, many plays share one second.
 
     Args:
         raw: the ``PlayByPlay`` JSON body, or ``{}`` (the runtime's "no such game" answer).

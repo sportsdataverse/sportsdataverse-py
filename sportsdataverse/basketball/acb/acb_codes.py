@@ -7,7 +7,8 @@
   minute from 10 to 1 of a quarter (one quarter in two of the games has 9 or 11).
 * :data:`PLAY_TAGS`: the turnover detail ``playTag`` (bundle enum ``PLAY_TAGS``). Two tags are not in the enum and stay
   unnamed, because the games do not settle what they mean. Tag 1 (7 turnovers in 34 games): always charged to a player,
-  never with a steal. Tag 27 (3 turnovers, all in game 105491): always charged to the team, between free throws.
+  never with a steal. Tag 27 (3 turnovers, all in game 105491): always charged to the team, right after a technical
+  free throw.
 * :data:`SHOT_ZONES`: the ten ``zone`` values (legacy zones, up to 2019-20, are unreliable).
 * :data:`COUNTRIES`: the Spanish country names the API sends, as ``(English name, ISO 3166-1 alpha-2)``.
 

@@ -635,7 +635,7 @@ def test_clock_of_a_eurocup_game_whose_minute_is_frozen() -> None:
 def test_clock_puts_the_baskets_in_scoring_order(stem: str, typos: int) -> None:
     """The running score is independent of the clock, so sorting by the clock must not make it fall.
 
-    The 2015-16 game holds one typo of its own: play 358 is stamped 4:59 between plays at 4:33 and 3:27.
+    The 2015-16 game holds one typo of its own: play 358 is stamped 4:59 among plays at 4:16 to 4:35.
     """
     made = _full_pbp(stem).filter(pl.col("code").is_in(["2FGM", "3FGM", "FTM"]))
     made = made.with_columns(total=pl.col("points_a") + pl.col("points_b"))
@@ -702,6 +702,34 @@ def test_clock_is_null_when_timed_plays_sit_on_both_sides() -> None:
     plays = [{"PLAYTYPE": code, "MINUTE": 24, "MARKERTIME": mark} for code, mark in rows]
     df = parse_euroleague_pbp({"ThirdQuarter": plays})
     assert df["clock"].to_list() == ["06:59", "06:58", None, "06:58", "06:45"]
+
+
+def test_clock_is_null_when_the_order_contradicts_the_feed() -> None:
+    """EuroCup 2020-21 game 139: a play printed 2:00, with ``MINUTE`` agreeing, sits before one at 2:58."""
+    rows = [
+        ("D", 42, "03:09"),
+        ("AG", 43, "02:00"),
+        ("3FGA", 43, "02:00"),
+        ("FV", 43, "02:00"),
+        ("D", 43, "02:58"),
+        ("CM", 43, "02:58"),
+    ]
+    plays = [{"PLAYTYPE": code, "MINUTE": minute, "MARKERTIME": mark} for code, minute, mark in rows]
+    df = parse_euroleague_pbp({"ExtraTime": plays})
+    assert df["clock"].to_list() == ["03:09", None, None, None, "02:58", "02:58"]
+
+
+def test_clock_keeps_an_exact_minute_the_feed_agrees_on() -> None:
+    """EuroCup 2025-26 game 1: print and ``MINUTE`` agree, so a play entered late after it changes nothing."""
+    rows = [("TO", 31, "09:14"), ("2FGA", 31, "09:00"), ("D", 31, "09:57")]
+    plays = [{"PLAYTYPE": code, "MINUTE": minute, "MARKERTIME": mark} for code, minute, mark in rows]
+    df = parse_euroleague_pbp({"ForthQuarter": plays})
+    assert df["clock"].to_list() == [mark for _, _, mark in rows]
+
+
+def test_clock_of_a_minute_outside_a_five_minute_overtime() -> None:
+    df = parse_euroleague_pbp({"ExtraTime": [{"PLAYTYPE": "2FGM", "MINUTE": 38, "MARKERTIME": "07:10"}]})
+    assert (df["quarter"][0], df["clock"][0]) == (5, None)
 
 
 def test_the_period_is_ours_even_if_a_play_carries_one() -> None:
