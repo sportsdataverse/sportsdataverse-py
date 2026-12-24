@@ -46,7 +46,7 @@ from tools.codegen.autodoc import (  # noqa: E402
     describe_callable as _doc_view,
 )
 
-from tools.codegen import loader_render, output_plan  # noqa: E402
+from tools.codegen import loader_render, native_schema_modules, output_plan  # noqa: E402
 from tools.codegen.endpoint_docs import (  # noqa: E402
     _GETTER_RAISES,
     _VOCAB_GETTERS,
@@ -2744,6 +2744,14 @@ FLAT_APIS = [
 ]
 
 
+def _native_schema_columns(ep: spec.Endpoint) -> dict[str, str]:
+    """Read the exact column order and primitive types the family generator documented."""
+    cols = reference_schema(ep.returns_schema).get("columns")
+    if not cols:
+        raise ValueError(f"missing runtime schema columns for {ep.returns_schema}")
+    return {c["name"]: _EMPTY_DTYPES[c["type"]] for c in cols}
+
+
 def _render_flat_all() -> dict[str, tuple[str, str]]:
     """{module_name: (league_prefix, src)} for each flat-API YAML that exists."""
     out: dict[str, tuple[str, str]] = {}
@@ -2753,6 +2761,21 @@ def _render_flat_all() -> dict[str, tuple[str, str]]:
             continue
         api = spec.load_flat_api(y, {})
         out[api.module] = (prefix, render_flat_module(api, league_prefix=prefix))
+        if stem == "euroleague":
+            live = {
+                ep.short: _native_schema_columns(ep)
+                for ep in api.endpoints
+                if ep.host == "https://live.euroleague.net/api"
+            }
+            out["_euroleague_schemas"] = (prefix, native_schema_modules.euroleague(live))
+        elif stem == "liiga":
+            types = {"Int64": "i", "Float64": "f", "Boolean": "b", "String": "s"}
+            codes = {
+                ep.short: {name: types[dtype] for name, dtype in _native_schema_columns(ep).items()}
+                for ep in api.endpoints
+            }
+            parsers = {ep.short: ep.parser for ep in api.endpoints if ep.parser}
+            out["liiga_dtypes"] = (prefix, native_schema_modules.liiga(codes, parsers))
     return out
 
 

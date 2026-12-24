@@ -24,6 +24,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime
 from sportsdataverse.hockey.liiga import liiga_parsers as P
 from sportsdataverse.hockey.liiga import liiga_runtime as R
+from sportsdataverse.hockey.liiga.liiga_dtypes import DTYPES
 
 ROOT = Path(__file__).parents[3]
 FIXTURES = ROOT / "tests" / "fixtures" / "liiga"
@@ -112,8 +113,9 @@ def test_empty_frame_stacks_onto_the_populated_one(short, empty):
 @pytest.mark.parametrize("short", sorted(gen_liiga.ENDPOINTS))
 def test_dtype_module_is_the_returns_schema(short):
     parser = gen_liiga.ENDPOINTS[short][2].__name__
+    assert P._parser_dtypes(parser) == DTYPES[parser]
     for col in _schema(short)["columns"]:
-        assert P._dtype_for(col["name"], P.DTYPES[parser]) == _SCHEMA_DTYPE[col["type"]], (parser, col)
+        assert P._dtype_for(col["name"], DTYPES[parser]) == _SCHEMA_DTYPE[col["type"]], (parser, col)
 
 
 def test_all_null_column_takes_the_schema_dtype():
@@ -143,6 +145,30 @@ def test_empty_payload_keeps_the_documented_columns(parser):
         "expected_goals": pl.Float64,
         "goals": pl.Int64,
     }
+
+
+def test_games_stack_on_the_full_schema_without_changing_sparse_values(monkeypatch):
+    raw = _load("games.json")
+    full = _parsed("games")
+    sparse = P.parse_liiga_games(raw)
+    wrapped = P.parse_liiga_games(raw, columns=full.columns)
+    assert sparse.equals(wrapped)
+    assert pl.concat([full, sparse], how="vertical").height == 6
+    with monkeypatch.context() as mp:
+        # Reproduce the family generator, which derives the schema without the last generated defaults.
+        mp.setattr(P, "DTYPES", {})
+        original = P.parse_liiga_games(raw)
+        derived = _parsed("games")
+    assert derived.columns == full.columns
+    # Disabling the generated dtypes also changes all-null away_time_out from Int64
+    # to String. Compare values to the generator and dtypes to the unpadded parser.
+    unpadded = P.parse_liiga_games(raw, columns=[])
+    assert sparse.select(original.columns).to_dicts() == original.to_dicts()
+    assert sparse.select(unpadded.columns).equals(unpadded)
+    assert sparse.schema["away_time_out"] == pl.Int64
+    missing = set(full.columns) - set(original.columns)
+    assert missing == {"end", "play_off_pair", "play_off_phase", "play_off_req_wins", "buy_tickets_url"}
+    assert all(sparse[name].null_count() == sparse.height for name in missing)
 
 
 def test_missing_documented_column_is_added_as_null():

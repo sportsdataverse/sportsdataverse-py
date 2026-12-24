@@ -65,7 +65,6 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse.errors import _data_only
-from sportsdataverse.basketball.euroleague._euroleague_schemas import SCHEMAS
 from sportsdataverse.soccer._frames import as_output, rows_to_frame, to_utf8_ids
 
 __all__ = [
@@ -155,6 +154,9 @@ def parse_euroleague(
 
 def _empty(short: str) -> pl.DataFrame:
     """A zero-row frame carrying the route's documented schema (the parser contract)."""
+    # The flat generator imports this module before it writes the schema.
+    from sportsdataverse.basketball.euroleague._euroleague_schemas import SCHEMAS
+
     return pl.DataFrame(schema={col: getattr(pl, dtype) for col, dtype in SCHEMAS.get(short, {}).items()})
 
 
