@@ -26,13 +26,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from sportsdataverse.mbb import mbb_ncaa_lineup_aggregation as agg
 from sportsdataverse.mbb.mbb_lineup_stats import calculate_aggregated_lineup_stats, lineup_to_team_report
 from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
 from sportsdataverse.mbb.mbb_ncaa_data_quality import ParseError
 from sportsdataverse.mbb.mbb_ncaa_models import LineupEvent, TeamId
 from sportsdataverse.mbb.mbb_ncaa_pbp_parser import create_lineup_data
-from sportsdataverse.mbb.mbb_rapm import DEFAULT_RAPM_CONFIG, build_player_context
+from sportsdataverse.mbb.mbb_rapm import (
+    DEFAULT_RAPM_CONFIG,
+    build_player_context,
+    calc_player_weights,
+    pick_ridge_regression,
+)
 
 _FIX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "bigballr" / "html"
 _PBP_HTML = (_FIX / "pbp_5722355.html").read_text(encoding="utf-8")
@@ -83,3 +90,31 @@ def test_real_game_buckets_feed_aggregation_and_rapm() -> None:
     )
     assert ctx is not None
     assert ctx["team_info"]["off_poss"]["value"] > 0
+
+
+def test_rapm_uses_each_sides_captured_possessions() -> None:
+    """The zero-unbias solve must recover court time from both unequal lineup matrices."""
+    buckets = agg.lineup_stats_buckets(_load_and_enrich_one_game())
+    players = lineup_to_team_report({"lineups": buckets, "error_code": None})["players"]
+    config = {**DEFAULT_RAPM_CONFIG, "removal_pct": 0.30}
+    ctx = build_player_context(players, buckets, {}, {}, 100.0, "value", config)
+    assert ctx["unbias_weight"] == 0 and ctx["num_players"] == 8
+    off, defense = calc_player_weights(ctx)
+    assert (off.shape, defense.shape) == ((18, 8), (19, 8))
+    offense_result, defense_result = pick_ridge_regression(off, defense, ctx, None, False)
+    by_id = {p["playerId"]: p["on"] for p in players}
+    for key, total, result in (("off_poss", 67, offense_result), ("def_poss", 68, defense_result)):
+        expected = [by_id[pid][key]["value"] / total for pid in ctx["col_to_player"]]
+        assert result["player_poss_pcts"] == pytest.approx(expected)
+
+
+def test_rapm_excludes_whole_lineups_without_a_retained_player() -> None:
+    """At a 69% cutoff only Fulwiley remains. Aggregate exactly her on-court possessions."""
+    buckets = agg.lineup_stats_buckets(_load_and_enrich_one_game())
+    players = lineup_to_team_report({"lineups": buckets, "error_code": None})["players"]
+    config = {**DEFAULT_RAPM_CONFIG, "removal_pct": 0.69}
+    ctx = build_player_context(players, buckets, {}, {}, 100.0, "value", config)
+    assert ctx["col_to_player"] == ["Fulwiley, MiLaysia"]
+    assert sum(bool(row.get("rapmRemove")) for row in buckets) == 6
+    for key in ("off_poss", "def_poss"):
+        assert ctx["team_info"][key]["value"] == 49
