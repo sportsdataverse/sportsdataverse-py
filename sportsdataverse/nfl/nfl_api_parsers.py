@@ -72,7 +72,7 @@ def _to_frame(records: List | Dict, return_as_pandas: bool, where: str) -> DataF
     from sportsdataverse.dl_utils import underscore
 
     # stacklevel 5: _object_rows <- _to_frame <- the parser <- its _data_only / _dict_only wrapper <- the caller
-    rows = _object_rows(records, where, stacklevel=5)
+    rows = [row for row in _object_rows(records, where, stacklevel=5) or [] if row]
     if not rows:
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     try:

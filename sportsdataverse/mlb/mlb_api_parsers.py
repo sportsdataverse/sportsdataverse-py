@@ -85,13 +85,13 @@ def _flatten_rows(items: object, return_as_pandas: bool, where: str) -> pl.DataF
     """
     if not isinstance(items, list):
         return _empty_frame(return_as_pandas)
-    items = [item for item in items if item not in (None, {})]  # an empty object carries no row
-    if not items:
-        return _empty_frame(return_as_pandas)
     try:
-        df = _json_normalize(_object_rows(items), sep="_")
+        rows = [row for row in _object_rows(items) if row]
+        if not rows:
+            return _empty_frame(return_as_pandas)
+        df = _json_normalize(rows, sep="_")
     except _SHAPE_ERRORS as exc:
-        _warn_schema_drift(where, exc)
+        _warn_schema_drift(where, exc, stacklevel=4)
         return _empty_frame(return_as_pandas)
     for col in df.columns:
         if df[col].apply(lambda v: isinstance(v, list)).any():
@@ -158,10 +158,20 @@ def parse_mlb_api_list(payload: Dict, return_as_pandas: bool = False) -> pl.Data
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
+    # Prefer a usable list over a scalar context array, but report a malformed
+    # list when no record list follows it (R967-1).
+    malformed = None
     for key in _LIST_KEYS:
         candidate = payload.get(key)
-        if isinstance(candidate, list) and isinstance(_first_row(candidate), dict):
-            return _flatten_rows(candidate, return_as_pandas, where="parse_mlb_api_list: candidate")
+        if not isinstance(candidate, list):
+            continue
+        first = _first_row(candidate)
+        if isinstance(first, dict):
+            return _flatten_rows(candidate, return_as_pandas, where=f"parse_mlb_api_list: {key}")
+        if first is not None and malformed is None:
+            malformed = key
+    if malformed is not None:
+        _object_rows(payload[malformed], f"parse_mlb_api_list: {malformed}")
     return _empty_frame(return_as_pandas)
 
 

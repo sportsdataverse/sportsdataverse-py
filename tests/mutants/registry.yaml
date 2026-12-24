@@ -2899,6 +2899,24 @@
   test: tests/mbb/test_mbb_ncaa_game_pbp.py -k retried_once
   expected: kill
   note: A fetch that raises is dropped after one try instead of getting R's tryCatch -> NULL retry (:1870-1878) (R887-1).
+- id: ncaa-pbp-skip-drops-failed-fetch
+  group: ncaa-era
+  finding: B-M2
+  file: sportsdataverse/mbb/mbb_ncaa_game_pbp.py
+  snippet: "        return _empty_pbp(), f\"fetch_failed: {exc}\", True\n"
+  mutant: "        return _empty_pbp(), f\"fetch_failed: {exc}\", False\n"
+  test: tests/mbb/test_mbb_ncaa_game_pbp.py -k fetch_failure_skip
+  expected: kill
+  note: A failed fetch under skip loses its single retry (R974-2).
+- id: ncaa-pbp-skip-stale-status
+  group: ncaa-era
+  finding: B-M2
+  file: sportsdataverse/mbb/mbb_ncaa_game_pbp.py
+  snippet: "                df, status, _ = _fetch_and_parse(f, gid, period_model, errors, force=True, mens=mens)\n"
+  mutant: "                df, _, _ = _fetch_and_parse(f, gid, period_model, errors, force=True, mens=mens)\n"
+  test: tests/mbb/test_mbb_ncaa_game_pbp.py -k fetch_failure_skip
+  expected: kill
+  note: The retry's final failure reason is replaced by the first failure (R974-2).
 
 # --- A-M21 / A-M22 / A-M23: the generator documents what runs (task 3.9 PR 1) ---------------------
 - id: codegen-sport-parser-override-before-view
@@ -4510,11 +4528,11 @@
   finding: A-L60
   file: sportsdataverse/mlb/mlb_api_parsers.py
   snippet: |-
-    df = _json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(rows, sep="_")
         except _SHAPE_ERRORS as exc:
-            _warn_schema_drift(where, exc)
+            _warn_schema_drift(where, exc, stacklevel=4)
   mutant: |-
-    df = _json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(rows, sep="_")
         except _SHAPE_ERRORS as exc:
             pass
   test: tests/test_mlb_api_parsers.py -k schema_drift

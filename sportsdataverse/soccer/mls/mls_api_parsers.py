@@ -214,14 +214,13 @@ def parse_mls_standings(
         raw_tables = raw
     else:
         raw_tables = None
-    tables = [t for t in (raw_tables or []) if isinstance(t, dict)]
+    tables = _object_rows(raw_tables, "parse_mls_standings: tables") or []
     meta = [{k: v for k, v in t.items() if k != "entries"} for t in tables]
     entries: List[Dict[str, Any]] = []
     for table in tables:
         keys = {k: table.get(k) for k in ("competition_id", "season_id", "group", "category", "type") if k in table}
-        for entry in table.get("entries") or []:
-            if isinstance(entry, dict):
-                entries.append({**keys, **entry})
+        for entry in _object_rows(table.get("entries"), "parse_mls_standings: tables[].entries") or []:
+            entries.append({**keys, **entry})
     out = {"tables": rows_to_frame(meta), "entries": rows_to_frame(entries)}
     return as_tables(out, return_as_pandas=return_as_pandas)
 
@@ -235,16 +234,18 @@ def _match_side_rows(match: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
         block = match.get(side)
         if not isinstance(block, dict):
             continue
-        scalars = {k: v for k, v in block.items() if not isinstance(v, (list, dict))}
+        scalars = {
+            k: v
+            for k, v in block.items()
+            if k not in ("players", "trainer_staff", "official_staff") and not isinstance(v, (list, dict))
+        }
         teams.append({"side": side, **scalars})
         keys = {"side": side, "team_id": block.get("team_id"), "team_name": block.get("team_name")}
-        for person in block.get("players") or []:
-            if isinstance(person, dict):
-                players.append({**keys, **person})
+        for person in _object_rows(block.get("players"), f"parse_mls_match: {side}.players", stacklevel=4) or []:
+            players.append({**keys, **person})
         for group in ("trainer_staff", "official_staff"):
-            for person in block.get(group) or []:
-                if isinstance(person, dict):
-                    staff.append({**keys, "staff_group": group, **person})
+            for person in _object_rows(block.get(group), f"parse_mls_match: {side}.{group}", stacklevel=4) or []:
+                staff.append({**keys, "staff_group": group, **person})
     return {"teams": teams, "players": players, "staff": staff}
 
 
@@ -305,8 +306,8 @@ def parse_mls_match(
         "teams": sides["teams"],
         "players": sides["players"],
         "staff": sides["staff"],
-        "referees": [r for r in (match.get("referees") or []) if isinstance(r, dict)],
-        "last_matches": [m for m in (match.get("last_matches") or []) if isinstance(m, dict)],
+        "referees": _object_rows(match.get("referees"), "parse_mls_match: referees") or [],
+        "last_matches": _object_rows(match.get("last_matches"), "parse_mls_match: last_matches") or [],
     }
     out = {name: rows_to_frame(blocks[name]) for name in _MATCH_TABLES}
     return as_tables(out, return_as_pandas=return_as_pandas)
