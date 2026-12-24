@@ -12,14 +12,14 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 128 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 79 | none |
-| [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 140 | none (curl_cffi chrome TLS impersonation) |
+| [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 143 | none (curl_cffi chrome TLS impersonation) |
 | [NBA.com Inside the Game](#nba-com-inside-the-game) | `www.nba.com` | 3 | none (curl_cffi chrome TLS impersonation; blueprint pages' __NEXT_DATA__) |
 | [NBA Official Injury Report](#nba-official-injury-report) | `official.nba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 317 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 319 | — |
 
 ## ESPN {#espn}
 
@@ -43,8 +43,8 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [NBA Stats API (stats.nba.com)](reference/nba_stats) | 135 |
-| [Hand-written wrappers](reference/additional/nba-stats-api) | 5 |
+| [NBA Stats API (stats.nba.com)](reference/nba_stats) | 136 |
+| [Hand-written wrappers](reference/additional/nba-stats-api) | 7 |
 
 ## NBA.com Inside the Game {#nba-com-inside-the-game}
 
@@ -514,7 +514,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`nba_l2m_games`](reference/additional/analytics-4#nba_l2m_games) | [`nba_l2m_games`](https://hoopR.sportsdataverse.org/reference/nba_l2m_games.html) |
 | [`nba_live_boxscore`](reference/additional/nba-stats-api#nba_live_boxscore) | [`nba_live_boxscore`](https://hoopR.sportsdataverse.org/reference/nba_live_boxscore.html) |
 | [`nba_live_pbp`](reference/additional/nba-stats-api#nba_live_pbp) | [`nba_live_pbp`](https://hoopR.sportsdataverse.org/reference/nba_live_pbp.html) |
-| [`nba_pbp_canonical`](reference/additional/nba-stats-api#nba_pbp_canonical) | [`nba_pbp_canonical`](https://hoopR.sportsdataverse.org/reference/nba_pbp_canonical.html) |
+| [`nba_pbp_canonical`](reference/additional/nba-stats-api-2#nba_pbp_canonical) | [`nba_pbp_canonical`](https://hoopR.sportsdataverse.org/reference/nba_pbp_canonical.html) |
 | [`nba_pbp_possession_flags`](reference/additional/nba-stats-api-2#nba_pbp_possession_flags) | [`nba_pbp_possession_flags`](https://hoopR.sportsdataverse.org/reference/nba_pbp_possession_flags.html) |
 | [`nba_player_crosswalk`](reference/additional/ids-and-crosswalks#nba_player_crosswalk) | [`nba_player_crosswalk`](https://hoopR.sportsdataverse.org/reference/nba_player_crosswalk.html) |
 | [`nba_possessions_canonical`](reference/additional/nba-stats-api-2#nba_possessions_canonical) | [`nba_possessions_canonical`](https://hoopR.sportsdataverse.org/reference/nba_possessions_canonical.html) |
@@ -611,6 +611,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`nba_stats_playergamelogs`](reference/nba_stats/player-2#nba_stats_playergamelogs) | [`nba_playergamelogs`](https://hoopR.sportsdataverse.org/reference/nba_playergamelogs.html) |
 | [`nba_stats_playergamestreakfinder`](reference/nba_stats/player-2#nba_stats_playergamestreakfinder) | [`nba_playergamestreakfinder`](https://hoopR.sportsdataverse.org/reference/nba_playergamestreakfinder.html) |
 | [`nba_stats_playerindex`](reference/nba_stats/player-2#nba_stats_playerindex) | [`nba_playerindex`](https://hoopR.sportsdataverse.org/reference/nba_playerindex.html) |
+| [`nba_stats_playernextngames`](reference/nba_stats/player-2#nba_stats_playernextngames) | [`nba_playernextngames`](https://hoopR.sportsdataverse.org/reference/nba_playernextngames.html) |
 | [`nba_stats_playerprofilev2`](reference/nba_stats/player-2#nba_stats_playerprofilev2) | [`nba_playerprofilev2`](https://hoopR.sportsdataverse.org/reference/nba_playerprofilev2.html) |
 | [`nba_stats_playervsplayer`](reference/nba_stats/player-2#nba_stats_playervsplayer) | [`nba_playervsplayer`](https://hoopR.sportsdataverse.org/reference/nba_playervsplayer.html) |
 | [`nba_stats_playoffpicture`](reference/nba_stats/other-2#nba_stats_playoffpicture) | [`nba_playoffpicture`](https://hoopR.sportsdataverse.org/reference/nba_playoffpicture.html) |

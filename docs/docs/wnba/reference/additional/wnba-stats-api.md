@@ -440,3 +440,120 @@ from sportsdataverse.wnba.wnba_live import wnba_live_pbp
 pbp = wnba_live_pbp("1022600097")
 print(pbp.filter(pbp["action_type"] == "foul").height)
 ```
+
+### wnba_live_scoreboard {#wnba_live_scoreboard}
+
+`wnba_live_scoreboard(*, raw: 'bool' = False, return_as_pandas: 'bool' = False, proxy: 'dict[str, str] | None' = None) -> 'Any'`
+
+Fetch and parse today's WNBA scoreboard from cdn.wnba.com.
+
+Retrieves `https://cdn.wnba.com/static/json/liveData/scoreboard/todaysScoreboard_10.json`
+and parses it via `sportsdataverse.nba.nba_live.parse_nba_live_scoreboard`.
+The file holds one day only, named by `game_date`. Out of season it is still
+published, with no games. For another date use `wnba_stats_scoreboardv3`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `raw` | `bool` | `False` | If True, return the raw JSON payload (dict) instead of parsed DataFrames. |
+| `return_as_pandas` | `bool` | `False` | If True, return pandas DataFrames instead of polars. |
+| `proxy` | `dict[str, str] \| None` | `None` | Optional proxy dict passed through to the HTTP layer. |
+
+**Returns**
+
+If `raw=True`, the raw JSON dict. Otherwise a dict of two DataFrames: `games` (one row per game: status, clock, both teams with record and score, each side's leading player) and `periods` (one row per game, team and period). A day with no games gives zero-row frames with every core column.
+
+`games`:
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | 10-digit WNBA game id, zero-padded. |
+| `game_date` | String | Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row. |
+| `game_code` | String | Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20260816/LVANYL. |
+| `game_status` | Int64 | Game state: 1 scheduled, 2 in progress, 3 final. |
+| `game_status_text` | String | Game state as shown on the league's site: tip-off time, period and clock, or Final. |
+| `period` | Int64 | Current period number, 5 and up for overtime; the last period played once the game is final. |
+| `game_clock` | String | Time left in the period, as the feed writes it; empty once the game is final. |
+| `game_time_utc` | String | Scheduled tip-off in UTC, ISO-8601. |
+| `game_et` | String | Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC. |
+| `regulation_periods` | Int64 | Number of periods in regulation (4). |
+| `if_necessary` | Boolean | True for a playoff game played only if the series is still undecided. |
+| `series_game_number` | String | Game number within a playoff series, as text, e.g. Game 3; empty outside a series. |
+| `game_label` | String | Event the game belongs to, such as a playoff round; empty for an ordinary game. |
+| `game_sub_label` | String | Second line of the event label, e.g. the group or game number; empty for an ordinary game. |
+| `series_text` | String | Playoff series standing as text, e.g. LVA leads 1-0; Preseason in the preseason, empty for an ordinary game. |
+| `series_conference` | String | Conference of the playoff series; empty outside a series. |
+| `po_round_desc` | String | Playoff round name; empty outside the playoffs. |
+| `game_subtype` | String | Special game type set by the league; empty for an ordinary game. |
+| `is_neutral` | Boolean | True when the game is played at a neutral site. |
+| `home_team_id` | Int64 | Home team's WNBA team id. |
+| `home_team_name` | String | Home team's nickname, without the city. |
+| `home_team_city` | String | Home team's city or market name. |
+| `home_team_tricode` | String | Home team's three-letter abbreviation. |
+| `home_wins` | Int64 | Home team's season wins; includes this game once it is final. |
+| `home_losses` | Int64 | Home team's season losses; includes this game once it is final. |
+| `home_score` | Int64 | Home team's points so far, or the final score. |
+| `home_seed` | Int64 | Home team's playoff seed; null in the regular season. |
+| `home_in_bonus` | String | The feed's bonus flag for the home team while the game is on, as text; null once the game is final. |
+| `home_timeouts_remaining` | Int64 | Timeouts the home team has left. |
+| `away_team_id` | Int64 | Away team's WNBA team id. |
+| `away_team_name` | String | Away team's nickname, without the city. |
+| `away_team_city` | String | Away team's city or market name. |
+| `away_team_tricode` | String | Away team's three-letter abbreviation. |
+| `away_wins` | Int64 | Away team's season wins; includes this game once it is final. |
+| `away_losses` | Int64 | Away team's season losses; includes this game once it is final. |
+| `away_score` | Int64 | Away team's points so far, or the final score. |
+| `away_seed` | Int64 | Away team's playoff seed; null in the regular season. |
+| `away_in_bonus` | String | The feed's bonus flag for the away team while the game is on, as text; null once the game is final. |
+| `away_timeouts_remaining` | Int64 | Timeouts the away team has left. |
+| `home_leader_person_id` | Int64 | WNBA person id of the home team's leading player. |
+| `home_leader_name` | String | Name of the home team's leading player. |
+| `home_leader_jersey_num` | String | Jersey number of the home team's leading player, as text. |
+| `home_leader_position` | String | Listed position of the home team's leading player, e.g. G or G-F. |
+| `home_leader_team_tricode` | String | Team abbreviation of the home team's leading player. |
+| `home_leader_player_slug` | String | URL slug of the home team's leading player; null when the feed leaves it out. |
+| `home_leader_points` | Int64 | Points by the home team's leading player. |
+| `home_leader_rebounds` | Int64 | Rebounds by the home team's leading player. |
+| `home_leader_assists` | Int64 | Assists by the home team's leading player. |
+| `away_leader_person_id` | Int64 | WNBA person id of the away team's leading player. |
+| `away_leader_name` | String | Name of the away team's leading player. |
+| `away_leader_jersey_num` | String | Jersey number of the away team's leading player, as text. |
+| `away_leader_position` | String | Listed position of the away team's leading player, e.g. G or G-F. |
+| `away_leader_team_tricode` | String | Team abbreviation of the away team's leading player. |
+| `away_leader_player_slug` | String | URL slug of the away team's leading player; null when the feed leaves it out. |
+| `away_leader_points` | Int64 | Points by the away team's leading player. |
+| `away_leader_rebounds` | Int64 | Rebounds by the away team's leading player. |
+| `away_leader_assists` | Int64 | Assists by the away team's leading player. |
+| `pb_odds_team` | String | Team tricode in the feed's own odds slot; null when the feed carries no price there. |
+| `pb_odds_odds` | Float64 | Price in the feed's own odds slot; 0.0 when the feed carries none. |
+| `pb_odds_suspended` | Int64 | 1 when the price in the feed's own odds slot is suspended, else 0. |
+
+`periods`:
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | 10-digit WNBA game id, zero-padded. |
+| `team_id` | Int64 | WNBA team id of the team the row is about. |
+| `team_tricode` | String | Three-letter abbreviation of the team the row is about. |
+| `home_away` | String | home or away: which side the team is on. |
+| `period` | Int64 | Period number, 5 and up for overtime. |
+| `period_type` | String | REGULAR or OVERTIME. |
+| `score` | Int64 | Points the team scored in the period. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The CDN has no scoreboard file. |
+| `AssetFetchError` | The fetch failed (network error, rate limit, or a bot-check block), or the 200 body is not a JSON object carrying the `scoreboard` object -- checked with `raw=True` too. |
+| `ImportError` | Curl_cffi is not installed -- required for the live transport (`pip install curl_cffi` / `sportsdataverse[all]`). |
+
+**Example**
+
+```python
+from sportsdataverse.wnba.wnba_live import wnba_live_scoreboard
+board = wnba_live_scoreboard()
+print(board["games"].select("game_status_text", "away_team_tricode", "away_score",
+                            "home_team_tricode", "home_score"))
+```

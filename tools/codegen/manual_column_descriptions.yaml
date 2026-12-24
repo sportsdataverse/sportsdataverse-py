@@ -57398,6 +57398,26 @@ nba_live_boxscore:
   officials.name: Official's display name.
   officials.name_i: Official's first initial and last name, e.g. Z. Zarba.
   officials.person_id: NBA/WNBA person id of the on-court official.
+nba_live_odds:
+  away_team_id: Away team's NBA team id.
+  book_country_code: Two-letter country code of the sportsbook's site, e.g. US for FanDuel.
+  book_id: Sportradar id of the sportsbook, e.g. sr:book:391.
+  book_name: Name of the sportsbook.
+  book_url: The sportsbook's link as the feed gives it.
+  game_id: 10-digit NBA game id, zero-padded.
+  home_team_id: Home team's NBA team id.
+  market_group_name: Part of the game the market covers; regular in every row captured.
+  market_name: 'Betting market: 2way (moneyline) or spread.'
+  market_odds_type_id: 'Id of the market type: 1 for 2way, 4 for spread.'
+  odds: Current price in decimal odds, the total returned per unit staked.
+  odds_field_id: 'Id of the outcome: 1 home and 2 away on 2way, 10 home and 12 away on spread.'
+  odds_trend: Direction of the latest price move, up or down; null when the feed gives none.
+  opening_odds: First price the sportsbook posted, in decimal odds.
+  opening_spread: First point spread the sportsbook posted for the side; null on the 2way market.
+  spread: Current point spread for the side; null on the 2way market.
+  sr_id: Sportradar match id with its prefix, e.g. sr:match:73720022.
+  sr_match_id: Sportradar match id as a number.
+  type: 'Side the price is on: home or away.'
 nba_live_pbp:
   action_number: Action id from the liveData feed's actionNumber field, assigned in the order actions are logged rather than strictly in game order (an action logged late gets a higher number than plays that followed it); sort by order_number for game order.
   action_type: Action category from the feed, lower-cased, e.g. 2pt, 3pt, foul, substitution, or turnover.
@@ -57456,6 +57476,74 @@ nba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+nba_live_scoreboard:
+  games.away_in_bonus: The feed's bonus flag for the away team while the game is on, as text; null once the game is final.
+  games.away_leader_assists: Assists by the away team's leading player.
+  games.away_leader_jersey_num: Jersey number of the away team's leading player, as text.
+  games.away_leader_name: Name of the away team's leading player.
+  games.away_leader_person_id: NBA person id of the away team's leading player.
+  games.away_leader_player_slug: URL slug of the away team's leading player; null when the feed leaves it out.
+  games.away_leader_points: Points by the away team's leading player.
+  games.away_leader_position: Listed position of the away team's leading player, e.g. G or G-F.
+  games.away_leader_rebounds: Rebounds by the away team's leading player.
+  games.away_leader_team_tricode: Team abbreviation of the away team's leading player.
+  games.away_losses: Away team's season losses; includes this game once it is final.
+  games.away_score: Away team's points so far, or the final score.
+  games.away_seed: Away team's playoff seed; null in the regular season.
+  games.away_team_city: Away team's city or market name.
+  games.away_team_id: Away team's NBA team id.
+  games.away_team_name: Away team's nickname, without the city.
+  games.away_team_tricode: Away team's three-letter abbreviation.
+  games.away_timeouts_remaining: Timeouts the away team has left.
+  games.away_wins: Away team's season wins; includes this game once it is final.
+  games.game_clock: Time left in the period, as the feed writes it; empty once the game is final.
+  games.game_code: Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20261223/DETATL.
+  games.game_date: Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row.
+  games.game_et: Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC.
+  games.game_id: 10-digit NBA game id, zero-padded.
+  games.game_label: Event the game belongs to, e.g. Emirates NBA Cup or East - First Round; empty for an ordinary game.
+  games.game_status: 'Game state: 1 scheduled, 2 in progress, 3 final.'
+  games.game_status_text: 'Game state as shown on the league''s site: tip-off time, period and clock, or Final.'
+  games.game_sub_label: Second line of the event label, e.g. the group or game number; empty for an ordinary game.
+  games.game_subtype: Special game type set by the league, e.g. in-season or in-season-knockout; empty for an ordinary game.
+  games.game_time_utc: Scheduled tip-off in UTC, ISO-8601.
+  games.home_in_bonus: The feed's bonus flag for the home team while the game is on, as text; null once the game is final.
+  games.home_leader_assists: Assists by the home team's leading player.
+  games.home_leader_jersey_num: Jersey number of the home team's leading player, as text.
+  games.home_leader_name: Name of the home team's leading player.
+  games.home_leader_person_id: NBA person id of the home team's leading player.
+  games.home_leader_player_slug: URL slug of the home team's leading player; null when the feed leaves it out.
+  games.home_leader_points: Points by the home team's leading player.
+  games.home_leader_position: Listed position of the home team's leading player, e.g. G or G-F.
+  games.home_leader_rebounds: Rebounds by the home team's leading player.
+  games.home_leader_team_tricode: Team abbreviation of the home team's leading player.
+  games.home_losses: Home team's season losses; includes this game once it is final.
+  games.home_score: Home team's points so far, or the final score.
+  games.home_seed: Home team's playoff seed; null in the regular season.
+  games.home_team_city: Home team's city or market name.
+  games.home_team_id: Home team's NBA team id.
+  games.home_team_name: Home team's nickname, without the city.
+  games.home_team_tricode: Home team's three-letter abbreviation.
+  games.home_timeouts_remaining: Timeouts the home team has left.
+  games.home_wins: Home team's season wins; includes this game once it is final.
+  games.if_necessary: True for a playoff game played only if the series is still undecided.
+  games.is_neutral: True when the game is played at a neutral site.
+  games.pb_odds_odds: Price in the feed's own odds slot; 0.0 when the feed carries none.
+  games.pb_odds_suspended: 1 when the price in the feed's own odds slot is suspended, else 0.
+  games.pb_odds_team: Team tricode in the feed's own odds slot; null when the feed carries no price there.
+  games.period: Current period number, 5 and up for overtime; the last period played once the game is final.
+  games.po_round_desc: Playoff round name; empty outside the playoffs.
+  games.regulation_periods: Number of periods in regulation (4).
+  games.series_conference: Conference of the playoff series; empty outside a series.
+  games.series_game_number: Game number within a playoff series, as text, e.g. Game 3; empty outside a series.
+  games.series_text: Playoff series standing as text, e.g. BOS leads 1-0; Preseason in the preseason, empty for an ordinary game.
+  periods.game_id: 10-digit NBA game id, zero-padded.
+  periods.home_away: 'home or away: which side the team is on.'
+  periods.period: Period number, 5 and up for overtime.
+  periods.period_type: REGULAR or OVERTIME.
+  periods.score: Points the team scored in the period.
+  periods.team_id: NBA team id of the team the row is about.
+  periods.team_tricode: Three-letter abbreviation of the team the row is about.
 live_espn_pbp_detail:
   foul_drawn_player_id: ESPN athlete id of the opponent who drew the foul (the live feed's foulDrawnPersonId through the id map, the same id space as athlete_id_1); null when no player drew it (e.g. a technical foul) or the person is not in the id map.
   foul_drawn_player_name: Name of the opponent who drew the foul, from the id map, else the feed's last name (foulDrawnPlayerName); null when no player drew it.
@@ -68737,13 +68825,15 @@ playerindex:
   roster_status: 'Roster status flag: 1 when the player is on a current roster, 0 otherwise.'
   stats_timeframe: Time value for stats timeframe in the NBA or WNBA Stats result set.
 playernextngames:
+  game_date: Scheduled date as text, e.g. 'DEC 27, 2026'.
   home_team_abbreviation: Home team's three-letter tricode (e.g. 'LAL').
   home_team_nickname: Home team's nickname (e.g. 'Lakers').
-  home_wl: Home team's win-loss record entering the upcoming game.
+  home_team_name: Home team's city, without the nickname (e.g. 'Cleveland').
+  home_wl: Home team's win-loss record at the time of the request, the same on every row of a team.
   visitor_team_abbreviation: Abbreviation of the visiting team in the upcoming game.
-  visitor_team_name: Full name of the visiting team in the upcoming game.
+  visitor_team_name: Visiting team's city, without the nickname (e.g. 'Washington').
   visitor_team_nickname: Nickname of the visiting team in the upcoming game.
-  visitor_wl: Visiting team's win-loss record entering the upcoming game.
+  visitor_wl: Visiting team's win-loss record at the time of the request, the same on every row of a team.
 playerprofilev2:
   player_age: NBA or WNBA Stats value for player age in the playerprofilev2 result set.
   player_team_id: Team id of the player's current team in the NextGame set.
@@ -76155,6 +76245,74 @@ wnba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+wnba_live_scoreboard:
+  games.away_in_bonus: The feed's bonus flag for the away team while the game is on, as text; null once the game is final.
+  games.away_leader_assists: Assists by the away team's leading player.
+  games.away_leader_jersey_num: Jersey number of the away team's leading player, as text.
+  games.away_leader_name: Name of the away team's leading player.
+  games.away_leader_person_id: WNBA person id of the away team's leading player.
+  games.away_leader_player_slug: URL slug of the away team's leading player; null when the feed leaves it out.
+  games.away_leader_points: Points by the away team's leading player.
+  games.away_leader_position: Listed position of the away team's leading player, e.g. G or G-F.
+  games.away_leader_rebounds: Rebounds by the away team's leading player.
+  games.away_leader_team_tricode: Team abbreviation of the away team's leading player.
+  games.away_losses: Away team's season losses; includes this game once it is final.
+  games.away_score: Away team's points so far, or the final score.
+  games.away_seed: Away team's playoff seed; null in the regular season.
+  games.away_team_city: Away team's city or market name.
+  games.away_team_id: Away team's WNBA team id.
+  games.away_team_name: Away team's nickname, without the city.
+  games.away_team_tricode: Away team's three-letter abbreviation.
+  games.away_timeouts_remaining: Timeouts the away team has left.
+  games.away_wins: Away team's season wins; includes this game once it is final.
+  games.game_clock: Time left in the period, as the feed writes it; empty once the game is final.
+  games.game_code: Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20260816/LVANYL.
+  games.game_date: Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row.
+  games.game_et: Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC.
+  games.game_id: 10-digit WNBA game id, zero-padded.
+  games.game_label: Event the game belongs to, such as a playoff round; empty for an ordinary game.
+  games.game_status: 'Game state: 1 scheduled, 2 in progress, 3 final.'
+  games.game_status_text: 'Game state as shown on the league''s site: tip-off time, period and clock, or Final.'
+  games.game_sub_label: Second line of the event label, e.g. the group or game number; empty for an ordinary game.
+  games.game_subtype: Special game type set by the league; empty for an ordinary game.
+  games.game_time_utc: Scheduled tip-off in UTC, ISO-8601.
+  games.home_in_bonus: The feed's bonus flag for the home team while the game is on, as text; null once the game is final.
+  games.home_leader_assists: Assists by the home team's leading player.
+  games.home_leader_jersey_num: Jersey number of the home team's leading player, as text.
+  games.home_leader_name: Name of the home team's leading player.
+  games.home_leader_person_id: WNBA person id of the home team's leading player.
+  games.home_leader_player_slug: URL slug of the home team's leading player; null when the feed leaves it out.
+  games.home_leader_points: Points by the home team's leading player.
+  games.home_leader_position: Listed position of the home team's leading player, e.g. G or G-F.
+  games.home_leader_rebounds: Rebounds by the home team's leading player.
+  games.home_leader_team_tricode: Team abbreviation of the home team's leading player.
+  games.home_losses: Home team's season losses; includes this game once it is final.
+  games.home_score: Home team's points so far, or the final score.
+  games.home_seed: Home team's playoff seed; null in the regular season.
+  games.home_team_city: Home team's city or market name.
+  games.home_team_id: Home team's WNBA team id.
+  games.home_team_name: Home team's nickname, without the city.
+  games.home_team_tricode: Home team's three-letter abbreviation.
+  games.home_timeouts_remaining: Timeouts the home team has left.
+  games.home_wins: Home team's season wins; includes this game once it is final.
+  games.if_necessary: True for a playoff game played only if the series is still undecided.
+  games.is_neutral: True when the game is played at a neutral site.
+  games.pb_odds_odds: Price in the feed's own odds slot; 0.0 when the feed carries none.
+  games.pb_odds_suspended: 1 when the price in the feed's own odds slot is suspended, else 0.
+  games.pb_odds_team: Team tricode in the feed's own odds slot; null when the feed carries no price there.
+  games.period: Current period number, 5 and up for overtime; the last period played once the game is final.
+  games.po_round_desc: Playoff round name; empty outside the playoffs.
+  games.regulation_periods: Number of periods in regulation (4).
+  games.series_conference: Conference of the playoff series; empty outside a series.
+  games.series_game_number: Game number within a playoff series, as text, e.g. Game 3; empty outside a series.
+  games.series_text: Playoff series standing as text, e.g. LVA leads 1-0; Preseason in the preseason, empty for an ordinary game.
+  periods.game_id: 10-digit WNBA game id, zero-padded.
+  periods.home_away: 'home or away: which side the team is on.'
+  periods.period: Period number, 5 and up for overtime.
+  periods.period_type: REGULAR or OVERTIME.
+  periods.score: Points the team scored in the period.
+  periods.team_id: WNBA team id of the team the row is about.
+  periods.team_tricode: Three-letter abbreviation of the team the row is about.
 wnba_referee_assignments:
   officials.away_team_abbr: Three-letter abbreviation of the away team.
   officials.away_team_id: 10-digit team id of the away team.

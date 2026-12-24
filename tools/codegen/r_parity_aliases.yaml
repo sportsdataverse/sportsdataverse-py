@@ -253,6 +253,7 @@ nba:
   nba_stats_playergamelogs: nba_playergamelogs
   nba_stats_playergamestreakfinder: nba_playergamestreakfinder
   nba_stats_playerindex: nba_playerindex
+  nba_stats_playernextngames: nba_playernextngames
   nba_stats_playerprofilev2: nba_playerprofilev2
   nba_stats_playervsplayer: nba_playervsplayer
   nba_stats_playoffpicture: nba_playoffpicture
