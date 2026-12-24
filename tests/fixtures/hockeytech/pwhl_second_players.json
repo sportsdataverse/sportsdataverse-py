@@ -1,0 +1,1108 @@
+[
+{
+"game_id": 5,
+"season_id": 1,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "97",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "18:06",
+"againstTeam": {
+"id": 6,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "TOR"
+},
+"minutes": "2.00",
+"description": "Too Many Players",
+"ruleNumber": "",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 165,
+"firstName": "Maude",
+"lastName": "Poulin-Labelle",
+"position": "LD"
+},
+"isPowerPlay": true,
+"isBench": true
+}
+},
+{
+"game_id": 2,
+"season_id": 1,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 76,
+"firstName": "Blayre",
+"lastName": "Turnbull",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 34,
+"firstName": "Alex",
+"lastName": "Carpenter",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "0"
+}
+},
+{
+"game_id": 5,
+"season_id": 1,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 41,
+"firstName": "Abbey",
+"lastName": "Levy",
+"position": "G"
+},
+"team_id": "4",
+"period": {
+"id": "3",
+"shortName": "3",
+"longName": "3rd"
+},
+"time": "19:08"
+}
+},
+{
+"game_id": 28,
+"season_id": 1,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "5",
+"player": {
+"id": 142,
+"firstName": "Natalie",
+"lastName": "Snodgrass",
+"position": "RW"
+},
+"onPlayer": {
+"id": 105,
+"firstName": "Brittyn",
+"lastName": "Fleming",
+"position": "LW"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "1:44",
+"xLocation": 413,
+"yLocation": 273
+}
+},
+{
+"game_id": 38,
+"season_id": 1,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "304",
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "15:48",
+"againstTeam": {
+"id": 2,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "MIN"
+},
+"minutes": "2.00",
+"description": "Tripping",
+"ruleNumber": "",
+"takenBy": {
+"id": 22,
+"firstName": "Nicole",
+"lastName": "Hensley",
+"position": "G"
+},
+"servedBy": {
+"id": 115,
+"firstName": "Michela",
+"lastName": "Cava",
+"position": "C"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+},
+{
+"game_id": 94,
+"season_id": 3,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "569",
+"period": {
+"id": "3",
+"shortName": "3",
+"longName": "3rd"
+},
+"time": "2:28",
+"againstTeam": {
+"id": 1,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "BOS"
+},
+"minutes": "2.00",
+"description": "Delay of Game",
+"ruleNumber": "",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 1,
+"firstName": "Hannah",
+"lastName": "Brandt",
+"position": "C"
+},
+"isPowerPlay": true,
+"isBench": true
+}
+},
+{
+"game_id": 84,
+"season_id": 3,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 75,
+"firstName": "Sarah",
+"lastName": "Nurse",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 23,
+"firstName": "Kelly",
+"lastName": "Pannek",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "0"
+}
+},
+{
+"game_id": 85,
+"season_id": 3,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 6,
+"firstName": "Aerin",
+"lastName": "Frankel",
+"position": "G"
+},
+"team_id": "1",
+"period": {
+"id": "3",
+"shortName": "3",
+"longName": "3rd"
+},
+"time": "3:12"
+}
+},
+{
+"game_id": 84,
+"season_id": 3,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "6",
+"player": {
+"id": 89,
+"firstName": "Hannah",
+"lastName": "Miller",
+"position": "LW"
+},
+"onPlayer": {
+"id": 20,
+"firstName": "Kendall",
+"lastName": "Coyne Schofield",
+"position": "LW"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:53",
+"xLocation": 583,
+"yLocation": 213
+}
+},
+{
+"game_id": 87,
+"season_id": 3,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "545",
+"period": {
+"id": "4",
+"shortName": "OT1",
+"longName": "1st OT"
+},
+"time": "6:20",
+"againstTeam": {
+"id": 1,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "BOS"
+},
+"minutes": "5.00",
+"description": "Match-Attempt/Injure",
+"ruleNumber": "",
+"takenBy": {
+"id": 49,
+"firstName": "Lexie",
+"lastName": "Adzija",
+"position": "C"
+},
+"servedBy": {
+"id": 175,
+"firstName": "Kelly",
+"lastName": "Babstock",
+"position": "LW"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+},
+{
+"game_id": 113,
+"season_id": 5,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "690",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "18:53",
+"againstTeam": {
+"id": 1,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "BOS"
+},
+"minutes": "2.00",
+"description": "Too Many Players",
+"ruleNumber": "",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 181,
+"firstName": "Hannah",
+"lastName": "Bilka",
+"position": "LW"
+},
+"isPowerPlay": true,
+"isBench": true
+}
+},
+{
+"game_id": 105,
+"season_id": 5,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 76,
+"firstName": "Blayre",
+"lastName": "Turnbull",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 15,
+"firstName": "Alina",
+"lastName": "Müller",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "1"
+}
+},
+{
+"game_id": 105,
+"season_id": 5,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 64,
+"firstName": "Kristen",
+"lastName": "Campbell",
+"position": "G"
+},
+"team_id": "6",
+"period": {
+"id": "3",
+"shortName": "3",
+"longName": "3rd"
+},
+"time": "17:49"
+}
+},
+{
+"game_id": 105,
+"season_id": 5,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "1",
+"player": {
+"id": 180,
+"firstName": "Sydney",
+"lastName": "Bard",
+"position": "RD"
+},
+"onPlayer": {
+"id": 73,
+"firstName": "Emma",
+"lastName": "Maltais",
+"position": "LW"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:39",
+"xLocation": 249,
+"yLocation": 285
+}
+},
+{
+"game_id": 105,
+"season_id": 5,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "637",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "10:21",
+"againstTeam": {
+"id": 1,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "BOS"
+},
+"minutes": "2.00",
+"description": "Boarding",
+"ruleNumber": "",
+"takenBy": {
+"id": 9,
+"firstName": "Taylor",
+"lastName": "Girard",
+"position": "LW"
+},
+"servedBy": {
+"id": 18,
+"firstName": "Sophie",
+"lastName": "Shirley",
+"position": "RW"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+},
+{
+"game_id": 199,
+"season_id": 6,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "1257",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "9:19",
+"againstTeam": {
+"id": 5,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "OTT"
+},
+"minutes": "2.00",
+"description": "Delay of Game - Coaches Challenge",
+"ruleNumber": "38",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 217,
+"firstName": "Taylor",
+"lastName": "House",
+"position": "C"
+},
+"isPowerPlay": true,
+"isBench": true
+}
+},
+{
+"game_id": 195,
+"season_id": 6,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 75,
+"firstName": "Sarah",
+"lastName": "Nurse",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 23,
+"firstName": "Kelly",
+"lastName": "Pannek",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "0"
+}
+},
+{
+"game_id": 195,
+"season_id": 6,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 64,
+"firstName": "Kristen",
+"lastName": "Campbell",
+"position": "G"
+},
+"team_id": "6",
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "13:43"
+}
+},
+{
+"game_id": 195,
+"season_id": 6,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "2",
+"player": {
+"id": 192,
+"firstName": "Brooke",
+"lastName": "McQuigge",
+"position": "LW"
+},
+"onPlayer": {
+"id": 209,
+"firstName": "Izzy",
+"lastName": "Daniel",
+"position": "RW"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:22",
+"xLocation": 440,
+"yLocation": 12
+}
+},
+{
+"game_id": 195,
+"season_id": 6,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "1245",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "14:37",
+"againstTeam": {
+"id": 2,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "MIN"
+},
+"minutes": "5.00",
+"description": "Major - Check to the Head",
+"ruleNumber": "48.2",
+"takenBy": {
+"id": 189,
+"firstName": "Britta",
+"lastName": "Curl-Salemme",
+"position": "RW"
+},
+"servedBy": {
+"id": 191,
+"firstName": "Katy",
+"lastName": "Knoll",
+"position": "RW"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+},
+{
+"game_id": 212,
+"season_id": 8,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "1360",
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "10:45",
+"againstTeam": {
+"id": 5,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "OTT"
+},
+"minutes": "2.00",
+"description": "Too Many Players",
+"ruleNumber": "",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 240,
+"firstName": "Fanuza",
+"lastName": "Kadirova",
+"position": "LW"
+},
+"isPowerPlay": false,
+"isBench": true
+}
+},
+{
+"game_id": 210,
+"season_id": 8,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 21,
+"firstName": "Taylor",
+"lastName": "Heise",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 76,
+"firstName": "Blayre",
+"lastName": "Turnbull",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "0"
+}
+},
+{
+"game_id": 210,
+"season_id": 8,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 211,
+"firstName": "Raygan",
+"lastName": "Kirk",
+"position": "G"
+},
+"team_id": "6",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "3:23"
+}
+},
+{
+"game_id": 210,
+"season_id": 8,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "6",
+"player": {
+"id": 74,
+"firstName": "Allie",
+"lastName": "Munroe",
+"position": "LD"
+},
+"onPlayer": {
+"id": 25,
+"firstName": "Grace",
+"lastName": "Zumwinkle",
+"position": "RW"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "3:32",
+"xLocation": 433,
+"yLocation": 17
+}
+},
+{
+"game_id": 212,
+"season_id": 8,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "1362",
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "11:17",
+"againstTeam": {
+"id": 4,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "NY"
+},
+"minutes": "5.00",
+"description": "Major-Cross Checking",
+"ruleNumber": "",
+"takenBy": {
+"id": 47,
+"firstName": "Micah",
+"lastName": "Zandee-Hart",
+"position": "LD"
+},
+"servedBy": {
+"id": 147,
+"firstName": "Savannah",
+"lastName": "Norcross",
+"position": "RW"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+},
+{
+"game_id": 342,
+"season_id": 9,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "2160",
+"period": {
+"id": "3",
+"shortName": "3",
+"longName": "3rd"
+},
+"time": "0:28",
+"againstTeam": {
+"id": 2,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "MIN"
+},
+"minutes": "2.00",
+"description": "Too Many Players",
+"ruleNumber": "",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 191,
+"firstName": "Katy",
+"lastName": "Knoll",
+"position": "RW"
+},
+"isPowerPlay": true,
+"isBench": true
+}
+},
+{
+"game_id": 338,
+"season_id": 9,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 78,
+"firstName": "Susanna",
+"lastName": "Tapani",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 57,
+"firstName": "Gabbie",
+"lastName": "Hughes",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "0"
+}
+},
+{
+"game_id": 338,
+"season_id": 9,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 222,
+"firstName": "Gwyneth",
+"lastName": "Philips",
+"position": "G"
+},
+"team_id": "5",
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "5:53"
+}
+},
+{
+"game_id": 338,
+"season_id": 9,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "1",
+"player": {
+"id": 12,
+"firstName": "Megan",
+"lastName": "Keller",
+"position": "LD"
+},
+"onPlayer": {
+"id": 286,
+"firstName": "Peyton",
+"lastName": "Hemp",
+"position": "RW"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:06",
+"xLocation": 265,
+"yLocation": 291
+}
+},
+{
+"game_id": 338,
+"season_id": 9,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "2122",
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "15:32",
+"againstTeam": {
+"id": 1,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "BOS"
+},
+"minutes": "5.00",
+"description": "Major - Check to the Head",
+"ruleNumber": "48.2",
+"takenBy": {
+"id": 232,
+"firstName": "Rylind",
+"lastName": "MacKinnon",
+"position": "LD"
+},
+"servedBy": {
+"id": 259,
+"firstName": "Abby",
+"lastName": "Newhook",
+"position": "RW"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+},
+{
+"game_id": 374,
+"season_id": 11,
+"kind": "bench",
+"event": "penalty",
+"details": {
+"game_penalty_id": "2392",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "18:49",
+"againstTeam": {
+"id": 11,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "HAM"
+},
+"minutes": "2.00",
+"description": "Too Many Players",
+"ruleNumber": "",
+"takenBy": {
+"id": 0,
+"firstName": null,
+"lastName": null,
+"position": null
+},
+"servedBy": {
+"id": 423,
+"firstName": "Sara",
+"lastName": "Stewart",
+"position": "C"
+},
+"isPowerPlay": false,
+"isBench": true
+}
+},
+{
+"game_id": 365,
+"season_id": 11,
+"kind": "faceoff",
+"event": "faceoff",
+"details": {
+"homePlayer": {
+"id": 75,
+"firstName": "Sarah",
+"lastName": "Nurse",
+"position": "C"
+},
+"visitingPlayer": {
+"id": 34,
+"firstName": "Alex",
+"lastName": "Carpenter",
+"position": "C"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "0:00",
+"xLocation": 300,
+"yLocation": 150,
+"homeWin": "0"
+}
+},
+{
+"game_id": 365,
+"season_id": 11,
+"kind": "goalie_out",
+"event": "goalie_change",
+"details": {
+"goalieComingIn": null,
+"goalieGoingOut": {
+"id": 250,
+"firstName": "Hannah",
+"lastName": "Murphy",
+"position": "G"
+},
+"team_id": "8",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "13:49"
+}
+},
+{
+"game_id": 365,
+"season_id": 11,
+"kind": "hit",
+"event": "hit",
+"details": {
+"teamId": "9",
+"player": {
+"id": 220,
+"firstName": "Mannon",
+"lastName": "McMahon",
+"position": "C"
+},
+"onPlayer": {
+"id": 203,
+"firstName": "Anna",
+"lastName": "Wilgren",
+"position": "LD"
+},
+"period": {
+"id": "1",
+"shortName": "1",
+"longName": "1st"
+},
+"time": "4:01",
+"xLocation": 17,
+"yLocation": 93
+}
+},
+{
+"game_id": 371,
+"season_id": 11,
+"kind": "served",
+"event": "penalty",
+"details": {
+"game_penalty_id": "2330",
+"period": {
+"id": "2",
+"shortName": "2",
+"longName": "2nd"
+},
+"time": "17:49",
+"againstTeam": {
+"id": 11,
+"name": "",
+"city": "",
+"nickname": "",
+"abbreviation": "HAM"
+},
+"minutes": "2.00",
+"description": "Cross Checking",
+"ruleNumber": "",
+"takenBy": {
+"id": 247,
+"firstName": "Abby",
+"lastName": "Hustler",
+"position": "LW"
+},
+"servedBy": {
+"id": 391,
+"firstName": "Mya",
+"lastName": "Vaslet",
+"position": "LW"
+},
+"isPowerPlay": true,
+"isBench": false
+}
+}
+]

@@ -190,13 +190,13 @@ cba_schedule_day(day='2025-12-12')
 
 Points each side scored in each period of a finished game (up to seven periods).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/schedule-quarters/getQuarterInfo`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/schedule-quarters/getQuarterInfo`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/schedule-quarters/getQuarterInfo' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/schedule-quarters/getQuarterInfo?scheduleId=100105799](https://data-server.cbaleague.com/api/schedule-quarters/getQuarterInfo?scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
 
 ### Returns {#cba_period_scores-returns}
 
@@ -438,14 +438,14 @@ cba_report_status(schedule_id=100105799)
 
 Play-by-play of a finished game, every period merged, oldest first (Chinese text; no player or team ids).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/schedule-eventses/filterPage`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/schedule-eventses/filterPage`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/schedule-eventses/filterPage?startNum=0' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/schedule-eventses/filterPage?startNum=0&scheduleId=100105799](https://data-server.cbaleague.com/api/schedule-eventses/filterPage?startNum=0&scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
-| `quarterNum` | `quarter_num` | body |  |  | `Y` | Optional period number. Omitted = every period (the API serves one period per request; the runtime fetches them all and checks the set). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| `quarterNum` | `quarter_num` |  |  | `Y` | Optional period number. Omitted = every period (the API serves one period per request; the runtime fetches them all and checks the set). |
 
 ### Returns {#cba_pbp-returns}
 

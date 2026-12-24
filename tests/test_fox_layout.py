@@ -298,9 +298,60 @@ def test_parse_period_pbp_unchanged():
         "team",
         "left_score_change",
         "right_score_change",
+        "left_score",
+        "right_score",
         "play_text",
     }
     assert all(r["game_id"] == "262052" for r in rows)
+    # the running score comes with every scoring play, no other, and moves by what the play is worth
+    away = home = 0
+    for r in rows:
+        scored = r["left_score_change"] or r["right_score_change"]
+        assert (r["left_score"] is not None) == (r["right_score"] is not None) == bool(scored)
+        if scored:
+            step = (r["left_score"] - away, r["right_score"] - home)
+            assert (step[0] > 0, step[1] > 0) == (r["left_score_change"], r["right_score_change"])
+            assert sum(step) == (
+                3
+                if "3-pointer" in r["play_text"] or "three" in r["play_text"]
+                else 1
+                if "free throw" in r["play_text"]
+                else 2
+            )
+            away, home = r["left_score"], r["right_score"]
+    assert (away, home) != (0, 0)
+
+
+def test_period_pbp_zero_zero_score_is_null_and_stays_whole_number():
+    # Fox college games of 2017-18 to 2019-20 say 0-0 after every basket
+    play = {"id": "1", "leftTeamScore": "0", "rightTeamScore": "0", "leftTeamScoreChange": True}
+    rows = parse_period_pbp({"pbp": {"sections": [{"groups": [{"title": "1ST HALF", "plays": [play]}]}]}}, 112333)
+    assert (rows[0]["left_score"], rows[0]["right_score"]) == (None, None)
+    schema = frame(rows, False).schema
+    assert (schema["left_score"], schema["right_score"]) == (pl.Int64, pl.Int64)
+    assert str(frame(rows, True)["left_score"].dtype) == "Int64"
+
+
+def test_period_pbp_leaves_out_the_shootout_count():
+    # Fox NHL event 34529, a 5-5 game: a missed attempt carries the shootout's 1-0, a goal the game's 5-5
+    plays = [
+        {
+            "playDescription": "Shootout attempt missed by Anthony DeAngelo",
+            "leftTeamScore": "1",
+            "rightTeamScore": "0",
+            "leftTeamScoreChange": False,
+            "rightTeamScoreChange": False,
+        },
+        {
+            "playDescription": "Shootout Goal scored by Frank Vatrano on Henrik Lundqvist",
+            "leftTeamScore": "5",
+            "rightTeamScore": "5",
+            "leftTeamScoreChange": True,
+            "rightTeamScoreChange": False,
+        },
+    ]
+    rows = parse_period_pbp({"pbp": {"sections": [{"groups": [{"title": "SHOOTOUT", "plays": plays}]}]}}, 34529)
+    assert [(r["left_score"], r["right_score"]) for r in rows] == [(None, None), (5, 5)]
 
 
 def test_fox_get_builds_the_same_request(monkeypatch):

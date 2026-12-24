@@ -293,7 +293,8 @@ def _player(d: Any) -> dict:
     """Extract a flat player dict from a raw player sub-object (or None)."""
     d = d or {}
     return {
-        "id": d.get("id"),
+        # the feed writes id 0 for nobody: a bench minor's taker, an empty net's goalie
+        "id": None if d.get("id") in (0, "0", "") else d.get("id"),
         "first": d.get("firstName"),
         "last": d.get("lastName"),
         "pos": d.get("position"),
@@ -346,6 +347,9 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
             "goalie_id": None,
             "goalie_first": None,
             "goalie_last": None,
+            "goalie_out_id": None,
+            "goalie_out_first": None,
+            "goalie_out_last": None,
         }
 
         if ev in ("shot", "blocked_shot", "penaltyshot", "shootout"):
@@ -374,7 +378,7 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
                 bl = _player(d.get("blocker"))
                 base.update(
                     {
-                        "player_two_id": bl["id"] or None,  # the feed writes id 0 for a block it names nobody for
+                        "player_two_id": bl["id"],
                         "player_two_name_first": bl["first"],
                         "player_two_name_last": bl["last"],
                         "player_two_position": bl["pos"],
@@ -421,23 +425,33 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
                     base[f"{sign}_player_{ord_name}_position"] = pp["pos"]
         elif ev == "faceoff":
             hp = _player(d.get("homePlayer"))
+            vp = _player(d.get("visitingPlayer"))
             base.update(
                 {
                     "player_id": hp["id"],
                     "player_name_first": hp["first"],
                     "player_name_last": hp["last"],
                     "player_position": hp["pos"],
+                    "player_two_id": vp["id"],
+                    "player_two_name_first": vp["first"],
+                    "player_two_name_last": vp["last"],
+                    "player_two_position": vp["pos"],
                     "home_win": d.get("homeWin"),
                 }
             )
         elif ev == "hit":
             pl_info = _player(d.get("player"))
+            on = _player(d.get("onPlayer"))
             base.update(
                 {
                     "player_id": pl_info["id"],
                     "player_name_first": pl_info["first"],
                     "player_name_last": pl_info["last"],
                     "player_position": pl_info["pos"],
+                    "player_two_id": on["id"],
+                    "player_two_name_first": on["first"],
+                    "player_two_name_last": on["last"],
+                    "player_two_position": on["pos"],
                     "team_id": _str_or_none(d.get("teamId")) or base["team_id"],
                 }
             )
@@ -464,11 +478,15 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
             )
         elif ev == "goalie_change":
             gc = _player(d.get("goalieComingIn"))
+            out = _player(d.get("goalieGoingOut"))
             base.update(
                 {
                     "goalie_id": gc["id"],
                     "goalie_first": gc["first"],
                     "goalie_last": gc["last"],
+                    "goalie_out_id": out["id"],
+                    "goalie_out_first": out["first"],
+                    "goalie_out_last": out["last"],
                 }
             )
 
@@ -538,6 +556,13 @@ def parse_pbp(
     too. A scored shootout attempt has ``goal`` True and no ``goal`` row, so it is
     not a twin: filter on ``event`` to leave shootouts out of a goal count.
 
+    Second player: ``player_two_*`` is the blocker on a ``blocked_shot``, the visiting
+    taker on a ``faceoff`` (``player_*`` is the home taker, ``home_win`` says who won),
+    the player hit on a ``hit``, the first assist on a ``goal``, and the player who took
+    a ``penalty`` (``player_*`` served it; a bench minor has no taker). A
+    ``goalie_change`` row names the goalie coming in (``goalie_*``) or going out
+    (``goalie_out_*``).
+
     Args:
         payload: A list of event dicts as returned by the HockeyTech API
             ``gameCenterPlayByPlay`` endpoint.  Both dialect-a and
@@ -558,7 +583,12 @@ def parse_pbp(
         rows = _parse_pbp_b(events, game_id=game_id)
     else:
         rows = _parse_pbp_a(events, game_id=game_id)
-    return _to_frame(rows, return_as_pandas, stacklevel=5)
+    frame = _to_frame(rows, return_as_pandas, stacklevel=5)
+    # no goalie left the ice: the names are all missing and pandas makes them numbers, which breaks a concat of games
+    names = [c for c in ("goalie_out_first", "goalie_out_last") if c in frame.columns]
+    if return_as_pandas:
+        return frame.astype(dict.fromkeys(names, object))
+    return frame.with_columns(pl.col(names).cast(pl.String))
 
 
 def mmss_to_seconds(value: Any) -> Optional[int]:

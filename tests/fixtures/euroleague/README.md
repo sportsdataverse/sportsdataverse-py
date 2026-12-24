@@ -48,3 +48,6 @@ the v2 box score and the v3 report are page objects (one row). Live `Points` is
 `{"Rows": [...]}`, `PlayByPlay` one array per quarter, `Boxscore` one `Stats` object per side,
 `Header` a flat object; the live API answers an unknown game with an empty 200 body (not
 captured: nothing to copy). Regenerate by re-copying from the reference repo; do not hand-edit.
+
+`full/PlayByPlay__2026_168.json` is a live `PlayByPlay` body cut to two plays a quarter (EuroLeague 2025-26, game 168, saved 2026-12-23): it has
+all three overtimes in one `ExtraTime` array, kept with 11 rows.

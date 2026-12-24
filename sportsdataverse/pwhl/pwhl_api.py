@@ -195,6 +195,9 @@ def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
     Shooters and blockers: ``player_*`` is the shooter on a ``shot``, ``blocked_shot``, ``penaltyshot`` and
     ``shootout`` row, and ``player_two_*`` the blocker on a ``blocked_shot`` row (its team is the other side; ``team_id``
     stays the shooter's). A scored penalty shot has its own ``goal`` row, so it is a goal twin; a shootout goal has none.
+    On a ``faceoff`` row ``player_*`` is the home taker and ``player_two_*`` the visiting one (``home_win`` says who won);
+    on a ``hit`` row ``player_two_*`` was hit; on a ``penalty`` row ``player_two_*`` took it and ``player_*`` served it (a
+    bench minor has no taker). A ``goalie_change`` row names the goalie coming in (``goalie_*``) or out (``goalie_out_*``).
 
     The three network fetches (PBP payload, game summary meta, and shift data)
     all go through the module-level ``hockeytech_api`` reference so tests can

@@ -16,21 +16,21 @@ toc_max_heading_level: 2
 
 Season player defensive rates (one page).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-defensive-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-defensive-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-defensive-list?pageNumber=1&pageSize=100' -H 'Content-Type: application/json' -d '{"season": 2025, "matchTypeId": 1, "countRanger": 1, "playerRanger": 1, "teamId": 29128, "sort": 3, "rank": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-defensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-defensive-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `season` | `season` | body |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `countRanger` | `count_ranger` | body |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
-| `playerRanger` | `player_ranger` | body |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
-| `teamId` | `team_id` | body |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
-| `sort` | `sort` | body |  |  | `Y` | Sort column code the site sends (3 is the default order); the API answers an empty body without it. |
-| `rank` | `rank` | body |  |  | `Y` | Sort direction code the site sends (1 default); the API answers an empty body without it. |
-| `pageNumber` | `page_number` | query |  |  | `Y` | Page number of the paged list, from 1. |
-| `pageSize` | `page_size` | query |  |  | `Y` | Rows per page (the site uses 100). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `countRanger` | `count_ranger` |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
+| `playerRanger` | `player_ranger` |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
+| `teamId` | `team_id` |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
+| `sort` | `sort` |  |  | `Y` | Sort column code the site sends (3 is the default order); the API answers an empty body without it. |
+| `rank` | `rank` |  |  | `Y` | Sort direction code the site sends (1 default); the API answers an empty body without it. |
+| `pageNumber` | `page_number` |  |  | `Y` | Page number of the paged list, from 1. |
+| `pageSize` | `page_size` |  |  | `Y` | Rows per page (the site uses 100). |
 
 ### Returns {#cba_player_defensive-returns}
 
@@ -90,21 +90,21 @@ cba_player_defensive(season=2026, team_id=29128)
 
 Season player shot-zone profile (one page).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-shoot-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-shoot-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-shoot-list?pageNumber=1&pageSize=100' -H 'Content-Type: application/json' -d '{"season": 2025, "matchTypeId": 1, "countRanger": 1, "playerRanger": 1, "teamId": 29128, "sort": 3, "rank": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-shoot-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-shoot-list?season=2025&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `season` | `season` | body |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `countRanger` | `count_ranger` | body |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
-| `playerRanger` | `player_ranger` | body |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
-| `teamId` | `team_id` | body |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
-| `sort` | `sort` | body |  |  | `Y` | Sort column code the site sends (3 is the default order); the API answers an empty body without it. |
-| `rank` | `rank` | body |  |  | `Y` | Sort direction code the site sends (1 default); the API answers an empty body without it. |
-| `pageNumber` | `page_number` | query |  |  | `Y` | Page number of the paged list, from 1. |
-| `pageSize` | `page_size` | query |  |  | `Y` | Rows per page (the site uses 100). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `countRanger` | `count_ranger` |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
+| `playerRanger` | `player_ranger` |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
+| `teamId` | `team_id` |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
+| `sort` | `sort` |  |  | `Y` | Sort column code the site sends (3 is the default order); the API answers an empty body without it. |
+| `rank` | `rank` |  |  | `Y` | Sort direction code the site sends (1 default); the API answers an empty body without it. |
+| `pageNumber` | `page_number` |  |  | `Y` | Page number of the paged list, from 1. |
+| `pageSize` | `page_size` |  |  | `Y` | Rows per page (the site uses 100). |
 
 ### Returns {#cba_player_shots-returns}
 

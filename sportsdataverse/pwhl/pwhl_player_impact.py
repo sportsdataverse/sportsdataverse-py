@@ -13,8 +13,9 @@ Coverage caveats (see the design spec's Decision D6 + Open Items):
 - **~2 seasons of PWHL history** as of 2026 -- thin sample for any rate-based constant.
 - **HockeyTech input is adapted, not assumed NHL-shaped.** The four stint models accept
   ``load_pwhl_pbp`` + ``load_pwhl_shifts`` frames as published and map them onto the NHL column
-  contract through :mod:`sportsdataverse.pwhl._impact_contract` (no missed shots; faceoffs name
-  only the home taker; penalty drawers are absent -- see that module). Their ``xg`` is the PWHL
+  contract through :mod:`sportsdataverse.pwhl._impact_contract` (no missed shots; plays
+  published before the visiting taker was parsed name only the home taker on a faceoff; penalty
+  drawers are absent -- see that module). Their ``xg`` is the PWHL
   coordinate model (``pwhl_shot_xg``), not the borrowed NHL boosters, which run ~1/3 low on PWHL
   shots. NHL-shaped frames pass through unchanged and are scored with the boosters. They still guard on ``shifts.height`` and return a documented empty frame
   (with a ``cli_warn``) rather than fitting a degenerate ridge on a near-empty shift chart.

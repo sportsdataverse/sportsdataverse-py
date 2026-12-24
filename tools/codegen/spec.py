@@ -297,7 +297,10 @@ class Loader:
     # the release does not ship but the loader adds (cfb pbp/box: the schedule's season type).
     # Imported inside the loader, so the hook may itself call this league's loaders.
     post_hook: Optional[str] = None
-    # ``{name: dtype}`` the post_hook adds: appended to a re-captured schema when the footer
+    # ``module:function`` called as ``f(frame, season)`` on each season's frame as it is read, for a
+    # column looked up per season when the rows do not say which season they are (mlb pbp: game_type).
+    season_hook: Optional[str] = None
+    # ``{name: dtype}`` the post_hook or season_hook adds: appended to a re-captured schema when the footer
     # lacks them, so the returns table documents what the loader returns.
     post_hook_columns: Dict[str, str] = field(default_factory=dict)
     # An ESPN play-by-play release: the loader adds ``play_id``, an Int64 copy of the play ``id``,
@@ -825,9 +828,10 @@ def load_releases(path: Path) -> ReleasesConfig:
     """Load the dataset-loader manifest (releases.yaml)."""
     raw = _read_yaml(path)
     for ld in raw["loaders"]:
-        hook = ld.get("post_hook")
-        if hook is not None and (hook.count(":") != 1 or not all(hook.split(":"))):
-            raise ValueError(f"{ld['fn']}: post_hook must be 'module:function', got {hook!r}")
+        for kind in ("post_hook", "season_hook"):
+            hook = ld.get(kind)
+            if hook is not None and (hook.count(":") != 1 or not all(hook.split(":"))):
+                raise ValueError(f"{ld['fn']}: {kind} must be 'module:function', got {hook!r}")
     loaders = [
         Loader(
             fn=ld["fn"],
@@ -849,6 +853,7 @@ def load_releases(path: Path) -> ReleasesConfig:
             id_int32=list(ld.get("id_int32", []) or []),
             column_aliases=dict(ld.get("column_aliases", {}) or {}),
             post_hook=ld.get("post_hook"),
+            season_hook=ld.get("season_hook"),
             post_hook_columns=dict(ld.get("post_hook_columns", {}) or {}),
             play_id_from_id=bool(ld.get("play_id_from_id", False)),
             on_missing=_on_missing(ld),
