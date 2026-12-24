@@ -1391,3 +1391,45 @@ def test_stat_yardage_is_what_espn_books(types, yards, text, expected):
 
     subplays = [{"type": kind, "body": {"yards_on_play": str(y)}} for kind, y in zip(types, yards)]
     assert _stat_yardage(types, subplays, "1", text) == expected
+
+
+def _scored(description, types, clubs, **row):
+    """One made-up scoring row on the stored game's first run: its type, and the points (offense, defense)."""
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    at = next(i for i, p in enumerate(ordered) if p["subplays"]["subplay"][0]["type"] == "Rush")
+    home, away = str(scoreboard["hometeam"]["id"]), str(scoreboard["awayteam"]["id"])
+    offense = str(ordered[at]["team_in_possession"])
+    club = {"offense": offense, "defense": away if offense == home else home}
+    code = {"offense": "JAX" if offense == home else "CLE", "defense": "CLE" if offense == home else "JAX"}
+    body = {"yards_to_endzone": "42", "yards_on_play": "0"}
+    subplays = [{"type": t, "body": {**body, "team_in_possession": club[c]}} for t, c in zip(types, clubs)]
+    made = {**ordered[at], "description": description.format(**code), "score_on_play": "Yes"}
+    made = {**made, "subplays": {"subplay": subplays}, **row}
+    made.pop("score_type", None)
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], made], drives, scoreboard, CLE_JAX_ROW)
+    last = next(p for p in _rows(summary) if p["id"].endswith(str(made["id"])))
+    points = (last["homeScore"], last["awayScore"])
+    return last["type"]["text"], points if offense == home else points[::-1]
+
+
+def test_a_strip_sack_run_back_scores_for_the_club_that_recovered():
+    """CBS names the passer's club on both subplays (401128071, 401220356 and six more sampled games)."""
+    text = "D.Haskins sacked at 50 for -8 yards (A.Maddox). FUMBLES (A.Maddox) RECOVERED by {defense}-N.Bradham at {offense} 47. "
+    kind, points = _scored(text + "N.Bradham for 47 yards TOUCHDOWN.", ["Sack", "FumbleReturn"], ["offense"] * 2)
+    assert (kind, points) == ("Sack Opp Fumble Recovery", (0, 6))
+
+
+def test_a_safety_is_against_the_club_tackled_in_its_end_zone():
+    """A punt returner fumbles into his own end zone (401326569): two points for the punting club."""
+    text = "T.Morstead punts 34 yards to {defense} 12. M.Stevenson to {defense} 12 for no gain. FUMBLES - recovered by "
+    text += "{defense}-J.Kumerow at {defense} -1. J.Kumerow tackled in End Zone - SAFETY."
+    assert _scored(text, ["Punt", "FumbleReturn"], ["offense", "defense"])[1] == (2, 0)
+
+
+def test_grounding_in_the_end_zone_is_a_safety_cbs_does_not_mark():
+    """401220166's, with score_on_play "No"."""
+    text = "P.Rivers pass incomplete short left. PENALTY on {offense}-P.Rivers, Intentional Grounding, 0 yards, enforced in End Zone"
+    row = (["IncompletePass"], ["offense"])
+    assert _scored(text + " SAFETY.", *row, score_on_play="No") == ("Safety", (0, 2))
+    assert _scored(text + ".", *row, score_on_play="No")[1] == (0, 0)

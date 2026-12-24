@@ -195,6 +195,8 @@ _TWO_POINT_TRY_RE = re.compile(r"(?i)^\s*(?:\([^)]*formation\)\s*)?TWO-POINT CON
 _OVERTURNED_TRY_RE = re.compile(
     r"(?i)\bthe play was overturned\.\s*(?=TWO-POINT CONVERSION ATTEMPT\b.*\bATTEMPT (?:SUCCEEDS|FAILS))"
 )
+#: A kicked try, whatever CBS files it as: one the defense ran back is a ``Penalty`` row (4011280673713).
+_KICKED_TRY_RE = re.compile(r"^\s*[A-Z][\w.'\- ]* extra point is\b")
 _DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
 
 #: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
@@ -222,6 +224,9 @@ _SACKED_RE = re.compile(r"(?i)\bsacked\b")
 _KICK_SPOT_RE = re.compile(r"\b(?:kicks|punts)\b[^.]*?\bfrom\s+([A-Z]{2,3})\s+\d{1,2}")
 
 
+_END_ZONE_FOUL_RE = re.compile(r"\benforced in End Zone[ ,.-]*SAFETY\b(?!.*(?:No Play|REVERSED))", re.S)
+
+
 def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> Optional[str]:
     """CBS's ``score_type``, or the same label derived from the subplays and the GSIS text.
 
@@ -235,7 +240,8 @@ def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> Opt
     if stated:
         return str(stated)
     if play.get("score_on_play") != "Yes":
-        return None
+        # intentional grounding in the end zone is a safety CBS doesn't mark as a score (4012201662897)
+        return "Safety" if _END_ZONE_FOUL_RE.search(text) else None
     first = types[0] if types else ""
     if first in _PAT_SUBPLAYS:
         return "PointAfterTouchdown"
@@ -1100,7 +1106,7 @@ def _cbs_nfl_to_espn_summary(
         if after_touchdown and _is_bare_try(play, types) and not _TWO_POINT_TRY_RE.search(text):
             good = "conversion is good" in text.lower() or play.get("score_on_play") == "Yes"
             text = f"TWO-POINT CONVERSION ATTEMPT. {text} ATTEMPT {'SUCCEEDS' if good else 'FAILS'}."
-        if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text):
+        if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text) or _KICKED_TRY_RE.search(text):
             # ESPN folds the try into its touchdown: one row, one text, one score step. The
             # try is NOT always the row right before it -- a timeout or a penalty on the try
             # itself sits between them -- so anchor on the newest touchdown and carry the
@@ -1155,9 +1161,10 @@ def _cbs_nfl_to_espn_summary(
         final_team = str(_subplay_body(settled[-1]).get("team_in_possession") or offense) if settled else offense
         if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
             final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # 2026 can still name the passer's club
-        recovered = _RECOVERED_BY_RE.findall(text) if kickoff and "FumbleReturn" in types else []
+        recovered = _RECOVERED_BY_RE.findall(text.split("REVERSED")[-1]) if "FumbleReturn" in types else []
         if recovered:
-            final_team = club_of(recovered[-1]) or final_team  # the row can name the club that fumbled the kick
+            # the row can name the club that fumbled: a strip sack run back for a score was the passer's touchdown
+            final_team = club_of(recovered[-1]) or final_team
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
@@ -1207,13 +1214,22 @@ def _cbs_nfl_to_espn_summary(
             # unless the spot was just flipped out of CBS's frame, where the only sane
             # reading left is a fresh set of downs.
             distance = 10 if stale_goal else to_endzone
-        scored = play.get("score_on_play") == "Yes" and score_type in _SCORING
+        scored = score_type in _SCORING and (play.get("score_on_play") == "Yes" or bool(_END_ZONE_FOUL_RE.search(text)))
         type_id = _espn_type_id(types, score_type, possession_changed, text)
         credited: Optional[str] = espn_offense
         if scored:
             points, _scoring_type = _SCORING.get(str(score_type), (0, None))
+            if score_type == "Safety" and emitted and emitted[-1]["type"]["text"] == "Safety":
+                # one safety told twice, the second time as the league corrected it: that one stays, as in ESPN's
+                told_before = scoring_teams.pop(emitted.pop()["id"], None)
+                timeouts.pop()
+                drive_of.pop()
+                home_points -= points if told_before == home_id else 0
+                away_points -= points if told_before == away_id else 0
             if score_type == "Safety":
-                credited = away_id if is_home else home_id
+                # the club tackled in its own end zone gave it up, the punt returner's when he fumbled
+                tackled = espn_team_of.get(final_team) if recovered else espn_offense
+                credited = away_id if tackled == home_id else home_id
             elif score_type == "FieldGoal":
                 credited = espn_offense
             else:
