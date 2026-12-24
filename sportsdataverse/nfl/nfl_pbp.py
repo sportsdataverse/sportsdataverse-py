@@ -1366,7 +1366,7 @@ def _end_of_game_row() -> pl.Expr:
 def _misfiled_q2_pair(plays: pl.DataFrame) -> pl.Expr:
     """Two consecutive Q3 labels inside a Q2 drive, confirmed by both neighbors and the clock.
 
-    In 3,216 ESPN summaries from 2002–13 this matched 11 pairs. All 22 joined to the same Q2
+    In 3,216 ESPN summaries from 2002 to 2013 this matched 11 pairs. All 22 joined to the same Q2
     clock in the Shield build. Keep the ordinary single-row rule independent of drive metadata.
     """
     if not {"drive.id", "drive.start.period.number", "drive.end.period.number"} <= set(plays.columns):
