@@ -6,8 +6,8 @@ dispatch registration for ``source="fox"``. The id resolver and its ESPN <-> Fox
 table live in :mod:`sportsdataverse.nfl.fox_pbp.game_id`.
 
 Fox is the **last** NFL source in ``...sources.dispatch.SOURCE_ORDER``: its play-by-play only
-reaches the **2024 season** and its text is not GSIS, so rusher / receiver / sacker names and
-air yards are lost (``...contract.KNOWN_LOSSY[("nfl", "fox")]``). What it buys is a feed that
+reaches the **2024 season**, and it writes no formation and no air yards
+(``...contract.KNOWN_LOSSY[("nfl", "fox")]``). What it buys is a feed that
 shares an upstream with neither GSIS nor ESPN, and a closing line on the game payload.
 
 Everything here is ``_``-prefixed and nothing is re-exported from ``sportsdataverse.nfl``, so
@@ -29,6 +29,7 @@ from sportsdataverse.football.fox_common import (
     _has_pbp,
 )
 from sportsdataverse.nfl.fox_pbp.game_id import _resolve_fox_game_id
+from sportsdataverse.nfl.fox_pbp.wording import _reword_summary
 from sportsdataverse.nfl.shield_pbp.to_espn_summary import _ESPN_TEAMS
 
 #: ESPN NFL ``type.id`` -> ``(type.text, type.abbreviation)``; the same table the Shield and
@@ -77,8 +78,12 @@ def _resolve_fox_event_id(idmap_row: Mapping[str, Any], *, transport: Any = None
 def _fox_nfl_to_espn_summary(
     fox: Mapping[str, Any], idmap_row: Mapping[str, Any], *, odds: Optional[Mapping[str, Any]] = None
 ) -> Tuple[Dict[str, Any], List[str]]:
-    """Project one Fox NFL game onto an ESPN-summary-shaped dict (see ``fox_common``)."""
-    return _fox_to_espn_summary(
+    """Project one Fox NFL game onto an ESPN-summary-shaped dict (see ``fox_common``).
+
+    Fox's play sentences are rewritten in the league's wording last (:mod:`...fox_pbp.wording`), so
+    play types, spots and penalties are still read from Fox's own words.
+    """
+    summary, notes = _fox_to_espn_summary(
         fox,
         idmap_row,
         league="nfl",
@@ -88,6 +93,8 @@ def _fox_nfl_to_espn_summary(
         text_aliases=_FOX_TEXT_ALIASES,
         odds=odds,
     )
+    _reword_summary(summary)
+    return summary, notes
 
 
 def _fox_adapter(league: str, espn_id: int, ctx: Any) -> Any:

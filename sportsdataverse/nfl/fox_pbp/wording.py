@@ -1,0 +1,217 @@
+"""Fox's NFL play sentences rewritten in the league's (GSIS) wording.
+
+Fox writes "D.Swift rushed right guard for 4 yards. Tackled by H.Phillips at CHI 34." where the
+league writes "D.Swift right guard to CHI 34 for 4 yards (H.Phillips).". ``NFLPlayProcess`` reads
+the league's wording, so without this step no Fox runner, receiver, sacker or returner is read.
+
+:func:`_nfl_wording` runs last, on the finished drive chart: Fox's own classification, end spots
+and penalties are already decided from Fox's own sentence. A clause it does not know is left as
+Fox wrote it, and a fact Fox does not state is not invented. Return yards are the one derived
+number: Fox gives the spot a return started and the spot it ended.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, Mapping, Match, Optional, Tuple
+
+#: "D.Swift", "A.St. Brown", "K.Van Noy", "T.Etienne Jr."
+_NAME = (
+    # a club code and the next sentence ("Downed by TB. PENALTY on") are not a name
+    r"[A-Z][\w'’-]*\.\s?(?!(?:PENALTY|TOUCHDOWN|SAFETY|FUMBLES|RECOVERED|TWO|Penalty|Tackled|Pushed|Fumble|Downed)\b)"
+    r"(?:(?:St\.|Van|Vander|Von|De|Del|Den|Di|La|Le|Mac) )*[A-Z][\w.'’-]*[\w'’]"
+    r"(?: (?:Jr|Sr)\b\.?| (?:II|III|IV|V)\b)?"
+)
+_SPOT = r"(?:[A-Z]{2,3} (?:-?\d+|End Zone)|50)"
+_YARDS = r"for (?:(?P<y>-?\d+) )?yards?"
+_GAP = r"(?:up the middle|(?:left|right) (?:end|tackle|guard))"
+_LANE = r"(?:short|deep) (?:left|middle|right)"
+#: How the play ended, as Fox's own second sentence. The tacklers may be missing.
+_STOP = (
+    rf"(?: (?P<how>Tackled by|Pushed out of bounds by) (?:(?P<by>{_NAME}(?:[;,] {_NAME})*)|[A-Z]{{2,3}})? ?at (?P<spot>{_SPOT})\."
+    rf"| {_NAME} (?P<ob>ran out of bounds)\.)?"
+)
+_SCORE = r"(?P<td> TOUCHDOWN\.)?"
+
+_RUN_RE = re.compile(rf"(?P<p>{_NAME}) (?P<verb>rushed|scrambles)(?: (?P<gap>{_GAP}))? {_YARDS}\.{_STOP}{_SCORE}")
+_CATCH_RE = re.compile(
+    rf"(?P<p>{_NAME}) pass(?: (?P<lane>{_LANE}))? complete(?P<hit> \[[^\]]*\])?\. "
+    rf"Catch made by (?P<r>{_NAME}) {_YARDS}\.{_STOP}{_SCORE}"
+)
+_TRY_CATCH_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. Catch made by (?P<r>{_NAME}) {_YARDS}\.{_STOP}")
+_INCOMPLETE_RE = re.compile(
+    rf"(?P<p>{_NAME}) steps back to pass\. Pass incomplete(?: (?P<lane>{_LANE}))? intended for"
+    rf"(?: (?P<r>{_NAME})(?=[. ]|$)| [A-Z]{{2,3}}(?=[. ]|$))?(?P<def> \([^)]*\))?(?P<hit> \[[^\]]*\])?\.?"
+)
+_SACK_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. Sacked at (?P<spot>{_SPOT}) {_YARDS}(?P<by> \([^)]*\))?\.")
+_PICK_RE = re.compile(
+    rf"(?P<p>{_NAME}) pass(?: (?P<lane>{_LANE}))? INTERCEPTED at (?P<at>{_SPOT})(?P<hit> \[[^\]]*\])?\. "
+    rf"Intercepted by (?P<d>{_NAME}) at (?P<start>{_SPOT})\.{_STOP}{_SCORE}"
+)
+_LATERAL_RE = re.compile(rf"Lateral to (?P<r>{_NAME}) to (?P<to>{_SPOT}) {_YARDS}\.{_STOP}{_SCORE}")
+_KNEEL_RE = re.compile(rf"(?P<p>{_NAME}) kneels at the (?P<spot>{_SPOT})\.")
+_SPIKE_RE = re.compile(rf"(?P<p>{_NAME}) spikes the ball\.")
+_FIELD_GOAL_RE = re.compile(r"(?P<n>\d+) yard field goal attempt is (?P<how>good|no good)\b")
+_KICK_RE = re.compile(
+    rf"(?P<head>kicks (?:onside )?-?\d+ (?:yards )?from (?P<own>[A-Z]{{2,3}}) \d+) to (?:the )?(?P<to>{_SPOT})\."
+)
+_KICK_RETURN_RE = re.compile(rf"(?P<r>{_NAME}) returns the kickoff\.{_STOP}{_SCORE}")
+_PUNT_RETURN_RE = re.compile(rf"(?P<r>{_NAME}) returned punt from the (?P<start>{_SPOT})\.{_STOP}{_SCORE}")
+_FAIR_CATCH_RE = re.compile(rf"\.? Fair catch by (?P<r>{_NAME})\.?")
+_DOWNED_RE = re.compile(rf"\.? Downed by (?:(?P<r>{_NAME})|(?P<club>[A-Z]{{2,3}})\b)\.?")
+_PUNT_OUT_RE = re.compile(r"\.? Out of bounds\.")
+_FUMBLE_RE = re.compile(
+    rf"(?P<p>{_NAME}) FUMBLES(?P<aborted> \(aborted\))?(?:, forced by (?P<forced>{_NAME}))?\."
+    rf"(?: Fumble RECOVERED by (?P<club>[A-Z]{{2,3}})-(?P<r>{_NAME}) at (?P<start>{_SPOT})\.{_STOP}{_SCORE})?"
+)
+_MUFF_RE = re.compile(
+    rf"MUFFS catch\. Fumble RECOVERED by (?P<club>[A-Z]{{2,3}})-(?P<r>{_NAME}) at (?P<start>{_SPOT})\.{_STOP}{_SCORE}"
+)
+_TRY_RUN_RE = re.compile(rf"(?P<p>{_NAME}) rushed(?: (?P<gap>{_GAP}))?(?: to {_SPOT})? for yards\.")
+_BLOCKED_RE = re.compile(
+    rf"(?P<n>\d+) yard field goal attempt is blocked(?P<unit>[^.]*(?:\.[A-Z][^.]*)*)\. (?P<by>{_NAME}) blocked the kick\."
+)
+_TRY_RESULT_RE = re.compile(r"TWO-POINT ATTEMPT (SUCCEEDS|FAILS)\b")
+
+
+def _yards(value: Optional[str]) -> str:
+    """``"4"`` -> ``" for 4 yards"``; a sentence with its number missing states no yards."""
+    if value is None:
+        return ""
+    return " for no gain" if int(value) == 0 else f" for {int(value)} yard{'' if int(value) == 1 else 's'}"
+
+
+def _spot(spot: str) -> str:
+    return "end zone" if spot.endswith("End Zone") else spot
+
+
+def _stop(m: Match[str]) -> Tuple[str, str]:
+    """``(" to CHI 34", " (H.Phillips)")``: where the play ended and who ended it."""
+    if m.group("ob"):
+        return " ran ob", ""
+    if not m.group("how"):
+        return "", ""
+    where = "pushed ob at" if m.group("how").startswith("Pushed") else "to"
+    return f" {where} {_spot(m.group('spot'))}", f" ({m.group('by')})" if m.group("by") else ""
+
+
+def _from_own_goal(spot: str, club: str) -> int:
+    """Yards from ``club``'s own goal line to ``spot``."""
+    side, _, line = spot.rpartition(" ") if not spot.endswith("End Zone") else (spot[: -len(" End Zone")], "", "0")
+    return 50 if not side else (int(line) if side == club else 100 - int(line))
+
+
+def _run_back(m: Match[str], start: str, club: str) -> str:
+    """``" R to SEA 42 for 11 yards (S.Neal, A.Ingold)."`` for a return from ``start`` by ``club``."""
+    name = m.groupdict().get("r") or m.groupdict().get("d")
+    where, by = _stop(m)
+    if m.group("td"):
+        return f" {name} for {100 - _from_own_goal(start, club)} yards, TOUCHDOWN."
+    if not m.group("how"):
+        return f" {name}{where}." if where else ""
+    if not by and m.group("spot") == start and m.re not in (_KICK_RETURN_RE, _PUNT_RETURN_RE):
+        return ""  # "Tackled by at NO 23" beside "RECOVERED ... at NO 23": nobody ran and nobody tackled
+    gained = _from_own_goal(m.group("spot"), club) - _from_own_goal(start, club)
+    return f" {name}{where}{_yards(str(gained))}{by}."
+
+
+def _nfl_wording(text: str, offense: str, defense: str, stat_yardage: Any = None) -> str:
+    """One Fox play sentence in the league's wording.
+
+    Args:
+        text: Fox's sentence, club codes already in the header's spelling.
+        offense: abbreviation of the club that snapped or kicked the ball.
+        defense: the other club's abbreviation.
+        stat_yardage: the play's yards, for a kneel, whose sentence states none.
+
+    Returns:
+        The sentence with every known clause rewritten; anything else as Fox wrote it.
+    """
+
+    def gain(m: Match[str], head: str) -> str:
+        where, by = _stop(m)
+        score = ", TOUCHDOWN" if m.group("td") else ""
+        hit = (m.groupdict().get("hit") or "").strip()
+        return f"{head}{where}{_yards(m.group('y'))}{score}{by}{' ' + hit if hit else ''}."
+
+    def run(m: Match[str]) -> str:
+        verb = " scrambles" if m.group("verb") == "scrambles" else ""
+        return gain(m, f"{m.group('p')}{verb}{' ' + m.group('gap') if m.group('gap') else ''}")
+
+    def catch(m: Match[str]) -> str:
+        return gain(m, f"{m.group('p')} pass{' ' + m.group('lane') if m.group('lane') else ''} to {m.group('r')}")
+
+    def incomplete(m: Match[str]) -> str:
+        lane, target = m.group("lane"), m.group("r")
+        return (
+            f"{m.group('p')} pass incomplete{' ' + lane if lane else ''}{' to ' + target if target else ''}"
+            f"{m.group('def') or ''}{m.group('hit') or ''}."
+        )
+
+    def sack(m: Match[str]) -> str:
+        yards = f" for {m.group('y')} yards" if m.group("y") else ""
+        return f"{m.group('p')} sacked at {_spot(m.group('spot'))}{yards}{m.group('by') or ''}."
+
+    def pick(m: Match[str]) -> str:
+        lane = f" {m.group('lane')}" if m.group("lane") else ""
+        head = f"{m.group('p')} pass{lane} INTERCEPTED by {m.group('d')} at {_spot(m.group('start'))}{m.group('hit') or ''}."
+        return head + _run_back(m, m.group("start"), defense)
+
+    def fumble(m: Match[str]) -> str:
+        head = f"{m.group('p')} FUMBLES"
+        head += " (Aborted)" if m.group("aborted") else (f" ({m.group('forced')})" if m.group("forced") else "")
+        if not m.group("club"):
+            return f"{head}."
+        verb = "recovered" if m.group("club") == offense else "RECOVERED"
+        head += f", {verb} by {m.group('club')}-{m.group('r')} at {_spot(m.group('start'))}."
+        return head + _run_back(m, m.group("start"), m.group("club"))
+
+    def muff(m: Match[str]) -> str:
+        verb = "recovered" if m.group("club") == defense else "RECOVERED"
+        head = f"MUFFS catch, {verb} by {m.group('club')}-{m.group('r')} at {_spot(m.group('start'))}."
+        return head + _run_back(m, m.group("start"), m.group("club"))
+
+    kick = _KICK_RE.search(text)
+    text = _RUN_RE.sub(run, text)
+    text = _CATCH_RE.sub(catch, text)
+    text = _TRY_CATCH_RE.sub(lambda m: f"{m.group('p')} pass to {m.group('r')} is complete.", text)
+    text = _INCOMPLETE_RE.sub(incomplete, text)
+    text = _SACK_RE.sub(sack, text)
+    text = _PICK_RE.sub(pick, text)
+    text = _LATERAL_RE.sub(lambda m: gain(m, f"Lateral to {m.group('r')} to {_spot(m.group('to'))}"), text)
+    if stat_yardage is not None:
+        kneel = f"for {int(stat_yardage)} yards"
+        text = _KNEEL_RE.sub(lambda m: f"{m.group('p')} kneels to {m.group('spot')} {kneel}.", text)
+    text = _SPIKE_RE.sub(lambda m: f"{m.group('p')} spiked the ball to stop the clock.", text)
+    text = _TRY_RUN_RE.sub(lambda m: f"{m.group('p')} {m.group('gap') or 'rushes'}.", text)
+    text = _BLOCKED_RE.sub(
+        lambda m: f"{m.group('n')} yard field goal is BLOCKED ({m.group('by')}){m.group('unit')}.", text
+    )
+    text = _FIELD_GOAL_RE.sub(
+        lambda m: f"{m.group('n')} yard field goal is {'GOOD' if m.group('how') == 'good' else 'No Good'}", text
+    )
+    if kick:
+        # the kick's own spot names the kicking club: a kickoff row's possession can be either club's
+        receiving = defense if kick.group("own") == offense else offense
+        text = _KICK_RETURN_RE.sub(lambda m: _run_back(m, kick.group("to"), receiving).strip(), text)
+        text = _KICK_RE.sub(lambda m: f"{m.group('head')} to {_spot(m.group('to'))}.", text)
+        text = text.replace("to end zone. Touchback.", "to end zone, Touchback.")
+    text = _PUNT_RETURN_RE.sub(lambda m: _run_back(m, m.group("start"), defense).strip(), text)
+    text = _FAIR_CATCH_RE.sub(lambda m: f", fair catch by {m.group('r')}.", text)
+    text = _DOWNED_RE.sub(lambda m: f", downed by {m.group('club') or offense + '-' + m.group('r')}.", text)
+    if " punts " in text:
+        text = _PUNT_OUT_RE.sub(", out of bounds.", text, count=1)
+    text = _FUMBLE_RE.sub(fumble, text)
+    text = _MUFF_RE.sub(muff, text)
+    return _TRY_RESULT_RE.sub(r"ATTEMPT \1", text)
+
+
+def _reword_summary(summary: Dict[str, Any]) -> None:
+    """Rewrite every play sentence of an adapted Fox NFL summary, in place."""
+    competitors = summary["header"]["competitions"][0]["competitors"]
+    clubs: Mapping[str, str] = {str(c["team"]["id"]): str(c["team"].get("abbreviation") or "") for c in competitors}
+    drives = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
+    for play in (p for d in drives for p in d.get("plays") or []):
+        offense = str(((play.get("start") or {}).get("team") or {}).get("id") or "")
+        defense = next((abbr for team, abbr in clubs.items() if team != offense), "")
+        play["text"] = _nfl_wording(play.get("text") or "", clubs.get(offense, ""), defense, play.get("statYardage"))

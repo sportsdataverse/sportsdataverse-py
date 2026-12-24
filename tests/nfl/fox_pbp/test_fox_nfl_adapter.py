@@ -442,7 +442,7 @@ def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
         idmap_row=row,
         odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
     )
-    spike = served.plays_frame.filter(pl.col("text") == "K.Murray spikes the ball.")
+    spike = served.plays_frame.filter(pl.col("text") == "K.Murray spiked the ball to stop the clock.")
     assert spike.height == 1
     assert spike.select("qb_spike", "completion", "pass_attempt", "passer_player_name").row(0) == (
         1,
@@ -656,7 +656,9 @@ def test_a_sack_the_defence_recovers_is_espns_sack_opp_fumble_recovery(row):
 
     summary, _ = _fox_nfl_to_espn_summary(payload, row)
     plays = [p for d in summary["drives"]["previous"] for p in d["plays"]]
-    assert [p["type"]["id"] for p in plays if p["text"] == text] == ["80"]
+    assert [
+        p["type"]["id"] for p in plays if p["text"].startswith("K.Murray sacked at ARI 20 for -8 yards (J.Sweat). ")
+    ] == ["80"]
     served = _process_game(
         "nfl",
         int(row["espn_event_id"]),
@@ -666,7 +668,7 @@ def test_a_sack_the_defence_recovers_is_espns_sack_opp_fumble_recovery(row):
         idmap_row=row,
         odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
     )
-    lost = served.plays_frame.filter(pl.col("text") == text).row(0, named=True)
+    lost = served.plays_frame.filter(pl.col("text").str.starts_with("K.Murray sacked at ARI 20")).row(0, named=True)
     assert (lost["type.text"], lost["orig_play_type"]) == ("Fumble Recovery (Opponent)", "Sack Opp Fumble Recovery")
     assert (lost["sack"], lost["fumble_lost"]) == (True, True)
 
@@ -687,8 +689,10 @@ def test_a_strip_sack_wiped_out_or_scored_as_a_safety_keeps_its_fumble_type(row,
     from sportsdataverse.nfl.fox_pbp.to_espn_summary import _fox_nfl_to_espn_summary
 
     summary, _ = _fox_nfl_to_espn_summary(payload, row)
-    shown = [p["type"]["id"] for d in summary["drives"]["previous"] for p in d["plays"] if p["text"] == text]
-    assert shown == ["29"]
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"]]
+    assert [
+        p["type"]["id"] for p in plays if p["text"].startswith("K.Murray sacked at ARI 20 for -8 yards (J.Sweat). ")
+    ] == ["29"]
 
 
 def test_a_lost_fumble_with_no_next_snap_ends_with_the_recovering_side():
