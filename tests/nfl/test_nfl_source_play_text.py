@@ -276,6 +276,19 @@ PLAYS = [
         PENALTY,
         {"type.text": "Penalty", "penalty_no_play": True, "completion": False},
     ),
+    # Two share a sack in ESPN's long wording. ESPN 400878708, 2017
+    (
+        "Kirk Cousins sacked by Von Miller and Geno Atkins for a loss of 8 yards to the AFC 28",
+        SACK,
+        {"sack_player_name": "V.Miller", "sack_player_name2": "G.Atkins", "yds_sacked": -8},
+    ),
+    # A completion replay turned into an interception is the interception
+    (
+        "Kyle Orton pass complete to Miles Austin for 15 yards. The play was REVERSED. Kyle Orton pass INTERCEPTED by "
+        "Von Miller at DAL 32.",
+        ("52", "Pass Interception"),
+        {"completion": False},
+    ),
     # A kick a flag wiped out is kicked again. Fox 401772883, 2025
     (
         "Y.Koo extra point is good. PENALTY on NYG-A.Schlottmann, Chop Block, 15 yards, accepted. No Play.",

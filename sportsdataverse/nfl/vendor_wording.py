@@ -403,7 +403,12 @@ def _long_play(match: Match[str], *, kind: str) -> str:
         return f"{who} pass INTERCEPTED by {thief}{at}. {thief}{to}{gain}{by}."
     if kind == "sack":
         at = f" at {_long_spot(g['to'])}" if g["to"] else ""
-        return f"{who} sacked{at}{gain}{by}."
+        shared = (
+            f" (sack split by {' and '.join(map(_long_name, g['by'].split(' and ')))})"
+            if " and " in (g["by"] or "")
+            else by
+        )
+        return f"{who} sacked{at}{gain}{shared}."
     if kind == "run":
         # The league always names a gap. One ESPN doesn't give isn't made up: the full name and the verb stay.
         return f"{who} {g['gap']}{to}{gain}{by}." if g["gap"] else f"{g['p']} rush{gain}{to}{by}."

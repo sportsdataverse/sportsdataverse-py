@@ -117,7 +117,7 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `lag_half` | Int64 | Value of half on the previous play, used for sequence-aware derivations. |
 | `lead_half` | Int64 | Value of half on the next play, used for sequence-aware derivations. |
 | `start.TimeSecsRem` | Int64 | Seconds remaining in the half when the play started; tops out at 1800. |
-| `start.adj_TimeSecsRem` | Int64 | ESPN's `adj_TimeSecsRem` value for the play state at the start of the play. |
+| `start.adj_TimeSecsRem` | Int64 | Seconds left in the game when the play starts, worked out by the parser. |
 | `orig_play_type` | String | ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a mistyped two-minute warning is relabelled first). |
 | `penalty_no_play` | Boolean | True when the penalty wiped the play out ("No Play" / "nullified by penalty"). |
 | `lead_text` | String | Value of text on the next play, used for sequence-aware derivations. |
@@ -127,28 +127,28 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `lead_start_distance` | Int64 | Value of start_distance on the next play, used for sequence-aware derivations. |
 | `lead_scoringPlay` | Boolean | Value of scoringPlay on the next play, used for sequence-aware derivations. |
 | `text_dupe` | Boolean | Always False in the emitted frame -- the duplicate-row filter it gates runs before the column is returned, so it marks nothing and is retained only for schema stability. |
-| `start.pos_team.id` | Int64 | ESPN's `pos_team.id` value for the play state at the start of the play. |
-| `start.def_pos_team.id` | Int64 | ESPN's `def_pos_team.id` value for the play state at the start of the play. |
-| `end.def_pos_team.id` | Int64 | ESPN's `def_pos_team.id` value for the play state at the end of the play. |
-| `end.pos_team.id` | Int64 | ESPN's `pos_team.id` value for the play state at the end of the play. |
-| `start.pos_team.name` | String | ESPN's `pos_team.name` value for the play state at the start of the play. |
-| `start.def_pos_team.name` | String | ESPN's `def_pos_team.name` value for the play state at the start of the play. |
-| `end.pos_team.name` | String | ESPN's `pos_team.name` value for the play state at the end of the play. |
-| `end.def_pos_team.name` | String | ESPN's `def_pos_team.name` value for the play state at the end of the play. |
-| `start.is_home` | Boolean | ESPN's `is_home` value for the play state at the start of the play. |
-| `end.is_home` | Boolean | ESPN's `is_home` value for the play state at the end of the play. |
+| `start.pos_team.id` | Int64 | ESPN id of the team with the ball at the start of the play, as the parser reads it; on a kickoff, the receiving team. |
+| `start.def_pos_team.id` | Int64 | ESPN id of the team without the ball at the start of the play, as the parser reads it; on a kickoff, the kicking team. |
+| `end.def_pos_team.id` | Int64 | ESPN id of the team without the ball at the end of the play, as the parser reads it; on a kickoff, the kicking team. |
+| `end.pos_team.id` | Int64 | ESPN id of the team with the ball at the end of the play, as the parser reads it; on a kickoff, the receiving team. |
+| `start.pos_team.name` | String | Name of the team with the ball at the start of the play, as the parser reads it. |
+| `start.def_pos_team.name` | String | Name of the team without the ball at the start of the play, as the parser reads it. |
+| `end.pos_team.name` | String | Name of the team with the ball at the end of the play, as the parser reads it. |
+| `end.def_pos_team.name` | String | Name of the team without the ball at the end of the play, as the parser reads it. |
+| `start.is_home` | Boolean | True when the team with the ball at the start of the play is the home team. |
+| `end.is_home` | Boolean | True when the team with the ball at the end of the play is the home team. |
 | `homeTimeoutCalled` | Boolean | True when the home team called a timeout on the play. |
 | `awayTimeoutCalled` | Boolean | True when the away team called a timeout on the play. |
-| `end.homeTeamTimeouts` | Int64 | ESPN's `homeTeamTimeouts` value for the play state at the end of the play. |
-| `end.awayTeamTimeouts` | Int64 | ESPN's `awayTeamTimeouts` value for the play state at the end of the play. |
-| `start.homeTeamTimeouts` | Int64 | ESPN's `homeTeamTimeouts` value for the play state at the start of the play. |
-| `start.awayTeamTimeouts` | Int64 | ESPN's `awayTeamTimeouts` value for the play state at the start of the play. |
-| `end.TimeSecsRem` | Int64 | Seconds remaining in the half carried as this play's end state; currently the preceding row's clock stamp. |
-| `end.adj_TimeSecsRem` | Int64 | ESPN's `adj_TimeSecsRem` value for the play state at the end of the play. |
-| `start.posTeamTimeouts` | Int64 | ESPN's `posTeamTimeouts` value for the play state at the start of the play. |
-| `start.defPosTeamTimeouts` | Int64 | ESPN's `defPosTeamTimeouts` value for the play state at the start of the play. |
-| `end.posTeamTimeouts` | Int64 | ESPN's `posTeamTimeouts` value for the play state at the end of the play. |
-| `end.defPosTeamTimeouts` | Int64 | ESPN's `defPosTeamTimeouts` value for the play state at the end of the play. |
+| `end.homeTeamTimeouts` | Int64 | Timeouts the home team has left at the end of the play, counted by the parser from the timeouts taken. |
+| `end.awayTeamTimeouts` | Int64 | Timeouts the away team has left at the end of the play, counted by the parser from the timeouts taken. |
+| `start.homeTeamTimeouts` | Int64 | Timeouts the home team has left at the start of the play, counted by the parser from the timeouts taken. |
+| `start.awayTeamTimeouts` | Int64 | Timeouts the away team has left at the start of the play, counted by the parser from the timeouts taken. |
+| `end.TimeSecsRem` | Int64 | Seconds left in the half when the next play starts; 0 on the last play of a half or an overtime. |
+| `end.adj_TimeSecsRem` | Int64 | Seconds left in the game when the next play starts, worked out by the parser. |
+| `start.posTeamTimeouts` | Int64 | Timeouts the team with the ball has left at the start of the play, counted by the parser from the timeouts taken. |
+| `start.defPosTeamTimeouts` | Int64 | Timeouts the team without the ball has left at the start of the play, counted by the parser from the timeouts taken. |
+| `end.posTeamTimeouts` | Int64 | Timeouts the team with the ball has left at the end of the play, counted by the parser from the timeouts taken. |
+| `end.defPosTeamTimeouts` | Int64 | Timeouts the team without the ball has left at the end of the play, counted by the parser from the timeouts taken. |
 | `firstHalfKickoffTeamId` | Int64 | ESPN id of the team that kicked the opening kickoff (it receives the second-half kickoff), one value per game. |
 | `period` | Int64 | Quarter of the game from ESPN's period.number (5 and up in overtime), with out-of-place periods repaired. |
 | `start.yard` | Int64 | ESPN's `yard` value for the play state at the start of the play. |
@@ -191,9 +191,9 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `pass` | Boolean | True on: a dropback (pass, sack or scramble text), nflfastR clean_pbp's pass. |
 | `sack_vec` | Boolean | True when ESPN types the play a sack, or a fumble recovery on a pass whose text says "sacked". |
 | `pos_team_id` | Int64 | Team id of the offense (possession team) on the play. |
-| `pos_team` | String | ESPN team id of the team in possession at the start of the play (the receiving team on a kickoff). |
+| `pos_team` | String | Name of the team with the ball; pos_team_id has its ESPN id. |
 | `def_pos_team_id` | Int64 | Team id of the defense on the play. |
-| `def_pos_team` | String | ESPN team id of the team on defense at the start of the play (the kicking team on a kickoff). |
+| `def_pos_team` | String | Name of the team without the ball; def_pos_team_id has its ESPN id. |
 | `is_home` | Boolean | True when the possession team (pos_team) is the home team. |
 | `lag_HA_score_diff` | Int64 | Value of HA_score_diff on the previous play, used for sequence-aware derivations. |
 | `HA_score_diff` | Int64 | Home score minus away score for the play. |
@@ -208,12 +208,12 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `end.awayScore` | Int64 | Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value). |
 | `pos_team_score` | Int64 | Possession team's score after the play. |
 | `def_pos_team_score` | Int64 | Defensive team's score after the play. |
-| `start.pos_team_score` | Int64 | ESPN's `pos_team_score` value for the play state at the start of the play. |
-| `start.def_pos_team_score` | Int64 | ESPN's `def_pos_team_score` value for the play state at the start of the play. |
-| `start.pos_score_diff` | Int64 | ESPN's `pos_score_diff` value for the play state at the start of the play. |
-| `end.pos_team_score` | Int64 | ESPN's `pos_team_score` value for the play state at the end of the play. |
-| `end.def_pos_team_score` | Int64 | ESPN's `def_pos_team_score` value for the play state at the end of the play. |
-| `end.pos_score_diff` | Int64 | ESPN's `pos_score_diff` value for the play state at the end of the play. |
+| `start.pos_team_score` | Int64 | Points of the team with the ball at the start of the play, from the parser's repaired score. |
+| `start.def_pos_team_score` | Int64 | Points of the team without the ball at the start of the play, from the parser's repaired score. |
+| `start.pos_score_diff` | Int64 | Points of the team with the ball minus the other team's at the start of the play, from the parser's repaired score. |
+| `end.pos_team_score` | Int64 | Points of the team with the ball at the end of the play, from the parser's repaired score. |
+| `end.def_pos_team_score` | Int64 | Points of the team without the ball at the end of the play, from the parser's repaired score. |
+| `end.pos_score_diff` | Int64 | Points of the team with the ball minus the other team's at the end of the play, from the parser's repaired score. |
 | `lag_pos_team` | Int64 | Previous row's possession team id; this row's own on the first row. |
 | `lead_pos_team` | Int64 | Next row's possession team id; null on the last row. |
 | `lead_pos_team2` | Int64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
@@ -388,12 +388,12 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `firstD_by_poss` | Boolean | Series-start flag (cfbfastR's rule), True on a possession's first play -- after a kickoff, punt, turnover, turnover on downs or scoring play, or a drive's first play that is not a kickoff; not an earned first down. |
 | `firstD_by_penalty` | Boolean | Series-start flag (cfbfastR's rule), True on the play after a first down earned by penalty with no change of possession (a timeout or end-of-period row in between is skipped). |
 | `firstD_by_yards` | Boolean | Series-start flag (cfbfastR's rule), True on the play after a first down earned by yards with no change of possession (a timeout or end-of-period row in between is skipped). |
-| `start.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the start of the play. |
-| `start.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the start of the play. |
-| `start.spread_time` | Float64 | ESPN's `spread_time` value for the play state at the start of the play. |
-| `end.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the end of the play. |
-| `end.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the end of the play. |
-| `end.spread_time` | Float64 | ESPN's `spread_time` value for the play state at the end of the play. |
+| `start.pos_team_spread` | Float64 | Pregame spread (homeTeamSpread) from the side of the team with the ball at the start of the play. |
+| `start.elapsed_share` | Float64 | Share of the 3,600 seconds of regulation gone at the start of the play, 0 to 1. |
+| `start.spread_time` | Float64 | start.pos_team_spread shrunk as the game goes on, by an exponential decay in start.elapsed_share. |
+| `end.pos_team_spread` | Float64 | Pregame spread (homeTeamSpread) from the side of the team with the ball at the end of the play. |
+| `end.elapsed_share` | Float64 | Share of the 3,600 seconds of regulation gone at the end of the play, 0 to 1. |
+| `end.spread_time` | Float64 | end.pos_team_spread shrunk as the game goes on, by an exponential decay in end.elapsed_share. |
 | `pass_length` | String | short or deep, from the text. |
 | `pass_location` | String | left, middle or right, from the text. |
 | `shotgun` | Int64 | 1 when the play text opens with a shotgun formation ("(Shotgun)", "(No Huddle, Shotgun)"), else 0; a text that never states the formation reads 0. |
@@ -459,12 +459,12 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `EPA_punt` | Float64 | EPA credited to the play on punt plays. |
 | `EPA_kickoff` | Float64 | EPA credited to the play on kickoff plays. |
 | `qb_epa` | Float64 | Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA work more like passing yards on plays with fumbles. |
-| `start.ExpScoreDiff_touchback` | Float64 | ESPN's `ExpScoreDiff_touchback` value for the play state at the start of the play. |
-| `start.ExpScoreDiff` | Float64 | ESPN's `ExpScoreDiff` value for the play state at the start of the play. |
-| `start.ExpScoreDiff_Time_Ratio_touchback` | Float64 | ESPN's `ExpScoreDiff_Time_Ratio_touchback` value for the play state at the start of the play. |
-| `start.ExpScoreDiff_Time_Ratio` | Float64 | ESPN's `ExpScoreDiff_Time_Ratio` value for the play state at the start of the play. |
-| `end.ExpScoreDiff` | Float64 | ESPN's `ExpScoreDiff` value for the play state at the end of the play. |
-| `end.ExpScoreDiff_Time_Ratio` | Float64 | ESPN's `ExpScoreDiff_Time_Ratio` value for the play state at the end of the play. |
+| `start.ExpScoreDiff_touchback` | Float64 | start.ExpScoreDiff with the expected points a touchback would give, worked out by the parser. |
+| `start.ExpScoreDiff` | Float64 | Score margin of the team with the ball plus its expected points at the start of the play, worked out by the parser. |
+| `start.ExpScoreDiff_Time_Ratio_touchback` | Float64 | start.ExpScoreDiff_touchback divided by the seconds left in the game plus one. |
+| `start.ExpScoreDiff_Time_Ratio` | Float64 | start.ExpScoreDiff divided by the seconds left in the game plus one. |
+| `end.ExpScoreDiff` | Float64 | Score margin of the team with the ball plus its expected points at the end of the play, worked out by the parser. |
+| `end.ExpScoreDiff_Time_Ratio` | Float64 | end.ExpScoreDiff divided by the seconds left in the game plus one. |
 | `wp_before` | Float64 | Win probability before the play for the possession team (0-1), from the bundled spread-adjusted wp_spread model; a kickoff takes the touchback state's value. |
 | `wp_touchback` | Float64 | Win probability the offense would have had starting from a touchback. |
 | `wp_after` | Float64 | Win probability after the play for the team that had the ball at the snap (0-1), from the bundled wp_spread model; 1 or 0 on a completed game's last play. |

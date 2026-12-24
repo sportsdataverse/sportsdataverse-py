@@ -724,8 +724,11 @@ def _read_long_wording(play_df: pl.DataFrame) -> pl.DataFrame:
         return play_df
     told = [text if text is None else _league_wording(text) for text in play_df["text"].to_list()]
     # ESPN types a completion "Pass" (or, on two rows, "Pass Interception"), and the word "complete" is about to go.
-    caught = pl.col("type.text").is_in(["Pass", "Pass Interception"]) & pl.col("text").str.contains(
-        r"pass (?:(?:short|deep) (?:left|middle|right) )?complete to "
+    standing = _nfl_standing_text()
+    caught = (
+        pl.col("type.text").is_in(["Pass", "Pass Interception"])
+        & standing.str.contains(r"pass (?:(?:short|deep) (?:left|middle|right) )?complete to ")
+        & ~standing.str.contains(r"(?i)\bintercepted\b")
     )
     return play_df.with_columns(
         pl.when(caught).then(pl.lit("Pass Completion")).otherwise(pl.col("type.text")).alias("type.text"),

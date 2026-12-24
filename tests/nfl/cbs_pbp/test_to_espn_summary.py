@@ -1646,3 +1646,20 @@ def test_a_fumble_return_listed_first_keeps_the_yards_espn_books(snap, gained, r
     text = "C.Henne to 50 for %s yards. FUMBLES - RECOVERED by {defense}-R.Evans at 50." % gained
     told, _ = _told((text, [snap], ["offense"], {"subplays": {"subplay": listed}}))
     assert told[0]["statYardage"] == yards
+
+
+def test_a_kick_listed_with_only_its_return_belongs_to_the_kicker():
+    """Such a row sits in the receiving club's drive (401326325000673)."""
+    text = "L.Cooke kicks 64 yards from {offense} 35 to {defense} 1. J.Waddle to {defense} 19 for 18 yards."
+    (kick,), _ = _told((text, ["KickReturn"], ["defense"], {}))
+    (listed,), _ = _told((text, ["Kickoff", "KickReturn"], ["defense"], {}))
+    assert kick["type"]["text"] == "Kickoff"
+    assert kick["start"]["team"] == listed["start"]["team"]
+    assert kick["start"]["yardsToEndzone"] == 65
+
+
+def test_a_kickoff_past_another_snap_says_nothing_about_a_safety():
+    sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["defense"], {})
+    kick = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {})
+    assert _told(sack, snap, kick)[1][0] == (0, 2)

@@ -69,6 +69,7 @@ from sportsdataverse.nfl.cbs_pbp.subplays import (
     _point_after,
     _stat_yardage,
     _subplays,
+    _told_types,
 )
 from sportsdataverse.nfl.shield_pbp.to_espn_summary import (
     ESPN_PLAY_TYPES,
@@ -465,6 +466,10 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
             return next((other for other in clubs if other != team), "")
     return team
 
+
+_SCRIMMAGE_SUBPLAYS = frozenset(
+    {"Rush", "CompletePass", "IncompletePass", "Sack", "Punt", "FieldGoal", "MissedFieldGoal"}
+)
 
 #: Rows that can sit between a touchdown and its try.
 _BETWEEN_TRY = _CLOCK_STOPPAGE | {"Penalty"}
@@ -953,9 +958,15 @@ def _cbs_nfl_to_espn_summary(
     def next_kicker(at: int, play: Mapping[str, Any]) -> str | None:
         """The club that kicks off in the few rows after row *at*, in the same half: a half starts its own way."""
         half = ((_int(play.get("quarter")) or 0) + 1) // 2
-        rows = [p for p in ordered[at + 1 : at + 5] if ((_int(p.get("quarter")) or 0) + 1) // 2 == half]
-        kickers = (kicker_of(_norm_text(p.get("description"), _TEXT_ABBR_FIXES)) for p in rows)
-        return next((club for club in kickers if club), None)
+        for later in ordered[at + 1 : at + 5]:
+            if ((_int(later.get("quarter")) or 0) + 1) // 2 != half:
+                return None
+            kicker = kicker_of(_norm_text(later.get("description"), _TEXT_ABBR_FIXES))
+            if kicker:
+                return kicker
+            if {str(s.get("type")) for s in _subplays(later)} & _SCRIMMAGE_SUBPLAYS:
+                return None  # a later score's kickoff says nothing about this one
+        return None
 
     def kicking_club(play: Mapping[str, Any]) -> str | None:
         """The club that kicked off and gave the ball away: not after an onside kick, or its own recovery."""
@@ -1050,8 +1061,9 @@ def _cbs_nfl_to_espn_summary(
             continue
 
         stale_goal = False
-        kickoff = bool(types) and types[0] == "Kickoff"
-        kick = bool(types) and types[0] in ("Kickoff", "Punt")
+        snapped = next(iter(_told_types(types, text)), "")  # 2021 lists some kicks with only their return
+        kickoff = snapped == "Kickoff"
+        kick = snapped in ("Kickoff", "Punt")
         # a kickoff that a flag wiped out is typed as the penalty alone
         kicked_off = kickoff or set(types) == {"Penalty"}
         kicker = kicker_of(text) if kicked_off else None
@@ -1161,7 +1173,7 @@ def _cbs_nfl_to_espn_summary(
                 foul = _END_ZONE_FOUL_RE.search(text)
                 fouled = club_of(foul["club"]) if foul else None
                 tackled = espn_team_of.get(fouled or final_team) if fouled or recovered else espn_offense
-                if free_kicker:
+                if free_kicker and not fouled:
                     tackled = espn_team_of.get(free_kicker)
                 credited = away_id if tackled == home_id else home_id
             elif score_type == "FieldGoal":

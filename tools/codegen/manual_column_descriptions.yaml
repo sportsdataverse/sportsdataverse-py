@@ -101108,7 +101108,7 @@ load_nfl_espn_pbp:
   lag_half: Value of half on the previous play, used for sequence-aware derivations.
   lead_half: Value of half on the next play, used for sequence-aware derivations.
   start.TimeSecsRem: Seconds remaining in the half when the play started; tops out at 1800.
-  start.adj_TimeSecsRem: ESPN's `adj_TimeSecsRem` value for the play state at the start of the play.
+  start.adj_TimeSecsRem: 'Seconds left in the game when the play starts, worked out by the parser.'
   orig_play_type: ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a mistyped
     two-minute warning is relabelled first).
   penalty_no_play: True when the penalty wiped the play out ("No Play" / "nullified by penalty").
@@ -101120,28 +101120,28 @@ load_nfl_espn_pbp:
   lead_scoringPlay: Value of scoringPlay on the next play, used for sequence-aware derivations.
   text_dupe: Always False in the emitted frame -- the duplicate-row filter it gates runs before the column is returned, so
     it marks nothing and is retained only for schema stability.
-  start.pos_team.id: ESPN's `pos_team.id` value for the play state at the start of the play.
-  start.def_pos_team.id: ESPN's `def_pos_team.id` value for the play state at the start of the play.
-  end.def_pos_team.id: ESPN's `def_pos_team.id` value for the play state at the end of the play.
-  end.pos_team.id: ESPN's `pos_team.id` value for the play state at the end of the play.
-  start.pos_team.name: ESPN's `pos_team.name` value for the play state at the start of the play.
-  start.def_pos_team.name: ESPN's `def_pos_team.name` value for the play state at the start of the play.
-  end.pos_team.name: ESPN's `pos_team.name` value for the play state at the end of the play.
-  end.def_pos_team.name: ESPN's `def_pos_team.name` value for the play state at the end of the play.
-  start.is_home: ESPN's `is_home` value for the play state at the start of the play.
-  end.is_home: ESPN's `is_home` value for the play state at the end of the play.
+  start.pos_team.id: 'ESPN id of the team with the ball at the start of the play, as the parser reads it; on a kickoff, the receiving team.'
+  start.def_pos_team.id: 'ESPN id of the team without the ball at the start of the play, as the parser reads it; on a kickoff, the kicking team.'
+  end.def_pos_team.id: 'ESPN id of the team without the ball at the end of the play, as the parser reads it; on a kickoff, the kicking team.'
+  end.pos_team.id: 'ESPN id of the team with the ball at the end of the play, as the parser reads it; on a kickoff, the receiving team.'
+  start.pos_team.name: 'Name of the team with the ball at the start of the play, as the parser reads it.'
+  start.def_pos_team.name: 'Name of the team without the ball at the start of the play, as the parser reads it.'
+  end.pos_team.name: 'Name of the team with the ball at the end of the play, as the parser reads it.'
+  end.def_pos_team.name: 'Name of the team without the ball at the end of the play, as the parser reads it.'
+  start.is_home: 'True when the team with the ball at the start of the play is the home team.'
+  end.is_home: 'True when the team with the ball at the end of the play is the home team.'
   homeTimeoutCalled: True when the home team called a timeout on the play.
   awayTimeoutCalled: True when the away team called a timeout on the play.
-  end.homeTeamTimeouts: ESPN's `homeTeamTimeouts` value for the play state at the end of the play.
-  end.awayTeamTimeouts: ESPN's `awayTeamTimeouts` value for the play state at the end of the play.
-  start.homeTeamTimeouts: ESPN's `homeTeamTimeouts` value for the play state at the start of the play.
-  start.awayTeamTimeouts: ESPN's `awayTeamTimeouts` value for the play state at the start of the play.
-  end.TimeSecsRem: Seconds remaining in the half carried as this play's end state; currently the preceding row's clock stamp.
-  end.adj_TimeSecsRem: ESPN's `adj_TimeSecsRem` value for the play state at the end of the play.
-  start.posTeamTimeouts: ESPN's `posTeamTimeouts` value for the play state at the start of the play.
-  start.defPosTeamTimeouts: ESPN's `defPosTeamTimeouts` value for the play state at the start of the play.
-  end.posTeamTimeouts: ESPN's `posTeamTimeouts` value for the play state at the end of the play.
-  end.defPosTeamTimeouts: ESPN's `defPosTeamTimeouts` value for the play state at the end of the play.
+  end.homeTeamTimeouts: 'Timeouts the home team has left at the end of the play, counted by the parser from the timeouts taken.'
+  end.awayTeamTimeouts: 'Timeouts the away team has left at the end of the play, counted by the parser from the timeouts taken.'
+  start.homeTeamTimeouts: 'Timeouts the home team has left at the start of the play, counted by the parser from the timeouts taken.'
+  start.awayTeamTimeouts: 'Timeouts the away team has left at the start of the play, counted by the parser from the timeouts taken.'
+  end.TimeSecsRem: 'Seconds left in the half when the next play starts; 0 on the last play of a half or an overtime.'
+  end.adj_TimeSecsRem: 'Seconds left in the game when the next play starts, worked out by the parser.'
+  start.posTeamTimeouts: 'Timeouts the team with the ball has left at the start of the play, counted by the parser from the timeouts taken.'
+  start.defPosTeamTimeouts: 'Timeouts the team without the ball has left at the start of the play, counted by the parser from the timeouts taken.'
+  end.posTeamTimeouts: 'Timeouts the team with the ball has left at the end of the play, counted by the parser from the timeouts taken.'
+  end.defPosTeamTimeouts: 'Timeouts the team without the ball has left at the end of the play, counted by the parser from the timeouts taken.'
   firstHalfKickoffTeamId: ESPN id of the team that kicked the opening kickoff (it receives the second-half kickoff), one value
     per game.
   period: Quarter of the game from ESPN's period.number (5 and up in overtime), with out-of-place periods repaired.
@@ -101189,9 +101189,9 @@ load_nfl_espn_pbp:
   pass: 'True on: a dropback (pass, sack or scramble text), nflfastR clean_pbp''s pass.'
   sack_vec: True when ESPN types the play a sack, or a fumble recovery on a pass whose text says "sacked".
   pos_team_id: Team id of the offense (possession team) on the play.
-  pos_team: ESPN team id of the team in possession at the start of the play (the receiving team on a kickoff).
+  pos_team: 'Name of the team with the ball; pos_team_id has its ESPN id.'
   def_pos_team_id: Team id of the defense on the play.
-  def_pos_team: ESPN team id of the team on defense at the start of the play (the kicking team on a kickoff).
+  def_pos_team: 'Name of the team without the ball; def_pos_team_id has its ESPN id.'
   is_home: True when the possession team (pos_team) is the home team.
   lag_HA_score_diff: Value of HA_score_diff on the previous play, used for sequence-aware derivations.
   HA_score_diff: Home score minus away score for the play.
@@ -101208,12 +101208,12 @@ load_nfl_espn_pbp:
   end.awayScore: Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value).
   pos_team_score: Possession team's score after the play.
   def_pos_team_score: Defensive team's score after the play.
-  start.pos_team_score: ESPN's `pos_team_score` value for the play state at the start of the play.
-  start.def_pos_team_score: ESPN's `def_pos_team_score` value for the play state at the start of the play.
-  start.pos_score_diff: ESPN's `pos_score_diff` value for the play state at the start of the play.
-  end.pos_team_score: ESPN's `pos_team_score` value for the play state at the end of the play.
-  end.def_pos_team_score: ESPN's `def_pos_team_score` value for the play state at the end of the play.
-  end.pos_score_diff: ESPN's `pos_score_diff` value for the play state at the end of the play.
+  start.pos_team_score: 'Points of the team with the ball at the start of the play, from the parser''s repaired score.'
+  start.def_pos_team_score: 'Points of the team without the ball at the start of the play, from the parser''s repaired score.'
+  start.pos_score_diff: 'Points of the team with the ball minus the other team''s at the start of the play, from the parser''s repaired score.'
+  end.pos_team_score: 'Points of the team with the ball at the end of the play, from the parser''s repaired score.'
+  end.def_pos_team_score: 'Points of the team without the ball at the end of the play, from the parser''s repaired score.'
+  end.pos_score_diff: 'Points of the team with the ball minus the other team''s at the end of the play, from the parser''s repaired score.'
   lag_pos_team: Previous row's possession team id; this row's own on the first row.
   lead_pos_team: Next row's possession team id; null on the last row.
   lead_pos_team2: Value of pos_team 2 plays ahead, used for sequence-aware derivations.
@@ -101433,12 +101433,12 @@ load_nfl_espn_pbp:
     of possession (a timeout or end-of-period row in between is skipped).
   firstD_by_yards: Series-start flag (cfbfastR's rule), True on the play after a first down earned by yards with no change
     of possession (a timeout or end-of-period row in between is skipped).
-  start.pos_team_spread: ESPN's `pos_team_spread` value for the play state at the start of the play.
-  start.elapsed_share: ESPN's `elapsed_share` value for the play state at the start of the play.
-  start.spread_time: ESPN's `spread_time` value for the play state at the start of the play.
-  end.pos_team_spread: ESPN's `pos_team_spread` value for the play state at the end of the play.
-  end.elapsed_share: ESPN's `elapsed_share` value for the play state at the end of the play.
-  end.spread_time: ESPN's `spread_time` value for the play state at the end of the play.
+  start.pos_team_spread: 'Pregame spread (homeTeamSpread) from the side of the team with the ball at the start of the play.'
+  start.elapsed_share: 'Share of the 3,600 seconds of regulation gone at the start of the play, 0 to 1.'
+  start.spread_time: 'start.pos_team_spread shrunk as the game goes on, by an exponential decay in start.elapsed_share.'
+  end.pos_team_spread: 'Pregame spread (homeTeamSpread) from the side of the team with the ball at the end of the play.'
+  end.elapsed_share: 'Share of the 3,600 seconds of regulation gone at the end of the play, 0 to 1.'
+  end.spread_time: 'end.pos_team_spread shrunk as the game goes on, by an exponential decay in end.elapsed_share.'
   pass_length: short or deep, from the text.
   pass_location: left, middle or right, from the text.
   shotgun: 1 when the play text opens with a shotgun formation ("(Shotgun)", "(No Huddle, Shotgun)"), else 0; a text that
@@ -101537,13 +101537,12 @@ load_nfl_espn_pbp:
   EPA_kickoff: EPA credited to the play on kickoff plays.
   qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
     work more like passing yards on plays with fumbles.
-  start.ExpScoreDiff_touchback: ESPN's `ExpScoreDiff_touchback` value for the play state at the start of the play.
-  start.ExpScoreDiff: ESPN's `ExpScoreDiff` value for the play state at the start of the play.
-  start.ExpScoreDiff_Time_Ratio_touchback: ESPN's `ExpScoreDiff_Time_Ratio_touchback` value for the play state at the start
-    of the play.
-  start.ExpScoreDiff_Time_Ratio: ESPN's `ExpScoreDiff_Time_Ratio` value for the play state at the start of the play.
-  end.ExpScoreDiff: ESPN's `ExpScoreDiff` value for the play state at the end of the play.
-  end.ExpScoreDiff_Time_Ratio: ESPN's `ExpScoreDiff_Time_Ratio` value for the play state at the end of the play.
+  start.ExpScoreDiff_touchback: 'start.ExpScoreDiff with the expected points a touchback would give, worked out by the parser.'
+  start.ExpScoreDiff: 'Score margin of the team with the ball plus its expected points at the start of the play, worked out by the parser.'
+  start.ExpScoreDiff_Time_Ratio_touchback: 'start.ExpScoreDiff_touchback divided by the seconds left in the game plus one.'
+  start.ExpScoreDiff_Time_Ratio: 'start.ExpScoreDiff divided by the seconds left in the game plus one.'
+  end.ExpScoreDiff: 'Score margin of the team with the ball plus its expected points at the end of the play, worked out by the parser.'
+  end.ExpScoreDiff_Time_Ratio: 'end.ExpScoreDiff divided by the seconds left in the game plus one.'
   wp_before: Win probability before the play for the possession team (0-1), from the bundled spread-adjusted wp_spread model;
     a kickoff takes the touchback state's value.
   wp_touchback: Win probability the offense would have had starting from a touchback.
