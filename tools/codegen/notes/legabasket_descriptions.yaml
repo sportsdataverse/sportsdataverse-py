@@ -211,8 +211,7 @@ lba_game_log:
   free_throws_total: Free throws attempted, in that game.
   home_match_result: '`w` / `l` for the home team when the player was on it, else
     null.'
-  home_score: Home points after the action, parsed from the score text (2021-22 on;
-    else null).
+  home_score: Final points of the home team.
   home_team_id: Home team-season id of the game (the play-by-play ht_id).
   home_team_logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb`
     or `/large` (the site''s getApiImageUrl).'
@@ -260,8 +259,7 @@ lba_game_log:
   updated_at: Timestamp, ISO-8601 with the Italian offset.
   visitor_match_result: '`w` / `l` for the away team when the player was on it, else
     null.'
-  visitor_score: Visitor points after the action, parsed from the score text (2021-22
-    on; else null).
+  visitor_score: Final points of the visiting team.
   visitor_team_id: Visitor team-season id of the game (the play-by-play vt_id).
   visitor_team_logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies
     `{cdn_url}/variants/{key}/thumb` or `/large` (the site''s getApiImageUrl).'
@@ -284,8 +282,8 @@ lba_pbp:
   game_id: Game id (global across seasons); joins lba_calendar and lba_game.
   home_club: 1 = the home team acted, 0 = the away team; null for clock actions, and
     on every action in 2018-19 and 2019-20 (use `side` there).
-  home_score: Home points after the action, parsed from the score text (2021-22 on;
-    else null).
+  home_score: Home points after the action, parsed from the score text (2020-21 on,
+    scoring plays only until 2022-23; else null).
   home_team_id: Home team-season id of the game (the play-by-play ht_id).
   id: Always null (not a key).
   in_area: True on shots from the paint (zone `3`).
@@ -321,8 +319,8 @@ lba_pbp:
     changes with the sponsor.
   team_side: Side of the acting team, home or visitor; null for a clock action without
     a team.
-  visitor_score: Visitor points after the action, parsed from the score text (2021-22
-    on; else null).
+  visitor_score: Visitor points after the action, parsed from the score text (2020-21
+    on, scoring plays only until 2022-23; else null).
   visitor_team_id: Visitor team-season id of the game (the play-by-play vt_id).
   x: 'Court x; frame by era (see the coordinates section): 2019-20 on, 0-100 % of
     the 28 m length; 2017-18 / 2018-19, half-court image pixels; null (2019-20 on)

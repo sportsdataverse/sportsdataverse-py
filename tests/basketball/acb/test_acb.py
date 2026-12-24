@@ -172,7 +172,10 @@ def test_pbp_clock_codes_and_running_stats():
     )
     last_score = pbp.filter(pl.col("score_home").is_not_null()).sort("play_index").row(-1, named=True)
     assert (last_score["score_home"], last_score["score_away"]) == (89, 86)
-    assert pbp.filter(pl.col("play_type") == 600).select(pl.col("play_name").null_count()).item() > 0  # unmapped code
+    marks = pbp.filter(pl.col("play_type") == 600)
+    assert marks.height and set(marks["play_name"]) == {"MINUTE_MARKER"}
+    assert marks["clock_seconds"].null_count() == 0 and (marks["clock_seconds"] % 60 == 0).all()
+    assert marks["player_id"].null_count() == marks.height
     assert pbp.schema["run_points"] == pl.Int64 and pbp.schema["player_id"] == pl.Int64
     # the running points of each player never go down
     grouped = pbp.filter(pl.col("player_id").is_not_null()).group_by("player_id", maintain_order=True)
@@ -368,7 +371,8 @@ def test_competition_data_frames():
 
 def test_codes_decode_the_bundle_enums():
     assert acb_codes.PLAY_TYPES[93] == "TWO_POINTER_MADE" and acb_codes.PLAY_TAGS[12] == "BAD_PASS"
-    assert len(acb_codes.PLAY_TYPES) == len(acb_codes.PLAY_TYPE_MEANINGS) >= 129
+    assert acb_codes.PLAY_TYPES.keys() == acb_codes.PLAY_TYPE_MEANINGS.keys() and len(acb_codes.PLAY_TYPES) >= 130
+    assert not {1, 27} & acb_codes.PLAY_TAGS.keys()  # the held games do not settle what these mean
     assert acb_codes.COUNTRIES["EE.UU."] == ("United States", "US") and len(acb_codes.COUNTRIES) == 31
     assert len(acb_codes.SHOT_ZONES) == 10
 

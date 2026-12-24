@@ -329,8 +329,8 @@ Play-by-play of a final game (2017-18 on), one row per action with x/y; coordina
 | `home_team_id` | Int64 | Home team-season id of the game (the play-by-play ht_id). |
 | `visitor_team_id` | Int64 | Visitor team-season id of the game (the play-by-play vt_id). |
 | `team_side` | String | Side of the acting team, home or visitor; null for a clock action without a team. |
-| `home_score` | Int64 | Home points after the action, parsed from the score text (2021-22 on; else null). |
-| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2021-22 on; else null). |
+| `home_score` | Int64 | Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null). |
+| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null). |
 | `coord_frame` | String | Frame of x and y: half_court_px (2017-18 and 2018-19 image pixels) or court_pct (2019-20 on, 0-100). |
 | `action_id` | Int64 | Action id within the game (ascending in time from 2021-22; not ordered before). |
 | `description` | String | Action type in Italian, e.g. `2 punti segnato` (2-pointer made); full translation table in the Divergence notes. |
@@ -730,8 +730,8 @@ A player's game log for one season, one row per game.
 | `fouls_first_category` | Int64 | Category-1 technical fouls (null in old seasons; reading inferred). |
 | `fouls_flagrant` | Int64 | Unsportsmanlike / flagrant fouls. |
 | `championship_day_name` | String | Round code, number sent as a string. |
-| `home_score` | Int64 | Home points after the action, parsed from the score text (2021-22 on; else null). |
-| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2021-22 on; else null). |
+| `home_score` | Int64 | Final points of the home team. |
+| `visitor_score` | Int64 | Final points of the visiting team. |
 | `match_date` | String | Tip-off in UTC, ISO-8601 `Z` (local time in `match_hh` / `match_mm`). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |

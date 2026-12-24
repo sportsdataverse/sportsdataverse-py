@@ -25065,8 +25065,8 @@ acb_pbp:
   order: Event order key, ascending through the game (10, 301, 401, ...); not contiguous and not unique (the starting five
     share one).
   play_index: 1-based position of the event in the feed (the feed's order key is not unique).
-  play_name: Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code outside the enum such
-    as the minute marker 600.
+  play_name: Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code the table lacks.
+    Code 600 is on no ACB list; MINUTE_MARKER is our name for it.
   play_tag: Turnover detail code on turnovers (acb_codes.PLAY_TAGS); null otherwise.
   play_type: Event code (acb_codes.PLAY_TYPES decodes it; 599 = starting lineup, one row per starter at 10:00).
   player_id: ACB license number of the player; null on team and clock events.
@@ -25095,8 +25095,8 @@ acb_pbp:
   series_losses: Home team's series losses, on the same event.
   series_wins: Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only.
   shirt_number: Shirt number as a string; null on starting-lineup rows and on team events.
-  turnover_type: Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no tag or the
-    tag is unmapped.
+  turnover_type: Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no tag, and on
+    tags 1 and 27, which the ACB's list does not name (see acb_codes).
 acb_period_scores:
   away_score: Points the away team scored IN this period (not cumulative).
   home_score: Points the home team scored IN this period (not cumulative).
@@ -25554,8 +25554,8 @@ acb_shots:
   match_id: ACB match id (one global sequence for every competition; legacy ids are below about 20000 up to 2019-20, ids from
     2020-21 start around 100000). Taken from the request when the body does not name the game.
   minute: Game clock left in the period, minutes
-  play_name: Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code outside the enum such
-    as the minute marker 600.
+  play_name: Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code the table lacks.
+    Code 600 is on no ACB list; MINUTE_MARKER is our name for it.
   play_type: Event code (92 free throw made, 93 two made, 94 three made, 96 free throw missed, 97 two missed, 98 three missed,
     100 dunk, 533 dunk missed).
   player_id: ACB license number of the shooter.
@@ -30106,11 +30106,11 @@ feb_game_info:
   referee3: Second umpire (arbitro auxiliar 2), 'SURNAMES, NAME'; null when the game had two referees.
   start_time: 'Tip-off in Spanish local time (Europe/Madrid) as a naive datetime: the source carries no offset, so the zone
     is assumed.'
-  status: 'Game state code: 3 = finished (status_text FINISHED). Null on 2020-21 games.'
-  status_text: Game state label in English ('FINISHED'). Null on 2020-21 games.
+  status: 'Game state code: 3 = finished (status_text FINISHED). Null up to 2024-25.'
+  status_text: Game state label in English ('FINISHED'). Null up to 2024-25.
   venue: Venue (pabellon) name.
 feb_leaders:
-  captain: True for the team captain. Null on 2020-21 games, where the feed does not send it.
+  captain: True for the team captain. Null up to 2024-25, where the feed does not send it.
   category: 'Leader category: points, rebounds, assists or fouls (the feed''s Puntos, Rebotes, Asistencias, Faltas).'
   game_id: 'FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies
     do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.'
@@ -30156,13 +30156,13 @@ feb_overview:
   venue: Name of the venue (pabellon) where the game is played.
 feb_pbp:
   action: 'Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, subst, timeout,
-    period. Null on 2020-21 games.'
+    period. Null up to 2023-24.'
   clock: Game clock REMAINING in the period as 'mm:ss' (it counts down from 10:00).
   clock_seconds: The clock as whole seconds remaining in the period (08:34 = 514), derived by the parser.
   game_id: 'FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies
     do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.'
   license_id: Per-season player license id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171
-    in 2025-26, 11266668 in 2026-27). Null on team and period lines and 2020-21 games.
+    in 2025-26, 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24.
   log_param1: 'Action parameter 1 (string). Team and player actions: a pseudo-GUID ''00000000-0000-000{side}-0000-{game id,
     12 digits}'' (side 1 home, 2 away); period lines: the period number.'
   log_param10: 'Action parameter 10 (string): ''1'' on almost every foul; meaning unverified.'
@@ -30178,22 +30178,21 @@ feb_pbp:
   log_param8: 'Action parameter 8 (string): a small integer on shoot, foul and lose lines (by distribution a zone or sub-type
     code); unverified.'
   log_param9: Action parameter 9 (string); blank or null in every sampled game.
-  log_time: Wall-clock time the play was logged, Spanish local time, naive datetime. Null on 2020-21 games.
-  log_time_utc: The log time in UTC, naive datetime. Null on 2020-21 games.
+  log_time: Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most 2025-26 games.
+  log_time_utc: The log time in UTC, naive datetime. Null up to 2024-25 and in most 2025-26 games.
   period: Period number of the play.
   play_num: Play sequence number, 1 = the first play of the game; unique per game. The parser sorts by it (the feed lists
     newest first).
-  player_id: FEB person id of the actor (stable across seasons); null on team, period and 2020-21 lines.
+  player_id: FEB person id of the actor (stable across seasons); null on team and period lines and on every play up to 2023-24.
   score_away: Away score AFTER the play; filled on scoring plays only.
   score_home: Home score AFTER the play; filled on scoring plays only.
-  team_id: Team-season id of the acting team (new every season); null on period lines and 2020-21 games.
+  team_id: Team-season id of the acting team (new every season); null on period lines and on every play up to 2023-24.
   team_side: 'Side of the acting team: home (feed code 1) or away (2); null on period lines.'
-  text: 'Play description in Spanish: ''(TEAM) I. SURNAME: ACTION (running count)''; 2020-21 games use older wording and are
-    text only.'
+  text: 'Play description in Spanish: ''(TEAM) I. SURNAME: ACTION (running count)''; 2020-21 games use older wording, and up to 2023-24 this is all a play has.'
   x: 'Court x position of a shoot line: percent (0-100) of the length of a horizontal full-court image, origin top-left (the
-    same scale as feb_shots). Null when the action has none and on 2020-21 games.'
+    same scale as feb_shots). Null when the action has none and on every play up to 2023-24.'
   y: 'Court y position of a shoot line: percent (0-100) of the width from the top edge (the same scale as feb_shots). Null
-    when the action has none and on 2020-21 games.'
+    when the action has none and on every play up to 2023-24.'
 feb_period_scores:
   away_points: Points the away team scored IN this period (not cumulative).
   game_id: 'FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies
@@ -30203,7 +30202,7 @@ feb_period_scores:
 feb_player_box:
   assist: Assists (asistencias; integer as a string).
   bs: Blocks made (tapones a favor, page column TF; integer as a string).
-  captain: True for the team captain. Null on 2020-21 games, where the feed does not send it.
+  captain: True for the team captain. Null up to 2024-25, where the feed does not send it.
   fga: Field goals attempted, 2PT + 3PT (integer as a string).
   fgm: Field goals made, 2PT + 3PT (tiros de campo; integer as a string).
   fgp: Field-goal percentage, 0-100, string with a decimal comma ('51,7').
@@ -34229,7 +34228,7 @@ lba_game_log:
   free_throws_realized: Free throws made, in that game.
   free_throws_total: Free throws attempted, in that game.
   home_match_result: '`w` / `l` for the home team when the player was on it, else null.'
-  home_score: Home points after the action, parsed from the score text (2021-22 on; else null).
+  home_score: Final points of the home team.
   home_team_id: Home team-season id of the game (the play-by-play ht_id).
   home_team_logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large`
     (the site''s getApiImageUrl).'
@@ -34274,7 +34273,7 @@ lba_game_log:
   total_rebound: Total rebounds, in that game.
   updated_at: Timestamp, ISO-8601 with the Italian offset.
   visitor_match_result: '`w` / `l` for the away team when the player was on it, else null.'
-  visitor_score: Visitor points after the action, parsed from the score text (2021-22 on; else null).
+  visitor_score: Final points of the visiting team.
   visitor_team_id: Visitor team-season id of the game (the play-by-play vt_id).
   visitor_team_logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large`
     (the site''s getApiImageUrl).'
@@ -34292,7 +34291,7 @@ lba_pbp:
   game_id: Game id (global across seasons); joins lba_calendar and lba_game.
   home_club: 1 = the home team acted, 0 = the away team; null for clock actions, and on every action in 2018-19 and 2019-20
     (use `side` there).
-  home_score: Home points after the action, parsed from the score text (2021-22 on; else null).
+  home_score: Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).
   home_team_id: Home team-season id of the game (the play-by-play ht_id).
   id: Always null (not a key).
   in_area: True on shots from the paint (zone `3`).
@@ -34320,7 +34319,7 @@ lba_pbp:
   team_id: Team id (team-season) of the actor.
   team_name: Team name in that season, with its sponsor (`Nutribullet Treviso Basket`); changes with the sponsor.
   team_side: Side of the acting team, home or visitor; null for a clock action without a team.
-  visitor_score: Visitor points after the action, parsed from the score text (2021-22 on; else null).
+  visitor_score: Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).
   visitor_team_id: Visitor team-season id of the game (the play-by-play vt_id).
   x: 'Court x; frame by era (see the coordinates section): 2019-20 on, 0-100 % of the 28 m length; 2017-18 / 2018-19, half-court
     image pixels; null (2019-20 on) or 0 (earlier) when unlocated.'

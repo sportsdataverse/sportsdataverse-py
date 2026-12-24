@@ -13,6 +13,8 @@ toc_max_heading_level: 2
 
 > **Note:** Org and season. Every competition is an ORG code plus a competition id (`comp_id`): `genius_competitions` lists an org's competitions with the sdv END-year `season` (a START-year org lists 2025-26 as season 2026), `genius_match_competition` maps a game to its competition, and `data.json` itself names no date, competition or season. The hosted ORG can differ from the LiveStats ORG of `/u/` (NZNBL vs NZN). Match ids are one global sequence across every Genius customer.
 
+> **Note:** Not every league can be listed. BSN (Puerto Rico), CBFFE (Czechia), LNBP (Mexico), NBL (Australia) and POL (Poland) had no usable game list in October 2026, so a game needs a match id you already know. HKS (Croatia) lists its games only when you pass a `comp_id` (49946 = 2026-27); `genius_competitions` fails for it.
+
 > **Note:** `data.json` carries no global team or player id: `tno` (1 or 2) and `pno` are in-game numbers. Join players across games on name, team code and shirt number; global team ids come from the hosted schedule, the widget or `genius_competition_games`. Only finished games are read.
 
 **See also** (this API family):

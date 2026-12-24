@@ -62,8 +62,10 @@ COVERAGE = (
     "is an unfinished feed). The two feeds differ: v2 ids are strings, v1 ids integers (both become text here); v1 "
     "adds leaders and the score track; the team-rebound codes 18 / 19 are swapped between them and a v1 "
     "substitution is one row where v2 has two (see ``bleague_pbp``). Shot x / y exist from 2022-23 on v2 only, "
-    "``side`` from 2025-26; before that ``bleague_shots`` is empty. Player and team names are Japanese (English "
-    "names only on the box score and header); the code tables are in ``bleague_codes``."
+    "``side`` from 2025-26; before that ``bleague_shots`` is empty. "
+    "``bleague_schedule`` lists B3 from 2019-20: for 2016-17 to 2018-19 the site's schedule page has no such month "
+    "and the wrapper raises AssetFetchError. Player and team names are Japanese (English names only on the box score "
+    "and header); the code tables are in ``bleague_codes``."
 )
 SEASON_ARG = (
     "Season END year (2026 = the 2025-26 season). The site's own year is the START year; ``bleague_runtime`` "

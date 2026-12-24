@@ -58,6 +58,7 @@ UNOFFICIAL = (
     "``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, "
     "so payloads are not redistributed as release assets."
 )
+REFUSED = "The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request."
 COVERAGE = (
     "Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, "
     "summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring "
@@ -538,7 +539,7 @@ def main() -> None:
                 "(an unfinished game, a body or page for another game or season, an error or changed body, a "
                 "truncated results list).",
             ],
-            "notes": [UNOFFICIAL, COVERAGE],
+            "notes": [UNOFFICIAL, COVERAGE, REFUSED],
             "see_also": [
                 {
                     "name": "LKL",

@@ -16,6 +16,7 @@ docstring:
     games; lkl.lt game, team and player ids are lkl.lt''s own and do not join Genius
     ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields
     are Lithuanian.'
+  - 'The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.'
   raises:
   - 'sportsdataverse.errors.NoDataError: lkl.lt has nothing for the request (an unknown
     game or standings season, a season the site''s selects do not list, a finished
