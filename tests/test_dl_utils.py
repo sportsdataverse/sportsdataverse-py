@@ -458,7 +458,10 @@ def _offline(monkeypatch, status: int, headers: dict | None = None):
     return calls, sleeps
 
 
-@pytest.mark.parametrize("host", ["api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com"])
+@pytest.mark.parametrize(
+    "host",
+    ["api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com", "www.fotmob.com"],
+)
 def test_a_403_from_a_permanent_403_host_is_not_retried(monkeypatch, host):
     calls, sleeps = _offline(monkeypatch, 403)
     assert download(f"https://{host}/x", num_retries=15).status_code == 403
