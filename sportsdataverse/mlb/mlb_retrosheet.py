@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING, Union
 import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.errors import NoDataError
+from sportsdataverse.config import SDVRELEASES
+from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mlb import mlb_retrosheet_runtime as _rs
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -40,6 +41,10 @@ RETROSHEET_NOTICE = (
 #: The National Association's seasons are in an archive of their own: every all-season file starts in 1895.
 _NATIONAL_ASSOCIATION = "downloads/natlassn.zip"
 _FIRST_ALL_SEASON = 1895
+
+#: The seasons as parquet, a tenth of the size (``tools/build_retrosheet.py``). A season not there yet is read from
+#: retrosheet.org.
+RETROSHEET_RELEASE_URL = SDVRELEASES + "mlb_retrosheet/retrosheet_{table}_{season}.parquet"
 
 #: The sets of games Retrosheet offers beside its seasons, by the name in the file's address.
 _SUBSETS = (
@@ -98,12 +103,30 @@ def _rows_with_season(table: str, seasons: Seasons | None, fn: str) -> pl.DataFr
     return out
 
 
+def _from_release(table: str, season: int, fn: str) -> pl.DataFrame | None:
+    """A season's rows from our release, or None where it does not have them (with a warning if the read failed)."""
+    url = RETROSHEET_RELEASE_URL.format(table=table, season=season)
+    try:
+        return _rt._fetch_release_parquet(url).drop("season")
+    except NoDataError:
+        return None
+    except AssetFetchError as error:
+        _rt.cli_warn(f"{fn}: {error}; reading {season} from retrosheet.org instead")
+        return None
+
+
 def _rows_by_season(
     table: str, seasons: Seasons, fn: str, path: str, empty: Callable[[], pl.DataFrame]
 ) -> pl.DataFrame:
-    """Rows of a table read one season's archive at a time. A season Retrosheet has no archive for is skipped."""
+    """Rows of a table, one season at a time, from our release or else Retrosheet's archive of the season.
+
+    A season neither has is skipped."""
     frames, missing = [], []
     for season in _rs._season_list(seasons):
+        released = _from_release(table, season, fn)
+        if released is not None:
+            frames.append(released)
+            continue
         try:
             archive = _rs._archive(path.format(season=season))
         except NoDataError:
@@ -299,6 +322,9 @@ def load_mlb_retrosheet_plays(seasons: Seasons, return_as_pandas: bool = False) 
     Each play carries Retrosheet's own event string and everything read from it: the batter, pitcher and all nine
     fielders, the runners before and after, outs, runs, who fielded the ball, and the pitch sequence where known.
 
+    Each season asked for is read from the ``mlb_retrosheet`` data release, whose README dates it, and from
+    retrosheet.org where the release does not have the season.
+
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org". Show that notice (``RETROSHEET_NOTICE``) with anything you publish
     from this data.
@@ -393,6 +419,9 @@ def load_mlb_retrosheet_batting(
     Every batting line of every game with a box score, with the lineup spot, pinch-hit and pinch-run flags, the
     opponent and the result.
 
+    Each season asked for is read from the ``mlb_retrosheet`` data release, whose README dates it, and from
+    retrosheet.org where the release does not have the season.
+
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org".
 
@@ -486,6 +515,9 @@ def load_mlb_retrosheet_pitching(
 
     Every pitching line of every game with a box score, with starts, finishes, decisions and saves. Innings are in
     outs (``p_ipouts``).
+
+    Each season asked for is read from the ``mlb_retrosheet`` data release, whose README dates it, and from
+    retrosheet.org where the release does not have the season.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org".
@@ -584,6 +616,9 @@ def load_mlb_retrosheet_fielding(
     Every fielding line of every game with a box score: outs played, putouts, assists, errors and double plays at each
     position (``d_pos``), and passed balls and steals against for catchers.
 
+    Each season asked for is read from the ``mlb_retrosheet`` data release, whose README dates it, and from
+    retrosheet.org where the release does not have the season.
+
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org".
 
@@ -666,6 +701,9 @@ def load_mlb_retrosheet_team_stats(
 
     Runs by inning, team batting, pitching and fielding totals, the manager, the starting lineup and the starting
     fielders.
+
+    Each season asked for is read from the ``mlb_retrosheet`` data release, whose README dates it, and from
+    retrosheet.org where the release does not have the season.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org".
