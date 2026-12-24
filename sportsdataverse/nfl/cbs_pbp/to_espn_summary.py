@@ -401,11 +401,12 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
 
 
 def _subplays(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
-    """The row's subplays; on a kickoff the kick first and a flag last, which CBS lists the other way at times."""
+    """The row's subplays; on a kickoff the kick, its return, a fumble, then a flag, which CBS can list in any order."""
     listed = (play.get("subplays") or {}).get("subplay") or []
     if not any(subplay.get("type") == "Kickoff" for subplay in listed):
         return list(listed)
-    return sorted(listed, key=lambda subplay: {"Kickoff": 0, "Penalty": 2}.get(str(subplay.get("type")), 1))
+    order = {"Kickoff": 0, "KickReturn": 1, "Penalty": 3}
+    return sorted(listed, key=lambda subplay: order.get(str(subplay.get("type")), 2))
 
 
 def _drive_teams(
