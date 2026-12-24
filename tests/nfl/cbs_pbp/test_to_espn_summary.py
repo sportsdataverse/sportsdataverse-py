@@ -915,3 +915,18 @@ def test_rows_with_no_drive_are_not_one_drive_between_them():
         return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": "Rush"}]}}
 
     assert _drive_teams([snap("0", "1"), snap("0", "1"), snap("0", "2"), snap("4", "2")], None) == {"4": "2"}
+
+
+def test_a_kickoff_with_no_drive_goes_to_the_club_that_kicked():
+    """401030714: "S.Gostkowski kicks 66 yards from NE 35" was filed under Houston, with drive 0."""
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, CLE_JAX_ROW)
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    kicks = [p["id"] for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff"]
+    assert kicks
+    for club in clubs:
+        loose = [{**p, "drive_id": "0", "team_in_possession": club} if p["id"] in kicks else p for p in ordered]
+        summary, _ = _cbs_nfl_to_espn_summary(loose, None, scoreboard, CLE_JAX_ROW)
+        for kick in kicks:
+            assert _row(summary, kick)["start"]["team"] == _row(kept, kick)["start"]["team"]

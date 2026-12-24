@@ -953,6 +953,12 @@ def _cbs_nfl_to_espn_summary(
             offense = _other_team(drive_owner, home_cbs_id, away_cbs_id) if kickoff else drive_owner
             if stated := _misfiled_snap(play, types, text, drive_owner):
                 offense = stated
+        elif kickoff and (kicked := _KICKOFF_FROM_RE.search(text)):
+            # With no drive to go by the row can name either club, but a kickoff is taken from the kicker's own side.
+            for cbs_id in (home_cbs_id, away_cbs_id):
+                team = espn_team_of.get(cbs_id, "")
+                if kicked.group(1) in _text_abbrs(team, abbrs.get(team, "")):
+                    offense = cbs_id
         # The LAST NON-PENALTY subplay says who ended the play with the ball. Reading the last
         # subplay outright calls every flagged snap a change of possession -- a CBS penalty
         # subplay states the penalized club -- which flipped the spot 100 yards on 20+ rows a
