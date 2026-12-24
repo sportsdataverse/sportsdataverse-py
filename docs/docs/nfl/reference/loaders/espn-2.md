@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [espn_nfl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_pbp/play_by_play_{season}.parquet`
 
 :::caution[Coverage]
-One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProcess reads it: ESPN's own columns, the parsed play (players, yards, flags, penalties), EPA, WPA, fourth-down and QBR columns, nflverse_game_id and the schedule's lines and weather. Built by sportsdataverse/nfl-data. Published 2002-2026 (season = START year); the 2026 asset also carries preseason games (season_type 1). ESPN lists most 2005-2008 games without play text, so those rows read the NFL's own text (text_source nfl_gsis). load_nfl_pbp reads nflverse's play-by-play. A season with no asset raises NoDataError.
+One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProcess reads it: ESPN's own columns, the parsed play (players, yards, flags, penalties), EPA, WPA, fourth-down and QBR columns, nflverse_game_id and the schedule's lines and weather. Built by sportsdataverse/nfl-data. Published 2002-2026 (season = START year); the 2026 asset also carries preseason games (season_type 1). ESPN lists most 2005-2008 games without play text, so those rows read the NFL's own text (text_source nfl_gsis). ESPN's 2002-04 text names no receiver on an incompletion and no kicker on a kickoff, and a few games of 2002-07 stop in the first quarter. load_nfl_pbp reads nflverse's play-by-play. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_espn_pbp-returns}
