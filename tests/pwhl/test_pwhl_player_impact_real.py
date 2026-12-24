@@ -198,11 +198,39 @@ def test_goalie_gsax_credits_each_shot_to_the_feed_goalie(pbp, shifts):
     assert gsax["gsax_per_60"].is_not_null().all()
 
 
+def test_adapter_preserves_all_fresh_shot_probabilities(pbp):
+    from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
+    from sportsdataverse.pwhl.pwhl_xg_proxy import fit_pwhl_coord_xg, pwhl_shot_xg
+
+    # Compare the same locally fitted model on every shot in feed order, including goals.
+    fitted = fit_pwhl_coord_xg(pbp)
+    actual = adapt_pwhl_pbp(pbp, xg_model=fitted).filter(pl.col("event_type").is_in(["SHOT", "GOAL"]))
+    expected = pwhl_shot_xg(pbp, model=fitted)
+    assert actual.height == expected.height == 296
+    assert actual["xg"].equals(expected["xg"])
+
+
 def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
+    import hashlib
+    import json
+
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+
     from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
     from sportsdataverse.pwhl.pwhl_player_impact import pwhl_xg
+    from sportsdataverse.pwhl.pwhl_xg_proxy import PwhlCoordXGModel
 
-    events = adapt_pwhl_pbp(pbp)
+    # Replay the measured coefficients so solver variation cannot move the reference total.
+    spec = json.loads((FIX / "coord_fit_2025_slice.json").read_bytes())
+    assert hashlib.sha256((FIX / "play_by_play_2025_slice.parquet").read_bytes()).hexdigest() == spec["source_sha256"]
+    lr = LogisticRegression(max_iter=1000)
+    lr.coef_ = np.asarray(spec["coefficient"])
+    lr.intercept_ = np.asarray(spec["intercept"])
+    lr.classes_ = np.asarray(spec["classes"])
+    lr.n_features_in_ = len(spec["features"])
+    model = PwhlCoordXGModel(lr, spec["fallback_rate"], tuple(spec["features"]), spec["strength_calibrators"])
+    events = adapt_pwhl_pbp(pbp, xg_model=model)
     # The adapter provides its own calibrated PWHL probabilities. Replacing
     # both absent NHL geometry fields with zero silently destroys those levels.
     assert events["xg"].sum() == pytest.approx(24.99813979606228)

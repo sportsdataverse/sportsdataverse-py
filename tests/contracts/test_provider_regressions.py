@@ -1,6 +1,8 @@
 """Affected provider gates run even when a covered path is removed or renamed."""
 
 from tools.hooks.run_provider_regressions import (
+    ARCHIVE,
+    PWHL,
     BASKETBALL,
     RUNTIME,
     BROADCAST,
@@ -27,13 +29,16 @@ def test_provider_regressions_follow_inputs_and_callers():
     assert selected_tests(["tests/fixtures/espn/tennis/atp/site-v2/scoreboard.json"]) == BROADCAST
     assert selected_tests(["tests/fixtures/bb_coach_seasons/ncaa_tree/mbb/rosters/html/2018/110938.html"]) == NCAA
     assert selected_tests(["tests/football/test_box_column_reads.py"]) == FOOTBALL
+    assert selected_tests(["sportsdataverse/scrape/espn/persist.py"]) == NCAA + ARCHIVE
+    assert selected_tests(["tests/fixtures/pwhl_player_impact/coord_fit_2025_slice.json"]) == PWHL
+    assert selected_tests(["sportsdataverse/pwhl/_impact_contract.py"]) == PWHL
     for tool, test in TOOL_TESTS.items():
         assert selected_tests([tool, test]) == (test,)
     assert selected_tests(["docs/index.md"]) == ()
 
 
 def test_provider_regression_suite_is_complete_and_present():
-    tests = NCAA + NFL + FOOTBALL + BROADCAST + BASKETBALL + RUNTIME + tuple(TOOL_TESTS.values())
+    tests = NCAA + NFL + FOOTBALL + BROADCAST + BASKETBALL + RUNTIME + ARCHIVE + PWHL + tuple(TOOL_TESTS.values())
     assert selected_tests([".github/workflows/quality.yml"]) == tests
     assert selected_tests(list(reversed(tests))) == tests
     for path in tests:

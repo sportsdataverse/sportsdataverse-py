@@ -29,16 +29,26 @@ BUNDLE_GZ = (
 
 
 def test_atomic_write_crash_mid_write_is_never_counted_as_captured(tmp_path, monkeypatch):
-    real_write_text = Path.write_text
+    real_open = Path.open
 
-    def crash_halfway(self, data, *args, **kwargs):
-        real_write_text(self, data[: len(data) // 2], *args, **kwargs)
-        raise KeyboardInterrupt("killed mid-write")
+    def interrupt_write(path, mode="r", *args, **kwargs):
+        stream = real_open(path, mode, *args, **kwargs)
+        if mode == "x" and path.parent == tmp_path:
+            write = stream.write
 
-    monkeypatch.setattr(Path, "write_text", crash_halfway)
-    with pytest.raises(KeyboardInterrupt):
-        persist.write_payload(tmp_path / "401.json", PAYLOAD)
-    monkeypatch.undo()
+            def crash_halfway(data):
+                write(data[: len(data) // 2])
+                stream.flush()
+                raise KeyboardInterrupt("killed mid-write")
+
+            stream.write = crash_halfway
+        return stream
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "open", interrupt_write)
+        with pytest.raises(KeyboardInterrupt, match="killed mid-write"):
+            persist.write_payload(tmp_path / "401.json", PAYLOAD)
+    assert not list(tmp_path.iterdir())
     assert not (tmp_path / "401.json").exists()
     assert _captured_ids(tmp_path) == set()
 
