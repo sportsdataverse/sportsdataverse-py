@@ -545,6 +545,37 @@ def _misfiled_snap(play: Mapping[str, Any], types: Sequence[str], text: str, dri
     return stated
 
 
+#: What a sentence says was snapped, first match first, in CBS's own subplay names.
+_TOLD_TYPES: Tuple[Tuple["re.Pattern[str]", Tuple[str, ...]], ...] = (
+    (re.compile(r"\bkicks (?:onside )?-?\d+ yards? from\b"), ("Kickoff",)),
+    (re.compile(r"\bpunts -?\d+ yards?\b"), ("Punt",)),
+    (re.compile(r"\bfield goal is GOOD\b"), ("FieldGoal",)),
+    (re.compile(r"\bfield goal is\b"), ("MissedFieldGoal",)),
+    (re.compile(r"\bpass\b.*\bINTERCEPTED\b"), ("IncompletePass", "InterceptionReturn")),
+    (re.compile(r"\bpass incomplete\b"), ("IncompletePass",)),
+    (re.compile(r"\bpass (?:short|deep)\b.*\bto\b"), ("CompletePass",)),
+    (re.compile(r"\bsacked\b"), ("Sack",)),
+    (re.compile(r"\b(?:scrambles|kneels|up the middle|(?:left|right) (?:end|guard|tackle))\b"), ("Rush",)),
+)
+
+
+def _told_types(types: Sequence[str], text: str) -> Sequence[str]:
+    """``types``, or the sentence's own when CBS lists no snap though the sentence tells one.
+
+    CBS files some onside kicks, fakes and challenged plays with no subplay or only a ``Penalty`` one
+    (4010307383464, 4010307662472), and in 2021 some kicks with only their return (40132641350). Every one of the 61
+    such rows in 605 games counted in the league's file, so a sentence that tells no foul isn't a wiped-out play.
+    """
+    unflagged = not re.search(r"(?i)\bpenalty\b|\bno play\b", text)
+    # a return can come before its kick (401326413259), and a foul no sentence tells before the snap (401547353662)
+    order = {"KickReturn": 1, "PuntReturn": 1, "Penalty": 2 if unflagged else 0}
+    listed = sorted((t for t in types if t), key=lambda t: order.get(t, 0))
+    returned = bool(listed) and set(listed) <= {"KickReturn", "PuntReturn"}
+    if returned or (unflagged and set(listed) <= {"Penalty"}):
+        return next((told for pattern, told in _TOLD_TYPES if pattern.search(text)), listed)
+    return listed
+
+
 def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed: bool, text: str) -> str:
     """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
 
@@ -553,6 +584,7 @@ def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed:
     A strip-sack touchdown is ESPN type 80 (``SFOP``), not a plain fumble return -- the
     distinction is load-bearing: the scoring end state keys on it.
     """
+    types = _told_types(types, text)
     touchdown = score_type == "Touchdown"
     first = types[0] if types else ""
     upper = text.upper()

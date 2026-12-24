@@ -1433,3 +1433,24 @@ def test_grounding_in_the_end_zone_is_a_safety_cbs_does_not_mark():
     row = (["IncompletePass"], ["offense"])
     assert _scored(text + " SAFETY.", *row, score_on_play="No") == ("Safety", (0, 2))
     assert _scored(text + ".", *row, score_on_play="No")[1] == (0, 0)
+
+
+@pytest.mark.parametrize(
+    ("types", "text", "expected"),
+    [
+        ([], "A.Rosas kicks onside 25 yards from NYG 35 to DAL 40 out of bounds.", "Kickoff"),
+        (["Penalty"], "S.Koch pass short middle to M.Andrews to HOU 39 for -2 yards (A.Moore).", "Pass Reception"),
+        (["KickReturn"], "C.Santos kicks 64 yards from CHI 35 to GB 1. K.Hill to GB 24 for 23 yards.", "Kickoff"),
+        (["PuntReturn", "Punt"], "C.Bojorquez punts 36 yards to CHI 9. J.Grant to CHI 20 for 11 yards.", "Punt"),
+        (["Penalty", "Kickoff"], "J.Fox kicks 65 yards from DET 35 to end zone - Touchback.", "Kickoff"),
+        ([], "M.Prater 48 yard field goal is No Good Wide Left.", "Field Goal Missed"),
+        # a told foul stays the penalty
+        (["Penalty"], "PENALTY on NYG-J.Pugh, False Start, 5 yards, enforced at NYG 30 - No Play.", "Penalty"),
+        ([], "END QUARTER 1", "Penalty"),
+    ],
+)
+def test_a_row_listing_no_snap_reads_its_sentence(types, text, expected):
+    """CBS lists no snap, or only a foul or a return, on 61 plays of the 605 sampled games that the league counted."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import ESPN_PLAY_TYPES, _espn_type_id
+
+    assert ESPN_PLAY_TYPES[_espn_type_id(types, None, False, text)][0] == expected
