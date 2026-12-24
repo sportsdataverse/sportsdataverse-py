@@ -445,7 +445,7 @@ _PARTICLES = frozenset("da das de del den der di do dos du el la le van von".spl
 
 
 # letters NFKD leaves whole: ESPN writes "Bodø/Glimt" in the text and "Bodo/Glimt" in the header
-_NAME_FOLD = str.maketrans({"đ": "d", "ð": "d", "ø": "o", "ł": "l", "æ": "ae", "œ": "oe", "ı": "i"})
+_NAME_FOLD = str.maketrans({"đ": "d", "ð": "d", "ø": "o", "ł": "l", "æ": "ae", "œ": "oe", "\u0131": "i"})
 
 
 def _name_key(name: Any) -> str:
