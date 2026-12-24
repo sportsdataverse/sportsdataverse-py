@@ -287,9 +287,9 @@ def test_college_overtime_is_off_the_chain(steps):
 
 
 def test_teammate_blocks_match_the_official_shooting_team():
-    legacy = _read("nhl_pbp")
+    pbp = _read("nhl_pbp")
     mask = (pl.col("event_type") == "BLOCKED_SHOT") & (pl.col("reason") == "teammate-blocked")
-    blocks = legacy.filter(mask)
+    blocks = pbp.filter(mask)
     official = pl.read_csv(FIX / "nhl_teammate_blocks.csv")
     assert official.height == blocks.height == 6
     assert blocks["game_id"].cast(pl.String).unique().to_list() == ["2025020001"]
@@ -297,17 +297,18 @@ def test_teammate_blocks_match_the_official_shooting_team():
     assert official["shooter_team"].equals(official["blocker_team"])
     assert official["shooter_team"].equals(official["owner"])
     owners = ["home" if team == 13 else "away" for team in official["owner"]]
-    assert all(a != b for a, b in zip(owners, blocks["event_team_type"], strict=True))
-    # Keep the real legacy file intact and substitute only the six NHL owner labels.
-    labels = legacy["event_team_type"].to_list()
-    for index, owner in zip(legacy.with_row_index().filter(mask)["index"], owners, strict=True):
-        labels[index] = owner
-    corrected = legacy.with_columns(pl.Series("event_team_type", labels))
-    expected = cm.nhl_chain_steps(legacy)
-    assert cm.nhl_chain_steps(corrected, teammate_blocks="shooter").equals(expected)
-    assert not cm.nhl_chain_steps(corrected).equals(expected)
+    assert blocks["event_team_type"].to_list() == owners
+    # Release files published before 2026-12-24 differ in these six owner labels only.
+    labels = pbp["event_team_type"].to_list()
+    for index, owner in zip(pbp.with_row_index().filter(mask)["index"], owners, strict=True):
+        labels[index] = "away" if owner == "home" else "home"
+    legacy = pbp.with_columns(pl.Series("event_team_type", labels))
+    expected = cm.nhl_chain_steps(pbp)
+    assert cm.nhl_chain_steps(pbp, teammate_blocks="shooter").equals(expected)
+    assert cm.nhl_chain_steps(legacy, teammate_blocks="legacy").equals(expected)
+    assert not cm.nhl_chain_steps(legacy).equals(expected)
     with pytest.raises(ValueError, match="teammate_blocks"):
-        cm.nhl_chain_steps(legacy, teammate_blocks="unknown")
+        cm.nhl_chain_steps(pbp, teammate_blocks="unknown")
 
 
 def test_hockey_rows_logged_to_the_other_team():
@@ -323,7 +324,7 @@ def test_hockey_rows_logged_to_the_other_team():
     game = pl.DataFrame(rows, schema=["event_type", "event_team_type", "reason"], orient="row").with_columns(
         game_id=1, period_type=pl.lit("REGULAR"), x_fixed=69.0, home_skaters=5, away_skaters=5
     )
-    assert cm.nhl_chain_steps(game, teammate_blocks="shooter")["next_node"].to_list() == [
+    assert cm.nhl_chain_steps(game)["next_node"].to_list() == [
         "Our shot missed or blocked",
         "Our shot missed or blocked",
         "They win the puck",
