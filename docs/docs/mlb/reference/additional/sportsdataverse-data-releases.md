@@ -73,7 +73,7 @@ which lists a pitch only when the pitcher threw it often enough to qualify (324 
 | `pitch_b` | `str` | `'CH'` | Second pitch. It must differ from `pitch_a`. |
 | `min_pitches` | `int` | `100` | Fewest times a pitcher must have thrown each of the two. Below the leaderboard's own minimum it changes nothing. |
 | `pitcher_view` | `bool` | `True` | True (default) gives directions as the pitcher sees them, False as the batter does, which mirrors them left to right. |
-| `board` | `pl.DataFrame` | `None` | A spin direction leaderboard to use in place of the archived one, such as `mlb_statcast_leaderboard_spin_direction()` returns. |
+| `board` | `pl.DataFrame` | `None` | A spin direction leaderboard to use in place of the archived one, such as `mlb_statcast_leaderboard_spin_direction()` returns. Only the rows of `season` are used. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
 
 **Returns**
@@ -102,8 +102,8 @@ One row per pitcher, the closest measured directions first.
 | `measured_direction_b` | Float64 | Second pitch's spin direction measured at release, degrees |
 | `inferred_direction_a` | Float64 | First pitch's spin direction inferred from its movement, degrees |
 | `inferred_direction_b` | Float64 | Second pitch's spin direction inferred from its movement, degrees |
-| `measured_diff` | Float64 | Second pitch's measured direction minus the first's, degrees |
-| `inferred_diff` | Float64 | Second pitch's inferred direction minus the first's, degrees |
+| `measured_diff` | Float64 | Second pitch's measured direction minus the first's, degrees, the short way round: from -180 up to, not including, 180 |
+| `inferred_diff` | Float64 | Second pitch's inferred direction minus the first's, degrees, the short way round: from -180 up to, not including, 180 |
 
 **Raises**
 

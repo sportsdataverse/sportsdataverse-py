@@ -280,7 +280,7 @@ One row per matching player; no rows when nobody matches.
 | `key_mlbam` | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
 | `key_retro` | String | Retrosheet person id, such as troum001 |
 | `key_bbref` | String | Baseball-Reference major-league player id |
-| `key_fangraphs` | Int64 | FanGraphs player id, a whole number |
+| `key_fangraphs` | Int64 | FanGraphs major-league player id, the number in the address of a player's FanGraphs page |
 
 **Raises**
 
@@ -339,7 +339,7 @@ One row per person found, in register order; an unknown id adds no row.
 | `key_mlbam` | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
 | `key_retro` | String | Retrosheet person id, such as troum001 |
 | `key_bbref` | String | Baseball-Reference major-league player id |
-| `key_fangraphs` | Int64 | FanGraphs player id, a whole number |
+| `key_fangraphs` | Int64 | FanGraphs major-league player id, the number in the address of a player's FanGraphs page |
 
 **Raises**
 

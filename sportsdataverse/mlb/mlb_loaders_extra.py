@@ -279,6 +279,14 @@ def _wrapped_degrees(diff: pl.Expr) -> pl.Expr:
     return (diff + 180) % 360 - 180
 
 
+def _spin_season(board: pl.DataFrame, season: int) -> pl.DataFrame:
+    """Keep one season of a spin direction board, by its ``season`` column or else the live board's ``year``."""
+    for column in ("season", "year"):
+        if column in board.columns:
+            return board.filter(pl.col(column).cast(pl.Int64, strict=False) == season)
+    return board
+
+
 def _spin_pairs(board: pl.DataFrame, code_a: str, code_b: str, min_pitches: int, pitcher_view: bool) -> pl.DataFrame:
     """The spin direction leaderboard's two pitches side by side, one row per pitcher who throws both."""
     # Savant counts degrees counterclockwise from 6 o'clock: 180 minus them is the clock it prints beside them.
@@ -348,7 +356,7 @@ def mlb_spin_direction_comparison(
         pitcher_view (bool): True (default) gives directions as the pitcher sees them, False as the batter
             does, which mirrors them left to right.
         board (pl.DataFrame): A spin direction leaderboard to use in place of the archived one, such as
-            ``mlb_statcast_leaderboard_spin_direction()`` returns.
+            ``mlb_statcast_leaderboard_spin_direction()`` returns. Only the rows of ``season`` are used.
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
 
     Returns:
@@ -376,8 +384,8 @@ def mlb_spin_direction_comparison(
         | measured_direction_b | Float64 | Second pitch's spin direction measured at release, degrees |
         | inferred_direction_a | Float64 | First pitch's spin direction inferred from its movement, degrees |
         | inferred_direction_b | Float64 | Second pitch's spin direction inferred from its movement, degrees |
-        | measured_diff | Float64 | Second pitch's measured direction minus the first's, degrees |
-        | inferred_diff | Float64 | Second pitch's inferred direction minus the first's, degrees |
+        | measured_diff | Float64 | Second pitch's measured direction minus the first's, degrees, the short way round: from -180 up to, not including, 180 |
+        | inferred_diff | Float64 | Second pitch's inferred direction minus the first's, degrees, the short way round: from -180 up to, not including, 180 |
 
     Raises:
         ValueError: An unknown pitch, or the same pitch twice (before any request).
@@ -401,10 +409,14 @@ def mlb_spin_direction_comparison(
     code_a, code_b = _spin_pitch(pitch_a), _spin_pitch(pitch_b)
     if code_a == code_b:
         raise ValueError(f"mlb_spin_direction_comparison: pitch_a and pitch_b are both {code_a}")
+    first = MLB_SAVANT_BOARDS["spin_direction"]
+    if season < first:
+        raise SeasonNotFoundError(f"spin_direction starts in {first}")
     if board is None:
         board = load_mlb_savant_leaderboard("spin_direction", season)
     if board.is_empty():
         board = pl.DataFrame(schema=_SPIN_BOARD_SCHEMA)
+    board = _spin_season(board, season)
 
     out = _spin_pairs(board, code_a, code_b, min_pitches, pitcher_view)
     out = out.select(pl.lit(season, dtype=pl.Int64).alias("season"), pl.all())

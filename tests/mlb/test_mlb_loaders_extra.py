@@ -157,6 +157,23 @@ def test_spin_comparison_takes_the_live_leaderboard():
     assert pairs.schema == archived_columns
 
 
+def test_spin_comparison_uses_only_the_season_asked_for(urls):
+    board = load_mlb_savant_leaderboard("spin_direction", 2026)
+    one = mlb_spin_direction_comparison(2026, board=board)
+    earlier = board.with_columns(pl.lit(2025, dtype=board.schema["season"]).alias("season"))
+    two = pl.concat([earlier.head(earlier.height // 2), board])
+    assert one.height == 7
+    assert mlb_spin_direction_comparison(2026, board=two).equals(one)
+    live = two.drop("season").with_columns(year=two["season"])
+    assert mlb_spin_direction_comparison(2026, board=live).equals(one)
+    assert mlb_spin_direction_comparison(2024, board=two).is_empty()
+
+
+def test_spin_comparison_checks_the_season_of_a_supplied_board():
+    with pytest.raises(SeasonNotFoundError, match="starts in 2020"):
+        mlb_spin_direction_comparison(2019, board=pl.DataFrame())
+
+
 def test_spin_comparison_rejects_bad_pitches_before_any_request(urls):
     with pytest.raises(ValueError, match="unknown pitch 'XX'"):
         mlb_spin_direction_comparison(2026, "XX")
