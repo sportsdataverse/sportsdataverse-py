@@ -735,13 +735,14 @@ Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.world/events/{event_id}/competitions/{cid}/plays`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.world/events/401584793/competitions/401584793/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.world/events/401584793/competitions/401584793/plays?limit=1000)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.world/events/401584793/competitions/401584793/plays?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.world/events/401584793/competitions/401584793/plays?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_wc_game_plays-returns}
 
@@ -776,6 +777,9 @@ Event plays.
 | `wallclock` | String | UTC wall-clock timestamp of when the play occurred, in ISO 8601 form (e.g., "2023-11-09T01:10:45Z"). |
 | `short_alternative_text` | String | Abbreviated alternate description of the play using shortened player names (e.g., "B. Lopez blocks C. Cunningham 's 6-foot two point shot"). |
 | `short_text` | String | Abbreviated description of the play using shortened player names (e.g., "B. Lopez blocks C. Cunningham 's 6-foot two point shot"). |
+| `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
+| `athlete_id` | Int64 | ESPN id of the first player ESPN lists on the play. The order is ESPN's and differs by sport and play type. First come the passer, rusher or kicker (football), the shooter or the player coming in (basketball), the shooter or faceoff winner (hockey), the pitcher (baseball), the scorer, fouler or player coming on (soccer). |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the player who assisted, was fouled or went off (soccer). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -35,3 +35,4 @@ site's own `Referer`.
 | `glg_schedule_intlm_2026.json` | `/api/glg/{glg_league}/games` | `glg_league="intlm", year=2026` |
 | `glg_standings_intlm_2026.json` | `/api/glg/{glg_league}/standings` | `glg_league="intlm", year=2026` |
 | `wll_schedule_2026.json` | `/api/wll/v1/events` | `year=2026` |
+| `play_by_play_log_faults.json` | `/api/v4/events/{event_slug}/playlogs` | rows of one 2021 and one 2024 game, named in the file |

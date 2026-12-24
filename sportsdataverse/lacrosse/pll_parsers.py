@@ -345,6 +345,9 @@ def parse_pll_game(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | p
     return _frame([row], GAME_DETAIL_SCHEMA, return_as_pandas)
 
 
+_TWO_POINT = re.compile(r"\b2 ?PT\b", re.IGNORECASE)  # "2PT G by", "2 PT SHOT GOOD", "Missed shot(2pt) by"
+
+
 def parse_pll_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """One row per logged play, in game order, with the players involved and the win probability after it.
 
@@ -356,6 +359,13 @@ def parse_pll_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataF
     ``home_score`` / ``away_score`` are the score after the play on shot and goal rows. On the
     other rows the 2026 logs carry the game's final score and the 2021 logs the running score, so
     take the running score from the shot and goal rows (forward-filled), not from every row.
+
+    The 2021 logs write every goal twice (``markerId`` ``7`` and again ``7-G``) and one 2024 log every
+    faceoff (``100`` and ``faceoff-100``). The second line is left out, so counting rows counts plays;
+    ``play_index`` keeps the raw position and skips it. The two faceoff lines can differ in score and clock:
+    the one kept has the final score, like the other rows above. The 2021 logs also mark two-point shots
+    ``1_PT``; ``shot_type`` is ``2_PT`` where the description says so.
+
     ``shot_on_goal`` / ``shot_saved`` / ``save_type`` are null wherever the log's ``details`` object is
     empty (every play of the 2021 game checked; the 2026 logs fill it on shots).
 
@@ -370,14 +380,23 @@ def parse_pll_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataF
         A frame with :data:`PLAY_BY_PLAY_SCHEMA` columns.
     """
     slug = _req(raw).get("event_slug")
+    items = _items(raw)
+    logged = {(p.get("eventType"), str(p.get("markerId"))) for p in items}
     rows = []
-    for i, p in enumerate(_items(raw)):
+    for i, p in enumerate(items):
+        marker = str(p.get("markerId"))
+        first = marker.removesuffix("-G").removeprefix("faceoff-")
+        if first != marker and (p.get("eventType"), first) in logged:
+            continue  # the same play written a second time
         det = _d(p.get("details"))
+        shot_type = p.get("shotType")
+        if shot_type == "1_PT" and _TWO_POINT.search(p.get("description") or ""):
+            shot_type = "2_PT"
         rows.append({
             "event_slug": slug, "play_index": i, "marker_id": p.get("markerId"), "event_type": p.get("eventType"),
             "period": p.get("period"), "minutes": p.get("minutes"), "seconds": p.get("seconds"),
             "seconds_passed": p.get("secondsPassed"), "team_id": p.get("teamId"), "description": p.get("description"),
-            "shot_type": p.get("shotType"), "home_score": p.get("homeScore"), "away_score": p.get("visitorScore"),
+            "shot_type": shot_type, "home_score": p.get("homeScore"), "away_score": p.get("visitorScore"),
             "home_win_probability": p.get("homeTeamWinProbability"),
             "away_win_probability": p.get("awayTeamWinProbability"), "penalty_length": p.get("penaltyLength"),
             "penalty_description": p.get("penaltyDescription"), "faceoff_winner_id": p.get("faceoffWinnerId"),

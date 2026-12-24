@@ -114,6 +114,21 @@ Summary.
 | `formation_place` | String | Starting formation position or role assigned to the player within the team lineup for the match. |
 | `subbed_in` | Boolean | Indicates whether the player entered the game as a substitute, or the minute of substitution. |
 | `subbed_out` | Boolean | Indicates whether the player was substituted out of the game, or the minute of substitution. |
+| `appearances` | Int64 | ESPN's appearance count for the match. 1 when the player took part, 0 when not; a few old rows say 2. |
+| `sub_ins` | Int64 | 1 when the player came on as a substitute. |
+| `total_goals` | Int64 | Goals the player scored, own goals not included. |
+| `goal_assists` | Int64 | Goals the player assisted. |
+| `own_goals` | Int64 | Own goals by the player. |
+| `total_shots` | Int64 | Shots by the player. |
+| `shots_on_target` | Int64 | Shots on target by the player. |
+| `offsides` | Int64 | Times the player was caught offside; null for goalkeepers. |
+| `fouls_committed` | Int64 | Fouls the player committed. |
+| `fouls_suffered` | Int64 | Fouls the player drew. |
+| `yellow_cards` | Int64 | Yellow cards shown to the player. |
+| `red_cards` | Int64 | Red cards shown to the player, a second yellow included. |
+| `saves` | Int64 | Saves by the goalkeeper; null for other players. |
+| `shots_faced` | Int64 | Shots the goalkeeper faced. ESPN often sends 0 for keepers with saves (all of 2014 to 2019), so 0 can mean not recorded. |
+| `goals_conceded` | Int64 | Goals conceded, as ESPN lists it. Most matches give outfield players their side's total too, so read it for goalkeepers. |
 
 **key_events**
 
@@ -129,7 +144,7 @@ Summary.
 | `clock_value` | Float64 | Match clock at the event in elapsed seconds, continuing across halves and held at 2700 or 5400 during stoppage time; 0 at kickoff. |
 | `period` | Int64 | Period of the match in which the event occurred, where 1 is the first half and 2 is the second half. |
 | `team_id` | String | ESPN identifier of the team the row belongs to. |
-| `team_name` | String | Full display name of the team. |
+| `team_name` | String | Team of the event. On an own goal, the team that gains it. |
 | `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
 | `field_position_x` | Float64 | Distance of the event from the goal line the event's team attacks, as a fraction of half the pitch (penalty spot = 0.23); 0 together with a 0 y means ESPN recorded no location. |
 | `field_position_y` | Float64 | Position of the event across the pitch from 0 to 1, where values below 0.5 are the attacking team's left; 0 together with a 0 x means ESPN recorded no location. |
@@ -141,6 +156,8 @@ Summary.
 | `source_description` | String | ESPN's text label for the event's listed source, paired with `source_id`, such as SA.ENVOY. |
 | `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
 | `athlete_name` | String | Display name of the athlete. |
+| `athlete2_id` | String | ESPN id of the second player of the event. |
+| `athlete2_name` | String | Second player of the event. On a goal the player who assisted, on a substitution the player who went off. |
 | `wallclock` | String | Real-world UTC timestamp of the event, as an ISO 8601 string (e.g., "2026-05-24T15:04:31Z"). |
 
 **team_stats**
@@ -198,9 +215,13 @@ Summary.
 | `clock` | String | Match clock of the linked play as display text in minutes, with stoppage time shown after a plus sign. |
 | `clock_value` | Float64 | Match clock of the linked play in seconds elapsed, held at 2700 for first-half stoppage time and 5400 for second-half stoppage time. |
 | `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
-| `team_name` | String | Full display name of the team. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
-| `athlete_name` | String | Display name of the athlete. |
+| `event_slug` | String | What happened, from the row's text or, when we do not know the wording, from ESPN's play, in ESPN's play-type slugs. Unlike play_type_slug it is filled from the text where ESPN sends no play (many rows before 2013), and it is 'free-kick-won' on the row for the player who was fouled, which shares its play_id with the foul. |
+| `team_id` | String | ESPN id of the team in team_name. |
+| `team_name` | String | Team the row is about. The side awarded the corner, the side given the free kick, and on an own goal the side that gains it. |
+| `athlete_id` | String | ESPN id of the player in athlete_name; null when ESPN's play and lineups do not settle who that is. |
+| `athlete_name` | String | Player the text names. The player fouled on a 'free-kick-won' row, the player caught on an offside, the player who conceded a corner. |
+| `athlete2_id` | String | ESPN id of the player in athlete2_name. |
+| `athlete2_name` | String | Second player the text names. The player who assisted the goal or shot, went off in a substitution, or played the pass on an offside. On a foul, the player fouled; on a free kick won, the player who fouled. |
 | `field_position_x` | Float64 | Distance of the event from the goal line the event's team attacks, as a fraction of half the pitch (penalty spot = 0.23); 0 together with a 0 y means ESPN recorded no location. |
 | `field_position_y` | Float64 | Position of the event across the pitch from 0 to 1, where values below 0.5 are the attacking team's left; 0 together with a 0 x means ESPN recorded no location. |
 | `field_position2_x` | Float64 | Distance of the event's end location from the goal line the team attacks, as a fraction of half the pitch, in the same frame as field_position_x; 0 when not recorded. |

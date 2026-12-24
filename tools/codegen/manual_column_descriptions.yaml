@@ -72635,6 +72635,38 @@ summary/soccer:
     full name, display name and position.
   standings.group: Name of the standings group or table the team's entry is listed under.
   standings.rank: Team's position in its standings group, where 1 is first place.
+  lineups.appearances: ESPN's appearance count for the match. 1 when the player took part, 0 when not; a few old rows say 2.
+  lineups.sub_ins: 1 when the player came on as a substitute.
+  lineups.total_goals: Goals the player scored, own goals not included.
+  lineups.goal_assists: Goals the player assisted.
+  lineups.own_goals: Own goals by the player.
+  lineups.total_shots: Shots by the player.
+  lineups.shots_on_target: Shots on target by the player.
+  lineups.offsides: Times the player was caught offside; null for goalkeepers.
+  lineups.fouls_committed: Fouls the player committed.
+  lineups.fouls_suffered: Fouls the player drew.
+  lineups.yellow_cards: Yellow cards shown to the player.
+  lineups.red_cards: Red cards shown to the player, a second yellow included.
+  lineups.saves: Saves by the goalkeeper; null for other players.
+  lineups.shots_faced: Shots the goalkeeper faced. ESPN often sends 0 for keepers with saves (all of 2014 to 2019), so 0 can mean not recorded.
+  lineups.goals_conceded: Goals conceded, as ESPN lists it. Most matches give outfield players their side's total too, so read it for goalkeepers.
+  key_events.team_name: Team of the event. On an own goal, the team that gains it.
+  key_events.athlete2_id: ESPN id of the second player of the event.
+  key_events.athlete2_name: Second player of the event. On a goal the player who assisted, on a substitution the player
+    who went off.
+  commentary.event_slug: What happened, from the row's text or, when we do not know the wording, from ESPN's play, in ESPN's play-type slugs. Unlike play_type_slug it is filled
+    from the text where ESPN sends no play (many rows before 2013), and it is 'free-kick-won' on the row for the player who was
+    fouled, which shares its play_id with the foul.
+  commentary.team_id: ESPN id of the team in team_name.
+  commentary.team_name: Team the row is about. The side awarded the corner, the side given the free kick, and on an own
+    goal the side that gains it.
+  commentary.athlete_id: ESPN id of the player in athlete_name; null when ESPN's play and lineups do not settle who that is.
+  commentary.athlete_name: Player the text names. The player fouled on a 'free-kick-won' row, the player caught on an
+    offside, the player who conceded a corner.
+  commentary.athlete2_id: ESPN id of the player in athlete2_name.
+  commentary.athlete2_name: Second player the text names. The player who assisted the goal or shot, went off in a
+    substitution, or played the pass on an offside. On a foul, the player fouled; on a free kick won, the player
+    who fouled.
 summary:
   accurate_crosses: Number of crosses into the opponent's area completed successfully by the team.
   accurate_long_balls: Number of long-ball passes completed successfully by the team during the match.
@@ -91399,6 +91431,8 @@ athlete_core/rugby_league:
 athlete_core/volleyball:
     middle_name: 'Middle name; empty when ESPN has none.'
 event_plays/australian_football:
+    id: "ESPN id of the play. From 2023 ESPN lists 2 to 3% of plays twice, under a second id: same type_text, athlete_id, period_number and clock_value."
+    athlete_id: 'ESPN id of the player who made the play.'
     type_type: 'Play type slug (e.g. "centre-bounce").'
     home_goals: 'Goals the home team has after the play.'
     home_behinds: 'Behinds the home team has after the play.'
@@ -92912,7 +92946,7 @@ pll_play_by_play:
   seconds_passed: Game seconds elapsed at the play, cumulative across periods (720 per quarter).
   team_id: Team code (e.g. WAT).
   description: Game description (round labels on Championship Series games; null on most), or the play text.
-  shot_type: 'Shot value: 1_PT, 2_PT (MU on some man-up rows; null when not a shot).'
+  shot_type: 'Shot value: 1_PT, 2_PT (MU or MU_2_PT on some man-up rows; null when not a shot).'
   home_score: Home team points (a 2-point goal counts 2). The score after the play on shot and goal rows; other rows carry
     the final score in the 2026 logs (the running score in 2021), so forward-fill from shot rows.
   away_score: Away team points (the API's visitorScore). The score after the play on shot and goal rows; other rows carry
@@ -98214,6 +98248,13 @@ event_play:
   valid: Whether the play record is valid (not voided or removed).
   wallclock: UTC timestamp of when the play happened in real time (e.g., "2023-11-09T01:10:45Z").
 event_plays:
+  team_id: ESPN id of the team making the play, read from the play's team link.
+  athlete_id: ESPN id of the first player ESPN lists on the play. The order is ESPN's and differs by sport and play
+    type. First come the passer, rusher or kicker (football), the shooter or the player coming in (basketball), the
+    shooter or faceoff winner (hockey), the pitcher (baseball), the scorer, fouler or player coming on (soccer).
+  athlete2_id: ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the
+    player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the
+    player who assisted, was fouled or went off (soccer).
   $ref: URL of the ESPN Core API resource for this individual play within the event's plays collection.
   alternative_text: Alternate full-sentence description of the play, often naming the players involved (e.g., "Jalen Duren vs.
     Brook Lopez (Cade Cunningham gains possession)").

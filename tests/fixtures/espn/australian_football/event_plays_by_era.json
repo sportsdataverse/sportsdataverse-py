@@ -1,0 +1,1980 @@
+[
+ {
+  "season": 2017,
+  "event": "1745",
+  "payload": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays?lang=en&region=us",
+   "count": 1700,
+   "pageIndex": 1,
+   "pageSize": 1000,
+   "pageCount": 2,
+   "items": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2220677?lang=en&region=us",
+     "id": "2220677",
+     "sequenceNumber": "1",
+     "type": {
+      "id": "1",
+      "text": "Centre Bounce",
+      "type": "centre-bounce"
+     },
+     "text": "Centre Bounce",
+     "shortText": "Centre Bounce",
+     "alternativeText": "Centre Bounce",
+     "shortAlternativeText": "Centre Bounce",
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 0.0,
+      "displayValue": "0:00"
+     },
+     "modified": "2018-02-05T14:05Z",
+     "participants": [],
+     "wallclock": "2018-02-05T06:05:52Z"
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2604773?lang=en&region=us",
+     "id": "2604773",
+     "sequenceNumber": "2",
+     "type": {
+      "id": "11",
+      "text": "Hard Ball Get",
+      "type": "hard-ball-get"
+     },
+     "text": "Hard Ball Get",
+     "shortText": "Hard Ball Get",
+     "alternativeText": "Hard Ball Get",
+     "shortAlternativeText": "Hard Ball Get",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 8.0,
+      "displayValue": "0:08"
+     },
+     "modified": "2018-03-28T08:03Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/42?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/13?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/8/roster/42/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:03:54Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2607161?lang=en&region=us",
+     "id": "2607161",
+     "sequenceNumber": "3",
+     "type": {
+      "id": "4",
+      "text": "Handball Received",
+      "type": "handball-received"
+     },
+     "text": "Handball Received",
+     "shortText": "Handball Received",
+     "alternativeText": "Handball Received",
+     "shortAlternativeText": "Handball Received",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 10.0,
+      "displayValue": "0:10"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/37?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/2?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/2/roster/37/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:28Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2605561?lang=en&region=us",
+     "id": "2605561",
+     "sequenceNumber": "6",
+     "type": {
+      "id": "3",
+      "text": "Loose Ball Get",
+      "type": "loose-ball-get"
+     },
+     "text": "Loose Ball Get",
+     "shortText": "Loose Ball Get",
+     "alternativeText": "Loose Ball Get",
+     "shortAlternativeText": "Loose Ball Get",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 17.0,
+      "displayValue": "0:17"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/42?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/13?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:05Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -1,
+      "y": 12
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2605723?lang=en&region=us",
+     "id": "2605723",
+     "sequenceNumber": "11",
+     "type": {
+      "id": "5",
+      "text": "Kick",
+      "type": "kick"
+     },
+     "text": "Kick",
+     "shortText": "Kick",
+     "alternativeText": "Kick",
+     "shortAlternativeText": "Kick",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 23.0,
+      "displayValue": "0:23"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/545?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/19?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:08Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -26,
+      "y": 5
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2606965?lang=en&region=us",
+     "id": "2606965",
+     "sequenceNumber": "12",
+     "type": {
+      "id": "12",
+      "text": "Uncontested Mark",
+      "type": "uncontested-mark"
+     },
+     "text": "Uncontested Mark",
+     "shortText": "Uncontested Mark",
+     "alternativeText": "Uncontested Mark",
+     "shortAlternativeText": "Uncontested Mark",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 25.0,
+      "displayValue": "0:25"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/40?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/2?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:26Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -14,
+      "y": 18
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2605452?lang=en&region=us",
+     "id": "2605452",
+     "sequenceNumber": "14",
+     "type": {
+      "id": "28",
+      "text": "Mark On Lead",
+      "type": "mark-on-lead"
+     },
+     "text": "Mark On Lead",
+     "shortText": "Mark On Lead",
+     "alternativeText": "Mark On Lead",
+     "shortAlternativeText": "Mark On Lead",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 28.0,
+      "displayValue": "0:28"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/15?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/8?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/2/roster/15/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:03Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 35,
+      "y": 39
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2607838?lang=en&region=us",
+     "id": "2607838",
+     "sequenceNumber": "16",
+     "type": {
+      "id": "6",
+      "text": "Kick Into F50",
+      "type": "kick-into-f50"
+     },
+     "text": "Kick Into F50",
+     "shortText": "Kick Into F50",
+     "alternativeText": "Kick Into F50",
+     "shortAlternativeText": "Kick Into F50",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 31.0,
+      "displayValue": "0:31"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/15?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/8?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:37Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 32,
+      "y": 41
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2603985?lang=en&region=us",
+     "id": "2603985",
+     "sequenceNumber": "17",
+     "type": {
+      "id": "7",
+      "text": "Kick Inside 50 Result",
+      "type": "kick-inside-50-result"
+     },
+     "text": "Kick Inside 50 Result",
+     "shortText": "Kick Inside 50 Result",
+     "alternativeText": "Kick Inside 50 Result",
+     "shortAlternativeText": "Kick Inside 50 Result",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 31.0,
+      "displayValue": "0:31"
+     },
+     "modified": "2018-03-28T08:03Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/9?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/7/roster/9/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:03:44Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 65,
+      "y": -6
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2607125?lang=en&region=us",
+     "id": "2607125",
+     "sequenceNumber": "20",
+     "type": {
+      "id": "21",
+      "text": "Goal",
+      "type": "goal"
+     },
+     "text": "Goal",
+     "shortText": "Goal",
+     "alternativeText": "Goal",
+     "shortAlternativeText": "Goal",
+     "awayScore": 0,
+     "homeScore": 6,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 65.0,
+      "displayValue": "1:05"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/9?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:28Z",
+     "homeGoals": 1,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 62,
+      "y": -9
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2604457?lang=en&region=us",
+     "id": "2604457",
+     "sequenceNumber": "22",
+     "type": {
+      "id": "47",
+      "text": "Ruck Hard Ball Get",
+      "type": "ruck-hard-ball-get"
+     },
+     "text": "Ruck Hard Ball Get",
+     "shortText": "Ruck Hard Ball Get",
+     "alternativeText": "Ruck Hard Ball Get",
+     "shortAlternativeText": "Ruck Hard Ball Get",
+     "awayScore": 0,
+     "homeScore": 6,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 114.0,
+      "displayValue": "1:54"
+     },
+     "modified": "2018-03-28T08:03Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/9?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/179?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/18?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/9/roster/179/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:03:50Z",
+     "homeGoals": 1,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2603175?lang=en&region=us",
+     "id": "2603175",
+     "sequenceNumber": "33",
+     "type": {
+      "id": "9",
+      "text": "Spoil",
+      "type": "spoil"
+     },
+     "text": "Spoil",
+     "shortText": "Spoil",
+     "alternativeText": "Spoil",
+     "shortAlternativeText": "Spoil",
+     "awayScore": 0,
+     "homeScore": 6,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 136.0,
+      "displayValue": "2:16"
+     },
+     "modified": "2018-03-28T08:03Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/9?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/167?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/9/roster/167/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:03:32Z",
+     "homeGoals": 1,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -29,
+      "y": -27
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2605538?lang=en&region=us",
+     "id": "2605538",
+     "sequenceNumber": "34",
+     "type": {
+      "id": "23",
+      "text": "Loose Ball Get Crumb",
+      "type": "loose-ball-get-crumb"
+     },
+     "text": "Loose Ball Get Crumb",
+     "shortText": "Loose Ball Get Crumb",
+     "alternativeText": "Loose Ball Get Crumb",
+     "shortAlternativeText": "Loose Ball Get Crumb",
+     "awayScore": 0,
+     "homeScore": 6,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 139.0,
+      "displayValue": "2:19"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/93?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/11?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/competitors/15/roster/93/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:04Z",
+     "homeGoals": 1,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -39,
+      "y": -19
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1745/competitions/1745/plays/2607364?lang=en&region=us",
+     "id": "2607364",
+     "sequenceNumber": "43",
+     "type": {
+      "id": "22",
+      "text": "Free For",
+      "type": "free-for"
+     },
+     "text": "Free For",
+     "shortText": "Free For",
+     "alternativeText": "Free For",
+     "shortAlternativeText": "Free For",
+     "awayScore": 0,
+     "homeScore": 6,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 162.0,
+      "displayValue": "2:42"
+     },
+     "modified": "2018-03-28T08:04Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2017/athletes/266?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/18?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2018-03-28T01:04:31Z",
+     "homeGoals": 1,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -41,
+      "y": 17
+     }
+    }
+   ]
+  }
+ },
+ {
+  "season": 2023,
+  "event": "1132830",
+  "payload": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays?lang=en&region=us",
+   "count": 1555,
+   "pageIndex": 1,
+   "pageSize": 1000,
+   "pageCount": 2,
+   "items": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930603?lang=en&region=us",
+     "id": "4930603",
+     "sequenceNumber": "1",
+     "type": {
+      "id": "1",
+      "text": "Centre Bounce",
+      "type": "centre-bounce"
+     },
+     "text": "Centre Bounce",
+     "shortText": "Centre Bounce",
+     "alternativeText": "Centre Bounce",
+     "shortAlternativeText": "Centre Bounce",
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 0.0,
+      "displayValue": "0:00"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "participants": [],
+     "wallclock": "2023-04-02T05:21:13Z"
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930604?lang=en&region=us",
+     "id": "4930604",
+     "sequenceNumber": "2",
+     "type": {
+      "id": "2",
+      "text": "Ball Up Call",
+      "type": "ball-up-call"
+     },
+     "text": "Ball Up Call",
+     "shortText": "Ball Up Call",
+     "alternativeText": "Ball Up Call",
+     "shortAlternativeText": "Ball Up Call",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 10.0,
+      "displayValue": "0:10"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "participants": [],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -6,
+      "y": 5
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930605?lang=en&region=us",
+     "id": "4930605",
+     "sequenceNumber": "3",
+     "type": {
+      "id": "47",
+      "text": "Ruck Hard Ball Get",
+      "type": "ruck-hard-ball-get"
+     },
+     "text": "Ruck Hard Ball Get",
+     "shortText": "Ruck Hard Ball Get",
+     "alternativeText": "Ruck Hard Ball Get",
+     "shortAlternativeText": "Ruck Hard Ball Get",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 19.0,
+      "displayValue": "0:19"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/825?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/2?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/competitors/4/roster/825/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -4,
+      "y": 3
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930606?lang=en&region=us",
+     "id": "4930606",
+     "sequenceNumber": "4",
+     "type": {
+      "id": "5",
+      "text": "Kick",
+      "type": "kick"
+     },
+     "text": "Kick",
+     "shortText": "Kick",
+     "alternativeText": "Kick",
+     "shortAlternativeText": "Kick",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 21.0,
+      "displayValue": "0:21"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/825?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/2?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930607?lang=en&region=us",
+     "id": "4930607",
+     "sequenceNumber": "5",
+     "type": {
+      "id": "6",
+      "text": "Kick Into F50",
+      "type": "kick-into-f50"
+     },
+     "text": "Kick Into F50",
+     "shortText": "Kick Into F50",
+     "alternativeText": "Kick Into F50",
+     "shortAlternativeText": "Kick Into F50",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 21.0,
+      "displayValue": "0:21"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/825?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/2?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930608?lang=en&region=us",
+     "id": "4930608",
+     "sequenceNumber": "6",
+     "type": {
+      "id": "7",
+      "text": "Kick Inside 50 Result",
+      "type": "kick-inside-50-result"
+     },
+     "text": "Kick Inside 50 Result",
+     "shortText": "Kick Inside 50 Result",
+     "alternativeText": "Kick Inside 50 Result",
+     "shortAlternativeText": "Kick Inside 50 Result",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 21.0,
+      "displayValue": "0:21"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/36?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/19?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/competitors/4/roster/36/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 43,
+      "y": -12
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930609?lang=en&region=us",
+     "id": "4930609",
+     "sequenceNumber": "7",
+     "type": {
+      "id": "8",
+      "text": "Contest Target",
+      "type": "contest-target"
+     },
+     "text": "Contest Target",
+     "shortText": "Contest Target",
+     "alternativeText": "Contest Target",
+     "shortAlternativeText": "Contest Target",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 22.0,
+      "displayValue": "0:22"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/36?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/19?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 43,
+      "y": -12
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930610?lang=en&region=us",
+     "id": "4930610",
+     "sequenceNumber": "8",
+     "type": {
+      "id": "11",
+      "text": "Hard Ball Get",
+      "type": "hard-ball-get"
+     },
+     "text": "Hard Ball Get",
+     "shortText": "Hard Ball Get",
+     "alternativeText": "Hard Ball Get",
+     "shortAlternativeText": "Hard Ball Get",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 26.0,
+      "displayValue": "0:26"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/1122?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/competitors/4/roster/1122/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 47,
+      "y": -10
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930611?lang=en&region=us",
+     "id": "4930611",
+     "sequenceNumber": "9",
+     "type": {
+      "id": "4",
+      "text": "Handball Received",
+      "type": "handball-received"
+     },
+     "text": "Handball Received",
+     "shortText": "Handball Received",
+     "alternativeText": "Handball Received",
+     "shortAlternativeText": "Handball Received",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 28.0,
+      "displayValue": "0:28"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/36?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/19?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 55,
+      "y": -15
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930601?lang=en&region=us",
+     "id": "4930601",
+     "sequenceNumber": "13",
+     "type": {
+      "id": "20",
+      "text": "Shot At Goal",
+      "type": "shot-at-goal"
+     },
+     "text": "Shot At Goal",
+     "shortText": "Shot At Goal",
+     "alternativeText": "Shot At Goal",
+     "shortAlternativeText": "Shot At Goal",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 35.0,
+      "displayValue": "0:35"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/31?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/8?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:12Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 64,
+      "y": -22
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930602?lang=en&region=us",
+     "id": "4930602",
+     "sequenceNumber": "14",
+     "type": {
+      "id": "24",
+      "text": "Out On Full After Kick",
+      "type": "out-on-full-after-kick"
+     },
+     "text": "Out On Full After Kick",
+     "shortText": "Out On Full After Kick",
+     "alternativeText": "Out On Full After Kick",
+     "shortAlternativeText": "Out On Full After Kick",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 37.0,
+      "displayValue": "0:37"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/31?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/8?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:13Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 79,
+      "y": -14
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930617?lang=en&region=us",
+     "id": "4930617",
+     "sequenceNumber": "15",
+     "type": {
+      "id": "25",
+      "text": "OOF Kick In",
+      "type": "oof-kick-in"
+     },
+     "text": "OOF Kick In",
+     "shortText": "OOF Kick In",
+     "alternativeText": "OOF Kick In",
+     "shortAlternativeText": "OOF Kick In",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 39.0,
+      "displayValue": "0:39"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/668?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/15?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/competitors/2/roster/668/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:35Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 76,
+      "y": -18
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930619?lang=en&region=us",
+     "id": "4930619",
+     "sequenceNumber": "17",
+     "type": {
+      "id": "16",
+      "text": "Contested Mark",
+      "type": "contested-mark"
+     },
+     "text": "Contested Mark",
+     "shortText": "Contested Mark",
+     "alternativeText": "Contested Mark",
+     "shortAlternativeText": "Contested Mark",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 54.0,
+      "displayValue": "0:54"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/429?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/18?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/competitors/4/roster/429/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:35Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 34,
+      "y": -44
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/plays/4930622?lang=en&region=us",
+     "id": "4930622",
+     "sequenceNumber": "20",
+     "type": {
+      "id": "9",
+      "text": "Spoil",
+      "type": "spoil"
+     },
+     "text": "Spoil ",
+     "shortText": "Spoil ",
+     "alternativeText": "Spoil ",
+     "shortAlternativeText": "Spoil ",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 64.0,
+      "displayValue": "1:04"
+     },
+     "modified": "2023-04-02T12:21Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/teams/2?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2023/athletes/100?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1132830/competitions/1132830/competitors/2/roster/100/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2023-04-02T05:21:35Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": -3,
+      "y": -51
+     }
+    }
+   ]
+  }
+ },
+ {
+  "season": 2026,
+  "event": "1133515",
+  "payload": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays?lang=en&region=us",
+   "count": 1562,
+   "pageIndex": 1,
+   "pageSize": 1000,
+   "pageCount": 2,
+   "items": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015854?lang=en&region=us",
+     "id": "6015854",
+     "sequenceNumber": "1",
+     "type": {
+      "id": "1",
+      "text": "Centre Bounce",
+      "type": "centre-bounce"
+     },
+     "text": "Centre Bounce",
+     "shortText": "Centre Bounce",
+     "alternativeText": "Centre Bounce",
+     "shortAlternativeText": "Centre Bounce",
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 0.0,
+      "displayValue": "0:00"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "participants": [],
+     "wallclock": "2026-04-04T08:35:49Z"
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015855?lang=en&region=us",
+     "id": "6015855",
+     "sequenceNumber": "2",
+     "type": {
+      "id": "27",
+      "text": "Gather From Hitout",
+      "type": "gather-from-hitout"
+     },
+     "text": "Gather From Hitout",
+     "shortText": "Gather From Hitout",
+     "alternativeText": "Gather From Hitout",
+     "shortAlternativeText": "Gather From Hitout",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 4.0,
+      "displayValue": "0:04"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/510?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/14?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/4/roster/510/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:50Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 3,
+      "y": 1
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015856?lang=en&region=us",
+     "id": "6015856",
+     "sequenceNumber": "3",
+     "type": {
+      "id": "4",
+      "text": "Handball Received",
+      "type": "handball-received"
+     },
+     "text": "Handball Received",
+     "shortText": "Handball Received",
+     "alternativeText": "Handball Received",
+     "shortAlternativeText": "Handball Received",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 5.0,
+      "displayValue": "0:05"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1158?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/10?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/4/roster/1158/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:50Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015859?lang=en&region=us",
+     "id": "6015859",
+     "sequenceNumber": "6",
+     "type": {
+      "id": "5",
+      "text": "Kick",
+      "type": "kick"
+     },
+     "text": "Kick",
+     "shortText": "Kick",
+     "alternativeText": "Kick",
+     "shortAlternativeText": "Kick",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 10.0,
+      "displayValue": "0:10"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1167?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/15?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:50Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 28,
+      "y": -6
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015860?lang=en&region=us",
+     "id": "6015860",
+     "sequenceNumber": "7",
+     "type": {
+      "id": "6",
+      "text": "Kick Into F50",
+      "type": "kick-into-f50"
+     },
+     "text": "Kick Into F50",
+     "shortText": "Kick Into F50",
+     "alternativeText": "Kick Into F50",
+     "shortAlternativeText": "Kick Into F50",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 10.0,
+      "displayValue": "0:10"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1167?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/15?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:50Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 28,
+      "y": -6
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015861?lang=en&region=us",
+     "id": "6015861",
+     "sequenceNumber": "8",
+     "type": {
+      "id": "7",
+      "text": "Kick Inside 50 Result",
+      "type": "kick-inside-50-result"
+     },
+     "text": "Kick Inside 50 Result",
+     "shortText": "Kick Inside 50 Result",
+     "alternativeText": "Kick Inside 50 Result",
+     "shortAlternativeText": "Kick Inside 50 Result",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 11.0,
+      "displayValue": "0:11"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1572?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/4/roster/1572/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:50Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 65,
+      "y": -34
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015862?lang=en&region=us",
+     "id": "6015862",
+     "sequenceNumber": "9",
+     "type": {
+      "id": "14",
+      "text": "Gather",
+      "type": "gather"
+     },
+     "text": "Gather",
+     "shortText": "Gather",
+     "alternativeText": "Gather",
+     "shortAlternativeText": "Gather",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 15.0,
+      "displayValue": "0:15"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1572?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:50Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 65,
+      "y": -34
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015853?lang=en&region=us",
+     "id": "6015853",
+     "sequenceNumber": "12",
+     "type": {
+      "id": "12",
+      "text": "Uncontested Mark",
+      "type": "uncontested-mark"
+     },
+     "text": "Uncontested Mark",
+     "shortText": "Uncontested Mark",
+     "alternativeText": "Uncontested Mark",
+     "shortAlternativeText": "Uncontested Mark",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 21.0,
+      "displayValue": "0:21"
+     },
+     "modified": "2026-04-04T15:35Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1122?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/4/roster/1122/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:35:49Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 0,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 75,
+      "y": -5
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015865?lang=en&region=us",
+     "id": "6015865",
+     "sequenceNumber": "14",
+     "type": {
+      "id": "21",
+      "text": "Goal",
+      "type": "goal"
+     },
+     "text": "Goal",
+     "shortText": "Goal",
+     "alternativeText": "Goal",
+     "shortAlternativeText": "Goal",
+     "awayScore": 6,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 36.0,
+      "displayValue": "0:36"
+     },
+     "modified": "2026-04-04T15:36Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1122?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:36:03Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 1,
+     "awayBehinds": 0,
+     "coordinate": {
+      "x": 71,
+      "y": -7
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015874?lang=en&region=us",
+     "id": "6015874",
+     "sequenceNumber": "23",
+     "type": {
+      "id": "13",
+      "text": "Behind",
+      "type": "behind"
+     },
+     "text": "Behind",
+     "shortText": "Behind",
+     "alternativeText": "Behind",
+     "shortAlternativeText": "Behind",
+     "awayScore": 7,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 127.0,
+      "displayValue": "2:07"
+     },
+     "modified": "2026-04-04T15:38Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/4?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/31?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/8?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:38:03Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 1,
+     "awayBehinds": 1,
+     "coordinate": {
+      "x": 37,
+      "y": -12
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015875?lang=en&region=us",
+     "id": "6015875",
+     "sequenceNumber": "24",
+     "type": {
+      "id": "84",
+      "text": "Kick In Play On",
+      "type": "kick-in-play-on"
+     },
+     "text": "Kick In Play On",
+     "shortText": "Kick In Play On",
+     "alternativeText": "Kick In Play On",
+     "shortAlternativeText": "Kick In Play On",
+     "awayScore": 7,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 138.0,
+      "displayValue": "2:18"
+     },
+     "modified": "2026-04-04T15:38Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/3?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/13739?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/2?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/3/roster/13739/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:38:03Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 1,
+     "awayBehinds": 1,
+     "coordinate": {
+      "x": 69,
+      "y": 8
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015877?lang=en&region=us",
+     "id": "6015877",
+     "sequenceNumber": "26",
+     "type": {
+      "id": "28",
+      "text": "Mark On Lead",
+      "type": "mark-on-lead"
+     },
+     "text": "Mark On Lead",
+     "shortText": "Mark On Lead",
+     "alternativeText": "Mark On Lead",
+     "shortAlternativeText": "Mark On Lead",
+     "awayScore": 7,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 145.0,
+      "displayValue": "2:25"
+     },
+     "modified": "2026-04-04T15:44Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/3?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/1538?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/9?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/3/roster/1538/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:44:57Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 1,
+     "awayBehinds": 1,
+     "coordinate": {
+      "x": 56,
+      "y": 37
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015879?lang=en&region=us",
+     "id": "6015879",
+     "sequenceNumber": "28",
+     "type": {
+      "id": "9",
+      "text": "Spoil",
+      "type": "spoil"
+     },
+     "text": "Spoil ",
+     "shortText": "Spoil ",
+     "alternativeText": "Spoil ",
+     "shortAlternativeText": "Spoil ",
+     "awayScore": 7,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 152.0,
+      "displayValue": "2:32"
+     },
+     "modified": "2026-04-04T15:38Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/3?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/697?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/20?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/3/roster/697/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:38:04Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 1,
+     "awayBehinds": 1,
+     "coordinate": {
+      "x": 6,
+      "y": 50
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/plays/6015880?lang=en&region=us",
+     "id": "6015880",
+     "sequenceNumber": "29",
+     "type": {
+      "id": "11",
+      "text": "Hard Ball Get",
+      "type": "hard-ball-get"
+     },
+     "text": "Hard Ball Get",
+     "shortText": "Hard Ball Get",
+     "alternativeText": "Hard Ball Get",
+     "shortAlternativeText": "Hard Ball Get",
+     "awayScore": 7,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "value": 157.0,
+      "displayValue": "2:37"
+     },
+     "modified": "2026-04-04T15:38Z",
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/teams/3?lang=en&region=us"
+     },
+     "participants": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/seasons/2026/athletes/13481?lang=en&region=us"
+       },
+       "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/positions/14?lang=en&region=us"
+       },
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133515/competitions/1133515/competitors/3/roster/13481/statistics/10?lang=en&region=us"
+       },
+       "order": 1
+      }
+     ],
+     "wallclock": "2026-04-04T08:38:04Z",
+     "homeGoals": 0,
+     "homeBehinds": 0,
+     "awayGoals": 1,
+     "awayBehinds": 1,
+     "coordinate": {
+      "x": 12,
+      "y": 50
+     }
+    }
+   ]
+  }
+ }
+]
