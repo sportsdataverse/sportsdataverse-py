@@ -2137,6 +2137,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -2148,6 +2149,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -16191,8 +16193,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'return marked & ~scored.fill_null(False) &'
-  mutant: 'return marked &'
+  snippet: 'return (marked & ~scored.fill_null(False) &'
+  mutant: 'return (marked &'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
