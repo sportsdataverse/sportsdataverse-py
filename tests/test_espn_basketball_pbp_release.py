@@ -26,12 +26,14 @@ from sportsdataverse._basketball_pbp_flags import ESPN_DESCRIPTOR_SCHEMA
 from sportsdataverse._basketball_possession_context import ESPN_CONTEXT_SCHEMA
 from sportsdataverse._espn_basketball_roles import ROLE_COLUMNS
 from sportsdataverse._returns_schemas import SCHEMAS
+from sportsdataverse.basketball.espn_order_repairs import ORDER_COLUMNS
+from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS
 from sportsdataverse.mbb import mbb_pbp
 from sportsdataverse.nba import nba_pbp
 from sportsdataverse.wbb import wbb_pbp
 from sportsdataverse.wnba import wnba_pbp
 
-#: The processor columns the releases predate, in the order they are appended.
+#: The columns the processor adds, all of them published.
 EXTRA = {**ROLE_COLUMNS, **ESPN_DESCRIPTOR_SCHEMA, **ESPN_CONTEXT_SCHEMA}
 
 BB = Path(__file__).parent / "fixtures" / "espn" / "basketball_pbp"
@@ -63,6 +65,14 @@ NOT_PER_GAME = {
     | {"points_attempted", "short_description", "wallclock"},
     "wnba": {"type_abbreviation", "points_attempted", "short_description", "wallclock"},
 }
+# Added when the release files are built, or only on request (``order_repairs`` / ``v3_placement``).
+_SECOND_CHANCE = {"chance_number", "is_second_chance_play", "is_second_chance_possession", "sc_play_pts"}
+RELEASE_ONLY = {
+    **dict.fromkeys(("nba", "wnba"), _SECOND_CHANCE | set(PLACEMENT_COLUMNS)),
+    **dict.fromkeys(("mbb", "wbb"), _SECOND_CHANCE | set(ORDER_COLUMNS) | {"wp_pace_prior"}),
+}
+# In the WNBA release (2005-2010) only.
+NOT_IN_RELEASE = {"nba": ["shot_value"], "mbb": ["shot_value"], "wbb": ["shot_value"], "wnba": []}
 
 
 class _Resp:
@@ -92,11 +102,12 @@ def test_default_is_the_release_frame(monkeypatch: pytest.MonkeyPatch, lg: str, 
     release = SCHEMAS[f"loader_schemas:load_{lg}_pbp"]
 
     assert isinstance(df, pl.DataFrame)
-    assert [c for c in df.columns if c not in release] == list(EXTRA)
+    assert [c for c in df.columns if c not in release] == NOT_IN_RELEASE[lg]
     assert {c: str(df.schema[c]) for c in df.columns if c in release and df.schema[c] != release[c]} == {}
     assert {c: df.schema[c] for c in EXTRA} == EXTRA
     assert CORE <= set(df.columns)
-    assert set(release) - set(df.columns) <= NOT_PER_GAME[lg]
+    assert set(release) - set(df.columns) <= NOT_PER_GAME[lg] | RELEASE_ONLY[lg]
+    assert not RELEASE_ONLY[lg] & set(df.columns)
     assert df.schema["id"] == pl.Int64 and df.schema["team_id"] == pl.Int32 == df.schema["athlete_id_1"]
 
     assert df["id"].to_list() == [int(p["id"]) for p in raw["plays"]]
@@ -175,7 +186,7 @@ def test_a_game_without_play_by_play_is_the_release_schema(
 def test_columns_come_in_the_release_order(monkeypatch: pytest.MonkeyPatch, lg: str, gid: int) -> None:
     # so the frame stacks with load_<lg>_pbp output (pl.concat how="vertical" needs the same order)
     df = _call(monkeypatch, lg, _raw(lg, gid))
-    assert df.columns == [c for c in SCHEMAS[f"loader_schemas:load_{lg}_pbp"] if c in df.columns] + list(EXTRA)
+    assert df.columns == [c for c in SCHEMAS[f"loader_schemas:load_{lg}_pbp"] if c in df.columns] + NOT_IN_RELEASE[lg]
 
 
 def test_wnba_sub_second_clocks_are_float(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -18,7 +18,7 @@ import polars as pl
 TEAM_TIMEOUT_TYPES = ["RegularTimeOut", "ShortTimeOut", "Full Timeout", "Short Timeout", "No Timeout", "Reset Timeout"]
 
 # A free-throw play type: NBA / WNBA "Free Throw 1 of 2", MBB / WBB "MadeFreeThrow".
-FREE_THROW = r"(?i)free ?throw"
+FREE_THROW = r"(?i)free[ _]?throw"
 
 
 def pickcenter_odds(
@@ -134,7 +134,7 @@ def hoopr_coordinates(df: pl.DataFrame, home_team_id: int | None) -> pl.DataFram
     is not flipped (R's ``case_when`` reads ``NA == id`` as false).
 
     One deliberate divergence from R: a free throw is any ``type.text`` matching
-    ``(?i)free ?throw``. From 2014 through 2026 ESPN types every MBB / WBB free throw, made or
+    ``(?i)free[ _]?throw``. From 2014 through 2026 ESPN types every MBB / WBB free throw, made or
     missed, "MadeFreeThrow"; R's case-sensitive ``str_detect(., "Free Throw")`` never matches
     it, so those published free throws keep ESPN's coordinates (the earlier "Free Throw 1 of 1"
     types were pinned). Here they sit on the line like NBA / WNBA's (owner ruling R844-3) in the

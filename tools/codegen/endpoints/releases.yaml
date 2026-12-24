@@ -653,7 +653,7 @@ loaders:
   play_id_from_id: true
   dataset_page: hoopR-mbb-data/pbp
   min_season: 2003
-  notes: "Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning."
+  notes: "Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning. ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 7 (2015), 12 (2021), 13 (2022) and 11 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, 24% to 40% too many, until those files are next rebuilt. In 2025, 12,317 free throws have no shooter_player_id; athlete_id_1 names the shooter."
   example_args:
     seasons: 2024
 - fn: load_mbb_percentiles
@@ -925,6 +925,7 @@ loaders:
   play_id_from_id: true
   dataset_page: hoopR-nba-data/pbp
   min_season: 2002
+  notes: "ESPN sends made free throws with score_value 0 in every season from 2013 to 2019 and on a tenth of them in 2020; those files keep the 0 until they are next rebuilt, so count a made free throw as 1 there. ESPN also left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 16 (2013) and 19 (2016) of 40 sampled games. Files through 2019 also carry older column names not listed here (lag_game_half, lead_game_half)."
   example_args:
     seasons: 2024
 - fn: load_nba_percentiles
@@ -1007,6 +1008,7 @@ loaders:
   play_id_from_id: true
   dataset_page: wehoop-wbb-data/pbp
   min_season: 2004
+  notes: "ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 5 (2015), 6 (2021) and 9 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, 24% to 40% too many, until those files are next rebuilt. In 2025, 10,398 free throws have no shooter_player_id; athlete_id_1 names the shooter. The 2025 file also has media_id, empty but for 19 plays."
   example_args:
     seasons: 2024
 - fn: load_wbb_percentiles
@@ -1090,6 +1092,7 @@ loaders:
   play_id_from_id: true
   dataset_page: wehoop-wnba-data/pbp
   min_season: 2002
+  notes: "ESPN sends made free throws with score_value 0 in every season from 2013 to 2019 and on a fifth of them in 2012; those files keep the 0 until they are next rebuilt, so count a made free throw as 1 there. ESPN also left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 16 (2003) and 9 (2013) of 40 sampled games. Files from 2006 to 2022 also carry older column names not listed here (lag_game_half, lead_game_half)."
   example_args:
     seasons: 2024
 - fn: load_wnba_percentiles
@@ -1551,6 +1554,7 @@ loaders:
   url: nba_stats_player_boxscores/player_boxscores_{season + 1}.parquet
   tag: nba_stats_player_boxscores
   min_season: 1993
+  notes: "Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games."
   example_args:
     seasons: 2025
 - fn: load_nba_stats_player_game_logs
@@ -1631,6 +1635,7 @@ loaders:
   url: nba_stats_team_boxscores/team_boxscores_{season + 1}.parquet
   tag: nba_stats_team_boxscores
   min_season: 1993
+  notes: "Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games. The 2012-13 file has two blank rows with team_id 0 for game 0021201214, which was canceled and never played."
   example_args:
     seasons: 2025
 - fn: load_nba_stats_team_season_stats
@@ -2855,6 +2860,7 @@ loaders:
   tag: ncaa_mbb_pbp
   id_int32: [espn_game_id, home_espn_team_id, away_espn_team_id, event_team_espn_team_id, poss_team_espn_team_id]
   min_season: 2010
+  notes: "stats.ncaa.org did not number free throws (\"1 of 2\") before 2018-19: none are numbered through 2018, about 31% in 2019 and 61% to 68% since. In the 2010 file event_type holds the whole sentence and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt."
   example_args:
     seasons: 2024
 - fn: load_ncaa_mbb_schedule
@@ -3063,6 +3069,7 @@ loaders:
   tag: ncaa_wbb_pbp
   id_int32: [espn_game_id, home_espn_team_id, away_espn_team_id, event_team_espn_team_id, poss_team_espn_team_id]
   min_season: 2010
+  notes: "stats.ncaa.org did not number free throws (\"1 of 2\") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt."
   example_args:
     seasons: 2024
 - fn: load_ncaa_wbb_schedule

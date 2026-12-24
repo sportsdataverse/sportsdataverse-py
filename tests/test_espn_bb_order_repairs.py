@@ -322,9 +322,11 @@ def test_empty_frame_schema(lg: str) -> None:
     assert on.height == 0 and on.schema == pl.Schema(ORDER_COLUMNS)
     assert repair_espn_pbp_order(pl.DataFrame()).schema == pl.Schema(ORDER_COLUMNS)
     # the release-shaped empty frame puts the order columns after score_source, as a game's frame does
-    off_cols = release_frame(helper(final), final, f"load_{lg}_pbp").columns
-    at = off_cols.index("score_source") + 1
-    assert release_frame(on, final, f"load_{lg}_pbp").columns == [*off_cols[:at], *ORDER_COLUMNS, *off_cols[at:]]
+    # (the release carries them, so they are there with or without ``order_repairs``)
+    cols = release_frame(on, final, f"load_{lg}_pbp").columns
+    at = cols.index("score_source") + 1
+    assert cols[at : at + len(ORDER_COLUMNS)] == list(ORDER_COLUMNS)
+    assert release_frame(helper(final), final, f"load_{lg}_pbp").columns == cols
 
 
 def test_missing_tick_columns_raise() -> None:

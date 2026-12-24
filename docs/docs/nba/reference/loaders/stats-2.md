@@ -493,6 +493,11 @@ load_nba_stats_standings(seasons=2025)
 ## load_nba_stats_team_boxscores
 
 Release: [nba_stats_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_boxscores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_{season + 1}.parquet`
+
+:::caution[Coverage]
+Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games. The 2012-13 file has two blank rows with team_id 0 for game 0021201214, which was canceled and never played.
+:::
+
 ### Returns {#load_nba_stats_team_boxscores-returns}
 
 | col_name | type | description |

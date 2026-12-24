@@ -77,76 +77,177 @@ def load_mbb_pbp(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name                       |type                                                   |
-        |:------------------------------|:------------------------------------------------------|
-        |game_play_number               |Int32                                                  |
-        |id                             |Int64                                                  |
-        |play_id                        |Int64                                                  |
-        |sequence_number                |Int32                                                  |
-        |type_id                        |Int32                                                  |
-        |type_text                      |String                                                 |
-        |text                           |String                                                 |
-        |away_score                     |Int32                                                  |
-        |home_score                     |Int32                                                  |
-        |period_number                  |Int32                                                  |
-        |period_display_value           |String                                                 |
-        |clock_display_value            |String                                                 |
-        |scoring_play                   |Boolean                                                |
-        |score_value                    |Int32                                                  |
-        |team_id                        |Int32                                                  |
-        |athlete_id_1                   |Int32                                                  |
-        |wallclock                      |String                                                 |
-        |shooting_play                  |Boolean                                                |
-        |points_attempted               |Int32                                                  |
-        |short_description              |String                                                 |
-        |athlete_id_2                   |Int32                                                  |
-        |game_id                        |Int32                                                  |
-        |season                         |Int32                                                  |
-        |season_type                    |Int32                                                  |
-        |home_team_id                   |Int32                                                  |
-        |home_team_name                 |String                                                 |
-        |home_team_mascot               |String                                                 |
-        |home_team_abbrev               |String                                                 |
-        |home_team_name_alt             |String                                                 |
-        |away_team_id                   |Int32                                                  |
-        |away_team_name                 |String                                                 |
-        |away_team_mascot               |String                                                 |
-        |away_team_abbrev               |String                                                 |
-        |away_team_name_alt             |String                                                 |
-        |game_spread                    |Float64                                                |
-        |home_favorite                  |Boolean                                                |
-        |game_spread_available          |Boolean                                                |
-        |home_team_spread               |Float64                                                |
-        |half                           |Int32                                                  |
-        |time                           |String                                                 |
-        |clock_minutes                  |Int32                                                  |
-        |clock_seconds                  |Int32                                                  |
-        |home_timeout_called            |Boolean                                                |
-        |away_timeout_called            |Boolean                                                |
-        |lag_period                     |Int32                                                  |
-        |lead_period                    |Int32                                                  |
-        |lag_half                       |Int32                                                  |
-        |lead_half                      |Int32                                                  |
-        |start_period_seconds_remaining |Int32                                                  |
-        |start_game_seconds_remaining   |Int32                                                  |
-        |end_period_seconds_remaining   |Int32                                                  |
-        |end_game_seconds_remaining     |Int32                                                  |
-        |game_date                      |Date                                                   |
-        |game_date_time                 |Datetime(time_unit='us', time_zone='America/New_York') |
-        |coordinate_x                   |Float64                                                |
-        |coordinate_y                   |Float64                                                |
-        |coordinate_x_raw               |Float64                                                |
-        |coordinate_y_raw               |Float64                                                |
-        |athlete_name_1                 |String                                                 |
-        |athlete_name_2                 |String                                                 |
-        |athlete_name_3                 |String                                                 |
-        |media_id                       |String                                                 |
-        |score_source                   |String                                                 |
-        |pregame_home_prob              |Float64                                                |
-        |home_win_prob                  |Float64                                                |
+        |col_name                        |type                                                   |
+        |:-------------------------------|:------------------------------------------------------|
+        |game_play_number                |Int32                                                  |
+        |id                              |Int64                                                  |
+        |play_id                         |Int64                                                  |
+        |sequence_number                 |Int32                                                  |
+        |type_id                         |Int32                                                  |
+        |type_text                       |String                                                 |
+        |text                            |String                                                 |
+        |away_score                      |Int32                                                  |
+        |home_score                      |Int32                                                  |
+        |period_number                   |Int32                                                  |
+        |period_display_value            |String                                                 |
+        |clock_display_value             |String                                                 |
+        |scoring_play                    |Boolean                                                |
+        |score_value                     |Int32                                                  |
+        |team_id                         |Int32                                                  |
+        |athlete_id_1                    |Int32                                                  |
+        |wallclock                       |String                                                 |
+        |shooting_play                   |Boolean                                                |
+        |points_attempted                |Int32                                                  |
+        |short_description               |String                                                 |
+        |athlete_id_2                    |Int32                                                  |
+        |game_id                         |Int32                                                  |
+        |season                          |Int32                                                  |
+        |season_type                     |Int32                                                  |
+        |home_team_id                    |Int32                                                  |
+        |home_team_name                  |String                                                 |
+        |home_team_mascot                |String                                                 |
+        |home_team_abbrev                |String                                                 |
+        |home_team_name_alt              |String                                                 |
+        |away_team_id                    |Int32                                                  |
+        |away_team_name                  |String                                                 |
+        |away_team_mascot                |String                                                 |
+        |away_team_abbrev                |String                                                 |
+        |away_team_name_alt              |String                                                 |
+        |game_spread                     |Float64                                                |
+        |home_favorite                   |Boolean                                                |
+        |game_spread_available           |Boolean                                                |
+        |home_team_spread                |Float64                                                |
+        |half                            |Int32                                                  |
+        |time                            |String                                                 |
+        |clock_minutes                   |Int32                                                  |
+        |clock_seconds                   |Int32                                                  |
+        |home_timeout_called             |Boolean                                                |
+        |away_timeout_called             |Boolean                                                |
+        |lag_period                      |Int32                                                  |
+        |lead_period                     |Int32                                                  |
+        |lag_half                        |Int32                                                  |
+        |lead_half                       |Int32                                                  |
+        |start_period_seconds_remaining  |Int32                                                  |
+        |start_game_seconds_remaining    |Int32                                                  |
+        |end_period_seconds_remaining    |Int32                                                  |
+        |end_game_seconds_remaining      |Int32                                                  |
+        |game_date                       |Date                                                   |
+        |game_date_time                  |Datetime(time_unit='us', time_zone='America/New_York') |
+        |coordinate_x                    |Float64                                                |
+        |coordinate_y                    |Float64                                                |
+        |coordinate_x_raw                |Float64                                                |
+        |coordinate_y_raw                |Float64                                                |
+        |athlete_name_1                  |String                                                 |
+        |athlete_name_2                  |String                                                 |
+        |athlete_name_3                  |String                                                 |
+        |media_id                        |String                                                 |
+        |score_source                    |String                                                 |
+        |pregame_home_prob               |Float64                                                |
+        |home_win_prob                   |Float64                                                |
+        |order_index                     |Int64                                                  |
+        |order_repair                    |String                                                 |
+        |order_source                    |String                                                 |
+        |shooter_player_id               |Int32                                                  |
+        |shooter_player_name             |String                                                 |
+        |assist_player_id                |Int32                                                  |
+        |assist_player_name              |String                                                 |
+        |block_player_id                 |Int32                                                  |
+        |block_player_name               |String                                                 |
+        |steal_player_id                 |Int32                                                  |
+        |steal_player_name               |String                                                 |
+        |turnover_player_id              |Int32                                                  |
+        |turnover_player_name            |String                                                 |
+        |foul_player_id                  |Int32                                                  |
+        |foul_player_name                |String                                                 |
+        |rebound_player_id               |Int32                                                  |
+        |rebound_player_name             |String                                                 |
+        |sub_in_player_id                |Int32                                                  |
+        |sub_in_player_name              |String                                                 |
+        |sub_out_player_id               |Int32                                                  |
+        |sub_out_player_name             |String                                                 |
+        |jump_ball_winner_player_id      |Int32                                                  |
+        |jump_ball_winner_player_name    |String                                                 |
+        |jump_ball_loser_player_id       |Int32                                                  |
+        |jump_ball_loser_player_name     |String                                                 |
+        |jump_ball_recoverer_player_id   |Int32                                                  |
+        |jump_ball_recoverer_player_name |String                                                 |
+        |shot_distance                   |Float64                                                |
+        |is_field_goal                   |Boolean                                                |
+        |is_made_shot                    |Boolean                                                |
+        |is_missed_shot                  |Boolean                                                |
+        |is_free_throw                   |Boolean                                                |
+        |is_rebound                      |Boolean                                                |
+        |is_turnover                     |Boolean                                                |
+        |is_foul                         |Boolean                                                |
+        |is_substitution                 |Boolean                                                |
+        |is_jump_ball                    |Boolean                                                |
+        |is_timeout                      |Boolean                                                |
+        |is_steal                        |Boolean                                                |
+        |is_block                        |Boolean                                                |
+        |shot_family                     |String                                                 |
+        |is_driving                      |Boolean                                                |
+        |is_pullup                       |Boolean                                                |
+        |is_step_back                    |Boolean                                                |
+        |is_floater                      |Boolean                                                |
+        |is_turnaround                   |Boolean                                                |
+        |is_fadeaway                     |Boolean                                                |
+        |is_running                      |Boolean                                                |
+        |is_cutting                      |Boolean                                                |
+        |is_alley_oop                    |Boolean                                                |
+        |is_putback_type                 |Boolean                                                |
+        |is_tip                          |Boolean                                                |
+        |is_bank                         |Boolean                                                |
+        |is_reverse                      |Boolean                                                |
+        |is_finger_roll                  |Boolean                                                |
+        |is_assisted                     |Boolean                                                |
+        |is_blocked                      |Boolean                                                |
+        |ft_number                       |Int32                                                  |
+        |ft_attempts                     |Int32                                                  |
+        |ft_kind                         |String                                                 |
+        |foul_class                      |String                                                 |
+        |is_shooting_foul                |Boolean                                                |
+        |is_offensive_foul               |Boolean                                                |
+        |is_flagrant                     |Boolean                                                |
+        |is_technical                    |Boolean                                                |
+        |is_take_foul                    |Boolean                                                |
+        |is_looseball_foul               |Boolean                                                |
+        |turnover_type_std               |String                                                 |
+        |is_live_ball_turnover           |Boolean                                                |
+        |is_team_turnover                |Boolean                                                |
+        |violation_type                  |String                                                 |
+        |timeout_type                    |String                                                 |
+        |challenge_outcome               |String                                                 |
+        |is_ref_review                   |Boolean                                                |
+        |challenge_timeout_retained      |Boolean                                                |
+        |is_offensive_rebound            |Boolean                                                |
+        |is_deadball_rebound             |Boolean                                                |
+        |is_team_play                    |Boolean                                                |
+        |possession_start_type           |String                                                 |
+        |is_ato                          |Boolean                                                |
+        |seconds_into_possession         |Float64                                                |
+        |is_putback                      |Boolean                                                |
+        |is_and_one                      |Boolean                                                |
+        |ft_trip_id                      |Int32                                                  |
+        |ft_trip_kind                    |String                                                 |
+        |is_end_period_heave             |Boolean                                                |
+        |is_clutch                       |Boolean                                                |
+        |team_fouls_period               |Int32                                                  |
+        |in_penalty                      |Boolean                                                |
+        |is_foul_to_give                 |Boolean                                                |
+        |is_intentional_foul             |Boolean                                                |
+        |two_for_one                     |String                                                 |
+        |is_transition                   |Boolean                                                |
+        |is_garbage_time                 |Boolean                                                |
+        |possession_number               |Int64                                                  |
+        |offense_team_id                 |Int32                                                  |
+        |chance_number                   |Int64                                                  |
+        |is_second_chance_possession     |Boolean                                                |
+        |is_second_chance_play           |Boolean                                                |
+        |sc_play_pts                     |Int64                                                  |
+        |wp_pace_prior                   |Boolean                                                |
 
     Note:
-        Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning.
+        Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning. ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 7 (2015), 12 (2021), 13 (2022) and 11 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, 24% to 40% too many, until those files are next rebuilt. In 2025, 12,317 free throws have no shooter_player_id; athlete_id_1 names the shooter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2003.
@@ -1855,6 +1956,9 @@ def load_ncaa_mbb_pbp(seasons, return_as_pandas: bool = False):
         |timeout_type            |String  |
         |challenge_outcome       |String  |
         |season                  |Int64   |
+
+    Note:
+        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 31% in 2019 and 61% to 68% since. In the 2010 file event_type holds the whole sentence and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.

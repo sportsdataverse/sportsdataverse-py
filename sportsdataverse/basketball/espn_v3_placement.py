@@ -172,7 +172,7 @@ def _espn_class(df: pl.DataFrame) -> pl.Expr:
     """Each ESPN row's event class (first match wins), on the vocabulary of :data:`_V3_CLASS` (a free throw's
     from :func:`_ft_class`)."""
     tt = _col(df, "type_text", pl.String()).fill_null("")
-    out = pl.when(tt.str.contains(r"(?i)free ?throw")).then(_ft_class(tt))
+    out = pl.when(tt.str.contains(r"(?i)free[ _]?throw")).then(_ft_class(tt))
     out = out.when(tt.str.contains(r"(?i)rebound")).then(pl.lit("reb"))
     out = out.when(_col(df, "scoring_play", pl.Boolean()) == True).then(pl.lit("fgm"))
     out = out.when(_col(df, "shooting_play", pl.Boolean()) == True).then(pl.lit("miss"))

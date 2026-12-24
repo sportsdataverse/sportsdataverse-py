@@ -150,6 +150,110 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |score_source                    |String                                                 |
         |pregame_home_prob               |Float64                                                |
         |home_win_prob                   |Float64                                                |
+        |order_index                     |Int64                                                  |
+        |order_repair                    |String                                                 |
+        |order_source                    |String                                                 |
+        |shooter_player_id               |Int32                                                  |
+        |shooter_player_name             |String                                                 |
+        |assist_player_id                |Int32                                                  |
+        |assist_player_name              |String                                                 |
+        |block_player_id                 |Int32                                                  |
+        |block_player_name               |String                                                 |
+        |steal_player_id                 |Int32                                                  |
+        |steal_player_name               |String                                                 |
+        |turnover_player_id              |Int32                                                  |
+        |turnover_player_name            |String                                                 |
+        |foul_player_id                  |Int32                                                  |
+        |foul_player_name                |String                                                 |
+        |rebound_player_id               |Int32                                                  |
+        |rebound_player_name             |String                                                 |
+        |sub_in_player_id                |Int32                                                  |
+        |sub_in_player_name              |String                                                 |
+        |sub_out_player_id               |Int32                                                  |
+        |sub_out_player_name             |String                                                 |
+        |jump_ball_winner_player_id      |Int32                                                  |
+        |jump_ball_winner_player_name    |String                                                 |
+        |jump_ball_loser_player_id       |Int32                                                  |
+        |jump_ball_loser_player_name     |String                                                 |
+        |jump_ball_recoverer_player_id   |Int32                                                  |
+        |jump_ball_recoverer_player_name |String                                                 |
+        |shot_distance                   |Float64                                                |
+        |is_field_goal                   |Boolean                                                |
+        |is_made_shot                    |Boolean                                                |
+        |is_missed_shot                  |Boolean                                                |
+        |is_free_throw                   |Boolean                                                |
+        |is_rebound                      |Boolean                                                |
+        |is_turnover                     |Boolean                                                |
+        |is_foul                         |Boolean                                                |
+        |is_substitution                 |Boolean                                                |
+        |is_jump_ball                    |Boolean                                                |
+        |is_timeout                      |Boolean                                                |
+        |is_steal                        |Boolean                                                |
+        |is_block                        |Boolean                                                |
+        |shot_family                     |String                                                 |
+        |is_driving                      |Boolean                                                |
+        |is_pullup                       |Boolean                                                |
+        |is_step_back                    |Boolean                                                |
+        |is_floater                      |Boolean                                                |
+        |is_turnaround                   |Boolean                                                |
+        |is_fadeaway                     |Boolean                                                |
+        |is_running                      |Boolean                                                |
+        |is_cutting                      |Boolean                                                |
+        |is_alley_oop                    |Boolean                                                |
+        |is_putback_type                 |Boolean                                                |
+        |is_tip                          |Boolean                                                |
+        |is_bank                         |Boolean                                                |
+        |is_reverse                      |Boolean                                                |
+        |is_finger_roll                  |Boolean                                                |
+        |is_assisted                     |Boolean                                                |
+        |is_blocked                      |Boolean                                                |
+        |ft_number                       |Int32                                                  |
+        |ft_attempts                     |Int32                                                  |
+        |ft_kind                         |String                                                 |
+        |foul_class                      |String                                                 |
+        |is_shooting_foul                |Boolean                                                |
+        |is_offensive_foul               |Boolean                                                |
+        |is_flagrant                     |Boolean                                                |
+        |is_technical                    |Boolean                                                |
+        |is_take_foul                    |Boolean                                                |
+        |is_looseball_foul               |Boolean                                                |
+        |turnover_type_std               |String                                                 |
+        |is_live_ball_turnover           |Boolean                                                |
+        |is_team_turnover                |Boolean                                                |
+        |violation_type                  |String                                                 |
+        |timeout_type                    |String                                                 |
+        |challenge_outcome               |String                                                 |
+        |is_ref_review                   |Boolean                                                |
+        |challenge_timeout_retained      |Boolean                                                |
+        |is_offensive_rebound            |Boolean                                                |
+        |is_deadball_rebound             |Boolean                                                |
+        |is_team_play                    |Boolean                                                |
+        |possession_start_type           |String                                                 |
+        |is_ato                          |Boolean                                                |
+        |seconds_into_possession         |Float64                                                |
+        |is_putback                      |Boolean                                                |
+        |is_and_one                      |Boolean                                                |
+        |ft_trip_id                      |Int32                                                  |
+        |ft_trip_kind                    |String                                                 |
+        |is_end_period_heave             |Boolean                                                |
+        |is_clutch                       |Boolean                                                |
+        |team_fouls_period               |Int32                                                  |
+        |in_penalty                      |Boolean                                                |
+        |is_foul_to_give                 |Boolean                                                |
+        |is_intentional_foul             |Boolean                                                |
+        |two_for_one                     |String                                                 |
+        |is_transition                   |Boolean                                                |
+        |is_garbage_time                 |Boolean                                                |
+        |possession_number               |Int64                                                  |
+        |offense_team_id                 |Int32                                                  |
+        |chance_number                   |Int64                                                  |
+        |is_second_chance_possession     |Boolean                                                |
+        |is_second_chance_play           |Boolean                                                |
+        |sc_play_pts                     |Int64                                                  |
+        |wp_pace_prior                   |Boolean                                                |
+
+    Note:
+        ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 5 (2015), 6 (2021) and 9 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, 24% to 40% too many, until those files are next rebuilt. In 2025, 10,398 free throws have no shooter_player_id; athlete_id_1 names the shooter. The 2025 file also has media_id, empty but for 19 plays.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1827,6 +1931,9 @@ def load_ncaa_wbb_pbp(seasons, return_as_pandas: bool = False):
         |timeout_type            |String  |
         |challenge_outcome       |String  |
         |season                  |Int64   |
+
+    Note:
+        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
