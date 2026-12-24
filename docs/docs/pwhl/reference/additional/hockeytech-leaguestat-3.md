@@ -345,7 +345,7 @@ No returns table is published for this function: no capture: since #846 it runs 
 **Example**
 
 ```python
-from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
+from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts
 from sportsdataverse.pwhl.pwhl_player_impact import pwhl_unit_ratings
-units = pwhl_unit_ratings(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
+units = pwhl_unit_ratings(load_pwhl_pbp(2025), load_pwhl_shifts(2025), players=load_pwhl_rosters(2025))
 ```

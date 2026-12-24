@@ -7,14 +7,10 @@ spec). A unit's ``unit_value`` is an empirical-Bayes shrinkage blend of its memb
 summed skater-RAPM toward the team mean, weighted by the unit's time-on-ice-together.
 Everything is read at 5v5 unless ``strength_states`` says otherwise.
 
-Data-availability caveat: the sdv-py NHL loader surface does not currently carry a
-per-shift player-position (forward/defenseman) label wired into the stint builder, so
-``unit_type`` selects a **co-occurrence group size** (3 for ``"forward_line"``, 2 for
-``"defense_pair"``) over the *observed* on-ice skater combinations, rather than a
-position-verified forward trio / defense pair. This is the standard
-"who-plays-together-most" definition used when position labels aren't available and is
-documented here rather than silently assumed accurate; wiring in
-``load_nhl_skater_boxscores``' ``position``/``position_code`` column is a follow-up.
+With ``players`` a unit is a real one: the three forwards, or the two defencemen, of a side on the ice, credited
+with everything that happened while they were on (the definition of ``nhl_line_games`` and of MoneyPuck's lines).
+Without it nobody's position is known, so a unit is any three (or two) of the skaters on the ice, defencemen among
+them, and each stint's xG is split evenly over those combinations.
 """
 
 from __future__ import annotations
@@ -28,6 +24,7 @@ import polars as pl
 from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
+from sportsdataverse.nhl.nhl_shot_value import _positions
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -70,6 +67,18 @@ def _team_label_map(scored: pl.DataFrame) -> dict[int, tuple[str, str]]:
     return {row["game_id"]: (row["home_abbr"], row["away_abbr"]) for row in game_teams.to_dicts()}
 
 
+def _last_names(players: pl.DataFrame) -> dict[int, str]:
+    """The last name of each player, from ``last_name`` or the end of ``full_name``; empty without either."""
+    if "last_name" in players.columns:
+        name = pl.col("last_name")
+    elif "full_name" in players.columns:
+        name = pl.col("full_name").str.split(" ").list.slice(1).list.join(" ")
+    else:
+        return {}
+    known = players.select(pl.col("player_id").cast(pl.Int64), name=name).drop_nulls()
+    return dict(known.unique("player_id", keep="last", maintain_order=True).iter_rows())
+
+
 def nhl_unit_ratings(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
@@ -86,22 +95,24 @@ def nhl_unit_ratings(
     _stints: pl.DataFrame | None = None,
     _rapm: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
-    """Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
+    """Forward lines and defence pairs: observed xGF/xGA + shrinkage-blended summed RAPM.
 
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
         model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"``.
-        unit_type: ``"forward_line"`` (3-skater combinations) or ``"defense_pair"``
-            (2-skater combinations) -- see the module's data-availability caveat.
+        unit_type: ``"forward_line"`` (three skaters) or ``"defense_pair"`` (two).
         min_toi: minimum minutes-together for a unit to be reported.
         return_as_pandas: return a pandas DataFrame instead of polars.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
         xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
             With ``xg_scored=True`` it names the model the ``xg`` came from.
-        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+        players: ``load_nhl_rosters``-shaped. Pass it: with the positions a unit is the three
+            forwards or the two defencemen on the ice, with their names and the whole xG. Without
+            it a unit is any three (or two) skaters, and each stint's xG is split over all of them.
+            ``xg_model="v2"`` also reads the shooters' positions and shooting sides from it.
         strength_states: the ``strength_state`` values a unit's time, xG and members' RAPM are read
             from; ``None`` uses every state (a power-play trio then outranks the best 5v5 line).
         _stints: ``build_stints`` output to reuse (not part of the public contract).
@@ -110,7 +121,7 @@ def nhl_unit_ratings(
 
     Returns:
         polars.DataFrame: ``team:Utf8, unit_ids:Utf8 (sorted "id-id-id"),
-        unit_players:Utf8, toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64,
+        unit_players:Utf8 (last names in that order when ``players`` has them, else the ids), toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64,
         on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64``, at 5v5 unless
         ``strength_states`` says otherwise. Empty input returns a zero-row frame with this schema.
 
@@ -123,9 +134,16 @@ def nhl_unit_ratings(
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
             units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
             print(units.sort("unit_value", descending=True).head(10))
+
+        A season's real lines::
+
+            from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
+            lines = nhl_unit_ratings(load_nhl_pbp_full([2026]), load_nhl_shifts([2026]), players=load_nhl_rosters([2026]))
     """
     get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
-    size = 3 if unit_type == "forward_line" else 2
+    size, want = (3, "F") if unit_type == "forward_line" else (2, "D")
+    place = None if players is None else dict(_positions(players).iter_rows())
+    names = {} if players is None else _last_names(players)
 
     if _stints is None:
         if pbp.height == 0 or shifts.height == 0:
@@ -160,6 +178,10 @@ def nhl_unit_ratings(
             ("away_ids", "xgf_away", "xgf_home", away_abbr),
         ):
             ids = sorted(rec[side_ids_col] or [])
+            if place is not None:  # exactly three forwards, or two defencemen: four forwards are no line
+                ids = [i for i in ids if place.get(i, "F") == want]
+                if len(ids) > size:
+                    continue
             if len(ids) < size:
                 continue
             xgf = float(rec[xgf_key] or 0.0)
@@ -168,8 +190,8 @@ def nhl_unit_ratings(
             for combo in combinations(ids, size):
                 key = (team_label, combo)
                 slot = agg.setdefault(key, {"toi": 0.0, "xgf": 0.0, "xga": 0.0})
-                # Split credit evenly across every combo active in the same stint so a
-                # 5-skater on-ice group's xG isn't multiply-counted across its C(5,size) subsets.
+                # Without positions, split credit evenly across every combo active in the same stint so
+                # a 5-skater group's xG isn't multiply-counted across its C(5,size) subsets.
                 slot["toi"] += duration
                 slot["xgf"] += xgf / n_combos
                 slot["xga"] += xga / n_combos
@@ -189,7 +211,7 @@ def nhl_unit_ratings(
             {
                 "team": team,
                 "unit_ids": "-".join(str(p) for p in combo),
-                "unit_players": "-".join(str(p) for p in combo),
+                "unit_players": "-".join(names.get(p, str(p)) for p in combo),
                 "toi_minutes": toi_minutes,
                 "on_ice_xgf": slot["xgf"],
                 "on_ice_xga": slot["xga"],

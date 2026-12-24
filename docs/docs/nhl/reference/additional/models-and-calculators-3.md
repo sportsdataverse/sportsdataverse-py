@@ -535,7 +535,7 @@ print(history.filter(pl.col("team") == "TOR").tail())
 
 `nhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', unit_type: 'str' = 'forward_line', min_toi: 'float' = 20.0, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, strength_states: 'list[str] | None' = ['5v5'], _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
-Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
+Forward lines and defence pairs: observed xGF/xGA + shrinkage-blended summed RAPM.
 
 **Parameters**
 
@@ -545,28 +545,28 @@ Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
 | `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
-| `unit_type` | `str` | `'forward_line'` | `"forward_line"` (3-skater combinations) or `"defense_pair"` (2-skater combinations) -- see the module's data-availability caveat. |
+| `unit_type` | `str` | `'forward_line'` | `"forward_line"` (three skaters) or `"defense_pair"` (two). |
 | `min_toi` | `float` | `20.0` | minimum minutes-together for a unit to be reported. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
 | `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |
-| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped. Pass it: with the positions a unit is the three forwards or the two defencemen on the ice, with their names and the whole xG. Without it a unit is any three (or two) skaters, and each stint's xG is split over all of them. `xg_model="v2"` also reads the shooters' positions and shooting sides from it. |
 | `strength_states` | `list[str] \| None` | `['5v5']` | the `strength_state` values a unit's time, xG and members' RAPM are read from; `None` uses every state (a power-play trio then outranks the best 5v5 line). |
 | `_stints` | `DataFrame \| None` | `None` | `build_stints` output to reuse (not part of the public contract). |
 | `_rapm` | `DataFrame \| None` | `None` | `nhl_skater_rapm` output to reuse with `_stints`; it must come from the same `strength_states` (not part of the public contract). |
 
 **Returns**
 
-`team:Utf8, unit_ids:Utf8 (sorted "id-id-id"), unit_players:Utf8, toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64, on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64`, at 5v5 unless `strength_states` says otherwise. Empty input returns a zero-row frame with this schema.
+`team:Utf8, unit_ids:Utf8 (sorted "id-id-id"), unit_players:Utf8 (last names in that order when `players` has them, else the ids), toi_minutes:Float64, on_ice_xgf:Float64, on_ice_xga:Float64, on_ice_xgf_pct:Float64, summed_rapm:Float64, unit_value:Float64`, at 5v5 unless `strength_states` says otherwise. Empty input returns a zero-row frame with this schema.
 
 | col_name | type | description |
 |---|---|---|
 | `team` | String | Team name. |
 | `unit_ids` | String | Player ids of the skaters in the unit, sorted ascending and joined with hyphens in "id-id-id" form; three ids for forward lines, two for defense pairs. |
-| `unit_players` | String | Identifier string for the unit's skaters. It is currently built the same way as unit_ids, as sorted player ids joined with hyphens, not player names. |
+| `unit_players` | String | Last names of the unit's players in the order of unit_ids, joined with hyphens, when players carries names; else the same ids as unit_ids. |
 | `toi_minutes` | Float64 | Time on ice in minutes. |
-| `on_ice_xgf` | Float64 | Expected goals for while the unit was on ice together, at 5v5 unless strength_states says otherwise. Each stint's xG is split evenly across every same-size skater combination on the ice in that stint. |
-| `on_ice_xga` | Float64 | Expected goals against while the unit was on ice together, at 5v5 unless strength_states says otherwise. Each stint's xG is split evenly across every same-size skater combination on the ice in that stint. |
+| `on_ice_xgf` | Float64 | Expected goals for while the unit was on ice together, at 5v5 unless strength_states says otherwise. With players given it is all of it; without, each stint's xG is split evenly across every same-size skater combination on the ice. |
+| `on_ice_xga` | Float64 | Expected goals against while the unit was on ice together, at 5v5 unless strength_states says otherwise. With players given it is all of it; without, each stint's xG is split evenly across every same-size skater combination on the ice. |
 | `on_ice_xgf_pct` | Float64 | Share of on-ice expected goals in the unit's favor, as a 0-1 fraction: on_ice_xgf / (on_ice_xgf + on_ice_xga). It is 0.5 when both are zero. |
 | `summed_rapm` | Float64 | Sum of the unit members' individual xG-based RAPM ratings from the same strength states (5v5 by default), which are per 60 minutes and combine offense and defense. Players without a rating count as 0. |
 | `unit_value` | Float64 | Shrinkage-blended unit rating that weights summed_rapm by toi_minutes / (toi_minutes + K) and the team's mean summed_rapm by the remainder, so units with little ice time are pulled toward the team average. The table is sorted by this value, descending. |
@@ -580,6 +580,11 @@ pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
 units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
 print(units.sort("unit_value", descending=True).head(10))
+
+# A season's real lines
+
+from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
+lines = nhl_unit_ratings(load_nhl_pbp_full([2026]), load_nhl_shifts([2026]), players=load_nhl_rosters([2026]))
 ```
 
 ### nhl_xg {#nhl_xg}
