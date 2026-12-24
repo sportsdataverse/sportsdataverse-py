@@ -6183,6 +6183,8 @@ class NFLPlayProcess(object):
             )
             .then(
                 pl.coalesce(
+                    # the punt told again after a reversal is the one that stands
+                    pl.col("text").str.extract(r"(?s)REVERSED.*punts (\d+) yards?\b", 1).cast(pl.Int32, strict=False),
                     pl.col("text").str.extract(r"punts (\d+) yards?\b", 1).cast(pl.Int32, strict=False),
                     pl.col("yds_punted"),
                     pl.when(_td_return_punt.is_between(1, 75)).then(_td_return_punt),

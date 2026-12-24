@@ -199,6 +199,13 @@ PLAYS = [
         SACK,
         {"sack": True, "yds_sacked": -9},
     ),
+    # The punt of the ruling that stands. 401030915, 2018
+    (
+        "R.Dixon punts 47 yards to end zone, Center-Z.DeOssie, Touchback. New York Giants challenged the touchback "
+        "ruling, and the play was REVERSED. R.Dixon punts 38 yards to TEN 9, Center-Z.DeOssie, downed by NYG-U.Eligwe.",
+        ("52", "Punt"),
+        {"yds_punted": 38},
+    ),
 ]
 
 
