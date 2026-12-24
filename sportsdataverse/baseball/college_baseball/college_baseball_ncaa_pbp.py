@@ -273,7 +273,7 @@ def _clauses(desc: str) -> "list[str]":
 
 def _split_tail_name(clause: str) -> "list[str]":
     """Give each name that ends a clause its own: "A singled, RBI (0-0) BO." is ["A singled, RBI (0-0)", "BO."]."""
-    names = []
+    names: "list[str]" = []
     while not _NAME_ONLY_RE.match(clause) and (tail := _TAIL_NAME_RE.search(clause)):
         names.insert(0, tail.group("n"))
         clause = clause[: tail.start("n")].strip(" :")
@@ -282,7 +282,7 @@ def _split_tail_name(clause: str) -> "list[str]":
 
 def _split_stuck_names(clause: str) -> "list[str]":
     """Give each runner in a row of names a clause: "A. Bo C. Dy scored" is ["A. Bo", "C. Dy scored"]."""
-    names = []
+    names: "list[str]" = []
     while (
         not _DOUBLED_RE.match(clause)
         and (run := _SCORED_RE.match(clause) or _NAME_ONLY_RE.match(clause))
