@@ -1,0 +1,163 @@
+"""Real plays whose sentence says more than the parser used to read, one block per wording.
+
+Each row is a real play's text and the type its source gave it, written over plain runs of one stored game
+(401772921, GB @ DAL, 2025 week 4), as in ``test_nfl_fumble_typed_text``.
+"""
+
+import gzip
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.nfl import NFLPlayProcess
+
+GAME = Path(__file__).parent / "fixtures" / "summary_401772921_trimmed.json.gz"
+RUSH, CATCH, SACK = ("5", "Rush"), ("24", "Pass Reception"), ("7", "Sack")
+PENALTY, SAFETY, PUNT = ("8", "Penalty"), ("20", "Safety"), ("52", "Punt")
+RUSH_TD, PASS_TD = ("68", "Rushing Touchdown"), ("67", "Passing Touchdown")
+XP_GOOD, XP_MISSED = ("61", "Extra Point Good"), ("62", "Extra Point Missed")
+LOST = ("29", "Fumble Recovery (Opponent)")
+
+PLAYS = [
+    # The league's 2001-03 text puts a space after the initial. 220112013 (OAK, January 2002)
+    (
+        "C. Garner up the middle to OAK 30 for 7 yards (S.Martin, M.Jones).",
+        RUSH,
+        {"rusher_player_name": "C.Garner"},
+    ),
+    (
+        "R. Gannon pass to R. Williams pushed ob at OAK 37 for 7 yards (M.Coleman).",
+        CATCH,
+        {"passer_player_name": "R.Gannon", "receiver_player_name": "R.Williams"},
+    ),
+    # Extra points with a row of their own. 210909020, 2001
+    (
+        "Extra point by John Hall (NYJ) is good.",
+        XP_GOOD,
+        {"xp_attempt": True, "xp_made": True, "xp_kicker_player_name": "J.Hall"},
+    ),
+    (
+        "Extra point by John Hall (NYJ) is no good.",
+        XP_MISSED,
+        {"xp_attempt": True, "xp_made": False, "xp_kicker_player_name": "J.Hall"},
+    ),
+    # Touchdown summaries with "Yard". 400791497 and 400791489, 2015; 400951775, 2017
+    (
+        "Chris Ivory 10 Yard Rush N.Folk extra point is GOOD, Center-T.Purdum, Holder-R.Quigley.",
+        RUSH_TD,
+        {"rusher_player_name": "C.Ivory", "xp_made": True},
+    ),
+    ("Eddie Lacy 2 Yard Rush M.Crosby extra point is GOOD ", RUSH_TD, {"rusher_player_name": "E.Lacy"}),
+    (
+        "Todd Gurley II 6 Yard Rush (Kick formation) G.Zuerlein extra point is GOOD, Center-J.McQuaide, "
+        "Holder-J.Hekker.",
+        RUSH_TD,
+        {"rusher_player_name": "T.Gurley"},
+    ),
+    # Punts that were muffed, or went one yard. 281026015, 2008; 401547399, 2023
+    (
+        "(Punt formation) B.Fields punts 43 yards to BUF 23, Center-J.Denney. R.Parrish MUFFS catch, RECOVERED by "
+        "MIA-J.Allen at BUF 22. J.Allen to BUF 22 for no gain (R.Parrish).",
+        LOST,
+        {"yds_punted": 43, "rush": False},
+    ),
+    (
+        "R.Stonehouse punts 1 yard to TEN 28, Center-M.Cox, out of bounds.",
+        PUNT,
+        {"yds_punted": 1, "punter_player_name": "R.Stonehouse"},
+    ),
+    # 300103016, January 2010: full names, "rush over"
+    (
+        "Ahmad Bradshaw rush over left end for 4 yards to the NYGIANTS 35, tackled by Tyrell Johnson.",
+        RUSH,
+        {"rusher_player_name": "A.Bradshaw"},
+    ),
+    # "X Pass From Y": X caught it. 400791485, 2015; 320930020, 2012
+    (
+        "Scott Chandler Pass From Tom Brady for 1 Yard S.Gostkowski extra point is GOOD, Center-J.Cardona, "
+        "Holder-R.Allen.",
+        PASS_TD,
+        {"passer_player_name": "T.Brady", "receiver_player_name": "S.Chandler"},
+    ),
+    (
+        "Jeff Cumberland 5 Yard Pass From Mark Sanchez",
+        PASS_TD,
+        {"passer_player_name": "M.Sanchez", "receiver_player_name": "J.Cumberland"},
+    ),
+    # Full names in the league's own wording. 281207008, 2008; 311120025, 2011
+    (
+        "Kevin Smith right tackle to MIN 28 for 14 yards (M.Williams).",
+        RUSH,
+        {"rusher_player_name": "K.Smith"},
+    ),
+    ("Alex Smith kneels to ARZ 48 for no gain.", RUSH, {"rusher_player_name": "A.Smith"}),
+    # 401220340, 2020, as Yahoo tells it
+    ("K.Cousins sacked for no gain.", SACK, {"sack": True, "yds_sacked": 0}),
+    # A foul after the play is added to it. 2023 and 2024 (CBS types them penalties)
+    (
+        "R.Wilson left end to DEN 32 for 7 yards (J.Ward). PENALTY on HOU-J.Ward, Unnecessary Roughness, 15 yards, "
+        "enforced at DEN 32.",
+        PENALTY,
+        {"rush": True, "rusher_player_name": "R.Wilson", "yds_rushed": 7, "penalty_flag": True},
+    ),
+    (
+        "K.Walker right end to WSH 8 for 4 yards (B.St-Juste). PENALTY on WSH-B.St-Juste, Face Mask, 4 yards, "
+        "enforced at WSH 8.",
+        PENALTY,
+        {"rush": True, "rusher_player_name": "K.Walker", "yds_rushed": 4, "penalty_flag": True},
+    ),
+    # 2021: intentional grounding is an attempt
+    (
+        "K.Cousins pass incomplete short right [D.Armstrong]. PENALTY on MIN-K.Cousins, Intentional Grounding, 13 "
+        "yards, enforced at MIN 48.",
+        PENALTY,
+        {"pass": True, "completion": False, "passer_player_name": "K.Cousins", "penalty_flag": True},
+    ),
+    # 2011: grounding in the end zone
+    (
+        "J.Skelton pass incomplete short right [C.Ah You].PENALTY on ARI-J.Skelton, Intentional Grounding, 9 yards, "
+        "enforced in End Zone, SAFETY.",
+        SAFETY,
+        {"pass": True, "rush": False, "passer_player_name": "J.Skelton"},
+    ),
+    # A play the penalty wiped out is still nobody's
+    (
+        "A.Jones left end to GB 40 for 6 yards (D.Lawrence). PENALTY on GB-J.Myers, Offensive Holding, 10 yards, "
+        "enforced at GB 34 - No Play.",
+        PENALTY,
+        {"rush": False, "pass": False},
+    ),
+    (
+        "PENALTY on DAL-T.Smith, False Start, 5 yards, enforced at DAL 30 - No Play.",
+        PENALTY,
+        {"rush": False, "pass": False},
+    ),
+]
+
+
+@lru_cache(maxsize=1)
+def _frame() -> pl.DataFrame:
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    rows = [
+        p
+        for d in summary["drives"]["previous"]
+        for p in d["plays"][1:-1]
+        if p.get("type", {}).get("text") == "Rush" and not p.get("scoringPlay")
+    ][::2]
+    assert len(rows) >= len(PLAYS)
+    for row, (text, (type_id, kind), _) in zip(rows, PLAYS):
+        row["text"], row["type"] = text, {**row["type"], "id": type_id, "text": kind}
+    proc = NFLPlayProcess(gameId=401772921)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return pl.DataFrame(proc.plays_json, infer_schema_length=None)
+
+
+@pytest.mark.parametrize(("text", "kind", "want"), PLAYS, ids=[p[0][:42] for p in PLAYS])
+def test_the_play_is_read_from_its_words(text, kind, want):
+    row = _frame().filter(pl.col("text") == text)
+    assert row.height == 1
+    assert row.select(list(want)).to_dicts()[0] == want

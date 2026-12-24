@@ -257,9 +257,17 @@ _NFL_NAME = _ABBREVIATED_NAME
 # with an optional period after it instead reads the modern abbreviated
 # "A.Randle El" as initials "A.R" + "andle" and folds it to "A.R.El".
 _NFL_LONG_NAME = r"([A-Z]\.[A-Z]\.|[A-Z])[A-Za-z'\-]* ((?:St\. )?[A-Z][A-Za-z'\-]+)"
-_NFL_LEGACY_PASSER_RE = r"Yd (?:TD )?pass from " + _NFL_LONG_NAME
-_NFL_LEGACY_RECEIVER_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} Yd (?:TD )?pass"
-_NFL_LEGACY_RUSHER_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} Yd (?:TD )?(?:Run|Rush)"
+# A generational suffix can sit between the surname and the yards ("Todd Gurley II 6 Yard Rush").
+_NFL_NAME_SUFFIX = r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)?"
+# The yards are "Yd", "Yds", "Yrd", "Yrds", "Yards" or, on a gain of one, "Yard".
+_NFL_YARDS_WORD = r"(?i:yr?ds?|yards?)"
+_NFL_LEGACY_PASSER_RE = _NFL_YARDS_WORD + r" (?:TD )?[Pp]ass [Ff]rom " + _NFL_LONG_NAME
+_NFL_LEGACY_RECEIVER_RE = (
+    r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} " + _NFL_YARDS_WORD + r" (?:TD )?[Pp]ass"
+)
+_NFL_LEGACY_RUSHER_RE = (
+    r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} " + _NFL_YARDS_WORD + r" (?:TD )?(?:Run|Rush)"
+)
 # ...and the other alternate phrasing ESPN slips in ("Kirk Cousins Pass Complete
 # for 5 Yds to Michael Mayer", "Kirk Cousins Run for 5 Yds").
 _NFL_LEGACY_PASSER_RE2 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" [Pp]ass "
@@ -267,10 +275,8 @@ _NFL_LEGACY_RECEIVER_RE2 = r" to " + _NFL_LONG_NAME + r"\.?$"
 _NFL_LEGACY_XP_KICKER_RE = r"\(" + _NFL_LONG_NAME + r" Kick(?: [A-Za-z]+)?\)"
 _NFL_LEGACY_RUSHER_RE2 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" [Rr]un for "
 # ...and the 2015-19 scoring-summary shape "Jordan Reed Pass From Kirk Cousins for 12 Yrds".
-# A generational suffix can sit between the surname and "for" ("Pass From Gardner Minshew II for 36 Yrds").
-_NFL_NAME_SUFFIX = r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)?"
-_NFL_LEGACY_PASSER_RE3 = r"Pass From " + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" for \d+ Yrds?"
-_NFL_LEGACY_RECEIVER_RE3 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" Pass From "
+_NFL_LEGACY_PASSER_RE3 = r"Pass From " + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" for \d+ " + _NFL_YARDS_WORD
+_NFL_LEGACY_RECEIVER_RE3 = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" Pass From "
 # ...and its kicker / interceptor forms ("Caleb Sturgis 34 Yd Field Goal", "Malcolm
 # Jenkins 34 Yrd Interception Return").
 _NFL_LEGACY_FG_KICKER_RE = r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + r" \d{1,3} (?:Yd|Yrd)s? (?:Field Goal|FG)"
@@ -307,6 +313,16 @@ _NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_LONG_NAME
 _NFL_TAGGED_RECOVERER_RE = r"recovered by " + _NFL_LONG_NAME
 # "left for" / "right for": a side with no gap, as the Yahoo adapter writes it (Yahoo gives no gap).
 _NFL_RUSH_DIRECTION = r"(?:up the middle|(?:left|right) (?:end|tackle|guard|for)|scrambles|kneels)"
+# Full names in two more wordings: "Ahmad Bradshaw rush over left end for 4 yards" (ESPN 2006-13) and, in the
+# league's own, "Kevin Smith right tackle to DET 29 for 3 yards" (2004-16).
+_NFL_LONG_NAME_RUSHER_RE = (
+    r"^(?:\([^)]*\)\s*)*"
+    + _NFL_LONG_NAME
+    + _NFL_NAME_SUFFIX
+    + r" (?:rush(?:ed)? |"
+    + _NFL_RUSH_DIRECTION[3:-1]
+    + r"\b)"
+)
 # A ball-carrier followed by a rush direction, or (aborted-snap recoveries: "J.Williams
 # to DET 32 for 7 yards") by the spot / gain the run ends at.
 _NFL_RUSHER_RE = (
@@ -316,6 +332,7 @@ _NFL_RUSHER_RE = (
 # for", "pass complete") never match NFL text, so these are the NFL equivalents.
 _NFL_FUMBLE_ROW_RUSH_RE = _NFL_NAME + r" " + _NFL_RUSH_DIRECTION
 _NFL_FUMBLE_ROW_PASS_RE = _NFL_NAME + r" (?:pass|sacked)|[A-Z][a-z]+ [A-Z][A-Za-z'\-]+ Pass (?:Complete|Incomplete)"
+_NFL_SAFETY_PASS_RE = r"^(?:\([^)]*\)\s*)*" + _NFL_NAME + r" pass\b"
 # A run ESPN typed by its fumble (or safety): an aborted snap, or the carrier first -- after any "(Shotgun)" /
 # "(2:11)" prefix -- with a direction or the spot the run ended ("K.Collins to TEN 35 for -3 yards. FUMBLES").
 # nflfastR scores all of these as runs. Kicks, punts and passes are excluded by _NFL_NOT_A_RUN_RE, which names
@@ -324,6 +341,8 @@ _NFL_FUMBLE_ROW_PASS_RE = _NFL_NAME + r" (?:pass|sacked)|[A-Z][a-z]+ [A-Z][A-Za-
 # "J.Fields Aborted. J.Myers FUMBLES": the center is charged with the fumble, and the carry is still the man's who
 # waited for the snap.
 _NFL_CENTER_FUMBLE_RE = r"(" + _NFL_NAME + r") Aborted\. "
+#: Group 1 is the yards of a sack: "sacked at PHI 28 for -9 yards", "sacked for no gain", "sacked by X for a loss of 0".
+_NFL_SACK_YARDS_RE = r"(?i)\bsacked (?:.*? )?for (-?\d+ yard|no gain)"
 _NFL_ABORTED_SNAP_RE = r"FUMBLES \(Aborted\)|" + _NFL_NAME + r" Aborted\. "
 _NFL_FUMBLE_ROW_RUN_RE = (
     _NFL_ABORTED_SNAP_RE
@@ -699,6 +718,34 @@ def _nfl_no_play() -> pl.Expr:
         & pl.col("text").str.contains("(?i)false start|delay of game")
     )
     return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
+
+
+def _type_of_flagged_play() -> pl.Expr:
+    """``type.text``, with a run, pass or sack that stood under a penalty typed as the play it was.
+
+    A foul after the whistle is added to the play ("K.Walker right end to WSH 8 for 4 yards (B.St-Juste). PENALTY on
+    WSH-B.St-Juste, Face Mask, 4 yards, enforced at WSH 8."), and the league counts both. Typed "Penalty" the row was
+    nobody's carry or throw. A turnover, a score or a play the penalty wiped out keeps its type. Needs
+    ``penalty_no_play``.
+    """
+    play = pl.col("text").str.replace(r"(?is)\s*\bpenalty on\b.*$", "")
+    stood = (
+        (pl.col("type.text") == "Penalty")
+        & ~pl.col("penalty_no_play")
+        & ~pl.col("text").str.contains(r"(?i)\b(?:no play|nullified|reversed|intercepted|fumbles?|touchdown|safety)\b")
+    )
+    snap = r"^(?:\([^)]*\)\s*)*" + _NFL_NAME
+    return (
+        pl.when(stood & play.str.contains(snap + r" sacked\b"))
+        .then(pl.lit("Sack"))
+        .when(stood & play.str.contains(snap + r" (?:pass incomplete|spiked)\b"))
+        .then(pl.lit("Pass Incompletion"))
+        .when(stood & play.str.contains(snap + r" pass\b.* for (?:-?\d+ yards?|no gain)\b"))
+        .then(pl.lit("Pass Reception"))
+        .when(stood & play.str.contains(snap + " " + _NFL_RUSH_DIRECTION + r".* for (?:-?\d+ yards?|no gain)\b"))
+        .then(pl.lit("Rush"))
+        .otherwise(pl.col("type.text"))
+    )
 
 
 def _box_split_lateral_tds(plays: pl.DataFrame) -> pl.DataFrame:
@@ -1797,6 +1844,7 @@ def _nfl_rush_name() -> pl.Expr:
                 _abbreviated_name(_NFL_LEGACY_RUSHER_RE),
                 _abbreviated_name(_NFL_LEGACY_RUSHER_RE2),
                 _abbreviated_name(_NFL_TAGGED_RUSHER_RE),
+                _abbreviated_name(_NFL_LONG_NAME_RUSHER_RE),
                 pl.col("rush_player"),
             ),
         )
@@ -2989,6 +3037,7 @@ def _normalize_nfl_outcomes(plays: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("type.text"))
             .alias("type.text"),
         )
+        .with_columns(_type_of_flagged_play().alias("type.text"))
         # ESPN's "Blocked Field Goal" keeps its type: relabeled "Extra Point Missed"
         # it scored as a missed PAT (EPA -0.92) instead of the turnover it is, and
         # the "Blocked Field Goal Touchdown" relabel below never fired.
@@ -3374,7 +3423,10 @@ def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
                 _abbreviated_name(_NFL_LEGACY_PASSER_RE3),
                 pl.col("text").str.extract(_NFL_PASSER_RE, 1),
                 _abbreviated_name(_NFL_LEGACY_PASSER_RE),
-                _abbreviated_name(_NFL_LEGACY_PASSER_RE2),
+                # "X Pass From Y": X caught it, so he is never read as the passer
+                pl.when(~pl.col("text").str.contains(" Pass From ", literal=True)).then(
+                    _abbreviated_name(_NFL_LEGACY_PASSER_RE2)
+                ),
                 _abbreviated_name(_NFL_TAGGED_PASSER_RE),
                 pl.col("pass_player"),
             ),
@@ -3409,7 +3461,7 @@ def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
             (pl.col("pass") == True)
             .and_(pl.col("sack_vec") == False)
             .and_(pl.col("int") == False)
-            .and_(pl.col("text").str.contains(r"Yd (?:TD )?pass")),
+            .and_(pl.col("text").str.contains(_NFL_YARDS_WORD + r" (?:TD )?[Pp]ass [Ff]rom ")),
         )
         .then(_abbreviated_name(_NFL_LEGACY_RECEIVER_RE))
         .when((pl.col("pass") == True).and_(pl.col("text").str.contains(r" Pass From ")))
@@ -3553,7 +3605,7 @@ def _credit_pass_breakups(play_df: pl.DataFrame) -> pl.DataFrame:
 
 
 def _publish_player_names(play_df: pl.DataFrame) -> pl.DataFrame:
-    return play_df.with_columns(
+    play_df = play_df.with_columns(
         ## Extract player names
         passer_player_name=pl.col("pass_player").str.strip_chars(),
         rusher_player_name=_aborted_snap_carrier().str.strip_chars(),
@@ -3601,6 +3653,9 @@ def _publish_player_names(play_df: pl.DataFrame) -> pl.DataFrame:
             "fumble_recovered_player",
         ],
     )
+    # "C. Garner" (2001-03) is the C.Garner of the same game's tackles
+    names = pl.col("^.+_player_name2?$").str.replace(r"^([A-Z])\. ([A-Z])", "${1}.${2}")
+    return play_df.with_columns(names)
 
 
 def _nfl_join_qbr(play_df: pl.DataFrame, passer_box: pl.DataFrame) -> pl.DataFrame:
@@ -4537,6 +4592,8 @@ class NFLPlayProcess(object):
                         )
                     )
                     .or_((pl.col("type.text") == "Safety").and_(play_text.str.contains("(?i)sacked")))
+                    # intentional grounding in the end zone: the throw counts as an attempt
+                    .or_((pl.col("type.text") == "Safety").and_(play_text.str.contains(_NFL_SAFETY_PASS_RE)))
                     .or_((pl.col("type.text") == "Safety").and_(play_text.str.contains("pass complete")))
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own)").and_(
@@ -5784,13 +5841,20 @@ class NFLPlayProcess(object):
             # extra point is GOOD, ..."), so the XP flags ride on that row.
             # "(Dustin Hopkins PAT failed)", "(Adam Vinatieri PAT MISSED)" and the 2005-era
             # "Extra Point Missed" stub are tries too, all failed
+            # 2001-04 give the try its own row, "Extra point by John Hall (NYJ) is good.", 2009-13 "Ryan Longwell
+            # extra point GOOD.", and 2007-08 nothing but the type
             xp_attempt=(
-                pl.col("text").str.contains("extra point is")
+                pl.col("text").str.contains(r"(?i)extra point (?:is |by |(?:no )?good\b)")
+                | pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed"])
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ (?:Kick|PAT)(?: [A-Za-z]+)?\)")
                 | (pl.col("type.text").str.contains("Touchdown") & (pl.col("text") == "Extra Point Missed"))
             ).fill_null(False),
             xp_made=(
-                pl.col("text").str.contains("extra point is GOOD")
+                pl.col("text").str.contains(r"(?i)extra point (?:by .{3,40}? is |is )?good\b")
+                | (
+                    (pl.col("type.text") == "Extra Point Good")
+                    & ~pl.col("text").str.contains(r"(?i)no good|missed|failed|blocked")
+                )
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ Kick\)")
                 | pl.col("text").str.contains(r"(?i)\([A-Za-z' .-]+ PAT good\)")
             ).fill_null(False),
@@ -5905,7 +5969,10 @@ class NFLPlayProcess(object):
             .then(_catch_text.str.extract(r"(?i)for (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True).and_(
-                    pl.col("text").str.contains(r"(?i)incomplete|(?i) sacked|(?i)intercepted|(?i)pass defensed"),
+                    # a failed two-point pass written after the touchdown is not this throw
+                    pl.col("text")
+                    .str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*$", "")
+                    .str.contains(r"(?i)incomplete|(?i) sacked|(?i)intercepted|(?i)pass defensed"),
                 ),
             )
             .then(0)
@@ -6028,7 +6095,11 @@ class NFLPlayProcess(object):
                 .and_(pl.col("yds_receiving").is_null())
                 .and_(
                     (pl.col("int") == True)
-                    .or_(pl.col("_ruling").str.contains(r"(?i)incomplete|sacked|intercepted"))
+                    .or_(
+                        pl.col("_ruling")
+                        .str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*$", "")
+                        .str.contains(r"(?i)incomplete|sacked|intercepted")
+                    )
                     .or_(_catch_text.str.contains(r"(?i)for no gain")),
                 ),
             )
@@ -6042,9 +6113,15 @@ class NFLPlayProcess(object):
             )
             .otherwise(pl.col("yds_receiving")),
             yds_sacked=pl.when(
-                (pl.col("sack") == True).and_(pl.col("text").str.contains(r"(?i)sacked .*? for -?\d+ yard")),
+                (pl.col("sack") == True).and_(pl.col("text").str.contains(_NFL_SACK_YARDS_RE)),
             )
-            .then(pl.col("text").str.extract(r"(?i)sacked .*? for (-?\d+) yard", 1).cast(pl.Int32, strict=False))
+            .then(
+                pl.col("text")
+                .str.extract(_NFL_SACK_YARDS_RE, 1)
+                .str.replace("(?i)no gain", "0")
+                .str.extract(r"(-?\d+)", 1)
+                .cast(pl.Int32, strict=False)
+            )
             .otherwise(pl.col("yds_sacked")),
         )
         # Special teams and returns in the NFL grammar ("punts 46 yards", "kicks 65
@@ -6066,10 +6143,14 @@ class NFLPlayProcess(object):
         )
         _td_return_punt = (_punt_spot - (100 - _td_return)).cast(pl.Int32, strict=False)
         play_df = play_df.with_columns(
-            yds_punted=pl.when(pl.col("punt") == True)
+            # ESPN types a muffed or fumbled punt by the recovery, so the kick is read off the sentence too
+            yds_punted=pl.when(
+                (pl.col("punt") == True)  # noqa: E712
+                | (_play_text(pl.col("text")).str.contains(r"\bpunts \d+ yards?\b") & ~pl.col("penalty_no_play"))
+            )
             .then(
                 pl.coalesce(
-                    pl.col("text").str.extract(r"punts (\d+) yards", 1).cast(pl.Int32, strict=False),
+                    pl.col("text").str.extract(r"punts (\d+) yards?\b", 1).cast(pl.Int32, strict=False),
                     pl.col("yds_punted"),
                     pl.when(_td_return_punt.is_between(1, 75)).then(_td_return_punt),
                 )
