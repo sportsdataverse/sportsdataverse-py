@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1235,
+      "value": 1236,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1607,6 +1607,7 @@
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/yahoo_snapshots.py",
       "tools/benchmark_import.py",
+      "tools/build_soccer_world_cup.py",
       "tools/codegen/autodoc.py",
       "tools/codegen/build_docs_index.py",
       "tools/codegen/call_timeout.py",
@@ -1640,7 +1641,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,235 explicit mypy targets, including 1,192 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,236 explicit mypy targets, including 1,192 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
