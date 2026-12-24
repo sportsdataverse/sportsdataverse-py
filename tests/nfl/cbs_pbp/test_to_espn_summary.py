@@ -863,8 +863,8 @@ def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, 
 @pytest.mark.parametrize("drive", ["99", "0"], ids=["its own drive", "no drive"])
 @pytest.mark.parametrize("season", [2020, 2026])
 def test_a_drive_that_is_only_an_interception_belongs_to_the_passer(drive, season):
-    """Row and subplay both name the catcher's club through 2021 and the passer's in 2026."""
-    """401127863-style: CBS names the club that caught it, and no other play outvotes the row."""
+    """Row and subplay both name the catcher's club through 2021 and the passer's in 2026, and no other play
+    outvotes the row (401127863, 2019)."""
     plays, _, scoreboard = _bodies(_load())
     ordered = sorted(plays, key=lambda p: int(p["id"]))
     clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
@@ -921,6 +921,22 @@ def test_rows_with_no_drive_are_not_one_drive_between_them():
         return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": "Rush"}]}}
 
     assert _drive_teams([snap("0", "1"), snap("0", "1"), snap("0", "2"), snap("4", "2")], None) == {"4": "2"}
+
+
+def test_a_row_with_no_club_is_not_the_other_club():
+    """401128091 (2019): club "0" on one row, and Dallas's drive of one interception went to club 0."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def row(drive, team, kind, body):
+        return {
+            "drive_id": drive,
+            "team_in_possession": team,
+            "subplays": {"subplay": [{"type": kind, "interception_return": body}]},
+        }
+
+    pick = row("1", "422", "InterceptionReturn", {"team_in_possession": "422"})
+    rows = [pick, row("2", "422", "Rush", {}), row("3", "411", "Rush", {}), row("3", "0", "Rush", {})]
+    assert _drive_teams(rows, None, 2019) == {"1": "411", "2": "422", "3": "411"}
 
 
 def test_a_kickoff_with_no_drive_goes_to_the_club_that_kicked():

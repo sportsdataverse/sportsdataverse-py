@@ -30,8 +30,8 @@ Documented divergences from a real ESPN summary (measured; see ``s2-cbs-nfl/FIND
 * **No ESPN athlete ids**: ``boxscore`` is empty (CBS's per-play player ids are CBS/STATS
   ids), so ``__attach_player_ids`` fills nothing. The *play* id still joins Shield and
   nflverse for free.
-* **Weeks 1 to 5 of 2021 came from another vendor**: play ids of up to 21 digits, which overflowed
-  the joined id and stopped the parse, and Fox's sentences instead of the league's. The rows are
+* **Weeks 1 to 5 of 2021 came from another vendor**: 13-digit play ids, which overflowed the
+  joined id and stopped the parse, and Fox's sentences instead of the league's. The rows are
   numbered in order (a note says so, and they join nothing by id) and their text goes through
   :mod:`sportsdataverse.nfl.vendor_wording`.
 * **A row can carry no drive** (``drive_id`` 0; most of them in 2020): it is read from the row alone, a
@@ -201,9 +201,10 @@ _MAX_PLAY_ID_DIGITS = 18
 _INTERCEPTION_SUBPLAYS = frozenset({"Interception", "InterceptionReturn"})
 
 _TOUCHDOWN_RE = re.compile(r"(?i)\bTOUCHDOWN\b")
-_TURNOVER_OR_FLAG_RE = re.compile(r"(?i)\b(?:INTERCEPTED|FUMBLES?|PENALTY|MUFFS?)\b")
+_TURNOVER_OR_FLAG_RE = re.compile(r"(?i)\b(?:INTERCEPTED|FUMBLES?|PENALTY|MUFFS?|SAFETY)\b")
 _SAFETY_RE = re.compile(r"(?i)\bSAFETY\b")
-_NO_PLAY_RE = re.compile(r"(?i)-\s*No Play\b")
+#: "... - No Play", and "enforced. No Play." in early 2021.
+_NO_PLAY_RE = re.compile(r"(?i)[-.]\s*No Play\b")
 #: GSIS writes every sack as "... sacked at XXX 20 for -7 yards". CBS types a sack as a plain
 #: ``IncompletePass`` subplay in 2019-2025 (15 rows across three sampled games), so the text is
 #: the only era-stable signal that the play was a sack -- and ESPN types it 7 / 80.
@@ -379,7 +380,7 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
     """
     team = str(play.get("team_in_possession") or "")
     settled = [s for s in (play.get("subplays") or {}).get("subplay") or [] if s.get("type") != "Penalty"]
-    if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS and (season is None or season < 2022):
+    if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS and season is not None and season < 2022:
         if str(_subplay_body(settled[-1]).get("team_in_possession") or "") == team:
             return next((other for other in clubs if other != team), "")
     return team
@@ -403,7 +404,8 @@ def _drive_teams(
     if stated:
         return stated
     votes: Dict[str, Dict[str, int]] = {}
-    clubs = sorted({str(p.get("team_in_possession")) for p in plays if p.get("team_in_possession")})
+    # a row with no club names club 0, which is never "the other one"
+    clubs = sorted({str(p.get("team_in_possession") or "0") for p in plays} - {"0"})
     for play in plays:
         subplays = (play.get("subplays") or {}).get("subplay") or []
         types = [str(s.get("type") or "") for s in subplays]
@@ -411,7 +413,7 @@ def _drive_teams(
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         # A drive that is only an interception has no other play to outvote it.
         team = _snapping_club(play, clubs, season)
-        if team:
+        if team in clubs:
             votes.setdefault(str(play.get("drive_id") or ""), {}).setdefault(team, 0)
             votes[str(play.get("drive_id") or "")][team] += 1
     return {drive: max(counts, key=lambda team: counts[team]) for drive, counts in votes.items() if counts}
