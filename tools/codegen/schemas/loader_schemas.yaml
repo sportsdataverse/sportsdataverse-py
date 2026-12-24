@@ -14646,6 +14646,8 @@ load_mlb_pbp:
   type: Int64
 - name: post_on_third_id
   type: Int64
+- name: game_type
+  type: String
 load_mlb_pitches:
 - name: game_pk
   type: Int64

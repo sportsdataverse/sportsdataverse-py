@@ -428,6 +428,7 @@ _PARSER_COLUMNS = {
         "team_name",
         "is_home",
         "player_id",
+        "rosetta_player_id",
         "player_name",
         "jersey_number",
         "x",

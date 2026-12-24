@@ -181,3 +181,22 @@ def test_loaders_page_example_call_follows_the_season_token():
     assert "load_cfb_coach_careers()" in page
     assert "load_cfb_team_tendencies(seasons=2024)" in page
     assert "load_cfb_legacy(seasons=2024)" in page
+
+
+def test_season_hook_gets_each_season_and_must_name_a_function(tmp_path):
+    y = tmp_path / "releases.yaml"
+    text = (
+        "bases:\n  sdv_releases: 'https://example.test/'\n"
+        "loaders:\n"
+        "  - fn: load_mlb_pbp\n    base: sdv_releases\n    url: 'mlb_pbp/mlb_pbp_{season}.parquet'\n"
+        "    tag: mlb_pbp\n    league: mlb\n    season_hook: 'sportsdataverse.mlb._game_type:_attach_game_type'\n"
+    )
+    y.write_text(text, encoding="utf-8")
+    rel = spec.load_releases(y)
+    src = generate.render_loader_module("mlb", rel.loaders, rel.bases)
+    ast.parse(src)
+    assert "from sportsdataverse.mlb._game_type import _attach_game_type" in src
+    assert "        df = _attach_game_type(df, season)\n        frames.append(df)" in src
+    y.write_text(text.replace("_game_type:_attach", "_game_type._attach"), encoding="utf-8")
+    with pytest.raises(ValueError, match="season_hook must be 'module:function'"):
+        spec.load_releases(y)

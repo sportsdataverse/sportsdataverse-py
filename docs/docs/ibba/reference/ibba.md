@@ -11,9 +11,9 @@ toc_max_heading_level: 2
 
 > **Note:** Access: unofficial and reverse-engineered, keyless, for internal use. The wrappers read basket.co.il's ASP.NET web service (the ops its own site calls) and space requests at least one second apart; keep crawls slow and incremental. Payloads are not redistributed as release assets. Contact details (e-mail, phone, fax) and coaches' dates of birth are dropped by the parsers.
 
-> **Note:** Season and ids. `season` is the END year and the host's own `cYear` (2026 = 2025-26): no mapping. `team_id` and `player_id` are per-SEASON registrations (Maccabi Tel Aviv = team 1109 in 2025-26, 2111 in 2026-27; the ASMX host has no cross-season person id: the stable key is the Segev player id in `ibba_segev_*`). `team_uid` is the stable club id (Maccabi = 10). `ibba_games.segev_game_id` joins `ibba_segev_*` `game_id` from 2025-26.
+> **Note:** Season and ids. `season` is the END year and the host's own `cYear` (2026 = 2025-26): no mapping. `team_id` and `player_id` are per-SEASON registrations (Maccabi Tel Aviv = team 1109 in 2025-26, 2111 in 2026-27; the ASMX host has no cross-season person id: the stable key is the Segev player id in `ibba_segev_*`). `team_uid` is the stable club id (Maccabi = 10). `ibba_games.segev_game_id` joins `ibba_segev_*` `game_id` from 2020-21.
 
-> **Note:** Coverage: league box scores from 2004-05 (`season=2005`); `external_id` / `segev_game_id` only from 2025-26; the women's league and Liga Leumit are NOT on this host (they are on Genius Sports org IBBA and in Segev). Every ASMX value is a string and Hebrew text is HTML-entity encoded; the parsers cast ids, counts and dates and unescape text. An unknown id answers an empty body (NoDataError); box scores of unfinished games are refused.
+> **Note:** Coverage: league box scores from 2004-05 (`season=2005`); `segev_game_id` only from 2020-21 (Segev has given the ids of older games to new ones); the women's league and Liga Leumit are NOT on this host (they are on Genius Sports org IBBA and in Segev). Every ASMX value is a string and Hebrew text is HTML-entity encoded; the parsers cast ids, counts and dates and unescape text. An unknown id answers an empty body (NoDataError); box scores of unfinished games are refused.
 
 **See also** (this API family):
 
@@ -745,8 +745,8 @@ Games (schedule and results) of a season filtered by board, round, team and game
 | `home_score_by_period` | String | Home points per period, pipe-separated ('18\|23\|30\|21'); null for external games. |
 | `away_score_by_period` | String | Away points per period, pipe-separated ('29\|26\|27\|22'); null for external games. |
 | `tickets_url` | String | Ticketing URL; null when none. |
-| `external_id` | String | The wire's ExternalID: the Segev game id (a string) for league games from 2025-26, a news URL for pre-season games, null before 2025-26. |
-| `segev_game_id` | Int64 | external_id read as an integer Segev game id (digits only), else null; joins ibba_segev_* game_id. Derived by the parser. |
+| `external_id` | String | The wire's ExternalID: the Segev game id (a string) for league games, a news URL for pre-season games. An id from before 2020-21 now belongs to another game at Segev. |
+| `segev_game_id` | Int64 | external_id read as an integer Segev game id (digits only) for games from 2020-21 on, else null; joins ibba_segev_* game_id. Derived by the parser. |
 | `is_external` | Boolean | True when board_id >= 1001 (an external competition, whose team ids are not team-seasons). Derived by the parser. |
 
 **`return_parsed=False`** — the raw body (`dict`): the ASMX body `{"<key>": [row, ...]}` (every value a string) plus `_request` (the op and the wire parameters sent).
@@ -864,8 +864,8 @@ Every game of a club in a season, domestic and external, in one frame.
 | `home_score_by_period` | String | Home points per period, pipe-separated ('18\|23\|30\|21'); null for external games. |
 | `away_score_by_period` | String | Away points per period, pipe-separated ('29\|26\|27\|22'); null for external games. |
 | `tickets_url` | String | Ticketing URL; null when none. |
-| `external_id` | String | The wire's ExternalID: the Segev game id (a string) for league games from 2025-26, a news URL for pre-season games, null before 2025-26. |
-| `segev_game_id` | Int64 | external_id read as an integer Segev game id (digits only), else null; joins ibba_segev_* game_id. Derived by the parser. |
+| `external_id` | String | The wire's ExternalID: the Segev game id (a string) for league games, a news URL for pre-season games. An id from before 2020-21 now belongs to another game at Segev. |
+| `segev_game_id` | Int64 | external_id read as an integer Segev game id (digits only) for games from 2020-21 on, else null; joins ibba_segev_* game_id. Derived by the parser. |
 | `is_external` | Boolean | True when board_id >= 1001 (an external competition, whose team ids are not team-seasons). Derived by the parser. |
 
 **`return_parsed=False`** — the raw body (`dict`): the ASMX body `{"<key>": [row, ...]}` (every value a string) plus `_request` (the op and the wire parameters sent).

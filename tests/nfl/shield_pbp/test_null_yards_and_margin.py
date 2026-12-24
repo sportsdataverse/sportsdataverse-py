@@ -58,7 +58,10 @@ def test_a_good_two_point_try_gains_two(name, play):
 def test_a_note_with_no_team_does_not_set_the_values_before_it():
     # play 582 is a note with a down and no team; scored anyway, it left the failed fourth down before it with
     # +0.56 of wpa (nflverse -0.08) and -0.28 of epa (nflverse -1.57), and took +2.55 of epa itself (nflverse 0)
-    game = enrich_nfl_pbp(_build("2003_09_NO_TB"), method="lead_diff").filter(pl.col("play_id").is_in([563, 582]))
+    # EPA and WPA use bundled models. Fourth-down decisions require an unrelated download.
+    game = enrich_nfl_pbp(_build("2003_09_NO_TB"), method="lead_diff", add_fourth_down=False).filter(
+        pl.col("play_id").is_in([563, 582])
+    )
     (wpa, epa), note = game.select("wpa", "epa").rows()[0], game["epa"][1]
     assert wpa < 0 and epa < -1 and note == pytest.approx(0, abs=1e-6)
 

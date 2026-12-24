@@ -259,7 +259,7 @@ for `1`/`true`/`yes` only.
 ### NFL Cache + Config
 
 `sportsdataverse/nfl/cache.py` + `config.py` provide a shared caching
-layer. All 45 canonical loaders are wrapped with
+layer. The loaders in `nfl_loaders.py` (all but `load_nfl_model_pbp`) are wrapped with
 `@cached_loader`. Cache key hashes `(qualified_name, args, sorted_kwargs)`
 and excludes `return_as_pandas` (one stored polars frame serves both
 engines).

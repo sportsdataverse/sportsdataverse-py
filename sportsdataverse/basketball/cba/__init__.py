@@ -1,6 +1,6 @@
 """CBA (Chinese Basketball Association) wrappers over data-server.cbaleague.com (codegen flat-API family ``cba``).
 
-Twenty-seven wrappers over the men's CBA data API (12 GET routes, 15 POST routes the wrappers send as JSON): the
+Twenty-seven wrappers over the men's CBA data API (27 GET routes): the
 reference lists, the schedule, per-game header, player box, advanced box, period scores, rosters, best players,
 play-by-play, and the team-season and player-season tables. Every response body is AES-128-ECB encrypted with a public
 key; ``cba_runtime`` decrypts it with a stdlib implementation (``cba_aes``) and refuses anything that does not

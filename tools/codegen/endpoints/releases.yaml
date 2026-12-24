@@ -769,6 +769,10 @@ loaders:
   url: mlb_pbp/mlb_pbp_{season}.parquet
   tag: mlb_pbp
   min_season: 1988
+  season_hook: sportsdataverse.mlb._game_type:_attach_game_type
+  post_hook_columns:
+    game_type: String
+  notes: "game_type comes from the same season's mlb_schedules release: one more small download a season."
   example_args:
     seasons: 2024
 - fn: load_mlb_pitches
@@ -777,6 +781,7 @@ loaders:
   url: mlb_pitches/mlb_pitches_{season}.parquet
   tag: mlb_pitches
   min_season: 1988
+  notes: "Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 210 more (mostly 1999) have long stretches of it. Leave a game out of pitch counts when over 60% of its plate appearances, or 10 in a row, have the fewest pitches their result allows. No game from 2000 on does."
   example_args:
     seasons: 2024
 - fn: load_mlb_officials

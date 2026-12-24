@@ -82,7 +82,7 @@ _ID = re.compile(r"(^|_)(id|code)$")
 # ``code_team_a`` / ``code_team_b``, ``tv_code_a`` / ``tv_code_b`` and the ``team`` code.
 _LIVE_ID = re.compile(r"^(id_\w+|\w+_id|codeteam|code_team_[ab]|tv_code_[ab]|team)$")
 
-# ``PlayByPlay`` arrays in game order; every overtime period is in ``ExtraTime``.
+# ``PlayByPlay`` arrays in game order; every overtime is in ``ExtraTime`` (split into 5, 6, ... by its EP rows).
 _QUARTERS = (
     ("FirstQuarter", 1),
     ("SecondQuarter", 2),
@@ -289,9 +289,9 @@ def parse_euroleague_pbp(
     The body carries one array per period (``FirstQuarter``, ``SecondQuarter``,
     ``ThirdQuarter``, ``ForthQuarter`` (sic), ``ExtraTime``) beside the two team
     names and codes. The arrays are unrolled in game order with a leading
-    ``quarter`` column (1-4; 5 for every overtime period, which the body does not
-    split further) and the ``team_a`` / ``team_b`` / ``code_team_a`` / ``code_team_b``
-    header fields repeated on every row. Team A is the home side as measured on one
+    ``quarter`` column (1-4; 5 for the first overtime, 6 for the second and so on: the
+    body holds them all in ``ExtraTime``, each closed by an ``EP`` row) and the ``team_a`` /
+    ``team_b`` / ``code_team_a`` / ``code_team_b`` header fields repeated on every row. Team A is the home side as measured on one
     game.
 
     Args:
@@ -327,8 +327,15 @@ def parse_euroleague_pbp(
         head = {k: raw.get(k) for k in ("TeamA", "TeamB", "CodeTeamA", "CodeTeamB")}
         for key, quarter in _QUARTERS:
             plays = raw.get(key)
+            closed = False
             for play in plays if isinstance(plays, list) else []:
                 if isinstance(play, dict):
+                    code = str(play.get("PLAYTYPE") or "").strip()
+                    # ``ExtraTime`` holds every overtime, each closed by its own "End Period" row; the "End Game"
+                    # row that follows the last one belongs to it.
+                    if closed and code != "EG":
+                        quarter += 1
+                    closed = key == "ExtraTime" and code == "EP"
                     rows.append({"Quarter": quarter, **head, **play})
     df = _live_frame("game_pbp", rows)
     # The running score is an integer on the wire but null on the admin plays that

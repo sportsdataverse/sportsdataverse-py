@@ -2462,7 +2462,7 @@ def refresh_loader_schemas() -> int:
                     + [{"name": n, "type": kinds.get(n) or kinds[o]} for n, o in live.items()]
                     + [{"name": o, "type": kinds.get(o) or kinds[n]} for n, o in live.items()]
                 )
-            # post_hook columns are added after read; document them when the footer lacks them.
+            # post_hook and season_hook columns are added after read; document them when the footer lacks them.
             have = {e["name"] for e in got}
             got += [{"name": n, "type": t} for n, t in ld.post_hook_columns.items() if n not in have]
             # play_id_from_id: the loader derives play_id from id, so a footer without it still documents it

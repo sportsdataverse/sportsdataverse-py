@@ -756,7 +756,7 @@ pitches, or whose pitches do not reach the logged result, is left out.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games: the rows do not say which they are, the schedule does. |
+| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games (`game_type == "R"`). |
 | `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. |
 
 **Returns**
@@ -781,9 +781,8 @@ pitches, or whose pitches do not reach the logged result, is left out.
 ```python
 import polars as pl
 from sportsdataverse.analytics.chain_maps import mlb_count_chain_steps
-from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches, load_mlb_schedule
-regular = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").select("game_pk").unique()
-pbp = load_mlb_pbp([2026]).join(regular, on="game_pk", how="semi")
+from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches
+pbp = load_mlb_pbp([2026]).filter(pl.col("game_type") == "R")
 steps = mlb_count_chain_steps(pbp, load_mlb_pitches([2026]))
 ```
 
@@ -801,7 +800,7 @@ expectancy as `sportsdataverse.mlb.mlb_markov_run_expectancy`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games: the rows do not say which they are, the schedule does. |
+| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games (`game_type == "R"`). |
 
 **Returns**
 
@@ -824,9 +823,8 @@ expectancy as `sportsdataverse.mlb.mlb_markov_run_expectancy`.
 ```python
 import polars as pl
 from sportsdataverse.analytics.chain_maps import mlb_inning_chain_steps
-from sportsdataverse.mlb import load_mlb_pbp, load_mlb_schedule
-regular = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").select("game_pk").unique()
-steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).join(regular, on="game_pk", how="semi"))
+from sportsdataverse.mlb import load_mlb_pbp
+steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).filter(pl.col("game_type") == "R"))
 ```
 
 ### nba_chain_steps {#nba_chain_steps}
@@ -996,7 +994,7 @@ curves.filter((pl.col("metric") == "cmp_pct_by_air_yards") & (pl.col("entity_typ
 
 ### nhl_chain_steps {#nhl_chain_steps}
 
-`nhl_chain_steps(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+`nhl_chain_steps(pbp: 'pl.DataFrame', *, teammate_blocks: "Literal['legacy', 'shooter']" = 'legacy') -> 'pl.DataFrame'`
 
 Steps between whistles for the NHL, seen from the team that won the faceoff.
 
@@ -1008,7 +1006,8 @@ Shootouts are left out (a shootout win adds one goal to a final score and none h
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nhl_pbp_full` rows, in file order. Keep one season type. |
+| `pbp` | `DataFrame` |  | `load_nhl_pbp_full` rows, in file order. Keep one season type and one attribution convention. |
+| `teammate_blocks` | `Literal['legacy', 'shooter']` | `'legacy'` | Use `"legacy"` for files that credit a teammate block to the opposing team. Pass `"shooter"` when the feed credits it to the shooter's team. Both use `reason="teammate-blocked"`, so the reason alone cannot identify the convention. |
 
 **Returns**
 

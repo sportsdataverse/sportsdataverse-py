@@ -3,9 +3,10 @@
 Three rows per game: ``kickoff``, ``q3`` (the first play of the second half) and ``final`` (the last play). Everything
 is read from free sources that allow commercial use (:data:`sportsdataverse.venues.weather.ATTRIBUTION`):
 
-* **Where:** ``load_game_locations`` and ``load_espn_venues``. A game in an indoor venue, or at a site the venue table
-  cannot place, gets no rows. The NFL's retractable roofs come from nflverse's schedule, game by game. College games
-  under the same roofs are left out: nobody records whether the roof was open.
+* **Where:** ``load_game_locations`` and ``load_espn_venues``. A game at a site the venue table cannot place gets no
+  rows. For the NFL, nflverse's schedule says game by game whether the roof was open, and its word beats the venue
+  table's, which only fills the games it has no roof for. College games in an indoor venue are left out: nobody records
+  whether a retractable roof was open.
 * **When:** the plays' own clock (``wallclock`` in the ESPN play-by-play releases, 2014 on). ESPN's clock is wrong in
   three ways that :func:`play_times` undoes. Plays after midnight UTC often carry the day before, plays with no clock
   carry midnight, and 2014 to 2016 are off by New York's UTC offset (:data:`CLOCK_SHIFT`). A moment without a usable
@@ -104,8 +105,6 @@ AGREE: Final = 0.9
 #: agrees :data:`AGREE` of the time would do as badly less than once in a hundred.
 FULL_SEASON: Final = 150
 CHANCE: Final = 0.01
-#: Stadiums under a fixed roof that the venue table calls outdoor: the Fargodome and SoFi Stadium.
-ROOFED: Final = (3714, 7065)
 #: How far an airport may be from the median of the (three or more) airports near a stadium, in °C and knots, before
 #: its readings are taken as broken and it is left out of the game. 99.9% of 6,134 readings are within 6.7 °C and
 #: 11 knots; beyond are a Miami University airport 10 °C too warm all day and winds typed ten times too high
@@ -261,7 +260,6 @@ def outdoor_games(league: str, season: int) -> pl.DataFrame:
         .select("game_id", "season", "start_utc", "venue_id")
         .join(venues.select("venue_id", "latitude", "longitude", "country", "tz", "indoor"), on="venue_id", how="inner")
         .drop_nulls(["start_utc", "latitude", "longitude", "country", "tz"])
-        .with_columns(pl.col("indoor") | pl.col("venue_id").is_in(ROOFED))
     )
     if league == "nfl":
         games = games.join(nfl_roofs(season), on="game_id", how="left", validate="1:1")

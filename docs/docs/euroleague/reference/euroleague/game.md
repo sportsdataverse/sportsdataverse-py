@@ -186,7 +186,7 @@ Play-by-play of one game, one array per quarter (FirstQuarter ... ForthQuarter, 
 
 | col_name | type | description |
 |---|---|---|
-| `quarter` | Int64 | Period of the play: 1-4, or 5 for every overtime period. |
+| `quarter` | Int64 | Period of the play: 1-4, then 5, 6, ... for each overtime period. |
 | `team_a` | String | Display name of team A (= the home side, measured on one game). |
 | `team_b` | String | Display name of team B (= the away side, measured on one game). |
 | `code_team_a` | String | EuroLeague club code of team A (= the home side, measured on one game); Utf8 join key. |

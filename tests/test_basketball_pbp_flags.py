@@ -264,3 +264,65 @@ def test_shot_value_takes_any_dtype_of_points(dtype: pl.DataType) -> None:
         pl.lit(3).cast(dtype).alias("score_value"),
     )
     assert espn_descriptor_flags(df)["shot_value"].to_list() == [3]
+
+
+def _flags(rows: list[tuple[int, str, str]]) -> pl.DataFrame:
+    return espn_descriptor_flags(pl.DataFrame(rows, schema=["game_id", "type_text", "text"], orient="row"))
+
+
+def test_wnba_2005_to_2010_jump_ball_rows_are_kicked_balls() -> None:
+    # real rows: WNBA.com has a kicked-ball violation at the clock of the first two, a jump-ball violation at the rest
+    out = _flags(
+        [
+            (250918013, "Jumpball Violation", "Margo Dydek Jump Ball"),
+            (300912014, "Jumpball Violation", "Sancho Lyttle Jump Ball"),
+            (220804001, "Jumpball Violation", "Vickie Johnson Jump Ball"),
+            (240724011, "Jumpball Violation", "Jump Ball"),
+            (310918020, "Jumpball Violation", "Angel McCoughtry Jump Ball"),
+            (320907008, "Jumpball Violation", "Tiffany Hayes Jump Ball"),
+        ]
+    )
+    assert out["violation_type"].to_list() == ["kicked_ball"] * 2 + ["jump_ball"] * 4
+    for dtype in (pl.String, pl.Categorical, pl.Float64):
+        ids = pl.col("game_id") if dtype == pl.Float64 else pl.col("game_id").cast(pl.String)
+        again = espn_descriptor_flags(out.select("type_text", "text", ids.cast(dtype)))
+        assert again["violation_type"].to_list() == out["violation_type"].to_list(), dtype
+    # a row that says "Violation" is what it says, in those years too
+    said = _flags([(280928017, "Jumpball Violation Turnover", "Becky Hammon Jump Ball Violation")])
+    assert said["turnover_type_std"].to_list() == ["jump_ball_violation"]
+    # no published row reads so; the rule must still leave it alone
+    named = _flags([(280928017, "Jumpball Violation", "Becky Hammon Jump Ball Violation")])
+    assert named["violation_type"].to_list() == ["jump_ball"]
+
+
+def test_nba_three_written_as_a_digit_and_out_of_bounds_after_the_turnover() -> None:
+    out = _flags(
+        [
+            (400489103, "Fade Away Jump Shot", "Rudy Gay  misses 23-foot 3-point jumper"),
+            (400828637, "Step Back Jump Shot", "Paul George  misses 25-foot 3 point shot"),
+            (401360150, "Bad Pass\nTurnover", "Tre Mann bad pass out of bounds"),
+            (400578532, "Out of Bounds - Lost Ball Turnover", "Trevor Ariza  lost ball out of bounds turnover"),
+        ]
+    )
+    assert out["shot_value"].to_list() == [3, 3, None, None]
+    assert out["turnover_type_std"].to_list()[2:] == ["out_of_bounds_bad_pass", "out_of_bounds_lost_ball"]
+
+
+def test_g_league_two_point_shot_label_also_covers_threes() -> None:
+    # real 2025-26 and 2026-27 rows: ESPN scores the first a 3 under that label
+    rows = pl.DataFrame(
+        [
+            (
+                401819107,
+                "Two Point Shot",
+                "Leaky Black makes 22-foot floating jump shot (Sharife Cooper assists)",
+                True,
+                3,
+            ),
+            (401819057, "Two Point Shot", "Jaden Akins makes 7-foot turnaround jump shot", True, 2),
+            (401819057, "Two Point Shot", "Brice Williams misses 24-foot running jump shot", False, 0),
+        ],
+        schema=["game_id", "type_text", "text", "scoring_play", "score_value"],
+        orient="row",
+    )
+    assert espn_descriptor_flags(rows)["shot_value"].to_list() == [3, 2, None]

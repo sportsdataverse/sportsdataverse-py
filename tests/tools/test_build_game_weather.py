@@ -156,10 +156,25 @@ def test_a_season_whose_plays_are_gone_is_refused(monkeypatch):
 
 def test_a_college_game_under_sofis_roof_is_not_outdoors(monkeypatch):
     monkeypatch.setattr(build, "load_game_locations", lambda *_: pl.read_parquet(HERE / "locations.parquet"))
-    monkeypatch.setattr(build, "load_espn_venues", lambda: pl.read_parquet(HERE / "venues.parquet"))
+    venues = pl.read_parquet(HERE / "venues.parquet")
+    monkeypatch.setattr(build, "load_espn_venues", lambda: venues)
     assert build.outdoor_games("cfb", 2023)["game_id"].to_list() == [401520216]
-    monkeypatch.setattr(build, "ROOFED", ())
+    monkeypatch.setattr(build, "load_espn_venues", lambda: venues.with_columns(indoor=pl.lit(False)))
     assert 401551752 in build.outdoor_games("cfb", 2023)["game_id"].to_list()
+
+
+def test_an_nfl_roof_is_nflverses_word_and_the_venue_tables_only_when_it_has_none(monkeypatch):
+    # in Atlanta: closed (401547403), then open (401547417); outdoors in Denver; Houston in January 2027, roof not said yet
+    monkeypatch.setattr(build, "load_game_locations", lambda *_: pl.read_parquet(HERE / "locations_nfl.parquet"))
+    monkeypatch.setattr(build, "load_nfl_schedule", lambda _: pl.read_parquet(HERE / "nfl_schedule_roofs.parquet"))
+    venues = pl.read_parquet(HERE / "venues.parquet")
+    monkeypatch.setattr(build, "load_espn_venues", lambda: venues)
+    assert dict(build.outdoor_games("nfl", 2023).select("game_id", "roof").iter_rows()) == {
+        401547417: "open",
+        DENVER: "outdoors",
+    }
+    monkeypatch.setattr(build, "load_espn_venues", lambda: venues.with_columns(indoor=pl.lit(False)))
+    assert build.outdoor_games("nfl", 2023)["game_id"].sort().to_list() == [401547417, DENVER, 401873187]
 
 
 # --- what: the airport near the stadium --------------------------------------------------------

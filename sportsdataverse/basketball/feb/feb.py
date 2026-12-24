@@ -294,6 +294,7 @@ _PARSER_COLUMNS = {
         "points_against",
         "point_diff",
         "win_pct",
+        "league_points",
         "streak",
         "streak_text",
     ],
