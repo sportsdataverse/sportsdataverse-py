@@ -101242,7 +101242,7 @@ load_nfl_espn_pbp:
   penalty_all_declined: Whether every penalty flagged on the play was declined.
   penalty_enforcement: 'How the penalty was resolved: one of no_play, declined, offsetting, negating_foul, play_stands, unknown.'
   penalty_negated_play: Whether the penalty negated the play's result.
-  sack: 'True on: sack.'
+  sack: 'True when the play is a sack, a sack that ended in a fumble included.'
   int: True when ESPN types the play "Interception Return" or "Interception Return Touchdown".
   int_td: True when ESPN types the play "Interception Return Touchdown".
   completion: True on a completed pass; False when a penalty wiped the play out.

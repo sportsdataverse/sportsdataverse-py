@@ -127,6 +127,7 @@ from sportsdataverse.nfl.ep_wp import (
 )
 from sportsdataverse.nfl.model_vars import (
     ESPN_FULL_KICK_TEXT_FROM,
+    ESPN_UNTOLD_NO_PLAY_FROM,
     FIRST_18_WEEK_SEASON,
     ESPN_PERIOD_REPAIR_BEFORE,
     SPREAD_TIME_DECAY_EXPONENT,
@@ -769,7 +770,7 @@ def _nfl_no_play() -> pl.Expr:
     standing = _nfl_standing_text()
     text = pl.col("text").fill_null("")
     untold = (
-        (pl.col("season") > 2008)
+        (pl.col("season") >= ESPN_UNTOLD_NO_PLAY_FROM)
         & (pl.col("orig_play_type") == "Penalty")
         & text.str.contains(rf"{_NFL_NAME} (?:pass|sacked|scrambles|kneels|spiked|punts|kicks|{_NFL_RUSH_DIRECTION})\b")
         & ~text.str.contains(r"(?i)\bno play\b|under review|\bend (?:of )?quarter")

@@ -237,7 +237,7 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `penalty_all_declined` | Boolean | Whether every penalty flagged on the play was declined. |
 | `penalty_enforcement` | String | How the penalty was resolved: one of no_play, declined, offsetting, negating_foul, play_stands, unknown. |
 | `penalty_negated_play` | Boolean | Whether the penalty negated the play's result. |
-| `sack` | Boolean | True on: sack. |
+| `sack` | Boolean | True when the play is a sack, a sack that ended in a fumble included. |
 | `int` | Boolean | True when ESPN types the play "Interception Return" or "Interception Return Touchdown". |
 | `int_td` | Boolean | True when ESPN types the play "Interception Return Touchdown". |
 | `completion` | Boolean | True on a completed pass; False when a penalty wiped the play out. |
