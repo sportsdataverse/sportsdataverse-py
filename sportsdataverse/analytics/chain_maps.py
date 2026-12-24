@@ -846,7 +846,7 @@ def _stretch(out: _Steps, game: str, seg: list[dict], period_end: bool) -> None:
     out.add(game, steps, end, seg[0]["splits"])
 
 
-def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "shooter"] = "legacy") -> pl.DataFrame:
+def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "shooter"] = "shooter") -> pl.DataFrame:
     """Steps between whistles for the NHL, seen from the team that won the faceoff.
 
     Not a true possession: the feed has shots, hits, giveaways, takeaways and faceoffs, but no passes or zone entries.
@@ -855,9 +855,10 @@ def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "sh
 
     Args:
         pbp: ``load_nhl_pbp_full`` rows, in file order. Keep one season type and one attribution convention.
-        teammate_blocks: Use ``"legacy"`` for files that credit a teammate block to the opposing team.
-            Pass ``"shooter"`` when the feed credits it to the shooter's team. Both use
-            ``reason="teammate-blocked"``, so the reason alone cannot identify the convention.
+        teammate_blocks: ``"shooter"`` (the default) reads files that credit a teammate block to the shooter's team,
+            as the NHL and the release files published from 2026-12-24 on do. Pass ``"legacy"`` for an older copy,
+            which credits it to the opposing team. Both use ``reason="teammate-blocked"``, so the reason alone
+            cannot identify the convention.
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``skaters`` and ``score_state`` at the draw. ``points`` are goals.

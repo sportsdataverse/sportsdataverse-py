@@ -28,29 +28,35 @@ BUNDLE_GZ = (
 # --- B-M5: write_payload is atomic ---------------------------------------------------------------
 
 
-def test_atomic_write_crash_mid_write_is_never_counted_as_captured(tmp_path, monkeypatch):
-    real_open = Path.open
+@pytest.mark.parametrize("earlier", [None, '{"earlier": "capture"}'])
+def test_atomic_write_crash_mid_write_is_never_counted_as_captured(tmp_path, monkeypatch, earlier):
+    capture = tmp_path / "401.json"
+    if earlier is not None:
+        capture.write_text(earlier, encoding="utf-8")
+    real_open, half_written = Path.open, []
 
-    def interrupt_write(path, mode="r", *args, **kwargs):
-        stream = real_open(path, mode, *args, **kwargs)
-        if mode == "x" and path.parent == tmp_path:
-            write = stream.write
+    def open_then_crash_halfway(self, *args, **kwargs):
+        stream = real_open(self, *args, **kwargs)
+        real_write = stream.write
 
-            def crash_halfway(data):
-                write(data[: len(data) // 2])
-                stream.flush()
-                raise KeyboardInterrupt("killed mid-write")
+        def write_half(data):
+            real_write(data[: len(data) // 2])
+            stream.flush()
+            half_written.append(self.stat().st_size)
+            raise KeyboardInterrupt("killed mid-write")
 
-            stream.write = crash_halfway
+        stream.write = write_half
         return stream
 
-    with monkeypatch.context() as patch:
-        patch.setattr(Path, "open", interrupt_write)
-        with pytest.raises(KeyboardInterrupt, match="killed mid-write"):
-            persist.write_payload(tmp_path / "401.json", PAYLOAD)
-    assert not list(tmp_path.iterdir())
-    assert not (tmp_path / "401.json").exists()
-    assert _captured_ids(tmp_path) == set()
+    monkeypatch.setattr(Path, "open", open_then_crash_halfway)
+    with pytest.raises(KeyboardInterrupt, match="killed mid-write"):
+        persist.write_payload(capture, PAYLOAD)
+    monkeypatch.undo()
+    assert len(half_written) == 1 and half_written[0] > 0  # the crash came after bytes reached the disk
+    # An earlier capture survives whole, a first capture leaves nothing, and no temporary file stays.
+    assert [p.name for p in tmp_path.iterdir()] == ([] if earlier is None else ["401.json"])
+    assert earlier is None or capture.read_text(encoding="utf-8") == earlier
+    assert _captured_ids(tmp_path) == (set() if earlier is None else {401})
 
 
 def test_atomic_write_success_leaves_only_the_json(tmp_path):

@@ -55842,6 +55842,133 @@ load_teams:
   team_name: Full team name, including the city or state prefix and the nickname, such as Arizona Cardinals.
   team_id: Numeric identifier for the NFL team franchise, which can be shared by more than one row of the table.
   team_color: 'Primary brand color for the team in hexadecimal format, such as #97233F.'
+load_soccer_world_cup_matches:
+  attendance: Attendance in the source, which has it for 2018, 2022 and 2026 only.
+  city: Host city as the match report spells it.
+  date: Date the match was played, local to the stadium.
+  game_id: ESPN event id of the match (integer), the id espn_soccer_* functions take; joins the other World Cup tables.
+  group: Group name for group matches, null in the knockout rounds.
+  is_extra_time: True when the match went to extra time.
+  is_shootout: True when a penalty shootout decided the match.
+  kickoff_local: Kickoff time on the local clock, HH:MM.
+  kickoff_utc: Kickoff time in UTC.
+  round: Round name as the source gives it; the wording changes between tournaments, so filter on stage instead.
+  season: Year of the tournament, 1930 to 2026.
+  stadium: Stadium name as the match report spells it; joins the matches and stadiums tables with season and city.
+  stage: 'One name per kind of round in every tournament: group, second_group, final_group (1950), round_of_32, round_of_16,
+    quarterfinal, semifinal, third_place or final.'
+  team1: First-named team in the match report. It is not a home team, except for the hosts.
+  team1_id: ESPN team id of the first-named team (integer).
+  team1_score: Goals by team1 after extra time if any, shootout kicks excluded.
+  team1_score_90: Goals by team1 at the end of normal time, counted from the goals table.
+  team1_score_halftime: Goals by team1 at half-time, counted from the goals table.
+  team1_shootout_score: Penalties scored by team1 in the shootout, null without one.
+  team2: Second-named team in the match report.
+  team2_id: ESPN team id of the second-named team (integer).
+  team2_score: Goals by team2 after extra time if any, shootout kicks excluded.
+  team2_score_90: Goals by team2 at the end of normal time, counted from the goals table.
+  team2_score_halftime: Goals by team2 at half-time, counted from the goals table.
+  team2_shootout_score: Penalties scored by team2 in the shootout, null without one.
+  utc_offset: The local clock's offset from UTC, such as UTC-3 or UTC+5.
+  winner: Name of the winning team, shootouts included; null for a draw.
+  winner_id: ESPN team id of the winner, shootouts included; null for a draw.
+load_soccer_world_cup_goals:
+  birth_date: Player's date of birth from the squad list, null where the source has none.
+  date: Date the match was played, local to the stadium.
+  game_id: ESPN event id of the match (integer), the id espn_soccer_* functions take; joins the other World Cup tables.
+  goal_number: Order of the goal in the match, from 1.
+  is_own_goal: True for an own goal.
+  is_penalty: True for a penalty kick in play. Shootout kicks are in the shootouts table.
+  minute: Official match minute, where the first minute of play is 1. Stoppage time holds at 45, 90, 105 or 120.
+  period: 1 and 2 are the halves, 3 and 4 the halves of extra time. Stoppage time belongs to the half it follows.
+  player: Scorer as the match report spells it, surname in capitals. For an own goal, the player who put it in.
+  player_team: The scorer's own team; differs from team for an own goal.
+  player_team_id: ESPN id of the scorer's own team (integer); differs from team_id for an own goal.
+  position: 'Squad position: GK, DF, MF or FW.'
+  season: Year of the tournament, 1930 to 2026.
+  shirt_number: Squad shirt number, null where the tournament had none or the player could not be linked.
+  squad_name: The same player's name in the squads table, or null when two squad members share it.
+  stoppage_minute: Minute of stoppage time past the end of the half (2 for 45+2), null in regular time.
+  team: Team the goal counts for. An own goal counts for the scorer's opponents.
+  team_id: ESPN id of the team the goal counts for (integer).
+load_soccer_world_cup_lineups:
+  birth_date: Player's date of birth from the squad list, null where the source has none.
+  date: Date the match was played, local to the stadium.
+  game_id: ESPN event id of the match (integer), the id espn_soccer_* functions take; joins the other World Cup tables.
+  is_captain: True for the captain at kickoff; the source has none for 2 of the 2,136 sides.
+  is_starter: True for the starting eleven, False for a substitute who came on. Unused substitutes have no row.
+  off_minute: Official minute the player was substituted off, null if they were not. A sending-off is in the bookings table.
+  off_stoppage_minute: Minute of stoppage time the player went off in, null in regular time.
+  on_minute: Official minute the substitute came on (46 for half-time), null for a starter.
+  on_stoppage_minute: Minute of stoppage time the substitute came on in, null in regular time.
+  player: Player name as the match report spells it, surname in capitals. Join to the squads table on squad_name.
+  position: 'Squad position: GK, DF, MF or FW.'
+  replaced_player: Player the substitute came on for, null for a starter.
+  season: Year of the tournament, 1930 to 2026.
+  shirt_number: Squad shirt number, null where the tournament had none or the player could not be linked.
+  squad_name: The same player's name in the squads table, or null when two squad members share it.
+  team: Team name in the source, as the country was called at that tournament.
+  team_id: ESPN team id (integer). A country keeps its id when its name changes, and West Germany and Germany differ.
+load_soccer_world_cup_bookings:
+  birth_date: Player's date of birth from the squad list, null where the source has none.
+  card: yellow, second_yellow (a dismissal; the first yellow has its own row) or red. Up to 1990 the source records some
+    dismissals for a second yellow as red.
+  date: Date the match was played, local to the stadium.
+  game_id: ESPN event id of the match (integer), the id espn_soccer_* functions take; joins the other World Cup tables.
+  minute: Official match minute, where the first minute of play is 1. Stoppage time holds at 45, 90, 105 or 120.
+  player: Player name as the match report spells it, surname in capitals. Join to the squads table on squad_name.
+  position: 'Squad position: GK, DF, MF or FW.'
+  season: Year of the tournament, 1930 to 2026.
+  shirt_number: Squad shirt number, null where the tournament had none or the player could not be linked.
+  squad_name: The same player's name in the squads table, or null when two squad members share it.
+  stoppage_minute: Minute of stoppage time past the end of the half (2 for 45+2), null in regular time.
+  team: Team name in the source, as the country was called at that tournament.
+  team_id: ESPN team id (integer). A country keeps its id when its name changes, and West Germany and Germany differ.
+load_soccer_world_cup_shootouts:
+  birth_date: Player's date of birth from the squad list, null where the source has none.
+  date: Date the match was played, local to the stadium.
+  game_id: ESPN event id of the match (integer), the id espn_soccer_* functions take; joins the other World Cup tables.
+  is_scored: True when the kick was scored.
+  kick_number: Order of the kick in the shootout, from 1, both teams counted together.
+  player: Player name as the match report spells it, surname in capitals. Join to the squads table on squad_name.
+  position: 'Squad position: GK, DF, MF or FW.'
+  season: Year of the tournament, 1930 to 2026.
+  shirt_number: Squad shirt number, null where the tournament had none or the player could not be linked.
+  squad_name: The same player's name in the squads table, or null when two squad members share it.
+  team: Team of the kicking player.
+  team1_shootout_score: Penalties scored by team1 after this kick.
+  team2_shootout_score: Penalties scored by team2 after this kick.
+  team_id: ESPN id of the kicking team (integer).
+load_soccer_world_cup_referees:
+  country_code: Three-letter FIFA code of the official's country.
+  date: Date the match was played, local to the stadium.
+  game_id: ESPN event id of the match (integer), the id espn_soccer_* functions take; joins the other World Cup tables.
+  official: Name of the match official.
+  official_number: 'Order in the source: 1 is the referee, 2 and 3 the assistants (linesmen).'
+  season: Year of the tournament, 1930 to 2026.
+load_soccer_world_cup_squads:
+  birth_date: Player's date of birth from the squad list, null where the source has none.
+  caps: International appearances before the tournament; the source has none for 2018, 2022 and 2026.
+  club: Club at the time of the tournament; the source has none for 2018 and 2022.
+  club_country_code: Country code of the club, null where the source gives none.
+  display_name: Name with its accents from the club list, null where the player could not be matched to it.
+  player: Player or coach name in the squad list; the other tables carry it as squad_name.
+  position: 'Squad position: GK, DF, MF or FW.'
+  role: player, or manager for the head coach.
+  season: Year of the tournament, 1930 to 2026.
+  shirt_number: Squad shirt number, null where the tournament had none or the player could not be linked.
+  team: Team name in the source, as the country was called at that tournament.
+  team_id: ESPN team id (integer). A country keeps its id when its name changes, and West Germany and Germany differ.
+load_soccer_world_cup_stadiums:
+  capacity: Stadium capacity in the source's stadium list, which has it from 2014 on.
+  city: Host city as the match report spells it; joins the matches table with season and stadium.
+  country_code: Country code in the source's stadium list, such as BR; FRG for West Germany and ENG for England.
+  latitude: Stadium latitude in decimal degrees, from 2014 on (null for Arena Pantanal).
+  longitude: Stadium longitude in decimal degrees, from 2014 on (null for Arena Pantanal).
+  matches: Matches of the tournament played at the stadium.
+  official_name: Stadium's name in the source's stadium list, with accents.
+  season: Year of the tournament, 1930 to 2026.
+  stadium: Stadium name as the match report spells it; joins the matches and stadiums tables with season and city.
 load_wbb_game_rosters:
   athlete_headshot: URL of the player's ESPN headshot image on a.espncdn.com, whose filename is the athlete_id; null when
     ESPN publishes no headshot for that player.

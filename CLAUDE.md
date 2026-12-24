@@ -1422,7 +1422,8 @@ event data, the reep football id register (`reep`, the bundled ESPN soccer team-
 (`transfermarkt_datasets`: clubs, players, market values, transfers; snapshot to 2026-07-06, read from the
 `soccer_transfermarkt` release mirror with the original files as fallback, plus bundled ESPN team and athlete
 bridges to Transfermarkt ids), Football-Data.co.uk (`football_data`), OpenLigaDB (`openligadb`),
-TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the venue weather sources (Iowa Environmental
+openfootball's World Cup files (CC0, read from the `soccer_world_cup` release that `tools/build_soccer_world_cup.py`
+builds), TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the venue weather sources (Iowa Environmental
 Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR
 GraphQL API (`pgatour`), the Premier Lacrosse League stats API (`pll`), the leagues' own feeds (NASCAR `nascar`,
 IndyCar `indycar`, MotoGP `motogp`, UFC `ufc`, World Rugby `world_rugby`, NRL `nrl`, AFL `afl`, FIVB `fivb`, NCAA.com `ncaa_gql`,
