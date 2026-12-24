@@ -366,6 +366,21 @@ def _long_spot(spot: str) -> str:
     return f"{_LONG_TEAMS.get(team, team)} {yard}"
 
 
+def _long_kick(g: Mapping[str, Any], who: str, ran: str) -> str:
+    """A kickoff or punt of ESPN's long wording as the league writes it; *ran* is what its return did."""
+    kicked = f"{who} {'punts' if g['kick'] == 'punt' else 'kicks'} {g['n']} yards"
+    if g["tb"]:
+        return f"{kicked} to end zone, Touchback."
+    if g["oob"] is not None:
+        spot = f" to {_long_spot(g['out'])}" if g["out"] else ""
+        return f"{kicked}{spot}, out of bounds."
+    if g["down"]:
+        return f"{kicked} to {_long_spot(g['down'])}, downed."
+    if g["fair"]:
+        return f"{kicked} to {_long_spot(g['caught'])}, fair catch by {_long_name(g['fair'])}."
+    return f"{kicked}. {_long_name(g['r'])}{ran}." if g["r"] else f"{kicked}."
+
+
 def _long_play(match: Match[str], *, kind: str) -> str:
     """One clause of ESPN's long wording as the league writes it."""
     g = match.groupdict()
@@ -396,17 +411,7 @@ def _long_play(match: Match[str], *, kind: str) -> str:
         return f"{who} {g['n']} yard field goal is {_LONG_KICKED[g['how']]}."
     if kind == "extra_point":
         return f"{who} extra point is {_LONG_KICKED[g['how']]}."
-    kicked = f"{who} {'punts' if g['kick'] == 'punt' else 'kicks'} {g['n']} yards"
-    if g["tb"]:
-        return f"{kicked} to end zone, Touchback."
-    if g["oob"] is not None:
-        spot = f" to {_long_spot(g['out'])}" if g["out"] else ""
-        return f"{kicked}{spot}, out of bounds."
-    if g["down"]:
-        return f"{kicked} to {_long_spot(g['down'])}, downed."
-    if g["fair"]:
-        return f"{kicked} to {_long_spot(g['caught'])}, fair catch by {_long_name(g['fair'])}."
-    return f"{kicked}. {_long_name(g['r'])}{to}{gain}{by}." if g["r"] else f"{kicked}."
+    return _long_kick(g, who, f"{to}{gain}{by}")
 
 
 _LONG_PLAYS = {

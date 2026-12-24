@@ -1599,9 +1599,21 @@ def test_a_game_numbered_1_2_3_keeps_the_leagues_wording():
 
 
 def test_a_fouls_yards_go_by_the_club_the_sentence_names():
-    """A third of 2021's penalty rows name a player where the club goes (401326442001566)."""
+    """A sixth of 2021's penalty rows have a player's id or 0 where the club's goes (401326442001566)."""
     for club, yards in (("offense", -10), ("defense", 10)):
         text = "PENALTY on {%s}-T.Smith, Offensive Holding, 10 yards, enforced at 50 - No Play." % club
         foul = {"type": "Penalty", "body": {"yards_on_play": "10", "team_penalized": "2184437"}}
         told, _ = _told((text, ["Penalty"], ["offense"], {"subplays": {"subplay": [foul]}}))
         assert told[0]["statYardage"] == yards
+
+
+@pytest.mark.parametrize("snap, gained, returned, yards", [("CompletePass", "8", "0", 8), ("Sack", "-9", "42", 42)])
+def test_a_fumble_return_listed_first_keeps_the_yards_espn_books(snap, gained, returned, yards):
+    """The snap's yards (401326429004201), but a strip sack's return (401547475002660)."""
+    listed = [
+        {"type": "FumbleReturn", "body": {"yards_on_play": returned}},
+        {"type": snap, "body": {"yards_on_play": gained}},
+    ]
+    text = "C.Henne to 50 for %s yards. FUMBLES - RECOVERED by {defense}-R.Evans at 50." % gained
+    told, _ = _told((text, [snap], ["offense"], {"subplays": {"subplay": listed}}))
+    assert told[0]["statYardage"] == yards

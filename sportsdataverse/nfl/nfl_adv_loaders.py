@@ -1318,7 +1318,9 @@ def load_nfl_espn_pbp(seasons: int | list[int] | bool | None, return_as_pandas: 
 
 
 @overload
-def load_nfl_espn_pbp(seasons: int | list[int] | bool | None, return_as_pandas: bool) -> pl.DataFrame | _pd.DataFrame: ...
+def load_nfl_espn_pbp(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
 
 
 @cached_loader

@@ -59,6 +59,16 @@ from sportsdataverse.football.cbs_common import (
     _subplay_body,
     _type_object,
 )
+from sportsdataverse.nfl.cbs_pbp.subplays import (
+    _DEFENSIVE_TRY_RE,
+    _INTERCEPTION_SUBPLAYS,
+    _NO_PLAY_RE,
+    _SACKED_RE,
+    _espn_type_id,
+    _point_after,
+    _stat_yardage,
+    _subplays,
+)
 from sportsdataverse.nfl.shield_pbp.to_espn_summary import (
     ESPN_PLAY_TYPES,
     _ESPN_TEAMS,
@@ -197,7 +207,6 @@ _OVERTURNED_TRY_RE = re.compile(
 )
 #: A kicked try, whatever CBS files it as: one the defense ran back is a ``Penalty`` row (4011280673713).
 _KICKED_TRY_RE = re.compile(r"^\s*[A-Z][\w.'\- ]* extra point is\b")
-_DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
 
 #: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
 _MAX_PLAY_ID_DIGITS = 18
@@ -206,21 +215,12 @@ _MAX_PLAY_ID_DIGITS = 18
 #: id never equals the id ESPN gives a different play of the same game.
 _MADE_UP_PLAY_IDS_FROM = 100_000
 
-#: Subplay types that mean the pass was intercepted. CBS emits ``Interception`` on its own in
-#: 2019-2025 and ``InterceptionReturn`` from 2026; a game can carry either or both.
-_INTERCEPTION_SUBPLAYS = frozenset({"Interception", "InterceptionReturn"})
 #: Before this season an interception's row names the club that caught the ball.
 _PASSER_NAMED_FROM = 2022
 
 _TOUCHDOWN_RE = re.compile(r"(?i)\bTOUCHDOWN\b")
 _TURNOVER_OR_FLAG_RE = re.compile(r"(?i)\b(?:INTERCEPTED|FUMBLES?|PENALTY|MUFFS?|SAFETY)\b")
 _SAFETY_RE = re.compile(r"(?i)\bSAFETY\b")
-#: "... - No Play", and "enforced. No Play." in early 2021.
-_NO_PLAY_RE = re.compile(r"(?i)[-.]\s*No Play\b")
-#: GSIS writes every sack as "... sacked at XXX 20 for -7 yards". CBS types a sack as a plain
-#: ``IncompletePass`` subplay in 2019-2025 (15 rows across three sampled games), so the text is
-#: the only era-stable signal that the play was a sack -- and ESPN types it 7 / 80.
-_SACKED_RE = re.compile(r"(?i)\bsacked\b")
 _KICK_SPOT_RE = re.compile(r"\b(?:kicks|punts)\b[^.]*?\bfrom\s+([A-Z]{2,3})\s+\d{1,2}")
 
 
@@ -358,7 +358,7 @@ def _sack_to_endzone(text: str, offense_abbrs: frozenset) -> Optional[int]:
 _TOLD_END_RE = re.compile(r"\b(?:to|at) (?:[A-Z]{2,3} )?(\d{1,2}) for (-?[1-9]\d*) yards?\b")
 
 
-def _with_start_spots(ordered: Sequence[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], bool]:
+def _with_start_spots(ordered: Sequence[Mapping[str, Any]]) -> Tuple[List[Mapping[str, Any]], bool]:
     """The plays with the spot each was snapped from, and whether CBS stated where they ended instead.
 
     A few 2018 games state the end: "M.Ryan pass short left to M.Sanu to PHI 10 for 10 yards" has
@@ -378,7 +378,7 @@ def _with_start_spots(ordered: Sequence[Dict[str, Any]]) -> Tuple[List[Dict[str,
         started += (spot - gained) in (at, 100 - at)
     if ended < 10 or ended < 4 * started:
         return list(ordered), False
-    plays: List[Dict[str, Any]] = []
+    plays: List[Mapping[str, Any]] = []
     left_at: Dict[Tuple[str, str], int] = {}
     for play in ordered:
         subplays = _subplays(play)
@@ -465,25 +465,6 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
     return team
 
 
-_KICK_AND_PICK_RETURNS = frozenset({"InterceptionReturn", "PuntReturn", "BlockedPuntReturn", "BlockedFieldGoalReturn"})
-
-
-def _subplays(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
-    """The row's subplays; on a kickoff the kick, its return, a fumble, then a flag, which CBS can list in any order.
-
-    In 2021-24 it lists some interception and punt returns before the pass or the punt (401671727001496).
-    """
-    listed = (play.get("subplays") or {}).get("subplay") or []
-    if not any(subplay.get("type") == "Kickoff" for subplay in listed):
-        if not listed or listed[0].get("type") not in _KICK_AND_PICK_RETURNS:
-            return list(listed)
-        return sorted(
-            listed, key=lambda s: 2 if s.get("type") == "Penalty" else int(str(s.get("type")).endswith("Return"))
-        )
-    order = {"Kickoff": 0, "KickReturn": 1, "Penalty": 3}
-    return sorted(listed, key=lambda subplay: order.get(str(subplay.get("type")), 2))
-
-
 #: Rows that can sit between a touchdown and its try.
 _BETWEEN_TRY = _CLOCK_STOPPAGE | {"Penalty"}
 
@@ -565,165 +546,6 @@ def _misfiled_snap(play: Mapping[str, Any], types: Sequence[str], text: str, dri
     if str(play.get("down")) not in {"1", "2", "3"} or _TURNOVER_OR_FLAG_RE.search(text):
         return None
     return stated
-
-
-#: What a sentence says was snapped, first match first, in CBS's own subplay names.
-_TOLD_TYPES: Tuple[Tuple["re.Pattern[str]", Tuple[str, ...]], ...] = (
-    (re.compile(r"\bkicks (?:onside )?-?\d+ yards? from\b"), ("Kickoff",)),
-    (re.compile(r"\bpunts -?\d+ yards?\b"), ("Punt",)),
-    (re.compile(r"\bfield goal is GOOD\b"), ("FieldGoal",)),
-    (re.compile(r"\bfield goal is\b"), ("MissedFieldGoal",)),
-    (re.compile(r"\bpass\b.*\bINTERCEPTED\b"), ("IncompletePass", "InterceptionReturn")),
-    (re.compile(r"\bpass incomplete\b"), ("IncompletePass",)),
-    (re.compile(r"\bpass (?:short|deep)\b.*\bto\b"), ("CompletePass",)),
-    (re.compile(r"\bsacked\b"), ("Sack",)),
-    (re.compile(r"\b(?:scrambles|kneels|up the middle|(?:left|right) (?:end|guard|tackle))\b"), ("Rush",)),
-)
-
-
-def _told_types(types: Sequence[str], text: str) -> Sequence[str]:
-    """``types``, or the sentence's own when CBS lists no snap though the sentence tells one.
-
-    CBS files some onside kicks, fakes and challenged plays with no subplay or only a ``Penalty`` one
-    (4010307383464, 4010307662472), in 2021 some kicks with only their return (40132641350), and in 2022-23 some
-    touchbacks as ``Undefined`` (401547353662). Every one of the 61
-    such rows in 605 games counted in the league's file, so a sentence that tells no foul isn't a wiped-out play.
-    """
-    unflagged = not re.search(r"(?i)\bpenalty\b|\bno play\b", text)
-    # a return can come before its kick (401326413259), and a foul no sentence tells before the snap (401547353662)
-    order = {"KickReturn": 1, "PuntReturn": 1, "Penalty": 2 if unflagged else 0}
-    named = (t for t in types if t not in ("", "Undefined", "Touchback"))
-    listed = sorted(named, key=lambda t: order.get(t, 0))
-    returned = bool(listed) and set(listed) <= {"KickReturn", "PuntReturn"}
-    if returned or (unflagged and set(listed) <= {"Penalty"}):
-        return next((told for pattern, told in _TOLD_TYPES if pattern.search(text)), listed)
-    return listed
-
-
-def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed: bool, text: str) -> str:
-    """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
-
-    ESPN NFL types a punt/kickoff with a return as the kick itself (``Punt``, not ``Punt
-    Return``), and an interception arrives from CBS as ``IncompletePass`` + ``InterceptionReturn``.
-    A strip-sack touchdown is ESPN type 80 (``SFOP``), not a plain fumble return -- the
-    distinction is load-bearing: the scoring end state keys on it.
-    """
-    types = _told_types(types, text)
-    touchdown = score_type == "Touchdown"
-    first = types[0] if types else ""
-    upper = text.upper()
-    if "Safety" in types or score_type == "Safety":
-        return "20"
-    if first == "Penalty" or _NO_PLAY_RE.search(text):
-        # ESPN types a play wiped out by a flag as the penalty, whatever was snapped. The
-        # subplay list does not always carry the Penalty row, so the "- No Play" clause the
-        # GSIS text always writes is the test.
-        return "8"
-    if first == "Kickoff":
-        return "32" if touchdown else "53"
-    if first in ("Punt", "BlockedPunt", "BlockedPuntReturn"):
-        if "BLOCKED" in upper:
-            return "37" if touchdown else "17"
-        return "34" if touchdown else "52"
-    if first in ("FieldGoal", "MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"):
-        if "BLOCKED" in upper:
-            return "38" if touchdown else "18"
-        return "59" if first == "FieldGoal" else "60"
-    if _INTERCEPTION_SUBPLAYS.intersection(types):
-        return "36" if touchdown else "26"
-    sacked = first == "Sack" or bool(_SACKED_RE.search(text))
-    if "FumbleReturn" in types:
-        if sacked:
-            # ESPN types a strip sack 80 ("Sack Opp Fumble Recovery") only when the ball
-            # actually changed hands; a sack the offense recovered itself is a plain 9.
-            return "80" if (poss_changed or touchdown) else "9"
-        if touchdown:
-            if not poss_changed:
-                return "67" if first == "CompletePass" else "68"
-            return "39"
-        return "29" if poss_changed else "9"
-    if sacked:
-        return "80" if touchdown else "7"
-    if first == "IncompletePass":
-        return "3"
-    if first == "CompletePass":
-        return "67" if touchdown else "24"
-    if first == "Rush":
-        return "68" if touchdown else "5"
-    return "8"
-
-
-_TOLD_SACK_RE = re.compile(r"\bsacked\b.*? for (-?\d+) yards?\b", re.S)
-_TOLD_RETURN_RE = re.compile(r"\b(?:kicks|punts) (?:onside )?-?\d+ yards?\b.*? for (-?\d+) yards?\b", re.S)
-
-
-def _told_yardage(pattern: "re.Pattern[str]", text: str) -> int:
-    """The yards the standing part of *text* tells before any fumble, muff, lateral or penalty, else 0."""
-    standing = [part for part in text.split("REVERSED") if part.strip(" .")][-1:] or [""]
-    told = pattern.search(re.split(r"\b(?:FUMBLES|MUFFS|[Ll]ateral|PENALTY)\b", standing[0], maxsplit=1)[0])
-    return int(told[1]) if told else 0
-
-
-def _stat_yardage(
-    types: Sequence[str],
-    subplays: Sequence[Mapping[str, Any]],
-    offense: Optional[str],
-    text: str = "",
-    fouled: Optional[str] = None,
-) -> int:
-    """ESPN's ``statYardage`` for one CBS row; *fouled* is the club the sentence's penalty is on.
-
-    ESPN books the **return** on a kick, a punt or an interception, zero on an incompletion that stayed an
-    incompletion, and a **signed** figure on a penalty-only row (CBS states an unsigned
-    magnitude plus ``team_penalized``). Everything else is the first subplay's own yardage.
-    CBS files a third of its sacks as incomplete passes for 0 yards, and states 0 for a kick return
-    that ended in a fumble: the sentence tells those yards. (A sack that ended in a fumble stays as
-    CBS has it, as ESPN mostly has 0 too.)
-    The pick is not cosmetic: ``statYardage`` is the official yardage of a plain play and it
-    feeds the ``downs_turnover`` test and the ``qb_epa`` re-spot.
-    """
-    first = types[0] if types else ""
-    head = _int(_subplay_body(subplays[0]).get("yards_on_play")) if subplays else 0
-    if first in ("Kickoff", "Punt"):
-        returned = 0
-        if len(subplays) > 1 and "Return" in types[1]:
-            returned = _int(_subplay_body(subplays[1]).get("yards_on_play")) or 0
-        return returned or (_told_yardage(_TOLD_RETURN_RE, text) if "FumbleReturn" in types else 0)
-    if first.startswith("Blocked") and str(types[-1]).endswith("Return"):
-        return _int(_subplay_body(subplays[-1]).get("yards_on_play")) or 0
-    if "InterceptionReturn" in types:
-        return _int(_subplay_body(subplays[list(types).index("InterceptionReturn")]).get("yards_on_play")) or 0
-    if first in ("Sack", "IncompletePass") and not head and not re.search(r"\b(?:FUMBLES|PENALTY)\b", text):
-        return _told_yardage(_TOLD_SACK_RE, text)
-    if first == "IncompletePass":
-        return 0
-    if first == "Penalty":
-        body = _subplay_body(subplays[0])
-        # a third of 2021's rows name a player there, not the club (401326442001566)
-        return -(head or 0) if (fouled or str(body.get("team_penalized"))) == str(offense) else (head or 0)
-    return head or 0
-
-
-def _point_after(pat: Optional[Mapping[str, Any]], text: str) -> Tuple[int, Optional[Dict[str, Any]]]:
-    """``(points, ESPN pointAfterAttempt)`` for a folded CBS PAT row."""
-    if pat is None:
-        return 0, None
-    lower = _DEFENSIVE_TRY_RE.split(text)[0].lower()
-    good = "is good" in lower or "attempt succeeds" in lower
-    if "two-point" in lower or "two point" in lower:
-        return (2 if good else 0), {
-            "id": 62 if good else 63,
-            "text": "Two Point Conversion Good" if good else "Two Point Attempt Failed",
-            "abbreviation": "Two Point Conversion Good" if good else "Two Point Attempt Failed",
-            "value": 2 if good else 0,
-        }
-    blocked = "blocked" in lower
-    return (1 if good else 0), {
-        "id": 61 if good else 64,
-        "text": "Extra Point Good" if good else "Extra Point Missed",
-        "abbreviation": "Extra Point Good" if good else ("Extra Point Blocked" if blocked else "Extra Point Missed"),
-        "value": 1 if good else 0,
-    }
 
 
 def _competitor(side: str, order: int, espn_team_id: str, cbs_team_id: str, score: Mapping[str, Any]) -> Dict[str, Any]:
