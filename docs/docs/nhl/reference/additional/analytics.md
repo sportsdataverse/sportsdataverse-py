@@ -61,7 +61,7 @@ not by a regulation clock.
 
 **Returns**
 
-A polars DataFrame, one row per play. |col_name |type | |:-------------------|:------| |score_diff |Int32 | |sec_remaining |Float64| |sqrt_sec_remaining |Float64| |strength_diff |Int32 | |home_goalie_pulled |Int8 | |away_goalie_pulled |Int8 | |pregame_logit |Float64| |reg_sec_remaining |Float64| |is_overtime |Int8 |
+A polars DataFrame, one row per play.
 
 | col_name | type | description |
 |---|---|---|
@@ -363,7 +363,7 @@ goalie's own record over every earlier game in `seasons`, shrunk toward `save_pc
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per projected goalie-game. Because saves are whole numbers, the interval holds at least `coverage` of the predicted distribution. Empty input returns a zero-row frame with this schema. |col_name |type | |:-----------------|:------| |season |Int64 | |game_id |Int64 | |game_date |Date | |player_id |Int64 | |team |String | |opp_team |String | |is_home |Boolean| |exp_shots_against |Float64| |exp_save_pct |Float64| |exp_saves |Float64| |saves_lo |Int64 | |saves_hi |Int64 | |coverage |Float64|
+A polars (or pandas) DataFrame, one row per projected goalie-game. Because saves are whole numbers, the interval holds at least `coverage` of the predicted distribution. Empty input returns a zero-row frame with this schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -532,7 +532,7 @@ per-projected-game ratings.
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malformed input returns a zero-row frame with the documented schema. |col_name |type | |:---------|:------| |season |Int64 | |game_id |Int64 | |player_id |Int64 | |team |String | |opp_team |String | |stat |String | |proj_mean |Float64| |proj_sd |Float64| |p_over |Float64| |line |Float64|
+A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malformed input returns a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -611,7 +611,7 @@ scoreline, the home-win probability equals the row's `home_win_prob` and the mea
 
 **Returns**
 
-A polars (or pandas) DataFrame, `top_n` rows per game. `prob_beyond_regulation` is the part of `prob` from games tied after 60 minutes (a one-goal score only). `game_id` keeps the input's dtype (Int64 from `nhl_predict_games`). |col_name |type | |:----------------------|:------| |game_id |Int64 | |rank |Int64 | |home_goals |Int64 | |away_goals |Int64 | |prob |Float64| |prob_beyond_regulation |Float64|
+A polars (or pandas) DataFrame, `top_n` rows per game. `prob_beyond_regulation` is the part of `prob` from games tied after 60 minutes (a one-goal score only). `game_id` keeps the input's dtype (Int64 from `nhl_predict_games`).
 
 | col_name | type | description |
 |---|---|---|
@@ -694,7 +694,7 @@ Distribution of the final-score total goals per game, from the same model as `nh
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per game and total from 0 to 32 goals. `prob_over` is `P(total > total_goals)`, the over probability for a line of `total_goals + 0.5`. Per game the probabilities sum to 1 and their mean is the row's `exp_total`. `game_id` keeps the input's dtype. |col_name |type | |:-----------|:------| |game_id |Int64 | |total_goals |Int64 | |prob |Float64| |prob_over |Float64|
+A polars (or pandas) DataFrame, one row per game and total from 0 to 32 goals. `prob_over` is `P(total > total_goals)`, the over probability for a line of `total_goals + 0.5`. Per game the probabilities sum to 1 and their mean is the row's `exp_total`. `game_id` keeps the input's dtype.
 
 | col_name | type | description |
 |---|---|---|

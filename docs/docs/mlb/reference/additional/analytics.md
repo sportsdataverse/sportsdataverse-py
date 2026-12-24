@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Analytics: add_sequence–mlb_umpire"
 sidebar_label: "Analytics: add_sequence–mlb_umpire"
-sidebar_position: 9
+sidebar_position: 12
 description: "MLB — additional Python functions — Analytics: add_sequence–mlb_umpire — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Analytics: add_sequence–mlb_umpire

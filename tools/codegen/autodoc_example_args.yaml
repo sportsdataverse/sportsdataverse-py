@@ -680,6 +680,15 @@ mlb:
   load_mlb_rosters: {seasons: 2024}
   load_mlb_schedule: {seasons: 2024}
   load_mlb_team_boxscore: {seasons: 2024}
+  # Retrosheet: without a season, batting / pitching / fielding / team_stats download every season.
+  load_mlb_retrosheet_batting: {seasons: 2023}
+  load_mlb_retrosheet_fielding: {seasons: 2023}
+  load_mlb_retrosheet_pitching: {seasons: 2023}
+  load_mlb_retrosheet_plays: {seasons: 2023}
+  load_mlb_retrosheet_team_stats: {seasons: 2023}
+  load_mlb_retrosheet_events: {seasons: 2023}
+  load_mlb_retrosheet_game_logs: {seasons: 2023}
+  load_mlb_retrosheet_subset: {subset: federal}  # dict of frames -> hand_authored
   # --- Baseball Savant / Statcast (hand-written; the leaderboards/gamefeed are
   # now codegen-generated and documented on the mlb_statcast reference page) ---
   mlb_statcast_search: {start_dt: "2024-07-01", end_dt: "2024-07-01"}

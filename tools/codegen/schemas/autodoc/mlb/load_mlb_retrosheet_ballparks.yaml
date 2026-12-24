@@ -1,0 +1,30 @@
+schema: load_mlb_retrosheet_ballparks
+kind: dataframe
+columns:
+- name: parkid
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: aka
+  type: character
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: state
+  type: character
+  description: ''
+- name: start
+  type: date
+  description: ''
+- name: end
+  type: date
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: notes
+  type: character
+  description: ''

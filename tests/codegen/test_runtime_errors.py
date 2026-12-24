@@ -597,7 +597,8 @@ def test_the_two_errors_stay_distinct():
 # --------------------------------------------------------------------------------------
 
 _PKG = Path(__file__).resolve().parents[2] / "sportsdataverse"
-# ``*_runtime.py`` modules that define no ``_get``: main's per-competition factories and id crosswalks (#862).
+# ``*_runtime.py`` modules that define no ``_get``: main's per-competition factories and id crosswalks (#862), and
+# the Retrosheet file reader, whose fetch tests/mlb/test_mlb_retrosheet.py runs through ``_CASES``.
 # test_non_getter_runtimes_have_no_getter fails the day one of them grows a ``_get``.
 _NOT_GETTERS = {
     "atrium_competitions_runtime",
@@ -605,6 +606,7 @@ _NOT_GETTERS = {
     "genius_competitions_runtime",
     "ha_crosswalk_runtime",
     "khl_crosswalk_runtime",
+    "mlb_retrosheet_runtime",
 }
 _ALL_RUNTIMES = sorted(
     p.relative_to(_PKG.parent).with_suffix("").as_posix().replace("/", ".") for p in _PKG.rglob("*_runtime.py")
