@@ -18210,6 +18210,24 @@
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
   expected: kill
   note: "'2 RBI (0-2 KS) SMALL MALLOY.' credits two runners as one and loses a run."
+- id: bb-scorer-fielder-read-as-runner
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if _BY_FIELDER_RE.search(clause[: tail.start("n")]):'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'an error by de la Cruz' credits the fielder with a run."
+- id: bb-scorer-closing-name-detached
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if clause.startswith(name) and _name_closes(name, clause) and not stole:'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'2 RBI ... R. Missiti advanced to second on an error by 3b, R. Missiti, unearned' loses his run, and another play counts one twice."
 - id: bb-scorer-tail-name-kept
   group: bb-scorer-names
   finding: bb-scorer-names

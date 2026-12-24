@@ -227,7 +227,7 @@ _RUNNER_START_RE = re.compile(
 # stats.ncaa.org sometimes prints the runner's name where "scored" belongs, with the RBI count confirming the run:
 # a bare doubled name ("Verlin, Nate Verlin, Nate.", 2019) or the name closing its own advance
 # ("Kamrin Markwardt advanced to third on an error by rf, Kamrin Markwardt, unearned.", 2019). The page's own
-# score column misses these runs too. In a play with an RBI, a closing name counts only as far as the RBI count goes.
+# score column misses these runs too.
 _DOUBLED_RE = re.compile(rf"^(?P<n>{_NAME}),?\s+(?P=n)(?:,\s*unearned)?\.?$")
 
 
@@ -249,6 +249,8 @@ _TWO_SURNAMES_RE = re.compile(r"^([A-Z]{3,}) ([A-Z]{3,}(?:, [A-Z]\.?)?)$")
 _TAIL_NAME_RE = re.compile(
     rf"(?:(?<!\S)(?!(?:by|for|to)\s)[a-z0-9][a-z0-9,]*|\)|:|\bRBI,?)\s+(?P<n>{_RUNNER}(?:,\s*unearned)?\.*)$"
 )
+# "... on an error by de la Cruz": the name after "by" is the fielder's, its lower-case parts included.
+_BY_FIELDER_RE = re.compile(r"\bby\s+(?:[A-Z]\.\s*)?(?:(?i:van|von|ten|ter|de[lr]?|dela|d[aiou]s?|la|le)\s+)+$")
 # "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
 _NAME_WORD_RE = re.compile(
     r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on))\b)"
@@ -275,6 +277,15 @@ def _split_tail_name(clause: str) -> "list[str]":
     """Give each name that ends a clause its own: "A singled, RBI (0-0) BO." is ["A singled, RBI (0-0)", "BO."]."""
     names: "list[str]" = []
     while not _NAME_ONLY_RE.match(clause) and (tail := _TAIL_NAME_RE.search(clause)):
+        if _BY_FIELDER_RE.search(clause[: tail.start("n")]):
+            break
+        # A name that also opens the clause is a run already, whatever the RBI count: "D. Wilson advanced to second on a
+        # throwing error by ss, D. Wilson" (2022; the official score has it). After a steal only the RBI count says so:
+        # "RBI3a K. Hanna stole second, K. Hanna.".
+        name = _NAME_ONLY_RE.sub(r"\1", tail.group("n")).rstrip(".")
+        stole = clause.startswith((f"{name} stole second", f"{name} stole third"))
+        if clause.startswith(name) and _name_closes(name, clause) and not stole:
+            break
         names.insert(0, tail.group("n"))
         clause = clause[: tail.start("n")].strip(" :")
     return [clause, *names]
@@ -515,7 +526,8 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         if nameless := _NAME_ONLY_RE.match(c):
             # the row's own last period is not the name's: "McCabe, G.." ends in two (2013), "Schultz,A." in one (2016)
             ends_row = c is clauses[-1] and not nameless.group(2)
-            no_verb.append((len(out["scoring_runners"]), nameless.group(1).removesuffix("." if ends_row else "")))
+            name = nameless.group(1).removesuffix("." if ends_row else "")
+            no_verb.append((len(out["scoring_runners"]), name))
             continue
         ac = _ADVANCED_RE.match(c)
         if ac:

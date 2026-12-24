@@ -960,6 +960,29 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
         # a scorer's comment about a run is not one more run (2022, 2026)
         ("Wild Pitch that scored Fabian came on first pitch of at bat to Langford.", []),
         ("Hartmann's run scored eighth was all one sequence.", []),
+        # a name that opens and closes his advance is a run even past the RBI count: the official scores (13, 18 and 6
+        # runs) have it, the page's running score does not (2021, 2022, 2018)
+        (
+            "M. Stary reached first on a fielding error by rf, RBI, advanced to third D. Rodriguez advanced to third on"
+            " a throwing error by rf, D. Rodriguez, unearned M. Castro scored, unearned.",
+            ["D. Rodriguez", "M. Castro"],
+        ),
+        (
+            "A. Ludwick singled, RBI; D. Wilson advanced to second on a throwing error by ss, D. Wilson; V. Capolupo"
+            " scored.",
+            ["D. Wilson", "V. Capolupo"],
+        ),
+        (
+            "J. Cartagena reached first on an error by 3b, advanced to third, 2 RBI R. Missiti advanced to second on an"
+            " error by 3b, R. Missiti, unearned D. Walsh scored on an error by 3b, D. Walsh, unearned.",
+            ["R. Missiti", "D. Walsh"],
+        ),
+        ("A. Vining singled, RBI3a K. Hanna stole second, K. Hanna.", ["K. Hanna"]),
+        # made up: the fielder is not a runner, and a name that closes a counted run is not a second one
+        ("Smith singled, RBI; Jones advanced to second on an error by de la Cruz.", []),
+        ("Smith singled, RBI; Jones advanced to second on an error by De la Cruz.", []),
+        ("Smith doubled, 2 RBI; Jones advanced to home, Jones, unearned.", ["Jones"]),
+        ("Bo singled, 2 RBI (0-0)3a A. Dy scored on an error by 3b, A. Dy, unearned.", ["A. Dy"]),
         # made up: two names without a verb and one RBI; the page does not say which one scored
         ("Bo singled, RBI (0-0)3a C. Dy3a E. Fox.", []),
         ("Dickson singled to right field (1-1)3a Hill advanced to second3a Hammit.", []),  # no RBI, no run
