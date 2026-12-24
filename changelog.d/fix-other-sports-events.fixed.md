@@ -1,14 +1,14 @@
-- **Soccer:** the `commentary` section now reads each row from its text. `team_name` and `athlete_name` follow the row,
-  where they used to name the fouler on a free kick won and often the wrong side on a corner, and were empty or
-  mostly empty before 2012. `athlete_id`, always null before, is filled when ESPN's play or lineups settle who the player is;
-  otherwise the name stands with a null id. A row in wording we do not know still takes its event and players from
-  ESPN's play. On an own goal the team is the side that gains it. New columns: `event_slug`, `team_id`, `athlete2_id`,
-  `athlete2_name`. `key_events` gains `athlete2_id` and `athlete2_name` (the assist, or the player going off), and
-  `lineups` gains 15 player box score columns.
-- **PLL:** `pll_play_by_play` no longer returns rows the league log repeats (every goal of 2021), and marks the
-  two-point shots of 2021 as `2_PT`.
-- **ESPN plays:** every `espn_<league>_game_plays` gains `team_id`, `athlete_id` and `athlete2_id` after its
-  other columns, a `page` argument, and a `UserWarning` when ESPN sent one page of several (an Australian football game has
-  about 1,600 plays, a page 1,000). `athlete_id` and `athlete2_id` are the first two players ESPN lists on the play,
-  and what they did differs by sport: passer and receiver in football, shooter and assister in basketball, pitcher and
-  batter in baseball, fouler and fouled in soccer.
+- **Soccer `commentary`:** `team_name` and `athlete_name` follow the row's text. They named the fouler on a free kick
+  won, often the wrong side on a corner, and were empty or mostly empty before 2012. On an own goal the team is the
+  side that gains it. (#1891)
+- **Soccer `commentary`:** new columns `event_slug`, `team_id`, `athlete2_id` and `athlete2_name`. `athlete_id`, always
+  null before, is filled when ESPN's play or lineups settle who the player is. (#1891)
+- **Soccer `key_events` and `lineups`:** `key_events` gains `athlete2_id` and `athlete2_name` (the assist, or the player
+  going off). `lineups` gains 15 player box score columns. (#1891)
+- **PLL:** `pll_play_by_play` no longer returns rows the league's log repeats: every 2021 goal and one 2024 game's
+  faceoffs. 2021 two-point goals are labeled `2_PT`, not `1_PT`. (#1891)
+- **ESPN plays:** every `espn_<league>_game_plays` gains `team_id`, `athlete_id` and `athlete2_id` after its other
+  columns. The two players are in ESPN's order, which differs by sport: shooter then assister in basketball, pitcher
+  then batter in baseball. (#1891)
+- **ESPN plays:** a warning says when ESPN has more pages than were returned, and the new `page` argument fetches them.
+  Australian football has about 1,600 plays a game, and only the first 1,000 came back. (#1891)
