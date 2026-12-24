@@ -19,7 +19,9 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl.nhl_xg import _named_goalies, nhl_xg
+from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
+from sportsdataverse.nhl.nhl_xg import _named_goalies
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -148,11 +150,13 @@ def nhl_goalie_gsax(
     model_dir: str | None = None,
     league: str = "nhl",
     xg_scored: bool = False,
+    xg_model: str = "v1",
+    players: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Per-goalie goals-saved-above-expected (GSAx) for the games in ``pbp``.
 
-    Scores every unblocked shot via ``nhl_xg``, attributes each shot to the defending
+    Scores the unblocked shots with the model ``xg_model`` names, attributes each shot to the defending
     goalie (``_attribute_goalie``), and aggregates ``xga = sum(xg)``, ``ga =
     count(goals)``, ``gsax = xga - ga``. ``gsax_per_60`` uses an on-ice-seconds proxy
     derived from the pbp event span each goalie is credited on (see
@@ -164,10 +168,13 @@ def nhl_goalie_gsax(
             re-scoring is idempotent since the prior ``xg`` column is dropped first).
         shifts: a ``load_nhl_shifts``-shaped frame (currently unused; accepted for
             interface parity -- see the module docstring).
-        model_dir: passed through to ``nhl_xg`` (booster directory).
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"``.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (the PWHL adapter scores
             HockeyTech shots with its own model), so skip the ``nhl_xg`` re-score.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
+            With ``xg_scored=True`` it names the model the ``xg`` came from.
+        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -196,10 +203,13 @@ def nhl_goalie_gsax(
 
     .. _MoneyPuck: https://moneypuck.com
     """
+    get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if pbp.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)
 
-    scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
+    scored = score_shots(
+        pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+    )
     agg = _aggregate_gsax(scored)
     if agg.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)
