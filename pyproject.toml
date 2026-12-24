@@ -1255,6 +1255,7 @@ files = [
     "sportsdataverse/wnba/wnba_availability.py",
     "sportsdataverse/wnba/wnba_draft_model.py",
     "sportsdataverse/wnba/wnba_rookie_projection.py",
+    "sportsdataverse/nhl/_impact_xg.py",
     "sportsdataverse/nhl/nhl_player_impact_constants.py",
     "sportsdataverse/nhl/nhl_xg.py",
     "sportsdataverse/nhl/nhl_on_ice.py",

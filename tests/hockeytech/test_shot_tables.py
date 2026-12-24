@@ -20,13 +20,8 @@ from sportsdataverse.hockeytech._game_tables import _inputs, _with_whistles
 from sportsdataverse.hockeytech._parsers import parse_pbp
 from sportsdataverse.hockeytech._shot_model import FEATURE_NAMES, PENALTY_SHOT_XG, SHOT_LEAGUES, _booster, shot_inputs
 from sportsdataverse.hockeytech._strength import (
-    _Change,
-    _Ice,
     _changes,
-    _five_a_side,
     _one_id_per_goalie,
-    _taking_turns,
-    game_ends,
     game_strength,
     with_clock,
 )
@@ -175,11 +170,6 @@ def test_a_swap_whose_new_goalie_comes_first_leaves_nobody_out() -> None:
     pbp = _load("ohl", 28211)[1]
     goalies = _table("ohl", "goalie_games", pbp).filter(ALL)
     assert dict(goalies.select("player_id", "ice_time").rows())[8466] == 13
-    swap = [(_Change(0, 3, 0, "net", (0, 1)), None), (_Change(9, 4, 1, "net", (0, 2)), None)]
-    late = (_Change(9, 4, 2, "net", (0, None)), 1)
-    assert [c.what for c in _taking_turns([*swap, late])] == [(0, 1), (0, 2)]
-    pulled = (_Change(9, 4, 2, "net", (0, None)), 2)
-    assert _taking_turns([*swap, pulled])[-1].what == (0, None)
 
 
 def test_the_bundled_model_reads_the_inputs_we_build() -> None:
@@ -246,41 +236,6 @@ def test_a_penalty_shows_who_is_off_and_for_how_long() -> None:
     assert penalty(10.0) == []
 
 
-def _overtime(*plays: tuple, end: int = 3900) -> dict[int, tuple[int, int]]:
-    """Seconds into a three-a-side overtime and the skaters then on the ice; each play is (second, event, home, ...)."""
-    rows = [(i, 4, 3600 + t, *p, *(None,) * (7 - len(p))) for i, (t, *p) in enumerate(plays)]
-    ice = _Ice(3)
-    ice.nets = [1, 2]
-    for change in _changes(rows, end):
-        ice.until(change.t)
-        ice.apply(change)
-    ice.until(end)
-    return {t - 3600: men for t, men, _ in ice.log if t >= 3600}
-
-
-def test_a_man_back_in_overtime_stays_on_until_a_whistle() -> None:
-    """Penalties of home and away at 0:10 and 0:40 (home, scored, minutes, player)."""
-    first, second = (10, "penalty", False, False, 2.0, 7), (40, "penalty", True, False, 2.0, 8)
-    # 4 v 3, then 3 v 3 with one off each, then a man back on each side with no whistle, then one at 4:00
-    log = _overtime(first, second, (155, "shot"), (170, "shot"), (240, "faceoff"))
-    assert log == {0: (3, 3), 10: (4, 3), 40: (3, 3), 130: (3, 4), 160: (4, 4), 240: (3, 3)}
-    # the AHL and the ECHL list no faceoffs, so there the whistle comes half a minute after the last play
-    assert _overtime(first, second, (155, "shot"), (170, "shot"))[200] == (3, 3)
-    # one off each at the same second took nobody off, so nobody comes back on
-    both = [(10, "penalty", home, False, 2.0, 7 + home) for home in (True, False)]
-    assert _overtime(*both, (131, "faceoff"), (290, "shot")) == {0: (3, 3)}
-
-
-def test_a_penalty_shot_goal_lets_nobody_out_of_the_box() -> None:
-    """AHL 1027461: a power-play goal at 18:14 ends the minor. The same goal on a penalty shot would not."""
-    clock = with_clock(_load("ahl", 1027461)[1])
-    penalty_shot = clock.with_columns(
-        event=pl.when(pl.col("_row") == 27).then(pl.lit("penaltyshot")).otherwise("event")
-    )
-    after = [game_strength(plays, 300)[0].filter(pl.col("_row") == 28) for plays in (clock, penalty_shot)]
-    assert [play.select("skaters_home", "skaters_away").row(0) for play in after] == [(5, 5), (4, 5)]
-
-
 def test_a_penalty_that_ends_after_the_last_play_still_ends() -> None:
     """A game cut at a minor of 46:28: its two minutes count as a power play, the rest of the game does not."""
     pbp = _load("ahl", 1028742)[1]
@@ -311,111 +266,6 @@ def test_only_a_shot_nobody_in_the_net_claims_moves_to_the_goalie_in_the_net() -
     assert after(*both, (1, "shot", 40, True, None, 31)) == [31, 40, 40]
     # another game's changes say nothing
     assert after(came_on, (2, "shot", 31, True, None, 50)) == [31, 50]
-
-
-def test_a_power_play_goal_in_overtime_is_no_playoff_game() -> None:
-    """Five against three happens at three a side; five against four, or five each, only in the playoffs.
-
-    It does not matter which side scores.
-    """
-    plays = with_clock(_load("ahl", 1027826)[1])
-    last = pl.col("_row") == plays.filter(pl.col("event") == "goal")["_row"].max()
-    assert plays.filter(last)["_period"][0] == 4
-
-    def at(plus: int, minus: int) -> set[int]:
-        lists = {f"{s}_player_{n}_id": k < on for s, on in (("plus", plus), ("minus", minus)) for k, n in enumerate(_N)}
-        return _five_a_side(plays.with_columns(pl.when(last & on).then(1).alias(c) for c, on in lists.items()), 300)
-
-    assert at(5, 3) == at(4, 3) == at(3, 3) == at(4, 4) == at(3, 5) == set()
-    assert at(5, 5) == at(5, 4) == at(4, 5) == {1027826}
-
-
-def test_one_playoff_game_tells_of_its_whole_season_id() -> None:
-    """AHL 1027696 went to a third overtime. Playoff games have a season id of their own, so its sister game counts too."""
-    long, other = (with_clock(_load("ahl", g)[1]).select(_FIVE) for g in (1027696, 1027826))
-    for theirs, found in ((7, {1027696, 1027826}), (8, {1027696}), (None, {1027696})):
-        ids = [long.with_columns(game_season_id=pl.lit(7)), other.with_columns(game_season_id=pl.lit(theirs, pl.Int32))]
-        assert _five_a_side(pl.concat(ids, how="vertical_relaxed"), 300) == found
-
-
-def test_five_against_four_after_two_overlapping_minors_is_no_playoff_game() -> None:
-    """AHL 1027461, a regular-season overtime: minors 37 seconds apart, and a goal at 5 v 4 once the first was over."""
-    plays = with_clock(_load("ahl", 1027461)[1])
-    goal = plays.filter((pl.col("event") == "goal") & (pl.col("_period") == 4))
-    assert sum(goal[f"plus_player_{n}_id"][0] is not None for n in _N) == 5
-    assert sum(goal[f"minus_player_{n}_id"][0] is not None for n in _N) == 4
-    assert _five_a_side(plays, 300) == set()
-    overtime = game_strength(plays, 300)[0].filter(pl.col("_period") == 4)
-    assert overtime.select("skaters_home", "skaters_away").row(0) == (3, 3)
-    # the goal's own row follows its shot: the first man is back, and no whistle has taken the fifth skater off
-    assert sorted(overtime.select("skaters_home", "skaters_away").row(-2)) == [4, 5]
-    # with one of the two minors it would be a playoff goal: the misconduct called later takes nobody off
-    first = plays.filter((pl.col("event") == "penalty") & (pl.col("_period") == 4))["_row"][0]
-    assert _five_a_side(plays.filter(pl.col("_row") != first), 300) == {1027461}
-
-
-def test_a_longer_penalty_overlaps_for_its_own_length() -> None:
-    """The same goal, 176 seconds after a penalty of the same side: behind a major it is a power play of two penalties."""
-    plays = with_clock(_load("ahl", 1027461)[1])
-    penalty, overtime = pl.col("event") == "penalty", pl.col("_period") == 4
-    rows = plays.filter(penalty & overtime)["_row"].to_list()
-    early = pl.when(pl.col("_row") == rows[0]).then(pl.col("_t") - 100).otherwise("_t")
-    minutes = pl.col("penalty_length").cast(pl.Utf8)
-
-    def with_first(length: str) -> pl.DataFrame:
-        longer = pl.when(pl.col("_row") == rows[0]).then(pl.lit(length)).otherwise(minutes)
-        return plays.with_columns(_t=early, penalty_length=longer).sort("_t", "_row")
-
-    assert _five_a_side(with_first("5"), 300) == set()
-    assert _five_a_side(with_first("2"), 300) == {1027461}
-
-
-def test_a_goal_at_five_a_side_speaks_for_its_season_id_only_with_a_second_one() -> None:
-    """One such goal could be a slip of the feed's lists, so it speaks for its own game. A second game settles it."""
-    plays = with_clock(_load("ahl", 1027826)[1])
-    row = pl.col("_row") == plays.filter(pl.col("event") == "goal")["_row"].max()
-    named = [f"{side}_player_{n}_id" for side in ("plus", "minus") for n in _N]
-    full = plays.with_columns(pl.when(row).then(1).otherwise(pl.col(c)).alias(c) for c in named)
-    level = with_clock(_load("ahl", 1027461)[1]).select(full.columns)
-
-    def found(*frames: tuple[int, pl.DataFrame]) -> set[int]:
-        ids = [f.with_columns(game_id=pl.lit(game), game_season_id=pl.lit(7)) for game, f in frames]
-        return _five_a_side(pl.concat(ids, how="vertical_relaxed"), 300)
-
-    assert found((1, full), (3, level)) == {1}
-    assert found((1, full), (2, full), (3, level)) == {1, 2, 3}
-
-
-def test_the_faceoff_after_a_penalty_has_its_lines() -> None:
-    """OHL 28288: the penalty and the faceoff that follows it have the same second. The team is short for the faceoff."""
-    plays = with_clock(_load("ohl", 28288)[1])
-    event, second = pl.col("event"), pl.col("_t")
-    after = (event == "faceoff") & (event.shift() == "penalty") & (second == second.shift())
-    faceoffs = plays.with_columns(_after=after).filter("_after")["_row"]
-    lines = game_strength(plays, 300)[0].filter(pl.col("_row").is_in(faceoffs.implode()))
-    called = plays.filter(pl.col("_row").is_in((faceoffs - 1).implode()))["_home"]
-    assert len(called) == 7
-    short = [(4, 5) if home else (5, 4) for home in called]
-    assert lines.select("skaters_home", "skaters_away").rows() == short
-
-
-def test_a_game_cut_before_the_third_period_ends_at_its_last_play() -> None:
-    """The feed does not mark a game still being played: from the third period on it is read as finished."""
-    plays = with_clock(_load("ohl", 28288)[1])
-    ends = {n: game_ends(plays.filter(pl.col("_period") <= n), 300)["_end"][0] for n in (1, 2, 3)}
-    last = {n: plays.filter(pl.col("_period") <= n)["_t"].max() for n in (1, 2)}
-    assert {n: ends[n] for n in (1, 2)} == last
-    assert ends[3] >= 3600
-
-
-def test_an_overtime_past_the_regular_seasons_is_a_playoff_one() -> None:
-    """AHL 1027696, three overtimes: its second alone says so, and so does the first once it is past five minutes."""
-    plays = with_clock(_load("ahl", 1027696)[1])
-    plays = plays.drop(c for c in plays.columns if c.startswith(("plus_player", "minus_player")))
-    into = pl.col("_t") - 1200 * (pl.col("_period") - 1)
-    assert _five_a_side(plays.filter(pl.col("_period") <= 4), 300) == {1027696}
-    assert _five_a_side(plays.filter((pl.col("_period") <= 4) & (into <= 300)), 300) == set()
-    assert _five_a_side(plays.filter((pl.col("_period") == 5) & (into <= 300)), 300) == {1027696}
 
 
 @pytest.mark.parametrize(

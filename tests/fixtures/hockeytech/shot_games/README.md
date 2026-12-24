@@ -2,7 +2,7 @@
 
 Seventeen finished games, one gzipped JSON each (`{league}_{game_id}.json.gz`), saved live on 2026-12-24 by `_capture.py`
 through `hockeytech_api`. `tests/hockeytech/test_shot_tables.py` builds the shot, team and goalie tables from the
-play-by-play and compares them with the box score.
+play-by-play and compares them with the box score; `test_strength.py` replays the penalties of four of them.
 
 | key | feed | what is kept |
 |---|---|---|

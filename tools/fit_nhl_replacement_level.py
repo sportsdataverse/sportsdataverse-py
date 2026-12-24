@@ -3,8 +3,9 @@
 
 ``nhl_skater_war`` charges each skater's 5v5 RAPM against ``ImpactConfig.replacement_rapm()`` =
 ``((replacement_ev_off - league_xg_rate_ev) / 5, (league_xg_rate_ev - replacement_ev_def) / 5)``.
-This fits all three numbers on the production path -- ``nhl_xg`` with the published boosters,
-``build_stints``, then ``nhl_skater_rapm(strength_states=["5v5"])`` exactly as the WAR runs it:
+This fits all three numbers on the production path -- the shot model ``--xg-model`` names
+(``nhl_xg`` by default, with the published boosters), ``build_stints``, then
+``nhl_skater_rapm(strength_states=["5v5"])`` exactly as the WAR runs it:
 
 * ``league_xg_rate_ev``: pooled 5v5 xGF per team per 60 = sum(xGF both sides) * 3600 / (2 * seconds).
 * the replacement pool: every skater outside the season's regular lineups, i.e. below the top
@@ -20,6 +21,7 @@ and their means in the constants' comment.
 Usage::
 
     uv run python tools/fit_nhl_replacement_level.py --seasons 2023 2024 2025 2026
+    uv run python tools/fit_nhl_replacement_level.py --seasons 2023 2024 2025 2026 --xg-model v2
 """
 
 from __future__ import annotations
@@ -31,10 +33,16 @@ import time
 
 import polars as pl
 
-from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_shifts
+from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
-from sportsdataverse.nhl.nhl_xg import nhl_xg
+from sportsdataverse.nhl.nhl_rapm import (
+    _cv_select_lambda,
+    _design_groups,
+    build_design,
+    build_stints,
+    nhl_skater_rapm,
+)
 
 REGULARS_PER_TEAM = 18  # 12 F + 6 D dress each game
 
@@ -58,24 +66,41 @@ def replacement_pool(rapm: pl.DataFrame, n_regulars: int) -> tuple[float, float,
     return off, dfn, pool.height
 
 
+def selected_penalty(stints: pl.DataFrame) -> float:
+    """The ridge penalty ``nhl_skater_rapm`` picks for the 5v5 ``stints``, on its own so that the log records it."""
+    even = stints.filter(pl.col("strength_state") == "5v5")
+    x, y, w, _ = build_design(even)
+    return _cv_select_lambda(x, y, w, get_constants("nhl").rapm_lambda_grid, groups=_design_groups(even))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seasons", type=int, nargs="+", required=True, help="END years, e.g. 2025 = 2024-25")
+    ap.add_argument("--xg-model", choices=["v1", "v2"], default="v1", help="v1 = nhl_xg, v2 = nhl_shot_quality")
+    ap.add_argument("--model-dir", default=None, help="local models for that scorer (default: the published files)")
     args = ap.parse_args(argv)
-    seed_off, seed_def = get_constants("nhl").replacement_rapm()
+    seed_off, seed_def = get_constants("nhl", args.xg_model).replacement_rapm()
     fits = []
     for season in args.seasons:
         t0 = time.time()
-        scored = nhl_xg(load_nhl_pbp_full([season]))
+        scored = score_shots(
+            load_nhl_pbp_full([season]),
+            xg_scored=False,
+            xg_model=args.xg_model,
+            players=load_nhl_rosters([season]) if args.xg_model == "v2" else None,
+            model_dir=args.model_dir,
+            league="nhl",
+        )
         stints = build_stints(load_nhl_shifts([season]), scored)
         league, secs = ev_rate(stints)
         if secs <= 0:  # a missing shifts/pbp asset loads empty: fail, never average a NaN in
             print(f"{season}: no 5v5 stints (missing release asset?)", file=sys.stderr)
             return 1
         if not league > 0:  # 5v5 time but no scored shot: a feature/schema break, not a zero-xG season
-            print(f"{season}: no 5v5 xG over {secs / 3600:.0f} h (did nhl_xg score any shot?)", file=sys.stderr)
+            print(f"{season}: no 5v5 xG over {secs / 3600:.0f} h (did the shot model score any shot?)", file=sys.stderr)
             return 1
-        rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), strength_states=["5v5"], _stints=stints)
+        lam = selected_penalty(stints)
+        rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), lam=lam, strength_states=["5v5"], _stints=stints)
         n_teams = scored["home_abbr"].drop_nulls().n_unique()
         n_reg = REGULARS_PER_TEAM * n_teams
         off, dfn, n_pool = replacement_pool(rapm, n_reg)
@@ -87,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         # (off - seed_off + def - seed_def) xG per pool skater-hour
         print(
             f"{season}: league EV xGF/60 {league:.3f} over {secs / 3600:.0f} h; {n_teams} teams, "
-            f"pool {n_pool} of {rapm.height} skaters; pool RAPM off {off:+.4f} def {dfn:+.4f} "
+            f"lambda {lam:g}, pool {n_pool} of {rapm.height} skaters; pool RAPM off {off:+.4f} def {dfn:+.4f} "
             f"(current {seed_off:+.4f} / {seed_def:+.4f}) -> rep_off {league + 5 * off:.3f} "
             f"rep_def {league - 5 * dfn:.3f} ({time.time() - t0:.0f}s)",
             flush=True,

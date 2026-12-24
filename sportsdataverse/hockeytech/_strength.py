@@ -1,9 +1,10 @@
-"""Skaters and nets at every play of a HockeyTech game that comes without a shift chart.
+"""Skaters and nets at every play of a HockeyTech game.
 
-Outside the PWHL the feed says who was on the ice only at goals. The strength of every other play follows from the
-penalties, the goals that end them and the goalie changes. :func:`game_strength` replays those and returns two things:
-each play with the skaters and the goalie on both sides, and the same states as line changes of numbered stand-ins,
-which the game tables in ``sportsdataverse.nhl`` read like a shift chart.
+Outside the PWHL the feed says who was on the ice only at goals, and the PWHL's shift chart lacks skaters
+(:func:`sportsdataverse.pwhl._impact_contract.replay_strength`). The strength of a play follows from the penalties, the
+goals that end them and the goalie changes. :func:`game_strength` replays those and returns two things: each play with
+the skaters and the goalie on both sides, and the same states as line changes of numbered stand-ins, which the game
+tables in ``sportsdataverse.nhl`` read like a shift chart.
 
 The checks behind the rules, on 2024-25 and 2025-26 (6,944 games of the AHL, OHL, QMJHL and ECHL):
 
@@ -71,8 +72,9 @@ class _Change(NamedTuple):
 class _Ice:
     """Both sides' penalty boxes and nets as a game runs, home first."""
 
-    def __init__(self, overtime: int) -> None:
+    def __init__(self, overtime: int, jailbreak: bool = False) -> None:
         self.boxes = (_Box(), _Box())
+        self.jailbreak = jailbreak
         self.nets: list[int | None] = [None, None]
         self.overtime = overtime
         self.lines: list[int] = []  # skaters without the extra attacker in three-a-side overtime, empty before it
@@ -116,9 +118,11 @@ class _Ice:
         elif change.kind == "penalties":
             _step(self.boxes, change.t, 2, change.what, False)
         elif change.kind == "goal":
-            scored_on = self.boxes[1 if change.what else 0]
-            if len(scored_on.serving) > len(self.boxes[0 if change.what else 1].serving):
+            scoring, scored_on = self.boxes if change.what else self.boxes[::-1]
+            if len(scored_on.serving) > len(scoring.serving):
                 scored_on.scored_on(change.t)
+            elif self.jailbreak and len(scoring.serving) > len(scored_on.serving):
+                scoring.scored_on(change.t)
         if (self.lines and change.kind in ("whistle", "penalties")) or (
             change.kind == "overtime" and self.overtime == 3
         ):
@@ -205,6 +209,14 @@ def _minutes(plays: pl.DataFrame) -> pl.Expr:
         return pl.lit(None, dtype=pl.Float64)
     minutes = pl.col("penalty_length").cast(pl.Float64, strict=False)
     return pl.when(minutes == 15).then(5.0).otherwise(minutes)
+
+
+def _not_served() -> pl.Expr:
+    """The minors a penalty shot took the place of: the feed lists some of them, and nobody goes to the box."""
+    at = ["game_id", "_t"]
+    shot, home = pl.col("event") == "penaltyshot", pl.col("_home")
+    against = pl.when(home).then((shot & home.not_()).any().over(at)).otherwise((shot & home).any().over(at))
+    return (pl.col("event") == "penalty") & against & (pl.col("power_play").cast(pl.Utf8) != "1").fill_null(True)
 
 
 def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
@@ -306,18 +318,25 @@ def _one_id_per_goalie(plays: pl.DataFrame) -> pl.DataFrame:
     return plays.with_columns(goalie_id=pl.when(stray).then(pl.coalesce(net, goalie)).otherwise(goalie))
 
 
-def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFrame, pl.DataFrame]:
+def game_strength(
+    plays: pl.DataFrame, overtime_seconds: int, *, jailbreak: bool = False
+) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Replay the penalties and goalie changes of :func:`with_clock` plays.
 
     Args:
-        plays: :func:`with_clock` output, one or more games in feed order.
+        plays: :func:`with_clock` output, one or more games in feed order. ``goalie_out_id`` and ``power_play`` may
+            be absent.
         overtime_seconds: the length of the league's regular-season overtime.
+        jailbreak: the PWHL's rule: a short-handed goal ends the scoring team's own minor.
 
     Returns:
         tuple[polars.DataFrame, polars.DataFrame]: ``plays`` with ``skaters_home`` / ``skaters_away`` (an extra
         attacker included) and ``_home_net`` / ``_away_net`` (goalie ids, null for an empty net), as they were when the
         play happened, each goalie's shots under one id; and the line changes of stand-ins.
     """
+    absent = [c for c in ("goalie_out_id", "power_play") if c not in plays.columns]
+    given = plays
+    plays = plays.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in absent)
     five = _five_a_side(plays, overtime_seconds)
     ends = dict(game_ends(plays, overtime_seconds).iter_rows())
     wanted = plays.select(
@@ -331,7 +350,7 @@ def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFr
         "_home",
         # a goal on a penalty shot lets nobody out of the box
         ((pl.col("event") == "shot") & (pl.col("goal") == True)).alias("_scored"),
-        _minutes(plays).alias("_minutes"),
+        pl.when(_not_served().not_()).then(_minutes(plays)).alias("_minutes"),
         pl.col("player_two_id").cast(pl.Int64, strict=False).alias("_who"),
         pl.col("goalie_id").cast(pl.Int64, strict=False).alias("_goalie"),
         pl.col("goalie_out_id").cast(pl.Int64, strict=False).alias("_leaving"),
@@ -339,7 +358,7 @@ def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFr
     states: list[tuple] = []
     chart: list[tuple] = []
     for (game,), rows in wanted.group_by(["game_id"], maintain_order=True):
-        ice = _Ice(5 if game in five else 3)
+        ice = _Ice(5 if game in five else 3, jailbreak)
         end = ends[int(str(game))]
         for change in _changes([r[3:] for r in rows.rows()], end):
             ice.until(change.t)
@@ -353,5 +372,5 @@ def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFr
         ice.until(end)
         chart += _as_line_changes(int(str(game)), ice, (rows["home_team"][0], rows["away_team"][0]))
     found = pl.DataFrame(states, schema=_STATE, orient="row")
-    plays = plays.join(found, on="_row", how="left", maintain_order="left")
+    plays = given.join(found, on="_row", how="left", maintain_order="left")
     return _one_id_per_goalie(plays), pl.DataFrame(chart, schema=_CHART, orient="row")

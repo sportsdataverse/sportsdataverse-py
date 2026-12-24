@@ -44,6 +44,7 @@ from sportsdataverse.pwhl._impact_contract import (
     adapt_pwhl_pbp,
     is_hockeytech_pbp,
     pwhl_goalie_changes,
+    with_stated_strength,
 )
 
 if TYPE_CHECKING:
@@ -145,6 +146,8 @@ def pwhl_goalie_gsax(
 
 def _adapted(pbp: pl.DataFrame, shifts: pl.DataFrame, xg_model: Any) -> tuple[pl.DataFrame, pl.DataFrame, bool]:
     """HockeyTech input -> NHL contract scored with the PWHL xG model; NHL-shaped input as given."""
+    if isinstance(xg_model, str):  # the NHL functions' "v1" / "v2": not a PWHL choice, so never dropped silently
+        raise ValueError(f"xg_model={xg_model!r}: the PWHL functions take a fitted PwhlCoordXGModel or None")
     if not is_hockeytech_pbp(pbp):
         return pbp, shifts, False
     pbp, shifts = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=xg_model)
@@ -232,8 +235,8 @@ def pwhl_unit_ratings(
             ``pbp`` (see :func:`sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is
             an in-sample fit: the goals in ``pbp`` shape the xG the ratings are fit to. For a
             backtest, pass a model fit on prior seasons only.
-        **kwargs: forwarded to :func:`nhl_unit_ratings` (e.g. ``unit_type``,
-            ``min_toi``, ``return_as_pandas``).
+        **kwargs: forwarded to :func:`nhl_unit_ratings` (e.g. ``unit_type``, ``min_toi``,
+            ``return_as_pandas``, or ``strength_states``: 5v5 unless given).
 
     Returns:
         Same schema as :func:`nhl_unit_ratings`: ``team:Utf8, unit_ids:Utf8,
@@ -330,7 +333,9 @@ def pwhl_skater_war(
     Returns:
         Same schema as :func:`nhl_skater_war`: ``player_id:Int64, ev_off:Float64,
         ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64,
-        gar:Float64, war:Float64``. A zero-row frame with this schema (+ a
+        gar:Float64, war:Float64``. The feed never names who drew a penalty, so ``pens`` only
+        takes away and the league's ``war`` adds up to less than zero (about -13 wins in 2024-25):
+        compare players with one another, not with zero. A zero-row frame with this schema (+ a
         ``cli_warn``) when PWHL shift coverage is insufficient.
 
     Raises:
@@ -665,9 +670,7 @@ def _on_ice_inputs(
     if not is_hockeytech_pbp(pbp):
         raise ValueError(f"{fn_name} reads load_pwhl_pbp frames; use the nhl_ function for NHL-shaped plays")
     plays, chart = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=xg_model)
-    chart = pl.concat([chart, pwhl_goalie_changes(pbp)], how="diagonal").sort(
-        "game_id", "game_seconds", maintain_order=True
-    )
+    chart = with_stated_strength(pl.concat([chart, pwhl_goalie_changes(pbp)], how="diagonal"), pbp)
     shots = nhl_shot_value(plays, xg_scored=True, league="pwhl")
     assert isinstance(shots, pl.DataFrame)
     return plays, chart, shots
