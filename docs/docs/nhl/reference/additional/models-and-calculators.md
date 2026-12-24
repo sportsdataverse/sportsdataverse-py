@@ -1,10 +1,10 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shot"
-sidebar_label: "Models and calculators: ImpactConfig–nhl_shot"
+title: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting"
+sidebar_label: "Models and calculators: ImpactConfig–nhl_shooting"
 sidebar_position: 7
-description: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shot — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shot
+# NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting
 
 ### ImpactConfig {#ImpactConfig}
 
@@ -664,6 +664,57 @@ from sportsdataverse._common.metrics import mae
 mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
 ```
 
+### nhl_arena_adjusted_shots {#nhl_arena_adjusted_shots}
+
+`nhl_arena_adjusted_shots(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Shot distance and location with each arena's recording habit taken out.
+
+The method is the one Schuckers and Curro proposed: the distances recorded in a team's home games are matched,
+quantile by quantile, to those in the same team's road games, and the shot is moved along its own line to the net.
+Each season is fitted on its own, and every rink's change is shrunk by the share of the spread between rinks that
+chance explains, so a season whose rinks agree is left almost alone. Pass whole seasons: a rink with fewer than
+500 offensive-zone shots, or a team with fewer on the road, isn't changed.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_nhl_pbp_full()` plays, one or more whole seasons. |
+| `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
+
+**Returns**
+
+one row per unblocked shot with a location. `distance` is as recorded, in feet from the middle of the goal line; the `arena_adjusted_*` columns are corrected. `arena_adjusted_x` and `arena_adjusted_y` are on the rink as `x_fixed` and `y_fixed` are, and the `_abs` ones drop the sign. Shots from outside the offensive zone, or from behind the goal line, keep their location.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `distance` | Float64 | Feet from the net as recorded. |
+| `arena_adjusted_distance` | Float64 | Feet from the net with the arena's recording habit taken out. |
+| `arena_adjusted_x` | Float64 | x of the corrected spot, on the same line to the net and in the same direction as x_fixed. |
+| `arena_adjusted_y` | Float64 | y of the corrected spot, on the same line to the net as recorded. |
+| `arena_adjusted_x_abs` | Float64 | arena_adjusted_x without its sign. |
+| `arena_adjusted_y_abs` | Float64 | arena_adjusted_y without its sign. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` lacks a column this needs. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import load_nhl_pbp_full, nhl_arena_adjusted_shots
+shots = nhl_arena_adjusted_shots(load_nhl_pbp_full([2012]))
+
+# Pipeline next step (one line)
+
+shots.with_columns(moved=pl.col("arena_adjusted_distance") - pl.col("distance")).describe()
+```
+
 ### nhl_deserve_to_win {#nhl_deserve_to_win}
 
 `nhl_deserve_to_win(shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -821,6 +872,7 @@ one row per goalie, game and situation played, plus `all`. `started` marks the g
 | `rebound_shots` | Int64 | Faced in goal: unblocked shots that were rebounds. |
 | `rebound_goals` | Int64 | Faced in goal: goals scored on rebounds. |
 | `rebound_xg` | Float64 | Faced in goal: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | Faced in goal: expected goals of the rebounds the shots really left. |
 | `low_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg under 0.08. |
 | `low_danger_xg` | Float64 | Faced in goal: expected goals of the low-danger shots. |
 | `low_danger_goals` | Int64 | Faced in goal: goals on low-danger shots. |
@@ -842,6 +894,8 @@ one row per goalie, game and situation played, plus `all`. `started` marks the g
 | `x_out_of_zone` | Float64 | Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `x_on_goal` | Float64 | Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `created_xg` | Float64 | Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `penalties_taken` | Int64 | Penalties the goalie took. |
 | `penalty_minutes` | Int64 | Penalty minutes of the goalie's own penalties. |
 
@@ -939,7 +993,7 @@ is shared out or shrunk here: these are the plain totals.
 
 **Returns**
 
-one row per line and game, most ice time first. `unit_ids` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`.
+one row per line and game, most ice time first. `unit_ids` is the players' ids in ascending order joined by `-`; `line_type` is `line` or `pair`. `ice_time_rank` is 1 for the team's most used line (or pair) of the game. Every line that shared a second has a row; MoneyPuck counts and ranks only those with about 15 seconds, so filter `ice_time >= 15` first to compare with its lines. `on_for_*` / `on_against_*` hold every column of `nhl_shot_value_summary` plus each side's hits, takeaways, giveaways, faceoffs won, blocks and penalties while the line was on.
 
 | col_name | type | description |
 |---|---|---|
@@ -951,6 +1005,7 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 | `line_type` | String | line for three forwards, pair for two defenders. |
 | `unit_ids` | String | The players' ids in ascending order, joined by a hyphen. |
 | `ice_time` | Int64 | Seconds the line spent on the ice together at 5v5. |
+| `ice_time_rank` | Int64 | Rank of the line's ice time among its team's lines (or pairs) of the game, 1 for the most. |
 | `on_for_shot_attempts` | Int64 | Line on the ice, its team: shot attempts, blocked ones included. |
 | `on_for_unblocked_attempts` | Int64 | Line on the ice, its team: unblocked attempts: shots on goal, misses and goals. |
 | `on_for_shots_on_goal` | Int64 | Line on the ice, its team: shots on goal, goals included. |
@@ -964,6 +1019,7 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 | `on_for_rebound_shots` | Int64 | Line on the ice, its team: unblocked shots that were rebounds. |
 | `on_for_rebound_goals` | Int64 | Line on the ice, its team: goals scored on rebounds. |
 | `on_for_rebound_xg` | Float64 | Line on the ice, its team: expected goals of the rebound shots. |
+| `on_for_rebound_xg_generated` | Float64 | Line on the ice, its team: expected goals of the rebounds the shots really left. |
 | `on_for_low_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg under 0.08. |
 | `on_for_low_danger_xg` | Float64 | Line on the ice, its team: expected goals of the low-danger shots. |
 | `on_for_low_danger_goals` | Int64 | Line on the ice, its team: goals on low-danger shots. |
@@ -985,6 +1041,8 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 | `on_for_x_out_of_zone` | Float64 | Line on the ice, its team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `on_for_x_on_goal` | Float64 | Line on the ice, its team: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `on_for_created_xg` | Float64 | Line on the ice, its team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_for_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `on_against_shot_attempts` | Int64 | Line on the ice, the other team: shot attempts, blocked ones included. |
 | `on_against_unblocked_attempts` | Int64 | Line on the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
 | `on_against_shots_on_goal` | Int64 | Line on the ice, the other team: shots on goal, goals included. |
@@ -998,6 +1056,7 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 | `on_against_rebound_shots` | Int64 | Line on the ice, the other team: unblocked shots that were rebounds. |
 | `on_against_rebound_goals` | Int64 | Line on the ice, the other team: goals scored on rebounds. |
 | `on_against_rebound_xg` | Float64 | Line on the ice, the other team: expected goals of the rebound shots. |
+| `on_against_rebound_xg_generated` | Float64 | Line on the ice, the other team: expected goals of the rebounds the shots really left. |
 | `on_against_low_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg under 0.08. |
 | `on_against_low_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the low-danger shots. |
 | `on_against_low_danger_goals` | Int64 | Line on the ice, the other team: goals on low-danger shots. |
@@ -1019,6 +1078,24 @@ one row per line and game, most ice time first. `unit_ids` is the players' ids i
 | `on_against_x_out_of_zone` | Float64 | Line on the ice, the other team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `on_against_x_on_goal` | Float64 | Line on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `on_against_created_xg` | Float64 | Line on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_against_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_hits` | Int64 | Line on the ice, its team: hits given. |
+| `on_for_takeaways` | Int64 | Line on the ice, its team: takeaways. |
+| `on_for_giveaways` | Int64 | Line on the ice, its team: giveaways. |
+| `on_for_defensive_zone_giveaways` | Int64 | Line on the ice, its team: giveaways in their own zone. |
+| `on_for_faceoffs_won` | Int64 | Line on the ice, its team: faceoffs won. |
+| `on_for_blocks` | Int64 | Line on the ice, its team: shots blocked, a teammate's own shot left out. |
+| `on_for_penalties_taken` | Int64 | Line on the ice, its team: penalties taken. |
+| `on_for_penalty_minutes` | Int64 | Line on the ice, its team: minutes of the penalties taken. |
+| `on_against_hits` | Int64 | Line on the ice, the other team: hits given. |
+| `on_against_takeaways` | Int64 | Line on the ice, the other team: takeaways. |
+| `on_against_giveaways` | Int64 | Line on the ice, the other team: giveaways. |
+| `on_against_defensive_zone_giveaways` | Int64 | Line on the ice, the other team: giveaways in their own zone. |
+| `on_against_faceoffs_won` | Int64 | Line on the ice, the other team: faceoffs won. |
+| `on_against_blocks` | Int64 | Line on the ice, the other team: shots blocked, a teammate's own shot left out. |
+| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. |
+| `on_against_penalty_minutes` | Int64 | Line on the ice, the other team: minutes of the penalties taken. |
 
 **Raises**
 
@@ -1085,91 +1162,4 @@ one row per shooter, best talent first. `talent_adjusted_xg` is `xg * talent`.
 from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shooting_talent, nhl_shot_value
 shots = nhl_shot_value(load_nhl_pbp_full([2024, 2025, 2026]), xg_scored=True)
 nhl_shooting_talent(shots).head(10)
-```
-
-### nhl_shot_features {#nhl_shot_features}
-
-`nhl_shot_features(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick.
-
-Shootout attempts and penalty shots are left out. Line changes, delayed-penalty rows and other rows that are
-not plays are skipped when looking for the previous play, and a previous play never crosses a period.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame, or HockeyTech plays through `adapt_pwhl_pbp`. |
-| `players` | `DataFrame \| None` | `None` | one row or more per player with `player_id`, `position_code` and `shoots_catches`, such as `load_nhl_rosters`. Without it, or for a player it does not list, the three shooter inputs are null and the models use the branch they learned for an unknown shooter. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`game_id`, `event_id`, `season_end` and the `SHOT_FEATURES` columns. An input the feed does not give is null; the yes/no inputs are 0 when unknown. |col_name |types |description | |:--------------------|:-------|:------------------------------------------------------------------------------------| |game_id |integer |Game id. | |event_id |integer |Event id, unique within a game. | |season_end |integer |Season as its end year. | |distance |double |Feet from the shot to the middle of the net. | |angle |double |Degrees off the line straight out from the net. | |x_attack |double |Shot x with the attacked net at x = 89. | |y_abs |double |Feet from the middle of the ice. | |last_x_attack |double |Previous play's x in the same frame. | |last_y_side |double |Previous play's y, positive on the side the shot came from. | |seconds_since_last |double |Seconds since the previous play. | |puck_speed |double |Feet a second between the previous play and the shot. | |angle_change |double |Degrees between the previous play and the shot, seen from the net. | |y_off_wing |double |Shot y, positive when it came from the shooter's off wing (right side for a left shot).|
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | The league's id for the game. |
-| `event_id` | Int64 | Event id, unique within a game. |
-| `season_end` | Int64 | Season as its end year. |
-| `distance` | Float64 | Feet from the shot to the middle of the net. |
-| `angle` | Float64 | Degrees off the line straight out from the net. |
-| `x_attack` | Float64 | Shot x with the attacked net at x = 89. |
-| `y_abs` | Float64 | Feet from the middle of the ice. |
-| `is_empty_net` | Float64 | 1 when the net shot at has no goalie. |
-| `skaters_for` | Float64 | Skaters of the shooting team on the ice. |
-| `skaters_against` | Float64 | Skaters of the other team on the ice. |
-| `type_wrist` | Float64 | 1 for a wrist shot. |
-| `type_snap` | Float64 | 1 for a snap shot. |
-| `type_slap` | Float64 | 1 for a slap shot. |
-| `type_backhand` | Float64 | 1 for a backhand. |
-| `type_wrap` | Float64 | 1 for a wrap-around. |
-| `type_tip` | Float64 | 1 for a tip-in. |
-| `type_deflect` | Float64 | 1 for a deflection. |
-| `type_poke` | Float64 | 1 when the shot was a poke at the puck. |
-| `type_bat` | Float64 | 1 for a batted puck. |
-| `type_between` | Float64 | 1 for a shot between the legs. |
-| `type_cradle` | Float64 | 1 for a cradled (lacrosse-style) shot. |
-| `seconds_since_last` | Float64 | Seconds since the previous play of the period. |
-| `distance_from_last` | Float64 | Feet from the previous play to the shot. |
-| `last_x_attack` | Float64 | Previous play's x with the attacked net at x = 89. |
-| `last_y_side` | Float64 | Previous play's y, positive on the side the shot came from. |
-| `last_same_team` | Float64 | 1 when the shooting team made the previous play. |
-| `puck_speed` | Float64 | Feet a second between the previous play and the shot. |
-| `angle_change` | Float64 | Degrees between the previous play and the shot, seen from the net. |
-| `own_rebound` | Float64 | 1 when the previous play was a shot by the same team at most three seconds earlier. |
-| `off_rush` | Float64 | 1 when the previous play was outside the attacking zone at most four seconds earlier. |
-| `last_faceoff` | Float64 | 1 when the previous play was a faceoff. |
-| `last_giveaway` | Float64 | 1 when the previous play was a giveaway. |
-| `last_takeaway` | Float64 | 1 when the previous play was a takeaway. |
-| `last_blocked_shot` | Float64 | 1 when the previous play was a blocked shot. |
-| `last_hit` | Float64 | 1 when the previous play was a hit. |
-| `last_shot` | Float64 | 1 when the previous play was a shot on goal. |
-| `last_missed_shot` | Float64 | 1 when the previous play was a missed shot. |
-| `last_goal` | Float64 | 1 when the previous play was a goal. |
-| `last_stop` | Float64 | 1 when the previous play was a stoppage. |
-| `last_penalty` | Float64 | 1 when the previous play was a penalty. |
-| `shooter_is_defence` | Float64 | 1 for a defender; null when the shooter is not in `players`. |
-| `shooter_shoots_right` | Float64 | 1 for a right shot; null when the shooter is not in `players`. |
-| `y_off_wing` | Float64 | Shot y, positive when it came from the shooter's off wing, the right side for a left shot; null when the shooter is not in `players`. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `pbp` or `players` lacks a column named above. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl import nhl_shot_features
-pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-print(nhl_shot_features(pbp).shape)
-
-# With the shooters' positions and shooting sides
-
-from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters
-features = nhl_shot_features(load_nhl_pbp_full([2026]), load_nhl_rosters([2026]))
 ```

@@ -11,8 +11,8 @@ description: "sdv-py PWHL: endpoint references, dataset loaders and parsers for 
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com` | 4 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 27 | none |
-| [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 33 | per-league public key (SDV_<LEAGUE>_API_KEY) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 54 | — |
+| [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 34 | per-league public key (SDV_<LEAGUE>_API_KEY) |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 55 | — |
 
 ## ESPN {#espn}
 
@@ -31,7 +31,7 @@ description: "sdv-py PWHL: endpoint references, dataset loaders and parsers for 
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/hockeytech-leaguestat) | 33 |
+| [Hand-written wrappers](reference/additional/hockeytech-leaguestat) | 34 |
 ## Tools and helpers
 
 ### Models and calculators {#models-and-calculators}

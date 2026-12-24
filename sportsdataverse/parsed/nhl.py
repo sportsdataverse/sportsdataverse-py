@@ -380,6 +380,7 @@ from sportsdataverse.nhl import load_xg_models as load_xg_models  # noqa: F401
 from sportsdataverse.nhl import log_loss_score as log_loss_score  # noqa: F401
 from sportsdataverse.nhl import mae as mae  # noqa: F401
 from sportsdataverse.nhl import most_recent_nhl_season as most_recent_nhl_season  # noqa: F401
+from sportsdataverse.nhl import nhl_arena_adjusted_shots as nhl_arena_adjusted_shots  # noqa: F401
 from sportsdataverse.nhl import nhl_deserve_to_win as nhl_deserve_to_win  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_skating_value as nhl_edge_skating_value  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_team_skating_distance_detail as nhl_edge_team_skating_distance_detail  # noqa: F401
@@ -692,6 +693,7 @@ __all__ = [
     "log_loss_score",
     "mae",
     "most_recent_nhl_season",
+    "nhl_arena_adjusted_shots",
     "nhl_boxscore",
     "nhl_club_schedule_month",
     "nhl_club_schedule_season",

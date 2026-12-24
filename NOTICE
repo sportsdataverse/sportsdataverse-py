@@ -87,6 +87,18 @@ MoneyPuck  —  https://moneypuck.com/data.htm
   redistributes MoneyPuck data.
 
 -------------------------------------------------------------------------------
+Lahman Baseball Database  —  https://sabr.org/lahman-database/
+  Copyright 1996-2025 by SABR, via generous donation from Sean Lahman. Licensed
+  under a Creative Commons Attribution-ShareAlike 3.0 Unported License
+  (https://creativecommons.org/licenses/by-sa/3.0/).
+
+  tests/fixtures/lahman/ holds test-only excerpts of its CSV files, unchanged and
+  under that license, not this package's. They are not shipped in the
+  distributed wheel or sdist. The load_mlb_lahman_* functions download the
+  tables, which keep that license too: credit SABR, and share anything adapted
+  from them under the same license.
+
+-------------------------------------------------------------------------------
 Each port is a faithful translation of the upstream logic; documented
 divergences are noted in the respective module docstrings. Test-only oracle
 fixtures vendored byte-exact from the upstream repositories live under

@@ -1,10 +1,59 @@
 ---
-title: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–schedule"
-sidebar_label: "HockeyTech / LeagueStat: game_corsi–schedule"
+title: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule"
+sidebar_label: "HockeyTech / LeagueStat: arena_adjusted–schedule"
 sidebar_position: 2
-description: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–schedule — function reference in sdv-py, the SportsDataverse Python package."
+description: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–schedule
+# PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule
+
+### pwhl_arena_adjusted_shots {#pwhl_arena_adjusted_shots}
+
+`pwhl_arena_adjusted_shots(pbp: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+PWHL shot locations with each arena's recording habit taken out -- shim over `nhl_arena_adjusted_shots`.
+
+In 2024-25 some rinks recorded shots 3.5 feet nearer the net, or farther from it, than the same teams' road games.
+In 2025-26 the rinks agree to within chance, and nothing is changed.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | a `load_pwhl_pbp` frame, whole seasons. |
+| `xg_model` | `Any` | `None` | a fitted `PwhlCoordXGModel`; it doesn't change the locations, only saves fitting one on `pbp`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+the schema of `nhl_arena_adjusted_shots`, one row per shot on goal. `event_id` is the one `pwhl_shot_value` gives the same plays.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `distance` | Float64 | Feet from the net as recorded. |
+| `arena_adjusted_distance` | Float64 | Feet from the net with the arena's recording habit taken out. |
+| `arena_adjusted_x` | Float64 | x of the corrected spot, on the same line to the net and in the same direction as x_fixed. |
+| `arena_adjusted_y` | Float64 | y of the corrected spot, on the same line to the net as recorded. |
+| `arena_adjusted_x_abs` | Float64 | arena_adjusted_x without its sign. |
+| `arena_adjusted_y_abs` | Float64 | arena_adjusted_y without its sign. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` is not a HockeyTech frame, or a column the calculation needs is missing. |
+
+**Example**
+
+```python
+from sportsdataverse.pwhl import load_pwhl_pbp, pwhl_arena_adjusted_shots
+shots = pwhl_arena_adjusted_shots(load_pwhl_pbp(2025))
+
+# Pipeline next step (one line)
+
+shots.with_columns(moved=pl.col("arena_adjusted_distance") - pl.col("distance")).describe()
+```
 
 ### pwhl_game_corsi {#pwhl_game_corsi}
 
@@ -228,6 +277,7 @@ the schema of `nhl_goalie_games`.
 | `rebound_shots` | Int64 | Faced in goal: unblocked shots that were rebounds. |
 | `rebound_goals` | Int64 | Faced in goal: goals scored on rebounds. |
 | `rebound_xg` | Float64 | Faced in goal: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | Faced in goal: expected goals of the rebounds the shots really left. |
 | `low_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg under 0.08. |
 | `low_danger_xg` | Float64 | Faced in goal: expected goals of the low-danger shots. |
 | `low_danger_goals` | Int64 | Faced in goal: goals on low-danger shots. |
@@ -249,6 +299,8 @@ the schema of `nhl_goalie_games`.
 | `x_out_of_zone` | Float64 | Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `x_on_goal` | Float64 | Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `created_xg` | Float64 | Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | Faced in goal: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `penalties_taken` | Int64 | Penalties the goalie took. |
 | `penalty_minutes` | Int64 | Penalty minutes of the goalie's own penalties. |
 
@@ -404,6 +456,7 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | `line_type` | String | line for three forwards, pair for two defenders. |
 | `unit_ids` | String | The players' ids in ascending order, joined by a hyphen. |
 | `ice_time` | Int64 | Seconds the line spent on the ice together at 5v5. |
+| `ice_time_rank` | Int64 | Rank of the line's ice time among its team's lines (or pairs) of the game, 1 for the most. |
 | `on_for_shot_attempts` | Int64 | Line on the ice, its team: shot attempts, blocked ones included. |
 | `on_for_unblocked_attempts` | Int64 | Line on the ice, its team: unblocked attempts: shots on goal, misses and goals. |
 | `on_for_shots_on_goal` | Int64 | Line on the ice, its team: shots on goal, goals included. |
@@ -417,6 +470,7 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | `on_for_rebound_shots` | Int64 | Line on the ice, its team: unblocked shots that were rebounds. |
 | `on_for_rebound_goals` | Int64 | Line on the ice, its team: goals scored on rebounds. |
 | `on_for_rebound_xg` | Float64 | Line on the ice, its team: expected goals of the rebound shots. |
+| `on_for_rebound_xg_generated` | Float64 | Line on the ice, its team: expected goals of the rebounds the shots really left. |
 | `on_for_low_danger_shots` | Int64 | Line on the ice, its team: unblocked shots with an xg under 0.08. |
 | `on_for_low_danger_xg` | Float64 | Line on the ice, its team: expected goals of the low-danger shots. |
 | `on_for_low_danger_goals` | Int64 | Line on the ice, its team: goals on low-danger shots. |
@@ -438,6 +492,8 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | `on_for_x_out_of_zone` | Float64 | Line on the ice, its team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `on_for_x_on_goal` | Float64 | Line on the ice, its team: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `on_for_created_xg` | Float64 | Line on the ice, its team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_for_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, its team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `on_against_shot_attempts` | Int64 | Line on the ice, the other team: shot attempts, blocked ones included. |
 | `on_against_unblocked_attempts` | Int64 | Line on the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
 | `on_against_shots_on_goal` | Int64 | Line on the ice, the other team: shots on goal, goals included. |
@@ -451,6 +507,7 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | `on_against_rebound_shots` | Int64 | Line on the ice, the other team: unblocked shots that were rebounds. |
 | `on_against_rebound_goals` | Int64 | Line on the ice, the other team: goals scored on rebounds. |
 | `on_against_rebound_xg` | Float64 | Line on the ice, the other team: expected goals of the rebound shots. |
+| `on_against_rebound_xg_generated` | Float64 | Line on the ice, the other team: expected goals of the rebounds the shots really left. |
 | `on_against_low_danger_shots` | Int64 | Line on the ice, the other team: unblocked shots with an xg under 0.08. |
 | `on_against_low_danger_xg` | Float64 | Line on the ice, the other team: expected goals of the low-danger shots. |
 | `on_against_low_danger_goals` | Int64 | Line on the ice, the other team: goals on low-danger shots. |
@@ -472,6 +529,24 @@ the schema of `nhl_line_games`, one row per line and game, most ice time first.
 | `on_against_x_out_of_zone` | Float64 | Line on the ice, the other team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `on_against_x_on_goal` | Float64 | Line on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `on_against_created_xg` | Float64 | Line on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_against_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_flurry_score_venue_adjusted_created_xg` | Float64 | Line on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_hits` | Int64 | Line on the ice, its team: hits given. |
+| `on_for_takeaways` | Int64 | Line on the ice, its team: takeaways. |
+| `on_for_giveaways` | Int64 | Line on the ice, its team: giveaways. |
+| `on_for_defensive_zone_giveaways` | Int64 | Line on the ice, its team: giveaways in their own zone. |
+| `on_for_faceoffs_won` | Int64 | Line on the ice, its team: faceoffs won. |
+| `on_for_blocks` | Int64 | Line on the ice, its team: shots blocked, a teammate's own shot left out. |
+| `on_for_penalties_taken` | Int64 | Line on the ice, its team: penalties taken. |
+| `on_for_penalty_minutes` | Int64 | Line on the ice, its team: minutes of the penalties taken. |
+| `on_against_hits` | Int64 | Line on the ice, the other team: hits given. |
+| `on_against_takeaways` | Int64 | Line on the ice, the other team: takeaways. |
+| `on_against_giveaways` | Int64 | Line on the ice, the other team: giveaways. |
+| `on_against_defensive_zone_giveaways` | Int64 | Line on the ice, the other team: giveaways in their own zone. |
+| `on_against_faceoffs_won` | Int64 | Line on the ice, the other team: faceoffs won. |
+| `on_against_blocks` | Int64 | Line on the ice, the other team: shots blocked, a teammate's own shot left out. |
+| `on_against_penalties_taken` | Int64 | Line on the ice, the other team: penalties taken. |
+| `on_against_penalty_minutes` | Int64 | Line on the ice, the other team: minutes of the penalties taken. |
 
 **Raises**
 

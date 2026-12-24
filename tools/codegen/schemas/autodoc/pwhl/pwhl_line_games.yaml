@@ -25,6 +25,9 @@ columns:
 - name: ice_time
   type: integer
   description: ''
+- name: ice_time_rank
+  type: integer
+  description: ''
 - name: on_for_shot_attempts
   type: integer
   description: ''
@@ -62,6 +65,9 @@ columns:
   type: integer
   description: ''
 - name: on_for_rebound_xg
+  type: double
+  description: ''
+- name: on_for_rebound_xg_generated
   type: double
   description: ''
 - name: on_for_low_danger_shots
@@ -127,6 +133,12 @@ columns:
 - name: on_for_created_xg
   type: double
   description: ''
+- name: on_for_score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: on_for_flurry_score_venue_adjusted_created_xg
+  type: double
+  description: ''
 - name: on_against_shot_attempts
   type: integer
   description: ''
@@ -164,6 +176,9 @@ columns:
   type: integer
   description: ''
 - name: on_against_rebound_xg
+  type: double
+  description: ''
+- name: on_against_rebound_xg_generated
   type: double
   description: ''
 - name: on_against_low_danger_shots
@@ -228,4 +243,58 @@ columns:
   description: ''
 - name: on_against_created_xg
   type: double
+  description: ''
+- name: on_against_score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: on_against_flurry_score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: on_for_hits
+  type: integer
+  description: ''
+- name: on_for_takeaways
+  type: integer
+  description: ''
+- name: on_for_giveaways
+  type: integer
+  description: ''
+- name: on_for_defensive_zone_giveaways
+  type: integer
+  description: ''
+- name: on_for_faceoffs_won
+  type: integer
+  description: ''
+- name: on_for_blocks
+  type: integer
+  description: ''
+- name: on_for_penalties_taken
+  type: integer
+  description: ''
+- name: on_for_penalty_minutes
+  type: integer
+  description: ''
+- name: on_against_hits
+  type: integer
+  description: ''
+- name: on_against_takeaways
+  type: integer
+  description: ''
+- name: on_against_giveaways
+  type: integer
+  description: ''
+- name: on_against_defensive_zone_giveaways
+  type: integer
+  description: ''
+- name: on_against_faceoffs_won
+  type: integer
+  description: ''
+- name: on_against_blocks
+  type: integer
+  description: ''
+- name: on_against_penalties_taken
+  type: integer
+  description: ''
+- name: on_against_penalty_minutes
+  type: integer
   description: ''

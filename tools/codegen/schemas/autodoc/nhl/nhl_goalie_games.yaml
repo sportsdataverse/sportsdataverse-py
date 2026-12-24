@@ -73,6 +73,9 @@ columns:
 - name: rebound_xg
   type: double
   description: ''
+- name: rebound_xg_generated
+  type: double
+  description: ''
 - name: low_danger_shots
   type: integer
   description: ''
@@ -134,6 +137,12 @@ columns:
   type: double
   description: ''
 - name: created_xg
+  type: double
+  description: ''
+- name: score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: flurry_score_venue_adjusted_created_xg
   type: double
   description: ''
 - name: penalties_taken

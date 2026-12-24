@@ -4415,3 +4415,165 @@ loaders:
   url: soccer_world_cup/stadiums.parquet
   tag: soccer_world_cup
   notes: 'One season-less file: the stadiums of every men''s World Cup, 1930 to 2026, one row per stadium and tournament, with capacity and coordinates from 2014 on. From openfootball (CC0).'
+- fn: load_mlb_lahman_people
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/people.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: every person in the database, with birth, death, size, hands and career dates, and their Retrosheet and Baseball Reference ids. For MLB player ids, join load_mlb_chadwick_register() with left_on=''retro_id'', right_on=''key_retro''. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_teams
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/teams.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per team and season, 1871 on, with standings, team batting, pitching and fielding totals, attendance and park factors. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_teams_franchises
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/teams_franchises.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per franchise, tying together the team ids it has used. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_teams_half
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/teams_half.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: team records by half for the split seasons, 1892 to 1981. Negro League rows cover only the half''s first-place team, without a record. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_parks
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/parks.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per major league ballpark. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_home_games
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/home_games.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. AL, NL, FL and the 19th-century leagues, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_batting
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/batting.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per player, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_pitching
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/pitching.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per pitcher, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_fielding
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/fielding.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per player, season, stint and position, 1871 on. Outfield positions are one row, OF: see load_mlb_lahman_fielding_of_split. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_fielding_of
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/fielding_of.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: games by outfield position, 1871 to 1955, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_fielding_of_split
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/fielding_of_split.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in which the position is known: AL and NL from 1954, Negro Leagues and independent teams 1891 to 1948. For earlier AL and NL seasons see load_mlb_lahman_fielding_of. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_appearances
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/appearances.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per player, season and team: games at each position. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_managers
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/managers.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per manager, team and season, in order of service. A few Negro League teams have no known manager. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_managers_half
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/managers_half.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: manager records by half for the split seasons, 1892 to 1981. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_batting_post
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/batting_post.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: postseason batting, one row per player, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_pitching_post
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/pitching_post.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: postseason pitching, one row per pitcher, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_fielding_post
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/fielding_post.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: postseason fielding, one row per player, team, round and position, 1903 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_series_post
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/series_post.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per postseason series, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_all_star
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/all_star.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: All-Star rosters, 1933 on, East-West and other Negro League All-Star games included. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_awards_players
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/awards_players.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver Slugger, player of the week and many more. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_awards_managers
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/awards_managers.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: awards won by managers. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_awards_share_players
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/awards_share_players.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: voting results for player awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_awards_share_managers
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/awards_share_managers.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: voting results for manager awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_hall_of_fame
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/hall_of_fame.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: Hall of Fame voting, one row per candidate and ballot, 1936 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_college_playing
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/college_playing.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: the colleges players played for. Seasons end in 2014; colleges of Negro League players have no year. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_schools
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/schools.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: one row per college. load_mlb_lahman_college_playing uses all but 165 of the 1,287. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_mlb_lahman_salaries
+  league: mlb
+  base: sdv_releases
+  url: mlb_lahman/salaries.parquet
+  tag: mlb_lahman
+  notes: 'One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'

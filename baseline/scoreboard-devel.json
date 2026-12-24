@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1245,
+      "value": 1247,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1200,
+      "value": 1201,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1263,6 +1263,7 @@
       "sportsdataverse/nhl/__init__.py",
       "sportsdataverse/nhl/nhl_api_web_extra.py",
       "sportsdataverse/nhl/nhl_api_web_parsers.py",
+      "sportsdataverse/nhl/nhl_arena.py",
       "sportsdataverse/nhl/nhl_edge_parsers.py",
       "sportsdataverse/nhl/nhl_edge_value.py",
       "sportsdataverse/nhl/nhl_expected_assists.py",
@@ -1615,6 +1616,7 @@
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/yahoo_snapshots.py",
       "tools/benchmark_import.py",
+      "tools/build_lahman.py",
       "tools/build_retrosheet.py",
       "tools/build_soccer_world_cup.py",
       "tools/codegen/autodoc.py",
@@ -1650,7 +1652,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,245 explicit mypy targets, including 1,200 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,247 explicit mypy targets, including 1,201 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

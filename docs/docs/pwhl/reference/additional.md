@@ -24,6 +24,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [pwhl_arena_adjusted_shots](additional/hockeytech-leaguestat.md#pwhl_arena_adjusted_shots) | PWHL shot locations with each arena's recording habit taken out -- shim over `nhl_arena_adjusted_shots`. |
 | [pwhl_game_corsi](additional/hockeytech-leaguestat.md#pwhl_game_corsi) | Player-level on-ice Corsi and Fenwick for a single PWHL game. |
 | [pwhl_game_info](additional/hockeytech-leaguestat.md#pwhl_game_info) | PWHL single-game metadata from the `statviewfeed` `gameSummary` view. |
 | [pwhl_game_shifts](additional/hockeytech-leaguestat.md#pwhl_game_shifts) | Parsed shift stints for a single PWHL game. |
@@ -52,7 +53,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pwhl_standings](additional/hockeytech-leaguestat-2.md#pwhl_standings) | PWHL standings — one row per team. |
 | [pwhl_stats](additional/hockeytech-leaguestat-2.md#pwhl_stats) | PWHL aggregate stats by season and position. |
 | [pwhl_streaks](additional/hockeytech-leaguestat-2.md#pwhl_streaks) | Current PWHL player/team streaks — **non-functional: no such upstream view**. |
-| [pwhl_team_games](additional/hockeytech-leaguestat-2.md#pwhl_team_games) | One row per PWHL team, game and situation -- shim over `nhl_team_games`. |
+| [pwhl_team_games](additional/hockeytech-leaguestat-3.md#pwhl_team_games) | One row per PWHL team, game and situation -- shim over `nhl_team_games`. |
 | [pwhl_team_roster](additional/hockeytech-leaguestat-3.md#pwhl_team_roster) | PWHL team roster for a given team + season. |
 | [pwhl_teams](additional/hockeytech-leaguestat-3.md#pwhl_teams) | PWHL teams for a given season. |
 | [pwhl_transactions](additional/hockeytech-leaguestat-3.md#pwhl_transactions) | PWHL roster transactions. |

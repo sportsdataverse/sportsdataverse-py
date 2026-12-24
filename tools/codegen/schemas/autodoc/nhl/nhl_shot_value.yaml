@@ -67,6 +67,9 @@ columns:
 - name: outcome
   type: character
   description: ''
+- name: seconds_until_next_event
+  type: integer
+  description: ''
 - name: flurry_id
   type: integer
   description: ''
@@ -104,5 +107,14 @@ columns:
   type: double
   description: ''
 - name: created_xg
+  type: double
+  description: ''
+- name: score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: flurry_score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: rebound_xg_generated
   type: double
   description: ''

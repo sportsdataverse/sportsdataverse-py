@@ -73,6 +73,9 @@ columns:
 - name: for_rebound_xg
   type: double
   description: ''
+- name: for_rebound_xg_generated
+  type: double
+  description: ''
 - name: for_low_danger_shots
   type: integer
   description: ''
@@ -134,6 +137,12 @@ columns:
   type: double
   description: ''
 - name: for_created_xg
+  type: double
+  description: ''
+- name: for_score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: for_flurry_score_venue_adjusted_created_xg
   type: double
   description: ''
 - name: for_hits
@@ -199,6 +208,9 @@ columns:
 - name: against_rebound_xg
   type: double
   description: ''
+- name: against_rebound_xg_generated
+  type: double
+  description: ''
 - name: against_low_danger_shots
   type: integer
   description: ''
@@ -260,6 +272,12 @@ columns:
   type: double
   description: ''
 - name: against_created_xg
+  type: double
+  description: ''
+- name: against_score_venue_adjusted_created_xg
+  type: double
+  description: ''
+- name: against_flurry_score_venue_adjusted_created_xg
   type: double
   description: ''
 - name: against_hits

@@ -6,6 +6,93 @@ description: "NHL — additional Python functions — Models and calculators: nh
 ---
 # NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater
 
+### nhl_shot_features {#nhl_shot_features}
+
+`nhl_shot_features(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick.
+
+Shootout attempts and penalty shots are left out. Line changes, delayed-penalty rows and other rows that are
+not plays are skipped when looking for the previous play, and a previous play never crosses a period.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame, or HockeyTech plays through `adapt_pwhl_pbp`. |
+| `players` | `DataFrame \| None` | `None` | one row or more per player with `player_id`, `position_code` and `shoots_catches`, such as `load_nhl_rosters`. Without it, or for a player it does not list, the three shooter inputs are null and the models use the branch they learned for an unknown shooter. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`game_id`, `event_id`, `season_end` and the `SHOT_FEATURES` columns. An input the feed does not give is null; the yes/no inputs are 0 when unknown. |col_name |types |description | |:--------------------|:-------|:------------------------------------------------------------------------------------| |game_id |integer |Game id. | |event_id |integer |Event id, unique within a game. | |season_end |integer |Season as its end year. | |distance |double |Feet from the shot to the middle of the net. | |angle |double |Degrees off the line straight out from the net. | |x_attack |double |Shot x with the attacked net at x = 89. | |y_abs |double |Feet from the middle of the ice. | |last_x_attack |double |Previous play's x in the same frame. | |last_y_side |double |Previous play's y, positive on the side the shot came from. | |seconds_since_last |double |Seconds since the previous play. | |puck_speed |double |Feet a second between the previous play and the shot. | |angle_change |double |Degrees between the previous play and the shot, seen from the net. | |y_off_wing |double |Shot y, positive when it came from the shooter's off wing (right side for a left shot).|
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | The league's id for the game. |
+| `event_id` | Int64 | Event id, unique within a game. |
+| `season_end` | Int64 | Season as its end year. |
+| `distance` | Float64 | Feet from the shot to the middle of the net. |
+| `angle` | Float64 | Degrees off the line straight out from the net. |
+| `x_attack` | Float64 | Shot x with the attacked net at x = 89. |
+| `y_abs` | Float64 | Feet from the middle of the ice. |
+| `is_empty_net` | Float64 | 1 when the net shot at has no goalie. |
+| `skaters_for` | Float64 | Skaters of the shooting team on the ice. |
+| `skaters_against` | Float64 | Skaters of the other team on the ice. |
+| `type_wrist` | Float64 | 1 for a wrist shot. |
+| `type_snap` | Float64 | 1 for a snap shot. |
+| `type_slap` | Float64 | 1 for a slap shot. |
+| `type_backhand` | Float64 | 1 for a backhand. |
+| `type_wrap` | Float64 | 1 for a wrap-around. |
+| `type_tip` | Float64 | 1 for a tip-in. |
+| `type_deflect` | Float64 | 1 for a deflection. |
+| `type_poke` | Float64 | 1 when the shot was a poke at the puck. |
+| `type_bat` | Float64 | 1 for a batted puck. |
+| `type_between` | Float64 | 1 for a shot between the legs. |
+| `type_cradle` | Float64 | 1 for a cradled (lacrosse-style) shot. |
+| `seconds_since_last` | Float64 | Seconds since the previous play of the period. |
+| `distance_from_last` | Float64 | Feet from the previous play to the shot. |
+| `last_x_attack` | Float64 | Previous play's x with the attacked net at x = 89. |
+| `last_y_side` | Float64 | Previous play's y, positive on the side the shot came from. |
+| `last_same_team` | Float64 | 1 when the shooting team made the previous play. |
+| `puck_speed` | Float64 | Feet a second between the previous play and the shot. |
+| `angle_change` | Float64 | Degrees between the previous play and the shot, seen from the net. |
+| `own_rebound` | Float64 | 1 when the previous play was a shot by the same team at most three seconds earlier. |
+| `off_rush` | Float64 | 1 when the previous play was outside the attacking zone at most four seconds earlier. |
+| `last_faceoff` | Float64 | 1 when the previous play was a faceoff. |
+| `last_giveaway` | Float64 | 1 when the previous play was a giveaway. |
+| `last_takeaway` | Float64 | 1 when the previous play was a takeaway. |
+| `last_blocked_shot` | Float64 | 1 when the previous play was a blocked shot. |
+| `last_hit` | Float64 | 1 when the previous play was a hit. |
+| `last_shot` | Float64 | 1 when the previous play was a shot on goal. |
+| `last_missed_shot` | Float64 | 1 when the previous play was a missed shot. |
+| `last_goal` | Float64 | 1 when the previous play was a goal. |
+| `last_stop` | Float64 | 1 when the previous play was a stoppage. |
+| `last_penalty` | Float64 | 1 when the previous play was a penalty. |
+| `shooter_is_defence` | Float64 | 1 for a defender; null when the shooter is not in `players`. |
+| `shooter_shoots_right` | Float64 | 1 for a right shot; null when the shooter is not in `players`. |
+| `y_off_wing` | Float64 | Shot y, positive when it came from the shooter's off wing, the right side for a left shot; null when the shooter is not in `players`. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` or `players` lacks a column named above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nhl import nhl_shot_features
+pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
+print(nhl_shot_features(pbp).shape)
+
+# With the shooters' positions and shooting sides
+
+from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters
+features = nhl_shot_features(load_nhl_pbp_full([2026]), load_nhl_rosters([2026]))
+```
+
 ### nhl_shot_quality {#nhl_shot_quality}
 
 `nhl_shot_quality(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, model_dir: 'str | Path | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -278,7 +365,10 @@ One row per shot attempt with danger, rebound, outcome, flurry-adjusted and scor
 * `x_rebound` to `x_on_goal` are the chances of those outcomes before the shot, carried over from
   `nhl_shot_quality`. `created_xg` uses them to credit the player who earns a rebound instead of the
   one who taps it in: a rebound shot counts 0, and every shot adds its chance of a rebound times what the
-  average rebound is worth. All seven are null when `pbp` was scored any other way.
+  average rebound is worth. All of them, and the two adjusted versions of `created_xg`, are null when
+  `pbp` was scored any other way.
+* `rebound_xg_generated` is the xG of the rebound the shot really left, 0 when it left none.
+* `seconds_until_next_event` runs to the next play; line changes and delayed-penalty signals don't count.
 
 Shootouts are left out. A penalty shot is its own flurry and never a rebound. A blocked shot has no xG and only the
 attempt columns.
@@ -321,6 +411,7 @@ one row per attempt, in file order. Empty input gives a zero-row frame.
 | `danger` | String | low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over). |
 | `is_rebound` | Boolean | True when the same team's previous unblocked shot was at most three seconds earlier with nothing but live play between. |
 | `outcome` | String | What came of the unblocked shot: goal, rebound, frozen, stopped, in_zone or out_of_zone. Null for a blocked shot. |
+| `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count. Null for a blocked shot and for the last play of a period. |
 | `flurry_id` | Int64 | Number of the flurry within its game: the unblocked shots of one team in one stretch of pressure. |
 | `flurry_adjusted_xg` | Float64 | xg times the chance that none of the earlier shots of the flurry scored. |
 | `attempt_weight` | Float64 | 5v5 weight of a shot attempt for the score and venue; 1 at other strengths. |
@@ -334,6 +425,9 @@ one row per attempt, in file order. Empty input gives a zero-row frame.
 | `x_out_of_zone` | Float64 | Chance play goes on outside the attacking zone. Null when the plays were scored by nhl_xg, which does not give it. |
 | `x_on_goal` | Float64 | Chance the shot is on goal; null for a penalty shot, and for every shot when the plays were scored by nhl_xg. |
 | `created_xg` | Float64 | Expected goals the shooter made: xg unless the shot was a rebound, plus x_rebound times the expected goals of an average rebound shot. Null when the plays were scored by nhl_xg, which does not give it. |
+| `score_venue_adjusted_created_xg` | Float64 | created_xg times the 5v5 weight of expected goals for the score and venue. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | score_venue_adjusted_created_xg times the chance that none of the earlier shots of the flurry scored. Null when the plays were scored by nhl_xg. |
+| `rebound_xg_generated` | Float64 | Expected goals of the rebound the shot really left, 0 when it left none. Null for a blocked shot. |
 
 **Raises**
 
@@ -387,6 +481,7 @@ one row per group, most xG first.
 | `rebound_shots` | Int64 | Unblocked shots that were rebounds. |
 | `rebound_goals` | Int64 | Goals scored on rebounds. |
 | `rebound_xg` | Float64 | Expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | Expected goals of the rebounds the shots really left. |
 | `low_danger_shots` | Int64 | Unblocked shots with an xg under 0.08. |
 | `low_danger_xg` | Float64 | Expected goals of the low-danger shots. |
 | `low_danger_goals` | Int64 | Goals on low-danger shots. |
@@ -408,6 +503,8 @@ one row per group, most xG first.
 | `x_out_of_zone` | Float64 | Expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `x_on_goal` | Float64 | Expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `created_xg` | Float64 | Expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `score_venue_adjusted_created_xg` | Float64 | Created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | Created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 
 **Raises**
 
@@ -506,6 +603,7 @@ one row per skater, game and situation played. Games without line changes are ab
 | `rebound_shots` | Int64 | The skater's own: unblocked shots that were rebounds. |
 | `rebound_goals` | Int64 | The skater's own: goals scored on rebounds. |
 | `rebound_xg` | Float64 | The skater's own: expected goals of the rebound shots. |
+| `rebound_xg_generated` | Float64 | The skater's own: expected goals of the rebounds the shots really left. |
 | `low_danger_shots` | Int64 | The skater's own: unblocked shots with an xg under 0.08. |
 | `low_danger_xg` | Float64 | The skater's own: expected goals of the low-danger shots. |
 | `low_danger_goals` | Int64 | The skater's own: goals on low-danger shots. |
@@ -527,6 +625,8 @@ one row per skater, game and situation played. Games without line changes are ab
 | `x_out_of_zone` | Float64 | The skater's own: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `x_on_goal` | Float64 | The skater's own: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `created_xg` | Float64 | The skater's own: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `score_venue_adjusted_created_xg` | Float64 | The skater's own: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `flurry_score_venue_adjusted_created_xg` | Float64 | The skater's own: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `on_for_shot_attempts` | Int64 | Skater on the ice, their team: shot attempts, blocked ones included. |
 | `on_for_unblocked_attempts` | Int64 | Skater on the ice, their team: unblocked attempts: shots on goal, misses and goals. |
 | `on_for_shots_on_goal` | Int64 | Skater on the ice, their team: shots on goal, goals included. |
@@ -540,6 +640,7 @@ one row per skater, game and situation played. Games without line changes are ab
 | `on_for_rebound_shots` | Int64 | Skater on the ice, their team: unblocked shots that were rebounds. |
 | `on_for_rebound_goals` | Int64 | Skater on the ice, their team: goals scored on rebounds. |
 | `on_for_rebound_xg` | Float64 | Skater on the ice, their team: expected goals of the rebound shots. |
+| `on_for_rebound_xg_generated` | Float64 | Skater on the ice, their team: expected goals of the rebounds the shots really left. |
 | `on_for_low_danger_shots` | Int64 | Skater on the ice, their team: unblocked shots with an xg under 0.08. |
 | `on_for_low_danger_xg` | Float64 | Skater on the ice, their team: expected goals of the low-danger shots. |
 | `on_for_low_danger_goals` | Int64 | Skater on the ice, their team: goals on low-danger shots. |
@@ -561,6 +662,8 @@ one row per skater, game and situation played. Games without line changes are ab
 | `on_for_x_out_of_zone` | Float64 | Skater on the ice, their team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `on_for_x_on_goal` | Float64 | Skater on the ice, their team: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `on_for_created_xg` | Float64 | Skater on the ice, their team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_for_score_venue_adjusted_created_xg` | Float64 | Skater on the ice, their team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_for_flurry_score_venue_adjusted_created_xg` | Float64 | Skater on the ice, their team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `on_against_shot_attempts` | Int64 | Skater on the ice, the other team: shot attempts, blocked ones included. |
 | `on_against_unblocked_attempts` | Int64 | Skater on the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
 | `on_against_shots_on_goal` | Int64 | Skater on the ice, the other team: shots on goal, goals included. |
@@ -574,6 +677,7 @@ one row per skater, game and situation played. Games without line changes are ab
 | `on_against_rebound_shots` | Int64 | Skater on the ice, the other team: unblocked shots that were rebounds. |
 | `on_against_rebound_goals` | Int64 | Skater on the ice, the other team: goals scored on rebounds. |
 | `on_against_rebound_xg` | Float64 | Skater on the ice, the other team: expected goals of the rebound shots. |
+| `on_against_rebound_xg_generated` | Float64 | Skater on the ice, the other team: expected goals of the rebounds the shots really left. |
 | `on_against_low_danger_shots` | Int64 | Skater on the ice, the other team: unblocked shots with an xg under 0.08. |
 | `on_against_low_danger_xg` | Float64 | Skater on the ice, the other team: expected goals of the low-danger shots. |
 | `on_against_low_danger_goals` | Int64 | Skater on the ice, the other team: goals on low-danger shots. |
@@ -595,6 +699,8 @@ one row per skater, game and situation played. Games without line changes are ab
 | `on_against_x_out_of_zone` | Float64 | Skater on the ice, the other team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
 | `on_against_x_on_goal` | Float64 | Skater on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg. |
 | `on_against_created_xg` | Float64 | Skater on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `on_against_score_venue_adjusted_created_xg` | Float64 | Skater on the ice, the other team: created_xg weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
+| `on_against_flurry_score_venue_adjusted_created_xg` | Float64 | Skater on the ice, the other team: created_xg adjusted for flurries and weighted for the score and venue at 5v5. Null when the plays were scored by nhl_xg. |
 | `after_shift_for_shot_attempts` | Int64 | In the five seconds after the skater changed on the fly, their team: shot attempts, blocked ones included. |
 | `after_shift_for_unblocked_attempts` | Int64 | In the five seconds after the skater changed on the fly, their team: unblocked attempts: shots on goal, misses and goals. |
 | `after_shift_for_xg` | Float64 | In the five seconds after the skater changed on the fly, their team: expected goals. |

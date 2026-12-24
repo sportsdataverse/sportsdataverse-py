@@ -757,6 +757,7 @@ nhl:
   nhl_goalie_gsax: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2025}}}  # 103 rows x 7 cols
   nhl_special_teams_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2027}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2027}}}  # 572 rows x 5 cols
   nhl_unit_ratings: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2027}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2027}}}  # 215 rows x 9 cols
+  nhl_arena_adjusted_shots: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2010}}}
   nhl_shot_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}
   nhl_shot_value_summary: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
   nhl_shooting_talent: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
@@ -780,6 +781,7 @@ pwhl:
   load_pwhl_player_box: {seasons: 2025}
   load_pwhl_goalie_box: {seasons: 2025}
   pwhl_goalie_gsax: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_arena_adjusted_shots: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}
   pwhl_shot_value: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}
   pwhl_shooting_talent: {shots: {$call: pwhl.pwhl_shot_value, args: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}}}
   pwhl_skater_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}

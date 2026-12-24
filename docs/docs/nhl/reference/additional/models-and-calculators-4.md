@@ -1,10 +1,33 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: team_game–weighted_ridge"
-sidebar_label: "Models and calculators: team_game–weighted_ridge"
+title: "NHL — additional Python functions — Models and calculators: team_fullname–weighted_ridge"
+sidebar_label: "Models and calculators: team_fullname–weighted_ridge"
 sidebar_position: 10
-description: "NHL — additional Python functions — Models and calculators: team_game–weighted_ridge — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: team_fullname–weighted_ridge — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: team_game–weighted_ridge
+# NHL — additional Python functions — Models and calculators: team_fullname–weighted_ridge
+
+### team_fullname_to_abbr {#team_fullname_to_abbr}
+
+`team_fullname_to_abbr(name: 'str') -> 'str | None'`
+
+Map an NHL full team display name to its abbreviation, or `None` if unknown.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `name` | `str` |  | a full team display name as it appears in `load_nhl_shifts`'s `event_team` column (e.g. `"Buffalo Sabres"`). |
+
+**Returns**
+
+The team abbreviation matching `load_nhl_pbp_full`'s `event_team_abbr` / `home_abbr` / `away_abbr` convention, or `None` for an unmapped name.
+
+**Example**
+
+```python
+from sportsdataverse.nhl.nhl_player_impact_constants import team_fullname_to_abbr
+team_fullname_to_abbr("Buffalo Sabres")  # "BUF"
+```
 
 ### team_game_xg_rates {#team_game_xg_rates}
 
