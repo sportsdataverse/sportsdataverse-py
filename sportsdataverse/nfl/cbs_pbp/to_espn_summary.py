@@ -390,7 +390,7 @@ def _drive_teams(
     plays: Sequence[Mapping[str, Any]],
     drives: Optional[Sequence[Mapping[str, Any]]],
     season: Optional[int] = None,
-    kicking_club: Callable[[Mapping[str, Any]], Optional[str]] = lambda play: None,
+    kicking_club: Callable[[Mapping[str, Any]], str | None] | None = None,
 ) -> Dict[str, str]:
     """CBS drive id -> the CBS team id that had the ball on that drive.
 
@@ -415,7 +415,7 @@ def _drive_teams(
         if str(play.get("drive_id") or "0") == "0":
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         if types and types[0] == "Kickoff":
-            kicked = kicking_club(play)
+            kicked = kicking_club(play) if kicking_club else None
             team = next((club for club in clubs if club != kicked), "") if kicked in clubs else ""
         elif types and types[0] == "Punt":
             team = str(play.get("team_in_possession") or "")

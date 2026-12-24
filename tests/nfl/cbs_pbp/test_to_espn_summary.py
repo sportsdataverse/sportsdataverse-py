@@ -962,7 +962,7 @@ def test_the_kicks_settle_a_short_drive():
         return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": kind}]}}
 
     rows = [row("8", "415", "Kickoff"), row("8", "415", "InterceptionReturn"), row("9", "406", "Rush")]
-    assert _drive_teams(rows, None, 2023, lambda play: "415")["8"] == "406"
+    assert _drive_teams(rows, None, 2023, lambda play: str(play["team_in_possession"]))["8"] == "406"
     # a kickoff that names neither club, such as an onside kick, has no vote
     assert _drive_teams(rows, None, 2023)["8"] == "415"
     # a punt's row names the club that punted

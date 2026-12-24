@@ -14,7 +14,9 @@ number: Fox gives the spot a return started and the spot it ended.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Mapping, Match, Optional, Tuple
+from collections.abc import Mapping
+from re import Match
+from typing import Any
 
 #: "D.Swift", "A.St. Brown", "K.Van Noy", "T.Etienne Jr."
 _NAME = (
@@ -97,7 +99,7 @@ _OLD_TACKLERS_RE = re.compile(
 _OLD_NAMES_RE = re.compile(r"(?<![;,.]) (?=[A-Z][\w'\u2019-]*\.[A-Z])")
 
 
-def _yards(value: Optional[str]) -> str:
+def _yards(value: str | None) -> str:
     """``"4"`` -> ``" for 4 yards"``; a sentence with its number missing states no yards."""
     if value is None:
         return ""
@@ -108,7 +110,7 @@ def _spot(spot: str) -> str:
     return "end zone" if spot.endswith("End Zone") else spot
 
 
-def _stop(m: Match[str]) -> Tuple[str, str]:
+def _stop(m: Match[str]) -> tuple[str, str]:
     """``(" to CHI 34", " (H.Phillips)")``: where the play ended and who ended it."""
     if m.group("ob"):
         return " ran ob", ""
@@ -254,7 +256,7 @@ def _old_run(m: Match[str]) -> str:
     return f"{m.group('head')} for {m.group('y') or ''}yards.{stop}"
 
 
-def _reword_summary(summary: Dict[str, Any], *, older: bool = False) -> None:
+def _reword_summary(summary: dict[str, Any], *, older: bool = False) -> None:
     """Rewrite every play sentence of an adapted NFL summary in place; ``older`` is CBS's 2021 form."""
     competitors = summary["header"]["competitions"][0]["competitors"]
     clubs: Mapping[str, str] = {str(c["team"]["id"]): str(c["team"].get("abbreviation") or "") for c in competitors}
