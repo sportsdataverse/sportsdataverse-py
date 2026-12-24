@@ -851,7 +851,7 @@ def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, 
         "score_type": None,
         "subplays": {"subplay": [{"type": "CompletePass", "order": "1", "complete_pass": caught}]},
     }
-    summary, _ = _cbs_nfl_to_espn_summary(ordered[:at] + [tried] + ordered[at + 1 :], drives, scoreboard, CLE_JAX_ROW)
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], tried, *ordered[at + 1 :]], drives, scoreboard, CLE_JAX_ROW)
     rows = [p for d in summary["drives"]["previous"] for p in d["plays"]]
     assert not any(p["text"].startswith("TWO-POINT") for p in rows)
     touchdown = next(i for i, p in enumerate(rows) if text[:75] in p["text"])

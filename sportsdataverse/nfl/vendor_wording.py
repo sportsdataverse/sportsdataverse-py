@@ -20,8 +20,8 @@ from typing import Any, Dict, Mapping, Match, Optional, Tuple
 _NAME = (
     # the end of one sentence and the start of the next are not a name: "Downed by TB. PENALTY on",
     # "Center-R.Lovato. T.Wallace returned", "to the SF End Zone. D.Samuel returns"
-    r"(?<![\w'’])(?<![A-Z]\.)(?!Zone\b)[A-Z][\w'’-]*\.\s?(?!(?:PENALTY|TOUCHDOWN|SAFETY|FUMBLES|RECOVERED|TWO|Penalty|Tackled|Pushed|Fumble|Downed)\b)"
-    r"(?:(?:St\.|[Vv]an|Vander|[Vv]on|[Dd]e|Del|[Dd]en|der|Di|[Ll]a|Le|Mac) )*[A-Z][\w.'’-]*[\w'’]"
+    r"(?<![\w'\u2019])(?<![A-Z]\.)(?!Zone\b)[A-Z][\w'\u2019-]*\.\s?(?!(?:PENALTY|TOUCHDOWN|SAFETY|FUMBLES|RECOVERED|TWO|Penalty|Tackled|Pushed|Fumble|Downed)\b)"
+    r"(?:(?:St\.|[Vv]an|Vander|[Vv]on|[Dd]e|Del|[Dd]en|der|Di|[Ll]a|Le|Mac) )*[A-Z][\w.'\u2019-]*[\w'\u2019]"
     r"(?: (?:Jr|Sr)\b\.?| (?:II|III|IV|V)\b)?"
 )
 _SPOT = r"(?:[A-Z]{2,3} (?:-?\d+|End Zone)|50)"
@@ -90,7 +90,7 @@ _OLD_CATCH_RE = re.compile(
 _OLD_TRY_CATCH_RE = re.compile(rf"(?P<head>Catch made by {_NAME}) at {_SPOT}\. Gain of yards\.")
 _OLD_THROW_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. (?P=p) (?P<what>pass incomplete|sacked at)\b")
 _OLD_TACKLERS_RE = re.compile(rf"(?P<how>Tackled by |Pushed out of bounds by )(?P<by>{_NAME}(?:[;,]? {_NAME})+) at ")
-_OLD_NAMES_RE = re.compile(r"(?<![;,.]) (?=[A-Z][\w'’-]*\.[A-Z])")
+_OLD_NAMES_RE = re.compile(r"(?<![;,.]) (?=[A-Z][\w'\u2019-]*\.[A-Z])")
 
 
 def _yards(value: Optional[str]) -> str:

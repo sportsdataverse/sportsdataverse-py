@@ -5567,9 +5567,9 @@ class NFLPlayProcess(object):
                 # a catch whose last lateral or fumble ends in the passer's own end zone (401220162, 2020)
                 .when(
                     (pl.col("type.text") == "Safety")
-                    & (pl.col("pass") == True)  # noqa: E712
+                    & (pl.col("pass") == True)
                     & ruling.str.contains(_NFL_SAFETY_CATCH_RE)
-                    & (ruling.str.contains("(?i)sacked|intercepted") == False),  # noqa: E712
+                    & (ruling.str.contains("(?i)sacked|intercepted") == False),
                 )
                 .then(True)
                 .when(
@@ -6178,7 +6178,7 @@ class NFLPlayProcess(object):
         play_df = play_df.with_columns(
             # ESPN types a muffed or fumbled punt by the recovery, so the kick is read off the sentence too
             yds_punted=pl.when(
-                (pl.col("punt") == True)  # noqa: E712
+                (pl.col("punt") == True)
                 | (_play_text(pl.col("text")).str.contains(r"\bpunts \d+ yards?\b") & ~pl.col("penalty_no_play"))
             )
             .then(
