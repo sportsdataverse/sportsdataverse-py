@@ -55,11 +55,13 @@ import pytest
 # export a filesystem cache, which a test would read, and fill with its own stubbed season. And ``clear_cache()``
 # deletes the saved seasons in the directory in every mode, the default one (``~/.cache``) included. Set here,
 # before anything imports ``sportsdataverse.nfl``: ``config`` reads these once, on import. An xdist worker keeps
-# the directory it inherits from the main process.
-if "PYTEST_XDIST_WORKER" not in os.environ:
+# the throwaway directory it inherits from the main process, which removes it.
+_CACHE_PREFIX = "sdv_py_nfl_test_cache_"
+_inherited = Path(os.environ.get("SDV_PY_NFL_CACHE_DIR", "")).name.startswith(_CACHE_PREFIX)
+if not (_inherited and "PYTEST_XDIST_WORKER" in os.environ):
     os.environ.pop("SDV_PY_NFL_CACHE", None)
     os.environ.pop("SDV_PY_NFL_CACHE_DURATION", None)
-    os.environ["SDV_PY_NFL_CACHE_DIR"] = tempfile.mkdtemp(prefix="sdv_py_nfl_test_cache_")
+    os.environ["SDV_PY_NFL_CACHE_DIR"] = tempfile.mkdtemp(prefix=_CACHE_PREFIX)
     atexit.register(shutil.rmtree, os.environ["SDV_PY_NFL_CACHE_DIR"], ignore_errors=True)
 
 LIVE: bool = os.environ.get("SDV_PY_LIVE_TESTS") == "1"

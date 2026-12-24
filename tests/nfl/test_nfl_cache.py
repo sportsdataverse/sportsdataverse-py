@@ -231,10 +231,15 @@ def test_clear_cache_empties_both_modes(tmp_path, fake_loader):
 # ---------------------------------------------------------------------------
 
 
-def test_the_test_run_leaves_the_developers_cache_alone():
-    """``tests/conftest.py`` replaces the cache settings, and ``~/.cache``, before the package reads them."""
+@pytest.mark.parametrize("worker", [None, "gw0"])
+def test_the_test_run_leaves_the_developers_cache_alone(worker):
+    """``tests/conftest.py`` replaces the cache settings, and ``~/.cache``, before the package reads them.
+
+    An xdist worker does so too when its main process did not load the conftest.
+    """
     shared = {"SDV_PY_NFL_CACHE": "filesystem", "SDV_PY_NFL_CACHE_DIR": "shared", "SDV_PY_NFL_CACHE_DURATION": "7"}
     env = {name: value for name, value in os.environ.items() if name != "PYTEST_XDIST_WORKER"} | shared
+    env |= {"PYTEST_XDIST_WORKER": worker} if worker else {}
     code = (
         "import tests.conftest\n"
         "from sportsdataverse.nfl.config import get_config\n"
