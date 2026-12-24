@@ -531,22 +531,42 @@ def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed:
     return "8"
 
 
-def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]], offense: Optional[str]) -> int:
+_TOLD_SACK_RE = re.compile(r"\bsacked\b.*? for (-?\d+) yards?\b", re.S)
+_TOLD_RETURN_RE = re.compile(r"\b(?:kicks|punts) (?:onside )?-?\d+ yards?\b.*? for (-?\d+) yards?\b", re.S)
+
+
+def _told_yardage(pattern: "re.Pattern[str]", text: str) -> int:
+    """The yards *text* tells before any fumble, lateral or penalty, else 0."""
+    told = pattern.search(re.split(r"\b(?:FUMBLES|[Ll]ateral|PENALTY)\b", text, maxsplit=1)[0])
+    return int(told[1]) if told else 0
+
+
+def _stat_yardage(
+    types: Sequence[str], subplays: Sequence[Mapping[str, Any]], offense: Optional[str], text: str = ""
+) -> int:
     """ESPN's ``statYardage`` for one CBS row.
 
-    ESPN books the **return** on a kick or a punt, zero on an incompletion that stayed an
+    ESPN books the **return** on a kick, a punt or an interception, zero on an incompletion that stayed an
     incompletion, and a **signed** figure on a penalty-only row (CBS states an unsigned
     magnitude plus ``team_penalized``). Everything else is the first subplay's own yardage.
+    CBS files a third of its sacks as incomplete passes for 0 yards, and states 0 for a kick return
+    that ended in a fumble: the sentence tells those yards. (A sack that ended in a fumble stays as
+    CBS has it, as ESPN mostly has 0 too.)
     The pick is not cosmetic: ``statYardage`` is the official yardage of a plain play and it
     feeds the ``downs_turnover`` test and the ``qb_epa`` re-spot.
     """
     first = types[0] if types else ""
     head = _int(_subplay_body(subplays[0]).get("yards_on_play")) if subplays else 0
     if first in ("Kickoff", "Punt"):
+        returned = 0
         if len(subplays) > 1 and "Return" in types[1]:
-            return _int(_subplay_body(subplays[1]).get("yards_on_play")) or 0
-        return 0
-    if first == "IncompletePass" and "InterceptionReturn" not in types:
+            returned = _int(_subplay_body(subplays[1]).get("yards_on_play")) or 0
+        return returned or (_told_yardage(_TOLD_RETURN_RE, text) if "FumbleReturn" in types else 0)
+    if "InterceptionReturn" in types:
+        return _int(_subplay_body(subplays[list(types).index("InterceptionReturn")]).get("yards_on_play")) or 0
+    if first in ("Sack", "IncompletePass") and not head and not re.search(r"\b(?:FUMBLES|PENALTY)\b", text):
+        return _told_yardage(_TOLD_SACK_RE, text)
+    if first == "IncompletePass":
         return 0
     if first == "Penalty":
         body = _subplay_body(subplays[0])
@@ -796,7 +816,8 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Ma
             }
             continue
         start = play["start"]
-        gain = 0 if play["type"]["text"] == "Pass Incompletion" else int(play["statYardage"] or 0)
+        ungained = play["type"]["text"] == "Pass Incompletion" or "Interception" in play["type"]["text"]
+        gain = 0 if ungained else int(play["statYardage"] or 0)
         to_endzone = max(min((start["yardsToEndzone"] or 0) - gain, 100), 0)
         first_down = gain >= (start["distance"] or 0)
         is_home = str(start["team"]["id"]) == str(home_id)
@@ -1139,7 +1160,7 @@ def _cbs_nfl_to_espn_summary(
             "clock": {"displayValue": _clock(str(play.get("time_remaining") or "0:00"))},
             "scoringPlay": scored,
             "priority": False,
-            "statYardage": _stat_yardage(types, subplays, offense),
+            "statYardage": _stat_yardage(types, subplays, offense, text),
             "wallclock": play.get("real_clock"),
             "start": {
                 "down": _int(play.get("down")) or 0,
@@ -1156,16 +1177,18 @@ def _cbs_nfl_to_espn_summary(
         if scored and _SCORING.get(str(score_type), (0, None))[1] and credited is not None:
             row["scoringType"] = _SCORING[str(score_type)][1]
             scoring_teams[row["id"]] = credited
+        # an interception's return is the other club's gain
+        gained = 0 if "InterceptionReturn" in types else int(row["statYardage"] or 0)
         if to_endzone is not None and not kickoff and not kicker and str(play.get("drive_id") or "0") != "0":
-            spot = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
+            spot = max(min(to_endzone - gained, 100), 0)
             # the drive's spots are its owner's, and a misfiled snap is the other club's
             drive_spot[str(play.get("drive_id") or "")] = 100 - spot if drive_owner and offense != drive_owner else spot
-        gave_up = kicker or kick or _gave_the_ball_up(types, play.get("down"), distance, row["statYardage"])
+        gave_up = kicker or kick or _gave_the_ball_up(types, play.get("down"), distance, gained)
         last_club = final_team if final_team in espn_team_of and not scored and not gave_up else None
         if kick or possession_changed or gave_up:
             last_spot = None
         elif spot_stated and to_endzone is not None:
-            left_at = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
+            left_at = max(min(to_endzone - gained, 100), 0)
             last_spot = (100 - left_at) if is_home else left_at
         emitted.append(row)
         timeouts.append(
