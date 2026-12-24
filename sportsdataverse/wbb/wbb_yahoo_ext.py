@@ -63,9 +63,13 @@ def yahoo_wbb_pbp(
             import polars as pl
             from sportsdataverse.wbb import yahoo_wbb_pbp
 
-            plays = yahoo_wbb_pbp("ncaaw.g.202302110617").filter(~pl.col("is_repeat"))
-            fouls = plays.filter(pl.col("foul_type").is_not_null() & ~pl.col("is_technical"))
+            plays = yahoo_wbb_pbp("ncaaw.g.202302110617").filter(pl.col("is_repeat") == False)
+            fouls = plays.filter(pl.col("foul_type").is_not_null() & (pl.col("is_technical") == False))
             fouls.group_by("player_name").len()
+
+    See Also:
+        - ``fox_wbb_pbp`` — Fox's plays of the same games.
+        - ``load_wbb_schedule_crosswalk`` — game ids across sources.
     """
     return yahoo_basketball_pbp(
         game_id, college=True, return_parsed=return_parsed, return_as_pandas=return_as_pandas, **kwargs

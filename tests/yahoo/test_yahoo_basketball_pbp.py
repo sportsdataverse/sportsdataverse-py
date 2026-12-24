@@ -134,6 +134,115 @@ def test_plays_that_can_happen_twice_are_not_repeats() -> None:
     assert _repeats(_shot(1001, tip, 2, made=False), _shot(1002, tip, 2, made=False)) == [False, False]
 
 
+def test_the_final_version_wins_when_the_live_one_has_the_same_words() -> None:
+    # nba.g.2026031816, 6:12 of the 4th: the delay of game technical must not take the live foul's place
+    late = _foul(50_050_000, "3:45", None, "DELAY_TECHNICAL", "Delay of game")
+    assert _repeats(_foul(50_000_001, "3:45"), late, _foul(50_100_000, "3:45")) == [True, False, False]
+    assert _repeats(_foul(50_000_001, "3:45"), late) == [False, False]
+
+
+def test_a_foul_listed_again_between_its_free_throws_is_one_foul() -> None:
+    full = _foul(3124, "1:46", text="Personal foul on [nba.p.1]. [nba.p.8] to shoot 2 free throws")
+    throw = _shot(3125, "[nba.p.8] makes the first free throw", 1)
+    assert _repeats(full, throw, _foul(3126, "1:46")) == [False, False, True]
+
+
+@pytest.mark.parametrize("kind", ["SHOT", "REBOUND", "JUMPBALL", "PERIOD"])
+def test_two_unnamed_turnovers_need_live_play_between_them(kind: str) -> None:
+    lost = {"playTypeId": "TURNOVER", "text": "Turnover: Shot clock violation", "playInfo": {}}
+    live = {"playId": 1002, "playTypeId": kind, "text": "play", "playInfo": {"points": 2, "ifShotMade": False}}
+    assert _repeats({"playId": 1001, **lost}, {"playId": 1003, **lost}).count(True) == 1
+    assert _repeats({"playId": 1001, **lost}, live, {"playId": 1003, **lost}) == [False, False, False]
+
+
+def test_old_ids_need_the_same_clock_to_be_one_whistle() -> None:
+    assert _repeats(_foul(1001, "3:47", None), _foul(1002, "3:45")) == [False, False]
+    assert _repeats(_foul(1001, "3:45", None), _foul(1002, "3:45")) == [True, False]
+
+
+def test_every_column_of_a_shot_and_a_foul() -> None:
+    shot = _shot(
+        1001,
+        "[nba.p.1] makes a 26-foot three-pointer. [nba.p.2] assists",
+        3,
+        assistingPlayerId="nba.p.2",
+        sideOfBasket="RIGHT",
+        sidelineOffsetPercentage="0.25",
+        baselineOffsetPercentage="0.75",
+    )
+    foul = _foul(1002, "0:30.5", kind="SHOOTING")
+    foul["playInfo"]["fouledPlayerId"] = "nba.p.8"
+    score = {"homeScore": 3, "awayScore": 2, "period": 2}
+    rows = parse_yahoo_basketball_pbp(_game([{**shot, **score}, {**foul, **score}]))
+    game = {"game_id": "nba.g.1", "home_team_id": "nba.t.1", "away_team_id": "nba.t.2", "is_repeat": False}
+    game |= {"period": 2, "home_score": 3, "away_score": 2, "team_id": "nba.t.1", "player_id": "nba.p.1"}
+    game |= {"player_name": "P1", "is_turnover": False}
+    blank = dict.fromkeys(PBP_SCHEMA)
+    assert rows[0] == blank | game | {
+        "play_id": 1001,
+        "play_number": 1,
+        "clock": "5:00",
+        "clock_seconds": 300.0,
+        "play_type": "SHOT",
+        "text": "P1 makes a 26-foot three-pointer. P2 assists",
+        "is_field_goal": True,
+        "is_free_throw": False,
+        "is_made": True,
+        "shot_value": 3,
+        "shot_distance": 26,
+        "assist_player_id": "nba.p.2",
+        "assist_player_name": "P2",
+        "side_of_basket": "right",
+        "sideline_offset": 0.25,
+        "baseline_offset": 0.75,
+    }
+    assert rows[1] == blank | game | {
+        "play_id": 1002,
+        "play_number": 2,
+        "clock": "0:30.5",
+        "clock_seconds": 30.5,
+        "play_type": "FOUL",
+        "text": "Personal foul on P1",
+        "is_field_goal": False,
+        "is_free_throw": False,
+        "foul_type": "shooting",
+        "is_technical": False,
+        "fouled_player_id": "nba.p.8",
+        "fouled_player_name": "P8",
+    }
+
+
+def test_a_temporary_player_id_becomes_the_real_one() -> None:
+    """wnba.g.20220506009: the texts call Crystal Dangerfield 900201, ``playInfo`` 6373."""
+    shot = _shot(1001, "[nba.p.900201] misses a layup", 2, made=False)
+    lost = {"playId": 1002, "playTypeId": "TURNOVER", "text": "[nba.p.900201] turnover", "playInfo": {}}
+    rows = parse_yahoo_basketball_pbp(_game([shot, {**lost, "teamId": "nba.t.2"}]))
+    assert [(r["player_id"], r["player_name"], r["team_id"]) for r in rows] == [("nba.p.1", "P1", "nba.t.1")] * 2
+    assert rows[1]["text"] == "P1 turnover"
+
+
+def test_a_steal_from_a_player_no_lineup_has_goes_to_the_other_team() -> None:
+    steal = {"playId": 1, "playTypeId": "STEAL", "text": "[nba.p.8] steals the ball from [nba.p.77]", "playInfo": {}}
+    assert parse_yahoo_basketball_pbp(_game([steal]))[0]["team_id"] == "nba.t.1"
+
+
+def test_nobodys_team_is_null() -> None:
+    timeout = {"playId": 1, "playTypeId": "TIMEOUT", "text": "Official timeout", "teamId": "nba.t.0"}
+    assert parse_yahoo_basketball_pbp(_game([timeout]))[0]["team_id"] is None
+
+
+def test_odd_plays_do_not_break_the_game() -> None:
+    bare = {"playTypeId": "SHOT", "text": "[nba.p.1] makes a layup", "playInfo": None}
+    throw = {"playTypeId": "SHOT", "text": "[nba.p.1] makes a free throw", "playInfo": None}
+    game = _game([{**bare, "playId": "1001"}, {**throw, "playId": "x"}])
+    game["playByPlay"].append(None)
+    rows = parse_yahoo_basketball_pbp(game)
+    assert [(r["play_id"], r["is_made"], r["is_field_goal"], r["shot_value"]) for r in rows] == [
+        (1001, None, True, None),
+        (None, None, False, None),
+    ]
+
+
 def test_play_info_settles_what_the_text_leaves_out() -> None:
     throw = _shot(1001, "[nba.p.1] makes a 15-foot shot in the lane", 1)
     miss = _shot(1002, "[nba.p.1] misses a 12-foot jumper", 2, made=False, blockerId="nba.p.8")

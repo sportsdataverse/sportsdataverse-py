@@ -12,7 +12,7 @@ free throws. Every row is kept and the earlier versions are marked ``is_repeat``
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Set, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Tuple, Union
 
 import polars as pl
 
@@ -75,9 +75,16 @@ _LIVE = {"SHOT", "REBOUND", "PERIOD", "JUMPBALL"}
 
 
 def _who(value: Any) -> Optional[str]:
-    """A player id, or None for Yahoo's "nobody" (``nba.p.0``)."""
+    """A player or team id, or None for Yahoo's "nobody" (``nba.p.0``, ``nba.t.0``)."""
     text = str(value or "")
-    return text if text and not text.endswith(".p.0") else None
+    return text if text and not text.endswith((".p.0", ".t.0")) else None
+
+
+def _whole(value: Any) -> Optional[int]:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _seconds(clock: Optional[str]) -> Optional[float]:
@@ -109,13 +116,18 @@ def _turnover_kind(text: str) -> Optional[str]:
     return kind if kind and kind != "turnover" else None
 
 
-def _only_once(row: Mapping[str, Any]) -> bool:
-    """True for a play that cannot happen twice on one clock reading with the same words."""
+def _once_key(row: Mapping[str, Any]) -> Optional[Tuple[Any, ...]]:
+    """What a play that cannot happen twice on one clock reading is known by, or None when it can.
+
+    A foul listed again between its free throws loses the words about them, so a foul or turnover goes by its
+    player and kind; a shot goes by its text.
+    """
+    at = (row["period"], row["clock"])
+    if row["_kind"]:
+        return (*at, row["_kind"], row["foul_type"], row["player_id"]) if row["player_id"] else None
     if row["is_free_throw"]:
-        return bool(_NUMBERED_THROW.search(row["_raw"]))
-    if row["is_field_goal"]:
-        return bool(row["is_made"])
-    return row["_kind"] is not None and row["player_id"] is not None
+        return (*at, row["_raw"]) if _NUMBERED_THROW.search(row["_raw"]) else None
+    return (*at, row["_raw"]) if row["is_field_goal"] and row["is_made"] else None
 
 
 def _is_draft(play_id: Optional[int]) -> bool:
@@ -126,15 +138,15 @@ def _is_draft(play_id: Optional[int]) -> bool:
 def _mark_repeats(rows: List[Dict[str, Any]]) -> None:
     """Set ``is_repeat`` on every row a later (or final) version of the same play replaces."""
     run: List[Dict[str, Any]] = []
-    seen: Set[Any] = set()
+    seen: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
 
     def close() -> None:
         for kind in ("FOUL", "TURNOVER"):
-            same = [r for r in run if r["_kind"] == kind]
+            same = [r for r in run if r["_kind"] == kind and not r["is_repeat"]]
             final = [r for r in same if not _is_draft(r["play_id"])]
             drafts = [r for r in same if _is_draft(r["play_id"])]
             for r in drafts:
-                r["is_repeat"] = any(_near(r, f) for f in final)
+                r["is_repeat"] = any(_near(r, f) and r["is_technical"] == f["is_technical"] for f in final)
             same = [r for r in same if not r["is_repeat"]]
             kept: List[Dict[str, Any]] = []
             for r in same:
@@ -149,10 +161,13 @@ def _mark_repeats(rows: List[Dict[str, Any]]) -> None:
         run.clear()
 
     for r in rows:
-        if _only_once(r):
-            key = (r["period"], r["clock"], r["play_type"], r["_raw"])
-            r["is_repeat"] = key in seen
-            seen.add(key)
+        key = _once_key(r)
+        if key:
+            first = seen.setdefault(key, r)
+            if first is not r:
+                final_came_later = _is_draft(first["play_id"]) and not _is_draft(r["play_id"])
+                (first if final_came_later else r)["is_repeat"] = True
+                seen[key] = r if final_came_later else first
         if r["play_type"] in _LIVE:
             close()
         elif r["_kind"] and not r["is_repeat"]:
@@ -160,7 +175,7 @@ def _mark_repeats(rows: List[Dict[str, Any]]) -> None:
     close()
 
 
-def _read_short_steals(rows: List[Dict[str, Any]], clubs: Mapping[str, str], home: Any, away: Any) -> None:
+def _read_short_steals(rows: List[Dict[str, Any]], clubs: Mapping[str, str], other: Mapping[Any, Any]) -> None:
     """Settle the college rows that say only "X steal".
 
     Through 2021-22 X is the thief and the turnover has a row of its own on the same clock. In 2022-23 and
@@ -177,7 +192,7 @@ def _read_short_steals(rows: List[Dict[str, Any]], clubs: Mapping[str, str], hom
             r.update(player_id=who, player_name=r["steal_player_name"], team_id=club, is_turnover=True)
             r.update(steal_player_id=None, steal_player_name=None)
         else:
-            r["team_id"] = {home: away, away: home}.get(club)
+            r["team_id"] = other.get(club)
 
 
 def _near(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
@@ -196,24 +211,38 @@ def _same_whistle(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
     return a["player_id"] is None or b["player_id"] is None or a["player_id"] == b["player_id"]
 
 
-def _play(play: Mapping[str, Any], names: Mapping[str, str], clubs: Mapping[str, str]) -> Dict[str, Any]:
+def _own_ids(plays: List[Mapping[str, Any]], clubs: Mapping[str, str]) -> Dict[str, str]:
+    """Temporary player ids to real ones: some WNBA texts use an id no lineup has, beside the real one in ``playInfo``."""
+    real: Dict[str, str] = {}
+    for play in plays:
+        ids, info = _ID.findall(play.get("text") or ""), play.get("playInfo") or {}
+        who = str(info.get("shootingPlayerId") or info.get("foulingPlayerId") or "")
+        if ids and ids[0] not in clubs and who in clubs:
+            real[ids[0]] = who
+    return real
+
+
+def _play(
+    play: Mapping[str, Any], names: Mapping[str, str], clubs: Mapping[str, str], real: Mapping[str, str]
+) -> Dict[str, Any]:
     """One Yahoo play as a row (without the game's own columns)."""
     raw = re.sub(r"\s+", " ", play.get("text") or "").strip().rstrip(".")
+    raw = _ID.sub(lambda m: f"[{real.get(m[1], m[1])}]", raw)
     info = play.get("playInfo") or {}
     kind = play.get("playTypeId")
     ids = _ID.findall(raw)
     first = ids[0] if ids else None
     row: Dict[str, Any] = dict.fromkeys(PBP_SCHEMA)
     row.update(
-        play_id=play.get("playId"),
-        period=play.get("period"),
+        play_id=_whole(play.get("playId")),
+        period=_whole(play.get("period")),
         clock=play.get("gameClock"),
         clock_seconds=_seconds(play.get("gameClock")),
         play_type=kind,
         text=_text(raw, names).replace("[", "").replace("]", "") or None,
         is_repeat=False,
-        home_score=play.get("homeScore"),
-        away_score=play.get("awayScore"),
+        home_score=_whole(play.get("homeScore")),
+        away_score=_whole(play.get("awayScore")),
         is_field_goal=False,
         is_free_throw=False,
         is_turnover=False,
@@ -223,13 +252,14 @@ def _play(play: Mapping[str, Any], names: Mapping[str, str], clubs: Mapping[str,
         _team=None,
     )
     if kind == "SHOT":
-        value = info.get("points")
+        value, made = _whole(info.get("points")), info.get("ifShotMade")
+        free = value == 1 if value else "free throw" in raw
         feet = _FEET.search(raw)
         row.update(
             player_id=_who(info.get("shootingPlayerId")) or first,
-            is_free_throw=value == 1,
-            is_field_goal=value != 1,
-            is_made=bool(info.get("ifShotMade")),
+            is_free_throw=free,
+            is_field_goal=not free,
+            is_made=None if made is None else bool(made),
             shot_value=value or None,
             shot_distance=int(feet[1]) if feet else None,
             assist_player_id=_who(info.get("assistingPlayerId")),
@@ -256,9 +286,9 @@ def _play(play: Mapping[str, Any], names: Mapping[str, str], clubs: Mapping[str,
         # "X steals the ball from Y" is Y's turnover; the college "X steal" is settled by _read_short_steals
         loser = ids[1] if len(ids) > 1 else None
         row.update(_kind="TURNOVER" if loser else None, is_turnover=loser is not None)
-        row.update(steal_player_id=first, player_id=loser, _team=play.get("teamId"))
+        row.update(steal_player_id=first, player_id=loser, _team=_who(play.get("teamId")))
     # Yahoo files some plays under the other team; the lineup the player is in settles it
-    row["team_id"] = clubs.get(row["player_id"] or "") or (None if kind == "STEAL" else play.get("teamId"))
+    row["team_id"] = clubs.get(row["player_id"] or "") or (None if kind == "STEAL" else _who(play.get("teamId")))
     for role in ("player", "assist_player", "block_player", "steal_player", "fouled_player"):
         row[f"{role}_name"] = names.get(row[f"{role}_id"] or "")
     return row
@@ -276,8 +306,14 @@ def parse_yahoo_basketball_pbp(raw: Any) -> List[Dict[str, Any]]:
     game = _resolve_game(raw) or {}
     names, clubs = _lineups(game)
     home, away = game.get("homeTeamId"), game.get("awayTeamId")
-    rows = [_play(p, names, clubs) for p in reversed(game.get("playByPlay") or [])]
-    _read_short_steals(rows, clubs, home, away)
+    other = {home: away, away: home}
+    plays = [p for p in reversed(game.get("playByPlay") or []) if isinstance(p, Mapping)]
+    real = _own_ids(plays, clubs)
+    rows = [_play(p, names, clubs, real) for p in plays]
+    for row in rows:
+        if row["play_type"] == "STEAL" and row["player_id"] and not row["team_id"]:
+            row["team_id"] = other.get(clubs.get(row["steal_player_id"] or ""))
+    _read_short_steals(rows, clubs, other)
     _mark_repeats(rows)
     for number, row in enumerate(rows, start=1):
         row.update(game_id=game.get("gameId"), play_number=number, home_team_id=home, away_team_id=away)
@@ -292,7 +328,7 @@ def yahoo_basketball_pbp(
     """Fetch and read one game for a league wrapper."""
     from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_boxscore
 
-    flag = {"is_college_basketball" if college else "is_pro_basketball": "true"}
+    flag: Dict[str, Any] = {"is_college_basketball" if college else "is_pro_basketball": "true"}
     raw = yahoo_playbook_boxscore(game_id=game_id, return_parsed=False, **flag, **kwargs)
     if not return_parsed:
         return raw

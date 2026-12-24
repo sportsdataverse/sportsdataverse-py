@@ -38,7 +38,7 @@ def yahoo_wnba_pbp(
     Yahoo leaves earlier versions of a play in its list, mostly fouls and turnovers. They are kept and
     marked ``is_repeat``: filter them out before counting anything.
 
-    Against the WNBA's own box score, 97% of team totals match over 112 games from 2015 to 2026, and at least
+    Against the WNBA's own box score, 98% of team totals match over 112 games from 2015 to 2026, and at least
     93% in every season. The usual miss is one or two fouls or turnovers in 2025 and 2026 games.
 
     Args:
@@ -64,9 +64,13 @@ def yahoo_wnba_pbp(
             import polars as pl
             from sportsdataverse.wnba import yahoo_wnba_pbp
 
-            plays = yahoo_wnba_pbp("wnba.g.20260919018").filter(~pl.col("is_repeat"))
-            fouls = plays.filter(pl.col("foul_type").is_not_null() & ~pl.col("is_technical"))
+            plays = yahoo_wnba_pbp("wnba.g.20260919018").filter(pl.col("is_repeat") == False)
+            fouls = plays.filter(pl.col("foul_type").is_not_null() & (pl.col("is_technical") == False))
             fouls.group_by("player_name").len()
+
+    See Also:
+        - ``fox_wnba_pbp`` — Fox's plays of the same games.
+        - ``load_wnba_schedule_crosswalk`` — game ids across sources.
     """
     return yahoo_basketball_pbp(
         game_id, college=False, return_parsed=return_parsed, return_as_pandas=return_as_pandas, **kwargs
