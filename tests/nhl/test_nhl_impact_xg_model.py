@@ -55,11 +55,13 @@ def _scored_v2() -> pl.DataFrame:
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
 def test_v2_scores_with_the_v2_model(fn):
     pbp, shifts = _games()
-    own = fn(pbp, shifts, model_dir=V2, xg_model="v2", players=_players())
-    given = fn(_scored_v2(), shifts, xg_scored=True, xg_model="v2")
+    # the players make a unit a real line, and no line plays the default 20 minutes together in three games
+    units = {"players": _players(), "min_toi": 0.0} if fn is nhl_unit_ratings else {}
+    own = fn(pbp, shifts, model_dir=V2, xg_model="v2", **{"players": _players(), **units})
+    given = fn(_scored_v2(), shifts, xg_scored=True, xg_model="v2", **units)
     assert own.height > 0
     assert_frame_equal(own, given)
-    assert not own.equals(fn(pbp, shifts, model_dir=V1))
+    assert not own.equals(fn(pbp, shifts, model_dir=V1, **units))
 
 
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
