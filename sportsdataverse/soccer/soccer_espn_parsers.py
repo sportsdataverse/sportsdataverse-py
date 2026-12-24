@@ -508,6 +508,10 @@ def _match_team(name: Any, teams: list[tuple[dict, set[str]]]) -> dict:
     return {}
 
 
+def _same_athlete(a: dict, b: dict) -> bool:
+    return bool(a) and (a == b or (a.get("id") is not None and a.get("id") == b.get("id")))
+
+
 class _Lineups:
     """Player ids of one match by name and club, from the lineups and from what its own rows have settled."""
 
@@ -541,6 +545,29 @@ class _Lineups:
     def recall(self, name: Any, club: Any) -> dict:
         found = self._spelled.get((_name_key(name), club)) or {}
         return next(iter(found.values())) if len(found) == 1 else {}
+
+    def known(self, athlete: dict) -> dict:
+        """The athlete of a play with an id: most plays list a player by name only, and the lineup has the id."""
+        return athlete if athlete.get("id") else self.find(athlete.get("displayName")) or athlete
+
+    def player(self, name: Any, club: Any, listed: list[dict], expected: dict) -> dict:
+        """Who a row means by ``name``: a player its play lists, else one of the lineups, else the bare name.
+
+        ``expected`` is the play's player at the place the row's wording gives ``name``, ``{}`` when the play is
+        not of the row's kind.
+        """
+        key = _name_key(name)
+        named = [a for a in listed if _name_key(a.get("displayName")) == key and self.may_play_for(a, club)]
+        if named and all(_same_athlete(a, named[0]) for a in named):
+            return named[0] if named[0].get("id") else self.find(name, club) or named[0]
+        if named:  # two players of one name in one play: their order tells them apart
+            return expected if expected in named else {"displayName": name}
+        if self.find(name, club):
+            return self.find(name, club)
+        if _shares_name(name, expected.get("displayName")) and self.may_play_for(expected, club):
+            self.learn(name, club, expected)
+            return expected
+        return self.recall(name, club) or {"displayName": name}
 
 
 # the wording of the row that names the other player of a foul
@@ -586,6 +613,32 @@ def _paired_row(items: list[dict], n: int) -> Optional[str]:
     return None
 
 
+def _read_people(
+    said: dict, form: str, listed: list, places: tuple, teams: list, lineups: _Lineups, paired: Optional[str]
+) -> tuple[dict, dict, dict]:
+    """Team, first and second player of a row whose wording we know.
+
+    ``places`` are the positions of the row's two players in ``listed``, the play's players; both None when the
+    play is not of the row's kind.
+    """
+    at_first, at_second = (listed[i] if i is not None and i < len(listed) else {} for i in places)
+    team = _match_team(said["t"], teams) or {"displayName": said["t"]}
+    other: dict = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
+    # a corner names the player who conceded it, of the other club than the one that takes it
+    club = (other if form == "corner-awarded" else team).get("id")
+    first = lineups.player(said["p"], club, listed, at_first) if said.get("p") else {}
+    second: dict = {}
+    if "p2" in said:
+        second = lineups.player(said["p2"], team.get("id"), listed, at_second) if said["p2"] else {}
+    elif paired:
+        second = lineups.player(paired, other.get("id"), listed, at_second)
+    elif _same_athlete(first, at_first) and not _same_athlete(first, at_second):
+        # a foul row's text names one player; the play lists both, if it is this row's play
+        second = at_second if lineups.may_play_for(at_second, other.get("id")) else {}
+    # the text of an own goal names the scorer's club; ESPN credits the other one, as key_events does
+    return (other if form == "own-goal" else team), first, second
+
+
 def _read_commentary(text: Any, play: dict, teams: list, lineups: _Lineups, paired: Optional[str] = None) -> dict:
     """Event, team and players of one commentary row, as its text states them.
 
@@ -602,59 +655,20 @@ def _read_commentary(text: Any, play: dict, teams: list, lineups: _Lineups, pair
     """
     participants = play.get("participants")
     count = len(participants) if isinstance(participants, list) else 0
+    listed = [lineups.known(_participant(participants, i)) for i in range(count)]
     kind = _dict(play.get("type")).get("type")
     slug = kind if isinstance(kind, str) else None
-    team = _dict(play.get("team"))
-    team = team if team.get("id") else _match_team(team.get("displayName"), teams) or team
-
-    def known(athlete: dict) -> dict:  # most plays list a player by name only; the lineup has the id
-        return athlete if athlete.get("id") else lineups.find(athlete.get("displayName")) or athlete
-
-    listed = [known(_participant(participants, i)) for i in range(count)]
-
-    def at(i: Optional[int]) -> dict:
-        return listed[i] if i is not None and i < len(listed) else {}
-
-    def same(a: dict, b: dict) -> bool:
-        return bool(a) and (a == b or (a.get("id") is not None and a.get("id") == b.get("id")))
-
-    first, second = at(0), at(1)
     said, form, i, j = _read_form(text)
     if said:
         fits = (slug or "").startswith((form.split("---")[0], *_SHARED_PLAYS.get(form, ())))
-        team = _match_team(said["t"], teams) or {"displayName": said["t"]}
-        other: dict = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
-
-        def player(name: Optional[str], i: Optional[int], club: Any) -> dict:
-            if not name:
-                return {}
-            key = _name_key(name)
-            named = [a for a in listed if _name_key(a.get("displayName")) == key and lineups.may_play_for(a, club)]
-            if named and all(same(a, named[0]) for a in named):
-                return named[0] if named[0].get("id") else lineups.find(name, club) or named[0]
-            if named:  # two players of one name in one play: their order tells them apart
-                return at(i) if fits and at(i) in named else {"displayName": name}
-            if lineups.find(name, club):
-                return lineups.find(name, club)
-            if fits and _shares_name(name, at(i).get("displayName")) and lineups.may_play_for(at(i), club):
-                lineups.learn(name, club, at(i))
-                return at(i)
-            return lineups.recall(name, club) or {"displayName": name}
-
+        team, first, second = _read_people(said, form, listed, (i, j) if fits else (None, None), teams, lineups, paired)
         slug = slug if (slug or "").startswith(form) else form  # keep ESPN's finer "goal---header"
-        # a corner names the player who conceded it, of the other club than the one that takes it
-        first = player(said.get("p"), i, (other if form == "corner-awarded" else team).get("id"))
-        if "p2" in said:
-            second = player(said["p2"], j, team.get("id"))
-        elif paired:
-            second = player(paired, j, other.get("id"))
-        else:  # a foul row's text names one player; the play lists both, if it is this row's play
-            settled = fits and same(first, at(i)) and not same(first, at(j))
-            second = at(j) if settled and lineups.may_play_for(at(j), other.get("id")) else {}
-        if form == "own-goal":  # the text names the scorer's club; ESPN credits the other one, as key_events does
-            team = other
-    elif _MATCH_LINE.match(str(text or "").strip()) and any(listed):
+    elif any(listed) and _MATCH_LINE.match(str(text or "").strip()):
         first, second, team, slug = {}, {}, {}, None  # "Second Half begins", on the play of a foul
+    else:
+        first, second = (*listed, {}, {})[:2]
+        team = _dict(play.get("team"))
+        team = team if team.get("id") else _match_team(team.get("displayName"), teams) or team
     return {
         "event_slug": slug,
         "team_id": team.get("id"),
