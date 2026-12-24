@@ -73079,7 +73079,7 @@ summary:
   standings.ties: Number of tied games in the team's record.
   standings.wins: Number of wins in the team's record.
   at_vs: Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road.
-  athlete_id: ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name.
+  athlete_id: ESPN identifier of the athlete; null on a soccer commentary row whose player ESPN does not settle.
   athlete_name: Display name of the athlete.
   away_team_id: ESPN identifier of the away team.
   event_id: ESPN identifier of the game (event).
@@ -110055,15 +110055,15 @@ nrl_match_lineups:
 nrl_match_timeline:
   match_id: NRL id of the match.
   event_number: Order of the event in the match, from 1.
-  game_seconds: Match clock in seconds.
+  game_seconds: Match clock in seconds; null before 2013, when NRL.com has no event times.
   type: Kind of event, such as Try, Penalty or Interchange.
   title: Headline of the event.
   description: Further detail, such as the outcome of a challenge.
   team_id: NRL id of the club; null for clock events.
   player_id: NRL id of the player.
   off_player_id: Player leaving the field in an interchange.
-  home_score: Score of the home team after the event.
-  away_score: Score of the away team after the event.
+  home_score: Score of the home team after a scoring event; the final score before 2013.
+  away_score: Score of the away team after a scoring event; the final score before 2013.
 nrl_match_team_stats:
   match_id: NRL id of the match.
   home_away: home or away side of the match.

@@ -154,9 +154,12 @@ _MAX_RETRY_AFTER = 120.0
 _RETRYABLE_STATUS = frozenset({403, 408, 429, 500, 502, 503, 504})
 
 # Hosts whose 403 is a real "forbidden" (a bearer token, a session cookie or a
-# subscription the caller lacks), so a retry only burns the backoff (A-L19). Their
-# getters call ``download`` with the default ``retry_statuses``.
-_PERMANENT_403_HOSTS = frozenset({"api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com"})
+# subscription the caller lacks, or a site that refuses scripts: FotMob), so a retry
+# only burns the backoff (A-L19). Their getters call ``download`` with the default
+# ``retry_statuses``.
+_PERMANENT_403_HOSTS = frozenset(
+    {"api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com", "www.fotmob.com"}
+)
 
 # Total seconds one ``download`` call may sleep between retries (A-N11).
 # ``_MAX_RETRY_AFTER`` bounds ONE honored ``Retry-After``; without a total, four of
