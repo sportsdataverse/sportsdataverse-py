@@ -585,11 +585,11 @@ def center_current_impact(
     """Shift current impact so 0 is the league average on each date.
 
     On each ``as_of``, the average offense rating (weighted by offensive possessions) and the average defense
-    rating (weighted by defensive possessions) of the regular-season games in the ``window_days`` before the date
-    are subtracted from every player on that date. The window, not the season so far, sets the weights, so opening
-    night is centered too and the shift moves slowly. Every player on a date moves by the same amount: ranks and
-    gaps on a date do not change, and only games before the date are read. ``o_prior`` / ``d_prior`` move with
-    the ratings, so ``o_current_impact - o_prior`` is still the filter's deviation.
+    rating (weighted by defensive possessions) of the games in the ``window_days`` before the date are subtracted
+    from every player on that date. The window, not the season so far, sets the weights, so opening night is
+    centered too and the shift moves slowly. Every player on a date moves by the same amount: ranks and gaps on a
+    date do not change, and only games before the date are read. ``o_prior`` / ``d_prior`` move with the ratings,
+    so ``o_current_impact - o_prior`` is still the filter's deviation.
 
     Args:
         ratings: :func:`nba_current_impact` rows, or a table with its ``as_of``, ``player_id``,
