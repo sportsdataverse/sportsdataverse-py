@@ -8901,6 +8901,18 @@ class CFBPlayProcess(object):
                     .and_(pl.col("pass") == True)
                 )
                 .then(True)
+                # A catch downed in the passer's own end zone, typed "Safety" by ESPN or by ``_safeties_and_tries``,
+                # was an attempt and a target but no completion ("D.Hall for a loss of 4 yards for a SAFETY", 400935245).
+                # A hold in the end zone wipes the catch out; CBS and Fox say so only as "Offensive Holding ... accepted".
+                .when(
+                    (pl.col("type.text") == "Safety")
+                    .and_(pl.col("pass") == True)
+                    .and_(pl.col("penalty_no_play").fill_null(False) == False)
+                    .and_(
+                        _ruling_text().str.contains("(?i)sacked|intercepted|incomplete|holding[^.]*accepted") == False
+                    ),
+                )
+                .then(True)
                 .otherwise(False),
                 # A grounded throw ESPN types "Sack" is a sack, not an attempt or a target, though the vendor text
                 # calls it "pass incomplete short middle ... Intentional Grounding" (401757284). ESPN's 2025-26 box

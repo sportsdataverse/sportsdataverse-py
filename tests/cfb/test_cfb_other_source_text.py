@@ -35,6 +35,9 @@ TYPE_IDS = {
     KICK: "53",
     "Rush": "5",
     "Sack": "7",
+    "Pass Incompletion": "3",
+    "Penalty": "8",
+    "Safety": "20",
     "Interception Return Touchdown": "36",
 }
 
@@ -182,8 +185,102 @@ PLAYS = [
 ]
 
 
-@lru_cache(maxsize=1)
-def _frame() -> pl.DataFrame:
+CAUGHT = {"type.text": "Safety", "pass": True, "pass_attempt": True, "completion": True, "sack": False, "rush": False}
+THROWN = {"type.text": "Pass Incompletion", "pass_attempt": True, "completion": False, "sack": False}
+SACKED = {"pass": True, "pass_attempt": False, "completion": False, "sack": True}
+RAN = {"type.text": "Safety", "rush": True, "pass": False, "pass_attempt": False, "completion": False}
+NO_PLAY = {"pass": False, "pass_attempt": False, "completion": False}
+
+#: Plays that end in a safety. Only a catch is a completion (the oldest and newest season of each wording).
+SAFETIES = [
+    # stats.ncaa.org
+    (
+        "D. Washington pass complete to M. Vaughn for loss of 1 yard to the ODU0 (LikelyKilgo), Kilgo safety, "
+        "clock 12:09.",
+        CATCH,
+        {**CAUGHT, "yds_receiving": -1},
+    ),
+    (
+        "Adrian Martinez pass complete to Adrian Martinez for loss of 11 yards to the NEB0, PENALTY NEB illegal "
+        "forward pass 0 yards to the NEB0, TEAM safety, clock 04:03.",
+        CATCH,
+        {**CAUGHT, "yds_receiving": -11},
+    ),
+    (
+        "(01:51) No Huddle-Shotgun Eget,Walker pass complete short right to Radcliffe,Lamar caught at SJSU00, for 6 "
+        "yards loss to the SJSU00 (Zdroik,Payton). Zdroik,Payton SAFETY, clock 01:43.",
+        CATCH,
+        {**CAUGHT, "yds_receiving": -6},
+    ),
+    (
+        "Webb, Davis pass incomplete (Wyatt, R.), PENALTY TTU intentional grounding (Webb, Davis) 5 yards to the "
+        "TTU0, Wyatt, R. safety, clock 06:20.",
+        "Pass Incompletion",
+        THROWN,
+    ),
+    (
+        "(11:43) Shotgun Richter,John Alan pass incomplete short middle thrown to TOL06 QB hurried by Evans,Cornell "
+        "and Vessah,Sedrick. Buffalo SAFETY, clock 11:37 PENALTY TOL Intentional Grounding (Richter,John Alan).",
+        "Pass Incompletion",
+        THROWN,
+    ),
+    (
+        "Petty, Bryce sacked for loss of 1 yard to the BU0 (Alexander, D.), team safety, clock 13:22.",
+        "Sack",
+        {**SACKED, "type.text": "Sack"},
+    ),
+    (
+        "(07:16) Shotgun Lausch,Jack sacked for loss of 6 yards to the NU00 (Llewellyn,Max). Llewellyn,Max SAFETY, "
+        "clock 07:07.",
+        "Sack",
+        {**SACKED, "type.text": "Sack"},
+    ),
+    ("Team rush for loss of 4 yards to the MS0, TEAM safety, clock 05:26.", "Rush", RAN),
+    (
+        "(04:10) Shotgun Fuller,Matt rush middle for 1 yard loss to the USC00 (Strong,Markus). Strong,Markus SAFETY, "
+        "clock 04:22.",
+        "Rush",
+        RAN,
+    ),
+    (
+        "FINE, Mason pass complete to SMILEY, Turner for 30 yards to the NT32, out-of-bounds, PENALTY NT holding "
+        "(MURRAY, Jordan) 2 yards to the NT0, NO PLAY, TEAM safety, clock 04:02.",
+        "Penalty",
+        NO_PLAY,
+    ),
+    # ESPN types most of these "Safety" itself
+    (
+        "Donovan Porterie pass complete to James Wright for a loss of 4 yards to the NMex 0, tackled by Weston Johnson "
+        "and Mitch Unrein for a SAFETY.",
+        "Safety",
+        {**CAUGHT, "yds_receiving": -4},
+    ),
+    (
+        "Keytaon Thompson pass complete for a SAFETY to Lindell Stone for a loss of 3 yards for a SAFETY VIRGINIA "
+        "Penalty, substitution infraction ( Yards) declined",
+        "Safety",
+        CAUGHT,
+    ),
+    ("Hunter Watson pass incomplete to Jay Ducker for a SAFETY", "Safety", {"completion": False, "sack": False}),
+    # CBS, Fox
+    (
+        "C.Cunningham pass complete to MTS End Zone. Catch made by D.Bracy at MTS End Zone. Gain of -6 yards. Tackled "
+        "by X.Cokley at MTS End Zone. SAFETY.",
+        "Safety",
+        CAUGHT,
+    ),
+    (
+        "K.Minchey pass complete. Catch made by W.Rodriguez for 0 yards. Tackled by C.Dooley at UK 20. PENALTY on "
+        "UK-L.Heard Offensive Holding 10 yards accepted. SAFETY.",
+        "Safety",
+        {"completion": False, "sack": False},
+    ),
+]
+
+
+@lru_cache(maxsize=2)
+def _frame(safeties: bool = False) -> pl.DataFrame:
+    plays = SAFETIES if safeties else PLAYS
     summary = json.loads(gzip.decompress(GAME.read_bytes()))
     rows = [
         p
@@ -191,8 +288,8 @@ def _frame() -> pl.DataFrame:
         for p in d["plays"][1:-1]
         if p.get("type", {}).get("text") == "Rush" and not p.get("scoringPlay")
     ][::2]
-    assert len(rows) >= len(PLAYS)
-    for row, (text, kind, _) in zip(rows, PLAYS):
+    assert len(rows) >= len(plays)
+    for row, (text, kind, _) in zip(rows, plays):
         row["text"], row["type"] = text, {**row["type"], "id": TYPE_IDS[kind], "text": kind}
     proc = CFBPlayProcess(gameId=401628424, join_participants=False)
     proc.espn_cfb_pbp(summary=summary)
@@ -203,6 +300,13 @@ def _frame() -> pl.DataFrame:
 @pytest.mark.parametrize(("text", "kind", "want"), PLAYS, ids=[p[0][:45] for p in PLAYS])
 def test_the_words_are_read(text, kind, want):
     row = _frame().filter(pl.col("text") == text)
+    assert row.height == 1
+    assert row.select(list(want)).to_dicts()[0] == want
+
+
+@pytest.mark.parametrize(("text", "kind", "want"), SAFETIES, ids=[p[0][:45] for p in SAFETIES])
+def test_only_a_catch_that_ends_in_a_safety_is_a_completion(text, kind, want):
+    row = _frame(safeties=True).filter(pl.col("text") == text)
     assert row.height == 1
     assert row.select(list(want)).to_dicts()[0] == want
 

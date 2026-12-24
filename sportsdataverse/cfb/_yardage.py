@@ -564,7 +564,8 @@ def _fill_missing_catch(play_df: pl.DataFrame) -> pl.DataFrame:
     # all) -- takes ESPN's statYardage: it equals the stated gain on all 79 such 2025 rows and
     # the field-position change on all 874 such 2024 rows. The completion flag keeps
     # incompletions and sacks out; a play with a penalty or a fumble is left alone, since its
-    # statYardage can carry the enforcement or the return.
+    # statYardage can carry the enforcement or the return. A catch that ends in a safety cannot
+    # gain: Fox lists 99 on the laterals of 401309555.
     return play_df.with_columns(
         yds_receiving=pl.coalesce(
             pl.col("yds_receiving"),
@@ -573,6 +574,7 @@ def _fill_missing_catch(play_df: pl.DataFrame) -> pl.DataFrame:
                 & (pl.col("completion") == True)  # noqa: E712
                 & pl.col("penalty_detail").is_null()
                 & (pl.col("fumble_vec").fill_null(False) == False)  # noqa: E712
+                & ((pl.col("type.text") != "Safety") | (pl.col("statYardage") <= 0))
             ).then(pl.col("statYardage").cast(pl.Int32)),
         )
     )
