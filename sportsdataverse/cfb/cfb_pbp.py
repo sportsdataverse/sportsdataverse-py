@@ -7377,6 +7377,31 @@ def _interceptor_from_text() -> pl.Expr:
     )
 
 
+#: ESPN's short scoring line names the player who RETURNED the ball: "Barion Brown 99 Yd Kickoff Return (Alex Raynor
+#: Kick)", "Ian Garcia punt for 31 yds, Jordan Watkins 70 Yd Punt Return (Caden Costa Kick)", "Keye Thompson 71 Yd
+#: Fumble Return (Gianni Spetic Kick)". ``{}`` is the kind of return; group 1 is the name, group 2 the yards.
+_SHORT_RETURN = r"(?:^|[,)]\s*|\byds\s+)((?-i:\p{Lu})[^,()\d]{1,39}?) (-?\d+) (?:yd|yard)s? (?:{})"
+_SHORT_KICKOFF_RETURN_RE = "(?i)" + _SHORT_RETURN.replace("{}", "kickoff return")
+_SHORT_PUNT_RETURN_RE = "(?i)" + _SHORT_RETURN.replace("{}", "punt return")
+_SHORT_BLOCKED_PUNT_RE = "(?i)" + _SHORT_RETURN.replace("{}", "return of blocked punt")
+_SHORT_BLOCKED_FG_RE = "(?i)" + _SHORT_RETURN.replace("{}", "return of blocked field goal|missed field goal return")
+_SHORT_FUMBLE_RE = "(?i)" + _SHORT_RETURN.replace("{}", "fumble return|fumble recovery")
+
+#: 2004 only: "Punt by Vinnie Burns (VT) returned 9 yards by Reggie Bush (USC) to the Trojans 27.", "Punt by Tom Malone
+#: (USC) no return by Hokies.", "Trojans kickoff, touchback by Hokies.", "Aggies punt blocked, recovered by ...". A player
+#: carries his team in parentheses; a bare name is a TEAM and is nobody's kick, punt or return.
+_PUNT_BY_RE = r"^(?:\(\d{1,2}:\d{2}\) )?Punt by ([^()]{2,40}?) (?:\(|at the |no return)"
+_RETURNED_BY_TAGGED_RE = r"returned (?:-?\d+ yards? )?by ([^()]{2,40}?) \("
+_TEAM_KICKOFF_RE = r"^[^,()\d]+ kickoff, (?:touchback|no return) by [^,()]+\.$"
+_NO_RETURN_BY_TEAM_RE = r"no return by [^,()]+\.$"
+_TEAM_PUNT_BLOCKED_RE = r"^[^,()\d]+ punt blocked, recovered"
+
+
+def _short_return_yards(pattern: str) -> pl.Expr:
+    """The yards of a short scoring line, null when the text is not one."""
+    return pl.col("text").str.extract(pattern, 2).cast(pl.Int32)
+
+
 def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
     return play_df.with_columns(
         sack_player1=pl.col("sack_players").str.replace(r"and (.+)", ""),
@@ -7405,11 +7430,18 @@ def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
         # first; the windowed captures below are the pre-2025 phrasings. ESPN's
         # participants, when the game has them, overwrite either in
         # __join_participants -- the text name is the fallback.
-        punter_player=pl.when(pl.col("type.text").str.contains("Punt"))
+        punter_player=pl.when(
+            pl.col("type.text").str.contains("Punt"), pl.col("text").str.contains(_TEAM_PUNT_BLOCKED_RE) == False
+        )
         .then(
             pl.coalesce(
                 _espn_text.jersey_punter(),
-                _extract_player_name(pl.col("text"), r"(?i)(.{0,30}) punt|(?i)Punt by (.{0,30})")
+                pl.col("text").str.extract(_PUNT_BY_RE, 1),
+                _extract_player_name(
+                    # "Silas Bolden 65 Yd Punt Return" names the returner, not the punter
+                    pl.col("text").str.replace(_SHORT_PUNT_RETURN_RE, "").str.replace(_SHORT_BLOCKED_PUNT_RE, ""),
+                    r"(?i)(.{0,30}) punt|(?i)Punt by (.{0,30})",
+                )
                 .str.replace(r"(?i) punt", "")
                 .str.replace(r"(?i) for\b(.+)", "")
                 .str.replace(r"(?i)Punt by ", "")
@@ -7421,9 +7453,13 @@ def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
         )
         .otherwise(None),
         # --- Punt Returner Names ----
-        punt_return_player=pl.when(pl.col("type.text").str.contains("Punt"))
+        punt_return_player=pl.when(
+            pl.col("type.text").str.contains("Punt"), pl.col("text").str.contains(_NO_RETURN_BY_TEAM_RE) == False
+        )
         .then(
             pl.coalesce(
+                pl.col("text").str.extract(_SHORT_PUNT_RETURN_RE, 1),
+                pl.col("text").str.extract(_RETURNED_BY_TAGGED_RE, 1),
                 # "#0 B.Inniss return 16 yards" / "fair catch by #21 R.Niblett"
                 _espn_text.jersey_returner(),
                 # the same clause with a name of any other shape: "#2 R.Vander Zee",
@@ -7517,9 +7553,10 @@ def _field_goal_kicker() -> pl.Expr:
 
 def _kickoff_returner() -> pl.Expr:
     return (
-        pl.when(pl.col("type.text").str.contains(r"(?i)ickoff"))
+        pl.when(pl.col("type.text").str.contains(r"(?i)ickoff"), pl.col("text").str.contains(_TEAM_KICKOFF_RE) == False)
         .then(
             pl.coalesce(
+                pl.col("text").str.extract(_SHORT_KICKOFF_RETURN_RE, 1),
                 _espn_text.jersey_returner(),
                 # The same clause when the name is not "X.Surname" ("#10 J.Malau’ulu",
                 # "#21 J.Washington lll", "#9 J.Ruffin, Jr.") or is stats.ncaa.org's
@@ -7583,15 +7620,19 @@ def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
             .str.replace(r"(?i)blocked by ", "")
             .str.replace(r", ", ""),
             # --- Kickoff Names ----
-            kickoff_player=pl.when(pl.col("type.text").str.contains(r"(?i)kickoff"))
+            kickoff_player=pl.when(
+                pl.col("type.text").str.contains(r"(?i)kickoff"), pl.col("text").str.contains(_TEAM_KICKOFF_RE) == False
+            )
             .then(
                 pl.coalesce(
                     _espn_text.jersey_kicker(),
                     # the 25 characters below cut into the clock of "(15:00) Sappington,Atticus kickoff 65 yards"
                     pl.col("text").str.extract(r"^\(\d{1,2}:\d{2}\) ([^#()]{2,40}?) kickoff -?\d", 1),
-                    _extract_player_name(pl.col("text"), r"(?i)(.{0,25}) kickoff|(.{0,25}) on-side").str.replace(
-                        r"(?i) on-side| kickoff", ""
-                    ),
+                    _extract_player_name(
+                        # "Barion Brown 99 Yd Kickoff Return" names the returner, not the kicker
+                        pl.col("text").str.replace(_SHORT_KICKOFF_RETURN_RE, ""),
+                        r"(?i)(.{0,25}) kickoff|(.{0,25}) on-side",
+                    ).str.replace(r"(?i) on-side| kickoff", ""),
                 )
             )
             .otherwise(None),
@@ -7660,7 +7701,7 @@ def _fumble_recovery_name_expr() -> pl.Expr:
             .str.replace(r"(?i)for a 1ST down", "")
             .str.replace(r"(?i) at the.*", ""),
         )
-        .otherwise(None)
+        .otherwise(pl.col("text").str.extract(_SHORT_FUMBLE_RE, 1))
     )
 
 
@@ -7676,7 +7717,7 @@ def _credit_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
                 .str.replace(r"(?i) return", "")
                 .str.replace(r"(?i)(.+),", ""),
             )
-            .otherwise(pl.col("fg_return_player")),
+            .otherwise(pl.coalesce(pl.col("text").str.extract(_SHORT_BLOCKED_FG_RE, 1), pl.col("fg_return_player"))),
             # --- Fumble Recovery Names ----
             fumble_player=pl.when(pl.col("text").str.contains(r"(?i)fumble"))
             .then(
@@ -9890,6 +9931,9 @@ class CFBPlayProcess(object):
         _rush_loss_yards = pl.coalesce(
             _gain_text.str.extract(_FOR_N_YARDS_LOSS_RE), pl.col("cleaned_text").str.extract(_FOR_N_YARDS_LOSS_RE)
         ).cast(pl.Int32)
+        _short_punt_yards = pl.coalesce(
+            _short_return_yards(_SHORT_PUNT_RETURN_RE), _short_return_yards(_SHORT_BLOCKED_PUNT_RE)
+        )
         play_df = play_df.with_columns(
             # Rush yardage reads cleaned_text (direction word stripped) so
             # "rush middle for 5 yards" -> "rush for 5 yards" matches; raw `text`
@@ -10069,6 +10113,8 @@ class CFBPlayProcess(object):
             .otherwise(None),
             yds_kickoff_return=pl.when((pl.col("kickoff_play") == True).and_(pl.col("kickoff_tb") == True))
             .then(100 - cfb_touchback_yardline_expr(pl.col("season")))
+            .when((pl.col("kickoff_play") == True).and_(_short_return_yards(_SHORT_KICKOFF_RETURN_RE).is_not_null()))
+            .then(_short_return_yards(_SHORT_KICKOFF_RETURN_RE))
             .when(
                 (pl.col("kickoff_play") == True)
                 .and_(pl.col("fumble_vec") == False)
@@ -10106,6 +10152,8 @@ class CFBPlayProcess(object):
             .otherwise(None),
             yds_punt_return=pl.when((pl.col("punt") == True).and_(pl.col("punt_tb") == True))
             .then(20)
+            .when((pl.col("punt") == True).and_(_short_punt_yards.is_not_null()))
+            .then(_short_punt_yards)
             .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)fair catch|fair caught")))
             .then(0)
             .when(
@@ -10152,7 +10200,9 @@ class CFBPlayProcess(object):
             # ("pass intercepted by X, returned for 19 yards, fumbled by X ..." returned nothing)
             yds_fumble_return=pl.when((pl.col("fumble_vec") == True).and_(pl.col("kickoff_play") == False))
             .then(
-                pl.when(_fumble_return_by_spots().is_not_null())
+                pl.when(_short_return_yards(_SHORT_FUMBLE_RE).is_not_null())
+                .then(_short_return_yards(_SHORT_FUMBLE_RE))
+                .when(_fumble_return_by_spots().is_not_null())
                 .then(_fumble_return_by_spots())
                 .when(pl.col("text").str.contains("(?i)fumbl"))
                 .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
