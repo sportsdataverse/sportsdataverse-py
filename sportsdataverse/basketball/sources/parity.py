@@ -44,7 +44,7 @@ from sportsdataverse.nba.nba_game_page import score_win_prob
 _TEAM_BOX_EXTRA = ("team_score", "steals", "blocks", "fouls", "technical_fouls", "turnover_points")
 _TEAM_BOX_SUFFIXES = ("_made", "_attempted", "_pct", "rebounds", "assists", "turnovers")
 #: ESPN's NBA / WNBA "Free Throw - 1 of 2" and its college "MadeFreeThrow" (no space), and every technical.
-_FT_OR_TECH = "(?i)free ?throw|technical"
+_FT_OR_TECH = "(?i)free[ _]?throw|technical"
 
 #: ``metric -> (lower, upper)``; None is unbounded. Derived 2026-11-03 from the BB-D15 corpus (27 real games:
 #: 18 NBA 2025-26, 9 WNBA 2026; provenance ``tests/basketball/fixtures/parity/README.md``): each bound is the

@@ -2,7 +2,7 @@
   2013 to 2019, a tenth of NBA 2020 and a fifth of WNBA 2012. Summing the column missed those points. Published
   releases change only when they are next rebuilt. (#0)
 - **WNBA:** clear-path free throws (`Free_Throw_Clear_Path_1_of_2`) count in the rebuilt running score, so 57 more
-  games from 2013 to 2018 add up to the final. (#0)
+  games from 2013 to 2018 add up to the final once their files are rebuilt. (#0)
 - **Docs:** the `load_nba_pbp`, `load_wnba_pbp`, `load_mbb_pbp` and `load_wbb_pbp` pages list the 100 or so columns
   the files gained (player roles, play flags, possession context, second chance, play order), and an empty result
   carries them. `shot_value` is in WNBA 2005 to 2010. (#0)

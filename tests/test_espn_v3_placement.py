@@ -53,7 +53,8 @@ import pytest
 
 import sportsdataverse.nba.nba_loaders as nba_loaders
 import sportsdataverse.wnba.wnba_loaders as wnba_loaders
-from sportsdataverse._espn_basketball_pbp import release_frame
+from sportsdataverse._espn_basketball_pbp import FREE_THROW, release_frame
+from sportsdataverse.basketball import espn_order_repairs
 from sportsdataverse.basketball import espn_v3_placement as placement
 from sportsdataverse.basketball.espn_order_repairs import (
     _POSITIONAL,
@@ -63,6 +64,7 @@ from sportsdataverse.basketball.espn_order_repairs import (
     repair_espn_pbp_order,
 )
 from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS, V3_COLUMNS, place_espn_by_v3
+from sportsdataverse.basketball.sources.parity import _FT_OR_TECH
 from sportsdataverse.errors import AssetFetchError, V3PlacementWarning
 
 FIX = Path(__file__).parent / "fixtures" / "espn" / "basketball_pbp"
@@ -952,3 +954,20 @@ def test_a_challenge_request_is_the_timeout_v3_files_and_its_ruling_a_replay():
     types = ["Challenge", "Coach's Challenge (Overturned)", "Ref-Initiated Review (Stands)", "Full Timeout"]
     df = pl.DataFrame({"type_text": types})
     assert df.select(placement._espn_class(df))[:, 0].to_list() == ["timeout", "replay", "replay", "timeout"]
+
+
+def test_a_clear_path_free_throw_is_a_free_throw_in_every_reader() -> None:
+    """WNBA 2013-2018 type it ``Free_Throw_Clear_Path_1_of_2``: underscores, not spaces."""
+    label = "Free_Throw_Clear_Path_1_of_2"
+    df = pl.DataFrame(
+        {
+            "type_text": [label, "Free Throw - 1 of 2"],
+            "text": ["A B makes free throw clear path 1 of 2", "A B makes free throw 1 of 2"],
+            "scoring_play": [True, True],
+            "shooting_play": [True, True],
+            "score_value": [0, 0],
+        }
+    )
+    assert df.select(placement._espn_class(df).alias("c"))["c"].to_list() == ["ft:1:2", "ft:1:2"]
+    assert df.select(espn_order_repairs.scoring_points().alias("p"))["p"].to_list() == [1, 1]
+    assert re.search(FREE_THROW, label) and re.search(_FT_OR_TECH, label)

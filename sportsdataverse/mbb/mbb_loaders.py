@@ -247,7 +247,7 @@ def load_mbb_pbp(seasons, return_as_pandas: bool = False):
         |wp_pace_prior                   |Boolean                                                |
 
     Note:
-        Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning. ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 7 (2015), 12 (2021), 13 (2022) and 11 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, 24% to 40% too many, until those files are next rebuilt. In 2025, 12,317 free throws have no shooter_player_id; athlete_id_1 names the shooter.
+        Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning. ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 7 (2015), 12 (2021), 13 (2022) and 11 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, about 24% to 40% too many, until those files are next rebuilt. In 2025, 12,317 free throws have no shooter_player_id; athlete_id_1 names the shooter on nearly all of them.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2003.
@@ -1958,7 +1958,7 @@ def load_ncaa_mbb_pbp(seasons, return_as_pandas: bool = False):
         |season                  |Int64   |
 
     Note:
-        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 31% in 2019 and 61% to 68% since. In the 2010 file event_type holds the whole sentence and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
+        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 31% in 2019 and 61% to 68% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.

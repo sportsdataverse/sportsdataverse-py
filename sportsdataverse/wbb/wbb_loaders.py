@@ -253,7 +253,7 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |wp_pace_prior                   |Boolean                                                |
 
     Note:
-        ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 5 (2015), 6 (2021) and 9 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, 24% to 40% too many, until those files are next rebuilt. In 2025, 10,398 free throws have no shooter_player_id; athlete_id_1 names the shooter. The 2025 file also has media_id, empty but for 19 plays.
+        ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 5 (2015), 6 (2021) and 9 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, about 24% to 40% too many, until those files are next rebuilt. In 2025, 10,398 free throws have no shooter_player_id; athlete_id_1 names the shooter on nearly all of them. The 2025 file also has media_id, empty but for 19 plays.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1933,7 +1933,7 @@ def load_ncaa_wbb_pbp(seasons, return_as_pandas: bool = False):
         |season                  |Int64   |
 
     Note:
-        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
+        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
