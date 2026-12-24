@@ -856,7 +856,7 @@ def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "sh
     Args:
         pbp: ``load_nhl_pbp_full`` rows, in file order. Keep one season type and one attribution convention.
         teammate_blocks: Use ``"legacy"`` for files that credit a teammate block to the opposing team.
-            Pass ``"shooter"`` when the feed credits it to the shooter’s team. Both use
+            Pass ``"shooter"`` when the feed credits it to the shooter's team. Both use
             ``reason="teammate-blocked"``, so the reason alone cannot identify the convention.
 
     Returns:

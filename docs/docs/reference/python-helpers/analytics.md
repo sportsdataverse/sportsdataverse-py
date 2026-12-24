@@ -1009,7 +1009,7 @@ Shootouts are left out (a shootout win adds one goal to a final score and none h
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_nhl_pbp_full` rows, in file order. Keep one season type and one attribution convention. |
-| `teammate_blocks` | `Literal['legacy', 'shooter']` | `'legacy'` | Use `"legacy"` for files that credit a teammate block to the opposing team. Pass `"shooter"` when the feed credits it to the shooter’s team. Both use `reason="teammate-blocked"`, so the reason alone cannot identify the convention. |
+| `teammate_blocks` | `Literal['legacy', 'shooter']` | `'legacy'` | Use `"legacy"` for files that credit a teammate block to the opposing team. Pass `"shooter"` when the feed credits it to the shooter's team. Both use `reason="teammate-blocked"`, so the reason alone cannot identify the convention. |
 
 **Returns**
 
