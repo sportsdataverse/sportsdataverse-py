@@ -23,13 +23,15 @@ _SACKED_RE = re.compile(r"(?i)\bsacked\b")
 def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """The row's subplays; on a kickoff the kick, its return, a fumble, then a flag, which CBS can list in any order.
 
-    In 2021-24 it lists some returns before the snap (401671727001496). A strip sack's stays first: ESPN books the
-    return there (401547475002660).
+    In 2021-24 it lists some returns before the snap (401671727001496). A strip sack's stays first when it gained
+    yards: ESPN books the return there (401547475002660).
     """
     listed = (play.get("subplays") or {}).get("subplay") or []
     if not any(subplay.get("type") == "Kickoff" for subplay in listed):
         stripped = any(subplay.get("type") == "Sack" for subplay in listed)
-        if stripped or not listed or not str(listed[0].get("type")).endswith("Return"):
+        if not listed or not str(listed[0].get("type")).endswith("Return"):
+            return list(listed)
+        if stripped and _int(_subplay_body(listed[0]).get("yards_on_play")):
             return list(listed)
         return sorted(
             listed, key=lambda s: 2 if s.get("type") == "Penalty" else int(str(s.get("type")).endswith("Return"))
@@ -135,6 +137,20 @@ def _told_yardage(pattern: "re.Pattern[str]", text: str) -> int:
     return int(told[1]) if told else 0
 
 
+def _fouling_club(subplays: Sequence[Mapping[str, Any]], text: str, clubs: Mapping[str, str | None]) -> str | None:
+    """The CBS id of the club the row's penalty is on; *clubs* maps the codes a sentence can name to CBS ids.
+
+    A sixth of 2021's rows have a player's id or 0 there, not the club's (401326442001566): then the first foul the
+    sentence tells that was not declined or offset says it.
+    """
+    stated = str(_subplay_body(subplays[0]).get("team_penalized")) if subplays else ""
+    if stated in clubs.values():
+        return stated
+    told = re.split(r"(?i)\bpenalty on ", text)[1:]
+    stood = (foul for foul in told if not re.search(r"(?i)\b(?:declined|offsetting)\b", foul))
+    return clubs.get(re.split(r"\W", next(stood, ""), maxsplit=1)[0])
+
+
 def _stat_yardage(
     types: Sequence[str],
     subplays: Sequence[Mapping[str, Any]],
@@ -170,7 +186,6 @@ def _stat_yardage(
         return 0
     if first == "Penalty":
         body = _subplay_body(subplays[0])
-        # a sixth of 2021's rows have a player's id or 0 there, not the club's (401326442001566)
         return -(head or 0) if (fouled or str(body.get("team_penalized"))) == str(offense) else (head or 0)
     return head or 0
 

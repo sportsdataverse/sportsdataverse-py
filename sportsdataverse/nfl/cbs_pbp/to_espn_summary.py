@@ -65,6 +65,7 @@ from sportsdataverse.nfl.cbs_pbp.subplays import (
     _NO_PLAY_RE,
     _SACKED_RE,
     _espn_type_id,
+    _fouling_club,
     _point_after,
     _stat_yardage,
     _subplays,
@@ -937,12 +938,12 @@ def _cbs_nfl_to_espn_summary(
     receiver_framed = _receiver_framed(ordered)
     season = _int(idmap_row.get("season"), None)
 
+    #: The CBS team id each code a play's text can use names.
+    clubs = {code: cbs_id for cbs_id, team in espn_team_of.items() for code in _text_abbrs(team, abbrs.get(team, ""))}
+
     def club_of(code: str | None) -> str | None:
         """The CBS team id a play-text code names, else None."""
-        for cbs_id, team in espn_team_of.items():
-            if code and code in _text_abbrs(team, abbrs.get(team, "")):
-                return cbs_id
-        return None
+        return clubs.get(code or "")
 
     def kicker_of(text: str) -> str | None:
         """The club that took a kickoff: it kicks from its own side of the field."""
@@ -950,8 +951,9 @@ def _cbs_nfl_to_espn_summary(
         return club_of(kicked.group(1)) if kicked else None
 
     def next_kicker(at: int, play: Mapping[str, Any]) -> str | None:
-        """The club that kicks off in the few rows after row *at*, in the same quarter: a half starts its own way."""
-        rows = [p for p in ordered[at + 1 : at + 5] if p.get("quarter") == play.get("quarter")]
+        """The club that kicks off in the few rows after row *at*, in the same half: a half starts its own way."""
+        half = ((_int(play.get("quarter")) or 0) + 1) // 2
+        rows = [p for p in ordered[at + 1 : at + 5] if ((_int(p.get("quarter")) or 0) + 1) // 2 == half]
         kickers = (kicker_of(_norm_text(p.get("description"), _TEXT_ABBR_FIXES)) for p in rows)
         return next((club for club in kickers if club), None)
 
@@ -978,6 +980,7 @@ def _cbs_nfl_to_espn_summary(
     home_points = away_points = 0
     last_touchdown: Optional[int] = None
     tried: Optional[int] = None  # the touchdown whose try was good
+    last_try = ("", 0)  # the last good try's words, and how many rows came before it
     last_yard_line: Optional[int] = None
     placeholders = 0
     #: Who had the ball after the last row and where (from the home goal line), for a row CBS files under no drive.
@@ -1011,12 +1014,24 @@ def _cbs_nfl_to_espn_summary(
                 continue  # a penalty wiped the try out; its replay comes later, and only that one counts
             since = emitted[last_touchdown + 1 :] if last_touchdown is not None else emitted
             lost = last_touchdown is None or any(later["type"]["text"] not in _BETWEEN_TRY for later in since)
+            between = emitted[last_try[1] :]
+            scored_since = last_touchdown is not None and last_touchdown >= last_try[1]
+            if (
+                text == last_try[0]
+                and not scored_since
+                and all(
+                    row["type"]["text"] in _BETWEEN_TRY or row["type"]["text"].startswith("Kickoff") for row in between
+                )
+            ):
+                continue  # CBS told it twice (401030787)
+            if points:
+                last_try = (text, len(emitted))
             if last_touchdown is None or lost or tried == last_touchdown:
                 # A touchdown gets one good try, so a good one after another snap is of a touchdown CBS lost or doesn't
                 # mark (401326412003026). The club that kicks off next scored it.
                 notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
                 if lost and points:
-                    scorer = next_kicker(at, play) or str(_subplay_body(subplays[0]).get("team_in_possession") or "")
+                    scorer = next_kicker(at, play) or str(play.get("team_in_possession") or "")
                     home_points += 6 + points if espn_team_of.get(scorer) == home_id else 0
                     away_points += 6 + points if espn_team_of.get(scorer) == away_id else 0
                 continue
@@ -1078,7 +1093,6 @@ def _cbs_nfl_to_espn_summary(
         elif not kick and final_team == offense and _STRIP_TD_RE.search(text):
             final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # a sentence naming no club (401128042100340)
         possession_changed = final_team != offense
-        fouls = re.findall(r"\bPENALTY on ([A-Z]{2,3})\b", text)
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
         expected = drive_spot.get(str(play.get("drive_id") or ""))
@@ -1167,7 +1181,7 @@ def _cbs_nfl_to_espn_summary(
             "clock": {"displayValue": _clock(str(play.get("time_remaining") or "0:00"))},
             "scoringPlay": scored,
             "priority": False,
-            "statYardage": _stat_yardage(types, subplays, offense, text, club_of(fouls[-1]) if fouls else None),
+            "statYardage": _stat_yardage(types, subplays, offense, text, _fouling_club(subplays, text, clubs)),
             "wallclock": play.get("real_clock"),
             "start": {
                 "down": _int(play.get("down")) or 0,

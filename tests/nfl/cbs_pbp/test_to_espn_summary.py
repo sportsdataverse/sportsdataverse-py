@@ -1547,6 +1547,32 @@ def test_a_good_try_after_another_snap_is_of_a_touchdown_cbs_lost(scorer):
     assert points[3:] == ([(14, 0)] * 2 if scorer == "offense" else [(7, 7)] * 2)
 
 
+def test_a_lost_touchdowns_try_told_twice_counts_once():
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {})
+    assert _told(TOUCHDOWN, TRY, KICKOFF, snap, TRY, TRY, KICKOFF, TRY, snap)[1][-1] == (14, 0)
+
+
+def test_a_kickoff_recovered_for_a_touchdown_has_its_own_try():
+    """The same kicker's two tries read alike (401547621002825)."""
+    text = (
+        "C.Ryland kicks 66 yards from {offense} 35 to {defense} 4. M.Mims MUFFS catch - RECOVERED by {offense}-J.Doe "
+    )
+    recovered = (text + "at 4. TOUCHDOWN.", ["Kickoff"], ["offense"], {"score_on_play": "Yes"})
+    assert _told(TOUCHDOWN, TRY, recovered, TRY)[1][-1] == (14, 0)
+
+
+def test_a_lost_touchdowns_try_with_no_subplay_and_no_kickoff_yet():
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {})
+    assert _told(snap, (TRY[0], [], ["offense"], {}), snap)[1] == [(0, 0), (7, 0)]
+
+
+def test_a_free_kick_in_the_next_quarter_of_the_half_says_whose_safety_it_was():
+    """CBS can file the sack under the sacker's club (401772854004094)."""
+    sack = ("J.Browning sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["defense"], {"score_on_play": "Yes"})
+    kick = ("J.Moody kicks 65 yards from {offense} 20 to 50.", ["Kickoff"], ["offense"], {"quarter": "2"})
+    assert _told(sack, kick)[1][0] == (0, 2)
+
+
 def test_a_kickoff_after_halftime_says_nothing_about_a_safety():
     sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
     third = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {"quarter": "3"})
@@ -1600,14 +1626,17 @@ def test_a_game_numbered_1_2_3_keeps_the_leagues_wording():
 
 def test_a_fouls_yards_go_by_the_club_the_sentence_names():
     """A sixth of 2021's penalty rows have a player's id or 0 where the club's goes (401326442001566)."""
-    for club, yards in (("offense", -10), ("defense", 10)):
-        text = "PENALTY on {%s}-T.Smith, Offensive Holding, 10 yards, enforced at 50 - No Play." % club
+    declined = " PENALTY on {%s}-J.Doe, Illegal Formation, 5 yards, declined."
+    for club, other, yards in (("offense", "defense", -10), ("defense", "offense", 10)):
+        text = "PENALTY on {%s}-T.Smith, Holding, 10 yards, enforced at 50 - No Play." % club + declined % other
         foul = {"type": "Penalty", "body": {"yards_on_play": "10", "team_penalized": "2184437"}}
         told, _ = _told((text, ["Penalty"], ["offense"], {"subplays": {"subplay": [foul]}}))
         assert told[0]["statYardage"] == yards
 
 
-@pytest.mark.parametrize("snap, gained, returned, yards", [("CompletePass", "8", "0", 8), ("Sack", "-9", "42", 42)])
+@pytest.mark.parametrize(
+    "snap, gained, returned, yards", [("CompletePass", "8", "0", 8), ("Sack", "-9", "42", 42), ("Sack", "-9", "0", -9)]
+)
 def test_a_fumble_return_listed_first_keeps_the_yards_espn_books(snap, gained, returned, yards):
     """The snap's yards (401326429004201), but a strip sack's return (401547475002660)."""
     listed = [
