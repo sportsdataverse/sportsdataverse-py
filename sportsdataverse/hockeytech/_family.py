@@ -51,6 +51,8 @@ _GAME_ARGS = (
 _TABLE_ARGS = (
     "Args:\n"
     "    pbp: ``{lg}_pbp`` output of one or more finished games, stacked in game order.\n"
+    "        Stack a whole playoff season rather than one game: the feed does not mark playoff\n"
+    "        overtime, and a single game's can be read as a three-a-side one.\n"
     "    return_as_pandas: Return a pandas DataFrame instead of polars.\n\n"
 )
 _TABLE_RAISES = "\n\nRaises:\n    ValueError: ``pbp`` lacks a column the calculation needs."

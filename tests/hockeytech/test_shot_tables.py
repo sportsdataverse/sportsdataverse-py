@@ -26,6 +26,7 @@ from sportsdataverse.hockeytech._strength import (
     _five_a_side,
     _one_id_per_goalie,
     _taking_turns,
+    game_ends,
     game_strength,
     with_clock,
 )
@@ -351,6 +352,60 @@ def test_five_against_four_after_two_overlapping_minors_is_no_playoff_game() -> 
     # with one of the two minors it would be a playoff goal: the misconduct called later takes nobody off
     first = plays.filter((pl.col("event") == "penalty") & (pl.col("_period") == 4))["_row"][0]
     assert _five_a_side(plays.filter(pl.col("_row") != first), 300) == {1027461}
+
+
+def test_a_longer_penalty_overlaps_for_its_own_length() -> None:
+    """The same goal, 176 seconds after a penalty of the same side: behind a major it is a power play of two penalties."""
+    plays = with_clock(_load("ahl", 1027461)[1])
+    penalty, overtime = pl.col("event") == "penalty", pl.col("_period") == 4
+    rows = plays.filter(penalty & overtime)["_row"].to_list()
+    early = pl.when(pl.col("_row") == rows[0]).then(pl.col("_t") - 100).otherwise("_t")
+    minutes = pl.col("penalty_length").cast(pl.Utf8)
+
+    def with_first(length: str) -> pl.DataFrame:
+        longer = pl.when(pl.col("_row") == rows[0]).then(pl.lit(length)).otherwise(minutes)
+        return plays.with_columns(_t=early, penalty_length=longer).sort("_t", "_row")
+
+    assert _five_a_side(with_first("5"), 300) == set()
+    assert _five_a_side(with_first("2"), 300) == {1027461}
+
+
+def test_a_goal_at_five_a_side_speaks_for_its_season_id_only_with_a_second_one() -> None:
+    """One such goal could be a slip of the feed's lists, so it speaks for its own game. A second game settles it."""
+    plays = with_clock(_load("ahl", 1027826)[1])
+    row = pl.col("_row") == plays.filter(pl.col("event") == "goal")["_row"].max()
+    named = [f"{side}_player_{n}_id" for side in ("plus", "minus") for n in _N]
+    full = plays.with_columns(pl.when(row).then(1).otherwise(pl.col(c)).alias(c) for c in named)
+    level = with_clock(_load("ahl", 1027461)[1]).select(full.columns)
+
+    def found(*frames: tuple[int, pl.DataFrame]) -> set[int]:
+        ids = [f.with_columns(game_id=pl.lit(game), game_season_id=pl.lit(7)) for game, f in frames]
+        return _five_a_side(pl.concat(ids, how="vertical_relaxed"), 300)
+
+    assert found((1, full), (3, level)) == {1}
+    assert found((1, full), (2, full), (3, level)) == {1, 2, 3}
+
+
+def test_the_faceoff_after_a_penalty_has_its_lines() -> None:
+    """OHL 28288: the penalty and the faceoff that follows it have the same second. The team is short for the faceoff."""
+    plays = with_clock(_load("ohl", 28288)[1])
+    event, second = pl.col("event"), pl.col("_t")
+    after = (event == "faceoff") & (event.shift() == "penalty") & (second == second.shift())
+    faceoffs = plays.with_columns(_after=after).filter("_after")["_row"]
+    lines = game_strength(plays, 300)[0].filter(pl.col("_row").is_in(faceoffs.implode()))
+    called = plays.filter(pl.col("_row").is_in((faceoffs - 1).implode()))["_home"]
+    assert len(called) == 7
+    short = [(4, 5) if home else (5, 4) for home in called]
+    assert lines.select("skaters_home", "skaters_away").rows() == short
+
+
+def test_a_game_cut_before_the_third_period_ends_at_its_last_play() -> None:
+    """The feed does not mark a game still being played: from the third period on it is read as finished."""
+    plays = with_clock(_load("ohl", 28288)[1])
+    ends = {n: game_ends(plays.filter(pl.col("_period") <= n), 300)["_end"][0] for n in (1, 2, 3)}
+    last = {n: plays.filter(pl.col("_period") <= n)["_t"].max() for n in (1, 2)}
+    assert {n: ends[n] for n in (1, 2)} == last
+    assert ends[3] >= 3600
 
 
 def test_an_overtime_past_the_regular_seasons_is_a_playoff_one() -> None:

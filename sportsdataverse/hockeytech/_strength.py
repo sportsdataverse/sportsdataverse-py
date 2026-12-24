@@ -168,7 +168,9 @@ def _changes(plays: list[tuple], end: int) -> list[_Change]:
         elif scored:
             out.append(_Change(t, step + 1, row, "goal", home))
         else:
-            out.append(_Change(t, step + 1, row, "whistle" if event == "faceoff" else "play"))
+            # the faceoff after a penalty has its lines, though both have the second of the stoppage
+            after = event == "faceoff" and (t, step) in called
+            out.append(_Change(t, step + 1 + after, row, "whistle" if event == "faceoff" else "play"))
             if event == "penalty" and home is not None and minutes and minutes <= 5:
                 called.setdefault((t, step), ([], []))[0 if home else 1].append((int(60 * minutes), player))
     out += [_Change(t, step + 2, -1, "penalties", both) for (t, step), both in called.items()]
@@ -207,18 +209,22 @@ def _minutes(plays: pl.DataFrame) -> pl.Expr:
 def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
     """The games whose overtime was a playoff one: longer than the regular season's, or a goal at five a side.
 
-    Playoff games have a season id of their own, so one such game tells of all that share its ``game_season_id``.
+    Playoff games have a season id of their own, so a longer overtime, or two games with such a goal, tell of all that
+    share the ``game_season_id``. In a frame of one game, a playoff overtime that ended in the regular season's length
+    at fewer than five a side goes unnoticed and replays three a side.
 
     Five against three is a regular-season power play, and so is five against four once the first of the two overlapping
-    minors behind it has run out: the player comes back on before the next whistle takes one off.
+    penalties behind it has run out: the player comes back on before the next whistle takes one off.
     """
 
     def named(lists: list[str]) -> pl.Expr:
         return pl.sum_horizontal([pl.col(c).is_not_null().cast(pl.Int64) for c in lists if c in plays.columns] or [0])
 
     side = ["game_id", "_home"]
-    called = plays.filter((pl.col("event") == "penalty") & (_minutes(plays) <= 5)).select(*side, "_t")
-    second = called.filter((pl.col("_t") - pl.col("_t").shift().over(side)).is_between(0, _MINOR - 1))
+    called = plays.filter((pl.col("event") == "penalty") & (_minutes(plays) <= 5)).select(
+        *side, "_t", _over=pl.col("_t") + 60 * _minutes(plays)
+    )
+    second = called.filter(pl.col("_t") < pl.col("_over").cum_max().shift().over(side))
     late = (
         plays.filter(pl.col("_period") > 3)
         .with_columns(_in=pl.col("_t") - (pl.col("_period") - 1) * _PERIOD, _for=named(_PLUS), _against=named(_MINUS))
@@ -228,32 +234,37 @@ def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
             second.select("game_id", _short="_home", _t="_t", _second="_t").sort("_t"),
             on="_t",
             by=["game_id", "_short"],
-            tolerance=2 * _MINOR,
+            tolerance=300 + _MINOR,  # a major, and the wait for a whistle
             check_sortedness=False,  # polars cannot check it within groups and warns
         )
     )
     fewer, more = pl.min_horizontal("_for", "_against"), pl.max_horizontal("_for", "_against")
     full = (more >= 5) & ((fewer >= 5) | ((fewer == 4) & pl.col("_second").is_null()))
-    long = (pl.col("_period") > 4) | (pl.col("_in") > overtime_seconds) | full
-    found = late.filter(long)["game_id"].unique()
-    if "game_season_id" in plays.columns:
-        season = pl.col("game_season_id")
-        playoffs = plays.filter(pl.col("game_id").is_in(found.implode()) & season.is_not_null())["game_season_id"]
-        found = pl.concat([found, plays.filter(season.is_in(playoffs.unique().implode()))["game_id"]])
-    return set(found.to_list())
+    long = (pl.col("_period") > 4) | (pl.col("_in") > overtime_seconds)
+    found = late.filter(long | full).group_by("game_id").agg(_sure=long.any())
+    if "game_season_id" not in plays.columns:
+        return set(found["game_id"].to_list())
+    season = plays.select("game_id", "game_season_id").drop_nulls().unique()
+    sure = season.join(found, on="game_id").group_by("game_season_id").agg(pl.col("_sure").any() | (pl.len() > 1))
+    theirs = season.join(sure.filter("_sure"), on="game_season_id")
+    return {*found["game_id"], *theirs["game_id"]}
 
 
 def game_ends(plays: pl.DataFrame, overtime_seconds: int) -> pl.DataFrame:
     """``game_id`` and ``_end``, the second each game of :func:`with_clock` plays was over.
 
     The feed's last play can come minutes before that. A game ends at 60:00 when regulation decided it, at the overtime
-    goal, or when the overtime runs out.
+    goal, or when the overtime runs out. The feed does not mark a game still being played: before the third period it
+    ends here at its last play, and from then on it is read as a finished one.
     """
     scored = pl.col("event").is_in(["shot", "penaltyshot"]) & (pl.col("goal") == True)
     level = (scored & pl.col("_home")).sum() == (scored & ~pl.col("_home")).sum()
     full = pl.when(level | pl.col("_shootout").first()).then(_REGULATION + overtime_seconds).otherwise(_REGULATION)
     return plays.group_by("game_id", maintain_order=True).agg(
-        _end=pl.max_horizontal(pl.col("_t").max(), full).cast(pl.Int64)
+        _end=pl.when(pl.col("_period").max() < 3)
+        .then(pl.col("_t").max())
+        .otherwise(pl.max_horizontal(pl.col("_t").max(), full))
+        .cast(pl.Int64)
     )
 
 
@@ -331,7 +342,7 @@ def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFr
         end = ends[int(str(game))]
         for change in _changes([r[3:] for r in rows.rows()], end):
             ice.until(change.t)
-            shows = change.kind in ("net", "whistle")  # a new goalie is in the net, and a faceoff has the new lines
+            shows = change.kind in ("net", "whistle")  # a new goalie is in the net, a faceoff has the new lines
             if shows:
                 ice.apply(change)
             if change.row >= 0:

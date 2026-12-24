@@ -44,7 +44,7 @@ stays as recorded. `xg` in the other tables is of the locations as recorded.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. |
+| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. Stack a whole playoff season rather than one game: the feed does not mark playoff overtime, and a single game's can be read as a three-a-side one. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -166,7 +166,7 @@ seen from the goalie's team. Shots on an empty net are nobody's.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. |
+| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. Stack a whole playoff season rather than one game: the feed does not mark playoff overtime, and a single game's can be read as a three-a-side one. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -377,7 +377,7 @@ A skater without a shot on goal has no row, and there is no ice time: the feed h
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. |
+| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. Stack a whole playoff season rather than one game: the feed does not mark playoff overtime, and a single game's can be read as a three-a-side one. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -445,7 +445,7 @@ and the goalie changes. A pulled goalie shows as `empty_net` only on goals, wher
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. |
+| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. Stack a whole playoff season rather than one game: the feed does not mark playoff overtime, and a single game's can be read as a three-a-side one. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -557,7 +557,7 @@ seen from the team. The four add up to `all`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. |
+| `pbp` | `Any` |  | `echl_pbp` output of one or more finished games, stacked in game order. Stack a whole playoff season rather than one game: the feed does not mark playoff overtime, and a single game's can be read as a three-a-side one. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

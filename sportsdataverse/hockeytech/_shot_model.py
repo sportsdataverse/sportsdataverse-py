@@ -45,7 +45,7 @@ FEATURE_NAMES = (*SHOT_FEATURES, *(f"league_{lg}" for lg in SHOT_LEAGUES))
 
 #: Goals per penalty shot, 2024-25 and 2025-26 in the four leagues: 93 of 347.
 PENALTY_SHOT_XG = 0.268
-#: Goals per shot on goal at an empty net in a game's last four minutes, same seasons: 2,269 of 2,294. The feed marks
+#: Goals per shot on goal at an empty net in a game's last four minutes, same seasons: 2,194 of 2,219. The feed marks
 #: only the goals, so the 25 stops keep the model's value.
 EMPTY_NET_XG = 0.989
 _NET_X = 89.0

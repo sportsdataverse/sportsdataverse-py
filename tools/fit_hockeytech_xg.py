@@ -110,7 +110,7 @@ def season_inputs(league: str, season: int, args: argparse.Namespace) -> tuple[p
     counts = {
         "penalty_shots": awarded.height,
         "penalty_goals": awarded.filter(pl.col("goal") == True).height,
-        "empty_goals": plays.filter((pl.col("event") == "goal") & (pl.col("empty_net") == "1")).height,
+        "empty_goals": plays.filter(late & (pl.col("event") == "goal") & (pl.col("empty_net") == "1")).height,
         "empty_saves": shots.filter(late & guarded.not_() & (pl.col("goal") == False)).height,
     }
     return inputs, counts
