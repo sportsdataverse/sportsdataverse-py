@@ -1,2 +1,2 @@
-- **NFL tests:** a test run ignores `SDV_PY_NFL_CACHE`, `SDV_PY_NFL_CACHE_DIR` and `SDV_PY_NFL_CACHE_DURATION`, so a
-  developer's saved seasons can't change a result and a stubbed season can't end up in them.
+- **NFL tests:** a test run keeps its NFL cache in memory and in a throwaway folder. It no longer reads, fills or
+  clears a developer's saved seasons, in `SDV_PY_NFL_CACHE_DIR` or in the default folder. (#PRNUM)

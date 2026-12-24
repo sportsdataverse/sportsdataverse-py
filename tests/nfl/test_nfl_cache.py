@@ -23,6 +23,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -230,17 +231,23 @@ def test_clear_cache_empties_both_modes(tmp_path, fake_loader):
 # ---------------------------------------------------------------------------
 
 
-def test_the_test_run_ignores_the_developers_cache_settings():
-    """``tests/conftest.py`` drops them: a stubbed season must never reach a shared cache."""
-    root = Path(__file__).resolve().parents[2]
-    env = {**os.environ, "SDV_PY_NFL_CACHE": "filesystem", "SDV_PY_NFL_CACHE_DIR": "shared"}
+def test_the_test_run_leaves_the_developers_cache_alone():
+    """``tests/conftest.py`` replaces the cache settings, and ``~/.cache``, before the package reads them."""
+    shared = {"SDV_PY_NFL_CACHE": "filesystem", "SDV_PY_NFL_CACHE_DIR": "shared", "SDV_PY_NFL_CACHE_DURATION": "7"}
+    env = {name: value for name, value in os.environ.items() if name != "PYTEST_XDIST_WORKER"} | shared
     code = (
         "import tests.conftest\n"
-        "from sportsdataverse.nfl.config import NflConfig, get_config\n"
-        "assert (get_config().cache_mode, get_config().cache_dir) == ('memory', NflConfig().cache_dir)\n"
+        "from sportsdataverse.nfl.config import get_config\n"
+        "config = get_config()\n"
+        "print(config.cache_mode, config.cache_duration, config.cache_dir.name)\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True)
+    root = Path(__file__).resolve().parents[2]
+    done = subprocess.run([sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True, timeout=300)
     assert done.returncode == 0, done.stderr
+    mode, duration, directory = done.stdout.split()
+    assert (mode, duration) == ("memory", "86400")
+    assert directory.startswith("sdv_py_nfl_test_cache_")
+    assert not (Path(tempfile.gettempdir()) / directory).exists()  # and the run cleans up after itself
 
 
 def test_env_var_initialization_cache_mode(monkeypatch):

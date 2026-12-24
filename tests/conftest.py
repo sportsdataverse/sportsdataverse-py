@@ -39,21 +39,28 @@ test won't suddenly unskip the rest of the module.
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 import pytest
 
-# A developer's machine may export the NFL loaders' cache settings (a filesystem cache, a shared
-# directory). A test would then read whatever that cache holds, and write its own stubbed season
-# where real code reads it back. Dropped here, before anything imports ``sportsdataverse.nfl``
-# (``config`` reads them once, on import), so tests start from the same defaults as CI.
-for _name in ("SDV_PY_NFL_CACHE", "SDV_PY_NFL_CACHE_DIR", "SDV_PY_NFL_CACHE_DURATION"):
-    os.environ.pop(_name, None)
+# The NFL loaders' cache, for the whole run: in memory, with a throwaway directory. A developer's machine may
+# export a filesystem cache, which a test would read, and fill with its own stubbed season. And ``clear_cache()``
+# deletes the saved seasons in the directory in every mode, the default one (``~/.cache``) included. Set here,
+# before anything imports ``sportsdataverse.nfl``: ``config`` reads these once, on import. An xdist worker keeps
+# the directory it inherits from the main process.
+if "PYTEST_XDIST_WORKER" not in os.environ:
+    os.environ.pop("SDV_PY_NFL_CACHE", None)
+    os.environ.pop("SDV_PY_NFL_CACHE_DURATION", None)
+    os.environ["SDV_PY_NFL_CACHE_DIR"] = tempfile.mkdtemp(prefix="sdv_py_nfl_test_cache_")
+    atexit.register(shutil.rmtree, os.environ["SDV_PY_NFL_CACHE_DIR"], ignore_errors=True)
 
 LIVE: bool = os.environ.get("SDV_PY_LIVE_TESTS") == "1"
 
