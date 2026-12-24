@@ -1,0 +1,12 @@
+schema: load_mlb_chadwick_links
+kind: dataframe
+columns:
+- name: key_person
+  type: character
+  description: ''
+- name: source
+  type: character
+  description: ''
+- name: value
+  type: character
+  description: ''

@@ -1,0 +1,21 @@
+schema: load_mlb_retrosheet_events
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: file
+  type: character
+  description: ''
+- name: gid
+  type: character
+  description: ''
+- name: sequence
+  type: integer
+  description: ''
+- name: record_type
+  type: character
+  description: ''
+- name: fields
+  type: List(String)
+  description: ''

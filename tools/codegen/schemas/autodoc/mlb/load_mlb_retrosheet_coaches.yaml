@@ -1,0 +1,21 @@
+schema: load_mlb_retrosheet_coaches
+kind: dataframe
+columns:
+- name: id
+  type: character
+  description: ''
+- name: year
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: role
+  type: character
+  description: ''
+- name: first_g
+  type: date
+  description: ''
+- name: last_g
+  type: date
+  description: ''

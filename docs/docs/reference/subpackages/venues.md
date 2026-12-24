@@ -174,7 +174,7 @@ before 2003-12-16 (the archive starts 2000-06-01).
 
 **Returns**
 
-One row per run and valid time; empty (same columns) when no run qualifies. | col_name | type | description | |---|---|---| | station | String | ICAO id, upper case, as IEM returns it | | model | String | IEM model name | | runtime | Datetime(us, UTC) | model cycle the forecast came from | | available_at | Datetime(us, UTC) | `runtime` + publish lag: earliest time the run counts as issued (an estimate) | | issued_before | Datetime(us, UTC) | the cutoff this frame was built for | | valid_time | Datetime(us, UTC) | time the forecast is for | | lead_hours | Int64 | `valid_time - runtime` in hours | | temp_f | Float64 | temperature, deg F | | dewpoint_f | Float64 | dew point, deg F | | cloud_cover | String | cloud category as the bulletin prints it (GFS: CL, FW, SC, BK, OV) | | sky_cover_pct | Float64 | NBM sky cover, percent | | wind_dir_deg | Float64 | wind direction, degrees | | wind_speed_kt | Float64 | wind speed, knots | | wind_gust_kt | Float64 | NBM gust, knots | | pop_6h_pct | Float64 | probability of precipitation in the 6 h ending at valid_time, percent | | pop_12h_pct | Float64 | probability of precipitation in the 12 h ending at valid_time, percent | | qpf_6h_cat | Float64 | MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV / MEX | | qpf_12h_cat | Float64 | MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV | | precip_type | String | precipitation type (R rain, S snow, Z freezing) | | qpf_6h_in | Float64 | NBS precipitation in the 6 h ending at valid_time, inches; null for every other model, NBE included | | qpf_12h_in | Float64 | NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model | | weather_kind | String | always `forecast_as_issued` | | source | String | always `iem_mos` |
+One row per run and valid time; empty (same columns) when no run qualifies.
 
 | col_name | type | description |
 |---|---|---|
@@ -253,7 +253,7 @@ IEM throttles each client to about one request per second; call it sequentially.
 
 **Returns**
 
-One row per report, in time order; empty (same columns) when the station reported nothing in the window. | col_name | type | description | |---|---|---| | station | String | IEM station id (3 letters in the contiguous US, e.g. `BUF`) | | valid_time | Datetime(us, UTC) | observation time | | lat | Float64 | station latitude, degrees | | lon | Float64 | station longitude, degrees | | elevation_m | Float64 | station elevation, meters | | temp_c | Float64 | air temperature, deg C | | dewpoint_c | Float64 | dew point, deg C | | rel_humidity_pct | Float64 | relative humidity, percent | | wind_dir_deg | Float64 | wind direction, degrees from north (0 when calm) | | wind_speed_kt | Float64 | wind speed, knots | | wind_gust_kt | Float64 | gust, knots; null when the station reported none (ERA5 rows carry one even in light wind) | | precip_1h_in | Float64 | precipitation since the previous routine report, inches; 0.0001 = trace | | wx_codes | String | present-weather codes (`-SN`, `RA BR`) | | weather_kind | String | always `observed` | | source | String | always `metar_station` (credit in `ATTRIBUTION`) | | source_kind | String | always `observed_station` |
+One row per report, in time order; empty (same columns) when the station reported nothing in the window.
 
 | col_name | type | description |
 |---|---|---|
@@ -395,7 +395,7 @@ fall back to the next station. The list is downloaded once per process.
 
 **Returns**
 
-One row per station, nearest first. | col_name | type | description | |---|---|---| | ghcn_id | String | GHCNh station id, e.g. `USW00014733` | | icao | String | ICAO id, e.g. `KBUF`; for a US airport, the id the observed and forecast fetchers take (non-US rows are station metadata only) | | station_name | String | GHCNh station name | | state | String | two-letter code where GHCNh has one (a US state, or `EN` for England), else null | | country_iso | String | ISO 3166 alpha-2 country code; US airports are coded `US`, `PR`, `GU`, `MP` or `VI`; no other code is accepted by `weather_observed` (see the module notes on licenses) | | lat | Float64 | station latitude, degrees | | lon | Float64 | station longitude, degrees | | elevation_m | Float64 | station elevation, meters; null where GHCNh has none | | distance_km | Float64 | great-circle distance from (lat, lon), km |
+One row per station, nearest first.
 
 | col_name | type | description |
 |---|---|---|
@@ -465,7 +465,7 @@ License: CC BY 4.0, commercial use allowed with the credit in `ATTRIBUTION["era5
 
 **Returns**
 
-One row per hour, the `weather_observed` columns plus `distance_km`. | col_name | type | description | |---|---|---| | station | String | always null | | valid_time | Datetime(us, UTC) | the hour | | lat | Float64 | grid cell latitude, degrees | | lon | Float64 | grid cell longitude, degrees | | elevation_m | Float64 | always null | | temp_c | Float64 | 2 m temperature, deg C | | dewpoint_c | Float64 | 2 m dew point, deg C | | rel_humidity_pct | Float64 | relative humidity from those two (Magnus formula), percent | | wind_dir_deg | Float64 | 10 m wind direction it blows from, degrees (0 when calm) | | wind_speed_kt | Float64 | 10 m wind speed, knots | | wind_gust_kt | Float64 | instantaneous 10 m gust, knots; filled even in light wind, unlike a METAR's | | precip_1h_in | Float64 | total precipitation in the hour ending at valid_time, inches | | wx_codes | String | always null | | weather_kind | String | always `observed` | | source | String | always `era5_reanalysis` (credit in `ATTRIBUTION`) | | source_kind | String | always `reanalysis` | | distance_km | Float64 | from (lat, lon) to the grid cell's center, km |
+One row per hour, the `weather_observed` columns plus `distance_km`.
 
 | col_name | type | description |
 |---|---|---|
@@ -527,7 +527,7 @@ or an exhibition out. Canceled, postponed and forfeited games (`status_type_name
 
 **Returns**
 
-Two rows per game, sorted by season, team and date. | col_name | type | description | |---|---|---| | game_id | Int64 | ESPN game id | | season | Int64 | Season, as the schedule numbers it | | season_type | Int64 | ESPN season type (2 regular season, 3 postseason) | | game_date | Date | Game date, as the schedule gives it | | start_utc | Datetime | Scheduled start in UTC; null when the schedule has no `date` | | team_id | Int64 | ESPN team id | | opponent_id | Int64 | ESPN team id of the opponent | | is_home | Boolean | Whether the team is listed as the home team | | neutral_site | Boolean | Whether ESPN calls the site neutral | | venue_id | Int64 | ESPN venue id where the game is played; null when no venue id is known | | venue_source | String | `schedule`, or `home_venue` when the schedule named no venue | | home_venue_id | Int64 | ESPN venue id of the team's home that season | | home_venue_source | String | `override`, `schedule` or `listed` (see the module docs) | | dist_from_home_km | Float64 | Great-circle distance from the team's home venue | | elev_diff_m | Float64 | Elevation of the game's venue minus the home venue's, in meters | | tz_shift_from_home | Float64 | Hours the clock moves from home to the game (east is positive) | | prev_game_id | Int64 | The team's previous game that season; null for its opener | | rest_days | Int64 | Days off since the previous game (0 on a back-to-back) | | b2b | Boolean | Whether the previous game was the day before (or the same day) | | travel_km | Float64 | Great-circle distance from the previous game's venue (an opener: from home) | | tz_shift | Float64 | Hours the clock moves from the previous game's venue (an opener: from home) |
+Two rows per game, sorted by season, team and date.
 
 | col_name | type | description |
 |---|---|---|

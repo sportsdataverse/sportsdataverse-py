@@ -62,7 +62,38 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [load_mlb_chadwick_countries](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_countries) | Load the Chadwick register's country code table. |
+| [load_mlb_chadwick_links](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_links) | Load the Chadwick register's ids at sites outside its main table. |
+| [load_mlb_chadwick_names](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_names) | Load the Chadwick register's table of other names people have gone by. |
 | [load_mlb_chadwick_register](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_register) | Load the Chadwick Baseball Bureau person register (every baseball person id crosswalk). |
+
+## Retrosheet
+
+| Function | Summary |
+|---|---|
+| [load_mlb_retrosheet_ballparks](additional/retrosheet.md#load_mlb_retrosheet_ballparks) | Load Retrosheet's ballparks. |
+| [load_mlb_retrosheet_batting](additional/retrosheet.md#load_mlb_retrosheet_batting) | Load Retrosheet's batting box scores: one row per player, game and lineup turn and account. |
+| [load_mlb_retrosheet_coaches](additional/retrosheet.md#load_mlb_retrosheet_coaches) | Load Retrosheet's coaches by team and season. |
+| [load_mlb_retrosheet_discrepancies](additional/retrosheet.md#load_mlb_retrosheet_discrepancies) | Load Retrosheet's list of where its totals and the official ones disagree, 1895 to 1988. |
+| [load_mlb_retrosheet_ejections](additional/retrosheet.md#load_mlb_retrosheet_ejections) | Load Retrosheet's ejections since 1889. |
+| [load_mlb_retrosheet_events](additional/retrosheet.md#load_mlb_retrosheet_events) | Load Retrosheet's event files and box score files as they are written, one row per record. |
+| [load_mlb_retrosheet_fielding](additional/retrosheet.md#load_mlb_retrosheet_fielding) | Load Retrosheet's fielding box scores: one row per player, game and position and account. |
+| [load_mlb_retrosheet_game_logs](additional/retrosheet.md#load_mlb_retrosheet_game_logs) | Load Retrosheet's game logs: 161 fields for every major-league game since 1871, with both starting lineups. |
+| [load_mlb_retrosheet_games](additional/retrosheet.md#load_mlb_retrosheet_games) | Load Retrosheet's game information: one row per major-league game since 1871. |
+| [load_mlb_retrosheet_managers](additional/retrosheet.md#load_mlb_retrosheet_managers) | Load Retrosheet's managers, with their first and last games. |
+| [load_mlb_retrosheet_people](additional/retrosheet.md#load_mlb_retrosheet_people) | Load Retrosheet's biographical file: every player, manager, coach and umpire. |
+| [load_mlb_retrosheet_pitching](additional/retrosheet.md#load_mlb_retrosheet_pitching) | Load Retrosheet's pitching box scores: one row per pitcher and game and account. |
+| [load_mlb_retrosheet_players](additional/retrosheet.md#load_mlb_retrosheet_players) | Load Retrosheet's players by team and season: games at each position, bats, throws, first and last game. |
+| [load_mlb_retrosheet_plays](additional/retrosheet.md#load_mlb_retrosheet_plays) | Load Retrosheet's parsed play-by-play: one row per play, back to 1903 (and the 1900 postseason). |
+| [load_mlb_retrosheet_relatives](additional/retrosheet.md#load_mlb_retrosheet_relatives) | Load Retrosheet's family ties between people in the biographical file. |
+| [load_mlb_retrosheet_rosters](additional/retrosheet-2.md#load_mlb_retrosheet_rosters) | Load Retrosheet's rosters: every player on every team, by season, from 1871. |
+| [load_mlb_retrosheet_schedules](additional/retrosheet-2.md#load_mlb_retrosheet_schedules) | Load the regular season as it was scheduled before it began, from 1877, with postponements and makeup dates. |
+| [load_mlb_retrosheet_subset](additional/retrosheet-2.md#load_mlb_retrosheet_subset) | Load one of Retrosheet's special sets of games, every table at once. |
+| [load_mlb_retrosheet_team_stats](additional/retrosheet-2.md#load_mlb_retrosheet_team_stats) | Load Retrosheet's team box scores: one row per team and game and account. |
+| [load_mlb_retrosheet_teams](additional/retrosheet-2.md#load_mlb_retrosheet_teams) | Load Retrosheet's team codes, with each team's league, city, nickname, first season and last. |
+| [load_mlb_retrosheet_transactions](additional/retrosheet-2.md#load_mlb_retrosheet_transactions) | Load Retrosheet's transactions: trades, signings, drafts, releases and the rest, since the 1870s. |
+| [load_mlb_retrosheet_umpires](additional/retrosheet-3.md#load_mlb_retrosheet_umpires) | Load Retrosheet's umpires, with their first and last games. |
+| [load_mlb_retrosheet_wpbl](additional/retrosheet-3.md#load_mlb_retrosheet_wpbl) | Load Retrosheet's Women's Pro Baseball League data, every table at once: the 2026 season so far. |
 
 ## Fox Sports API
 

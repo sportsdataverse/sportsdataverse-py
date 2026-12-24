@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Models and calculators: as_of–prop_over"
 sidebar_label: "Models and calculators: as_of–prop_over"
-sidebar_position: 7
+sidebar_position: 10
 description: "MLB — additional Python functions — Models and calculators: as_of–prop_over — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Models and calculators: as_of–prop_over

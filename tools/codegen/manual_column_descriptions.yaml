@@ -94147,6 +94147,842 @@ load_mlb_chadwick_register:
   pro_umpired_last: Last season umpired professionally.
   mlb_umpired_first: First season umpired in the major leagues.
   mlb_umpired_last: Last season umpired in the major leagues.
+load_mlb_retrosheet_batting:
+  gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  team: Retrosheet team code (three characters).
+  b_lp: Place in the batting order, 1 to 9; null where not known.
+  b_seq: Order of appearance at that place in the lineup; 1 is the starter.
+  stattype: value for Retrosheet's own figures; official where the league's daily sheet differs; lower or upper for the bounds of an uncertain figure.
+  b_pa: Plate appearances.
+  b_ab: At bats by batters.
+  b_r: Runs scored by batters.
+  b_h: Hits by batters.
+  b_d: Doubles by batters.
+  b_t: Triples by batters.
+  b_hr: Home runs by batters.
+  b_rbi: Runs batted in.
+  b_sh: Sacrifice hits (bunts).
+  b_sf: Sacrifice flies by batters.
+  b_hbp: Times hit by a pitch.
+  b_w: Walks, intentional ones included.
+  b_iw: Intentional walks by batters.
+  b_k: Strikeouts by batters.
+  b_sb: Stolen bases by batters.
+  b_cs: Times caught stealing.
+  b_gdp: Times grounded into a double play.
+  b_xi: Times reached base on interference.
+  b_roe: 'Times reached base on an error, counted more widely than roe in the plays: some fielder''s choices are in it.'
+  dh: 1 if the player was the designated hitter, else null.
+  ph: 1 if the player pinch hit, else null.
+  pr: 1 if the player pinch ran, else null.
+  date: Date of the game.
+  number: 0 for the day's only game; 1, 2 or 3 for a game of a doubleheader or tripleheader.
+  site: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
+  vishome: v for the visiting team, h for the home team.
+  opp: Retrosheet code of the opposing team.
+  win: 1 if the team won, else 0.
+  loss: 1 if the team lost, else 0.
+  tie: 1 if the game was a tie, else 0.
+  gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
+  box: y where Retrosheet has a box score of the game, else null.
+  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+load_mlb_retrosheet_pitching:
+  gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  team: Retrosheet team code (three characters).
+  p_seq: Order of appearance among the team's pitchers; 1 is the starter.
+  stattype: value for Retrosheet's own figures; official where the league's daily sheet differs; lower or upper for the bounds of an uncertain figure.
+  p_ipouts: 'Outs recorded: innings pitched times three.'
+  p_noout: Batters faced in an inning in which no out was recorded.
+  p_bfp: Batters faced by pitchers.
+  p_h: Hits allowed by pitchers.
+  p_d: Doubles allowed.
+  p_t: Triples allowed.
+  p_hr: Home runs allowed.
+  p_r: Runs allowed, earned or not.
+  p_er: Earned runs allowed.
+  p_w: Walks allowed, intentional ones included.
+  p_iw: Intentional walks allowed.
+  p_k: Strikeouts by pitchers.
+  p_hbp: Batters hit by a pitch.
+  p_wp: Wild pitches thrown.
+  p_bk: Balks committed.
+  p_sh: Sacrifice hits allowed.
+  p_sf: Sacrifice flies allowed.
+  p_sb: Stolen bases allowed.
+  p_cs: Runners caught stealing.
+  p_pb: Passed balls while pitching.
+  wp: 1 for the winning pitcher, else null.
+  lp: 1 for the losing pitcher, else null.
+  save: 1 for the pitcher credited with the save, else null.
+  p_gs: 1 if the pitcher started the game, else null.
+  p_gf: 1 if the pitcher finished the game in relief, else null.
+  p_cg: 1 if the pitcher threw a complete game, else null.
+  date: Date of the game.
+  number: 0 for the day's only game; 1, 2 or 3 for a game of a doubleheader or tripleheader.
+  site: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
+  vishome: v for the visiting team, h for the home team.
+  opp: Retrosheet code of the opposing team.
+  win: 1 if the team won, else 0.
+  loss: 1 if the team lost, else 0.
+  tie: 1 if the game was a tie, else 0.
+  gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
+  box: y where Retrosheet has a box score of the game, else null.
+  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+load_mlb_retrosheet_fielding:
+  gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  team: Retrosheet team code (three characters).
+  d_seq: Order of the player's positions in the game; 1 is the first one played.
+  d_pos: 'Position by scorer''s number: 1 pitcher, 2 catcher, 3 to 6 infield (first, second, third, short), 7 to 9 outfield.'
+  stattype: value for Retrosheet's own figures; official where the league's daily sheet differs; lower or upper for the bounds of an uncertain figure.
+  d_ifouts: Outs the player was at the position for.
+  d_po: Putouts in the field.
+  d_a: Assists in the field.
+  d_e: Errors in the field.
+  d_dp: Double plays taken part in.
+  d_tp: Triple plays taken part in.
+  d_pb: Passed balls (catchers).
+  d_wp: Wild pitches while catching.
+  d_sb: Stolen bases allowed while catching.
+  d_cs: Runners caught stealing while catching.
+  d_gs: 1 if the player started the game at the position, else null.
+  date: Date of the game.
+  number: 0 for the day's only game; 1, 2 or 3 for a game of a doubleheader or tripleheader.
+  site: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
+  vishome: v for the visiting team, h for the home team.
+  opp: Retrosheet code of the opposing team.
+  win: 1 if the team won, else 0.
+  loss: 1 if the team lost, else 0.
+  tie: 1 if the game was a tie, else 0.
+  gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
+  box: y where Retrosheet has a box score of the game, else null.
+  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+load_mlb_retrosheet_team_stats:
+  gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
+  team: Retrosheet team code (three characters).
+  inn1: Runs in inning 1; null where it was not played.
+  inn2: Runs in inning 2; null where it was not played.
+  inn3: Runs in inning 3; null where it was not played.
+  inn4: Runs in inning 4; null where it was not played.
+  inn5: Runs in inning 5; null where it was not played.
+  inn6: Runs in inning 6; null where it was not played.
+  inn7: Runs in inning 7; null where it was not played.
+  inn8: Runs in inning 8; null where it was not played.
+  inn9: Runs in inning 9; null where it was not played.
+  inn10: Runs in inning 10; null where it was not played.
+  inn11: Runs in inning 11; null where it was not played.
+  inn12: Runs in inning 12; null where it was not played.
+  inn13: Runs in inning 13; null where it was not played.
+  inn14: Runs in inning 14; null where it was not played.
+  inn15: Runs in inning 15; null where it was not played.
+  inn16: Runs in inning 16; null where it was not played.
+  inn17: Runs in inning 17; null where it was not played.
+  inn18: Runs in inning 18; null where it was not played.
+  inn19: Runs in inning 19; null where it was not played.
+  inn20: Runs in inning 20; null where it was not played.
+  inn21: Runs in inning 21; null where it was not played.
+  inn22: Runs in inning 22; null where it was not played.
+  inn23: Runs in inning 23; null where it was not played.
+  inn24: Runs in inning 24; null where it was not played.
+  inn25: Runs in inning 25; null where it was not played.
+  inn26: Runs in inning 26; null where it was not played.
+  inn27: Runs in inning 27; null where it was not played.
+  inn28: Runs in inning 28; null where it was not played.
+  lob: Runners left on base.
+  mgr: Retrosheet id of the team's manager for the game; null for most Negro League games.
+  stattype: value for Retrosheet's own figures; official where the league's daily sheet differs; lower or upper for the bounds of an uncertain figure.
+  b_pa: Plate appearances.
+  b_ab: At bats by batters.
+  b_r: Runs scored by batters.
+  b_h: Hits by batters.
+  b_d: Doubles by batters.
+  b_t: Triples by batters.
+  b_hr: Home runs by batters.
+  b_rbi: Runs batted in.
+  b_sh: Sacrifice hits (bunts).
+  b_sf: Sacrifice flies by batters.
+  b_hbp: Times hit by a pitch.
+  b_w: Walks, intentional ones included.
+  b_iw: Intentional walks by batters.
+  b_k: Strikeouts by batters.
+  b_sb: Stolen bases by batters.
+  b_cs: Times caught stealing.
+  b_gdp: Times grounded into a double play.
+  b_xi: Times reached base on interference.
+  b_roe: 'Times reached base on an error, counted more widely than roe in the plays: some fielder''s choices are in it.'
+  p_ipouts: 'Outs recorded: innings pitched times three.'
+  p_noout: Batters faced in an inning in which no out was recorded.
+  p_bfp: Batters faced by pitchers.
+  p_h: Hits allowed by pitchers.
+  p_d: Doubles allowed.
+  p_t: Triples allowed.
+  p_hr: Home runs allowed.
+  p_r: Runs allowed, earned or not.
+  p_er: Earned runs allowed.
+  p_w: Walks allowed, intentional ones included.
+  p_iw: Intentional walks allowed.
+  p_k: Strikeouts by pitchers.
+  p_hbp: Batters hit by a pitch.
+  p_wp: Wild pitches thrown.
+  p_bk: Balks committed.
+  p_sh: Sacrifice hits allowed.
+  p_sf: Sacrifice flies allowed.
+  p_sb: Stolen bases allowed.
+  p_cs: Runners caught stealing.
+  p_pb: Passed balls while pitching.
+  d_po: Putouts in the field.
+  d_a: Assists in the field.
+  d_e: Errors in the field.
+  d_dp: Double plays turned.
+  d_tp: Triple plays turned.
+  d_pb: Passed balls by the team's catchers.
+  d_wp: Wild pitches by the team's pitchers.
+  d_sb: Stolen bases by the other team.
+  d_cs: Opposing runners caught stealing.
+  start_l1: Retrosheet id of the first batter in the starting lineup.
+  start_l2: Retrosheet id of the second batter in the starting lineup.
+  start_l3: Retrosheet id of the third batter in the starting lineup.
+  start_l4: Retrosheet id of the fourth batter in the starting lineup.
+  start_l5: Retrosheet id of the fifth batter in the starting lineup.
+  start_l6: Retrosheet id of the sixth batter in the starting lineup.
+  start_l7: Retrosheet id of the seventh batter in the starting lineup.
+  start_l8: Retrosheet id of the eighth batter in the starting lineup.
+  start_l9: Retrosheet id of the ninth batter in the starting lineup.
+  start_f1: Retrosheet id of the starting pitcher.
+  start_f2: Retrosheet id of the starting catcher.
+  start_f3: Retrosheet id of the starting first baseman.
+  start_f4: Retrosheet id of the starting second baseman.
+  start_f5: Retrosheet id of the starting third baseman.
+  start_f6: Retrosheet id of the starting shortstop.
+  start_f7: Retrosheet id of the starting left fielder.
+  start_f8: Retrosheet id of the starting center fielder.
+  start_f9: Retrosheet id of the starting right fielder.
+  start_f10: Retrosheet id of the starting designated hitter.
+  date: Date of the game.
+  number: 0 for the day's only game; 1, 2 or 3 for a game of a doubleheader or tripleheader.
+  site: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
+  vishome: v for the visiting team, h for the home team.
+  opp: Retrosheet code of the opposing team.
+  win: 1 if the team won, else 0.
+  loss: 1 if the team lost, else 0.
+  tie: 1 if the game was a tie, else 0.
+  gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
+  box: y where Retrosheet has a box score of the game, else null.
+  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+load_mlb_retrosheet_plays:
+  gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
+  event: The play as Retrosheet's event file writes it (S8/L78, K, 643/GDP).
+  inning: Inning of the play.
+  top_bot: 0 for the top of the inning, 1 for the bottom.
+  vis_home: 0 if the visiting team is batting, 1 if the home team is.
+  site: Retrosheet ballpark id; it changes within a suspended game that was finished elsewhere.
+  batteam: Retrosheet code of the team batting.
+  pitteam: Retrosheet code of the team in the field.
+  score_v: Visiting team's runs before the play.
+  score_h: Home team's runs before the play.
+  batter: Retrosheet id of the batter.
+  pitcher: Retrosheet id of the pitcher.
+  lp: Batter's place in the lineup.
+  bat_f: Batter's fielding position by scorer's number (10 designated hitter, 11 pinch hitter, 12 pinch runner).
+  bathand: 'Side the batter hit from: L, R or B where not known for a switch hitter.'
+  pithand: 'Hand the pitcher threw with: L or R.'
+  balls: Balls before the last pitch; null where not known.
+  strikes: Strikes before the last pitch; null where not known.
+  count: Balls and strikes before the last pitch as text; ?? where not known.
+  pitches: Pitch sequence in Retrosheet's codes (B ball, C called strike, S swinging strike, F foul, X in play).
+  nump: Pitches thrown to the batter; null where not known.
+  pa: 1 if the play ended a plate appearance, else 0.
+  ab: 1 if the play was an at bat, else 0.
+  single: 1 for a single, else 0.
+  double: 1 for a double, else 0.
+  triple: 1 for a triple, else 0.
+  hr: 1 for a home run, else 0.
+  sh: 1 for a sacrifice hit, else 0.
+  sf: 1 for a sacrifice fly, else 0.
+  hbp: 1 for a hit batter, else 0.
+  walk: 1 for a walk, intentional ones included, else 0.
+  k: 1 for a strikeout, else 0.
+  xi: 1 if the batter reached on interference or obstruction, else 0.
+  roe: 1 if the batter reached on an error, else 0.
+  fc: 1 if the batter reached on a fielder's choice, else 0.
+  othout: 1 for a batting out of any other kind, else 0.
+  noout: 1 for a plate appearance no other column covers, else 0.
+  oth: Sum of othout and noout.
+  bip: 1 for a ball in play, else 0.
+  bunt: 1 for a bunt, else 0.
+  ground: 1 for a ground ball, else 0.
+  fly: 1 for a fly ball or pop up, else 0.
+  line: 1 for a line drive, else 0.
+  iw: 1 for an intentional walk, else 0.
+  gdp: 1 if the batter grounded into a double play, else 0.
+  othdp: 1 for a double play of any other kind, else 0.
+  tp: 1 for a triple play, else 0.
+  fle: 1 for an error on a foul ball that kept the batter at bat, else 0.
+  wp: 1 for a wild pitch, else 0.
+  pb: 1 for a passed ball, else 0.
+  bk: 1 for a balk, else 0.
+  oa: 1 for a runner out advancing or another advance no column covers, else 0.
+  di: 1 for defensive indifference, else 0.
+  sb2: 1 for a steal of second, else 0.
+  sb3: 1 for a steal of third, else 0.
+  sbh: 1 for a steal of home, else 0.
+  cs2: 1 for a runner caught stealing second, else 0.
+  cs3: 1 for a runner caught stealing third, else 0.
+  csh: 1 for a runner caught stealing home, else 0.
+  pko1: 1 for a pickoff at first, else 0.
+  pko2: 1 for a pickoff at second, else 0.
+  pko3: 1 for a pickoff at third, else 0.
+  k_safe: 1 for a strikeout on which the batter reached base, else 0.
+  e1: Errors on the play by the pitcher.
+  e2: Errors on the play by the catcher.
+  e3: Errors on the play by the first baseman.
+  e4: Errors on the play by the second baseman.
+  e5: Errors on the play by the third baseman.
+  e6: Errors on the play by the shortstop.
+  e7: Errors on the play by the left fielder.
+  e8: Errors on the play by the center fielder.
+  e9: Errors on the play by the right fielder.
+  outs_pre: Outs before the play.
+  outs_post: Outs after the play.
+  br1_pre: Retrosheet id of the runner on first before the play.
+  br2_pre: Retrosheet id of the runner on second before the play.
+  br3_pre: Retrosheet id of the runner on third before the play.
+  br1_post: Retrosheet id of the runner on first after the play.
+  br2_post: Retrosheet id of the runner on second after the play.
+  br3_post: Retrosheet id of the runner on third after the play.
+  lob_id1: Retrosheet id of a runner left on base at the end of the inning (first of three).
+  lob_id2: Retrosheet id of a runner left on base at the end of the inning (second of three).
+  lob_id3: Retrosheet id of a runner left on base at the end of the inning (third of three).
+  pr1_pre: Retrosheet id of the pitcher charged with the runner on first before the play.
+  pr2_pre: Retrosheet id of the pitcher charged with the runner on second before the play.
+  pr3_pre: Retrosheet id of the pitcher charged with the runner on third before the play.
+  pr1_post: Retrosheet id of the pitcher charged with the runner on first after the play.
+  pr2_post: Retrosheet id of the pitcher charged with the runner on second after the play.
+  pr3_post: Retrosheet id of the pitcher charged with the runner on third after the play.
+  run_b: Retrosheet id of the batter if that player scored on the play.
+  run1: Retrosheet id of the runner on first if that player scored on the play.
+  run2: Retrosheet id of the runner on second if that player scored on the play.
+  run3: Retrosheet id of the runner on third if that player scored on the play.
+  prun_b: Retrosheet id of the pitcher charged with the batter's run.
+  prun1: Retrosheet id of the pitcher charged with the runner on first's run.
+  prun2: Retrosheet id of the pitcher charged with the runner on second's run.
+  prun3: Retrosheet id of the pitcher charged with the runner on third's run.
+  ur_b: 1 if the batter's run was unearned, else 0.
+  ur1: 1 if the runner on first's run was unearned, else 0.
+  ur2: 1 if the runner on second's run was unearned, else 0.
+  ur3: 1 if the runner on third's run was unearned, else 0.
+  rbi_b: 1 if the batter's run was batted in, else 0.
+  rbi1: 1 if the runner on first's run was batted in, else 0.
+  rbi2: 1 if the runner on second's run was batted in, else 0.
+  rbi3: 1 if the runner on third's run was batted in, else 0.
+  runs: Runs scored on the play.
+  rbi: Runs batted in on the play.
+  er: Earned runs scored on the play.
+  tur: Runs on the play that are earned for the pitcher and unearned for the team.
+  sb2_id: Retrosheet id of the runner who stole second.
+  sb3_id: Retrosheet id of the runner who stole third.
+  sbh_id: Retrosheet id of the runner who stole home.
+  cs2_id: Retrosheet id of the runner caught stealing second.
+  cs3_id: Retrosheet id of the runner caught stealing third.
+  csh_id: Retrosheet id of the runner caught stealing home.
+  l1: Retrosheet id of the player batting first for the team at bat.
+  l2: Retrosheet id of the player batting second for the team at bat.
+  l3: Retrosheet id of the player batting third for the team at bat.
+  l4: Retrosheet id of the player batting fourth for the team at bat.
+  l5: Retrosheet id of the player batting fifth for the team at bat.
+  l6: Retrosheet id of the player batting sixth for the team at bat.
+  l7: Retrosheet id of the player batting seventh for the team at bat.
+  l8: Retrosheet id of the player batting eighth for the team at bat.
+  l9: Retrosheet id of the player batting ninth for the team at bat.
+  lf1: Fielding position of the player batting first.
+  lf2: Fielding position of the player batting second.
+  lf3: Fielding position of the player batting third.
+  lf4: Fielding position of the player batting fourth.
+  lf5: Fielding position of the player batting fifth.
+  lf6: Fielding position of the player batting sixth.
+  lf7: Fielding position of the player batting seventh.
+  lf8: Fielding position of the player batting eighth.
+  lf9: Fielding position of the player batting ninth.
+  f2: Retrosheet id of the catcher.
+  f3: Retrosheet id of the first baseman.
+  f4: Retrosheet id of the second baseman.
+  f5: Retrosheet id of the third baseman.
+  f6: Retrosheet id of the shortstop.
+  f7: Retrosheet id of the left fielder.
+  f8: Retrosheet id of the center fielder.
+  f9: Retrosheet id of the right fielder.
+  po0: Putouts on the play by a fielder not identified.
+  po1: Putouts on the play by the pitcher.
+  po2: Putouts on the play by the catcher.
+  po3: Putouts on the play by the first baseman.
+  po4: Putouts on the play by the second baseman.
+  po5: Putouts on the play by the third baseman.
+  po6: Putouts on the play by the shortstop.
+  po7: Putouts on the play by the left fielder.
+  po8: Putouts on the play by the center fielder.
+  po9: Putouts on the play by the right fielder.
+  a1: Assists on the play by the pitcher.
+  a2: Assists on the play by the catcher.
+  a3: Assists on the play by the first baseman.
+  a4: Assists on the play by the second baseman.
+  a5: Assists on the play by the third baseman.
+  a6: Assists on the play by the shortstop.
+  a7: Assists on the play by the left fielder.
+  a8: Assists on the play by the center fielder.
+  a9: Assists on the play by the right fielder.
+  fseq: Fielders on the out in order, by scorer's number (643); 0 is a fielder not known.
+  batout1: Position of the fielder who began the first batting out.
+  batout2: Position of the fielder who began the second batting out.
+  batout3: Position of the fielder who began the third batting out.
+  brout_b: Position of the fielder who began a baserunning out of the batter.
+  brout1: Position of the fielder who began a baserunning out of the runner on first.
+  brout2: Position of the fielder who began a baserunning out of the runner on second.
+  brout3: Position of the fielder who began a baserunning out of the runner on third.
+  firstf: Position of the first fielder to touch a ball in play; 0 where not known.
+  loc: Where the ball was hit, in Retrosheet's location codes; null where not known.
+  hittype: 'Kind of ball in play: G ground, F fly, L line, P pop up, and BG, BP or BL for bunts.'
+  dpopp: 1 with a runner on first and fewer than two outs, else 0.
+  pivot: Position of the fielder who had the double play to turn; null where there was no chance.
+  pn: Number of the play within the game.
+  umphome: Retrosheet id of the home plate umpire.
+  ump1b: Retrosheet id of the first base umpire.
+  ump2b: Retrosheet id of the second base umpire.
+  ump3b: Retrosheet id of the third base umpire.
+  umplf: Retrosheet id of the left field umpire.
+  umprf: Retrosheet id of the right field umpire.
+  date: Date the play happened; it changes within a suspended game that was finished later.
+  gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
+  pbp: full for a complete account, deduced for one worked out from newspaper accounts.
+load_mlb_retrosheet_games:
+  gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
+  visteam: Retrosheet code of the visiting team.
+  hometeam: Retrosheet code of the home team.
+  site: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
+  date: Date of the game.
+  number: 0 for the day's only game; 1, 2 or 3 for a game of a doubleheader or tripleheader.
+  starttime: Local start time as Retrosheet writes it (7:05PM); 0:00PM where not known.
+  daynight: day or night, as the game is listed.
+  innings: Scheduled innings where not nine (seven in the 2020 doubleheaders); null means nine.
+  tiebreaker: Base a runner was placed on to start extra innings (2); null where none was.
+  usedh: True if the game used a designated hitter.
+  htbf: True if the home team batted first.
+  timeofgame: Length of the game in minutes; -1 or 0 where not known.
+  attendance: Paid attendance; -1 or 0 where not known.
+  fieldcond: Condition of the field (dry, wet, soaked, damp, unknown).
+  precip: Precipitation (none, drizzle, showers, rain, snow, unknown).
+  sky: Sky (sunny, cloudy, overcast, night, dome, unknown).
+  temp: Temperature at game time in degrees Fahrenheit; 0 where not known.
+  winddir: Wind direction (tolf, fromcf, ltor and so on, or unknown).
+  windspeed: Wind speed in miles per hour; -1 where not known.
+  oscorer: Retrosheet id of the official scorer.
+  forfeit: Side a forfeited game was awarded to; null for a game that was not forfeited.
+  suspend: Date a suspended game was finished; null where the game was not suspended.
+  umphome: Retrosheet id of the home plate umpire.
+  ump1b: Retrosheet id of the first base umpire.
+  ump2b: Retrosheet id of the second base umpire.
+  ump3b: Retrosheet id of the third base umpire.
+  umplf: Retrosheet id of the left field umpire.
+  umprf: Retrosheet id of the right field umpire.
+  wp: Retrosheet id of the winning pitcher.
+  lp: Retrosheet id of the losing pitcher.
+  save: Retrosheet id of the pitcher credited with the save.
+  gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
+  vruns: Runs scored by the visiting team.
+  hruns: Runs scored by the home team.
+  wteam: Retrosheet code of the winning team; null for a tie.
+  lteam: Retrosheet code of the losing team; null for a tie.
+  line: y where the line score is known, else null.
+  batteries: 'Batteries known: p for the pitchers, both for pitchers and catchers, else null.'
+  lineups: y where the lineups are known, else null.
+  box: y where Retrosheet has a box score of the game, else null.
+  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+  season: Season the game belongs to.
+load_mlb_retrosheet_players:
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  last: Player's last name.
+  first: Player's first name.
+  bat: 'Bats: L, R, B for both, or ? where not known.'
+  throw: 'Throws: L, R, B for both, or ? where not known.'
+  team: Retrosheet team code (three characters).
+  g: Games played for the team.
+  g_p: Games as a pitcher.
+  g_sp: Games as the starting pitcher.
+  g_rp: Games as a relief pitcher.
+  g_c: Games as a catcher.
+  g_1b: Games as a first baseman.
+  g_2b: Games as a second baseman.
+  g_3b: Games as a third baseman.
+  g_ss: Games as a shortstop.
+  g_lf: Games as a left fielder.
+  g_cf: Games as a center fielder.
+  g_rf: Games as a right fielder.
+  g_of: Games as an outfielder.
+  g_dh: Games as a designated hitter.
+  g_ph: Games as a pinch hitter.
+  g_pr: Games as a pinch runner.
+  first_g: First game for the team that season, of any kind; null where not known.
+  last_g: Last game for the team that season, of any kind; null where not known.
+  season: Season the row is for.
+load_mlb_retrosheet_people:
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  lastname: Family name of the person.
+  usename: First name or nickname the person went by.
+  fullname: Full name, middle names included.
+  birthdate: Birth date as YYYYMMDD text; 00 for a month or day not known.
+  birthcity: City where the person was born.
+  birthstate: State or province of birth.
+  birthcountry: Country of birth.
+  deathdate: Death date as YYYYMMDD text; 00 for a month or day not known.
+  deathcity: City where the person died.
+  deathstate: State or province of death.
+  deathcountry: Country of death.
+  cemetery: Cemetery, or what was done with the remains.
+  cem_city: City of the cemetery.
+  cem_state: State or province of the cemetery.
+  cem_ctry: Country of the cemetery.
+  cem_note: Note on the burial.
+  birthname: Name at birth, where it was different.
+  altname: Other name used, with the dates it was used.
+  debut_p: Date of the first major-league game as a player.
+  last_p: Date of the last major-league game as a player.
+  debut_c: Date of the first major-league game as a coach.
+  last_c: Date of the last major-league game as a coach.
+  debut_m: Date of the first major-league game as a manager.
+  last_m: Date of the last major-league game as a manager.
+  debut_u: Date of the first major-league game as an umpire.
+  last_u: Date of the last major-league game as an umpire.
+  bats: 'Bats: L, R or B for both.'
+  throws: 'Throws: L, R or B for both.'
+  height: Height in inches.
+  weight: Weight in pounds.
+  hof: HOF for a member of the Hall of Fame, else null.
+load_mlb_retrosheet_coaches:
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  year: Season coached.
+  team: Retrosheet team code (three characters).
+  role: 'Job on the staff: Pitching, Hitting, 1B, 3B, Bench or Bullpen; null where not known.'
+  first_g: Date of the coach's first game in the role.
+  last_g: Date of the coach's last game in the role.
+load_mlb_retrosheet_managers:
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  lastname: Manager's last name.
+  firstname: Manager's first name.
+  first_g: Date of the first game managed.
+  last_g: Date of the last game managed.
+load_mlb_retrosheet_umpires:
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  lastname: Umpire's last name.
+  firstname: Umpire's first name.
+  first_g: Date of the first game umpired.
+  last_g: Date of the last game umpired.
+load_mlb_retrosheet_relatives:
+  id1: Retrosheet id of the person who is the relation.
+  relation: 'What id1 is to id2: Brother, Father, Grandfather, Uncle and so on.'
+  id2: Retrosheet id of the person id1 is related to.
+load_mlb_retrosheet_ballparks:
+  parkid: Retrosheet ballpark id (site in the game tables).
+  name: Name of the ballpark.
+  aka: Other names the ballpark has had.
+  city: City of the ballpark.
+  state: State, province or country code of the ballpark.
+  start: Date of the park's first major-league game; null for most Negro League parks.
+  end: Date of the park's last major-league game; null while in use and for most Negro League parks.
+  league: League the park was used by.
+  notes: Notes on the park and its use.
+load_mlb_retrosheet_teams:
+  team: Retrosheet team code (three characters).
+  league: League code (AL, NL, NNL, NAL and so on); null for independent and all-star teams.
+  city: City, or the first part of the name.
+  nickname: Nickname the team used.
+  first: First season of the team code.
+  last: Last season of the team code.
+load_mlb_retrosheet_ejections:
+  gameid: Retrosheet game id (gid in the game tables).
+  date: Date of the game.
+  dh: 1 or 2 for a game of a doubleheader, else null.
+  ejectee: Retrosheet id of the person ejected.
+  ejecteename: Name of the person ejected.
+  team: Retrosheet code of the ejected person's team.
+  job: P player, M manager, C coach, T trainer or N for anyone else.
+  umpire: Retrosheet id of the umpire.
+  umpirename: Name of the umpire.
+  inning: Inning of the ejection; -1 where not known.
+  reason: Reason for the ejection.
+load_mlb_retrosheet_transactions:
+  primary_date: Date as YYYYMMDD text; 00 for a day not known, 0000 for a month and day not known, some time before the season began.
+  time: Null before the day's games, 1 between two teams' games that day, 2 after them; in the off season it may order a player's moves.
+  approximate: '@ where the date is a guess, else null.'
+  secondary_date: Signing date of an amateur draft pick, as YYYYMMDD text.
+  secondary_approximate: '@ where the secondary date is a guess, else null.'
+  transaction_id: Number shared by every row of one transaction.
+  player: Retrosheet id, or the name of a player who never reached the major leagues; null where nobody is named.
+  type: 'Kind of move: T trade, P purchase, F free agent signing, R release, W waivers, Da amateur draft, D rule 5 draft; Retrosheet''s readme lists all.'
+  from_team: 'Team left: a Retrosheet code or a minor-league club''s name.'
+  from_league: 'League left: a major-league code, or a minor league''s name in parentheses.'
+  to_team: 'Team joined: a Retrosheet code or a minor-league club''s name.'
+  to_league: 'League joined: a major-league code, or a minor league''s name in parentheses.'
+  draft_type: 'Amateur draft phase: S secondary, A secondary active, L American Legion, D Dominican; null for the regular draft.'
+  draft_round: Round of the amateur draft.
+  pick_number: Pick within the draft.
+  info: Cash, conditions and other notes, as Retrosheet writes them.
+load_mlb_retrosheet_discrepancies:
+  id: Retrosheet's number for the discrepancy (1895N0001).
+  player: Retrosheet id of the player; null for a team figure.
+  year: Season of the discrepancy.
+  team: Retrosheet team code (three characters).
+  type: O offense, P pitching or D defense.
+  pos: Fielding position, for defense.
+  cat: Statistic in question (AB, H, RBI, ER, IP and so on).
+  game: Date and number of the game in question; null for a season total.
+  retro: Retrosheet's figure, as text (an innings figure ends .1 or .2).
+  official: The official figure, as text.
+  cross: Id of the discrepancy this one is tied to.
+  code: Retrosheet's code for the kind of discrepancy (SWAP, DUP, OPP, PAA, ADD); several are joined by semicolons.
+  x: Further mark or note on the discrepancy.
+  notes: Explanation of the difference.
+  accepted: Y where Retrosheet's figure has been accepted; a few rows have a note here instead.
+load_mlb_retrosheet_rosters:
+  season: Season of the roster.
+  roster: 'Team whose roster it is: a Retrosheet team code, or ALS and NLS for the All-Star teams.'
+  id: Retrosheet person id (key_retro in the Chadwick register).
+  last: Player's last name.
+  first: Player's first name.
+  bats: 'Bats: L, R, B for both, or ? where not known.'
+  throws: 'Throws: L, R, B for both, or ? where not known.'
+  team: Retrosheet code of the player's team.
+  position: 'Main position: P, C, 1B, 2B, 3B, SS, LF, CF, RF, OF, IF, DH, PH, PR or X where not known.'
+load_mlb_retrosheet_schedules:
+  season: Season of the schedule.
+  date: Date the game was scheduled for.
+  number: 0 for the day's only game between the teams; 1 or 2 for a game of a doubleheader.
+  day: Day of the week (Sun, Mon and so on).
+  visitor: Retrosheet code of the visiting team.
+  visitor_league: League of the visiting team.
+  visitor_game: Number of the game in the visiting team's schedule.
+  home: Retrosheet code of the home team.
+  home_league: League of the home team.
+  home_game: Number of the game in the home team's schedule.
+  day_night: d for a day game, n for night, a for afternoon, e for evening (after 5 PM).
+  location: Retrosheet ballpark id, in the few seasons whose file gives it.
+  postponed: Why the game was moved or canceled, or where it was moved to; null where played as scheduled.
+  makeup: Date or dates it was made up, as text; null where it was not moved.
+load_mlb_retrosheet_game_logs:
+  date: Date of the game.
+  number: 0 for the day's only game, 1 or 2 for a doubleheader, 3 for a third game, A or B where a team played two clubs in a day.
+  day: Day of the week (Sun, Mon and so on).
+  visitor: Retrosheet code of the visiting team.
+  visitor_league: League of the visiting team.
+  visitor_game: Number of the game in the visiting team's season.
+  home: Retrosheet code of the home team.
+  home_league: League of the home team.
+  home_game: Number of the game in the home team's season.
+  visitor_score: Runs scored by the visiting team.
+  home_score: Runs scored by the home team.
+  length_outs: Length of the game in outs (54 for nine full innings, 51 where the home team did not bat in the ninth).
+  day_night: d for a day game, n for a night game.
+  completion: For a suspended game, the date, park and score it was finished with, as text.
+  forfeit: V or H for a forfeit to the visitor or home team, T for no decision.
+  protest: P, V, H, X or Y for a game played under protest, by who protested and the outcome.
+  park_id: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
+  attendance: Attendance; null where not known.
+  duration: Length of the game in minutes; null where not known.
+  visitor_line_score: Visiting team's runs by inning, two digits in parentheses (010(10)0000x).
+  home_line_score: Home team's runs by inning, two digits in parentheses; x where it did not bat.
+  visitor_ab: Visiting team's at bats.
+  visitor_h: Visiting team's hits.
+  visitor_2b: Visiting team's doubles.
+  visitor_3b: Visiting team's triples.
+  visitor_hr: Visiting team's home runs.
+  visitor_rbi: Visiting team's runs batted in.
+  visitor_sh: Visiting team's sacrifice hits.
+  visitor_sf: Visiting team's sacrifice flies.
+  visitor_hbp: Visiting team's batters hit by a pitch.
+  visitor_bb: Visiting team's walks.
+  visitor_ibb: Visiting team's intentional walks.
+  visitor_k: Visiting team's strikeouts as batters.
+  visitor_sb: Visiting team's stolen bases.
+  visitor_cs: Visiting team's runners caught stealing.
+  visitor_gidp: Visiting team's double plays grounded into.
+  visitor_ci: Visiting team's times awarded first on catcher's interference.
+  visitor_lob: Visiting team's runners left on base.
+  visitor_pitchers_used: Visiting team's number of pitchers used.
+  visitor_individual_er: Visiting team's earned runs charged to its pitchers.
+  visitor_team_er: Visiting team's earned runs charged to the team.
+  visitor_wp: Visiting team's wild pitches.
+  visitor_bk: Visiting team's balks.
+  visitor_po: Visiting team's putouts.
+  visitor_a: Visiting team's assists.
+  visitor_e: Visiting team's errors.
+  visitor_pb: Visiting team's passed balls.
+  visitor_dp: Visiting team's double plays turned.
+  visitor_tp: Visiting team's triple plays turned.
+  home_ab: Home team's at bats.
+  home_h: Home team's hits.
+  home_2b: Home team's doubles.
+  home_3b: Home team's triples.
+  home_hr: Home team's home runs.
+  home_rbi: Home team's runs batted in.
+  home_sh: Home team's sacrifice hits.
+  home_sf: Home team's sacrifice flies.
+  home_hbp: Home team's batters hit by a pitch.
+  home_bb: Home team's walks.
+  home_ibb: Home team's intentional walks.
+  home_k: Home team's strikeouts as batters.
+  home_sb: Home team's stolen bases.
+  home_cs: Home team's runners caught stealing.
+  home_gidp: Home team's double plays grounded into.
+  home_ci: Home team's times awarded first on catcher's interference.
+  home_lob: Home team's runners left on base.
+  home_pitchers_used: Home team's number of pitchers used.
+  home_individual_er: Home team's earned runs charged to its pitchers.
+  home_team_er: Home team's earned runs charged to the team.
+  home_wp: Home team's wild pitches.
+  home_bk: Home team's balks.
+  home_po: Home team's putouts.
+  home_a: Home team's assists.
+  home_e: Home team's errors.
+  home_pb: Home team's passed balls.
+  home_dp: Home team's double plays turned.
+  home_tp: Home team's triple plays turned.
+  umpire_hp_id: Retrosheet id of the home plate umpire.
+  umpire_hp_name: Name of the home plate umpire.
+  umpire_1b_id: Retrosheet id of the first base umpire.
+  umpire_1b_name: Name of the first base umpire.
+  umpire_2b_id: Retrosheet id of the second base umpire.
+  umpire_2b_name: Name of the second base umpire.
+  umpire_3b_id: Retrosheet id of the third base umpire.
+  umpire_3b_name: Name of the third base umpire.
+  umpire_lf_id: Retrosheet id of the left field umpire.
+  umpire_lf_name: Name of the left field umpire.
+  umpire_rf_id: Retrosheet id of the right field umpire.
+  umpire_rf_name: Name of the right field umpire.
+  visitor_manager_id: Retrosheet id of the visiting team's manager.
+  visitor_manager_name: Name of the visiting team's manager.
+  home_manager_id: Retrosheet id of the home team's manager.
+  home_manager_name: Name of the home team's manager.
+  winning_pitcher_id: Retrosheet id of the winning pitcher.
+  winning_pitcher_name: Name of the winning pitcher.
+  losing_pitcher_id: Retrosheet id of the losing pitcher.
+  losing_pitcher_name: Name of the losing pitcher.
+  saving_pitcher_id: Retrosheet id of the pitcher credited with the save.
+  saving_pitcher_name: Name of the pitcher credited with the save.
+  game_winning_rbi_id: Retrosheet id of the batter credited with the game-winning run batted in.
+  game_winning_rbi_name: Name of the batter credited with the game-winning run batted in.
+  visitor_starting_pitcher_id: Retrosheet id of the visiting team's starting pitcher.
+  visitor_starting_pitcher_name: Name of the visiting team's starting pitcher.
+  home_starting_pitcher_id: Retrosheet id of the home team's starting pitcher.
+  home_starting_pitcher_name: Name of the home team's starting pitcher.
+  visitor_1_id: Retrosheet id of the visiting team's first batter in the starting lineup.
+  visitor_1_name: Name of the visiting team's first batter in the starting lineup.
+  visitor_1_position: Fielding position by number of the visiting team's first batter in the starting lineup.
+  visitor_2_id: Retrosheet id of the visiting team's second batter in the starting lineup.
+  visitor_2_name: Name of the visiting team's second batter in the starting lineup.
+  visitor_2_position: Fielding position by number of the visiting team's second batter in the starting lineup.
+  visitor_3_id: Retrosheet id of the visiting team's third batter in the starting lineup.
+  visitor_3_name: Name of the visiting team's third batter in the starting lineup.
+  visitor_3_position: Fielding position by number of the visiting team's third batter in the starting lineup.
+  visitor_4_id: Retrosheet id of the visiting team's fourth batter in the starting lineup.
+  visitor_4_name: Name of the visiting team's fourth batter in the starting lineup.
+  visitor_4_position: Fielding position by number of the visiting team's fourth batter in the starting lineup.
+  visitor_5_id: Retrosheet id of the visiting team's fifth batter in the starting lineup.
+  visitor_5_name: Name of the visiting team's fifth batter in the starting lineup.
+  visitor_5_position: Fielding position by number of the visiting team's fifth batter in the starting lineup.
+  visitor_6_id: Retrosheet id of the visiting team's sixth batter in the starting lineup.
+  visitor_6_name: Name of the visiting team's sixth batter in the starting lineup.
+  visitor_6_position: Fielding position by number of the visiting team's sixth batter in the starting lineup.
+  visitor_7_id: Retrosheet id of the visiting team's seventh batter in the starting lineup.
+  visitor_7_name: Name of the visiting team's seventh batter in the starting lineup.
+  visitor_7_position: Fielding position by number of the visiting team's seventh batter in the starting lineup.
+  visitor_8_id: Retrosheet id of the visiting team's eighth batter in the starting lineup.
+  visitor_8_name: Name of the visiting team's eighth batter in the starting lineup.
+  visitor_8_position: Fielding position by number of the visiting team's eighth batter in the starting lineup.
+  visitor_9_id: Retrosheet id of the visiting team's ninth batter in the starting lineup.
+  visitor_9_name: Name of the visiting team's ninth batter in the starting lineup.
+  visitor_9_position: Fielding position by number of the visiting team's ninth batter in the starting lineup.
+  home_1_id: Retrosheet id of the home team's first batter in the starting lineup.
+  home_1_name: Name of the home team's first batter in the starting lineup.
+  home_1_position: Fielding position by number of the home team's first batter in the starting lineup.
+  home_2_id: Retrosheet id of the home team's second batter in the starting lineup.
+  home_2_name: Name of the home team's second batter in the starting lineup.
+  home_2_position: Fielding position by number of the home team's second batter in the starting lineup.
+  home_3_id: Retrosheet id of the home team's third batter in the starting lineup.
+  home_3_name: Name of the home team's third batter in the starting lineup.
+  home_3_position: Fielding position by number of the home team's third batter in the starting lineup.
+  home_4_id: Retrosheet id of the home team's fourth batter in the starting lineup.
+  home_4_name: Name of the home team's fourth batter in the starting lineup.
+  home_4_position: Fielding position by number of the home team's fourth batter in the starting lineup.
+  home_5_id: Retrosheet id of the home team's fifth batter in the starting lineup.
+  home_5_name: Name of the home team's fifth batter in the starting lineup.
+  home_5_position: Fielding position by number of the home team's fifth batter in the starting lineup.
+  home_6_id: Retrosheet id of the home team's sixth batter in the starting lineup.
+  home_6_name: Name of the home team's sixth batter in the starting lineup.
+  home_6_position: Fielding position by number of the home team's sixth batter in the starting lineup.
+  home_7_id: Retrosheet id of the home team's seventh batter in the starting lineup.
+  home_7_name: Name of the home team's seventh batter in the starting lineup.
+  home_7_position: Fielding position by number of the home team's seventh batter in the starting lineup.
+  home_8_id: Retrosheet id of the home team's eighth batter in the starting lineup.
+  home_8_name: Name of the home team's eighth batter in the starting lineup.
+  home_8_position: Fielding position by number of the home team's eighth batter in the starting lineup.
+  home_9_id: Retrosheet id of the home team's ninth batter in the starting lineup.
+  home_9_name: Name of the home team's ninth batter in the starting lineup.
+  home_9_position: Fielding position by number of the home team's ninth batter in the starting lineup.
+  additional_info: Other notes on the game, as Retrosheet writes them.
+  acquisition_info: 'What Retrosheet holds: Y complete game, N none, D deduced, P portions.'
+load_mlb_retrosheet_events:
+  season: Season of the file.
+  file: 'Name of the file the record is in (2023BOS.EVA): team, league, EV for events, ED for deduced events, EB for box scores.'
+  gid: Retrosheet game id the record belongs to.
+  sequence: Place of the record in its game, from 1.
+  record_type: 'First field of the record: id, version, info, start, sub, play, data, com, badj, padj, ladj, radj, presadj, line, stat or event.'
+  fields: The record's other fields in order, as text.
+load_mlb_chadwick_names:
+  key_person: Register person key (key_person in load_mlb_chadwick_register).
+  name_last: Person's last name in the register.
+  name_first: Person's first name in the register.
+  name_given: Person's given name in the register.
+  birth_year: Person's birth year.
+  birth_month: Person's birth month.
+  birth_day: Person's birth day.
+  altname_type: 'Kind of other name: alias, alt-spelling, birth, legal or anglicized.'
+  altname_lang: Language code of the other name.
+  altname_last: Last name in the other form.
+  altname_first: First name in the other form.
+  altname_given: Given name in the other form.
+  altname_matrilineal: Mother's family name in the other form.
+  altname_nick: Nickname in the other form.
+  altname_date_start: Date the name came into use, as text.
+  altname_date_end: Date the name went out of use, as text.
+load_mlb_chadwick_countries:
+  key_iso_alpha2: Two-letter ISO 3166 country code.
+  key_iso_alpha3: Three-letter ISO 3166 country code.
+  key_ioc: International Olympic Committee country code.
+  key_fifa: FIFA country code.
+  name_full_en: Country's name in English.
+load_mlb_chadwick_links:
+  key_person: Register person key (key_person in load_mlb_chadwick_register).
+  source: 'Site the id is for: tsncards (The Sporting News contract cards) or findagrave.'
+  value: The person's id on that site, as text.
+load_mlb_retrosheet_wpbl:
+  team_stats.wl: 'w or l: whether the team won or lost the game.'
+  batting.wl: 'w or l: whether the team won or lost the game.'
+  pitching.wl: 'w or l: whether the team won or lost the game.'
+  fielding.wl: 'w or l: whether the team won or lost the game.'
+  people.birthdate: 'Date of birth as Retrosheet wrote it: year, day, month (20040305 is 3 May 2004).'
+  people.debut_p: 'Date of the first league game as a player, as Retrosheet wrote it: year, day, month.'
+  people.debut_c: 'Date of the first league game as a coach, as Retrosheet wrote it: year, day, month.'
+  people.debut_m: 'Date of the first league game as a manager, as Retrosheet wrote it: year, day, month.'
+  people.debut_u: 'Date of the first league game as an umpire, as Retrosheet wrote it: year, day, month.'
+  people.last_p: 'Date of the last league game as a player, as Retrosheet wrote it: year, day, month.'
+  people.last_c: 'Date of the last league game as a coach, as Retrosheet wrote it: year, day, month.'
+  people.last_m: 'Date of the last league game as a manager, as Retrosheet wrote it: year, day, month.'
+  people.last_u: 'Date of the last league game as an umpire, as Retrosheet wrote it: year, day, month.'
+  people.fromcity: City the person is listed as being from.
+  people.fromstate: State or province the person is listed as being from.
+  people.fromcountry: Country the person is listed as being from.
+  coaches.start: Date of the coach's first game in the role.
+  coaches.end: Date of the coach's last game in the role.
 espn_fantasy_games:
   game_id: ESPN's number for the fantasy game (1 football, 2 baseball, 3 men's basketball, 4 hockey, 5 women's basketball).
   game_abbrev: Game abbreviation as ESPN writes it (FFL, FLB, FBA, FHL, WFBA); the lower-case form is the game argument.

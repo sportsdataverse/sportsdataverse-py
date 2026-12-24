@@ -1413,7 +1413,9 @@ generated table in `docs/docs/intro.md`.
 Providers beyond ESPN and the release loaders: NFL.com Shield (`nfl_api`), NFL Pro
 (`nflpro`), Sleeper (`sleeper`), PFF Developer (`pff_api`) and PFF Premium
 (LEGACY), MLB Stats API (`mlb_api`), Baseball Savant (`mlb_statcast`) and the Chadwick
-Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk), the four
+Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk, plus its names, countries and links),
+Retrosheet (`retrosheet`, `load_mlb_retrosheet_*`: every file set but its scanned league totals; its notice goes on
+anything built from it; never fetch its `/boxesetc/` or `/gamelogs/` pages, which robots.txt closes), the four
 NHL APIs (`nhl_api_web`, `nhl_edge`, `nhl_stats_rest`, `nhl_records`), `nba_stats` /
 `wnba_stats` / `nbagl_stats`, `kenpom`, `torvik`, `bart_wbb`, Her Hoop Stats, Basketball-Reference, the official NBA and WNBA injury reports (`nba_official`, `wnba_official`), NBA.com Inside the Game blueprint reports (`nba_inside_the_game`),
 RealGM, public model datasets (DARKO / EPM / LEBRON), On3 and 247Sports (`on3`,
