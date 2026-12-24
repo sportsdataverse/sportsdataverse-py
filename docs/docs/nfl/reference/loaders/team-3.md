@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Team: group–opponent"
 sidebar_label: "Team: group–opponent"
-sidebar_position: 9
+sidebar_position: 11
 description: "NFL dataset loaders — Team: group–opponent — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

@@ -80,6 +80,7 @@ _NFL_TAG_RELEASES: dict[str, tuple[str, int, tuple[str, ...]]] = {
     "drives": (SDVRELEASES + "espn_nfl_drives/drives_{season}.parquet", 2002, ()),
     "player_box": (SDVRELEASES + "espn_nfl_player_box/player_box_{season}.parquet", 2002, ()),
     "espn_depth_charts": (SDVRELEASES + "espn_nfl_depthcharts/depthcharts_{season}.parquet", 2026, ()),
+    "espn_pbp": (SDVRELEASES + "espn_nfl_pbp/play_by_play_{season}.parquet", 2002, ()),
     "defense_vs_position": (SDVRELEASES + "nfl_defense_vs_position/defense_vs_position_{season}.parquet", 1999, ()),
     "league_averages": (SDVRELEASES + "nfl_league_averages/league_averages_{season}.parquet", 1999, ()),
     "metric_curves": (SDVRELEASES + "nfl_metric_curves/metric_curves_{season}.parquet", 1999, ("team_id",)),

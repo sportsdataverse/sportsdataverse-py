@@ -293,6 +293,7 @@ from sportsdataverse.nfl import load_nfl_depth_charts as load_nfl_depth_charts  
 from sportsdataverse.nfl import load_nfl_draft_picks as load_nfl_draft_picks  # noqa: F401
 from sportsdataverse.nfl import load_nfl_drives as load_nfl_drives  # noqa: F401
 from sportsdataverse.nfl import load_nfl_espn_depth_charts as load_nfl_espn_depth_charts  # noqa: F401
+from sportsdataverse.nfl import load_nfl_espn_pbp as load_nfl_espn_pbp  # noqa: F401
 from sportsdataverse.nfl import load_nfl_espn_qbr as load_nfl_espn_qbr  # noqa: F401
 from sportsdataverse.nfl import load_nfl_ff_opportunity as load_nfl_ff_opportunity  # noqa: F401
 from sportsdataverse.nfl import load_nfl_ff_playerids as load_nfl_ff_playerids  # noqa: F401
@@ -678,6 +679,7 @@ __all__ = [
     "load_nfl_draft_picks",
     "load_nfl_drives",
     "load_nfl_espn_depth_charts",
+    "load_nfl_espn_pbp",
     "load_nfl_espn_qbr",
     "load_nfl_ff_opportunity",
     "load_nfl_ff_playerids",

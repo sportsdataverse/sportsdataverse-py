@@ -4031,6 +4031,16 @@ loaders:
     team, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players. Each team lists three groups (offense, a defensive front, special teams), so
     one player can hold several slots. Only season 2026 is published: first snapshot 2026-09-08, 94 snapshot dates through 2026-12-15 (2026-10-05, 11-23, 11-30, 12-07 and 12-09 have no snapshot). Named
     load_nfl_espn_depth_charts because load_nfl_depth_charts reads nflverse''s depth charts.'
+- fn: load_nfl_espn_pbp
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_pbp/play_by_play_{season}.parquet
+  tag: espn_nfl_pbp
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per play of ESPN''s NFL play-by-play as sportsdataverse-py''s NFLPlayProcess reads it: ESPN''s own columns, the parsed play (players, yards, flags, penalties), EPA, WPA, fourth-down and QBR columns, nflverse_game_id and the schedule''s lines and weather. Built by sportsdataverse/nfl-data. Published 2002-2026 (season = START year); the 2026 asset also carries preseason games (season_type 1). ESPN lists most 2005-2008 games without play text, so those rows read the NFL''s own text (text_source nfl_gsis). load_nfl_pbp reads nflverse''s play-by-play. A season with no asset raises NoDataError.'
 - fn: load_nfl_defense_vs_position
   league: nfl
   base: sdv_releases

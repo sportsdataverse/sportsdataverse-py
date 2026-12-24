@@ -40,7 +40,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 78 tags (one or more loaders per tag).
+# Every loader under test: 79 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -94,6 +94,7 @@ _TAGS = {
             )
         ),
         "espn_nfl_drives",
+        "espn_nfl_pbp",
         "espn_nfl_player_box",
         "espn_nfl_depthcharts",
         "espn_nfl_team_power_index",
@@ -204,9 +205,9 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUE) == 78
+    assert len(_TAG_LEAGUE) == 79
     assert {e["tag"] for e in _NEW.values()} == set(_TAG_LEAGUE)
-    assert len(_FNS) == 85
+    assert len(_FNS) == 86
 
 
 @pytest.mark.parametrize("fn", _FNS)
