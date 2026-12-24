@@ -141,17 +141,18 @@ def _repair_completion_distance(play_df: pl.DataFrame) -> pl.DataFrame:
     # would wrongly rebuild incompletions), and on non-penalty plays
     # (penalty_detail null) so the penalty-residual chain below -- which only fires
     # when penalty_detail is set -- is untouched. Completions are never
-    # interceptions, so A3's interception handling is also unaffected.
+    # interceptions, so A3's interception handling is also unaffected. A catch that ends in a
+    # safety keeps its 0: CBS and Fox end that play at the free kick's spot.
+    rebuild = (pl.col("completion") == True).and_(pl.col("type.text") != "Safety")  # noqa: E712
     return play_df.with_columns(
         statYardage=pl.when(
-            (pl.col("completion") == True)
-            .and_(pl.col("statYardage") == 0)
+            rebuild.and_(pl.col("statYardage") == 0)
             .and_(pl.col("penalty_detail").is_null())
             .and_(pl.col("start.team.id") != pl.col("end.team.id")),
         )
         .then((pl.col("start.yardsToEndzone") - (100 - pl.col("end.yardsToEndzone"))).cast(pl.Int64))
         .when(
-            (pl.col("completion") == True).and_(pl.col("statYardage") == 0).and_(pl.col("penalty_detail").is_null()),
+            rebuild.and_(pl.col("statYardage") == 0).and_(pl.col("penalty_detail").is_null()),
         )
         .then((pl.col("start.yardsToEndzone") - pl.col("end.yardsToEndzone")).cast(pl.Int64))
         .otherwise(pl.col("statYardage")),

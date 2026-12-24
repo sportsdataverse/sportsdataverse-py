@@ -412,6 +412,10 @@ _RUN_WITH_HOLE_RE = (
 _VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
 # A completion in their short form: "J.Daniels complete to M.Pittman." (CBS, Fox), "passed to Tre Harris for 3 yard gain".
 _VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to (?:[A-Z]|ncaaf\.p\.)|\bCatch made by\b"
+_COMPLETE_RE = "(?i:pass complete)|" + _VENDOR_COMPLETE_RE
+#: Fouls by the offense that wipe out a catch: accepted in its end zone, the foul is the safety. After an illegal
+#: forward pass the catch stands.
+_WIPES_OUT_CATCH_RE = r"(?i)\b(?:holding|chop|clipping|illegal (?:block|cut)|personal foul)"
 
 # Fox and CBS names, "N.Weishar", "E.St.Brown" or "C.Van Andel", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
 # runs 12 yards for a touchdown." (2017-20), "J.Milroe pass complete. Catch made by K.Law for 22 yards. TOUCHDOWN."
@@ -8189,7 +8193,7 @@ class CFBPlayProcess(object):
                     )
                     # the text literals fold case, as cfbfastR's ignore_case does (C-L16)
                     .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("(?i)sacked")))
-                    .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("(?i)pass complete")))
+                    .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains(_COMPLETE_RE)))
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own)").and_(
                             pl.col("text").str.contains(r"(?i)pass complete|pass incomplete|pass intercepted"),
@@ -8903,13 +8907,15 @@ class CFBPlayProcess(object):
                 .then(True)
                 # A catch downed in the passer's own end zone, typed "Safety" by ESPN or by ``_safeties_and_tries``,
                 # was an attempt and a target but no completion ("D.Hall for a loss of 4 yards for a SAFETY", 400935245).
-                # A hold in the end zone wipes the catch out; CBS and Fox say so only as "Offensive Holding ... accepted".
                 .when(
                     (pl.col("type.text") == "Safety")
                     .and_(pl.col("pass") == True)
                     .and_(pl.col("penalty_no_play").fill_null(False) == False)
+                    .and_(_ruling_text().str.contains(_COMPLETE_RE))
+                    # only the NCAA says "NO PLAY" ("PENALTY on UK-L.Heard Offensive Holding ... accepted. SAFETY.")
                     .and_(
-                        _ruling_text().str.contains("(?i)sacked|intercepted|incomplete|holding[^.]*accepted") == False
+                        (pl.col("text").str.contains(_WIPES_OUT_CATCH_RE) == False)
+                        | pl.col("text").str.contains("(?i)declined")
                     ),
                 )
                 .then(True)

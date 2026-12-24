@@ -275,6 +275,79 @@ SAFETIES = [
         "Safety",
         {"completion": False, "sack": False},
     ),
+    # no gain stated: the play's end is the free kick's spot, not the catch's
+    (
+        "C.Cunningham pass complete to MTS End Zone. Catch made by D.Bracy at MTS End Zone. Tackled by X.Cokley at "
+        "MTS End Zone. SAFETY.",
+        "Safety",
+        {**CAUGHT, "statYardage": 0},
+    ),
+    (
+        "K.Thompson complete to L.Stone. L.Stone to UVA End Zone for -3 yards (B.Norman). to UVA End Zone for -3 yards "
+        "safety. Team penalty on UVA 12 players declined.",
+        "Safety",
+        CAUGHT,
+    ),
+    # Yahoo
+    (
+        "Ben Gulbranson passed to Marcus Brown for 1 yard loss, tackled by Faletau Satuala. Safety",
+        "Safety",
+        {**CAUGHT, "yds_receiving": -1},
+    ),
+    ("ncaaf.p.225711 passed to ncaaf.p.225710 to the right for 5 yard loss. Safety", "Safety", CAUGHT),
+    (
+        "ncaaf.p.268794 passed to Yo'Heinz Tyler down the middle for 3 yard gain. Ball St. committed 1 yard penalty "
+        "(Illegal Forward Pass). Safety",
+        "Safety",
+        CAUGHT,
+    ),
+    (
+        "Kenny Minchey passed to Willie Rodriguez for no gain, tackled by Cam Dooley. Kentucky committed 8 yard penalty "
+        "(Holding). Safety",
+        "Safety",
+        {"completion": False},
+    ),
+    (
+        "Austin Smith incomplete pass. East. Michigan committed 7 yard penalty (Holding). Safety",
+        "Safety",
+        {"completion": False},
+    ),
+    # Fox, which lists 99 yards for these laterals (401309555)
+    (
+        "D.Plitt pass complete to BALL End Zone. Catch made by Y.Tyler at BALL End Zone. Gain of -1 yards. Lateral to "
+        "J.Hall to BALL End Zone for yards. SAFETY. Lateral to W.Jones to BALL 12 for yards. Tackled by TOL at BALL 1.",
+        "Safety",
+        {**CAUGHT, "yds_receiving": None},
+    ),
+    # made up: a declined foul leaves the catch alone, a nullified play has none
+    (
+        "J.Smith pass complete to K.Jones for a loss of 2 yards for a SAFETY. PENALTY UTSA holding declined.",
+        "Safety",
+        CAUGHT,
+    ),
+    (
+        "J.Smith pass complete to K.Jones for a loss of 2 yards for a SAFETY, nullified by penalty (UTSA offside).",
+        "Safety",
+        {"completion": False},
+    ),
+    # no catch, and the type is "Safety" all the same
+    (
+        "Chris Rix sacked by Adalius Thomas for a loss of 4 yards for a SAFETY.",
+        "Safety",
+        {**SACKED, "type.text": "Safety"},
+    ),
+    (
+        "Bogenschutz crossing pass complete to Thomas Jr. for 6 yards to the UTSA7 (Elliott), PENALTY UTSA holding "
+        "(Anzaldua) 1 yards to the UTSA0, NO PLAY, Team safety, clock 04:25. for a SAFETY",
+        "Safety",
+        NO_PLAY,
+    ),
+    (
+        "T.Bell pass incomplete short right thrown to DELA10. Middle Tenn. SAFETY, clock 03:25. The previous play is "
+        "under review. PLAY OVERTURNED. (Original Play: T.Bell pass complete short right to K.Jones for 2 yards loss)",
+        "Safety",
+        {"completion": False},
+    ),
 ]
 
 
@@ -291,6 +364,8 @@ def _frame(safeties: bool = False) -> pl.DataFrame:
     assert len(rows) >= len(plays)
     for row, (text, kind, _) in zip(rows, plays):
         row["text"], row["type"] = text, {**row["type"], "id": TYPE_IDS[kind], "text": kind}
+        if safeties:
+            row["statYardage"] = 99 if "Lateral to" in text else 0
     proc = CFBPlayProcess(gameId=401628424, join_participants=False)
     proc.espn_cfb_pbp(summary=summary)
     proc.run_processing_pipeline()
