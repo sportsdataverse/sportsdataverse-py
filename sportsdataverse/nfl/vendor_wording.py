@@ -28,9 +28,11 @@ _SPOT = r"(?:[A-Z]{2,3} (?:-?\d+|End Zone)|50)"
 _YARDS = r"for (?:(?P<y>-?\d+) )?yards?"
 _GAP = r"(?:up the middle|(?:left|right) (?:end|tackle|guard))"
 _LANE = r"(?:(?:short|deep) )?(?:left|middle|right)"
+#: A tackler can be a surname alone: "Tackled by Finley; J.Ross at LAR 37."
+_TACKLER = rf"(?:{_NAME}|[A-Z][a-z]+)"
 #: How the play ended, as Fox's own second sentence. The tacklers may be missing.
 _STOP = (
-    rf"(?: (?P<how>Tackled by|Pushed out of bounds by) (?:(?P<by>{_NAME}(?:[;,] {_NAME})*|[A-Z][a-z]+)|[A-Z]{{2,3}})? ?at (?P<spot>{_SPOT})\."
+    rf"(?: (?P<how>Tackled by|Pushed out of bounds by) (?:(?P<by>{_TACKLER}(?:[;,] {_TACKLER}){{0,8}})|[A-Z]{{2,3}})? ?at (?P<spot>{_SPOT})\."
     rf"| {_NAME} (?P<ob>ran out of bounds)\.)?"
 )
 _SCORE = r"(?P<td> TOUCHDOWN\.)?"
@@ -89,7 +91,9 @@ _OLD_CATCH_RE = re.compile(
 )
 _OLD_TRY_CATCH_RE = re.compile(rf"(?P<head>Catch made by {_NAME}) at {_SPOT}\. Gain of yards\.")
 _OLD_THROW_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. (?P=p) (?P<what>pass incomplete|sacked at)\b")
-_OLD_TACKLERS_RE = re.compile(rf"(?P<how>Tackled by |Pushed out of bounds by )(?P<by>{_NAME}(?:[;,]? {_NAME})+) at ")
+_OLD_TACKLERS_RE = re.compile(
+    rf"(?P<how>Tackled by |Pushed out of bounds by )(?P<by>{_NAME}(?:[;,]? {_NAME}){{1,8}}) at "
+)
 _OLD_NAMES_RE = re.compile(r"(?<![;,.]) (?=[A-Z][\w'\u2019-]*\.[A-Z])")
 
 

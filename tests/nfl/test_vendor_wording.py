@@ -1,5 +1,7 @@
 """Stats Perform's play sentences (Fox, and CBS in early 2021) in the league's wording."""
 
+import time
+
 import pytest
 
 from sportsdataverse.nfl.vendor_wording import _current_form, _nfl_wording
@@ -54,6 +56,11 @@ def test_rewriting_twice_changes_nothing():
 
 
 KEPT = [
+    # a surname alone in a list of tacklers
+    (
+        "L.Havrisik kicks 60 yards from NO 35 to the SF 5. K.Turpin returns the kickoff. Tackled by Finley; J.Ross at SF 37.",
+        "L.Havrisik kicks 60 yards from NO 35 to SF 5. K.Turpin to SF 37 for 32 yards (Finley; J.Ross).",
+    ),
     # a return that ends in a fumble states no spot: the returner stays as Fox names him
     (
         "B.Mann punts 51 yards to BAL 13, Center-R.Lovato. T.Wallace returned punt from the BAL 13. T.Wallace FUMBLES, "
@@ -135,3 +142,11 @@ def test_the_2021_cbs_form_reads_as_the_league_writes_it(cbs, league):
 def test_todays_form_is_left_alone_by_the_older_forms_step():
     for fox, _ in SENTENCES:
         assert _current_form(fox) == fox
+
+
+def test_a_long_list_of_names_does_not_stall_the_rewriter():
+    odd = "Tackled by " + "TOUCHDOWN. Van St. St. Mac " * 40 + "zz"
+    began = time.perf_counter()
+    _current_form(odd)
+    _nfl_wording(odd, "SF", "NO", None)
+    assert time.perf_counter() - began < 2
