@@ -51,6 +51,7 @@ _CLAUDE_STALE = [
     "89 captures across 6 directories",
     "parsers/fixtures.md",
     "24 canonical load_nfl_*",
+    "45 canonical",
     "25 nflreadpy-style aliases",
     "226 generated call sites",
     "PWHL + 20",
@@ -95,7 +96,6 @@ _CLAUDE_STALE = [
 ]
 
 _CLAUDE_CURRENT = [
-    "45 canonical load_nfl_*",
     "24 nflreadpy-style aliases",
     "about 300 generated call sites",
     "PWHL + 19",
@@ -255,6 +255,7 @@ def test_nflreadpy_alias_count_matches_the_code(key):
 
 _COPILOT_STALE = [
     "23 canonical",
+    "45 canonical",
     "112 wrappers",
     "95 wrappers",
     "[[tool.mypy.overrides]] module",
@@ -285,7 +286,6 @@ _COPILOT_STALE = [
 ]
 
 _COPILOT_CURRENT = [
-    "45 canonical",
     "135 wrappers",
     "113 wrappers",
     "[tool.mypy] files",
