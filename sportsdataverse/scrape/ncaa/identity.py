@@ -125,7 +125,8 @@ def _utf8_id(value: Any) -> Optional[str]:
     if isinstance(value, Integral):
         return str(int(value))
     if isinstance(value, Real):
-        return str(int(value)) if float(value).is_integer() else None
+        number = float(value)
+        return str(int(number)) if number.is_integer() and number == value else None
     from sportsdataverse.errors import _is_null
 
     return None if _is_null(value) else str(value)
