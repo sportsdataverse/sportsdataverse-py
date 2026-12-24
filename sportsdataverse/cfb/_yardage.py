@@ -270,7 +270,9 @@ def _receiving(_gain_text: pl.Expr) -> pl.Expr:
         pl.when(
             (pl.col("pass") == True)
             .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-            .and_(_catch_text.str.contains(r"(?i)for no gain")),
+            .and_(_catch_text.str.contains(r"(?i)for no gain"))
+            # CBS adds the foul's own line: "for -11 yards. Penalty ... to NEB End Zone for no gain safety."
+            .and_((pl.col("type.text") != "Safety") | (_catch_text.str.contains(r"for -\d+ yards") == False)),
         )
         .then(0)
         .when(

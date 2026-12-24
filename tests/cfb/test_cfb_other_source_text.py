@@ -305,7 +305,14 @@ SAFETIES = [
         "Kenny Minchey passed to Willie Rodriguez for no gain, tackled by Cam Dooley. Kentucky committed 8 yard penalty "
         "(Holding). Safety",
         "Safety",
-        {"completion": False},
+        {"pass": False, "completion": False, "target": False},
+    ),
+    # CBS, whose last "for no gain" is the foul's
+    (
+        "A.Martinez complete to A.Martinez. A.Martinez to NEB End Zone for -11 yards. Penalty on NEB A.Martinez Illegal "
+        "Procedure 0 yards enforced at NEB End Zone. to NEB End Zone for no gain safety.",
+        "Safety",
+        {**CAUGHT, "yds_receiving": -11},
     ),
     (
         "Austin Smith incomplete pass. East. Michigan committed 7 yard penalty (Holding). Safety",
@@ -322,6 +329,18 @@ SAFETIES = [
     # made up: a declined foul leaves the catch alone, a nullified play has none
     (
         "J.Smith pass complete to K.Jones for a loss of 2 yards for a SAFETY. PENALTY UTSA holding declined.",
+        "Safety",
+        CAUGHT,
+    ),
+    (
+        "K.Minchey pass complete. Catch made by W.Rodriguez for 0 yards. PENALTY on UK-UK Ineligible Downfield Pass 5 "
+        "yards declined. PENALTY on UK-L.Heard Offensive Holding 1 yards accepted. SAFETY.",
+        "Safety",
+        {"completion": False},
+    ),
+    (
+        "J.Ogle pass complete. Catch made by T.Chopper for -8 yards. Tackled by J.Jones at MURR End Zone. SAFETY. "
+        "PENALTY on GAST-J.Jones Personal Foul 15 yards accepted.",
         "Safety",
         CAUGHT,
     ),
@@ -359,7 +378,7 @@ def _frame(safeties: bool = False) -> pl.DataFrame:
         p
         for d in summary["drives"]["previous"]
         for p in d["plays"][1:-1]
-        if p.get("type", {}).get("text") == "Rush" and not p.get("scoringPlay")
+        if p.get("type", {}).get("text") in ("Rush", "Pass Reception") and not p.get("scoringPlay")
     ][::2]
     assert len(rows) >= len(plays)
     for row, (text, kind, _) in zip(rows, plays):
