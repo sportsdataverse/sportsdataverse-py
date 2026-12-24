@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob"
 sidebar_label: "Models and calculators: wbb_bracket–win_prob"
-sidebar_position: 12
+sidebar_position: 13
 description: "Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob

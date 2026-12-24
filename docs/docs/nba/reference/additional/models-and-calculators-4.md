@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: nba_reml–season_gram"
 sidebar_label: "Models and calculators: nba_reml–season_gram"
-sidebar_position: 16
+sidebar_position: 17
 description: "NBA — additional Python functions — Models and calculators: nba_reml–season_gram — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: nba_reml–season_gram

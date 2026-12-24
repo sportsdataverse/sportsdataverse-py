@@ -146,7 +146,7 @@ Release: [ncaa_mbb_player_box](https://github.com/sportsdataverse/sportsdatavers
 | `stl` | Float64 | Steals. |
 | `blk` | Float64 | Blocks. |
 | `tov` | Float64 | Turnovers. |
-| `pf` | Float64 | Personal fouls. |
+| `pf` | Float64 | Personal fouls, added up from the plays. Before 2018-19 the NCAA writes a technical as a plain foul, so technicals are counted too. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
 | `efg_pct` | Float64 | Effective field-goal percentage, weighting made threes at 1.5. |
 | `fgm` | Float64 | Field goals made. |
