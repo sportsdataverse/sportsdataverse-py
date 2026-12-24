@@ -18154,3 +18154,32 @@
   test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
   expected: kill
   note: 'The batter''s or base stealer''s own extra bases are missing from runners_advanced.'
+
+# --- NCAA college baseball pbp: one name per run (2026-12-23) --------------------------------------
+- id: bb-scorer-stuck-names-not-split
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]'
+  mutant: 'return out'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "Two runners before one 'scored' become one garbled scorer and lose a run."
+- id: bb-scorer-no-verb-always-counted
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if no_verb and out["rbi"] - out["runs_scored"] >= len(no_verb):'
+  mutant: 'if no_verb:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "A runner named without a verb scores even when the page credits one RBI."
+- id: bb-scorer-digit-glued-tag
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: "(?<![A-Za-z0-9'.\\-])"
+  mutant: "(?<![A-Za-z'.\\-])"
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'E9DF, McColl,Patrick advanced' names the runner 'DF, McColl,Patrick'."

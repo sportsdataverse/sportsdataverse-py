@@ -847,3 +847,85 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
     start = time.perf_counter()
     decompose_college_baseball_plays([{"contest_id": "1", "inning": 1, "description": "D. de " * 40 + "x"}])
     assert time.perf_counter() - start < 2
+
+
+# Real rows whose scorer had another name or a stray word stuck to it. Two names before one "scored" are both runs only
+# when the RBI count says so: the page's running score moves by the same number.
+@pytest.mark.parametrize(
+    ("description", "scorers"),
+    [
+        # 2012, one RBI: the first name lost its verb, only the last one scored
+        ("Drake,T. singled, RBI Sullivan,M. Granger,S. scored.", ["Granger,S."]),
+        ("WALKER,Glenn doubled, RBI KNOWLES,A BRIGHT,Ethan scored.", ["BRIGHT,Ethan"]),
+        ("W. Hass singled to center field, RBI J. Selden Mi. Nickles E. Iannuzzi scored.", ["E. Iannuzzi"]),  # 2021
+        # 2012 and 2016, two and three RBI: both scored
+        (
+            "WALKER,Glenn tripled to left center, 2 RBI CURTIS,Steph CRUZ,J scored, unearned.",
+            ["CURTIS,Steph", "CRUZ,J"],
+        ),
+        (
+            "GERMAINE, J. doubled, 2 RBI BRUMFIELD, L CHEEK, A. scored, unearned.",
+            ["BRUMFIELD, L", "CHEEK, A."],
+        ),
+        (
+            "RIVERA,M. homered to right center, 3 RBI (0-0) RORIE,James KING,Jason scored.",
+            ["RORIE,James", "KING,Jason", "RIVERA,M."],
+        ),
+        (  # 2018: the third runner has his own clause
+            "Nelson, P. doubled to left field, 3 RBI (2-2 BSBFFF) Glover, M. Cohen, S. scored Robinson, L. scored.",
+            ["Glover, M.", "Cohen, S.", "Robinson, L."],
+        ),
+        # a doubled name is that runner's own run (2017, 2018, 2020)
+        (
+            "R. Ross singled down the rf line, 2 RBI J. Heller advanced to third D. Palmer D. Palmer Z. Seder scored.",
+            ["D. Palmer", "Z. Seder"],
+        ),
+        (
+            "Justin Banks doubled down the lf line, 3 RBI Christopher Tran scored Andrew DiRito Andrew DiRito "
+            "Mitchell Walsh scored.",
+            ["Christopher Tran", "Andrew DiRito", "Mitchell Walsh"],
+        ),
+        (
+            "CASTRONOVO, Vincenzo tripled to left center, 2 RBI DITULLIO, Tommy DITULLIO, Tommy CILIENTO, James scored.",
+            ["DITULLIO, Tommy", "CILIENTO, James"],
+        ),
+        # a scorer's tag or word next to the name (2013, 2016, 2018, 2019, 2022, 2025)
+        (
+            "WILKERSON,Br reached on an error by p, advanced to second, BUNT, SAC NALES,Mark scored, unearned.",
+            ["NALES,Mark"],
+        ),
+        (
+            "Dropped foul ball, E9DF, McColl,Patrick advanced to third, scored on the error, unearned Klug,Mitch advanced "
+            "to third, scored on the error, unearned.",
+            ["McColl,Patrick", "Klug,Mitch"],
+        ),
+        ("Sean Maki , RBI Noah Milliard scored, advanced on an error by 3b, unearned.", ["Noah Milliard"]),
+        ("SORRELS interference, scored.", ["SORRELS"]),
+        (
+            "Sievers, J. singled, advanced to second on an error by cf, interference3a Olejnik, D. interference, scored, "
+            "unearned.",
+            ["Olejnik, D."],
+        ),
+        ("KIRKENDOLL singled up the middle, RBI (0-1 K)3a SHERIDAN, C. unearned, scored.", ["SHERIDAN, C."]),
+        # names that only look like two, or like a tag, stay whole (2014, 2015, 2017, 2019)
+        ("HARISIS, Greg singled through the left side, RBI VIZCAINO, JR, Jose scored.", ["VIZCAINO, JR, Jose"]),
+        ("Czinege, T. singled through the left side, RBI May, Jr., D. scored.", ["May, Jr., D."]),
+        ("RUSS,Ty advanced to third on a wild pitch BLANC,JR.,Er scored on a wild pitch.", ["BLANC,JR.,Er"]),
+        ("Hampson,Ju singled to left field, RBI (3-2)3a Tripoli,T advanced to second3a Bunt,C scored.", ["Bunt,C"]),
+        # the runner, not the pitcher, leads a failed pickoff (2015, 2017)
+        ("Davis,J. advanced to third Pierson failed pickoff attempt, scored on an error by p.", ["Pierson"]),
+    ],
+)
+def test_scorers_are_single_names(description: str, scorers: list) -> None:
+    out = _decompose(description)
+    assert out["scoring_runners"] == scorers
+    assert out["runs_scored"] == len(scorers)
+
+
+def test_interference_is_not_part_of_the_batters_name() -> None:
+    assert _decompose("SORRELS interference, scored.")["batter"] == "SORRELS"
+    assert _decompose("Owens interference, out at first 1b unassisted.")["batter"] == "Owens"
+    assert (
+        _decompose("Sean Maki , RBI Noah Milliard scored, advanced on an error by 3b, unearned.")["batter"]
+        == "Sean Maki"
+    )
