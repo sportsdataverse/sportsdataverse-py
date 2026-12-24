@@ -2676,7 +2676,7 @@
   group: nba-props-asof
   finding: C-L35
   file: sportsdataverse/nba/nba_availability.py
-  snippet: 'median_ref=_load_artifact(league).get("median_ref"))'
+  snippet: 'median_ref=artifact.get("median_ref"))'
   mutant: 'median_ref=None)'
   test: tests/nba/test_nba_availability.py -k scored_seasons_own_gp
   expected: kill
