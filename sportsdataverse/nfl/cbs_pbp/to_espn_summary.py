@@ -30,6 +30,12 @@ Documented divergences from a real ESPN summary (measured; see ``s2-cbs-nfl/FIND
 * **No ESPN athlete ids**: ``boxscore`` is empty (CBS's per-play player ids are CBS/STATS
   ids), so ``__attach_player_ids`` fills nothing. The *play* id still joins Shield and
   nflverse for free.
+* **Weeks 1 to 5 of 2021 came from another vendor**: play ids of up to 21 digits, which overflowed
+  the joined id and stopped the parse, and Fox's sentences instead of the league's. The rows are
+  numbered in order (a note says so, and they join nothing by id) and their text goes through
+  :mod:`sportsdataverse.nfl.vendor_wording`.
+* **A row can carry no drive** (``drive_id`` 0; most of them in 2020): it is read from the row alone, a
+  kickoff by the club its sentence says kicked it and an interception by the club that threw it.
 * **Play ids only join ESPN's from 2019**: CBS play ids are sequential ``2, 3, 4 ...`` before
   about 2019-01-01 rather than GSIS playIds. The ids stay stable and unique either way -- a
   pre-2019 game just gets a note saying they will not join an ESPN-sourced frame, and the
