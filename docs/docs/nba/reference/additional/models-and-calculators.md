@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_excitement"
-sidebar_label: "Models and calculators: AdjRapmModel–game_excitement"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml"
+sidebar_label: "Models and calculators: AdjRapmModel–fit_reml"
 sidebar_position: 13
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_excitement — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_excitement
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -999,6 +999,66 @@ train = box_prior_training_seasons(2015, grams)
 target = career_rapm_target(grams, ages, seasons=train, center=2015)
 ```
 
+### center_current_impact {#center_current_impact}
+
+`center_current_impact(ratings: 'pl.DataFrame', possessions: 'pl.DataFrame', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Shift current impact so 0 is the league average on each date.
+
+On each `as_of`, the average offense rating (weighted by offensive possessions) and the average defense
+rating (weighted by defensive possessions) of the regular-season games in the `window_days` before the date
+are subtracted from every player on that date. The window, not the season so far, sets the weights, so opening
+night is centered too and the shift moves slowly. Every player on a date moves by the same amount: ranks and
+gaps on a date do not change, and only games before the date are read. `o_prior` / `d_prior` move with
+the ratings, so `o_current_impact - o_prior` is still the filter's deviation.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ratings` | `DataFrame` |  | `nba_current_impact` rows, or a table with its `as_of`, `player_id`, `o_current_impact`, `d_current_impact`, `current_impact`, `o_prior` and `d_prior`. |
+| `possessions` | `DataFrame` |  | The possessions the ratings were built from, covering `window_days` before every date. Pass the same season type as the filter read. |
+| `window_days` | `int` | `365` | Days of games before each date that set the average (default `CURRENT_IMPACT_PRIOR_WINDOW_DAYS`). |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`ratings` with the five rating columns shifted; same rows, order and columns.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `as_of` | Date | The rating date: only games dated strictly before it are used. |
+| `season` | Int64 | Season (end year) of the last game before as_of. |
+| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of, against the average offensive possession of the games in the window before it (0 = league average). |
+| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense), against the average defensive possession of the games in the window before it (0 = league average). |
+| `current_impact` | Float64 | o_current_impact + d_current_impact; 0 = league average. |
+| `o_prior` | Float64 | The offensive box prior in force on as_of, per 100, less the same shift as o_current_impact. |
+| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense), less the same shift as d_current_impact. |
+| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
+| `def_poss` | Int64 | Defensive possessions this season before as_of. |
+| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between their games, and sits above it with shocks. 1 before their first game; falls as their games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
+| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as their games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a date has no possessions by its rated players in the window, so has no average. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import center_current_impact, nba_current_impact
+cur = center_current_impact(nba_current_impact(possessions, priors, "2025-03-01"), possessions)
+print(cur.sort("current_impact", descending=True).head())
+```
+
 ### current_impact_prior {#current_impact_prior}
 
 `current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -1283,55 +1343,4 @@ from sportsdataverse.nba.nba_reml_rapm import fit_reml_prior_ridge
 X, y, pids = build_rapm_design(possessions)
 fit = fit_reml_prior_ridge(X, y, prior_mean)
 print(fit.lambda_o, fit.lambda_d)
-```
-
-### game_excitement {#game_excitement}
-
-`game_excitement(scored: 'pl.DataFrame', *, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None, completed: 'bool | None' = None) -> 'dict[str, Any]'`
-
-How exciting one game was, with no direction: the game excitement index, lead changes and the biggest swing.
-
-Football's GEI (Game on Paper's `calculateGEI` / `excitement.py`) on the basketball WP
-series: `GEI_SCALE[league] / n * sum(|home WP change|)` over the game's `n` plays. Each
-play's change is measured from the previous play's home WP (the pregame prior for the first
-play). The last play of a completed game swings to the result (1 if home won, 0 if it lost, 0.5
-for a tie); while the game is live the swings so far are summed. The scale is the league's mean
-plays per game (`GEI_SCALE`), so the index reads as the total WP movement of a game of
-average length.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `scored` | `DataFrame` |  | One game from `score_win_prob`, in play order (needs `home_win_prob`, `pregame_home_prob`, `home_score`, `away_score`; `type_text` and `period_number` to tell a completed game). |
-| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `regulation_periods` | `int \| None` | `None` | The game's regulation periods; default from the frame's `season` via `game_regulation_periods`. |
-| `completed` | `bool \| None` | `None` | Whether the game is final. `None` reads it from the plays: final when a row ends the game ("End Game" / "End Period" from the last regulation period on, score not tied), the rule `score_win_prob` settles WP on. Without `type_text` it is live. |
-
-**Returns**
-
-`{"gei", "lead_changes", "max_swing_pts", "completed", "winner_team_id", "winner_low_wp", "winner_low_period", "winner_low_clock"}`: the index (`None` for no plays), how often the leader flipped (a tie is not a lead, so A ahead, tied, then B ahead counts once), the largest of the changes the index sums in percentage points (the last play's swing to the result included; `None` for no plays), whether the last play was taken to the result, and the comeback low: the winner's `home_team_id` / `away_team_id`, its lowest WP after any play (0-1, the prior is not a play) and that play's (the earliest at the low) `period_number` and `clock_display_value`; `None` for a column the frame lacks, and all four `None` for a game not completed or ending tied.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If a required column is missing. |
-| `ValueError` | If the league is unknown, `league` contradicts `league_id`, or `scored` holds more than one `game_id`. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_game_page import game_excitement, score_win_prob
-from sportsdataverse.nba.nba_loaders import load_nba_pbp
-one = load_nba_pbp([2024]).filter(pl.col("game_id") == 401585828)
-game_excitement(score_win_prob(one))
-
-# A men's college game
-
-from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
-one = load_mbb_pbp([2026]).filter(pl.col("game_id") == 401830342)
-game_excitement(score_win_prob(one, league="mbb"), league="mbb")
 ```
