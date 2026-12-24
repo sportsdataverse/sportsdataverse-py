@@ -682,6 +682,9 @@ Load Retrosheet's team box scores: one row per team and game and account.
 Runs by inning, team batting, pitching and fielding totals, the manager, the starting lineup and the starting
 fielders.
 
+Each season asked for is read from the `mlb_retrosheet` data release, whose README dates it, and from
+retrosheet.org where the release does not have the season.
+
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
 

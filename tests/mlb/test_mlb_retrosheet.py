@@ -65,7 +65,11 @@ def served(monkeypatch):
                 return _Resp(path.read_bytes())
         raise NoDataError(url)
 
+    def no_release(url):
+        raise NoDataError(url)
+
     monkeypatch.setattr(rs, "download", fake_download)
+    monkeypatch.setattr(rs._rt, "_fetch_release_parquet", no_release)
     monkeypatch.setattr(rs, "_kept", None)
     monkeypatch.setattr(rs, "FEED", rs.LeagueFeed(min_interval=0.0))
     return calls
@@ -92,6 +96,38 @@ def test_a_season_has_the_documented_columns(served, table):
         out = getattr(mlb, f"load_mlb_retrosheet_{table}")(2019)
     assert out.height > 0
     assert dict(out.schema) == _documented(table)
+
+
+@pytest.mark.parametrize("table", [*BOX_TABLES, "plays"])
+def test_a_season_in_the_release_is_read_from_it_and_one_that_is_not_from_retrosheet(served, monkeypatch, table):
+    load = getattr(mlb, f"load_mlb_retrosheet_{table}")
+    source = load(2019)
+    asked = []
+
+    def release(url):
+        asked.append(url.rsplit("/", 2)[1:])
+        if "2018" in url:
+            return source.with_columns(pl.lit(2018, pl.Int64).alias("season"))  # as tools/build_retrosheet.py writes it
+        raise NoDataError(url)
+
+    monkeypatch.setattr(rs._rt, "_fetch_release_parquet", release)
+    served.clear()
+    monkeypatch.setattr(rs, "_kept", None)
+    out = load([2018, 2019])
+    assert out.equals(pl.concat([source, source]) if table != "plays" else source)  # plays are kept once by game
+    assert asked == [["mlb_retrosheet", f"retrosheet_{table}_{s}.parquet"] for s in (2018, 2019)]
+    assert len(served) == 1 and "2019" in served[0]
+
+
+def test_a_release_that_cannot_be_read_is_a_warning_and_retrosheet_answers(served, monkeypatch):
+    source = mlb.load_mlb_retrosheet_batting(2019)
+
+    def refused(url):
+        raise AssetFetchError(f"HTTP 403: {url}")
+
+    monkeypatch.setattr(rs._rt, "_fetch_release_parquet", refused)
+    with pytest.warns(UserWarning, match="HTTP 403.*reading 2019 from retrosheet.org instead"):
+        assert mlb.load_mlb_retrosheet_batting(2019).equals(source)
 
 
 def test_a_game_listed_twice_in_the_plays_file_comes_back_once(served):
