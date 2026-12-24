@@ -105,7 +105,8 @@ class _Ice:
                 before = sum(term[4] for term in box.serving)
                 box.until(min(over))
                 if self.lines:
-                    self.lines[side] = min(5, self.lines[side] + before - sum(term[4] for term in box.serving))
+                    back = max(0, before - sum(term[4] for term in box.serving))
+                    self.lines[side] = min(5, self.lines[side] + back)
             self._note(min(over))
 
     def apply(self, change: _Change) -> None:

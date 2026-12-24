@@ -59,7 +59,8 @@ _TABLE_RAISES = "\n\nRaises:\n    ValueError: ``pbp`` lacks a column the calcula
 _SHOTS = "``xg`` comes from a model fitted on the four leagues whose feed locates every shot on goal."
 _VALUE = (
     "``shots_on_goal``, ``goals``, ``xg``, ``flurry_adjusted_xg``, the\n"
-    "        same split by danger (``low`` / ``medium`` / ``high``) and for rebounds"
+    "        same split by danger (``low`` / ``medium`` / ``high``) and for rebounds (``shots_on_goal`` counts a\n"
+    "        penalty shot that misses, as the feed doesn't tell it from a save)"
 )
 
 
@@ -74,8 +75,11 @@ def _table_docs(league: str, name: str) -> dict[str, str]:
         "shot_value": (
             f"{name} shots on goal with expected goals, danger, rebounds and flurries.\n\n{_SHOTS} The feed names no\n"
             "skaters except at goals, so ``strength_state`` is worked out from the penalties, the goals that end them\n"
-            "and the goalie changes. A pulled goalie shows as ``empty_net`` only on goals, where the feed says so.",
-            "One row per shot on goal, shootouts left out: who, where in the game, ``strength_state``\n"
+            "and the goalie changes. A pulled goalie shows as ``empty_net`` only on goals, where the feed says so.\n\n"
+            "Two values are fixed, not the model's: 0.268 for a penalty shot, and 0.989 for a goal into an empty net.\n"
+            "The feed marks an empty net on goals alone, so leave those rows out when you judge the model.",
+            "One row per shot on goal, and per penalty shot, which the feed lists even when it misses the net;\n"
+            "        shootouts left out: who, where in the game, ``strength_state``\n"
             "        (shooting team first), ``is_goal``, ``xg``, ``danger``, ``is_rebound``, ``flurry_id``,\n"
             "        ``flurry_adjusted_xg``, ``rebound_xg_generated``, and ``x`` / ``y`` / ``distance`` in feet, the net\n"
             "        shot at being at x = 89 (a negative x is most often a spot recorded at the wrong end). A flurry is one\n"
@@ -108,7 +112,8 @@ def _table_docs(league: str, name: str) -> dict[str, str]:
             f"{name} shot locations with each arena's recording habit taken out.\n\n"
             "Give it whole seasons: an arena is compared with the same teams' road games, and one with under 500 shots\n"
             "stays as recorded. ``xg`` in the other tables is of the locations as recorded.",
-            "One row per shot on goal: ``event_id`` as in the shot values, ``distance`` as recorded, and the\n"
+            "One row per shot with a location (a few penalty shots have none): ``event_id`` as in the shot values,\n"
+            "        ``distance`` as recorded, and the\n"
             "        ``arena_adjusted_*`` distance and coordinates, in feet.",
             "with_columns(moved=pl.col('arena_adjusted_distance') - pl.col('distance')).describe()",
         ),

@@ -166,9 +166,9 @@ def write_card(path: Path, early: list[int], last: int) -> None:
 
 
 def fit(args: argparse.Namespace) -> None:
-    if len(args.seasons) < 2:
+    *early, last = sorted(set(args.seasons))
+    if not early:
         raise SystemExit("fit needs two seasons or more: the last one tests the others")
-    *early, last = sorted(args.seasons)
     rows: dict[tuple[str, int], pl.DataFrame] = {}
     totals = dict.fromkeys(("penalty_shots", "penalty_goals", "empty_goals", "empty_saves"), 0)
     for league in SHOT_LEAGUES:

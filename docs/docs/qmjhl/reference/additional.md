@@ -29,7 +29,7 @@ stays as recorded. `xg` in the other tables is of the locations as recorded.
 
 **Returns**
 
-One row per shot on goal: `event_id` as in the shot values, `distance` as recorded, and the `arena_adjusted_*` distance and coordinates, in feet. A pandas DataFrame when `return_as_pandas` is True.
+One row per shot with a location (a few penalty shots have none): `event_id` as in the shot values, `distance` as recorded, and the `arena_adjusted_*` distance and coordinates, in feet. A pandas DataFrame when `return_as_pandas` is True.
 
 | col_name | type | description |
 |---|---|---|
@@ -151,7 +151,7 @@ seen from the goalie's team. Shots on an empty net are nobody's.
 
 **Returns**
 
-`started`, `ice_time` in seconds, `goals_saved_above_expected`, `saves`, and of the shots faced `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds. A penalty shot that misses the net counts as one faced; the feed doesn't tell it from a save. A pandas DataFrame when `return_as_pandas` is True.
+`started`, `ice_time` in seconds, `goals_saved_above_expected`, `saves`, and of the shots faced `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds (`shots_on_goal` counts a penalty shot that misses, as the feed doesn't tell it from a save). A penalty shot that misses the net counts as one faced; the feed doesn't tell it from a save. A pandas DataFrame when `return_as_pandas` is True.
 
 | col_name | type | description |
 |---|---|---|
@@ -435,7 +435,7 @@ A skater without a shot on goal has no row, and there is no ice time: the feed h
 
 **Returns**
 
-One row per shooter and game: `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds. A pandas DataFrame when `return_as_pandas` is True.
+One row per shooter and game: `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds (`shots_on_goal` counts a penalty shot that misses, as the feed doesn't tell it from a save). A pandas DataFrame when `return_as_pandas` is True.
 
 | col_name | type | description |
 |---|---|---|
@@ -494,6 +494,9 @@ QMJHL shots on goal with expected goals, danger, rebounds and flurries.
 skaters except at goals, so `strength_state` is worked out from the penalties, the goals that end them
 and the goalie changes. A pulled goalie shows as `empty_net` only on goals, where the feed says so.
 
+Two values are fixed, not the model's: 0.268 for a penalty shot, and 0.989 for a goal into an empty net.
+The feed marks an empty net on goals alone, so leave those rows out when you judge the model.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -503,7 +506,7 @@ and the goalie changes. A pulled goalie shows as `empty_net` only on goals, wher
 
 **Returns**
 
-One row per shot on goal, shootouts left out: who, where in the game, `strength_state` (shooting team first), `is_goal`, `xg`, `danger`, `is_rebound`, `flurry_id`, `flurry_adjusted_xg`, `rebound_xg_generated`, and `x` / `y` / `distance` in feet, the net shot at being at x = 89 (a negative x is most often a spot recorded at the wrong end). A flurry is one team's run of shots without a whistle; the faceoffs show where. A pandas DataFrame when `return_as_pandas` is True.
+One row per shot on goal, and per penalty shot, which the feed lists even when it misses the net; shootouts left out: who, where in the game, `strength_state` (shooting team first), `is_goal`, `xg`, `danger`, `is_rebound`, `flurry_id`, `flurry_adjusted_xg`, `rebound_xg_generated`, and `x` / `y` / `distance` in feet, the net shot at being at x = 89 (a negative x is most often a spot recorded at the wrong end). A flurry is one team's run of shots without a whistle; the faceoffs show where. A pandas DataFrame when `return_as_pandas` is True.
 
 | col_name | type | description |
 |---|---|---|
@@ -620,7 +623,7 @@ seen from the team. The four add up to `all`.
 
 **Returns**
 
-`ice_time` in seconds, then `for_*` and `against_*`: `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds, penalties, and faceoffs or hits where the feed has them. `*_share` is the team's part of the two; recompute it after summing. A pandas DataFrame when `return_as_pandas` is True.
+`ice_time` in seconds, then `for_*` and `against_*`: `shots_on_goal`, `goals`, `xg`, `flurry_adjusted_xg`, the same split by danger (`low` / `medium` / `high`) and for rebounds (`shots_on_goal` counts a penalty shot that misses, as the feed doesn't tell it from a save), penalties, and faceoffs or hits where the feed has them. `*_share` is the team's part of the two; recompute it after summing. A pandas DataFrame when `return_as_pandas` is True.
 
 | col_name | type | description |
 |---|---|---|
