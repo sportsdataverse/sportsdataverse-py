@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -102,21 +103,31 @@ def test_a_refresh_that_fails_part_way_keeps_the_previous_set_usable_offline(rel
         ensure_xg_models()
     assert {p.name: p.read_bytes() for p in release.dir.iterdir()} == before
     _offline(monkeypatch)
-    assert ensure_xg_models() == release.dir
+    with pytest.warns(UserWarning, match="cached copy"):
+        assert ensure_xg_models() == release.dir
 
 
 def test_a_release_without_a_manifest_falls_back_to_the_cache(release):
     ensure_xg_models()
     del release.served[MANIFEST]  # a 404 is NoDataError from download
-    assert ensure_xg_models() == release.dir
+    with pytest.warns(UserWarning, match="xg_model_meta.json could not be read .*cached copy"):
+        assert ensure_xg_models() == release.dir
+
+
+def test_a_release_without_a_manifest_and_nothing_cached_is_a_failed_fetch(release):
+    """The first models are always on the release, so their absence is a fault, never "no data"."""
+    del release.served[MANIFEST]
+    with pytest.raises(AssetFetchError, match="manifest"):
+        ensure_xg_models()
 
 
 def test_offline_falls_back_to_the_cached_manifest(release, monkeypatch):
     ensure_xg_models()  # online: caches manifest + boosters
     _offline(monkeypatch)
-    assert ensure_xg_models() == release.dir
+    with pytest.warns(UserWarning, match="cached copy"):
+        assert ensure_xg_models() == release.dir
     (release.dir / "xg_model_st.json").write_bytes(b"stale")  # offline cannot repair a stale file
-    with pytest.raises(requests.ConnectionError):
+    with pytest.warns(UserWarning, match="cached copy"), pytest.raises(requests.ConnectionError):
         ensure_xg_models()
 
 
@@ -165,4 +176,43 @@ def test_a_write_that_fails_mid_commit_keeps_the_previous_set(release, monkeypat
     monkeypatch.setattr(os, "fdopen", real_fdopen)
     assert {p.name: p.read_bytes() for p in release.dir.iterdir()} == before
     _offline(monkeypatch)
-    assert ensure_xg_models() == release.dir
+    with pytest.warns(UserWarning, match="cached copy"):
+        assert ensure_xg_models() == release.dir
+
+
+def test_the_shot_quality_models_have_their_own_manifest(release):
+    """Both model generations share a release and a cache; loading one must never touch the other's files."""
+    shot_quality = importlib.import_module("sportsdataverse.nhl.nhl_shot_quality")
+    with pytest.raises(NoDataError, match="xg_v2_meta.json"):
+        shot_quality.load_shot_quality_models()  # not on the release yet: absent, not a failed fetch
+    ensure_xg_models()
+    first = {p.name: p.read_bytes() for p in release.dir.iterdir()}
+    release.calls.clear()
+    files = {fn: b"v2 " + fn.encode() for fn in shot_quality._BOOSTERS}
+    manifest = {"xg_model_ps": 0.3, "version": "v2", "files": {fn: _sha(b) for fn, b in files.items()}}
+    release.served.update({**files, "xg_v2_meta.json": json.dumps(manifest).encode()})
+    nhl_xg._ensure_release_models(None, shot_quality._MANIFEST, shot_quality._BOOSTERS)
+    assert release.calls == ["xg_v2_meta.json", *shot_quality._BOOSTERS]
+    assert {p.name: p.read_bytes() for p in release.dir.iterdir() if p.name in first} == first
+    assert {p.name for p in release.dir.iterdir()} == {*first, *files, "xg_v2_meta.json"}
+
+
+def test_a_model_directory_without_the_v2_manifest_says_so(tmp_path):
+    """The boosters alone are not a set: the manifest carries the penalty-shot value."""
+    shot_quality = importlib.import_module("sportsdataverse.nhl.nhl_shot_quality")
+    for fn in shot_quality._BOOSTERS:
+        (tmp_path / fn).write_bytes(b"booster")
+    with pytest.raises(FileNotFoundError, match="xg_v2_meta.json"):
+        shot_quality.load_shot_quality_models(tmp_path)
+
+
+def test_a_v2_booster_the_manifest_does_not_name_is_refused_at_load(tmp_path):
+    """Another process can replace the cache between the check and the read, so the bytes read are checked too."""
+    shot_quality = importlib.import_module("sportsdataverse.nhl.nhl_shot_quality")
+    for p in (MODELS.parent / "xg_v2_models").iterdir():
+        (tmp_path / p.name).write_bytes(p.read_bytes())
+    assert shot_quality.load_shot_quality_models(tmp_path)["ps"] > 0
+    early, recent = (tmp_path / f"xg_v2_goal_{era}.json" for era in ("early", "recent"))
+    early.write_bytes(recent.read_bytes())
+    with pytest.raises(AssetFetchError, match="xg_v2_goal_early.json is not the file"):
+        shot_quality.load_shot_quality_models(tmp_path)

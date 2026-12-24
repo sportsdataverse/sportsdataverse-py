@@ -32,6 +32,8 @@ from sportsdataverse.mlb.mlb_people_register import (
     load_mlb_chadwick_links,
     load_mlb_chadwick_names,
     load_mlb_chadwick_register,
+    mlb_playerid_lookup,
+    mlb_playerid_reverse_lookup,
 )
 from sportsdataverse.mlb.mlb_retrosheet import *
 from sportsdataverse.mlb.mlb_retrosheet_files import *

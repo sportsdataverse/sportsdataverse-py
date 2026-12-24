@@ -16,7 +16,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 96 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 110 | — |
 
 ## ESPN {#espn}
 
@@ -89,22 +89,36 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 - [`calibration_table`](reference/additional/models-and-calculators#calibration_table)
 - [`ensure_xg_models`](reference/additional/models-and-calculators#ensure_xg_models)
 - [`get_constants`](reference/additional/models-and-calculators#get_constants)
+- [`load_shot_quality_models`](reference/additional/models-and-calculators#load_shot_quality_models)
 - [`load_xg_models`](reference/additional/models-and-calculators#load_xg_models)
 - [`log_loss_score`](reference/additional/models-and-calculators#log_loss_score)
 - [`mae`](reference/additional/models-and-calculators#mae)
+- [`nhl_arena_adjusted_shots`](reference/additional/models-and-calculators#nhl_arena_adjusted_shots)
+- [`nhl_deserve_to_win`](reference/additional/models-and-calculators#nhl_deserve_to_win)
 - [`nhl_expected_assists`](reference/additional/models-and-calculators#nhl_expected_assists)
+- [`nhl_goalie_games`](reference/additional/models-and-calculators#nhl_goalie_games)
 - [`nhl_goalie_gsax`](reference/additional/models-and-calculators#nhl_goalie_gsax)
-- [`nhl_skater_rapm`](reference/additional/models-and-calculators#nhl_skater_rapm)
-- [`nhl_skater_war`](reference/additional/models-and-calculators#nhl_skater_war)
-- [`nhl_team_ratings`](reference/additional/models-and-calculators#nhl_team_ratings)
-- [`nhl_team_ratings_history`](reference/additional/models-and-calculators#nhl_team_ratings_history)
-- [`nhl_unit_ratings`](reference/additional/models-and-calculators#nhl_unit_ratings)
-- [`nhl_xg`](reference/additional/models-and-calculators#nhl_xg)
-- [`prepare_xg_features`](reference/additional/models-and-calculators-2#prepare_xg_features)
-- [`spearman_corr`](reference/additional/models-and-calculators-2#spearman_corr)
-- [`team_fullname_to_abbr`](reference/additional/models-and-calculators-2#team_fullname_to_abbr)
-- [`team_game_xg_rates`](reference/additional/models-and-calculators-2#team_game_xg_rates)
-- [`weighted_ridge`](reference/additional/models-and-calculators-2#weighted_ridge)
+- [`nhl_line_games`](reference/additional/models-and-calculators#nhl_line_games)
+- [`nhl_shooting_talent`](reference/additional/models-and-calculators#nhl_shooting_talent)
+- [`nhl_shot_features`](reference/additional/models-and-calculators-2#nhl_shot_features)
+- [`nhl_shot_quality`](reference/additional/models-and-calculators-2#nhl_shot_quality)
+- [`nhl_shot_shift_context`](reference/additional/models-and-calculators-2#nhl_shot_shift_context)
+- [`nhl_shot_value`](reference/additional/models-and-calculators-2#nhl_shot_value)
+- [`nhl_shot_value_summary`](reference/additional/models-and-calculators-2#nhl_shot_value_summary)
+- [`nhl_skater_games`](reference/additional/models-and-calculators-2#nhl_skater_games)
+- [`nhl_skater_rapm`](reference/additional/models-and-calculators-2#nhl_skater_rapm)
+- [`nhl_skater_totals`](reference/additional/models-and-calculators-3#nhl_skater_totals)
+- [`nhl_skater_war`](reference/additional/models-and-calculators-3#nhl_skater_war)
+- [`nhl_team_games`](reference/additional/models-and-calculators-3#nhl_team_games)
+- [`nhl_team_ratings`](reference/additional/models-and-calculators-3#nhl_team_ratings)
+- [`nhl_team_ratings_history`](reference/additional/models-and-calculators-3#nhl_team_ratings_history)
+- [`nhl_unit_ratings`](reference/additional/models-and-calculators-3#nhl_unit_ratings)
+- [`nhl_xg`](reference/additional/models-and-calculators-3#nhl_xg)
+- [`prepare_xg_features`](reference/additional/models-and-calculators-3#prepare_xg_features)
+- [`spearman_corr`](reference/additional/models-and-calculators-3#spearman_corr)
+- [`team_fullname_to_abbr`](reference/additional/models-and-calculators-4#team_fullname_to_abbr)
+- [`team_game_xg_rates`](reference/additional/models-and-calculators-4#team_game_xg_rates)
+- [`weighted_ridge`](reference/additional/models-and-calculators-4#weighted_ridge)
 
 ### Analytics {#analytics}
 
@@ -414,4 +428,4 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`nhl_tv_schedule`](reference/nhl_api_web/other#nhl_tv_schedule) | [`nhl_tv_schedule`](https://fastRhockey.sportsdataverse.org/reference/nhl_tv_schedule.html) |
 | [`nhl_web_schedule`](reference/nhl_api_web/web#nhl_web_schedule) | [`nhl_schedule`](https://fastRhockey.sportsdataverse.org/reference/nhl_schedule.html) |
 | [`nhl_where_to_watch`](reference/nhl_api_web/other#nhl_where_to_watch) | [`nhl_where_to_watch`](https://fastRhockey.sportsdataverse.org/reference/nhl_where_to_watch.html) |
-| [`nhl_xg`](reference/additional/models-and-calculators#nhl_xg) | [`helper_nhl_calculate_xg`](https://fastRhockey.sportsdataverse.org/reference/helper_nhl_calculate_xg.html) |
+| [`nhl_xg`](reference/additional/models-and-calculators-3#nhl_xg) | [`helper_nhl_calculate_xg`](https://fastRhockey.sportsdataverse.org/reference/helper_nhl_calculate_xg.html) |
