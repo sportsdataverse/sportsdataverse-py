@@ -683,6 +683,9 @@ mlb:
   load_mlb_rosters: {seasons: 2024}
   load_mlb_schedule: {seasons: 2024}
   load_mlb_team_boxscore: {seasons: 2024}
+  mlb_spin_direction_comparison: {season: 2026}
+  mlb_playerid_lookup: {last: Trout, first: Mike}
+  mlb_playerid_reverse_lookup: {player_ids: [545361, 592450]}
   # Retrosheet: without a season, batting / pitching / fielding / team_stats download every season.
   load_mlb_retrosheet_batting: {seasons: 2023}
   load_mlb_retrosheet_fielding: {seasons: 2023}

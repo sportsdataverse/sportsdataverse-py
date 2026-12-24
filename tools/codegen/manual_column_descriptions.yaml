@@ -95263,6 +95263,65 @@ load_mlb_chadwick_countries:
   key_ioc: International Olympic Committee country code.
   key_fifa: FIFA country code.
   name_full_en: Country's name in English.
+mlb_playerid_lookup:
+  name_first: First name (as commonly used)
+  name_last: Last name, suffix not included
+  name_given: Given (full first and middle) name
+  name_suffix: Name suffix (Jr., III, ...)
+  name_nick: Nickname, where the register has one
+  birth_year: Year the person was born
+  mlb_played_first: First season played in the major leagues
+  mlb_played_last: Last season played in the major leagues
+  key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id
+  key_retro: Retrosheet person id, such as troum001
+  key_bbref: Baseball-Reference major-league player id
+  key_fangraphs: FanGraphs major-league player id, the number in the address of a player's FanGraphs page
+mlb_playerid_reverse_lookup:
+  name_first: First name (as commonly used)
+  name_last: Last name, suffix not included
+  name_given: Given (full first and middle) name
+  name_suffix: Name suffix (Jr., III, ...)
+  name_nick: Nickname, where the register has one
+  birth_year: Year the person was born
+  mlb_played_first: First season played in the major leagues
+  mlb_played_last: Last season played in the major leagues
+  key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id
+  key_retro: Retrosheet person id, such as troum001
+  key_bbref: Baseball-Reference major-league player id
+  key_fangraphs: FanGraphs major-league player id, the number in the address of a player's FanGraphs page
+load_mlb_team_ids:
+  year_id: Season the row describes
+  lg_id: League the team played in that season
+  team_id: Lahman team id that season
+  franch_id: Lahman franchise id, the same through moves and renames
+  name: Team name that season
+  team_id_br: Team id Baseball-Reference uses
+  team_id_retro: Team id Retrosheet uses
+  mlb_team_id: MLB Stats API and Statcast id of the club the franchise is today
+  espn_team_id: ESPN id of the club the franchise is today
+mlb_spin_direction_comparison:
+  season: Season the comparison covers
+  player_id: Pitcher's MLB id
+  player_name: Pitcher, last name first
+  pitch_hand: Throwing hand, R or L
+  pitch_a: First pitch's Savant code
+  pitch_b: Second pitch's Savant code
+  n_pitches_a: Times the first pitch was thrown
+  n_pitches_b: Times the second pitch was thrown
+  release_speed_a: First pitch's average speed, mph
+  release_speed_b: Second pitch's average speed, mph
+  spin_rate_a: First pitch's average spin, rpm
+  spin_rate_b: Second pitch's average spin, rpm
+  movement_inches_a: First pitch's average movement, inches
+  movement_inches_b: Second pitch's average movement, inches
+  active_spin_a: Share of the first pitch's spin that makes it move, 0 to 1
+  active_spin_b: Share of the second pitch's spin that makes it move, 0 to 1
+  measured_direction_a: First pitch's spin direction measured at release, degrees
+  measured_direction_b: Second pitch's spin direction measured at release, degrees
+  inferred_direction_a: First pitch's spin direction inferred from its movement, degrees
+  inferred_direction_b: Second pitch's spin direction inferred from its movement, degrees
+  measured_diff: "Second pitch's measured direction minus the first's, degrees, the short way round: from -180 up to, not including, 180"
+  inferred_diff: "Second pitch's inferred direction minus the first's, degrees, the short way round: from -180 up to, not including, 180"
 load_mlb_chadwick_links:
   key_person: Register person key (key_person in load_mlb_chadwick_register).
   source: 'Site the id is for: tsncards (The Sporting News contract cards) or findagrave.'

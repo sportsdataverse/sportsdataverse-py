@@ -27,6 +27,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [load_mlb_savant_leaderboard](additional/sportsdataverse-data-releases.md#load_mlb_savant_leaderboard) | Load one Baseball Savant leaderboard from its `mlb_savant_<board>` release, one file per season. |
+| [mlb_spin_direction_comparison](additional/sportsdataverse-data-releases.md#mlb_spin_direction_comparison) | Compare the spin direction of two pitches for every pitcher who throws both. |
 
 ## MLB Stats API
 
@@ -66,6 +67,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_mlb_chadwick_links](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_links) | Load the Chadwick register's ids at sites outside its main table. |
 | [load_mlb_chadwick_names](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_names) | Load the Chadwick register's table of other names people have gone by. |
 | [load_mlb_chadwick_register](additional/chadwick-baseball-bureau-register.md#load_mlb_chadwick_register) | Load the Chadwick Baseball Bureau person register (every baseball person id crosswalk). |
+| [mlb_playerid_lookup](additional/chadwick-baseball-bureau-register.md#mlb_playerid_lookup) | Find players' ids (MLBAM, Retrosheet, Baseball-Reference, FanGraphs) from their names. |
+| [mlb_playerid_reverse_lookup](additional/chadwick-baseball-bureau-register.md#mlb_playerid_reverse_lookup) | Find players' names and other ids from one provider's ids. |
 
 ## Retrosheet
 
@@ -197,3 +200,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [most_recent_mlb_season](additional/dates-and-seasons.md#most_recent_mlb_season) | most_recent_mlb_season - return the most recent / current MLB season year. |
+
+## IDs and crosswalks
+
+| Function | Summary |
+|---|---|
+| [load_mlb_team_ids](additional/ids-and-crosswalks.md#load_mlb_team_ids) | Load every major league team's id in each source, one row per team and season since 1871. |
