@@ -47107,18 +47107,18 @@ load_mbb_pbp:
   jump_ball_recoverer_player_id: 'ESPN athlete id of the player who gained possession off the jump ball (the winner''s teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game''s box score.'
   jump_ball_recoverer_player_name: Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives.
   shot_distance: 'Field-goal distance in feet: the play text''s ``N-foot``, else the distance from the hoop by ESPN''s shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots.'
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
-  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
-  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -47949,18 +47949,18 @@ load_nba_pbp:
   jump_ball_recoverer_player_id: 'ESPN athlete id of the player who gained possession off the jump ball (the winner''s teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game''s box score.'
   jump_ball_recoverer_player_name: Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives.
   shot_distance: 'Field-goal distance in feet: the play text''s ``N-foot``, else the distance from the hoop by ESPN''s shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots.'
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
-  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
-  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -56325,18 +56325,18 @@ load_wbb_pbp:
   jump_ball_recoverer_player_id: 'ESPN athlete id of the player who gained possession off the jump ball (the winner''s teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game''s box score.'
   jump_ball_recoverer_player_name: Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives.
   shot_distance: 'Field-goal distance in feet: the play text''s ``N-foot``, else the distance from the hoop by ESPN''s shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots.'
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
-  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
-  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -56847,18 +56847,18 @@ load_wnba_pbp:
   jump_ball_recoverer_player_id: 'ESPN athlete id of the player who gained possession off the jump ball (the winner''s teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game''s box score.'
   jump_ball_recoverer_player_name: Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives.
   shot_distance: 'Field-goal distance in feet: the play text''s ``N-foot``, else the distance from the hoop by ESPN''s shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots.'
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
-  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
-  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.
+  is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads as one, ``Foul on X``); False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover; False otherwise.
-  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
-  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
+  is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. Files rebuilt after December 23, 2026 let the play text decide first and use this rule when the text names no event.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk with is_tip. Null off field goals.'
   is_driving: True when the field-goal attempt's ``type_text`` or text says driving (``Driving Layup Shot``); False otherwise, and off field goals.
   is_pullup: True when the field-goal attempt's ``type_text`` or text says pull-up (``Pullup Jump Shot``); False otherwise, and off field goals.
@@ -96906,26 +96906,26 @@ espn_mbb_pbp:
   jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
     included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free
     throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. The play text decides first; this rule applies when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed
-    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
+    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. The play text decides first; this rule applies when the text names no event.
   is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and
     the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads
-    as one, ``Foul on X``); False otherwise.'
+    as one, ``Foul on X``); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
-    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
@@ -97100,26 +97100,26 @@ espn_nba_pbp:
   jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
     included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free
     throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. The play text decides first; this rule applies when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed
-    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
+    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. The play text decides first; this rule applies when the text names no event.
   is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and
     the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads
-    as one, ``Foul on X``); False otherwise.'
+    as one, ``Foul on X``); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
-    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
@@ -97293,26 +97293,26 @@ espn_wbb_pbp:
   jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
     included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free
     throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. The play text decides first; this rule applies when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed
-    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
+    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. The play text decides first; this rule applies when the text names no event.
   is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and
     the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads
-    as one, ``Foul on X``); False otherwise.'
+    as one, ``Foul on X``); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
-    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
@@ -97487,26 +97487,26 @@ espn_wnba_pbp:
   jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
-  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
+  is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
     included.
   is_missed_shot: True on a missed field goal (a field-goal attempt that is not a ``scoring_play``); False otherwise, free
     throws included.
-  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise.
-  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise.'
+  is_free_throw: True on a free-throw attempt (``type_text`` names a free throw); False otherwise. The play text decides first; this rule applies when the text names no event.
+  is_rebound: 'True on a rebound row (``type_text`` contains rebound: offensive, defensive, team or dead-ball); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_turnover: True on a turnover row (``type_text`` names a turnover, or ``Traveling``), but not an older WBB steal row typed
-    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise.
+    ``Lost Ball Turnover`` (text ``X Steal.``) and not the foul half of a pre-2014 ``Foul Turnover`` row; False otherwise. The play text decides first; this rule applies when the text names no event.
   is_foul: 'True on a committed foul: ``type_text`` names a foul, charge, technical, flagrant, take or blocking foul, and
     the row is no free throw, turnover or blocked-shot row (a pre-2014 ``Foul Turnover`` row is the foul when its text reads
-    as one, ``Foul on X``); False otherwise.'
+    as one, ``Foul on X``); False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_substitution: True on a substitution row; False otherwise.
   is_jump_ball: True on a jump-ball row (``type_text`` ``Jump Ball``), not a jump-ball violation; False otherwise.
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
-    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+    attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise. The play text decides first; this rule applies when the text names no event.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk

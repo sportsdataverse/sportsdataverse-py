@@ -180,6 +180,7 @@ def test_a_game_without_play_by_play_is_the_release_schema(
     release = SCHEMAS[f"loader_schemas:load_{lg}_pbp"]
     assert df.height == 0
     assert dict(df.schema) == {**release, **EXTRA}
+    assert df.columns == [*release, *NOT_IN_RELEASE[lg]]
 
 
 @pytest.mark.parametrize(("lg", "gid"), CASES)

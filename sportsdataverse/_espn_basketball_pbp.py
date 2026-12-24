@@ -333,8 +333,7 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
     release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
-    plus any columns the empty ``pbp`` carries (the ``order_repairs`` order columns, or the ``v3_placement``
-    order and v3 columns, after ``score_source``).
+    plus any columns the empty ``pbp`` carries that the release does not.
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` output for one game.
@@ -355,14 +354,4 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
         out = _with_play_id(enrich_release_pbp(pbp, final))
         order = list(SCHEMAS[f"loader_schemas:{loader}"])
         out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
-    return out.select(_order_columns_after_score_source(out.columns))
-
-
-def _order_columns_after_score_source(columns: list[str]) -> list[str]:
-    """``columns`` with the order (and v3 placement) columns, if any, moved to just after ``score_source``."""
-    from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS
-
-    moved = [c for c in PLACEMENT_COLUMNS if c in columns]
-    rest = [c for c in columns if c not in moved]
-    at = rest.index("score_source") + 1 if "score_source" in rest else len(rest)
-    return [*rest[:at], *moved, *rest[at:]]
+    return out

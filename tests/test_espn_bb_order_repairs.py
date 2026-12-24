@@ -41,6 +41,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._espn_basketball_pbp import release_frame
+from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse.basketball.espn_order_repairs import (
     _POSITIONAL,
     ORDER_COLUMNS,
@@ -321,11 +322,11 @@ def test_empty_frame_schema(lg: str) -> None:
     on = helper(final, order_repairs=True)
     assert on.height == 0 and on.schema == pl.Schema(ORDER_COLUMNS)
     assert repair_espn_pbp_order(pl.DataFrame()).schema == pl.Schema(ORDER_COLUMNS)
-    # the release-shaped empty frame puts the order columns after score_source, as a game's frame does
-    # (the release carries them, so they are there with or without ``order_repairs``)
+    # the release carries the order columns, so the release-shaped empty frame has them, where the
+    # release puts them, with or without ``order_repairs``
     cols = release_frame(on, final, f"load_{lg}_pbp").columns
-    at = cols.index("score_source") + 1
-    assert cols[at : at + len(ORDER_COLUMNS)] == list(ORDER_COLUMNS)
+    release = list(SCHEMAS[f"loader_schemas:load_{lg}_pbp"])
+    assert set(ORDER_COLUMNS) <= set(release) and cols[: len(release)] == release
     assert release_frame(helper(final), final, f"load_{lg}_pbp").columns == cols
 
 
