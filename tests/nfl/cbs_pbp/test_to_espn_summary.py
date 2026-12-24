@@ -1147,3 +1147,61 @@ def test_a_misfiled_series_measures_its_spots_from_its_own_end():
     run = ("CLE", "5", "1", "Rush", 80, 5, "N.Chubb left end to CLE 25 for 5 yards.")
     pick = ("JAX", "5", "2", "InterceptionReturn", 75, 0, "B.Mayfield pass INTERCEPTED by J.Allen at CLE 40.")
     assert _starts(owner, owner, owner, run, pick)[3:] == [("CLE", 80), ("CLE", 75)]
+
+
+def test_a_flagged_kickoff_says_nothing_about_where_the_drive_starts():
+    """CBS files a kickoff that a flag wiped out as the penalty alone; the drive's first snap is intercepted."""
+    text = (
+        "C.York kicks 65 yards from CLE 35 to end zone - Touchback. PENALTY on CLE-H.Miller, Illegal Formation, "
+        "5 yards, enforced at CLE 35 - No Play."
+    )
+    flagged = ("CLE", "5", "0", "Penalty", 65, 0, text)
+    kick = ("CLE", "5", "0", "Kickoff", 70, 0, "C.York kicks 70 yards from CLE 30 to end zone, Touchback.")
+    # before 2022 an interception names the club that caught it
+    pick = ("CLE", "5", "1", "InterceptionReturn", 75, 0, "T.Lawrence pass INTERCEPTED by D.Ward at JAX 40.")
+    assert _starts(flagged, kick, pick)[2] == _starts(kick, pick)[1] == ("JAX", 75)
+
+
+def test_an_overturned_two_point_try_takes_its_last_ruling():
+    """401326383, third quarter: the replay took the two points back."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _point_after
+
+    good = "TWO-POINT CONVERSION ATTEMPT. D.Prescott pass to D.Schultz is complete. ATTEMPT SUCCEEDS."
+    review = "The Replay Official reviewed the runner broke the plane and the play was overturned."
+    failed = "TWO-POINT CONVERSION ATTEMPT. D.Prescott pass incomplete. ATTEMPT FAILS."
+    assert _point_after({}, good)[0] == 2
+    assert _point_after({}, f"{good} {review} {failed}")[0] == 0
+    assert _point_after({}, f"{failed} {review} {good}")[0] == 2
+
+
+def test_a_period_end_and_a_timeout_in_one_gap_get_their_own_ids(cle_jax_summary):
+    """401326128 filed both under one id, and the processor dropped one; a touchdown's next id is its try's."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _synthesize_admin_rows
+
+    summary, _ = cle_jax_summary
+    event = CLE_JAX_ROW["espn_event_id"]
+    stoppages = ("Timeout", "End Period", "End of Half", "End of Regulation", "End of Game")
+    rows = [p for d in summary["drives"]["previous"] for p in d["plays"] if p["type"]["text"] not in stoppages]
+    second = next(i for i, p in enumerate(rows) if p["period"]["number"] == 2)
+    scored = next(i for i, p in enumerate(rows) if p["type"]["abbreviation"] == "TD")
+    drops = sorted((second, scored + 1))
+    left = [(3 - sum(i >= at for at in drops), 3) for i in range(len(rows))]
+    made = _synthesize_admin_rows(rows, left, "30", "5", {"30": "JAX", "5": "CLE"}, event, [])
+    ids = [int(p["id"]) for p in made]
+    assert ids == sorted(set(ids))
+    assert sum(p["type"]["text"] == "Timeout" for p in made) == 2
+    assert int(rows[scored]["id"]) + 1 not in ids
+
+
+@pytest.mark.parametrize("types", [["Kickoff"], ["Kickoff", "KickReturn"], ["Penalty"], ["FumbleReturn", "Kickoff"]])
+def test_every_kickoff_row_gives_its_drive_to_the_receiving_club(types):
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    kick = {
+        "drive_id": "5",
+        "team_in_possession": "406",
+        "description": "C.York kicks 65 yards from CLE 35.",
+        "subplays": {"subplay": [{"type": kind} for kind in types]},
+    }
+    other = {**kick, "drive_id": "0", "team_in_possession": "415"}
+    assert _drive_teams([kick, other], None, 2020, lambda play: "406") == {"5": "415"}

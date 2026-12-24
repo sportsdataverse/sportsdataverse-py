@@ -426,8 +426,10 @@ def _drive_teams(
         types = [str(s.get("type") or "") for s in subplays]
         if str(play.get("drive_id") or "0") == "0":
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
-        if types and types[0] == "Kickoff":
-            kicked = kicking_club(play) if kicking_club else None
+        # a kickoff that a flag wiped out is typed as the penalty alone
+        kickoff = "Kickoff" in types
+        kicked = kicking_club(play) if kicking_club and (kickoff or set(types) == {"Penalty"}) else None
+        if kickoff or kicked:
             team = next((club for club in clubs if club != kicked), "") if kicked in clubs else ""
         elif types and types[0] == "Punt":
             team = str(play.get("team_in_possession") or "")
@@ -546,6 +548,8 @@ def _point_after(pat: Optional[Mapping[str, Any]], text: str) -> Tuple[int, Opti
     lower = _DEFENSIVE_TRY_RE.split(text)[0].lower()
     good = "is good" in lower or "attempt succeeds" in lower
     if "two-point" in lower or "two point" in lower:
+        # a replay can overturn the try, and CBS then states both rulings: the last one stands
+        good = good and lower.rfind("attempt succeeds") >= lower.rfind("attempt fails")
         return (2 if good else 0), {
             "id": 62 if good else 63,
             "text": "Two Point Conversion Good" if good else "Two Point Attempt Failed",
@@ -693,9 +697,9 @@ def _synthesize_admin_rows(
             "sequenceNumber": str(number * 100),
         }
 
+    offset = 0  # the last number used past the play before, by a period end or a timeout alike
     for index, play in enumerate(emitted):
         home_left, away_left = timeouts[index] if index < len(timeouts) else (None, None)
-        offset = 0
         for left, before, team_espn_id in ((home_left, previous[0], home_id), (away_left, previous[1], away_id)):
             if left is None or before is None or left >= before:
                 continue
@@ -721,11 +725,14 @@ def _synthesize_admin_rows(
         if away_left is not None:
             previous = (previous[0], away_left)
         out.append(play)
+        # ``split_pat_rows`` files a touchdown's try under the number after it, so leave that one free
+        offset = 1 if (play.get("type") or {}).get("abbreviation") == "TD" else 0
         this_period = (play.get("period") or {}).get("number")
         next_period = (emitted[index + 1].get("period") or {}).get("number") if index + 1 < len(emitted) else None
         if this_period and next_period != this_period:
             type_id = _quarter_end_type_id(this_period, has_overtime)
-            end_row = synthetic(index + 1, play, type_id, _type_object(ESPN_PLAY_TYPES, type_id)["text"], 1)
+            offset += 1
+            end_row = synthetic(index + 1, play, type_id, _type_object(ESPN_PLAY_TYPES, type_id)["text"], offset)
             if end_row is None:
                 skipped += 1
             else:
@@ -1001,7 +1008,7 @@ def _cbs_nfl_to_espn_summary(
             target = emitted[last_touchdown]
             points, after = _point_after(play, text)
             if _NO_PLAY_RE.search(text):
-                continue  # a penalty wiped the try out; its replay is the next row, and only that one counts
+                continue  # a penalty wiped the try out; its replay comes later, and only that one counts
             target["text"] = f"{target['text'].rstrip('.')}. {text}".strip()
             if after is not None:
                 target["pointAfterAttempt"] = after
@@ -1017,8 +1024,8 @@ def _cbs_nfl_to_espn_summary(
         stale_goal = False
         kickoff = bool(types) and types[0] == "Kickoff"
         kick = bool(types) and types[0] in ("Kickoff", "Punt")
-        # a kickoff that a flag wiped out is typed as the penalty alone
-        kicked_off = kickoff or set(types) == {"Penalty"}
+        # a kickoff that a flag wiped out is typed as the penalty alone, and one fumbled away can list that first
+        kicked_off = "Kickoff" in types or set(types) == {"Penalty"}
         kicker = kicker_of(text) if kicked_off else None
         drive_owner = drive_teams.get(str(play.get("drive_id") or ""))
         if kicker:
@@ -1134,7 +1141,7 @@ def _cbs_nfl_to_espn_summary(
         if scored and _SCORING.get(str(score_type), (0, None))[1] and credited is not None:
             row["scoringType"] = _SCORING[str(score_type)][1]
             scoring_teams[row["id"]] = credited
-        if to_endzone is not None and not kickoff and str(play.get("drive_id") or "0") != "0":
+        if to_endzone is not None and not kickoff and not kicker and str(play.get("drive_id") or "0") != "0":
             spot = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
             # the drive's spots are its owner's, and a misfiled snap is the other club's
             drive_spot[str(play.get("drive_id") or "")] = 100 - spot if drive_owner and offense != drive_owner else spot
