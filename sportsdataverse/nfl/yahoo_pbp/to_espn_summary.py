@@ -92,6 +92,23 @@ _KICKOFF_TYPES = frozenset({"53", "32"})
 _SUFFIX_RE = re.compile(r"\s+(?:Jr|Sr|II|III|IV|V)\.?$")
 _FG_YARDS_RE = re.compile(r"(?i)\b(\d{1,2})[- ]yard field goal")
 _RECOVERED_RE = re.compile(r"\[(nfl\.p\.\d+)\] recovered fumble")
+#: Yahoo reworded these clauses in 2026. Each is put back in its older words before anything reads it.
+_REWORDED: Tuple[Tuple["re.Pattern[str]", str], ...] = (
+    (re.compile(r"\bmade an? (?=\d+-yard field goal)"), "kicked a "),
+    (re.compile(r"\bfor an? (?=\d+ yards? touchdown)"), "for "),
+    (
+        re.compile(r"\bfumbled\. Recovered by ([^,.\s]\S*?), returned for "),
+        r"fumbled. \1 recovered fumble and returned for ",
+    ),
+    (re.compile(r"\bfumbled\. Recovered by ([^,.\s]\S*?)(?=\.?(?:\s|$))"), r"fumbled. \1 recovered fumble"),
+)
+#: From 2021 a row that is only a fumble is a bad snap. In earlier seasons it can be the fumble at the
+#: end of any run, catch, sack or return, so it is not called one.
+_BAD_SNAP_ROWS_FROM = 2021
+#: Stands in for the space inside a surname ("A.St. Brown") while the sentence is read: ". " is the
+#: feed's sentence break, and a name must not look like one.
+_NAME_GAP = "\ue000"
+_FUMBLER_RE = re.compile(r"^\[(nfl\.p\.\d+)\] fumbled\b")
 _PAT_GOOD_RE = re.compile(r"(?i)\bmade PAT\b|\bPAT is good\b")
 _TWO_POINT_GOOD_RE = re.compile(r"(?i)2pt attempt converted|two point conversion (?:is )?(?:good|successful)")
 #: The try Yahoo writes **inside** a pre-2020 touchdown's text, e.g. "... for 2 yard touchdown.
@@ -276,18 +293,18 @@ _RE_RUSH = re.compile(rf"^(?P<p>.+?) rushed(?: {_DIR})? for {_RESULT}{_TACKLE}\.
 _RE_PASS = re.compile(rf"^(?P<p>.+?) passed to (?P<r>.+?)(?: {_DIR})? for {_RESULT}{_TACKLE}\.?$")
 _RE_INCOMPLETE = re.compile(rf"^(?P<p>.+?) incomplete pass(?: {_DIR})?(?: intended for (?P<r>.+?))?\.?$")
 _RE_INT_MODERN = re.compile(
-    rf"^(?P<p>.+?) pass intercepted(?: {_DIR})?\.\s*(?P<i>.+?) intercepted .+? for {_RESULT}{_TACKLE}\.?$"
+    rf"^(?P<p>.+?) pass intercepted(?: {_DIR})?\.\s*(?P<i>.+?) intercepted (?:.+? )?for {_RESULT}{_TACKLE}\.?$"
 )
 _RE_INT_LEGACY = re.compile(rf"^(?P<i>.+?) intercepted (?P<p>.+?) for {_RESULT}{_TACKLE}\.?$")
 #: The sacker is optional -- a coverage sack names nobody ("B.Nix sacked for 7 yard loss").
 _RE_SACK = re.compile(rf"^(?P<p>.+?) sacked(?: by (?P<t1>.+?)(?: and (?P<t2>.+?))?)? for {_RESULT}\.?$")
 _RE_PUNT = re.compile(
     r"^(?P<k>.+?) punted(?: for (?P<n>\d+) yards?)?"
-    rf"(?:[,.]\s*(?:no return|(?P<r>.+?) returned punt for {_RESULT}))?"
+    rf"(?:[,.]\s*(?:no return|(?P<r>.+?) returned punt(?: for {_RESULT})?))?"
     r"(?:,? tackled by (?P<t1>[^,]+?)(?: and (?P<t2>[^,]+?))?)?\.?$"
 )
 _RE_KICK_NO_RETURN = re.compile(
-    r"^(?P<team>.+?) kicked off(?: for (?P<n>\d+) yards)?,\s*(?P<how>touchback|no return)\.?$"
+    r"^(?P<team>.+?) kicked off(?: for (?P<n>\d+) yards(?:,\s*(?P<how>touchback|no return))?|,\s*(?P<bare>touchback|no return))\.?$"
 )
 _RE_KICK_RETURN = re.compile(
     rf"^(?P<team>.+?) kicked off(?: for (?P<n>\d+) yards)?,\s*(?P<r>.+?) returned kickoff for {_RESULT}{_TACKLE}\.?$"
@@ -319,7 +336,7 @@ _RE_PENALTY_TAIL = re.compile(
 _RE_FUMBLE_ROW = re.compile(
     r"^(?P<f>.+?) fumbled\.?(?:\s*(?P<r>.+?) recovered fumble(?: (?:and returned )?for (?P<res>[^.]+?))?)?\.?$"
 )
-_RE_FG_BLOCKED = re.compile(r"^.+? blocked (?P<n>\d+)-yard field goal attempt by (?P<k>\S+?)\.?(?:\s|$)")
+_RE_FG_BLOCKED = re.compile(r"^(?:.+? b|B)locked (?P<n>\d+)-yard field goal attempt by (?P<k>\S+?)\.?(?:\s|$)")
 _RE_SPIKE = re.compile(r"^(?P<p>.+?) spiked the ball\.?$")
 _RE_PUNT_TOUCHBACK = re.compile(r"^(?P<k>.+?) punted(?: for (?P<n>\d+) yards?)?,\s*touchback\.?$")
 _RE_END_QUARTER = re.compile(r"(?i)^end of (\d)\w\w quarter$")
@@ -361,11 +378,12 @@ def _spot(own_abbr: str, opp_abbr: str, own_yard_line: int) -> str:
 class _TextContext:
     """Per-game state the re-skin needs: names, club codes, kickers and the timeout tally."""
 
-    def __init__(self, abbr_by_yahoo: Mapping[str, str], locations: Mapping[str, str]) -> None:
+    def __init__(self, abbr_by_yahoo: Mapping[str, str], locations: Mapping[str, str], season: int = 0) -> None:
         self.abbr_by_yahoo = dict(abbr_by_yahoo)
         self.locations = dict(locations)  # club location / full name -> Yahoo team id
         self.kicker: Dict[str, str] = {}
         self.timeouts: Dict[Tuple[str, int], int] = {}
+        self.season = season
 
     def abbr(self, yahoo_team_id: Any, default: str = "") -> str:
         return self.abbr_by_yahoo.get(str(yahoo_team_id), default)
@@ -467,6 +485,10 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
         club = ctx.abbr(recovering_team, possession if own else opponent)
         recovered, gained = m.group("r"), (_yards_phrase(m.group("res")) if m.group("res") else "")
         out = f"{m.group('f')} FUMBLES."
+        fumbler = _FUMBLER_RE.match(str(play.get("text") or ""))
+        snapped = fumbler is not None and str(player_team.get(fumbler.group(1))) == str(play.get("teamId"))
+        if ctx.season >= _BAD_SNAP_ROWS_FROM and snapped and int(play.get("down") or 0):
+            out = f"{m.group('f')} FUMBLES (Aborted)" + ("," if recovered else ".")
         if recovered:
             out += f" {'recovered by' if own else 'RECOVERED by'} {club}-{recovered}." + (
                 f" {recovered} {gained}." if gained else ""
@@ -502,13 +524,19 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
         to_endzone = play.get("yardsToEndzone")
         landed = (int(to_endzone) - distance) if to_endzone is not None else None
         where = f" to {_spot(opponent, possession, landed)}" if landed is not None else ""
+        if m.group("r") and not m.group("res"):
+            # "punted for 39 yards. L.Wester returned punt", with no yards, is a fair catch (84 of 84 in 2026)
+            return f"{m.group('k')} punts {distance} yards{where}, fair catch by {m.group('r')}.{fumble}{tail}", True
         returned = f" {m.group('r')} {_yards_phrase(m.group('res'))}{_tacklers(m)}." if m.group("r") else ""
         return f"{m.group('k')} punts {distance} yards{where}.{returned}{fumble}{tail}", True
     if kind == "KICKOFF":
         kicker = ctx.kicker.get(str(play.get("teamId")), possession)
         if m := _RE_KICK_NO_RETURN.match(body):
             distance = int(m.group("n") or 65)
-            ending = ", Touchback." if m.group("how") == "touchback" else "."
+            if m.group("n") and not m.group("how"):
+                landed = _spot(opponent, possession, 100 - (35 + distance))
+                return f"{kicker} kicks {distance} yards from {possession} 35 to {landed}.{tail}", True
+            ending = ", Touchback." if "touchback" in (m.group("how"), m.group("bare")) else "."
             return f"{kicker} kicks {distance} yards from {possession} 35 to end zone{ending}{tail}", True
         if m := _RE_KICK_RETURN.match(body):
             distance = int(m.group("n") or 0)
@@ -871,6 +899,14 @@ def _score_is_stated_per_play(plays: Sequence[Mapping[str, Any]]) -> bool:
     return scored or not any(p.get("isScoring") for p in plays)
 
 
+def _usual_wording(text: Any) -> str:
+    """Yahoo's raw play text with the clauses it reworded in 2026 back in their older words."""
+    usual = str(text or "")
+    for pattern, wording in _REWORDED:
+        usual = pattern.sub(wording, usual)
+    return usual
+
+
 def _short_names(game: Mapping[str, Any]) -> Dict[str, str]:
     """``player id -> "D.Watson"`` -- ESPN NFL text abbreviates the first name, Yahoo does not."""
     names: Dict[str, str] = {}
@@ -879,7 +915,9 @@ def _short_names(game: Mapping[str, Any]) -> Dict[str, str]:
             player = (entry or {}).get("player") or {}
             pid, short = player.get("playerId"), player.get("shortDisplayName") or player.get("displayName")
             if pid and short:
-                names[pid] = _SUFFIX_RE.sub("", str(short).replace(". ", ".")).strip()
+                initial, _, surname = str(short).partition(". ")
+                name = f"{initial}.{surname}" if surname else initial
+                names[pid] = _SUFFIX_RE.sub("", name).strip().replace(". ", f".{_NAME_GAP}")
     return names
 
 
@@ -969,10 +1007,15 @@ def _yahoo_to_espn_summary(
     ctx = _TextContext(
         {str(yahoo_home): abbrs.get(home_id) or home_id, str(yahoo_away): abbrs.get(away_id) or away_id},
         locations,
+        int(_id_text(game.get("season")) or _id_text(idmap_row.get("season")) or 0),
     )
 
     plays_raw = sorted(
-        (p for p in (game.get("playByPlay") or []) if isinstance(p, dict) and p.get("playId") is not None),
+        (
+            {**p, "text": _usual_wording(p.get("text"))}
+            for p in (game.get("playByPlay") or [])
+            if isinstance(p, dict) and p.get("playId") is not None
+        ),
         key=lambda p: p["playId"],
     )
     # Yahoo repeats the last regulation row as both "End of Regulation" and "End of Game"; ESPN
@@ -1019,7 +1062,8 @@ def _yahoo_to_espn_summary(
                 notes.append(f"play {play.get('playId')}: {kind} with no touchdown to fold into")
                 continue
             target = emitted[last_touchdown]
-            kicker = names.get((play.get("playerIds") or [None])[0] or "", "")
+            text = text.replace(_NAME_GAP, " ")
+            kicker = names.get((play.get("playerIds") or [None])[0] or "", "").replace(_NAME_GAP, " ")
             good = bool(_PAT_GOOD_RE.search(text)) or bool(_TWO_POINT_GOOD_RE.search(text))
             if kind == "EXTRA_POINT_ATTEMPT":
                 target["text"] = f"{target['text']} {kicker} extra point is {'GOOD' if good else 'No Good'}.".strip()
@@ -1064,6 +1108,7 @@ def _yahoo_to_espn_summary(
         away_score = last_away_score if away_score is None else int(away_score)
         last_home_score, last_away_score = home_score, away_score
         reskinned, matched = _reskin(play, text, ctx, player_team)
+        text, reskinned = text.replace(_NAME_GAP, " "), reskinned.replace(_NAME_GAP, " ")
         if not matched:
             unreskinned += 1
         espn_play: Dict[str, Any] = {

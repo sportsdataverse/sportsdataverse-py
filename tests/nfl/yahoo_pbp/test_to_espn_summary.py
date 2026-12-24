@@ -668,3 +668,84 @@ def test_invalid_drive_chart_falls_through_to_captured_espn(cle_jax_espn, monkey
     assert result.provenance["served"] == "espn"
     assert result.provenance["fallback"]
     assert f"ValueError: Yahoo {field}" in result.provenance["attempts"][0]["error"]
+
+
+# ---------------------------------------------------------------------------------------
+# real sentences, spliced over plays of the TB at CIN game (2026)
+# ---------------------------------------------------------------------------------------
+def _retold(sentences: dict, *, surname: str = "", season: int = 2026, kind: str = "") -> list:
+    """The emitted plays of TB at CIN with ``{"RUSH": [text, ...]}`` told over its first rows of each type.
+
+    ``{a}`` is a Tampa Bay runner, ``{b}`` a Tampa Bay passer and ``{c}`` a Cincinnati defender; *surname*
+    renames the runner and *kind* retypes the rows.
+    """
+    payload = json.loads(json.dumps(_payload(TB_CIN_YAHOO_ID)))
+    game = payload["data"]["games"][0]
+    game["season"] = season
+    ids = {"a": "nfl.p.40993", "b": "nfl.p.30971", "c": "nfl.p.40076"}
+    for side in ("homeTeamLineup", "awayTeamLineup"):
+        for entry in game[side]:
+            if surname and entry["player"]["playerId"] == ids["a"]:
+                entry["player"]["shortDisplayName"] = surname
+    told = {kind: list(texts) for kind, texts in sentences.items()}
+    ordered = sorted(game["playByPlay"], key=lambda p: int(p["playId"]))
+    for play in ordered:
+        if play.get("teamId") == "nfl.t.27" and int(play.get("down") or 0) and told.get(play["playTypeId"]):
+            play["text"] = told[play["playTypeId"]].pop(0).format(**{k: f"[{v}]" for k, v in ids.items()})
+            play["playTypeId"] = kind or play["playTypeId"]
+    assert not any(told.values()), told
+    summary, _ = _yahoo_to_espn_summary(payload, TB_CIN_ROW)
+    return [p["text"] for d in summary["drives"]["previous"] for p in d["plays"]]
+
+
+def _name(pid: str) -> str:
+    from sportsdataverse.nfl.yahoo_pbp.to_espn_summary import _short_names
+
+    return _short_names(_game(TB_CIN_YAHOO_ID))[pid]
+
+
+def test_the_clauses_yahoo_reworded_in_2026_are_read_in_their_older_words():
+    from sportsdataverse.nfl.yahoo_pbp.to_espn_summary import _usual_wording
+
+    assert _usual_wording("[nfl.p.40819] made a 28-yard field goal") == "[nfl.p.40819] kicked a 28-yard field goal"
+    assert _usual_wording("[nfl.p.1] rushed up the middle for a 3 yard touchdown") == (
+        "[nfl.p.1] rushed up the middle for 3 yard touchdown"
+    )
+    assert _usual_wording("[nfl.p.1] fumbled. Recovered by [nfl.p.2], returned for 4 yards") == (
+        "[nfl.p.1] fumbled. [nfl.p.2] recovered fumble and returned for 4 yards"
+    )
+    assert _usual_wording("[nfl.p.1] fumbled. Recovered by [nfl.p.2]") == (
+        "[nfl.p.1] fumbled. [nfl.p.2] recovered fumble"
+    )
+    assert _usual_wording(None) == ""
+
+
+def test_a_surname_with_a_space_in_it_keeps_the_space():
+    """Written "A.St.Brown", the name pattern stopped at "A.St" (258 plays in 34 sampled games)."""
+    texts = _retold(
+        {"PASS": ["{b} passed to {a} to the right for 5 yard gain, tackled by {c}"]}, surname="A. St. Brown"
+    )
+    caught = next(t for t in texts if "St. Brown" in t and " pass " in t)
+    assert "to A.St. Brown" in caught
+    assert not any("\ue000" in t or "A.St.Brown" in t for t in texts)
+
+
+def test_a_try_by_a_man_with_a_space_in_his_name_carries_no_stand_in():
+    payload = json.loads(json.dumps(_payload(TB_CIN_YAHOO_ID)))
+    game = payload["data"]["games"][0]
+    tries = [p for p in game["playByPlay"] if p["playTypeId"] == "EXTRA_POINT_ATTEMPT"]
+    for entry in game["homeTeamLineup"] + game["awayTeamLineup"]:
+        if entry["player"]["playerId"] in {(p.get("playerIds") or [None])[0] for p in tries}:
+            entry["player"]["shortDisplayName"] = "A. St. Brown"
+    summary, _ = _yahoo_to_espn_summary(payload, TB_CIN_ROW)
+    texts = [p["text"] for d in summary["drives"]["previous"] for p in d["plays"]]
+    assert any("A.St. Brown extra point is" in t for t in texts)
+    assert not any("\ue000" in t for t in texts)
+
+
+@pytest.mark.parametrize(("season", "aborted"), [(2026, True), (2021, True), (2016, False)])
+def test_a_row_that_is_only_a_fumble_is_a_bad_snap_from_2021(season, aborted):
+    """Before 2021 the same row can be the fumble at the end of any play, so it is not called one."""
+    texts = _retold({"RUSH": ["{b} fumbled. {a} recovered fumble"]}, season=season, kind="FUMBLE")
+    fumble = next(t for t in texts if t.startswith(_name("nfl.p.30971") + " FUMBLES"))
+    assert ("(Aborted)" in fumble) is aborted
