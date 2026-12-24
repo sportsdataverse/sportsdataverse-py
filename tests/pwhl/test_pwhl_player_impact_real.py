@@ -62,6 +62,10 @@ def test_skater_rapm_fits_shift_chart_skaters(pbp, shifts):
     assert adapted.height == shots.height
     assert adapted["secondary_type"].is_not_null().sum() == typed > 0.5 * shots.height
 
+    # the adapted chart holds the skaters only; build_stints also drops goalies, so check it here
+    on_ice = chart.select(pl.concat_str("ids_on", "ids_off", separator=",").str.extract_all(r"\d+").explode())
+    assert set(on_ice.to_series().drop_nulls().cast(pl.Int64).to_list()) == _skaters(pbp, shifts)
+
     rapm = pwhl_skater_rapm(pbp, shifts, model_dir=MODELS, lam=100.0)
 
     assert rapm.height > 0
