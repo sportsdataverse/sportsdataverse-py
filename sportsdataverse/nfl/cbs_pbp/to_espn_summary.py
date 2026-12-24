@@ -993,14 +993,13 @@ def _cbs_nfl_to_espn_summary(
                 continue
             target = emitted[last_touchdown]
             points, after = _point_after(play, text)
+            if _NO_PLAY_RE.search(text):
+                continue  # a penalty wiped the try out; its replay is the next row, and only that one counts
             target["text"] = f"{target['text'].rstrip('.')}. {text}".strip()
-            replayed = _NO_PLAY_RE.search(text) is not None
-            if after is not None and not replayed:
+            if after is not None:
                 target["pointAfterAttempt"] = after
             returned = _DEFENSIVE_TRY_RE.split(text)[1:]
             answered = 2 if returned and "attempt succeeds" in returned[-1].lower() else 0
-            if replayed:
-                points = answered = 0  # a penalty wiped the try out; its replay is the next row
             home_scored = str(scoring_teams.get(target["id"], "")) == home_id
             home_points += points if home_scored else answered
             away_points += answered if home_scored else points
@@ -1041,6 +1040,9 @@ def _cbs_nfl_to_espn_summary(
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
+        expected = drive_spot.get(str(play.get("drive_id") or ""))
+        if expected is not None and drive_owner and offense != drive_owner:
+            expected = 100 - expected  # kept from the drive owner's end
         if kickoff or kicker:
             to_endzone = _kickoff_to_endzone(text, own_abbrs) or (
                 (100 - to_endzone) if (to_endzone is not None and receiver_framed) else to_endzone
@@ -1053,9 +1055,8 @@ def _cbs_nfl_to_espn_summary(
             if from_text is not None:
                 to_endzone = from_text
             elif to_endzone is not None:
-                to_endzone = _choose_frame(to_endzone, drive_spot.get(str(play.get("drive_id") or "")))
+                to_endzone = _choose_frame(to_endzone, expected)
         elif to_endzone is not None and (kick or possession_changed):
-            expected = drive_spot.get(str(play.get("drive_id") or ""))
             if expected is None and last_spot is not None and str(play.get("drive_id") or "0") == "0":
                 expected = (100 - last_spot) if espn_team_of.get(offense) == home_id else last_spot
             framed = _choose_frame(to_endzone, expected)

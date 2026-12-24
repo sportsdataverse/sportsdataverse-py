@@ -830,10 +830,11 @@ def test_play_ids_too_long_for_a_gsis_id_are_numbered_in_order():
         # 401671789's fourth quarter: CBS files the failed try as a completed pass for 2 yards
         ("TWO-POINT CONVERSION ATTEMPT. C.Williams pass to D.Moore is incomplete. ATTEMPT FAILS.", 0),
         ("TWO-POINT CONVERSION ATTEMPT. C.Williams pass to D.Moore is complete. ATTEMPT SUCCEEDS.", 2),
+        # a try that a penalty wiped out leaves only its replay on the touchdown
         (
             "TWO-POINT CONVERSION ATTEMPT. G.Smith pass to D.Metcalf is complete. ATTEMPT SUCCEEDS. PENALTY on "
             "SEA-D.Metcalf - Offensive Pass Interference - 10 yards - enforced at DET 2 - No Play.",
-            0,
+            None,
         ),
     ],
 )
@@ -851,9 +852,16 @@ def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, 
         "score_type": None,
         "subplays": {"subplay": [{"type": "CompletePass", "order": "1", "complete_pass": caught}]},
     }
-    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], tried, *ordered[at + 1 :]], drives, scoreboard, CLE_JAX_ROW)
+    rows_in = [*ordered[:at], tried, *ordered[at + 1 :]]
+    if made is None:
+        replay = "TWO-POINT CONVERSION ATTEMPT. G.Smith pass to J.Fant is incomplete. ATTEMPT FAILS."
+        rows_in.insert(at + 1, {**tried, "id": str(int(tried["id"]) + 1), "description": replay})
+    summary, _ = _cbs_nfl_to_espn_summary(rows_in, drives, scoreboard, CLE_JAX_ROW)
     rows = [p for d in summary["drives"]["previous"] for p in d["plays"]]
     assert not any(p["text"].startswith("TWO-POINT") for p in rows)
+    if made is None:
+        assert not any("ATTEMPT SUCCEEDS" in p["text"] for p in rows)
+        text, made = replay, 0
     touchdown = next(i for i, p in enumerate(rows) if text[:75] in p["text"])
     assert rows[touchdown]["type"]["abbreviation"] == "TD"
     before = rows[touchdown - 1]["homeScore"] + rows[touchdown - 1]["awayScore"]
@@ -1129,3 +1137,11 @@ def test_a_kickoffs_vote_for_a_short_drive(kick, club):
     other = ("JAX", "6", "1", "Rush", 75, 5, "J.Robinson left end to JAX 30 for 5 yards.")
     snap = ("CLE", "5", "4", "IncompletePass", 9, 0, "B.Mayfield pass incomplete short left.")
     assert _starts(("CLE", "5", "0", "Kickoff", 65, 0, kick), snap, other)[1][0] == club
+
+
+def test_a_misfiled_series_measures_its_spots_from_its_own_end():
+    """The Jaguars own the drive; the Browns' last two snaps were filed in it."""
+    owner = ("JAX", "5", "1", "Rush", 60, 5, "J.Robinson left end to JAX 45 for 5 yards.")
+    run = ("CLE", "5", "1", "Rush", 80, 5, "N.Chubb left end to CLE 25 for 5 yards.")
+    pick = ("JAX", "5", "2", "InterceptionReturn", 75, 0, "B.Mayfield pass INTERCEPTED by J.Allen at CLE 40.")
+    assert _starts(owner, owner, owner, run, pick)[3:] == [("CLE", 80), ("CLE", 75)]
