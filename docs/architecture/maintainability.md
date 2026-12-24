@@ -37,8 +37,8 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,192 of 1,193 handwritten modules** are checked by mypy.
-The full gate includes 1,235 paths across the library and tooling.
+**1,193 of 1,193 handwritten modules** are checked by mypy.
+The full gate includes 1,236 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
@@ -62,7 +62,7 @@ The full gate includes 1,235 paths across the library and tooling.
 | `mma` | 4 | 4 |
 | `nba` | 114 | 114 |
 | `nbagl` | 4 | 4 |
-| `nfl` | 98 | 99 |
+| `nfl` | 99 | 99 |
 | `nhl` | 34 | 34 |
 | `odds` | 8 | 8 |
 | `package root` | 44 | 44 |
@@ -84,9 +84,7 @@ The full gate includes 1,235 paths across the library and tooling.
 | `wexp` | 12 | 12 |
 | `wnba` | 60 | 60 |
 
-**Outside the handwritten gate**
-
-- [`sportsdataverse/nfl/vendor_wording.py`](../../sportsdataverse/nfl/vendor_wording.py)
+Every handwritten module is in the gate.
 
 <!-- END generated module inventory -->
 
