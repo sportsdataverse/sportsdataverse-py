@@ -73,14 +73,23 @@ jobs:
         run: |
           # Log each new RAM + swap peak, so the trail survives a runner that is killed.
           ( peak=0; while sleep 10; do u=$(free -m | awk '/^Mem:/{m=$3} /^Swap:/{s=$3} END{print m+s}'); if [ "$u" -gt "$peak" ]; then peak=$u; echo "mem+swap peak ${peak} MB"; fi; done ) &
-          yarn build
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          /usr/bin/time -v yarn build
+          echo "Generated $(find build -type f -name '*.html' | wc -l) HTML files"
         env:
           # The 4-version build peaked past default heap limits on Vercel's
           # container; public-repo runners have 16GB, give node room to use it.
           NODE_OPTIONS: --max-old-space-size=8192
           # `faster` renders pages in one worker thread per CPU, each holding its own copy of
           # the server bundle (every built version) plus up to 1 GB before it is recycled.
+          # A single thread disables Docusaurus worker recycling. Keep
+          # both workers, with fewer simultaneous page renders per worker.
           DOCUSAURUS_SSG_WORKER_THREAD_COUNT: 2
+          DOCUSAURUS_SSR_CONCURRENCY: 4
+          # Bound the native tools' thread and glibc arena counts on Linux.
+          RAYON_NUM_THREADS: 2
+          MALLOC_ARENA_MAX: 2
 
       - name: Publish to gh-pages
         # workflow_dispatch from a branch is a build-only check; only main publishes.
