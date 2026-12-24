@@ -784,6 +784,17 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
             "rush for 4 yards loss to the UCA17 fumbled by at recovered by MSU Shelley,Jason at UCA17, End Of Play.",
             {"play_type": "rush", "rusher": None, "yards_gained": -4},
         ),
+        # a lone V is an initial, and an accented letter is a letter
+        (
+            "Driskel,J. middle pass complete to Showers,V. for 5 yards to the UF41 (EMILIEN, V.).",
+            {"receiver": "Showers,V.", "tackler_1": "EMILIEN, V."},
+        ),
+        ("Lee, V. pass incomplete to Summers, M..", {"passer": "Lee, V.", "receiver": "Summers, M."}),
+        (
+            "(02:11) No Huddle-Shotgun Muñoz,Richie pass complete short left to Bennee,Noah caught at WSU31, for 9 "
+            "yards to the WSU41 (Vedder,Zelmar), 1ST DOWN.",
+            {"passer": "Muñoz,Richie", "receiver": "Bennee,Noah"},
+        ),
     ],
 )
 def test_names_of_several_words_and_kneels_name_the_player(text, actors):

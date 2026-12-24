@@ -44,8 +44,13 @@ __all__ = ["DRIVE_TITLES_SCHEMA", "PBP_SCHEMA", "parse_cfb_ncaa_drive_titles", "
 # A suffix can be space- or comma-separated from the surname: the pages print
 # "Brown V,Samuel", "Didio, Jr.,Mark" and (with no first name at all) "GILLIAM, Jr.".
 _SUFFIX = r"(?:,?\s(?:Jr|JR|Sr|SR|II|III|IV|V)\.?)?"
-_TOKEN = r"[A-Z][A-Za-z.'\u2019\-]*"
-_LAST = rf"(?:\b(?:de|la|del|da|di|du|le|van|von|der|den|st\.?)\s){{0,2}}(?:{_TOKEN}\s){{0,2}}[A-Z][A-Za-z.'\u2019\-]+"
+# Accented letters are letters: an ASCII class read "Mu\u00f1oz,Richie" as "Richie". \u02bb is the Hawaiian okina.
+_UP = r"A-Z\u00c0-\u00d6\u00d8-\u00de"
+_LET = r"A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f\u02bb"
+_TOKEN = rf"[{_UP}][{_LET}.'\u2019\-]*"
+_LAST = (
+    rf"(?:\b(?:de|la|del|da|di|du|le|van|von|der|den|st\.?)\s){{0,2}}(?:{_TOKEN}\s){{0,2}}[{_UP}][{_LET}.'\u2019\-]+"
+)
 # The word after "Kalija Lipscomb," in "incomplete to Kalija Lipscomb, QB hurry by" starts the next clause, no first name;
 # "Reese,QB" is a player.
 _FIRST = rf"(?!(?:QB hurr(?:y|ied)|PENALTY|TEAM|TOUCHDOWN|TIMEOUT|SAFETY|END)\b){_TOKEN}"
@@ -66,11 +71,12 @@ def _clean_name(name: "str | None") -> "str | None":
     while name.endswith(".."):
         name = name[:-1]
     last = re.split(r"[,\s]+", name)[-1]
-    letters = re.sub(r"[^A-Za-z]", "", last)
+    letters = re.sub(rf"[^{_LET}]", "", last)
     # count LETTERS, not characters: "D.J." is two initials, not a 3-letter word.
     # "Jr."/"Sr." own their period; a roman-numeral suffix does not, so a
     # terminal one is the sentence's ("Wilbert Boyd IV.").
-    keep = len(letters) < 3 and letters.upper() not in ("II", "IV", "V")
+    # A lone "V." after the comma is a first initial ("Lee, V."), not the fifth.
+    keep = len(letters) < 3 and (letters.upper() not in ("II", "IV", "V") or re.search(r",\s?V\.$", name) is not None)
     return name if keep or not name.endswith(".") else name[:-1]
 
 
@@ -439,7 +445,7 @@ def _tacklers(text: str) -> "tuple[str | None, str | None]":
         return (group if one else None), None
     pieces = [
         x.strip()
-        for x in re.split(r";\s*|(?<=[\w.])3a(?=[A-Z])|(?<=[a-z.])(?=[A-Z][A-Za-z.'\-]*,\s?[A-Z])", group)
+        for x in re.split(rf";\s*|(?<=[\w.])3a(?=[{_UP}])|(?<=[a-z.])(?=[{_UP}][{_LET}.'\-]*,\s?[{_UP}])", group)
         if x.strip()
     ]
     # a piece without a comma is a "Last, First" cut inside its surname ("Mc|Clellan, Matt")

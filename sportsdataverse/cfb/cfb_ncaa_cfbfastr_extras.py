@@ -30,9 +30,11 @@ def _norm_team(name: "str | None") -> str:
 _SUFFIX_TOKENS = frozenset({"jr", "jr.", "sr", "sr.", "ii", "ii.", "iii", "iii.", "iv", "iv.", "v", "v."})
 
 #: "Last, Suffix,First" (2025: "Didio, Jr.,Mark") and the 2019 pages' "LAST, Suffix"
-#: with no first name at all ("GILLIAM, Jr."). A roman-numeral suffix carries no
-#: period, which is what keeps a "Smith,V." first initial out of this branch.
-_LAST_SUFFIX_FIRST_RE = re.compile(r"^(?P<last>[^,]+),\s*(?P<suffix>Jr\.?|Sr\.?|II|III|IV|V)(?:,\s*(?P<first>.+))?$")
+#: with no first name at all ("GILLIAM, Jr."). "V" is a suffix only when a first name
+#: follows it: alone after the comma it is an initial ("LEE,V" is V. Lee).
+_LAST_SUFFIX_FIRST_RE = re.compile(
+    r"^(?P<last>[^,]+),\s*(?P<suffix>Jr\.?|Sr\.?|II|III|IV|V(?=,))(?:,\s*(?P<first>.+))?$"
+)
 
 
 def _title_token(token: str) -> str:
@@ -45,10 +47,10 @@ def _title_token(token: str) -> str:
     and "O'BRIEN" -> "O'Brien"; an all-caps "MCDONALD" cannot be told from a real
     "Mcdonald", so it is not guessed at.
     """
-    letters = re.sub(r"[^A-Za-z]", "", token)
+    letters = re.sub(r"[\W\d_]", "", token)
     if len(letters) < 3 or not letters.isupper() or token.lower() in _SUFFIX_TOKENS or letters.upper() == "TEAM":
         return token
-    return re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), token)
+    return re.sub(r"[^\W\d_]+", lambda m: m.group(0).capitalize(), token)
 
 
 def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "str | None":

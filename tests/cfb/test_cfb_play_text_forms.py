@@ -160,6 +160,52 @@ def test_vendor_snaps_typed_by_what_followed(game_id, needle, want):
     _check(game_id, needle, want)
 
 
+RETURNS = [
+    # ESPN's short scoring line names the returner only: he is not the kicker or the punter
+    (400953391, "Juwan Washington 78 Yd Kickoff Return", "kickoff_return", "Juwan Washington", 78),
+    (401761667, "Jaylen Jenkins 100 Yd Kickoff Return", "kickoff_return", "Jaylen Jenkins", 100),
+    (401420836, "Jayden Price 66 Yd Punt Return", "punt_return", "Jayden Price", 66),
+    (401752749, "Ryan Niblett 79 Yd Punt Return", "punt_return", "Ryan Niblett", 79),
+    # 2004 tags a player with his team
+    (242620066, "returned 36 yards by Dan Sheldon (NIU)", "punt_return", "Dan Sheldon", 36),
+    (242620066, "returned by Dan Sheldon (NIU) to the Huskies 17 for no gain", "punt_return", "Dan Sheldon", 0),
+]
+
+
+@pytest.mark.parametrize("game_id, needle, kind, name, yards", RETURNS)
+def test_the_returner_and_his_yards(game_id, needle, kind, name, yards):
+    kicker = {"kickoff_return": "kickoff_player_name", "punt_return": "punter_player_name"}[kind]
+    want = {f"{kind}_player_name": name, f"yds_{kind}": yards}
+    if game_id != 242620066:
+        want[kicker] = None
+    _check(game_id, needle, want)
+
+
+@pytest.mark.parametrize(
+    "game_id, needle, want",
+    [
+        (401420836, "Will Mostaert 5 Yd Fumble Return", {"fumble_recovered_player_name": "Will Mostaert"}),
+        (401420836, "Destin Talbert 56 Yd Return of Blocked Field Goal", {"fg_return_player_name": "Destin Talbert"}),
+        (400953391, "Elijah Riley 29 Yd Fumble Return", {"yds_fumble_return": 29}),
+        (401762818, "Brendan Tighe 30 Yd Return of Blocked Punt", {"yds_punt_return": 30, "punter_player_name": None}),
+    ],
+)
+def test_other_short_return_scores(game_id, needle, want):
+    rows = _plays(game_id).filter(pl.col("text").str.contains(needle, literal=True))
+    assert rows.height >= 1
+    assert rows.select(list(want)).unique().to_dicts() == [want]
+
+
+def test_a_2004_team_is_nobodys_kick_or_return():
+    """ "Cyclones kickoff, touchback by Huskies." names two teams and no player."""
+    rows = _plays(242620066).filter(pl.col("text").str.contains(r"^\w+ kickoff, |no return by "))
+    assert rows.height >= 4
+    named = ["kickoff_player_name", "kickoff_return_player_name", "punt_return_player_name"]
+    assert rows.select(pl.col(named).is_not_null().sum()).row(0) == (0, 0, 0)
+    punt = rows.filter(pl.col("text").str.starts_with("Punt by Anthony Gallagher"))
+    assert punt["punter_player_name"].unique().to_list() == ["Anthony Gallagher"]
+
+
 @pytest.mark.parametrize("game_id, tries", [(282780167, 3), (302452440, 8)])
 def test_a_kick_with_its_own_row_counts_once(game_id, tries):
     # New Mexico's kick is filed before the pick-six it follows, Eastern Washington's after the next kickoff. The box
