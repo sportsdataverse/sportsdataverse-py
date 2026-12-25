@@ -481,7 +481,7 @@ Called on its own, this function cannot see a season: pass `season=` for standin
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). An optional `division` column (from `cfb_standings`' `teams`) restricts seeding to FBS: a row whose `division` is not `"FBS"` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible. |
-| `rankings` | `FrameLike \| None` | `None` | Optional frame with columns `team` and `rank` (1 = best). Unranked teams order after ranked ones by the fallback. |
+| `rankings` | `FrameLike \| None` | `None` | Optional frame with columns `team` and `rank` (1 = best). Unranked teams order after ranked ones by the fallback. With a `sim` column each simulation is seeded from its own rows (`sportsdataverse.cfb.cfb_committee_rankings` returns that shape). |
 | `playoff_seeds` | `int` | `12` | Field size (default 12). Automatic qualifiers are capped at this size. |
 | `season` | `int \| None` | `None` | Season whose selection rule applies (default `None` = the current, 2026 rule). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |

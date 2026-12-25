@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: calculate_fourth–cfb_predict"
-sidebar_label: "Models and calculators: calculate_fourth–cfb_predict"
+title: "College football — additional Python functions — Models and calculators: calculate_fourth–cfb_player"
+sidebar_label: "Models and calculators: calculate_fourth–cfb_player"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: calculate_fourth–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: calculate_fourth–cfb_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: calculate_fourth–cfb_predict
+# College football — additional Python functions — Models and calculators: calculate_fourth–cfb_player
 
 ### calculate_fourth_down {#calculate_fourth_down}
 
@@ -601,6 +601,66 @@ ledger.filter(pl.col("pos_team") == "LSU").select("opponent_id", "raw_net_epa", 
 ledger.sort(pl.col("game_influence").abs(), descending=True).head()
 ```
 
+### cfb_committee_rankings {#cfb_committee_rankings}
+
+`cfb_committee_rankings(standings: 'FrameLike', games: 'FrameLike', teams: 'FrameLike', *, ratings: 'FrameLike', rating_type: 'str' = 'adj_epa', scale: 'float | dict[str, float] | None' = None, home_field: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
+
+Rank every simulated season's teams the way the CFP committee does.
+
+Without a ranking `cfb_playoff_seeds` orders teams by win percentage, which seeds an unbeaten
+team from a small conference above a power-conference champion with one loss. This scores each team, in
+points, on three things: how strong it is (its rating, plus the rating error drawn for that season, if
+any), how many more games it won than the 12th-best team would have against the same schedule, and
+whether it plays in a power conference. The weights are a pairwise logistic fit to the committee's final
+rankings of 2014-2023 (2020 left out).
+
+On 2024 and 2025, which the fit did not see, it places 10 and 11 of the committee's top 12 (win
+percentage places 10 and 9) and its order of the committee's top 25 correlates 0.86 and 0.94 with the
+real one (win percentage 0.57 and 0.61).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `standings` | `FrameLike` |  | One row per (`sim`, `team`) with `conference` (output of `cfb_standings`). An optional `division` column leaves out teams that are not FBS. |
+| `games` | `FrameLike` |  | The simulated games (engine schema); only rows with a `result` count. |
+| `teams` | `FrameLike` |  | Per-sim team table (`sim`, `team`, optionally `_rating_shock`). |
+| `ratings` | `FrameLike` |  | `team`, `rating` and optionally `games`, as for `cfb_ratings_compute_results`. A team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own. |
+| `rating_type` | `str` | `'adj_epa'` | `"adj_epa"` (default, the scale of the fit), `"points"` or `"raw_epa"`. |
+| `scale` | `float \| dict[str, float] \| None` | `None` | Points of margin per rating unit; `None` uses the default for `rating_type`. |
+| `home_field` | `float \| None` | `None` | Home-field advantage in points; `None` uses the default for `rating_type`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`sim`, `team`, `rank` (1 = best), `score` (points) and `wins_above` (wins above the 12th-best team), sorted by sim and rank.
+
+| col_name | type | description |
+|---|---|---|
+| `sim` | Int64 | Simulation identifier the ranking belongs to (1..n simulated seasons). |
+| `team` | String | Team name as given in teams. |
+| `rank` | Int64 | Place in the simulated committee order (1 = best) within the simulation. |
+| `score` | Float64 | Committee score in points - team strength plus weighted wins above the 12th-best team plus a power-conference step. |
+| `wins_above` | Float64 | Wins above what the simulation's 12th-best team would be expected to have against the same schedule. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | On an unknown `rating_type` or malformed `scale`. |
+
+**Example**
+
+```python
+import functools
+from sportsdataverse.cfb import cfb_committee_rankings, cfb_ratings_compute_results, cfb_simulations
+cr = functools.partial(
+    cfb_ratings_compute_results, ratings=ratings, rating_type="adj_epa", rating_sd="fitted"
+)
+order = functools.partial(cfb_committee_rankings, ratings=ratings)
+sims = cfb_simulations(games, teams, compute_results=cr, rankings=order, seed=1)
+```
+
 ### cfb_compute_results {#cfb_compute_results}
 
 `cfb_compute_results(teams: 'pl.DataFrame', games: 'pl.DataFrame', week_num: 'int', *, rng: 'np.random.Generator | None' = None, elo: 'dict[str, float] | None' = None, home_field: 'float' = 59.4, margin_sd: 'float' = 16.7, **kwargs: 'Any') -> 'dict[str, pl.DataFrame]'`
@@ -903,71 +963,4 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 from sportsdataverse.cfb import cfb_player_war, load_cfb_pbp
 war = cfb_player_war(load_cfb_pbp([2024]))
 war.filter(war["position"] == "QB").head(10)
-```
-
-### cfb_predict_games {#cfb_predict_games}
-
-`cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', model: "Literal['closed_form', 'hierarchical']" = 'closed_form', hierarchical: 'pl.DataFrame | None' = None, strict: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Predict a whole schedule of games from a ratings frame (vectorized).
-
-Applies the three closed-form predictors across every row of `games` in
-one pass. `ratings` is joined twice -- once on `home_team_id` and once on
-`away_team_id` -- so each game carries both teams' `adj_net` / `adj_off_epa`
-/ `adj_def_epa` / `off_pace`. The totals model's `game_pace` factor is
-computed here as `home_off_pace * away_off_pace / league_avg_pace`, where the
-league average is the mean `off_pace` of the passed ratings frame.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games` | `DataFrame` |  | Schedule frame with `game_id`, `home_team_id`, `away_team_id`, and `neutral_site` columns. ESPN's `home_id` / `away_id` (what `~sportsdataverse.cfb.cfb_loaders.load_cfb_schedule` ships) are accepted, and both team ids are cast to the dtype of `ratings["team_id"]` before the join (an integer id becomes text, never through a float). |
-| `ratings` | `DataFrame` |  | A `cfb_ratings.cfb_ratings`-style frame with `team_id`, `adj_net`, `adj_off_epa`, `adj_def_epa`, and `off_pace`. |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
-| `model` | `Literal['closed_form', 'hierarchical']` | `'closed_form'` | `"closed_form"` (the default and the served path) or `"hierarchical"` (opt-in). With `"hierarchical"`, `exp_margin` is `theta_home - theta_away + hfa` off neutral sites from `hierarchical`, and `home_win_prob` is `Phi(exp_margin / HIER_MARGIN_SD)`. `exp_total` stays closed-form, since the hierarchical model has no totals. |
-| `hierarchical` | `DataFrame \| None` | `None` | The `~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings` frame for the slot being predicted. Required when `model="hierarchical"`. When `games` carries `season`, `week` and `season_type` (schedule names; a postseason game is slot `100 + week`), every game must be at or after the fit's `(season, asof_t)`: the fit read every completed game before that slot. Without those columns the check cannot run and a `UserWarning` says so. |
-| `strict` | `bool` | `False` | Raise ValueError for a known ratings-engine mismatch. |
-| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`, `exp_margin`, `home_win_prob`, `exp_total`. The team ids are in the dtype of `ratings["team_id"]` (also when the input named them `home_id` / `away_id`). A game with a team missing from `ratings` has a null `exp_total`, and on the closed-form path a null `exp_margin` and `home_win_prob`.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | Game identifier carried through from the input schedule. |
-| `home_team_id` | String | Home team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings). |
-| `away_team_id` | String | Away team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings). |
-| `neutral_site` | Boolean | Whether the game is at a neutral site (home-field advantage is dropped when true). |
-| `exp_margin` | Float64 | Expected home scoring margin in points (net_points_scale * net rating differential + the ridge-native home-field advantage on non-neutral fields). |
-| `home_win_prob` | Float64 | Home win probability, Phi(exp_margin / margin_sd) under a Gaussian margin model. |
-| `exp_total` | Float64 | Expected combined point total from the fitted efficiency + pace totals model. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `AssertionError` | If, after the cast, a team-id join key's dtype still disagrees with `ratings["team_id"]` (an internal guard on the cast; not expected to fire). |
-| `ValueError` | If `games` has neither `home_team_id` / `away_team_id` nor `home_id` / `away_id`, or has both and a null `home_team_id` / `away_team_id` where ESPN's column has an id (a mixed concat); a team id has no safe cast to `ratings["team_id"]`'s dtype (a non-numeric text id against integer ratings, a fractional id); `model` is unknown; a `hierarchical` frame is passed without `model="hierarchical"`, or `model="hierarchical"` has no `hierarchical` frame; that frame holds more than one as-of fit; a team in `games` has no hierarchical strength; or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
-| `polars.exceptions.InvalidOperationError` | With `model="hierarchical"`, if a `hierarchical` team id is not integer text while `ratings["team_id"]` is an integer. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_game_predict import cfb_predict_games
-from sportsdataverse.cfb import cfb_ratings, load_cfb_schedule
-ratings = cfb_ratings(2023)
-preds = cfb_predict_games(load_cfb_schedule(2023), ratings)
-
-# Opt-in hierarchical margins (as of week 13, from completed games before it)
-
-import polars as pl
-from sportsdataverse.cfb import cfb_hierarchical_ratings, cfb_ratings, load_cfb_schedule
-hier = cfb_hierarchical_ratings(load_cfb_schedule(list(range(2014, 2027))), 2026, 13)
-week13_games = load_cfb_schedule(2026).filter(
-    (pl.col("season_type") == "regular") & (pl.col("week") == 13)
-)
-ratings_2026 = cfb_ratings(2026)  # still feeds exp_total
-preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hierarchical=hier)
 ```

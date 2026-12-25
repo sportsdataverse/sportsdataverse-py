@@ -52,7 +52,9 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse.cfb.cfb_standings import (
+    _P4_CONFS,
     FrameLike,
+    _has_no_champion,
     _is_independent,
     _validate_games,
     _team_id,
@@ -61,11 +63,25 @@ from sportsdataverse.cfb.cfb_standings import (
     cfb_standings,
 )
 
-__all__ = ["cfb_simulations", "cfb_compute_results", "cfb_ratings_compute_results"]
+__all__ = ["cfb_simulations", "cfb_committee_rankings", "cfb_compute_results", "cfb_ratings_compute_results"]
 
 _SIM_INCLUDES = ("REG", "CONF", "POST")
 
 ComputeResultsFn = Callable[..., dict[str, pl.DataFrame]]
+RankingsFn = Callable[[pl.DataFrame, pl.DataFrame, pl.DataFrame], FrameLike]
+
+# How far an adjusted-EPA rating is from the truth, in points of margin, by the games behind it, and the
+# game noise left once that error is drawn separately. tools/models/cfb_season_sims/fit_season_sims.py:
+# fitted on 2014-2023 (2020 out), read once on 2024-2025 (results in season_sims.json beside it).
+_ADJ_EPA_RATING_SD: dict[str, float] = {"0-3": 9.713, "4-5": 7.383, "6-7": 6.742, "8-20": 6.262}
+_ADJ_EPA_GAME_SD = 14.495
+
+# The committee's order as a score in points: strength + wins above a 12th-best team on the same schedule
+# + a power-conference step. Same script, a pairwise logistic fit to the final committee rankings.
+_COMMITTEE_WINS_ABOVE = 35.273
+_COMMITTEE_POWER = 35.606
+_COMMITTEE_BUBBLE_RANK = 12
+_POWER_CONFS = (*_P4_CONFS, "FBS Independents", "Independent", "Independents")
 
 
 def _round_out(expr: pl.Expr) -> pl.Expr:
@@ -347,6 +363,22 @@ def _ratings_expected_margin(
     return expected, sd
 
 
+def _rating_shocks(
+    teams: pl.DataFrame, ratings: FrameLike, rating_sd: float | dict[str, float], rng: np.random.Generator
+) -> pl.DataFrame:
+    """Add ``_rating_shock``: one draw per (sim, team), kept for the rest of that simulated season."""
+    r = _to_polars(ratings)
+    n_games = np.zeros(teams.height)  # no count = the least-known team, so the lowest bucket
+    if "games" in r.columns:
+        counts = r.select(_team_id(r, "team"), pl.col("games").cast(pl.Float64).fill_nan(None).alias("_n"))
+        joined = teams.select(_team_id(teams, "team")).join(counts, on="team", how="left", maintain_order="left")
+        n_games = joined["_n"].fill_null(0.0).to_numpy()
+    sd = _bucket_values(rating_sd, n_games, "rating_sd")
+    if (sd < 0).any():
+        raise ValueError("rating_sd must be at least 0")
+    return teams.with_columns(pl.Series("_rating_shock", rng.normal(0.0, 1.0, teams.height) * sd, dtype=pl.Float64))
+
+
 def _sample_margins(
     expected: np.ndarray, sd: np.ndarray, postseason: np.ndarray, rng: np.random.Generator
 ) -> np.ndarray:
@@ -372,6 +404,7 @@ def cfb_ratings_compute_results(
     scale: float | dict[str, float] | None = None,
     home_field: float | None = None,
     margin_sd: float | dict[str, float] | None = None,
+    rating_sd: float | dict[str, float] | str | None = None,
     rng: np.random.Generator | None = None,
     **kwargs: Any,
 ) -> dict[str, pl.DataFrame]:
@@ -382,6 +415,12 @@ def cfb_ratings_compute_results(
     game gets ``Normal(scale * (rating_home - rating_away) + home_field, margin_sd)`` (no home field at
     a neutral site), rounded away from zero; a postseason draw of exactly 0 is re-decided by
     ``Phi(expected / margin_sd)`` with a 1-point margin. Ratings are fixed; ``teams`` passes through.
+
+    With ``rating_sd`` the ratings are uncertain instead: every team gets one draw of rating error per
+    simulated season, shared by all of its remaining games, so a team that is better than its rating is
+    better every week. Without it a season's win total is too narrow, most of all early on. On 2024-2025
+    (not used in the fit) the 80% range of remaining wins held 71% of teams without it and 82% with it.
+
     ``scale`` / ``margin_sd`` buckets use the smaller ``games`` of the two teams (unrated or null counts
     skipped), then the bucket with the largest lower bound at or below it (bottom bucket below all;
     top bucket when no count). Defaults: ``"adj_epa"`` (the scale of :func:`cfb_ratings` ``adj_net``)
@@ -403,17 +442,23 @@ def cfb_ratings_compute_results(
             ``None`` uses the default for ``rating_type``.
         home_field: Home-field advantage in points for non-neutral games. ``None`` = default.
         margin_sd: Margin SD in points (at least 0): a number or buckets. ``None`` = default.
+        rating_sd: SD of a team's rating error in points of margin: a number or ``{"lo-hi": value}``
+            buckets of the team's own ``games`` (no count = lowest bucket). ``"fitted"`` (only for
+            ``rating_type="adj_epa"``) uses the values fitted on 2014-2023, and then ``margin_sd``
+            defaults to the game noise fitted with them (14.495). ``None`` (default) = no rating error.
         rng: numpy Generator (seeded by :func:`cfb_simulations`). A fresh default generator is
             created when omitted.
         **kwargs: Ignored (forward-compatibility for custom callers).
 
     Returns:
         ``{"teams": teams, "games": games}`` with ``result`` (Float64 home margin) filled for this
-        week's previously unplayed games.
+        week's previously unplayed games. With ``rating_sd``, ``teams`` also carries ``_rating_shock``
+        (points), drawn on the first call and reused by later ones.
 
     Raises:
         ValueError: On an unknown ``rating_type``, missing ``team`` / ``rating`` columns, a null, NaN or
-            duplicated rating, a bad ``games`` count, malformed or NaN constants, or a negative ``margin_sd``.
+            duplicated rating, a bad ``games`` count, malformed or NaN constants, a negative ``margin_sd`` or
+            ``rating_sd``, or ``rating_sd="fitted"`` with another ``rating_type``.
 
     Example:
         Fill week 3 from points ratings::
@@ -440,8 +485,15 @@ def cfb_ratings_compute_results(
     g = games.with_columns(pl.col("result").cast(pl.Float64))
     g = g.with_columns(pl.col("result").fill_nan(None))
     idx = np.flatnonzero(((g["week"] == week_num) & g["result"].is_null()).to_numpy())
+    if isinstance(rating_sd, str):
+        if rating_sd != "fitted" or rating_type != "adj_epa":
+            raise ValueError('rating_sd must be a number, buckets, or "fitted" with rating_type="adj_epa"')
+        rating_sd = _ADJ_EPA_RATING_SD
+        margin_sd = _ADJ_EPA_GAME_SD if margin_sd is None else margin_sd
     if idx.size == 0:
         return {"teams": teams, "games": games}
+    if rating_sd is not None and "_rating_shock" not in teams.columns:
+        teams = _rating_shocks(teams, ratings, rating_sd, rng)
     sub = g[idx]
     neutral = (
         sub["neutral"].cast(pl.Float64).fill_null(0.0).to_numpy() if "neutral" in sub.columns else np.zeros(idx.size)
@@ -456,6 +508,12 @@ def cfb_ratings_compute_results(
         home_field=home_field,
         margin_sd=margin_sd,
     )
+    if rating_sd is not None:
+        for side, sign in (("home_team", 1.0), ("away_team", -1.0)):
+            shock = sub.select("sim", pl.col(side).alias("team")).join(
+                teams.select("sim", "team", "_rating_shock"), on=["sim", "team"], how="left", maintain_order="left"
+            )["_rating_shock"]
+            expected = expected + sign * shock.fill_null(0.0).to_numpy()
     postseason = sub["game_type"].fill_null("REG").to_numpy() != "REG"
     res = _sample_margins(expected, sd, postseason, rng)
     filled = g["result"].to_numpy(allow_copy=True).astype(float, copy=True)
@@ -475,8 +533,146 @@ def _apply_compute_results(
     return out["teams"], out["games"]
 
 
-def _generate_conf_champ_games(standings: pl.DataFrame, games: pl.DataFrame, week: int) -> pl.DataFrame:
+def _strength_points(
+    teams: pl.DataFrame,
+    ratings: FrameLike,
+    rating_type: str,
+    scale: float | dict[str, float] | None,
+) -> pl.DataFrame:
+    """(sim, team, _pts): each team's rating in points of margin, plus its rating error when one was drawn."""
+    r = _to_polars(ratings)
+    n_games = (
+        r["games"].cast(pl.Float64).fill_null(float("nan")).to_numpy()
+        if "games" in r.columns
+        else np.full(r.height, np.nan)
+    )
+    s = _bucket_values(_ratings_defaults(rating_type)["scale"] if scale is None else scale, n_games, "scale")
+    pts = r.select(_team_id(r, "team")).with_columns(pl.Series("_pts", r["rating"].cast(pl.Float64).to_numpy() * s))
+    shock = pl.col("_rating_shock") if "_rating_shock" in teams.columns else pl.lit(0.0)
+    return teams.join(pts, on="team", how="left").select(
+        "sim", "team", (pl.col("_pts").fill_null(0.0) + shock).alias("_pts")
+    )
+
+
+def cfb_committee_rankings(
+    standings: FrameLike,
+    games: FrameLike,
+    teams: FrameLike,
+    *,
+    ratings: FrameLike,
+    rating_type: str = "adj_epa",
+    scale: float | dict[str, float] | None = None,
+    home_field: float | None = None,
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | Any:
+    """Rank every simulated season's teams the way the CFP committee does.
+
+    Without a ranking :func:`cfb_playoff_seeds` orders teams by win percentage, which seeds an unbeaten
+    team from a small conference above a power-conference champion with one loss. This scores each team, in
+    points, on three things: how strong it is (its rating, plus the rating error drawn for that season, if
+    any), how many more games it won than the 12th-best team would have against the same schedule, and
+    whether it plays in a power conference. The weights are a pairwise logistic fit to the committee's final
+    rankings of 2014-2023 (2020 left out).
+
+    On 2024 and 2025, which the fit did not see, it places 10 and 11 of the committee's top 12 (win
+    percentage places 10 and 9) and its order of the committee's top 25 correlates 0.86 and 0.94 with the
+    real one (win percentage 0.57 and 0.61).
+
+    Args:
+        standings: One row per (``sim``, ``team``) with ``conference`` (output of :func:`cfb_standings`). An
+            optional ``division`` column leaves out teams that are not FBS.
+        games: The simulated games (engine schema); only rows with a ``result`` count.
+        teams: Per-sim team table (``sim``, ``team``, optionally ``_rating_shock``).
+        ratings: ``team``, ``rating`` and optionally ``games``, as for :func:`cfb_ratings_compute_results`. A
+            team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own.
+        rating_type: ``"adj_epa"`` (default, the scale of the fit), ``"points"`` or ``"raw_epa"``.
+        scale: Points of margin per rating unit; ``None`` uses the default for ``rating_type``.
+        home_field: Home-field advantage in points; ``None`` uses the default for ``rating_type``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        ``sim``, ``team``, ``rank`` (1 = best), ``score`` (points) and ``wins_above`` (wins above the
+        12th-best team), sorted by sim and rank.
+
+    Raises:
+        ValueError: On an unknown ``rating_type`` or malformed ``scale``.
+
+    Example:
+        Seed each simulated season from its own results (bind the ratings with ``functools.partial``)::
+
+            import functools
+            from sportsdataverse.cfb import cfb_committee_rankings, cfb_ratings_compute_results, cfb_simulations
+            cr = functools.partial(
+                cfb_ratings_compute_results, ratings=ratings, rating_type="adj_epa", rating_sd="fitted"
+            )
+            order = functools.partial(cfb_committee_rankings, ratings=ratings)
+            sims = cfb_simulations(games, teams, compute_results=cr, rankings=order, seed=1)
+
+    See Also:
+        * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- ``cfbd_rankings()`` for the real rankings.
+        * `nflseedR <https://nflseedr.com>`_ -- the engine :func:`cfb_simulations` adapts.
+    """
+    from scipy.special import ndtr
+
+    defaults = _ratings_defaults(rating_type)
+    hfa = float(defaults["home_field"] if home_field is None else home_field)
+    st, g, t = _to_polars(standings), _to_polars(games), _to_polars(teams)
+    strength = _strength_points(t, ratings, rating_type, scale)
+    field = st.select("sim", "team", "conference", *(["division"] if "division" in st.columns else []))
+    if "division" in field.columns:
+        division = pl.col("division").cast(pl.Utf8).str.strip_chars().str.to_lowercase()
+        field = field.filter(pl.col("division").is_null() | (division == "fbs")).drop("division")
+    field = field.join(strength, on=["sim", "team"], how="left").with_columns(pl.col("_pts").fill_null(0.0))
+    bubble = field.group_by("sim").agg(
+        pl.col("_pts").sort(descending=True).head(_COMMITTEE_BUBBLE_RANK).last().alias("_bubble")
+    )
+    played = g.filter(pl.col("result").is_not_null() & pl.col("result").is_not_nan())
+    at_home = pl.when(pl.col("neutral").fill_null(0) == 1).then(0.0).otherwise(hfa)
+    sides = pl.concat(
+        [
+            played.select(
+                "sim",
+                pl.col(us).alias("team"),
+                pl.col(them).alias("_opp"),
+                (sign * pl.col("result")).cast(pl.Float64).alias("_margin"),
+                (sign * at_home).alias("_site"),
+            )
+            for us, them, sign in (("home_team", "away_team", 1.0), ("away_team", "home_team", -1.0))
+        ]
+    )
+    sides = (
+        sides.join(strength.rename({"team": "_opp", "_pts": "_opp_pts"}), on=["sim", "_opp"], how="left")
+        .join(bubble, on="sim", how="inner")
+        .with_columns((pl.col("_bubble") - pl.col("_opp_pts").fill_null(0.0) + pl.col("_site")).alias("_exp"))
+    )
+    # a win is a win here, whatever the generator's own noise: the fit used the single-game SD of adj_epa
+    z = sides["_exp"].to_numpy() / float(_ratings_defaults("adj_epa")["margin_sd"])
+    sides = sides.with_columns(pl.Series("_p", ndtr(z), dtype=pl.Float64))
+    won = pl.when(pl.col("_margin") > 0).then(1.0).when(pl.col("_margin") == 0).then(0.5).otherwise(0.0)
+    above = sides.group_by("sim", "team").agg((won - pl.col("_p")).sum().alias("wins_above"))
+    power = pl.col("conference").is_null() | pl.col("conference").is_in(_POWER_CONFS)
+    out = (
+        field.join(above, on=["sim", "team"], how="left")
+        .with_columns(pl.col("wins_above").fill_null(0.0))
+        .with_columns(
+            (
+                pl.col("_pts")
+                + _COMMITTEE_WINS_ABOVE * pl.col("wins_above")
+                + pl.when(power).then(_COMMITTEE_POWER).otherwise(0.0)
+            ).alias("score")
+        )
+        .sort(["sim", "score", "team"], descending=[False, True, False])
+        .with_columns(pl.int_range(1, pl.len() + 1).over("sim").cast(pl.Int64).alias("rank"))
+        .select("sim", "team", "rank", "score", "wins_above")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def _generate_conf_champ_games(
+    standings: pl.DataFrame, games: pl.DataFrame, week: int, season: int | None = None
+) -> pl.DataFrame:
     """Rank-1 vs rank-2 CONF_CHAMP games for conferences lacking one in the input."""
+    standings = standings.filter(~_has_no_champion(lambda _sim: season, standings["sim"].unique().to_list()))
     have = (
         games.filter(pl.col("game_type") == "CONF_CHAMP")
         .join(
@@ -605,7 +801,7 @@ def cfb_simulations(
     playoff_seeds: int = 12,
     tiebreaker_depth: str = "SOS",
     sim_include: str = "POST",
-    rankings: FrameLike | None = None,
+    rankings: FrameLike | RankingsFn | None = None,
     tiebreaker_data: dict[str, FrameLike] | None = None,
     seed: int | None = None,
     return_as_pandas: bool = False,
@@ -641,9 +837,13 @@ def cfb_simulations(
             ``"CONF"`` (+ conference championships) or ``"POST"``
             (+ CFP bracket, default).
         rankings: Optional committee rankings (``team``, ``rank``) forwarded
-            to :func:`cfb_playoff_seeds`. When None, seeding falls back to
-            the per-sim standings ordering (documented in
-            :func:`cfb_playoff_seeds`).
+            to :func:`cfb_playoff_seeds`; with a ``sim`` column (1 to
+            ``simulations``) each simulation is seeded from its own rows. Or a
+            function ``fn(standings, games, teams)`` that returns such a frame
+            from each simulation's results before the bracket, e.g.
+            :func:`cfb_committee_rankings` with its ratings bound. When None,
+            seeding falls back to the per-sim standings ordering (documented
+            in :func:`cfb_playoff_seeds`).
         tiebreaker_data: Optional tiebreaker inputs (``"analytics_ratings"``,
             ``"cfp_rankings"``, ``"apr"`` frames) forwarded unchanged to every
             :func:`sportsdataverse.cfb.cfb_standings` call, so the official rungs run.
@@ -718,7 +918,7 @@ def cfb_simulations(
         interim = cfb_standings(games_all, t, **st_kwargs)
         assert isinstance(interim, pl.DataFrame)
         max_week = int(games_all.get_column("week").max())
-        generated = _generate_conf_champ_games(interim, games_all, max_week + 1)
+        generated = _generate_conf_champ_games(interim, games_all, max_week + 1, season)
         if generated.height > 0:
             games_all = pl.concat([games_all, generated], how="diagonal")  # optional input columns -> null
         cc_weeks = (
@@ -732,6 +932,10 @@ def cfb_simulations(
             teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, int(w), rng)
 
     # Final standings (before CFP games so playoff results don't pollute records)
+    if callable(rankings):
+        rankings = (
+            rankings(cfb_standings(games_all, t, **st_kwargs), games_all, teams_all) if sim_include == "POST" else None
+        )
     standings = cfb_standings(
         games_all,
         t,

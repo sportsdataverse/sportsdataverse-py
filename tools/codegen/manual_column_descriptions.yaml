@@ -2781,6 +2781,12 @@ cfb_advanced_stats:
   plays: Situation-neutral offensive plays in the aggregate.
   season: Season the stats cover.
   team_id: Team ESPN id (character join key).
+cfb_committee_rankings:
+  rank: Place in the simulated committee order (1 = best) within the simulation.
+  score: Committee score in points - team strength plus weighted wins above the 12th-best team plus a power-conference step.
+  sim: Simulation identifier the ranking belongs to (1..n simulated seasons).
+  team: Team name as given in teams.
+  wins_above: Wins above what the simulation's 12th-best team would be expected to have against the same schedule.
 cfb_compute_results:
   away_team: Team name of the away team in the simulated game (returned games frame).
   game_type: Game classification in the seedr engine schema - REG (regular season), CONF_CHAMP (conference championship) or

@@ -365,6 +365,7 @@ from sportsdataverse.cfb import cfb_adjusted_epa_by_game as cfb_adjusted_epa_by_
 from sportsdataverse.cfb import cfb_adjusted_epa_ledger as cfb_adjusted_epa_ledger  # noqa: F401
 from sportsdataverse.cfb import cfb_adjusted_tempo as cfb_adjusted_tempo  # noqa: F401
 from sportsdataverse.cfb import cfb_advanced_stats as cfb_advanced_stats  # noqa: F401
+from sportsdataverse.cfb import cfb_committee_rankings as cfb_committee_rankings  # noqa: F401
 from sportsdataverse.cfb import cfb_compute_results as cfb_compute_results  # noqa: F401
 from sportsdataverse.cfb import cfb_draft_projection as cfb_draft_projection  # noqa: F401
 from sportsdataverse.cfb import cfb_field_position as cfb_field_position  # noqa: F401
@@ -597,6 +598,7 @@ __all__ = [
     "cfb_adjusted_epa_ledger",
     "cfb_adjusted_tempo",
     "cfb_advanced_stats",
+    "cfb_committee_rankings",
     "cfb_compute_results",
     "cfb_draft_projection",
     "cfb_field_position",

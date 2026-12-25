@@ -14,6 +14,9 @@ same restart rule (sportsdataverse/cfbseedR#13), so outputs cross-validate):
 * **Independents** (``conference`` null or ``"FBS Independents"``) are
   included in overall standings but excluded from conference ranks
   (``conf_rank`` is null) and can never be conference champions.
+* **The two-team Pac-12 of 2024 and 2025** is ranked but has no champion (and
+  :func:`sportsdataverse.cfb.cfb_simulations` gives it no title game): with
+  two members it had neither. cfbseedR still crowns its first-ranked team.
 * **Generic tiebreaker cascade.** Real CFB tiebreakers are per-conference;
   this engine applies one documented cascade to every conference:
   conference win pct (primary sort) -> head-to-head among tied ->
@@ -1023,7 +1026,27 @@ def _add_conf_ranks(
     return st.join(rank_df, on=["sim", "team"], how="left")
 
 
-def _add_conf_champ(st: pl.DataFrame, g: pl.DataFrame, t: pl.DataFrame) -> pl.DataFrame:
+# Conferences too small to hold a title game or send a champion to the CFP, by season: the two-team
+# Pac-12 (Oregon State, Washington State). The CFP asks for eight members.
+_NO_CHAMPION: dict[str, frozenset[int]] = {
+    "Pac-12": frozenset({2024, 2025}),
+    "Pac-12 Conference": frozenset({2024, 2025}),
+}
+
+
+def _has_no_champion(season_of: Callable[[int], int | None], sims: Sequence[int]) -> pl.Expr:
+    """Rows whose conference crowns no champion that season (needs ``sim`` and ``conference``)."""
+    out = pl.lit(False)
+    for conf, seasons in _NO_CHAMPION.items():
+        hit = [sim for sim in sims if season_of(sim) in seasons]
+        if hit:
+            out = out | ((pl.col("conference") == conf) & pl.col("sim").is_in(hit))
+    return out.fill_null(False)
+
+
+def _add_conf_champ(
+    st: pl.DataFrame, g: pl.DataFrame, t: pl.DataFrame, season_of: Callable[[int], int | None]
+) -> pl.DataFrame:
     """CONF_CHAMP game winner is champion; conferences without one fall back to conf_rank 1."""
     cc = (
         g.filter((pl.col("game_type") == "CONF_CHAMP") & pl.col("result").is_not_null() & (pl.col("result") != 0))
@@ -1037,7 +1060,7 @@ def _add_conf_champ(st: pl.DataFrame, g: pl.DataFrame, t: pl.DataFrame) -> pl.Da
     return (
         st.join(cc, on=["sim", "conference"], how="left")
         .with_columns(
-            pl.when(_is_independent())
+            pl.when(_is_independent() | _has_no_champion(season_of, st["sim"].unique().to_list()))
             .then(False)
             .when(pl.col("champ_team").is_not_null())
             .then(pl.col("team") == pl.col("champ_team"))
@@ -1185,7 +1208,7 @@ def cfb_standings(
     division_absent = "division" not in t.columns
     notes: list[str] = []
     st = _add_conf_ranks(st, dg_conf, depth, rng, notes, division_absent, season_of)
-    st = _add_conf_champ(st, g, t)
+    st = _add_conf_champ(st, g, t, season_of)
     st = st.select(
         "sim",
         "team",
@@ -1276,10 +1299,15 @@ def _seed_field(
             raise ValueError("No team in a sim is seed-eligible: `division` must be FBS (any case) or null.")
     if rankings is not None:
         raw = _to_polars(rankings)
-        r = raw.select(_team_id(raw, "team"), pl.col("rank").cast(pl.Float64).fill_nan(None))
-        if r["team"].drop_nulls().is_duplicated().any():  # a left join would duplicate standings rows
+        on = ["sim", "team"] if "sim" in raw.columns else ["team"]  # a `sim` column = one ranking per simulation
+        r = raw.select(
+            *([pl.col("sim").cast(pl.Int64)] if "sim" in on else []),
+            _team_id(raw, "team"),
+            pl.col("rank").cast(pl.Float64).fill_nan(None),
+        )
+        if r.filter(pl.col("team").is_not_null()).select(on).is_duplicated().any():  # would duplicate standings rows
             raise ValueError("`rankings` contains duplicate team rows")
-        st = st.join(r, on="team", how="left")
+        st = st.join(r, on=on, how="left")
     else:
         st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias("rank"))
     n = pl.lit(playoff_seeds, dtype=pl.Int64)
@@ -1381,7 +1409,8 @@ def cfb_playoff_seeds(
             :func:`cfb_standings`' ``teams``) restricts seeding to FBS: a row whose ``division`` is not
             ``"FBS"`` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible.
         rankings: Optional frame with columns ``team`` and ``rank`` (1 = best). Unranked teams order after
-            ranked ones by the fallback.
+            ranked ones by the fallback. With a ``sim`` column each simulation is seeded from its own
+            rows (:func:`sportsdataverse.cfb.cfb_committee_rankings` returns that shape).
         playoff_seeds: Field size (default 12). Automatic qualifiers are capped at this size.
         season: Season whose selection rule applies (default ``None`` = the current, 2026 rule).
         return_as_pandas: Return a pandas DataFrame instead of polars.
