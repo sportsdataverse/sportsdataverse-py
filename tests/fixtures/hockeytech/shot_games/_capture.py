@@ -1,17 +1,22 @@
 """Save the games ``tests/hockeytech/test_shot_tables.py`` reads (needs network; one request a second).
 
 uv run python tests/fixtures/hockeytech/shot_games/_capture.py
+uv run python tests/fixtures/hockeytech/shot_games/_capture.py --forward
 """
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 import time
 from pathlib import Path
 from typing import Any
 
+import polars as pl
+
 from sportsdataverse.hockeytech import hockeytech_api
+from sportsdataverse.hockeytech._family import build_family
 
 GAMES = {
     "ahl": (1028742, 1027826, 1028197, 1027696, 1027260, 1027384, 1027461),
@@ -29,7 +34,7 @@ def without_personal(node: Any) -> Any:
     return [without_personal(v) for v in node] if isinstance(node, list) else node
 
 
-def capture(league: str, game: int) -> None:
+def capture(league: str, game: int, destination: Path = HERE) -> None:
     time.sleep(1)
     pbp = hockeytech_api(league, "statviewfeed", "gameCenterPlayByPlay", {"game_id": game, "league_id": ""})
     time.sleep(1)
@@ -44,10 +49,29 @@ def capture(league: str, game: int) -> None:
     saved = json.dumps(
         {"pbp": without_personal(pbp), "summary": summary, "box": box}, separators=(",", ":"), sort_keys=True
     )
-    (HERE / f"{league}_{game}.json.gz").write_bytes(gzip.compress(saved.encode(), mtime=0))
+    (destination / f"{league}_{game}.json.gz").write_bytes(gzip.compress(saved.encode(), mtime=0))
+
+
+def capture_forward() -> None:
+    """Freeze five finals per league in schedule order, independent of results and missing features."""
+    destination = HERE / "2027"
+    destination.mkdir(exist_ok=True)
+    for league in GAMES:
+        time.sleep(1)
+        schedule = build_family(league)[f"{league}_schedule"](season=2027)
+        finals = schedule.filter(pl.col("game_status").str.starts_with("Final")).sort("game_date", "game_id")
+        if finals.height < 5:
+            raise ValueError(f"Expected five or more completed games for {league} in 2026–27")
+        for game in finals.head(5)["game_id"]:
+            capture(league, int(game), destination)
 
 
 if __name__ == "__main__":
-    for lg, games in GAMES.items():
-        for game_id in games:
-            capture(lg, game_id)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--forward", action="store_true", help="capture only the 2026–27 holdout")
+    if parser.parse_args().forward:
+        capture_forward()
+    else:
+        for lg, games in GAMES.items():
+            for game_id in games:
+                capture(lg, game_id)

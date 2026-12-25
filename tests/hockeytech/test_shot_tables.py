@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +20,15 @@ from sportsdataverse.hockeytech import LEAGUES, enrich_pbp
 from sportsdataverse.hockeytech._family import build_family
 from sportsdataverse.hockeytech._game_tables import _inputs, _with_whistles
 from sportsdataverse.hockeytech._parsers import parse_pbp
-from sportsdataverse.hockeytech._shot_model import FEATURE_NAMES, PENALTY_SHOT_XG, SHOT_LEAGUES, _booster, shot_inputs
+from sportsdataverse.hockeytech._shot_model import (
+    FEATURE_NAMES,
+    PENALTY_SHOT_XG,
+    SHOT_FEATURES,
+    SHOT_LEAGUES,
+    _booster,
+    shot_inputs,
+    with_xg,
+)
 from sportsdataverse.hockeytech._strength import (
     _changes,
     _one_id_per_goalie,
@@ -29,24 +39,36 @@ from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value
 
 FIX = Path(__file__).parent.parent / "fixtures" / "hockeytech" / "shot_games"
 GAMES = [tuple(p.name.split(".")[0].split("_")) for p in sorted(FIX.glob("*.json.gz"))]
+# 2026–27. Freeze the selection independently of both model predictions and box-score agreement.
+FORWARD = {
+    "ahl": (94, (1029071, 1029072, 1029073, 1029075, 1029078)),
+    "echl": (78, (25487, 25491, 25492, 25493, 25966)),
+    "ohl": (88, (28992, 28993, 28994, 28996, 28997)),
+    "qmjhl": (214, (32651, 32683, 32715, 32747, 32940)),
+}
 _N = ("one", "two", "three", "four", "five")
 _FIVE = ["game_id", "event", "penalty_length", "_home", "_period", "_t"]
 TABLES = ("shot_value", "shooter_games", "team_games", "goalie_games", "arena_adjusted_shots")
 ALL = pl.col("situation") == "all"
 
 
-def _load(league: str, game: int) -> tuple[dict[str, Any], pl.DataFrame]:
+def _load(league: str, game: int, folder: Path = FIX) -> tuple[dict[str, Any], pl.DataFrame]:
     """The league's box, and the frame ``{league}_pbp`` gives for the same game."""
-    saved = json.loads(gzip.decompress((FIX / f"{league}_{game}.json.gz").read_bytes()))
+    saved = json.loads(gzip.decompress((folder / f"{league}_{game}.json.gz").read_bytes()))
     plays = parse_pbp(saved["pbp"], pbp_style=LEAGUES[league].pbp_style, game_id=game)
     summary = {"GC": {"Gamesummary": saved["summary"]}}
     return saved["box"], enrich_pbp(plays, league, game, meta_payload=summary, shifts_payload={})
 
 
-@pytest.fixture(scope="module", params=GAMES, ids=lambda g: f"{g[0]}-{g[1]}")
+@pytest.fixture(
+    scope="module",
+    params=[(lg, g, FIX) for lg, g in GAMES]
+    + [(lg, g, FIX / "2027") for lg, (_, games) in FORWARD.items() for g in games],
+    ids=lambda g: f"{g[0]}-{g[1]}",
+)
 def game(request: pytest.FixtureRequest) -> tuple[str, dict[str, Any], pl.DataFrame]:
-    league, number = request.param
-    return league, *_load(league, int(number))
+    league, number, folder = request.param
+    return league, *_load(league, int(number), folder)
 
 
 def _table(league: str, name: str, pbp: pl.DataFrame) -> pl.DataFrame:
@@ -378,3 +400,61 @@ def test_coverage_of_shot_model_and_frozen_game_panel() -> None:
     for league in SHOT_LEAGUES:
         ids = [game_id for key, game_id in GAMES if key == league]
         assert len(set(ids)) == len(ids) >= 3, league
+
+    assert set(FORWARD) == set(SHOT_LEAGUES)
+    assert all(len(set(games)) == 5 for _, games in FORWARD.values())
+    assert max(card["training_seasons"]) < 2027
+    assert {path.name for path in (FIX / "2027").glob("*.json.gz")} == {
+        f"{league}_{game}.json.gz" for league, (_, games) in FORWARD.items() for game in games
+    }
+
+
+def _check_forward_periods(pbp: pl.DataFrame, box: dict[str, Any]) -> None:
+    """Account for each scoring shot once and exclude shootout attempts from official totals."""
+    assert pbp.filter(pl.col("event") == "penaltyshot").is_empty()
+    for side, team in (("home", "home_team_id"), ("visitor", "away_team_id")):
+        shots = pbp.filter((pl.col("event") == "shot") & (pl.col("team_id").cast(pl.Int64) == pl.col(team)))
+        goals = shots.filter(pl.col("goal"))
+        for key, rows in (("shotsByPeriod", shots), ("goalsByPeriod", goals)):
+            official = {int(k): int(n) for k, n in box[key][side].items() if int(n)}
+            assert Counter(map(int, rows["period_of_game"])) == official
+
+
+@pytest.mark.parametrize(
+    "league,n,empty,goals,xg,brier,loss,no_last,no_team",
+    [
+        ("ahl", 285, 3, 25, 32.425380, 0.077941, 0.275374, 16, 16),
+        ("echl", 285, 3, 27, 25.993111, 0.085406, 0.316009, 15, 15),
+        ("ohl", 286, 0, 24, 28.590023, 0.069457, 0.248254, 0, 164),
+        ("qmjhl", 318, 0, 32, 32.848231, 0.083026, 0.282719, 0, 213),
+    ],
+)
+def test_forward_shots(league, n, empty, goals, xg, brier, loss, no_last, no_team) -> None:
+    """Replay the shipped booster only on its rows. Constants stay in the official box comparisons."""
+    season_id, games = FORWARD[league]
+    missing: Counter[str] = Counter()
+    outcomes = []
+    excluded = 0
+    for game_id in games:
+        box, pbp = _load(league, game_id, FIX / "2027")
+        _check_forward_periods(pbp, box)
+        assert pbp["game_season_id"].unique().to_list() == [season_id]
+        plays, _ = game_strength(with_clock(pbp), LEAGUES[league].ot_period_length)
+        inputs = shot_inputs(plays)
+        missing.update(inputs.select(SHOT_FEATURES).null_count().row(0, named=True))
+        shots = with_xg(plays, league).filter(pl.col("event").is_in(["shot", "penaltyshot"]))
+        constants = shots.join(inputs, on="_row", how="anti")
+        assert constants.height == pbp.filter((pl.col("event") == "goal") & (pl.col("empty_net") == "1")).height
+        assert constants.select("event", "goal").rows() == [("shot", True)] * constants.height
+        excluded += constants.height
+        predictions = inputs.join(shots.select("_row", "_xg"), on="_row", validate="1:1")
+        assert predictions.height == inputs.height == shots.height - constants.height
+        outcomes.extend(predictions.select("goal", "_xg").rows())
+
+    expected = dict.fromkeys(("seconds_since_last", "distance_from_last", "last_x", "last_y"), no_last)
+    expected["last_same_team"] = no_team
+    assert +missing == +Counter(expected)
+    assert (len(outcomes), excluded, sum(y for y, _ in outcomes)) == (n, empty, goals)
+    assert sum(p for _, p in outcomes) == pytest.approx(xg, abs=1e-6)
+    assert sum((y - p) ** 2 for y, p in outcomes) / n == pytest.approx(brier, abs=1e-6)
+    assert -sum(math.log(p if y else 1 - p) for y, p in outcomes) / n == pytest.approx(loss, abs=1e-6)
