@@ -1352,6 +1352,7 @@ files = [
     "sportsdataverse/scrape/stats/periods.py",
     "sportsdataverse/scrape/stats/endpoints.py",
     "sportsdataverse/scrape/stats/season_capture.py",
+    "sportsdataverse/scrape/stats/staff_log.py",
     "sportsdataverse/scrape/stats/refill.py",
     "sportsdataverse/scrape/ncaa/__init__.py",
     "sportsdataverse/scrape/ncaa/_box_html.py",
