@@ -391,8 +391,8 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `home_wp` | Float64 | Estimated win probability for the home team. |
 | `away_wp` | Float64 | Estimated win probability for the away team. |
 | `def_wp` | Float64 | Estimated win probability for the defense. |
-| `vegas_home_wpa` | Float64 | Win probability added (WPA) for the home team by the spread-adjusted model, run with a spread of 0 because no betting line is available. |
-| `vegas_wpa` | Float64 | Win probability added (WPA) for the possession team by the spread-adjusted model, run with a spread of 0 because no betting line is available. |
+| `vegas_home_wpa` | Float64 | Win probability added (WPA) for the home team. No betting line is available for this league, so it comes from the model without a spread. |
+| `vegas_wpa` | Float64 | Win probability added (WPA) for the possession team. No betting line is available for this league, so it comes from the model without a spread and equals wpa. |
 | `wpa` | Float64 | Win probability added by the play, from the possession team's perspective. |
 | `air_wpa` | Float64 | WPA through the air (same logic as air_epa). Always null here because no air yards are published for this league. |
 | `yac_wpa` | Float64 | WPA from yards after the catch (same logic as yac_epa). Always null here because no air yards are published for this league. |
@@ -415,7 +415,7 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. Always null here because no air yards are published for this league. |
 | `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. Always null here because no air yards are published for this league. |
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. Always null here because no air yards are published for this league. |
-| `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff. Always 0 here because the spring-football frame does not record it. |
+| `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, taken here as the home team being the possession team on the game's first play that has one, else 0. |
 | `go_wp` | Float64 | Possession team's estimated win probability if it goes for it on fourth down. |
 | `first_down_prob` | Float64 | Estimated probability of converting when going for it on fourth down, always null here. |
 | `wp_succeed` | Float64 | Fourth downs only. Possession team's win probability if going for it converts. Always null here because there is no betting total to score fourth downs with. |

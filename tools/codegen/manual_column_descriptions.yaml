@@ -111642,10 +111642,10 @@ xfl_pbp:
   home_wp: Estimated win probability for the home team.
   away_wp: Estimated win probability for the away team.
   def_wp: Estimated win probability for the defense.
-  vegas_home_wpa: Win probability added (WPA) for the home team by the spread-adjusted model, run with a spread of 0 because
-    no betting line is available.
-  vegas_wpa: Win probability added (WPA) for the possession team by the spread-adjusted model, run with a spread of 0 because
-    no betting line is available.
+  vegas_home_wpa: Win probability added (WPA) for the home team. No betting line is available for this league, so it comes
+    from the model without a spread.
+  vegas_wpa: Win probability added (WPA) for the possession team. No betting line is available for this league, so it comes
+    from the model without a spread and equals wpa.
   air_wpa: WPA through the air (same logic as air_epa). Always null here because no air yards are published for this league.
   yac_wpa: WPA from yards after the catch (same logic as yac_epa). Always null here because no air yards are published for
     this league.
@@ -111679,8 +111679,8 @@ xfl_pbp:
     null here because no air yards are published for this league.
   xyac_fd: Probability play earns a first down based on where the ball was caught. Always null here because no air yards are
     published for this league.
-  home_opening_kickoff: 1 if the home team received the opening kickoff. Always 0 here because the spring-football frame does
-    not record it.
+  home_opening_kickoff: 1 if the home team received the opening kickoff, taken here as the home team being the possession team
+    on the game's first play that has one, else 0.
   wp_succeed: Fourth downs only. Possession team's win probability if going for it converts. Always null here because there
     is no betting total to score fourth downs with.
   wp_fail: Fourth downs only. Possession team's win probability if going for it fails to convert. Always null here because
