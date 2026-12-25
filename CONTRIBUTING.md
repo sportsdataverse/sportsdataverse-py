@@ -202,6 +202,15 @@ are intentionally migrating).
   uv run ruff check sportsdataverse/<your_module>.py
   ```
 
+  **Before merging anything**, run what the pull request's jobs run and see every failure at once:
+
+  ```sh
+  uv run python tools/pr_preflight.py           # `--quick` leaves out the slow test suites
+  ```
+
+  It reads the steps from `quality.yml` and `codegen.yml` and runs them on your last commit merged
+  into `main`, in a temporary worktree. `--list` shows the steps, and the jobs only CI can run.
+
   The strict-typing gate is a **ratchet** keyed on `[tool.mypy] files`
   in `pyproject.toml` — append your module's path to that `files` list
   once it type-checks cleanly. The gate checks *only* the listed modules

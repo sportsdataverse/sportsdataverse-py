@@ -210,7 +210,7 @@ class LeagueConstants:
 # against the shipped nba_bpm (2016-17..2019-20 overlap, combine-class
 # players) -- see that script's printed diagnostics for provenance.
 #
-# WNBA: as of the Phase 5 re-fit (dev/wnba_draft/), the four bundled JSON
+# WNBA: as of the Phase 5 re-fit (tools/models/wnba_draft/), the four bundled JSON
 # artifacts (wnba_draft_value / wnba_aging_curve / wnba_availability /
 # wnba_rookie_projection.json) are genuinely fit on real WNBA data captured
 # from stats.wnba.com. box_value_coef/replacement themselves remain the
