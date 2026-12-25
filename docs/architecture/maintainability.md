@@ -63,7 +63,7 @@ The full gate includes 1,264 paths across the library and tooling.
 | `nba` | 116 | 116 |
 | `nbagl` | 4 | 4 |
 | `nfl` | 101 | 101 |
-| `nhl` | 40 | 40 |
+| `nhl` | 41 | 41 |
 | `odds` | 8 | 8 |
 | `package root` | 45 | 45 |
 | `providers` | 24 | 24 |

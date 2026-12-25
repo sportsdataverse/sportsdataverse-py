@@ -20,8 +20,10 @@ import numpy as np
 import polars as pl
 import pytest
 
+from polars.testing import assert_frame_equal
 from scipy.stats import norm
 
+from sportsdataverse.mbb.mbb_bracketology import project_bracket
 from sportsdataverse.mbb.mbb_ncaa_tournament import _SLOT_OF, _bracket_slots, _play_tournament
 from sportsdataverse.mbb.mbb_college_season import (
     TOURNAMENT_ROUNDS,
@@ -288,6 +290,37 @@ def test_ineligible_team_gets_no_bid(corpus):
     br = season_bracketology(sel.resume, sel.auto_bids, league=corpus["league"])
     usi = br.filter(pl.col("team_id") == "88").row(0, named=True)
     assert usi["eligible"] is False and usi["bid"] is False
+
+
+def test_project_bracket_takes_the_resume_frame_as_it_is(corpus):
+    """The public pair, ``*_strength_of_schedule`` then ``project_bracket``, gives the ``bracketology`` field.
+
+    Barred teams are left out of the field and of the z-scores. Scored with them, the women's 2024 Selection
+    Sunday field puts two teams on another seed line.
+    """
+    sel = corpus["selection"]
+    assert sel.resume.filter(pl.col("eligible") == False).height == 11  # noqa: E712
+    br = season_bracketology(sel.resume, sel.auto_bids, league=corpus["league"])
+    out = project_bracket(sel.resume, set(sel.auto_bids["team_id"]), league=corpus["league"])
+    assert out.height == sel.resume.height
+    cols = ["season", "team_id", "resume_score", "projected_seed", "at_large_prob", "auto_bid", "at_large_rank", "bid"]
+    assert_frame_equal(out.select(cols).sort("team_id"), br.select(cols).sort("team_id"))
+
+
+def test_project_bracket_in_the_first_days_of_a_season(corpus):
+    """Teams without a Division I game have a null résumé: no score and no bid, and no TypeError."""
+    opening_night = datetime.date(2023, 11, 7)  # the season began on November 6
+    early = season_inputs(
+        corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=opening_night, ineligible=INELIGIBLE
+    )
+    waiting = early.resume.filter(pl.col("wab").is_null())
+    assert 0 < waiting.height < early.resume.height
+    out = project_bracket(early.resume, set(early.auto_bids["team_id"]), league=corpus["league"])
+    assert out.height == early.resume.height
+    unscored = out.join(waiting.select("team_id"), on="team_id")
+    assert unscored["resume_score"].null_count() == waiting.height
+    assert not unscored["bid"].any()
+    assert out.filter(pl.col("bid") == True)["resume_score"].null_count() == 0  # noqa: E712
 
 
 @pytest.fixture(scope="module")
