@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Other: tracking_value–odds"
 sidebar_label: "Other: tracking_value–odds"
-sidebar_position: 9
+sidebar_position: 10
 description: "NBA dataset loaders — Other: tracking_value–odds — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

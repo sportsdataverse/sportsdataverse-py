@@ -303,9 +303,7 @@ def _published() -> dict[str, str]:
 
 def upload(out: Path) -> None:
     """Publish a finished build. Files already there and identical are not sent again, so a broken run resumes."""
-    import subprocess
-
-    from sportsdataverse.release import _gh_env, _invoke_gh, sportsdataverse_upload
+    from sportsdataverse.release import _invoke_gh, _release_exists, sportsdataverse_upload
 
     sums = out / "SHA256SUMS"
     if not sums.exists():
@@ -316,10 +314,7 @@ def upload(out: Path) -> None:
     if wrong or extra:
         _stop(f"{out} is not the build SHA256SUMS describes ({(wrong + extra)[:3]})")
     listed[sums.name] = _sha256(sums)
-    view = subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True, text=True, env=_gh_env())
-    if view.returncode and "not found" not in view.stderr.lower():
-        raise SystemExit(f"gh release view {TAG} failed: {view.stderr.strip()}")  # auth or network, not absence
-    if view.returncode:
+    if not _release_exists(TAG, REPO):
         notes = f"{mr.RETROSHEET_NOTICE}\n\nRetrosheet's baseball tables as parquet. See README.md."
         _invoke_gh(["release", "create", TAG, "-R", REPO, "--title", TAG, "--notes", notes])
     there = _published()

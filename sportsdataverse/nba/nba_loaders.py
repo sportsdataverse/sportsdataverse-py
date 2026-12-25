@@ -471,6 +471,17 @@ def load_nba_player_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_color               |String                                                 |
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1994.
@@ -588,6 +599,8 @@ def load_nba_schedule(seasons, return_as_pandas: bool = False):
         |game_id                   |Int32                                                  |
         |season                    |Int32                                                  |
         |season_type               |Int32                                                  |
+        |home_logo_dark            |String                                                 |
+        |away_logo_dark            |String                                                 |
         |venue_address_state       |String                                                 |
         |status_type_alt_detail    |String                                                 |
         |game_json                 |Boolean                                                |
@@ -709,6 +722,35 @@ def load_nba_team_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_score               |Int32                                                  |
         |lead_changes                      |String                                                 |
         |lead_percentage                   |String                                                 |
+        |sc_poss                           |Int64                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_pts_unattributed               |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
+        |sc_fg3_pct                        |Float64                                                |
+        |sc_ft_pct                         |Float64                                                |
+        |sc_ppp                            |Float64                                                |
+        |opp_sc_poss                       |Int64                                                  |
+        |opp_sc_fga                        |Int64                                                  |
+        |opp_sc_fgm                        |Int64                                                  |
+        |opp_sc_fg3a                       |Int64                                                  |
+        |opp_sc_fg3m                       |Int64                                                  |
+        |opp_sc_fta                        |Int64                                                  |
+        |opp_sc_ftm                        |Int64                                                  |
+        |opp_sc_fg_pts                     |Int64                                                  |
+        |opp_sc_ft_pts                     |Int64                                                  |
+        |opp_sc_pts                        |Int64                                                  |
+        |opp_sc_ast                        |Int64                                                  |
+        |opp_sc_fg_pct                     |Float64                                                |
+        |opp_sc_ppp                        |Float64                                                |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1994.
@@ -1790,6 +1832,16 @@ def load_nba_stats_lineups(seasons, return_as_pandas: bool = False):
         |pfd_rank                |Int64   |
         |pts_rank                |Int64   |
         |plus_minus_rank         |Int64   |
+        |fta_rate                |Float64 |
+        |opp_efg_pct             |Float64 |
+        |opp_fta_rate            |Float64 |
+        |opp_tov_pct             |Float64 |
+        |opp_oreb_pct            |Float64 |
+        |fta_rate_rank           |Int64   |
+        |opp_efg_pct_rank        |Int64   |
+        |opp_fta_rate_rank       |Int64   |
+        |opp_tov_pct_rank        |Int64   |
+        |opp_oreb_pct_rank       |Int64   |
         |pts_off_tov             |Float64 |
         |pts_2nd_chance          |Float64 |
         |pts_fb                  |Float64 |
@@ -2152,57 +2204,117 @@ def load_nba_stats_pbp(seasons, return_as_pandas: bool = False):
            names a season by its STARTING year, so normalize before
            joining on ``season`` across those.
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |order_index       |Int64   |
-        |action_number     |Int64   |
-        |clock             |String  |
-        |period            |Int64   |
-        |team_id           |Int64   |
-        |team_tricode      |String  |
-        |person_id         |Int64   |
-        |player_name       |String  |
-        |player_name_i     |String  |
-        |x_legacy          |Int64   |
-        |y_legacy          |Int64   |
-        |shot_distance     |Int64   |
-        |shot_result       |String  |
-        |is_field_goal     |Int64   |
-        |score_home        |String  |
-        |score_away        |String  |
-        |points_total      |Int64   |
-        |location          |String  |
-        |description       |String  |
-        |action_type       |String  |
-        |sub_type          |String  |
-        |video_available   |Int64   |
-        |shot_value        |Int64   |
-        |action_id         |Int64   |
-        |game_id           |String  |
-        |seconds_remaining |Float64 |
-        |event_type        |String  |
-        |is_made_shot      |Boolean |
-        |is_missed_shot    |Boolean |
-        |is_free_throw     |Boolean |
-        |is_rebound        |Boolean |
-        |is_turnover       |Boolean |
-        |is_foul           |Boolean |
-        |is_substitution   |Boolean |
-        |is_jump_ball      |Boolean |
-        |is_timeout        |Boolean |
-        |is_period         |Boolean |
-        |possession_number |Int64   |
-        |off_player_1      |Int64   |
-        |off_player_2      |Int64   |
-        |off_player_3      |Int64   |
-        |off_player_4      |Int64   |
-        |off_player_5      |Int64   |
-        |def_player_1      |Int64   |
-        |def_player_2      |Int64   |
-        |def_player_3      |Int64   |
-        |def_player_4      |Int64   |
-        |def_player_5      |Int64   |
-        |season            |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |order_index                |Int64   |
+        |action_number              |Int64   |
+        |clock                      |String  |
+        |period                     |Int64   |
+        |team_id                    |Int64   |
+        |team_tricode               |String  |
+        |person_id                  |Int64   |
+        |player_name                |String  |
+        |player_name_i              |String  |
+        |x_legacy                   |Int64   |
+        |y_legacy                   |Int64   |
+        |shot_distance              |Int64   |
+        |shot_result                |String  |
+        |is_field_goal              |Int64   |
+        |score_home                 |String  |
+        |score_away                 |String  |
+        |points_total               |Int64   |
+        |location                   |String  |
+        |description                |String  |
+        |action_type                |String  |
+        |sub_type                   |String  |
+        |video_available            |Int64   |
+        |shot_value                 |Int64   |
+        |action_id                  |Int64   |
+        |game_id                    |String  |
+        |seconds_remaining          |Float64 |
+        |event_type                 |String  |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_period                  |Boolean |
+        |order_repair               |String  |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int32   |
+        |ft_attempts                |Int32   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |player_fouls               |Int32   |
+        |team_fouls_period          |Int32   |
+        |in_penalty                 |Boolean |
+        |official_name              |String  |
+        |assist_player_name         |String  |
+        |timeouts_remaining_full    |Int32   |
+        |timeouts_remaining_short   |Int32   |
+        |jump_ball_recoverer_name   |String  |
+        |possession_number          |Int64   |
+        |off_player_1               |Int64   |
+        |off_player_2               |Int64   |
+        |off_player_3               |Int64   |
+        |off_player_4               |Int64   |
+        |off_player_5               |Int64   |
+        |def_player_1               |Int64   |
+        |def_player_2               |Int64   |
+        |def_player_3               |Int64   |
+        |def_player_4               |Int64   |
+        |def_player_5               |Int64   |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int64   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |season                     |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
@@ -2297,6 +2409,17 @@ def load_nba_stats_possessions(seasons, return_as_pandas: bool = False):
         |def_player_5            |Int64   |
         |lineup_source           |String  |
         |season                  |Int64   |
+        |seconds_to_first_shot   |Float64 |
+        |is_transition           |Boolean |
+        |is_garbage_time         |Boolean |
+        |change_clock            |Float64 |
+        |first_shot_clock        |Float64 |
+        |two_for_one             |String  |
+        |extra_possession        |Boolean |
+        |sequence_points         |Int64   |
+        |sequence_points_allowed |Int64   |
+        |sequence_net            |Int64   |
+        |margin_at_change        |Int64   |
 
     Note:
         Read possessions from here, not from the hoopR-nba-stats-data repository: the files committed there are older than this release.
@@ -2629,57 +2752,117 @@ def load_nba_stats_pbp_v3(seasons, return_as_pandas: bool = False):
            names a season by its STARTING year, so normalize before
            joining on ``season`` across those.
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |order_index       |Int64   |
-        |action_number     |Int64   |
-        |clock             |String  |
-        |period            |Int64   |
-        |team_id           |Int64   |
-        |team_tricode      |String  |
-        |person_id         |Int64   |
-        |player_name       |String  |
-        |player_name_i     |String  |
-        |x_legacy          |Int64   |
-        |y_legacy          |Int64   |
-        |shot_distance     |Int64   |
-        |shot_result       |String  |
-        |is_field_goal     |Int64   |
-        |score_home        |String  |
-        |score_away        |String  |
-        |points_total      |Int64   |
-        |location          |String  |
-        |description       |String  |
-        |action_type       |String  |
-        |sub_type          |String  |
-        |video_available   |Int64   |
-        |shot_value        |Int64   |
-        |action_id         |Int64   |
-        |game_id           |String  |
-        |seconds_remaining |Float64 |
-        |event_type        |String  |
-        |is_made_shot      |Boolean |
-        |is_missed_shot    |Boolean |
-        |is_free_throw     |Boolean |
-        |is_rebound        |Boolean |
-        |is_turnover       |Boolean |
-        |is_foul           |Boolean |
-        |is_substitution   |Boolean |
-        |is_jump_ball      |Boolean |
-        |is_timeout        |Boolean |
-        |is_period         |Boolean |
-        |possession_number |Int64   |
-        |off_player_1      |Int64   |
-        |off_player_2      |Int64   |
-        |off_player_3      |Int64   |
-        |off_player_4      |Int64   |
-        |off_player_5      |Int64   |
-        |def_player_1      |Int64   |
-        |def_player_2      |Int64   |
-        |def_player_3      |Int64   |
-        |def_player_4      |Int64   |
-        |def_player_5      |Int64   |
-        |season            |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |order_index                |Int64   |
+        |action_number              |Int64   |
+        |clock                      |String  |
+        |period                     |Int64   |
+        |team_id                    |Int64   |
+        |team_tricode               |String  |
+        |person_id                  |Int64   |
+        |player_name                |String  |
+        |player_name_i              |String  |
+        |x_legacy                   |Int64   |
+        |y_legacy                   |Int64   |
+        |shot_distance              |Int64   |
+        |shot_result                |String  |
+        |is_field_goal              |Int64   |
+        |score_home                 |String  |
+        |score_away                 |String  |
+        |points_total               |Int64   |
+        |location                   |String  |
+        |description                |String  |
+        |action_type                |String  |
+        |sub_type                   |String  |
+        |video_available            |Int64   |
+        |shot_value                 |Int64   |
+        |action_id                  |Int64   |
+        |game_id                    |String  |
+        |seconds_remaining          |Float64 |
+        |event_type                 |String  |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_period                  |Boolean |
+        |order_repair               |String  |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int32   |
+        |ft_attempts                |Int32   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |player_fouls               |Int32   |
+        |team_fouls_period          |Int32   |
+        |in_penalty                 |Boolean |
+        |official_name              |String  |
+        |assist_player_name         |String  |
+        |timeouts_remaining_full    |Int32   |
+        |timeouts_remaining_short   |Int32   |
+        |jump_ball_recoverer_name   |String  |
+        |possession_number          |Int64   |
+        |off_player_1               |Int64   |
+        |off_player_2               |Int64   |
+        |off_player_3               |Int64   |
+        |off_player_4               |Int64   |
+        |off_player_5               |Int64   |
+        |def_player_1               |Int64   |
+        |def_player_2               |Int64   |
+        |def_player_3               |Int64   |
+        |def_player_4               |Int64   |
+        |def_player_5               |Int64   |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int64   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |season                     |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
@@ -3121,6 +3304,7 @@ def load_nba_stats_player_season_stats(seasons, return_as_pandas: bool = False):
         |dd2                     |Int64   |
         |td3                     |Int64   |
         |wnba_fantasy_pts        |Float64 |
+        |fp_high_score           |Float64 |
         |fg3m_rank               |Int64   |
         |fg3a_rank               |Int64   |
         |fg3_pct_rank            |Int64   |
@@ -3143,6 +3327,7 @@ def load_nba_stats_player_season_stats(seasons, return_as_pandas: bool = False):
         |dd2_rank                |Int64   |
         |td3_rank                |Int64   |
         |wnba_fantasy_pts_rank   |Int64   |
+        |fp_high_score_rank      |Int64   |
         |pct_dreb                |Float64 |
         |pct_stl                 |Float64 |
         |pct_blk                 |Float64 |
@@ -3329,6 +3514,17 @@ def load_nba_stats_possessions_v3(seasons, return_as_pandas: bool = False):
         |def_player_5            |Int64   |
         |lineup_source           |String  |
         |season                  |Int64   |
+        |seconds_to_first_shot   |Float64 |
+        |is_transition           |Boolean |
+        |is_garbage_time         |Boolean |
+        |change_clock            |Float64 |
+        |first_shot_clock        |Float64 |
+        |two_for_one             |String  |
+        |extra_possession        |Boolean |
+        |sequence_points         |Int64   |
+        |sequence_points_allowed |Int64   |
+        |sequence_net            |Int64   |
+        |margin_at_change        |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
@@ -3980,6 +4176,16 @@ def load_nba_stats_team_season_stats(seasons, return_as_pandas: bool = False):
         |opp_pts_2nd_chance_rank |Int64   |
         |opp_pts_fb_rank         |Int64   |
         |opp_pts_paint_rank      |Int64   |
+        |fta_rate                |Float64 |
+        |opp_efg_pct             |Float64 |
+        |opp_fta_rate            |Float64 |
+        |opp_tov_pct             |Float64 |
+        |opp_oreb_pct            |Float64 |
+        |fta_rate_rank           |Int64   |
+        |opp_efg_pct_rank        |Int64   |
+        |opp_fta_rate_rank       |Int64   |
+        |opp_tov_pct_rank        |Int64   |
+        |opp_oreb_pct_rank       |Int64   |
         |pts_off_tov             |Float64 |
         |pts_2nd_chance          |Float64 |
         |pts_fb                  |Float64 |
@@ -4505,6 +4711,12 @@ def load_nba_player_impact(seasons, return_as_pandas: bool = False):
         |boban_filtered_skill_pct    |Float64 |
         |boban_projected_rating_pct  |Float64 |
         |boban_projected_sd_pct      |Float64 |
+        |o_box_prior                 |Float64 |
+        |d_box_prior                 |Float64 |
+        |box_prior                   |Float64 |
+        |o_reml_rapm                 |Float64 |
+        |d_reml_rapm                 |Float64 |
+        |reml_rapm                   |Float64 |
 
     Note:
         The BOBAN (Bayesian Online Box-Augmented Net) columns boban_filtered_skill, boban_projected_rating and boban_projected_sd were renamed from darko_*; the loader returns both names for one release, so move to boban_* now (darko_* is deprecated and will be removed).

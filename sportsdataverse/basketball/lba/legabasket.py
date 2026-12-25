@@ -803,7 +803,7 @@ def lba_calendar(
 
     Args:
         championship_id: Championship id (championship_id in lba_championships): one season AND one phase.
-        round: Round number (day_serial, 1, 2, ...). Omitted = the current round (the last played for a finished championship).
+        round: Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days.
         return_parsed: parse the payload through parse_lba_calendar -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

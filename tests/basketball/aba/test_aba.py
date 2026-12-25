@@ -173,6 +173,131 @@ def test_cut_down_page_equals_the_refs_capture_of_the_same_game():
     assert rec["players"][0] == cap["players"][0] and rec["teams"][0] == cap["teams"][0]
 
 
+def _cut_page(game_no: int, sez: int, lea: int, fn: Callable[[str], str] = str) -> dict[str, Any]:
+    page = fn(_html(f"match_{game_no}_{sez}_{lea}.html"))
+    return P.record_for("match", page, {"game_no": game_no, "sez": sez, "lea": lea})
+
+
+def _seconds_played(minutes: pl.Series) -> int:
+    return sum(int(m) * 60 + int(s) for m, s in (x.split(":") for x in minutes))
+
+
+def test_double_overtime_minutes_get_two_digit_seconds_and_one_tab_holds_both_overtimes():
+    page = _html("match_47_24_2.html")
+    assert ">250:0<" in page and ">250:1<" in page  # as the site writes them
+    rec = _cut_page(47, 24, 2)
+    teams, box = P.parse_aba_box_teams(rec), P.parse_aba_box_players(rec)
+    assert teams["minutes"].to_list() == ["250:00", "250:01"]
+    for side, minutes in teams.select("side", "minutes").iter_rows():
+        assert _seconds_played(box.filter(pl.col("side") == side)["minutes"]) == _seconds_played(pl.Series([minutes]))
+    assert [p["period"] for p in rec["periods"]] == ["Q1", "Q2", "Q3", "Q4", "OT1", "OT2"]
+    assert max(e["period"] for e in rec["pbp"]) == 5
+    with pytest.raises(P._NotParsed, match="minutes"):  # a player's minutes always have two digits
+        _cut_page(
+            47, 24, 2, lambda h: re.sub(r"(match_boxscore_team_table.*?>\d\d:\d)\d<", r"\1<", h, count=1, flags=re.S)
+        )
+
+
+def test_team_plus_minus_keeps_the_sites_decimal():
+    rec = _cut_page(15, 25, 2)
+    teams, box = P.parse_aba_box_teams(rec), P.parse_aba_box_players(rec)
+    assert teams["points"].to_list() == [96, 76]
+    assert teams["plus_minus"].to_list() == [20.0, -17.4]  # not the margin: the away players do not add up
+    away = box.filter(pl.col("side") == "away")["plus_minus"].sum()
+    assert away / 5 == pytest.approx(-17.4)
+    assert teams.schema["plus_minus"] == pl.Float64 and box.schema["plus_minus"] == pl.Int64
+
+
+def test_a_player_row_without_the_advanced_columns_is_read_with_nulls():
+    rec = _cut_page(4, 23, 2)
+    away = P.parse_aba_box_players(rec).filter(pl.col("side") == "away")
+    adv = ["pts_paint", "pts_second_chance", "pts_fast_break"]
+    row = away.filter(pl.col("jersey") == 13).row(0, named=True)
+    assert [row[c] for c in adv] == [None] * 3 and row["minutes"] == "42:00"
+    assert (row["points"], row["fouls_drawn"], row["plus_minus"], row["valuation"]) == (22, 3, 4, 27)
+    team = P.parse_aba_box_teams(rec).row(1, named=True)
+    assert away["points"].sum() == team["points"] and away["plus_minus"].sum() / 5 == team["plus_minus"]
+    assert away.filter(pl.col("jersey") == 10)["played"].to_list() == [False]
+    assert away.filter(pl.col("played") & (pl.col("jersey") != 13))[adv].null_count().row(0) == (0, 0, 0)
+
+
+def test_a_short_row_is_read_only_when_the_advanced_columns_are_the_missing_ones():
+    page = _html("match_15_25_2.html")
+    tr = next(r for r in re.findall(r"<tr>.*?</tr>", page, re.S) if r.count("<td") == 29 and "/player/" in r)
+    cells = re.findall(r"<td.*?</td>", tr, re.S)
+    assert len(cells) == 29
+    read = []
+    for i in range(2, 27):  # leave out three cells in a row, at every position after the name
+        short = page.replace(tr, "<tr>" + "".join(cells[:i] + cells[i + 3 :]) + "</tr>")
+        try:
+            P.record_for("match", short, {"game_no": 15, "sez": 25, "lea": 2})
+            read.append(i)
+        except P._NotParsed:
+            pass
+    assert read == [24]  # pts_paint, pts_second_chance, pts_fast_break
+
+
+@pytest.mark.parametrize(
+    ("game_no", "sez", "final", "last"),
+    [(79, 25, (89, 73), (89, 72)), (90, 26, (73, 67), (68, 67))],  # the score slips a point back; a row out of order
+)
+def test_a_wrong_running_score_warns_when_every_play_is_there(game_no, sez, final, last):
+    rec = _cut_page(game_no, sez, 1)
+    assert P._made_points(rec["pbp"]) == final and P._last_score(rec["pbp"]) == last
+    with pytest.warns(UserWarning, match=re.escape(f"final score {final}: last running score {last}")):
+        P.parse_aba_pbp(rec)
+
+
+def test_a_missing_play_warns_when_the_last_score_is_right():
+    rec = _full()
+    made = next(e for e in rec["pbp"] if e["side"] == "home" and e["action"] == "made free throw")
+    rec["pbp"].remove(made)
+    with pytest.warns(UserWarning, match=re.escape("last running score (93, 97), made shots add up to (92, 97)")):
+        P.parse_aba_pbp(rec)
+
+
+def test_a_wrong_last_score_with_a_play_missing_is_refused():
+    cut = re.compile(r"<tr>(?:(?!</tr>).)*?>89 : 71<.*?</tr>", re.DOTALL)
+    assert len(cut.findall(_html("match_79_25_1.html"))) == 1
+    with pytest.raises(P._NotParsed, match="neither the last play-by-play score nor the made shots"):
+        _cut_page(79, 25, 1, lambda h: cut.sub("", h))
+
+
+def test_a_game_without_the_finished_line_is_final_once_the_fourth_quarter_ended_untied():
+    assert "game finished" not in _html("match_30_23_2.html")
+    rec = _cut_page(30, 23, 2)
+    assert rec["pbp"][-1]["text"] == "end of 4. quarter" and len(rec["players"]) == 4
+    with pytest.raises(P._NotParsed, match="not final"):  # the fourth quarter is still being played
+        _cut_page(30, 23, 2, lambda h: h.replace("end of 4. quarter", "timeout"))
+    level = {"71 : 68": "68 : 68", "7:20": "4:20", ">71<": ">68<"}
+    with pytest.raises(P._NotParsed, match="not final"):  # level after four quarters: overtime is to come
+        _cut_page(30, 23, 2, lambda h: re.sub("|".join(level), lambda m: level[m[0]], h))
+
+
+def test_a_game_without_the_finished_line_is_final_once_an_overtime_ended_untied():
+    line = re.compile(r"<tr>(?:(?!</tr>).)*?game finished.*?</tr>", re.S)
+    assert len(line.findall(_html("match_47_24_2.html"))) == 1
+    rec = _cut_page(47, 24, 2, lambda h: line.sub("", h))
+    assert rec["pbp"][-1]["text"] == "end of OT2"
+
+
+def test_a_complete_play_by_play_does_not_warn(recwarn):
+    P.parse_aba_pbp(_full())
+    assert not recwarn.list
+
+
+def test_one_page_is_parsed_once_and_every_caller_gets_its_own_copy(monkeypatch):
+    parsed: list[str] = []
+    dom = P._dom
+    monkeypatch.setattr(P, "_dom", lambda html: parsed.append(html) or dom(html))
+    monkeypatch.setattr(R, "_body", lambda _url: ("/match/6/25/1/Overview", _html("match_6_25_1.html")))
+    R._record_json.cache_clear()
+    first, second = (R._page("match", f"{WWW}/match/6/25/1/Overview", M6, re.compile("/match/")) for _ in range(2))
+    assert len(parsed) == 1 and first == second == P.record_for("match", _html("match_6_25_1.html"), M6)
+    first["pbp"].clear()
+    assert second["pbp"]
+
+
 def test_shots_ids_are_cast_and_the_chart_joins_the_box_score():
     shots = P.parse_aba_shots(_stamped(_json("create_shooting_chart_6_25_1.json")))
     assert shots.height == 152 and set(shots["side"]) == {"home", "away"}
@@ -469,6 +594,8 @@ def _mutate_match(fn: Callable[[str], str]) -> str:
     return out
 
 
+# the cut page keeps few plays; test_a_wrong_running_score_warns_when_every_play_is_there asserts the warning
+@pytest.mark.filterwarnings("ignore:ABA aba 2026 game 6. the site's play-by-play does not match:UserWarning")
 def test_wrappers_build_the_sites_url_and_every_request_waits(site, waits):
     adapter = site(_pages())
     game = aba_pkg.aba_game(game_no=6, season=2026)

@@ -53,14 +53,14 @@ CORE = {
     "coordinate_x_raw", "coordinate_y_raw", "athlete_name_1", "athlete_name_2", "athlete_name_3", "score_source",
 }  # fmt: skip
 # Release columns a single game does not emit: the MBB season-level win-probability enrichment,
-# and payload fields only some games' plays carry (MBB mediaId; NBA type.abbreviation, and
+# and payload fields only some games' plays carry (MBB and WBB mediaId; NBA type.abbreviation, and
 # pointsAttempted / shortDescription / wallclock, which the 2006 and 2016 payloads predate).
 NOT_PER_GAME = {
     "mbb": {"pregame_home_prob", "home_win_prob", "media_id"},
     "nba": {"type_abbreviation", "points_attempted", "short_description", "wallclock"},
     # WBB: the season-level win-probability enrichment, and the fields older payloads predate
     "wbb": {"espn_home_wp", "espn_away_wp", "espn_tie_percentage", "pregame_home_prob", "home_win_prob"}
-    | {"points_attempted", "short_description", "wallclock"},
+    | {"points_attempted", "short_description", "wallclock", "media_id"},
     "wnba": {"type_abbreviation", "points_attempted", "short_description", "wallclock"},
 }
 # Added when the release files are built, or only on request (``order_repairs`` / ``v3_placement``).
@@ -69,8 +69,10 @@ RELEASE_ONLY = {
     **dict.fromkeys(("nba", "wnba"), _SECOND_CHANCE | set(PLACEMENT_COLUMNS)),
     **dict.fromkeys(("mbb", "wbb"), _SECOND_CHANCE | set(ORDER_COLUMNS) | {"wp_pace_prior"}),
 }
-# In the WNBA release (2005-2010) only.
-NOT_IN_RELEASE = {"nba": ["shot_value"], "mbb": ["shot_value"], "wbb": ["shot_value"], "wnba": []}
+# In the WBB files up to 2023 only: later builds no longer carry the neighbouring plays' game_half.
+RELEASE_ONLY["wbb"] |= {"lag_game_half", "lead_game_half"}
+# In the WNBA release (2005-2010) and the MBB release (2027 on) only.
+NOT_IN_RELEASE = {"nba": ["shot_value"], "mbb": [], "wbb": ["shot_value"], "wnba": []}
 
 
 class _Resp:

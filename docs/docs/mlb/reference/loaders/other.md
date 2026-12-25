@@ -515,6 +515,7 @@ Regular-season games by default; season_type='postseason' loads the wild-card ro
 | col_name | type | description |
 |---|---|---|
 | `catcher_id` | String | MLBAM identifier of the receiving catcher, taken from Savant's fielder_2 and published as a string rather than an integer. |
+| `abs_era` | Boolean | True on 2026 and later rows, when players could challenge a ball or strike call and Savant places the pitch at the middle of the plate against the ABS zone. Those seasons were left out when the model was fit and get their own rows. |
 | `takes` | UInt32 | Called strikes plus balls the catcher received across the season, a pure workload count; the framing figures themselves sum only over the shadow-zone subset of these. |
 | `framing_runs` | Float64 | Runs saved by receiving, summing actual called strike minus modeled strike probability times that count's strike run value over shadow-zone takes only. |
 | `strikes_gained` | Float64 | The same shadow-zone sum of actual called strike minus modeled strike probability left unweighted by run value, so it measures stolen strikes rather than runs. |

@@ -62,7 +62,12 @@ import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.dbl.sportality_parsers import _scrub, _ssgts, parse_sportality_player_crosswalk
+from sportsdataverse.basketball.dbl.sportality_parsers import (
+    _scrub,
+    _ssgts,
+    _wrong_rebounder,
+    parse_sportality_player_crosswalk,
+)
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -347,7 +352,7 @@ def _check_box(where: str, raw: Any) -> None:
 
 
 def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
-    """A whole, finished feed of this game: ids agree, no player on both teams, the game-end line is newest."""
+    """A whole, finished feed of this game: ids agree, no player on both teams, and a game-end line that closes it."""
     if not isinstance(raw, list):
         _refuse(where, "play-by-play is not a list of events")
     source_ids = {str(e.get("gameSourceId")) for e in raw if isinstance(e, dict)}
@@ -365,6 +370,8 @@ def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
                 f"eventTeam {et.get('place')!r} has teamId {et.get('teamId')!r}, the {et.get('place')} block {block.get('teamId')!r}",
             )
         pid = pl_.get("playerId")
+        if _wrong_rebounder(e):  # one wrong name on a team rebound, not another game's event: the parser drops it
+            continue
         if pid is not None and side_of.setdefault(str(pid), str(et.get("place"))) != et.get("place"):
             _refuse(where, f"player {pid!r} plays for both teams: not one game's feed")
     numbered = [e for e in raw if isinstance(e, dict) and isinstance(e.get("eventId"), int)]
@@ -372,7 +379,17 @@ def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
         _refuse(where, "no numbered events")
     last = max(numbered, key=lambda e: e["eventId"])
     ends = [e for e in raw if isinstance(e, dict) and e.get("type") == "game" and e.get("subType") == "end"]
-    if ends != [last] or last.get("gameState") != "GameEnded":
+    end = ends[0] if len(ends) == 1 and ends[0] in numbered else {}
+    final = [_dict(end.get(k)).get("score") for k in ("homeTeam", "awayTeam")]
+    # A play entered after the final buzzer is numbered after the end line, with the score of its own moment.
+    late = [
+        [_dict(e.get(k)).get("score") for k in ("homeTeam", "awayTeam")]
+        for e in numbered
+        if e["eventId"] > end.get("eventId", 0)
+    ]
+    if end.get("gameState") != "GameEnded" or not all(
+        isinstance(s, int) and isinstance(f, int) and s <= f for score in late for s, f in zip(score, final)
+    ):
         _refuse(
             where,
             f"unfinished game or truncated feed: the newest event is {last.get('type')}/{last.get('subType')} "
