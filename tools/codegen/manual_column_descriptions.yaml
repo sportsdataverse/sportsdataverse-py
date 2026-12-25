@@ -93498,6 +93498,17 @@ nhl_goalie_saves:
   saves_lo: Lower end of the central interval, the (1 - coverage) / 2 quantile of the predicted saves.
   saves_hi: Upper end of the central interval, the (1 + coverage) / 2 quantile of the predicted saves.
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
+nhl_starting_goalies:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Chance that this goalie starts, from what was known before the game; a team's candidates add up to 1.
+  started: True when he started, false when another goalie did, null when the game has not been played.
 nhl_team_ratings_history:
   season: Season's end year (2024 for 2023-24).
   as_of_date: Date the snapshot is for; the ratings use only that season's regular-season games strictly before it.
