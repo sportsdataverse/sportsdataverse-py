@@ -108787,8 +108787,9 @@ mch_ratings:
   adj_net: Opponent-adjusted goal-margin rating for the team, built from its completed games on the scoreboard dates supplied,
     where higher is better.
 mlb_catcher_blocking:
-  block_opps: Count of block opportunities the catcher faced. An opportunity is a pitch below the strike zone with a runner
-    on base, or a pitch whose description narrates a wild pitch or passed ball.
+  block_opps: Count of pitches the catcher had to stop. An opportunity is a pitch with a runner on base that was not hit,
+    fouled off or a hit batter, plus every wild pitch and passed ball. Without `runners`, only pitches below the strike
+    zone with a runner on base and those the pitch text calls a wild pitch or passed ball.
   blocking_runs: 'Run value of the catcher''s blocking: blocks above expected multiplied by the package''s fixed run value for
     a wild pitch or passed ball. Positive values mean runs saved.'
   blocks_above_expected: Sum over the catcher's block opportunities of the blocked indicator (1 unless the pitch became a wild

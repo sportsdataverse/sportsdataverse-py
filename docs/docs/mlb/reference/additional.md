@@ -182,7 +182,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [catch_prob_surface](additional/analytics.md#catch_prob_surface) | Empirical catch-probability surface over `(position, distance, spray, launch angle)`. |
 | [fit_zone_model](additional/analytics.md#fit_zone_model) | Fit a logistic P(called strike \| zone coordinates) on called pitches. |
 | [mlb_baserunning_value](additional/analytics.md#mlb_baserunning_value) | Per-runner baserunning runs from extra bases taken above expected. |
-| [mlb_catcher_blocking](additional/analytics.md#mlb_catcher_blocking) | Per-catcher blocking runs from a dirt-pitch block-probability model. |
+| [mlb_catcher_blocking](additional/analytics.md#mlb_catcher_blocking) | Per-catcher blocking runs: wild pitches and passed balls against the number expected. |
 | [mlb_catcher_framing](additional/analytics.md#mlb_catcher_framing) | Per-catcher framing runs from a smooth called-strike logistic (Savant method). |
 | [mlb_catcher_throwing](additional/analytics.md#mlb_catcher_throwing) | Per-catcher caught-stealing (throwing) value = caught-stealing above average. |
 | [mlb_event_run_values](additional/analytics.md#mlb_event_run_values) | Average run value of each way a plate appearance can end, in one season's own play. |
