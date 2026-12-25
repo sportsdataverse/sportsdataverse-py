@@ -1,11 +1,360 @@
 ---
-title: "MLB — MLB Stats API — Other: meta–stats_metrics"
-sidebar_label: "Other: meta–stats_metrics"
+title: "MLB — MLB Stats API — Other: sport_players–stats_metrics"
+sidebar_label: "Other: sport_players–stats_metrics"
 sidebar_position: 9
-description: "MLB — MLB Stats API — Other: meta–stats_metrics — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — MLB Stats API — Other: sport_players–stats_metrics — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MLB — MLB Stats API — Other: meta–stats_metrics
+# MLB — MLB Stats API — Other: sport_players–stats_metrics
+
+## mlb_sport_players
+
+GET /api/v1/sports/{sportId}/players — every player in a sport for a season.
+
+**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/sports/{sport_id}/players`
+
+**Valid URL:** [https://statsapi.mlb.com/api/v1/sports/1/players](https://statsapi.mlb.com/api/v1/sports/1/players)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `sport_id` | `sport_id` |  |  | `Y` | sport_id path parameter. |
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
+| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+| `fields` | `fields` |  |  | `Y` | fields query parameter. |
+
+### Returns {#mlb_sport_players-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Id. |
+| `full_name` | String | Player's full name. |
+| `link` | String | API link to the game feed. |
+| `first_name` | String | Player first name. |
+| `last_name` | String | Player last name. |
+| `primary_number` | String | Player uniform number. |
+| `birth_date` | String | Date of birth (YYYY-MM-DD). |
+| `current_age` | Int64 | Current age in years. |
+| `birth_city` | String | City of birth. |
+| `birth_state_province` | String | State or province of birth. |
+| `birth_country` | String | Country of birth. |
+| `height` | String | Height (feet and inches). |
+| `weight` | Int64 | Weight in pounds. |
+| `active` | Boolean | Whether the player is currently active. |
+| `use_name` | String | Preferred first name. |
+| `use_last_name` | String | Preferred last name. |
+| `middle_name` | String | Player middle name. |
+| `boxscore_name` | String | Name as shown in box scores. |
+| `gender` | String | Player gender. |
+| `is_player` | Boolean | Whether the person is a player. |
+| `is_verified` | Boolean | Whether the player profile is verified. |
+| `draft_year` | Int64 | Year the player was drafted. |
+| `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
+| `name_first_last` | String | Name in first-last order. |
+| `name_slug` | String | URL-friendly name slug. |
+| `first_last_name` | String | First and last name. |
+| `last_first_name` | String | Name in last, first order. |
+| `last_init_name` | String | Last name with first initial. |
+| `init_last_name` | String | First initial with last name. |
+| `full_fml_name` | String | Full name (first-middle-last). |
+| `full_lfm_name` | String | Full name (last-first-middle). |
+| `strike_zone_top` | Float64 | Top of the player's strike zone (feet). |
+| `strike_zone_bottom` | Float64 | Bottom of the player's strike zone (feet). |
+| `current_team_id` | Int64 | Current team MLBAM ID. |
+| `current_team_name` | String | Current team name. |
+| `current_team_link` | String | API link to the current team. |
+| `primary_position_code` | String | Primary position code. |
+| `primary_position_name` | String | Primary fielding position name. |
+| `primary_position_type` | String | Primary position type (e.g. Infielder). |
+| `primary_position_abbreviation` | String | Primary position abbreviation. |
+| `bat_side_code` | String | Batting side code (L/R/S). |
+| `bat_side_description` | String | Batting side description. |
+| `pitch_hand_code` | String | Throwing hand code (L/R). |
+| `pitch_hand_description` | String | Throwing hand description. |
+| `name_matrilineal` | String | Maternal family name. |
+| `nick_name` | String | Player nickname. |
+| `pronunciation` | String | Phonetic name pronunciation. |
+| `last_played_date` | String | Date of last MLB game played. |
+| `name_title` | String | Name title. |
+| `name_suffix` | String | Name suffix (e.g. Jr., Sr., III). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mlb_sport_players-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mlb_sport_players-example}
+
+```python
+mlb_sport_players()
+```
+
+## mlb_sports
+
+GET /api/v1/sports — list known sports (MLB, MiLB, KBO, NPB, …).
+
+**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/sports`
+
+**Valid URL:** [https://statsapi.mlb.com/api/v1/sports](https://statsapi.mlb.com/api/v1/sports)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
+
+### Returns {#mlb_sports-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Id. |
+| `code` | String | Fielder detail type code. |
+| `link` | String | API link to the game feed. |
+| `name` | String | Display name. |
+| `abbreviation` | String | Short abbreviation. |
+| `sort_order` | Int64 | Display sort order for the sport. |
+| `active_status` | Boolean | Whether the sport/level is active. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mlb_sports-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mlb_sports-example}
+
+```python
+mlb_sports()
+```
+
+## mlb_leagues
+
+GET /api/v1/leagues — list leagues.
+
+**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/leagues`
+
+**Valid URL:** [https://statsapi.mlb.com/api/v1/leagues?sportId=1](https://statsapi.mlb.com/api/v1/leagues?sportId=1)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
+| `leagueIds` | `league_ids` |  |  | `Y` | leagueIds query parameter. |
+
+### Returns {#mlb_leagues-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Numeric league id from the source API (PFF: 1 = NFL). |
+| `name` | String | League display name as the source lists it (PFF: 'Pro Football'). |
+| `link` | String | API link to the game feed. |
+| `abbreviation` | String | League abbreviation as the source lists it (e.g. NFL). |
+| `name_short` | String | Short form of the league name, such as American. |
+| `season_state` | String | A string describing the current phase of the league's season (e.g., 'inProgress', 'offseason', 'preseason'). |
+| `has_wild_card` | Boolean | Boolean flag indicating whether this league includes a wild card playoff format for postseason eligibility. |
+| `has_split_season` | Boolean | Boolean flag indicating whether this league divides its season into two halves with separate standings (as used historically in some minor leagues). |
+| `num_games` | Int64 | The total number of regular-season games scheduled per team in this league for the given season. |
+| `has_playoff_points` | Boolean | Boolean flag indicating whether this league uses a playoff points system to determine postseason seeding. |
+| `num_teams` | Int64 | Number of teams the player appeared for. |
+| `num_wildcard_teams` | Int64 | The number of wild card berths available for postseason entry in this league for the given season. |
+| `season` | String | Season year. |
+| `org_code` | String | The organizational code identifying the parent body (e.g., 'MLB') governing this league within the MLB Stats API hierarchy. |
+| `conferences_in_use` | Boolean | True when the league uses conferences to group its teams. |
+| `divisions_in_use` | Boolean | True when the league uses divisions to group its teams. |
+| `sort_order` | Int64 | Display sort order for the sport. |
+| `active` | Boolean | Whether the player is currently active. |
+| `season_date_info_season_id` | String | Season identifier for the date info block. |
+| `season_date_info_pre_season_start_date` | String | Preseason start date (YYYY-MM-DD). |
+| `season_date_info_pre_season_end_date` | String | Preseason end date (YYYY-MM-DD). |
+| `season_date_info_season_start_date` | String | Season start date (YYYY-MM-DD). |
+| `season_date_info_spring_start_date` | String | Spring training start date (YYYY-MM-DD). |
+| `season_date_info_spring_end_date` | String | Spring training end date (YYYY-MM-DD). |
+| `season_date_info_regular_season_start_date` | String | Regular season start date (YYYY-MM-DD). |
+| `season_date_info_last_date1st_half` | String | Last date of the first half (YYYY-MM-DD). |
+| `season_date_info_all_star_date` | String | All-Star Game date (YYYY-MM-DD). |
+| `season_date_info_first_date2nd_half` | String | First date of the second half (YYYY-MM-DD). |
+| `season_date_info_regular_season_end_date` | String | Regular season end date (YYYY-MM-DD). |
+| `season_date_info_post_season_start_date` | String | Postseason start date (YYYY-MM-DD). |
+| `season_date_info_post_season_end_date` | String | Postseason end date (YYYY-MM-DD). |
+| `season_date_info_season_end_date` | String | Season end date (YYYY-MM-DD). |
+| `season_date_info_offseason_start_date` | String | Offseason start date (YYYY-MM-DD). |
+| `season_date_info_off_season_end_date` | String | Offseason end date (YYYY-MM-DD). |
+| `season_date_info_season_level_gameday_type` | String | Season-level Gameday data type code. |
+| `season_date_info_game_level_gameday_type` | String | Game-level Gameday data type code. |
+| `season_date_info_qualifier_plate_appearances` | Float64 | Plate appearances per game needed to qualify. |
+| `season_date_info_qualifier_outs_pitched` | Float64 | Outs pitched per game needed to qualify. |
+| `sport_id` | Int64 | Sport MLBAM ID. |
+| `sport_link` | String | API link to the sport. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mlb_leagues-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mlb_leagues-example}
+
+```python
+mlb_leagues()
+```
+
+## mlb_season
+
+GET /api/v1/seasons/{seasonId} — single season detail.
+
+**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/seasons/{season_id}`
+
+**Valid URL:** [https://statsapi.mlb.com/api/v1/seasons/X?sportId=1](https://statsapi.mlb.com/api/v1/seasons/X?sportId=1)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season_id` | `season_id` |  | `Y` |  | season_id path parameter. |
+| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
+
+### Returns {#mlb_season-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `season_id` | String | stats.ncaa.org season identifier. |
+| `has_wildcard` | Boolean | Whether the season has a wild card round. |
+| `pre_season_start_date` | String | Pre-season start date. |
+| `pre_season_end_date` | String | Pre-season end date. |
+| `season_start_date` | String | Season start date. |
+| `spring_start_date` | String | Spring training start date. |
+| `spring_end_date` | String | Spring training end date. |
+| `regular_season_start_date` | String | Regular season start date. |
+| `last_date1st_half` | String | Last date of the first half. |
+| `all_star_date` | String | All-Star Game date. |
+| `first_date2nd_half` | String | First date of the second half. |
+| `regular_season_end_date` | String | Regular season end date. |
+| `post_season_start_date` | String | Post-season start date. |
+| `post_season_end_date` | String | Post-season end date. |
+| `season_end_date` | String | Season end date. |
+| `offseason_start_date` | String | Off-season start date. |
+| `off_season_end_date` | String | Off-season end date. |
+| `season_level_gameday_type` | String | Season-level Gameday data feed type. |
+| `game_level_gameday_type` | String | Game-level Gameday data feed type. |
+| `qualifier_plate_appearances` | Float64 | Plate appearances per team game to qualify. |
+| `qualifier_outs_pitched` | Float64 | Outs pitched per team game to qualify. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mlb_season-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mlb_season-example}
+
+```python
+mlb_season(season_id='X')
+```
+
+## mlb_venues
+
+GET /api/v1/venues — list venues.
+
+**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/venues`
+
+**Valid URL:** [https://statsapi.mlb.com/api/v1/venues](https://statsapi.mlb.com/api/v1/venues)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
+| `sportIds` | `sport_ids` |  |  | `Y` | sportIds query parameter. |
+| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+| `venueIds` | `venue_ids` |  |  | `Y` | Ids of the ballparks to keep. |
+
+### Returns {#mlb_venues-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Id. |
+| `name` | String | Display name. |
+| `link` | String | API link to the game feed. |
+| `active` | Boolean | Whether the player is currently active. |
+| `season` | String | Season year. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mlb_venues-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mlb_venues-example}
+
+```python
+mlb_venues()
+```
+
+## mlb_venue
+
+GET /api/v1/venues/{venueId} — single venue detail.
+
+**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/venues/{venue_id}`
+
+**Valid URL:** [https://statsapi.mlb.com/api/v1/venues/15](https://statsapi.mlb.com/api/v1/venues/15)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `venue_id` | `venue_id` |  | `Y` |  | venue_id path parameter. |
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
+| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+
+### Returns {#mlb_venue-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
+| `name` | String | Display name. |
+| `link` | String | API link to the game feed. |
+| `active` | Boolean | Whether the player is currently active. |
+| `season` | String | Season year. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mlb_venue-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mlb_venue-example}
+
+```python
+mlb_venue(venue_id=15)
+```
 
 ## mlb_meta
 
@@ -21,7 +370,13 @@ GET /api/v1/{metaType} — enum lookup (the API's self-describing surface).
 
 ### Returns {#mlb_meta-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_list`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | String | Id. |
+| `description` | String | Long-form description text. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_meta-raises}
@@ -145,6 +500,8 @@ GET /api/v1/jobs/umpires — current umpire crew assignments.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `sportId` | `sport_id` |  |  | `Y` | Level the umpires work at: 1 is MLB (the default), 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. |
+| `date` | `date` |  |  | `Y` | Day of the assignments, as `YYYY-MM-DD`; today by default. |
 
 ### Returns {#mlb_umpires-returns}
 

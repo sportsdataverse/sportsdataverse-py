@@ -1,8 +1,7 @@
-"""The stats.ncaa.org possession chain: which team has the ball at each row of a game's plays.
+"""The possession chain of a stats.ncaa.org play-by-play page (bigballR ``all_functions.R:380-436``).
 
-A port of bigballR's sequential chain (``bigballR/R/all_functions.R:380-436``) with the two optional
-corrections :func:`sportsdataverse.mbb.mbb_ncaa_game_pbp.parse_ncaa_bb_game_pbp` documents
-(``fix_technicals`` and ``fix_ft_trips``).
+:func:`_stamp_possessions` numbers the possessions and names the team with the ball on arranged rows. The
+``fix_technicals`` and ``fix_ft_trips`` corrections are described in ``mbb_ncaa_game_pbp``.
 """
 
 from __future__ import annotations
@@ -100,10 +99,10 @@ def _stamp_possessions(
             ``event_result`` and ``event_description``. Mutated in place.
         home_team: Home team name, as it appears in ``event_team``.
         away_team: Away team name, as it appears in ``event_team``.
-        fix_technicals: See :func:`parse_ncaa_bb_game_pbp`. True (default)
+        fix_technicals: See :func:`~sportsdataverse.mbb.mbb_ncaa_game_pbp.parse_ncaa_bb_game_pbp`. True (default)
             makes technical / flagrant free throws inert; False reproduces
             bigballR, which has no technical / flagrant rules at all.
-        fix_ft_trips: See :func:`parse_ncaa_bb_game_pbp`. True (default) ends a
+        fix_ft_trips: See :func:`~sportsdataverse.mbb.mbb_ncaa_game_pbp.parse_ncaa_bb_game_pbp`. True (default) ends a
             possession at the last made free throw of a trip; False reproduces
             bigballR, which looks only at the row after each made one.
     """

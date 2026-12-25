@@ -69,7 +69,7 @@ from typing import Any, Callable, Literal, NamedTuple, Optional, overload, Proto
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk, _SUB_TYPES
+from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
 from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
@@ -86,7 +86,7 @@ from .mbb_ncaa_pbp_order import (
     _merge_assists,
     _order_series,
 )
-from .mbb_ncaa_possession_chain import _is_bad_foul, _stamp_possessions
+from .mbb_ncaa_pbp_possessions import _is_bad_foul, _stamp_possessions
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +148,7 @@ _SENTINEL = "HOPEFULLY THIS IS NOBODY'S NAME"
 #: all_functions.R:648-655 — Player_1 values excluded as team-event noise.
 _TEAM_PLAYER_SENTINELS = frozenset({"TEAM.TEAM", "TEAM.TEAM 30", " TEAM.TEAM", "TEAM", "TEAM.TEAM ", "TEAM.TEAM 20"})
 
+_SUB_TYPES = ("Enters Game", "Leaves Game")
 _TERMINAL_TYPES = frozenset(
     {
         "Two Point Jumper",
