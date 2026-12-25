@@ -10984,6 +10984,26 @@
   expected: kill
   note: The offense's possessions would be credited to the defenders, under the offense's team id.
 
+- id: bb-sit-shots-other-end
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: '*[(pl.lit(None, dtype=pl.Float64) if is_off else pl.col(c)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  mutant: '*[(pl.col(c) if is_off else pl.lit(None, dtype=pl.Float64)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  test: tests/mbb/test_mbb_situational.py::test_shots_and_turnovers_are_the_team_box
+  expected: kill
+  note: A team's own shots would be its opponents' too.
+
+- id: bb-sit-shots-null-not-zero
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: 'pl.when((pl.col(c).count() > 0) | (pl.col(poss).sum() == 0)).then(pl.col(c).sum()).alias(c)'
+  mutant: 'pl.col(c).sum().alias(c)'
+  test: tests/nba/test_nba_situational.py::test_counts_a_source_lacks_are_null
+  expected: kill
+  note: A season without play-by-play would read as a team that never took a shot.
+
 - id: bb-sit-college-slots
   group: bb-situational
   finding: BB-D21
