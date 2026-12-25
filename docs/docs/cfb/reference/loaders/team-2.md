@@ -15,8 +15,8 @@ Release: [espn_cfb_team_summaries](https://github.com/sportsdataverse/sportsdata
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `division` | String | Division in the conference for the team. |
+| `pos_team` | String | Name of the team the row describes. |
+| `division` | String | Division of the team, such as "fbs". |
 | `conference` | String | Conference of the team. |
 | `season` | Int64 | Season (4-digit year). |
 | `passrate_off_n` | Int64 | Sample size behind passrate_off: the number of plays it is computed over, with the team on offense. Null when the team has no rows in that split; read it as 0. |

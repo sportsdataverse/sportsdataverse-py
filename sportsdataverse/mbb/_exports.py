@@ -498,6 +498,8 @@ HANDWRITTEN = (
     "mbb_schedule",
     "mbb_schedule_crosswalk",
     "mbb_season_producers",
+    "mbb_preseason",
+    "mbb_preseason_outlook",
     "mbb_season_projections",
     "mbb_season_sim",
     "mbb_season_stats",
