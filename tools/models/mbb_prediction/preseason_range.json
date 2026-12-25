@@ -1,0 +1,90 @@
+{
+  "mens": {
+    "fitted": {
+      "intercept": 0.198,
+      "slope": 0.931,
+      "half_width": 9.22,
+      "rating_sd": 7.25
+    },
+    "fit": {
+      "seasons": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "teams": 4207,
+      "rating_r": 0.8572,
+      "rating_mae": 5.7013,
+      "rating_in_range": 0.8003,
+      "wins_mae": 3.2792,
+      "wins_in_range": 0.8101
+    },
+    "held_out": {
+      "seasons": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "teams": 1812,
+      "rating_r": 0.8445,
+      "rating_mae": 6.123,
+      "rating_in_range": 0.7754,
+      "wins_mae": 3.4846,
+      "wins_in_range": 0.7994
+    }
+  },
+  "womens": {
+    "fitted": {
+      "intercept": -0.04,
+      "slope": 1.459,
+      "half_width": 11.3,
+      "rating_sd": 9.16
+    },
+    "fit": {
+      "seasons": [
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "teams": 3484,
+      "rating_r": 0.8698,
+      "rating_mae": 7.1695,
+      "rating_in_range": 0.7997,
+      "wins_mae": 3.4019,
+      "wins_in_range": 0.8271
+    },
+    "held_out": {
+      "seasons": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "teams": 1805,
+      "rating_r": 0.8711,
+      "rating_mae": 7.7001,
+      "rating_in_range": 0.7701,
+      "wins_mae": 3.6667,
+      "wins_in_range": 0.795
+    }
+  }
+}

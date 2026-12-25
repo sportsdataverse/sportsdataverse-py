@@ -539,6 +539,7 @@ from sportsdataverse.mbb import mbb_player_war as mbb_player_war  # noqa: F401
 from sportsdataverse.mbb import mbb_player_wowy as mbb_player_wowy  # noqa: F401
 from sportsdataverse.mbb import mbb_predict_games as mbb_predict_games  # noqa: F401
 from sportsdataverse.mbb import mbb_pregame_projections as mbb_pregame_projections  # noqa: F401
+from sportsdataverse.mbb import mbb_preseason_outlook as mbb_preseason_outlook  # noqa: F401
 from sportsdataverse.mbb import mbb_recruiting_projection as mbb_recruiting_projection  # noqa: F401
 from sportsdataverse.mbb import mbb_schedule_crosswalk as mbb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.mbb import mbb_season_projections as mbb_season_projections  # noqa: F401
@@ -1258,6 +1259,7 @@ __all__ = [
     "mbb_player_wowy",
     "mbb_predict_games",
     "mbb_pregame_projections",
+    "mbb_preseason_outlook",
     "mbb_recruiting_projection",
     "mbb_schedule_crosswalk",
     "mbb_season_projections",

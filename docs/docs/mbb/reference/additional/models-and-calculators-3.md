@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split"
-sidebar_label: "Models and calculators: mbb_draft–talent_split"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game"
+sidebar_label: "Models and calculators: mbb_draft–simulate_game"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game
 
 ### mbb_draft_projection {#mbb_draft_projection}
 
@@ -217,6 +217,71 @@ out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
 # Women's, with no blend
 
 mbb_pregame_projections(2026, league="womens", prior_games=0)
+```
+
+### mbb_preseason_outlook {#mbb_preseason_outlook}
+
+`mbb_preseason_outlook(season: 'int', *, league: 'str' = 'mens', n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every Division I team before its season: rating, projected wins, and an 80% range for both.
+
+Loads the released ESPN schedule and team box of the season and the one before, and stands in the
+summer before: no result of the season is used, whenever this is run. The rating is the final
+AdjEM last season's results point to (`PRESEASON_RANGE`); it does not know the roster. The wins
+are the regular season's, without conference tournaments, over the schedule as released, so a past
+season's holds the opponents its early tournaments turned out to bring.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to look ahead to, named by the year it ends (e.g. `2027`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `n_sims` | `int` | `10000` | Simulated seasons. |
+| `seed` | `int` | `0` | RNG seed; the same arguments give the same table. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per Division I team, best rating first: `rating` (expected final AdjEM, points per 100 possessions against an average team) with `rating_lo` / `rating_hi` and its rank, `games`, `proj_wins` / `proj_losses` with `wins_lo` / `wins_hi`, and the conference record. Each range is meant to hold for 8 teams in 10. Zero rows when the season before has no box scores.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `team_id` | String | ESPN team id (Utf8). |
+| `team` | String | Team short name. |
+| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
+| `conference` | String | Conference short name; null for independents. |
+| `opening_date` | Date | Date of the season's first game. No result from it on is used. |
+| `rating` | Float64 | Preseason rating: the final AdjEM (points per 100 possessions against an average team) that last season's results point to. It does not know the roster. |
+| `rating_lo` | Float64 | Low end of the 80% range for the final rating. |
+| `rating_hi` | Float64 | High end of the 80% range for the final rating. |
+| `rating_rank` | Float64 | Rank of rating within Division I, 1 is best. |
+| `rating_pct` | Float64 | Percentile of rating within Division I. |
+| `games` | Int64 | Regular-season games on the schedule, conference tournaments left out; a game called off is not one. |
+| `proj_wins` | Float64 | Projected regular-season wins: the mean over the simulated seasons. |
+| `proj_losses` | Float64 | Projected regular-season losses: games - proj_wins. |
+| `wins_lo` | Int64 | Low end of the 80% range for regular-season wins. |
+| `wins_hi` | Int64 | High end of the 80% range for regular-season wins. |
+| `conf_games` | Int64 | Regular-season conference games on the schedule. |
+| `proj_conf_wins` | Float64 | Projected regular-season conference wins: the mean over the simulated seasons. |
+| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_preseason_outlook
+mbb_preseason_outlook(2027).head(25)
+
+# Pipeline next step (one line)
+
+mbb_preseason_outlook(2027).group_by("conference").agg(pl.col("rating").mean())
 ```
 
 ### mbb_recruiting_projection {#mbb_recruiting_projection}
@@ -1193,95 +1258,4 @@ True if the home team wins the sampled game.
 import numpy as np
 from sportsdataverse.mbb.mbb_season_sim import simulate_game
 simulate_game(20.0, 5.0, False, np.random.default_rng(0))
-```
-
-### slow_regression {#slow_regression}
-
-`slow_regression(player_weight_matrix: 'NDArray[np.float64]', ridge_lambda: 'float', ctx: 'RapmPlayerContext') -> 'NDArray[np.float64]'`
-
-Build the Tikhonov (ridge) regression solver matrix.
-
-Faithful port of the private `RapmUtils.slowRegression`
-(`RapmUtils.ts:756-769`): `(XᵀX + ridge_lambda·I)⁻¹Xᵀ`, where `X`
-is `player_weight_matrix` (one row per lineup, one column per player --
-see `calc_player_weights`). See the section banner above for why
-this is a plain matrix inverse (`numpy.linalg.inv`), not an SVD.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `player_weight_matrix` | `NDArray[float64]` |  | The off/def design matrix, shape `(num_lineups, ctx["num_players"])`. |
-| `ridge_lambda` | `float` |  | The Tikhonov regularization strength. |
-| `ctx` | `RapmPlayerContext` |  | A `RapmPlayerContext` -- only `ctx["num_players"]` is read (sizes the identity matrix). |
-
-**Returns**
-
-The `(num_players, num_lineups)` solver matrix; apply it to a target vector via `calculate_rapm`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `numpy.linalg.LinAlgError` | If `XᵀX + ridge_lambda·I` is singular -- not reachable with `ridge_lambda > 0` (which always makes the matrix positive-definite), but possible with `ridge_lambda <= 0` on a rank-deficient `X`. |
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse.mbb.mbb_rapm import slow_regression, calculate_rapm
-
-x = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
-solver = slow_regression(x, 1.0, ctx)  # ctx["num_players"] == 2
-rapm = calculate_rapm(solver, [1.0, 2.0, 3.0])
-```
-
-### spearman_corr {#spearman_corr}
-
-`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Spearman rank correlation between two arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First array of values. |
-| `b` | `ndarray` |  | Second array of values (same length as `a`). |
-
-**Returns**
-
-The Spearman rank correlation coefficient.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse._common.metrics import spearman_corr
-spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
-```
-
-### talent_split_mse {#talent_split_mse}
-
-`talent_split_mse(scored: 'pl.DataFrame', *, k: 'float', seed: 'int' = 0) -> 'float'`
-
-Weighted MSE of the k-regressed first half predicting the raw second half.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `scored` | `DataFrame` |  | `mbb_shot_quality` output. |
-| `k` | `float` |  | Shrinkage pseudo-shots to evaluate. |
-| `seed` | `int` | `0` | Split seed. |
-
-**Returns**
-
-`sum(n_h2 * (oe_h1 * n_h1/(n_h1+k) - oe_h2)^2) / sum(n_h2)`.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
-talent_split_mse(scored, k=200.0)
 ```
