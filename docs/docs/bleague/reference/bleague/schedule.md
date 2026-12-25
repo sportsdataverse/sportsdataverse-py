@@ -42,10 +42,10 @@ Games of one day of one competition and division: schedule keys, clubs, scores, 
 | `date` | Date | Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START year). |
 | `round_label` | String | Round label as printed, 第N節 (round N); playoffs print other labels. |
 | `round` | Int64 | Round number parsed from round_label; null when the label is not 第N節. |
-| `home_team_id` | String | Home club TeamID as text, mapped from the page's club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
+| `home_team_id` | String | Home club TeamID as text, mapped from the page's club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
 | `home_team` | String | Home club short name in Japanese as the page prints it (大阪 = Osaka). |
 | `home_score` | Int64 | Home final score; null for a game without one. |
-| `away_team_id` | String | Away club TeamID as text, mapped from the page's club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
+| `away_team_id` | String | Away club TeamID as text, mapped from the page's club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
 | `away_team` | String | Away club short name in Japanese as the page prints it (三遠 = San-en). |
 | `away_score` | Int64 | Away final score; null for a game without one. |
 | `prefecture` | String | Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none. |

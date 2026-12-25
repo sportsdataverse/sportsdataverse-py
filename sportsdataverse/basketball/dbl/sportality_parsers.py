@@ -489,6 +489,15 @@ def _player(prefix: str, rec: Any) -> Dict[str, Any]:
     return out
 
 
+def _wrong_rebounder(ev: Mapping[str, Any]) -> bool:
+    """A team rebound that names a player of the OTHER team. The box score does not count it for that player."""
+    team, player, marks = ev.get("eventTeam"), ev.get("player"), ev.get("qualifiers")
+    if ev.get("type") != "rebound" or not isinstance(team, dict) or not isinstance(player, dict):
+        return False
+    numbers = {team.get("teamNumber"), player.get("teamNumber")}
+    return numbers == {1, 2} and "team" in (marks.split(";") if isinstance(marks, str) else marks or [])
+
+
 # Team-block fields kept on a play-by-play line; the block's own ``id`` (a document id) and its always-empty
 # ``players`` list are dropped, ``name`` repeats ``teamName``.
 _PBP_TEAM_KEYS = ("teamId", "teamCode", "teamName", "abbreviation", "teamNumber", "place", "score")
@@ -507,6 +516,9 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
     ``is_successful`` is 1/0 on shots and absent on other events. ``qualifiers`` is
     normalized to a ``;``-joined string (the API sends a list in recent games, a ``;``-joined
     string or null in older ones). ``time`` is the clock remaining in the period.
+
+    A few team rebounds (``qualifiers`` = ``team``) name a player of the other team. The box score does not count
+    them for that player, so the rebound stays with its team and its ``player_*`` columns are null.
 
     ``game_source_id`` and ``game_id`` are the Genius match id -- a STRING in this body, cast to
     ``Int64`` like everywhere else.
@@ -537,7 +549,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
                 prefix = k[: -len("Team")]
                 row.update(_flatten({f: v[f] for f in _PBP_TEAM_KEYS if f in v}, prefix))
             elif k == "player":
-                row.update(_player("", v))
+                row.update({} if _wrong_rebounder(ev) else _player("", v))
             elif k == "qualifiers":
                 row[k] = ";".join(map(str, v)) if isinstance(v, list) else v
             else:

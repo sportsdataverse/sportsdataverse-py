@@ -29,7 +29,8 @@ What the live API does (probed 2026-10-12):
   ``isEnded`` is not 1, its text-cast) once; the answer is cached for the process (:func:`clear_cache`).
 * **Scope.** A body must be the one asked for, else ``AssetFetchError`` (never an empty frame): header ``gmkey``;
   text-cast teams, the periods the header played and a game-end row; box points that add up to the header's; team
-  totals; shot teams and a score chart that ends on the final score; standings ``seasonCode`` / ``gameCode``;
+  totals; shot teams (a player filed under a third club gets the club of the box score, one more request, if his
+  makes and attempts agree there) and a score chart that ends on the final score; standings ``seasonCode`` / ``gameCode``;
   bracket and round-MVP ``seasonCode``; schedule dates inside the window. ``/leagues/{glkey}/stats/players`` and
   ``team-tracks`` echo no season (team-tracks rounds are checked against the season's dates), and the current-season
   routes (``/league/rank/team``, ``/league/season-leader``, ``/players``) have no parameter to check.
@@ -290,6 +291,22 @@ def _check_team_record(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> N
         raise AssetFetchError(f"{where}: team scores {got} are not the header's {want}")
 
 
+def _box_teams(rows: List[Mapping[str, Any]], box: List[Any]) -> List[Mapping[str, Any]]:
+    """Shot rows with the club of the box score, for each player whose makes and attempts are the same in both.
+
+    The chart can file a player under a club he does not play for in this game (his former club, after a move).
+    """
+    of = {str(_obj(_obj(b).get("player")).get("pcode")): _obj(b) for b in box}
+    out = []
+    for row in rows:
+        b, logs = _obj(of.get(str(row.get("pcode")))), _rows(row.get("logs"))
+        want = [_obj(b.get("records")).get(k) for k in ("fgt", "fgtA")]
+        if logs and want == [sum(shot.get("o") == "O" for shot in logs), len(logs)]:
+            row = {**row, "tcode": _obj(b.get("player")).get("tcode")}
+        out.append(row)
+    return out
+
+
 def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any) -> None:
     if not isinstance(body, dict):
         raise AssetFetchError(f"{where}: the match chart is not an object")
@@ -333,6 +350,11 @@ def _game_route(name: str, gmkey: str, **kw: Any) -> Any:
             raise NoDataError(f"{where}: the final game has no box score")
         (_check_player_stat if name == "player_stat" else _check_team_record)(where, ctx, rows)
         return rows
+    shots = _rows(_obj(body).get("shootLog"))
+    if any(row.get("tcode") not in (ctx["home"], ctx["away"]) for row in shots):
+        with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
+            box = _game_route("player_stat", gmkey, **kw)
+        body = {**body, "shootLog": _box_teams(shots, box)}
     _check_match_chart(where, ctx, body)
     return body
 

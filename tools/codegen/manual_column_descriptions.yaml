@@ -27095,7 +27095,7 @@ bleague_player_box:
 bleague_schedule:
   away_score: Away final score; null for a game without one.
   away_team: Away club short name in Japanese as the page prints it (三遠 = San-en).
-  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   date: Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START
@@ -27104,7 +27104,7 @@ bleague_schedule:
     8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
   home_score: Home final score; null for a game without one.
   home_team: Home club short name in Japanese as the page prints it (大阪 = Osaka).
-  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   prefecture: Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.
@@ -33388,7 +33388,8 @@ kbl_shots:
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk (kbl_codes.SEASONS).
   season_code: 'KBL season code: one sequential number over every season and D-League edition (47 = 2025-26, 48 = the 2025
     D-League).'
-  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`,
+  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). When the chart files a player under a third club,
+    the club of the box score. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`,
     `t` in text-cast. Not stable across ownership changes: the Anyang club is ''40'' (SBS) in 1997-98 and ''70'' today. D-League
     sides have their own codes (`teamCodeD`).'
   x: Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket.

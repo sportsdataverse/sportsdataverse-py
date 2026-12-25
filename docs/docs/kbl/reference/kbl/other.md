@@ -330,7 +330,7 @@ Shot chart of a final game (2006-07 on): every charted shot with x/y pixels on t
 | `pcode` | String | KBL player code (six-digit string) of the shooter. |
 | `player_name` | String | Shooter's name in Korean. |
 | `player_name_en` | String | Shooter's name in English / romanized. |
-| `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
+| `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). When the chart files a player under a third club, the club of the box score. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `period` | Int64 | Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart). |
 | `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `x` | Int64 | Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket. |

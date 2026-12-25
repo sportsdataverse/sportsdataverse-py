@@ -59,6 +59,7 @@ come from these, not from the 3-row samples:
 | File | URL |
 |---|---|
 | `gameday__play-by-play__c4hh5nig6t.json` | `https://www.basketligaen.dk/api/gameday/play-by-play/c4hh5nig6t`. **Trimmed**: 129 of the 804 events (the first 100 in feed order, the last 15 incl. the game-end line, and the first event of each of the 41 `type` / `sub_type` pairs), to stay under 300 KB. Untrimmed it was 913 KB |
+| `gameday__play-by-play__fasge1muvd.json` | `https://www.basketligaen.dk/api/gameday/play-by-play/fasge1muvd`, saved 2026-12-25. **Trimmed** to the rebounds of two players (one each is a team rebound of the other team), one team rebound and the game-end line |
 | `gameday__boxscore__c4hh5nig6t.json` | `https://www.basketligaen.dk/api/gameday/boxscore/c4hh5nig6t` |
 | `gameday__team-stats__c4hh5nig6t.json` | `https://www.basketligaen.dk/api/gameday/team-stats/c4hh5nig6t` (the 3-row sample keeps 3 of the 7 stat keys) |
 | `sports-v2__game-schedule__qzw34da6jg.json` | `https://www.basketligaen.dk/api/sports-v2/game-schedule?seasonUuid=ggp2aapun2&seriesUuid=m1ay3mpa4t&gameTypeUuid=aprlbjgxlp` (192 games, 2025/26 regular season) |

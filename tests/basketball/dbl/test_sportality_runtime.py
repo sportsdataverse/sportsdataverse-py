@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 import polars as pl
 import pytest
 
+from sportsdataverse.basketball.dbl import sportality_parsers as sp
 from sportsdataverse.basketball.dbl import sportality_runtime as rt
 from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -427,6 +428,32 @@ def test_a_feed_that_puts_one_player_on_both_teams_is_refused(served):
     routes[f"/gameday/play-by-play/{GAME}"] = _Resp(events)
     with pytest.raises(AssetFetchError, match="plays for both teams"):
         rt._get(f"{B}/gameday/play-by-play/{GAME}")
+
+
+def test_a_team_rebound_that_names_an_opponent_keeps_its_team_and_loses_the_name(served):
+    """Two team rebounds of a real game each name a player of the other team; its box score does not count them."""
+    routes, _, _ = served
+    events = _full("gameday__play-by-play__fasge1muvd.json")
+    routes["/gameday/play-by-play/fasge1muvd"] = _Resp(events)
+    df = sp.parse_sportality_pbp(rt._get(f"{B}/gameday/play-by-play/fasge1muvd"))
+    assert df.height == len(events)
+    wrong = df.filter(df["event_id"].is_in([293, 408])).sort("event_id")
+    assert wrong["event_place"].to_list() == ["away", "home"]
+    assert wrong["player_id"].null_count() == wrong["player_family_name"].null_count() == 2
+    assert df["player_id"].drop_nulls().value_counts().sort("player_id")["count"].to_list() == [3, 1]
+
+    for change in ({"qualifiers": []}, {"type": "steal"}):  # any other event with an opponent's name is still refused
+        routes["/gameday/play-by-play/fasge1muvd"] = _Resp(
+            [{**e, **change} if e["eventId"] == 293 else e for e in events]
+        )
+        with pytest.raises(AssetFetchError, match="plays for both teams"):
+            rt._get(f"{B}/gameday/play-by-play/fasge1muvd")
+
+
+def test_a_team_rebound_that_names_its_own_player_keeps_the_name():
+    events = _full("gameday__play-by-play__fasge1muvd.json")
+    own = {**next(e for e in events if e["eventId"] == 314), "qualifiers": ["team"]}
+    assert sp.parse_sportality_pbp([own])["player_id"].to_list() == [1566516]
 
 
 def test_a_feed_whose_event_team_disagrees_with_its_side_block_is_refused(served):

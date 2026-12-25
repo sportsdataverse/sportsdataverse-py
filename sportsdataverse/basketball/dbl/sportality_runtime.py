@@ -62,7 +62,12 @@ import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.dbl.sportality_parsers import _scrub, _ssgts, parse_sportality_player_crosswalk
+from sportsdataverse.basketball.dbl.sportality_parsers import (
+    _scrub,
+    _ssgts,
+    _wrong_rebounder,
+    parse_sportality_player_crosswalk,
+)
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -365,6 +370,8 @@ def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
                 f"eventTeam {et.get('place')!r} has teamId {et.get('teamId')!r}, the {et.get('place')} block {block.get('teamId')!r}",
             )
         pid = pl_.get("playerId")
+        if _wrong_rebounder(e):  # one wrong name on a team rebound, not another game's event: the parser drops it
+            continue
         if pid is not None and side_of.setdefault(str(pid), str(et.get("place"))) != et.get("place"):
             _refuse(where, f"player {pid!r} plays for both teams: not one game's feed")
     numbered = [e for e in raw if isinstance(e, dict) and isinstance(e.get("eventId"), int)]

@@ -312,7 +312,8 @@ def test_unknown_game_empty_box_is_refused_by_the_header_guard_and_empty_box_is_
 
 def test_shot_chart_of_another_game_is_refused(transport):
     chart = copy.deepcopy(_load("full/match__gmkey__match-chart__S47G01N49.json"))
-    chart["shootLog"][0]["tcode"] = "99"
+    for row in chart["shootLog"]:
+        row.update(tcode="99", pcode=f"9{row['pcode']}")
     transport(_game_routes(**{f"/match/{GM}/match-chart": _resp(body=chart)}))
     with pytest.raises(AssetFetchError, match="shot team"):
         rt._get(f"{API}/match/{GM}/match-chart")
@@ -417,3 +418,33 @@ def test_schedule_arguments_are_validated_before_any_request(transport):
         with pytest.raises(ValueError):
             rt._get(f"{API}/match/list", params)
     assert t.calls == []
+
+
+def test_a_shooter_filed_under_a_third_club_gets_the_club_of_the_box_score(transport):
+    """Player 291889 played for 66 against 55; the chart files his 12 shots under 50."""
+    game = "S49G01N108"
+    header, box, chart = (
+        _load(f"full/match__gmkey__{part}{game}.json") for part in ("", "player-stat__", "match-chart__")
+    )
+    routes = {f"/match/{game}": header, f"/match/{game}/player-stat": box, f"/match/{game}/match-chart": chart}
+    assert sum(row["tcode"] == "50" for row in chart["shootLog"]) == 1
+
+    t = transport({k: _resp(body=v) for k, v in routes.items()})
+    df = P.parse_kbl_shots(rt._get(f"{API}/match/{game}/match-chart"))
+    assert set(df["team_code"]) == {"55", "66"} and df.height == sum(len(r["logs"]) for r in chart["shootLog"])
+    his = df.filter(df["pcode"] == "291889")
+    assert his.height == 12 and his["made"].sum() == 6 and set(his["team_code"]) == {"66"}
+    assert [c["route"] for c in t.calls].count(f"/match/{game}/player-stat") == 1
+
+    rt.clear_cache()
+    row = next(r for r in chart["shootLog"] if r["tcode"] == "50")
+    row["logs"] = row["logs"][1:]  # his shots are not those of the box score: still refused
+    transport({k: _resp(body=v) for k, v in routes.items()})
+    with pytest.raises(AssetFetchError, match="shot team '50'"):
+        rt._get(f"{API}/match/{game}/match-chart")
+
+
+def test_a_chart_with_two_known_clubs_asks_for_no_box_score(transport):
+    t = transport(_game_routes())
+    rt._get(f"{API}/match/{GM}/match-chart")
+    assert not [c for c in t.calls if c["route"].endswith("player-stat")]
