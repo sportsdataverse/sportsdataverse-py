@@ -304,7 +304,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_wnba_stats_shots`](reference/loaders/stats#load_wnba_stats_shots) | [`load_wnba_stats_shots`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_shots.html) |
 | [`load_wnba_stats_standings`](reference/additional/sportsdataverse-data-releases#load_wnba_stats_standings) | [`load_wnba_stats_standings`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_standings.html) |
 | [`load_wnba_stats_team_boxscores`](reference/loaders/stats#load_wnba_stats_team_boxscores) | [`load_wnba_stats_team_boxscores`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_team_boxscores.html) |
-| [`load_wnba_stats_team_strength`](reference/loaders/stats#load_wnba_stats_team_strength) | [`load_wnba_stats_team_strength`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_team_strength.html) |
+| [`load_wnba_stats_team_strength`](reference/loaders/stats-2#load_wnba_stats_team_strength) | [`load_wnba_stats_team_strength`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_team_strength.html) |
 | [`load_wnba_team_aliases`](reference/loaders/team#load_wnba_team_aliases) | [`load_wnba_team_aliases`](https://wehoop.sportsdataverse.org/reference/load_wnba_team_aliases.html) |
 | [`load_wnba_team_boxscore`](reference/loaders/team#load_wnba_team_boxscore) | [`load_wnba_team_box`](https://wehoop.sportsdataverse.org/reference/load_wnba_team_box.html) |
 | [`load_wnba_team_crosswalk`](reference/loaders/team#load_wnba_team_crosswalk) | [`load_wnba_team_crosswalk`](https://wehoop.sportsdataverse.org/reference/load_wnba_team_crosswalk.html) |

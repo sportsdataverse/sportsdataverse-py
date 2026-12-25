@@ -537,6 +537,9 @@ Release: [pwhl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/rele
 | `skaters_away` | Int64 | Number of away skaters on the ice for the event, derived from HockeyTech shift data. |
 | `strength_state` | String | Skater-strength state formatted home-first as skaters_home v skaters_away (5v4 = home has the extra skater), derived from shift data. |
 | `strength_state_valid` | Boolean | True when both shift-derived skater counts are between 3 and 6 inclusive; false when a count falls outside that range; null when a count is unavailable. |
+| `goalie_out_id` | Int64 | Identifier of the goalie leaving the ice on a goalie change; the goalie coming in is `goalie_id`. |
+| `goalie_out_first` | String | First name of the goalie leaving the ice on a goalie change. |
+| `goalie_out_last` | String | Last name of the goalie leaving the ice on a goalie change. |
 
 ```python
 load_pwhl_pbp(seasons=2024)

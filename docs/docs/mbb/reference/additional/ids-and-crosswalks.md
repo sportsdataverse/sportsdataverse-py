@@ -493,7 +493,7 @@ Sports-Reference names (`NAME_COLUMNS`) come from the bundled
 | `espn_pbp_name` | String | Team name as ESPN play-by-play prints it, from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `warren_nolan_team` | String | Warren Nolan team name, from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `team_247` | String | 247Sports team name, from the bundled mbb_team_names table; the same for every season, null where unknown. |
-| `sref_slug` | String | Sports-Reference school URL slug (/cbb/schools/<slug>/), from the bundled mbb_team_names table; the same for every season, null where unknown. |
+| `sref_slug` | String | Sports-Reference school URL slug (the last part of the /cbb/schools/ address), from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `sref_team` | String | Sports-Reference school name, from the bundled mbb_team_names table; the same for every season, null where unknown. |
 
 **Raises**
