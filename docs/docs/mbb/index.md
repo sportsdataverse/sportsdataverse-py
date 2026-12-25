@@ -166,7 +166,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_adjustment_ledger`](reference/additional/models-and-calculators-2#mbb_adjustment_ledger)
 - [`mbb_box_bpm`](reference/additional/models-and-calculators-2#mbb_box_bpm)
 - [`mbb_bracket_sim`](reference/additional/models-and-calculators-2#mbb_bracket_sim)
-- [`mbb_draft_projection`](reference/additional/models-and-calculators-2#mbb_draft_projection)
+- [`mbb_draft_projection`](reference/additional/models-and-calculators-3#mbb_draft_projection)
 - [`mbb_in_game_win_prob`](reference/additional/models-and-calculators-3#mbb_in_game_win_prob)
 - [`mbb_predict_games`](reference/additional/models-and-calculators-3#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-3#mbb_pregame_projections)
@@ -195,8 +195,8 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`slow_regression`](reference/additional/models-and-calculators-3#slow_regression)
 - [`spearman_corr`](reference/additional/models-and-calculators-3#spearman_corr)
 - [`talent_split_mse`](reference/additional/models-and-calculators-3#talent_split_mse)
-- [`transfer_cohort`](reference/additional/models-and-calculators-3#transfer_cohort)
-- [`win_prob_from_margin`](reference/additional/models-and-calculators-3#win_prob_from_margin)
+- [`transfer_cohort`](reference/additional/models-and-calculators-4#transfer_cohort)
+- [`win_prob_from_margin`](reference/additional/models-and-calculators-4#win_prob_from_margin)
 
 ### Analytics {#analytics}
 
