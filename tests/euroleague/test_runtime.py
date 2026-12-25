@@ -116,19 +116,17 @@ def test_requests_are_four_seconds_apart_over_both_hosts_retries_and_redirects_i
     answers = [(503, {}), (302, {"Location": api + "/"}), (200, {}), (200, {})]
     sent: list = []
 
-    class Site(HTTPAdapter):
-        def send(self, request, **kwargs):
-            sent.append((clock["now"], request.url))
-            resp = requests.Response()
-            resp.status_code, headers = answers[len(sent) - 1]
-            resp.headers.update(headers)
-            resp.raw, resp._content = io.BytesIO(b""), b'{"data": []}'
-            resp.request, resp.url = request, request.url
-            return resp
+    def send(self, request, **kwargs):
+        sent.append((clock["now"], request.url))
+        resp = requests.Response()
+        resp.status_code, headers = answers[len(sent) - 1]
+        resp.headers.update(headers)
+        resp.raw, resp._content = io.BytesIO(b""), b'{"data": []}'
+        resp.request, resp.url = request, request.url
+        return resp
 
-    session = bb.SpacedSession(rt.INTERVAL, clock=rt.LIVE_HOST)
-    session.mount("https://", Site())
-    monkeypatch.setattr(rt, "SESSION", session)
+    # Every session's transport, not just this reader's: a reader that dropped its session must not reach the site.
+    monkeypatch.setattr(HTTPAdapter, "send", send)
     rt._get(api)
     rt._get(f"{rt.LIVE_HOST}/Header", {"gamecode": 1, "seasoncode": "E2025"})
     assert [b[0] - a[0] for a, b in zip(sent, sent[1:])] == [4.0, 4.0, 4.0]
