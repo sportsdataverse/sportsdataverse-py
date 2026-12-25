@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1261,
+      "value": 1262,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1215,
+      "value": 1216,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -484,6 +484,7 @@
       "sportsdataverse/analytics/basketball_percentiles.py",
       "sportsdataverse/analytics/chain_maps.py",
       "sportsdataverse/analytics/defense_vs_position.py",
+      "sportsdataverse/analytics/fantasy_luck.py",
       "sportsdataverse/analytics/metric_curves.py",
       "sportsdataverse/analytics/paper_index.py",
       "sportsdataverse/analytics/rolling_windows.py",
@@ -1666,7 +1667,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,261 explicit mypy targets, including 1,215 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,262 explicit mypy targets, including 1,216 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

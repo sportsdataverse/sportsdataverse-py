@@ -1251,6 +1251,7 @@ categories:
       - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
       - sportsdataverse.analytics.chain_maps
+      - sportsdataverse.analytics.fantasy_luck
       - sportsdataverse.football.drive_points
       - sportsdataverse.venues.locations
       - sportsdataverse.football.tendencies
