@@ -814,10 +814,10 @@ def build_play_context_shots(
         return None, None
 
     home_id, away_id = _resolve_teams(enhanced_pbp)
-    ctx = build_event_context(pbp_rows)
+    event_ctx = build_event_context(pbp_rows)
     first_rebound: dict[tuple[int, int], int] = {}  # (possession, team) -> row of the team's first real rebound in it
     for i, row in enumerate(pbp_rows):
-        if (row.get("event_type") or "") == "rebound" and is_real_rebound(ctx, i):
+        if (row.get("event_type") or "") == "rebound" and is_real_rebound(event_ctx, i):
             poss_num, _off_team = _poss_of(row.get("order_index"))
             if poss_num is not None:
                 first_rebound.setdefault((poss_num, resolve_event_team(row, home_id, away_id)), i)
