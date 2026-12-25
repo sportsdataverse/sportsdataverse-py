@@ -29,8 +29,8 @@ points 4.46 against 4.67; rebounds 1.86 / 1.93; assists 1.32 / 1.36; threes 0.88
 0.712 / 0.725; turnovers 0.878 / 0.901. Brier score of the chance of playing 0.077 against 0.095.
 Blocks did not beat the season average and are not projected. Those numbers use the last report
 before tip-off. A projection built earlier in the day (see ``report_datetime``) does worse: on 2026-27 to
-December 23, minutes 4.54 from the 10 AM ET report against 4.37 from the last one (4.84 for the season
-average), points 4.43 / 4.39 (4.51), Brier score 0.109 / 0.076.
+December 23, minutes 4.54 from the 10 AM ET report against 4.36 from the last one (4.84 for the season
+average), points 4.43 / 4.39 (4.51), Brier score 0.109 / 0.075.
 
 Regular season only. A team's first three games have no rows, and neither does a player's first game
 for a new team (until then a traded player stays with the old one).
@@ -95,6 +95,7 @@ PROJECTED_BOX_SCHEMA: dict[str, pl.DataType] = {
     "team_id": pl.Int64(),
     "opponent_team_id": pl.Int64(),
     "is_home": pl.Boolean(),
+    "tip_off": pl.Datetime("us"),
     "player_id": pl.Int64(),
     "player_name": pl.Utf8(),
     "report_datetime": pl.Datetime("us"),
@@ -141,10 +142,14 @@ def _regular_season(logs: pl.DataFrame) -> pl.DataFrame:
 
 
 def _tip_off() -> pl.Expr:
-    """Tip-off (US Eastern, naive) from the report's 12-hour ``game_time``: 11 and 12 are midday, the rest p.m."""
+    """Tip-off (US Eastern, naive) from the report's 12-hour ``game_time``, which has no a.m. or p.m.
+
+    Only 12 is midday. All 20 games listed at 11:00 from 2021-22 to December 2026 were Tuesday games on
+    the West Coast at 11 p.m. Eastern.
+    """
     hour = pl.col("game_time").str.extract(r"^(\d+):", 1).cast(pl.Int64)
     return pl.col("game_date").cast(pl.Datetime("us")) + pl.duration(
-        hours=pl.when(hour.is_in([11, 12])).then(hour).otherwise(hour + 12),
+        hours=pl.when(hour == 12).then(hour).otherwise(hour + 12),
         minutes=pl.col("game_time").str.extract(r":(\d+)", 1).cast(pl.Int64),
     )
 
@@ -155,19 +160,22 @@ class _Reports:
 
     status: dict[tuple[str, int], str]
     time: dict[str, dt.datetime]
+    tip_off: dict[str, dt.datetime]
     not_submitted: set[tuple[str, int]]
 
 
 def _final_reports(injury_report: pl.DataFrame) -> _Reports:
     rows = (
-        injury_report.filter(pl.col("report_datetime") < _tip_off())
+        injury_report.with_columns(_tip_off().alias("tip_off"))
+        .filter(pl.col("report_datetime") < pl.col("tip_off"))
         .with_columns(pl.col("game_id").str.zfill(10))
         .drop_nulls("game_id")
         .sort("report_datetime", maintain_order=True)
     )
     named = rows.drop_nulls(["person_id", "current_status"])
     status = named.group_by("game_id", "person_id", maintain_order=True).agg(pl.col("current_status").last())
-    last = rows.group_by("game_id", maintain_order=True).agg(pl.col("report_datetime").max())
+    # The latest report's tip-off: a game can be moved after it was first listed.
+    last = rows.group_by("game_id", maintain_order=True).agg(pl.col("report_datetime", "tip_off").last())
     # "NOT YET SUBMITTED" is one row with no player. Only the game's latest report counts: a team that
     # then files with nobody hurt has no rows at all.
     blank = rows.drop_nulls("team_id").filter(
@@ -176,7 +184,8 @@ def _final_reports(injury_report: pl.DataFrame) -> _Reports:
     )
     return _Reports(
         status={(g, p): s for g, p, s in status.iter_rows()},
-        time=dict(last.iter_rows()),
+        time=dict(last.select("game_id", "report_datetime").iter_rows()),
+        tip_off=dict(last.select("game_id", "tip_off").iter_rows()),
         not_submitted=set(blank.select("game_id", "team_id").iter_rows()),
     )
 
@@ -309,6 +318,7 @@ def _player_games(
                     "team_id": team,
                     "opponent_team_id": opp,
                     "is_home": home,
+                    "tip_off": reports.tip_off[gid],
                     "player_id": pid,
                     "player_name": p.name,
                     "report_datetime": reports.time[gid],
@@ -502,7 +512,8 @@ def project_box(
         playing; ``proj_*`` are what to expect if the player plays, null for a player listed Out.
         ``proj_team_pts`` is the team's sum of ``play_prob * proj_pts``. ``report_datetime`` is the
         report used (US Eastern) and ``report_submitted`` is false while the team's own report was
-        still missing from it. ``injury_status`` is null for a player not on the report.
+        still missing from it. ``tip_off`` is the start time printed on that report (US Eastern).
+        ``injury_status`` is null for a player not on the report.
         ``avg_*`` and ``last5_min`` are the player's averages before the game.
 
     Raises:

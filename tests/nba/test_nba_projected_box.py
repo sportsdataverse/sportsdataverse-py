@@ -70,7 +70,7 @@ def test_matches_the_study(out: pl.DataFrame) -> None:
     """Every projected player and game of the scored study, to machine precision."""
     study = pl.read_parquet(FIX / "study.parquet").rename({"gid": "game_id", "team": "team_id", "pid": "player_id"})
     mine = out.drop_nulls("proj_min")
-    assert mine.height == study.height == 3313
+    assert mine.height == study.height == 3312
     j = mine.join(study, on=["game_id", "team_id", "player_id"], how="inner", validate="1:1")
     assert j.height == study.height
     for name, col in {"play_prob": "p", "proj_min": "x_min", **{f"proj_{s}": f"x_{s}" for s in STATS}}.items():
@@ -93,7 +93,7 @@ def test_players_add_up_to_the_team(out: pl.DataFrame) -> None:
 def test_out_players_have_no_line(out: pl.DataFrame) -> None:
     listed_out = out.filter(pl.col("injury_status") == "Out")
     assert out.schema == PROJECTED_BOX_SCHEMA
-    assert listed_out.height == out.height - 3313 > 0
+    assert listed_out.height == out.height - 3312 > 0
     assert listed_out["play_prob"].unique().to_list() == [0.0]
     assert listed_out.select(pl.col("proj_min", *(f"proj_{s}" for s in STATS)).is_null().all()).row(0) == (True,) * 7
     assert out.filter(pl.col("injury_status").ne_missing("Out")).select(LINE).null_count().sum_horizontal().item() == 0
@@ -165,6 +165,18 @@ def test_a_team_that_files_with_nobody_hurt_has_filed() -> None:
 def test_morning_report_time_is_shown(morning: pl.DataFrame) -> None:
     assert morning["report_datetime"].max() <= dt.datetime(2026, 11, 2, 10)
     assert morning["report_submitted"].any()
+
+
+def test_tip_off_is_the_start_time_on_the_report(out: pl.DataFrame) -> None:
+    """Portland at the Lakers, Tuesday 2026-10-27, is "11:00 (ET)" on the report: 11 p.m., not the morning."""
+    late = out.filter(pl.col("game_id") == "0022600131")
+    assert late["tip_off"].unique().to_list() == [dt.datetime(2026, 10, 27, 23)]
+    assert (out["report_datetime"] < out["tip_off"]).all()
+    assert (out["tip_off"].dt.date() == out["game_date"]).all()
+    assert (
+        out.group_by("game_id").agg(pl.col("tip_off").n_unique())["tip_off"].to_list()
+        == [1] * out["game_id"].n_unique()
+    )
 
 
 def test_traded_player_does_not_miss_the_old_teams_game() -> None:
