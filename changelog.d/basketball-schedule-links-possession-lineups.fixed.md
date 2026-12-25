@@ -6,3 +6,6 @@
   on its own ten, and published files change only when a season is rebuilt. (#1947)
 - **NBA Stats:** a result set with a null or numeric header parses (`column_<position>` for a null one); it raised.
   (#1947)
+- **NBA:** `build_play_context_shots` counts a putback only off an offensive rebound. A defensive rebound scored at the
+  other end within two seconds was counted too (2.6% of 2025-26 putbacks). `is_second_chance_shot` also counts a shot
+  after a team offensive rebound, as the possessions table does: about 15% more second-chance attempts. (#1947)

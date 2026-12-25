@@ -45,7 +45,8 @@ import polars as pl
 
 from sportsdataverse._common.shot_rim import is_unlocated, shot_distance_ft
 from sportsdataverse.nba import nba_play_context_constants as C
-from sportsdataverse.nba.nba_possessions import build_possessions
+from sportsdataverse.nba.nba_possession_rules import build_event_context, is_real_rebound, resolve_event_team
+from sportsdataverse.nba.nba_possessions import _resolve_teams, build_possessions
 
 __all__ = [
     "LINEUP_PLAY_CONTEXT_SCHEMA",
@@ -766,7 +767,8 @@ def build_play_context_shots(
       attempt whose preceding event is a **real offensive rebound by the same
       player**, within ``putback_seconds``. A three is never a putback.
     * ``is_second_chance_shot`` — the shot follows an offensive rebound earlier in
-      the same possession.
+      the same possession, a player's or the team's, on the possession builder's own
+      rule for a real rebound (the placeholder row between two free throws is none).
     * ``shot_context`` — ``transition`` / ``putback`` / ``halfcourt``. **Transition
       wins over putback**, reproducing CTG exactly: "if a team comes down in
       transition and misses a shot but gets a putback, that putback is classified
@@ -811,6 +813,15 @@ def build_play_context_shots(
                 return num, off
         return None, None
 
+    home_id, away_id = _resolve_teams(enhanced_pbp)
+    ctx = build_event_context(pbp_rows)
+    first_rebound: dict[tuple[int, int], int] = {}  # (possession, team) -> row of the team's first real rebound in it
+    for i, row in enumerate(pbp_rows):
+        if (row.get("event_type") or "") == "rebound" and is_real_rebound(ctx, i):
+            poss_num, _off_team = _poss_of(row.get("order_index"))
+            if poss_num is not None:
+                first_rebound.setdefault((poss_num, resolve_event_team(row, home_id, away_id)), i)
+
     records: list[dict[str, Any]] = []
     for i, row in enumerate(pbp_rows):
         et = row.get("event_type") or ""
@@ -824,8 +835,8 @@ def build_play_context_shots(
         assisted = et == "made_shot" and "AST" in (row.get("description") or "").upper()
 
         # Putback: walk back past co-clock fouls / companion rows to the previous
-        # substantive event; it must be this player's own offensive rebound,
-        # within the window.
+        # substantive event; it must be this player's own offensive rebound (one in this
+        # possession: a defensive rebound ended the last one), within the window.
         is_putback = False
         if (row.get("shot_value") or 0) == 2 and not assisted:
             for j in range(i - 1, -1, -1):
@@ -840,20 +851,13 @@ def build_play_context_shots(
                         reb_clock is not None
                         and shot_clock is not None
                         and 0 <= (float(reb_clock) - float(shot_clock)) <= putback_seconds
+                        and _poss_of(prev.get("order_index"))[0] == poss_num
                     ):
                         is_putback = True
                 break
 
-        # Second chance: an offensive rebound (by the offense) earlier in this possession.
-        second_chance = False
-        for j in range(i - 1, -1, -1):
-            prev = pbp_rows[j]
-            pnum, _ = _poss_of(prev.get("order_index"))
-            if pnum != poss_num:
-                break
-            if (prev.get("event_type") or "") == "rebound" and prev.get("team_id") == row.get("team_id"):
-                second_chance = True
-                break
+        # Second chance: the shooter's team already rebounded its own miss in this possession.
+        second_chance = first_rebound.get((poss_num, row.get("team_id")), i) < i
 
         in_transition = trans_by_poss.get(poss_num, False)
         if in_transition:
