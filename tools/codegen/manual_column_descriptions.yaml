@@ -47849,16 +47849,16 @@ load_espn_venues:
   n_neutral_games: How many of n_games were at a neutral site.
   notes: Null unless a curated placement needs an explanation.
 load_game_locations:
-  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's or MLB's own).
-  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL and college basketball).
+  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's, MLB's or PWHL's own).
+  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL, PWHL and college basketball).
   season_type: Season type (2 regular season, 3 postseason).
   game_date: Date of the game.
   start_utc: Scheduled start in UTC; null when the schedule has no date.
-  team_id: Id of the team the row describes (ESPN's, or the NHL's or MLB's own).
+  team_id: Id of the team the row describes (ESPN's, or the NHL's, MLB's or PWHL's own).
   opponent_id: The opponent's id, from the same source as team_id.
   is_home: Whether the team is listed as the home team.
-  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games.
-  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id); null when unknown.
+  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games, and the PWHL's Takeover Tour.
+  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id; for the PWHL, HockeyTech's); null when unknown.
   venue_source: '"schedule", or "home_venue" when the schedule named no venue.'
   home_venue_id: Venue id of the team's home that season.
   home_venue_source: '"schedule" (the team''s most-used venue), "override" (from its nearest season that names venues) or "listed" (the building ESPN lists for the team today).'
