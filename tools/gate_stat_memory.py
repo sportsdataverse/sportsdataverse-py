@@ -1,4 +1,4 @@
-"""Test the per-stat memory inside the daily NBA rating: today's ``nba_current_impact`` against the per-stat version.
+"""Test the per-stat memory inside the daily NBA or WNBA rating: today's version against the per-stat one.
 
 Both versions run the same filter (:mod:`sportsdataverse.nba.nba_current_impact`) on the same possessions. They
 differ in the prior each player is pulled toward:
@@ -27,12 +27,17 @@ to read it. A changed version needs new games. The seasons left are 2026-27 on, 
 resampled, so ``--since`` scores it on the pooled gain alone (the rule is in
 ``tests/fixtures/nba_stat_memory/README.md``).
 
+``--league wnba`` builds and compares the same two versions of ``wnba_current_impact`` (its published models are
+wehoop-wnba-stats-data's ``models/box_prior_v2.json``). Its 2014-2026 has not been read for this version: it can be
+scored once, on the same rules, so ``gate`` refuses those seasons without ``--holdout``.
+
 Usage::
 
     uv run --frozen python tools/gate_stat_memory.py models OUT --d38 DIR --poss-dir DIR --raw DIR
     uv run --frozen python tools/gate_stat_memory.py priors OUT --published box_prior_v2.json --poss-dir DIR --raw DIR
     uv run --frozen python tools/gate_stat_memory.py gate OUT --raw DIR
     uv run --frozen python tools/gate_stat_memory.py gate OUT --raw DIR --seasons 2027 2027 --since 2026-12-22
+    uv run --frozen python tools/gate_stat_memory.py models OUT --league wnba --last 2013 --d38 DIR
 """
 
 from __future__ import annotations
@@ -66,6 +71,11 @@ from sportsdataverse.nba.nba_stat_memory import (
     stat_line,
     stat_state,
 )
+from sportsdataverse.wnba.wnba_current_impact import (
+    WNBA_CURRENT_IMPACT_PARAMS,
+    WNBA_STAT_MEMORY,
+    WNBA_STAT_MEMORY_PARAMS,
+)
 
 _spec = importlib.util.spec_from_file_location("fit_current_impact", Path(__file__).with_name("fit_current_impact.py"))
 _ci = importlib.util.module_from_spec(_spec)  # type: ignore[arg-type]
@@ -77,8 +87,17 @@ TUNE = (2007, 2013)
 SPENT = range(2014, 2027)  # scored once on 2026-12-22, never again
 FORWARD = dt.date(2026, 12, 22)  # the forward check of 2026-27 reads dates from the day the version was frozen
 EARLY_DAYS, BOOT = 28, 10_000
-PARAMS = {"published": CurrentImpactParams(), "stat": NBA_STAT_MEMORY_PARAMS}
+MEMORY = {"nba": NBA_STAT_MEMORY, "wnba": WNBA_STAT_MEMORY}
+PARAMS = {
+    "nba": {"published": CurrentImpactParams(), "stat": NBA_STAT_MEMORY_PARAMS},
+    "wnba": {"published": WNBA_CURRENT_IMPACT_PARAMS, "stat": WNBA_STAT_MEMORY_PARAMS},
+}
 GROUPS = ("all", "early", "moved", "rookie")
+
+
+def _use(league: str) -> None:
+    """Point the input readers at a league; every worker process calls it too."""
+    setattr(_d38, "LG", _d38.LEAGUES[league])
 
 
 def dump_models(models: dict[int, BoxPriorModel]) -> str:
@@ -125,14 +144,14 @@ class Lines:
     """The per-stat line of any date, with every stat's filter run once."""
 
     def __init__(self, games: pl.DataFrame) -> None:
-        self.games, self.seq = games, GameSequence(games)
+        self.games, self.seq, self.memory = games, GameSequence(games), MEMORY[_d38.LG.name]
         self.states = {
-            s: stat_state(self.seq, games[f"{s}_x"].to_numpy(), games[f"{s}_n"].to_numpy(), NBA_STAT_MEMORY[s])
+            s: stat_state(self.seq, games[f"{s}_x"].to_numpy(), games[f"{s}_n"].to_numpy(), self.memory[s])
             for s in STAT_EXPOSURE
         }
 
     def __call__(self, as_of: dt.date, season: int) -> pl.DataFrame:
-        return stat_line(self.games, NBA_STAT_MEMORY, as_of, season, seq=self.seq, states=self.states)
+        return stat_line(self.games, self.memory, as_of, season, seq=self.seq, states=self.states)
 
 
 def models(out: Path, d38: Path, poss_dir: str | None, raw: str, last: int) -> None:
@@ -143,14 +162,14 @@ def models(out: Path, d38: Path, poss_dir: str | None, raw: str, last: int) -> N
         lp, lt = _d38._logs(s, raw)
         end = dt.date.fromisoformat(lp["game_date"].max()[:10]) + dt.timedelta(days=1)
         bio = ages.filter(pl.col("season") == s).join(static, on="player_id", how="left")
-        f = box_prior_features(lp, lt, _d38._poss(s, poss_dir), bio, line=line(end, s))
+        f = box_prior_features(lp, lt, _d38._poss(s, poss_dir), bio, pad_poss=_d38.LG.pad_poss, line=line(end, s))
         feats[s] = f.with_columns(pl.lit(s, pl.Int64).alias("season"))
     grams = {s: _d38._gram(d38, s) for s in range(FIRST, last)}
     fitted = {}
     for s in range(START, last + 1):
         train = list(range(FIRST, s))
         target = career_rapm_target(
-            {t: grams[t] for t in train}, ages, seasons=train, center=s, penalty=RAPM_PENALTY["00"]
+            {t: grams[t] for t in train}, ages, seasons=train, center=s, penalty=RAPM_PENALTY[_d38.LG.league_id]
         )
         x = pl.concat([feats[t] for t in train]).join(
             target.select("player_id", "season", "o_target", "d_target"), on=["player_id", "season"], how="inner"
@@ -174,7 +193,8 @@ def _bio(season: int, raw: str) -> pl.DataFrame:
 
 
 def _season_priors(job: tuple) -> int:
-    s, out, last, published, poss_dir, raw = job
+    league, s, out, last, published, poss_dir, raw = job
+    _use(league)
     line = Lines(_games(out, last, poss_dir, raw))
     use = {"published": load_models(published)[s], "stat": load_models(out / "box_prior_models.json")[s]}
     frames = []
@@ -187,10 +207,13 @@ def _season_priors(job: tuple) -> int:
     bio = _bio(s, raw)
     for v, model in use.items():
         rows = [
-            current_impact_prior(*both, bio, model, d, line=line(d, s) if v == "stat" else None)
+            current_impact_prior(
+                *both, bio, model, d, pad_poss=_d38.LG.pad_poss, line=line(d, s) if v == "stat" else None
+            )
             for d in _ci.eval_dates(poss["game_date"])
         ]
         (out / v).mkdir(exist_ok=True)
+        (out / v / "league.txt").write_bytes(league.encode())  # what fit_current_impact.py checks
         poss.write_parquet(out / v / f"poss_{s}.parquet")
         pl.concat(rows).with_columns(pl.lit("window").alias("kind")).write_parquet(out / v / f"priors_{s}.parquet")
     return s
@@ -200,7 +223,7 @@ def priors(out: Path, published: Path, poss_dir: str | None, raw: str, last: int
     _games(out, last, poss_dir, raw)
     todo = [s for s in range(START, last + 1) if not (out / "stat" / f"priors_{s}.parquet").exists()]
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
-        for s in ex.map(_season_priors, [(s, out, last, published, poss_dir, raw) for s in todo]):
+        for s in ex.map(_season_priors, [(_d38.LG.name, s, out, last, published, poss_dir, raw) for s in todo]):
             print(f"priors {s}", flush=True)
 
 
@@ -230,7 +253,8 @@ class Moves:
 
 
 def _score(job: tuple) -> pl.DataFrame:
-    v, out, seasons, since, raw = job
+    league, v, out, seasons, since, raw = job
+    _use(league)
     data = _ci._Data(out / v, range(START, max(seasons) + 1))
     logs = [
         _d38._logs(s, raw)[0].select(
@@ -244,7 +268,9 @@ def _score(job: tuple) -> pl.DataFrame:
     moves = Moves(pl.concat(logs))
     dates = {s: [d for d in data.dates[s] if since is None or d >= since] for s in seasons}
     poss = pl.concat([data.poss[s] for s in data.seasons])
-    snaps = run_current_impact(poss, data.window_priors(), [d for s in seasons for d in dates[s]], params=PARAMS[v])
+    snaps = run_current_impact(
+        poss, data.window_priors(), [d for s in seasons for d in dates[s]], params=PARAMS[league][v]
+    )
     rows = []
     for s in seasons:
         p = data.poss[s]
@@ -300,13 +326,17 @@ def verdict(res: dict[str, dict]) -> dict[str, bool]:
     return out
 
 
-def gate(out: Path, raw: str, seasons: range, since: dt.date | None) -> dict:
-    if set(seasons) & set(SPENT):
+def gate(out: Path, raw: str, seasons: range, since: dt.date | None, holdout: bool = False) -> dict:
+    league = _d38.LG.name
+    if league == "wnba":
+        if max(seasons) > TUNE[1] and not holdout:
+            raise SystemExit("WNBA seasons after 2013 can be scored once: pass --holdout when that is decided")
+    elif set(seasons) & set(SPENT):
         raise SystemExit("2014-2026 was scored once on 2026-12-22 and cannot be used again: score new games")
-    if 2027 in seasons and (since is None or since < FORWARD):
+    elif 2027 in seasons and (since is None or since < FORWARD):
         raise SystemExit(f"2026-27 is scored from {FORWARD} on: pass --since {FORWARD}")
     with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn")) as ex:
-        scores = pl.concat(ex.map(_score, [(v, out, seasons, since, raw) for v in PARAMS]))
+        scores = pl.concat(ex.map(_score, [(league, v, out, seasons, since, raw) for v in PARAMS[league]]))
     res = {k: compare(scores, k) for k in GROUPS if k in set(scores["group"])}
     rules = verdict(res)
     body = {"seasons": [seasons[0], seasons[-1]], "since": since and str(since), "groups": res, "rules": rules}
@@ -325,13 +355,21 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--d38", type=Path, help="fit_box_prior_v2.py panel output (models)")
     ap.add_argument("--published", type=Path, help="the published rating's box_prior_v2.json (priors)")
     ap.add_argument("--poss-dir")
-    ap.add_argument("--raw", default=_d38.LG.raw)
+    ap.add_argument("--league", choices=sorted(MEMORY), default="nba")
+    ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     ap.add_argument("--last", type=int, default=LAST, help="last season to build (models, priors)")
+    ap.add_argument("--holdout", action="store_true", help="score WNBA seasons after 2013 (gate, once)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seasons", type=int, nargs=2, default=TUNE, metavar=("FIRST", "LAST"))
     ap.add_argument("--since", type=dt.date.fromisoformat, help="score only dates from this one on (gate)")
     a = ap.parse_args(argv)
+    held = _ci._dir_league(a.out)
+    if held not in (None, a.league):
+        raise SystemExit(f"{a.out} holds league {held}; use another directory for --league {a.league}")
+    _use(a.league)
+    a.raw = a.raw or _d38.LG.raw
     a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "league.txt").write_bytes(a.league.encode())
     if a.stage == "models":
         if a.d38 is None:
             ap.error("models needs --d38")
@@ -341,7 +379,7 @@ def main(argv: list[str] | None = None) -> None:
             ap.error("priors needs --published")
         priors(a.out, a.published, a.poss_dir, a.raw, a.last, a.workers)
     else:
-        gate(a.out, a.raw, range(a.seasons[0], a.seasons[1] + 1), a.since)
+        gate(a.out, a.raw, range(a.seasons[0], a.seasons[1] + 1), a.since, a.holdout)
 
 
 if __name__ == "__main__":
