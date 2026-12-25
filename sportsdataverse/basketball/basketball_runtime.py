@@ -11,16 +11,18 @@ datacenter IPs). :class:`SpacedSession` is for a provider that needs a longer wa
 
 **Proxy.** Every request through a :class:`PoliteSession` uses the proxy in ``SDV_PY_PROXY`` when that variable is
 set; ``GENIUS_PROXY`` and ``CBA_PROXY`` win for their own readers, and an empty mapping
-(``proxies={}``; ``proxy={}`` on a wrapper that forwards it) sends that request without one. The spacing is the same with
-or without a proxy.
+(``proxies={}``; ``proxy={}`` on a wrapper that forwards it) sends that request without one, ``HTTP_PROXY`` and
+``HTTPS_PROXY`` included. The variable is read before each attempt (``GENIUS_PROXY`` and ``CBA_PROXY``: once per request),
+so leave it alone while requests are running. The spacing is the same with or without a proxy.
 A failed or refused request is never sent again by another route: not directly, and not through a second proxy.
 The proxy URL can carry credentials, so a proxied request that fails raises an error of the same class without the
-transport's text, which can quote it. Two transports are not ``requests`` sessions and do not read
-``SDV_PY_PROXY``: the ``fiba_hub`` game pages and ``pleagueofficial.com`` (``plg``).
+transport's text, which can quote it. Three readers do not use this session and do not read ``SDV_PY_PROXY``: the
+``fiba_hub`` game pages, ``pleagueofficial.com`` (``plg``) and ``unrivaled``.
 
 **HTTP 403.** A 403 is a refusal. It is not retried (:data:`RETRY_STATUSES`): the fetch raises ``AssetFetchError`` at
 once, with no second route and no other client identity. A bot-check page is the same refusal under any status, 429
-and 503 included (:func:`_refuse_bot_check`).
+and 503 included (:func:`_refuse_bot_check`). Exceptions: the three readers above still retry a bot-check page sent as a
+503, and ``scb`` repeats a 403 once with a freshly derived secret.
 
 **HTTP 500 policy (one rule for every family).** A 500 is retried (with the other transient statuses 429 / 502 /
 503 / 504) unless the provider uses 500 for a deterministic answer, in which case retrying only adds load. Not
@@ -85,7 +87,10 @@ _QUIET.propagate = False
 
 
 def _polite_wait(url: str, min_interval: float = MIN_INTERVAL) -> None:
-    """Sleep until ``min_interval`` seconds have passed since the last request to ``url``'s host.
+    """Sleep until this call's slot: slots for ``url``'s host are ``min_interval`` seconds apart, in this process.
+
+    The slots are what is guaranteed, across threads too, so N requests take at least N - 1 intervals. A thread that
+    wakes late sends late, so two sends from different threads can be closer together than their slots.
 
     Args:
         url: the URL about to be requested; only its host is used.
@@ -121,7 +126,7 @@ class PoliteSession(requests.Session):
 
     ``dl_utils.download()`` retries inside one call; handing it this session spaces every
     attempt (and records it in the per-host clock), not just the first one. A request without
-    ``proxies=`` goes through ``$SDV_PY_PROXY`` when that is set; ``proxies={}`` goes direct.
+    ``proxies=`` goes through ``$SDV_PY_PROXY`` when that is set; ``proxies={}`` goes direct, whatever the environment says.
     """
 
     def __init__(self) -> None:
@@ -137,14 +142,16 @@ class PoliteSession(requests.Session):
         """Wait for ``url``'s host slot, then send the request as ``requests.Session`` does.
 
         Raises:
-            requests.RequestException: as ``requests`` raises it. Through a proxy: the same class, with a message
-                that names only the class, and no cause.
+            requests.RequestException: as ``requests`` raises it. Through a proxy: the same class (``InvalidProxyURL``
+                for a malformed proxy URL), with a message that names only the class, and no cause.
             AssetFetchError: the answer is a bot-check page.
         """
         self._wait(url if isinstance(url, str) else url.decode())
         proxies = kwargs.get("proxies")
-        if proxies is None:  # an empty mapping is the caller's "no proxy"
+        if proxies is None:
             proxies = proxy_from_env(GLOBAL_PROXY_ENV)
+        elif not proxies:  # the caller's "no proxy": blank entries keep requests from filling in HTTP(S)_PROXY
+            kwargs["proxies"] = {"http": "", "https": ""}
         if not proxies:
             return _refuse_bot_check(super().request(method, url, *args, **kwargs))
         kwargs["proxies"] = proxies
@@ -152,7 +159,7 @@ class PoliteSession(requests.Session):
             return _refuse_bot_check(super().request(method, url, *args, **kwargs))
         except requests.RequestException as exc:  # its text can quote the proxy's address and login
             failed, name = type(exc), type(exc).__name__
-        except UnicodeError as exc:  # a login outside Latin-1: the error holds the whole password
+        except ValueError as exc:  # a malformed URL or a login outside Latin-1: the error can hold the password
             failed, name = requests.exceptions.InvalidProxyURL, type(exc).__name__  # a ValueError too: never retried
         raise failed(f"the request through the proxy failed ({name})")  # outside: no __context__
 

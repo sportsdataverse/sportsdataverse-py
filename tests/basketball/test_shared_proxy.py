@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 import requests
 
-from sportsdataverse import dl_utils
+from sportsdataverse import cache, dl_utils
 from sportsdataverse._proxy_connect import ProxyHostAdapter
 from sportsdataverse.basketball import basketball_runtime as rt
 from sportsdataverse.basketball.aba import aba_runtime as aba
@@ -62,7 +62,7 @@ class StandInProxy:
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
         self.url = f"http://{LOGIN}@127.0.0.1:{self.port}"
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
 
 
 @pytest.fixture
@@ -139,6 +139,19 @@ def test_an_empty_mapping_goes_direct(name, proxy, monkeypatch):
     assert p.seen == []
 
 
+@pytest.mark.parametrize("name", sorted(SESSIONS))
+def test_direct_ignores_the_standard_proxy_variables(name, proxy, monkeypatch):
+    p = proxy()
+    for env in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        monkeypatch.setenv(env, p.url)
+    SESSIONS[name].get(URL, timeout=10)
+    assert len(p.seen) == 1  # without the argument requests uses them, as before
+    for url in (URL, URL.replace("http:", "https:")):
+        with pytest.raises(requests.ConnectionError):
+            SESSIONS[name].get(url, timeout=10, proxies={})
+    assert len(p.seen) == 1
+
+
 def test_an_empty_proxy_on_a_wrapper_goes_direct(proxy, monkeypatch):
     p = proxy()
     monkeypatch.setenv("SDV_PY_PROXY", p.url)
@@ -152,8 +165,9 @@ def test_an_empty_proxy_on_a_wrapper_goes_direct(proxy, monkeypatch):
     assert p.seen == []
 
 
-def test_cba_direct_uses_neither_proxy_variable(proxy, monkeypatch):
+def test_cba_direct_uses_no_proxy_variable(proxy, monkeypatch):
     shared, own = proxy(), proxy()
+    monkeypatch.setenv("HTTP_PROXY", shared.url)
     monkeypatch.setenv("SDV_PY_PROXY", shared.url)
     monkeypatch.setenv("CBA_PROXY", own.url)
     monkeypatch.setenv("CBA_DIRECT", "1")
@@ -177,7 +191,9 @@ def _everything_said(exc: BaseException, caplog: pytest.LogCaptureFixture) -> st
     return "\n".join(said)
 
 
-@pytest.mark.parametrize("fault", ["refused_login", "dead_proxy", "malformed_url"])
+@pytest.mark.parametrize(
+    "fault", ["refused_login", "dead_proxy", "malformed_url", "bracketed_login", "bracketed_socks5h", "socks_version"]
+)
 @pytest.mark.parametrize(
     "get",
     [
@@ -194,14 +210,33 @@ def test_a_failing_proxy_is_never_named_in_an_error_or_a_log(fault, get, proxy, 
         "refused_login": p.url,
         "dead_proxy": f"http://{LOGIN}@127.0.0.1:1",
         "malformed_url": f"http://{LOGIN}@127.0.0.1:notaport",
+        # Python 3.11 and 3.12 refuse the brackets with a plain ValueError that quotes what is in them
+        "bracketed_login": "http://someuser:[s3cretpw]@127.0.0.1:1",
+        "bracketed_socks5h": "socks5h://someuser:[s3cretpw]@127.0.0.1:1",
+        "socks_version": f"socks9://{LOGIN}@127.0.0.1:1",
     }[fault]
     monkeypatch.setenv("SDV_PY_PROXY", url)
     with pytest.raises((AssetFetchError, requests.RequestException, ValueError)) as err:
         get("https://league.invalid/api/games")
     said = _everything_said(err.value, caplog)
-    assert "InvalidURL" in said if fault == "malformed_url" else "ProxyError" in said
+    assert "the request through the proxy failed" in said
+    expected = {"refused_login": "ProxyError", "dead_proxy": "ProxyError", "malformed_url": "InvalidURL"}
+    assert expected.get(fault, "") in said  # the others: whatever this Python and its SOCKS support raise
     for secret in ("someuser", "s3cretpw", "127.0.0.1", str(p.port), "notaport"):
         assert secret not in said, secret
+
+
+def test_a_plain_value_error_through_the_proxy_loses_its_text(proxy, monkeypatch):
+    """The same on every Python: the transport's ValueError quotes the login, and is not a RequestException."""
+
+    def refuse(*args, **kwargs):
+        raise ValueError("'s3cretpw' does not appear to be an IPv4 or IPv6 address")
+
+    monkeypatch.setattr(requests.Session, "request", refuse)
+    monkeypatch.setenv("SDV_PY_PROXY", f"http://{LOGIN}@127.0.0.1:1")
+    with pytest.raises(requests.exceptions.InvalidProxyURL, match="failed .ValueError.") as err:
+        rt.SESSION.get(URL, timeout=10)
+    assert err.value.__cause__ is None and err.value.__context__ is None and "s3cretpw" not in str(err.value)
 
 
 @pytest.mark.parametrize("get", [lambda url: rt._get(url, num_retries=2), lambda url: rt.SESSION.get(url, timeout=10)])
@@ -248,10 +283,11 @@ BOT_CHECK = {
 
 def _cba(url: str) -> object:
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(cba, "API", "http://cba.invalid")
+        mp.setattr(cba, "API", url)
         return cba._fetch("x", {})
 
 
+@pytest.mark.parametrize("route", ["proxy", "direct"])
 @pytest.mark.parametrize("status", [200, 403, 429, 503])
 @pytest.mark.parametrize("sign", sorted(BOT_CHECK))
 @pytest.mark.parametrize(
@@ -259,12 +295,28 @@ def _cba(url: str) -> object:
     [rt._get, euroleague._get, aba._fetch, lambda url: genius._fetch(url, None), _cba],
     ids=["shared", "euroleague", "aba", "genius", "cba"],
 )
-def test_a_bot_check_is_an_error_after_one_request(get, sign, status, proxy, monkeypatch):
+def test_a_bot_check_is_an_error_after_one_request(get, sign, status, route, proxy, monkeypatch):
     p = proxy(status=status, **BOT_CHECK[sign])
-    monkeypatch.setenv("SDV_PY_PROXY", p.url)
+    if route == "proxy":
+        monkeypatch.setenv("SDV_PY_PROXY", p.url)
     with pytest.raises(AssetFetchError, match=f"HTTP {status} with a bot-check page"):
-        get(URL)
+        get(URL if route == "proxy" else f"http://127.0.0.1:{p.port}/api/games")  # direct: it plays the league's host
     assert len(p.seen) == 1
+
+
+def test_a_cookie_does_not_stop_the_euroleague_cache(proxy, monkeypatch):
+    p = proxy(headers=(("Set-Cookie", "lb=1; Path=/"),))
+    url = f"http://127.0.0.1:{p.port}/v2/competitions"
+    previous = cache.get_cache_mode()
+    cache.set_cache_mode("memory")
+    try:
+        for _ in range(3):
+            for n in (1, 2):
+                assert euroleague._get(url, {"n": n}, cache_ttl=60) == {"ok": True}
+    finally:
+        cache.clear_cache()
+        cache.set_cache_mode(previous)
+    assert len(p.seen) == 2
 
 
 @pytest.mark.parametrize("get", [rt._get, euroleague._get, aba._fetch])

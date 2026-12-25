@@ -16,6 +16,7 @@ redirect hops included, counted once for both hosts. It uses the proxy in ``SDV_
 
 from __future__ import annotations
 
+from http.cookiejar import DefaultCookiePolicy
 from typing import Any, Optional
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -27,6 +28,8 @@ LIVE_HOST = "https://live.euroleague.net/api"
 INTERVAL = 4.0
 #: The pooled session every EuroLeague request goes through.
 SESSION = SpacedSession(INTERVAL, clock=LIVE_HOST)
+# download() never caches for a session that holds cookies, and these public APIs need none: keep none.
+SESSION.cookies.set_policy(DefaultCookiePolicy(allowed_domains=()))
 
 
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:

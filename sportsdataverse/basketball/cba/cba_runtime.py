@@ -60,7 +60,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError
 __all__ = ["DIRECT_ENV", "PROXY_ENV", "REQUEST_KEY", "wire_season"]
 
 PROXY_ENV = "CBA_PROXY"
-#: Set to ``1`` where direct access works (a residential IP): neither proxy variable is used, and
+#: Set to ``1`` where direct access works (a residential IP): no proxy variable is used, and
 #: requests get the full timeout and retries.
 DIRECT_ENV = "CBA_DIRECT"
 REQUEST_KEY = "_request"
