@@ -10,8 +10,10 @@ fastRhockey; they are resolved to the integer HockeyTech ``season_id``.
 from __future__ import annotations
 
 import warnings
-from typing import Any, Optional
+from typing import Any, Literal, Optional, overload
 
+import pandas as pd
+import polars as pl
 
 from sportsdataverse.errors import NoDataError
 from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
@@ -726,7 +728,19 @@ def pwhl_player_info(player_id: int, return_as_pandas: bool = False) -> Any:
     )
 
 
-def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_player_game_log(player_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_player_game_log(player_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_player_game_log(player_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL player game-by-game log.
 
     Args:
@@ -738,9 +752,11 @@ def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> Any:
             ``home_team_code`` / ``visiting_team_code`` and names, ``player_team``, ``goals``,
             ``assists``, ``points``, ``plus_minus``, ``shots``, ``hits``, ``penalty_minutes``,
             ``ice_time_minutes_seconds``, faceoff, power-play, short-handed and shootout counts.
-            Counts arrive as strings except ``points`` and the percentages (Int64). A pandas
-            DataFrame when ``return_as_pandas`` is True; a zero-row frame for a player with no
-            games.
+            Most counts arrive as strings. The game ID and points are integers.
+            ``shooting_percentage`` is an integer for integer-only responses and a string
+            when the feed mixes formatted percentages with integers. Returns a pandas
+            DataFrame when ``return_as_pandas`` is True and a zero-row frame for a player
+            with no games.
 
     Raises:
         NoDataError: The feed answered 404.

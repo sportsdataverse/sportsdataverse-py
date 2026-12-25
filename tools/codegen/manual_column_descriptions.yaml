@@ -70399,6 +70399,20 @@ pwhl_leaders:
   team_logo_small: URL of the small-format team logo image for the PWHL leader-board entry.
   type_formatted: Human-readable label for the statistical category driving the leader-board ranking (e.g., "Goals", "Save
     Percentage").
+pwhl_player_game_log:
+  id: HockeyTech game ID for this appearance.
+  home_team: HockeyTech ID of the home team.
+  visiting_team: HockeyTech ID of the visiting team.
+  player_team: HockeyTech ID of the team the player represented in this game.
+  plusminus: Plus/minus as displayed by HockeyTech. This field can be blank when plus_minus is zero.
+  plus_minus: Player's plus/minus for the game.
+  shootout_goals_win: Game-deciding shootout goals credited to the player.
+  shootout_shots: Shootout shots recorded for the player in this game.
+  shootout_shots_percentage: Shootout shot percentage reported by HockeyTech for this game.
+  insurange_goals: Insurance goals credited to the player. The column preserves HockeyTech's spelling.
+  first_goals_scored: Opening goals credited to the player in this game.
+  faceoffs_taken: Faceoffs taken by the player in this game.
+  faceoffs_won: Faceoffs won by the player in this game.
 pwhl_player_info:
   player_id: HockeyTech player id (the player_id pwhl_player_info was called with).
   person_id: HockeyTech person id; one person keeps it across player and staff records.

@@ -33,6 +33,7 @@ ECHL shot tables are in `shot_games/`, with a README of their own. Provenance:
 | pwhl_transactions | pwhl | modulekit/transactions | newest page (20 of 171); maintainers' capture archive (live 2026-07-12), key redacted |
 | pwhl_brackets_9 | pwhl | modulekit/brackets | season_id 9 (2 rounds, 3 series); maintainers' capture archive (2026-07-12), key redacted |
 | pwhl_player_gamebygame | pwhl | modulekit/player gamebygame | player 12 season 10, a real reply with `games: []`; maintainers' capture archive (2026-07-12), key redacted |
+| pwhl_player_gamebygame_12_dec2026 | pwhl | modulekit/player gamebygame | player 12, all six games in the 2026-12-25 response via `hockeytech_api`, only `SiteKit.Player.games` retained |
 | pwhl_player_gamebygame_27_5 | pwhl | modulekit/player gamebygame | player 27 season 5, live 2026-10-07 via `hockeytech_api`, trimmed to 5 of 9 games, key redacted |
 | ahl_seasons | ahl | modulekit/seasons | all; maintainers' capture archive (live 2026-07-12), trim marker dropped, key redacted |
 | ohl / whl / qmjhl / echl / sphl / chl / ushl / bchl / ajhl / sjhl / ojhl / cchl / gojhl / mhl / nojhl / vijhl / kijhl / mjhl `_seasons` | (18 leagues) | modulekit/seasons | all; live 2026-10-05 via `hockeytech_api(lg, "modulekit", "seasons", {})`, untrimmed, key redacted. `tests/hockeytech/test_season_names.py` reads every league's season names from these and from `ahl_seasons` / `pwhl_seasons` |
