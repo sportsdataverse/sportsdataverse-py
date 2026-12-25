@@ -993,6 +993,7 @@ files = [
     "sportsdataverse/nba/nba_season_sim.py",
     "sportsdataverse/nba/nba_rated_prior.py",
     "sportsdataverse/nba/nba_pregame_projection.py",
+    "sportsdataverse/nba/nba_projected_box.py",
     "sportsdataverse/nba/nba_neutral_site.py",
     "sportsdataverse/nba/nba_game_predict.py",
     "sportsdataverse/nba/nba_game_page.py",

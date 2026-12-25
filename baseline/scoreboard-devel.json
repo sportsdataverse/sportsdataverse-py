@@ -1149,6 +1149,7 @@
       "sportsdataverse/nba/nba_possessions.py",
       "sportsdataverse/nba/nba_prediction_constants.py",
       "sportsdataverse/nba/nba_pregame_projection.py",
+      "sportsdataverse/nba/nba_projected_box.py",
       "sportsdataverse/nba/nba_rapm.py",
       "sportsdataverse/nba/nba_rapm_variants.py",
       "sportsdataverse/nba/nba_rated_prior.py",

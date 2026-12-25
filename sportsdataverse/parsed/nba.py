@@ -251,6 +251,7 @@ from sportsdataverse.nba import game_page_tables as game_page_tables  # noqa: F4
 from sportsdataverse.nba import game_regulation_periods as game_regulation_periods  # noqa: F401
 from sportsdataverse.nba import get_constants as get_constants  # noqa: F401
 from sportsdataverse.nba import get_shrinkage_k as get_shrinkage_k  # noqa: F401
+from sportsdataverse.nba import grade_projected_box as grade_projected_box  # noqa: F401
 from sportsdataverse.nba import helper_nba_athlete_items as helper_nba_athlete_items  # noqa: F401
 from sportsdataverse.nba import helper_nba_draft as helper_nba_draft  # noqa: F401
 from sportsdataverse.nba import helper_nba_game_data as helper_nba_game_data  # noqa: F401
@@ -460,6 +461,7 @@ from sportsdataverse.nba import nba_possession_rate_rows as nba_possession_rate_
 from sportsdataverse.nba import nba_possessions_canonical as nba_possessions_canonical  # noqa: F401
 from sportsdataverse.nba import nba_predict_games as nba_predict_games  # noqa: F401
 from sportsdataverse.nba import nba_pregame_projections as nba_pregame_projections  # noqa: F401
+from sportsdataverse.nba import nba_projected_box as nba_projected_box  # noqa: F401
 from sportsdataverse.nba import nba_rated_priors as nba_rated_priors  # noqa: F401
 from sportsdataverse.nba import nba_ratings_panel as nba_ratings_panel  # noqa: F401
 from sportsdataverse.nba import nba_raw_store_season_frame as nba_raw_store_season_frame  # noqa: F401
@@ -527,6 +529,7 @@ from sportsdataverse.nba import players_on_court_from_rotation as players_on_cou
 from sportsdataverse.nba import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.nba import predict_total as predict_total  # noqa: F401
 from sportsdataverse.nba import prob_over as prob_over  # noqa: F401
+from sportsdataverse.nba import project_box as project_box  # noqa: F401
 from sportsdataverse.nba import project_player_line as project_player_line  # noqa: F401
 from sportsdataverse.nba import prop_distribution as prop_distribution  # noqa: F401
 from sportsdataverse.nba import ratings_as_of as ratings_as_of  # noqa: F401
@@ -810,6 +813,7 @@ __all__ = [
     "game_regulation_periods",
     "get_constants",
     "get_shrinkage_k",
+    "grade_projected_box",
     "helper_nba_athlete_items",
     "helper_nba_draft",
     "helper_nba_game_data",
@@ -1017,6 +1021,7 @@ __all__ = [
     "nba_possessions_canonical",
     "nba_predict_games",
     "nba_pregame_projections",
+    "nba_projected_box",
     "nba_rated_priors",
     "nba_ratings_panel",
     "nba_raw_store_season_frame",
@@ -1085,6 +1090,7 @@ __all__ = [
     "predict_margin",
     "predict_total",
     "prob_over",
+    "project_box",
     "project_player_line",
     "prop_distribution",
     "ratings_as_of",

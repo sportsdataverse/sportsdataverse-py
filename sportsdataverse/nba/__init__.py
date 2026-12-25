@@ -257,6 +257,11 @@ from sportsdataverse.nba.nba_season_rules import nba_draft_lottery_odds, nba_sea
 from sportsdataverse.nba.nba_season_sim import nba_season_sim  # noqa: F401
 from sportsdataverse.nba.nba_rated_prior import nba_rated_priors  # noqa: F401
 from sportsdataverse.nba.nba_pregame_projection import nba_pregame_projections  # noqa: F401
+from sportsdataverse.nba.nba_projected_box import (  # noqa: F401
+    grade_projected_box,
+    nba_projected_box,
+    project_box,
+)
 from sportsdataverse.nba.nba_cup import nba_cup_sim, nba_cup_standings  # noqa: F401
 from sportsdataverse.nba.nba_neutral_site import nba_neutral_site_games  # noqa: F401
 from sportsdataverse.nba.nba_game_predict import (  # noqa: F401
