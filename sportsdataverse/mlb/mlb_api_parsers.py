@@ -44,6 +44,8 @@ Parser → endpoint mapping
                                        :func:`mlb_win_probability`
                                        (unroll ``allPlays[].runners[]`` and
                                        ``allPlays[].playEvents[]``)
+* :func:`parse_mlb_api_pbp`          → :func:`mlb_pbp` and raw :func:`mlb_pbp_live`
+                                       (one row per event of the live feed)
 * :func:`parse_mlb_api_list`         → generic fallback for any
                                        ``{copyright, <key>: [...]}`` payload
                                        (venues, sports, leagues, divisions,
@@ -67,6 +69,7 @@ from sportsdataverse._parser_common import (
     _snake_columns,
 )
 from sportsdataverse.errors import _SHAPE_ERRORS, _first_row, _object_rows, _warn_schema_drift
+from sportsdataverse.mlb.mlb_api_pbp_parser import parse_mlb_api_pbp
 
 # ---------------------------------------------------------------------------
 # Internal helpers (mirror _common_espn_parsers conventions)
@@ -719,7 +722,7 @@ def parse_mlb_api_pitches(
         |call_description |String  |The call in words.                                               |
         |balls            |Int64   |Balls after the pitch.                                           |
         |strikes          |Int64   |Strikes after the pitch.                                         |
-        |outs             |Int64   |Outs after the pitch.                                            |
+        |outs             |Int64   |Outs when the pitch was thrown.                                  |
         |start_speed      |Float64 |Speed out of the hand, mph.                                      |
         |end_speed        |Float64 |Speed at the plate, mph.                                         |
         |spin_rate        |Float64 |Spin rate, rpm.                                                  |
@@ -796,6 +799,88 @@ def parse_mlb_api_draft_latest(payload: dict, return_as_pandas: bool = False) ->
     return _flatten_rows([row], return_as_pandas, where="parse_mlb_api_draft_latest: row")
 
 
+def parse_mlb_api_draft(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Parse ``mlb_draft()`` into one row per pick, in the order made.
+
+    The draft is ``{drafts: {draftYear, rounds: [{round, picks: [...]}]}}``. Each pick carries its own round
+    (``pick_round``), so the rounds are only unrolled.
+
+    Args:
+        payload: Raw JSON dict from :func:`mlb_draft`.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas) with one row per pick; zero rows when the payload has none.
+    """
+    where = "parse_mlb_api_draft: drafts.rounds[].picks[]"
+    try:
+        rounds = _object_rows(_as_dict(_as_dict(payload).get("drafts")).get("rounds"))
+        picks = [pick for each in rounds for pick in _object_rows(each.get("picks"))]
+    except _SHAPE_ERRORS as exc:
+        _warn_schema_drift(where, exc, stacklevel=3)
+        picks = []
+    return _flatten_rows(picks, return_as_pandas, where=where)
+
+
+def parse_mlb_api_game_content(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Parse ``mlb_game_content()`` into one row per broadcast of the game.
+
+    Reads ``media.epg``, the guide to the game's television, radio and streaming feeds. ``epg_title`` is the group a
+    broadcast is listed under. The articles, highlights and notes of the same answer are in the raw JSON
+    (``return_parsed=False``).
+
+    Args:
+        payload: Raw JSON dict from :func:`mlb_game_content`.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas) with one row per broadcast; zero rows when none is listed.
+    """
+    where = "parse_mlb_api_game_content: media.epg[].items[]"
+    try:
+        groups = _object_rows(_as_dict(_as_dict(payload).get("media")).get("epg"))
+        rows = [
+            {"epg_title": group.get("title"), **item} for group in groups for item in _object_rows(group.get("items"))
+        ]
+    except _SHAPE_ERRORS as exc:
+        _warn_schema_drift(where, exc, stacklevel=3)
+        rows = []
+    return _flatten_rows(rows, return_as_pandas, where=where)
+
+
+def parse_mlb_api_game_context_metrics(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Parse ``mlb_game_context_metrics()`` into one row: the game, and each team's chance to win it now.
+
+    A sacrifice-fly probability is a column only while MLB gives one (a runner on third, fewer than two outs).
+
+    Args:
+        payload: Raw JSON dict from :func:`mlb_game_context_metrics`.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas) with one row; zero rows for an empty payload.
+    """
+    body = _as_dict(payload)
+    chances = {k: v for k, v in body.items() if k not in ("copyright", "game") and v != {}}
+    row = {**_as_dict(body.get("game")), **chances}
+    return _flatten_rows([row], return_as_pandas, where="parse_mlb_api_game_context_metrics: payload")
+
+
+def parse_mlb_api_meta(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Parse ``mlb_meta()`` into one row per entry of the list asked for (game types, pitch codes, positions ...).
+
+    The endpoint answers with a bare JSON list, whose fields depend on the list.
+
+    Args:
+        payload: Raw JSON list from :func:`mlb_meta`.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas) with one row per entry.
+    """
+    return _flatten_rows(payload, return_as_pandas, where="parse_mlb_api_meta: payload[]")
+
+
 def parse_mlb_api_timecodes(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a bare list of GUMBO/color timecodes into a one-column frame.
 
@@ -853,7 +938,12 @@ MLB_API_ENDPOINT_PARSERS = {
     "mlb_stats": parse_mlb_api_list,
     "mlb_stats_leaders": parse_mlb_api_list,
     "mlb_stats_streaks": parse_mlb_api_list,
-    "mlb_draft": parse_mlb_api_list,
+    "mlb_draft": parse_mlb_api_draft,
+    "mlb_game_content": parse_mlb_api_game_content,
+    "mlb_game_context_metrics": parse_mlb_api_game_context_metrics,
+    "mlb_meta": parse_mlb_api_meta,
+    "mlb_pbp": parse_mlb_api_pbp,
+    "mlb_pbp_live": parse_mlb_api_pbp,
     "mlb_draft_prospects": parse_mlb_api_list,
     "mlb_attendance": parse_mlb_api_list,
     # Broader Stats API surface (dedicated shapes):

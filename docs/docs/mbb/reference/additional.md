@@ -284,6 +284,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [adjust_efficiency](additional/models-and-calculators.md#adjust_efficiency) | Iterative opponent-adjusted efficiency -> AdjO / AdjD / AdjEM per team-season. |
 | [adjust_off_rating_stats](additional/models-and-calculators.md#adjust_off_rating_stats) | Apply a missing-possession correction factor to an `ORtgDiagnostics` dict in place. |
 | [adjust_tempo](additional/models-and-calculators.md#adjust_tempo) | Opponent-adjusted tempo (possessions per 40 minutes, overtime scaled out) per team-season. |
+| [adjusted_breakdowns](additional/models-and-calculators.md#adjusted_breakdowns) | Season opponent-adjusted team rates from a schedule and a team box, shrunk toward the league mean. |
 | [adjustment_ledger](additional/models-and-calculators.md#adjustment_ledger) | Per (game, team): the game's term in the team's season AdjO / AdjD / AdjEM. |
 | [aggregate_player_seasons](additional/models-and-calculators.md#aggregate_player_seasons) | Canonical per-player-season counting frame from the boxscore release. |
 | [apply_weak_priors](additional/models-and-calculators.md#apply_weak_priors) | Build a closure that nudges ridge-regressed RAPM back towards its weak prior. |
@@ -321,10 +322,11 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [logistic_fit](additional/models-and-calculators-2.md#logistic_fit) | L2-penalized logistic regression via L-BFGS (intercept unpenalized). |
 | [mae](additional/models-and-calculators-2.md#mae) | Mean absolute error between two arrays. |
 | [main_schedule_group](additional/models-and-calculators-2.md#main_schedule_group) | Each season's games among its largest group of teams linked by the schedule. |
+| [mbb_adjusted_breakdowns](additional/models-and-calculators-2.md#mbb_adjusted_breakdowns) | Load a season's schedule and team box and build its `adjusted_breakdowns`. |
 | [mbb_adjustment_ledger](additional/models-and-calculators-2.md#mbb_adjustment_ledger) | Load a season's schedule and team box and build its `adjustment_ledger`. |
 | [mbb_box_bpm](additional/models-and-calculators-2.md#mbb_box_bpm) | Per-player-season box Plus/Minus (offense, defense, total). |
 | [mbb_bracket_sim](additional/models-and-calculators-2.md#mbb_bracket_sim) | Single-elimination Monte Carlo over a bracket-ordered field. |
-| [mbb_draft_projection](additional/models-and-calculators-2.md#mbb_draft_projection) | Draft probability, projected pick, and pro tier per player-season. |
+| [mbb_draft_projection](additional/models-and-calculators-3.md#mbb_draft_projection) | Draft probability, projected pick, and pro tier per player-season. |
 | [mbb_in_game_win_prob](additional/models-and-calculators-3.md#mbb_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
 | [mbb_predict_games](additional/models-and-calculators-3.md#mbb_predict_games) | Vectorized pregame predictions for a schedule of games. |
 | [mbb_pregame_projections](additional/models-and-calculators-3.md#mbb_pregame_projections) | Rated pregame projection for every ESPN game of a college season, as of each game's date. |
@@ -353,8 +355,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [slow_regression](additional/models-and-calculators-3.md#slow_regression) | Build the Tikhonov (ridge) regression solver matrix. |
 | [spearman_corr](additional/models-and-calculators-3.md#spearman_corr) | Spearman rank correlation between two arrays. |
 | [talent_split_mse](additional/models-and-calculators-3.md#talent_split_mse) | Weighted MSE of the k-regressed first half predicting the raw second half. |
-| [transfer_cohort](additional/models-and-calculators-3.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
-| [win_prob_from_margin](additional/models-and-calculators-3.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
+| [transfer_cohort](additional/models-and-calculators-4.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
+| [win_prob_from_margin](additional/models-and-calculators-4.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
 
 ## Analytics
 
@@ -420,7 +422,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_shot_selection](additional/analytics-4.md#mbb_shot_selection) | Per shooter/team expected points per attempt vs the league-average mix. |
 | [mbb_situational_lineup](additional/analytics-4.md#mbb_situational_lineup) | College five-man unit splits by situation: the team splits over the possessions each unit started. |
 | [mbb_situational_player](additional/analytics-4.md#mbb_situational_player) | College player on-floor splits by situation: the team splits over the possessions each player started. |
-| [mbb_situational_team](additional/analytics-4.md#mbb_situational_team) | College team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type. |
+| [mbb_situational_team](additional/analytics-4.md#mbb_situational_team) | College team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance. |
 | [mbb_situational_team_games](additional/analytics-4.md#mbb_situational_team_games) | College team splits by situation, one game at a time: `mbb_situational_team` per game. |
 | [mbb_strength_of_schedule](additional/analytics-4.md#mbb_strength_of_schedule) | The daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate. |
 | [mbb_team_game_four_factors](additional/analytics-4.md#mbb_team_game_four_factors) | College per team and game: the four factors in points against the season's league-average offense. |

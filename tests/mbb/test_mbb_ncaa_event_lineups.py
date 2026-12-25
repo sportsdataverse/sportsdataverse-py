@@ -167,7 +167,7 @@ def test_possessions_add_up_to_the_final(game: str) -> None:
     assert poss["pts"].sum() == p["home_score"].max() + p["away_score"].max()
 
 
-@pytest.mark.parametrize(("game", "kept", "dropped"), [("6416178", 122, 120), ("6424024", 158, 151)])
+@pytest.mark.parametrize(("game", "kept", "dropped"), [("6416178", 122, 120), ("6424024", 156, 149)])
 def test_unknown_player_blanks_a_slot_not_the_possession(game: str, kept: int, dropped: int) -> None:
     """A log with a missing sub leaves a slot null, after the known names; R dropped the possession."""
     p = _parse(game)

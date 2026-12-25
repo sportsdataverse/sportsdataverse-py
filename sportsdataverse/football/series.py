@@ -9,6 +9,12 @@ import polars as pl
 
 __all__ = ["add_series_data"]
 
+#: a try belongs to the score before it: it neither starts a series nor says who has the ball
+_TRY_RE = r"(?i)extra point|two.point|2pt|conversion|^pat\b"
+#: a play that can end a possession on its own snap
+_ENDS_POSSESSION_RE = r"(?i)touchdown|field goal|punt|safety|interception|fumble recovery \(opponent\)|turnover"
+_SCORE_RE = r"(?i)touchdown|field goal good|safety"
+
 
 def _series_start(skip: list[str]) -> pl.Expr:
     """cfbfastR's ``new_series`` rule read past ``skip`` rows (Timeout / End Period), which never start a series.
@@ -17,19 +23,55 @@ def _series_start(skip: list[str]) -> pl.Expr:
     timeout and the snap after it both read as a drive change: one set of downs became three series. Here the
     drive change and the first-down lag are taken from the last non-skip row of the half, and a half's series
     starts on its first non-skip row.
+
+    ESPN also files two possessions under one drive id (2012 323290201: Oklahoma's touchdown, the kickoff and
+    Oklahoma State's drive). So a series starts too where the ball changes hands, and when a team keeps it by
+    recovering its own kickoff after a score.
     """
+    kind = pl.col("type.text").fill_null("")
     real = pl.col("type.text").is_in(skip).fill_null(False) == False
+    kickoff = kind.str.contains("(?i)kickoff")
 
     def last_real(col: pl.Expr) -> pl.Expr:
         return pl.when(real).then(col).shift(1).forward_fill().over("half")
 
     first_real = last_real(pl.lit(True)).is_null()
-    return real & (
+    start = real & (
         first_real
         | (pl.col("drive.id") != last_real(pl.col("drive.id"))).fill_null(False)
         | (last_real((pl.col("first_by_yards") == True).fill_null(False)) == True)
         | (last_real((pl.col("first_by_penalty") == True).fill_null(False)) == True)
     )
+    # who has the ball: not a try's row, nor a kickoff filed at the end of the drive before it (one returned
+    # for a touchdown is the scorer's)
+    play = real & ~kind.str.contains(_TRY_RE) & (~kickoff | start | kind.str.contains("(?i)touchdown"))
+    return start | (play & ~kickoff & _new_possession(play, real & kickoff))
+
+
+def _new_possession(play: pl.Expr, kickoff: pl.Expr) -> pl.Expr:
+    """Does this row open a possession of ``pos_team``? ``play`` marks the rows that say who has the ball.
+
+    A lone row given to the other team between two of this team's plays is a feed slip (2009 292462050: one
+    North Texas pass filed under Ball State) or a foul on the try, unless it ends the possession itself (a
+    one-play touchdown drive): it changes nothing and is not read as the last play.
+
+    A kickoff between two rows of one team opens a possession only after a score: ESPN's 2014 feeds file some
+    kickoffs just before the touchdown they followed (400547960).
+    """
+    kind = pl.col("type.text").fill_null("")
+    team = pl.when(play).then(pl.col("pos_team"))
+    before = team.shift(1).forward_fill().over("half")
+    after = team.shift(-1).backward_fill().over("half")
+    slip = ((before == after) & (pl.col("pos_team") != before) & ~kind.str.contains(_ENDS_POSSESSION_RE)).fill_null(
+        False
+    )
+
+    def last_play(col: pl.Expr) -> pl.Expr:
+        return pl.when(play & ~slip).then(col).shift(1).forward_fill().over("half")
+
+    kicks = kickoff.cast(pl.Int32).cum_sum().over("half")
+    own_kick = (kicks > last_play(kicks)) & last_play(kind.str.contains(_SCORE_RE))
+    return (((pl.col("pos_team") != last_play(pl.col("pos_team"))) | own_kick) & ~slip).fill_null(False)
 
 
 def add_series_data(

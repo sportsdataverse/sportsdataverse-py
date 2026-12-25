@@ -1,0 +1,45 @@
+schema: soccer_pass_network
+kind: frames
+hand_authored: true
+description: 'A dict of two DataFrames: players and links (one or many matches).'
+frames:
+- section: players
+  columns:
+  - name: game_id
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
+  - name: player_id
+    type: character
+    description: ''
+  - name: passes
+    type: integer
+    description: ''
+  - name: received
+    type: integer
+    description: ''
+  - name: x
+    type: double
+    description: ''
+  - name: y
+    type: double
+    description: ''
+- section: links
+  columns:
+  - name: game_id
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
+  - name: passer_id
+    type: character
+    description: ''
+  - name: receiver_id
+    type: character
+    description: ''
+  - name: passes
+    type: integer
+    description: ''
