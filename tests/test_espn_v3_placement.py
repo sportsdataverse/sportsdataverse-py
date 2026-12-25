@@ -29,12 +29,14 @@ directory's README):
   throws, placed before them only when the v3 posted score is read;
 * ``final/nba_final_{401160736,401160773,401161038,401161325,401161610,401197813,401242802}`` (NBA 2019-20): coach's
   challenge requests, four that v3 files where they belong and three it files too late;
+* ``final/nba_final_401585658`` (NBA 2023-24): a request v3 files where it belongs, with a ``"(replaycenter)"`` row
+  before the foul it is about;
 * ``final/nba_final_400828881`` (NBA 2015-16, v3 0021500994): an offensive rebound (2nd 10:37) that v3 lists
   before its own miss, placed after the miss only when the v3 ``team_id`` is read (``reb_after_its_miss``);
-* ``v3/nba_play_by_play_{2015,2016,2017,2020,2021,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the
+* ``v3/nba_play_by_play_{2015,2016,2017,2020,2021,2024,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the
   ``nba_stats_pbp`` / ``wnba_stats_pbp`` release rows of those games, as published (``order_index`` included, which predates the
   named v3 repairs, so placement must recompute the order);
-* ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String).
+* ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String or Int32).
 
 The builders read both through the release loaders. ``release`` serves these files in place of the download
 (``_read_release_parquet``), so nothing here touches the network: an asset with no file is absent (the loader
@@ -971,6 +973,7 @@ CHALLENGE_REQUESTS = [
     (401160736, 363, 358, 364, (62, 57)),  # v3 lists the ruling, the basket, the foul, then the request
     (401161038, 500, 571, 516, (89, 80)),  # v3 lists both free throws, then the request
     (401242802, 476, 473, 492, (89, 87)),  # the same
+    (401585658, 442, 440, 443, (60, 73)),  # v3 has it right; its "(replaycenter)" row, before the foul, is no ruling
 ]
 
 
@@ -987,6 +990,19 @@ def test_a_challenge_request_comes_before_its_ruling_and_the_free_throws(
     assert out["v3_action_number"][at] == request_
     assert (plays[at - 1], plays[at + 1]) == (before, after)
     assert out.select("away_score", "home_score").row(at) == score
+
+
+def test_a_technical_free_throw_does_not_pull_a_challenge_request_forward() -> None:
+    """Only a free throw the overturned call can give moves the request; ESPN lists both here after it."""
+
+    def ranks(free_throw: str) -> list[int]:
+        types = ["Shooting Foul", "Challenge", "Coach's Challenge (Overturned)", free_throw]
+        df = pl.DataFrame({"type_text": types, "__v3_rank": [10, 13, 14, 12], "__pos": [0, 1, 2, 3]})
+        df = df.with_columns(pl.lit(1).alias(placement._GAME), pl.lit(1).alias("__tick"))
+        return placement._requests_first(df)["__v3_rank"].to_list()
+
+    assert ranks("Free Throw - Technical") == [10, 13, 14, 12]
+    assert ranks("Free Throw - 1 of 2") == [10, 12, 14, 12]
 
 
 def test_a_clear_path_free_throw_is_a_free_throw_in_every_reader() -> None:

@@ -88,8 +88,10 @@ MAX_NUMBER_OFFSET = 3
 #: Largest clock gap (seconds) an alignment accepts: ESPN 2013-2017 clocks run up to 1 s off v3's.
 MAX_CLOCK_GAP = 1.5
 
-#: ESPN's type for a coach's challenge request; its ruling is ``"Coach's Challenge (Overturned)"`` and the like.
+#: ESPN's type for a coach's challenge request, and those for its ruling. ``"Coach's Challenge (replaycenter)"`` is
+#: neither: v3 can file it ahead of the foul the challenge is about (NBA 401585658).
 _CHALLENGE_REQUEST = r"(?i)^challenge$"
+_CHALLENGE_RULING = r"(?i)coach'?s challenge \((supported|overturned|stands)"
 #: Sorts after every ``__v3_rank``.
 _NO_RANK = 2**62
 
@@ -448,17 +450,26 @@ def _requests_first(df: pl.DataFrame) -> pl.DataFrame:
     """Move a coach's challenge request v3 files too late to just before the row that has to follow it.
 
     v3 can file the request (``Timeout: Coach Challenge``) after its own ruling, or after the free throws the
-    overturned call gave (NBA 401160736, 401242802). A request comes before both, so where ESPN lists a ruling or
-    a free throw of the same tick after the request, the request takes the ``__v3_rank`` of the lowest-ranked one
-    when that is below its own (:func:`_placement_keys` breaks the tie in ESPN's order). Any other request keeps
-    v3's place.
+    overturned call gave (NBA 401160736, 401242802). A request comes before both. So where ESPN lists its ruling
+    (the next one in the tick) or free throws after the request, and v3 ranks one of them before it, the request
+    takes the lowest such ``__v3_rank``; :func:`_placement_keys` breaks the tie in ESPN's order. Any other request
+    keeps v3's place. Only the request moves: a ruling v3 files after those free throws stays after them.
     """
     tt = _col(df, "type_text", pl.String()).fill_null("")
-    follows = tt.str.contains(r"(?i)free[ _]?throw|coach'?s challenge")
-    rank = pl.when(follows).then("__v3_rank").otherwise(None).fill_null(_NO_RANK)
-    first_after = rank.cum_min(reverse=True).over(_GAME, "__tick", order_by="__pos")
-    late = tt.str.contains(_CHALLENGE_REQUEST) & (first_after < pl.col("__v3_rank"))
-    return df.with_columns(pl.when(late).then(first_after).otherwise("__v3_rank").alias("__v3_rank"))
+    rank = pl.col("__v3_rank").fill_null(_NO_RANK)
+    ruling = pl.when(tt.str.contains(_CHALLENGE_RULING)).then(rank).otherwise(None)
+    free_throw = (
+        pl.when(tt.str.contains(r"(?i)free[ _]?throw") & ~tt.str.contains("(?i)technical"))
+        .then(rank)
+        .otherwise(_NO_RANK)
+    )
+    df = df.with_columns(ruling.alias("__ruling"), free_throw.alias("__ft"))
+    tick = {"partition_by": [_GAME, "__tick"], "order_by": "__pos"}
+    after = pl.min_horizontal(
+        pl.col("__ruling").backward_fill().over(**tick), pl.col("__ft").cum_min(reverse=True).over(**tick)
+    )
+    late = tt.str.contains(_CHALLENGE_REQUEST) & (after < pl.col("__v3_rank"))
+    return df.with_columns(pl.when(late).then(after).otherwise("__v3_rank").alias("__v3_rank")).drop("__ruling", "__ft")
 
 
 def _out_columns(columns: list[str]) -> list[str]:
@@ -536,7 +547,9 @@ def place_espn_by_v3(
     ``ft_in_typed_order``, ``ft_in_trip_order`` (only where the live ball backs attempt order) and
     ``own_sub_after_own_events``; ``replay_at_typed_position`` through ``ft_in_trip_order`` need ``score_home``
     and ``score_away``, and ``reb_after_its_miss`` and ``own_sub_after_own_events`` need ``team_id``, the
-    latter also ``player_name``, each read when ``v3_pbp`` carries it). An
+    latter also ``player_name``, each read when ``v3_pbp`` carries it). A coach's challenge request that v3
+    files after its ruling or after the free throws the overturned call gave goes before them when ESPN lists it
+    before them. An
     unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
     gets the named repairs R1 / R2. A game is placed only when at
     least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
