@@ -293,12 +293,13 @@ def _shot_in_ft_words() -> pl.Expr:
 
     College 2024-25 words some made jumpers so ("Jadis Jones made Free Throw.", typed JumpShot, 98 plays): the score
     and the box score both count a field goal, so there the type decides. A free throw typed as a shot (rise 1 or 0,
-    or 3 where the row before had not yet posted its make) stays the text's, and so does a row that tells more than one basket ("makes driving layup. Carroll makes free
-    throw", "made 2 Free Throws.").
+    or 3 where the row before had not yet posted its make) stays the text's. So do a numbered one ("makes free throw 1 of 1" on
+    the row of the basket before it: NBA 400579430, where ESPN shifted the texts) and a row that tells more than one
+    basket ("makes driving layup. Carroll makes free throw", "made 2 Free Throws.").
     """
     tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
     typed_shot = tt.str.contains(r"(?i)shot|dunk|layup|jumper") & ~tt.str.contains(FREE_THROW)
-    told = (txt.str.count_matches(r"\b[Mm]a(?:kes|de)\b") == 1) & ~txt.str.contains(r"(?i)free throws")
+    told = (txt.str.count_matches(r"\b[Mm]a(?:kes|de)\b") == 1) & ~txt.str.contains(r"(?i)free throws|\d of \d")
     before = pl.col("game_id") == pl.col("game_id").shift(1)
     total = pl.col("home_score").cast(pl.Int64, strict=False) + pl.col("away_score").cast(pl.Int64, strict=False)
     rise = total - pl.when(before).then(total.shift(1)).otherwise(0)

@@ -415,6 +415,7 @@ def test_a_made_shot_in_free_throw_words_is_the_shot_the_score_says() -> None:
         ("JumpShot", "Jadis Jones missed Free Throw.", 14, 4),
         ("Driving Layup Shot", "DeMarre Carroll makes driving layup. Carroll makes free throw", 17, 4),  # NBA 2013
         ("JumpShot", "Jadis Jones made Free Throw.", 20, 4),  # MBB 2012: a free throw after a make posted late
+        ("Jump Shot", "Jarrett Jack makes free throw 1 of 1", 22, 4),  # NBA 400579430: the texts are a row off
     ]
     df = pl.DataFrame(rows, schema=["type_text", "text", "home_score", "away_score"], orient="row").with_columns(
         pl.lit(401700284).alias("game_id"),
@@ -424,11 +425,11 @@ def test_a_made_shot_in_free_throw_words_is_the_shot_the_score_says() -> None:
         pl.lit(12.0).alias("coordinate_y_raw"),
     )
     out, _ = with_flags(df)
-    assert out["_is_fga"].to_list() == [False, True, *[False] * 7]
+    assert out["_is_fga"].to_list() == [False, True, *[False] * 8]
     assert out["_is_ft"].to_list() == [not x for x in out["_is_fga"]]
-    assert add_roles(df, {})["shot_distance"].to_list() == [None, 12.0, *[None] * 7]
+    assert add_roles(df, {})["shot_distance"].to_list() == [None, 12.0, *[None] * 8]
     valued = espn_descriptor_flags(df.with_columns(pl.lit(1).alias("score_value")))
-    assert valued["shot_value"].to_list() == [None, 2, *[None] * 7]
+    assert valued["shot_value"].to_list() == [None, 2, *[None] * 8]
     # the type decides even where the feed has no shooting_play, and the text still says "made"
     bare, _ = with_flags(df.drop("shooting_play", "scoring_play"))
     assert (bare["_is_fga"][1], bare["_is_made"][1]) == (True, True)

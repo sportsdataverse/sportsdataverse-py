@@ -286,24 +286,44 @@ def test_ncaa_fixtures_have_one_and_ones() -> None:
         ([("is_steal", 669.0)], 665.0, True),
         # MBB 2007 270170201: the foul row came before the rebound that won the ball, on the new possession
         ([("is_foul", 673.0), ("won", 673.0)], 665.0, True),
+        # MBB 320632168: a stray rebound row opens a possession that a rebound did not win
+        ([("is_foul", 669.0), ("stray", 669.0)], 665.0, False),
+        # NBA 401585188: a make at 4:31, a defensive three seconds' technical at 4:05, a shot at 4:01
+        ([("technical", 669.0)], 665.0, False),
     ],
-    ids=["7s", "8s", "9s", "substitution", "foul", "rebound", "steal", "foul-then-won-rebound"],
+    ids=[
+        "7s",
+        "8s",
+        "9s",
+        "substitution",
+        "foul",
+        "rebound",
+        "steal",
+        "foul-then-won-rebound",
+        "stray-rebound",
+        "technical",
+    ],
 )
 def test_a_row_after_the_hand_over_does_not_restart_a_fast_breaks_clock(
     between: list[tuple[str, float]], first_shot: float, want: bool
 ) -> None:
     rows = [("is_field_goal", 700.0, 0), ("is_turnover", 674.0, 0)]
-    rows += [("is_rebound", s, 1) if c == "won" else (c, s, 0) for c, s in between]
+    rows += [("is_rebound", s, 1) if c in ("won", "stray") else (c, s, 0) for c, s in between]
     rows += [("is_field_goal", first_shot, 1)]
     flags = ("is_field_goal", "is_free_throw", "is_rebound", "is_turnover", "is_jump_ball", "is_foul", "is_steal")
     ev = pl.DataFrame(
         [{**{f: f == c for f in flags}, "_sec": s, "_poss": p, "_ord": i} for i, (c, s, p) in enumerate(rows)]
-    ).with_columns(
+    )
+    start = "after_def_rebound" if "won" in dict(between) else "after_live_ball_turnover"
+    technical = pl.lit("technical" if "technical" in dict(between) else None, dtype=pl.String)
+    ev = ev.with_columns(
+        pl.when(pl.col("_sec") == 669.0).then(technical).alias("ft_kind"),
+        pl.col("is_free_throw") | ((pl.col("_sec") == 669.0) & technical.is_not_null()),
         pl.lit("g").alias("game_id"),
         pl.lit(1).alias("_period"),
         pl.lit(True).alias("_pro"),
         pl.lit(4).alias("_reg_periods"),
-        pl.lit("after_live_ball_turnover").alias("possession_start_type"),
+        pl.lit(start).alias("possession_start_type"),
         pl.lit(False).alias("is_ato"),
         pl.lit(0).alias("_home_score"),
         pl.lit(0).alias("_away_score"),

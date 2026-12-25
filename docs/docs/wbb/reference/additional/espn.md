@@ -408,7 +408,7 @@ One row per play, columns (in order) and dtypes as the release (`load_wbb_pbp`),
 | `is_looseball_foul` | Boolean | True on a loose-ball foul; False on other fouls and off fouls; null on a college foul whose text names no class. |
 | `turnover_type_std` | String | Canonical turnover type, read from the text first, then from `type_text` (not the college catch-all `Lost Ball Turnover`): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass, lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout, out_of_bounds or isolation; unspecified when neither names one; null off turnovers. |
 | `is_live_ball_turnover` | Boolean | True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row in the game's play order is a college steal row. False otherwise. The 2004-08 seasons log no turnover rows, so their steals link to none. |
-| `is_team_turnover` | Boolean | True on a turnover charged to the team: no athlete_id_1 (or a player id ESPN uses for the team) in a game whose plays name athletes, or text that starts `Team`; False otherwise. |
+| `is_team_turnover` | Boolean | True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or text that starts `Team`; False otherwise. |
 | `violation_type` | String | Violation kind, from the text first, then from `type_text`: kicked_ball, delay_of_game, defensive_goaltending, illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included. |
 | `timeout_type` | String | Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and on a timeout that names no kind. |
 | `challenge_outcome` | String | Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first (ESPN's college challenge types are swapped), then the type; null off those rows and on a review that names no ruling. |
@@ -416,14 +416,14 @@ One row per play, columns (in order) and dtypes as the release (`load_wbb_pbp`),
 | `challenge_timeout_retained` | Boolean | On a challenge or review row, True when the text says the team retains its timeout and False when it names the timeout otherwise; null when the text names no timeout. False off those rows. |
 | `is_offensive_rebound` | Boolean | True on a rebound whose type or text says offensive; False otherwise. ESPN's `Deadball Team Rebound` never says offensive, so it is False there. |
 | `is_deadball_rebound` | Boolean | True on a rebound whose type or text says dead ball; False otherwise. |
-| `is_team_play` | Boolean | True on a rebound or turnover credited to the team (no athlete_id_1, or a player id ESPN uses for the team, in a game whose plays name athletes), or a rebound, turnover, field goal or free throw whose text says team (`team rebound`, a text starting `Team`); False otherwise. |
+| `is_team_play` | Boolean | True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes), or a rebound, turnover, field goal or free throw whose text says team (`team rebound`, a text starting `Team`); False otherwise. |
 | `shot_value` | Int32 | 2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else `type_text`, `points_attempted`, a make's `score_value`, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes. |
 | `possession_number` | Int64 | The play's possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team's or the period ends. Null on a play before its period's first play that names an offense. |
 | `offense_team_id` | Int32 | ESPN team id of the possession's offense, Int32; null where possession_number is. |
 | `possession_start_type` | String | How the row's possession began: period_start for a period's first possession; otherwise the last hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a missed shot or free throw that a player's rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession at the team rebound's clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession. |
 | `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null on a row in no possession. |
 | `seconds_into_possession` | Float64 | Period-clock seconds since the possession began, Float64: since the hand-over, the period's start for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women's college quarter, 20:00 for a half, 5:00 for an overtime), the rebound when the possession's first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession; never negative. Null on a row in no possession. |
-| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise. |
 | `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m (older ESPN college finals: `missed Free Throw.`). |
 | `ft_trip_id` | Int32 | On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team's free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws. |
 | `ft_trip_kind` | String | The trip's kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team's foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed non-shooting foul); null off free throws and when no foul tells the kind. |
@@ -434,7 +434,7 @@ One row per play, columns (in order) and dtypes as the release (`load_wbb_pbp`),
 | `is_foul_to_give` | Boolean | True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty, with a shot clock (30 seconds) or less left in the period; False otherwise. Null on a row with no clock and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women's college). |
 | `is_intentional_foul` | Boolean | True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul call); False otherwise. Null on a row with no clock and in a game where no made shot moves the home score (a truncated frame). |
 | `two_for_one` | String | Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous possession's last row in the period; a period's first possession, its own first row) falls in (33, 46] seconds: went when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left, other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null here). |
-| `is_transition` | Boolean | On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women's college). |
+| `is_transition` | Boolean | On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession's last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women's college). |
 | `is_garbage_time` | Boolean | On every row of the possession: True when some row of it, in regulation's last period, has a margin of 25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR's bands), or comes in an overtime with a margin of 15 or more. ESPN names no on-floor players, so bigballR's starters clause is not applied. False otherwise; null on a row in no possession. |
 
 **Example**
@@ -627,129 +627,4 @@ A single-row wide DataFrame (polars by default). Columns: identity / echo (`seas
 from sportsdataverse.wbb import espn_wbb_player_stats
 df = espn_wbb_player_stats(athlete_id=4433985, season=2025)
 df.select(["full_name", "team_display_name", "offensive_points"])
-```
-
-### espn_wbb_schedule {#espn_wbb_schedule}
-
-`espn_wbb_schedule(dates: 'int | str | None' = None, groups: 'int | str | None' = 50, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
-
-espn_wbb_schedule - look up the women's college basketball schedule for a given season
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `dates` | `int` | `None` | Used to define different seasons. 2001 is the earliest available season. |
-| `groups` | `int` | `50` | Used to define different divisions. 50 is Division I, 51 is Division II/Division III. |
-| `season_type` | `int` | `None` | 2 for regular season, 3 for post-season, 4 for off-season. |
-| `limit` | `int` | `500` | number of records to return, default: 500. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
-
-**Returns**
-
-Polars dataframe containing schedule dates for the requested season. A day with no games returns a zero-row frame carrying the documented columns.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Unique play identification number |
-| `uid` | String | ESPN UID string. |
-| `date` | String | Date in YYYY-MM-DD format. |
-| `attendance` | Int64 | Reported attendance. |
-| `time_valid` | Boolean | Time valid. |
-| `neutral_site` | Boolean | Neutral site. |
-| `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean | Whether ESPN has play-by-play data available for the game. |
-| `recent` | Boolean | Recent. |
-| `tournament_id` | Int64 | ESPN tournament identifier. |
-| `start_date` | String | Start date (YYYY-MM-DD). |
-| `broadcast` | String | Broadcast information string. |
-| `highlights` | List | List of ESPN highlight records for the game, each with fields such as `id`, `cerebroId` and `source`; an empty list when there are none. |
-| `notes_type` | String | Notes type. |
-| `notes_headline` | String | Notes headline. |
-| `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
-| `broadcast_name` | String | Broadcast name. |
-| `type_id` | Int64 | Type identifier (numeric). |
-| `type_abbreviation` | String | Play type abbreviation |
-| `venue_id` | Int64 | Unique venue identifier. |
-| `venue_full_name` | String | Venue full name. |
-| `venue_address_city` | String | Venue address city. |
-| `venue_address_state` | String | Venue address state / region. |
-| `venue_indoor` | Boolean | TRUE if the venue is indoors. |
-| `status_clock` | Float64 | Status clock. |
-| `status_display_clock` | String | Status display clock. |
-| `status_period` | Int64 | Status period. |
-| `status_type_id` | Int64 | Unique identifier for status type. |
-| `status_type_name` | String | Status type name. |
-| `status_type_state` | String | Status type state. |
-| `status_type_completed` | Boolean | Status type completed. |
-| `status_type_description` | String | Status type description. |
-| `status_type_detail` | String | Status type detail. |
-| `status_type_short_detail` | String | Status type short detail. |
-| `format_regulation_periods` | Int64 | Format regulation periods. |
-| `home_id` | Int64 | Unique identifier for home. |
-| `home_uid` | String | Home team's uid. |
-| `home_location` | String | Home team's location. |
-| `home_name` | String | Home name. |
-| `home_abbreviation` | String | Home team's abbreviation. |
-| `home_display_name` | String | Home display name. |
-| `home_short_display_name` | String | Home short display name. |
-| `home_color` | String | Color code (hex) for home. |
-| `home_alternate_color` | String | Color code (hex) for home alternate. |
-| `home_is_active` | Boolean | Home team's is active. |
-| `home_venue_id` | Int64 | Unique identifier for home venue. |
-| `home_logo` | String | Home team logo URL. |
-| `home_conference_id` | Int64 | Unique identifier for home conference. |
-| `home_score` | String | Home team score at the time of the play. |
-| `home_winner` | Boolean | Home team's winner. |
-| `home_current_rank` | Int64 | Current AP/coaches poll ranking of the home team at the time of the game. |
-| `home_linescores` | List | Points scored by the home team in each period or half of the game. |
-| `home_records` | List | Win-loss record string for the home team at the time of the game. |
-| `away_id` | Int64 | Unique identifier for away. |
-| `away_uid` | String | Away team's uid. |
-| `away_location` | String | Away team's location. |
-| `away_name` | String | Away name. |
-| `away_abbreviation` | String | Away team's abbreviation. |
-| `away_display_name` | String | Away display name. |
-| `away_short_display_name` | String | Away short display name. |
-| `away_color` | String | Color code (hex) for away. |
-| `away_alternate_color` | String | Color code (hex) for away alternate. |
-| `away_is_active` | Boolean | Away team's is active. |
-| `away_venue_id` | Int64 | Unique identifier for away venue. |
-| `away_logo` | String | Away team logo URL. |
-| `away_conference_id` | Int64 | Unique identifier for away conference. |
-| `away_score` | String | Away team score at the time of the play. |
-| `away_winner` | Boolean | Away team's winner. |
-| `away_current_rank` | Int64 | Current AP/coaches poll ranking of the away team at the time of the game. |
-| `away_linescores` | List | Points scored by the away team in each period or half of the game. |
-| `away_records` | List | Win-loss record string for the away team at the time of the game. |
-| `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
-| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `home_logo_dark` | String | URL of the home team's logo image in the variant made for dark backgrounds. |
-| `away_logo_dark` | String | URL of the away team's logo image in the variant made for dark backgrounds. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import espn_wbb_schedule
-day = espn_wbb_schedule(dates=20240407)
-print(day.shape)
-
-# Season-level pull (2024 season). ``dates=2024`` is not a season sweep: ESPN answers a year with its first scoreboard page (early January only), so read the released schedule
-
-from sportsdataverse.wbb import load_wbb_schedule
-season = load_wbb_schedule([2024])
-print(season.shape)
-
-# Filter to a specific team (UConn ``team_id=2509``)
-
-import polars as pl
-uconn = season.filter(
-    (pl.col("home_id") == 2509) | (pl.col("away_id") == 2509)
-)
-
-# Pandas round-trip
-
-day_pd = espn_wbb_schedule(dates=20240407, return_as_pandas=True)
-day_pd.head()
 ```
