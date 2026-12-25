@@ -46,7 +46,7 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
-| `yards_per_pass` | Float64 | Team game yards per pass. |
+| `yards_per_pass` | Float64 | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 | `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
 | `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
@@ -138,7 +138,7 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | `pass_epa` | Float64 | EPA credited to the player's pass plays. |
 | `rush_epa` | Float64 | EPA credited to the player's rush plays. |
 | `pen_epa` | Float64 | EPA attributable to penalties on the player's plays. |
-| `spread` | Float64 | Pre-game point spread from the selected provider. |
+| `spread` | Float64 | Pregame point spread for the passer's team, an input to the QBR model. |
 | `era0` | Int64 | Rule-era indicator for the earliest modeled era. |
 | `era1` | Int64 | Rule-era indicator for the second modeled era. |
 | `era2` | Int64 | Rule-era indicator for the third modeled era. |
@@ -227,7 +227,7 @@ Release: [espn_cfb_adv_defensive](https://github.com/sportsdataverse/sportsdatav
 | `TFL` | Int64 | Count of scrimmage plays the defense held to negative yardage (non-penalty, non-special-teams, ESPN statYardage below zero) plus every sack. |
 | `TFL_pass` | Int64 | The TFL count restricted to plays classified as passes, so it covers sacks together with completions and laterals stopped behind the line. |
 | `TFL_rush` | Int64 | The TFL count restricted to plays classified as rushes, that is rushing attempts the defense stopped for negative yardage. |
-| `havoc_total` | Int64 | Total havoc rate. |
+| `havoc_total` | Int64 | Havoc plays by the defense. |
 | `havoc_total_rate` | Float64 | Share of the defense's scrimmage plays producing a havoc event, a 0-to-1 fraction equal to havoc_total divided by scrimmage_plays. |
 | `fumbles` | Int64 | Fumbles the defense forced, counted from plays whose narrative contains the phrase forced by, not the total number of fumbles on the play. |
 | `def_int` | Int64 | Interceptions the defense recorded, counted from plays ESPN types as Interception Return or Interception Return Touchdown. |
@@ -235,7 +235,7 @@ Release: [espn_cfb_adv_defensive](https://github.com/sportsdataverse/sportsdatav
 | `num_pass_plays` | Int64 | Number of pass scrimmage plays the defense faced, the denominator behind havoc_total_pass_rate and sacks_rate. |
 | `havoc_total_pass` | Int64 | Havoc events (tackle for loss, sack, interception, forced fumble, or pass breakup) recorded on the pass plays the defense faced. |
 | `havoc_total_pass_rate` | Float64 | havoc_total_pass divided by num_pass_plays, the defense's havoc rate against the pass as a 0-to-1 fraction. |
-| `sacks` | Int64 | Team sacks. |
+| `sacks` | Int64 | Sacks by the defense. |
 | `sacks_rate` | Float64 | Sacks divided by pass plays faced, the defense's per-pass-play sack rate as a 0-to-1 fraction. |
 | `pass_breakups` | Int64 | Passes the defense broke up, counted from plays whose narrative contains the phrase broken up by. |
 | `havoc_total_rush` | Int64 | Havoc events recorded on the rush plays the defense faced, in practice tackles for loss and forced fumbles. |
@@ -499,7 +499,7 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
-| `yards_per_pass` | Float64 | Team game yards per pass. |
+| `yards_per_pass` | Float64 | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 | `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
 | `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |

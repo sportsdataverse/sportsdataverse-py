@@ -6864,10 +6864,10 @@
   "load_nba_player_season_stats": "player",
   "load_nba_playtype": "other-2",
   "load_nba_rosters": "other",
-  "load_nba_schedule": "other",
-  "load_nba_schedule_crosswalk": "other",
+  "load_nba_schedule": "schedule",
+  "load_nba_schedule_crosswalk": "schedule",
   "load_nba_shot_value": "other",
-  "load_nba_shot_xfg": "other-2",
+  "load_nba_shot_xfg": "other",
   "load_nba_shots": "other",
   "load_nba_standings": "other",
   "load_nba_stats_coaches": "stats",
@@ -6911,7 +6911,7 @@
   "load_nba_team_group_seasons": "team",
   "load_nba_team_power_index": "team",
   "load_nba_team_season_stats": "team",
-  "load_nba_tracking_value": "other-2"
+  "load_nba_tracking_value": "other"
  },
  "/docs/nba/reference/nba_stats": {
   "nba_stats_alltimeleadersgrids": "other",
@@ -14690,7 +14690,7 @@
   "espn_wnba_game_officials": "espn",
   "espn_wnba_game_rosters": "espn",
   "espn_wnba_pbp": "espn",
-  "espn_wnba_player_stats": "espn",
+  "espn_wnba_player_stats": "espn-2",
   "espn_wnba_schedule": "espn-2",
   "espn_wnba_standings": "espn-2",
   "espn_wnba_team_roster": "espn-2",
