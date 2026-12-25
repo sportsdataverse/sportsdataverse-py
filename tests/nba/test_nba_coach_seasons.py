@@ -38,14 +38,14 @@ _BBREF_ABBR = {"nba": {"BKN": "BRK", "CHA": "CHO", "PHX": "PHO"}, "wnba": {"SAN"
 
 #: (league, ESPN counts used) -> (games BBRef places, credited of them, credited to BBRef's coach).
 GATES = {
-    ("nba", True): (25926, 19967, 19799),
+    ("nba", True): (25926, 23735, 23405),
     ("nba", False): (25926, 17935, 17772),
-    ("wnba", True): (4108, 2246, 2246),
+    ("wnba", True): (4108, 3398, 3396),
     ("wnba", False): (4108, 1772, 1772),
 }
 #: league -> (our coach-seasons, named in BBRef, same games and wins, one game apart). Counts only:
 #: nothing on the BBRef side goes through coach_of_record.
-COUNT_GATES = {"nba": (260, 257, 250, 4), "wnba": (63, 63, 61, 2)}
+COUNT_GATES = {"nba": (317, 312, 308, 4), "wnba": (103, 103, 97, 6)}
 
 
 def _name(col: str) -> pl.Expr:
@@ -63,8 +63,8 @@ def _stints(lg: str, *, espn: bool) -> pl.DataFrame:
         if espn
         else pl.DataFrame(schema=mod.ESPN_RECORDS_SCHEMA)
     )
-    heads = mod.head_coaches(pl.read_parquet(FIX / f"{lg}_stats_coaches.parquet"))
-    stints = mod.nba_coach_stints(heads, records, pl.read_parquet(FIX / f"{lg}_team_crosswalk.parquet"))
+    staff = pl.read_parquet(FIX / f"{lg}_stats_coaches.parquet")
+    stints = mod.nba_coach_stints(staff, records, pl.read_parquet(FIX / f"{lg}_team_crosswalk.parquet"), games)
     return stints.filter(pl.col("season").is_in(games["season"].unique().implode()))
 
 
@@ -138,8 +138,14 @@ def test_espn_counts_only_for_a_named_candidate() -> None:
     assert set(stints.filter(pl.col("coach") == "Darko Rajakovic")["team_id"]) == {1610612761}  # Toronto only
     counted = stints.filter(pl.col("games").is_not_null())
     assert counted.height > 100 and set(counted["position"]) <= {"first", "last", "any"}
-    # a closer is a stint only with his own count: never a count-less gap filler
-    assert stints.filter(pl.col("games").is_null() & (pl.col("position") == "last")).height == 0
+    # a closer without a count of his own is a stint only where he was promoted during the season,
+    # and then the opener has a count for him to follow
+    gap = stints.filter(pl.col("games").is_null() & (pl.col("position") == "last"))
+    openers = counted.filter(pl.col("position") == "first").select("season", "team_id")
+    assert gap.height == 7 and gap.join(openers, on=["season", "team_id"], how="anti").height == 0
+    assert "Jay Triano" in gap["coach"].to_list()  # Phoenix 2017-18, after Earl Watson's 3 games
+    # next season's hire is not one: John Beilein never follows Larry Drew in the 2018-19 Cavaliers
+    assert stints.filter((pl.col("season") == 2019) & (pl.col("coach") == "John Beilein")).height == 0
 
 
 def test_mid_season_change_is_split_by_game() -> None:
@@ -150,10 +156,35 @@ def test_mid_season_change_is_split_by_game() -> None:
         .join(credit, on=["game_id", "team_id"], how="inner")
         .sort("game_date")
     )
-    # David Blatt 30-11, then Tyronn Lue 27-14 (Basketball-Reference): ESPN counts Blatt's 41
+    # David Blatt 30-11, then Tyronn Lue 27-14 (Basketball-Reference): ESPN counts both
     assert cle["coach"].to_list() == ["David Blatt"] * 41 + ["Tyronn Lue"] * 41
     won = cle["pts"] > cle["opp_pts"]
     assert (won.head(41).sum(), won.tail(41).sum()) == (30, 27)
+
+
+def test_a_promoted_interim_follows_the_fired_opener() -> None:
+    # 2026-27 as captured on 2026-12-25: Sacramento and Washington had replaced their coach
+    games = mod.nba_team_games(pl.read_parquet(FIX / "nba_2027_schedule.parquet"))
+    staff = pl.read_parquet(FIX / "nba_2027_stats_coaches.parquet")
+    records = pl.read_parquet(FIX / "nba_2027_espn_coach_records.parquet")
+    ids = {"SAC": 1610612758, "WAS": 1610612764}
+    games = games.filter(pl.col("team_id").is_in(list(ids.values())))
+    xw = pl.DataFrame({"season": [2027, 2027], "espn_team_id": [23, 27], "team_id": list(ids.values())})
+    stints = mod.nba_coach_stints(staff, records, xw, games).filter(pl.col("season") == 2027)
+    # ESPN still had Mike Woodson at 0-2, so his count is dropped and he has the games after Christie's 21
+    assert (23, "Mike Woodson", 0, 2) in records.select("espn_team_id", "coach", "wins", "losses").rows()
+    by_coach = (
+        games.join(coach_of_record(games, stints), on=["game_id", "team_id"], how="inner")
+        .group_by("team", "coach")
+        .agg(pl.len(), (pl.col("pts") > pl.col("opp_pts")).sum().alias("wins"), pl.col("game_date").min())
+        .sort("team", "game_date")
+    )
+    assert by_coach.select("team", "coach", "len", "wins").rows() == [
+        ("SAC", "Doug Christie", 21, 2),
+        ("SAC", "Mike Woodson", 8, 2),
+        ("WAS", "Brian Keefe", 21, 7),
+        ("WAS", "Adam Caporn", 10, 4),
+    ]
 
 
 def test_unplaceable_team_season_is_left_uncredited(caplog: pytest.LogCaptureFixture) -> None:
@@ -166,13 +197,10 @@ def test_unplaceable_team_season_is_left_uncredited(caplog: pytest.LogCaptureFix
     assert "uncredited" in caplog.text
     too_many = real.with_columns(pl.when(pl.col("games").is_not_null()).then(pl.lit(83)).otherwise(None).alias("games"))
     assert coach_of_record(games, too_many).height == 0
-    # positions are binding: ESPN counts Lue (41 games, 27 wins), the closer; marked as the opener,
-    # his run cannot sit at the end where those wins are, so nothing is credited
-    lue_opens = real.with_columns(
-        pl.when(pl.col("games").is_not_null()).then(pl.lit("first")).otherwise(pl.lit("any")).alias("position")
-    )
-    assert real.filter(pl.col("games").is_not_null())["position"].to_list() == ["last"]
-    assert coach_of_record(games, lue_opens).height == 0
+    # positions are binding: swapped, neither man's wins are in his run of games
+    assert real.sort("position")["coach"].to_list() == ["David Blatt", "Tyronn Lue"]
+    swapped = real.with_columns(pl.col("position").replace_strict({"first": "last", "last": "first"}))
+    assert coach_of_record(games, swapped).height == 0
     negative = real.with_columns(
         pl.when(pl.col("games").is_not_null()).then(pl.lit(-41)).otherwise(None).alias("games")
     )
@@ -199,13 +227,14 @@ def seasons_2024_2026() -> pl.DataFrame:
 def test_coach_rates_add_up_to_the_team(seasons_2024_2026: pl.DataFrame) -> None:
     out = seasons_2024_2026
     assert dict(out.schema) == COACH_SEASONS_SCHEMA
-    team = team_season_rates(_rows(2024), minutes_per_game=48).filter(split="all")
-    was = out.filter((pl.col("season") == 2024) & (pl.col("team") == "WAS")).sort("first_game_date")
-    assert was["coach"].to_list() == ["Wes Unseld", "Brian Keefe"]
-    assert was["games"].to_list() == [42, 40] and was["games"].sum() == was["team_games"][0] == 82
-    t = team.filter(pl.col("team_id") == was["team_id"][0]).row(0, named=True)
-    assert (was["poss"].sum(), was["opp_poss"].sum(), was["poss_pts"].sum()) == (t["poss"], t["opp_poss"], t["pts"])
+    nop = out.filter((pl.col("season") == 2026) & (pl.col("team") == "NOP")).sort("first_game_date")
+    assert nop["coach"].to_list() == ["Willie Green", "James Borrego"]
+    assert nop["games"].to_list() == [13, 69] and nop["games"].sum() == nop["team_games"][0] == 82
+    team = team_season_rates(_rows(2026), minutes_per_game=48).filter(split="all")
+    t = team.filter(pl.col("team_id") == nop["team_id"][0]).row(0, named=True)
+    assert (nop["poss"].sum(), nop["opp_poss"].sum(), nop["poss_pts"].sum()) == (t["poss"], t["opp_poss"], t["pts"])
     # a coach who had the whole season has the team's rates
+    team = team_season_rates(_rows(2024), minutes_per_game=48).filter(split="all")
     full = out.filter((pl.col("season") == 2024) & (pl.col("games") == pl.col("team_games")))
     joined = full.join(team, on="team_id", suffix="_team")
     assert joined.height == full.height > 15
@@ -273,7 +302,7 @@ def test_nba_coach_seasons_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(tsr, "load_nba_stats_schedules", fixture("schedule", sched))
     monkeypatch.setattr(
-        tsr, "load_nba_stats_possessions", lambda s: pl.read_parquet(RATES / "nba_possessions_2024.parquet")
+        tsr, "load_nba_stats_possessions", lambda s: pl.read_parquet(RATES / "nba_possessions_2026.parquet")
     )
     monkeypatch.setattr(loaders, "load_nba_stats_coaches", fixture("staff", staff))
     monkeypatch.setattr(
@@ -290,42 +319,69 @@ def test_nba_coach_seasons_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
         "espn_coach_records",
         lambda s, league_id: pl.read_parquet(FIX / "nba_espn_coach_records.parquet").filter(pl.col("season") == s),
     )
-    out = mod.nba_coach_seasons(2024)
-    assert calls == {"schedule": [2023], "staff": [2022, 2023]}
-    assert dict(out.schema) == COACH_SEASONS_SCHEMA and set(out["season"]) == {2024}
-    # BBRef: Unseld 43 / Keefe 39; ESPN's count for Unseld is 42, and the split follows it
-    was = out.filter(pl.col("team") == "WAS").sort("first_game_date")
-    assert was["coach"].to_list() == ["Wes Unseld", "Brian Keefe"] and was["games"].to_list() == [42, 40]
+    out = mod.nba_coach_seasons(2026)
+    assert calls == {"schedule": [2025], "staff": [2024, 2025]}
+    assert dict(out.schema) == COACH_SEASONS_SCHEMA and set(out["season"]) == {2026}
+    # BBRef: Green 12 / Borrego 70; ESPN has Green at 2-11 and Borrego at 24-45, and the split follows it
+    nop = out.filter(pl.col("team") == "NOP").sort("first_game_date")
+    assert nop["coach"].to_list() == ["Willie Green", "James Borrego"] and nop["games"].to_list() == [13, 69]
     assert out["pbp_games"].sum() == out["games"].sum()
     with pytest.raises(ValueError, match="preseason"):
-        mod.nba_coach_seasons(2024, season_type="preseason")
+        mod.nba_coach_seasons(2026, season_type="preseason")
     calls.clear()
     mod.nba_coach_seasons(1997)  # 1996-97: the first staff file; there is none before it to read
     assert calls["staff"] == [1996]
 
 
-def test_espn_records_skip_an_absent_ref(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_espn_records_ask_for_every_coach_of_two_seasons(monkeypatch: pytest.MonkeyPatch) -> None:
     from sportsdataverse.errors import NoDataError
 
     base = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
+
+    def refs(season: int, kind: str, ids: list[int]) -> dict:
+        return {"items": [{"$ref": f"{base}/seasons/{season}/{kind}/{i}?lang=en&region=us"} for i in ids]}
+
+    def coach(first: str, last: str, *records: str) -> dict:
+        team = {"$ref": f"{base}/seasons/2016/teams/5?lang=en"}
+        return {
+            "firstName": first,
+            "lastName": last,
+            "records": [{"team": team, "record": {"$ref": f"rec/types/2/{r}"}} for r in records],
+        }
+
+    def record(wins: float, losses: float) -> dict:
+        return {"stats": [{"name": "wins", "value": wins}, {"name": "losses", "value": losses}]}
+
     pages = {
-        f"{base}/seasons/2016/coaches": {"items": [{"$ref": "coach/a"}, {"$ref": "coach/gone"}]},
-        "coach/a": {
-            "firstName": "David",
-            "lastName": "Blatt",
-            "records": [
-                {"team": {"$ref": f"{base}/seasons/2016/teams/5?lang=en"}, "record": {"$ref": "rec/types/2/a"}},
-                {"team": {"$ref": f"{base}/seasons/2016/teams/5?lang=en"}, "record": {"$ref": "rec/types/2/gone"}},
-            ],
-        },
-        "rec/types/2/a": {"stats": [{"name": "wins", "value": 30.0}, {"name": "losses", "value": 11.0}]},
+        # the season's list names today's coach (1) and one whose page is gone (9); only the team's
+        # list has 2, and 3 is only on the previous season's list
+        f"{base}/seasons/2016/coaches?limit=1000": refs(2016, "coaches", [1, 9]),
+        f"{base}/seasons/2016/teams?limit=100": refs(2016, "teams", [5]),
+        f"{base}/seasons/2016/teams/5/coaches": refs(2016, "coaches", [2, 1]),
+        f"{base}/seasons/2015/coaches?limit=1000": refs(2015, "coaches", [3, 4]),
+        f"{base}/seasons/2015/teams?limit=100": refs(2015, "teams", [5]),
+        f"{base}/seasons/2016/coaches/1": coach("Tyronn", "Lue", "lue"),
+        f"{base}/seasons/2016/coaches/2": coach("Second", "Coach", "second"),
+        f"{base}/seasons/2016/coaches/3": coach("David", "Blatt", "blatt", "gone"),
+        "rec/types/2/lue": record(27.0, 14.0),
+        "rec/types/2/second": record(0.0, 0.0),
+        "rec/types/2/blatt": record(30.0, 11.0),
     }
+    asked: list[str] = []
 
     def get(url, params=None):  # type: ignore[no-untyped-def]
+        asked.append(url)
         if url not in pages:
             raise NoDataError(url)
         return pages[url]
 
     monkeypatch.setattr(mod, "_get", get)
     out = mod.espn_coach_records(2016)
-    assert out.rows() == [(2016, 5, "David Blatt", 30, 11)]
+    assert {(5, "Tyronn Lue", 27, 14), (5, "David Blatt", 30, 11)} <= {r[1:] for r in out.rows()}
+    assert set(out["season"]) == {2016}
+    assert {f"{base}/seasons/2016/coaches/{i}" for i in (1, 2, 3, 4, 9)} <= set(asked)
+    assert len(asked) == len(set(asked))  # a coach on two lists is asked for once
+    pages.pop(f"{base}/seasons/2016/coaches?limit=1000")
+    pages.pop(f"{base}/seasons/2016/teams?limit=100")
+    # nobody listed for the season itself: last season's coaches aren't asked for
+    assert mod.espn_coach_records(2016).height == 0
