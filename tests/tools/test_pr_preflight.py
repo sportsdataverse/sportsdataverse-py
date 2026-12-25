@@ -53,6 +53,12 @@ def test_the_steps_that_turned_main_red_are_all_there():
     assert "uv sync" not in commands and "${{" not in commands
 
 
+def test_local_merge_check_uses_the_requested_commits_without_a_github_event():
+    (step,) = [s for s in preflight.load_steps(preflight.ROOT, "main") if "Verify the proposed merge" in s.name]
+    assert "%P" in step.run and "$PREFLIGHT_BASE $PREFLIGHT_HEAD" in step.run
+    assert "--ci-base" not in step.run
+
+
 def test_a_failed_check_does_not_skip_the_ones_after_it_in_ci():
     """The lint job used to stop at its first failure, so each push showed one problem."""
     steps = _specs()["quality.yml"]["jobs"]["lint-typecheck"]["steps"]

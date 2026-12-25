@@ -102,7 +102,8 @@ jobs:
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
           tests/mbb/test_exports.py
       - name: Verify the proposed merge against the event
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        id: verify-merge-inputs
+        if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           QUEUE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
