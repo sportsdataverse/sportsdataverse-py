@@ -128,8 +128,31 @@ def test_player_stats_categories() -> None:
 
 
 def test_player_stats_two_teams() -> None:
+    """``team_id`` is the team's own page on stats.ncaa.org, never the per-game ``competitor_7676000`` of the table id."""
     d = parse_cfb_ncaa_player_stats(_rd("individual_stats"), contest_id="5362283")
-    assert d["rushing"].get_column("team_id").n_unique() == 2
+    for frame in d.values():
+        teams = set(frame.select("team_id", "team").unique().iter_rows())
+        assert teams == {("589036", "California"), ("589027", "Auburn")}
+
+
+def test_player_stats_player_ids() -> None:
+    """The id of the player's own page; the team's totals rows have none."""
+    d = parse_cfb_ncaa_player_stats(_rd("individual_stats"), contest_id="5362283")
+    rushing = d["rushing"]
+    assert rushing.filter(pl.col("name") == "Kadarius Calloway").get_column("player_id").to_list() == ["8906198"]
+    unlinked = rushing.filter(pl.col("player_id").is_null()).get_column("name").to_list()
+    assert unlinked and set(unlinked) <= {"TEAM", "California", "Auburn"}
+
+
+def test_player_stats_opponent_outside_the_ncaa() -> None:
+    """Virginia-Lynchburg has no team page: its heading is plain text, so its rows keep the name and no id."""
+    html = (FIX / "mfb_individual_stats_3213331.html").read_text(encoding="utf-8")
+    d = parse_cfb_ncaa_player_stats(html, contest_id="3213331")
+    assert {"rushing", "passing", "receiving"} <= set(d)
+    for frame in d.values():
+        rows = dict(frame.select("team", "team_id").unique().iter_rows())
+        assert rows.pop("Virginia-Lynchburg") is None
+        assert rows == {"South Carolina St.": "557652"}
 
 
 def test_player_stats_empty() -> None:

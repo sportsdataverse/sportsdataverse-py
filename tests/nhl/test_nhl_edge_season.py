@@ -2,7 +2,8 @@
 
 ``season_pages_20232024.json.gz`` holds the pages verbatim (captured 2026-12-25) beside two independent answers for
 the same players: the microstat capture (``edge_skater_detail_sample.parquet``, extracted by a different script) and
-the league's club statistics.
+the league's club statistics. ``team_playoff_pages_20242025.json.gz`` is one team that missed the playoffs and one that
+played them.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 MCDAVID, BLIDH, JOHNSON = 8478402, 8477320, 8473446  # Blidh played one game with no shot; Johnson was traded
 THOMPSON, SUBBAN = 8480313, 8476876  # the second goalie played one game
 OILERS, CAPITALS = 22, 15
+UTAH, DEVILS = 59, 1
 
 
 @pytest.fixture(scope="module")
@@ -113,6 +115,19 @@ def test_schema_is_fixed_and_every_column_is_read_from_a_real_page(capture: dict
             Path(f"tools/codegen/schemas/autodoc/nhl/{name}.yaml").read_text(encoding="utf-8")
         )
         assert set(frame.columns) <= {c["name"] for c in committed["columns"]}
+
+
+def test_a_playoffs_the_team_missed_gives_no_row() -> None:
+    """Utah missed the 2024-25 playoffs and EDGE answered with its regular season (82 games); New Jersey played 5."""
+    with gzip.open(FIXTURES / "nhl_edge" / "team_playoff_pages_20242025.json.gz", "rt", encoding="utf-8") as fh:
+        pages = {int(i): p for i, p in json.load(fh).items()}
+    assert pages[UTAH]["team-detail"]["team"]["gamesPlayed"] == 82
+
+    playoffs = nhl_edge_season_rows(pages, 2025, "team", game_type=3)
+    assert playoffs.select("team_id", "games_played").rows() == [(DEVILS, 5)]
+    # the same page, asked for as the regular season it is, stays
+    regular = nhl_edge_season_rows({UTAH: pages[UTAH]}, 2025, "team")
+    assert regular.select("team_id", "games_played").rows() == [(UTAH, 82)]
 
 
 def test_incomplete_or_mismatched_pages_raise(capture: dict[str, Any]) -> None:

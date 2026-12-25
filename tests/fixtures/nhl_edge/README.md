@@ -6,6 +6,7 @@
   - [Captured 2026-05-23 (2024-25 regular season)](#captured-2026-05-23-2024-25-regular-season)
   - [Captured 2026-12-15 (2026-27 regular season)](#captured-2026-12-15-2026-27-regular-season)
   - [Captured 2026-12-25 (2023-24 regular season)](#captured-2026-12-25-2023-24-regular-season)
+  - [Captured 2026-12-25 (2024-25 playoffs)](#captured-2026-12-25-2024-25-playoffs)
   - [Not listed above](#not-listed-above)
   - [Refreshing](#refreshing)
 
@@ -49,6 +50,12 @@ The path values are the ones nhl.com/nhl-edge sends for these boards.
   teams 22 (EDM) and 15 (WSH, whose distance page has no power-play rows).
 - `schedule`: `/club-schedule-season/TOR/20232024`, cut to each game's id, type and two clubs.
 - `club_stats`: `/club-stats/{club}/20232024/2` of all 32 clubs, cut to those five players' rows.
+
+## Captured 2026-12-25 (2024-25 playoffs)
+
+`team_playoff_pages_20242025.json.gz` is `{team id: {page: payload}}` for every EDGE team page at `/{id}/20242025/3`:
+team 59 (Utah), which missed those playoffs and is answered with its regular season, and team 1 (NJD), which played five
+games.
 
 ## Not listed above
 
