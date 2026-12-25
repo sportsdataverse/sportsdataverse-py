@@ -50,6 +50,7 @@ import math
 import os
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from itertools import pairwise
 from typing import Any
 
 #: ESPN college ``type.text`` -> ``type.id``, read off the BB-D16 corpus' ESPN captures (MBB and WBB share them).
@@ -291,7 +292,7 @@ def _crossed(rows: Sequence[Mapping[str, Any]]) -> bool:
             pts[side] += made
     votes = 0
     ordered = [levels[total] for total in sorted(levels)]
-    for (before, _), (after, scorers) in zip(ordered, ordered[1:]):
+    for (before, _), (after, scorers) in pairwise(ordered):
         if len(before) != 1 or len(after) != 1 or len(scorers) != 1:
             continue
         (h0, a0), (h1, a1) = next(iter(before)), next(iter(after))
