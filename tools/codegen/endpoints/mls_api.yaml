@@ -2,10 +2,10 @@ api: mls_api
 docstring:
   example_import: true
   raises:
-  - 'sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown id, or an
-    unplayed match on ``/matches/{matchId}``). On the season-addressable stats-api endpoints
-    (``season_matches``, ``standings``, ``competition_seasons``) a season before 2024 has no
-    addressable id -- the stats-api serves 2024+ only.'
+  - 'sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown id,
+    or an unplayed match on ``/matches/{matchId}``). On the season-addressable stats-api
+    endpoints (``season_matches``, ``standings``, ``competition_seasons``) a season
+    before 2024 has no addressable id -- the stats-api serves 2024+ only.'
   see_also:
   - name: MLS
     note: the public site these hosts render
@@ -79,6 +79,54 @@ endpoints:
   returns_schema: native/mls_api/match
   short: match
   summary: Single match detail incl. lineups + referees (stats-api).
+- docstring:
+    example_import: true
+    notes:
+    - 'Terms: the MLS terms of service (https://www.mlssoccer.com/legal/terms-of-service)
+      allow personal, noncommercial use and forbid scraping or harvesting to build
+      a database. Call this for the matches you look at; do not loop it over seasons,
+      republish its rows as a dataset or use it in a commercial product.'
+    - 'Direction: ``x`` / ``y`` of ``shots`` turn every shot to one goal, ``x`` 0
+      to 105 meters toward it and ``y`` 0 to 68 with the attacking team''s left at
+      the high end. ``position_x`` / ``position_y`` are the feed''s own values, where
+      the teams swap ends at half-time.'
+    - Own goals are ``own_goals`` rows of ``events``, not shots, and ``team_id`` is
+      the team that conceded. A team's shot count can be one or two off the club totals
+      MLS shows.
+    - '``xg`` has only been seen for the MLS regular season. MLS NEXT Pro matches
+      carry locations without it.'
+    raises:
+    - 'sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown
+      match id).'
+    see_also:
+    - name: MLS
+      note: the public site these hosts render
+      url: https://www.mlssoccer.com/
+    - name: American Soccer Analysis
+      note: advanced MLS xG / g+ metrics (``asa_*`` wrappers)
+      url: https://www.americansocceranalysis.com/
+  example_args:
+    match_id: MLS-MAT-0009HM
+  extra_params:
+  - default: 1000
+    description: Events per page; 1000 returns a whole match
+    name: per_page
+    query_key: per_page
+    type: int
+  - description: '`next_page_token` of the previous page'
+    name: page_token
+    query_key: page_token
+    type: str
+  parser: parse_mls_match_events
+  path: /matches/{match_id}/key_events
+  path_params:
+  - name: match_id
+    required: true
+    type: str
+  returns_schema: native/mls_api/match_events
+  short: match_events
+  summary: 'Key events of one match: shots with location and xG, fouls, cards, substitutions
+    (stats-api).'
 - example_args:
     season_id: MLS-SEA-0001KA
   extra_params:

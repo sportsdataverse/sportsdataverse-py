@@ -495,7 +495,8 @@ baseball + softball), `soccer/` (+ `mls/`, `nwsl/`), `cricket/` (+ `cricsheet_*`
 `registry/`, `validation/`, `wexp/`, `parsed/` (DEPRECATED generated aliases) and
 `sdv_docs/` (the MCP server, which must never import `sportsdataverse`). `basketball/` holds
 EuroLeague, the international families and the ESPN side leagues (`nbl/ fiba/ olympics_*/ nbasl_*/`);
-`analytics/` holds `rolling_windows`, `metric_curves`, `defense_vs_position` and `paper_index`. Top-level
+`analytics/` holds `rolling_windows`, `metric_curves`, `defense_vs_position`, `chain_maps`,
+`fantasy_luck` and `paper_index`. Top-level
 `release.py`, `dl_utils.py`,
 `errors.py` and `cli.py` (the `sdv` console script).
 

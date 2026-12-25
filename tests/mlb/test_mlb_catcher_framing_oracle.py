@@ -7,11 +7,11 @@ mismatch; the like-for-like FULL-SEASON gate lives in
 ``test_mlb_fielding_oracle_live.py`` (``@skip_if_no_live``).
 
 Gate (never lower to pass -- debug the model instead): Pearson >= 0.50
-(observed 0.526, n=48, at min_takes>=500). ``mlb_catcher_framing`` follows
+(observed 0.557, n=48, at min_takes>=500; 0.526 before the runs were centered). ``mlb_catcher_framing`` follows
 Savant's method -- a smooth logistic P(called strike | zone location) with
 framing runs summed over SHADOW-ZONE takes only. Like for like on the FULL 2024
-season it reads **0.884** (n=58 -- see the live gate), close to the design's
-0.90. The 0.47 once documented here as a feature ceiling came from a "2024"
+season it reads **0.945** (n=58 -- see the live gate; 0.885 before centering),
+past the design's 0.90. The 0.47 once documented here as a feature ceiling came from a "2024"
 fixture that held partial 2026 data (see the fixtures README).
 
 Real Savant column names (differ from the plan's assumed names): the
@@ -26,6 +26,15 @@ from sportsdataverse.mlb.mlb_catcher_framing import mlb_catcher_framing
 from sportsdataverse.mlb.mlb_run_values import pearson_corr
 
 FIXTURE_DIR = "tests/fixtures/mlb_fielding"
+
+
+def test_a_regular_season_adds_up_to_zero():
+    """Observed without centering on this month: -56.7 framing runs and -171.3 strikes, 26 of 81 catchers above zero."""
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet").with_columns(pl.lit("R").alias("game_type"))
+    out = mlb_catcher_framing(pitches)
+    assert out.height == 81
+    assert abs(out["framing_runs"].sum()) < 1e-6
+    assert abs(out["strikes_gained"].sum()) < 1e-6
 
 
 def test_framing_matches_savant_month_vs_season():
