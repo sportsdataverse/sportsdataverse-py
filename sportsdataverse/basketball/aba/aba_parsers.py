@@ -356,7 +356,7 @@ def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) ->
     what = f"{side} box"
     cols = _box_header(table, what)
     # The site leaves the AdvStats trio out of the row of a player it has none for, under the full header (seen on
-    # ABA League 2 2023-24 game 4: with the trio out, the players' +/- and valuation add up to the team's).
+    # ABA League 2 2023-24 game 4). _check_short_rows refuses a row that lost other cells.
     short = [c for c in cols if c[0] not in _ADV]
     tbody = table.find("tbody")
     _need(tbody is not None, f"{what}: no tbody")
@@ -398,6 +398,21 @@ def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) ->
         out.append(row)
     _need(out, f"{what}: no player rows")
     return out
+
+
+def _check_short_rows(players: list[dict[str, Any]], teams: list[dict[str, Any]]) -> None:
+    """A played row three cells short is read as missing the AdvStats trio. Had it lost other cells, its values would
+    sit in the wrong columns, so every count of that side must add up to the team row (it always does on a whole box)."""
+    adv = {key for label, key, _ in _BOX if label in _ADV}
+    for team in teams:
+        side = [p for p in players if p["side"] == team["side"]]
+        if not any(p["played"] and p.get("pts_paint", 0) is None for p in side):
+            continue
+        for _, key, kind in _BOX:
+            if kind == "i" and key not in adv:
+                total = sum(p[key] or 0 for p in side)
+                want = round(team[key] * 5) if key == "plus_minus" else team[key]
+                _need(total == want, f"{team['side']} box: a row is short and {key} adds up to {total}, not {want}")
 
 
 def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
@@ -693,6 +708,7 @@ def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
         [t["points"] for t in tteams] == [game["home_score"], game["away_score"]],
         "team totals differ from the final score",
     )
+    _check_short_rows(players, tteams)
     for flag in ("starter", "on_court_at_end"):  # '*' and bold only exist with play-by-play data (2017-18 on)
         if not any(p[flag] for p in players):
             for p in players:

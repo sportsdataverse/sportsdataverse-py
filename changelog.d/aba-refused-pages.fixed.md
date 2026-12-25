@@ -1,4 +1,4 @@
 - **ABA**: match pages the readers refused now load: double-overtime games, a team +/- printed with a decimal, a player
   row without paint/second-chance/fast-break points, no "game finished" line, or a wrong running score while every play
-  is there. `aba_pbp` warns when the last score or the made shots miss the final score. (#2030)
-- **ABA**: a match page read by several wrappers in a row is parsed once, which makes offline builds faster. (#2030)
+  is there. (#2030)
+- **ABA**: match wrappers called in a row for one game parse its page once, so reading all its tables is faster. (#2030)
