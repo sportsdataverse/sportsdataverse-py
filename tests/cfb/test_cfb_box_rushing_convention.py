@@ -121,7 +121,7 @@ def test_epa_columns_stay_on_designed_rushes(game):
 
 @pytest.mark.parametrize("gid", PENALTY_TYPED_RUNS)
 def test_a_run_typed_penalty_is_a_carry_for_the_rusher_and_the_team(gid):
-    """ESPN counts a run shortened by a foul in the team's attempts, so ``rushes`` and rushing EPA hold it too.
+    """ESPN counts a run shortened by a foul in the team's attempts: it is a scrimmage play, in ``rushes`` and EPA.
 
     #1957 took it out of the team row only: the rushers' EPA then no longer added up to the team's
     (401754598, NC State: 0.72 against 0.04).
@@ -133,10 +133,10 @@ def test_a_run_typed_penalty_is_a_carry_for_the_rusher_and_the_team(gid):
     tid, attempts = PENALTY_TYPED_RUNS[gid]
     runs = proc.plays_frame.filter((pl.col("rush") == True) & (pl.col("pos_team") == tid))  # noqa: E712
     typed = runs.filter(pl.col("type.text") == "Penalty")
-    assert typed["scrimmage_play"].to_list() == [False]
+    assert typed["scrimmage_play"].to_list() == [True]
 
     team = next(r for r in box["team"] if int(r["pos_team"]) == tid)
     assert team["rushing_attempts"] == _espn_team(summary)[tid]["att"] == attempts
-    assert team["rushes"] == runs.filter(pl.col("scrimmage_play") == True).height + 1  # noqa: E712
+    assert team["rushes"] == runs.filter(pl.col("scrimmage_play") == True).height  # noqa: E712
     rushers = sum(r["EPA"] or 0 for r in box["rush"] if int(r["pos_team"]) == tid)
     assert team["EPA_rushing_overall"] == pytest.approx(rushers, abs=0.03)

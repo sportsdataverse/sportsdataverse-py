@@ -7,6 +7,7 @@ from functools import reduce
 
 import polars as pl
 
+from sportsdataverse.cfb._yardage import ball_yards
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _team_rush_tables
 from sportsdataverse.football.box import fill_missing as _fill_missing
 from sportsdataverse.football.box import group_totals as _group_totals
@@ -149,9 +150,9 @@ def _scrimmage_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame
             # counted as offense. Zeroing keeps the INT as a 0-yard play, so the
             # yards_per_play denominator is unchanged (matches 0.36-live's
             # statYardage zeroing) without mutating the shared statYardage column.
-            off_yards=pl.when(pl.col("int") == False).then(pl.col("statYardage")).otherwise(0).sum(),
-            total_off_yards=pl.when(pl.col("int") == False).then(pl.col("statYardage")).otherwise(0).sum(),
-            yards_per_play=pl.when(pl.col("int") == False).then(pl.col("statYardage")).otherwise(0).mean(),
+            off_yards=pl.when(pl.col("int") == False).then(ball_yards()).otherwise(0).sum(),
+            total_off_yards=pl.when(pl.col("int") == False).then(ball_yards()).otherwise(0).sum(),
+            yards_per_play=pl.when(pl.col("int") == False).then(ball_yards()).otherwise(0).mean(),
         )
         .with_columns(pl.col(pl.Float32).round(2))
         .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
@@ -217,7 +218,7 @@ def team_table(play_df: pl.DataFrame, rush_count_box: pl.DataFrame, ran: pl.Expr
             # A3 (0.36-live): exclude interception plays so a pick-six's RETURN
             # yardage isn't attributed to the offense that threw it -- consistent
             # with the off_yards/drive exclusions above.
-            total_yards=pl.when(pl.col("int") == False).then(pl.col("statYardage")).otherwise(0).sum(),
+            total_yards=pl.when(pl.col("int") == False).then(ball_yards()).otherwise(0).sum(),
             EPA_overall_total=pl.col("EPA").sum(),
         )
         .with_columns(pl.col(pl.Float32).round(2))

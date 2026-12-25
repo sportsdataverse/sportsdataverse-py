@@ -780,7 +780,7 @@ def _norm_player_name(name: str | None) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-from sportsdataverse.cfb import _end_state, _play_metrics, _scores
+from sportsdataverse.cfb import _end_state, _play_metrics, _scores, _yardage
 from sportsdataverse.cfb._end_state import _in_same_half
 from sportsdataverse.cfb._yardage import (
     _RETURNER_STEPPED_OUT_RE,
@@ -4986,6 +4986,28 @@ def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _net_yards_of_penalty_typed_snap(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Give a run or pass ESPN typed "Penalty" the yards the ball moved, as ``statYardage`` has on a "Rush" row.
+
+    ESPN adds the foul to the gain whichever way it went: a 2-yard run and a 10-yard hold is 12 (401762875), which read
+    as a first down on 1st & 10. The yard lines have the -8. A play that ends with the other team's ball, or with no
+    spot, takes its own credited yards.
+    """
+    need = {"statYardage", "yds_rushed", "yds_receiving", "start.pos_team.id", "end.pos_team.id", *_YARDLINE_SPOT_COLS}
+    if not need <= set(play_df.columns):
+        return play_df
+    net = pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id")).then(
+        pl.col("start.yardsToEndzone") - pl.col("end.yardsToEndzone")
+    )
+    own = pl.when(pl.col("rush") == True).then(pl.col("yds_rushed")).otherwise(pl.col("yds_receiving"))
+    dtype = play_df.schema["statYardage"]
+    return play_df.with_columns(
+        statYardage=pl.when(_yardage.penalty_typed_carry_or_pass())
+        .then(pl.coalesce(net.cast(dtype, strict=False), own.cast(dtype, strict=False), pl.col("statYardage")))
+        .otherwise(pl.col("statYardage"))
+    )
+
+
 def _credit_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     """Official-scoring credit to the spot of a foul, as ESPN's box (and the NFL processor) credits it.
 
@@ -5763,6 +5785,13 @@ def _play_clock_and_possession(plays: pl.DataFrame, init: dict) -> tuple[pl.Data
 
 def _resolve_drive_spots(plays: pl.DataFrame) -> pl.DataFrame:
     """Repair start distances before borrowing the next real snap to fill missing end spots."""
+    # A declined foul leaves the ball at the start, unless the row is a run or pass that counts: it has its end from
+    # ``_resolve_vendor_snap_types`` ("Holding declined VAN Personal Foul ... 15 yards", 401856705253).
+    declined = (
+        (pl.col("type.text") == "Penalty")
+        & pl.col("text").str.contains(r"(?i)declined")
+        & ~(_penalty_typed_run() | _penalty_typed_pass())
+    )
     return (
         plays.with_columns(
             pl.when(pl.col("start.yardLine").is_null() == False)
@@ -5787,10 +5816,7 @@ def _resolve_drive_spots(plays: pl.DataFrame) -> pl.DataFrame:
             .alias("end.yard"),
         )
         .with_columns(
-            pl.when((pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(r"(?i)declined")))
-            .then(pl.col("start.yard"))
-            .otherwise(pl.col("end.yard"))
-            .alias("end.yard"),
+            pl.when(declined).then(pl.col("start.yard")).otherwise(pl.col("end.yard")).alias("end.yard"),
         )
         .with_columns(
             # ESPN uses -1 as a MISSING marker for end.yardsToEndzone, not as a
@@ -5826,7 +5852,7 @@ def _resolve_drive_spots(plays: pl.DataFrame) -> pl.DataFrame:
         # from the next play's start.distance, which must already be resolved.
         .pipe(_repair_amp0_distance)
         .with_columns(
-            pl.when((pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(r"(?i)declined")))
+            pl.when(declined)
             .then(pl.col("start.yardsToEndzone"))
             .otherwise(pl.col("end.yardsToEndzone"))
             .alias("end.yardsToEndzone"),
@@ -6139,6 +6165,32 @@ def _penalty_typed_snap() -> pl.Expr:
     ).fill_null(False)
 
 
+def _penalty_typed_run() -> pl.Expr:
+    """A run ESPN typed "Penalty" that is a carry: the vendor text credits it to the spot of the foul, or a foul followed.
+
+    "A.Gray rush left for 59 yards gain (10) ... PENALTY" has the credited yards in parentheses, and ESPN's box counts
+    the carry (401762442). A pre-snap foul means the snap did not count ("PENALTY Hawaii Offside", 401778312). The same
+    carry with a foul after it has none: "rush left for 4 yards gain to the Tulsa37 ... PENALTY Tulsa Personal Foul"
+    (401762512).
+    """
+    credited = (
+        (pl.col("type.text") == "Penalty")
+        & pl.col("text").str.contains(_PENALTY_TYPED_RUN_RE).fill_null(False)
+        & (pl.col("text").str.contains("NO PLAY").fill_null(False) == False)
+        & (pl.col("text").str.contains(_PRE_SNAP_FOUL_RE).fill_null(False) == False)
+    )
+    followed = _penalty_typed_snap() & pl.col("text").str.contains(
+        _VENDOR_LEAD + r" rush (?:(?:left|right|middle) )?for\b"
+    )
+    return (credited | followed).fill_null(False)
+
+
+def _penalty_typed_pass() -> pl.Expr:
+    """A pass ESPN typed "Penalty" that is an attempt: the foul came after it, or was declined."""
+    thrown = pl.col("text").str.contains(_VENDOR_LEAD + r" pass (?:complete|incomplete)\b")
+    return (_penalty_typed_snap() & thrown).fill_null(False)
+
+
 def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     """Type a kick, or a snap that stood, by its text where ESPN typed the fumble or the flag that followed it.
 
@@ -6146,9 +6198,9 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     #24 E.Porter" as "Fumble Recovery (Opponent)" (401864511), and a snap with a foul after it, or a declined one, as
     "Penalty". ESPN itself typed the same kick "Kickoff" through 2024. Read as a fumble, a kickoff kept the kicking
     team in possession. A run or a pass with an enforced foul keeps "Penalty": it is a carry or an attempt
-    (``__add_rush_pass_flags``) but stays out of the team's scrimmage plays, as #1556 settled. So does a punt with an
-    enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
-    "Punt" values the next snap for the receivers.
+    (``__add_rush_pass_flags``) and a scrimmage play (``_yardage.penalty_typed_carry_or_pass``). A punt with an
+    enforced foul on the kicker keeps "Penalty" too: the box counts the punt, but the kicking team keeps the ball
+    (401868188), and the type "Punt" values the next snap for the receivers.
 
     ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 26 released rows
     in 2007-26, 23 field goals and punts (18 of them 2025-26 field goals blocked or returned, as 401866418785 in
@@ -6159,9 +6211,15 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
     3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
     latest) the end stays at the start.
+
+    An enforced foul after a run or pass that counts has the same fault: ESPN's end is the start plus the foul, without
+    the gain. A 3-yard run and a 10-yard hold from the 78 end at the 85, not the 88 (401754598323), and a run credited
+    with 16 yards ended 99 yards out, EPA -3.97 (401856635255). The next snap has the spot; with none in the half,
+    ESPN's end stays.
     """
     ruling = _ruling_text()
     ty = pl.col("type.text")
+    flagged_type = ty == "Penalty"
     flagged = _penalty_typed_snap()
     declined = flagged & ruling.str.contains(r"(?i)\bdeclined\b") & ~ruling.str.contains(r"\d yards? from \w")
     kick = ty.is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble"]) | flagged
@@ -6215,6 +6273,17 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     )
     retyped = pl.col("type.text") != pl.col("_was")
     stood = pl.col("_declined") & retyped
+    # a dead-ball foul after a catch leaves it standing too ("1ST DOWN, PENALTY SJSU False Start", 401864544158)
+    caught = flagged_type & ruling.str.contains("(?i)pass complete") & ~ruling.str.contains(_SNAP_WIPED_RE)
+    enforced = _penalty_typed_run() | _penalty_typed_pass() | caught.fill_null(False)
+    # a foul before the next snap starts where this play ended too, but a kickoff or a try does not
+    next_is_snap = (
+        _in_same_half(_next_real_play)
+        & _next_real_play("start.down").is_between(1, 4)
+        & _next_real_play("start.yardsToEndzone").is_between(1, 99)
+        & ~_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE)
+        & ((_next_real_play("start.team.id") == pl.col("start.team.id")) | (pl.col("start.down") == 4))
+    )
 
     def _last_end(key: str) -> pl.Expr:
         real = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
@@ -6232,7 +6301,7 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
             for key in ("down", "distance", "yardLine", "yardsToEndzone")
         ),
         *(
-            pl.when(stood & _in_same_half(_next_real_play))
+            pl.when((stood & _in_same_half(_next_real_play)) | (enforced & next_is_snap))
             .then(_next_real_play(f"start.{key}"))
             .when(stood)
             .then(pl.col(f"start.{key}"))
@@ -8429,19 +8498,7 @@ class CFBPlayProcess:
                     # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
                     # run's credited yards in parentheses ("A.Gray rush left for 59 yards gain (10) ... PENALTY"),
                     # and ESPN's box counts the carry (401762442). Not a NO PLAY.
-                    .or_(
-                        (pl.col("type.text") == "Penalty")
-                        & pl.col("text").str.contains(_PENALTY_TYPED_RUN_RE).fill_null(False)
-                        & (pl.col("text").str.contains("NO PLAY").fill_null(False) == False)
-                        # a pre-snap foul means the snap did not count ("PENALTY Hawaii Offside", 401778312)
-                        & (pl.col("text").str.contains(_PRE_SNAP_FOUL_RE).fill_null(False) == False)
-                    )
-                    # the same carry with a foul after it has no parentheses: "rush left for 4 yards gain to the
-                    # Tulsa37 ... PENALTY Tulsa Personal Foul" (401762512)
-                    .or_(
-                        _penalty_typed_snap()
-                        & pl.col("text").str.contains(_VENDOR_LEAD + r" rush (?:(?:left|right|middle) )?for\b")
-                    ),
+                    .or_(_penalty_typed_run()),
                 )
                 .then(True)
                 .otherwise(False)
@@ -8551,10 +8608,7 @@ class CFBPlayProcess:
                         )
                         .and_(pl.col("text").str.contains(r"(?i)intercept")),
                     )
-                    .or_(
-                        _penalty_typed_snap()
-                        & pl.col("text").str.contains(_VENDOR_LEAD + r" pass (?:complete|incomplete)\b")
-                    ),
+                    .or_(_penalty_typed_pass()),
                 )
                 .then(True)
                 .otherwise(False)
@@ -9218,7 +9272,10 @@ class CFBPlayProcess:
         return (
             play_df.with_columns(
                 **_categories.units_and_special_teams(),
-                play=pl.when(pl.col("type.text").is_in(["Timeout", "End Period", "End of Half", "Penalty"]) == False)
+                play=pl.when(
+                    (pl.col("type.text").is_in(["Timeout", "End Period", "End of Half", "Penalty"]) == False)
+                    | _yardage.penalty_typed_carry_or_pass()
+                )
                 .then(True)
                 .otherwise(False),
             )
@@ -9294,7 +9351,10 @@ class CFBPlayProcess:
                     (pl.col("sp") == False)
                     .and_(pl.col("kneel_down") == False)
                     .and_(
-                        pl.col("type.text").is_in(
+                        # a run or pass that stands is a snap, whatever label ESPN gave its foul (NM-0469)
+                        _yardage.penalty_typed_carry_or_pass()
+                        | pl.col("type.text")
+                        .is_in(
                             [
                                 "Timeout",
                                 "Extra Point Good",
@@ -9304,7 +9364,7 @@ class CFBPlayProcess:
                                 "Penalty",
                             ],
                         )
-                        == False,
+                        .not_(),
                     )
                     # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
                     .and_((_no_play_kick() & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)) == False),
@@ -9550,7 +9610,7 @@ class CFBPlayProcess:
             # empty on modern ESPN text ("complete short middle to ...") so it can't
             # be used here.
             yards_after_catch=pl.when(pl.col("completion") == True)
-            .then(pl.col("statYardage").cast(pl.Int64) - pl.col("air_yards"))
+            .then(_yardage.ball_yards(play_df.columns).cast(pl.Int64) - pl.col("air_yards"))
             .otherwise(pl.lit(None, dtype=pl.Int64)),
         )
         return play_df.drop("_catch_abbr", "_catch_yardline", "_catch_team")
@@ -10554,10 +10614,9 @@ class CFBPlayProcess:
         play_df = _one_name_per_player(play_df)
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-        # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
-        # credited yds_rushed): the rushers' lines and the team's rushes, as in ESPN's box. scrimmage_plays
-        # leaves that snap out, so passes + rushes can be one more than it
-        _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
+        # a rush on a scrimmage play, one ESPN typed "Penalty" for the foul after it included (its yardage is the
+        # credited yds_rushed): the rushers' lines and the team's rushes, as in ESPN's box
+        _ran = (pl.col("rush") == True) & (pl.col("scrimmage_play") == True)
         # QBR setup predates the participant join. Refresh the name so _passing_table
         # matches cleaned passers (e.g. Eddie Buehler) instead of raw play text.
         # See tests/cfb/test_create_box_score.py.
@@ -11405,6 +11464,7 @@ class CFBPlayProcess:
                     .pipe(self.__add_play_category_flags)
                     .pipe(self.__add_yardage_cols)
                     .pipe(_credit_to_spot_of_foul)
+                    .pipe(_net_yards_of_penalty_typed_snap)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
                     .pipe(self.__add_text_features)
@@ -11650,6 +11710,7 @@ class CFBPlayProcess:
                     .pipe(self.__add_play_category_flags)
                     .pipe(self.__add_yardage_cols)
                     .pipe(_credit_to_spot_of_foul)
+                    .pipe(_net_yards_of_penalty_typed_snap)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
                     .pipe(self.__add_text_features)

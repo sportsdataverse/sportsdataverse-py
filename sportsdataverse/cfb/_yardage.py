@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import polars as pl
 
 from sportsdataverse.cfb.model_vars import cfb_kickoff_out_of_bounds_spot_expr, cfb_touchback_yardline_expr
@@ -622,3 +624,26 @@ def add_yardage(play_df: pl.DataFrame, enforced: pl.Expr) -> pl.DataFrame:
         .pipe(_fill_missing_catch)
         .pipe(_jersey_kicks)
     )
+
+
+def penalty_typed_carry_or_pass() -> pl.Expr:
+    """A run or a pass that counts though ESPN typed its row "Penalty", for the foul enforced after it.
+
+    The 2025+ vendor feed files about 40 such rows a season in 2025 and 150 in 2026. Through 2024 ESPN typed the same
+    snaps "Rush" or "Pass Reception", so they were scrimmage plays. ``rush`` and ``pass`` are set on a "Penalty" row
+    only when the snap stands (``__add_rush_pass_flags``).
+    """
+    return ((pl.col("type.text") == "Penalty") & ((pl.col("rush") == True) | (pl.col("pass") == True))).fill_null(False)
+
+
+def ball_yards(columns: Iterable[str] | None = None) -> pl.Expr:
+    """The yards the ball carrier or the catch made, without a foul marked off after the play.
+
+    ``statYardage``, except on a run or pass ESPN typed "Penalty": there it is net of the foul, and an 11-yard run with
+    a hold after it is no tackle for loss. An incompletion has no receiving yards and is a play of 0.
+    Pass the frame's ``columns`` where it may lack the flags: it is then ``statYardage`` alone.
+    """
+    if columns is not None and not {"type.text", "rush", "pass", "yds_rushed", "yds_receiving"} <= set(columns):
+        return pl.col("statYardage")
+    own = pl.when(pl.col("rush") == True).then(pl.col("yds_rushed")).otherwise(pl.col("yds_receiving"))
+    return pl.when(penalty_typed_carry_or_pass()).then(own.fill_null(0)).otherwise(pl.col("statYardage"))
