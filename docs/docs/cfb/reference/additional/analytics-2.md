@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: canonical_play–make_ratings"
 sidebar_label: "Analytics: canonical_play–make_ratings"
-sidebar_position: 16
+sidebar_position: 17
 description: "College football — additional Python functions — Analytics: canonical_play–make_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: canonical_play–make_ratings
@@ -561,7 +561,9 @@ strength and rolls the games up into:
   `slope` the games-played slope `cfb_game_predict.predict_margin`
   uses for the opponent's games played (the fewer of the two teams' for
   `expected_wins`; the flat `net_points_scale` when the ratings carry
-  no `games`). `as_of_date` splits completed from remaining games for
+  no `games`). Against an opponent rated on 8 or more games the fixed
+  reference teams use the narrower `reference_margin_sd` (they carry no
+  rating error of their own). `as_of_date` splits completed from remaining games for
   these columns only; the columns above use every completed game. The reference
   ratings come from the ratings passed in (pooled when several seasons are).
 - `win_quality` / `loss_quality` -- over the completed games, the sum

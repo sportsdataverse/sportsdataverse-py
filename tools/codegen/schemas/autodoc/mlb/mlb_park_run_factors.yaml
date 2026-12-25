@@ -1,0 +1,15 @@
+schema: mlb_park_run_factors
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: venue_id
+  type: integer
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: park_factor
+  type: double
+  description: ''

@@ -681,6 +681,62 @@ st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_i
 print(st.sort("pp_value", descending=True).head(10))
 ```
 
+### nhl_starting_goalies {#nhl_starting_goalies}
+
+`nhl_starting_goalies(season: 'int', *, load_goalie_boxscores: 'Callable[[Any], pl.DataFrame] | None' = None, load_schedule: 'Callable[[Any], pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Chance that each of a team's goalies starts, for every game played this season and each team's next one.
+
+Every row uses only games before its own, and nothing announced about it. On 2024-25 to December 2026, seasons the
+tested model was not fitted on, the likeliest goalie started 77% of the time, against 59% for the goalie with the
+most starts in the team's last ten games. A starter the team has confirmed is a better guide than this.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | the year the season ends (2027 is 2026-27), 2011 or later. |
+| `load_goalie_boxscores` | `Callable[[Any], DataFrame] \| None` | `None` | the goalie-box loader, called as `f(seasons)` with `season` and up to three seasons before it; `None` reads `~sportsdataverse.nhl.nhl_loaders.load_nhl_goalie_boxscores`. |
+| `load_schedule` | `Callable[[Any], DataFrame] \| None` | `None` | the schedule loader, called as `f([season])`; `None` reads `~sportsdataverse.nhl.nhl_loaders.load_nhl_schedule`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+A polars (or pandas) DataFrame, one row per team-game and candidate goalie, likeliest first. The candidates are the goalies the team dressed in its last 25 games and, in its first five games, those who started for it last season, but for any who has since dressed for another team, so a goalie new to the team has no row before he first dresses. A team's chances add up to 1. `started` is null for a game not played yet. No data returns a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season's end year (2027 for 2026-27). |
+| `game_id` | Int64 | NHL game id (e.g. 2026020001). |
+| `game_date` | Date | Date of the game. |
+| `team` | String | Abbreviation of the team whose goalie this is (e.g. "NJD"). |
+| `opp_team` | String | Abbreviation of the opponent (e.g. "BUF"). |
+| `is_home` | Boolean | True when the goalie's team is the home team. |
+| `player_id` | Int64 | NHL player id of the candidate goalie. |
+| `player_name` | String | The goalie's name as the boxscores print it (e.g. "J. Markstrom"). |
+| `start_prob` | Float64 | Chance that this goalie starts, from what was known before the game; a team's candidates add up to 1. |
+| `started` | Boolean | True when he started, false when another goalie did, null when the game has not been played. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `season` is before 2011, the first season with one before it to read. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nhl import nhl_starting_goalies
+goalies = nhl_starting_goalies(2027)
+goalies.filter(pl.col("started").is_null())  # each team's next game
+
+# The likeliest starters of the games to come, both teams of each, as ``nhl_goalie_saves(starters=...)`` takes them
+
+starters = goalies.filter(pl.col("started").is_null()).unique(["game_id", "team"], keep="first")
+starters = starters.filter(pl.len().over("game_id") == 2)
+```
+
 ### nhl_total_goals_distribution {#nhl_total_goals_distribution}
 
 `nhl_total_goals_distribution(preds: 'pl.DataFrame', *, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
