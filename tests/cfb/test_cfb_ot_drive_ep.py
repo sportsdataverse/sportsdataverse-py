@@ -339,3 +339,23 @@ def test_a_field_goal_typed_kickoff_with_no_down_starts_where_the_last_play_ende
         )
     )
     assert out.select(pl.col("^start\\.(down|distance|yardLine|yardsToEndzone)$")).row(2) == (4, 7, 88, 12)
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        # a down of its own (2025-26), another team's snap before it, and a real kickoff typed for its fumble
+        {"type.text": "Kickoff", "text": "Quinn Sharp 29 yard field goal GOOD.", "start.down": 3},
+        {"type.text": "Kickoff", "text": "Quinn Sharp 29 yard field goal GOOD.", "start.down": -1, "start.team.id": 2},
+        {
+            "type.text": "Fumble Recovery (Opponent)",
+            "text": "#26 B.Vorosmarty kickoff 57 yards to the NIU08 #24 E.Porter return fumbled by #24 E.Porter",
+            "start.down": -1,
+        },
+    ],
+)
+def test_other_retyped_rows_keep_their_own_start(row):
+    before = {"type.text": "Rush", "text": "Joe Smith rush for no gain", "end.down": 4}
+    out = _resolve_vendor_snap_types(_snaps(before, row))
+    assert out["type.text"][1] != row["type.text"]
+    assert out["start.down"][1] == row["start.down"]

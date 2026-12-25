@@ -6122,7 +6122,7 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     "Punt" values the next snap for the receivers.
 
     ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 26 released rows
-    in 2007-26, 23 field goals and punts (18 of them 2025-26 kicks blocked or returned, such as 401866418785 in
+    in 2007-26, 23 field goals and punts (18 of them 2025-26 field goals blocked or returned, as 401866418785 in
     overtime) and three 2025-26 turnovers on passes that ended in a lateral (401862809427). A real kickoff that only
     repeats the last play's text stays one (292832633110). The four of 2007-13 have no down, and the field goals have
     the next kickoff's spot (313090197139); the end of the last play has both.
