@@ -1,13 +1,15 @@
-"""Contract tests for the loaders over the 78 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 96 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
 and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the NBA / WNBA team strength ratings, the college rolling windows and
 shot curves, the basketball percentiles, the MLB depth charts, the
-college hockey group tables and the college softball ESPN crosswalk.
+college hockey group tables, the college softball ESPN crosswalk and conference tables, the CFB matchup features and line,
+the CFB / NFL Paper Index, the NFL team boxes, the NBA / WNBA gravity and leverage boards, the daily ESPN futures and
+coaches, the daily Yahoo odds, injuries and transactions, and the NCAA tournament games.
 
 Offline: ``tests/fixtures/tag_release_loaders/<tag>/<asset>`` holds the first three rows of each loader's real
-season-2026 asset (the season its declared schema was captured from), so the declared returns schema is checked
+season-2026 asset (or its first season's, when that is later: the season its declared schema was captured from), so the declared returns schema is checked
 against what the producer publishes, and every loader is driven end to end with only the release read stubbed.
 The generated loaders skip a season with no asset; the hand-written NFL ones raise ``NoDataError``. The live tests
 (``SDV_PY_LIVE_TESTS=1``) read the real first and newest assets and fail on any column or dtype drift.
@@ -40,12 +42,15 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 78 tags (one or more loaders per tag).
+# Every loader under test: 96 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
         "cfb_league_averages",
+        "cfb_matchup_features",
+        "cfb_matchup_line",
         "cfb_metric_curves",
+        "cfb_paper_index_games",
         "cfb_poll_analytics",
         "cfb_poll_week_summary",
         "cfb_rolling_windows",
@@ -89,6 +94,7 @@ _TAGS = {
                 "st_returners",
                 "st_team",
                 "tackles",
+                "team",
                 "team_usage",
                 "turnover",
             )
@@ -96,13 +102,20 @@ _TAGS = {
         "espn_nfl_drives",
         "espn_nfl_player_box",
         "espn_nfl_depthcharts",
+        "espn_nfl_coaches",
+        "espn_nfl_futures",
+        "espn_nfl_team_box",
         "espn_nfl_team_power_index",
+        "yahoo_nfl_injuries",
+        "yahoo_nfl_odds",
+        "yahoo_nfl_transactions",
         *(
             f"nfl_{s}"
             for s in (
                 "defense_vs_position",
                 "league_averages",
                 "metric_curves",
+                "paper_index_games",
                 "player_percentiles",
                 "receiving",
                 "rushing",
@@ -120,7 +133,9 @@ _TAGS = {
                 "game_report_moments",
                 "game_report_shots",
                 "game_report_spotlights",
+                "gravity",
                 "handle_scores",
+                "leverage",
                 "shot_quality",
                 "team_strength",
                 "zone_defense",
@@ -128,8 +143,10 @@ _TAGS = {
         ),
         "espn_nba_team_power_index",
         "espn_nba_percentiles",
+        "yahoo_nba_odds",
     ],
     "wnba": [
+        "wnba_stats_gravity",
         "wnba_stats_shot_quality",
         "wnba_stats_team_strength",
         "espn_wnba_team_power_index",
@@ -141,27 +158,35 @@ _TAGS = {
         "espn_mens_college_basketball_rolling_windows",
         "espn_mens_college_basketball_percentiles",
         "ncaa_mbb_metric_curves",
+        "ncaa_tournament_games",
     ],
     "wbb": [
         "wbb_team_adjustment_ledger",
         "espn_womens_college_basketball_rolling_windows",
         "espn_womens_college_basketball_percentiles",
         "ncaa_wbb_metric_curves",
+        "ncaa_tournament_games",
     ],
-    "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk"],
-    "nhl": ["ncaa_mhockey_groups", "ncaa_whockey_groups"],
+    "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk", "ncaa_softball_groups"],
+    "nhl": ["espn_nhl_futures", "ncaa_mhockey_groups", "ncaa_whockey_groups"],
 }
 _DTYPES = {"Datetime(time_unit='us', time_zone='UTC')": pl.Datetime("us", "UTC")}
-_TAG_LEAGUE = {tag: lg for lg, tags in _TAGS.items() for tag in tags}
-_NEW = {e["fn"]: e for e in _ENTRIES if e["tag"] in _TAG_LEAGUE}
+# ``ncaa_tournament_games`` holds a men's and a women's file, so it serves two leagues.
+_TAG_LEAGUES = {tag: {lg for lg, ts in _TAGS.items() if tag in ts} for tags in _TAGS.values() for tag in tags}
+_NEW = {e["fn"]: e for e in _ENTRIES if e["tag"] in _TAG_LEAGUES}
 _FNS = sorted(_NEW)
 _SEASONAL = [fn for fn in _FNS if "{season" in _NEW[fn]["url"]]
 _GENERATED = [fn for fn in _FNS if _NEW[fn]["league"] != "nfl"]
 _NFL = [fn for fn in _FNS if _NEW[fn]["league"] == "nfl"]
 
 
-def _asset(fn: str, season: int = _FIXTURE_SEASON) -> str:
-    return spec.fill_season(_NEW[fn]["url"], season)
+def _season(fn: str) -> int:
+    """The season the fixture was cut from: 2026, or the first one when it is later (``load_nhl_futures``, END year)."""
+    return max(_FIXTURE_SEASON, _NEW[fn].get("min_season", _FIXTURE_SEASON))
+
+
+def _asset(fn: str, season: int | None = None) -> str:
+    return spec.fill_season(_NEW[fn]["url"], _season(fn) if season is None else season)
 
 
 def _fixture(fn: str) -> pl.DataFrame:
@@ -204,16 +229,17 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUE) == 78
-    assert {e["tag"] for e in _NEW.values()} == set(_TAG_LEAGUE)
-    assert len(_FNS) == 85
+    assert len(_TAG_LEAGUES) == 96
+    for tag, leagues in _TAG_LEAGUES.items():
+        assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
+    assert len(_FNS) == 107
 
 
 @pytest.mark.parametrize("fn", _FNS)
 def test_loader_is_wired_to_its_release(fn: str) -> None:
     entry = _NEW[fn]
 
-    assert entry["league"] == _TAG_LEAGUE[entry["tag"]]
+    assert entry["league"] in _TAG_LEAGUES[entry["tag"]]
     assert entry["base"] == "sdv_releases"
     assert entry["url"].startswith(entry["tag"] + "/")
     assert entry["url"].endswith(".parquet")
@@ -252,7 +278,7 @@ def test_loader_reads_each_season_asset(fn: str, monkeypatch: pytest.MonkeyPatch
     _stub(monkeypatch, fn, fake)
     loader = _loader(fn)
     if fn in _SEASONAL:
-        seasons = sorted({entry["min_season"], _FIXTURE_SEASON})
+        seasons = sorted({entry["min_season"], _season(fn)})
         out = loader(seasons)
         assert urls == [_BASE + _asset(fn, s) for s in seasons]
     else:
@@ -271,7 +297,7 @@ def test_generated_loader_skips_a_missing_season_with_the_declared_empty_frame(
     _stub(monkeypatch, fn, lambda url: None)
 
     with pytest.warns(UserWarning, match="no data for season"):
-        out = _loader(fn)(_FIXTURE_SEASON)
+        out = _loader(fn)(_season(fn))
 
     assert out.height == 0
     assert dict(out.schema) == _declared(fn)
@@ -284,7 +310,7 @@ def test_nfl_loader_raises_on_a_missing_season(fn: str, monkeypatch: pytest.Monk
 
     _stub(monkeypatch, fn, missing)
     with pytest.raises(NoDataError):
-        _loader(fn)([_FIXTURE_SEASON])
+        _loader(fn)([_season(fn)])
 
 
 @pytest.mark.parametrize("fn", _SEASONAL)
@@ -300,7 +326,7 @@ def test_string_ids_are_cast_to_int64(fn: str, monkeypatch: pytest.MonkeyPatch) 
     _stub(monkeypatch, fn, lambda url: as_str)
 
     loader = _loader(fn)
-    out = loader(_FIXTURE_SEASON) if fn in _SEASONAL else loader()
+    out = loader(_season(fn)) if fn in _SEASONAL else loader()
 
     assert all(out.schema[c] == pl.Int64 for c in ids)
     assert out.select(ids).to_dicts() == _fixture(fn).select(pl.col(ids).cast(pl.Int64)).to_dicts()
@@ -308,7 +334,7 @@ def test_string_ids_are_cast_to_int64(fn: str, monkeypatch: pytest.MonkeyPatch) 
 
 def test_nba_assets_are_keyed_by_the_season_end_year(monkeypatch: pytest.MonkeyPatch) -> None:
     """The public season is the START year: each NBA loader's first season reads the asset one year later."""
-    for fn in [f for f in _FNS if f.startswith("load_nba_stats_")]:
+    for fn in [f for f in _FNS if f.startswith("load_nba_stats_") or f == "load_nba_odds"]:
         first = _NEW[fn]["min_season"]
         urls: list[str] = []
         _stub(monkeypatch, fn, lambda url, urls=urls, fn=fn: urls.append(url) or _fixture(fn))
@@ -316,18 +342,32 @@ def test_nba_assets_are_keyed_by_the_season_end_year(monkeypatch: pytest.MonkeyP
         assert urls[0].endswith(f"_{first + 1}.parquet"), (fn, urls)
 
 
+def test_the_season_column_holds_the_year_its_loader_documents() -> None:
+    """``season_column`` in releases.yaml (``end`` unless stated) matches the real rows of each END-year asset."""
+    checked = []
+    for fn in _FNS:
+        token = spec.SEASON_TOKEN.search(_NEW[fn]["url"])
+        frame = _fixture(fn)
+        if not (token and token.group(1)) or "season" not in frame.columns:
+            continue
+        offset = int(token.group(1)) if _NEW[fn].get("season_column", "end") == "end" else 0
+        assert frame["season"].cast(pl.Int64).unique().to_list() == [_season(fn) + offset], fn
+        checked.append(fn)
+    assert "load_nba_odds" in checked and "load_nba_stats_gravity" in checked
+
+
 @pytest.mark.parametrize("fn", _FNS)
 def test_return_as_pandas(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
     _stub(monkeypatch, fn, lambda url: _fixture(fn))
     loader = _loader(fn)
 
-    out = loader(_FIXTURE_SEASON, return_as_pandas=True) if fn in _SEASONAL else loader(return_as_pandas=True)
+    out = loader(_season(fn), return_as_pandas=True) if fn in _SEASONAL else loader(return_as_pandas=True)
 
     assert isinstance(out, pd.DataFrame)
     assert list(out.columns) == list(_declared(fn))
     assert len(out) == 3
     if fn in _NFL:
-        default = loader(_FIXTURE_SEASON)
+        default = loader(_season(fn))
         assert isinstance(default, pl.DataFrame)
         pd.testing.assert_frame_equal(out, default.to_pandas(use_pyarrow_extension_array=True))
         assert getattr(importlib.import_module("sportsdataverse"), fn) is loader
@@ -356,19 +396,15 @@ def test_nfl_registry_matches_the_docs_metadata() -> None:
 @skip_if_no_live
 @pytest.mark.parametrize(
     "fn,season",
-    [
-        (fn, s)
-        for fn in _FNS
-        for s in (sorted({_NEW[fn]["min_season"], _FIXTURE_SEASON}) if fn in _SEASONAL else [None])
-    ],
+    [(fn, s) for fn in _FNS for s in (sorted({_NEW[fn]["min_season"], _season(fn)}) if fn in _SEASONAL else [None])],
 )
 def test_published_parquet_matches_the_declared_schema(fn: str, season: int | None) -> None:
-    """The first published season and 2026 load non-empty, with the declared columns in order."""
+    """The first published season and the fixture's load non-empty, with the declared columns in order."""
     loader = _loader(fn)
     df = loader(season) if season is not None else loader()
 
     assert df.height > 0, f"{fn}({season}) is empty: check the url, tag or stem"
-    if season == _FIXTURE_SEASON or season is None:
+    if season == _season(fn) or season is None:
         assert dict(df.schema) == _declared(fn)
     else:  # an older season may lack columns added since (multi-season reads null-fill them), never add one
         assert set(df.columns) <= set(_declared(fn)), sorted(set(df.columns) - set(_declared(fn)))

@@ -527,8 +527,8 @@ def place_espn_by_v3(
     placed frame returned to array order), gets its ``home_score`` / ``away_score`` summed again inside
     each tick from the score entering it (the tick's lowest score before a row's points, whatever order the
     rows came in); ``end_*_seconds_remaining`` and the ``lag_`` / ``lead_`` period
-    columns keep their array-order sequence by position inside the tick. A game that keeps ESPN's posted
-    scores keeps its score columns (they can dip where a basket moves): the builders
+    columns keep their array-order sequence by position inside the tick. A game whose
+    ESPN scores are kept or patched keeps its score columns (they can dip where a basket moves): the builders
     (``helper_<lg>_play_by_play(..., v3_placement=True)``) leave such a game in array order.
 
     Args:

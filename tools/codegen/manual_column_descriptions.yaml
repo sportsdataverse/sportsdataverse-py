@@ -47055,12 +47055,12 @@ load_mbb_pbp:
   athlete_name_1: Display name of the first athlete in the ESPN play participants (e.g., the shooter on a shot attempt).
   athlete_name_2: Display name of the second athlete in the ESPN play participants (e.g., the assisting player), when present.
   athlete_name_3: Display name of the third athlete in the ESPN play participants, when present.
-  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: True when the away team called a timeout on the play.
   end_period_seconds_remaining: Seconds left in the period when the play ended.
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
-  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: True when the home team called a timeout on the play.
   lag_period: Period number of the previous play in the same game (period_number shifted forward one row within game_id),
@@ -47072,7 +47072,7 @@ load_mbb_pbp:
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from
     the ESPN play type.
   pregame_home_prob: Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2003, 2006-07 to 2019-20 and the 2021+ republishes); absent on other seasons (rules/mbb.yaml#mbb-2003-pbp-wp-columns).
-  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
+  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   short_description: Shortened version of ESPN's play description text, without score context.
   start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game
     clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.
@@ -47911,17 +47911,17 @@ load_nba_pbp:
   athlete_name_1: Name of the primary athlete involved in the play (pairs with athlete_id_1).
   athlete_name_2: Name of the secondary athlete involved in the play (e.g. the assister or fouled player).
   athlete_name_3: Name of the tertiary athlete involved in the play.
-  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: Whether the play is a timeout called by the away team.
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
-  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: Whether the play is a timeout called by the home team.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value attempted on the shot (2 or 3; 1 for a free throw).
-  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
+  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   short_description: Short text description of the play from ESPN.
   order_index: 0-based position of the play in the placed order within its game (Int64); game_play_number keeps ESPN's array position.
   order_repair: 'The R1 / R2 repair that moved this row, in a game left to R1 / R2 or in a tick of a v3-placed game where no row aligned to v3: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row no named repair moved, including every row v3 placement ordered.'
@@ -56281,14 +56281,14 @@ load_wbb_pbp:
   athlete_name_1: Display name of the first athlete in the ESPN play participants (e.g., the shooter on a shot attempt).
   athlete_name_2: Display name of the second athlete in the ESPN play participants (e.g., the assisting player), when present.
   athlete_name_3: Display name of the third athlete in the ESPN play participants, when present.
-  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: Flag set on plays where a timeout was charged to the away team.
   espn_away_wp: ESPN's own published win probability for the away team (0-1), carried through unchanged.
   espn_home_wp: ESPN's own published win probability for the home team (0-1), carried through unchanged.
   espn_tie_percentage: ESPN's published tie probability; present in the feed but always 0.0 in the published asset.
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
-  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: Flag set on plays where a timeout was charged to the home team.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
@@ -56296,7 +56296,7 @@ load_wbb_pbp:
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from
     the ESPN play type.
   pregame_home_prob: Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2012-13 onward); absent on earlier seasons (rules/wbb.yaml#wbb-2013-pbp-wp-columns).
-  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
+  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   score_value: Point value of the attempt (1 / 2 / 3), carried even on misses (a missed free throw still shows 1); use scoring_play
     to identify points actually scored.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
@@ -56808,17 +56808,17 @@ load_wnba_pbp:
     order.
   athlete_name_2: Display name of the secondary athlete on the play (e.g. the assister or fouled player), when present.
   athlete_name_3: Display name of the third athlete listed on the play, when present.
-  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: True when the play is a timeout charged to the away team.
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
-  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt', or 'patched' where points the feed is missing were filled in from ESPN's scores), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: True when the play is a timeout charged to the home team.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value at stake on the play's shot attempt (1, 2, or 3); 0 for non-shooting plays.
-  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
+  score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   score_value: Point value of the attempt (1 / 2 / 3), carried even on misses (a missed free throw still shows 1); use scoring_play
     to identify points actually scored.
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
@@ -87690,6 +87690,19 @@ wbb_epv_team_games:
   rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the team (a non-D1 team gets no row).
+nba_player_possessions_ended:
+  blocks: 'Shots the player blocked, from the play-by-play.'
+  blocks_recovered: 'Blocks followed by a rebound the offense did not get: the ones that ended the possession.'
+  charges_counted: 'True where charges drawn are published (2015-16 on, regular season and playoffs).'
+  charges_drawn: 'Charges drawn, from the hustle season totals; null where charges_counted is false.'
+  def_poss: 'Defensive possessions the player was on the floor for.'
+  player_id: 'stats.nba.com player id.'
+  poss_ended: 'Defensive possessions the player ended: steals + blocks_recovered + charges_drawn (left out where it is null).'
+  poss_ended_share: 'poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.76 (2021-22 to 2025-26, 1,167 pairs).'
+  poss_ended_share_pct: 'Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is.'
+  poss_ended_share_rank: 'Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (1,000 by default); null for the rest and in a season with too few qualified players.'
+  season: 'Season, named by the year it ends (2026 is 2025-26).'
+  steals: 'Steals, from the play-by-play.'
 nba_player_factor_rapm:
   d_drb_rapm: 'Defensive rebounding component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive =
     fewer opponent offensive rebounds.'
@@ -87861,6 +87874,19 @@ nba_player_factor_rapm:
     (NBA 2,683, WNBA 1,931; sportsdataverse.nba.nba_rapm.RAPM_PENALTY), the same in every season. Rows fit before November
     2026 carry RidgeCV''s per-season leave-one-out pick instead, on a scale that changed with it.'
   season: Season, named by the year it ends (the WNBA season is its calendar year).
+wnba_player_possessions_ended:
+  blocks: 'Shots the player blocked, from the play-by-play.'
+  blocks_recovered: 'Blocks followed by a rebound the offense did not get: the ones that ended the possession.'
+  charges_counted: 'Always false: charges drawn are not published for the WNBA.'
+  charges_drawn: 'Always null: charges drawn are not published for the WNBA.'
+  def_poss: 'Defensive possessions the player was on the floor for.'
+  player_id: 'stats.wnba.com player id.'
+  poss_ended: 'Defensive possessions the player ended: steals + blocks_recovered.'
+  poss_ended_share: 'poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.67 (2024 to 2026, 195 pairs).'
+  poss_ended_share_pct: 'Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is.'
+  poss_ended_share_rank: 'Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (500 by default); null for the rest and in a season with too few qualified players.'
+  season: 'Season, the calendar year.'
+  steals: 'Steals, from the play-by-play.'
 wnba_player_factor_rapm:
   d_drb_rapm: 'Defensive rebounding component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive =
     fewer opponent offensive rebounds.'
@@ -98227,7 +98253,7 @@ repair_espn_pbp_order:
   lag_period: Period number of the previous play in ESPN's array order within the game (period_number shifted forward one row within game_id, before any repair), and null on each game's first array row.
   lead_period: Period number of the next play in ESPN's array order within the game (period_number shifted back one row within game_id, before any repair), and null on each game's final array row.
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
-  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a ''rebuilt'' game.'
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play), ''patched'' (the feed is missing scoring plays and ESPN''s scores fall somewhere: the same sum plus the missing points, placed where ESPN''s scores show them, so it never falls) or ''espn'' (ESPN''s per-play values, kept for every other game). The play-by-play builders repair only a ''rebuilt'' game.'
   short_description: Shortened version of ESPN's play description text, without score context.
   start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.
 place_espn_by_v3:
@@ -98240,7 +98266,7 @@ place_espn_by_v3:
   away_timeout_called: True when the away team called a timeout on the play.
   home_timeout_called: True when the home team called a timeout on the play.
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
-  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders place or repair only a ''rebuilt'' game.'
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play), ''patched'' (the feed is missing scoring plays and ESPN''s scores fall somewhere: the same sum plus the missing points, placed where ESPN''s scores show them, so it never falls) or ''espn'' (ESPN''s per-play values, kept for every other game). The play-by-play builders place or repair only a ''rebuilt'' game.'
   short_description: Shortened version of ESPN's play description text, without score context.
 ncaa_pbp_canonical:
   assist_player: Name of the player credited with the assist on a made shot, when present.
@@ -119882,3 +119908,797 @@ nfl_ngs_trends_insights:
   note_3: Third supporting note, if any.
   tags: Labels NFL.com files it under.
   image_url: Address of the chart or picture shown with it, if any.
+load_nfl_futures:
+  as_of_date: Day of the snapshot (Date, UTC). A market still open repeats on every snapshot, so filter to one as_of_date before counting rows.
+  league: League code ("nfl" on every row).
+  season: Season the market belongs to (Int64), keyed by its starting calendar year (2026 for the 2026-27 season).
+  future_id: ESPN id of the futures market (Int64); with as_of_date, provider_id and the athlete or team id it keys the row.
+  future_name: Name of the futures market as ESPN writes it.
+  provider_id: ESPN id of the sportsbook that set the price (Int64; 100 = DraftKings).
+  provider_name: Name of the sportsbook that set the price.
+  athlete_id: ESPN athlete id of the player the price is for (Int64); null in a team market.
+  team_id: ESPN team id the price is for (Int64); null in a player market.
+  value: American price as ESPN writes it, a signed string ("+50000", "-150").
+  odds_american: 'value as a number (Int64): the profit on a 100 stake when positive, the stake that wins 100 when negative.'
+load_nhl_futures:
+  as_of_date: Day of the snapshot (Date, UTC). A market still open repeats on every snapshot, so filter to one as_of_date before counting rows.
+  league: League code ("nhl" on every row).
+  season: Season the market belongs to (Int64), keyed by its END year (2027 for the 2026-27 season).
+  future_id: ESPN id of the futures market (Int64); with as_of_date, provider_id and the athlete or team id it keys the row.
+  future_name: Name of the futures market as ESPN writes it.
+  provider_id: ESPN id of the sportsbook that set the price (Int64; 100 = DraftKings).
+  provider_name: Name of the sportsbook that set the price.
+  athlete_id: ESPN athlete id of the player the price is for (Int64); null in a team market.
+  team_id: ESPN team id the price is for (Int64); null in a player market.
+  value: American price as ESPN writes it, a signed string ("+50000", "-150").
+  odds_american: 'value as a number (Int64): the profit on a 100 stake when positive, the stake that wins 100 when negative.'
+load_nfl_coaches:
+  as_of_date: Day of the snapshot (Date, UTC). Every team repeats on every snapshot, so filter to one as_of_date for the current list.
+  league: League code ("nfl" on every row).
+  season: Season of the snapshot (Int64), keyed by its starting calendar year (2026 for the 2026-27 season).
+  coach_id: ESPN coach id (Int64).
+  first_name: Coach's first name.
+  last_name: Coach's last name.
+  team_id: ESPN team id of the team they coach (Int64); joins to the ESPN NFL teams and schedule datasets.
+  experience: Years of head-coaching experience as ESPN lists it (Int64).
+load_nfl_odds:
+  as_of_date: Day of the snapshot (Date, UTC). An open bet repeats on every snapshot, so filter to one as_of_date before counting.
+  league: League code ("nfl" on every row).
+  yahoo_game_id: Yahoo game id, "nfl.g." and a number ("nfl.g.20261220020").
+  game_status: 'Yahoo''s status of the game at the snapshot: PREGAME or FINAL.'
+  start_time: Scheduled start of the game, in UTC (Datetime).
+  season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season).
+  yahoo_home_team_id: Yahoo team id of the home team ("nfl.t.2").
+  yahoo_away_team_id: Yahoo team id of the away team ("nfl.t.13").
+  espn_home_team_id: 'ESPN team id of the home team (Int64), from the number in Yahoo''s id: the two sources number the teams alike.'
+  espn_away_team_id: 'ESPN team id of the away team (Int64), from the number in Yahoo''s id: the two sources number the teams alike.'
+  bet_id: Yahoo id of the bet (Int64); a bet holds two options.
+  bet_type: MONEY_LINE, SPREAD or OVER_UNDER.
+  bet_status: AVAILABLE while the bet is offered, CLOSED after.
+  bet_event_state: Whether the bet is on the game before it starts (PREGAME) or while it is played (LIVE).
+  provider: Source of the price as Yahoo names it ("ACTION_NETWORK").
+  option_id: Yahoo id of the option within the bet (Int64); with as_of_date, yahoo_game_id and bet_id it keys the row.
+  option_name: 'The option as Yahoo writes it: the team, with its points in a spread, or the over or under and its total.'
+  yahoo_option_team_id: Yahoo team id the option is on; null in an OVER_UNDER bet.
+  espn_option_team_id: ESPN team id the option is on (Int64); null in an OVER_UNDER bet.
+  option_key: '"over" or "under" in an OVER_UNDER bet, "points" in a SPREAD; null in a MONEY_LINE.'
+  option_value: Points of a SPREAD option (negative for the favorite) or the total of an OVER_UNDER; null in a MONEY_LINE.
+  odds_american: American price of the option (Int64).
+  odds_decimal: 'Decimal price of the option: what a stake of 1 returns, stake included.'
+  wager_percentage: Share of the wagers on this option, 0 to 100, the two options of a bet adding to 100; null on many bets.
+load_nba_odds:
+  as_of_date: Day of the snapshot (Date, UTC). An open bet repeats on every snapshot, so filter to one as_of_date before counting.
+  league: League code ("nba" on every row).
+  yahoo_game_id: Yahoo game id, "nba.g." and a number ("nba.g.2026121602").
+  game_status: 'Yahoo''s status of the game at the snapshot: PREGAME or FINAL.'
+  start_time: Scheduled start of the game, in UTC (Datetime).
+  season: 'Season of the game as Yahoo keys it (Int64): its START year, 2026 for the 2026-27 season, equal to the loader''s seasons argument. The file name and most other NBA tables use the END year.'
+  yahoo_home_team_id: Yahoo team id of the home team ("nba.t.2").
+  yahoo_away_team_id: Yahoo team id of the away team ("nba.t.13").
+  espn_home_team_id: 'ESPN team id of the home team (Int64), from the number in Yahoo''s id: the two sources number the teams alike.'
+  espn_away_team_id: 'ESPN team id of the away team (Int64), from the number in Yahoo''s id: the two sources number the teams alike.'
+  bet_id: Yahoo id of the bet (Int64); a bet holds two options.
+  bet_type: MONEY_LINE, SPREAD or OVER_UNDER.
+  bet_status: AVAILABLE while the bet is offered, CLOSED after.
+  bet_event_state: Whether the bet is on the game before it starts (PREGAME) or while it is played (LIVE).
+  provider: Source of the price as Yahoo names it ("ACTION_NETWORK").
+  option_id: Yahoo id of the option within the bet (Int64); with as_of_date, yahoo_game_id and bet_id it keys the row.
+  option_name: 'The option as Yahoo writes it: the team, with its points in a spread, or the over or under and its total.'
+  yahoo_option_team_id: Yahoo team id the option is on; null in an OVER_UNDER bet.
+  espn_option_team_id: ESPN team id the option is on (Int64); null in an OVER_UNDER bet.
+  option_key: '"over" or "under" in an OVER_UNDER bet, "points" in a SPREAD; null in a MONEY_LINE.'
+  option_value: Points of a SPREAD option (negative for the favorite) or the total of an OVER_UNDER; null in a MONEY_LINE.
+  odds_american: American price of the option (Int64).
+  odds_decimal: 'Decimal price of the option: what a stake of 1 returns, stake included.'
+  wager_percentage: Share of the wagers on this option, 0 to 100, the two options of a bet adding to 100; null on many bets.
+load_nfl_yahoo_injuries:
+  as_of_date: Day of the snapshot (Date, UTC). A listed injury repeats on every snapshot.
+  league: League code ("nfl" on every row).
+  yahoo_team_id: Yahoo team id ("nfl.t.2").
+  espn_team_id: 'ESPN team id (Int64), from the number in Yahoo''s id: the two sources number the teams alike.'
+  team_abbreviation: Abbreviation of the player's team.
+  team_display_name: Full name of the player's team.
+  yahoo_player_id: Yahoo player id ("nfl.p.30772").
+  player_display_name: Player's full name as Yahoo writes it, such as D'Ernest Johnson.
+  player_position: Player's position.
+  injury_type_id: 'Yahoo''s status code: "Q" questionable, "D" doubtful, "O" out, "IR" and "IR_R" injured reserve, "PUP_R" physically unable to perform, "NFI_R" non-football injury, "SUSP" suspended, "NA"
+    inactive (a code, not a missing value).'
+  injury_type_name: The status in words, as Yahoo writes it.
+  injury_description: Body part or reason, as Yahoo writes it.
+  injury_start_date: Day Yahoo dates the injury or status from (Date).
+load_nfl_transactions:
+  as_of_date: Day the transaction was last seen in Yahoo's feed (Date, UTC); not the day it happened, which is transaction_date.
+  league: League code ("nfl" on every row).
+  transaction_date: Day of the transaction (Date).
+  yahoo_team_id: Yahoo id of the team whose page lists the transaction ("nfl.t.2").
+  espn_team_id: 'ESPN id of the team whose page lists the transaction (Int64), from the number in Yahoo''s id: the two sources number the teams alike.'
+  yahoo_team_from_id: Yahoo id of the team the player left; null when they came from no team, and equal to yahoo_team_to_id for a move within one club.
+  yahoo_team_to_id: Yahoo id of the team the player joined; null when they went to no team.
+  type_id: Yahoo id of the transaction type ("nfl.trans_type.42").
+  type_short_name: Short name of the transaction type.
+  type_name: Full name of the transaction type.
+  comment: Yahoo's note on the transaction, when it has one.
+  yahoo_player_id: Yahoo player id ("nfl.p.30772").
+  player_display_name: Player's full name as Yahoo writes it, such as D'Ernest Johnson.
+  player_position: Player's position.
+  transaction_key: 'Key of the row: a SHA-1 hash of transaction_date, yahoo_team_id, yahoo_player_id and type_id. It keeps a transaction seen on several days to one row.'
+load_mbb_ncaa_tournament_games:
+  season: Season of the tournament (Int64), keyed by its END year (2026 for the 2025-26 season).
+  teams_left: 'Teams left when the game was played, which names the round (Int64): 64 first round, 32 second round, 16 regional semifinal, 8 regional final, 4 national semifinal, 2 championship.'
+  winner_id: ESPN team id of the winner (Int64).
+  winner: School name of the team that won the game, such as St. John's.
+  winner_seed: Winner's seed in its region, 1 to 16 (Int64).
+  loser_id: ESPN team id of the loser (Int64).
+  loser: School name of the team that lost the game, such as Penn State.
+  loser_seed: Loser's seed in its region, 1 to 16 (Int64).
+  winner_score: Points the winner scored (Int64). Null for the one no-contest.
+  loser_score: Points the loser scored (Int64). Null for the one no-contest.
+  source: 'Where the game came from: "ncaa" (1985-2022) or "espn" (2023 on).'
+  region: Name of the region that year; in some years regions carried the name of their host city. Null in the national semifinals and the championship.
+  region_order: 'Order of the region on the bracket, 1 to 4 (Int64): the winners of 1 and 2 meet in a national semifinal, as do those of 3 and 4. Null in the national semifinals and the championship.'
+  bracket_slot: Place of the game within its round, counted down the bracket from 1 (Int64). The winner of slot n plays next in slot ceil(n / 2), so the column rebuilds the bracket.
+  overtimes: Overtime periods played (Int64); 0 for a game that ended in regulation.
+  no_contest: 'True for a game that was not played and advanced the winner: only VCU against Oregon in 2021 (Boolean).'
+  game_id: ESPN game id (Int64), from 2003 on; null in earlier seasons and for the one no-contest.
+load_wbb_ncaa_tournament_games:
+  season: Season of the tournament (Int64), keyed by its END year (2026 for the 2025-26 season).
+  teams_left: 'Teams left when the game was played, which names the round (Int64): 64 first round, 32 second round, 16 regional semifinal, 8 regional final, 4 national semifinal, 2 championship.'
+  winner_id: ESPN team id of the winner (Int64).
+  winner: School name of the team that won the game, such as St. John's.
+  winner_seed: Winner's seed in its region, 1 to 16 (Int64).
+  loser_id: ESPN team id of the loser (Int64).
+  loser: School name of the team that lost the game, such as Penn State.
+  loser_seed: Loser's seed in its region, 1 to 16 (Int64).
+  winner_score: Points the winner scored (Int64).
+  loser_score: Points the loser scored (Int64).
+  source: 'Where the game came from: "ncaa" (1982-2005), "wiki" (Wikipedia, 2006-2023) or "espn" (2024 on).'
+  region: Name of the region that year; in some years regions carried the name of their host city. Null in the national semifinals and the championship.
+  region_order: 'Order of the region on the bracket, 1 to 4 (Int64): the winners of 1 and 2 meet in a national semifinal, as do those of 3 and 4. Null in the national semifinals and the championship.'
+  bracket_slot: Place of the game within its round, counted down the bracket from 1 (Int64). The winner of slot n plays next in slot ceil(n / 2), so the column rebuilds the bracket.
+  overtimes: Overtime periods played (Int64); 0 for a game that ended in regulation.
+  no_contest: True for a game that was not played and advanced the winner; false on every row so far (Boolean).
+  game_id: ESPN game id (Int64), from 2003 on; null in earlier seasons.
+load_cfb_paper_index_games:
+  game_id: ESPN game id, typed as the released pbp's game_id (Int64 in espn_cfb_pbp and espn_nfl_pbp).
+  team_id: ESPN id of the team the row describes, typed as the released pbp's pos_team_id (Int64 in espn_cfb_pbp and espn_nfl_pbp).
+  season: Season of the game, as the pbp keys it (CFB and NFL starting year).
+  season_type: 'ESPN season type of the game (seasonType): 2 regular season, 3 postseason.'
+  week: ESPN week number of the game within its season type.
+  won: Whether the team outscored its opponent (final score from the game's last play).
+  paper_share: 'The team''s Paper Index share in [0, 1]: its deserved-win probability from the eight margins through the league''s fitted intercept-free logistic.'
+  opp_share: The opponent's Paper Index share; paper_share + opp_share = 1.
+  success_margin: Team EPA success rate minus the opponent's, over scrimmage snaps.
+  explosive_margin: Team explosive-play rate (EPA_explosive) minus the opponent's, over scrimmage snaps.
+  explosive_epa_margin: Team explosiveness (mean EPA per successful snap) minus the opponent's.
+  opp_conversion_margin: Team scoring-opportunity conversion (share of opportunity drives that scored; 0.5 with no opportunities) minus the opponent's.
+  pts_per_opp_margin: Team points per scoring opportunity minus the opponent's (NFL counts made field goals; no opportunities takes the league's train-season average).
+  field_position_margin: Expected points of the team's average drive start on the league's bundled EP-by-yardline curve minus the opponent's.
+  havoc_margin: Havoc rate the team's defense created (havoc allowed on opponent snaps) minus the havoc rate its offense allowed.
+  turnovers_margin: Turnovers the opponent's offense committed minus the team's.
+  paper_index_span: 'How the season relates to the fit: "train" (2016-2023), "holdout" (2024-2025) or "out_of_span".'
+load_nfl_paper_index_games:
+  game_id: ESPN game id, typed as the released pbp's game_id (Int64 in espn_cfb_pbp and espn_nfl_pbp).
+  team_id: ESPN id of the team the row describes, typed as the released pbp's pos_team_id (Int64 in espn_cfb_pbp and espn_nfl_pbp).
+  season: Season of the game, as the pbp keys it (CFB and NFL starting year).
+  season_type: 'ESPN season type of the game (seasonType): 1 preseason (2026 file only), 2 regular season, 3 postseason.'
+  week: ESPN week number of the game within its season type.
+  won: Whether the team outscored its opponent (final score from the game's last play).
+  paper_share: 'The team''s Paper Index share in [0, 1]: its deserved-win probability from the eight margins through the league''s fitted intercept-free logistic.'
+  opp_share: The opponent's Paper Index share; paper_share + opp_share = 1.
+  success_margin: Team EPA success rate minus the opponent's, over scrimmage snaps.
+  explosive_margin: Team explosive-play rate (EPA_explosive) minus the opponent's, over scrimmage snaps.
+  explosive_epa_margin: Team explosiveness (mean EPA per successful snap) minus the opponent's.
+  opp_conversion_margin: Team scoring-opportunity conversion (share of opportunity drives that scored; 0.5 with no opportunities) minus the opponent's.
+  pts_per_opp_margin: Team points per scoring opportunity minus the opponent's (NFL counts made field goals; no opportunities takes the league's train-season average).
+  field_position_margin: Expected points of the team's average drive start on the league's bundled EP-by-yardline curve minus the opponent's.
+  havoc_margin: Havoc rate the team's defense created (havoc allowed on opponent snaps) minus the havoc rate its offense allowed.
+  turnovers_margin: Turnovers the opponent's offense committed minus the team's.
+  paper_index_span: 'How the season relates to the fit: "train" (2016-2021), "holdout" (2022-2025) or "out_of_span".'
+load_nfl_adv_team:
+  pos_team_id: ESPN team id of the offense (possession team) the row describes (Int64); joins to the ESPN NFL teams and schedule datasets on team_id.
+  pos_team: Display name of the team in pos_team_id (e.g. "Kansas City Chiefs"), resolved by the producer from the game header's competitors.
+  penalties: Number of penalties assessed against the team.
+  penalty_yards: Net penalty yardage assessed against the team; can be negative when enforcement moved the team forward on balance.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The
+    usage tables' `first_downs` counts only scrimmage plays that stood.
+  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
+  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go.
+  penalty_first_downs: Part of `first_downs` awarded by a penalty on a play that did not gain the line itself.
+  rushing_highlight_yards_per_opp: Highlight yards per rushing opportunity.
+  total_pen_yards: Total penalty yards assessed.
+  EPA_penalty: Total EPA attributed to penalties.
+  penalty_first_downs_created: Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`; see `penalty_first_downs`.
+  penalty_first_downs_created_rate: Share of the flagged plays with the team in possession, special teams included, on which an accepted penalty awarded a first down.
+  special_teams_plays: Number of special-teams plays.
+  EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
+  EPA_special_teams: Total EPA generated on special-teams plays.
+  field_goals: Number of field-goal attempts.
+  EPA_fg: Total EPA on field-goal attempts.
+  punt_plays: Number of punt plays.
+  EPA_punt: Total EPA on punt plays.
+  kickoff_plays: Number of kickoff plays.
+  EPA_kickoff: Total EPA on kickoff plays.
+  rushes: Number of designed rushing attempts (sacks and kneel-downs excluded); the per-rush rates (`yards_per_rush`, `EPA_rushing_per_play`, `rushing_first_downs_created_rate`) divide by it.
+  rush_yards: Yards the team gained on designed rushes (sacks and kneel-downs excluded).
+  yards_per_rush: Yards gained per rushing attempt.
+  rushing_power_rate: Share of carries that were power rushing attempts.
+  rushing_first_downs_created: Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards.
+  rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`.
+  EPA_rushing_overall: Total EPA on rush plays.
+  EPA_rushing_per_play: EPA per rush play.
+  EPA_explosive_rushing: Count of explosive rush plays. A play count, not an EPA total.
+  EPA_explosive_rushing_rate: Explosive-play rate on rush plays, over ESPN's qualifying-play denominator.
+  EPA_non_explosive_rushing: Total EPA on rush plays with explosive plays excluded.
+  EPA_non_explosive_rushing_per_play: EPA per rush play with explosive plays excluded.
+  rushing_attempts: Rushes as the box score counts them, kneel-downs included (Int64); rushes counts scrimmage rushes only.
+  rushing_yards: Rushing yards as the box score counts them, kneel-downs included; rush_yards counts scrimmage rushes only.
+  passes: Number of pass plays the team ran.
+  pass_yards: Total yards the team gained on pass plays.
+  pass_yards_net: 'Net passing yards: pass_yards plus sack_yards (sack_yards is zero or negative).'
+  sack_yards: Yards lost to sacks, as a negative number or 0.
+  yards_per_pass: 'Yards per pass attempt: pass_yards / passes, sacks left out of the yards.'
+  yards_per_dropback: 'Net yards per pass play: pass_yards_net / passes, sacks taken off the yards.'
+  passing_first_downs_created: Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards.
+  passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`.
+  EPA_passing_overall: Total EPA on pass plays.
+  EPA_passing_per_play: EPA per pass play.
+  EPA_explosive_passing: Count of explosive pass plays. A play count, not an EPA total.
+  EPA_explosive_passing_rate: Explosive-play rate on pass plays, over ESPN's qualifying-play denominator.
+  EPA_non_explosive_passing: Total EPA on pass plays with explosive plays excluded.
+  EPA_non_explosive_passing_per_play: EPA per pass play with explosive plays excluded.
+  scrimmage_plays: Number of plays from scrimmage (rushes plus passes), excluding special teams.
+  EPA_overall_off: Total offensive EPA for the team. Duplicated exactly by EPA_overall_offense in every published season checked -- prefer one and ignore the other.
+  EPA_overall_offense: Total offensive EPA. An exact duplicate of EPA_overall_off.
+  EPA_per_play: Offensive EPA per play.
+  EPA_non_explosive: Total EPA with explosive plays excluded, isolating the team's routine-down production.
+  EPA_non_explosive_per_play: EPA per play with explosive plays excluded.
+  EPA_explosive: Count of explosive plays, per ESPN's advanced box score. Despite the EPA_ prefix this is a play COUNT, not an EPA total.
+  EPA_explosive_rate: Explosive-play rate. Note this is NOT EPA_explosive divided by EPA_plays -- ESPN divides by its own smaller qualifying-play count, so deriving it yourself will not reproduce this value.
+  passes_rate: Share of the team's plays from scrimmage that were pass plays.
+  off_yards: Offensive yards gained from scrimmage.
+  total_off_yards: Total offensive yards across all plays.
+  yards_per_play: Yards gained per play.
+  EPA_plays: Number of plays ESPN's advanced box score scored for the team.
+  total_yards: Total yards the team gained across all plays.
+  EPA_overall_total: Total EPA across all phases, which is why it differs from the offense-only EPA_overall_off.
+  rushes_rate: Share of the team's plays from scrimmage that were rush plays.
+  first_downs_created: Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap.
+  first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`.
+  EPA_rushing_power: Total EPA on power rushing situations, as classified by ESPN's advanced box score.
+  EPA_rushing_power_per_play: EPA per play on power rushing situations.
+  rushing_power_success: Count of power rushing attempts that gained the yardage needed. An integer count, not a rate -- the rate is published separately as rushing_power_success_rate.
+  rushing_power_success_rate: Share of power rushing attempts that succeeded.
+  rushing_power: Count of power rushing attempts, in short-yardage situations as classified by ESPN's advanced box score.
+  rushing_stuff: Count of stuffed rushing attempts.
+  rushing_stuff_rate: Share of the team's carries that were stuffed at or behind the line of scrimmage.
+  rushing_stopped: Count of rushing attempts stopped at or behind the line of scrimmage.
+  rushing_stopped_rate: Share of carries stopped at or behind the line of scrimmage.
+  rushing_opportunity: Count of rushing opportunities -- carries that reached ESPN's opportunity threshold.
+  rushing_opportunity_rate: Share of carries that qualified as rushing opportunities.
+  rushing_highlight: Highlight yards -- rushing yardage credited to the back rather than the offensive line.
+  rushing_highlight_rate: Share of rushing yardage that was highlight (back-credited) yardage.
+  rushing_highlight_yards: Total highlight yards the team accumulated -- the yardage credited to ball carriers rather than the line. The per-carry figure is rushing_highlight_yards_per_opp.
+  line_yards: Line yards -- the portion of rushing yardage credited to the offensive line under the standard rushing decomposition. ESPN applies its own qualifying threshold for the yardage split.
+  line_yards_per_carry: Line yards per rushing attempt.
+  second_level_yards: Second-level yards -- rushing yardage earned just beyond the line of scrimmage.
+  open_field_yards: Open-field yards -- rushing yardage earned well downfield, past the second level.
+  game_id: ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play.
+  season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header.
+  week: 'ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type
+    before week.'
+  season_type: 'ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl.'
+  nflverse_game_id: nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null
+    on Pro Bowl rows.
+load_nfl_team_box:
+  firstDowns: First downs, all kinds (String).
+  firstDownsPassing: First downs by pass (String).
+  firstDownsRushing: First downs by rush (String).
+  firstDownsPenalty: First downs by penalty (String).
+  thirdDownEff: Third downs converted and attempted, "4-12" (String).
+  fourthDownEff: Fourth downs converted and attempted, "1-2" (String).
+  totalOffensivePlays: 'Offensive plays: pass attempts, sacks taken and rushes (String).'
+  totalYards: 'Total yards: netPassingYards plus rushingYards (String).'
+  yardsPerPlay: Total yards per offensive play (String).
+  totalDrives: Offensive drives (String).
+  netPassingYards: Passing yards less the yards lost to sacks (String).
+  completionAttempts: Completions and attempts, "16/26" (String).
+  yardsPerPass: 'Net passing yards per pass play: netPassingYards over attempts plus sacks (String).'
+  interceptions: Interceptions the team threw (String).
+  sacksYardsLost: Sacks taken and the yards lost, "3-10" (String).
+  rushingYards: Rushing yards (String).
+  rushingAttempts: Rushes (String).
+  yardsPerRushAttempt: Rushing yards per rush (String).
+  redZoneAttempts: Red-zone trips that scored a touchdown and all red-zone trips, "1-5" (String).
+  totalPenaltiesYards: Penalties and penalty yards, "5-29" (String).
+  turnovers: 'Turnovers: interceptions plus fumblesLost (String).'
+  fumblesLost: Fumbles lost (String).
+  defensiveTouchdowns: Touchdowns by the defense and special teams, as ESPN counts them (String).
+  possessionTime: Time of possession, "27:32" (String).
+  team_id: ESPN team id (Int64); joins to the ESPN NFL teams and schedule datasets.
+  team_abbreviation: Team abbreviation as ESPN writes it.
+  team_name: Team name as ESPN writes it.
+  home_away: '"home" or "away".'
+  game_id: ESPN event id of the game (Int64); with team_id it keys the row, and it joins to the ESPN NFL schedule and play-by-play.
+  season: Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header.
+  week: 'ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type
+    before week.'
+  season_type: 'ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl.'
+  nflverse_game_id: nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null
+    on Pro Bowl rows.
+load_nba_stats_gravity:
+  season: Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is the START year, so seasons=2026 returns season 2027 (Int64).
+  season_type: 'Season type of the capture as the raw store''s slug: regular-season or playoffs.'
+  player_id: stats.nba.com person id of the player (Int64); joins player_id / person_id in the other nba_stats_* loaders.
+  first_name: Player's first name, as the nba.com feed spells it.
+  last_name: Player's last name, as the nba.com feed spells it.
+  jersey_num: Player's jersey number.
+  team_id: stats.nba.com team id of the player's team (Int64, e.g. 1610612737 = Atlanta Hawks).
+  team_abbreviation: Three-letter abbreviation of the player's team ("ATL").
+  team_name: Nickname of the player's team.
+  team_city: City or region of the player's team.
+  frames: Tracking frames counted for the player; the four ``*frames`` columns below sum to it.
+  gravity_score: 'Gravity score: nba.com''s model of how much defensive attention the player draws (higher = pulls defenders toward them; can be negative). Unpublished formula.'
+  avg_gravity_score: nba.com's averaged gravity score, a second aggregation of the same measure; its weighting is not published.
+  on_ball_perimeter_frames: Tracking frames with the player with the ball on the perimeter.
+  on_ball_perimeter_gravity_score: Gravity score on the frames with the player with the ball on the perimeter.
+  avg_on_ball_perimeter_gravity_score: Averaged gravity score on the frames with the player with the ball on the perimeter (as ``avg_gravity_score``).
+  off_ball_perimeter_frames: Tracking frames with the player off the ball on the perimeter.
+  off_ball_perimeter_gravity_score: Gravity score on the frames with the player off the ball on the perimeter.
+  avg_off_ball_perimeter_gravity_score: Averaged gravity score on the frames with the player off the ball on the perimeter (as ``avg_gravity_score``).
+  on_ball_interior_frames: Tracking frames with the player with the ball in the interior.
+  on_ball_interior_gravity_score: Gravity score on the frames with the player with the ball in the interior.
+  avg_on_ball_interior_gravity_score: Averaged gravity score on the frames with the player with the ball in the interior (as ``avg_gravity_score``).
+  off_ball_interior_frames: Tracking frames with the player off the ball in the interior.
+  off_ball_interior_gravity_score: Gravity score on the frames with the player off the ball in the interior.
+  avg_off_ball_interior_gravity_score: Averaged gravity score on the frames with the player off the ball in the interior (as ``avg_gravity_score``).
+  games_played: Games played in the season type (Int64).
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
+  pts: Points per game.
+  reb: Rebounds per game.
+  ast: Assists per game.
+load_nba_stats_leverage:
+  season: Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is the START year, so seasons=2026 returns season 2027 (Int64).
+  season_type: 'Season type of the capture as the raw store''s slug: regular-season or playoffs.'
+  player_id: stats.nba.com person id of the player (Int64); joins player_id / person_id in the other nba_stats_* loaders.
+  first_name: Player's first name, as the nba.com feed spells it.
+  last_name: Player's last name, as the nba.com feed spells it.
+  team_id: stats.nba.com team id of the player's team (Int64, e.g. 1610612737 = Atlanta Hawks).
+  team_abbreviation: Three-letter abbreviation of the player's team ("ATL").
+  team_name: Nickname of the player's team.
+  team_city: City or region of the player's team.
+  offense: 'Offensive leverage: nba.com''s modeled offensive impact (unpublished formula). Not the sum of the four offensive components.'
+  defense: 'Defensive leverage: nba.com''s modeled defensive impact (unpublished formula).'
+  full: 'Full leverage: offense + defense (to rounding, within 0.0004).'
+  shooting: Shooting component of offensive leverage.
+  turnovers: Turnover component of offensive leverage; zero or negative, because turnovers cost value.
+  rebounds: Rebounding component of leverage; positive.
+  creation: Shot-creation component of offensive leverage.
+  on_ball_def: On-ball defense component of defensive leverage.
+  games_played: Games played in the season type (Int64).
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
+  pts: Points per game.
+  reb: Rebounds per game.
+  ast: Assists per game.
+load_wnba_stats_gravity:
+  season: Season as its calendar year (2026 = the 2026 WNBA season), equal to the loader's seasons argument and the asset filename (Int64).
+  season_type: 'Season type of the capture as the raw store''s slug: regular-season or playoffs.'
+  player_id: stats.wnba.com person id of the player (Int64); joins player_id / person_id in the other wnba_stats_* loaders.
+  first_name: Player's first name, as the wnba.com feed spells it.
+  last_name: Player's last name, as the wnba.com feed spells it.
+  jersey_num: Player's jersey number.
+  team_id: stats.wnba.com team id of the player's team (Int64, e.g. 1611661313 = New York Liberty).
+  team_abbreviation: Three-letter abbreviation of the player's team ("NYL").
+  team_name: Nickname of the player's team.
+  team_city: City or region of the player's team.
+  frames: Tracking frames counted for the player; the four ``*frames`` columns below sum to it.
+  gravity_score: 'Gravity score: wnba.com''s model of how much defensive attention the player draws (higher = pulls defenders toward them; can be negative). Unpublished formula.'
+  avg_gravity_score: wnba.com's averaged gravity score, a second aggregation of the same measure; its weighting is not published.
+  on_ball_perimeter_frames: Tracking frames with the player with the ball on the perimeter.
+  on_ball_perimeter_gravity_score: Gravity score on the frames with the player with the ball on the perimeter.
+  avg_on_ball_perimeter_gravity_score: Averaged gravity score on the frames with the player with the ball on the perimeter (as ``avg_gravity_score``).
+  off_ball_perimeter_frames: Tracking frames with the player off the ball on the perimeter.
+  off_ball_perimeter_gravity_score: Gravity score on the frames with the player off the ball on the perimeter.
+  avg_off_ball_perimeter_gravity_score: Averaged gravity score on the frames with the player off the ball on the perimeter (as ``avg_gravity_score``).
+  on_ball_interior_frames: Tracking frames with the player with the ball in the interior.
+  on_ball_interior_gravity_score: Gravity score on the frames with the player with the ball in the interior.
+  avg_on_ball_interior_gravity_score: Averaged gravity score on the frames with the player with the ball in the interior (as ``avg_gravity_score``).
+  off_ball_interior_frames: Tracking frames with the player off the ball in the interior.
+  off_ball_interior_gravity_score: Gravity score on the frames with the player off the ball in the interior.
+  avg_off_ball_interior_gravity_score: Averaged gravity score on the frames with the player off the ball in the interior (as ``avg_gravity_score``).
+  games_played: Games played in the season type (Int64).
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
+  pts: Points per game.
+  reb: Rebounds per game.
+  ast: Assists per game.
+load_ncaa_softball_groups:
+  league: League code of the table ("ncaa_softball"); the prefix of every group_id in it.
+  group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one.'
+  level: 'Hierarchy level of the group: "league", "subdivision", "conference" or "division".'
+  first_season: First season in which the group had at least one member (calendar year).
+  last_season: Last season in which the group had at least one member (calendar year).
+  notes: 'Builder notes on the group: the lineage decisions behind its group_id and any source caveats.'
+load_ncaa_softball_group_seasons:
+  league: League code of the table ("ncaa_softball"); the prefix of every group_id in it.
+  group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one.'
+  season: Season the row describes (calendar year).
+  level: 'Hierarchy level of the group: "league", "subdivision", "conference" or "division".'
+  name: Full name of the group as of that season -- the label in use then, not today's name.
+  short_name: Short display name of the group as of that season.
+  abbreviation: Abbreviation of the group as of that season.
+  parent_group_id: group_id one level up as of that season (division -> conference -> subdivision -> league); null at the top level or where no higher group applied that season.
+  n_teams: Number of member teams in the group that season.
+load_ncaa_softball_group_aliases:
+  league: League code of the table ("ncaa_softball"); the prefix of every group_id in it.
+  group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one.'
+  source: 'Source that uses this label or id (in this table: ncaa, sdv); "sdv" marks SDV''s own labels.'
+  source_id: The source's own id for the group (ESPN group id, NCAA conf_id, CFBD id, MLB division id) when it has one; null otherwise.
+  name_kind: 'Kind of label in value: "name", "short_name", "abbreviation", "slug" or "code".'
+  value: The label exactly as the source writes it; match a source's conference or division label against it to reach group_id.
+  valid_from: First season the alias is valid for, inclusive (calendar year); null = unbounded.
+  valid_to: Last season the alias is valid for, inclusive (calendar year); null = unbounded (still in use).
+load_ncaa_softball_team_group_seasons:
+  league: League code of the table ("ncaa_softball"); the prefix of every group_id in it.
+  season: Season of the membership (calendar year).
+  team_id: 'Team id as a string: the ESPN team id where ESPN covers the team, otherwise the league''s own id; team_id_source says which.'
+  team_id_source: 'Id space of team_id (in this table: ncaa_org, espn). The two overlap, so filter on this column before joining on team_id.'
+  team_name: Team name as of that season, not today's.
+  subdivision_id: SDV group_id of the team's subdivision that season (e.g. FBS / FCS, Division I); null where the league has no subdivision level.
+  conference_id: SDV group_id of the team's conference that season; null where the team had no conference (an independent, or a season played without conferences).
+  division_id: SDV group_id of the team's division that season; null where the level does not apply.
+  source: Source the membership was taken from -- the most reliable per-season source for that era.
+  sources_agree: Whether ESPN's conference agreed with the membership; null when only one source covers the team and season (every season before 2026).
+  notes: Builder notes on the team-season, such as a source disagreement, a membership carried from another season's or sport's list, or ncaa_org_id=N on an ESPN copy.
+load_cfb_matchup_features:
+  season: Season of the game (Int64), the calendar year it started in.
+  week: Week of the game as CollegeFootballData numbers it (Int64).
+  season_type: '"regular" or "postseason".'
+  game_id: ESPN game id (Int64); with team_id it keys the row.
+  start_date: Kickoff as an ISO 8601 UTC timestamp (String).
+  team_id: ESPN team id (Int64).
+  team: School name as CollegeFootballData writes it.
+  off_plays_per_game: Median plays the offense ran per game over the team's earlier games of the season.
+  off_3d_per_game: Median third-down plays per game over the team's earlier games of the season.
+  off_epa: Mean EPA per rush or pass over the team's earlier games of the season, from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  off_pass_epa: Mean EPA per pass over the team's earlier games of the season, from load_cfb_adv_team_gamelog's EPA model.
+  off_rush_epa: Mean EPA per rush over the team's earlier games of the season, from load_cfb_adv_team_gamelog's EPA model.
+  off_rroe: 'Rush rate over expected over the team''s earlier games of the season: the mean of rush (1 or 0) minus the modeled chance of a rush in that situation.'
+  off_1st_down_rush_rate: Share of first-down plays that were rushes over the team's earlier games of the season.
+  off_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected over the team''s earlier games of the season: the mean over drives started more than 40 yards out of reaching a first down inside the 40
+    (or scoring a touchdown) minus the modeled chance of it.'
+  off_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity over the team's earlier games of the season.
+  off_starting_fp: Mean yards to the end zone at the start of drives that followed a punt over the team's earlier games of the season; lower is better field position for the offense.
+  off_wepa: 'Mean weighted EPA per play over the team''s earlier games of the season: play-by-play EPA scaled by 120 fitted situational weights. Its 2026 values come from a newer expected-points model and
+    run higher than earlier seasons.'
+  off_success_rate: Share of plays that were successful over the team's earlier games of the season, 0 to 1.
+  off_early_success_rate: Success rate on first and second down over the team's earlier games of the season, 0 to 1.
+  off_late_success_rate: Success rate on third down over the team's earlier games of the season, 0 to 1.
+  off_pass_success_rate: Success rate on passes over the team's earlier games of the season, 0 to 1.
+  off_rush_success_rate: Success rate on rushes over the team's earlier games of the season, 0 to 1.
+  off_3rd_down_pct: Share of first-, second- and third-down plays that were third downs over the team's earlier games of the season; how often third down came up, not a conversion rate.
+  def_plays_per_game: Median plays the opponents ran per game by the opponents against the team over its earlier games of the season.
+  def_3d_per_game: Median third-down plays per game by the opponents against the team over its earlier games of the season.
+  def_epa: Mean EPA per rush or pass by the opponents against the team over its earlier games of the season, from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  def_pass_epa: Mean EPA per pass by the opponents against the team over its earlier games of the season, from load_cfb_adv_team_gamelog's EPA model.
+  def_rush_epa: Mean EPA per rush by the opponents against the team over its earlier games of the season, from load_cfb_adv_team_gamelog's EPA model.
+  def_rroe: 'Rush rate over expected by the opponents against the team over its earlier games of the season: the mean of rush (1 or 0) minus the modeled chance of a rush in that situation.'
+  def_1st_down_rush_rate: Share of first-down plays that were rushes by the opponents against the team over its earlier games of the season.
+  def_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected by the opponents against the team over its earlier games of the season: the mean over drives started more than 40 yards out of reaching
+    a first down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  def_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity by the opponents against the team over its earlier games of the season.
+  def_starting_fp: Mean yards to the end zone at the start of drives that followed a punt by the opponents against the team over its earlier games of the season; lower is better field position for the offense.
+  def_wepa: 'Mean weighted EPA per play by the opponents against the team over its earlier games of the season: play-by-play EPA scaled by 120 fitted situational weights. Its 2026 values come from a newer
+    expected-points model and run higher than earlier seasons.'
+  def_success_rate: Share of plays that were successful by the opponents against the team over its earlier games of the season, 0 to 1.
+  def_early_success_rate: Success rate on first and second down by the opponents against the team over its earlier games of the season, 0 to 1.
+  def_late_success_rate: Success rate on third down by the opponents against the team over its earlier games of the season, 0 to 1.
+  def_pass_success_rate: Success rate on passes by the opponents against the team over its earlier games of the season, 0 to 1.
+  def_rush_success_rate: Success rate on rushes by the opponents against the team over its earlier games of the season, 0 to 1.
+  def_3rd_down_pct: Share of first-, second- and third-down plays that were third downs by the opponents against the team over its earlier games of the season; how often third down came up, not a conversion
+    rate.
+  off_sec_per_play_mean: Mean game-clock seconds between consecutive rush or pass plays of a drive over the team's earlier games of the season.
+  off_sec_per_play_median: Median game-clock seconds between consecutive rush or pass plays of a drive over the team's earlier games of the season.
+  def_sec_per_play_mean: Mean game-clock seconds between consecutive rush or pass plays of a drive by the opponents against the team over its earlier games of the season.
+  def_sec_per_play_median: Median game-clock seconds between consecutive rush or pass plays of a drive by the opponents against the team over its earlier games of the season.
+load_cfb_matchup_line:
+  game_id: ESPN game id (Int64); the row's key.
+  season: Season of the game (Int64), the calendar year it started in.
+  week: Week of the game as CollegeFootballData numbers it (Int64).
+  season_type: '"regular" or "postseason".'
+  start_date: Day of the game (Date).
+  venue_id: ESPN venue id where the game was played (Int64).
+  neutral_site: Whether the game was at a neutral site.
+  conference_game: Whether it was a conference game.
+  notes: Name or note of the game, such as a bowl or kickoff game; null for most.
+  home_team_id: ESPN id of the home team (Int64).
+  home_team: School name of the home team.
+  away_team_id: ESPN id of the away team (Int64).
+  away_team: School name of the away team.
+  home_conference: Conference of the home team that season.
+  away_conference: Conference of the away team that season.
+  home_division: Subdivision of the home team ("fbs").
+  away_division: Subdivision of the away team ("fbs").
+  home_pregame_elo: CollegeFootballData Elo rating of the home team before the game.
+  away_pregame_elo: CollegeFootballData Elo rating of the away team before the game.
+  home_points: Final score of the home team; null until the game is played.
+  away_points: Final score of the away team; null until the game is played.
+  home_mov: 'Margin for the home team: home_points minus away_points; null until the game is played.'
+  home_join_name: Name of the home team as the joins between sources use it.
+  home_team_talent_weighted: 'Recruiting talent of the home team''s roster: a sum of player ratings that counts the best players most. A roster still being filled sums low.'
+  home_talent: CollegeFootballData talent composite of the home team for the season; 0 for the service academies, which it does not rate.
+  home_off_rtprod: Share of the home team's offensive production that returned from last season, 0 to 1.
+  home_def_rtprod: Share of the home team's defensive production that returned from last season, 0 to 1.
+  home_ovr_rtprod: Share of the home team's production that returned from last season, both sides of the ball, 0 to 1.
+  home_head_coach: Head coach of the home team at the start of the season.
+  home_hc_tenure: Seasons that coach had led the home team before this one; 0 in the first.
+  home_oc_cont: 1 when the home team's offensive coordinator was the same as last season, else 0.
+  home_dc_cont: 1 when the home team's defensive coordinator was the same as last season, else 0.
+  home_athlete_id: ESPN athlete id of the home team's main quarterback over the season (Int64). Known only after the season, so leave it out of a pregame model.
+  home_qb_name: Name of the home team's main quarterback over the season. Known only after the season, so leave it out of a pregame model.
+  home_returning_qb: 1 when the home team's main quarterback also started for it last season (the opener, or the most games), else 0; null for all of 2026. Known only after the season, so leave it out of
+    a pregame model.
+  home_qb_starter_years: Earlier seasons in which the home team's main quarterback was a starter. Known only after the season, so leave it out of a pregame model.
+  home_qb_games: College games in which the home team's main quarterback had thrown a pass before the season began. Known only after the season, so leave it out of a pregame model.
+  away_join_name: Name of the away team as the joins between sources use it.
+  away_team_talent_weighted: 'Recruiting talent of the away team''s roster: a sum of player ratings that counts the best players most. A roster still being filled sums low.'
+  away_talent: CollegeFootballData talent composite of the away team for the season; 0 for the service academies, which it does not rate.
+  away_off_rtprod: Share of the away team's offensive production that returned from last season, 0 to 1.
+  away_def_rtprod: Share of the away team's defensive production that returned from last season, 0 to 1.
+  away_ovr_rtprod: Share of the away team's production that returned from last season, both sides of the ball, 0 to 1.
+  away_head_coach: Head coach of the away team at the start of the season.
+  away_hc_tenure: Seasons that coach had led the away team before this one; 0 in the first.
+  away_oc_cont: 1 when the away team's offensive coordinator was the same as last season, else 0.
+  away_dc_cont: 1 when the away team's defensive coordinator was the same as last season, else 0.
+  away_athlete_id: ESPN athlete id of the away team's main quarterback over the season (Int64). Known only after the season, so leave it out of a pregame model.
+  away_qb_name: Name of the away team's main quarterback over the season. Known only after the season, so leave it out of a pregame model.
+  away_returning_qb: 1 when the away team's main quarterback also started for it last season (the opener, or the most games), else 0; null for all of 2026. Known only after the season, so leave it out of
+    a pregame model.
+  away_qb_starter_years: Earlier seasons in which the away team's main quarterback was a starter. Known only after the season, so leave it out of a pregame model.
+  away_qb_games: College games in which the away team's main quarterback had thrown a pass before the season began. Known only after the season, so leave it out of a pregame model.
+  home_off_plays_per_game: Median plays the offense ran per game for the home team over its earlier games of the season (last season's figure in its opener).
+  home_off_3d_per_game: Median third-down plays per game for the home team over its earlier games of the season (last season's figure in its opener).
+  home_off_epa: Mean EPA per rush or pass for the home team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  home_off_pass_epa: Mean EPA per pass for the home team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  home_off_rush_epa: Mean EPA per rush for the home team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  home_off_rroe: 'Rush rate over expected for the home team over its earlier games of the season (last season''s figure in its opener): the mean of rush (1 or 0) minus the modeled chance of a rush in that
+    situation.'
+  home_off_1st_down_rush_rate: Share of first-down plays that were rushes for the home team over its earlier games of the season (last season's figure in its opener).
+  home_off_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected for the home team over its earlier games of the season (last season''s figure in its opener): the mean over drives started more than
+    40 yards out of reaching a first down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  home_off_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity for the home team over its earlier games of the season (last season's figure in its opener).
+  home_off_starting_fp: Mean yards to the end zone at the start of drives that followed a punt for the home team over its earlier games of the season (last season's figure in its opener); lower is better
+    field position for the offense.
+  home_off_wepa: 'Mean weighted EPA per play for the home team over its earlier games of the season (last season''s figure in its opener): play-by-play EPA scaled by 120 fitted situational weights. Its
+    2026 values come from a newer expected-points model and run higher than earlier seasons.'
+  home_off_success_rate: Share of plays that were successful for the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_off_early_success_rate: Success rate on first and second down for the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_off_late_success_rate: Success rate on third down for the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_off_pass_success_rate: Success rate on passes for the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_off_rush_success_rate: Success rate on rushes for the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_off_3rd_down_pct: Share of first-, second- and third-down plays that were third downs for the home team over its earlier games of the season (last season's figure in its opener); how often third
+    down came up, not a conversion rate.
+  home_def_plays_per_game: Median plays the opponents ran per game by opponents of the home team over its earlier games of the season (last season's figure in its opener).
+  home_def_3d_per_game: Median third-down plays per game by opponents of the home team over its earlier games of the season (last season's figure in its opener).
+  home_def_epa: Mean EPA per rush or pass by opponents of the home team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model (one model for
+    every season).
+  home_def_pass_epa: Mean EPA per pass by opponents of the home team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  home_def_rush_epa: Mean EPA per rush by opponents of the home team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  home_def_rroe: 'Rush rate over expected by opponents of the home team over its earlier games of the season (last season''s figure in its opener): the mean of rush (1 or 0) minus the modeled chance of
+    a rush in that situation.'
+  home_def_1st_down_rush_rate: Share of first-down plays that were rushes by opponents of the home team over its earlier games of the season (last season's figure in its opener).
+  home_def_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected by opponents of the home team over its earlier games of the season (last season''s figure in its opener): the mean over drives started
+    more than 40 yards out of reaching a first down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  home_def_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity by opponents of the home team over its earlier games of the season (last season's figure in its opener).
+  home_def_starting_fp: Mean yards to the end zone at the start of drives that followed a punt by opponents of the home team over its earlier games of the season (last season's figure in its opener); lower
+    is better field position for the offense.
+  home_def_wepa: 'Mean weighted EPA per play by opponents of the home team over its earlier games of the season (last season''s figure in its opener): play-by-play EPA scaled by 120 fitted situational weights.
+    Its 2026 values come from a newer expected-points model and run higher than earlier seasons.'
+  home_def_success_rate: Share of plays that were successful by opponents of the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_def_early_success_rate: Success rate on first and second down by opponents of the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_def_late_success_rate: Success rate on third down by opponents of the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_def_pass_success_rate: Success rate on passes by opponents of the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_def_rush_success_rate: Success rate on rushes by opponents of the home team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  home_def_3rd_down_pct: Share of first-, second- and third-down plays that were third downs by opponents of the home team over its earlier games of the season (last season's figure in its opener); how
+    often third down came up, not a conversion rate.
+  away_off_plays_per_game: Median plays the offense ran per game for the away team over its earlier games of the season (last season's figure in its opener).
+  away_off_3d_per_game: Median third-down plays per game for the away team over its earlier games of the season (last season's figure in its opener).
+  away_off_epa: Mean EPA per rush or pass for the away team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  away_off_pass_epa: Mean EPA per pass for the away team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  away_off_rush_epa: Mean EPA per rush for the away team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  away_off_rroe: 'Rush rate over expected for the away team over its earlier games of the season (last season''s figure in its opener): the mean of rush (1 or 0) minus the modeled chance of a rush in that
+    situation.'
+  away_off_1st_down_rush_rate: Share of first-down plays that were rushes for the away team over its earlier games of the season (last season's figure in its opener).
+  away_off_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected for the away team over its earlier games of the season (last season''s figure in its opener): the mean over drives started more than
+    40 yards out of reaching a first down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  away_off_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity for the away team over its earlier games of the season (last season's figure in its opener).
+  away_off_starting_fp: Mean yards to the end zone at the start of drives that followed a punt for the away team over its earlier games of the season (last season's figure in its opener); lower is better
+    field position for the offense.
+  away_off_wepa: 'Mean weighted EPA per play for the away team over its earlier games of the season (last season''s figure in its opener): play-by-play EPA scaled by 120 fitted situational weights. Its
+    2026 values come from a newer expected-points model and run higher than earlier seasons.'
+  away_off_success_rate: Share of plays that were successful for the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_off_early_success_rate: Success rate on first and second down for the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_off_late_success_rate: Success rate on third down for the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_off_pass_success_rate: Success rate on passes for the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_off_rush_success_rate: Success rate on rushes for the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_off_3rd_down_pct: Share of first-, second- and third-down plays that were third downs for the away team over its earlier games of the season (last season's figure in its opener); how often third
+    down came up, not a conversion rate.
+  away_def_plays_per_game: Median plays the opponents ran per game by opponents of the away team over its earlier games of the season (last season's figure in its opener).
+  away_def_3d_per_game: Median third-down plays per game by opponents of the away team over its earlier games of the season (last season's figure in its opener).
+  away_def_epa: Mean EPA per rush or pass by opponents of the away team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model (one model for
+    every season).
+  away_def_pass_epa: Mean EPA per pass by opponents of the away team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  away_def_rush_epa: Mean EPA per rush by opponents of the away team over its earlier games of the season (last season's figure in its opener), from load_cfb_adv_team_gamelog's EPA model.
+  away_def_rroe: 'Rush rate over expected by opponents of the away team over its earlier games of the season (last season''s figure in its opener): the mean of rush (1 or 0) minus the modeled chance of
+    a rush in that situation.'
+  away_def_1st_down_rush_rate: Share of first-down plays that were rushes by opponents of the away team over its earlier games of the season (last season's figure in its opener).
+  away_def_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected by opponents of the away team over its earlier games of the season (last season''s figure in its opener): the mean over drives started
+    more than 40 yards out of reaching a first down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  away_def_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity by opponents of the away team over its earlier games of the season (last season's figure in its opener).
+  away_def_starting_fp: Mean yards to the end zone at the start of drives that followed a punt by opponents of the away team over its earlier games of the season (last season's figure in its opener); lower
+    is better field position for the offense.
+  away_def_wepa: 'Mean weighted EPA per play by opponents of the away team over its earlier games of the season (last season''s figure in its opener): play-by-play EPA scaled by 120 fitted situational weights.
+    Its 2026 values come from a newer expected-points model and run higher than earlier seasons.'
+  away_def_success_rate: Share of plays that were successful by opponents of the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_def_early_success_rate: Success rate on first and second down by opponents of the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_def_late_success_rate: Success rate on third down by opponents of the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_def_pass_success_rate: Success rate on passes by opponents of the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_def_rush_success_rate: Success rate on rushes by opponents of the away team over its earlier games of the season (last season's figure in its opener), 0 to 1.
+  away_def_3rd_down_pct: Share of first-, second- and third-down plays that were third downs by opponents of the away team over its earlier games of the season (last season's figure in its opener); how
+    often third down came up, not a conversion rate.
+  prev_home_off_plays_per_game: Median plays the offense ran per game for the home team over all of last season.
+  prev_home_off_3d_per_game: Median third-down plays per game for the home team over all of last season.
+  prev_home_off_epa: Mean EPA per rush or pass for the home team over all of last season, from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  prev_home_off_pass_epa: Mean EPA per pass for the home team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_home_off_rush_epa: Mean EPA per rush for the home team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_home_off_rroe: 'Rush rate over expected for the home team over all of last season: the mean of rush (1 or 0) minus the modeled chance of a rush in that situation.'
+  prev_home_off_1st_down_rush_rate: Share of first-down plays that were rushes for the home team over all of last season.
+  prev_home_off_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected for the home team over all of last season: the mean over drives started more than 40 yards out of reaching a first down inside
+    the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  prev_home_off_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity for the home team over all of last season.
+  prev_home_off_starting_fp: Mean yards to the end zone at the start of drives that followed a punt for the home team over all of last season; lower is better field position for the offense.
+  prev_home_off_wepa: 'Mean weighted EPA per play for the home team over all of last season: play-by-play EPA scaled by 120 fitted situational weights. Its 2026 values come from a newer expected-points
+    model and run higher than earlier seasons.'
+  prev_home_off_success_rate: Share of plays that were successful for the home team over all of last season, 0 to 1.
+  prev_home_off_early_success_rate: Success rate on first and second down for the home team over all of last season, 0 to 1.
+  prev_home_off_late_success_rate: Success rate on third down for the home team over all of last season, 0 to 1.
+  prev_home_off_pass_success_rate: Success rate on passes for the home team over all of last season, 0 to 1.
+  prev_home_off_rush_success_rate: Success rate on rushes for the home team over all of last season, 0 to 1.
+  prev_home_off_3rd_down_pct: Share of first-, second- and third-down plays that were third downs for the home team over all of last season; how often third down came up, not a conversion rate.
+  prev_home_def_plays_per_game: Median plays the opponents ran per game by opponents of the home team over all of last season.
+  prev_home_def_3d_per_game: Median third-down plays per game by opponents of the home team over all of last season.
+  prev_home_def_epa: Mean EPA per rush or pass by opponents of the home team over all of last season, from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  prev_home_def_pass_epa: Mean EPA per pass by opponents of the home team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_home_def_rush_epa: Mean EPA per rush by opponents of the home team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_home_def_rroe: 'Rush rate over expected by opponents of the home team over all of last season: the mean of rush (1 or 0) minus the modeled chance of a rush in that situation.'
+  prev_home_def_1st_down_rush_rate: Share of first-down plays that were rushes by opponents of the home team over all of last season.
+  prev_home_def_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected by opponents of the home team over all of last season: the mean over drives started more than 40 yards out of reaching a first
+    down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  prev_home_def_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity by opponents of the home team over all of last season.
+  prev_home_def_starting_fp: Mean yards to the end zone at the start of drives that followed a punt by opponents of the home team over all of last season; lower is better field position for the offense.
+  prev_home_def_wepa: 'Mean weighted EPA per play by opponents of the home team over all of last season: play-by-play EPA scaled by 120 fitted situational weights. Its 2026 values come from a newer expected-points
+    model and run higher than earlier seasons.'
+  prev_home_def_success_rate: Share of plays that were successful by opponents of the home team over all of last season, 0 to 1.
+  prev_home_def_early_success_rate: Success rate on first and second down by opponents of the home team over all of last season, 0 to 1.
+  prev_home_def_late_success_rate: Success rate on third down by opponents of the home team over all of last season, 0 to 1.
+  prev_home_def_pass_success_rate: Success rate on passes by opponents of the home team over all of last season, 0 to 1.
+  prev_home_def_rush_success_rate: Success rate on rushes by opponents of the home team over all of last season, 0 to 1.
+  prev_home_def_3rd_down_pct: Share of first-, second- and third-down plays that were third downs by opponents of the home team over all of last season; how often third down came up, not a conversion rate.
+  prev_away_off_plays_per_game: Median plays the offense ran per game for the away team over all of last season.
+  prev_away_off_3d_per_game: Median third-down plays per game for the away team over all of last season.
+  prev_away_off_epa: Mean EPA per rush or pass for the away team over all of last season, from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  prev_away_off_pass_epa: Mean EPA per pass for the away team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_away_off_rush_epa: Mean EPA per rush for the away team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_away_off_rroe: 'Rush rate over expected for the away team over all of last season: the mean of rush (1 or 0) minus the modeled chance of a rush in that situation.'
+  prev_away_off_1st_down_rush_rate: Share of first-down plays that were rushes for the away team over all of last season.
+  prev_away_off_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected for the away team over all of last season: the mean over drives started more than 40 yards out of reaching a first down inside
+    the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  prev_away_off_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity for the away team over all of last season.
+  prev_away_off_starting_fp: Mean yards to the end zone at the start of drives that followed a punt for the away team over all of last season; lower is better field position for the offense.
+  prev_away_off_wepa: 'Mean weighted EPA per play for the away team over all of last season: play-by-play EPA scaled by 120 fitted situational weights. Its 2026 values come from a newer expected-points
+    model and run higher than earlier seasons.'
+  prev_away_off_success_rate: Share of plays that were successful for the away team over all of last season, 0 to 1.
+  prev_away_off_early_success_rate: Success rate on first and second down for the away team over all of last season, 0 to 1.
+  prev_away_off_late_success_rate: Success rate on third down for the away team over all of last season, 0 to 1.
+  prev_away_off_pass_success_rate: Success rate on passes for the away team over all of last season, 0 to 1.
+  prev_away_off_rush_success_rate: Success rate on rushes for the away team over all of last season, 0 to 1.
+  prev_away_off_3rd_down_pct: Share of first-, second- and third-down plays that were third downs for the away team over all of last season; how often third down came up, not a conversion rate.
+  prev_away_def_plays_per_game: Median plays the opponents ran per game by opponents of the away team over all of last season.
+  prev_away_def_3d_per_game: Median third-down plays per game by opponents of the away team over all of last season.
+  prev_away_def_epa: Mean EPA per rush or pass by opponents of the away team over all of last season, from load_cfb_adv_team_gamelog's EPA model (one model for every season).
+  prev_away_def_pass_epa: Mean EPA per pass by opponents of the away team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_away_def_rush_epa: Mean EPA per rush by opponents of the away team over all of last season, from load_cfb_adv_team_gamelog's EPA model.
+  prev_away_def_rroe: 'Rush rate over expected by opponents of the away team over all of last season: the mean of rush (1 or 0) minus the modeled chance of a rush in that situation.'
+  prev_away_def_1st_down_rush_rate: Share of first-down plays that were rushes by opponents of the away team over all of last season.
+  prev_away_def_scoring_opp_rate_oe: 'Scoring-opportunity rate over expected by opponents of the away team over all of last season: the mean over drives started more than 40 yards out of reaching a first
+    down inside the 40 (or scoring a touchdown) minus the modeled chance of it.'
+  prev_away_def_pts_per_scoring_opp: Mean points on the drives that became a scoring opportunity by opponents of the away team over all of last season.
+  prev_away_def_starting_fp: Mean yards to the end zone at the start of drives that followed a punt by opponents of the away team over all of last season; lower is better field position for the offense.
+  prev_away_def_wepa: 'Mean weighted EPA per play by opponents of the away team over all of last season: play-by-play EPA scaled by 120 fitted situational weights. Its 2026 values come from a newer expected-points
+    model and run higher than earlier seasons.'
+  prev_away_def_success_rate: Share of plays that were successful by opponents of the away team over all of last season, 0 to 1.
+  prev_away_def_early_success_rate: Success rate on first and second down by opponents of the away team over all of last season, 0 to 1.
+  prev_away_def_late_success_rate: Success rate on third down by opponents of the away team over all of last season, 0 to 1.
+  prev_away_def_pass_success_rate: Success rate on passes by opponents of the away team over all of last season, 0 to 1.
+  prev_away_def_rush_success_rate: Success rate on rushes by opponents of the away team over all of last season, 0 to 1.
+  prev_away_def_3rd_down_pct: Share of first-, second- and third-down plays that were third downs by opponents of the away team over all of last season; how often third down came up, not a conversion rate.
+  home_off_sec_per_play_mean: Mean game-clock seconds between consecutive rush or pass plays of a drive for the home team over its earlier games of the season (last season's figure in its opener).
+  home_off_sec_per_play_median: Median game-clock seconds between consecutive rush or pass plays of a drive for the home team over its earlier games of the season (last season's figure in its opener).
+  home_def_sec_per_play_mean: Mean game-clock seconds between consecutive rush or pass plays of a drive by opponents of the home team over its earlier games of the season (last season's figure in its opener).
+  home_def_sec_per_play_median: Median game-clock seconds between consecutive rush or pass plays of a drive by opponents of the home team over its earlier games of the season (last season's figure in its
+    opener).
+  away_off_sec_per_play_mean: Mean game-clock seconds between consecutive rush or pass plays of a drive for the away team over its earlier games of the season (last season's figure in its opener).
+  away_off_sec_per_play_median: Median game-clock seconds between consecutive rush or pass plays of a drive for the away team over its earlier games of the season (last season's figure in its opener).
+  away_def_sec_per_play_mean: Mean game-clock seconds between consecutive rush or pass plays of a drive by opponents of the away team over its earlier games of the season (last season's figure in its opener).
+  away_def_sec_per_play_median: Median game-clock seconds between consecutive rush or pass plays of a drive by opponents of the away team over its earlier games of the season (last season's figure in its
+    opener).
+  spread_open: 'Opening point spread, home team''s side (negative = home team favored): mean over the sportsbooks CollegeFootballData lists.'
+  spread: 'Latest point spread, home team''s side (negative = home team favored): mean over the sportsbooks CollegeFootballData lists.'
+  over_under: 'Latest total points line: mean over the sportsbooks CollegeFootballData lists.'
+  over_under_open: 'Opening total points line: mean over the sportsbooks CollegeFootballData lists.'
+  temperature: Temperature at the game, in degrees Fahrenheit.
+  dew_point: Dew point at the game, in degrees Fahrenheit.
+  humidity: Relative humidity, 0 to 100.
+  precipitation: Precipitation, in inches.
+  snowfall: Snowfall, in inches.
+  wind_direction: Direction the wind came from, in degrees.
+  wind_speed: Wind speed, in miles per hour.
+  pressure: Air pressure, in millibars. The source writes 0 where it has none, so read 0 as missing.
+  weather_condition_code: Weather condition code of the source (Int64).
+  weather_condition: Weather condition in words ("Clear", "Fog").
+  prev_season: 'The season before: season minus 1 (Int64).'
+  home_mascot: Mascot of the home team.
+  home_abbreviation: Abbreviation of the home team.
+  home_alt_name1: First alternate name of the home team.
+  home_alt_name2: Second alternate name of the home team.
+  home_alt_name3: Third alternate name of the home team.
+  home_classification: Classification of the home team ("fbs").
+  home_color: Primary color of the home team, as a hex code.
+  home_alt_color: Secondary color of the home team, as a hex code.
+  home_logo: Address of the home team's logo.
+  home_logo_2: Address of the home team's logo for dark backgrounds.
+  home_twitter: Twitter handle of the home team.
+  home_venue_id: ESPN id of the home team's home venue (even when the game is elsewhere) (Int64).
+  home_venue_name: Name of the home team's home venue (even when the game is elsewhere).
+  home_city: City of the home team's home venue (even when the game is elsewhere).
+  home_state: State of the home team's home venue (even when the game is elsewhere).
+  home_zip: ZIP code of the home team's home venue (even when the game is elsewhere).
+  home_country_code: Country code of the home team's home venue (even when the game is elsewhere).
+  home_timezone: Time zone of the home team's home venue (even when the game is elsewhere).
+  home_latitude: Latitude of the home team's home venue (even when the game is elsewhere).
+  home_longitude: Longitude of the home team's home venue (even when the game is elsewhere).
+  home_elevation: Elevation of the home team's home venue (even when the game is elsewhere), in meters.
+  home_capacity: Capacity of the home team's home venue (even when the game is elsewhere).
+  home_year_constructed: Year the home team's home venue (even when the game is elsewhere) was built.
+  home_grass: Whether the home team's home venue (even when the game is elsewhere) has natural grass.
+  home_dome: Whether the home team's home venue (even when the game is elsewhere) has a dome.
+  away_mascot: Mascot of the away team.
+  away_abbreviation: Abbreviation of the away team.
+  away_alt_name1: First alternate name of the away team.
+  away_alt_name2: Second alternate name of the away team.
+  away_alt_name3: Third alternate name of the away team.
+  away_classification: Classification of the away team ("fbs").
+  away_color: Primary color of the away team, as a hex code.
+  away_alt_color: Secondary color of the away team, as a hex code.
+  away_logo: Address of the away team's logo.
+  away_logo_2: Address of the away team's logo for dark backgrounds.
+  away_twitter: Twitter handle of the away team.
+  away_venue_id: ESPN id of the away team's home venue (even when the game is elsewhere) (Int64).
+  away_venue_name: Name of the away team's home venue (even when the game is elsewhere).
+  away_city: City of the away team's home venue (even when the game is elsewhere).
+  away_state: State of the away team's home venue (even when the game is elsewhere).
+  away_zip: ZIP code of the away team's home venue (even when the game is elsewhere).
+  away_country_code: Country code of the away team's home venue (even when the game is elsewhere).
+  away_timezone: Time zone of the away team's home venue (even when the game is elsewhere).
+  away_latitude: Latitude of the away team's home venue (even when the game is elsewhere).
+  away_longitude: Longitude of the away team's home venue (even when the game is elsewhere).
+  away_elevation: Elevation of the away team's home venue (even when the game is elsewhere), in meters.
+  away_capacity: Capacity of the away team's home venue (even when the game is elsewhere).
+  away_year_constructed: Year the away team's home venue (even when the game is elsewhere) was built.
+  away_grass: Whether the away team's home venue (even when the game is elsewhere) has natural grass.
+  away_dome: Whether the away team's home venue (even when the game is elsewhere) has a dome.
+  home_opp_elo_roll_avg: Mean of the pregame Elo ratings of the FBS opponents the home team had faced before the game; last season's final figure in week 1.
+  home_opp_elo_roll_median: Median of the pregame Elo ratings of the FBS opponents the home team had faced before the game; last season's final figure in week 1.
+  home_opp_elo_roll_sum: Sum of the pregame Elo ratings of the FBS opponents the home team had faced before the game; last season's final figure in week 1.
+  away_opp_elo_roll_avg: Mean of the pregame Elo ratings of the FBS opponents the away team had faced before the game; last season's final figure in week 1.
+  away_opp_elo_roll_median: Median of the pregame Elo ratings of the FBS opponents the away team had faced before the game; last season's final figure in week 1.
+  away_opp_elo_roll_sum: Sum of the pregame Elo ratings of the FBS opponents the away team had faced before the game; last season's final figure in week 1.
+  game_type: '"regular", or "playoff" for a College Football Playoff game.'

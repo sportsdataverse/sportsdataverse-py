@@ -697,3 +697,50 @@ One row per (season, team), regular season only: possession-adjusted offensive, 
 ```python
 load_wnba_stats_team_strength(seasons=2026)
 ```
+
+## load_wnba_stats_gravity
+
+Release: [wnba_stats_gravity](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_gravity) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_gravity/gravity_{season}.parquet`
+
+:::caution[Coverage]
+One row per qualified player per season type from stats.wnba.com's gravityleaders endpoint, built by wehoop-wnba-stats-data; columns match load_nba_stats_gravity. The endpoint filters to qualified players server-side, so a missing player was below the bar. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is skipped. Ids are returned as published (no casts).
+:::
+
+### Returns {#load_wnba_stats_gravity-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its calendar year (2026 = the 2026 WNBA season), equal to the loader's seasons argument and the asset filename (Int64). |
+| `season_type` | String | Season type of the capture as the raw store's slug: regular-season or playoffs. |
+| `player_id` | Int64 | stats.wnba.com person id of the player (Int64); joins player_id / person_id in the other wnba_stats_* loaders. |
+| `first_name` | String | Player's first name, as the wnba.com feed spells it. |
+| `last_name` | String | Player's last name, as the wnba.com feed spells it. |
+| `jersey_num` | String | Player's jersey number. |
+| `team_id` | Int64 | stats.wnba.com team id of the player's team (Int64, e.g. 1611661313 = New York Liberty). |
+| `team_abbreviation` | String | Three-letter abbreviation of the player's team ("NYL"). |
+| `team_name` | String | Nickname of the player's team. |
+| `team_city` | String | City or region of the player's team. |
+| `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
+| `gravity_score` | Float64 | Gravity score: wnba.com's model of how much defensive attention the player draws (higher = pulls defenders toward them; can be negative). Unpublished formula. |
+| `avg_gravity_score` | Float64 | wnba.com's averaged gravity score, a second aggregation of the same measure; its weighting is not published. |
+| `on_ball_perimeter_frames` | Int64 | Tracking frames with the player with the ball on the perimeter. |
+| `on_ball_perimeter_gravity_score` | Float64 | Gravity score on the frames with the player with the ball on the perimeter. |
+| `avg_on_ball_perimeter_gravity_score` | Float64 | Averaged gravity score on the frames with the player with the ball on the perimeter (as `avg_gravity_score`). |
+| `off_ball_perimeter_frames` | Int64 | Tracking frames with the player off the ball on the perimeter. |
+| `off_ball_perimeter_gravity_score` | Float64 | Gravity score on the frames with the player off the ball on the perimeter. |
+| `avg_off_ball_perimeter_gravity_score` | Float64 | Averaged gravity score on the frames with the player off the ball on the perimeter (as `avg_gravity_score`). |
+| `on_ball_interior_frames` | Int64 | Tracking frames with the player with the ball in the interior. |
+| `on_ball_interior_gravity_score` | Float64 | Gravity score on the frames with the player with the ball in the interior. |
+| `avg_on_ball_interior_gravity_score` | Float64 | Averaged gravity score on the frames with the player with the ball in the interior (as `avg_gravity_score`). |
+| `off_ball_interior_frames` | Int64 | Tracking frames with the player off the ball in the interior. |
+| `off_ball_interior_gravity_score` | Float64 | Gravity score on the frames with the player off the ball in the interior. |
+| `avg_off_ball_interior_gravity_score` | Float64 | Averaged gravity score on the frames with the player off the ball in the interior (as `avg_gravity_score`). |
+| `games_played` | Int64 | Games played in the season type (Int64). |
+| `minutes` | Float64 | Minutes per game, as decimal minutes (e.g. `33.3`), not MM:SS. |
+| `pts` | Float64 | Points per game. |
+| `reb` | Float64 | Rebounds per game. |
+| `ast` | Float64 | Assists per game. |
+
+```python
+load_wnba_stats_gravity(seasons=2026)
+```

@@ -231,6 +231,7 @@ from sportsdataverse.wnba import load_wnba_stats_coaches as load_wnba_stats_coac
 from sportsdataverse.wnba import load_wnba_stats_draft as load_wnba_stats_draft  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_game_lineups as load_wnba_stats_game_lineups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_game_rosters as load_wnba_stats_game_rosters  # noqa: F401
+from sportsdataverse.wnba import load_wnba_stats_gravity as load_wnba_stats_gravity  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_leaguedash as load_wnba_stats_leaguedash  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_lineups as load_wnba_stats_lineups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_metric_curves as load_wnba_stats_metric_curves  # noqa: F401
@@ -311,6 +312,7 @@ from sportsdataverse.wnba import wnba_player_crosswalk as wnba_player_crosswalk 
 from sportsdataverse.wnba import wnba_player_factor_rapm as wnba_player_factor_rapm  # noqa: F401
 from sportsdataverse.wnba import wnba_player_game_expected_box as wnba_player_game_expected_box  # noqa: F401
 from sportsdataverse.wnba import wnba_player_on_off as wnba_player_on_off  # noqa: F401
+from sportsdataverse.wnba import wnba_player_possessions_ended as wnba_player_possessions_ended  # noqa: F401
 from sportsdataverse.wnba import wnba_player_props as wnba_player_props  # noqa: F401
 from sportsdataverse.wnba import wnba_player_season_box_rates as wnba_player_season_box_rates  # noqa: F401
 from sportsdataverse.wnba import wnba_player_shot_zones as wnba_player_shot_zones  # noqa: F401
@@ -562,6 +564,7 @@ __all__ = [
     "load_wnba_stats_draft",
     "load_wnba_stats_game_lineups",
     "load_wnba_stats_game_rosters",
+    "load_wnba_stats_gravity",
     "load_wnba_stats_leaguedash",
     "load_wnba_stats_lineups",
     "load_wnba_stats_metric_curves",
@@ -642,6 +645,7 @@ __all__ = [
     "wnba_player_factor_rapm",
     "wnba_player_game_expected_box",
     "wnba_player_on_off",
+    "wnba_player_possessions_ended",
     "wnba_player_props",
     "wnba_player_season_box_rates",
     "wnba_player_shot_zones",
