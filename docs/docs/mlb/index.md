@@ -16,7 +16,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 6 | none |
 | [Retrosheet](#retrosheet) | `www.retrosheet.org` | 29 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 23 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 153 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 159 | — |
 
 ## ESPN {#espn}
 
@@ -114,19 +114,25 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`mlb_catcher_blocking`](reference/additional/analytics#mlb_catcher_blocking)
 - [`mlb_catcher_framing`](reference/additional/analytics#mlb_catcher_framing)
 - [`mlb_catcher_throwing`](reference/additional/analytics#mlb_catcher_throwing)
+- [`mlb_event_run_values`](reference/additional/analytics#mlb_event_run_values)
 - [`mlb_fielding_oaa`](reference/additional/analytics#mlb_fielding_oaa)
 - [`mlb_game_story`](reference/additional/analytics#mlb_game_story)
 - [`mlb_injury_risk`](reference/additional/analytics#mlb_injury_risk)
+- [`mlb_park_run_factors`](reference/additional/analytics#mlb_park_run_factors)
 - [`mlb_pitch_era`](reference/additional/analytics#mlb_pitch_era)
 - [`mlb_pitch_tunneling`](reference/additional/analytics#mlb_pitch_tunneling)
-- [`mlb_sequence_run_value`](reference/additional/analytics#mlb_sequence_run_value)
-- [`mlb_stolen_base_value`](reference/additional/analytics#mlb_stolen_base_value)
-- [`mlb_times_through_order`](reference/additional/analytics#mlb_times_through_order)
-- [`mlb_umpire_bias`](reference/additional/analytics#mlb_umpire_bias)
-- [`mlb_umpire_called_strike_prob`](reference/additional/analytics#mlb_umpire_called_strike_prob)
+- [`mlb_player_value`](reference/additional/analytics#mlb_player_value)
+- [`mlb_player_value_parts`](reference/additional/analytics-2#mlb_player_value_parts)
+- [`mlb_runs_per_win`](reference/additional/analytics-2#mlb_runs_per_win)
+- [`mlb_sequence_run_value`](reference/additional/analytics-2#mlb_sequence_run_value)
+- [`mlb_stolen_base_value`](reference/additional/analytics-2#mlb_stolen_base_value)
+- [`mlb_times_through_order`](reference/additional/analytics-2#mlb_times_through_order)
+- [`mlb_umpire_bias`](reference/additional/analytics-2#mlb_umpire_bias)
+- [`mlb_umpire_called_strike_prob`](reference/additional/analytics-2#mlb_umpire_called_strike_prob)
 - [`pitch_features`](reference/additional/analytics-2#pitch_features)
 - [`pitcher_appearance_trends`](reference/additional/analytics-2#pitcher_appearance_trends)
 - [`predict_sb_success`](reference/additional/analytics-2#predict_sb_success)
+- [`retrosheet_fielding_time`](reference/additional/analytics-2#retrosheet_fielding_time)
 - [`sb_attempts_from_pitches`](reference/additional/analytics-2#sb_attempts_from_pitches)
 - [`sb_attempts_from_statsapi`](reference/additional/analytics-2#sb_attempts_from_statsapi)
 - [`sb_success_surface`](reference/additional/analytics-2#sb_success_surface)
