@@ -37,6 +37,7 @@ SCHEMA_DIR = ROOT / "tools" / "codegen" / "schemas" / "native" / "aba"
 
 sys.path.insert(0, str(ROOT / "tools" / "codegen"))
 import gen_aba  # noqa: E402
+import itertools
 
 SNAKE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 ALL_PARSERS = {n: getattr(P, f"parse_aba_{n}") for n in P.SPECS}
@@ -504,7 +505,7 @@ def test_every_aba_request_waits_two_seconds_retries_and_redirects_included(monk
     monkeypatch.setattr(R, "SESSION", session)
     for _ in range(2):
         assert aba_pkg.aba_player(player_id=4807, season=2026).height == 1
-    assert [b - a for a, b in zip(sent, sent[1:])] == [2.0, 2.0, 2.0]
+    assert [b - a for a, b in itertools.pairwise(sent)] == [2.0, 2.0, 2.0]
     assert basketball_runtime.MIN_INTERVAL == 1.0  # the other leagues keep one second
 
 

@@ -19,6 +19,7 @@ from sportsdataverse import dl_utils
 from sportsdataverse.basketball import basketball_runtime as bb
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.basketball.euroleague import euroleague_runtime as rt
+import itertools
 
 
 class _Resp:
@@ -129,7 +130,7 @@ def test_requests_are_four_seconds_apart_over_both_hosts_retries_and_redirects_i
     monkeypatch.setattr(HTTPAdapter, "send", send)
     rt._get(api)
     rt._get(f"{rt.LIVE_HOST}/Header", {"gamecode": 1, "seasoncode": "E2025"})
-    assert [b[0] - a[0] for a, b in zip(sent, sent[1:])] == [4.0, 4.0, 4.0]
+    assert [b[0] - a[0] for a, b in itertools.pairwise(sent)] == [4.0, 4.0, 4.0]
     assert [url.split("/")[2] for _, url in sent] == ["api-live.euroleague.net"] * 3 + ["live.euroleague.net"]
 
 
