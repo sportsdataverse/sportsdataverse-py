@@ -567,6 +567,7 @@ from sportsdataverse.cfb import play_type_family_expr as play_type_family_expr  
 from sportsdataverse.cfb import predict_from_card as predict_from_card  # noqa: F401
 from sportsdataverse.cfb import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.cfb import predict_total as predict_total  # noqa: F401
+from sportsdataverse.cfb import project_cfb_yards as project_cfb_yards  # noqa: F401
 from sportsdataverse.cfb import rating_intervals as rating_intervals  # noqa: F401
 from sportsdataverse.cfb import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
 from sportsdataverse.cfb import slope_for_games as slope_for_games  # noqa: F401
@@ -1022,6 +1023,7 @@ __all__ = [
     "predict_from_card",
     "predict_margin",
     "predict_total",
+    "project_cfb_yards",
     "rating_intervals",
     "scoreboard_event_parsing",
     "slope_for_games",

@@ -1,0 +1,1472 @@
+{
+ "1610612758": [
+  [
+   "2026-10-22",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612758,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612758,
+        "2026",
+        57,
+        "Doug",
+        "Christie",
+        "Doug Christie",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612758,
+        "2026",
+        1285,
+        "Mike",
+        "Woodson",
+        "Mike Woodson",
+        9,
+        "Associate Head Coach",
+        1,
+        2
+       ],
+       [
+        1610612758,
+        "2026",
+        1649,
+        "Brendan",
+        "Suhr",
+        "Brendan Suhr",
+        2,
+        "Assistant Coach",
+        2,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        203758,
+        "Mike",
+        "Miller",
+        "Mike Miller",
+        2,
+        "Assistant Coach",
+        3,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        1630739,
+        "Chris",
+        "Darnell",
+        "Chris Darnell",
+        2,
+        "Assistant Coach",
+        4,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        2571,
+        "Leandro",
+        "Barbosa",
+        "Leandro Barbosa",
+        2,
+        "Assistant Coach",
+        5,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        1641538,
+        "DJ",
+        "Ham",
+        "DJ Ham",
+        2,
+        "Assistant Coach",
+        6,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        1643844,
+        "Joe",
+        "Ajike",
+        "Joe Ajike",
+        12,
+        "Assistant Coach for Player Development",
+        7,
+        6
+       ],
+       [
+        1610612758,
+        "2026",
+        101131,
+        "Jason",
+        "Maxiell",
+        "Jason Maxiell",
+        12,
+        "Assistant Coach for Player Development",
+        8,
+        6
+       ],
+       [
+        1610612758,
+        "2026",
+        1643282,
+        "Garrius",
+        "Adams",
+        "Garrius Adams",
+        12,
+        "Assistant Coach for Player Development",
+        9,
+        6
+       ],
+       [
+        1610612758,
+        "2026",
+        1642716,
+        "Joel",
+        "Noland",
+        "Joel Noland",
+        3,
+        "Trainer",
+        null,
+        7
+       ],
+       [
+        1610612758,
+        "2026",
+        1643283,
+        "Ernie",
+        "DeLosAngeles",
+        "Ernie DeLosAngeles",
+        5,
+        "Strength and Conditioning Coach",
+        null,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-12-04",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612758,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612758,
+        "2026",
+        1285,
+        "Mike",
+        "Woodson",
+        "Mike Woodson",
+        15,
+        "Interim Head Coach",
+        1,
+        1
+       ],
+       [
+        1610612758,
+        "2026",
+        1649,
+        "Brendan",
+        "Suhr",
+        "Brendan Suhr",
+        2,
+        "Assistant Coach",
+        2,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        203758,
+        "Mike",
+        "Miller",
+        "Mike Miller",
+        2,
+        "Assistant Coach",
+        3,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        1630739,
+        "Chris",
+        "Darnell",
+        "Chris Darnell",
+        2,
+        "Assistant Coach",
+        4,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        2571,
+        "Leandro",
+        "Barbosa",
+        "Leandro Barbosa",
+        2,
+        "Assistant Coach",
+        5,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        1641538,
+        "DJ",
+        "Ham",
+        "DJ Ham",
+        2,
+        "Assistant Coach",
+        6,
+        5
+       ],
+       [
+        1610612758,
+        "2026",
+        1643844,
+        "Joe",
+        "Ajike",
+        "Joe Ajike",
+        12,
+        "Assistant Coach for Player Development",
+        7,
+        6
+       ],
+       [
+        1610612758,
+        "2026",
+        101131,
+        "Jason",
+        "Maxiell",
+        "Jason Maxiell",
+        12,
+        "Assistant Coach for Player Development",
+        8,
+        6
+       ],
+       [
+        1610612758,
+        "2026",
+        1643282,
+        "Garrius",
+        "Adams",
+        "Garrius Adams",
+        12,
+        "Assistant Coach for Player Development",
+        9,
+        6
+       ],
+       [
+        1610612758,
+        "2026",
+        1642716,
+        "Joel",
+        "Noland",
+        "Joel Noland",
+        3,
+        "Trainer",
+        null,
+        7
+       ],
+       [
+        1610612758,
+        "2026",
+        1643283,
+        "Ernie",
+        "DeLosAngeles",
+        "Ernie DeLosAngeles",
+        5,
+        "Strength and Conditioning Coach",
+        null,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ ],
+ "1610612764": [
+  [
+   "2026-10-22",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612764,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612764,
+        "2026",
+        201449,
+        "Brian",
+        "Keefe",
+        "Brian Keefe",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612764,
+        "2026",
+        1630867,
+        "Adam",
+        "Caporn",
+        "Adam Caporn",
+        13,
+        "Lead Assistant Coach",
+        null,
+        4
+       ],
+       [
+        1610612764,
+        "2026",
+        201582,
+        "Alexis",
+        "Ajinca",
+        "Alexis Ajinca",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1629160,
+        "J.J.",
+        "Outlaw",
+        "J.J. Outlaw",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1631364,
+        "James",
+        "Fraschilla",
+        "James Fraschilla",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1642662,
+        "TJ",
+        "Sorrentine",
+        "TJ Sorrentine",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        121,
+        "Patrick",
+        "Ewing",
+        "Patrick Ewing",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        200558,
+        "Cody",
+        "Toppert",
+        "Cody Toppert",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1628818,
+        "Michael",
+        "Ashton",
+        "Michael Ashton",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-11-30",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612764,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612764,
+        "2026",
+        1630867,
+        "Adam",
+        "Caporn",
+        "Adam Caporn",
+        15,
+        "Interim Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612764,
+        "2026",
+        201582,
+        "Alexis",
+        "Ajinca",
+        "Alexis Ajinca",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1629160,
+        "J.J.",
+        "Outlaw",
+        "J.J. Outlaw",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1631364,
+        "James",
+        "Fraschilla",
+        "James Fraschilla",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1642662,
+        "TJ",
+        "Sorrentine",
+        "TJ Sorrentine",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        121,
+        "Patrick",
+        "Ewing",
+        "Patrick Ewing",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        200558,
+        "Cody",
+        "Toppert",
+        "Cody Toppert",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1628818,
+        "Michael",
+        "Ashton",
+        "Michael Ashton",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-12-03",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612764,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612764,
+        "2026",
+        1630867,
+        "Adam",
+        "Caporn",
+        "Adam Caporn",
+        15,
+        "Interim Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612764,
+        "2026",
+        1629160,
+        "JJ",
+        "Outlaw",
+        "JJ Outlaw",
+        13,
+        "Lead Assistant Coach",
+        null,
+        4
+       ],
+       [
+        1610612764,
+        "2026",
+        201582,
+        "Alexis",
+        "Ajinca",
+        "Alexis Ajinca",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1631364,
+        "James",
+        "Fraschilla",
+        "James Fraschilla",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1642662,
+        "TJ",
+        "Sorrentine",
+        "TJ Sorrentine",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        121,
+        "Patrick",
+        "Ewing",
+        "Patrick Ewing",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        200558,
+        "Cody",
+        "Toppert",
+        "Cody Toppert",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612764,
+        "2026",
+        1628818,
+        "Michael",
+        "Ashton",
+        "Michael Ashton",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ ],
+ "1610612748": [
+  [
+   "2026-10-22",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612748,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612748,
+        "2026",
+        1787,
+        "Erik",
+        "Spoelstra",
+        "Erik Spoelstra",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612748,
+        "2026",
+        2406,
+        "Caron",
+        "Butler",
+        "Caron Butler",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204226,
+        "Chris",
+        "Quinn",
+        "Chris Quinn",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204229,
+        "Malik",
+        "Allen",
+        "Malik Allen",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1629855,
+        "Eric",
+        "Glass",
+        "Eric Glass",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201961,
+        "Wayne",
+        "Ellington",
+        "Wayne Ellington",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        452,
+        "Vin",
+        "Baker",
+        "Vin Baker",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201682,
+        "Octavio",
+        "De La Grana",
+        "Octavio De La Grana",
+        12,
+        "Assistant Coach for Player Development",
+        null,
+        6
+       ],
+       [
+        1610612748,
+        "2026",
+        1641507,
+        "Wes",
+        "Brown",
+        "Wes Brown",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-12-20",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612748,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612748,
+        "2026",
+        1787,
+        "Erik",
+        "Spoelstra",
+        "Erik Spoelstra",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612748,
+        "2026",
+        1644043,
+        "Dan",
+        "Bisaccio",
+        "Dan Bisaccio",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        2406,
+        "Caron",
+        "Butler",
+        "Caron Butler",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204226,
+        "Chris",
+        "Quinn",
+        "Chris Quinn",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204229,
+        "Malik",
+        "Allen",
+        "Malik Allen",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1629855,
+        "Eric",
+        "Glass",
+        "Eric Glass",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201961,
+        "Wayne",
+        "Ellington",
+        "Wayne Ellington",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        452,
+        "Vin",
+        "Baker",
+        "Vin Baker",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201682,
+        "Octavio",
+        "De La Grana",
+        "Octavio De La Grana",
+        12,
+        "Assistant Coach for Player Development",
+        null,
+        6
+       ],
+       [
+        1610612748,
+        "2026",
+        1641507,
+        "Wes",
+        "Brown",
+        "Wes Brown",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-12-22",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612748,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612748,
+        "2026",
+        1787,
+        "Erik",
+        "Spoelstra",
+        "Erik Spoelstra",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612748,
+        "2026",
+        2406,
+        "Caron",
+        "Butler",
+        "Caron Butler",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204226,
+        "Chris",
+        "Quinn",
+        "Chris Quinn",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204229,
+        "Malik",
+        "Allen",
+        "Malik Allen",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1629855,
+        "Eric",
+        "Glass",
+        "Eric Glass",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201961,
+        "Wayne",
+        "Ellington",
+        "Wayne Ellington",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        452,
+        "Vin",
+        "Baker",
+        "Vin Baker",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1644043,
+        "Dan",
+        "Bisaccio",
+        "Dan Bisaccio",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201682,
+        "Octavio",
+        "De La Grana",
+        "Octavio De La Grana",
+        12,
+        "Assistant Coach for Player Development",
+        null,
+        6
+       ],
+       [
+        1610612748,
+        "2026",
+        1641507,
+        "Wes",
+        "Brown",
+        "Wes Brown",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-12-23",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612748,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612748,
+        "2026",
+        1787,
+        "Erik",
+        "Spoelstra",
+        "Erik Spoelstra",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612748,
+        "2026",
+        1644043,
+        "Dan",
+        "Bisaccio",
+        "Dan Bisaccio",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        2406,
+        "Caron",
+        "Butler",
+        "Caron Butler",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204226,
+        "Chris",
+        "Quinn",
+        "Chris Quinn",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204229,
+        "Malik",
+        "Allen",
+        "Malik Allen",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1629855,
+        "Eric",
+        "Glass",
+        "Eric Glass",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201961,
+        "Wayne",
+        "Ellington",
+        "Wayne Ellington",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        452,
+        "Vin",
+        "Baker",
+        "Vin Baker",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201682,
+        "Octavio",
+        "De La Grana",
+        "Octavio De La Grana",
+        12,
+        "Assistant Coach for Player Development",
+        null,
+        6
+       ],
+       [
+        1610612748,
+        "2026",
+        1641507,
+        "Wes",
+        "Brown",
+        "Wes Brown",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   "2026-12-24",
+   {
+    "resource": "commonteamroster",
+    "parameters": {
+     "TeamID": 1610612748,
+     "LeagueID": "00",
+     "Season": "2026"
+    },
+    "resultSets": [
+     {
+      "name": "Coaches",
+      "headers": [
+       "TEAM_ID",
+       "SEASON",
+       "COACH_ID",
+       "FIRST_NAME",
+       "LAST_NAME",
+       "COACH_NAME",
+       "IS_ASSISTANT",
+       "COACH_TYPE",
+       "SORT_SEQUENCE",
+       "SUB_SORT_SEQUENCE"
+      ],
+      "rowSet": [
+       [
+        1610612748,
+        "2026",
+        1787,
+        "Erik",
+        "Spoelstra",
+        "Erik Spoelstra",
+        1,
+        "Head Coach",
+        null,
+        1
+       ],
+       [
+        1610612748,
+        "2026",
+        2406,
+        "Caron",
+        "Butler",
+        "Caron Butler",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204226,
+        "Chris",
+        "Quinn",
+        "Chris Quinn",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        204229,
+        "Malik",
+        "Allen",
+        "Malik Allen",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1629855,
+        "Eric",
+        "Glass",
+        "Eric Glass",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201961,
+        "Wayne",
+        "Ellington",
+        "Wayne Ellington",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        452,
+        "Vin",
+        "Baker",
+        "Vin Baker",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        1644043,
+        "Dan",
+        "Bisaccio",
+        "Dan Bisaccio",
+        2,
+        "Assistant Coach",
+        null,
+        5
+       ],
+       [
+        1610612748,
+        "2026",
+        201682,
+        "Octavio",
+        "De La Grana",
+        "Octavio De La Grana",
+        12,
+        "Assistant Coach for Player Development",
+        null,
+        6
+       ],
+       [
+        1610612748,
+        "2026",
+        1641507,
+        "Wes",
+        "Brown",
+        "Wes Brown",
+        3,
+        "Trainer",
+        null,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

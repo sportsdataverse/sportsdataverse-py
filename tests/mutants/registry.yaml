@@ -10986,6 +10986,26 @@
   expected: kill
   note: The offense's possessions would be credited to the defenders, under the offense's team id.
 
+- id: bb-sit-shots-other-end
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: '*[(pl.lit(None, dtype=pl.Float64) if is_off else pl.col(c)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  mutant: '*[(pl.col(c) if is_off else pl.lit(None, dtype=pl.Float64)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  test: tests/mbb/test_mbb_situational.py::test_shots_and_turnovers_are_the_team_box
+  expected: kill
+  note: A team's own shots would be its opponents' too.
+
+- id: bb-sit-shots-null-not-zero
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: 'pl.when((pl.col(c).count() > 0) | (pl.col(poss).sum() == 0)).then(pl.col(c).sum()).alias(c)'
+  mutant: 'pl.col(c).sum().alias(c)'
+  test: tests/nba/test_nba_situational.py::test_counts_a_source_lacks_are_null
+  expected: kill
+  note: A season without play-by-play would read as a team that never took a shot.
+
 - id: bb-sit-college-slots
   group: bb-situational
   finding: BB-D21
@@ -11773,6 +11793,46 @@
   test: tests/nba/test_nba_player_factor_rapm.py::test_each_part_on_real_possessions
   expected: kill
   note: Value moved between parts (rebounds charged to turnovers) keeps every sum; only the per-possession parts show it.
+
+- id: bb-frapm-trans-values
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'in_trans, rest = by_kind[True], by_kind[False]'
+  mutant: 'rest, in_trans = by_kind[True], by_kind[False]'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_part_on_real_possessions
+  expected: kill
+  note: A transition possession worth the other kind's points still adds up to the total.
+
+- id: bb-frapm-trans-partial-flag
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'flagged = FLAG in possessions.columns and possessions[FLAG].null_count() == 0'
+  mutant: 'flagged = FLAG in possessions.columns'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_transition_parts_are_null_without_a_usable_flag
+  expected: kill
+  note: A season with an unknown possession would be split on a guess.
+
+- id: bb-frapm-trans-mixed-seasons
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'pl.concat(fits, how="diagonal_relaxed")'
+  mutant: 'pl.concat(fits, how="vertical_relaxed")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_a_season_without_the_flag_does_not_cost_the_others_theirs
+  expected: kill
+  note: Seasons with and without the flag carry their columns in a different order.
+
+- id: bb-frapm-trans-order
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'TRANSITION_PARTS = ("trans_freq", "trans_pts", "nontrans_pts")'
+  mutant: 'TRANSITION_PARTS = ("trans_freq", "nontrans_pts", "trans_pts")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_component_is_its_own_ridge
+  expected: kill
+  note: Swapped labels keep every sum.
 
 - id: bb-frapm-zero-match-warning
   group: bb-factor-rapm
@@ -13635,6 +13695,36 @@
   test: tests/nhl/test_nhl_goalie_saves.py::test_starters_for_a_game_already_in_the_box_ignore_its_result
   expected: kill
   note: A slate re-run after puck drop would feed each game's own saves into its projection.
+
+- id: nhl-starting-goalies-moved-goalie
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        return [p for p in pool if self.team_of[p] == team]'
+  mutant: '        return pool'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_schema_and_chances
+  expected: kill
+  note: A traded goalie would stay a candidate of the team he left and take some of its chance.
+
+- id: nhl-starting-goalies-next-game-only
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        .unique("team", keep="first", maintain_order=True)'
+  mutant: '        .unique("team", keep="last", maintain_order=True)'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_next_game_of_every_team
+  expected: kill
+  note: A team would get its last scheduled game instead of its next one.
+
+- id: nhl-starting-goalies-day-before
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        for g in sides_today:  # only once the whole day is read'
+  mutant: '        for g in [*sides_today, *sides_today]:  # only once the whole day is read'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_inputs_of_a_captured_team
+  expected: kill
+  note: Each game would count twice in the shares that feed the model.
 
 - id: bb-factor-points-defense-sign
   group: bb-factor-points
@@ -18339,6 +18429,36 @@
   expected: kill
   note: >-
     A file with each WPA on its own plate appearance would be moved back one.
+- id: mlb-game-story-keeps-postponed-row
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '.sort(pl.any_horizontal(pl.col("home_score", "away_score").is_null()), maintain_order=True)'
+  mutant: '.sort("season", maintain_order=True)'
+  test: tests/common/test_game_story_more.py -k postponed_listing
+  expected: kill
+  note: >-
+    A game first listed as postponed would keep that row's empty score and drop out of the story.
+- id: mlb-game-story-runner-only-past-the-9th
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '& (pl.col("inning") > pl.col("regulation_periods"))'
+  mutant: '& (pl.col("inning") > _REGULATION)'
+  test: tests/common/test_game_story_more.py -k seven_inning_game
+  expected: kill
+  note: >-
+    The runner placed on 2nd in the 8th of a 7-inning game would be missed.
+- id: mlb-game-story-single-seven-inning-games
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: 'short = pl.col("game_pk").cast(pl.Int64).is_in(_SHORT_SINGLE_GAMES)'
+  mutant: 'short = pl.lit(False)'
+  test: tests/common/test_game_story_more.py -k regulation_innings
+  expected: kill
+  note: >-
+    Four 7-inning games that the schedule lists as single games would count as 9.
 - id: bb-sacrifice-tag-needs-comma
   group: bb-play-types
   finding: bb-play-types
@@ -18853,8 +18973,8 @@
   group: mlb-framing
   finding: NM-0772
   file: sportsdataverse/mlb/mlb_catcher_framing.py
-  snippet: 'scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
-  mutant: 'scored = scored'
+  snippet: 'return _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'return scored'
   test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
   expected: kill
   note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
@@ -18868,3 +18988,63 @@
   test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
   expected: kill
   note: A postseason table would be centered on October's own catchers instead of the regular season.
+
+- id: mlb-value-swing-by-stint
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'swing = pl.when(outs.sum().over(stint) > 0).then(pl.col("contact") - even_contact).otherwise(0.0)'
+  mutant: 'swing = pl.col("contact") - even_contact'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A pitcher who got nobody out would carry contact runs no other game of his takes back.
+
+- id: mlb-value-traded-pitcher
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'even_contact = pl.col("contact").sum().over(stint) * outs / outs.sum().over(stint)'
+  mutant: 'even_contact = pl.col("contact").sum().over("season", "player_id") * outs / outs.sum().over("season", "player_id")'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A traded pitcher's contact would move runs from one of his clubs to the other.
+
+- id: mlb-value-pitches-sorted
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'pitches = pitches.sort([*_PA, "pitch_number"])'
+  mutant: 'pitches = pitches'
+  test: tests/mlb/test_mlb_player_value.py::test_the_same_inputs_in_another_order_give_the_same_parts
+  expected: kill
+  note: The fitted models would depend on the order the pitches were read in.
+
+- id: mlb-value-placed-runner-stays
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.select(*_PA, pl.coalesce("placed", *stayed))'
+  mutant: '.select(*_PA, "placed")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: An extra inning whose first batter leaves the runner on second would start with the bases empty.
+
+- id: mlb-value-placed-runner-advances
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.with_columns(pl.coalesce("on_2b", "placed"))'
+  mutant: '.with_columns("on_2b")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: That runner's chance to score on a single would be missing from baserunning and outfield arms.
+
+- id: mlb-value-replacement-regulars
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '_REGULARS = {"hitter": 13, "pitcher": 12}'
+  mutant: '_REGULARS = {"hitter": 9, "pitcher": 12}'
+  test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
+  expected: kill
+  note: Bench regulars would count as replacements and shrink every hitter's total.
