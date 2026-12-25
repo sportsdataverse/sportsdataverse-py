@@ -224,7 +224,7 @@ def test_college_wp_reads_possession_from_the_ncaa_events(lg: str) -> None:
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
 def test_ncaa_tip_ins_are_field_goal_attempts(lg: str) -> None:
-    """A ``Tip In`` (the field-goal type ``mbb_ncaa_game_pbp._FG_TYPES`` counts) is a shot, made or missed.
+    """A ``Tip In`` (the field-goal type ``mbb_ncaa_pbp_order._FG_TYPES`` counts) is a shot, made or missed.
 
     The 2026 fixtures carry no tip-in, so their layups stand in: relabelled, each keeps its own
     ``shooting_play`` and ``scoring_play``. Mutation check (2026-12-02): dropping ``"Tip In"`` from

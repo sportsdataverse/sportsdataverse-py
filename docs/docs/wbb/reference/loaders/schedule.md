@@ -14,32 +14,32 @@ Release: [espn_womens_college_basketball_schedules](https://github.com/sportsdat
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int32 | Unique play identification number |
+| `id` | Int32 | ESPN game id, the same value as game_id. |
 | `uid` | String | ESPN UID string. |
 | `date` | String | Date in YYYY-MM-DD format. |
 | `attendance` | Float64 | Reported attendance. |
-| `time_valid` | Boolean | Time valid. |
+| `time_valid` | Boolean | True when ESPN lists a confirmed start time; false when the time is still to be announced. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
 | `play_by_play_available` | Boolean | ESPN's flag indicating whether play-by-play data is available for the game, passed through from the schedule feed. |
-| `recent` | Boolean | Recent. |
+| `recent` | Boolean | ESPN's flag for a recently played game. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
-| `broadcast` | String | Broadcast information string. |
+| `broadcast` | String | Networks and streams showing the game, separated by slashes. |
 | `highlights` | String | ESPN highlight clips for the game, stored as a stringified list of dictionaries with fields such as `id` and `source`; `[]` when the list is empty. |
-| `notes_type` | String | Notes type. |
-| `notes_headline` | String | Notes headline. |
-| `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
-| `broadcast_name` | String | Broadcast name. |
-| `type_id` | Int32 | Type identifier (numeric). |
-| `type_abbreviation` | String | Play type abbreviation |
+| `notes_type` | String | Type of ESPN's note on the game ("event" for a named event or round); empty when there is none. |
+| `notes_headline` | String | ESPN's headline for the game, such as the tournament and round; empty when there is none. |
+| `broadcast_market` | String | Market of the listed broadcast ("national", "home" or "away"); empty when none is listed. |
+| `broadcast_name` | String | Network or stream of the listed broadcast; empty when none is listed. |
+| `type_id` | Int32 | ESPN code for the kind of game; type_abbreviation spells it out. |
+| `type_abbreviation` | String | ESPN's kind of game, for example "STD" (standard), "TRNMNT" (tournament) or "EXH" (exhibition). Often missing or "N/A" in older seasons, and a conference tournament game can also be marked "STD". |
 | `venue_id` | Int32 | Unique venue identifier. |
 | `venue_full_name` | String | Venue full name. |
 | `venue_address_city` | String | Venue address city. |
 | `venue_address_state` | String | Venue address state / region. |
 | `venue_indoor` | Boolean | TRUE if the venue is indoors. |
-| `status_clock` | Float64 | Status clock. |
-| `status_display_clock` | String | Status display clock. |
-| `status_period` | Float64 | Status period. |
+| `status_clock` | Float64 | Seconds left on the game clock when the schedule was read. |
+| `status_display_clock` | String | Game clock as text when the schedule was read, for example "0:00". |
+| `status_period` | Float64 | Period the game had reached when the schedule was read; for a finished game, the last period played. |
 | `status_type_id` | Int32 | ESPN's numeric game-status code, passed through unchanged. ESPN publishes no reference for these codes, so read status_type_name rather than hard-coding numbers. |
 | `status_type_name` | String | ESPN's game-status enum (STATUS_FINAL, STATUS_SCHEDULED, STATUS_POSTPONED, STATUS_CANCELED, ...), passed through unchanged. ESPN does not document the full set, and no value certifies an ordinary final as distinct from a forfeit or an awarded result. |
 | `status_type_state` | String | ESPN's coarse game state, passed through unchanged: pre, in or post. post covers every game that is over, whatever the reason. |
@@ -47,53 +47,53 @@ Release: [espn_womens_college_basketball_schedules](https://github.com/sportsdat
 | `status_type_description` | String | ESPN's display text for the game status (for example "Final" or "Postponed"), passed through unchanged. |
 | `status_type_detail` | String | ESPN's longer status text, passed through unchanged; an overtime final reads like "Final/OT". |
 | `status_type_short_detail` | String | ESPN's short status text for scoreboards, passed through unchanged. |
-| `format_regulation_periods` | Float64 | Format regulation periods. |
-| `home_id` | Int32 | Unique identifier for home. |
-| `home_uid` | String | Home team's uid. |
+| `format_regulation_periods` | Float64 | Periods in regulation: 2 for halves, 4 for quarters. |
+| `home_id` | Int32 | ESPN team id of the home team. |
+| `home_uid` | String | ESPN universal id string of the home team. |
 | `home_location` | String | Home team's location. |
-| `home_name` | String | Home name. |
+| `home_name` | String | Nickname of the home team, for example "Blue Devils". |
 | `home_abbreviation` | String | Home team's abbreviation. |
-| `home_display_name` | String | Home display name. |
-| `home_short_display_name` | String | Home short display name. |
-| `home_color` | String | Color code (hex) for home. |
-| `home_alternate_color` | String | Color code (hex) for home alternate. |
-| `home_is_active` | Boolean | Home team's is active. |
-| `home_venue_id` | Int32 | Unique identifier for home venue. |
+| `home_display_name` | String | Full name of the home team, for example "Duke Blue Devils". |
+| `home_short_display_name` | String | Short name of the home team, for example "Duke". |
+| `home_color` | String | Primary color of the home team as a hex string without the leading "#". |
+| `home_alternate_color` | String | Secondary color of the home team as a hex string without the leading "#". |
+| `home_is_active` | Boolean | ESPN's flag for whether the home team is an active program or franchise. |
+| `home_venue_id` | Int32 | ESPN venue id of the home team's usual arena, not always where this game was played. |
 | `home_logo` | String | Home team logo URL. |
-| `home_conference_id` | Int32 | Unique identifier for home conference. |
+| `home_conference_id` | Int32 | ESPN conference id of the home team. |
 | `home_score` | Int32 | Home team's points as ESPN reports them: once the game is final, the full-game total including every overtime period. ESPN corrects a score in place, so this is the value ESPN showed when the release was last built. Not a final score until status_type_completed is true. |
-| `home_winner` | Boolean | Home team's winner. |
+| `home_winner` | Boolean | True when the home team won. |
 | `home_current_rank` | Float64 | Poll ranking ESPN listed for the home team at game time (unranked teams carry a sentinel value). |
 | `home_linescores` | String | Period-by-period scores for the home team as a delimited string from ESPN's schedule feed. |
 | `home_records` | String | Record strings (overall and split records) for the home team from ESPN's schedule feed. |
-| `away_id` | Int32 | Unique identifier for away. |
-| `away_uid` | String | Away team's uid. |
+| `away_id` | Int32 | ESPN team id of the away team. |
+| `away_uid` | String | ESPN universal id string of the away team. |
 | `away_location` | String | Away team's location. |
-| `away_name` | String | Away name. |
+| `away_name` | String | Nickname of the away team, for example "Tar Heels". |
 | `away_abbreviation` | String | Away team's abbreviation. |
-| `away_display_name` | String | Away display name. |
-| `away_short_display_name` | String | Away short display name. |
-| `away_color` | String | Color code (hex) for away. |
-| `away_alternate_color` | String | Color code (hex) for away alternate. |
-| `away_is_active` | Boolean | Away team's is active. |
-| `away_venue_id` | Int32 | Unique identifier for away venue. |
+| `away_display_name` | String | Full name of the away team, for example "North Carolina Tar Heels". |
+| `away_short_display_name` | String | Short name of the away team, for example "North Carolina". |
+| `away_color` | String | Primary color of the away team as a hex string without the leading "#". |
+| `away_alternate_color` | String | Secondary color of the away team as a hex string without the leading "#". |
+| `away_is_active` | Boolean | ESPN's flag for whether the away team is an active program or franchise. |
+| `away_venue_id` | Int32 | ESPN venue id of the away team's usual arena. |
 | `away_logo` | String | Away team logo URL. |
-| `away_conference_id` | Int32 | Unique identifier for away conference. |
+| `away_conference_id` | Int32 | ESPN conference id of the away team. |
 | `away_score` | Int32 | Away team's points as ESPN reports them: once the game is final, the full-game total including every overtime period. ESPN corrects a score in place, so this is the value ESPN showed when the release was last built. Not a final score until status_type_completed is true. |
-| `away_winner` | Boolean | Away team's winner. |
+| `away_winner` | Boolean | True when the away team won. |
 | `away_current_rank` | Float64 | Poll ranking ESPN listed for the away team at game time (unranked teams carry a sentinel value). |
 | `away_linescores` | String | Period-by-period scores for the away team as a delimited string from ESPN's schedule feed. |
 | `away_records` | String | Record strings (overall and split records) for the away team from ESPN's schedule feed. |
 | `game_id` | Int32 | Unique game identifier. |
 | `season` | Int32 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
-| `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `status_type_alt_detail` | String | Status type alt detail. |
+| `season_type` | Int32 | ESPN season phase: 2 for the regular season, 3 for the postseason. |
+| `status_type_alt_detail` | String | Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise. |
 | `tournament_id` | Int32 | ESPN tournament identifier. |
-| `groups_id` | Int32 | Unique identifier for groups. |
-| `groups_name` | String | Groups name. |
-| `groups_short_name` | String | Groups short name. |
-| `groups_is_conference` | Boolean | Groups is conference. |
-| `game_json` | Boolean |  |
+| `groups_id` | Int32 | ESPN conference id for a conference game; null for other games. |
+| `groups_name` | String | Conference name for a conference game; null for other games. |
+| `groups_short_name` | String | Conference abbreviation or short name for a conference game; null for other games. |
+| `groups_is_conference` | Boolean | True when the group is a conference; null for non-conference games. |
+| `game_json` | Boolean | True when the processed game file is available. |
 | `game_json_url` | String | raw.githubusercontent.com URL of the game's JSON payload in the wehoop-wbb raw repository; null for games without one. |
 | `has_game_json` | Boolean | Whether the raw game JSON payload exists in the raw store for this game. |
 | `game_json_raw_url` | String | raw.githubusercontent.com URL of the game's raw JSON payload in wehoop-wbb-raw. |
@@ -103,9 +103,9 @@ Release: [espn_womens_college_basketball_schedules](https://github.com/sportsdat
 | `has_officials_json` | Boolean | Whether the officials JSON payload exists in the raw store for this game. |
 | `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
-| `PBP` | Boolean |  |
-| `team_box` | Boolean | Team box. |
-| `player_box` | Boolean | Player box. |
+| `PBP` | Boolean | True when play-by-play is available for the game. |
+| `team_box` | Boolean | True when a team box score is available for the game. |
+| `player_box` | Boolean | True when a player box score is available for the game. |
 | `in_shots` | Boolean | Whether the game is represented in the built shots dataset. |
 | `in_game_rosters` | Boolean | Whether the game is represented in the built game-rosters dataset. |
 | `in_officials` | Boolean | Whether the game is represented in the built officials dataset. |

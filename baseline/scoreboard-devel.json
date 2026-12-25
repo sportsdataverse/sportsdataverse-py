@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1272,
+      "value": 1288,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1225,
+      "value": 1234,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -421,6 +421,7 @@
       "sportsdataverse/_codegen_runtime.py",
       "sportsdataverse/_common/__init__.py",
       "sportsdataverse/_common/basketball_season_stats.py",
+      "sportsdataverse/_common/canon_adapt_retrosheet.py",
       "sportsdataverse/_common/coach_seasons.py",
       "sportsdataverse/_common/espn_college_shots.py",
       "sportsdataverse/_common/espn_scoreboard.py",
@@ -474,6 +475,7 @@
       "sportsdataverse/_html_tables.py",
       "sportsdataverse/_league_feeds.py",
       "sportsdataverse/_parser_common.py",
+      "sportsdataverse/_proxy_connect.py",
       "sportsdataverse/_rds.py",
       "sportsdataverse/_site_pages.py",
       "sportsdataverse/_subscription_http.py",
@@ -901,6 +903,7 @@
       "sportsdataverse/mbb/_exports.py",
       "sportsdataverse/mbb/_ncaa_browser_profiles.py",
       "sportsdataverse/mbb/kenpom_runtime.py",
+      "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
       "sportsdataverse/mbb/mbb_adjustment_ledger.py",
       "sportsdataverse/mbb/mbb_archetypes.py",
       "sportsdataverse/mbb/mbb_box_bpm.py",
@@ -941,6 +944,7 @@
       "sportsdataverse/mbb/mbb_ncaa_pbp_names.py",
       "sportsdataverse/mbb/mbb_ncaa_pbp_order.py",
       "sportsdataverse/mbb/mbb_ncaa_pbp_parser.py",
+      "sportsdataverse/mbb/mbb_ncaa_pbp_possessions.py",
       "sportsdataverse/mbb/mbb_ncaa_possession_seg.py",
       "sportsdataverse/mbb/mbb_ncaa_possessions.py",
       "sportsdataverse/mbb/mbb_ncaa_qualifiers.py",
@@ -1011,6 +1015,7 @@
       "sportsdataverse/mlb/_win_expectancy_model.py",
       "sportsdataverse/mlb/mlb_api_extra.py",
       "sportsdataverse/mlb/mlb_api_parsers.py",
+      "sportsdataverse/mlb/mlb_api_pbp_parser.py",
       "sportsdataverse/mlb/mlb_baserunning.py",
       "sportsdataverse/mlb/mlb_batter_projection.py",
       "sportsdataverse/mlb/mlb_catcher_defense.py",
@@ -1021,6 +1026,7 @@
       "sportsdataverse/mlb/mlb_expected_stats.py",
       "sportsdataverse/mlb/mlb_fielding_oaa.py",
       "sportsdataverse/mlb/mlb_fox_ext.py",
+      "sportsdataverse/mlb/mlb_game_details.py",
       "sportsdataverse/mlb/mlb_game_rosters.py",
       "sportsdataverse/mlb/mlb_game_state_constants.py",
       "sportsdataverse/mlb/mlb_game_story.py",
@@ -1038,6 +1044,8 @@
       "sportsdataverse/mlb/mlb_player_stats.py",
       "sportsdataverse/mlb/mlb_prop_projection.py",
       "sportsdataverse/mlb/mlb_retrosheet.py",
+      "sportsdataverse/mlb/mlb_retrosheet_elo.py",
+      "sportsdataverse/mlb/mlb_retrosheet_expectancy.py",
       "sportsdataverse/mlb/mlb_retrosheet_files.py",
       "sportsdataverse/mlb/mlb_retrosheet_runtime.py",
       "sportsdataverse/mlb/mlb_run_expectancy.py",
@@ -1476,6 +1484,7 @@
       "sportsdataverse/water_polo/__init__.py",
       "sportsdataverse/wbb/__init__.py",
       "sportsdataverse/wbb/herhoopstats.py",
+      "sportsdataverse/wbb/wbb_adjusted_breakdowns.py",
       "sportsdataverse/wbb/wbb_adjustment_ledger.py",
       "sportsdataverse/wbb/wbb_archetypes.py",
       "sportsdataverse/wbb/wbb_box_bpm.py",
@@ -1657,6 +1666,13 @@
       "tools/hooks/run_cfb_regressions.py",
       "tools/hooks/run_provider_regressions.py",
       "tools/maintainer_inventory.py",
+      "tools/models/cbb_blended_rating/capture_fixtures.py",
+      "tools/models/cbb_blended_rating/data.py",
+      "tools/models/cbb_blended_rating/fit.py",
+      "tools/models/cbb_blended_rating/identity.py",
+      "tools/models/cbb_blended_rating/model.py",
+      "tools/models/cbb_blended_rating/run.py",
+      "tools/models/cbb_blended_rating/score.py",
       "tools/models/cfb_yards_projection/fit.py",
       "tools/models/mbb_prediction/fit_pregame_calibration.py",
       "tools/pr_data_diff.py",
@@ -1677,7 +1693,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,272 explicit mypy targets, including 1,225 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,288 explicit mypy targets, including 1,234 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
