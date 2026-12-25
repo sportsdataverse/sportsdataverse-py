@@ -51,6 +51,6 @@ def espn_nba_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataF
             * `hoopR <https://hoopR.sportsdataverse.org>`_ -- R sister package for NBA team data
             * `nba_api <https://github.com/swar/nba_api>`_ -- Python alternative to the NBA Stats API
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"
     params = {"limit": 1000}
     return _espn_teams.teams_frame(url, params, return_as_pandas, **kwargs)

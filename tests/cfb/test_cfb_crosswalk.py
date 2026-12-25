@@ -11,15 +11,18 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from typing import Any, Dict
+from typing import Any
 
 import pandas as pd
 import polars as pl
 import pytest
 
 import sportsdataverse.cfb.cfb_crosswalk as cw
-from tests.conftest import load_fixture
 from sportsdataverse.cfb.cfb_crosswalk import (
+    _ODDS_SCHEMA,
+    _ROSTER_SCHEMA,
+    _SCHEDULE_SCHEMA,
+    _TEAMS_SCHEMA,
     _ascii_fold,
     _iso_date,
     _matched_sources,
@@ -40,13 +43,7 @@ from sportsdataverse.cfb.cfb_crosswalk import (
     cfb_schedule_crosswalk,
     cfb_teams_crosswalk,
 )
-from sportsdataverse.cfb.cfb_crosswalk import (
-    _ODDS_SCHEMA,
-    _ROSTER_SCHEMA,
-    _SCHEDULE_SCHEMA,
-    _TEAMS_SCHEMA,
-)
-from tests.conftest import skip_if_no_live
+from tests.conftest import load_fixture, skip_if_no_live
 
 # ===========================================================================
 # Normalization layer
@@ -173,7 +170,7 @@ def test_thread_map_preserves_input_order_despite_reverse_completion() -> None:
 # ===========================================================================
 
 
-def _team(norm: str, tid: Any, name: str, abbr: str) -> Dict[str, Any]:
+def _team(norm: str, tid: Any, name: str, abbr: str) -> dict[str, Any]:
     return {"norm_key": norm, "team_id": tid, "name": name, "abbreviation": abbr}
 
 
@@ -210,7 +207,7 @@ def test_merge_teams_empty_inputs() -> None:
     assert _merge_teams([], [], []) == []
 
 
-def _game(mk: str, gid: Any, home: str, away: str, date: str, **extra: Any) -> Dict[str, Any]:
+def _game(mk: str, gid: Any, home: str, away: str, date: str, **extra: Any) -> dict[str, Any]:
     base = {
         "matchup_key": mk,
         "game_id": gid,
@@ -397,7 +394,7 @@ def test_merge_rosters_name_only_when_no_jersey() -> None:
     assert rows[0]["match_method"] == "name"
 
 
-def _player(name: str, jersey: str, athlete_id: Any) -> Dict[str, Any]:
+def _player(name: str, jersey: str, athlete_id: Any) -> dict[str, Any]:
     return {
         "person_key": cw._norm_person(name),
         "jersey_key": jersey,
@@ -883,7 +880,7 @@ def test_fox_cfb_schedule_full_season_unions_and_dedups(monkeypatch: pytest.Monk
     main = {"selectionGroupList": [{"selectionList": [{"id": "2025-1-1"}, {"id": "2025-bowls-2"}]}]}
     cfp_main = {"selectionGroupList": [{"selectionList": [{"id": "2025-cfp-2"}]}]}
 
-    def seg(gid: str, *ids: str) -> Dict[str, Any]:
+    def seg(gid: str, *ids: str) -> dict[str, Any]:
         return {
             "sectionList": [
                 {
@@ -901,7 +898,7 @@ def test_fox_cfb_schedule_full_season_unions_and_dedups(monkeypatch: pytest.Monk
         "cfb/league/scores-segment/2025-cfp-2": seg("c", "900"),  # 900 overlaps bowls -> deduped
     }
 
-    def fake_get(path: str, params: Any = None, **k: Any) -> Dict[str, Any]:
+    def fake_get(path: str, params: Any = None, **k: Any) -> dict[str, Any]:
         if path == "cfb/scoreboard/main":
             return cfp_main if (params or {}).get("groupId") == "cfp" else main
         return payloads[path]
@@ -921,7 +918,7 @@ def _patch_espn_roster(monkeypatch: pytest.MonkeyPatch, frame: pl.DataFrame) -> 
     """
     seen: list[str] = []
 
-    def fake_get(url: str, params: Any = None, **kwargs: Any) -> Dict[str, Any]:
+    def fake_get(url: str, params: Any = None, **kwargs: Any) -> dict[str, Any]:
         seen.append(url)
         return {"athletes": []}
 
@@ -930,20 +927,18 @@ def _patch_espn_roster(monkeypatch: pytest.MonkeyPatch, frame: pl.DataFrame) -> 
     return seen
 
 
-def test_espn_roster_uses_the_http_host(monkeypatch: pytest.MonkeyPatch) -> None:
-    """ESPN's https host 403s from datacenter egress and every other ESPN leg of this
-    module is plain http, so the roster leg must be too -- pinned against a real
-    captured CFB roster payload run through the real parser."""
+def test_espn_roster_reads_the_https_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The roster leg asks ESPN over https like the rest of the module; a real captured
+    CFB roster payload runs through the real parser."""
     seen: list[str] = []
 
-    def fake_get(url: str, params: Any = None, **kwargs: Any) -> Dict[str, Any]:
+    def fake_get(url: str, params: Any = None, **kwargs: Any) -> dict[str, Any]:
         seen.append(url)
         return load_fixture("espn", "team_roster_cfb")
 
     monkeypatch.setattr(cw, "_get", fake_get)
     out = cw._espn_roster(194)
-    assert seen == ["http://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/194/roster"]
-    assert not any(u.startswith("https://") for u in seen)
+    assert seen == ["https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/194/roster"]
     assert out and all(r["person_key"] and r["athlete_id"] is not None for r in out)
 
 
@@ -993,7 +988,7 @@ def test_odds_events_projection(monkeypatch: pytest.MonkeyPatch) -> None:
             "away_team": ["Akron Zips"],
         }
     )
-    import sportsdataverse.odds as odds
+    from sportsdataverse import odds
 
     monkeypatch.setattr(odds, "toa_sports_events", lambda **k: fake)
     out = cw._odds_events("americanfootball_ncaaf")
@@ -1129,7 +1124,7 @@ def test_cfb_schedule_crosswalk_week_survives_a_yahoo_404(monkeypatch: pytest.Mo
 
 
 def test_cfb_teams_crosswalk_default_season(monkeypatch: pytest.MonkeyPatch) -> None:
-    seen: Dict[str, Any] = {}
+    seen: dict[str, Any] = {}
 
     def fake_yahoo(season: int, week: int, **k: Any) -> pl.DataFrame:
         seen["season"] = season
@@ -1323,7 +1318,7 @@ def test_cfb_rosters_crosswalk_yahoo_roster_leg(monkeypatch: pytest.MonkeyPatch,
     )
     yahoo_urls: list[str] = []
 
-    def fake_yahoo_get(url: str, params: Any = None, **k: Any) -> Dict[str, Any]:
+    def fake_yahoo_get(url: str, params: Any = None, **k: Any) -> dict[str, Any]:
         yahoo_urls.append(url)
         if url.endswith("/teamRoster") and (params or {}).get("teamId") == "ncaaf.t.73":
             return load_fixture("yahoo", "shangrila_team_roster_ncaaf")
@@ -1348,7 +1343,7 @@ def test_cfb_rosters_crosswalk_yahoo_roster_leg(monkeypatch: pytest.MonkeyPatch,
 
 
 def test_cfb_odds_events_crosswalk_end_to_end(monkeypatch: pytest.MonkeyPatch) -> None:
-    import sportsdataverse.odds as odds
+    from sportsdataverse import odds
 
     monkeypatch.setattr(
         odds,
@@ -1481,7 +1476,7 @@ def test_live_cfb_schedule_crosswalk_full_season() -> None:
 
 def test_schedule_crosswalk_espn_leg_uses_plain_http_site_api(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every ESPN request the schedule crosswalk makes (calendar + weekly
-    scoreboards) goes to ``http://site.api.espn.com`` -- the host the rest of
+    scoreboards) goes to ``https://site.api.espn.com`` -- the host the rest of
     sdv-py uses -- not the https host, which 403s from some datacenter egress.
     The calendar body is the real 2024 capture; scoreboards return no events."""
     import json
@@ -1497,10 +1492,10 @@ def test_schedule_crosswalk_espn_leg_uses_plain_http_site_api(monkeypatch: pytes
     urls: list[str] = []
 
     class _Resp:
-        def __init__(self, body: Dict[str, Any]) -> None:
+        def __init__(self, body: dict[str, Any]) -> None:
             self._body = body
 
-        def json(self) -> Dict[str, Any]:
+        def json(self) -> dict[str, Any]:
             return self._body
 
     def fake_download(url: str, params: Any = None, **kwargs: Any) -> _Resp:
@@ -1511,7 +1506,7 @@ def test_schedule_crosswalk_espn_leg_uses_plain_http_site_api(monkeypatch: pytes
     cfb_schedule_crosswalk(2024, providers=("espn",))
     cfb_schedule_crosswalk(2024, 5, providers=("espn",))
     assert len(urls) == 20  # calendar + 16 regular weeks + bowls + CFP, then the week-5 slate
-    prefix = "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
+    prefix = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
     assert all(u == prefix for u in urls), sorted(set(urls))
 
 
@@ -1552,7 +1547,7 @@ def _yahoo_transport(monkeypatch: pytest.MonkeyPatch, cut: Any) -> Counter:
 
     calls: Counter = Counter()
 
-    def download(url: str, params: Dict[str, Any], **k: Any) -> _Resp:
+    def download(url: str, params: dict[str, Any], **k: Any) -> _Resp:
         if url.endswith("/scoreboardGame"):
             return _Resp(_yahoo_games_body(params["gameId"]))
         week = params["week"]

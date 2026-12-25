@@ -3970,7 +3970,7 @@ class NFLPlayProcess:
             cache_buster = int(time.time() * 1000)
             # summary endpoint for pickcenter array
             summary_url = (
-                f"http://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
+                f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
             )
             summary = _download_json(download, summary_url, **kwargs)
         incoming_keys_expected = _NFL_SUMMARY_KEYS
