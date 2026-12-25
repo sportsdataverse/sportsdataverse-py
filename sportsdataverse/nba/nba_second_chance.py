@@ -161,22 +161,23 @@ def _assisted(rows: pl.DataFrame) -> pl.Expr:
 
 
 def _told_points() -> pl.Expr:
-    """The points a row's text tells: 3, 2 or 1 a basket, all of them where one row holds several.
+    """The points a free throw's row tells: 1, and 3, 2 or 1 for each other basket on it.
 
-    About 16 rows in 98 seasons do ("X made Layup.  X made Free Throw.", "X made 2 Free Throws."), and ESPN types
-    most of them as one free throw.
+    About 16 rows in 98 seasons hold several ("X made Layup.  X made Free Throw.", "X made 2 Free Throws."), and
+    ESPN types most of them as one free throw. A text that names no free throw ("Maya Moore makes ") tells just 1.
     """
     made = r"(?i)\b(?:made|makes)\b"
     n = {
         k: pl.col("text").fill_null("").str.count_matches(made + v).cast(pl.Int64)
         for k, v in {
             "all": "",
-            "ft": r"(?: \w+)* free throw\b",
-            "ft3": r" (?:3|three) free throws",
+            "ft": r"(?:\s+[\w-]+)*[\s-]+free[\s-]+throw\b",
+            "ft3": r"\s+(?:3|three)\s+free[\s-]+throws",
             "three": r"[^.]*? three[- ]point",
         }.items()
     }
-    return 2 * n["all"] - n["ft"] + n["ft3"] + n["three"]
+    told = 2 * n["all"] - n["ft"] + n["ft3"] + n["three"]
+    return pl.when(pl.col("text").str.contains(r"(?i)free[\s-]+throw")).then(told).otherwise(1)
 
 
 def _window(rows: pl.DataFrame) -> pl.DataFrame:
@@ -184,9 +185,10 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
 
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
-    offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
-    ``_own_rise`` (the rise of the offense's kept score: ``_split_events``' ``_dh`` / ``_da``, counted per
-    game). Every tag but ``_pts`` is null where the row belongs to no possession.
+    offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot: a free
+    throw's row also counts the offense's other baskets on it) and ``_own_rise`` / ``_opp_rise`` (the rise of the
+    offense's and of the other team's kept score: ``_split_events``' ``_dh`` / ``_da``, counted per game). Every
+    tag but ``_pts`` is null where the row belongs to no possession.
     """
     poss = ["game_id", "_poss"]
     offense = rows.filter(pl.col("_new") == True).select(*poss, pl.col("_team").alias("_offense"))
@@ -196,6 +198,7 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
         pl.when(in_poss).then(1 + oreb.cum_sum().over(poss) - oreb).alias("_chance"),
         pl.when(in_poss).then(pl.col("_oreb").any().over(poss)).alias("_scp"),
         pl.when(pl.col("_offense") == pl.col("_home")).then(pl.col("_dh")).otherwise(pl.col("_da")).alias("_own_rise"),
+        pl.when(pl.col("_offense") == pl.col("_home")).then(pl.col("_da")).otherwise(pl.col("_dh")).alias("_opp_rise"),
     )
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
     tagged = tagged.with_columns(
@@ -208,10 +211,14 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     return tagged.with_columns(
         pl.when(made & shot)
         .then(2 + pl.col("_three").cast(pl.Int64))
-        # a free throw, and whatever else its row tells: never more than the offense's own score rose, so neither the
-        # other team's basket on the row nor a score that catches up there adds a point
+        # a free throw, and whatever else its row tells, less what the other team scored on it; never more than the
+        # offense's own score rose, so a score that catches up there adds no point
         .when(made & (pl.col("_ftc") == True))
-        .then(pl.min_horizontal(_told_points(), "_own_rise").clip(lower_bound=1) if "text" in tagged.columns else 1)
+        .then(
+            pl.min_horizontal(_told_points() - pl.col("_opp_rise").fill_null(0), "_own_rise").clip(lower_bound=1)
+            if "text" in tagged.columns
+            else 1
+        )
         .otherwise(0)
         .cast(pl.Int64)
         .alias("_pts")
@@ -417,7 +424,7 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
         |chance_number               |Int64   |1 + the possession's offensive rebounds before this play.    |
         |is_second_chance_possession |Boolean |The possession has an offensive rebound.                     |
         |is_second_chance_play       |Boolean |The play is after the possession's first offensive rebound (``chance_number >= 2``). |
-        |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
+        |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1; a free throw's row also counts the offense's other baskets on it), else 0. |
 
     Raises:
         ValueError: If the league is unknown.

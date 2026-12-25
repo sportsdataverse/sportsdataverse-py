@@ -458,23 +458,32 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
 
 
 @pytest.mark.parametrize(
-    ("text", "home", "points"),
+    ("text", "home", "away", "points"),
     [
-        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 3], 3),
-        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 2], 2),
-        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 0], 1),  # a stale score: the one free throw it was read as
-        ("Briana Day made Free Throw.", [0, 0, 0, 3], 1),  # one basket on the row stays one, whatever the score does
-        ("Briana Day makes technical free throw", [0, 0, 0, 3], 1),
-        ("Sean Mosley made three Free Throws.", [0, 0, 0, 3], 3),
-        ("Briana Day made Three Point Jumper.  Briana Day made Free Throw.", [0, 0, 0, 4], 4),
-        ("Briana Day made Layup.  Briana Day missed Free Throw.", [0, 0, 0, 2], 2),
-        ("Briana Day made Layup.  Ann Lee made Free Throw.", [0, 0, 0, 3], 3),  # two players of one team
-        ("Opp One made Layup.  Briana Day made Free Throw.", [0, 0, 0, 1], 1),  # the other team's basket is not theirs
-        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 7], 3),  # a score catching up on this row
-        (None, [0, 0, 0, 3], 1),
+        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 3], 0, 3),
+        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 2], 0, 2),
+        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 0], 0, 1),  # a stale score: the one free throw it was read as
+        ("Briana Day made Free Throw.", [0, 0, 0, 3], 0, 1),  # one basket on the row stays one, whatever the score does
+        ("Briana Day makes technical free throw", [0, 0, 0, 3], 0, 1),
+        ("Sean Mosley made three Free Throws.", [0, 0, 0, 3], 0, 3),
+        ("Briana Day made Three Point Jumper.  Briana Day made Free Throw.", [0, 0, 0, 4], 0, 4),
+        ("Briana Day made Layup.  Briana Day missed Free Throw.", [0, 0, 0, 2], 0, 2),
+        ("Briana Day made Layup.  Ann Lee made Free Throw.", [0, 0, 0, 3], 0, 3),  # two players of one team
+        (
+            "Opp One made Layup.  Briana Day made Free Throw.",
+            [0, 0, 0, 1],
+            2,
+            1,
+        ),  # the other team's basket is not theirs
+        ("Opp One made Layup.  Briana Day made Free Throw.", [0, 0, 0, 3], 2, 1),  # nor with late points on the row
+        ("Maya Moore makes ", [0, 0, 0, 5], 0, 1),  # a cut-off text tells no other basket
+        ("Briana Day made  Free Throw.", [0, 0, 0, 5], 0, 1),
+        ("Briana Day makes clear-path free throw", [0, 0, 0, 5], 0, 1),
+        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 7], 0, 3),  # a score catching up on this row
+        (None, [0, 0, 0, 3], 0, 1),
     ],
 )
-def test_a_row_of_several_baskets_counts_them_all(text: str | None, home: list[int], points: int) -> None:
+def test_a_row_of_several_baskets_counts_them_all(text: str | None, home: list[int], away: int, points: int) -> None:
     pbp = pl.DataFrame(
         {
             "game_id": [1] * 4,
@@ -487,7 +496,7 @@ def test_a_row_of_several_baskets_counts_them_all(text: str | None, home: list[i
             "shooting_play": [True, False, False, True],
             "scoring_play": [False, False, False, True],
             "home_score": home,
-            "away_score": [0] * 4,
+            "away_score": [0, 0, 0, away],
             "home_team_id": [7] * 4,
             "away_team_id": [8] * 4,
         }
