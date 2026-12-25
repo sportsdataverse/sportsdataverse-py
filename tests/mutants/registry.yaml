@@ -14626,8 +14626,8 @@
   group: bb-present-tense
   finding: bb-present-tense
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME})\\s+scores\\b\")"
-  mutant: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME}) scores\\b\")"
+  snippet: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME}|\\d{{1,2}})\\s+scores\\b\")"
+  mutant: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME}|\\d{{1,2}}) scores\\b\")"
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "'Easley  scores on wild pitch' (two spaces, 2023) counts no run."
