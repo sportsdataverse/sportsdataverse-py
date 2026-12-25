@@ -21,7 +21,7 @@ dropped with a UserWarning.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<league>_pbp` or `game_page_frames(...)["pbp"]`): `game_id`, `game_play_number`, `period_number`, a period clock (`start_quarter_seconds_remaining` or `start_period_seconds_remaining`), `team_id`, `type_text`, `text`, `shooting_play`, `scoring_play`, `home_score`, `away_score`, `home_team_id`, `away_team_id`; `points_attempted` if present (a play without it is a three by its text and its `coordinate_x_raw` / `coordinate_y_raw`). |
+| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<league>_pbp` or `game_page_frames(...)["pbp"]`): `game_id`, `game_play_number`, `period_number`, a period clock (`start_quarter_seconds_remaining` or `start_period_seconds_remaining`), `team_id`, `type_text`, `text`, `shooting_play`, `scoring_play`, `home_score`, `away_score`, `home_team_id`, `away_team_id`; `score_value` and `points_attempted` if present (a play without either is a three by its text and its `coordinate_x_raw` / `coordinate_y_raw`). |
 | `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); every league counts alike. |
 
 **Returns**

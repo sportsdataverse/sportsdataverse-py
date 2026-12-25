@@ -436,7 +436,12 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     assert pbp["points_attempted"].null_count() == pbp.height
     threes = _split_events(_with_coordinates(pbp)).filter(pl.col("_three") == True)["game_play_number"].to_list()
     assert 385 in threes
-    text = pl.col("text").str.replace(r"(?i)three point ", "").str.replace(r"\d+-foot ", "")
+    # ESPN's own wording for a three it does not name; a bare "jumper" is a two
+    text = (
+        pl.col("text")
+        .str.replace(r"(?i)three point (jumper|shot)?", "step back jumpshot")
+        .str.replace(r"\d+-foot ", "")
+    )
     bare = pbp.with_columns(text.alias("text"))
     want = team_second_chance_box(pbp, league="nba").select("team_id", "sc_fg3a", "sc_fg3m", "sc_pts")
     assert want["sc_fg3a"].sum() > 0

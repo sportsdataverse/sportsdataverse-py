@@ -43,10 +43,10 @@ Definitions:
 * **Shot zones** -- ``rim`` is a two under 4 feet (play coordinates), ``mid`` any other located two,
   ``corner3`` a three at or below 8.75 feet above the rim's line (``y_legacy`` 87.5) and
   ``above_break3`` any other located three; plays without a location count as ``fg2_unlocated`` /
-  ``fg3_unlocated``. A three is ``points_attempted`` 3; a play without that value, or with 0
-  (older captures, and most NBA shots of 2020-21 to 2023-24), reads the text ("three point", or 24 feet
-  or more) and the location (22 feet or more to
-  the side, or 23.75 out). ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
+  ``fg3_unlocated``. A made three is one that scored 3; a miss is one by ``points_attempted``, and a
+  miss without that value, or with 0 (older captures, and most NBA shots of 2020-21 to 2023-24), reads the
+  text ("three point", or 24 feet or more) and the location (22 feet or more to the side, or 23.75 out),
+  unless the text names a two (a bare "jumper", a layup, a dunk, a hook or a tip). ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
   an assisted make is one whose text credits an assist. A missed heave (ESPN's "Heave Jump Shot")
   is left out of every shot count, as the official box leaves it out of FGA and 3PA; it still names
   the offense of its possession.
@@ -207,14 +207,19 @@ def _shot_kind() -> pl.Expr:
     )
 
 
-def _three(pbp: pl.DataFrame) -> pl.Expr:
-    """A three: ``points_attempted`` 3 where the play has it; otherwise the text and the location.
+#: How ESPN words a shot it does not call a three. It writes "three point jumper", so a bare "jumper" is a two.
+_TWO_WORDS = r"(?i)two point|\b(jumper|layup|dunk|hook|tip)\b"
 
-    ESPN left ``points_attempted`` null (some 0) on most NBA shots of 2020-21 to 2023-24, so it is read play by play.
-    Older NBA misses read "misses 25-foot" or nothing, so without ``points_attempted`` a shot whose
-    text gives 24 feet or more, or that sits 22 feet or more to the side or 23.75 feet or more out
-    (past every league's arc) but under 70, is a three unless the text says "two point". A
-    ``points_attempted`` of 0 is no value.
+
+def _three(pbp: pl.DataFrame) -> pl.Expr:
+    """A three: what a made basket scored, else ``points_attempted``, else the text and the location.
+
+    A made basket with a ``score_value`` of 2 or 3 is that. ESPN left ``points_attempted`` null (some 0) on most NBA
+    shots of 2020-21 to 2023-24, so it is read play by play, and a 0 is no value. A miss without it is a three when
+    the text says "three point", or when the text does not say what the shot was ("misses 25-foot step back
+    jumpshot", or nothing) and gives 24 feet or more, or the shot sits 22 feet or more to the side or 23.75 feet or
+    more out (past every league's arc) but under 70. A bare "jumper" is a two whatever its spot: NBA files through
+    2011-12 name every three, and some 2001-02 games have their shots placed wrong.
     """
     txt = pl.col("text").fill_null("")
     told = txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot")
@@ -222,11 +227,15 @@ def _three(pbp: pl.DataFrame) -> pl.Expr:
         x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
         # 70 feet out or more is a shot placed at the wrong basket (college layups sit 73 to 84 feet out)
         told |= (((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)) & (y < 700.0)).fill_null(False)
-    told &= ~txt.str.contains("(?i)two point")
+    told &= ~txt.str.contains(_TWO_WORDS)
     if "points_attempted" in pbp.columns:
         value = pl.col("points_attempted").cast(pl.Float64, strict=False)
         told = pl.when(value.is_in([2.0, 3.0])).then(value == 3).otherwise(told)
-    return txt.str.contains("(?i)three point") | told
+    three = txt.str.contains("(?i)three point") | told
+    if {"scoring_play", "score_value"} <= set(pbp.columns):
+        scored = pl.col("score_value").cast(pl.Float64, strict=False)
+        three = pl.when((pl.col("scoring_play") == True) & scored.is_in([2.0, 3.0])).then(scored == 3).otherwise(three)
+    return three
 
 
 #: A heave, as a whole word: a shooter named "Heaven" takes real attempts.
@@ -585,7 +594,7 @@ def team_game_splits(
     Args:
         pbp: One game's plays in the basketball pbp schema, after
             :func:`~sportsdataverse.nba.nba_game_page.shot_coordinates` (``type_text``, ``text``,
-            ``shooting_play``, ``scoring_play``, ``points_attempted`` if present, ``team_id``,
+            ``shooting_play``, ``scoring_play``, ``points_attempted`` and ``score_value`` if present, ``team_id``,
             ``home_team_id``, ``away_team_id``, ``home_score``, ``away_score``, ``period_number``, a
             period clock and ``x_legacy`` / ``y_legacy``), in play order.
         player_box: The game's player box, for ``bench_points`` (``team_id``, ``points``, ``starter``;

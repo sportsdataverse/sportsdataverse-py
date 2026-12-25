@@ -199,8 +199,8 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
 
 #: the input row index the tags are joined back on (a name no pbp carries)
 _ROW = "__sc_row"
-#: the plays' optional columns the count reads (the three-point flag and the shooter / passer)
-_OPTIONAL = ("points_attempted", "x_legacy", "y_legacy", "athlete_id_1", "athlete_id_2")
+#: the plays' optional columns the count reads (what tells a three, and the shooter / passer)
+_OPTIONAL = ("points_attempted", "score_value", "x_legacy", "y_legacy", "athlete_id_1", "athlete_id_2")
 
 
 def _games(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -381,8 +381,8 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
             ``game_id``, ``game_play_number``, ``period_number``, a period clock
             (``start_quarter_seconds_remaining`` or ``start_period_seconds_remaining``), ``team_id``,
             ``type_text``, ``text``, ``shooting_play``, ``scoring_play``, ``home_score``, ``away_score``,
-            ``home_team_id``, ``away_team_id``; ``points_attempted`` if present (a play without it is a three by its
-            text and its ``coordinate_x_raw`` / ``coordinate_y_raw``).
+            ``home_team_id``, ``away_team_id``; ``score_value`` and ``points_attempted`` if present (a play without
+            either is a three by its text and its ``coordinate_x_raw`` / ``coordinate_y_raw``).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (default NBA); every league counts alike.
 
     Returns:
