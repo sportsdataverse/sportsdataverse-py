@@ -44,6 +44,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [add_ep_wp](additional/stats-ncaa-org.md#add_ep_wp) | Add expected points and win probability to the NCAA cfbfastR play frame. |
+| [cfb_ncaa_player_defense](additional/stats-ncaa-org.md#cfb_ncaa_player_defense) | Tackles for loss, sacks, hurries, breakups, forced fumbles and recoveries per player, from the play text. |
 
 ## On3 Recruit Database
 

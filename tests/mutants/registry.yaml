@@ -18865,3 +18865,13 @@
   test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
   expected: kill
   note: A postseason table would be centered on October's own catchers instead of the regular season.
+
+- id: cfb-ncaa-defense-kickoff-possession
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_defense.py
+  snippet: 'other[offense] if play["play_type"] == "punt" else offense'
+  mutant: 'other[offense] if play["play_type"] in _KICKS else offense'
+  test: tests/cfb/test_cfb_ncaa_defense.py -k "official_totals"
+  expected: kill
+  note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.

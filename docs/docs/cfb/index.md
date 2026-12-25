@@ -12,12 +12,12 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 103 | none |
-| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 2 | none (Terms gate + rate rotation) |
+| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 3 | none (Terms gate + rate rotation) |
 | [On3 Recruit Database](#on3-recruit-database) | `api.on3.com` | 82 | API key (ON3_API_KEY) |
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 7 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 29 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 125 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 126 | — |
 
 ## ESPN {#espn}
 
@@ -42,7 +42,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 2 |
+| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 3 |
 
 ## On3 Recruit Database {#on3-recruit-database}
 

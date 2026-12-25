@@ -1,0 +1,43 @@
+schema: cfb_ncaa_player_defense
+kind: dataframe
+hand_authored: true
+columns:
+- name: contest_id
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: solo_tfl
+  type: integer
+  description: ''
+- name: assist_tfl
+  type: integer
+  description: ''
+- name: tfl
+  type: double
+  description: ''
+- name: tfl_yards
+  type: double
+  description: ''
+- name: sacks
+  type: double
+  description: ''
+- name: sack_yards
+  type: double
+  description: ''
+- name: qb_hurries
+  type: integer
+  description: ''
+- name: pass_breakups
+  type: integer
+  description: ''
+- name: forced_fumbles
+  type: integer
+  description: ''
+- name: fumble_recoveries
+  type: integer
+  description: ''
