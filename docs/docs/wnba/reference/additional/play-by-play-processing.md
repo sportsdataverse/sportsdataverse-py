@@ -49,7 +49,9 @@ action's position in the v3 event order, which is recomputed from `v3_pbp` with 
 `ft_in_typed_order`, `ft_in_trip_order` (only where the live ball backs attempt order) and
 `own_sub_after_own_events`; `replay_at_typed_position` through `ft_in_trip_order` need `score_home`
 and `score_away`, and `reb_after_its_miss` and `own_sub_after_own_events` need `team_id`, the
-latter also `player_name`, each read when `v3_pbp` carries it). An
+latter also `player_name`, each read when `v3_pbp` carries it). A coach's challenge request that v3
+files after its ruling, or after free throws ESPN lists after it, goes before them when ESPN lists it before
+them. An
 unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
 gets the named repairs R1 / R2. A game is placed only when at
 least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
