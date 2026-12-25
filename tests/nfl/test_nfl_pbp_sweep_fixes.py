@@ -443,6 +443,33 @@ def test_html_entities_are_unescaped_at_load(nyg_no_2009):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("grammar", "text", "name"),
+    [
+        ("PUNT_RETURNER", "Punt by Todd Sauerbrun (CAR) returned 9 yards by Antwaan Randle El (PIT) to", "A.Randle El"),
+        ("KICK_RETURNER", "Kickoff returned by Kyle Vanden Bosch (ARI) for 7 yards.", "K.Vanden Bosch"),
+        ("RECEIVER", "Marc Bulger (STL) pass complete to Joe Dean Davenport (IND) for 4 yards.", "J.Dean Davenport"),
+        ("RECEIVER", "Chris Redman (BAL) pass left side complete to Terry Jones Jr. (BAL) for 4 yards.", "T.Jones"),
+        ("PASSER", "Alex Van Pelt (BUF) pass incomplete.", "A.Van Pelt"),
+        ("INTERCEPTOR", "pass intercepted by Ricky Manning Jr. (CAR), returned for 4 yards.", "R.Manning"),
+        ("INTERCEPTOR", "middle pass intercepted by Clay Matthews at the AFC 31", "C.Matthews"),
+        (
+            "RECOVERER",
+            "fumble by A (B), recovered by Kimo von Oelhoffen (PIT), returned for no gain.",
+            "K.von Oelhoffen",
+        ),
+        ("RECOVERER", "fumbled, recovered by SEA Eric Berry at the SEA 20.", "E.Berry"),
+        ("RECOVERER", "Bears punt blocked, recovered by Terry Jackson.", "T.Jackson"),
+        ("RECOVERER", "fumbled, recovered by Ellis at the 20.", None),
+    ],
+)
+def test_a_tagged_name_keeps_its_whole_surname(grammar, text, name):
+    from sportsdataverse.nfl import nfl_pbp
+
+    pattern = getattr(nfl_pbp, f"_NFL_TAGGED_{grammar}_RE")
+    assert pl.DataFrame({"text": [text]}).select(nfl_pbp._abbreviated_name(pattern)).item() == name
+
+
 def test_legacy_team_tagged_text_names_players(mia_den_2002):
     f = mia_den_2002
     assert (

@@ -1186,6 +1186,62 @@ def test_an_overturned_two_point_try_keeps_only_its_last_ruling():
         )
 
 
+@pytest.mark.parametrize("ruling", ["overturned", "REVERSED"])
+def test_an_overturned_kicked_try_keeps_only_its_last_ruling(ruling):
+    good, missed = "J.Tucker extra point is GOOD, Center-M.Cox.", "J.Tucker extra point is No Good, Wide Right."
+    review = f"The Replay Official reviewed the kick ruling, and the play was {ruling}."
+    for text, made in ((f"{good} {review} {missed}", 0), (f"{missed} {review} {good}", 1)):
+        plays, drives, scoreboard = _bodies(_load())
+        ordered = sorted(plays, key=lambda p: int(p["id"]))
+        types = [(p["subplays"]["subplay"] or [{}])[0].get("type") for p in ordered]
+        at = types.index("PointAfterTouchdown")
+        summary, _ = _cbs_nfl_to_espn_summary(
+            [*ordered[:at], {**ordered[at], "description": text}], drives, scoreboard, CLE_JAX_ROW
+        )
+        touchdown = next(p for d in summary["drives"]["previous"] for p in d["plays"] if "J.Tucker" in p["text"])
+        assert touchdown["pointAfterAttempt"]["value"] == made
+        assert ("is GOOD" in touchdown["text"]) == (made == 1)
+
+
+@pytest.mark.parametrize(
+    ("listed", "text", "yards"),
+    [
+        # 401326464, play 3117: CBS lists only the fumble that ended the return
+        (
+            [("FumbleReturn", "0")],
+            "C.Boswell kicks 63 yards from PIT 35 to CHI 2. J.Grant to CHI 34 for 32 yards (J.Pierre). "
+            "FUMBLES (J.Pierre) - RECOVERED by PIT-C.Boswell at CHI 42.",
+            32,
+        ),
+        # 401772882, play 2260: the returner muffs the catch, picks it up and runs
+        (
+            [("Kickoff", "50"), ("FumbleReturn", "0")],
+            "R.Fitzgerald kicks 50 yards from CAR 35 to ATL 15. N.Brooks MUFFS catch and recovers at ATL 16. "
+            "N.Brooks to ATL 27 for 11 yards (B.Martin-Scott). FUMBLES (B.Martin-Scott) RECOVERED by CAR-P.Umanmielen.",
+            11,
+        ),
+        # 401772773, play 3838: a teammate picks up the muff, and his run is the return
+        (
+            [("Kickoff", "66"), ("FumbleReturn", "15")],
+            "J.Myers kicks 66 yards from SEA 35 to ARI -1. E.Demercado MUFFS catch recovered by ARI-G.Dortch at ARI 1. "
+            "G.Dortch to ARI 16 for 15 yards (B.Russell; P.O'Connell).",
+            15,
+        ),
+    ],
+)
+def test_a_fumbled_kickoff_has_its_return_yards(listed, text, yards):
+    plays, drives, scoreboard = _bodies(_load())
+    kick = next(p for p in plays if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff")
+    body = {"Kickoff": "kickoff", "FumbleReturn": "fumble_return"}
+    kick["subplays"] = {
+        "subplay": [{"type": t, "order": str(i), body[t]: {"yards_on_play": y}} for i, (t, y) in enumerate(listed)]
+    }
+    kick["description"] = text
+    summary, _ = _cbs_nfl_to_espn_summary(plays, drives, scoreboard, CLE_JAX_ROW)
+    row = _row(summary, kick["id"])
+    assert (row["type"]["text"], row["statYardage"]) == ("Kickoff", yards)
+
+
 @pytest.mark.parametrize("first", ["FumbleReturn", "Penalty", None])
 def test_a_kickoff_is_a_kickoff_whatever_cbs_lists_first(first):
     """401438003's Cowboys kickoff lists the Buccaneers' fumble before the kick."""

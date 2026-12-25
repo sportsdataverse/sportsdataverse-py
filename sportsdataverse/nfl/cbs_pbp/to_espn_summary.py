@@ -205,7 +205,8 @@ _PAT_SUBPLAYS = frozenset({"PointAfterTouchdown", "MissedPointAfterTouchdown"})
 _TWO_POINT_TRY_RE = re.compile(r"(?i)^\s*(?:\([^)]*formation\)\s*)?TWO-POINT CONVERSION ATTEMPT\b")
 #: The first ruling on a try, up to the replay that overturned it, where the whole try is stated again (401326383).
 _OVERTURNED_TRY_RE = re.compile(
-    r"(?i)\bthe play was overturned\.\s*(?=TWO-POINT CONVERSION ATTEMPT\b.*\bATTEMPT (?:SUCCEEDS|FAILS))"
+    r"\b(?i:the play was (?:overturned|reversed))\.\s*"
+    r"(?=(?i:TWO-POINT CONVERSION ATTEMPT\b.*\bATTEMPT (?:SUCCEEDS|FAILS))|[A-Z][\w.'\- ]* extra point is\b)"
 )
 #: A kicked try, whatever CBS files it as: one the defense ran back is a ``Penalty`` row (4011280673713).
 _KICKED_TRY_RE = re.compile(r"^\s*[A-Z][\w.'\- ]* extra point is\b")
