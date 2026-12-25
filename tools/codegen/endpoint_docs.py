@@ -104,6 +104,7 @@ _VOCAB_GETTERS = frozenset(
         "sportsdataverse.nba.nba_stats_runtime",
         "sportsdataverse.nbagl.nbagl_stats_runtime",
         "sportsdataverse.nfl.nfl_api_runtime",
+        "sportsdataverse.nfl.nfl_ngs_trends_runtime",
         "sportsdataverse.nfl.pff_api_runtime",
         "sportsdataverse.nfl.pff_runtime",
         "sportsdataverse.soccer.mls.mls_api_runtime",

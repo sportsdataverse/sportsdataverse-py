@@ -1,0 +1,157 @@
+{
+ "season": 2025,
+ "throughWeek": 23,
+ "yoyStartSeason": 2024,
+ "threeYearStartSeason": 2023,
+ "fiveYearStartSeason": 2021,
+ "ngsHistoryStartSeason": 2018,
+ "tendencies": [
+  {
+   "metric": "motion",
+   "season": 2018,
+   "frequency": 0.457
+  },
+  {
+   "metric": "motion",
+   "season": 2019,
+   "frequency": 0.494
+  },
+  {
+   "metric": "motion",
+   "season": 2020,
+   "frequency": 0.517
+  },
+  {
+   "metric": "motion",
+   "season": 2021,
+   "frequency": 0.53
+  },
+  {
+   "metric": "motion",
+   "season": 2022,
+   "frequency": 0.556
+  },
+  {
+   "metric": "motion",
+   "season": 2023,
+   "frequency": 0.57
+  },
+  {
+   "metric": "motion",
+   "season": 2024,
+   "frequency": 0.605
+  },
+  {
+   "metric": "motion",
+   "season": 2025,
+   "frequency": 0.623
+  },
+  {
+   "metric": "motion",
+   "season": 2026,
+   "frequency": 0.647
+  },
+  {
+   "metric": "tempo",
+   "season": 2018,
+   "frequency": 0.106,
+   "avgSecondsBetweenPlays": 33.97
+  },
+  {
+   "metric": "tempo",
+   "season": 2019,
+   "frequency": 0.103,
+   "avgSecondsBetweenPlays": 33.91
+  },
+  {
+   "metric": "tempo",
+   "season": 2020,
+   "frequency": 0.11,
+   "avgSecondsBetweenPlays": 33.69
+  },
+  {
+   "metric": "tempo",
+   "season": 2021,
+   "frequency": 0.112,
+   "avgSecondsBetweenPlays": 33.94
+  },
+  {
+   "metric": "tempo",
+   "season": 2022,
+   "frequency": 0.117,
+   "avgSecondsBetweenPlays": 33.63
+  },
+  {
+   "metric": "tempo",
+   "season": 2023,
+   "frequency": 0.104,
+   "avgSecondsBetweenPlays": 33.65
+  },
+  {
+   "metric": "tempo",
+   "season": 2024,
+   "frequency": 0.113,
+   "avgSecondsBetweenPlays": 33.65
+  },
+  {
+   "metric": "tempo",
+   "season": 2025,
+   "frequency": 0.09,
+   "avgSecondsBetweenPlays": 34.29
+  },
+  {
+   "metric": "tempo",
+   "season": 2026,
+   "frequency": 0.091,
+   "avgSecondsBetweenPlays": 34.25
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2018,
+   "frequency": 0.271
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2019,
+   "frequency": 0.294
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2020,
+   "frequency": 0.303
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2021,
+   "frequency": 0.276
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2022,
+   "frequency": 0.278
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2023,
+   "frequency": 0.284
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2024,
+   "frequency": 0.283
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2025,
+   "frequency": 0.286
+  },
+  {
+   "metric": "blitzRate",
+   "season": 2026,
+   "frequency": 0.324
+  }
+ ],
+ "_request": {
+  "season": 2025
+ }
+}

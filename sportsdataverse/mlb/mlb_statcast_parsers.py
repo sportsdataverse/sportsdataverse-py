@@ -72,6 +72,22 @@ def _pin_id_columns(df: pd.DataFrame) -> List[str]:
     return uncast
 
 
+#: Leaderboard columns Savant serves only as whole numbers. The cell text cannot say so by itself:
+#: Savant also writes a decimal column's ``95.0`` as ``95``.
+_WHOLE_LEADERBOARD_COLUMNS = ("avg_hr_distance", "bolts")
+#: Only the percentile-rankings board has all of these. Every number on it is a rank from 0 to 100.
+_PERCENTILE_BOARD = {"xwoba", "xba", "brl", "brl_percent", "max_ev", "arm_strength"}
+
+
+def _pin_whole_leaderboard_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """``df`` with its whole-number columns as nullable ``Int64``, so a blank cell never makes one ``float64``."""
+    names = df.columns if _PERCENTILE_BOARD <= set(df.columns) else _WHOLE_LEADERBOARD_COLUMNS
+    for col in names:
+        if col in df.columns and pd.api.types.is_float_dtype(df[col]) and (df[col].dropna() % 1 == 0).all():
+            df[col] = df[col].astype("Int64")
+    return df
+
+
 def _warn_uncast_ids(cols: Iterable[str], stacklevel: int) -> None:
     """Warn once about id columns left uncast; ``stacklevel`` is counted from this helper's caller."""
     if cols:
@@ -105,7 +121,7 @@ def _csv_to_frame(
     # A header-only body (no games in the window) reads as 0 rows x 119 columns: keep the
     # columns so the empty frame carries the documented schema with its ids pinned.
     df = _snake_columns(df)
-    uncast = _pin_id_columns(df)
+    uncast = _pin_id_columns(_pin_whole_leaderboard_columns(df))
     if uncast_ids is None:
         _warn_uncast_ids(uncast, stacklevel=3)  # _csv_to_frame <- parse_mlb_statcast_* <- caller
     else:

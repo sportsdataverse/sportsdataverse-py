@@ -331,6 +331,7 @@ def _home_module(prefix: str) -> str:
 _NO_R_DICT_FAMILIES = frozenset(
     {
         "espn_content",
+        "sleeper",
         "espn_fantasy",
         "thesportsdb",
         "football_data",
@@ -400,6 +401,7 @@ _NO_R_DICT_FAMILIES = frozenset(
         "wta",
         "wpbl",
         "unrivaled",
+        "nfl_ngs_trends",
         "nll",
         "wagr",
         "let",
@@ -2702,6 +2704,7 @@ FLAT_APIS = [
     ("wta", "tennis"),  # WTA API (api.wtatennis.com)
     ("wpbl", "wpbl"),  # Women's Pro Baseball League stats feed (stats.womensprobaseballleague.com)
     ("unrivaled", "unrivaled"),  # Unrivaled page data (www.unrivaled.basketball)
+    ("nfl_ngs_trends", "nfl"),  # Next Gen Stats team trends (api.nfl.com/ngs-trends)
     ("nll", "lacrosse"),  # National Lacrosse League stats feed (nllstatsapp.aordev.com)
     ("wagr", "golf"),  # World Amateur Golf Ranking (wagr.com)
     ("let", "golf"),  # Ladies European Tour data files (ladieseuropeantour.com)
@@ -3529,6 +3532,7 @@ _FLAT_API_DOC = {
     "wta": "WTA API (api.wtatennis.com; runtime only, no key)",
     "wpbl": "Women's Pro Baseball League stats feed (stats.womensprobaseballleague.com; runtime only, no key)",
     "unrivaled": "Unrivaled page data (unrivaled.basketball; runtime only, no key)",
+    "nfl_ngs_trends": "NFL.com team trends (api.nfl.com/ngs-trends; runtime only, anonymous token)",
     "nll": "National Lacrosse League stats feed (nllstatsapp.aordev.com; runtime only, no key)",
     "wagr": "World Amateur Golf Ranking (wagr.com; runtime only, no key)",
     "let": "Ladies European Tour data files (ladieseuropeantour.com; runtime only, no key)",

@@ -38,6 +38,12 @@ Parser → endpoint mapping
 * :func:`parse_mlb_api_person_stats` → :func:`mlb_person_stats` and
                                        :func:`mlb_team_stats`
                                        (unrolls ``stats[].splits[]``)
+* :func:`parse_mlb_api_runners`, :func:`parse_mlb_api_pitches`
+                                     → raw :func:`mlb_play_by_play`,
+                                       :func:`mlb_pbp_live` or
+                                       :func:`mlb_win_probability`
+                                       (unroll ``allPlays[].runners[]`` and
+                                       ``allPlays[].playEvents[]``)
 * :func:`parse_mlb_api_list`         → generic fallback for any
                                        ``{copyright, <key>: [...]}`` payload
                                        (venues, sports, leagues, divisions,
@@ -53,7 +59,14 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_id_columns, _pandas_ids
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _as_dict, _empty_frame, _json_normalize, _snake_columns
+from sportsdataverse._parser_common import (
+    _FROM_PANDAS_ERRORS,
+    _as_dict,
+    _empty_frame,
+    _encode_nested,
+    _json_normalize,
+    _snake_columns,
+)
 from sportsdataverse.errors import _SHAPE_ERRORS, _first_row, _object_rows, _warn_schema_drift
 
 # ---------------------------------------------------------------------------
@@ -78,7 +91,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
 def _flatten_rows(items: object, return_as_pandas: bool, where: str) -> pl.DataFrame | pd.DataFrame:
     """Generic: ``pd.json_normalize`` a list of dicts → tidy frame.
 
-    Stringifies any list-valued cells so polars can ingest the frame.
+    Writes a list-valued cell as JSON text (``json.loads`` reads it back) so polars can ingest the frame.
     Returns a zero-row frame when ``items`` is missing or empty. ``where`` names the
     parser and payload path in the :class:`~sportsdataverse.errors.SchemaDriftWarning`
     warned when the list holds something other than objects (A-L60).
@@ -95,7 +108,7 @@ def _flatten_rows(items: object, return_as_pandas: bool, where: str) -> pl.DataF
         return _empty_frame(return_as_pandas)
     for col in df.columns:
         if df[col].apply(lambda v: isinstance(v, list)).any():
-            df[col] = df[col].apply(lambda v: str(v) if isinstance(v, list) else v)
+            df[col] = df[col].apply(_encode_nested)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -445,7 +458,10 @@ def parse_mlb_api_play_by_play(payload: Dict, return_as_pandas: bool = False) ->
 
     Input: ``{allPlays: [{result, about, count, matchup, ...}, ...]}``. Each
     ``allPlays[]`` entry is flattened: nested ``result.*`` / ``about.*`` /
-    ``count.*`` / ``matchup.*`` dicts become columns, list fields are stringified.
+    ``count.*`` / ``matchup.*`` dicts become columns, and list fields
+    (``runners``, ``play_events``) become JSON text. For the runners and the
+    pitches as tables, pass the raw payload to :func:`parse_mlb_api_runners`
+    or :func:`parse_mlb_api_pitches`.
 
     Args:
         payload: Raw JSON dict from :func:`mlb_play_by_play`.
@@ -457,6 +473,283 @@ def parse_mlb_api_play_by_play(payload: Dict, return_as_pandas: bool = False) ->
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
     return _flatten_rows(payload.get("allPlays"), return_as_pandas, where="parse_mlb_api_play_by_play: allPlays")
+
+
+_RUNNERS_SCHEMA = {
+    "game_pk": pl.Int64,
+    "at_bat_index": pl.Int64,
+    "runner_id": pl.Utf8,
+    "origin_base": pl.Utf8,
+    "start_base": pl.Utf8,
+    "end_base": pl.Utf8,
+    "out_base": pl.Utf8,
+    "is_out": pl.Boolean,
+    "out_number": pl.Int64,
+    "event": pl.Utf8,
+    "event_type": pl.Utf8,
+    "movement_reason": pl.Utf8,
+    "is_scoring_event": pl.Boolean,
+    "rbi": pl.Boolean,
+    "earned": pl.Boolean,
+    "responsible_pitcher_id": pl.Utf8,
+    "runner_name": pl.Utf8,
+    "play_index": pl.Int64,
+}
+
+_PITCHES_SCHEMA = {
+    "game_pk": pl.Int64,
+    "at_bat_index": pl.Int64,
+    "pitch_number": pl.Int64,
+    "batter_id": pl.Utf8,
+    "pitcher_id": pl.Utf8,
+    "pitch_type": pl.Utf8,
+    "pitch_name": pl.Utf8,
+    "call_code": pl.Utf8,
+    "call_description": pl.Utf8,
+    "balls": pl.Int64,
+    "strikes": pl.Int64,
+    "outs": pl.Int64,
+    "start_speed": pl.Float64,
+    "end_speed": pl.Float64,
+    "spin_rate": pl.Float64,
+    "extension": pl.Float64,
+    "px": pl.Float64,
+    "pz": pl.Float64,
+    "sz_top": pl.Float64,
+    "sz_bot": pl.Float64,
+    "launch_speed": pl.Float64,
+    "launch_angle": pl.Float64,
+    "total_distance": pl.Float64,
+    "trajectory": pl.Utf8,
+    "hardness": pl.Utf8,
+    "play_index": pl.Int64,
+}
+
+
+def _all_plays(payload: object) -> tuple[list[dict], Optional[int]]:
+    """The play objects of a play-by-play, live feed or win-probability payload, and the game id if it has one."""
+    if isinstance(payload, list):
+        return _object_rows(payload), None
+    body = _as_dict(payload)
+    plays = _as_dict(_as_dict(body.get("liveData")).get("plays")) or body
+    return _object_rows(plays.get("allPlays")), body.get("gamePk")
+
+
+def _id_text(entry: object) -> Optional[str]:
+    """The ``id`` of a person object as text, so one odd id warns at the cast instead of failing the frame."""
+    value = _as_dict(entry).get("id")
+    return None if value is None else str(value)
+
+
+def _at_bat_index(play: dict) -> Optional[int]:
+    """``about.atBatIndex``, or the play's own ``atBatIndex`` where ``about`` lacks it."""
+    index = _as_dict(play.get("about")).get("atBatIndex")
+    return play.get("atBatIndex") if index is None else index
+
+
+def _runner_row(play: dict, runner: dict, game_pk: Optional[int]) -> dict:
+    """One runner movement of one play, in the columns of ``_RUNNERS_SCHEMA``."""
+    move, details = _as_dict(runner.get("movement")), _as_dict(runner.get("details"))
+    return {
+        "game_pk": game_pk,
+        "at_bat_index": _at_bat_index(play),
+        "runner_id": _id_text(details.get("runner")),
+        "origin_base": move.get("originBase"),
+        "start_base": move.get("start"),
+        "end_base": move.get("end"),
+        "out_base": move.get("outBase"),
+        "is_out": move.get("isOut"),
+        "out_number": move.get("outNumber"),
+        "event": details.get("event"),
+        "event_type": details.get("eventType"),
+        "movement_reason": details.get("movementReason"),
+        "is_scoring_event": details.get("isScoringEvent"),
+        "rbi": details.get("rbi"),
+        "earned": details.get("earned"),
+        "responsible_pitcher_id": _id_text(details.get("responsiblePitcher")),
+        "runner_name": _as_dict(details.get("runner")).get("fullName"),
+        "play_index": details.get("playIndex"),
+    }
+
+
+def _pitch_row(play: dict, event: dict, game_pk: Optional[int]) -> dict:
+    """One pitch of one play, in the columns of ``_PITCHES_SCHEMA``."""
+    matchup, details, count = (_as_dict(x) for x in (play.get("matchup"), event.get("details"), event.get("count")))
+    pitch, hit = _as_dict(event.get("pitchData")), _as_dict(event.get("hitData"))
+    kind, call, spot = (_as_dict(x) for x in (details.get("type"), details.get("call"), pitch.get("coordinates")))
+    return {
+        "game_pk": game_pk,
+        "at_bat_index": _at_bat_index(play),
+        "pitch_number": event.get("pitchNumber"),
+        "batter_id": _id_text(matchup.get("batter")),
+        "pitcher_id": _id_text(matchup.get("pitcher")),
+        "pitch_type": kind.get("code"),
+        "pitch_name": kind.get("description"),
+        "call_code": call.get("code"),
+        "call_description": call.get("description"),
+        "balls": count.get("balls"),
+        "strikes": count.get("strikes"),
+        "outs": count.get("outs"),
+        "start_speed": pitch.get("startSpeed"),
+        "end_speed": pitch.get("endSpeed"),
+        "spin_rate": _as_dict(pitch.get("breaks")).get("spinRate"),
+        "extension": pitch.get("extension"),
+        "px": spot.get("pX"),
+        "pz": spot.get("pZ"),
+        "sz_top": pitch.get("strikeZoneTop"),
+        "sz_bot": pitch.get("strikeZoneBottom"),
+        "launch_speed": hit.get("launchSpeed"),
+        "launch_angle": hit.get("launchAngle"),
+        "total_distance": hit.get("totalDistance"),
+        "trajectory": hit.get("trajectory"),
+        "hardness": hit.get("hardness"),
+        "play_index": event.get("index"),
+    }
+
+
+def _play_table(
+    payload: object,
+    game_pk: Optional[int],
+    schema: dict,
+    rows_of: _Callable[[dict, Optional[int]], list[dict]],
+    where: str,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame:
+    """Collect ``rows_of(play, game_pk)`` over every play into a frame with ``schema``; zero rows on a bad shape."""
+    try:
+        plays, own_pk = _all_plays(payload)
+        pk = own_pk if game_pk is None else game_pk
+        df = pl.DataFrame([row for play in plays for row in rows_of(play, pk)], schema=schema)
+    except (*_SHAPE_ERRORS, pl.exceptions.PolarsError) as exc:
+        _warn_schema_drift(where, exc, stacklevel=4)
+        df = pl.DataFrame(schema=schema)
+    df = _cast_id_columns(df, where)
+    return _pandas_ids(df) if return_as_pandas else df
+
+
+def parse_mlb_api_runners(
+    payload: object, return_as_pandas: bool = False, game_pk: Optional[int] = None
+) -> pl.DataFrame | pd.DataFrame:
+    """Parse a game's runner movements into one row per runner per movement.
+
+    Reads ``runners`` from every play of a raw play-by-play (``mlb_play_by_play(...,
+    return_parsed=False)``), live feed (``mlb_pbp_live()``) or win-probability payload. A batter who
+    reaches or is put out has a row too, and a runner who moves twice on one play has two. The first
+    16 columns are the ones ``load_mlb_runners()`` publishes, so a live game stacks onto a season
+    with ``pl.concat(..., how="diagonal")``.
+
+    Args:
+        payload: Raw JSON of one of those three endpoints.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+        game_pk: MLB game id to stamp on the rows. The live feed carries its own; the other two
+            don't, so ``game_pk`` is null for them unless you pass it.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas), in play order. Zero rows with the same columns when the payload
+        has no plays.
+
+        |col_name               |type    |description                                              |
+        |:----------------------|:-------|:--------------------------------------------------------|
+        |game_pk                |Int64   |MLB game id.                                             |
+        |at_bat_index           |Int64   |Zero-based plate appearance number in the game.          |
+        |runner_id              |Int64   |MLBAM id of the runner.                                  |
+        |origin_base            |String  |Base held when the plate appearance began; null: batter. |
+        |start_base             |String  |Base this movement started from; null for the batter.    |
+        |end_base               |String  |Base reached (`score` for home); null when put out.      |
+        |out_base               |String  |Base where the runner was put out.                       |
+        |is_out                 |Boolean |Whether the movement ended in an out.                    |
+        |out_number             |Int64   |Which out of the half-inning it was.                     |
+        |event                  |String  |Name of the event that moved the runner.                 |
+        |event_type             |String  |MLB code of that event.                                  |
+        |movement_reason        |String  |MLB code for why the runner moved, such as `r_adv_play`. |
+        |is_scoring_event       |Boolean |Whether the runner scored.                               |
+        |rbi                    |Boolean |Whether the run was batted in.                           |
+        |earned                 |Boolean |Whether the run was earned.                              |
+        |responsible_pitcher_id |Int64   |MLBAM id of the pitcher charged with the run.            |
+        |runner_name            |String  |Full name of the runner.                                 |
+        |play_index             |Int64   |Position of the event within the plate appearance.       |
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_play_by_play, parse_mlb_api_runners
+            raw = mlb_play_by_play(745282, return_parsed=False)
+            runners = parse_mlb_api_runners(raw, game_pk=745282)
+            print(runners.filter(runners["is_scoring_event"]))
+    """
+
+    def rows_of(play: dict, pk: Optional[int]) -> list[dict]:
+        return [_runner_row(play, r, pk) for r in _object_rows(play.get("runners"))]
+
+    return _play_table(
+        payload, game_pk, _RUNNERS_SCHEMA, rows_of, "parse_mlb_api_runners: allPlays[].runners[]", return_as_pandas
+    )
+
+
+def parse_mlb_api_pitches(
+    payload: object, return_as_pandas: bool = False, game_pk: Optional[int] = None
+) -> pl.DataFrame | pd.DataFrame:
+    """Parse a game's pitches into one row per pitch.
+
+    Reads ``playEvents`` from every play of a raw play-by-play (``mlb_play_by_play(...,
+    return_parsed=False)``), live feed (``mlb_pbp_live()``) or win-probability payload, and keeps the
+    pitches (mound visits, substitutions, pickoffs and automatic calls are left out). The first 25
+    columns are the ones ``load_mlb_pitches()`` publishes, so a live game stacks onto a season with
+    ``pl.concat(..., how="diagonal")``.
+
+    Args:
+        payload: Raw JSON of one of those three endpoints.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+        game_pk: MLB game id to stamp on the rows. The live feed carries its own; the other two
+            don't, so ``game_pk`` is null for them unless you pass it.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas), in the order thrown. Zero rows with the same columns when the
+        payload has no plays.
+
+        |col_name         |type    |description                                                      |
+        |:----------------|:-------|:----------------------------------------------------------------|
+        |game_pk          |Int64   |MLB game id.                                                     |
+        |at_bat_index     |Int64   |Zero-based plate appearance number in the game.                  |
+        |pitch_number     |Int64   |Pitch number within the plate appearance.                        |
+        |batter_id        |Int64   |MLBAM id of the batter the plate appearance is credited to.      |
+        |pitcher_id       |Int64   |MLBAM id of the pitcher the plate appearance is credited to.     |
+        |pitch_type       |String  |Pitch type code, such as `FF`.                                   |
+        |pitch_name       |String  |Pitch type name.                                                 |
+        |call_code        |String  |Code of the call.                                                |
+        |call_description |String  |The call in words.                                               |
+        |balls            |Int64   |Balls after the pitch.                                           |
+        |strikes          |Int64   |Strikes after the pitch.                                         |
+        |outs             |Int64   |Outs after the pitch.                                            |
+        |start_speed      |Float64 |Speed out of the hand, mph.                                      |
+        |end_speed        |Float64 |Speed at the plate, mph.                                         |
+        |spin_rate        |Float64 |Spin rate, rpm.                                                  |
+        |extension        |Float64 |Release extension, feet.                                         |
+        |px               |Float64 |Horizontal place at the plate, feet from the middle.             |
+        |pz               |Float64 |Height at the plate, feet.                                       |
+        |sz_top           |Float64 |Top of the batter's strike zone, feet.                           |
+        |sz_bot           |Float64 |Bottom of the batter's strike zone, feet.                        |
+        |launch_speed     |Float64 |Exit velocity of a batted ball, mph.                             |
+        |launch_angle     |Float64 |Launch angle of a batted ball, degrees.                          |
+        |total_distance   |Float64 |Distance of a batted ball, feet.                                 |
+        |trajectory       |String  |Batted-ball type, such as `ground_ball`.                         |
+        |hardness         |String  |How hard the ball was hit, as scored.                            |
+        |play_index       |Int64   |Position of the pitch among the events of the plate appearance.  |
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_pbp_live, parse_mlb_api_pitches
+            pitches = parse_mlb_api_pitches(mlb_pbp_live(745282))
+            print(pitches.group_by("pitch_name").len())
+    """
+
+    def rows_of(play: dict, pk: Optional[int]) -> list[dict]:
+        return [_pitch_row(play, e, pk) for e in _object_rows(play.get("playEvents")) if e.get("isPitch")]
+
+    return _play_table(
+        payload, game_pk, _PITCHES_SCHEMA, rows_of, "parse_mlb_api_pitches: allPlays[].playEvents[]", return_as_pandas
+    )
 
 
 def parse_mlb_api_win_probability(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:

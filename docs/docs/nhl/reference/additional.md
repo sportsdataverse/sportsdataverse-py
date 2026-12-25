@@ -29,6 +29,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_nhl_player_box](additional/sportsdataverse-data-releases.md#load_nhl_player_box) | Alias of load_nhl_player_boxscore() for naming parity with fastRhockey (R). |
 | [load_nhl_skater_box](additional/sportsdataverse-data-releases.md#load_nhl_skater_box) | Alias of load_nhl_skater_boxscores() for naming parity with fastRhockey (R). |
 | [load_nhl_team_box](additional/sportsdataverse-data-releases.md#load_nhl_team_box) | Alias of load_nhl_team_boxscore() for naming parity with fastRhockey (R). |
+| [nhl_teams](additional/sportsdataverse-data-releases.md#nhl_teams) | Load NHL team ID information and logos |
 
 ## NHL Web API
 

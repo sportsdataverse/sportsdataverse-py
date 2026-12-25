@@ -2,7 +2,7 @@ columns:
 - description: ''
   name: last_pinned_message_id
   type: character
-- description: ''
+- description: "Season year, such as `2018`."
   name: season
   type: character
 - description: ''
@@ -53,7 +53,7 @@ columns:
 - description: ''
   name: last_author_is_bot
   type: character
-- description: ''
+- description: "Name of the fantasy league."
   name: name
   type: character
 - description: ''
@@ -86,7 +86,7 @@ columns:
 - description: ''
   name: avatar
   type: character
-- description: ''
+- description: "Part of the season, such as `regular`."
   name: season_type
   type: character
 - description: ''

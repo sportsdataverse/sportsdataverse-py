@@ -41,6 +41,7 @@ FAMILIES = (
     "wta",
     "unrivaled",
     "wpbl",
+    "nfl_ngs_trends",
     "nll",
     "wagr",
     "let",
