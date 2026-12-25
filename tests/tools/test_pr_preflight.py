@@ -37,6 +37,7 @@ def test_the_steps_that_turned_main_red_are_all_there():
     """#1958 and #1960 skipped the scoreboard and the mutation dry-run, and both failed after the merge."""
     commands = "\n".join(step.run for step in preflight.load_steps(preflight.ROOT, "main"))
     for command in (
+        "uv lock --check",
         "test_mypy_inventory.py",
         "quality_scoreboard.py --check",
         "run_guards.py",
@@ -82,7 +83,11 @@ def test_an_unknown_expression_stops_the_run():
 def test_only_and_quick():
     steps = preflight.load_steps(preflight.ROOT, "main")
     names = [step.name for step in preflight.choose(steps, ["scoreboard (no metric"], quick=False)]
-    assert len(names) == 2 and names[0].startswith("Read the scoreboard")  # it writes the file the gate reads
+    assert [name for name in names if name.startswith("Read the scoreboard")]  # it writes the file the gate reads
+    names = [step.name for step in preflight.choose(steps, ["validation harness"], quick=False)]
+    # without the variable this one exports, a contract test skips here and runs in CI
+    assert names[-2:] == ["Enable root binding diagnostics on public API changes", "validation harness contract tests"]
+    assert len(names) == 3
     quick = preflight.choose(steps, [], quick=True)
     assert 0 < len(quick) < len(steps)
     assert not [
@@ -138,6 +143,24 @@ def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys):
     assert "2 of 3 steps passed." in out
     assert _git(repo, "rev-parse", "HEAD") == head
     assert len(_git(repo, "worktree", "list").splitlines()) == 1
+
+
+def test_a_temporary_folder_with_a_space_and_a_signer_that_is_missing(repo, tmp_path, monkeypatch, capsys):
+    """Both used to fail the run for a reason that has nothing to do with the change."""
+    steps = [
+        {"name": "write", "run": 'mkdir -p "$SCOREBOARD_DIR"; echo kept > "$SCOREBOARD_DIR/gate.json"'},
+        {"name": "read", "run": "cat /tmp/baseline/gate.json"},
+    ]
+    workflow = {"on": {"pull_request": None}, "jobs": {"check": {"steps": steps}}}
+    (repo / preflight.WORKFLOWS / "ci.yml").write_text(yaml.safe_dump(workflow), encoding="utf-8")
+    _git(repo, "commit", "-qam", "two steps")
+    _git(repo, "config", "commit.gpgsign", "true")
+    _git(repo, "config", "gpg.program", "no-such-signer")
+    folder = tmp_path / "First Last"
+    folder.mkdir()
+    monkeypatch.setattr(preflight.tempfile, "tempdir", str(folder))
+    assert preflight.main(["--base", "main"]) == 0
+    assert "2 of 2 steps passed." in capsys.readouterr().out
 
 
 def test_a_branch_that_does_not_merge_is_reported(repo):

@@ -50,6 +50,9 @@ CI_ONLY = {
 SLOW = ("mutation rows", "regressions", "Codegen test suite")
 SETUP = ("uv python install", "uv sync")
 TAIL = 25
+# Where the scoreboard steps keep the base's files, seen from the worktree. Relative, because
+# the commands don't quote it and a temporary folder's full path may hold a space.
+BASELINE = "../baseline"
 
 # The values GitHub gives these on a pull request into the base. An expression that is not
 # listed stops the run: a wrong value could make a check pass without checking anything.
@@ -105,6 +108,8 @@ def load_steps(root: Path, base_name: str) -> list[Step]:
         for job in jobs:
             for raw in spec["jobs"][job]["steps"]:
                 run = raw.get("run", "")
+                if run.startswith("uv sync") and "--locked" in run:
+                    run = "uv lock --check"  # what --locked adds; the environment stays as it is
                 if not run or run.startswith(SETUP) or not on_pull_request(raw.get("if")):
                     continue
                 env = {key: expand(str(value), base_name) for key, value in raw.get("env", {}).items()}
@@ -113,9 +118,14 @@ def load_steps(root: Path, base_name: str) -> list[Step]:
 
 
 def choose(steps: list[Step], only: list[str], quick: bool) -> list[Step]:
-    """Narrow the steps. The one that writes the baseline files always stays."""
+    """Narrow the steps. The ones that write files or variables for a later step always stay."""
     if only:
-        steps = [s for s in steps if "SCOREBOARD_DIR" in s.run or any(text.lower() in s.name.lower() for text in only)]
+        wanted = [text.lower() for text in only]
+        steps = [
+            s
+            for s in steps
+            if "SCOREBOARD_DIR" in s.run or "GITHUB_ENV" in s.run or any(text in s.name.lower() for text in wanted)
+        ]
     if quick:
         steps = [s for s in steps if not any(text in s.name for text in SLOW)]
     return steps
@@ -131,11 +141,11 @@ def find_bash() -> str:
     return bash
 
 
-def run_step(step: Step, tree: Path, env: dict[str, str], scratch: Path) -> Result:
+def run_step(step: Step, tree: Path, env: dict[str, str]) -> Result:
     """Run one step the way GitHub does, and keep what it exports for the next ones."""
     exported = Path(env["GITHUB_ENV"])
     exported.write_text("", encoding="utf-8")
-    script = step.run.replace("/tmp/baseline", (scratch / "baseline").as_posix())
+    script = step.run.replace("/tmp/baseline", BASELINE)
     started = time.monotonic()
     done = subprocess.run(
         [find_bash(), "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
@@ -162,7 +172,7 @@ def merge_into_base(base: str, tree: Path) -> None:
     """Check out the merge GitHub would test: first parent the base, second parent this commit."""
     head = git("rev-parse", "HEAD")
     git("worktree", "add", "--detach", str(tree), base)
-    who = ["-c", "user.name=preflight", "-c", "user.email=preflight@localhost"]
+    who = ["-c", "user.name=preflight", "-c", "user.email=preflight@localhost", "-c", "commit.gpgsign=false"]
     merge = subprocess.run(
         ["git", *who, "merge", "--no-ff", "--no-edit", "--no-verify", head],
         cwd=tree,
@@ -226,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
             "GITHUB_OUTPUT": str(scratch / "output"),
             "GITHUB_STEP_SUMMARY": os.devnull,
             "GITHUB_WORKSPACE": tree.as_posix(),
-            "SCOREBOARD_DIR": (scratch / "baseline").as_posix(),
+            "SCOREBOARD_DIR": BASELINE,
             # This checkout's environment, importing the merged tree's code.
             "UV_PROJECT_ENVIRONMENT": sys.prefix,
             "UV_NO_SYNC": "1",
@@ -240,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             results = []
             for step in choose(load_steps(tree, base_name), args.only, args.quick):
-                results.append(run_step(step, tree, env, scratch))
+                results.append(run_step(step, tree, env))
                 show(results[-1])
         finally:
             subprocess.run(
