@@ -246,6 +246,7 @@ nba:
   nba_player_impact_league_averages: {impact: {$call: nba.load_nba_player_impact, args: {seasons: 2025}}}
   nba_player_wowy: {seasons: 2025}
   nba_player_factor_rapm: {seasons: 2025}
+  nba_player_possessions_ended: {seasons: 2025}
   nba_player_play_styles: {seasons: 2025}
   nba_team_play_styles: {seasons: 2025}
   nba_play_style_features: {seasons: 2025}
@@ -394,6 +395,7 @@ wnba:
   wnba_player_on_off: {seasons: 2025}
   wnba_player_wowy: {seasons: 2025}
   wnba_player_factor_rapm: {seasons: 2025}
+  wnba_player_possessions_ended: {seasons: 2025}
   wnba_team_strength: {seasons: 2025}  # 13 rows x 77 cols
   calculate_wnba_player_stats: {pbp: {$call: wnba.load_wnba_pbp, args: {seasons: [2025]}}}
   calculate_wnba_team_stats: {pbp: {$call: wnba.load_wnba_pbp, args: {seasons: [2025]}}}
