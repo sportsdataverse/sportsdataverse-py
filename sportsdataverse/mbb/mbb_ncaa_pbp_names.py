@@ -16,6 +16,14 @@ _SUFFIX_RE = re.compile(r"(\.JR\.|\.SR\.|\.J\.R\.|\.JR\.|JR\.|SR\.|\.SR|\.JR|\.S
 #: A name part that is a suffix and nothing else, as in ``SMITH,JR,IVY``.
 _SUFFIX_PART_RE = re.compile(r"\s*(?:JR|SR|II|III|IV)\.?\s*", re.IGNORECASE)
 
+#: A 2009-10 name whose first period was typed as a comma (``D,J. Cunnigham``, UNC Asheville): the comma
+#: is not a ``LAST,FIRST`` one, and the box score's key for that player is ``DJ.CUNNIGHAM``.
+_COMMA_INITIAL_RE = re.compile(r"^([A-Z]),([A-Z]\. ?[A-Z][a-z])")
+
+#: Shot words a few 2009-10 and 2010-11 pages use, in the vocabulary of every other page. ``2PTR`` is a
+#: two-pointer of no stated kind and ``PUTBACK`` a shot at the rim; both score two.
+_V1_SHOT_ALIASES = {"2PTR": "Two Point Jumper", "PUTBACK": "Layup"}
+
 #: The first word of every V1 event that names a player (the timeouts name none).
 _V1_EVENT_STARTS = frozenset(
     {
@@ -77,8 +85,13 @@ def _split_v1(desc: str | None) -> tuple[str, str]:
     normalizes as V1 and is upper-cased (``TRÉ.BUSSEY``). A 2009-10 name that itself contains an
     event word (a player named ``Steal``) would split early, at that word. A row whose name is the
     page's literal ``null``, or a V2-style text that ends in its result, keeps the bigballR split.
+
+    Two more spellings (2009-10 and 2010-11) are read as what they mean: ``D,J. Cunnigham`` as ``D.J. Cunnigham``,
+    and the shot words of ``_V1_SHOT_ALIASES`` (``"Al Nolen made 2PTR"``) as this vocabulary's.
     """
-    toks = (desc or "").split(" ")
+    toks = _COMMA_INITIAL_RE.sub(r"\1.\2", desc or "").split(" ")
+    if len(toks) > 2 and toks[-2] in ("made", "missed"):
+        toks[-1:] = _V1_SHOT_ALIASES.get(toks[-1], toks[-1]).split(" ")
     players = " ".join(t for t in toks if t == t.upper() or t == "Team,")
     events = " ".join(t for t in toks if not (t == t.upper() or t == "Team,"))
     if "," not in players and events.split(" ")[0] not in _V1_EVENT_STARTS:
