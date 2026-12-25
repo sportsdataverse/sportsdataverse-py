@@ -564,6 +564,36 @@ def _strength_points(
     )
 
 
+def _wins_above(games: pl.DataFrame, strength: pl.DataFrame, bubble: pl.DataFrame, hfa: float) -> pl.DataFrame:
+    """(sim, team, wins_above): wins above what a team of ``_bubble`` strength expects against the same games."""
+    from scipy.special import ndtr
+
+    played = games.filter(pl.col("result").is_not_null() & pl.col("result").is_not_nan())
+    at_home = pl.when(pl.col("neutral").fill_null(0) == 1).then(0.0).otherwise(hfa)
+    sides = pl.concat(
+        [
+            played.select(
+                "sim",
+                pl.col(us).alias("team"),
+                pl.col(them).alias("_opp"),
+                (sign * pl.col("result")).cast(pl.Float64).alias("_margin"),
+                (sign * at_home).alias("_site"),
+            )
+            for us, them, sign in (("home_team", "away_team", 1.0), ("away_team", "home_team", -1.0))
+        ]
+    )
+    sides = (
+        sides.join(strength.rename({"team": "_opp", "_pts": "_opp_pts"}), on=["sim", "_opp"], how="left")
+        .join(bubble, on="sim", how="inner")
+        .with_columns((pl.col("_bubble") - pl.col("_opp_pts").fill_null(0.0) + pl.col("_site")).alias("_exp"))
+    )
+    # a win is a win here, whatever the generator's own noise: the fit used the single-game SD of adj_epa
+    z = sides["_exp"].to_numpy() / float(_ratings_defaults("adj_epa")["margin_sd"])
+    sides = sides.with_columns(pl.Series("_p", ndtr(z), dtype=pl.Float64))
+    won = pl.when(pl.col("_margin") > 0).then(1.0).when(pl.col("_margin") == 0).then(0.5).otherwise(0.0)
+    return sides.group_by("sim", "team").agg((won - pl.col("_p")).sum().alias("wins_above"))
+
+
 def cfb_committee_rankings(
     standings: FrameLike,
     games: FrameLike,
@@ -623,8 +653,6 @@ def cfb_committee_rankings(
         * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- ``cfbd_rankings()`` for the real rankings.
         * `nflseedR <https://nflseedr.com>`_ -- the engine :func:`cfb_simulations` adapts.
     """
-    from scipy.special import ndtr
-
     defaults = _ratings_defaults(rating_type)
     hfa = float(defaults["home_field"] if home_field is None else home_field)
     st, g, t = _to_polars(standings), _to_polars(games), _to_polars(teams)
@@ -639,30 +667,7 @@ def cfb_committee_rankings(
     bubble = field.group_by("sim").agg(
         pl.col("_pts").sort(descending=True).head(_COMMITTEE_BUBBLE_RANK).last().alias("_bubble")
     )
-    played = g.filter(pl.col("result").is_not_null() & pl.col("result").is_not_nan())
-    at_home = pl.when(pl.col("neutral").fill_null(0) == 1).then(0.0).otherwise(hfa)
-    sides = pl.concat(
-        [
-            played.select(
-                "sim",
-                pl.col(us).alias("team"),
-                pl.col(them).alias("_opp"),
-                (sign * pl.col("result")).cast(pl.Float64).alias("_margin"),
-                (sign * at_home).alias("_site"),
-            )
-            for us, them, sign in (("home_team", "away_team", 1.0), ("away_team", "home_team", -1.0))
-        ]
-    )
-    sides = (
-        sides.join(strength.rename({"team": "_opp", "_pts": "_opp_pts"}), on=["sim", "_opp"], how="left")
-        .join(bubble, on="sim", how="inner")
-        .with_columns((pl.col("_bubble") - pl.col("_opp_pts").fill_null(0.0) + pl.col("_site")).alias("_exp"))
-    )
-    # a win is a win here, whatever the generator's own noise: the fit used the single-game SD of adj_epa
-    z = sides["_exp"].to_numpy() / float(_ratings_defaults("adj_epa")["margin_sd"])
-    sides = sides.with_columns(pl.Series("_p", ndtr(z), dtype=pl.Float64))
-    won = pl.when(pl.col("_margin") > 0).then(1.0).when(pl.col("_margin") == 0).then(0.5).otherwise(0.0)
-    above = sides.group_by("sim", "team").agg((won - pl.col("_p")).sum().alias("wins_above"))
+    above = _wins_above(g, strength, bubble, hfa)
     power = pl.col("conference").is_null() | pl.col("conference").is_in(_POWER_CONFS)
     out = (
         field.join(above, on=["sim", "team"], how="left")
