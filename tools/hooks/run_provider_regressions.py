@@ -156,7 +156,23 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += NHL_SCORING
-    return tests + tuple(test for tool, test in TOOL_TESTS.items() if tool in paths or test in paths)
+    replay = any(
+        path == "tests/fixtures/replay_sources.json"
+        or (
+            path.endswith(".json")
+            and path.startswith(
+                tuple(
+                    f"tests/fixtures/{provider}/" for provider in ("kalshi", "polymarket", "openligadb", "thesportsdb")
+                )
+            )
+        )
+        for path in paths
+    )
+    return tests + tuple(
+        test
+        for tool, test in TOOL_TESTS.items()
+        if tool in paths or test in paths or (tool == "tools/pr_data_diff.py" and replay)
+    )
 
 
 def main() -> int:

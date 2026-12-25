@@ -101,3 +101,15 @@ def test_league_exports_and_goal_model_follow_their_callers():
         selected_tests(["sportsdataverse/wbb/__init__.py", *NHL_SCORING, *WBB_EXPORTS])
         == BASKETBALL + WBB_EXPORTS + NHL_SCORING
     )
+
+
+def test_provider_captures_and_their_manifest_trigger_one_replay_audit():
+    from tools.pr_data_diff import _PROVIDER_MODULES
+
+    files = ["tests/fixtures/replay_sources.json"]
+    for name in _PROVIDER_MODULES:
+        files.append(f"tests/fixtures/{name}/nested/capture.json")
+    expected = ("tests/tools/test_pr_data_diff.py",)
+    for path in files:
+        assert selected_tests([path]) == expected
+    assert selected_tests([*files, "tools/pr_data_diff.py"]) == expected
