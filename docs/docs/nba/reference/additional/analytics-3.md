@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_epv–nba_l2m"
 sidebar_label: "Analytics: nba_epv–nba_l2m"
-sidebar_position: 21
+sidebar_position: 22
 description: "NBA — additional Python functions — Analytics: nba_epv–nba_l2m — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_epv–nba_l2m

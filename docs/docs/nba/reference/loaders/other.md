@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Other: pbp–tracking_value"
-sidebar_label: "Other: pbp–tracking_value"
+title: "NBA dataset loaders — Other: pbp–shot_xfg"
+sidebar_label: "Other: pbp–shot_xfg"
 sidebar_position: 8
-description: "NBA dataset loaders — Other: pbp–tracking_value — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Other: pbp–shot_xfg — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Other: pbp–tracking_value
+# NBA dataset loaders — Other: pbp–shot_xfg
 
 ## load_nba_pbp
 
@@ -490,6 +490,83 @@ ESPN team depth charts, snapshotted daily: one row per (as_of_date, team, positi
 load_nba_depth_charts(seasons=2027)
 ```
 
+## load_nba_best_stretches
+
+Release: [nba_best_stretches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_best_stretches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_best_stretches/nba_best_stretches.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per player and window of one to five straight regular seasons from 1996-97, from one regularized plus-minus fit over all of the window's possessions, in points per 100 possessions. A player needs at least 2,000 offensive possessions a season on average and 1,000 in every season of the window. Compare ratings only within one n_seasons: a longer window is pulled toward zero less. The typical rating_se is about 2.3 for one season and 1.4 for five, so the top places are close to ties.
+:::
+
+### Returns {#load_nba_best_stretches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `n_seasons` | Int64 | Length of the window in seasons, 1 to 5. Compare ratings only within one length. |
+| `first_season` | Int64 | First season of the window (END year: 2025 for 2024-25). |
+| `last_season` | Int64 | Last season of the window (END year). |
+| `decade` | Int64 | Decade of the window's last season, e.g. 2010 for 2010 to 2019. |
+| `player_id` | Int64 | stats.nba.com player identifier; joins to the nba_stats loaders. |
+| `player_name` | String | Player's full name. |
+| `rating` | Float64 | Regularized plus-minus per 100 possessions over the whole window, o_rating plus d_rating. Zero is the league average over the window. |
+| `o_rating` | Float64 | Offensive part of rating, in points per 100 possessions. |
+| `d_rating` | Float64 | Defensive part of rating, in points per 100 possessions; positive is good defense. |
+| `rating_se` | Float64 | Standard error of rating, in points per 100 possessions. |
+| `off_poss` | Int64 | Offensive possessions the player was on the floor for in the window (regular season). |
+| `def_poss` | Int64 | Defensive possessions the player was on the floor for in the window (regular season). |
+| `min_season_poss` | Int64 | Offensive possessions in the window's lightest season; at least 1,000 in every row. |
+| `rating_rank` | Int64 | Rank of rating among every window of the same length, 1 the best. |
+| `window_rank` | Int64 | Rank of rating among the players of the same window (same length and first season), 1 the best. |
+| `player_best` | Boolean | True for the player's best window of that length. |
+
+```python
+load_nba_best_stretches()
+```
+
+## load_nba_college_seasons
+
+Release: [nba_college_to_pro](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/mens_college_seasons_to_nba.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per men's college player and season on ESPN from 2002-03 on, with box plus-minus from 2005-06 and, where the player is linked to an NBA person, the later draft slot and NBA regular-season totals. The NBA columns are null for a player who was never linked, which is not proof of never having played in the NBA. load_nba_players_from_college has one row per NBA person.
+:::
+
+### Returns {#load_nba_college_seasons-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `espn_id` | String | ESPN college player id as text. |
+| `college_name` | String | Player's name on ESPN's college pages. |
+| `season` | Int64 | College season END year (2025 for 2024-25). |
+| `team_id` | String | ESPN college team id as text. |
+| `min` | Float64 | Minutes the box plus-minus covers; null before 2005-06. |
+| `box_obpm` | Float64 | Offensive box plus-minus per 100 possessions, from load_mbb_player_value; null before 2005-06. |
+| `box_dbpm` | Float64 | Defensive box plus-minus per 100 possessions, from load_mbb_player_value; null before 2005-06. |
+| `box_bpm` | Float64 | Box plus-minus per 100 possessions, from load_mbb_player_value; null before 2005-06. |
+| `gp` | Float64 | Games played in the season. |
+| `mpg` | Float64 | Minutes per game. |
+| `college_team` | String | College team's full name on ESPN. |
+| `class_year` | Int64 | Draft year, or for an undrafted player the year before the first NBA season; null when not linked. |
+| `nba_id` | String | stats.nba.com player identifier as text; null when the player isn't linked to an NBA person. |
+| `drafted` | Boolean | True if the player was later picked in an NBA draft; null when not linked. |
+| `draft_year` | Int64 | Year of the NBA draft the player was picked in; null if undrafted. |
+| `draft_round` | Int64 | Draft round; null if undrafted. |
+| `overall_pick` | Int64 | Overall draft pick; null if undrafted. |
+| `college_match` | String | How the college and NBA player were linked: 'espn_id', 'draft_slot', 'name_school', 'name_variant' or 'name_only'; null when not linked. |
+| `nba_seasons` | Int64 | NBA regular seasons played, through the last finished one. |
+| `nba_games` | Int64 | NBA regular-season games played. |
+| `nba_minutes` | Float64 | NBA regular-season minutes played. |
+| `nba_war` | Float64 | Wins above replacement summed over the NBA regular seasons, from load_nba_player_impact. |
+| `first4_minutes` | Float64 | NBA regular-season minutes in the four seasons after the class year. |
+| `first4_war` | Float64 | Wins above replacement in the four seasons after the class year. |
+| `first4_complete` | Boolean | True when all of the four seasons after the class year have been played. Don't train on career totals where it is False. |
+| `best_adj_rapm` | Float64 | Best single-season adjusted plus-minus (adj_rapm of load_nba_player_impact) with at least 1,000 offensive possessions; null without such a season. |
+| `years_before_class` | Int64 | class_year minus season: 0 for the last season before the draft; null when not linked. |
+
+```python
+load_nba_college_seasons()
+```
+
 ## load_nba_current_impact
 
 Release: [nba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_current_impact/nba_current_impact_{season}.parquet`
@@ -583,73 +660,4 @@ One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). Th
 
 ```python
 load_nba_shot_xfg(seasons=2026)
-```
-
-## load_nba_tracking_value
-
-Release: [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_tracking_value/nba_tracking_value_{season}.parquet`
-
-:::caution[Coverage]
-One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_nba_tracking_value-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season totals. |
-| `player_id` | Int64 | NBA stats person id. |
-| `team_id` | Int64 | NBA stats team id on the player's leaguedashptstats row. |
-| `player_name` | String | Player name as stats.nba's tracking tables give it. |
-| `position_bucket` | String | Role bucket (guard, wing or big) from the season's stats.nba player positions; every baseline below is computed within it. |
-| `gp` | Int64 | Regular-season games played (stats.nba tracking tables). |
-| `min` | Float64 | Minutes played (season total); the per-36 columns divide by it. |
-| `reb` | Float64 | Rebounds (null when the Rebounding tracking table does not list the player, as for every reb_* and *reb_oe column). |
-| `reb_chances` | Float64 | Rebound chances, stats.nba tracking. |
-| `reb_baseline_rate` | Float64 | Rebounds per chance in the player's bucket this season (bucket rebounds / bucket chances). |
-| `reb_expected` | Float64 | reb_chances x reb_baseline_rate. |
-| `reb_oe` | Float64 | Rebounds over expected: reb - reb_expected. Positive = converts more chances than their bucket; sums to 0 within a bucket. |
-| `reb_oe_per_36` | Float64 | reb_oe per 36 minutes played. |
-| `oreb_oe` | Float64 | Offensive rebounds over expected, the same construction on offensive chances. |
-| `dreb_oe` | Float64 | Defensive rebounds over expected, the same construction on defensive chances. |
-| `ast` | Float64 | Regular-season assists, season total (stats.nba Passing tracking measure). |
-| `passes` | Float64 | Passes made, stats.nba tracking. |
-| `ast_baseline_rate` | Float64 | Assists per pass in the player's bucket this season. |
-| `ast_expected` | Float64 | passes x ast_baseline_rate. |
-| `ast_oe` | Float64 | Assists over expected: ast - ast_expected. Positive = more assists per pass than their bucket. |
-| `ast_oe_per_36` | Float64 | ast_oe per 36 minutes played. |
-| `ast_pts_created` | Float64 | Points created by the player's assists, as stats.nba's Passing table reports it. |
-| `drives` | Float64 | Drives, stats.nba tracking. |
-| `drive_pts` | Float64 | Points the player scored on their drives. |
-| `drive_baseline_rate` | Float64 | Points per drive in the player's bucket this season. |
-| `drive_expected` | Float64 | drives x drive_baseline_rate. |
-| `drive_pts_oe` | Float64 | Drive points over expected: drive_pts - drive_expected. Positive = more points per drive than their bucket. |
-| `drive_pts_oe_per_36` | Float64 | drive_pts_oe per 36 minutes played. |
-| `drive_fta` | Float64 | Free-throw attempts drawn on drives. |
-| `rim_pressure` | Float64 | Z-score of drive_fta / drives within the bucket (foul drawing on drives). Null when drives is 0. |
-| `drive_ast` | Float64 | Assists on drives. |
-| `drive_tov` | Float64 | Turnovers on drives. |
-| `cs_fga` | Float64 | Catch-and-shoot field-goal attempts. |
-| `cs_pts` | Float64 | Points on catch-and-shoot attempts. |
-| `cs_pts_oe` | Float64 | Catch-and-shoot points over expected: cs_pts - cs_fga x the bucket's points per catch-and-shoot attempt. |
-| `pu_fga` | Float64 | Pull-up field-goal attempts. |
-| `pu_pts` | Float64 | Points on pull-up attempts. |
-| `pu_pts_oe` | Float64 | Pull-up points over expected: pu_pts - pu_fga x the bucket's points per pull-up attempt. |
-| `shot_diet_delta` | Float64 | cs_pts_oe / cs_fga minus pu_pts_oe / pu_fga, points per attempt. Positive = their edge comes from catch-and-shoot, negative = off the dribble. Null when either attempt count is 0. |
-| `touches` | Float64 | Touches, stats.nba tracking. |
-| `touch_pts` | Float64 | Points scored (stats.nba Possessions table). |
-| `touch_baseline_rate` | Float64 | Points per touch in the player's bucket this season. |
-| `touch_expected` | Float64 | touches x touch_baseline_rate. |
-| `pts_per_touch_oe` | Float64 | Points over expected from touches: touch_pts - touch_expected, a season total in points (not a per-touch rate, despite the name). |
-| `time_of_poss` | Float64 | Time of possession, minutes (stats.nba Possessions table, season total). |
-| `time_of_poss_eff` | Float64 | Z-score of touch_pts / time_of_poss within the bucket: scoring per unit of time on the ball. |
-| `d_fga` | Float64 | Opponent field-goal attempts at the rim defended by the player (stats.nba Defense table). |
-| `d_fgm` | Float64 | Opponent field goals made at the rim on those attempts. |
-| `d_fg_pct` | Float64 | Opponent FG% at the rim on those attempts, a fraction (stats.nba's value). |
-| `normal_fg_pct` | Float64 | The bucket's rim FG% allowed this season, a fraction (bucket d_fgm / bucket d_fga): the expected rate. |
-| `rim_protect_pts_saved` | Float64 | Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their bucket's rate. |
-| `rim_protect_pts_saved_per_36` | Float64 | rim_protect_pts_saved per 36 minutes played. |
-
-```python
-load_nba_tracking_value(seasons=2026)
 ```

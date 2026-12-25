@@ -48,7 +48,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_nba_stats_leaguedash](additional/sportsdataverse-data-releases.md#load_nba_stats_leaguedash) | Load one asset family of the `nba_stats_leaguedash` release. |
 | [load_nba_stats_matchups](additional/sportsdataverse-data-releases.md#load_nba_stats_matchups) | Load offensive-vs-defensive player matchups (`nba_stats_matchups`, season files). |
 | [load_nba_stats_matchups_rollup](additional/sportsdataverse-data-releases.md#load_nba_stats_matchups_rollup) | Load defensive matchup roll-ups by position (`nba_stats_matchups`, rollup files). |
-| [load_nba_stats_synergy](additional/sportsdataverse-data-releases.md#load_nba_stats_synergy) | Load Synergy play-type stats (the `nba_stats_synergy` release). |
+| [load_nba_stats_shooting](additional/sportsdataverse-data-releases-2.md#load_nba_stats_shooting) | Load one table of the `nba_stats_shooting` release: shooting by zone, tracked shots or shot defense. |
+| [load_nba_stats_synergy](additional/sportsdataverse-data-releases-2.md#load_nba_stats_synergy) | Load Synergy play-type stats (the `nba_stats_synergy` release). |
 
 ## NBA Stats API
 

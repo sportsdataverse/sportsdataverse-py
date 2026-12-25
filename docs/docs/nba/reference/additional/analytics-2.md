@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: calculate_nba–nba_draft"
 sidebar_label: "Analytics: calculate_nba–nba_draft"
-sidebar_position: 20
+sidebar_position: 21
 description: "NBA — additional Python functions — Analytics: calculate_nba–nba_draft — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: calculate_nba–nba_draft
