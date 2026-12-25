@@ -207,6 +207,9 @@ SPORT_COLUMNS: dict[str, dict[str, Columns]] = {
         "events": {"half": _S},
         "event_participants": {"count": _I},
     },
+    "hockey": {
+        "games": {"source_season_id": _S},
+    },
 }
 
 _FOOTBALL_PLAYS: Columns = {
@@ -298,6 +301,32 @@ _BASEBALL_LINEUP_STINTS: Columns = {
     **_columns(_S, "first_event_key last_event_key"),
 }
 
+#: One frame for every place: feet from center ice, the home team attacking +x. Distance and angle are to the net the
+#: event's team attacks. ``skaters_*`` count an extra attacker. A null goalie key is an empty net, by the source's goalie
+#: changes; ``empty_net`` is what the source says of a goal, and the two can differ where a change is missing.
+_HOCKEY_EVENTS: Columns = {
+    **_columns(_S, "game_key event_key"),
+    **_columns(_I, "skaters_home skaters_away"),
+    **_columns(_S, "home_goalie_key away_goalie_key"),
+    **_columns(_L, "on_ice_home on_ice_away"),
+    "on_ice_source": _S,
+    **_columns(_F, "x_ft y_ft shot_distance_ft shot_angle_deg"),
+    **_columns(_S, "coord_source_frame shot_quality"),
+    "empty_net": _B,
+    "shootout_round": _I,
+    "penalty_name": _S,
+    "penalty_minutes": _F,
+    "is_bench": _B,
+}
+
+#: One row per shift, in seconds played of the period. ``end_s`` is null where the source's chart has no end.
+_HOCKEY_SHIFTS: Columns = {
+    **_columns(_S, "game_key team_key player_key"),
+    **_columns(_I, "shift_seq period"),
+    **_columns(_F, "start_s end_s"),
+    "source": _S,
+}
+
 #: Tables only one sport has.
 SPORT_TABLES: dict[str, dict[str, Table]] = {
     "football": {
@@ -315,6 +344,10 @@ SPORT_TABLES: dict[str, dict[str, Table]] = {
         "baseball_runner_movements": Table(_BASEBALL_RUNNER_MOVEMENTS, ("event_key", "movement_seq")),
         "baseball_pitches": Table(_BASEBALL_PITCHES, ("event_key", "pitch_seq")),
         "baseball_lineup_stints": Table(_BASEBALL_LINEUP_STINTS, ("game_key", "team_key", "place", "slot", "stint")),
+    },
+    "hockey": {
+        "hockey_events": Table(_HOCKEY_EVENTS, ("event_key",)),
+        "hockey_shifts": Table(_HOCKEY_SHIFTS, ("game_key", "player_key", "shift_seq")),
     },
 }
 

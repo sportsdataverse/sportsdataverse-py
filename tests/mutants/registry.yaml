@@ -7618,8 +7618,8 @@
   group: share-private-bodies
   finding: B-L28
   file: sportsdataverse/cfb/cfb_ncaa_box.py
-  snippet: "from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each\n"
-  mutant: "from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each\n\n\ndef _int(v: str) -> \"int | None\":\n    return int(v) if v and v.lstrip(\"-\").isdigit() else None\n"
+  snippet: "    _player_stats_frames,\n    _rows,\n)\n"
+  mutant: "    _player_stats_frames,\n    _rows,\n)\n\n\ndef _int(v: str) -> \"int | None\":\n    return int(v) if v and v.lstrip(\"-\").isdigit() else None\n"
   test: tests/test_shared_private_bodies.py -k _box_html
   expected: kill
   note: The pre-6.1 state, a third copy of the box readers in the football module.
@@ -8428,6 +8428,16 @@
   test: tests/nhl/test_nhl_edge_season.py -k "incomplete_or_mismatched"
   expected: kill
   note: "One player's page is stored under another's id."
+
+- id: nhl-edge-season-stand-in-page-gives-no-row
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if _is_stand_in(detail, season, game_type):'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "playoffs_the_team_missed"
+  expected: kill
+  note: "A team that missed the playoffs gets a playoff row holding its regular season."
 
 - id: nhl-edge-season-only-404-is-null
   group: nhl-edge-season
@@ -17694,7 +17704,38 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py
   expected: kill
   note: >-
-    An explicit incompletion at a missing spot cannot score six.
+    ESPN's 0 for a 2005 snap at midfield is the 50, not the goal line, so an
+    incompletion there neither scores six nor costs 7.5 points of EPA.
+- id: nfl-midfield-no-gain-end
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(("start", at_midfield), ("end", stayed))'
+  mutant: '(("start", at_midfield),)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "missing_snap"
+  expected: kill
+  note: >-
+    A play from the 50 that gained nothing ends there, not at the goal line.
+- id: nfl-replay-ruling-names-catch
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(ruling.str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False)'
+  mutant: '.and_(pl.col("text").str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
+  expected: kill
+  note: >-
+    A catch replay awarded is told as an incompletion first.
+- id: nfl-replay-ruling-cut-short
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(whole | threw)'
+  mutant: 'pl.when(whole)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
+  expected: kill
+  note: >-
+    A pass ruling counts where the feed cut it off or wrote a note after it.
 
 - id: cfb-team-codes-unknown
   group: cfb-team-codes

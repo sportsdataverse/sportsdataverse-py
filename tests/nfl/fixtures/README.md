@@ -73,6 +73,8 @@ The split lateral checks compare the ESPN boxes against nflverse play IDs 1800
 | 291018018 | 2009 | 6 | NYG @ NO | `summary_291018018_trimmed.json.gz` | 7591ec61f5, 2026-09-17 |
 | 291115014 | 2009 | 10 | NO @ STL | `summary_291115014_trimmed.json.gz` | 7591ec61f5, 2026-09-17 |
 | 301003002 | 2010 | 4 | NYJ @ BUF | `summary_301003002_trimmed.json.gz` | a43428ecf9, 2026-09-25 |
+| 321028006 | 2012 | 8 | NYG @ DAL | `summary_321028006_trimmed.json.gz` | overturned passes, 2026-12-25 (live fetch, same keys) |
+| 321125018 | 2012 | 12 | SF @ NO | `summary_321125018_trimmed.json.gz` | overturned passes, 2026-12-25 (live fetch, same keys) |
 | 331103020 | 2013 | 9 | NO @ NYJ | `summary_331103020_trimmed.json.gz` | 7591ec61f5, 2026-09-17 |
 | 331124022 | 2013 | 12 | IND @ ARI | `summary_331124022_trimmed.json.gz` | turnover end spots, 2026-10-26 (live fetch, same keys) |
 | 400554340 | 2014 | 11 | MIN @ CHI | `summary_400554340_trimmed.json.gz` | task 2.18, 2026-10-11 |

@@ -12,3 +12,4 @@ nba_live:     {bit: 8, sports: [basketball], ids: nba}
 nba_stats_v3: {bit: 9, sports: [basketball], ids: nba}
 pbpstats:     {bit: 10, sports: [basketball], ids: nba}
 retrosheet:   {bit: 11, sports: [baseball], ids: retrosheet}
+hockeytech:   {bit: 12, sports: [hockey], ids: hockeytech}

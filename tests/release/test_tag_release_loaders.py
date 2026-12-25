@@ -1,13 +1,13 @@
-"""Contract tests for the loaders over the 99 release tags that had none (ACC-2026-0286, ACC-2026-0365,
-ACC-2026-0258).
+"""Contract tests for the loaders over the 103 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+ACC-2026-0258, ACC-2026-0262).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
 and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the NBA / WNBA team strength ratings, the college rolling windows and
 shot curves, the basketball percentiles, the MLB depth charts, the
 college hockey group tables, the college softball ESPN crosswalk and conference tables, the CFB matchup features and line,
 the CFB / NFL Paper Index, the NFL team boxes, the NBA / WNBA gravity and leverage boards, the daily ESPN futures and
-coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games, and the NBA best stretches and
-college-to-pro tables.
+coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games, the NBA best stretches and
+college-to-pro tables, and the NHL EDGE season tables.
 
 Offline: ``tests/fixtures/tag_release_loaders/<tag>/<asset>`` holds the first three rows of each loader's real
 season-2026 asset (or its first season's, when that is later: the season its declared schema was captured from), so the declared returns schema is checked
@@ -43,7 +43,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 97 tags (one or more loaders per tag).
+# Every loader under test: 103 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -172,7 +172,12 @@ _TAGS = {
         "ncaa_tournament_games",
     ],
     "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk", "ncaa_softball_groups"],
-    "nhl": ["espn_nhl_futures", "ncaa_mhockey_groups", "ncaa_whockey_groups"],
+    "nhl": [
+        "espn_nhl_futures",
+        "ncaa_mhockey_groups",
+        "ncaa_whockey_groups",
+        *(f"nhl_edge_{t}" for t in ("skater_season", "goalie_season", "team_season", "skating_value")),
+    ],
 }
 _DTYPES = {"Datetime(time_unit='us', time_zone='UTC')": pl.Datetime("us", "UTC")}
 # ``ncaa_tournament_games`` holds a men's and a women's file, so it serves two leagues.
@@ -233,10 +238,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 99
+    assert len(_TAG_LEAGUES) == 103
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 111
+    assert len(_FNS) == 115
 
 
 @pytest.mark.parametrize("fn", _FNS)

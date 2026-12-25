@@ -79,9 +79,20 @@ def test_player_stats_batting_pitching_fielding() -> None:
         assert c in d["pitching"].columns
     for c in ("po", "a", "tc", "e"):
         assert c in d["fielding"].columns
-    # both teams present; a known batter resolves
-    assert d["batting"].get_column("team_id").n_unique() == 2
+    # both teams present, under their own stats.ncaa.org ids; a known batter resolves
+    for frame in d.values():
+        teams = set(frame.select("team_id", "team").unique().iter_rows())
+        assert teams == {("596575", "Kansas"), ("596471", "A&M-Corpus Christi")}
     assert "Brady Ballinger" in d["batting"].get_column("name").to_list()
+
+
+def test_player_stats_softball_teams() -> None:
+    html = (FIX / "wsb_individual_stats_6548848.html").read_text(encoding="utf-8")
+    d = parse_college_baseball_ncaa_player_stats(html, contest_id="6548848")
+    for frame in d.values():
+        teams = set(frame.select("team_id", "team").unique().iter_rows())
+        assert teams == {("613661", "Saint Joseph's"), ("613759", "Elon")}
+        assert frame.get_column("player_id").drop_nulls().str.contains(r"^\d+$").all()
 
 
 def test_player_stats_empty() -> None:

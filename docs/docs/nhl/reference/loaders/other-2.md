@@ -1,7 +1,7 @@
 ---
 title: "NHL dataset loaders — Other: team_aliases–futures"
 sidebar_label: "Other: team_aliases–futures"
-sidebar_position: 4
+sidebar_position: 5
 description: "NHL dataset loaders — Other: team_aliases–futures — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

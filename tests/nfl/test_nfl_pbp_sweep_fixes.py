@@ -849,10 +849,43 @@ def test_untyped_completed_two_point_passes_use_try_ep_and_wp(game, play) -> Non
 def test_incomplete_pass_at_a_missing_snap_spot_is_not_a_touchdown() -> None:
     """2005_02_ATL_SEA 2475 in nflverse is an incomplete pass from Vick to Dunn."""
     play = _row(_process(250918026), 2509180262475)
-    assert play["orig_play_type"] == "Pass" and play["start.yardsToEndzone"] == 0
+    assert play["orig_play_type"] == "Pass" and play["start.yardsToEndzone"] == 50
+    assert play["end.yardLine"] == 50 and play["end.yard"] == 50
     assert play["type.text"] == "Pass Incompletion"
     assert play["pass_attempt"] and not play["completion"]
     assert not play["pass_td"] and not play["scoring_play"]
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "end", "epa"),
+    [
+        (250918026, 2509180262475, 50, -0.48),  # away offense, incomplete: read from the goal line it cost 7.54
+        (250918026, 2509180260294, 51, -0.83),  # home offense, whose 0 turned round was 100: 2.48 for a loss of 1
+        (250918027, 2509180271038, 45, 0.23),  # home offense, 5 yards: 3.24
+    ],
+)
+def test_a_snap_at_midfield_starts_at_the_fifty(game, play, end, epa) -> None:
+    """ESPN's 2005 games send 0 and no side for a snap at the 50; nflverse has yardline_100 50 on all three."""
+    row = _row(_process(game), play)
+    assert row["start.yardsToEndzone"] == 50 and row["start.yardLine"] == 50
+    assert row["end.yardsToEndzone"] == end
+    assert row["EPA"] == pytest.approx(epa, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "completion", "yards"),
+    [
+        (321125018, 3211250183275, True, 6),  # Brees to Henderson, the ruling followed by "Pass 6, YAC 0"
+        (321028006, 3210280064601, False, 0),  # Romo to Bryant, cut off at "pass incomplete d"
+    ],
+)
+def test_a_pass_replay_overturned_counts_as_it_was_ruled(game, play, completion, yards) -> None:
+    """ESPN typed every pass "Pass" through 2013, and the first of the two tellings used to decide it."""
+    row = _row(_process(game), play)
+    assert row["orig_play_type"] == "Pass"
+    assert row["completion"] is completion
+    assert row["type.text"] == ("Pass" if completion else "Pass Incompletion")
+    assert row["yds_receiving"] == yards
 
 
 def test_defensive_two_point_conversion_is_scored_as_a_try() -> None:
