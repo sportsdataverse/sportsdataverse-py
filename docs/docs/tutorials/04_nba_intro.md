@@ -32,7 +32,7 @@ pip install "sportsdataverse[all]"
 | One team | [`espn_nba_team_roster`](../nba/reference/site/team.md#espn_nba_team_roster), [`espn_nba_team_schedule`](../nba/reference/site/team.md#espn_nba_team_schedule) |
 | One player | [`espn_nba_player_gamelog`](../nba/reference/web.md#espn_nba_player_gamelog) |
 | One game | [`espn_nba_pbp`](../nba/reference/additional/espn.md#espn_nba_pbp), [`espn_nba_game_rosters`](../nba/reference/additional/espn.md#espn_nba_game_rosters) |
-| Referees and Last Two Minute reports | [`nba_officiating`](../nba/reference/additional/analytics-6.md#nba_referee_assignments) |
+| Referees and Last Two Minute reports | [`nba_officiating`](../nba/reference/additional/analytics-7.md#nba_referee_assignments) |
 
 A season is named by the year it ends, so 2026 is 2025-26.
 
@@ -562,7 +562,7 @@ nba.espn_nba_game_rosters(game_id=401585660).select(
 
 ## Referees
 
-[`nba_referee_assignments`](../nba/reference/additional/analytics-6.md#nba_referee_assignments) reads a day's crews from
+[`nba_referee_assignments`](../nba/reference/additional/analytics-7.md#nba_referee_assignments) reads a day's crews from
 official.nba.com, and [`nba_l2m_games`](../nba/reference/additional/analytics-4.md#nba_l2m_games) lists the games with a Last Two
 Minute report, which the league publishes when a game is close at the end. Pass a `game_id` from that list to
 [`nba_l2m`](../nba/reference/additional/analytics-3.md#nba_l2m) for the calls themselves.

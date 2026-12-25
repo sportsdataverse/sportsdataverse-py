@@ -11772,6 +11772,46 @@
   expected: kill
   note: Value moved between parts (rebounds charged to turnovers) keeps every sum; only the per-possession parts show it.
 
+- id: bb-frapm-trans-values
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'in_trans, rest = by_kind[True], by_kind[False]'
+  mutant: 'rest, in_trans = by_kind[True], by_kind[False]'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_part_on_real_possessions
+  expected: kill
+  note: A transition possession worth the other kind's points still adds up to the total.
+
+- id: bb-frapm-trans-partial-flag
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'flagged = FLAG in possessions.columns and possessions[FLAG].null_count() == 0'
+  mutant: 'flagged = FLAG in possessions.columns'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_transition_parts_are_null_without_a_usable_flag
+  expected: kill
+  note: A season with an unknown possession would be split on a guess.
+
+- id: bb-frapm-trans-mixed-seasons
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'pl.concat(fits, how="diagonal_relaxed")'
+  mutant: 'pl.concat(fits, how="vertical_relaxed")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_a_season_without_the_flag_does_not_cost_the_others_theirs
+  expected: kill
+  note: Seasons with and without the flag carry their columns in a different order.
+
+- id: bb-frapm-trans-order
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'TRANSITION_PARTS = ("trans_freq", "trans_pts", "nontrans_pts")'
+  mutant: 'TRANSITION_PARTS = ("trans_freq", "nontrans_pts", "trans_pts")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_component_is_its_own_ridge
+  expected: kill
+  note: Swapped labels keep every sum.
+
 - id: bb-frapm-zero-match-warning
   group: bb-factor-rapm
   finding: BB-D10
@@ -18336,6 +18376,36 @@
   expected: kill
   note: >-
     A file with each WPA on its own plate appearance would be moved back one.
+- id: mlb-game-story-keeps-postponed-row
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '.sort(pl.any_horizontal(pl.col("home_score", "away_score").is_null()), maintain_order=True)'
+  mutant: '.sort("season", maintain_order=True)'
+  test: tests/common/test_game_story_more.py -k postponed_listing
+  expected: kill
+  note: >-
+    A game first listed as postponed would keep that row's empty score and drop out of the story.
+- id: mlb-game-story-runner-only-past-the-9th
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '& (pl.col("inning") > pl.col("regulation_periods"))'
+  mutant: '& (pl.col("inning") > _REGULATION)'
+  test: tests/common/test_game_story_more.py -k seven_inning_game
+  expected: kill
+  note: >-
+    The runner placed on 2nd in the 8th of a 7-inning game would be missed.
+- id: mlb-game-story-single-seven-inning-games
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: 'short = pl.col("game_pk").cast(pl.Int64).is_in(_SHORT_SINGLE_GAMES)'
+  mutant: 'short = pl.lit(False)'
+  test: tests/common/test_game_story_more.py -k regulation_innings
+  expected: kill
+  note: >-
+    Four 7-inning games that the schedule lists as single games would count as 9.
 - id: bb-sacrifice-tag-needs-comma
   group: bb-play-types
   finding: bb-play-types
