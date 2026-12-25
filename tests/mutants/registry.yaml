@@ -10417,8 +10417,12 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'spellings.join(rec.select("season", "team_id", "_name", "wins", "losses"), on=["season", "team_id", "_name"])'
-  mutant: 'spellings.join(rec.select("season", "team_id", "wins", "losses"), on=["season", "team_id"])'
+  snippet: |-
+    rec.select("season", "team_id", "_name", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id", "_name"],
+  mutant: |-
+    rec.select("season", "team_id", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id"],
   test: tests/nba/test_nba_coach_seasons.py::test_coach_of_record_against_basketball_reference
   expected: kill
   note: Taking ESPN's count for any coach it lists under the team (its assistants too) puts the wrong runs on the stats candidates.
@@ -10437,9 +10441,9 @@
   file: sportsdataverse/_common/coach_seasons.py
   snippet: '"all" if last == 0 else "first" if j == 0 else "last" if j == last else "middle"'
   mutant: '"all" if last == 0 else "last" if j == 0 else "first" if j == last else "middle"'
-  test: tests/nba/test_nba_coach_seasons.py::test_mid_season_change_is_split_by_game
+  test: tests/nba/test_nba_coach_seasons.py::test_a_promoted_interim_follows_the_fired_opener
   expected: kill
-  note: A gap at the start filled by the closer credits Lue with Blatt's 41 games.
+  note: A gap at the end is the closer's; given to the opener, Mike Woodson's eight games of 2026-27 Sacramento go uncredited.
 - id: bb-cs-run-wins
   group: bb-coach-seasons
   finding: BB-D8
@@ -10489,8 +10493,8 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'pl.col("position") != "last"'
-  mutant: 'pl.col("position") != "none"'
+  snippet: 'fills = last & pl.col("_inside") & pl.col("_opened").is_not_null()'
+  mutant: 'fills = last & pl.col("_opened").is_not_null()'
   test: tests/nba/test_nba_coach_seasons.py::test_coach_season_counts_against_basketball_reference
   expected: kill
   note: A count-less closer filling the games after a counted opener gives John Beilein Larry Drew's 76 games of 2018-19.
@@ -19048,6 +19052,36 @@
   test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
   expected: kill
   note: Bench regulars would count as replacements and shrink every hitter's total.
+
+- id: ncaa-score-order-votes
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if votes:\n        return votes < 0"
+  mutant: "    if False:\n        return votes < 0"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: Point totals alone tie or point the wrong way on real pages with plays missing or listed twice.
+
+- id: ncaa-score-order-last-row
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "if (h < home or a < away) and a >= home and h >= away:"
+  mutant: "if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: An away-first page whose last score is already home first would end with its final reversed.
+
+- id: ncaa-score-order-refuses
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if as_is == crossed:"
+  mutant: "    if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_a_level_score_with_no_basket_is_refused
+  expected: kill
+  note: A game whose plays do not tell the order would be served as if home first.
 
 - id: cfb-ncaa-defense-kickoff-possession
   group: cfb-ncaa-defense
