@@ -18463,6 +18463,26 @@
   expected: kill
   note: >-
     Four 7-inning games that the schedule lists as single games would count as 9.
+- id: canon-half-inning-end-always-three-outs
+  group: canon-half-innings
+  finding: ACC-2026-0081
+  file: sportsdataverse/_common/canon_adapt_retrosheet.py
+  snippet: 'end_type=pl.when(pl.col("outs") == _OUTS)'
+  mutant: 'end_type=pl.when(pl.col("outs") <= _OUTS)'
+  test: tests/common/test_canon_retrosheet.py -k half_innings
+  expected: kill
+  note: >-
+    A half that ends on the winning run would look like any other.
+- id: canon-half-inning-counts-over-the-file
+  group: canon-half-innings
+  finding: ACC-2026-0081
+  file: sportsdataverse/_common/canon_adapt_retrosheet.py
+  snippet: 'number = pl.int_range(1, pl.len() + 1).over("game_key")'
+  mutant: 'number = pl.int_range(1, pl.len() + 1)'
+  test: tests/common/test_canon_retrosheet.py -k half_innings
+  expected: kill
+  note: >-
+    Half innings would be numbered through the whole file instead of within each game.
 - id: bb-sacrifice-tag-needs-comma
   group: bb-play-types
   finding: bb-play-types
