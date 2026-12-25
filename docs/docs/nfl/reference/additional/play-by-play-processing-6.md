@@ -274,15 +274,15 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `pos_unit` | String | Possession team's unit on the play -- "Punt Offense", "Kickoff Return", "Field Goal Offense" or "Offense". |
 | `def_pos_unit` | String | Defensive unit on the play -- "Punt Return", "Kickoff Defense", "Field Goal Defense" or "Defense". |
 | `lead_play_type` | String | Play type (type.text, as the processor has re-typed it) of the next row; null on the last row. |
-| `sp` | Boolean | Binary indicator for whether or not a score occurred on the play. |
+| `sp` | Boolean | True on a special teams play (kickoff, punt or field goal attempt). |
 | `play` | Boolean | Binary indicator: 1 if the play was a 'normal' play (including penalties), 0 otherwise. |
 | `kneel_down` | Boolean | Whether the play is an offensive kneel, from explicit kneel text plus an end-of-half TEAM-rush heuristic. |
 | `scrimmage_play` | Boolean | True when the play is a play from scrimmage rather than a special-teams or administrative row. |
 | `change_of_pos_team` | Boolean | True when the next row's possession team differs from this one's, and on the game's last row. |
 | `pos_score_diff_end` | Int64 | Score differential from the possessing team's perspective at the end of the play. |
-| `fumble_lost` | Boolean | Binary indicator for if the fumble was lost. |
+| `fumble_lost` | Boolean | True when the fumble was recovered by the other team. |
 | `fumble_recovered` | Boolean | True when a fumble on the play was recovered. |
-| `field_goal_result` | String | String indicator for result of field goal attempt: made, missed, or blocked. |
+| `field_goal_result` | String | Result of a field goal attempt: made, missed or blocked. |
 | `extra_point_result` | String | String indicator for the result of the extra point attempt: good, failed, blocked, safety (touchback in defensive endzone is 1 point apparently), or aborted. |
 | `two_point_conv_result` | String | String result of the two-point conversion attempt: success, failure, or safety (touchback in the defensive end zone). |
 | `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN's NFL feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on every play; it is kept to match the CFB processor's columns. |
@@ -315,7 +315,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `fg_return_player_name` | String | Name of the player returning a blocked or missed field goal, parsed from the play text. |
 | `kickoff_player_name` | String | Name of the kicker on a kickoff, parsed from the play text ("C.Little kicks 65 yards ..."). |
 | `kickoff_return_player_name` | String | Name of the player returning the kickoff, when the play was returned. |
-| `punter_player_name` | String | String name for the punter. |
+| `punter_player_name` | String | Name of the player who punted. |
 | `punt_block_player_name` | String | Name of the player who blocked the punt, parsed from the play text; null when none. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt, parsed from the play text. |
@@ -357,8 +357,8 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
 | `lateral_player_name` | String | After a completed pass, the player the ball was lateraled to ("Lateral to ..."); null otherwise. |
 | `yds_lateral` | Int64 | After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise. |
-| `yards_after_catch` | Int64 | Numeric value for distance in yards perpendicular to the yard line where the receiver made the reception to where the play ended. |
-| `air_yards` | Int64 | Numeric value for distance in yards perpendicular to the line of scrimmage at where the targeted receiver either caught or didn't catch the ball. |
+| `yards_after_catch` | Int64 | Yards the receiver gained after the catch, negative when yardage was lost; null when the play text gives no catch spot. |
+| `air_yards` | Int64 | Yards from the line of scrimmage to the catch or thrown-to spot the play text names, negative behind the line; null when the text names none. |
 | `air_yardsToEndzone` | Int64 | Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025 or when unresolvable. |
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |
@@ -479,7 +479,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `def_wp_after` | Float64 | Defensive team's win probability after the play (1 - wp_after). |
 | `home_wp_after` | Float64 | Home team's win probability after the play (0-1). |
 | `away_wp_after` | Float64 | Away team's win probability after the play (0-1). |
-| `wpa` | Float64 | Win probability added (WPA) for the posteam. |
+| `wpa` | Float64 | Win probability added on the play for the team in possession, from the SportsDataverse model. |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
 | `def_wp` | Float64 | Estimated win probability for the defteam. |
@@ -499,7 +499,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `away_wp_after_naive` | Float64 | End-of-play naive win probability mapped to the away team. |
 | `cp` | Float64 | Numeric value indicating the probability for a complete pass based on comparable game situations. |
 | `cpoe` | Float64 | For a single pass play this is 1 - cp when the pass was completed or 0 - cp when the pass was incomplete. Analyzed for a whole game or season an indicator for the passer how much over or under expectation his completion percentage was. |
-| `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
+| `xpass` | Float64 | Modeled probability of a pass given the game situation (0-1); null outside runs and passes. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
 | `xyac_epa` | Float64 | Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch would be listed as zero EPA. |
 | `xyac_mean_yardage` | Float64 | Average expected yards after the catch based on where the ball was caught. |

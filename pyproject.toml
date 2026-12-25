@@ -269,7 +269,7 @@ include = ["sportsdataverse*", "sdv_docs*", "sdv_cli*"]
 [tool.setuptools.package-data]
 # ``py.typed`` is the PEP 561 marker that tells downstream type checkers this
 # package ships inline type information.
-sportsdataverse = ["cfb/models/*", "cfb/ncaa_pbp/data/*", "cricket/models/*", "golf/pgatour_queries/*.graphql", "hockeytech/models/*", "mbb/data/*", "mbb/models/*", "mlb/models/*", "nba/data/*", "nba/models/*", "nfl/data/*.json", "nfl/models/*", "nfl/shield_pbp/data/*", "nhl/models/*", "soccer/data/*", "soccer/models/*", "wbb/data/*", "registry/*.yaml", "schemas/raw/*.yaml", "scrape/ncaa/data/*", "validation/*.yaml", "py.typed"]
+sportsdataverse = ["_common/data/canon/*.yaml", "cfb/models/*", "cfb/ncaa_pbp/data/*", "cricket/models/*", "golf/pgatour_queries/*.graphql", "hockeytech/models/*", "mbb/data/*", "mbb/models/*", "mlb/data/*", "mlb/models/*", "nba/data/*", "nba/models/*", "nfl/data/*.json", "nfl/models/*", "nfl/shield_pbp/data/*", "nhl/models/*", "soccer/data/*", "soccer/models/*", "wbb/data/*", "registry/*.yaml", "schemas/raw/*.yaml", "scrape/ncaa/data/*", "validation/*.yaml", "py.typed"]
 
 
 
@@ -432,12 +432,15 @@ files = [
     "sportsdataverse/hockeytech/_shot_model.py",
     "sportsdataverse/hockeytech/_strength.py",
     "sportsdataverse/lacrosse/pll_parsers.py",
+    "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
     "sportsdataverse/mbb/mbb_adjustment_ledger.py",
     "sportsdataverse/mbb/mbb_pbp.py",
     "sportsdataverse/mbb/mbb_schedule.py",
     "sportsdataverse/mlb/_game_type.py",
     "sportsdataverse/mlb/mlb_api_extra.py",
     "sportsdataverse/mlb/mlb_api_parsers.py",
+    "sportsdataverse/mlb/mlb_api_pbp_parser.py",
+    "sportsdataverse/mlb/mlb_game_details.py",
     "sportsdataverse/mlb/mlb_game_rosters.py",
     "sportsdataverse/mlb/mlb_pbp.py",
     "sportsdataverse/mlb/mlb_schedule.py",
@@ -488,6 +491,7 @@ files = [
     "tools/build_lahman.py",
     "tools/build_retrosheet.py",
     "tools/maintainer_inventory.py",
+    "tools/pr_preflight.py",
     "tools/benchmark_import.py",
     "tools/hooks/run_cfb_regressions.py",
     "tools/hooks/run_provider_regressions.py",
@@ -638,6 +642,7 @@ files = [
     "sportsdataverse/_common/__init__.py",
     "sportsdataverse/_common/league_context.py",
     "sportsdataverse/_common/rate_gates.py",
+    "sportsdataverse/_common/canon_adapt_retrosheet.py",
     "sportsdataverse/_common/espn_college_shots.py",
     "sportsdataverse/_common/shot_rim.py",
     "sportsdataverse/_common/team_season_rates.py",
@@ -754,6 +759,8 @@ files = [
     "sportsdataverse/nfl/nfl_adv_loaders.py",
     "sportsdataverse/mlb/mlb_loaders_extra.py",
     "sportsdataverse/mlb/mlb_retrosheet.py",
+    "sportsdataverse/mlb/mlb_retrosheet_elo.py",
+    "sportsdataverse/mlb/mlb_retrosheet_expectancy.py",
     "sportsdataverse/mlb/mlb_retrosheet_files.py",
     "sportsdataverse/mlb/mlb_retrosheet_runtime.py",
     "sportsdataverse/football/possession_flags.py",
@@ -817,6 +824,7 @@ files = [
     "sportsdataverse/providers/yahoo/yahoo_shangrila_runtime.py",
     "sportsdataverse/nfl/nfl_fox_ext.py",
     "sportsdataverse/_subscription_http.py",
+    "sportsdataverse/_proxy_connect.py",
     "sportsdataverse/mbb/kenpom_runtime.py",
     "sportsdataverse/wbb/herhoopstats.py",
     "sportsdataverse/mbb/torvik_parsers.py",
@@ -1185,6 +1193,7 @@ files = [
     "sportsdataverse/mbb/mbb_ncaa_game_pbp.py",
     "sportsdataverse/mbb/mbb_ncaa_pbp_canonical.py",
     "sportsdataverse/mbb/mbb_ncaa_pbp_order.py",
+    "sportsdataverse/mbb/mbb_ncaa_pbp_possessions.py",
     "sportsdataverse/basketball/espn_order_repairs.py",
     "sportsdataverse/basketball/espn_v3_placement.py",
     "sportsdataverse/mbb/mbb_ncaa_qualifiers.py",
@@ -1410,6 +1419,13 @@ files = [
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
+    "tools/models/cbb_blended_rating/capture_fixtures.py",
+    "tools/models/cbb_blended_rating/data.py",
+    "tools/models/cbb_blended_rating/fit.py",
+    "tools/models/cbb_blended_rating/identity.py",
+    "tools/models/cbb_blended_rating/model.py",
+    "tools/models/cbb_blended_rating/run.py",
+    "tools/models/cbb_blended_rating/score.py",
     # venue weather (ACC-2026-0121)
     "sportsdataverse/venues/__init__.py",
     "sportsdataverse/venues/_era5.py",
@@ -1655,6 +1671,7 @@ files = [
     "sportsdataverse/soccer/wc/__init__.py",
     "sportsdataverse/soccer/wwc/__init__.py",
     "sportsdataverse/validation/__init__.py",
+    "sportsdataverse/wbb/wbb_adjusted_breakdowns.py",
     "sportsdataverse/wbb/wbb_adjustment_ledger.py",
     "sportsdataverse/wbb/wbb_ncaa_espn_crosswalk.py",
     "sportsdataverse/wbb/wbb_player_stats.py",

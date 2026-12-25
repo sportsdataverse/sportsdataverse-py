@@ -68,6 +68,8 @@ def _parse(game_id: str) -> pl.DataFrame:
         event_lineups=False,
         fix_transition=False,
         fix_assists=False,
+        fix_ft_trips=False,
+        fix_own_goals=False,
     )
 
 

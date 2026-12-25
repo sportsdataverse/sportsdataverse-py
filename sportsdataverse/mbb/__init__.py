@@ -335,6 +335,7 @@ from sportsdataverse.mbb.mbb_prediction_constants import (
 )
 from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim, mbb_season_projections, mbb_season_sim, simulate_game
 from sportsdataverse.mbb.mbb_strength_of_schedule import mbb_strength_of_schedule, strength_of_schedule
+from sportsdataverse.mbb.mbb_adjusted_breakdowns import adjusted_breakdowns, mbb_adjusted_breakdowns
 from sportsdataverse.mbb.mbb_adjustment_ledger import (
     LEDGER_SCHEMA,
     adjustment_ledger,

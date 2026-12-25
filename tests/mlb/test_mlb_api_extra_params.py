@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from sportsdataverse.mlb import mlb_api_extra
+from sportsdataverse.mlb import mlb_api_extra, mlb_game_pks
 
 
 @pytest.mark.parametrize(
@@ -19,3 +19,34 @@ def test_league_id_reaches_the_wire_as_csv(league_id, wire, monkeypatch):
     monkeypatch.setattr(mlb_api_extra, "_get", lambda path, params=None, **kw: sent.update(params) or {})
     mlb_api_extra.mlb_schedule(date="2024-07-01", league_id=league_id)
     assert sent["leagueId"] == wire
+
+
+@pytest.fixture
+def sent(monkeypatch):
+    out: dict = {}
+    monkeypatch.setattr(mlb_api_extra, "_get", lambda path, params=None, **kw: out.update(params) or {})
+    return out
+
+
+def test_leaders_of_a_level_over_a_span_of_days(sent):
+    mlb_api_extra.mlb_stats_leaders(
+        "homeRuns",
+        sport_id=11,
+        stat_type="byDateRange",
+        start_date="2026-07-01",
+        end_date="2026-07-10",
+        player_pool="all",
+    )
+    assert {k: sent[k] for k in ("sportId", "statType", "startDate", "endDate", "playerPool")} == {
+        "sportId": 11, "statType": "byDateRange", "startDate": "2026-07-01", "endDate": "2026-07-10", "playerPool": "all"
+    }  # fmt: skip
+
+
+def test_stats_of_a_level_sorted_by_one_stat(sent):
+    mlb_api_extra.mlb_stats("season", "hitting", sport_id=12, sort_stat="homeRuns", order="desc", position="SS")
+    assert (sent["sportId"], sent["sortStat"], sent["order"], sent["position"]) == (12, "homeRuns", "desc", "SS")
+
+
+def test_a_day_of_several_levels(sent):
+    assert mlb_game_pks("2026-07-10", sport_ids=[11, 12]).height == 0
+    assert (sent["sportId"], sent["date"], sent["hydrate"]) == ("11,12", "2026-07-10", "team")
