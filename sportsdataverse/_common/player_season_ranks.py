@@ -149,7 +149,7 @@ def rank_game_rows(player_box: pl.DataFrame, *, league: str, schedule: pl.DataFr
         pl.col("_u_den").alias("usg_den"),
         pl.col("_u_min").alias("usg_min"),
     )
-    played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)  # noqa: E712
+    played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)
     counts = (
         player_box.filter(played & pl.col("athlete_id").is_not_null() & pl.col("team_id").is_not_null())
         # the same row player_game_box_rows keeps of a repeated player-game
@@ -197,7 +197,7 @@ def player_season_ranks(player_box: pl.DataFrame, *, league: str, schedule: pl.D
     Raises:
         ValueError: If ``league`` is not one of the four.
     """
-    rows = rank_game_rows(player_box, league=league, schedule=schedule).filter(pl.col("in_rate") == True)  # noqa: E712
+    rows = rank_game_rows(player_box, league=league, schedule=schedule).filter(pl.col("in_rate") == True)
     if rows.is_empty():
         return pl.DataFrame(schema=PLAYER_SEASON_RANKS_SCHEMA)
 

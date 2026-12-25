@@ -1148,6 +1148,7 @@ __all__ = [
     "wbb_player_game_expected_box",
     "wbb_player_on_off",
     "wbb_player_season_box_rates",
+    "wbb_player_season_ranks",
     "wbb_player_shot_zones",
     "wbb_player_stats",
     "wbb_player_value_constants",
