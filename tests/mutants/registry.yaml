@@ -7618,8 +7618,8 @@
   group: share-private-bodies
   finding: B-L28
   file: sportsdataverse/cfb/cfb_ncaa_box.py
-  snippet: "from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each\n"
-  mutant: "from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each\n\n\ndef _int(v: str) -> \"int | None\":\n    return int(v) if v and v.lstrip(\"-\").isdigit() else None\n"
+  snippet: "    _player_stats_frames,\n    _rows,\n)\n"
+  mutant: "    _player_stats_frames,\n    _rows,\n)\n\n\ndef _int(v: str) -> \"int | None\":\n    return int(v) if v and v.lstrip(\"-\").isdigit() else None\n"
   test: tests/test_shared_private_bodies.py -k _box_html
   expected: kill
   note: The pre-6.1 state, a third copy of the box readers in the football module.
