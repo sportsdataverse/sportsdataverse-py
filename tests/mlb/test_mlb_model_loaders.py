@@ -32,9 +32,21 @@ _STEMS = {
     "mlb_xera": ("mlb_pitching_models", 2015, True, ["pitcher", "x_era"]),
     "mlb_stuff_plus": ("mlb_pitching_models", 2015, True, ["pitcher", "pitch_type", "stuff_plus"]),
     "mlb_command_plus": ("mlb_pitching_models", 2015, True, ["pitcher", "command_plus"]),
-    # no model: the columns that tell postseason plays, made-up pitches and challenges apart must stay in the files' schema
+    # no model: the join key and the columns that mark postseason plays, challenges and made-up pitches must stay
     "mlb_pbp": ("mlb_pbp", 1988, False, ["game_pk", "at_bat_index", "game_type"]),
-    "mlb_pitches": ("mlb_pitches", 1988, False, ["game_pk", "abs_challenge_overturned", "is_placeholder"]),
+    "mlb_pitches": (
+        "mlb_pitches",
+        1988,
+        False,
+        [
+            "game_pk",
+            "at_bat_index",
+            "abs_challenge_team_id",
+            "abs_challenge_player_id",
+            "abs_challenge_overturned",
+            "is_placeholder",
+        ],
+    ),
 }
 
 

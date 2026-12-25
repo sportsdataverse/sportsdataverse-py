@@ -47666,10 +47666,12 @@ load_mlb_pitches:
     only: ~20% populated in every season back to 1988, and present long before Statcast.'
   hardness: 'Scorer''s contact-quality grade (`soft`, `medium`, `hard`). Legacy scorer field, batted balls only: ~20% populated
     in every season back to 1988, and present long before Statcast.'
-  abs_challenge_team_id: MLB team id of the team that challenged this pitch's ball or strike call (the ABS challenge system).
-    Null when the feed records no challenge. Regular-season and postseason games have challenges from 2026.
-  abs_challenge_player_id: MLB player id of the player who challenged the call; null when there was no challenge.
-  abs_challenge_overturned: True when the challenge changed the call, False when the call stood, null when there was no challenge.
+  abs_challenge_team_id: MLB team id of the team that challenged this pitch's ball or strike call (MLB's Automated
+    Ball-Strike, or ABS, challenge system). Null when the feed records no challenge. Regular-season and postseason games have challenges from 2026.
+  abs_challenge_player_id: MLB player id of the batter, pitcher or catcher who challenged the call; null when the
+    feed records no challenge.
+  abs_challenge_overturned: True when the challenge changed the call, False when the call stood, null when the feed
+    records no challenge.
     `call_code` is the call after the challenge.
   is_placeholder: 'True for each pitch of a plate appearance whose pitches look made up in MLB''s own feed, 1988 to 1999
     only: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk, in a long run of such
