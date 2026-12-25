@@ -108497,9 +108497,9 @@ nhl_edge_season:
   dz_start_pct: Share of the skater's zone starts that were in the defensive zone, 0 to 1.
   dz_start_pct_percentile: EDGE percentile of dz_start_pct among the season's forwards or defensemen, whichever the
     skater is, 0 to 1; a lower value gets a higher percentile.
-  sog: Shots on goal.
+  sog: Shots on goal in the season's games of that type.
   sog_percentile: EDGE percentile of sog among the season's forwards or defensemen, whichever the skater is, 0 to 1.
-  goals: Goals scored.
+  goals: Goals scored in the season's games of that type.
   goals_percentile: EDGE percentile of goals among the season's forwards or defensemen, whichever the skater is, 0 to
     1.
   shooting_pct: Goals per shot on goal, 0 to 1.

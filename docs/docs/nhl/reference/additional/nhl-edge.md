@@ -127,9 +127,9 @@ One row per skater, goalie or team that EDGE has a page for. Speeds are km/h, di
 | `nz_start_pct_percentile` | Float64 | EDGE percentile of nz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
 | `dz_start_pct` | Float64 | Share of the skater's zone starts that were in the defensive zone, 0 to 1. |
 | `dz_start_pct_percentile` | Float64 | EDGE percentile of dz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1; a lower value gets a higher percentile. |
-| `sog` | Int64 | Shots on goal. |
+| `sog` | Int64 | Shots on goal in the season's games of that type. |
 | `sog_percentile` | Float64 | EDGE percentile of sog among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
-| `goals` | Int64 | Goals scored. |
+| `goals` | Int64 | Goals scored in the season's games of that type. |
 | `goals_percentile` | Float64 | EDGE percentile of goals among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
 | `shooting_pct` | Float64 | Goals per shot on goal, 0 to 1. |
 | `shooting_pct_percentile` | Float64 | EDGE percentile of shooting_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
@@ -393,9 +393,9 @@ One row per id, in the order given; the columns of `nhl_edge_season`. No ids giv
 | `nz_start_pct_percentile` | Float64 | EDGE percentile of nz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
 | `dz_start_pct` | Float64 | Share of the skater's zone starts that were in the defensive zone, 0 to 1. |
 | `dz_start_pct_percentile` | Float64 | EDGE percentile of dz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1; a lower value gets a higher percentile. |
-| `sog` | Int64 | Shots on goal. |
+| `sog` | Int64 | Shots on goal in the season's games of that type. |
 | `sog_percentile` | Float64 | EDGE percentile of sog among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
-| `goals` | Int64 | Goals scored. |
+| `goals` | Int64 | Goals scored in the season's games of that type. |
 | `goals_percentile` | Float64 | EDGE percentile of goals among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
 | `shooting_pct` | Float64 | Goals per shot on goal, 0 to 1. |
 | `shooting_pct_percentile` | Float64 | EDGE percentile of shooting_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1. |
