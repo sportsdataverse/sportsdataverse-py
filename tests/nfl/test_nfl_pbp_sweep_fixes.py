@@ -484,10 +484,18 @@ def test_a_tagged_name_keeps_its_whole_surname(grammar, text, name):
             "Lawrence Tynes kickoff for 62 yards returned by Joe Adams for 15 yards to the CAROLINA 18.",
             "J.Adams",
         ),
+        # midfield has no club ("to 50"); most of these are in the league's own wording
+        ("PUNT", "Sam Koch punt for 61 yards, returned by Ted Ginn Jr. for 31 yards to the 50 yard line.", "T.Ginn"),
+        (
+            "PUNT",
+            "K.Huber punts 45 yards to NE 27, Center-C.Harris. J.Edelman to 50 for 23 yards (A.Bee).",
+            "J.Edelman",
+        ),
+        ("KICK", "J.Tucker kicks 65 yards from BAL 35 to end zone. J.Cook to 50 for 52 yards (A.Bee).", "J.Cook"),
     ],
 )
-def test_the_long_wording_names_its_returner(grammar, text, name):
-    """The league-style rewrite of this wording has no landing spot and no snapper before the returner."""
+def test_the_wording_names_its_returner(grammar, text, name):
+    """The league-style rewrite of ESPN's long wording has no landing spot and no snapper before him."""
     from sportsdataverse.nfl import nfl_pbp
     from sportsdataverse.nfl.vendor_wording import _league_wording
 

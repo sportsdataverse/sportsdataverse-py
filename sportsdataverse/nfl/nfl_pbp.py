@@ -476,14 +476,14 @@ _NFL_PUNT_RETURNER_RE = (
     + _NFL_NAME
     + r"\.?|punts \d+ yards\.) ("
     + _NFL_NAME
-    + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returned punt|for )"
+    + r") (?:to (?:[A-Z]|50)|ran ob|pushed ob|MUFFS|returned punt|for )"
 )
 _NFL_FAIR_CATCH_RE = r"fair catch by (" + _NFL_NAME + r")"
 _NFL_KICKER_RE = r"(" + _NFL_NAME + r") kicks"
 _NFL_KICK_RETURNER_RE = (
-    r"(?:to [A-Z]{2,3} -?\d+|end zone|at [A-Z]{2,3} \d+|kicks \d+ yards)\. ("
+    r"(?:to (?:[A-Z]{2,3} -?\d+|50)|end zone|at [A-Z]{2,3} \d+|kicks \d+ yards)\. ("
     + _NFL_NAME
-    + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
+    + r") (?:to (?:[A-Z]|50)|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
 )
 _NFL_FG_KICKER_RE = r"(" + _NFL_NAME + r") \d{1,2} yard field goal"
 # 2025 on the text puts the blocker in parentheses ("field goal is BLOCKED (J.Carter)"; nflverse's desc adds a jersey)

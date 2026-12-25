@@ -1219,10 +1219,10 @@ def test_an_overturned_kicked_try_keeps_only_its_last_ruling():
             "N.Brooks to ATL 27 for 11 yards (B.Martin-Scott). FUMBLES (B.Martin-Scott) RECOVERED by CAR-P.Umanmielen.",
             11,
         ),
-        # the same with "touched at" (401127897's wording) and a flag beside a lone fumble
+        # the same with "touched at" as 401127897 writes it, and a flag beside a lone fumble
         (
             [("FumbleReturn", "0"), ("Penalty", "5")],
-            "J.Elliott kicks 50 yards from CAR 35 to PHI 15. B.Scott MUFFS catch, touched at PHI 7, and recovers at PHI 11. "
+            "J.Elliott kicks 50 yards from CAR 35 to PHI 15. B.Scott MUFFS catch touched at PHI 7 and recovers at PHI 11. "
             "B.Scott to PHI 22 for 11 yards (A.Smith). FUMBLES (A.Smith), recovered by PHI-B.Scott at PHI 22. "
             "PENALTY on CAR-A.Smith, Offside, 5 yards, declined.",
             11,

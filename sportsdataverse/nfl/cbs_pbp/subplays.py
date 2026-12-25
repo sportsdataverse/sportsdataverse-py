@@ -143,7 +143,7 @@ def _told_yardage(pattern: "re.Pattern[str]", text: str) -> int:
     """The yards the standing part of *text* tells before any fumble, muff, lateral or penalty, else 0.
 
     A returner who muffs the catch and recovers it can still run it back (4017728822260)."""
-    text = re.sub(r"\bMUFFS catch\W+(?:touched at [^,]+, )?(?:and )?recovers\b", "", text)
+    text = re.sub(r"\bMUFFS catch\W+(?:touched at [A-Z\d -]+?\W+)?(?:and )?recovers\b", "", text)
     standing = [part for part in text.split("REVERSED") if part.strip(" .")][-1:] or [""]
     told = pattern.search(re.split(r"\b(?:FUMBLES|MUFFS|[Ll]ateral|PENALTY)\b", standing[0], maxsplit=1)[0])
     return int(told[1]) if told else 0
