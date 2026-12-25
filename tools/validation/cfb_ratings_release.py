@@ -41,16 +41,21 @@ def main() -> int:
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
     failed = False
+    engines: dict[str, str] = {}
     for season in args.seasons:
         for weekly, loader in ((False, load_cfb_ratings), (True, load_cfb_ratings_weekly)):
             name = f"cfb_ratings{'_weekly' if weekly else ''}_{season}.parquet"
             try:
                 frame = pl.read_parquet(args.directory / name) if args.directory else loader([season])
                 engine = verify(frame, season, weekly=weekly)
+                engines[name] = engine
                 print(name, frame.height, engine)
             except (ValueError, UserWarning, OSError, pl.exceptions.PolarsError) as exc:
                 print(name, "FAILED", exc)
                 failed = True
+    if len(set(engines.values())) > 1:
+        print("FAILED mixed rating engines across requested assets", engines)
+        failed = True
     return int(failed)
 
 

@@ -8,6 +8,7 @@ import pytest
 
 from sportsdataverse.hockeytech._family import build_family
 from sportsdataverse.hockeytech._leagues import LEAGUES
+from sportsdataverse.hockeytech._shot_model import SHOT_LEAGUES
 
 _SUFFIXES = [
     "_season_id",
@@ -52,5 +53,5 @@ def test_most_recent_season_documents_an_int_return():
 
 
 def test_the_family_covers_every_minted_name():
-    """13 callables per league; the Returns gate counted 247 of them in league scopes."""
-    assert {len(build_family(lg)) for lg in LEAGUES} == {13}
+    """13 callables per league, and five shot tables where the feed locates every shot."""
+    assert {lg: len(build_family(lg)) for lg in LEAGUES} == {lg: 18 if lg in SHOT_LEAGUES else 13 for lg in LEAGUES}

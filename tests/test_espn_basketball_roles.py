@@ -379,6 +379,12 @@ def test_a_2018_blocking_foul_with_no_type() -> None:
     assert df.select(text_kind(df.columns).alias("k"), text_name("foul").alias("n")).row(0) == ("foul", "Kevin Love")
 
 
+def test_a_college_free_throw_type_is_a_shot_type() -> None:
+    """ "MadeFreeThrow" has no space. No released row pairs it with such a text; "Free Throw" rows do."""
+    df = pl.DataFrame({"type_text": ["MadeFreeThrow", "Free Throw - 1 of 2"], "text": ["Bob Lee technical foul"] * 2})
+    assert df.select(text_kind(df.columns).alias("k"))["k"].to_list() == ["foul", "foul"]
+
+
 def test_wnba_2012_distance_with_a_space_after_the_dash() -> None:
     df = pl.DataFrame({"type_text": ["JumpShot"], "text": ["Lauren Jackson  misses 4- foot jumper"]})
     assert df.select(shot_distance(df.columns))["shot_distance"].to_list() == [4.0]

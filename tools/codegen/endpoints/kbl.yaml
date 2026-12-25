@@ -28,6 +28,9 @@ docstring:
     today (KST), both teams scored and its play-by-play reached the game-end row;
     anything else raises AssetFetchError. The first game call also fetches the header
     (and, for such a game, the play-by-play) once; the answer is cached for the process.'
+  - 'Older plays are not always complete: in 87 sampled games the running score missed
+    the final score in 16, all from 2012-13 or earlier (14 of the 24 games from 1997-98
+    to 2005-06). Trust the box score for totals there.'
   - 'Coverage: box scores and play-by-play from the first season (1997); shot x/y
     from 2006-07 (an earlier game''s shot chart is empty: a zero-row frame); advanced
     rates are filled from 1997-98 on (the vendor computes them from the box); screen

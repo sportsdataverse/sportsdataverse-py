@@ -808,6 +808,9 @@ def _write_dtypes(codes: Dict[str, Dict[str, str]]) -> None:
 # --- endpoint YAML -------------------------------------------------------------------------------
 
 NOTES_TEXT = [
+    "Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one "
+    "play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use "
+    "the box score for player totals in those seasons.",
     "Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites "
     "(easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.",
     "Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without "

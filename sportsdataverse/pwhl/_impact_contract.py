@@ -171,9 +171,7 @@ def replay_strength(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     plays = plays.join(found, on="_source", how="left", maintain_order="left").drop("_source")
 
     def men(column: str) -> pl.Expr:
-        return (
-            pl.col(column).str.split(",").list.eval(pl.element().filter(pl.element() != "")).list.len().cast(pl.Int64)
-        )
+        return pl.col(column).str.count_matches(r"[^,]+").cast(pl.Int64)
 
     teams = pbp.group_by(pl.col("game_id").cast(pl.Int64)).agg(pl.col("home_team").first())
     moves = (
@@ -220,6 +218,14 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
     return _adapted_plays(replay_strength(pbp)[0], xg_model)
 
 
+def _check_shot_alignment(on_net: pl.DataFrame, scored: pl.DataFrame) -> None:
+    """Check the positional join before attaching xG to ordered events."""
+    assert scored.height == on_net.height, f"pwhl_shot_xg scored {scored.height} of {on_net.height} shots"
+    for key in ("game_id", "player_id"):
+        aligned = on_net[key].cast(pl.Int64).eq_missing(scored[key].cast(pl.Int64)).all()
+        assert aligned, f"pwhl_shot_xg rows are not in pbp order ({key})"
+
+
 def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
     """:func:`adapt_pwhl_pbp` of plays that have their :func:`replay_strength`."""
     _assert_rink_feet(pbp)
@@ -227,11 +233,12 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
     # pwhl_shot_xg scores the `event == "shot"` rows and returns them in pbp order.
     on_net = pbp.filter(pl.col("event") == "shot")
     scored = pwhl_shot_xg(pbp.drop("_row"), model=xg_model)
-    assert scored.height == on_net.height, f"pwhl_shot_xg scored {scored.height} of {on_net.height} shots"
-    for key in ("game_id", "player_id"):
-        aligned = on_net[key].cast(pl.Int64).eq_missing(scored[key].cast(pl.Int64)).all()
-        assert aligned, f"pwhl_shot_xg rows are not in pbp order ({key})"
-    pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left")
+    _check_shot_alignment(on_net, scored)
+    return hockeytech_contract(pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left"))
+
+
+def hockeytech_contract(pbp: pl.DataFrame, what: str = "adapted PWHL pbp") -> pl.DataFrame:
+    """The mapping behind :func:`adapt_pwhl_pbp`, for a frame that already carries ``_row`` and each shot's ``_xg``."""
     period, elapsed = _period_clock()
     # `game_season` is the calendar year of the game, so an autumn game carries the year before its season's end:
     # read the season off the date where there is one
@@ -298,7 +305,9 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
             y=pl.col("y_coord").cast(pl.Float64),
             x_fixed=pl.col("x_coord_fixed").cast(pl.Float64),
             y_fixed=pl.col("y_coord_fixed").cast(pl.Float64),
-            xg=pl.when(pl.col("event") == "penaltyshot").then(pl.lit(_PS_DEFAULT)).otherwise(pl.col("_xg")),
+            xg=pl.when(pl.col("event") == "penaltyshot")
+            .then(pl.coalesce(pl.col("_xg"), pl.lit(_PS_DEFAULT)))
+            .otherwise(pl.col("_xg")),
             empty_net=(pl.col("_empty_net") == "1").fill_null(False),
             _faced=shot & ((pl.col("_empty_net") == "1").fill_null(False) == False),
             strength_state=pl.when(valid).then(pl.col("strength_state")),
@@ -333,7 +342,7 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
         .with_columns(pl.col("game_id").cast(pl.Int64))
         .select(list(IMPACT_PBP_CONTRACT))
     )
-    return _check_contract(out, IMPACT_PBP_CONTRACT, "adapted PWHL pbp")
+    return _check_contract(out, IMPACT_PBP_CONTRACT, what)
 
 
 def _recovered_open_shifts(work: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:

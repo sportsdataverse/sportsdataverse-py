@@ -22,18 +22,19 @@ def _digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _manifest(root: Path) -> dict:
+def _manifest(root: Path, *, college_only: bool = False) -> dict:
     return {
         f"{dataset}/{path.name}": _digest(path)
         for dataset, (tag, stem) in RELEASES.items()
+        if not college_only or dataset == "cfb_model_pbp"
         for path in sorted((root / tag).glob(f"{stem}_[0-9][0-9][0-9][0-9].parquet"))
     }
 
 
-def snapshot(root: Path) -> dict:
-    pins = _manifest(root)
+def snapshot(root: Path, *, college_only: bool = False) -> dict:
+    pins = _manifest(root, college_only=college_only)
     assets = {}
-    for record in replay(root):
+    for record in replay(root, college_only=college_only):
         key = f"{record['dataset']}/{record['asset']}"
         if "rows" in record:
             assets[key] = {"sha256": pins[key], "rows": record["rows"], "errors": {}}
@@ -49,7 +50,7 @@ def snapshot(root: Path) -> dict:
                 "sample": record["sample"],
                 "message": record["message"],
             }
-    if pins.keys() != assets.keys() or _manifest(root) != pins:
+    if pins.keys() != assets.keys() or _manifest(root, college_only=college_only) != pins:
         raise ValueError("release files changed during replay")
     return assets
 
@@ -85,11 +86,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--before", type=Path, help="saved snapshot from the same validator")
+    parser.add_argument("--college-only", action="store_true", help="Limit replay and comparison to college releases")
     args = parser.parse_args()
-    current = snapshot(args.root)
+    current = snapshot(args.root, college_only=args.college_only)
     result = {"assets": current}
+    if args.college_only:
+        result["scope"] = "cfb_model_pbp"
     if args.before:
-        result["changes"] = compare(json.loads(args.before.read_bytes())["assets"], current)
+        prior = json.loads(args.before.read_bytes())
+        if not args.college_only and prior.get("scope") == "cfb_model_pbp":
+            parser.error("Cannot compare a college-only snapshot to all releases")
+        assets = prior["assets"]
+        if args.college_only:
+            assets = {key: value for key, value in assets.items() if key.startswith("cfb_model_pbp/")}
+        result["changes"] = compare(assets, current)
     print(json.dumps(result, default=str, allow_nan=False, indent=2))
 
 

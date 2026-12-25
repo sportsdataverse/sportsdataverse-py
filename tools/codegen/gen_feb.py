@@ -68,8 +68,8 @@ UNOFFICIAL = (
 )
 COVERAGE = (
     "Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from "
-    "2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text "
-    "only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups "
+    "2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 "
+    "games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups "
     "share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa)."
 )
 SEASON = "Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``."
@@ -246,7 +246,7 @@ LOCAL: Dict[str, str] = {
     "by this number.",
     "player": "Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ').",
     "starter": "True when the player was in the starting five (the page's I column), false when on the bench.",
-    "captain": "True for the team captain. Null on 2020-21 games, where the feed does not send it.",
+    "captain": "True for the team captain. Null up to 2024-25, where the feed does not send it.",
     "seconds_played": "Seconds on court (the feed's min, an integer count of seconds: 1064 = 17:44; a team row sums "
     "its players, 12000 = 200:00). Null on /TeamStats rows.",
     "period": "Period number (1-4 regulation; overtime numbering is unverified, no overtime game is in the samples).",
@@ -277,8 +277,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "referee1": "Crew chief (arbitro principal), 'SURNAMES, NAME'.",
         "referee2": "First umpire (arbitro auxiliar 1), 'SURNAMES, NAME'.",
         "referee3": "Second umpire (arbitro auxiliar 2), 'SURNAMES, NAME'; null when the game had two referees.",
-        "status": "Game state code: 3 = finished (status_text FINISHED). Null on 2020-21 games.",
-        "status_text": "Game state label in English ('FINISHED'). Null on 2020-21 games.",
+        "status": "Game state code: 3 = finished (status_text FINISHED). Null up to 2024-25.",
+        "status_text": "Game state label in English ('FINISHED'). Null up to 2024-25.",
         "home_team_id": "Home team-season id (key space: FEB team registrations, new every season).",
         "home_team": "Home team name for the season (sponsor name, uppercase).",
         "home_team_code": "Home federation team code, 8 digits as a string. Null on 2020-21 games.",
@@ -318,22 +318,21 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "(the feed lists newest first).",
         "period": "Period number of the play.",
         "team_side": "Side of the acting team: home (feed code 1) or away (2); null on period lines.",
-        "team_id": "Team-season id of the acting team (new every season); null on period lines and 2020-21 games.",
-        "player_id": "FEB person id of the actor (stable across seasons); null on team, period and 2020-21 lines.",
+        "team_id": "Team-season id of the acting team (new every season); null on period lines and on every play up to 2023-24.",
+        "player_id": "FEB person id of the actor (stable across seasons); null on team and period lines and on every play up to 2023-24.",
         "license_id": "Per-season player license id of the actor (changes when the player re-registers; "
-        "A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and 2020-21 games.",
+        "A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24.",
         "action": "Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, "
-        "subst, timeout, period. Null on 2020-21 games.",
-        "text": "Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older "
-        "wording and are text only.",
+        "subst, timeout, period. Null up to 2023-24.",
+        "text": "Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older wording, and up to 2023-24 this is all a play has.",
         "score_home": "Home score AFTER the play; filled on scoring plays only.",
         "score_away": "Away score AFTER the play; filled on scoring plays only.",
         "x": "Court x position of a shoot line: percent (0-100) of the length of a horizontal full-court image, "
-        "origin top-left (the same scale as feb_shots). Null when the action has none and on 2020-21 games.",
+        "origin top-left (the same scale as feb_shots). Null when the action has none and on every play up to 2023-24.",
         "y": "Court y position of a shoot line: percent (0-100) of the width from the top edge (the same scale as "
-        "feb_shots). Null when the action has none and on 2020-21 games.",
-        "log_time": "Wall-clock time the play was logged, Spanish local time, naive datetime. Null on 2020-21 games.",
-        "log_time_utc": "The log time in UTC, naive datetime. Null on 2020-21 games.",
+        "feb_shots). Null when the action has none and on every play up to 2023-24.",
+        "log_time": "Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most 2025-26 games.",
+        "log_time_utc": "The log time in UTC, naive datetime. Null up to 2024-25 and in most 2025-26 games.",
         **{
             f"log_param{n}": text
             for n, text in {

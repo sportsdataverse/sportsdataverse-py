@@ -62,13 +62,20 @@ def verify(site: Path, *, minimal: bool = False) -> None:
     sys.path.insert(0, str(site))
     if minimal:
         # Exercise the opposite import order in the two isolated installations.
-        from sportsdataverse import mbb
+        from sportsdataverse import mbb, wbb
 
     import sportsdataverse as sdv
     import sdv_cli
 
     if minimal and mbb is not sdv.mbb:
         raise RuntimeError("League import differs from the loader namespace")
+
+    if minimal and wbb is not sdv.wbb:
+        raise RuntimeError("WBB import differs from the package namespace")
+    from sportsdataverse.wbb.wbb_yahoo_ext import yahoo_wbb_pbp
+
+    if "yahoo_wbb_pbp" not in sdv.wbb.__all__ or sdv.wbb.yahoo_wbb_pbp is not yahoo_wbb_pbp:
+        raise RuntimeError("Installed WBB provider is missing or shadowed")
 
     package = site / "sportsdataverse"
     if (

@@ -118,11 +118,11 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Hockey | [PWHL](pwhl/) | `sportsdataverse.pwhl` | ESPN (4), sportsdataverse-data releases (27), HockeyTech / LeagueStat (34) |
 | Hockey (College hockey) | [Men's college hockey](mch/) | `sportsdataverse.hockey.mch` | ESPN (120): site API (v2) 24, web API (v3) 6, core API (v2) 89, FPI API (fitt v3) 1 |
 | Hockey (College hockey) | [Women's college hockey](wch/) | `sportsdataverse.hockey.wch` | ESPN (120): site API (v2) 24, web API (v3) 6, core API (v2) 89, FPI API (fitt v3) 1 |
-| Hockey (Minor & junior (HockeyTech)) | [AHL](ahl/) | `sportsdataverse.hockey.ahl` | HockeyTech / LeagueStat (11) |
-| Hockey (Minor & junior (HockeyTech)) | [OHL](ohl/) | `sportsdataverse.hockey.ohl` | HockeyTech / LeagueStat (11) |
+| Hockey (Minor & junior (HockeyTech)) | [AHL](ahl/) | `sportsdataverse.hockey.ahl` | HockeyTech / LeagueStat (16) |
+| Hockey (Minor & junior (HockeyTech)) | [OHL](ohl/) | `sportsdataverse.hockey.ohl` | HockeyTech / LeagueStat (16) |
 | Hockey (Minor & junior (HockeyTech)) | [WHL](whl/) | `sportsdataverse.hockey.whl` | HockeyTech / LeagueStat (11) |
-| Hockey (Minor & junior (HockeyTech)) | [QMJHL](qmjhl/) | `sportsdataverse.hockey.qmjhl` | HockeyTech / LeagueStat (11) |
-| Hockey (Minor & junior (HockeyTech)) | [ECHL](echl/) | `sportsdataverse.hockey.echl` | HockeyTech / LeagueStat (12) |
+| Hockey (Minor & junior (HockeyTech)) | [QMJHL](qmjhl/) | `sportsdataverse.hockey.qmjhl` | HockeyTech / LeagueStat (16) |
+| Hockey (Minor & junior (HockeyTech)) | [ECHL](echl/) | `sportsdataverse.hockey.echl` | HockeyTech / LeagueStat (17) |
 | Hockey (Minor & junior (HockeyTech)) | [SPHL](sphl/) | `sportsdataverse.hockey.sphl` | HockeyTech / LeagueStat (12) |
 | Hockey (Minor & junior (HockeyTech)) | [CHL](chl/) | `sportsdataverse.hockey.chl` | HockeyTech / LeagueStat (12) |
 | Hockey (Minor & junior (HockeyTech)) | [USHL](ushl/) | `sportsdataverse.hockey.ushl` | HockeyTech / LeagueStat (12) |

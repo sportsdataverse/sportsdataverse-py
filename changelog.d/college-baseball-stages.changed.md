@@ -1,0 +1,1 @@
+- **Baseball and hockey:** Separate runner scoring and check paired feed inputs for length mismatches. (#1938)

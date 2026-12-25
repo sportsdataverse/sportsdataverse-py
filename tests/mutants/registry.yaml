@@ -6125,8 +6125,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/pwhl/_impact_contract.py
-  snippet: 'pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left")'
-  mutant: 'pbp = pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"].reverse()), on="_row", how="left")'
+  snippet: 'pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left")'
+  mutant: 'pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"].reverse()), on="_row", how="left")'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_a_strength_on_every_stint
   expected: kill
   note: pwhl_shot_xg rows attached to the wrong shots keep the level band but lose the goal/save ranking.

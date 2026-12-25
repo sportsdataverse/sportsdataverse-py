@@ -76,12 +76,24 @@ def wheel_matrix(release):
     return result
 
 
+def missing_wheels(matrix: dict[str, dict[str, bool]]) -> list[str]:
+    """List absent support, including lanes missing from the wheel response."""
+    return [
+        f"3.{minor}/{target}"
+        for minor in range(10, 16)
+        for target in ("linux_x86_64", "windows_x86_64")
+        if not matrix.get(f"3.{minor}", {}).get(target, False)
+    ]
+
+
 def patch_wheels(version):
     from urllib.request import urlopen
 
     from packaging.version import Version
 
     expected = Version(version)
+    if expected.is_prerelease or expected.is_devrelease or expected.local is not None:
+        raise ValueError("Expected a stable public Pillow patch")
     with urlopen(f"https://pypi.org/pypi/pillow/{expected}/json", timeout=30) as response:
         release = json.load(response)
     if Version(release["info"]["version"]) != expected:
@@ -95,5 +107,6 @@ if __name__ == "__main__":
     report = resolution_report(api("dependabot/alerts/161"), lock["package"])
     if report["first_patch"]:
         report["first_patch_wheels"] = patch_wheels(report["first_patch"])
+        report["missing_first_patch_wheels"] = missing_wheels(report["first_patch_wheels"])
     print(json.dumps(report, indent=2))
     raise SystemExit(0 if report["alert_fixed_and_lock_clear"] else 1)

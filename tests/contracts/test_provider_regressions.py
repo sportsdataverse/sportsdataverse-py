@@ -8,6 +8,8 @@ from tools.hooks.run_provider_regressions import (
     BROADCAST,
     FOOTBALL,
     NCAA,
+    NHL_SCORING,
+    WBB_EXPORTS,
     NFL,
     ROOT,
     TOOL_TESTS,
@@ -38,7 +40,19 @@ def test_provider_regressions_follow_inputs_and_callers():
 
 
 def test_provider_regression_suite_is_complete_and_present():
-    tests = NCAA + NFL + FOOTBALL + BROADCAST + BASKETBALL + RUNTIME + ARCHIVE + PWHL + tuple(TOOL_TESTS.values())
+    tests = (
+        NCAA
+        + NFL
+        + FOOTBALL
+        + BROADCAST
+        + BASKETBALL
+        + RUNTIME
+        + ARCHIVE
+        + PWHL
+        + WBB_EXPORTS
+        + NHL_SCORING
+        + tuple(TOOL_TESTS.values())
+    )
     assert selected_tests([".github/workflows/quality.yml"]) == tests
     assert selected_tests(list(reversed(tests))) == tests
     for path in tests:
@@ -72,3 +86,30 @@ def test_basketball_runtime_and_unknown_shared_paths():
     )
     for path in ["sportsdataverse/_common/new.py", "sportsdataverse/new_shared.py"]:
         assert selected_tests([path]) == selected_tests(["pyproject.toml"])
+
+
+def test_league_exports_and_goal_model_follow_their_callers():
+    for path in ("sportsdataverse/wbb/__init__.py", "sportsdataverse/wbb/wbb_yahoo_ext.py", *WBB_EXPORTS):
+        assert selected_tests([path]) == BASKETBALL + WBB_EXPORTS
+    for path in (
+        "sportsdataverse/nhl/nhl_unit_ratings.py",
+        "tests/fixtures/nhl_player_impact/shifts_sample.parquet",
+        *NHL_SCORING,
+    ):
+        assert selected_tests([path]) == NHL_SCORING
+    assert (
+        selected_tests(["sportsdataverse/wbb/__init__.py", *NHL_SCORING, *WBB_EXPORTS])
+        == BASKETBALL + WBB_EXPORTS + NHL_SCORING
+    )
+
+
+def test_provider_captures_and_their_manifest_trigger_one_replay_audit():
+    from tools.pr_data_diff import _PROVIDER_MODULES
+
+    files = ["tests/fixtures/replay_sources.json"]
+    for name in _PROVIDER_MODULES:
+        files.append(f"tests/fixtures/{name}/nested/capture.json")
+    expected = ("tests/tools/test_pr_data_diff.py",)
+    for path in files:
+        assert selected_tests([path]) == expected
+    assert selected_tests([*files, "tools/pr_data_diff.py"]) == expected
