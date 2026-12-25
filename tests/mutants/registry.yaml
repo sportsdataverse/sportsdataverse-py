@@ -10415,8 +10415,12 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'spellings.join(rec.select("season", "team_id", "_name", "wins", "losses"), on=["season", "team_id", "_name"])'
-  mutant: 'spellings.join(rec.select("season", "team_id", "wins", "losses"), on=["season", "team_id"])'
+  snippet: |-
+    rec.select("season", "team_id", "_name", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id", "_name"],
+  mutant: |-
+    rec.select("season", "team_id", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id"],
   test: tests/nba/test_nba_coach_seasons.py::test_coach_of_record_against_basketball_reference
   expected: kill
   note: Taking ESPN's count for any coach it lists under the team (its assistants too) puts the wrong runs on the stats candidates.
@@ -10435,9 +10439,9 @@
   file: sportsdataverse/_common/coach_seasons.py
   snippet: '"all" if last == 0 else "first" if j == 0 else "last" if j == last else "middle"'
   mutant: '"all" if last == 0 else "last" if j == 0 else "first" if j == last else "middle"'
-  test: tests/nba/test_nba_coach_seasons.py::test_mid_season_change_is_split_by_game
+  test: tests/nba/test_nba_coach_seasons.py::test_a_promoted_interim_follows_the_fired_opener
   expected: kill
-  note: A gap at the start filled by the closer credits Lue with Blatt's 41 games.
+  note: A gap at the end is the closer's; given to the opener, Mike Woodson's eight games of 2026-27 Sacramento go uncredited.
 - id: bb-cs-run-wins
   group: bb-coach-seasons
   finding: BB-D8
@@ -10487,8 +10491,8 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'pl.col("position") != "last"'
-  mutant: 'pl.col("position") != "none"'
+  snippet: 'fills = last & pl.col("_inside") & pl.col("_opened").is_not_null()'
+  mutant: 'fills = last & pl.col("_opened").is_not_null()'
   test: tests/nba/test_nba_coach_seasons.py::test_coach_season_counts_against_basketball_reference
   expected: kill
   note: A count-less closer filling the games after a counted opener gives John Beilein Larry Drew's 76 games of 2018-19.
