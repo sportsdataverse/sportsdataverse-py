@@ -353,8 +353,11 @@ def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
     return (int(rows["_hs"][-1]), int(rows["_as"][-1])) if rows.height else (0, 0)
 
 
-#: field-goal attempts that make a game's plays enough to say its feed lists no turnovers (a full one has 10 or more)
+#: field-goal attempts that make a game's plays enough to say its feed lists no turnovers
 _FULL_GAME_SHOTS = 70
+#: up to this many turnover rows whose text does not say so are mistyped ("Official TV Timeout."), not turnovers;
+#: a full game that lists them has more
+_MISTYPED_TURNOVERS = 5
 #: a free throw this soon after its team's make is the make's own (and-ones, and trips the clock ran in)
 _OWN_FREE_THROW_SECONDS = 8
 
@@ -369,13 +372,21 @@ def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
     quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
     """
     halves = (rows["_clk"].max() or 0) > 900
-    if not halves or rows["_tov"].any() or rows["_fga"].sum() < _FULL_GAME_SHOTS:
+    said = rows.filter(pl.col("_tov") & pl.col("text").cast(pl.String).str.contains("(?i)turnover").fill_null(False))
+    listed = said.height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
+    if not halves or listed or rows["_fga"].sum() < _FULL_GAME_SHOTS:
         return pl.lit(False)
     scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
     gone = pl.col("_clk").shift(1) - pl.col("_clk")
     later = gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0)
-    # the same trip, its shots logged seconds apart: no foul between them
-    trip = pl.col("_ft") & pl.col("_ft").shift(1) & (pl.col("_fouls") == pl.col("_fouls").shift(1))
+    # the same trip, its shots logged seconds apart: one shooter, and no foul between them
+    shooter = pl.col("text").cast(pl.String).str.extract(r"(?i)^(.*?)\s+(?:made|missed)\b")
+    trip = (
+        pl.col("_ft")
+        & pl.col("_ft").shift(1)
+        & shooter.eq_missing(shooter.shift(1))
+        & (pl.col("_fouls") == pl.col("_fouls").shift(1))
+    )
     # a rebound listed as offensive is of a miss the feed has late or not at all, not of a new possession
     own_miss = pl.col("_reb") & pl.col("text").cast(pl.String).str.contains("(?i)offensive rebound").fill_null(False)
     return scored & later & ~trip & ~own_miss

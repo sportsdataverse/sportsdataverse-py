@@ -566,7 +566,7 @@ def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone()
         .otherwise(pl.col("text"))
         .alias("text")
     )
-    clock = pl.col("start_quarter_seconds_remaining") / 2  # periods of ten minutes: quarters, as the pro leagues play
+    clock = pl.col("start_quarter_seconds_remaining") * 0.6  # periods of twelve minutes, as the NBA plays
     for frame in (listed, pbp.head(90), pbp.with_columns(clock)):
         runs = _split_events(_with_coordinates(frame)).filter(pl.col("_new")).select("_team", "period_number")
         again = (runs["_team"] == runs["_team"].shift(1)) & (runs["period_number"] == runs["period_number"].shift(1))
@@ -578,6 +578,7 @@ def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone()
     [
         (582, "A made Free Throw.", False),
         (581, "A made Free Throw.", True),
+        (600, "A made Two Point Jumper.", False),  # a clock that runs backward says nothing
         (570, "A Offensive Rebound.", False),  # of a miss the feed lists late or not at all
         (570, "A Defensive Rebound.", True),
         (590, "A made Free Throw.", False),  # the and-one, at the basket's clock
@@ -597,23 +598,36 @@ def test_free_throws_far_apart_are_one_trip_unless_a_foul_came_between() -> None
     first, second, foul = (590, "A made Free Throw.", 1), (575, "A made Free Throw.", 1), (576, "Foul on B.", 2)
     assert _starts([first, second])[-1] is False
     assert _starts([first, foul, second])[-1] is True
+    assert _starts([first, (575, "C made Free Throw.", 1)])[-1] is True  # another shooter: another trip
 
 
-def _starts(last: list[tuple[int, str, int]]) -> list[bool]:
+def test_a_game_needs_70_shots_and_no_turnover_that_says_so() -> None:
+    again = [(590, "A made Two Point Layup.", 1), (570, "A missed Two Point Jumper.", 1)]
+    assert _starts(again, shots=68)[-1] is True
+    assert _starts(again, shots=67)[-1] is False
+    timeout, turnover = (400, "Official TV Timeout.", 2), (400, "B Turnover.", 2)
+    assert _starts([*again, timeout])[-2] is True  # mistyped by ESPN as "Foul Turnover"
+    assert _starts([*again, turnover])[-2] is False
+    assert _starts([*again, *[(400, "nan", 2)] * 6])[-7] is False  # real ones, their text lost
+
+
+def _starts(last: list[tuple[int, str, int]], shots: int = 70) -> list[bool]:
     """Which plays start a possession when ``last`` ends a full game that lists no turnover."""
-    rows = [(1000 - 410 * (i % 2), "A missed Two Point Jumper.", 1 + i % 2) for i in range(70)]
+    rows = [(1000 - 410 * (i % 2), "A missed Two Point Jumper.", 1 + i % 2) for i in range(shots)]
     rows += last
     pbp = pl.DataFrame(rows, schema=["start_quarter_seconds_remaining", "text", "team_id"], orient="row").with_columns(
         pl.lit(1).alias("game_id"),
         pl.int_range(pl.len()).alias("game_play_number"),
         pl.lit(1).alias("period_number"),
-        pl.when(pl.col("text").str.contains("Rebound"))
+        pl.when(pl.col("text").str.contains("Turnover|Timeout|nan"))
+        .then(pl.lit("Foul Turnover"))
+        .when(pl.col("text").str.contains("Rebound"))
         .then(pl.lit("Rebound"))
         .when(pl.col("text").str.contains("Free"))
         .then(pl.lit("MadeFreeThrow"))
         .otherwise(pl.lit("JumpShot"))
         .alias("type_text"),
-        pl.lit(True).alias("shooting_play"),
+        pl.col("text").str.contains("made|missed").alias("shooting_play"),
         pl.col("text").str.contains("made").alias("scoring_play"),
         pl.lit(0).alias("home_score"),
         pl.lit(0).alias("away_score"),
