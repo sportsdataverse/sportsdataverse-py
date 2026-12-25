@@ -34,12 +34,16 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [mlb_attendance](additional/mlb-stats-api.md#mlb_attendance) | GET /api/v1/attendance — game attendance figures. |
+| [mlb_batting_orders](additional/mlb-stats-api.md#mlb_batting_orders) | Batting orders of both teams: the starting nine, or everyone who took a lineup spot. |
 | [mlb_divisions](additional/mlb-stats-api.md#mlb_divisions) | GET /api/v1/divisions — list divisions. |
 | [mlb_draft_prospects](additional/mlb-stats-api.md#mlb_draft_prospects) | GET /api/v1/draft/prospects/{year} — draft prospect list for a year. |
+| [mlb_game_info](additional/mlb-stats-api.md#mlb_game_info) | Venue, weather, attendance, first pitch and length of a game, in one row. |
 | [mlb_game_officials](additional/mlb-stats-api.md#mlb_game_officials) | GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game. |
+| [mlb_game_pks](additional/mlb-stats-api.md#mlb_game_pks) | Games of one day in the majors, the minors or any set of levels, with the `game_pk` other functions take. |
 | [mlb_pbp_diff](additional/mlb-stats-api.md#mlb_pbp_diff) | GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed. |
 | [mlb_pbp_live](additional/mlb-stats-api.md#mlb_pbp_live) | GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1). |
 | [mlb_person_stats](additional/mlb-stats-api.md#mlb_person_stats) | GET /api/v1/people/{personId}/stats — player aggregate stats. |
+| [mlb_probables](additional/mlb-stats-api.md#mlb_probables) | Probable starting pitchers for a game, with its home-plate umpire. |
 | [mlb_schedule](additional/mlb-stats-api.md#mlb_schedule) | GET /api/v1/schedule — schedule of games for a date, range, team, or season. |
 | [mlb_seasons](additional/mlb-stats-api.md#mlb_seasons) | GET /api/v1/seasons — list of seasons for a sport. |
 | [mlb_standings](additional/mlb-stats-api.md#mlb_standings) | GET /api/v1/standings — league standings. |
@@ -81,22 +85,28 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_mlb_retrosheet_ejections](additional/retrosheet.md#load_mlb_retrosheet_ejections) | Load Retrosheet's ejections since 1889. |
 | [load_mlb_retrosheet_events](additional/retrosheet.md#load_mlb_retrosheet_events) | Load Retrosheet's event files and box score files as they are written, one row per record. |
 | [load_mlb_retrosheet_fielding](additional/retrosheet.md#load_mlb_retrosheet_fielding) | Load Retrosheet's fielding box scores: one row per player, game and position and account. |
+| [load_mlb_retrosheet_franchises](additional/retrosheet.md#load_mlb_retrosheet_franchises) | Load Retrosheet's list of franchises: every name and team code the 30 clubs of today have played under. |
 | [load_mlb_retrosheet_game_logs](additional/retrosheet.md#load_mlb_retrosheet_game_logs) | Load Retrosheet's game logs: 161 fields per major-league game since 1871, with both starting lineups. |
 | [load_mlb_retrosheet_games](additional/retrosheet.md#load_mlb_retrosheet_games) | Load Retrosheet's game information: one row per major-league game, 1871 to 1875 and 1895 on. |
 | [load_mlb_retrosheet_managers](additional/retrosheet.md#load_mlb_retrosheet_managers) | Load Retrosheet's managers, with their first and last games. |
 | [load_mlb_retrosheet_people](additional/retrosheet.md#load_mlb_retrosheet_people) | Load Retrosheet's biographical file: every player, manager, coach and umpire. |
 | [load_mlb_retrosheet_pitching](additional/retrosheet.md#load_mlb_retrosheet_pitching) | Load Retrosheet's pitching box scores: one row per pitcher and game and account. |
 | [load_mlb_retrosheet_players](additional/retrosheet.md#load_mlb_retrosheet_players) | Load Retrosheet's players by team and season: games at each position, bats, throws, first and last game. |
-| [load_mlb_retrosheet_plays](additional/retrosheet.md#load_mlb_retrosheet_plays) | Load Retrosheet's parsed play-by-play: one row per play, back to 1903 (and the 1900 postseason). |
-| [load_mlb_retrosheet_relatives](additional/retrosheet.md#load_mlb_retrosheet_relatives) | Load Retrosheet's family ties between people in the biographical file. |
+| [load_mlb_retrosheet_plays](additional/retrosheet-2.md#load_mlb_retrosheet_plays) | Load Retrosheet's parsed play-by-play: one row per play, back to 1903 (and the 1900 postseason). |
+| [load_mlb_retrosheet_relatives](additional/retrosheet-2.md#load_mlb_retrosheet_relatives) | Load Retrosheet's family ties between people in the biographical file. |
 | [load_mlb_retrosheet_rosters](additional/retrosheet-2.md#load_mlb_retrosheet_rosters) | Load Retrosheet's rosters: every player on every team, by season, from 1871. |
 | [load_mlb_retrosheet_schedules](additional/retrosheet-2.md#load_mlb_retrosheet_schedules) | Load the regular season as it was scheduled before it began, from 1877, with postponements and makeup dates. |
 | [load_mlb_retrosheet_subset](additional/retrosheet-2.md#load_mlb_retrosheet_subset) | Load one of Retrosheet's special sets of games, every table at once. |
 | [load_mlb_retrosheet_team_stats](additional/retrosheet-2.md#load_mlb_retrosheet_team_stats) | Load Retrosheet's team box scores: one row per team and game and account. |
 | [load_mlb_retrosheet_teams](additional/retrosheet-2.md#load_mlb_retrosheet_teams) | Load Retrosheet's team codes, with each team's league, city, nickname, first season and last. |
-| [load_mlb_retrosheet_transactions](additional/retrosheet-2.md#load_mlb_retrosheet_transactions) | Load Retrosheet's transactions: trades, signings, drafts, releases and the rest, from the 1870s to February 2022. |
+| [load_mlb_retrosheet_transactions](additional/retrosheet-3.md#load_mlb_retrosheet_transactions) | Load Retrosheet's transactions: trades, signings, drafts, releases and the rest, from the 1870s to February 2022. |
 | [load_mlb_retrosheet_umpires](additional/retrosheet-3.md#load_mlb_retrosheet_umpires) | Load Retrosheet's umpires, with their first and last games. |
 | [load_mlb_retrosheet_wpbl](additional/retrosheet-3.md#load_mlb_retrosheet_wpbl) | Load Retrosheet's Women's Pro Baseball League data, every table at once: the 2026 season, playoffs included. |
+| [mlb_retrosheet_base_out_states](additional/retrosheet-3.md#mlb_retrosheet_base_out_states) | One row per plate appearance (PA) from Retrosheet's plays: the situation before it and the runs after it. |
+| [mlb_retrosheet_elo](additional/retrosheet-3.md#mlb_retrosheet_elo) | Elo rating of both teams before and after every major-league game since 1871. |
+| [mlb_retrosheet_play_values](additional/retrosheet-3.md#mlb_retrosheet_play_values) | Runs and win probability each plate appearance (PA) added, against the run environment of its own era. |
+| [mlb_retrosheet_run_expectancy](additional/retrosheet-3.md#mlb_retrosheet_run_expectancy) | Runs a team still scores in the half-inning from each of the 24 base-out states, in each era since 1907. |
+| [mlb_retrosheet_win_expectancy](additional/retrosheet-3.md#mlb_retrosheet_win_expectancy) | Chance of winning from every inning, score, base state and number of outs, in each era since 1907. |
 
 ## Fox Sports API
 

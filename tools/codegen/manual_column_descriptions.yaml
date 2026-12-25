@@ -121898,3 +121898,333 @@ load_cfb_matchup_line:
   away_opp_elo_roll_median: Median of the pregame Elo ratings of the FBS opponents the away team had faced before the game; last season's final figure in week 1.
   away_opp_elo_roll_sum: Sum of the pregame Elo ratings of the FBS opponents the away team had faced before the game; last season's final figure in week 1.
   game_type: '"regular", or "playoff" for a College Football Playoff game.'
+pbp/mlb:
+  game_pk: MLB id of the game.
+  game_date: Official date of the game (YYYY-MM-DD), the ballpark's own day.
+  at_bat_index: Number of the plate appearance in the game, from 0.
+  index: Number of the event within its plate appearance, from 0.
+  pitch_number: Number of the pitch within its plate appearance, from 1; null on other events.
+  player_id: MLBAM id of the player an action is about, such as the substitute who comes in.
+  details_away_score: Runs of the visitors after the event, on actions such as a steal; null on pitches.
+  details_home_score: Runs of the home team after the event, on actions such as a steal; null on pitches.
+  details_disengagement_num: How many times the pitcher has stepped off or thrown to a base in the plate appearance; null
+    before 2023.
+  base: Base a pickoff throw or a runner's action is about (1, 2 or 3).
+  count_balls: Balls as the feed gives them on the event, which is after a pitch; `count_balls_start` is before it.
+  count_strikes: Strikes as the feed gives them on the event, which is after a pitch; `count_strikes_start` is before it.
+  count_outs: Outs as the feed gives them on the event. On a pitch they are the outs when it was thrown.
+  pitch_data_zone: Part of the strike zone the pitch crossed (1 to 9 inside, 11 to 14 outside); null where pitches aren't
+    tracked.
+  pitch_data_breaks_spin_rate: Spin of the pitch in revolutions per minute.
+  pitch_data_breaks_spin_direction: Direction of the pitch's spin axis in degrees.
+  replaced_player_id: MLBAM id of the player a substitute takes over from.
+  umpire_id: MLBAM id of the umpire, on events about an umpire such as a change of umpire.
+  details_violation_player_id: MLBAM id of the player charged with a pitch-timer violation.
+  review_details_challenge_team_id: MLB id of the team that asked for a review of this event.
+  review_details_player_id: MLBAM id of the player who asked for a review of this event.
+  start_time: When the event began, in UTC (ISO 8601).
+  end_time: When the event ended, in UTC (ISO 8601).
+  type: 'Kind of event: `pitch`, `action` (substitution, steal, mound visit), `pickoff`, `stepoff` or `no_pitch`.'
+  play_id: MLB's unique id of the pitch or pickoff throw, the one Baseball Savant videos use.
+  pfx_id: Id of the pitch in the older PITCHf/x system.
+  action_play_id: Id of the pitch on which an action, such as a steal, took place.
+  batting_order: Lineup place of the player an action is about, as in the box score (`300` third, `301` his first substitute).
+  injury_type: Part of the body hurt, on an injury event.
+  details_description: What happened in the event, in words.
+  details_event: Name of the action (Stolen Base 2B, Pitching Substitution); null on pitches.
+  details_event_type: Code of the action (`stolen_base_2b`, `pitching_substitution`); null on pitches.
+  details_code: Code of the call on a pitch, or of the base on a pickoff throw.
+  details_call_code: 'Code of the call on a pitch: B ball, C called strike, S swinging strike, F foul, and X, D or E for a
+    ball in play.'
+  details_call_description: The call on a pitch in words (Called Strike, In play, out(s)).
+  details_type_code: Code of the pitch type (FF four-seam fastball, SL slider); null where pitches aren't tracked.
+  details_type_description: Name of the pitch type (Four-Seam Fastball, Slider).
+  details_ball_color: Color MLB's Gameday draws the pitch in, by its result, as an `rgba()` text.
+  details_trail_color: Color MLB's Gameday draws the pitch's path in, by its type, as an `rgba()` text.
+  details_violation_type: Kind of rule violation (`pitcher_pitch_timer`, `batter_pitch_timer`).
+  details_violation_description: The rule violation in words (Pitcher Pitch Timer Violation).
+  details_violation_player_full_name: Name of the player charged with a pitch-timer violation.
+  hit_data_trajectory: 'How the ball left the bat: `ground_ball`, `line_drive`, `fly_ball`, `popup`, `bunt_grounder` or `bunt_popup`.'
+  hit_data_hardness: 'How hard the scorer judged the ball was hit: `soft`, `medium` or `hard`.'
+  hit_data_location: Fielding position the ball was hit to (1 pitcher to 9 right field; 78 is between left and center).
+  position_code: Code of the fielding position a substitute takes (1 pitcher to 9 right field, 10 designated hitter).
+  position_name: Name of the position a substitute takes.
+  position_type: Kind of position a substitute takes (Pitcher, Infielder, Outfielder).
+  position_abbreviation: Abbreviation of the position a substitute takes (P, SS, PH).
+  review_details_review_type: MLB's code for what was reviewed on this event, such as MJ for a challenged ball or strike.
+  review_details_player_full_name: Name of the player who asked for a review of this event.
+  is_pitch: Whether the event is a pitch.
+  is_base_running_play: Whether the action moved a runner, such as a steal or a wild pitch.
+  is_substitution: Whether the event is a substitution.
+  details_is_in_play: Whether the pitch was put in play.
+  details_is_strike: Whether the pitch counts as a strike, fouls included.
+  details_is_ball: Whether the pitch was a ball.
+  details_is_out: Whether the event made an out.
+  details_is_scoring_play: Whether a run scored on the action.
+  details_has_review: Whether the event was reviewed.
+  details_from_catcher: Whether a pickoff throw came from the catcher.
+  details_runner_going: Whether a runner was going on the pitch.
+  review_details_is_overturned: Whether the review changed the call on this event.
+  review_details_in_progress: Whether the review was still going when the feed was read.
+  pitch_data_start_speed: Speed of the pitch out of the hand, in miles per hour.
+  pitch_data_end_speed: Speed of the pitch as it crosses the plate, in miles per hour.
+  pitch_data_strike_zone_top: Top of the batter's strike zone, in feet above the ground.
+  pitch_data_strike_zone_bottom: Bottom of the batter's strike zone, in feet above the ground.
+  pitch_data_strike_zone_width: Width of the strike zone, in inches.
+  pitch_data_strike_zone_depth: How far behind the front of the plate the zone is measured, in inches.
+  pitch_data_type_confidence: MLB's confidence in the pitch type; its scale has changed over the years.
+  pitch_data_plate_time: Seconds from the pitcher's hand to the plate.
+  pitch_data_extension: How far in front of the rubber the ball was let go, in feet.
+  pitch_data_coordinates_a_x: Sideways acceleration of the pitch, in feet per second squared.
+  pitch_data_coordinates_a_y: Acceleration of the pitch along the line to the plate, in feet per second squared.
+  pitch_data_coordinates_a_z: Vertical acceleration of the pitch, in feet per second squared.
+  pitch_data_coordinates_pfx_x: Sideways movement of the pitch against one thrown without spin, in inches.
+  pitch_data_coordinates_pfx_z: Vertical movement of the pitch against one thrown without spin, in inches.
+  pitch_data_coordinates_p_x: Where the pitch crossed the plate, in feet from its middle, seen from the catcher.
+  pitch_data_coordinates_p_z: Height at which the pitch crossed the plate, in feet above the ground.
+  pitch_data_coordinates_v_x0: Sideways speed of the pitch at release, in feet per second.
+  pitch_data_coordinates_v_y0: Speed of the pitch toward the plate at release, in feet per second (negative is toward the
+    plate).
+  pitch_data_coordinates_v_z0: Vertical speed of the pitch at release, in feet per second.
+  pitch_data_coordinates_x: Sideways place of the pitch on Gameday's picture of the plate, in pixels. Older games have it
+    without tracking.
+  pitch_data_coordinates_y: Height of the pitch on Gameday's picture of the plate, in pixels from the top.
+  pitch_data_coordinates_x0: Sideways place of the ball at release, in feet from the middle of the plate.
+  pitch_data_coordinates_y0: Distance from the plate at which the release is measured, in feet.
+  pitch_data_coordinates_z0: Height of the ball at release, in feet.
+  pitch_data_breaks_break_angle: Angle of the pitch's break, in degrees.
+  pitch_data_breaks_break_length: Greatest distance between the pitch's path and a straight line, in inches.
+  pitch_data_breaks_break_y: Distance from the plate at which the break is greatest, in feet.
+  pitch_data_breaks_break_vertical: Vertical break of the pitch with gravity included, in inches.
+  pitch_data_breaks_break_vertical_induced: Vertical break of the pitch without gravity, in inches.
+  pitch_data_breaks_break_horizontal: Sideways break of the pitch, in inches.
+  hit_data_launch_speed: Speed of the ball off the bat, in miles per hour.
+  hit_data_launch_angle: Angle at which the ball left the bat, in degrees above level.
+  hit_data_total_distance: Projected distance of the batted ball, in feet.
+  hit_data_coordinates_coord_x: Sideways place where the ball was fielded on Gameday's picture of the field, in pixels.
+  hit_data_coordinates_coord_y: Place where the ball was fielded on Gameday's picture of the field, in pixels from the top.
+  count_balls_start: Balls before the event.
+  count_strikes_start: Strikes before the event.
+  count_outs_start: Outs before the event, those made earlier in the plate appearance included.
+  count_balls_end: Balls at the end of the plate appearance.
+  count_strikes_end: Strikes at the end of the plate appearance.
+  count_outs_end: Outs at the end of the plate appearance.
+  pre_on_1b: MLBAM id of the runner on first base before the event; null when the base is empty.
+  pre_on_2b: MLBAM id of the runner on second base before the event, a runner placed there in extra innings included.
+  pre_on_3b: MLBAM id of the runner on third base before the event; null when the base is empty.
+  last_pitch_of_ab: Whether the event is the last pitch of its plate appearance.
+  result_rbi: Runs batted in of the plate appearance.
+  result_away_score: Runs of the visitors after the plate appearance.
+  result_home_score: Runs of the home team after the plate appearance.
+  about_inning: Inning of the plate appearance.
+  about_captivating_index: MLB's 0 to 100 score of how exciting the play was.
+  matchup_batter_id: MLBAM id of the batter.
+  matchup_pitcher_id: MLBAM id of the pitcher who ended the plate appearance.
+  matchup_post_on_first_id: MLBAM id of the runner on first base after the plate appearance.
+  matchup_post_on_second_id: MLBAM id of the runner on second base after the plate appearance.
+  matchup_post_on_third_id: MLBAM id of the runner on third base after the plate appearance.
+  result_type: Kind of play, always `atBat`.
+  result_event: Result of the plate appearance in words (Single, Strikeout).
+  result_event_type: Code of the result of the plate appearance (`single`, `strikeout`).
+  result_description: Account of the plate appearance in a sentence.
+  about_half_inning: 'Half of the inning: `top` or `bottom`.'
+  about_start_time: When the plate appearance began, in UTC (ISO 8601).
+  about_end_time: When the plate appearance ended, in UTC (ISO 8601).
+  matchup_batter_full_name: Name of the batter.
+  matchup_bat_side_code: 'Side the batter hits from: L or R.'
+  matchup_bat_side_description: Side the batter hits from, in words (Left, Right).
+  matchup_pitcher_full_name: Name of the pitcher who ended the plate appearance.
+  matchup_pitch_hand_code: 'Hand the pitcher throws with: L or R.'
+  matchup_pitch_hand_description: Hand the pitcher throws with, in words (Left, Right).
+  matchup_splits_batter: 'Split the plate appearance counts for on the batter''s side: `vs_RHP` or `vs_LHP`.'
+  matchup_splits_pitcher: 'Split the plate appearance counts for on the pitcher''s side: `vs_RHB` or `vs_LHB`.'
+  matchup_splits_men_on_base: 'Runners on base: `Empty`, `Men_On`, `RISP` (one in scoring position) or `Loaded`.'
+  matchup_post_on_first_full_name: Name of the runner on first base after the plate appearance.
+  matchup_post_on_second_full_name: Name of the runner on second base after the plate appearance.
+  matchup_post_on_third_full_name: Name of the runner on third base after the plate appearance.
+  result_is_out: Whether the batter was put out.
+  about_is_top_inning: Whether it is the top of the inning, when the visitors bat.
+  about_is_complete: Whether the plate appearance was over when the feed was read.
+  about_is_scoring_play: Whether a run scored in the plate appearance.
+  about_has_review: Whether anything in the plate appearance was reviewed.
+  about_has_out: Whether an out was made in the plate appearance.
+  play_review_details_challenge_team_id: MLB id of the team that asked for a review of the plate appearance's result.
+  play_review_details_player_id: MLBAM id of the player who asked for a review of the plate appearance's result.
+  play_review_details_review_type: MLB's code for what was reviewed about the plate appearance's result, such as MF or MA.
+  play_review_details_player_full_name: Name of the player who asked for a review of the plate appearance's result.
+  play_review_details_is_overturned: Whether the review changed the plate appearance's result.
+  play_review_details_in_progress: Whether that review was still going when the feed was read.
+  batting_team: Name of the team at bat.
+  fielding_team: Name of the team in the field.
+  home_team: Name of the home team.
+  home_team_id: MLB id of the home team.
+  home_level_id: 'Level the home team plays at: 1 MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie.'
+  home_level_name: Name of the level the home team plays at (Triple-A).
+  home_parent_org_id: MLB id of the major-league club the home team belongs to; null for a major-league club.
+  home_parent_org_name: Name of the major-league club the home team belongs to; null for a major-league club.
+  home_league_id: MLB id of the league of the home team.
+  home_league_name: Name of the league of the home team.
+  away_team: Name of the visiting team.
+  away_team_id: MLB id of the visiting team.
+  away_level_id: 'Level the visiting team plays at: 1 MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie.'
+  away_level_name: Name of the level the visiting team plays at (Triple-A).
+  away_parent_org_id: MLB id of the major-league club the visiting team belongs to; null for a major-league club.
+  away_parent_org_name: Name of the major-league club the visiting team belongs to; null for a major-league club.
+  away_league_id: MLB id of the league of the visiting team.
+  away_league_name: Name of the league of the visiting team.
+draft/mlb:
+  school_city: City of the player's school.
+  rank: The player's place in MLB Pipeline's draft ranking; null for a player it did not rank.
+game_content:
+  epg_title: 'Section of the broadcast guide the entry is from: MLBTV, Audio and the like.'
+  espn2_auth_required: Whether ESPN2 asks for a TV sign-in.
+  fs1_auth_required: Whether FS1 asks for a TV sign-in.
+mlb_game_pks:
+  game_pk: MLB id of the game.
+  game_date: Date of the game at the ballpark (YYYY-MM-DD)
+  start_time: Scheduled start in UTC (ISO 8601)
+  sport_id: Level of the home team, one of `sport_ids`
+  sport_name: Name of that level (Triple-A)
+  league_id: MLB id of the home team's league
+  league_name: Name of the home team's league
+  season: Season of the game
+  game_type: Game type code (R regular season, F, D, L and W postseason rounds)
+  series_description: What the game's series is (Regular Season, World Series)
+  series_game_number: Number of the game within its series
+  games_in_series: Games in the series
+  double_header: N for a single game, Y for a doubleheader, S for a split one
+  game_number: Number of the game in a doubleheader
+  scheduled_innings: 'Innings scheduled: 7 in many minor-league doubleheaders'
+  day_night: Whether it is a `day` or a `night` game
+  status: State of the game in words (Final, Postponed)
+  status_code: Code of that state (F final, S scheduled)
+  home_team_id: MLB id of the home team
+  home_team: Name of the home team
+  home_parent_org_id: MLB id of the major-league club the home team belongs to
+  home_parent_org_name: Name of the major-league club the home team belongs to
+  home_score: Runs of the home team; null before the game
+  away_team_id: MLB id of the visiting team
+  away_team: Name of the visiting team
+  away_parent_org_id: MLB id of the major-league club the visitors belong to
+  away_parent_org_name: Name of the major-league club the visitors belong to
+  away_score: Runs of the visiting team; null before the game
+  is_tie: Whether the game ended in a tie; null before the game
+  venue_id: MLB id of the ballpark
+  venue_name: Name of the ballpark
+  gameday_type: 'Gameday coverage code: games with P or E have pitch tracking, the others none'
+mlb_probables:
+  game_pk: MLB id of the game.
+  game_date: Date of the game (YYYY-MM-DD)
+  full_name: Probable starting pitcher
+  id: MLBAM person id of the pitcher
+  team: Full name of the pitcher's team
+  team_id: MLBAM id of the pitcher's team
+  home_plate_full_name: Home-plate umpire
+  home_plate_id: MLBAM person id of the home-plate umpire
+mlb_batting_orders:
+  game_pk: MLB id of the game.
+  id: MLBAM person id of the player
+  full_name: Name of the player
+  abbreviation: Fielding position abbreviation (DH, PH and PR included)
+  batting_order: Lineup spot, 1 to 9
+  batting_position_num: 0 for the starter in that spot, 1 for the first substitute, and so on
+  team: '`away` or `home`'
+  team_name: Full name of the team
+  team_id: MLBAM id of the team
+mlb_game_info:
+  game_date: Date of the game (YYYY-MM-DD)
+  game_pk: MLB id of the game.
+  venue_name: Name of the ballpark
+  venue_id: MLBAM id of the ballpark
+  temperature: Temperature at first pitch, degrees Fahrenheit
+  other_weather: Sky or roof condition (Clear, Overcast, Roof Closed)
+  wind: Wind speed and direction (`8 mph, Out To CF`)
+  attendance: Announced attendance
+  start_time: Local time of the first pitch, as the box score prints it
+  elapsed_time: Length of the game (H:MM), with any delay in parentheses
+  game_id: MLB Gameday game id (`2024/10/01/detmlb-houmlb-1`)
+  game_type: Game type code (R regular season, F, D, L and W postseason rounds)
+  official_scorer: Official scorer
+  status_ind: Status code of the game (F final, S scheduled)
+  home_league_id: MLBAM id of the home team's league (103 American, 104 National)
+  gameday_sw: Gameday coverage type code
+load_mlb_retrosheet_franchises:
+  franchise: Team code the club has today.
+  team: Team code in Retrosheet's tables for games of that span.
+  league: League the club played in (NA, NL, AA, AL).
+  division: Division (E, C or W); null before 1969.
+  location: City or area in the club's name.
+  nickname: Nickname of the club.
+  alternate_nickname: Another nickname in use at the time.
+  start: First game under that name.
+  end: Last game under that name; null for the current one.
+  city: City of the home ballpark.
+  state: State or province of the home ballpark.
+mlb_retrosheet_run_expectancy:
+  era: Name of the era.
+  first_season: First season of the era.
+  last_season: Last season of the era.
+  base_state: Bases taken before the PA (`1_3` is runners on first and third).
+  outs: Outs before the PA.
+  re: Mean runs scored from there to the end of the half-inning.
+  n: Number of PAs counted.
+mlb_retrosheet_win_expectancy:
+  era: Name of the era.
+  inning: Inning; one more than `scheduled_innings` stands for every extra inning.
+  half: '`top` or `bottom`.'
+  automatic_runner: 'Extra innings only: whether each half opens with a runner on second (from 2020).'
+  base_state: Bases taken (`1_3` is runners on first and third).
+  outs: Outs in the half-inning.
+  score_diff: 'Score: the team that bats last, less the team that bats first.'
+  home_win_exp: Chance that the team that bats last wins.
+mlb_retrosheet_base_out_states:
+  game_id: Retrosheet game id (BOS197510210).
+  season: Season of the game.
+  inning: Inning the PA was in.
+  half: '`top` or `bottom`: the team that bats first, or the one that bats last.'
+  at_bat_index: The PA's place in the game, from 0.
+  base_state: Bases taken before the PA (`1_3` is runners on first and third).
+  outs_start: Outs before the PA.
+  runs_on_play: Runs scored during the PA.
+  runs_rest_of_inning: Runs scored from the PA to the end of the half-inning.
+  score_diff: 'Score before the PA: the team that bats last, less the team that bats first.'
+  scheduled_innings: Innings the game was scheduled for.
+  batter: Retrosheet id of the last batter of the PA.
+  pitcher: Retrosheet id of the last pitcher of the PA.
+mlb_retrosheet_play_values:
+  game_id: Retrosheet game id (BOS197510210).
+  season: Season of the game.
+  inning: Inning the PA was in.
+  half: '`top` or `bottom`: the team that bats first, or the one that bats last.'
+  at_bat_index: The PA's place in the game, from 0.
+  base_state: Bases taken before the PA (`1_3` is runners on first and third).
+  outs_start: Outs before the PA.
+  runs_on_play: Runs scored during the PA.
+  runs_rest_of_inning: Runs scored from the PA to the end of the half-inning.
+  score_diff: 'Score before the PA: the team that bats last, less the team that bats first.'
+  scheduled_innings: Innings the game was scheduled for.
+  batter: Retrosheet id of the last batter of the PA.
+  pitcher: Retrosheet id of the last pitcher of the PA.
+  era: Era whose tables value the PA.
+  re_start: Run expectancy before the PA.
+  re_end: 'Run expectancy after it: 0 when it ends the half-inning.'
+  re24: '`runs_on_play + re_end - re_start`.'
+  home_win_exp: Chance, before the PA, that the team that bats last wins.
+  delta_home_win_exp: How much the PA changed it. A game's rows add up to its result less 0.5.
+  bat_wpa: The same change for the team at bat.
+mlb_retrosheet_elo:
+  game_id: Retrosheet game id (home team, date, game of the day).
+  season: Season of the game.
+  date: Date of the game.
+  game_type: Retrosheet's kind of game (regular, playoff, worldseries ...).
+  home_team: Retrosheet code of the home team that season.
+  away_team: Retrosheet code of the visitors that season.
+  home_franchise: Code the home team's club has today, or its own code if it is gone.
+  away_franchise: The same for the visitors.
+  home_runs: Runs of the home team.
+  away_runs: Runs of the visitors.
+  home_elo_pre: Rating of the home team before the game.
+  away_elo_pre: Rating of the visitors before the game.
+  home_win_prob: Chance of a home win those ratings and home-field advantage give.
+  home_elo_post: Rating of the home team after the game.
+  away_elo_post: Rating of the visitors after the game.

@@ -503,6 +503,8 @@ providers:
     modules:
       - sportsdataverse.mlb.mlb_api_extra
       - sportsdataverse.mlb.mlb_api_parsers
+      - sportsdataverse.mlb.mlb_api_pbp_parser
+      - sportsdataverse.mlb.mlb_game_details
 
   statcast:
     label: Baseball Savant (Statcast)
@@ -527,6 +529,8 @@ providers:
     auth: none
     modules:
       - sportsdataverse.mlb.mlb_retrosheet
+      - sportsdataverse.mlb.mlb_retrosheet_elo
+      - sportsdataverse.mlb.mlb_retrosheet_expectancy
       - sportsdataverse.mlb.mlb_retrosheet_files
       - sportsdataverse.mlb.mlb_retrosheet_runtime
 
