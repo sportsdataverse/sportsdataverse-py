@@ -480,6 +480,12 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
         ("Briana Day made  Free Throw.", [0, 0, 0, 5], 0, 1),
         ("Briana Day makes clear-path free throw", [0, 0, 0, 5], 0, 1),
         ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 7], 0, 3),  # a score catching up on this row
+        ("Briana Day made one of two Free Throws.", [0, 0, 0, 3], 0, 1),
+        ("Briana Day makes 1 of 2 free throws", [0, 0, 0, 3], 0, 1),
+        ("Briana Day makes 2 of 2 free throws", [0, 0, 0, 3], 0, 2),
+        ("Briana Day makes 3 of 3 free throws", [0, 0, 0, 3], 0, 3),
+        ("Briana Day made 3 technical Free-Throws.", [0, 0, 0, 3], 0, 3),
+        ("Briana Day made Layup.  Ann Lee missed Three Point Jumper.  Briana Day made Free Throw.", [0, 0, 0, 4], 0, 3),
         (None, [0, 0, 0, 3], 0, 1),
     ],
 )
@@ -502,3 +508,25 @@ def test_a_row_of_several_baskets_counts_them_all(text: str | None, home: list[i
         }
     )
     assert second_chance_plays(pbp)["sc_play_pts"].to_list() == [0, 0, 0, points]
+
+
+def test_a_text_column_of_nothing_but_nulls_counts_a_free_throw_as_one() -> None:
+    pbp = pl.DataFrame(
+        {
+            "game_id": [1] * 3,
+            "game_play_number": [1, 2, 3],
+            "period_number": [1] * 3,
+            "start_quarter_seconds_remaining": [500, 490, 480],
+            "team_id": [7] * 3,
+            "type_text": ["JumpShot", "Offensive Rebound", "MadeFreeThrow"],
+            "text": [None] * 3,
+            "shooting_play": [True, False, True],
+            "scoring_play": [False, False, True],
+            "home_score": [0, 0, 1],
+            "away_score": [0] * 3,
+            "home_team_id": [7] * 3,
+            "away_team_id": [8] * 3,
+        }
+    )
+    assert pbp.schema["text"] == pl.Null
+    assert second_chance_plays(pbp)["sc_play_pts"].to_list() == [0, 0, 1]

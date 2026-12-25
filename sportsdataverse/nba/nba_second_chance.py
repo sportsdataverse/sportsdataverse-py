@@ -26,6 +26,8 @@ of a trip, one after a technical free throw or one with no time left.
   add nothing, and a score the side never gets back to counts nowhere; a stretch the feed wrote with the
   sides swapped is put back first. ``sc_pts_unattributed = sc_pts - sc_fg_pts - sc_ft_pts`` is the gap, 0
   unless the feed's score and its plays disagree.
+* **Several baskets on one row** -- a play's ``sc_play_pts`` counts each basket a free throw's row tells, while the
+  made counts (and ``sc_fg_pts`` / ``sc_ft_pts``) count the row once: there the plays add up to the team's ``sc_pts``.
 
 Rows without a ``game_id`` (null, NaN or blank) belong to no game: every function here drops them from each
 input with a UserWarning counting them per input, as the game story does.
@@ -166,18 +168,20 @@ def _told_points() -> pl.Expr:
     About 16 rows in 98 seasons hold several ("X made Layup.  X made Free Throw.", "X made 2 Free Throws."), and
     ESPN types most of them as one free throw. A text that names no free throw ("Maya Moore makes ") tells just 1.
     """
-    made = r"(?i)\b(?:made|makes)\b"
+    text = pl.col("text").cast(pl.String).fill_null("")
+    made, throw = r"(?i)\b(?:made|makes)\b", r"(?:\s+[\w-]+)*[\s-]+free[\s-]+throws?\b"
     n = {
-        k: pl.col("text").fill_null("").str.count_matches(made + v).cast(pl.Int64)
+        k: text.str.count_matches(made + v).cast(pl.Int64)
         for k, v in {
             "all": "",
-            "ft": r"(?:\s+[\w-]+)*[\s-]+free[\s-]+throw\b",
-            "ft3": r"\s+(?:3|three)\s+free[\s-]+throws",
-            "three": r"[^.]*? three[- ]point",
+            "ft": throw,
+            "two": r"\s+(?:2|two)\b" + throw,  # "made 2 Free Throws", "makes 2 of 2 free throws"
+            "three": r"\s+(?:3|three)\b" + throw,
+            "fg3": r"[^.]*? three[- ]point",
         }.items()
     }
-    told = 2 * n["all"] - n["ft"] + n["ft3"] + n["three"]
-    return pl.when(pl.col("text").str.contains(r"(?i)free[\s-]+throw")).then(told).otherwise(1)
+    told = 2 * n["all"] - n["ft"] + n["two"] + 2 * n["three"] + n["fg3"]
+    return pl.when(text.str.contains(r"(?i)free[\s-]+throw")).then(told).otherwise(1)
 
 
 def _window(rows: pl.DataFrame) -> pl.DataFrame:
@@ -214,11 +218,7 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
         # a free throw, and whatever else its row tells, less what the other team scored on it; never more than the
         # offense's own score rose, so a score that catches up there adds no point
         .when(made & (pl.col("_ftc") == True))
-        .then(
-            pl.min_horizontal(_told_points() - pl.col("_opp_rise").fill_null(0), "_own_rise").clip(lower_bound=1)
-            if "text" in tagged.columns
-            else 1
-        )
+        .then(pl.min_horizontal(_told_points() - pl.col("_opp_rise"), "_own_rise").clip(lower_bound=1))
         .otherwise(0)
         .cast(pl.Int64)
         .alias("_pts")
@@ -424,7 +424,7 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
         |chance_number               |Int64   |1 + the possession's offensive rebounds before this play.    |
         |is_second_chance_possession |Boolean |The possession has an offensive rebound.                     |
         |is_second_chance_play       |Boolean |The play is after the possession's first offensive rebound (``chance_number >= 2``). |
-        |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1; a free throw's row also counts the offense's other baskets on it), else 0. |
+        |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1; a free throw's row also counts the offense's other baskets on it: at least 1, less what the other team's score rose there, at most what its own rose), else 0. |
 
     Raises:
         ValueError: If the league is unknown.
