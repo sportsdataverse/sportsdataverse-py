@@ -18855,3 +18855,43 @@
   test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
   expected: kill
   note: A postseason table would be centered on October's own catchers instead of the regular season.
+
+- id: mlb-value-swing-by-stint
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'swing = pl.when(outs.sum().over(stint) > 0).then(pl.col("contact") - even_contact).otherwise(0.0)'
+  mutant: 'swing = pl.col("contact") - even_contact'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A pitcher who got nobody out would carry contact runs no other game of his takes back.
+
+- id: mlb-value-traded-pitcher
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'even_contact = pl.col("contact").sum().over(stint) * outs / outs.sum().over(stint)'
+  mutant: 'even_contact = pl.col("contact").sum().over("season", "player_id") * outs / outs.sum().over("season", "player_id")'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A traded pitcher's contact would move runs from one of his clubs to the other.
+
+- id: mlb-value-pitches-sorted
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'pitches = pitches.sort([*_PA, "pitch_number"])'
+  mutant: 'pitches = pitches'
+  test: tests/mlb/test_mlb_player_value.py::test_the_same_inputs_in_another_order_give_the_same_parts
+  expected: kill
+  note: The fitted models would depend on the order the pitches were read in.
+
+- id: mlb-value-replacement-regulars
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '_REGULARS = {"hitter": 13, "pitcher": 12}'
+  mutant: '_REGULARS = {"hitter": 9, "pitcher": 12}'
+  test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
+  expected: kill
+  note: Bench regulars would count as replacements and shrink every hitter's total.

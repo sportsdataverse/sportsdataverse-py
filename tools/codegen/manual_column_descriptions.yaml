@@ -1318,6 +1318,13 @@ result_rows:
   metric: Metric name (brier, log_loss, winner_accuracy, ece).
   value: The metric's value for this model, season and slice.
   n: Games scored (ties and null probabilities dropped).
+retrosheet_fielding_time:
+  game_pk: MLB game id.
+  player_id: MLB player id.
+  position: Scorer's position number, 2 to 9.
+  season: Season.
+  team_id: MLB club id.
+  time: Plate appearances in the field, at 38 for each 27 outs.
 ridge_margin_vintages:
   season: Season of the vintage.
   as_of_week: Week the vintage is for; its current-season games all come from weeks strictly before it (history_seasons
@@ -3965,6 +3972,11 @@ nhl_chain_steps:
   points_against: "Goals the other team scores on the step."
   skaters: "Skaters at the faceoff, for the team that won it: 5 on 5, a power play for either side, or anything else."
   score_state: "Score at the faceoff, for the team that won it: Trailing, Tied or Leading."
+mlb_event_run_values:
+  event_type: How the plate appearance ended.
+  n: Plate appearances the value is measured on.
+  run_value: Average runs added.
+  season: Season.
 mlb_inning_chain_steps:
   game_id: "Game the row belongs to, as text."
   unit: "Number of the half-inning, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
@@ -57436,6 +57448,11 @@ mlb_markov_run_expectancy:
   n: Number of plate appearances observed departing this base-out state.
   outs: Outs at the start of the base-out state (0-2).
   re: Markov-chain expected runs from this state through the end of the half-inning, (I - Q)^-1 r; null when the state was never observed.
+mlb_park_run_factors:
+  games: Games in the window.
+  park_factor: Runs against an average park, 1 is average.
+  season: Season.
+  venue_id: MLB venue id.
 mlb_pitch_classify:
   pitch_type: Savant-reported pitch-type abbreviation.
   pitch_type_reclass: Reclassified pitch-type label from the per-pitcher GMM clustering (may differ from pitch_type).
@@ -57458,6 +57475,39 @@ mlb_pitch_tunneling:
   plate_dist: Euclidean distance between this pitch's plate location and the previous pitch's plate location.
   release_dist: Euclidean distance between this pitch's release point and the previous pitch's release point.
   tunnel_ratio: plate_dist / max(release_dist, eps) -- higher means better tunneling (similar release, different result).
+mlb_player_value:
+  arm: Outfield arm runs.
+  batters_faced: Batters faced.
+  batting: Batting runs, park adjusted.
+  blocking: Catcher blocking runs.
+  double_plays: Double-play runs.
+  extra_bases: Runs from bases taken on hits and outs.
+  framing: Framing runs.
+  games: Games with any part.
+  leverage: Runs for the leverage a reliever entered in.
+  pitching: Runs prevented.
+  plate_appearances: Plate appearances, none for a pitcher at bat.
+  player_id: MLB player id.
+  position: Runs for the positions played.
+  range: Range runs, from outs above average.
+  replacement_runs: Runs a replacement would have cost in the same playing time.
+  runs_above_average: Sum of the parts in the total.
+  runs_above_replacement: The two together.
+  season: Season.
+  steals: Steal runs.
+  team_id: MLB club id (only with ``by_team``).
+  throwing: Catcher throwing runs.
+  wins_above_replacement: Those runs over the season's runs per win.
+  wins_high: High end of the 80% range, null with one game.
+  wins_low: Low end of the 80% range, null with one game.
+mlb_player_value_parts:
+  game_pk: MLB game id.
+  opportunities: Plate appearances for ``batting`` (none for a pitcher at bat), batters faced for ``pitching``, chances otherwise.
+  part: Part name.
+  player_id: MLB player id.
+  runs: Runs above average; each part adds to zero over the season.
+  season: Season.
+  team_id: MLB club id.
 mlb_props:
   away_team_id: Away team identifier.
   exp_runs_away: Expected away-team runs (log5-style rate blend).
@@ -57479,6 +57529,10 @@ mlb_run_expectancy_matrix:
   n: Number of plate appearances observed starting in this base-out state.
   outs: Outs at the start of the base-out state (0-2).
   re: Empirical mean runs scored from this state through the end of the half-inning (RE24).
+mlb_runs_per_win:
+  runs_per_game: Both clubs' runs per game.
+  runs_per_win: Runs that buy one win for an average club.
+  season: Season.
 mlb_sequence_run_value:
   mean_run_value: Mean run value of the current pitch, grouped by the ordered (prev_pitch_type, pitch_type) pair.
   n: Number of pitches observed for this ordered pair.
