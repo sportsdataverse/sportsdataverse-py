@@ -473,6 +473,10 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "part": "Category code: score points, rb rebounds, ast assists, stl steals, bs blocks.",
     },
     "shots": {
+        "team_code": "KBL team code (2-digit string, e.g. '50' = Changwon LG). When the chart files a player under a third "
+        "club, the club of the box score. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` "
+        "in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' "
+        "today. D-League sides have their own codes (`teamCodeD`).",
         "x": "Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket.",
         "y": "Shot location y, pixels on the 726 x 412 full-court image (origin top-left, y down).",
         "basket": "Target basket: '1' the right-hand one (x > 363), '2' the left-hand one; teams switch baskets at half-time.",
@@ -671,6 +675,9 @@ NOTES = [
     "play-by-play) once; the answer is cached for the process.",
     "Older plays are not always complete: in 87 sampled games the running score missed the final score in 16, all "
     "from 2012-13 or earlier (14 of the 24 games from 1997-98 to 2005-06). Trust the box score for totals there.",
+    "Shot charts: a chart can file a player under a club that is not in the game (his former one). kbl_shots, "
+    "kbl_score_track and kbl_game_leaders then make one more request, for the box score, and give him its club if his "
+    "makes and attempts are the same there; otherwise the game is refused. The raw payload keeps the chart's own code in tcodeChart.",
     "Coverage: box scores and play-by-play from the first season (1997); shot x/y from 2006-07 (an earlier game's shot "
     "chart is empty: a zero-row frame); advanced rates are filled from 1997-98 on (the vendor computes them from the box); "
     "screen assists and deflections are 0 before the recent seasons. fg is TWO-point field goals made (dunks included), "

@@ -24602,12 +24602,15 @@ aba_box_players:
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Null on did-not-play
     rows (played = false).
   points: Points scored (overall Pts). Null on did-not-play rows (played = false).
-  pts_fast_break: Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
-  pts_paint: Points in the paint (Points from Paint). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
-  pts_second_chance: Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
+  pts_fast_break: Fast-break points (Points from FstBr). Null where the season has
+    no such column (2008-09), on did-not-play rows and on a row the site prints without
+    it.
+  pts_paint: Points in the paint (Points from Paint). Null where the season has no
+    such column (2008-09), on did-not-play rows and on a row the site prints without
+    it.
+  pts_second_chance: Second-chance points (Points from 2ndCh). Null where the season
+    has no such column (2008-09), on did-not-play rows and on a row the site prints
+    without it.
   reb_def: Defensive rebounds (Rebs D). Null on did-not-play rows (played = false).
   reb_off: Offensive rebounds (Rebs O). Null on did-not-play rows (played = false).
   reb_tot: Total rebounds (Rebs T). Null on did-not-play rows (played = false).
@@ -24642,9 +24645,12 @@ aba_box_teams:
     season, league_id). Unplayed playoff games leave gaps. The {gameNo} of the match route.'
   league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper''s league argument.'
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
-  minutes: 'Minutes played, ''mm:ss'' text. Team rows sum the five on court: ''200:00'', ''225:00'' with one overtime.'
-  plus_minus: 'Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Team rows: the final
-    margin (0 on the 2008-09 sample).'
+  minutes: 'Minutes played, ''mmm:ss'' text: the five on court together, ''200:00'',
+    ''225:00'' with one overtime. The site''s one-digit seconds of a double-overtime
+    game (''250:1'') are written ''250:01''.'
+  plus_minus: 'The players'' plus/minus summed and divided by 5, as the site prints
+    it: the final margin, or a decimal off it (-17.4 in a 20-point loss) where the
+    site''s player values do not add up. 0 on the 2008-09 sample (not tracked then).'
   points: Points scored (overall Pts).
   pts_fast_break: Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play
     rows.
@@ -27095,7 +27101,7 @@ bleague_player_box:
 bleague_schedule:
   away_score: Away final score; null for a game without one.
   away_team: Away club short name in Japanese as the page prints it (三遠 = San-en).
-  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   date: Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START
@@ -27104,7 +27110,7 @@ bleague_schedule:
     8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
   home_score: Home final score; null for a game without one.
   home_team: Home club short name in Japanese as the page prints it (大阪 = Osaka).
-  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   prefecture: Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.
@@ -33388,7 +33394,8 @@ kbl_shots:
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk (kbl_codes.SEASONS).
   season_code: 'KBL season code: one sequential number over every season and D-League edition (47 = 2025-26, 48 = the 2025
     D-League).'
-  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`,
+  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). When the chart files a player under a third club,
+    the club of the box score. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`,
     `t` in text-cast. Not stable across ownership changes: the Anyang club is ''40'' (SBS) in 1997-98 and ''70'' today. D-League
     sides have their own codes (`teamCodeD`).'
   x: Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket.
@@ -34369,7 +34376,7 @@ lba_calendar:
   match_hh: Tip-off hour, local time.
   match_mm: Tip-off minute, local time.
   match_serie_key: The two team ids joined low_high (`1761_1764`).
-  number: Round number of the game, equal to `day_serial` (the `d` echo the capture checks).
+  number: Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5).
   plant_id: Arena id (arena key space; joins nothing specced).
   plant_name: Name of the arena where the game is played.
   referees: JSON list of the game's referees (id, name, surname); null when the site lists none.
@@ -34439,7 +34446,7 @@ lba_game:
   match_mm: Tip-off minute, local time.
   match_serie: All-time head-to-head as `home wins-away wins` (`6-18`; inferred from `match_hw` / `match_vw`).
   match_vw: All-time head-to-head wins of the away club (inferred).
-  number: Round number of the game, equal to `day_serial` (the `d` echo the capture checks).
+  number: Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5).
   ot_hs: Home overtime points (0 without overtime).
   ot_vs: Away overtime points.
   plant_id: Arena id (arena key space; joins nothing specced).

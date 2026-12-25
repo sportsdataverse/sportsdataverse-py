@@ -10,6 +10,10 @@ and a possession runs until such a play is the other team's or the period ends. 
 a rebound by the team on offense, team rebounds included, but not the dead-ball one between two free throws
 of a trip, one after a technical free throw or one with no time left.
 
+A game played in halves whose plays list no turnover at all (ESPN's college feeds through 2007-08, and part of
+2008-09) also ends a possession on the side's own basket when its next play comes on a later clock: the other team
+had the ball and lost it, which the feed does not say.
+
 * **Second-chance window** -- every play of a possession strictly after its first offensive rebound, to the
   end of the possession (the rebound row itself is not in it). ``is_second_chance_play`` marks the window;
   a defensive foul or substitution in it is marked but counts nothing.

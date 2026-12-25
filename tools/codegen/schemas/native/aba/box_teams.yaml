@@ -97,7 +97,7 @@ columns:
   type: integer
 - description: ''
   name: plus_minus
-  type: integer
+  type: numeric
 - description: ''
   name: valuation
   type: integer

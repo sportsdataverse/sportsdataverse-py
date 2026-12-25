@@ -64,8 +64,9 @@ endpoints:
     query_key: id
     required: true
     type: int
-  - description: Round number (day_serial, 1, 2, ...). Omitted = the current round
-      (the last played for a finished championship).
+  - description: Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game
+      1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted
+      = the current round (the last played for a finished championship).
     name: round
     query_key: d
     type: int
