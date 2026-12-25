@@ -211,9 +211,22 @@ def test_a_touchdown_and_its_try_are_two_events() -> None:
         scored = events.filter(pl.col("event_key").is_in(tries["parent_event_key"].implode()))
         assert scored["points"].to_list() == [6] * tries.height
         assert (tries["points"] <= 2).all()
-        assert events["points"].sum() >= 0
         rows = [p for d in data["drives"].get("previous") or [] for p in d.get("plays") or []]
         assert events["source_row_key"].n_unique() == len({p["id"] for p in rows} | set(events["source_row_key"]))
+
+
+def test_points_add_up_to_the_final_score() -> None:
+    """In every game whose scores ESPN keeps straight, both teams' points are their final scores."""
+    checked = 0
+    for name, _, record in _games():
+        game = record["games"].row(0, named=True)
+        if record["provenance"].is_empty() or record["provenance"]["conflict"].any():
+            continue
+        points = dict(record["events"].group_by("scoring_team_key").agg(pl.col("points").sum()).iter_rows())
+        teams = (game["home_team_key"], game["away_team_key"])
+        assert tuple(points.get(team, 0) for team in teams) == (game["home_final"], game["away_final"]), name
+        checked += 1
+    assert checked >= 10
 
 
 def test_a_try_espn_does_not_name_is_read_from_the_points() -> None:

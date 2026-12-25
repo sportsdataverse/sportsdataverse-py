@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
 import polars as pl
 import pytest
 
+from sportsdataverse._common.canon_adapt_retrosheet import retrosheet_map, retrosheet_record
 from sportsdataverse._common.canon_record import (
     GameRecord,
     concat_records,
@@ -17,7 +19,7 @@ from sportsdataverse._common.canon_record import (
     validate_record,
     write_record,
 )
-from sportsdataverse._common.canon_schema import tables
+from sportsdataverse._common.canon_schema import SPORTS, tables
 from sportsdataverse._common.canon_vocab import UNMAPPED, canonical_vocab, event_type, source_values, sources
 from sportsdataverse.cfb.cfb_play_types import PLAY_TYPE_CANONICAL
 
@@ -31,8 +33,9 @@ def test_each_module_imports_on_its_own(module: str) -> None:
     assert done.returncode == 0, done.stderr
 
 
-def test_every_table_has_a_unique_key_of_its_own_columns() -> None:
-    for name, table in tables("football").items():
+@pytest.mark.parametrize("sport", SPORTS)
+def test_every_table_has_a_unique_key_of_its_own_columns(sport: str) -> None:
+    for name, table in tables(sport).items():
         assert set(table.key) <= set(table.columns), name
         assert "game_key" in table.columns, name
 
@@ -75,6 +78,22 @@ def test_the_map_covers_every_college_play_type_the_package_knows() -> None:
 def test_a_value_with_no_row_is_unmapped() -> None:
     assert event_type("football", "espn", "type.text", "Fumblerooski") is UNMAPPED
     assert event_type("football", "espn", "type.text", None) is UNMAPPED
+
+
+def test_retrosheets_games_fit_the_baseball_record() -> None:
+    """Five games, 1908 to 2021. The half innings its events name have no ``possessions`` rows yet."""
+    parsed = Path(__file__).parents[1] / "fixtures" / "mlb_retrosheet" / "parsed"
+    given = retrosheet_record(pl.read_parquet(parsed / "plays.parquet"), pl.read_parquet(parsed / "games.parquet"))
+    record = make_record("baseball", given)
+    assert all(record[name].height == given[name].height for name in given)
+    assert record_problems(record) == ["events: 435 values of possession_key are not in possessions"]
+
+
+def test_every_retrosheet_rule_is_in_the_vocabulary() -> None:
+    families = canonical_vocab("baseball")["families"]
+    for rule in retrosheet_map()["event_rules"]:
+        known = families[rule["family"]][rule["type"]]
+        assert rule.get("outcome") is None or rule["outcome"] in known["outcomes"], rule
 
 
 def _small(**changes: object) -> GameRecord:
@@ -154,3 +173,10 @@ def test_records_stack_and_come_back_from_parquet(tmp_path) -> None:
     assert all(back[name].equals(both[name]) for name in both.tables)
     with pytest.raises(ValueError, match="one sport"):
         concat_records([])
+
+
+def test_a_game_without_a_season_is_not_dropped_on_the_way_to_a_file(tmp_path: Path) -> None:
+    record = make_record("football", {"games": [{"game_key": "1", "league": "cfb"}]})
+    with pytest.raises(ValueError, match="without a league or a season"):
+        write_record(record, tmp_path)
+    assert list(tmp_path.iterdir()) == []

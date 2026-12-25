@@ -42,12 +42,12 @@ class GameRecord:
         return self.tables[name]
 
 
-def make_record(sport: str, rows: Mapping[str, Iterable[Mapping[str, Any]]]) -> GameRecord:
+def make_record(sport: str, rows: Mapping[str, pl.DataFrame | Iterable[Mapping[str, Any]]]) -> GameRecord:
     """A record from rows: every table of the sport, typed, those without rows empty.
 
     Args:
         sport: The sport.
-        rows: Table name to its rows, each a mapping of column to value.
+        rows: Table name to its rows: a frame, or one mapping of column to value per row.
 
     Returns:
         The record, not yet validated.
@@ -253,11 +253,16 @@ def write_record(record: GameRecord, folder: str | Path) -> None:
         record: The record.
         folder: Where the tables go.
 
+    Raises:
+        ValueError: A game has no league or no season, so it has no file to go in. Nothing is written.
+
     Example:
         >>> from sportsdataverse._common.canon_record import write_record  # doctest: +SKIP
         >>> write_record(record, "canonical/football")  # doctest: +SKIP
     """
     seasons = record["games"].select("game_key", "league", "season")
+    if homeless := seasons.filter(pl.col("league").is_null() | pl.col("season").is_null())["game_key"].to_list():
+        raise ValueError(f"games without a league or a season: {homeless}")
     for league, season in seasons.select("league", "season").unique().iter_rows():
         games = seasons.filter(pl.col("league") == league, pl.col("season") == season)
         for name, frame in record.tables.items():

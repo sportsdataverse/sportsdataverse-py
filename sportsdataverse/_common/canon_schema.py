@@ -189,6 +189,24 @@ SPORT_COLUMNS: dict[str, dict[str, Columns]] = {
     "basketball": {
         "possessions": {"duration_s": _F, **_columns(_I, "off_stint_seq def_stint_seq")},
     },
+    "baseball": {
+        "games": {
+            "source_season_type": _S,
+            "doubleheader_game": _I,
+            **_columns(_S, "start_time_local day_night"),
+            "scheduled_innings": _I,
+            "extra_inning_rule": _S,
+            **_columns(_B, "designated_hitter home_bats_first"),
+            "resumed_date": pl.Date,
+            "duration_minutes": _I,
+            **_columns(_S, "field_condition precipitation sky"),
+            "temperature_f": _I,
+            "wind_direction": _S,
+            "wind_mph": _I,
+        },
+        "events": {"half": _S},
+        "event_participants": {"count": _I},
+    },
 }
 
 _FOOTBALL_PLAYS: Columns = {
@@ -244,6 +262,42 @@ _LINEUP_STINTS: Columns = {
     "valid": _B,
 }
 
+_BASEBALL_PLAYS: Columns = {
+    **_columns(_S, "game_key event_key b1_before b2_before b3_before b1_after b2_after b3_after"),
+    **_columns(_I, "outs_before outs_after balls strikes batting_order_slot"),
+    **_columns(_S, "bat_side pitch_hand"),
+    **_columns(_B, "is_pa is_ab in_play bunt"),
+    **_columns(_S, "trajectory hit_location"),
+    "fielded_by": _I,
+    "fielding_sequence": _S,
+    **_columns(_I, "rbi team_unearned_runs"),
+    "account": _S,
+}
+
+_BASEBALL_RUNNER_MOVEMENTS: Columns = {
+    **_columns(_S, "game_key event_key"),
+    "movement_seq": _I,
+    "runner_key": _S,
+    **_columns(_I, "start_base end_base"),
+    **_columns(_B, "is_out is_scoring earned rbi"),
+    **_columns(_S, "responsible_pitcher_key movement_reason"),
+}
+
+_BASEBALL_PITCHES: Columns = {
+    **_columns(_S, "game_key event_key"),
+    "pitch_seq": _I,
+    **_columns(_S, "code result"),
+    **_columns(_B, "is_pitch pickoff_by_catcher blocked runner_going"),
+}
+
+_BASEBALL_LINEUP_STINTS: Columns = {
+    **_columns(_S, "game_key team_key place"),
+    **_columns(_I, "slot stint"),
+    "player_key": _S,
+    "position": _I,
+    **_columns(_S, "first_event_key last_event_key"),
+}
+
 #: Tables only one sport has.
 SPORT_TABLES: dict[str, dict[str, Table]] = {
     "football": {
@@ -253,6 +307,14 @@ SPORT_TABLES: dict[str, dict[str, Table]] = {
     "basketball": {
         "basketball_events": Table(_BASKETBALL_EVENTS, ("event_key",)),
         "lineup_stints": Table(_LINEUP_STINTS, ("game_key", "team_key", "stint_seq")),
+    },
+    "baseball": {
+        "game_officials": Table(_columns(_S, "game_key role official_key"), ("game_key", "role")),
+        "game_decisions": Table(_columns(_S, "game_key role player_key"), ("game_key", "role")),
+        "baseball_plays": Table(_BASEBALL_PLAYS, ("event_key",)),
+        "baseball_runner_movements": Table(_BASEBALL_RUNNER_MOVEMENTS, ("event_key", "movement_seq")),
+        "baseball_pitches": Table(_BASEBALL_PITCHES, ("event_key", "pitch_seq")),
+        "baseball_lineup_stints": Table(_BASEBALL_LINEUP_STINTS, ("game_key", "team_key", "place", "slot", "stint")),
     },
 }
 
@@ -281,12 +343,12 @@ def tables(sport: str) -> dict[str, Table]:
     return {**shared, **SPORT_TABLES.get(sport, {})}
 
 
-def frame(table: Table, rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
+def frame(table: Table, rows: pl.DataFrame | Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     """Rows as one of the record's tables: a missing column is null, and an unknown one is an error.
 
     Args:
         table: The table the rows belong to.
-        rows: One mapping per row.
+        rows: One mapping per row, or a frame, whose columns are cast to the table's dtypes.
 
     Returns:
         A frame with exactly the table's columns, in order and with its dtypes (an open table keeps any further
@@ -300,10 +362,14 @@ def frame(table: Table, rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
         >>> frame(tables("football")["games"], [{"game_key": "401767509"}]).height
         1
     """
-    given = [dict(row) for row in rows]
-    extra = list(dict.fromkeys(name for row in given for name in row if name not in table.columns))
+    given = rows if isinstance(rows, pl.DataFrame) else [dict(row) for row in rows]
+    names = given.columns if isinstance(given, pl.DataFrame) else [name for row in given for name in row]
+    extra = [name for name in dict.fromkeys(names) if name not in table.columns]
     if extra and not table.open:
         raise ValueError(f"columns not in the table: {extra}")
+    if isinstance(given, pl.DataFrame):
+        absent = [pl.lit(None).alias(name) for name in table.columns if name not in given.columns]
+        return given.with_columns(absent).select(*table.columns, *extra).cast(table.columns)
     schema = {**table.columns, **{name: _flag_dtype(given, name) for name in extra}}
     return pl.DataFrame(given, schema=schema, orient="row")
 
