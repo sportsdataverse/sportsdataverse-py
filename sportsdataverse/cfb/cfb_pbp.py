@@ -290,14 +290,17 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
       "fumbled by Old Dominion at TU 10", "fumbled by Miami (FL) at") stays null, and so does a player
       named there without a jersey, who cannot be told from the placeholder.
     * the carrier is not read past a lateral, a hand-on chain ("A rush for 20 yards, B for 11 yards,
-      fumbled" is B's, which ``legacy`` keeps) or a 2011 "reviewed and overturned" note.
+      fumbled" is B's, which ``legacy`` keeps).
+    * a 2009-16 review note is not the play ("Ruling on field of a fumble was reviewed and overturned"): with
+      no fumble left ahead of it, nobody fumbled. A fumble told ahead of the note stood, on the one released
+      row that has both (313370228010, "fumbled, ... overturned (runner originally ruled down by contact)").
     * "for a SAFETY TEAM fumbled", "for a TD Ladevin Fair fumbled": the score tag is no part of the name.
     * stats.ncaa's replay text keeps the overturned call after the ruling ("... CALL OVERTURNED.
       (Original Play: ... fumbled by #0 C.Bell ...)", 2023's "(OVERTURNED PLAY: ...)"): only the
       ruling is read, and the legacy fallback is off, so an overturned fumble names nobody.
     """
     review = _REVIEW_TAIL_RE
-    ruling = text.str.replace(review, "")
+    ruling = text.str.replace(review, "").str.replace(_REVIEW_NOTE_RE, "")
     before = (
         r"(?i)(?:for a (?-i:SAFETY|TD)\s+)?(?:#\d+\s+)?(" + _FUMBLER_NAME + r")\s+(?-i:fumbled?|FUMBLED?)(\s+by\b)?"
     )
@@ -337,13 +340,13 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
                 pl.when(
                     (ruling.str.contains(summary) == False)  # noqa: E712
                     & (text.str.contains(review) == False)  # noqa: E712
+                    & ruling.str.contains(r"(?i)fumble")
                     & named.is_null()
                 ).then(
                     pl.coalesce(
-                        # a lateral hands the ball on, and a 2011 "reviewed and overturned" note voids the fumble: no carrier
-                        # and neither does a hand-on chain ("A rush for 20 yards, B for 11 yards, fumbled": B's)
+                        # a lateral hands the ball on: no carrier, and none past a hand-on chain ("A rush for 20 yards, B for 11 yards, fumbled": B's)
                         pl.when(
-                            (ruling.str.contains(r"(?i)\blateral|\boverturned") == False)  # noqa: E712
+                            (ruling.str.contains(r"(?i)\blateral") == False)  # noqa: E712
                             & (
                                 head.str.contains(r",\s*" + _FUMBLER_NAME + r"\s+for\s+(?:-?\d|no gain|a loss)")
                                 == False
@@ -6135,6 +6138,12 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
     "Punt" values the next snap for the receivers.
 
+    ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 26 released rows
+    in 2007-26, 23 field goals and punts (18 of them 2025-26 field goals blocked or returned, as 401866418785 in
+    overtime) and three 2025-26 turnovers on passes that ended in a lateral (401862809427). A real kickoff that only
+    repeats the last play's text stays one (292832633110). The four of 2007-13 have no down, and the field goals have
+    the next kickoff's spot (313090197139); the end of the last play has both.
+
     ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
     3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
     latest) the end stays at the start.
@@ -6144,6 +6153,11 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     flagged = _penalty_typed_snap()
     declined = flagged & ruling.str.contains(r"(?i)\bdeclined\b") & ~ruling.str.contains(r"\d yards? from \w")
     kick = ty.is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble"]) | flagged
+    not_kickoff = (
+        ty.str.contains(r"^Kickoff")
+        & ~ruling.str.contains(r"(?i)kick ?off")
+        & pl.col("text").ne_missing(pl.col("text").shift(1))
+    )
     kicker_re = r"(?i)\b(?:running into|roughing) (?:the )?kicker\b"
     # that foul declined, not another one on the play
     kicker_fouled = ruling.str.contains(kicker_re) & ~ruling.str.contains(kicker_re + r"(?: \([^)]*\))? *declined\b")
@@ -6158,6 +6172,22 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         .then(pl.lit("Kickoff"))
         .when(kick & ruling.str.contains(_VENDOR_PUNT_RE) & ~kicker_fouled)
         .then(pl.lit("Punt"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bfield goal\b.*\bblocked\b"))
+        .then(pl.lit("Blocked Field Goal"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bfield goal\b.*\b(?:no good|missed)\b"))
+        .then(pl.lit("Field Goal Missed"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bfield goal\b.*\bgood\b"))
+        .then(pl.lit("Field Goal Good"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bpunt\b"))
+        .then(pl.lit("Punt"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bpass intercepted\b"))
+        .then(pl.lit("Interception Return"))
+        .when(
+            not_kickoff
+            & ruling.str.contains(r"(?i)\bpass complete\b.*\bfumbled\b")
+            & (pl.col("start.team.id") != pl.col("end.team.id"))
+        )
+        .then(pl.lit("Fumble Recovery (Opponent)"))
         .when(flagged & _says(r" sacked for\b"))
         .then(pl.lit("Sack"))
         .when(flagged & _says(r" pass intercepted\b"))
@@ -6171,15 +6201,33 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         .otherwise(ty)
         .alias("type.text"),
     )
-    stood = pl.col("_declined") & (pl.col("type.text") != pl.col("_was"))
+    retyped = pl.col("type.text") != pl.col("_was")
+    stood = pl.col("_declined") & retyped
+
+    def _last_end(key: str) -> pl.Expr:
+        real = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+        return pl.when(real).then(pl.col(f"end.{key}")).shift(1).forward_fill()
+
+    no_down = (
+        retyped
+        & pl.col("_was").str.contains(r"^Kickoff")
+        & (pl.col("start.down") == -1)
+        & (pl.col("start.team.id") == _last_end("team.id"))
+    )
     return typed.with_columns(
-        pl.when(stood & _in_same_half(_next_real_play))
-        .then(_next_real_play(f"start.{key}"))
-        .when(stood)
-        .then(pl.col(f"start.{key}"))
-        .otherwise(pl.col(f"end.{key}"))
-        .alias(f"end.{key}")
-        for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+        *(
+            pl.when(no_down).then(_last_end(key)).otherwise(pl.col(f"start.{key}")).alias(f"start.{key}")
+            for key in ("down", "distance", "yardLine", "yardsToEndzone")
+        ),
+        *(
+            pl.when(stood & _in_same_half(_next_real_play))
+            .then(_next_real_play(f"start.{key}"))
+            .when(stood)
+            .then(pl.col(f"start.{key}"))
+            .otherwise(pl.col(f"end.{key}"))
+            .alias(f"end.{key}")
+            for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+        ),
     ).drop("_declined", "_was")
 
 

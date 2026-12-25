@@ -37,6 +37,10 @@ def test_tied_overtimes_hand_off_to_next_round(game):
     if game == 401856866:
         miss = ot.filter(ot["id"] == 401856866796).row(0, named=True)
         assert miss["type.text"] == "Two Point Pass"
+        # BYU's good try ends with Kansas and Kansas's miss with BYU: the end team is not who tried
+        tries = ot.filter(ot["period"] == 7, ot["type.text"] == "Two Point Pass")
+        assert tries["start.pos_team.id"].to_list() == [2305, 252]
+        assert tries["end.pos_team.id"].to_list() == [252, 2305]
         assert miss["EP_end"] == 0
         assert miss["EPA"] == pytest.approx(-0.92, abs=0.01)
     for suffix in ("", "_naive"):

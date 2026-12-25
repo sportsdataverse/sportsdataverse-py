@@ -44,7 +44,7 @@ def _games() -> tuple[pl.DataFrame, pl.DataFrame]:
 
 @lru_cache
 def _players() -> pl.DataFrame:
-    return pl.read_parquet(FIX / "shot_value_players.parquet")
+    return pl.read_parquet(FIX / "sample_players.parquet")
 
 
 @lru_cache
@@ -55,13 +55,12 @@ def _scored_v2() -> pl.DataFrame:
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
 def test_v2_scores_with_the_v2_model(fn):
     pbp, shifts = _games()
-    # the players make a unit a real line, and no line plays the default 20 minutes together in three games
-    units = {"players": _players(), "min_toi": 0.0} if fn is nhl_unit_ratings else {}
-    own = fn(pbp, shifts, model_dir=V2, xg_model="v2", **{"players": _players(), **units})
-    given = fn(_scored_v2(), shifts, xg_scored=True, xg_model="v2", **units)
+    # with the players a unit is a real line, so all three calls get them
+    own = fn(pbp, shifts, model_dir=V2, xg_model="v2", players=_players())
+    given = fn(_scored_v2(), shifts, xg_scored=True, xg_model="v2", players=_players())
     assert own.height > 0
     assert_frame_equal(own, given)
-    assert not own.equals(fn(pbp, shifts, model_dir=V1, **units))
+    assert not own.equals(fn(pbp, shifts, model_dir=V1, players=_players()))
 
 
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
