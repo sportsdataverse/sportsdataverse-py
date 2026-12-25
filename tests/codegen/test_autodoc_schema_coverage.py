@@ -301,3 +301,16 @@ def test_a_list_column_is_documented_as_list_not_its_inner_type(schema: str) -> 
     list_cols = [k for k, v in STINT_SCHEMA.items() if isinstance(v, pl.List)]
     assert list_cols
     assert {k: cols[k] for k in list_cols} == dict.fromkeys(list_cols, "list")
+
+
+def test_pwhl_game_log_refresh_preserves_both_observed_percentage_types():
+    from sportsdataverse.hockeytech._parsers import parse_player_game_log
+    from tests.conftest import load_fixture
+
+    path = SCHEMAS / "pwhl" / "pwhl_player_game_log.yaml"
+    columns = yaml.safe_load(path.read_text(encoding="utf-8"))["columns"]
+    for stem in ("pwhl_player_gamebygame_27_5", "pwhl_player_gamebygame_12_dec2026"):
+        frame = parse_player_game_log(load_fixture("hockeytech", stem), False)
+        refreshed, *_ = generate._merge_autodoc_columns(columns, frame)
+        field = next(column for column in refreshed if column["name"] == "shooting_percentage")
+        assert generate._doc_dtype(field["type"]) == "Int64 / String"

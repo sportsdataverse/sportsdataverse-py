@@ -41,7 +41,7 @@ def test_playoff_bracket_one_row_per_series(monkeypatch):
 
 @pytest.mark.parametrize(
     ("player", "stem"),
-    [(27, "pwhl_player_gamebygame_27_5"), (12, "pwhl_player_gamebygame")],
+    [(27, "pwhl_player_gamebygame_27_5"), (12, "pwhl_player_gamebygame"), (12, "pwhl_player_gamebygame_12_dec2026")],
 )
 def test_game_log_parser_and_reader_agree_in_both_backends(monkeypatch, player, stem):
     _serve(monkeypatch, stem)
@@ -57,6 +57,10 @@ def test_game_log_parser_and_reader_agree_in_both_backends(monkeypatch, player, 
     assert frame.columns == list(pandas.columns)
     if events:
         assert frame["id"].to_list() == [int(game["id"]) for game in events]
+        raw = [game["shooting_percentage"] for game in events]
+        expected = [str(value) for value in raw] if player == 12 else raw
+        assert frame["shooting_percentage"].to_list() == pandas["shooting_percentage"].tolist() == expected
+        assert frame.schema["shooting_percentage"] == (pl.String if player == 12 else pl.Int64)
         assert frame["date_played"].to_list() == [game["date_played"] for game in events]
     assert_frame_equal(frame, pl.from_pandas(pandas), check_dtypes=False)
 
