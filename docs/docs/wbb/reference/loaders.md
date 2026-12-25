@@ -53,6 +53,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wbb_team_group_seasons` | [wbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_groups) | — |
 | `load_wbb_team_aliases` | [wbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_groups) | — |
 | `load_wbb_player_aliases` | [wbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_groups) | — |
+| `load_wbb_ncaa_tournament_games` | [ncaa_tournament_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games) | — |
 
 ## NCAA (stats.ncaa.org)
 
@@ -72,6 +73,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_wbb_metric_curves](loaders/ncaa.md#load_ncaa_wbb_metric_curves) | Release: ncaa_wbb_metric_curves · asset … |
 | [load_ncaa_wbb_shots](loaders/ncaa.md#load_ncaa_wbb_shots) | Release: ncaa_wbb_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_shots/ncaa_wbb_shots_{season}.parquet` |
 | [load_ncaa_wbb_rapm_within_team](loaders/ncaa.md#load_ncaa_wbb_rapm_within_team) | Release: ncaa_wbb_rapm_within_team · asset … |
+| [load_wbb_ncaa_tournament_games](loaders/ncaa.md#load_wbb_ncaa_tournament_games) | Release: ncaa_tournament_games · asset … |
 
 ## Player
 

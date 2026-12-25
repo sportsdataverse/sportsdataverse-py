@@ -1,6 +1,9 @@
 """SDV-native NFL reference tables (the ``nfl_*`` release tags built by nfl-data), ESPN's power index, and the release
 registry every lane G NFL loader reads through.
 
+ESPN's team box scores (``load_nfl_team_box``, ``load_nfl_adv_team``) are here too, which keeps
+:mod:`sportsdataverse.nfl.nfl_adv_loaders` under the 1,500-line limit.
+
 Hand-written (NFL is not a generated-loader league), so a season with no asset raises ``NoDataError``,
 as in :mod:`sportsdataverse.nfl.nfl_loaders`. ``releases.yaml`` carries each loader's docs metadata;
 ``tests/release/test_tag_release_loaders.py`` pins it to ``_NFL_TAG_RELEASES``.
@@ -19,16 +22,24 @@ from sportsdataverse.nfl import nfl_loaders as _nfl
 from sportsdataverse.nfl.cache import cached_loader
 
 __all__ = [
+    "load_nfl_adv_team",
+    "load_nfl_coaches",
     "load_nfl_defense_vs_position",
+    "load_nfl_futures",
     "load_nfl_league_averages",
     "load_nfl_metric_curves",
+    "load_nfl_odds",
+    "load_nfl_paper_index_games",
     "load_nfl_player_percentiles",
     "load_nfl_receiving",
     "load_nfl_rolling_windows",
     "load_nfl_rushing",
     "load_nfl_team_adjustment_ledger",
+    "load_nfl_team_box",
     "load_nfl_team_opponent_splits",
     "load_nfl_team_power_index",
+    "load_nfl_transactions",
+    "load_nfl_yahoo_injuries",
 ]
 
 #: ``load_nfl_<name>`` -> (release url template, first published season, id columns cast to Int64)
@@ -99,6 +110,14 @@ _NFL_TAG_RELEASES: dict[str, tuple[str, int, tuple[str, ...]]] = {
         2015,
         ("team_id",),
     ),
+    "adv_team": (SDVRELEASES + "espn_nfl_adv_team/adv_team_{season}.parquet", 2002, ()),
+    "coaches": (SDVRELEASES + "espn_nfl_coaches/coaches_{season}.parquet", 2026, ()),
+    "futures": (SDVRELEASES + "espn_nfl_futures/futures_{season}.parquet", 2026, ()),
+    "odds": (SDVRELEASES + "yahoo_nfl_odds/odds_{season}.parquet", 2026, ()),
+    "paper_index_games": (SDVRELEASES + "nfl_paper_index_games/paper_index_games_{season}.parquet", 2002, ()),
+    "team_box": (SDVRELEASES + "espn_nfl_team_box/team_box_{season}.parquet", 2002, ()),
+    "transactions": (SDVRELEASES + "yahoo_nfl_transactions/transactions_{season}.parquet", 2026, ()),
+    "yahoo_injuries": (SDVRELEASES + "yahoo_nfl_injuries/injuries_{season}.parquet", 2026, ()),
 }
 
 
@@ -723,3 +742,458 @@ def load_nfl_team_power_index(
               the release and its assets
     """
     return _load_nfl_tag_release("team_power_index", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_coaches(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_coaches(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_coaches(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_coaches(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load ESPN's daily NFL head coach snapshots (``espn_nfl_coaches`` release).
+
+    ESPN's NFL head coaches as captured daily: one row per (snapshot day, team), 32 a day. A change of coach shows
+    as a new coach_id from one as_of_date to the next. Snapshots start on December 16, 2026 and are only added to;
+    ESPN lists the current coach, so nothing before that day is dated here.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2026 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2026.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_coaches
+            df = load_nfl_coaches(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_nfl_futures`` -- the futures board captured the same way
+            * `espn_nfl_coaches <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_coaches>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("coaches", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_futures(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_futures(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_futures(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_futures(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load ESPN's daily NFL futures snapshots (``espn_nfl_futures`` release).
+
+    ESPN's NFL futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team).
+    Markets cover the Super Bowl, conferences, divisions, making the playoffs, awards and season leaders; every
+    price so far is DraftKings'. A market still open repeats on every as_of_date, so filter to one snapshot before
+    counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history, so 2026 is the
+    first season.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2026 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2026.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_futures
+            df = load_nfl_futures(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_nhl_futures`` -- the NHL board
+            * `espn_nfl_futures <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_futures>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("futures", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_odds(seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_odds(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_odds(seasons: int | list[int] | bool | None, return_as_pandas: bool) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_odds(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load Yahoo's daily NFL betting line snapshots (``yahoo_nfl_odds`` release).
+
+    Yahoo's NFL betting lines as captured daily: one row per (snapshot day, game, bet, option), covering money
+    lines, spreads and totals with the share of wagers on each side where Yahoo gives it. An open bet repeats on
+    every as_of_date. Snapshots start on December 16, 2026 and are only added to, so 2026 is the first season. For
+    one closing line per game across seasons use the spread columns of load_nfl_schedule.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2026 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2026.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_odds
+            df = load_nfl_odds(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_nba_odds`` -- the NBA lines
+            * `yahoo_nfl_odds <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nfl_odds>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("odds", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_paper_index_games(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_paper_index_games(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_paper_index_games(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_paper_index_games(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load the NFL Paper Index, game by game (``nfl_paper_index_games`` release).
+
+    One row per (game, team), two per game: the Paper Index (the win share each team's play deserved) and the
+    eight margins it is fitted on, built from ESPN's plays. Games need at least 20 scrimmage snaps on both sides.
+    Shares are fitted on who won, so read them as a description of a finished game, not as a forecast;
+    paper_index_span says which seasons the fit saw. Published 2002-2026.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2002 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2002.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_paper_index_games
+            df = load_nfl_paper_index_games(seasons=[2025])
+            print(df.shape)
+
+        See Also:
+            * ``load_cfb_paper_index_games`` -- the CFB twin
+            * `nfl_paper_index_games <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_paper_index_games>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("paper_index_games", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_transactions(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_transactions(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_transactions(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_transactions(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load Yahoo's NFL transactions (``yahoo_nfl_transactions`` release).
+
+    Yahoo's NFL transaction pages: one row per (transaction, club page that lists it), covering signings,
+    releases, trades, waiver claims, practice squad and injured reserve moves. A move between two clubs is on both
+    clubs' pages, so it has two rows with different yahoo_team_id; to count it once, keep one row per
+    transaction_date, yahoo_player_id, type_id, yahoo_team_from_id and yahoo_team_to_id. Rows are kept after they
+    leave Yahoo's page. The 2026 file starts on February 8, 2026, and 2026 is the first season.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2026 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2026.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_transactions
+            df = load_nfl_transactions(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_nfl_yahoo_injuries`` -- Yahoo's injury list
+            * `yahoo_nfl_transactions <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nfl_transactions>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("transactions", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_yahoo_injuries(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_yahoo_injuries(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_yahoo_injuries(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_yahoo_injuries(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load Yahoo's daily NFL injury list snapshots (``yahoo_nfl_injuries`` release).
+
+    Yahoo's NFL injury list as captured daily: one row per (snapshot day, player). An injury that stays listed
+    repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on December 16,
+    2026 and are only added to, so 2026 is the first season. load_nfl_injuries is nflverse's table of the official
+    weekly reports, 2009 on, with practice status.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2026 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2026.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_yahoo_injuries
+            df = load_nfl_yahoo_injuries(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_nfl_injuries`` -- nflverse's official weekly reports
+            * `yahoo_nfl_injuries <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nfl_injuries>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("yahoo_injuries", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_adv_team(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_team(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_team(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_adv_team(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load the ESPN NFL advanced box score's team section (``espn_nfl_adv_team`` release).
+
+    One row per (game, offense): the team section of the advanced box score, with success, explosiveness, EPA,
+    scoring opportunities, havoc allowed, penalties and turnovers, computed from ESPN's plays. The NFL twin of
+    load_cfb_adv_team. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays
+    from the NFL's GSIS feed). The 2026 file holds preseason games as well, so filter on season_type.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2002 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2002.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_adv_team
+            df = load_nfl_adv_team(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_cfb_adv_team`` -- the CFB twin
+            * `espn_nfl_adv_team <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_team>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("adv_team", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_team_box(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_team_box(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_team_box(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_team_box(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load ESPN's NFL team box scores (``espn_nfl_team_box`` release).
+
+    One row per (game, team): ESPN's team box score, with ESPN's own statistic names and text values as published.
+    Cast the counts before arithmetic, and split the paired ones ("4-12", "16/26"). Published 2002-2026.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2002 through the current season. Each season is one release asset. ``None`` loads
+            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2002.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_team_box
+            df = load_nfl_team_box(seasons=[2026])
+            print(df.shape)
+
+        See Also:
+            * ``load_nfl_adv_team`` -- the advanced team box score
+            * `espn_nfl_team_box <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_box>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("team_box", seasons, return_as_pandas)

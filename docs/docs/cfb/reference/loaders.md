@@ -110,6 +110,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_cfb_adv_st_team` | [espn_cfb_adv_st_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_st_team) | — |
 | `load_cfb_adv_tackles` | [espn_cfb_adv_tackles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_tackles) | — |
 | `load_cfb_adv_team_usage` | [espn_cfb_adv_team_usage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_adv_team_usage) | — |
+| `load_cfb_paper_index_games` | [cfb_paper_index_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_paper_index_games) | — |
+| `load_cfb_matchup_features` | [cfb_matchup_features](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_features) | — |
+| `load_cfb_matchup_line` | [cfb_matchup_line](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_line) | — |
 
 ## Advanced stats
 
@@ -144,6 +147,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 |---|---|
 | [load_cfb_coach_tendencies](loaders/coach.md#load_cfb_coach_tendencies) | Release: espn_cfb_coach_tendencies · asset … |
 | [load_cfb_coach_careers](loaders/coach-2.md#load_cfb_coach_careers) | Release: espn_cfb_coach_careers · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_coach_careers/coach_careers.parquet` |
+
+## Matchup
+
+| Function | Summary |
+|---|---|
+| [load_cfb_matchup_features](loaders/matchup.md#load_cfb_matchup_features) | Release: cfb_matchup_features · asset … |
+| [load_cfb_matchup_line](loaders/matchup.md#load_cfb_matchup_line) | Release: cfb_matchup_line · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_matchup_line/cfb_matchup_line_{season}.parquet` |
 
 ## NCAA (stats.ncaa.org)
 
@@ -257,3 +267,4 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_poll_analytics](loaders/other-3.md#load_cfb_poll_analytics) | Release: cfb_poll_analytics · asset … |
 | [load_cfb_poll_week_summary](loaders/other-3.md#load_cfb_poll_week_summary) | Release: cfb_poll_week_summary · asset … |
 | [load_cfb_rolling_windows](loaders/other-3.md#load_cfb_rolling_windows) | Release: cfb_rolling_windows · asset … |
+| [load_cfb_paper_index_games](loaders/other-3.md#load_cfb_paper_index_games) | Release: cfb_paper_index_games · asset … |

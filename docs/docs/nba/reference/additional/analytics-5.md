@@ -413,6 +413,64 @@ stub = lambda **kw: pl.DataFrame({"person_id": [1], "position": ["PG"]})
 pos = nba_player_positions("2023-24", fetch=stub)
 ```
 
+### nba_player_possessions_ended {#nba_player_possessions_ended}
+
+`nba_player_possessions_ended(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season', min_poss: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The share of defensive possessions each player ended, per player-season.
+
+A steal, a block the defense recovered, or a charge drawn, over the possessions the player defended. The
+module's text has the limits: charges are counted in the NBA from 2015-16 only.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
+| `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`, matched to the schedule's `season_type`. |
+| `min_poss` | `int \| None` | `None` | The rank gate, defensive possessions. Defaults to 1,000 (NBA) or 500 (WNBA). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, player_id)`, ranked players first: `def_poss`, the `steals`, `blocks`, `blocks_recovered` and `charges_drawn` counts, `charges_counted` (false where charges are not published, and `charges_drawn` is null), `poss_ended`, `poss_ended_share` (0 to 1), and its `_rank` / `_pct` within the season among players with at least `min_poss` defensive possessions. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
+| `player_id` | Int64 | stats.nba.com player id. |
+| `def_poss` | Int64 | Defensive possessions the player was on the floor for. |
+| `steals` | Int64 | Steals, from the play-by-play. |
+| `blocks` | Int64 | Shots the player blocked, from the play-by-play. |
+| `blocks_recovered` | Int64 | Blocks followed by a rebound the offense did not get: the ones that ended the possession. |
+| `charges_drawn` | Int64 | Charges drawn, from the hustle season totals; null where charges_counted is false. |
+| `charges_counted` | Boolean | True where charges drawn are published (2015-16 on, regular season and playoffs). |
+| `poss_ended` | Int64 | Defensive possessions the player ended: steals + blocks_recovered + charges_drawn (left out where it is null). |
+| `poss_ended_share` | Float64 | poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.76 (2021-22 to 2025-26, 1,167 pairs). |
+| `poss_ended_share_rank` | Float64 | Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (1,000 by default); null for the rest and in a season with too few qualified players. |
+| `poss_ended_share_pct` | Float64 | Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league_id` is not `"00"` or `"10"` or `season_type` is not one of the four above. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_player_possessions_ended import nba_player_possessions_ended
+ended = nba_player_possessions_ended(2026)
+ended.select("player_id", "def_poss", "poss_ended", "poss_ended_share").head()
+
+# Beside the turnover part of defensive RAPM
+
+from sportsdataverse.nba import nba_player_factor_rapm
+rapm = nba_player_factor_rapm(2026).select("season", "player_id", "d_tov_rapm")
+ended.join(rapm, on=["season", "player_id"], how="left")
+```
+
 ### nba_player_props {#nba_player_props}
 
 `nba_player_props(season: 'int', game_id: 'str', home_team_id: 'str', away_team_id: 'str', *, league_id: 'str' = '00', as_of_date: 'Union[dt.date, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`

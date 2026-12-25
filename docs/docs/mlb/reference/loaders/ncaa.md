@@ -516,3 +516,105 @@ One row per NCAA school (ncaa_team_id) that played D-I softball in 1982-2025 (34
 ```python
 load_ncaa_softball_espn_schools()
 ```
+
+## load_ncaa_softball_groups
+
+Release: [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_groups.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per group lineage (the league, subdivisions, conferences, divisions) with the first and last season it had members. group_id is SDV's own id (e.g. ncaa_softball:acc) and names a lineage: a rename that keeps continuity keeps the id, a new body gets a new one, and notes records each call. Seasons are the calendar year.
+:::
+
+### Returns {#load_ncaa_softball_groups-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | League code of the table ("ncaa_softball"); the prefix of every group_id in it. |
+| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
+| `level` | String | Hierarchy level of the group: "league", "subdivision", "conference" or "division". |
+| `first_season` | Int32 | First season in which the group had at least one member (calendar year). |
+| `last_season` | Int32 | Last season in which the group had at least one member (calendar year). |
+| `notes` | String | Builder notes on the group: the lineage decisions behind its group_id and any source caveats. |
+
+```python
+load_ncaa_softball_groups()
+```
+
+## load_ncaa_softball_group_seasons
+
+Release: [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_group_seasons.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today's label applied to the past) and its member count. season is the calendar year.
+:::
+
+### Returns {#load_ncaa_softball_group_seasons-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | League code of the table ("ncaa_softball"); the prefix of every group_id in it. |
+| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
+| `season` | Int32 | Season the row describes (calendar year). |
+| `level` | String | Hierarchy level of the group: "league", "subdivision", "conference" or "division". |
+| `name` | String | Full name of the group as of that season -- the label in use then, not today's name. |
+| `short_name` | String | Short display name of the group as of that season. |
+| `abbreviation` | String | Abbreviation of the group as of that season. |
+| `parent_group_id` | String | group_id one level up as of that season (division -> conference -> subdivision -> league); null at the top level or where no higher group applied that season. |
+| `n_teams` | Int32 | Number of member teams in the group that season. |
+
+```python
+load_ncaa_softball_group_seasons()
+```
+
+## load_ncaa_softball_group_aliases
+
+Release: [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_group_aliases.parquet`
+
+:::caution[Coverage]
+One season-less file: every name, abbreviation, slug and source id that a source (ncaa, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null = unbounded). Match a source's conference or division label here to reach group_id.
+:::
+
+### Returns {#load_ncaa_softball_group_aliases-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | League code of the table ("ncaa_softball"); the prefix of every group_id in it. |
+| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
+| `source` | String | Source that uses this label or id (in this table: ncaa, sdv); "sdv" marks SDV's own labels. |
+| `source_id` | String | The source's own id for the group (ESPN group id, NCAA conf_id, CFBD id, MLB division id) when it has one; null otherwise. |
+| `name_kind` | String | Kind of label in value: "name", "short_name", "abbreviation", "slug" or "code". |
+| `value` | String | The label exactly as the source writes it; match a source's conference or division label against it to reach group_id. |
+| `valid_from` | Int32 | First season the alias is valid for, inclusive (calendar year); null = unbounded. |
+| `valid_to` | Int32 | Last season the alias is valid for, inclusive (calendar year); null = unbounded (still in use). |
+
+```python
+load_ncaa_softball_group_aliases()
+```
+
+## load_ncaa_softball_team_group_seasons
+
+Release: [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_team_group_seasons_{season}.parquet`
+
+:::caution[Coverage]
+One row per team, id space and season: the SDV subdivision, conference and division group ids the team belonged to that season (null where a level does not apply), the team name as of that season, where the membership came from, and whether a second source agreed. team_id is a string in the id space team_id_source names: every team has an ncaa_org row (the stats.ncaa.org org id) and, where the ncaa_softball_crosswalk maps the school, a copy under its ESPN college-softball team id (team_id_source espn, notes ncaa_org_id=N). The two id spaces overlap (an ESPN id can be another school's NCAA org id), so filter on team_id_source before joining on team_id. The source gives no conference for most teams in the earliest seasons, and the 2026 memberships are carried from stats.ncaa.org's 2026 baseball lists. season is the calendar year; seasons 1982-2026.
+:::
+
+### Returns {#load_ncaa_softball_team_group_seasons-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | League code of the table ("ncaa_softball"); the prefix of every group_id in it. |
+| `season` | Int32 | Season of the membership (calendar year). |
+| `team_id` | String | Team id as a string: the ESPN team id where ESPN covers the team, otherwise the league's own id; team_id_source says which. |
+| `team_id_source` | String | Id space of team_id (in this table: ncaa_org, espn). The two overlap, so filter on this column before joining on team_id. |
+| `team_name` | String | Team name as of that season, not today's. |
+| `subdivision_id` | String | SDV group_id of the team's subdivision that season (e.g. FBS / FCS, Division I); null where the league has no subdivision level. |
+| `conference_id` | String | SDV group_id of the team's conference that season; null where the team had no conference (an independent, or a season played without conferences). |
+| `division_id` | String | SDV group_id of the team's division that season; null where the level does not apply. |
+| `source` | String | Source the membership was taken from -- the most reliable per-season source for that era. |
+| `sources_agree` | Boolean | Whether ESPN's conference agreed with the membership; null when only one source covers the team and season (every season before 2026). |
+| `notes` | String | Builder notes on the team-season, such as a source disagreement, a membership carried from another season's or sport's list, or ncaa_org_id=N on an ESPN copy. |
+
+```python
+load_ncaa_softball_team_group_seasons(seasons=2026)
+```

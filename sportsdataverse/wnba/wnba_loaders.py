@@ -65,6 +65,7 @@ __all__ = [
     "load_wnba_player_aliases",
     "load_wnba_stats_shot_quality",
     "load_wnba_stats_team_strength",
+    "load_wnba_stats_gravity",
 ]
 
 
@@ -3664,5 +3665,86 @@ def load_wnba_stats_team_strength(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_team_strength")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_gravity(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_gravity (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_gravity
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2025).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                             |type    |
+        |:------------------------------------|:-------|
+        |season                               |Int64   |
+        |season_type                          |String  |
+        |player_id                            |Int64   |
+        |first_name                           |String  |
+        |last_name                            |String  |
+        |jersey_num                           |String  |
+        |team_id                              |Int64   |
+        |team_abbreviation                    |String  |
+        |team_name                            |String  |
+        |team_city                            |String  |
+        |frames                               |Int64   |
+        |gravity_score                        |Float64 |
+        |avg_gravity_score                    |Float64 |
+        |on_ball_perimeter_frames             |Int64   |
+        |on_ball_perimeter_gravity_score      |Float64 |
+        |avg_on_ball_perimeter_gravity_score  |Float64 |
+        |off_ball_perimeter_frames            |Int64   |
+        |off_ball_perimeter_gravity_score     |Float64 |
+        |avg_off_ball_perimeter_gravity_score |Float64 |
+        |on_ball_interior_frames              |Int64   |
+        |on_ball_interior_gravity_score       |Float64 |
+        |avg_on_ball_interior_gravity_score   |Float64 |
+        |off_ball_interior_frames             |Int64   |
+        |off_ball_interior_gravity_score      |Float64 |
+        |avg_off_ball_interior_gravity_score  |Float64 |
+        |games_played                         |Int64   |
+        |minutes                              |Float64 |
+        |pts                                  |Float64 |
+        |reb                                  |Float64 |
+        |ast                                  |Float64 |
+
+    Note:
+        One row per qualified player per season type from stats.wnba.com's gravityleaders endpoint, built by wehoop-wnba-stats-data; columns match load_nba_stats_gravity. The endpoint filters to qualified players server-side, so a missing player was below the bar. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is skipped. Ids are returned as published (no casts).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2025.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_gravity(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2025:
+            raise SeasonNotFoundError("season cannot be less than 2025")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_gravity/gravity_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_stats_gravity: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_gravity")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

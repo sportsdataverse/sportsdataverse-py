@@ -79,6 +79,14 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nfl_rushing` | [nfl_rushing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_rushing) | — |
 | `load_nfl_team_adjustment_ledger` | [nfl_team_adjustment_ledger](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_team_adjustment_ledger) | — |
 | `load_nfl_team_opponent_splits` | [nfl_team_opponent_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_team_opponent_splits) | — |
+| `load_nfl_futures` | [espn_nfl_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_futures) | — |
+| `load_nfl_coaches` | [espn_nfl_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_coaches) | — |
+| `load_nfl_odds` | [yahoo_nfl_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nfl_odds) | — |
+| `load_nfl_yahoo_injuries` | [yahoo_nfl_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nfl_injuries) | — |
+| `load_nfl_transactions` | [yahoo_nfl_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nfl_transactions) | — |
+| `load_nfl_paper_index_games` | [nfl_paper_index_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_paper_index_games) | — |
+| `load_nfl_adv_team` | [espn_nfl_adv_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_team) | — |
+| `load_nfl_team_box` | [espn_nfl_team_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_box) | — |
 
 ## Advanced stats
 
@@ -104,6 +112,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nfl_adv_tackles](loaders/adv-2.md#load_nfl_adv_tackles) | Release: espn_nfl_adv_tackles · asset … |
 | [load_nfl_adv_team_usage](loaders/adv-2.md#load_nfl_adv_team_usage) | Release: espn_nfl_adv_team_usage · asset … |
 | [load_nfl_adv_turnover](loaders/adv-2.md#load_nfl_adv_turnover) | Release: espn_nfl_adv_turnover · asset … |
+| [load_nfl_adv_team](loaders/adv-2.md#load_nfl_adv_team) | Release: espn_nfl_adv_team · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_team/adv_team_{season}.parquet` |
 
 ## Coach
 
@@ -144,6 +153,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nfl_team_aliases](loaders/team-3.md#load_nfl_team_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_team_aliases.parquet` |
 | [load_nfl_team_adjustment_ledger](loaders/team-3.md#load_nfl_team_adjustment_ledger) | Release: nfl_team_adjustment_ledger · asset … |
 | [load_nfl_team_opponent_splits](loaders/team-3.md#load_nfl_team_opponent_splits) | Release: nfl_team_opponent_splits · asset … |
+| [load_nfl_team_box](loaders/team-3.md#load_nfl_team_box) | Release: espn_nfl_team_box · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_team_box/team_box_{season}.parquet` |
 
 ## Usage
 
@@ -185,3 +195,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nfl_receiving](loaders/other-2.md#load_nfl_receiving) | Release: nfl_receiving · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_receiving/receiving_{season}.parquet` |
 | [load_nfl_rolling_windows](loaders/other-2.md#load_nfl_rolling_windows) | Release: nfl_rolling_windows · asset … |
 | [load_nfl_rushing](loaders/other-2.md#load_nfl_rushing) | Release: nfl_rushing · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_rushing/rushing_{season}.parquet` |
+| [load_nfl_futures](loaders/other-3.md#load_nfl_futures) | Release: espn_nfl_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_futures/futures_{season}.parquet` |
+| [load_nfl_coaches](loaders/other-3.md#load_nfl_coaches) | Release: espn_nfl_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_coaches/coaches_{season}.parquet` |
+| [load_nfl_odds](loaders/other-3.md#load_nfl_odds) | Release: yahoo_nfl_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nfl_odds/odds_{season}.parquet` |
+| [load_nfl_yahoo_injuries](loaders/other-3.md#load_nfl_yahoo_injuries) | Release: yahoo_nfl_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nfl_injuries/injuries_{season}.parquet` |
+| [load_nfl_transactions](loaders/other-3.md#load_nfl_transactions) | Release: yahoo_nfl_transactions · asset … |
+| [load_nfl_paper_index_games](loaders/other-3.md#load_nfl_paper_index_games) | Release: nfl_paper_index_games · asset … |

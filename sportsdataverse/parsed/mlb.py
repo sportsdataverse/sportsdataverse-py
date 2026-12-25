@@ -417,6 +417,10 @@ from sportsdataverse.mlb import load_ncaa_baseball_team_stats as load_ncaa_baseb
 from sportsdataverse.mlb import load_ncaa_baseball_teams as load_ncaa_baseball_teams  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_softball_espn_schools as load_ncaa_softball_espn_schools  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_softball_espn_team_crosswalk as load_ncaa_softball_espn_team_crosswalk  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_group_aliases as load_ncaa_softball_group_aliases  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_group_seasons as load_ncaa_softball_group_seasons  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_groups as load_ncaa_softball_groups  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_team_group_seasons as load_ncaa_softball_team_group_seasons  # noqa: F401
 from sportsdataverse.mlb import mae as mae  # noqa: F401
 from sportsdataverse.mlb import mlb_attendance as mlb_attendance  # noqa: F401
 from sportsdataverse.mlb import mlb_base_out_transitions as mlb_base_out_transitions  # noqa: F401
@@ -769,6 +773,10 @@ __all__ = [
     "load_ncaa_baseball_teams",
     "load_ncaa_softball_espn_schools",
     "load_ncaa_softball_espn_team_crosswalk",
+    "load_ncaa_softball_group_aliases",
+    "load_ncaa_softball_group_seasons",
+    "load_ncaa_softball_groups",
+    "load_ncaa_softball_team_group_seasons",
     "mae",
     "mlb_all_star_ballot",
     "mlb_all_star_final_vote",

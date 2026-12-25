@@ -9,7 +9,7 @@ Fixtures (``tests/fixtures/espn/basketball_pbp/final/``, provenance in that dire
   the same game as the 2024 release publishes it (score rebuilt in array order);
 * ``wbb_final_401582323`` (WBB 2023-24): one and-one basket keyed after its free throw and a turnover (R1;
   a turnover does not stop the search);
-* ``wbb_final_401588218`` (WBB 2023-24): an R1 pattern in a game that keeps ESPN's posted scores, so the
+* ``wbb_final_401588218`` (WBB 2023-24): an R1 pattern in a game that follows ESPN's posted scores, so the
   builder leaves it in array order;
 * ``mbb_final_401582162`` (MBB 2023-24): an and-one already in order (basket, foul, free throw) followed by
   a turnover, a steal and the same shooter's second basket at the same tick: R1 must not move that basket;
@@ -239,11 +239,11 @@ def test_a_game_with_nothing_to_repair_is_unchanged(name: str) -> None:
     assert repair_espn_pbp_order(off)["order_repair"].null_count() == off.height
 
 
-def test_a_game_that_keeps_espn_scores_is_not_repaired() -> None:
-    # WBB 401588218 keeps ESPN's posted scores; moving its and-one basket ahead of the free throw
+def test_a_game_that_follows_espn_scores_is_not_repaired() -> None:
+    # WBB 401588218 is missing scoring plays, so its score follows ESPN's posted one; moving its and-one basket ahead of the free throw
     # would carry the posted 33-29 above the free throw's 33-26 and make the score dip
     off, on = _build("wbb_final_401588218", False), _build("wbb_final_401588218", True)
-    assert off["score_source"][0] == "espn"
+    assert off["score_source"][0] == "patched"
     assert on.drop(*ORDER_COLUMNS).equals(off)
     assert on["order_repair"].null_count() == on.height
     # a repair applies but the builder kept the array order for the posted scores: a distinct provenance

@@ -82,6 +82,10 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mlb_lahman_college_playing` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
 | `load_mlb_lahman_schools` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
 | `load_mlb_lahman_salaries` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_ncaa_softball_groups` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_ncaa_softball_group_seasons` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_ncaa_softball_group_aliases` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_ncaa_softball_team_group_seasons` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
 
 ## Lahman
 
@@ -135,6 +139,10 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_baseball_team_group_seasons](loaders/ncaa.md#load_ncaa_baseball_team_group_seasons) | Release: ncaa_baseball_groups · asset … |
 | [load_ncaa_softball_espn_team_crosswalk](loaders/ncaa.md#load_ncaa_softball_espn_team_crosswalk) | Release: ncaa_softball_crosswalk · asset … |
 | [load_ncaa_softball_espn_schools](loaders/ncaa.md#load_ncaa_softball_espn_schools) | Release: ncaa_softball_crosswalk · asset … |
+| [load_ncaa_softball_groups](loaders/ncaa.md#load_ncaa_softball_groups) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_softball_group_seasons](loaders/ncaa.md#load_ncaa_softball_group_seasons) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_softball_group_aliases](loaders/ncaa.md#load_ncaa_softball_group_aliases) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_softball_team_group_seasons](loaders/ncaa.md#load_ncaa_softball_team_group_seasons) | Release: ncaa_softball_groups · asset … |
 
 ## Other
 
