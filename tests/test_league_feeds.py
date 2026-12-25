@@ -45,6 +45,7 @@ FAMILIES = (
     "dpworld",
     "wta",
     "unrivaled",
+    "wpbl",
     "nll",
     "wagr",
     "let",
@@ -1179,3 +1180,83 @@ def test_let_every_route_stamps_what_it_was_asked(monkeypatch):
     _answer(monkeypatch, *[{"x": 1}] * len(asked))
     for route, stamp in asked.items():
         assert _runtime("let")._get(f"{_LET}/{route}")["_request"] == {"season": "2026", **stamp}
+
+
+# -- Women's Pro Baseball League ------------------------------------------------------------------------------------
+
+
+_WPBL = "https://stats.womensprobaseballleague.com/v1"
+
+
+def test_wpbl_readings_of_one_game_agree():
+    """Los Angeles 10, New York 8 on 2026-08-01, the same totals as Retrosheet's edition of the game."""
+    line = {r["team_id"]: r for r in _frame("wpbl", "line_score").iter_rows(named=True)}
+    game = _frame("wpbl", "schedule").row(0, named=True)
+    assert [line[game[f"{side}_team_id"]]["runs"] for side in ("away", "home")] == [10, 8]
+    batting, pitching, fielding = (_frame("wpbl", s) for s in ("batting", "pitching", "fielding"))
+    plays, pitches = _frame("wpbl", "play_by_play"), _frame("wpbl", "pitches")
+    for team_id, row in line.items():
+        assert len(row["runs_by_inning"]) == game["innings"] and sum(row["runs_by_inning"]) == row["runs"]
+        own, theirs = pl.col("team_id") == team_id, pl.col("team_id") != team_id
+        assert batting.filter(own).select(pl.sum("runs", "hits")).row(0) == (row["runs"], row["hits"])
+        assert pitching.filter(theirs).select(pl.sum("runs", "hits")).row(0) == (row["runs"], row["hits"])
+        assert fielding.filter(own)["errors"].sum() == row["errors"]
+        batted = plays.filter(pl.col("batting_team_id") == team_id)
+        assert (batted["runs_scored"].sum(), batted["is_hit"].sum()) == (row["runs"], row["hits"])
+    thrown = pitches.group_by("pitcher_id").agg(n=pl.len(), k=pl.col("is_strike").sum())
+    lines = pitching.join(thrown, left_on="player_id", right_on="pitcher_id")
+    assert lines.height == pitching.height
+    assert lines["n"].to_list() == lines["pitches"].to_list()
+    assert lines["k"].to_list() == lines["strikes"].to_list()
+
+
+def test_wpbl_schedule_reads_the_status_text():
+    games = _frame("wpbl", "schedule").select("status", "is_final", "innings", "home_score").rows()
+    assert [g[1:3] for g in games] == [(True, 7), (True, 8), (True, 6), (False, None)]
+    assert games[-1] == ("Not Started", False, None, None), "the feed sends 0 to 0 for a game that was not played"
+
+
+def test_wpbl_season_rates_are_worked_out_from_the_counts():
+    """The feed sends 0 for total bases, plate appearances and slugging. ERA is per seven innings, the game's length."""
+    raw = _load("wpbl", "team_stats")
+    row = _frame("wpbl", "team_stats").row(0, named=True)
+    singles = row["hits"] - row["doubles"] - row["triples"] - row["home_runs"]
+    bases = singles + 2 * row["doubles"] + 3 * row["triples"] + 4 * row["home_runs"]
+    assert row["total_bases"] == bases and row["slugging_percentage"] == round(bases / row["at_bats"], 3)
+    assert row["ops"] == pytest.approx(row["on_base_percentage"] + row["slugging_percentage"], abs=0.0011)
+    assert row["era"] == round(row["earned_runs"] * 21 / row["outs_pitched"], 2)
+    assert "ops" in json.dumps(raw) and row["ops"] != row["on_base_percentage"]
+
+
+def test_wpbl_schedule_reads_every_page(monkeypatch):
+    """Left alone, the feed cuts the list at 50 games and does not say so."""
+    whole = [{"game_id": str(n)} for n in range(203)]
+    fake = _answer(monkeypatch, {"games": whole[:200], "count": 200}, {"games": whole[200:], "count": 3})
+    raw = _runtime("wpbl")._get(f"{_WPBL}/games", {"season_id": "s"})
+    assert [g["game_id"] for g in raw["games"]] == [g["game_id"] for g in whole] and raw["count"] == 203
+    assert [c[1] for c in fake.calls] == [
+        {"season_id": "s", "limit": "200"},
+        {"season_id": "s", "limit": "200", "offset": "200"},
+    ]
+    assert raw["_request"] == {"season_id": "s", "limit": "200"}
+
+
+def test_wpbl_an_empty_list_is_no_data_and_one_object_is_not(monkeypatch):
+    _answer(monkeypatch, {"games": [], "count": 0}, {"players": [], "count": 0}, {"player": {"player_id": "p"}})
+    get = _runtime("wpbl")._get
+    with pytest.raises(NoDataError, match="no games for season_id=nope"):
+        get(f"{_WPBL}/games", {"season_id": "nope"})
+    with pytest.raises(NoDataError, match="no players for team_id=nope"):
+        get(f"{_WPBL}/teams/nope/players")
+    assert get(f"{_WPBL}/players/p")["_request"] == {"player_id": "p"}
+
+
+def test_wpbl_pitch_counts_match_the_play_text():
+    """The text of a play carries the count its last pitch was thrown on: ``walked (3-2 BBBKFB)``."""
+    pitches = _frame("wpbl", "pitches")
+    assert pitches["pitch_result"].null_count() == 0, "every code has a meaning"
+    plays = _frame("wpbl", "play_by_play").select("play", "description")
+    last = pitches.filter("is_last_pitch").join(plays, on="play")
+    text = last["description"].str.extract_groups(r"\((\d)-(\d)(?: |\))").struct.unnest().cast(pl.Int64)
+    assert text.height > 60 and text.null_count().row(0) == (0, 0)
+    assert text.rows() == last.select("balls", "strikes").rows()

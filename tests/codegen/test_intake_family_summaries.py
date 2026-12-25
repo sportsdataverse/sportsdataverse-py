@@ -40,6 +40,7 @@ FAMILIES = (
     "dpworld",
     "wta",
     "unrivaled",
+    "wpbl",
     "nll",
     "wagr",
     "let",

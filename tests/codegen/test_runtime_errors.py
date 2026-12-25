@@ -679,6 +679,7 @@ _URL = {
     "dpworld_runtime": "https://www.europeantour.com/dpworld-tour/schedule",
     "wta_runtime": "https://api.wtatennis.com/tennis/players/ranked",
     "unrivaled_runtime": "https://www.unrivaled.basketball/schedule",
+    "wpbl_runtime": "https://stats.womensprobaseballleague.com/v1/seasons",
     "nll_runtime": "https://nllstatsapp.aordev.com/",
     "wagr_runtime": "https://worldgolfranking2021api.wagr.com/api/wagr/getCountries",
     "let_runtime": "https://api.euro.ocs-software.com/let/cache/let/2026/tmticx",
