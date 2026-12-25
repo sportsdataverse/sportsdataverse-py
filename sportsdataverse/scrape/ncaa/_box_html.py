@@ -127,7 +127,7 @@ def _player_stats_frames(
             for col, val in zip(stat_cols, r[3:]):
                 row[col] = val or None
             buckets.setdefault(category_of(header), []).append(row)
-    ids = {c: pl.Utf8 for c in ("contest_id", "team_id", "team", "player_id", "number", "name", "position")}
+    ids = dict.fromkeys(("contest_id", "team_id", "team", "player_id", "number", "name", "position"), pl.Utf8)
     out: "dict" = {}
     for cat, rows in buckets.items():
         df = pl.DataFrame(rows, schema_overrides=ids, infer_schema_length=None)
