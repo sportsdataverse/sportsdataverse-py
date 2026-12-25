@@ -345,6 +345,24 @@ def test_a_player_listed_twice_is_refused_unless_only_the_number_differs(field, 
         ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
 
 
+def test_a_player_listed_for_both_clubs_is_refused(transport):
+    def mutate(d):
+        home, away = d["GameTeams"]
+        away["Players"].append(dict(home["Players"][0]))
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    with pytest.raises(AssetFetchError, match=r"game 921391 lists person \d+ twice, for both clubs"):
+        ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+
+
+def test_a_person_id_of_a_wrong_type_does_not_break_the_page_check(transport):
+    def mutate(d):
+        d["GameTeams"][0]["Players"][0]["PersonID"] = [1]
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    assert ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})["Online"]["GameID"] == 921391
+
+
 def test_the_game_page_needs_its_id_and_a_final_status(transport):
     page = raw("vtb_infobasket", "captures/Widget__GamePage__gameId__2026.json")
     live = {**page, "GameStatus": 2}

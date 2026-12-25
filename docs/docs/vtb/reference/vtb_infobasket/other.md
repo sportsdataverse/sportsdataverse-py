@@ -332,7 +332,7 @@ Play-by-play of a finished game with shot x/y (2022-23 onwards and some 2021-22 
 | `play_type_id` | Int64 | Play type code (see play_type; the full table is in vtb-returns.md). |
 | `play_type` | String | English label of play_type_id from the site widget's table (null for a code the table lacks). |
 | `play_period` | Int64 | Period: 1-4 quarters, 5+ overtimes. |
-| `play_second` | Int64 | Time ELAPSED in the period, in tenths of a second (6000 = 600 s = the end of a 10-minute quarter); null for a play the feed puts after the end of its period. Game clock = period length - play_second / 10. |
+| `play_second` | Int64 | Time ELAPSED in the period, in tenths of a second (6000 = 600 s = the end of a 10-minute quarter); null for a play the feed puts after the end of its period; header (type 0), correction (69) and clock-stopped (70) rows keep the feed's time there. Game clock = period length - play_second / 10. |
 | `play_sort_order` | Int64 | Order among plays sharing the same play_second. |
 | `play_flag` | Int64 | Play flag; 0 in every sample (meaning unverified). |
 | `start_id` | Int64 | Line-up slot id within this game's line-up (0 = the placeholder row); not a person id. |

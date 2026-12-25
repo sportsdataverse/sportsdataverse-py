@@ -407,7 +407,8 @@ vtb_infobasket_pbp:
   play_period: 'Period: 1-4 quarters, 5+ overtimes.'
   play_second: Time ELAPSED in the period, in tenths of a second (6000 = 600 s = the
     end of a 10-minute quarter); null for a play the feed puts after the end of its
-    period. Game clock = period length - play_second / 10.
+    period; header (type 0), correction (69) and clock-stopped (70) rows keep the
+    feed's time there. Game clock = period length - play_second / 10.
   play_sort_order: Order among plays sharing the same play_second.
   play_type: English label of play_type_id from the site widget's table (null for
     a code the table lacks).

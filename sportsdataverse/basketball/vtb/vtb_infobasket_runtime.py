@@ -49,7 +49,7 @@ from urllib.parse import urlsplit
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse._codegen_runtime import _where
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.vtb.vtb_frames import same_player
+from sportsdataverse.basketball.vtb.vtb_frames import int_or_none, same_player
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -330,13 +330,15 @@ def _check(
         teams = _rows(body.get("GameTeams"))
         if len(teams) != 2 or not _all_int(teams, "TeamID"):
             raise AssetFetchError(f"{where}: game {ids['game_id']} has no two-team box score (a stub body)")
-        seen: Dict[Any, Mapping[str, Any]] = {}
-        for entry in (e for team in teams for e in _rows(team.get("Players")) if e.get("PersonID")):
-            if not same_player(seen.setdefault(entry["PersonID"], entry), entry):
-                raise AssetFetchError(
-                    f"{where}: game {ids['game_id']} lists person {entry['PersonID']} twice, and the two entries disagree on "
-                    "more than the shirt number"
-                )
+        seen: Dict[int, Tuple[int, Mapping[str, Any]]] = {}
+        for side, entry in ((i, e) for i, team in enumerate(teams) for e in _rows(team.get("Players"))):
+            if who := int_or_none(entry.get("PersonID")):
+                first_side, first = seen.setdefault(who, (side, entry))
+                if side != first_side or not same_player(first, entry):
+                    raise AssetFetchError(
+                        f"{where}: game {ids['game_id']} lists person {who} twice, for both clubs or with entries "
+                        "that disagree on more than the shirt number and position"
+                    )
     elif t == "/Widget/GamePage/{game_id}":
         if not _same(body.get("GameID"), ids["game_id"]):
             raise AssetFetchError(f"{where}: asked for game {ids['game_id']}, got {body.get('GameID')!r}")

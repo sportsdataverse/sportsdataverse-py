@@ -198,9 +198,19 @@ def test_pbp_play_after_the_end_of_its_period_has_no_time():
 
 
 def test_pbp_overtime_ends_after_its_own_length():
-    plays = [{"PlayID": i, "PlayPeriod": 5, "PlaySecond": s, "PlayTypeID": 2} for i, s in ((1, 3000), (2, 3010))]
+    rows = ((3000, 2), (3010, 2), (3010, 0), (3010, 69), (3010, 70))  # the header, a correction and a clock stop stay
+    plays = [{"PlayID": i, "PlayPeriod": 5, "PlaySecond": s, "PlayTypeID": t} for i, (s, t) in enumerate(rows)]
     pbp = PARSERS["vtb_infobasket_pbp"]({"OnlinePeriods": [{"Period": 5, "Seconds": 300}], "OnlinePlays": plays})
-    assert pbp["play_second"].to_list() == [3000, None]
+    assert pbp["play_second"].to_list() == [3000, None, 3010, 3010, 3010]
+
+
+def test_ids_and_periods_of_a_wrong_type_do_not_raise():
+    players = [{"PersonID": [1], "Points": 2}, {"PersonID": [1], "Points": 2}]
+    box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
+    assert box["points"].to_list() == [2, 2]  # without a usable id nothing is joined
+    plays = [{"PlayID": 1, "PlayPeriod": [1], "PlaySecond": 6010, "PlayTypeID": 2}]
+    pbp = PARSERS["vtb_infobasket_pbp"]({"OnlinePeriods": [{"Period": [1], "Seconds": 600}], "OnlinePlays": plays})
+    assert pbp["play_second"].to_list() == [6010]
 
 
 def test_box_score_player_listed_under_two_numbers_is_one_row():
