@@ -586,6 +586,7 @@ def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone()
         (570, "A made Free Throw.", True),
         (590, "A made Two Point Tip Shot.", False),
         (584, "A made Two Point Jumper.", True),
+        (589, "A made Two Point Jumper.", True),
         (570, "A missed Two Point Jumper.", True),
     ],
 )
@@ -608,6 +609,8 @@ def test_a_game_needs_70_shots_and_no_turnover_that_says_so() -> None:
     timeout, turnover = (400, "Official TV Timeout.", 2), (400, "B Turnover.", 2)
     assert _starts([*again, timeout])[-2] is True  # mistyped by ESPN as "Foul Turnover"
     assert _starts([*again, turnover])[-2] is False
+    assert _starts([*again, (400, "24 second", 2)])[-2] is False  # WNBA 220623012, played in halves
+    assert _starts([*again, *[(400, "nan", 2)] * 5])[-6] is True
     assert _starts([*again, *[(400, "nan", 2)] * 6])[-7] is False  # real ones, their text lost
 
 
@@ -619,7 +622,7 @@ def _starts(last: list[tuple[int, str, int]], shots: int = 70) -> list[bool]:
         pl.lit(1).alias("game_id"),
         pl.int_range(pl.len()).alias("game_play_number"),
         pl.lit(1).alias("period_number"),
-        pl.when(pl.col("text").str.contains("Turnover|Timeout|nan"))
+        pl.when(pl.col("text").str.contains("Turnover|Timeout|nan|second"))
         .then(pl.lit("Foul Turnover"))
         .when(pl.col("text").str.contains("Rebound"))
         .then(pl.lit("Rebound"))

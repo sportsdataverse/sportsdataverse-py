@@ -355,8 +355,8 @@ def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
 
 #: field-goal attempts that make a game's plays enough to say its feed lists no turnovers
 _FULL_GAME_SHOTS = 70
-#: up to this many turnover rows whose text does not say so are mistyped ("Official TV Timeout."), not turnovers;
-#: a full game that lists them has more
+#: up to this many turnover rows with no text, or a timeout's ("Official TV Timeout."), are mistyped, not turnovers; a
+#: full game that lists them has more
 _MISTYPED_TURNOVERS = 5
 #: a free throw this soon after its team's make is the make's own (and-ones, and trips the clock ran in)
 _OWN_FREE_THROW_SECONDS = 8
@@ -372,8 +372,8 @@ def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
     quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
     """
     halves = (rows["_clk"].max() or 0) > 900
-    said = rows.filter(pl.col("_tov") & pl.col("text").cast(pl.String).str.contains("(?i)turnover").fill_null(False))
-    listed = said.height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
+    mistyped = pl.col("text").cast(pl.String).fill_null("").str.contains(r"(?i)^\s*(?:nan)?\s*$|timeout")
+    listed = rows.filter(pl.col("_tov") & ~mistyped).height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
     if not halves or listed or rows["_fga"].sum() < _FULL_GAME_SHOTS:
         return pl.lit(False)
     scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
