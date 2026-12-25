@@ -1,6 +1,6 @@
 """Run and win expectancy by era, from Retrosheet's play-by-play.
 
-A run was worth more in 1968 than in 2000. The tables here are the ones of
+The same run won more games in 1968 than in 2000. The tables here are the ones of
 :mod:`sportsdataverse.mlb.mlb_run_expectancy` and :mod:`sportsdataverse.mlb.mlb_win_expectancy`, made for each era of
 the game from every regular-season plate appearance (PA) Retrosheet has, Negro Leagues included.
 
@@ -437,7 +437,9 @@ def mlb_retrosheet_win_expectancy(
         name: _we.win_expectancy_grid(dist, scheduled_innings)
         for name, dist in _era_distributions(chosen, states).items()
     }
-    frames = [_grid_frame(grid, scheduled_innings).select(pl.lit(name).alias("era"), pl.all()) for name, grid in grids.items()]
+    frames = [
+        _grid_frame(grid, scheduled_innings).select(pl.lit(name).alias("era"), pl.all()) for name, grid in grids.items()
+    ]
     out = pl.concat(frames) if frames else pl.DataFrame(schema=_WINS_SCHEMA)
     return _output(out.select(list(_WINS_SCHEMA)), return_as_pandas)
 
@@ -455,7 +457,8 @@ def _grid_frame(grid: np.ndarray, innings: int) -> pl.DataFrame:
             "base_state": np.array(_we.BASE_STATES)[state // 3],
             "outs": state % 3,
             "score_diff": lead - _MAX_LEAD,
-            "home_win_exp": cut.ravel(),
+            # Summed chances can pass 1 by a rounding error.
+            "home_win_exp": np.minimum(cut.ravel(), 1.0),
         }
     ).sort("inning", "automatic_runner", pl.col("half") == "bottom", "outs", "base_state", "score_diff")
 
@@ -470,7 +473,8 @@ def mlb_retrosheet_play_values(
 
     ``re24`` is the runs scored in the PA plus the change in run expectancy; ``bat_wpa`` is the change in the chance of
     winning, for the team at bat. Both use the era tables of :func:`mlb_retrosheet_run_expectancy` and
-    :func:`mlb_retrosheet_win_expectancy`, so a home run of 1968 is worth more than one of 2000.
+    :func:`mlb_retrosheet_win_expectancy`, so an average home run of 1968 adds more win probability than one of 2000,
+    though not more runs.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org". Show that notice (``RETROSHEET_NOTICE``) with anything you publish
@@ -563,5 +567,5 @@ def _home_win_exp(states: pl.DataFrame, eras: Eras) -> pl.Series:
             rows = of_era & (innings == n) & (state >= 0)
             level = np.where(inning <= n, n - inning, n + runner)
             at = np.clip(lead + middle, 0, grid.shape[3] - 1)
-            out[rows] = grid[level[rows], half[rows], state[rows], at[rows]]
+            out[rows] = np.minimum(grid[level[rows], half[rows], state[rows], at[rows]], 1.0)
     return pl.Series("home_win_exp", out).fill_nan(None)

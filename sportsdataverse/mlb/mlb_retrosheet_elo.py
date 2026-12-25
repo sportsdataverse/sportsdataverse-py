@@ -119,8 +119,8 @@ def mlb_retrosheet_elo(
     """Elo rating of both teams before and after every major-league game since 1871.
 
     Every regular-season and postseason game counts, Negro League games included. A rating never uses a later result:
-    it is what the games before that one say. A club keeps its rating when it moves, and moves a third of the way back
-    to 1500 between seasons. A win by more runs counts for more, and home-field advantage is set by the home teams'
+    it is what the games before that one say. A club keeps its rating when it changes city, and goes a third of the way
+    back to 1500 between one season it plays and the next. A win by more runs counts for more, and home-field advantage is set by the home teams'
     record in the ten seasons before. A forfeited game changes nobody's rating.
 
     Ratings compare teams that share opponents. The American and National Leagues met only in the World Series before
