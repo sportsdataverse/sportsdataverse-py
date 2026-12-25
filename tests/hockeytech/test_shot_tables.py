@@ -97,6 +97,12 @@ def test_teams_match_the_box(game) -> None:
     goals = {r["is_home"]: r["for_goals"] for r in ours.iter_rows(named=True)}
     theirs = {side: sum(int(n) for n in box["goalsByPeriod"][side].values()) for side in ("home", "visitor")}
     assert goals == {True: theirs["home"], False: theirs["visitor"]}
+    # The shot table counts a penalty shot even when it missed the net.
+    # The official per-period SOG total excludes it (OHL game 28455).
+    for is_home, side in ((True, "home"), (False, "visitor")):
+        official = sum(int(count) for count in box["shotsByPeriod"][side].values())
+        wide = sum(str(shot.get("shot_wide")) == "1" for shot in box["penaltyshots"][side])
+        assert ours.filter(pl.col("is_home") == is_home)["for_shots_on_goal"].item() == official + wide
     assert ours["ice_time"].n_unique() == 1
     assert ours["for_goals"].sum() == ours["against_goals"].sum()
 
@@ -361,3 +367,14 @@ def test_the_other_leagues_have_no_shot_tables() -> None:
     """Their feeds list goals and penalties, not shots."""
     for league in sorted(set(LEAGUES) - set(SHOT_LEAGUES)):
         assert not [name for name in build_family(league) if name.endswith(TABLES)]
+
+
+def test_coverage_of_shot_model_and_frozen_game_panel() -> None:
+    card_path = FIX.parents[3] / "sportsdataverse/hockeytech/models/hockeytech_xg.card.json"
+    card = json.loads(card_path.read_bytes())
+    assert set(card["leagues"]) == set(SHOT_LEAGUES) == {league for league, _ in GAMES}
+    assert max(card["gate_training_seasons"]) < card["gate_holdout_season"]
+    assert card["training_seasons"] == [*card["gate_training_seasons"], card["gate_holdout_season"]]
+    for league in SHOT_LEAGUES:
+        ids = [game_id for key, game_id in GAMES if key == league]
+        assert len(set(ids)) == len(ids) >= 3, league
