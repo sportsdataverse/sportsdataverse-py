@@ -46576,6 +46576,19 @@ wnba_draft_lottery_odds:
   lottery_slot: Pre-lottery slot, 1 = the worst record.
   pick: Draft pick number.
   probability: Exact probability that the slot gets the pick, from enumerating every ordered draw.
+project_bracket:
+  at_large_prob: 'At-large probability: a logistic in resume_score centered midway between the last at-large team in and the
+    first out.'
+  at_large_rank: Order among scored teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and unscored
+    teams.
+  auto_bid: True for a scored team the caller listed in auto_bids.
+  bid: In the projected field.
+  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
+    in pairs, so every line has four slots. Null outside the field.
+  resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored
+    teams. Null for a team that is not eligible or has no Division I game yet.'
+  season: Season, named by its end year (2024 is 2023-24).
+  team_id: ESPN team id (Utf8).
 mbb_bracketology:
   as_of_date: 'The as-of date: only games strictly before it count as played. Null when every completed game is used.'
   at_large_prob: 'At-large probability: a logistic in resume_score centered midway between the last at-large team in and the
