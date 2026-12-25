@@ -1,10 +1,11 @@
 """The per-stat rating's test against the published one: its models, settings, stored scores and guards.
 
-Fixtures and provenance: ``tests/fixtures/nba_stat_memory/README.md``.
+Fixtures and provenance: ``tests/fixtures/{nba,wnba}_stat_memory/README.md``.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import importlib.util
 import json
 from dataclasses import asdict
@@ -15,13 +16,22 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES
-from sportsdataverse.nba.nba_stat_memory import NBA_STAT_MEMORY_PARAMS
+from sportsdataverse.nba.nba_current_impact import current_impact_prior
+from sportsdataverse.nba.nba_stat_memory import NBA_STAT_MEMORY_PARAMS, player_stat_games, stat_line
+from sportsdataverse.wnba.wnba_current_impact import (
+    WNBA_BOX_PRIOR_PAD_POSS,
+    WNBA_CURRENT_IMPACT_PARAMS,
+    WNBA_STAT_MEMORY,
+    WNBA_STAT_MEMORY_PARAMS,
+    wnba_current_impact_prior,
+)
 
 _ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("gate_stat_memory", _ROOT / "tools" / "gate_stat_memory.py")
 gate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gate)  # type: ignore[union-attr]
 _FX = _ROOT / "tests" / "fixtures" / "nba_stat_memory"
+_WFX = _FX.parent / "wnba_stat_memory"
 
 
 @pytest.fixture(scope="module")
@@ -34,9 +44,10 @@ def _result(scores: pl.DataFrame, first: int, last: int) -> dict[str, dict]:
     return {k: gate.compare(part, k) for k in gate.GROUPS}
 
 
-def test_params_are_the_fit() -> None:
-    got = asdict(NBA_STAT_MEMORY_PARAMS)
-    for k, v in json.loads((_FX / "fit_params.json").read_text())["params"].items():
+@pytest.mark.parametrize(("folder", "params"), [(_FX, NBA_STAT_MEMORY_PARAMS), (_WFX, WNBA_STAT_MEMORY_PARAMS)])
+def test_params_are_the_fit(folder, params) -> None:
+    got = asdict(params)
+    for k, v in json.loads((folder / "fit_params.json").read_text())["params"].items():
         assert got[k] == v, k
 
 
@@ -109,3 +120,50 @@ def test_moved_and_rookie_flags() -> None:
     first, last = traded["team_id"][0], traded["team_id"][-1]
     assert first != last
     assert moves.moved(np.array([[202970]]), np.array([last]), 2013).tolist() == [True]
+
+
+def test_wnba_models_stop_before_the_holdout() -> None:
+    """One WNBA model a season, 2006-2013, each trained on every season before it."""
+    models = gate.load_models(_WFX / "box_prior_models.json")
+    assert list(models) == list(range(gate.START, 2014))
+    for s, m in models.items():
+        assert m.train_seasons == list(range(gate.FIRST, s))
+        assert list(m.feature_names) == list(BOX_PRIOR_FEATURES)
+
+
+@pytest.mark.parametrize("seasons", [(2014, 2026), (2013, 2014), (2026, 2027)])
+def test_wnba_holdout_needs_its_own_decision(tmp_path, seasons) -> None:
+    with pytest.raises(SystemExit, match="after 2013 can be scored once"):
+        gate.main(["gate", str(tmp_path), "--league", "wnba", "--raw", str(tmp_path), "--seasons", *map(str, seasons)])
+
+
+def test_a_directory_keeps_its_league(tmp_path) -> None:
+    """Another league's output directory is refused before anything is read."""
+    (tmp_path / "league.txt").write_text("nba")
+    with pytest.raises(SystemExit, match="holds league nba"):
+        gate.main(["gate", str(tmp_path), "--league", "wnba"])
+
+
+def test_wnba_prior_takes_the_line() -> None:
+    """wnba_current_impact_prior(line=) is the shared prior on that line at the WNBA padding (real 2013 games)."""
+    names = ("player_logs", "team_logs", "possessions", "bio")
+    p, t, poss, bio = (pl.read_parquet(_WFX / f"{n}_2013_slice.parquet") for n in names)
+    d = dt.date(2013, 6, 15)
+    line = stat_line(player_stat_games(p, poss), WNBA_STAT_MEMORY, d, 2013)
+    args = (p, t, poss, bio, gate.load_models(_WFX / "box_prior_models.json")[2013], d)
+    base = wnba_current_impact_prior(*args).sort("player_id")
+    got = wnba_current_impact_prior(*args, line=line).sort("player_id")
+    assert got.equals(current_impact_prior(*args, pad_poss=WNBA_BOX_PRIOR_PAD_POSS, line=line).sort("player_id"))
+    assert got["player_id"].equals(base["player_id"]) and got.height > 100
+    assert (got["o_prior"] - base["o_prior"]).abs().max() > 0.05
+    assert WNBA_STAT_MEMORY_PARAMS != WNBA_CURRENT_IMPACT_PARAMS
+
+
+def test_wnba_scores_are_the_tuning_seasons_only() -> None:
+    """2007-2013, where the settings were chosen: observed 1.409 bp (0.702 to 2.195), 7 of 7 seasons."""
+    scores = pl.read_parquet(_WFX / "gate_scores.parquet")
+    assert (scores["season"].min(), scores["season"].max()) == gate.TUNE
+    res = _result(scores, *gate.TUNE)["all"]
+    assert res["gain_bp"] == pytest.approx(1.409, abs=1e-3)
+    assert res["ci95_bp"] == pytest.approx([0.702, 2.195], abs=1e-3)
+    assert res["seasons_better"] == res["seasons"] == 7
