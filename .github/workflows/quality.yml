@@ -291,7 +291,7 @@ jobs:
       nodes: ${{ steps.failures.outputs.nodes }}
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120  # 36-55 min before tests/codegen ran here; 74 min with it (dispatch 47201921237)
+    timeout-minutes: 180  # 71-118 min in December 2026; stopped at 78% after 120 (nightly 51806040930)
     steps:
       - uses: actions/checkout@v5
         with:
