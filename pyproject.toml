@@ -864,6 +864,7 @@ files = [
     "sportsdataverse/mlb/mlb_fielding_oaa.py",
     "sportsdataverse/mlb/mlb_baserunning.py",
     "sportsdataverse/mlb/mlb_stolen_base.py",
+    "sportsdataverse/mlb/mlb_player_value.py",
     "sportsdataverse/cfb/on3_runtime.py",
     "sportsdataverse/cfb/on3_parsers.py",
     "sportsdataverse/cfb/on3_rankings.py",
