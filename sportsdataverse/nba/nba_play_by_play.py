@@ -60,8 +60,8 @@ def helper_nba_play_by_play(final: dict, *, order_repairs: bool = False, v3_plac
             (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`):
             rows are sorted into the repaired order before the running score is
             rebuilt, and ``order_index``, ``order_repair`` and ``order_source`` are
-            appended after ``score_source``. A game that keeps ESPN's posted scores
-            (``score_source`` ``"espn"``) is left in array order, since moving a
+            appended after ``score_source``. A game whose ESPN scores are kept or patched
+            (``score_source`` ``"espn"`` / ``"patched"``) is left in array order, since moving a
             scoring row would make its posted score dip; its ``order_source`` is
             ``"espn_array+scores_kept"`` when a repair applies. Default False keeps ESPN's array order
             and the columns as released, until the releases are rebuilt together
@@ -76,7 +76,7 @@ def helper_nba_play_by_play(final: dict, *, order_repairs: bool = False, v3_plac
             whatever ``order_repairs`` says. A missing v3 release, v3 game or crosswalk
             row warns :class:`~sportsdataverse.errors.V3PlacementWarning`, naming the season
             and game, and the game gets R1 / R2; a failed fetch raises ``AssetFetchError``.
-            A game that keeps ESPN's posted scores (``score_source`` ``"espn"``) is never
+            A game whose ESPN scores are kept or patched (``score_source`` ``"espn"`` / ``"patched"``) is never
             placed or repaired: it stays in array order, since a posted score rides with its
             row and would dip where a basket moves (``order_source``
             ``"espn_array+scores_kept"`` where placement or a repair would move a row).
@@ -90,7 +90,9 @@ def helper_nba_play_by_play(final: dict, *, order_repairs: bool = False, v3_plac
         ``home_score`` / ``away_score`` are rebuilt from the scoring plays
         when that reproduces the header's official final, otherwise they are
         ESPN's per-play values; the last column, ``score_source``
-        (``"rebuilt"`` / ``"espn"``), says which. Select it by name: a
+        (``"rebuilt"`` / ``"patched"`` / ``"espn"``), says which: ``"patched"`` is a
+        game whose feed is missing scoring plays and whose ESPN scores fall somewhere, the same sum
+        with the missing points placed where ESPN's scores show them. Select it by name: a
         release built from this frame can carry columns after it.
         With ``order_repairs``, the rows come in the repaired order (``game_play_number``
         still the ESPN array position) and the empty frame carries the three order columns.

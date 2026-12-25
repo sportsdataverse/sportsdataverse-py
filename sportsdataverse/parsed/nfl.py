@@ -293,10 +293,12 @@ from sportsdataverse.nfl import load_nfl_adv_st_punters as load_nfl_adv_st_punte
 from sportsdataverse.nfl import load_nfl_adv_st_returners as load_nfl_adv_st_returners  # noqa: F401
 from sportsdataverse.nfl import load_nfl_adv_st_team as load_nfl_adv_st_team  # noqa: F401
 from sportsdataverse.nfl import load_nfl_adv_tackles as load_nfl_adv_tackles  # noqa: F401
+from sportsdataverse.nfl import load_nfl_adv_team as load_nfl_adv_team  # noqa: F401
 from sportsdataverse.nfl import load_nfl_adv_team_usage as load_nfl_adv_team_usage  # noqa: F401
 from sportsdataverse.nfl import load_nfl_adv_turnover as load_nfl_adv_turnover  # noqa: F401
 from sportsdataverse.nfl import load_nfl_coach_careers as load_nfl_coach_careers  # noqa: F401
 from sportsdataverse.nfl import load_nfl_coach_tendencies as load_nfl_coach_tendencies  # noqa: F401
+from sportsdataverse.nfl import load_nfl_coaches as load_nfl_coaches  # noqa: F401
 from sportsdataverse.nfl import load_nfl_combine as load_nfl_combine  # noqa: F401
 from sportsdataverse.nfl import load_nfl_contract_history as load_nfl_contract_history  # noqa: F401
 from sportsdataverse.nfl import load_nfl_contract_seasons as load_nfl_contract_seasons  # noqa: F401
@@ -313,6 +315,7 @@ from sportsdataverse.nfl import load_nfl_ff_playerids as load_nfl_ff_playerids  
 from sportsdataverse.nfl import load_nfl_ff_rankings as load_nfl_ff_rankings  # noqa: F401
 from sportsdataverse.nfl import load_nfl_fp_curve as load_nfl_fp_curve  # noqa: F401
 from sportsdataverse.nfl import load_nfl_ftn_charting as load_nfl_ftn_charting  # noqa: F401
+from sportsdataverse.nfl import load_nfl_futures as load_nfl_futures  # noqa: F401
 from sportsdataverse.nfl import load_nfl_group_aliases as load_nfl_group_aliases  # noqa: F401
 from sportsdataverse.nfl import load_nfl_group_seasons as load_nfl_group_seasons  # noqa: F401
 from sportsdataverse.nfl import load_nfl_groups as load_nfl_groups  # noqa: F401
@@ -322,7 +325,9 @@ from sportsdataverse.nfl import load_nfl_metric_curves as load_nfl_metric_curves
 from sportsdataverse.nfl import load_nfl_model_pbp as load_nfl_model_pbp  # noqa: F401
 from sportsdataverse.nfl import load_nfl_nextgen_stats as load_nfl_nextgen_stats  # noqa: F401
 from sportsdataverse.nfl import load_nfl_ngs as load_nfl_ngs  # noqa: F401
+from sportsdataverse.nfl import load_nfl_odds as load_nfl_odds  # noqa: F401
 from sportsdataverse.nfl import load_nfl_officials as load_nfl_officials  # noqa: F401
+from sportsdataverse.nfl import load_nfl_paper_index_games as load_nfl_paper_index_games  # noqa: F401
 from sportsdataverse.nfl import load_nfl_pbp as load_nfl_pbp  # noqa: F401
 from sportsdataverse.nfl import load_nfl_pbp_participation as load_nfl_pbp_participation  # noqa: F401
 from sportsdataverse.nfl import load_nfl_percentiles as load_nfl_percentiles  # noqa: F401
@@ -341,6 +346,7 @@ from sportsdataverse.nfl import load_nfl_schedule as load_nfl_schedule  # noqa: 
 from sportsdataverse.nfl import load_nfl_snap_counts as load_nfl_snap_counts  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_adjustment_ledger as load_nfl_team_adjustment_ledger  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_aliases as load_nfl_team_aliases  # noqa: F401
+from sportsdataverse.nfl import load_nfl_team_box as load_nfl_team_box  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_group_seasons as load_nfl_team_group_seasons  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_opponent_splits as load_nfl_team_opponent_splits  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_power_index as load_nfl_team_power_index  # noqa: F401
@@ -348,6 +354,7 @@ from sportsdataverse.nfl import load_nfl_team_stats as load_nfl_team_stats  # no
 from sportsdataverse.nfl import load_nfl_team_tendencies as load_nfl_team_tendencies  # noqa: F401
 from sportsdataverse.nfl import load_nfl_teams as load_nfl_teams  # noqa: F401
 from sportsdataverse.nfl import load_nfl_trades as load_nfl_trades  # noqa: F401
+from sportsdataverse.nfl import load_nfl_transactions as load_nfl_transactions  # noqa: F401
 from sportsdataverse.nfl import load_nfl_usage_drive_scripting as load_nfl_usage_drive_scripting  # noqa: F401
 from sportsdataverse.nfl import load_nfl_usage_players as load_nfl_usage_players  # noqa: F401
 from sportsdataverse.nfl import load_nfl_usage_position_group_tackles as load_nfl_usage_position_group_tackles  # noqa: F401
@@ -360,6 +367,7 @@ from sportsdataverse.nfl import load_nfl_usage_st_team as load_nfl_usage_st_team
 from sportsdataverse.nfl import load_nfl_usage_tackles as load_nfl_usage_tackles  # noqa: F401
 from sportsdataverse.nfl import load_nfl_usage_teams as load_nfl_usage_teams  # noqa: F401
 from sportsdataverse.nfl import load_nfl_weekly_rosters as load_nfl_weekly_rosters  # noqa: F401
+from sportsdataverse.nfl import load_nfl_yahoo_injuries as load_nfl_yahoo_injuries  # noqa: F401
 from sportsdataverse.nfl import load_officials as load_officials  # noqa: F401
 from sportsdataverse.nfl import load_participation as load_participation  # noqa: F401
 from sportsdataverse.nfl import load_pbp as load_pbp  # noqa: F401
@@ -692,10 +700,12 @@ __all__ = [
     "load_nfl_adv_st_returners",
     "load_nfl_adv_st_team",
     "load_nfl_adv_tackles",
+    "load_nfl_adv_team",
     "load_nfl_adv_team_usage",
     "load_nfl_adv_turnover",
     "load_nfl_coach_careers",
     "load_nfl_coach_tendencies",
+    "load_nfl_coaches",
     "load_nfl_combine",
     "load_nfl_contract_history",
     "load_nfl_contract_seasons",
@@ -712,6 +722,7 @@ __all__ = [
     "load_nfl_ff_rankings",
     "load_nfl_fp_curve",
     "load_nfl_ftn_charting",
+    "load_nfl_futures",
     "load_nfl_group_aliases",
     "load_nfl_group_seasons",
     "load_nfl_groups",
@@ -721,7 +732,9 @@ __all__ = [
     "load_nfl_model_pbp",
     "load_nfl_nextgen_stats",
     "load_nfl_ngs",
+    "load_nfl_odds",
     "load_nfl_officials",
+    "load_nfl_paper_index_games",
     "load_nfl_pbp",
     "load_nfl_pbp_participation",
     "load_nfl_percentiles",
@@ -740,6 +753,7 @@ __all__ = [
     "load_nfl_snap_counts",
     "load_nfl_team_adjustment_ledger",
     "load_nfl_team_aliases",
+    "load_nfl_team_box",
     "load_nfl_team_group_seasons",
     "load_nfl_team_opponent_splits",
     "load_nfl_team_power_index",
@@ -747,6 +761,7 @@ __all__ = [
     "load_nfl_team_tendencies",
     "load_nfl_teams",
     "load_nfl_trades",
+    "load_nfl_transactions",
     "load_nfl_usage_drive_scripting",
     "load_nfl_usage_players",
     "load_nfl_usage_position_group_tackles",
@@ -759,6 +774,7 @@ __all__ = [
     "load_nfl_usage_tackles",
     "load_nfl_usage_teams",
     "load_nfl_weekly_rosters",
+    "load_nfl_yahoo_injuries",
     "load_officials",
     "load_participation",
     "load_pbp",

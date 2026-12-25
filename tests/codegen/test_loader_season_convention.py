@@ -94,7 +94,7 @@ def test_fill_season_offset_and_identity():
 
 
 def test_only_nba_stats_families_carry_the_end_year_offset():
-    """Guard the blast radius: the +1 belongs to nba_stats, and to nothing else.
+    """Guard the blast radius: the +1 belongs to nba_stats and the Yahoo NBA lines, and to nothing else.
 
     Every nba_stats release loader carries it as of the 2026-08-13 republish,
     which moved the remaining START-year-named assets onto END-year names. Before
@@ -151,6 +151,10 @@ def test_only_nba_stats_families_carry_the_end_year_offset():
         "load_nba_stats_shot_quality",
         "load_nba_stats_team_strength",
         "load_nba_stats_zone_defense",
+        "load_nba_stats_gravity",
+        "load_nba_stats_leverage",
+        # Yahoo's NBA lines are not an nba_stats family, but their assets are END-year named too (odds_2027 is 2026-27).
+        "load_nba_odds",
     }
     assert not any(fn.startswith("load_wnba") for fn in offset)
 
@@ -205,7 +209,7 @@ def test_shifted_loaders_document_the_season_column_divergence():
             continue
         mod = importlib.import_module(f"sportsdataverse.{ld.league}.{ld.league}_loaders")
         doc = getattr(mod, ld.fn).__doc__ or ""
-        if "COLUMN carries the END year" not in doc:
+        if f"COLUMN carries the {ld.season_column.upper()} year" not in doc:
             offenders.append(ld.fn)
     assert not offenders, f"shifted loaders missing the season-column warning: {offenders}"
 

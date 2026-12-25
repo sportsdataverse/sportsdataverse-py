@@ -1,39 +1,11 @@
 ---
-title: "NHL dataset loaders — Other: team_group–team_aliases"
-sidebar_label: "Other: team_group–team_aliases"
+title: "NHL dataset loaders — Other: team_aliases–futures"
+sidebar_label: "Other: team_aliases–futures"
 sidebar_position: 4
-description: "NHL dataset loaders — Other: team_group–team_aliases — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL dataset loaders — Other: team_aliases–futures — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL dataset loaders — Other: team_group–team_aliases
-
-## load_nhl_team_group_seasons
-
-Release: [nhl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_group_seasons_{season}.parquet`
-
-:::caution[Coverage]
-One row per team per season: the SDV subdivision, conference and division group ids the team belonged to that season (null where a level does not apply), the team name as of that season, where the membership came from, and whether a second source agreed (null when only one source covers the season). team_id is a string: the ESPN team id where ESPN covers the team, otherwise the NHL id; team_id_source names the id space. season is the ENDING year (2025 = the 2024-25 season); seasons 1918-2026. No 2005 asset (the 2004-05 lockout).
-:::
-
-### Returns {#load_nhl_team_group_seasons-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("nhl"); the prefix of every group_id in it. |
-| `season` | Int32 | Season of the membership (ENDING year: 2025 = the 2024-25 season). |
-| `team_id` | String | Team id as a string: the ESPN team id where ESPN covers the team, otherwise the league's own id; team_id_source says which. |
-| `team_id_source` | String | Id space of team_id (in this table: espn, nhl). |
-| `team_name` | String | Team name as of that season, not today's. |
-| `subdivision_id` | String | SDV group_id of the team's subdivision that season (e.g. FBS / FCS, Division I); null where the league has no subdivision level. |
-| `conference_id` | String | SDV group_id of the team's conference that season; null where the team had no conference (an independent, or a season played without conferences). |
-| `division_id` | String | SDV group_id of the team's division that season; null where the level does not apply. |
-| `source` | String | Source the membership was taken from -- the most reliable per-season source for that era. |
-| `sources_agree` | Boolean | Whether a second source agreed on the membership; null when only one source covers the season. |
-| `notes` | String | Builder notes on the team-season, such as a source disagreement or which of several listed memberships was kept. |
-
-```python
-load_nhl_team_group_seasons(seasons=2024)
-```
+# NHL dataset loaders — Other: team_aliases–futures
 
 ## load_nhl_team_aliases
 
@@ -62,4 +34,32 @@ One season-less file: every id and name another source (cbs, fox, nhl, yahoo) us
 
 ```python
 load_nhl_team_aliases()
+```
+
+## load_nhl_futures
+
+Release: [espn_nhl_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_futures) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_futures/futures_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NHL futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every price so far is DraftKings'. A market still open repeats on every as_of_date, so filter to one snapshot before counting. season is the END year like the other NHL loaders, so 2027 is the 2026-27 season and the first one published. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history.
+:::
+
+### Returns {#load_nhl_futures-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). A market still open repeats on every snapshot, so filter to one as_of_date before counting rows. |
+| `league` | String | League code ("nhl" on every row). |
+| `season` | Int64 | Season the market belongs to (Int64), keyed by its END year (2027 for the 2026-27 season). |
+| `future_id` | Int64 | ESPN id of the futures market (Int64); with as_of_date, provider_id and the athlete or team id it keys the row. |
+| `future_name` | String | Name of the futures market as ESPN writes it. |
+| `provider_id` | Int64 | ESPN id of the sportsbook that set the price (Int64; 100 = DraftKings). |
+| `provider_name` | String | Name of the sportsbook that set the price. |
+| `athlete_id` | Int64 | ESPN athlete id of the player the price is for (Int64); null in a team market. |
+| `team_id` | Int64 | ESPN team id the price is for (Int64); null in a player market. |
+| `value` | String | American price as ESPN writes it, a signed string ("+50000", "-150"). |
+| `odds_american` | Int64 | value as a number (Int64): the profit on a 100 stake when positive, the stake that wins 100 when negative. |
+
+```python
+load_nhl_futures(seasons=2027)
 ```
