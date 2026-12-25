@@ -430,6 +430,22 @@ def test_a_forced_fumble_in_the_long_wording_stays_forced():
     assert play["text"] == row["text"]
 
 
+def test_a_forcer_only_the_player_list_names_counts():
+    """A scoring summary's text names no forcer; ESPN's player list is joined after the flags are first set."""
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"][1:-1]]
+    row = next(p for p in plays if p["type"]["text"] == "Rush" and not p.get("scoringPlay"))
+    row["text"] = "Budda Baker 36 Yd Fumble Return (Phil Dawson Kick)"
+    listed = {"game_id": 401772921, "play_id": int(row["id"])}
+    listed |= {"forced_by_player_name": "Chandler Jones", "forced_by_player_id": "2577417"}
+    proc = NFLPlayProcess(gameId=401772921, participants=pl.DataFrame([listed]))
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
+    assert play["fumble_forced_player_name"] == "Chandler Jones"
+    assert (play["forced_fumble"], play["havoc"]) == (True, True)
+
+
 def test_a_completion_espn_gives_no_yards_or_spot_is_no_touchdown():
     """ESPN files 3209200290119 as an interception, 0 yards from a spot 0 yards out, on a 12-yard completion."""
     summary = json.loads(gzip.decompress(GAME.read_bytes()))

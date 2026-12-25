@@ -1214,18 +1214,31 @@ def test_the_2002_feed_wording_charts_a_pass_direction(mia_den_2002):
             False,
         ),
         ("D.Culpepper sacked (B.Robinson). FUMBLES (B.Robinson). PENALTY on CIN - No Play.", "B.Robinson", 1, 1, False),
+        # the forcer's name comes from before the reversal; the fumble that stands was nobody's doing
+        (
+            "J.Allen to BUF 30. FUMBLES (D.Flannigan-Fowles). The Replay Official reviewed the play, and the play was "
+            "REVERSED. J.Allen to BUF 31. FUMBLES, recovered by BUF.",
+            "D.Flannigan-Fowles",
+            1,
+            0,
+            False,
+        ),
         (None, None, None, None, False),
     ],
 )
 def test_a_fumble_is_forced_when_somebody_is_named_and_the_play_counts(text, by, stands, wiped, forced):
-    from sportsdataverse.nfl.nfl_pbp import _forced_fumble
+    from sportsdataverse.nfl.nfl_pbp import _add_forced_fumbles
 
-    row = {"text": text, "fumble_forced_player_name": by, "fumble_vec": stands, "penalty_no_play": wiped}
-    schema = {
-        "text": pl.String,
-        "fumble_forced_player_name": pl.String,
-        "fumble_vec": pl.Int64,
-        "penalty_no_play": pl.Int64,
-    }
-    frame = pl.DataFrame([row], schema=schema).with_columns(pl.col("fumble_vec", "penalty_no_play").cast(pl.Boolean))
-    assert frame.select(_forced_fumble()).item() is forced
+    frame = pl.DataFrame(
+        {"text": [text] * 2, "fumble_forced_player_name": [by] * 2, "fumble_vec": [stands] * 2, "wiped": [wiped] * 2},
+        schema={"text": pl.String, "fumble_forced_player_name": pl.String, "fumble_vec": pl.Int64, "wiped": pl.Int64},
+    ).with_columns(
+        pl.col("fumble_vec").cast(pl.Boolean),
+        penalty_no_play=pl.col("wiped").cast(pl.Boolean),
+        havoc=False,
+        def_pos_team=pl.lit(1),
+        forced_fumble_team=pl.Series([1, 2]),  # the second one by the offense, as when a punt's coverage does it
+    )
+    out = _add_forced_fumbles(frame)
+    assert out["forced_fumble"].to_list() == [forced, forced]
+    assert out["havoc"].to_list() == [forced, False]

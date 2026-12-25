@@ -1911,17 +1911,30 @@ def _standing_ruling(text: pl.Expr) -> pl.Expr:
     return text.fill_null("").str.replace(r"(?s)^.*\b(?:was|and) REVERSED\b\.?", "")
 
 
-def _forced_fumble() -> pl.Expr:
-    """A fumble somebody forced: the text names him ("FUMBLES (T.Watt)", "forced by Champ Bailey") or ESPN's player list
-    does. One the replay took away, or on a play a penalty wiped out, isn't counted, as with the rest of ``havoc``."""
-    text = _standing_ruling(pl.col("text"))
-    named = text.str.contains("(?i)forced by") | (
+def _names_forcer(text: pl.Expr) -> pl.Expr:
+    """The text says who forced a fumble: "FUMBLES (T.Watt)" or "forced by Champ Bailey"."""
+    return text.str.contains("(?i)forced by") | (
         text.str.replace_all(_NFL_UNFORCED_FUMBLE_RE, "").str.contains(r"FUMBLES \([A-Z]")
     )
-    return (
-        (named | pl.col("fumble_forced_player_name").is_not_null())
+
+
+def _add_forced_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Flag the fumbles somebody forced, and count the defense's as ``havoc``.
+
+    The text or, on a scoring summary ("Budda Baker 36 Yd Fumble Return"), ESPN's player list names him; that list is
+    joined late, so this runs again after it. One the replay took away, or on a play a penalty wiped out, isn't counted.
+    A punt's coverage forcing one off the returner is forced, but it's no havoc by the returner's club.
+    """
+    text = pl.col("text").fill_null("")
+    # a name from the text is no proof here: it can come from before the reversal
+    listed = pl.col("fumble_forced_player_name").is_not_null() & ~_names_forcer(text)
+    return play_df.with_columns(
+        forced_fumble=(_names_forcer(_standing_ruling(text)) | listed)
         & pl.col("fumble_vec").fill_null(False)
         & ~pl.col("penalty_no_play").fill_null(False)
+    ).with_columns(
+        havoc=pl.col("havoc")
+        | (pl.col("forced_fumble") & (pl.col("forced_fumble_team") == pl.col("def_pos_team")).fill_null(False))
     )
 
 
@@ -6675,6 +6688,7 @@ class NFLPlayProcess(object):
                     .then(pl.col("rusher_player_name"))
                     .otherwise(pl.col("athlete_name")),
                 )
+            joined = _add_forced_fumbles(joined)
             self._participant_names_joined = True
             return joined
         except Exception as exc:
@@ -7357,7 +7371,6 @@ class NFLPlayProcess(object):
                 )
                 .then(True)
                 .otherwise(False),
-                forced_fumble=_forced_fumble(),
                 TFL=pl.when(
                     (pl.col("type.text") != "Penalty").and_(pl.col("sp") == False).and_(pl.col("statYardage") < 0),
                 )
@@ -7375,12 +7388,10 @@ class NFLPlayProcess(object):
                 .then(True)
                 .when(pl.col("int") == True)
                 .then(True)
-                .when(pl.col("forced_fumble") == True)
-                .then(True)
                 .otherwise(False),
             )
         )
-        return play_df
+        return _add_forced_fumbles(play_df)
 
     def __add_spread_time(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
