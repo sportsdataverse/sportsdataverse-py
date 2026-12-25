@@ -507,7 +507,7 @@ load_mlb_oaa_direction(seasons=2026)
 Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_catcher_framing_{season}.parquet`
 
 :::caution[Coverage]
-Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. catcher_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables.
+Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. catcher_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables. Files built before the runs were centered (December 2026) add up to about -250 to -375 runs a season: subtract the season's framing_runs per take, times each catcher's takes, to center them.
 :::
 
 ### Returns {#load_mlb_catcher_framing-returns}

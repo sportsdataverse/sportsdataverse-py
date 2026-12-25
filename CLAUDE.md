@@ -236,7 +236,7 @@ sportsdataverse/
   providers/  # cross-sport sources: cbs/ (CBS NAPI), fox/ (Fox Sports API), yahoo/ (Yahoo Shangrila),
               #   espn_content/ (ESPN news), espn_fantasy/ (ESPN Fantasy, public leagues only), thesportsdb/ (TheSportsDB),
               #   champion_data/ (netball + rugby league match centre), ncaa_gql/ (NCAA.com scoreboards)
-  analytics/  # rolling_windows, metric_curves, defense_vs_position, paper_index (Paper Index + deserved wins)
+  analytics/  # rolling_windows, metric_curves, defense_vs_position, chain_maps, fantasy_luck (ESPN/Sleeper), paper_index (Paper Index + deserved wins)
   registry/   # metric registry: resolver + TypeScript render
   validation/ # pbp/box invariant sweeps + per-game gate (validate_game, GameReport)
   wexp/       # win-expectancy engines, baselines, backtests

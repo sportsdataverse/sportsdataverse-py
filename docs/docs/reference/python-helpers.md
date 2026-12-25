@@ -261,6 +261,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [college_shot_attempts](python-helpers/analytics.md#college_shot_attempts) | The source is the stats.ncaa.org shot chart (2019 on), whose `dist_ft` is never null. ESPN's |
 | [college_shot_events](python-helpers/analytics.md#college_shot_events) | Field-goal-attempt events from released ESPN men's / women's college shots. |
 | [defense_vs_position](python-helpers/analytics.md#defense_vs_position) | EPA/play, success and explosive rate each defense allowed to QBs, RBs, WRs and TEs. |
+| [espn_fantasy_season](python-helpers/analytics.md#espn_fantasy_season) | Fetch a public ESPN fantasy league's regular season (one request). |
+| [fantasy_luck](python-helpers/analytics.md#fantasy_luck) | Expected wins and luck for every team in a head-to-head points league. |
+| [fantasy_playoff_odds](python-helpers/analytics.md#fantasy_playoff_odds) | Playoff odds for every team, by playing out the rest of the regular season `n_sims` times. |
 | [football_attempts](python-helpers/analytics.md#football_attempts) | Field-goal, air-yards, fourth-down and down-x-distance attempts from released `espn_{cfb,nfl}_pbp`. |
 | [football_chain_steps](python-helpers/analytics.md#football_chain_steps) | Drive steps for the NFL or college football from the ESPN releases. |
 | [football_events](python-helpers/analytics.md#football_events) | Dropback / target / carry / team-play events from released `espn_{cfb,nfl}_pbp` plays. |
@@ -272,8 +275,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nflfastr_attempts](python-helpers/analytics.md#nflfastr_attempts) | The same attempts from `nfl_model_pbp` (the nflfastR shape), which carries air yards. |
 | [nhl_chain_steps](python-helpers/analytics.md#nhl_chain_steps) | Steps between whistles for the NHL, seen from the team that won the faceoff. |
 | [rolling_windows](python-helpers/analytics.md#rolling_windows) | Rolling-window form for every entity with an event in `season`. |
-| [shot_attempts](python-helpers/analytics.md#shot_attempts) | Regular-season (`season_type_id` `"2"`) and playoff (`"4"`) shots; success = |
-| [shot_events](python-helpers/analytics.md#shot_events) | Field-goal-attempt events from released `{nba,wnba}_stats_shots`. |
+| [shot_attempts](python-helpers/analytics-2.md#shot_attempts) | Regular-season (`season_type_id` `"2"`) and playoff (`"4"`) shots; success = |
+| [shot_events](python-helpers/analytics-2.md#shot_events) | Field-goal-attempt events from released `{nba,wnba}_stats_shots`. |
+| [sleeper_fantasy_season](python-helpers/analytics-2.md#sleeper_fantasy_season) | Fetch a Sleeper league's regular season (three requests, plus one per week). |
 
 ## Cache and configuration
 
