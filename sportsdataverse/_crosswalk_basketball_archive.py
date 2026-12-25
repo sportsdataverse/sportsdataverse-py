@@ -201,8 +201,8 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
 
     # Game code: boxscoresummaryv2. Game date: the team game log, boxscoresummaryv2 for the rest
     # (it keeps a rescheduled game's first date: 11 regular-season NBA games in 2025-26).
-    summary_dates: Dict[str, Optional[str]] = {}
-    log_dates: Dict[str, Optional[str]] = {}
+    summary_dates: dict[str, str | None] = {}
+    log_dates: dict[str, str | None] = {}
     codes: Dict[str, Optional[str]] = {}
     for path in sorted((root / "boxscoresummaryv2" / str(season)).glob("*.json")):
         try:

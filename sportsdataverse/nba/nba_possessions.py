@@ -1012,7 +1012,7 @@ _LINEUP_ATTACHMENT_SCHEMA: dict[str, pl.DataType] = {
 _BEFORE_LIVE_EVENTS = ("substitution", "timeout", "replay", "period", "violation", "other")
 
 
-def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> list[Optional[int]]:
+def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> list[int | None]:
     """Per possession, the ``action_number`` whose lineup plays it.
 
     The possession's first row that is not in :data:`_BEFORE_LIVE_EVENTS`; its first row when it has no other.
