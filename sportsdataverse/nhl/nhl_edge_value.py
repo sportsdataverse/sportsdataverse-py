@@ -1,15 +1,14 @@
 """NHL EDGE skating value (T5.2 model 2, NHL-only).
 
 Builds a per-skater z-composite ``skating_value`` from EDGE player-tracking
-aggregates (top speed, distance, 20+ mph speed bursts, offensive-zone time),
+aggregates (top speed, distance, 20 to 22 mph speed bursts, offensive-zone time),
 each z-scored league-wide and blended by
 ``get_constants(league).edge_component_weights``.
 
 EDGE tracking is ``api-web.nhle.com``-only -- **the PWHL branch short-circuits
-to a documented zero-row frame** (no EDGE feed exists). The EDGE leaderboard
-URLs (``*_top_10``) 404 as of 2026-05-23, so the live path reads the per-skater
-``nhl_edge_skater_*_detail`` endpoints (see the ``detail_frames`` capture
-contract in ``tests/fixtures/nhl_microstat/README.md``).
+to a documented zero-row frame** (no EDGE feed exists). The aggregates come
+from :func:`~sportsdataverse.nhl.nhl_edge_season.nhl_edge_season`, which reads
+them for a whole season or a list of skaters; this function makes no request.
 
 **Flesh-out (T5.2):** two additive options over the original 4-component
 equal-weight z-composite (default output unchanged unless requested):
@@ -36,10 +35,11 @@ consistency, not that the composite isolates individual skill from team
 context.
 
 Example:
-    Quick start (offline, pre-parsed aggregate)::
+    Quick start::
 
-        from sportsdataverse.nhl.nhl_edge_value import nhl_edge_skating_value
+        from sportsdataverse.nhl import nhl_edge_season, nhl_edge_skating_value
 
+        edge_df = nhl_edge_season(2024, player_ids=[8478402, 8477492, 8478010, 8479318])
         out = nhl_edge_skating_value(season=2024, detail_frames=edge_df)
         print(out.sort("skating_value_rank").head())
 
@@ -177,10 +177,13 @@ def nhl_edge_skating_value(
         season: Season end-year (e.g. ``2024`` for 2023-24).
         league: ``"nhl"`` or ``"pwhl"``. PWHL short-circuits to a zero-row
             frame (no EDGE feed) BEFORE any network access.
-        detail_frames: Pre-parsed EDGE aggregate (one row per skater with the
-            :data:`_COMPONENTS` columns) for offline use. When ``None`` on the
-            NHL path, the live per-skater ``nhl_edge_skater_*_detail`` fetch
-            would run -- not implemented offline; supply ``detail_frames``.
+        detail_frames: The skaters to score, one row each, in polars: the skater frame of
+            :func:`~sportsdataverse.nhl.nhl_edge_season.nhl_edge_season`, or any
+            frame with ``player_id``, ``season``, ``top_speed``,
+            ``distance_km``, ``speed_bursts_20`` and ``oz_time_pct``. Scores are
+            relative to the skaters in it, so pass the season (or everyone past
+            a games cut), not one player. ``None`` returns zero rows; nothing is
+            fetched here.
         method: ``"zscore"`` (default, original composite) or ``"percentile"``
             -- see the module docstring's flesh-out note.
         include_zone_balance: add the derived ``oz_dz_time_balance`` component
@@ -199,8 +202,9 @@ def nhl_edge_skating_value(
     Example:
         Quick start::
 
-            from sportsdataverse.nhl.nhl_edge_value import nhl_edge_skating_value
+            from sportsdataverse.nhl import nhl_edge_season, nhl_edge_skating_value
 
+            edge_df = nhl_edge_season(2024, player_ids=[8478402, 8477492, 8478010, 8479318])
             out = nhl_edge_skating_value(season=2024, detail_frames=edge_df)
 
         Percentile composite + zone-balance component::

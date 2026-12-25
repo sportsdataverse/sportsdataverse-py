@@ -59,7 +59,9 @@ def project_bracket(
 
     Args:
         resume: One row per (season, team_id) with ``adj_em_z, sos, wab,
-            quad1_w`` (the ratings + strength-of-schedule outputs joined).
+            quad1_w``: the frame ``mbb_strength_of_schedule()`` or
+            ``wbb_strength_of_schedule()`` returns. With its ``eligible`` column,
+            teams barred from the tournament are left out of the field.
         auto_bids: ``team_id`` set of conference auto-bid teams (see
             :func:`~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always
             in the field.
@@ -75,13 +77,18 @@ def project_bracket(
         ``resume_score`` centered on the selection cutoff -- every selected
         at-large clears 0.5), ``auto_bid``, ``at_large_rank`` (1 = the best
         résumé without an auto-bid; null for auto-bids), ``bid`` (exactly
-        ``field_size`` true).
+        ``field_size`` true, or every scored team when there are fewer). A team
+        that is not eligible, or whose résumé is still incomplete (no Division I
+        game yet), is not scored: null numbers and no bid, last in its season.
 
     Example:
         Quick start::
 
-            from sportsdataverse.mbb.mbb_bracketology import project_bracket
-            field = project_bracket(resume, auto_bids)
+            from sportsdataverse.mbb import mbb_strength_of_schedule, project_bracket
+            resume = mbb_strength_of_schedule([2025])
+            field = project_bracket(resume, auto_bids={"2", "150"})
+
+        :func:`mbb_bracketology` does both steps and works out the auto-bids itself.
     """
     if resume.height == 0:  # preseason: nobody has a résumé yet
         return pl.DataFrame(schema=_BRACKET_SCHEMA)
@@ -91,7 +98,23 @@ def project_bracket(
                 project_bracket(sub, auto_bids, league=league, field_size=field_size)
                 for _k, sub in resume.group_by("season", maintain_order=True)
             ]
-        ).sort("season", "resume_score", descending=[False, True])
+        ).sort("season", "resume_score", descending=[False, True], nulls_last=True)
+    scored = pl.all_horizontal(pl.col(c).is_not_null() for c in _RESUME_WEIGHTS)
+    if "eligible" in resume.columns:
+        scored = scored & pl.col("eligible").fill_null(True)
+    unscored = resume.filter(~scored)
+    if unscored.height:
+        blank = unscored.select(
+            pl.col("season").cast(pl.Int64),
+            pl.col("team_id").cast(pl.Utf8),
+            *(
+                (pl.lit(False) if dtype == pl.Boolean else pl.lit(None, dtype=dtype)).alias(c)
+                for c, dtype in _BRACKET_SCHEMA.items()
+                if c not in ("season", "team_id")
+            ),
+        )
+        field = project_bracket(resume.filter(scored), auto_bids, league=league, field_size=field_size)
+        return pl.concat([field.cast(dict(blank.schema)), blank.select(field.columns)])
     score = sum(_RESUME_WEIGHTS[c] * (pl.col(c) if c == "adj_em_z" else _z(c)) for c in _RESUME_WEIGHTS)
     df = resume.with_columns(
         score.cast(pl.Float64).alias("resume_score"),

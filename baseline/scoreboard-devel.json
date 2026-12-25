@@ -1279,6 +1279,7 @@
       "sportsdataverse/nhl/nhl_api_web_parsers.py",
       "sportsdataverse/nhl/nhl_arena.py",
       "sportsdataverse/nhl/nhl_edge_parsers.py",
+      "sportsdataverse/nhl/nhl_edge_season.py",
       "sportsdataverse/nhl/nhl_edge_value.py",
       "sportsdataverse/nhl/nhl_expected_assists.py",
       "sportsdataverse/nhl/nhl_faceoff_value.py",
