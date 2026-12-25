@@ -10921,7 +10921,7 @@ class CFBPlayProcess:
             "Tar", descending=True
         )
 
-        team_box = _cfb_box.team_table(play_df, rush_count_box, _ran, _penalty_accepted())
+        team_box = _cfb_box.team_table(play_df, rush_count_box, _penalty_accepted())
         # CFB averages the success flag only over eligible late-down plays.
         situation_box = _build_situation_box(
             play_df,
