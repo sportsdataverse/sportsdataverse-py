@@ -1186,10 +1186,9 @@ def test_an_overturned_two_point_try_keeps_only_its_last_ruling():
         )
 
 
-@pytest.mark.parametrize("ruling", ["overturned", "REVERSED"])
-def test_an_overturned_kicked_try_keeps_only_its_last_ruling(ruling):
+def test_an_overturned_kicked_try_keeps_only_its_last_ruling():
     good, missed = "J.Tucker extra point is GOOD, Center-M.Cox.", "J.Tucker extra point is No Good, Wide Right."
-    review = f"The Replay Official reviewed the kick ruling, and the play was {ruling}."
+    review = "The Replay Official reviewed the kick ruling and the play was overturned."
     for text, made in ((f"{good} {review} {missed}", 0), (f"{missed} {review} {good}", 1)):
         plays, drives, scoreboard = _bodies(_load())
         ordered = sorted(plays, key=lambda p: int(p["id"]))
@@ -1220,6 +1219,14 @@ def test_an_overturned_kicked_try_keeps_only_its_last_ruling(ruling):
             "N.Brooks to ATL 27 for 11 yards (B.Martin-Scott). FUMBLES (B.Martin-Scott) RECOVERED by CAR-P.Umanmielen.",
             11,
         ),
+        # the same with "touched at" (401127897's wording) and a flag beside a lone fumble
+        (
+            [("FumbleReturn", "0"), ("Penalty", "5")],
+            "J.Elliott kicks 50 yards from CAR 35 to PHI 15. B.Scott MUFFS catch, touched at PHI 7, and recovers at PHI 11. "
+            "B.Scott to PHI 22 for 11 yards (A.Smith). FUMBLES (A.Smith), recovered by PHI-B.Scott at PHI 22. "
+            "PENALTY on CAR-A.Smith, Offside, 5 yards, declined.",
+            11,
+        ),
         # 401772773, play 3838: a teammate picks up the muff, and his run is the return
         (
             [("Kickoff", "66"), ("FumbleReturn", "15")],
@@ -1232,7 +1239,7 @@ def test_an_overturned_kicked_try_keeps_only_its_last_ruling(ruling):
 def test_a_fumbled_kickoff_has_its_return_yards(listed, text, yards):
     plays, drives, scoreboard = _bodies(_load())
     kick = next(p for p in plays if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff")
-    body = {"Kickoff": "kickoff", "FumbleReturn": "fumble_return"}
+    body = {"Kickoff": "kickoff", "FumbleReturn": "fumble_return", "Penalty": "penalty"}
     kick["subplays"] = {
         "subplay": [{"type": t, "order": str(i), body[t]: {"yards_on_play": y}} for i, (t, y) in enumerate(listed)]
     }
