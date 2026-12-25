@@ -17,7 +17,8 @@ history. This one reads stored data only: the season's ESPN schedule and
 ESPN game rosters (`espn_nba_schedules` / `espn_nba_game_rosters`
 parquet, 2002+) and the local stats.nba.com JSON archive
 (`hoopR-nba-stats-raw/nba_stats/json`: `boxscoretraditionalv3`, with
-`boxscoresummaryv2` / `leaguegamelog` for the game date).
+`leaguegamelog` for the date a game was played and `boxscoresummaryv2`,
+which keeps a rescheduled game's first date, for a game the log lacks).
 
 * **Teams** pair by game-date co-occurrence (`match_method`
   `game_dates`; `match_confidence` is the share of the ESPN team's

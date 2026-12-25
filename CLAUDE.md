@@ -310,6 +310,7 @@ lists them all). The six oldest and largest:
 | `nhl/nhl_stats_rest_parsers.py` + `nhl_records_parsers.py` | `api.nhle.com/stats/rest` + `records.nhl.com` | 1 generic each (shared `{data: [...]}` shape) |
 | `mlb/mlb_api_parsers.py` | `statsapi.mlb.com` Stats API | 5 dedicated + 1 generic |
 | `nfl/nfl_api_parsers.py` | `api.nfl.com` "Shield" data API | 11 dedicated (one per `nfl_api` endpoint) |
+| `nfl/nfl_ngs_trends_parsers.py` | `api.nfl.com/ngs-trends` team trends (tendencies, weekly EPA, playoff odds, coaches) | 13 dedicated; the runtime drops the staff names in the insights and never caches |
 
 The rest follow the same contract, one per provider family, among them `providers/fox/fox_api_parsers.py`,
 `providers/cbs/cbs_napi_parsers.py`, `providers/yahoo/yahoo_shangrila_parsers.py`,
@@ -1410,7 +1411,7 @@ resolves to exactly one provider or helper category, and `--check` fails naming 
 that does not. The rendered view is each league's **Data sources** table plus the
 generated table in `docs/docs/intro.md`.
 
-Providers beyond ESPN and the release loaders: NFL.com Shield (`nfl_api`), NFL Pro
+Providers beyond ESPN and the release loaders: NFL.com Shield (`nfl_api`), NFL.com team trends (`nfl_ngs_trends`), NFL Pro
 (`nflpro`), Sleeper (`sleeper`), PFF Developer (`pff_api`) and PFF Premium
 (LEGACY), MLB Stats API (`mlb_api`), Baseball Savant (`mlb_statcast`) and the Chadwick
 Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk, plus its names, countries and links),
@@ -1481,7 +1482,7 @@ The parts worth repeating here:
 - **Schema sources are four shapes**: `schemas/<name>.yaml`,
   `schemas/<name>/<league>.yaml`, `schemas/native/<stem>/` and
   `schemas/autodoc/<league>/`.
-- **`FLAT_APIS` has 103 families**, not three.
+- **`FLAT_APIS` has 104 families**, not three.
 - **The documented leagues come from `docs/src/data/leagues.json`**, written by
   `render_leagues_json()`; `docs/sidebars.ts` reads that file and hard-codes nothing.
 - **Returns-table descriptions go in `manual_column_descriptions.yaml`**, never in

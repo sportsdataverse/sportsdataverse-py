@@ -1007,6 +1007,45 @@ _LINEUP_ATTACHMENT_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+#: Rows logged while the ball is dead. A substitution's own row still lists the five before the swap, and a timeout,
+#: review or steal/block row (``other``) is typed ahead of it, so none of them says who plays the possession.
+_BEFORE_LIVE_EVENTS = ("substitution", "timeout", "replay", "period", "violation", "other")
+
+
+def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> list[int | None]:
+    """Per possession, the ``action_number`` whose lineup plays it.
+
+    The possession's first row that is not in :data:`_BEFORE_LIVE_EVENTS`; its first row when it has no other.
+    """
+    span = possessions.select(
+        pl.col("start_order_index", "end_order_index").cast(pl.Int64), pl.int_range(pl.len()).alias("_row")
+    )
+    pbp = enhanced_pbp.select(
+        pl.col("order_index", "action_number").cast(pl.Int64), pl.col("event_type").fill_null("")
+    ).sort("order_index")
+    live = pbp.filter(~pl.col("event_type").is_in(_BEFORE_LIVE_EVENTS)).select(
+        pl.col("order_index").alias("_live"), pl.col("action_number").alias("_live_action")
+    )
+    return (
+        span.join(
+            pbp.select("order_index", "action_number").unique("order_index", keep="last"),
+            left_on="start_order_index",
+            right_on="order_index",
+            how="left",
+        )
+        .sort("start_order_index")
+        .join_asof(live, left_on="start_order_index", right_on="_live", strategy="forward")
+        .sort("_row")
+        .select(
+            pl.when(pl.col("_live") <= pl.col("end_order_index"))
+            .then(pl.col("_live_action"))
+            .otherwise(pl.col("action_number"))
+        )
+        .to_series()
+        .to_list()
+    )
+
+
 def attach_possession_lineups(
     possessions: pl.DataFrame,
     oncourt: pl.DataFrame,
@@ -1016,10 +1055,13 @@ def attach_possession_lineups(
 ) -> pl.DataFrame:
     """Attach the 5v5 on-court lineup to each possession (the RAPM stint matrix).
 
-    For each possession, looks up the 10 players on court at the possession's
-    first action (``start_order_index``), then splits them into
-    ``off_player_1..5`` (offense) and ``def_player_1..5`` (defense) by
-    comparing ``offense_team_id`` to *home_team_id*.
+    For each possession, looks up the 10 players on court at its first live
+    action, then splits them into ``off_player_1..5`` (offense) and
+    ``def_player_1..5`` (defense) by comparing ``offense_team_id`` to
+    *home_team_id*.  The rows logged before the ball is live (a substitution,
+    a timeout, a review, the period marker) are passed over: they still list
+    the player about to leave.  A possession with nothing else takes the
+    lineup of its first row.
 
     The *oncourt* frame is home/away-keyed
     (``home_player_1..5`` / ``away_player_1..5``).  When ``offense_team_id``
@@ -1033,12 +1075,13 @@ def attach_possession_lineups(
     a non-deterministic home/away inference that could silently swap the
     whole game's offense/defense columns.
 
-    Mapping ``start_order_index`` → ``action_number`` is done via the
+    Mapping ``order_index`` → ``action_number`` is done via the
     *enhanced_pbp* frame which carries both columns.
 
     Args:
         possessions: Output of :func:`build_possessions`.  Must contain
-            ``start_order_index`` (Int64) and ``offense_team_id`` (Int64).
+            ``start_order_index`` / ``end_order_index`` (Int64) and
+            ``offense_team_id`` (Int64).
         oncourt: Output of
             :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`.
             Must contain ``action_number`` (Int64) and
@@ -1046,7 +1089,7 @@ def attach_possession_lineups(
         enhanced_pbp: The same enhanced PBP frame passed to both
             :func:`build_possessions` and
             :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`.
-            Used to map ``order_index`` → ``action_number``.
+            Used for ``order_index``, ``action_number`` and ``event_type``.
         home_team_id: Integer team ID of the home team, from
             :func:`~sportsdataverse.nba.nba_lineups.boxscore_home_away`.
 
@@ -1101,12 +1144,9 @@ def attach_possession_lineups(
         return possessions.with_columns(null_cols)
 
     # ----------------------------------------------------------------------
-    # Step 1: build order_index → action_number map from enhanced_pbp.
+    # Step 1: the action whose lineup each possession takes.
     # ----------------------------------------------------------------------
-    idx_to_action: dict[int, int] = {
-        int(r["order_index"]): int(r["action_number"])
-        for r in enhanced_pbp.select(["order_index", "action_number"]).to_dicts()
-    }
+    lineup_actions = _lineup_actions(possessions, enhanced_pbp)
 
     # ----------------------------------------------------------------------
     # Step 2: build action_number → lineup dict from oncourt frame.
@@ -1124,11 +1164,8 @@ def attach_possession_lineups(
     off_cols_data: dict[str, list[Optional[int]]] = {f"off_player_{i}": [] for i in range(1, 6)}
     def_cols_data: dict[str, list[Optional[int]]] = {f"def_player_{i}": [] for i in range(1, 6)}
 
-    for r in possessions.select(["start_order_index", "offense_team_id"]).to_dicts():
-        order_idx = int(r["start_order_index"])
-        offense_id = int(r["offense_team_id"])
-
-        action_num = idx_to_action.get(order_idx)
+    for offense_team, action_num in zip(possessions["offense_team_id"].to_list(), lineup_actions):
+        offense_id = int(offense_team)
         lineup = action_to_lineup.get(action_num) if action_num is not None else None
 
         if lineup is None:

@@ -10113,6 +10113,7 @@
   "nhl_team_games": "models-and-calculators-3",
   "nhl_team_ratings": "models-and-calculators-3",
   "nhl_team_ratings_history": "models-and-calculators-3",
+  "nhl_teams": "sportsdataverse-data-releases",
   "nhl_total_goals_distribution": "analytics",
   "nhl_unit_ratings": "models-and-calculators-3",
   "nhl_web_pbp_to_microstat": "play-by-play-processing",

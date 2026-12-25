@@ -679,6 +679,7 @@ _URL = {
     "dpworld_runtime": "https://www.europeantour.com/dpworld-tour/schedule",
     "wta_runtime": "https://api.wtatennis.com/tennis/players/ranked",
     "unrivaled_runtime": "https://www.unrivaled.basketball/schedule",
+    "nfl_ngs_trends_runtime": "https://api.nfl.com/ngs-trends/trends/coaches",
     "nll_runtime": "https://nllstatsapp.aordev.com/",
     "wagr_runtime": "https://worldgolfranking2021api.wagr.com/api/wagr/getCountries",
     "let_runtime": "https://api.euro.ocs-software.com/let/cache/let/2026/tmticx",
@@ -687,6 +688,7 @@ _URL = {
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "kenpom_runtime": lambda: {"session": requests.Session()},  # a session skips the subscription login
     "nfl_api_runtime": lambda: {"headers": {}},  # no token mint
+    "nfl_ngs_trends_runtime": lambda: {"headers": {}},
     "nflpro_runtime": lambda: {"headers": {}},
     "pff_runtime": lambda: {"cookies": {"_premium_key": "PK"}},
     "pff_api_runtime": lambda: {"api_key": "k"},

@@ -1219,10 +1219,10 @@ def test_an_overturned_kicked_try_keeps_only_its_last_ruling():
             "N.Brooks to ATL 27 for 11 yards (B.Martin-Scott). FUMBLES (B.Martin-Scott) RECOVERED by CAR-P.Umanmielen.",
             11,
         ),
-        # the same with "touched at" (401127897's wording) and a flag beside a lone fumble
+        # the same with "touched at" as 401127897 writes it, and a flag beside a lone fumble
         (
             [("FumbleReturn", "0"), ("Penalty", "5")],
-            "J.Elliott kicks 50 yards from CAR 35 to PHI 15. B.Scott MUFFS catch, touched at PHI 7, and recovers at PHI 11. "
+            "J.Elliott kicks 50 yards from CAR 35 to PHI 15. B.Scott MUFFS catch touched at PHI 7 and recovers at PHI 11. "
             "B.Scott to PHI 22 for 11 yards (A.Smith). FUMBLES (A.Smith), recovered by PHI-B.Scott at PHI 22. "
             "PENALTY on CAR-A.Smith, Offside, 5 yards, declined.",
             11,
@@ -1566,7 +1566,7 @@ def test_a_foul_in_the_end_zone_is_the_fouling_clubs_safety():
 def test_the_free_kick_says_whose_safety_it_was(gave_up):
     """CBS can name the sacker's club on the sack (401772854004094)."""
     sack = ("J.Browning sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
-    kick = ("R.Rehkow kicks 60 yards from {%s} 20 to 50." % gave_up, ["Kickoff"], [gave_up], {})
+    kick = (f"R.Rehkow kicks 60 yards from {{{gave_up}}} 20 to 50.", ["Kickoff"], [gave_up], {})
     assert _told(sack, kick)[1][0] == ((0, 2) if gave_up == "offense" else (2, 0))
 
 
@@ -1691,7 +1691,7 @@ def test_a_fouls_yards_go_by_the_club_the_sentence_names():
     """A sixth of 2021's penalty rows have a player's id or 0 where the club's goes (401326442001566)."""
     declined = " PENALTY on {%s}-J.Doe, Illegal Formation, 5 yards, declined."
     for club, other, yards in (("offense", "defense", -10), ("defense", "offense", 10)):
-        text = "PENALTY on {%s}-T.Smith, Holding, 10 yards, enforced at 50 - No Play." % club + declined % other
+        text = f"PENALTY on {{{club}}}-T.Smith, Holding, 10 yards, enforced at 50 - No Play." + declined % other
         foul = {"type": "Penalty", "body": {"yards_on_play": "10", "team_penalized": "2184437"}}
         told, _ = _told((text, ["Penalty"], ["offense"], {"subplays": {"subplay": [foul]}}))
         assert told[0]["statYardage"] == yards
@@ -1706,7 +1706,7 @@ def test_a_fumble_return_listed_first_keeps_the_yards_espn_books(snap, gained, r
         {"type": "FumbleReturn", "body": {"yards_on_play": returned}},
         {"type": snap, "body": {"yards_on_play": gained}},
     ]
-    text = "C.Henne to 50 for %s yards. FUMBLES - RECOVERED by {defense}-R.Evans at 50." % gained
+    text = f"C.Henne to 50 for {gained} yards. FUMBLES - RECOVERED by {{defense}}-R.Evans at 50."
     told, _ = _told((text, [snap], ["offense"], {"subplays": {"subplay": listed}}))
     assert told[0]["statYardage"] == yards
 

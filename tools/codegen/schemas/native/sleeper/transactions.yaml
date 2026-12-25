@@ -26,7 +26,7 @@ columns:
 - description: ''
   name: consenter_ids
   type: character
-- description: ''
+- description: "JSON object of the players dropped, each player_id with the roster_id that dropped the player."
   name: drops
   type: character
 - description: ''

@@ -571,6 +571,19 @@ def _depth_chart_table(raw: str) -> Optional[pl.DataFrame]:
     return out.with_columns(pl.col("number").cast(pl.Utf8)) if "number" in out.columns else out
 
 
+# The unlabeled text cells of a schedule (overtime, tournament and MVP markers, the starter's bullet). A team or
+# player with none has an all-null column, which has no value to take a type from.
+_SCHEDULE_TEXT = frozenset({"6", "10", "result_rk", "site_rk_rk", "st"})
+
+
+def _schedule_markers_as_text(key: str, frame: pl.DataFrame) -> pl.DataFrame:
+    """A schedule whose empty marker columns are text, so one team's games stack with another's."""
+    if not key.startswith("schedule_table"):
+        return frame
+    empty = [c for c in frame.columns if c in _SCHEDULE_TEXT and frame[c].null_count() == frame.height]
+    return frame.with_columns(pl.col(empty).cast(pl.Utf8)) if empty else frame
+
+
 def parse_kenpom_page(
     raw: str,
     *,
@@ -604,7 +617,10 @@ def parse_kenpom_page(
     # the jersey is text on every page ("00" is not 0, A-M18 / R48b-7)
     tables = html_tables(raw, min_rows=2, text_columns=_jersey_column)
     tidied = {
-        k: _cast_numerics(_split_ncaa_seed(_drop_repeated_headers(_split_position_ranks(v)))) for k, v in tables.items()
+        k: _schedule_markers_as_text(
+            k, _cast_numerics(_split_ncaa_seed(_drop_repeated_headers(_split_position_ranks(v))))
+        )
+        for k, v in tables.items()
     }
     depth_chart = _depth_chart_table(raw)
     if depth_chart is not None:

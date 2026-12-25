@@ -45,6 +45,16 @@ def _synthetic_scored() -> pl.DataFrame:
     ).with_columns(pl.col("game_id").cast(pl.Int64), pl.col("event_id").cast(pl.Int64))
 
 
+def test_build_stints_names_a_team_it_cannot_abbreviate():
+    from sportsdataverse.errors import SchemaDriftWarning
+
+    shifts = pl.read_parquet(FIX / "shifts_sample.parquet")
+    renamed = shifts.with_columns(pl.col("event_team").replace("Seattle Kraken", "Kraken"))
+    with pytest.warns(SchemaDriftWarning, match=r"\['Kraken'\]") as caught:
+        build_stints(renamed, _synthetic_scored())
+    assert caught[0].filename == __file__
+
+
 def test_build_stints_folds_two_changes_into_three_intervals():
     stints = build_stints(_synthetic_shifts(), _synthetic_scored())
     stints = stints.sort("start_s")
