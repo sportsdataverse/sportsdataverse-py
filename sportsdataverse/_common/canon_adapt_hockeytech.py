@@ -35,7 +35,7 @@ _REPLAYED = (*SHOT_LEAGUES, "pwhl")
 #: Columns this module reads and a feed answer can lack: one without a goal has no assists, one without a penalty no length.
 _AT_TIMES: dict[str, Any] = {
     **dict.fromkeys(
-        "player_id player_two_id player_three_id goalie_id goalie_out_id game_season_id".split(), pl.Int64()
+        ["player_id", "player_two_id", "player_three_id", "goalie_id", "goalie_out_id", "game_season_id"], pl.Int64()
     ),
     **dict.fromkeys((f"{sign}_player_{n}_id" for sign in ("plus", "minus") for n in _NUMBERS), pl.Int64()),
     **dict.fromkeys(
@@ -44,7 +44,16 @@ _AT_TIMES: dict[str, Any] = {
     ),
     **dict.fromkeys((f"{who}_{part}" for who in ("goalie", "goalie_out") for part in ("first", "last")), pl.Utf8()),
     **dict.fromkeys(
-        "event_type shot_quality penalty_length empty_net home_win power_play on_ice_home on_ice_away".split(),
+        [
+            "event_type",
+            "shot_quality",
+            "penalty_length",
+            "empty_net",
+            "home_win",
+            "power_play",
+            "on_ice_home",
+            "on_ice_away",
+        ],
         pl.Utf8(),
     ),
 }
@@ -214,7 +223,7 @@ def _games(plays: pl.DataFrame, league: str, five: set[int]) -> pl.DataFrame:
     """One row per game. The feed does not mark a game still being played: its row has the score so far."""
     overtime = LEAGUES[league].ot_period_length
     year, month = (pl.col("game_date").str.slice(a, n).cast(pl.Int64, strict=False) for a, n in ((0, 4), (5, 2)))
-    of_the_game = "game_date game_season_id _home_key _away_key".split()
+    of_the_game = ["game_date", "game_season_id", "_home_key", "_away_key"]
     shootout = pl.col("event") == "shootout"
     in_it = {
         side: (shootout & _is_goal() & (pl.col("_home") == home)).sum()
