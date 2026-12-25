@@ -323,6 +323,9 @@ jobs:
           path: |
             coverage.json
             scoreboard-ci.json
+      - name: Verify WBB export surface
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
 
   coverage-badge:
     # Publishes the two coverage numbers of the nightly main run as shields.io endpoint JSON on

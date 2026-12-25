@@ -16,7 +16,7 @@ import yaml
 
 from tools.main_checks import api
 from tools.run_mutants import load_registry
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages, wbb_export_status
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
@@ -82,10 +82,12 @@ def audit_nightly(run, jobs, reports, registry):
     # outcome, but do not assign that result to a different local test.
     after_repair = included(REPAIR, sha)
     incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
+    export = wbb_export_status(coverage)
     includes_wbb = included(WBB_EXPORT_REPAIR, sha)
     recovered = (
         after_repair
         and includes_wbb
+        and export == "success"
         and run["conclusion"] == "success"
         and coverage_passed
         and seen == names.keys()
@@ -98,6 +100,7 @@ def audit_nightly(run, jobs, reports, registry):
         "revision": sha,
         "includes_repair": after_repair,
         "includes_wbb_export_repair": includes_wbb,
+        "wbb_export": export,
         "coverage_passed": coverage_passed,
         "missing_artifacts": sorted(names.keys() - seen),
         "unverified_jobs": incomplete,
