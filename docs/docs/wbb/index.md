@@ -230,7 +230,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_coach_careers`](reference/additional/analytics-2#wbb_coach_careers)
 - [`wbb_coach_seasons`](reference/additional/analytics-2#wbb_coach_seasons)
 - [`wbb_epv_lineup_games`](reference/additional/analytics-2#wbb_epv_lineup_games)
-- [`wbb_epv_player_games`](reference/additional/analytics-2#wbb_epv_player_games)
+- [`wbb_epv_player_games`](reference/additional/analytics-3#wbb_epv_player_games)
 - [`wbb_epv_plays`](reference/additional/analytics-3#wbb_epv_plays)
 - [`wbb_epv_team_games`](reference/additional/analytics-3#wbb_epv_team_games)
 - [`wbb_game_flow`](reference/additional/analytics-3#wbb_game_flow)

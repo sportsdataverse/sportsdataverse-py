@@ -265,9 +265,9 @@ Row-subset of `lineups`; schema unchanged.
 | `d_fga` | Float64 | Field goal attempts by the opponent while the lineup was on the court. |
 | `fgm` | Float64 | Field goals made. |
 | `d_fgm` | Float64 | Field goals made by the opponent while the lineup was on the court. |
-| `tpa` | Float64 |  |
+| `tpa` | Float64 | Three-point attempts by the lineup's team while the lineup was on the floor. |
 | `d_tpa` | Float64 | Three-point field goal attempts by the opponent while the lineup was on the court. |
-| `tpm` | Float64 |  |
+| `tpm` | Float64 | Three-pointers made by the lineup's team while the lineup was on the floor. |
 | `d_tpm` | Float64 | Three-point field goals made by the opponent while the lineup was on the court. |
 | `fta` | Float64 | Free throw attempts. |
 | `d_fta` | Float64 | Free throw attempts by the opponent while the lineup was on the court. |
@@ -277,22 +277,22 @@ Row-subset of `lineups`; schema unchanged.
 | `d_rima` | Float64 | Field goal attempts at the rim by the opponent while the lineup was on the court. |
 | `rimm` | Float64 | Field goals made at the rim by the team while the lineup was on the court. |
 | `d_rimm` | Float64 | Field goals made at the rim by the opponent while the lineup was on the court. |
-| `orb` | Float64 |  |
+| `orb` | Float64 | Offensive rebounds by the lineup's team while the lineup was on the floor. |
 | `d_orb` | Float64 | Offensive rebounds by the opponent while the lineup was on the court. |
-| `drb` | Float64 |  |
+| `drb` | Float64 | Defensive rebounds by the lineup's team while the lineup was on the floor. |
 | `d_drb` | Float64 | Defensive rebounds by the opponent while the lineup was on the court. |
 | `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 |  |
+| `d_blk` | Float64 | Blocked shots credited to the opponent while the lineup was on the floor, i.e. the lineup's own shots that were blocked. |
 | `to` | Float64 | To. |
 | `d_to` | Float64 | Turnovers committed by the opponent while the lineup was on the court. |
 | `ast` | Float64 | Assists. |
 | `d_ast` | Float64 | Assists by the opponent while the lineup was on the court. |
-| `e_poss` | Float64 |  |
+| `e_poss` | Float64 | Estimated possessions: the average of the team's and the opponent's rounded FGA + weighted FTA − ORB + TO totals. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
 | `d_fg_pct` | Float64 | Opponent field goal percentage while the lineup was on the court (0-1). |
-| `tpp` | Float64 |  |
+| `tpp` | Float64 | Three-point percentage (tpm / tpa) as a 0–1 fraction, rounded to 3 decimals; 0 when there were no attempts. |
 | `d_tpp` | Float64 | Opponent three-point percentage while the lineup was on the court. |
-| `ftp` | Float64 |  |
+| `ftp` | Float64 | Free throw percentage (ftm / fta) as a 0–1 fraction, rounded to 3 decimals; 0 when there were no attempts. |
 | `d_ftp` | Float64 | Opponent free throw percentage while the lineup was on the court. |
 | `efg_pct` | Float64 | Effective field goal percentage, which gives made three-pointers 1.5 times the weight of made two-pointers. |
 | `d_efg_pct` | Float64 | Opponent effective field goal percentage while the lineup was on the court, with made three-pointers weighted 1.5 times. |
@@ -309,13 +309,13 @@ Row-subset of `lineups`; schema unchanged.
 | `mid_rate` | Float64 | Share of field goal attempts taken from mid-range. |
 | `d_mid_rate` | Float64 | Share of opponent field goal attempts taken from mid-range while the lineup was on the court. |
 | `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 |  |
-| `ast_rate` | Float64 |  |
-| `d_ast_rate` | Float64 |  |
+| `d_ft_rate` | Float64 | Opponent free throw rate: opponent free throw attempts per field goal attempt (d_fta / d_fga). |
+| `ast_rate` | Float64 | Assisted share of made field goals (ast / fgm), rounded to 3 decimals. |
+| `d_ast_rate` | Float64 | Assisted share of opponent made field goals (d_ast / d_fgm). |
 | `to_rate` | Float64 | To rate. |
 | `d_to_rate` | Float64 | Opponent turnovers per opponent possession while the lineup was on the court. |
-| `blk_rate` | Float64 |  |
-| `o_blk_rate` | Float64 |  |
+| `blk_rate` | Float64 | Share of opponent field goal attempts blocked by the lineup's team (blk / d_fga). |
+| `o_blk_rate` | Float64 | Share of the team's own field goal attempts that were blocked by the opponent (d_blk / fga). |
 | `orb_pct` | Float64 | Offensive rebound percentage. |
 | `drb_pct` | Float64 | Defensive rebound percentage. |
 | `time_per_poss` | Float64 | Average length of the lineup's offensive possessions, in seconds. |
@@ -937,49 +937,4 @@ The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_lineup_games`.
 ```python
 from sportsdataverse.wbb import wbb_epv_lineup_games
 wbb_epv_lineup_games(2026).sort("net_epv", descending=True).head()
-```
-
-### wbb_epv_player_games {#wbb_epv_player_games}
-
-`wbb_epv_player_games(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per women's college player and game: EPV added on her own actions and on-court EPV +/-.
-
-Delegates to `sportsdataverse.mbb.mbb_epv.mbb_epv_player_games` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_player_games`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends. |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id of the player's team. |
-| `player_id` | String | stats.ncaa.org player id. |
-| `epv_own` | Float64 | EPV credited to the player's own events: as the offensive actor the play's epv_added, as a defensive actor its negative, a steal or block the negative of the turnover or miss it ended. |
-| `own_actions` | Int64 | How many of the player's own events were credited. |
-| `off_epv_on` | Float64 | EPV added by the player's team with the ball while the player was on the floor (the ten on each event's row; the possession's starting ten where the row's is incomplete). |
-| `def_epv_on` | Float64 | EPV added by the opponent with the ball while the player was on the floor. |
-| `epv_on` | Float64 | On-court EPV +/-: off_epv_on - def_epv_on. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a season is before the first one served. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_epv_player_games
-wbb_epv_player_games(2026).sort("epv_on", descending=True).head()
 ```
