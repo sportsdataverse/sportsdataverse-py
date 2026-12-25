@@ -207,6 +207,7 @@ nba:
   fox_nba_team_roster: {team_id: '1'}  # 21 rows x 9 cols
   fox_nba_team_stats: {team_id: '1'}  # 16 rows x 6 cols
   load_nba_stats_leaguedash: {family: player_stats_advanced, seasons: 2024}  # 786 rows x 83 cols
+  load_nba_stats_shooting: {table: team_shot_locations, seasons: 2024}
   load_nba_stats_synergy: {seasons: 2024}
   load_nba_stats_hustle_player: {seasons: 2024}
   load_nba_stats_hustle_team: {seasons: 2024}

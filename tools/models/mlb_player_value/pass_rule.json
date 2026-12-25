@@ -16,7 +16,7 @@
         "se": 0.3
       },
       "2": {
-        "runs": 2.6,
+        "runs": 2.7,
         "se": 2.2
       },
       "3": {
@@ -36,7 +36,7 @@
         "se": 0.8
       },
       "7": {
-        "runs": -1.8,
+        "runs": -1.9,
         "se": 0.6
       },
       "8": {
@@ -49,17 +49,17 @@
       }
     },
     "runs_allowed_weight_next_season_r": {
-      "0.0": 0.324,
-      "0.1": 0.3215,
-      "0.2": 0.3171,
-      "0.3": 0.311,
-      "0.4": 0.3034,
-      "0.5": 0.2943,
-      "0.6": 0.2841,
-      "0.7": 0.2732,
-      "0.8": 0.2616,
-      "0.9": 0.2498,
-      "1.0": 0.238
+      "0.0": 0.3241,
+      "0.1": 0.3216,
+      "0.2": 0.3172,
+      "0.3": 0.3112,
+      "0.4": 0.3035,
+      "0.5": 0.2945,
+      "0.6": 0.2844,
+      "0.7": 0.2734,
+      "0.8": 0.2619,
+      "0.9": 0.2501,
+      "1.0": 0.2383
     }
   },
   "adds_up": {
@@ -85,27 +85,27 @@
   "predicts": {
     "returning_players": {
       "club_seasons": 90,
-      "rmse_wins": 8.9876,
+      "rmse_wins": 8.9855,
       "run_difference_rmse_wins": 8.7744,
       "same_guess_for_all_rmse_wins": 11.561,
       "gap_80": [
-        -0.109,
-        0.522
+        -0.111,
+        0.519
       ],
-      "chance_better": 0.198,
+      "chance_better": 0.2,
       "without": {
-        "batting": 9.5761,
-        "steals": 9.0432,
-        "extra_bases": 8.9619,
-        "range": 9.193,
-        "double_plays": 8.9556,
-        "arm": 9.0182,
-        "framing": 9.0381,
-        "throwing": 8.9826,
-        "blocking": 8.9844,
-        "position": 8.987,
-        "pitching": 9.6173,
-        "leverage": 8.9803
+        "batting": 9.5745,
+        "steals": 9.0411,
+        "extra_bases": 8.9598,
+        "range": 9.1911,
+        "double_plays": 8.9535,
+        "arm": 9.016,
+        "framing": 9.036,
+        "throwing": 8.9806,
+        "blocking": 8.9869,
+        "position": 8.9853,
+        "pitching": 9.6114,
+        "leverage": 8.9782
       }
     },
     "passed": false
@@ -117,13 +117,13 @@
       "range",
       "arm",
       "framing",
+      "blocking",
       "pitching"
     ],
     "failed": [
       "extra_bases",
       "double_plays",
       "throwing",
-      "blocking",
       "position",
       "leverage"
     ]
@@ -131,46 +131,47 @@
   "not_part_of_the_rule": {
     "returning_players_passing_parts_only": {
       "club_seasons": 90,
-      "rmse_wins": 8.9146,
+      "rmse_wins": 8.9159,
       "run_difference_rmse_wins": 8.7744,
       "same_guess_for_all_rmse_wins": 11.561,
       "gap_80": [
         -0.182,
-        0.445
+        0.447
       ],
-      "chance_better": 0.279,
+      "chance_better": 0.282,
       "without": {
-        "batting": 9.4064,
-        "steals": 8.9698,
-        "range": 9.1357,
-        "arm": 8.9453,
-        "framing": 8.9707,
-        "pitching": 9.5144
+        "batting": 9.4052,
+        "steals": 8.9712,
+        "range": 9.1334,
+        "arm": 8.9463,
+        "framing": 8.9683,
+        "blocking": 8.9178,
+        "pitching": 9.5147
       }
     },
     "everyone_on_next_seasons_club": {
       "club_seasons": 90,
-      "rmse_wins": 8.7994,
+      "rmse_wins": 8.7952,
       "run_difference_rmse_wins": 8.7744,
       "same_guess_for_all_rmse_wins": 11.561,
       "gap_80": [
-        -0.533,
-        0.593
+        -0.538,
+        0.59
       ],
-      "chance_better": 0.496,
+      "chance_better": 0.501,
       "without": {
-        "batting": 9.2608,
-        "steals": 8.8746,
-        "extra_bases": 8.773,
-        "range": 8.944,
-        "double_plays": 8.7833,
-        "arm": 8.8133,
-        "framing": 8.8875,
-        "throwing": 8.7697,
-        "blocking": 8.8102,
-        "position": 8.7948,
-        "pitching": 9.3923,
-        "leverage": 8.7942
+        "batting": 9.2571,
+        "steals": 8.8704,
+        "extra_bases": 8.7688,
+        "range": 8.9403,
+        "double_plays": 8.7792,
+        "arm": 8.8092,
+        "framing": 8.8834,
+        "throwing": 8.7657,
+        "blocking": 8.8121,
+        "position": 8.7916,
+        "pitching": 9.381,
+        "leverage": 8.7901
       }
     },
     "team_rmse_runs_passing_parts_only": 19.4

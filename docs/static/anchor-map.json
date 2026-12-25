@@ -6483,7 +6483,8 @@
   "load_nba_stats_leaguedash": "sportsdataverse-data-releases",
   "load_nba_stats_matchups": "sportsdataverse-data-releases",
   "load_nba_stats_matchups_rollup": "sportsdataverse-data-releases",
-  "load_nba_stats_synergy": "sportsdataverse-data-releases",
+  "load_nba_stats_shooting": "sportsdataverse-data-releases-2",
+  "load_nba_stats_synergy": "sportsdataverse-data-releases-2",
   "load_rapm_ryan_davis": "public-model-datasets",
   "load_shot_make_model": "analytics-2",
   "luck_adjusted_response": "models-and-calculators-2",
@@ -6863,6 +6864,8 @@
   "espn_nba_venues-raises": "other"
  },
  "/docs/nba/reference/loaders": {
+  "load_nba_best_stretches": "other",
+  "load_nba_college_seasons": "other",
   "load_nba_current_impact": "other",
   "load_nba_depth_charts": "other",
   "load_nba_draft": "other",
@@ -6884,6 +6887,7 @@
   "load_nba_player_crosswalk": "player",
   "load_nba_player_impact": "player",
   "load_nba_player_season_stats": "player",
+  "load_nba_players_from_college": "player",
   "load_nba_playtype": "other-2",
   "load_nba_rosters": "other",
   "load_nba_schedule": "schedule",
@@ -6933,7 +6937,7 @@
   "load_nba_team_group_seasons": "team",
   "load_nba_team_power_index": "team",
   "load_nba_team_season_stats": "team",
-  "load_nba_tracking_value": "other"
+  "load_nba_tracking_value": "other-2"
  },
  "/docs/nba/reference/nba_stats": {
   "nba_stats_alltimeleadersgrids": "other",

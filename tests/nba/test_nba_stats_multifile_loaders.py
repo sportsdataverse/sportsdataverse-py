@@ -303,3 +303,54 @@ def test_empty_schema_no_published_season_is_the_documented_table(fn, monkeypatc
     # R978-3: pandas, with the Arrow-backed dtypes a non-empty multi-file load has
     assert isinstance(pdf, pd.DataFrame) and len(pdf) == 0 and list(pdf.columns) == list(want)
     assert all(str(t).endswith("[pyarrow]") for t in pdf.dtypes)
+
+
+def test_shooting_reads_the_named_table_by_end_year(monkeypatch):
+    urls = []
+
+    def fake(url, *a, **k):
+        urls.append(url)
+        return pl.DataFrame({"season": [int(url[-12:-8])], "corner_3_fga": [1.0], "team_id": [1]})
+
+    monkeypatch.setattr(x, "_read_release_parquet", fake)
+    out = x.load_nba_stats_shooting("team_shot_locations", [1996, 2024])
+    assert sorted(urls) == [f"{BASE}nba_stats_shooting/team_shot_locations_{y}.parquet" for y in (1997, 2025)]
+    assert out["season"].to_list() == [1997, 2025]
+
+
+@pytest.mark.parametrize("table, first", x.NBA_STATS_SHOOTING_TABLES.items())
+def test_shooting_starts_at_the_tables_own_first_season(table, first, monkeypatch):
+    monkeypatch.setattr(x, "_read_release_parquet", lambda *a, **k: pytest.fail("read before the season check"))
+    with pytest.raises(SeasonNotFoundError, match=str(first)):
+        x.load_nba_stats_shooting(table, first - 1)
+
+
+def test_shooting_rejects_an_unknown_table(monkeypatch):
+    monkeypatch.setattr(x, "_read_release_parquet", lambda *a, **k: pytest.fail("read an unknown table"))
+    with pytest.raises(ValueError, match="unknown table 'shots'"):
+        x.load_nba_stats_shooting("shots", 2024)
+
+
+@skip_if_no_live
+def test_live_shooting_tables_hold_the_documented_columns():
+    """Each table's first and newest full season: columns, dtypes, one row per key, corner threes that add up."""
+    from tests.conftest import documented_schema
+
+    want = documented_schema("autodoc/nba/load_nba_stats_shooting")
+    seen = set()
+    for table, first in x.NBA_STATS_SHOOTING_TABLES.items():
+        for season in (first, 2024):
+            df = x.load_nba_stats_shooting(table, season)
+            assert df.height and dict(df.schema) == {c: t for c, t in want.items() if c in df.columns}, table
+            assert set(df["season"]) == {season + 1}
+            key = [
+                c
+                for c in ("player_id", "player_position", "team_id", "season_type", "per_mode", "defense_category")
+                if c in df.columns
+            ]
+            assert not df.select(key).is_duplicated().any(), table
+            seen |= set(df.columns)
+            if "corner_3_fga" in df.columns:
+                totals = df.filter(pl.col("per_mode") == "totals")
+                assert (totals["left_corner_3_fga"] + totals["right_corner_3_fga"] == totals["corner_3_fga"]).all()
+    assert seen == set(want), "a documented column no table has"

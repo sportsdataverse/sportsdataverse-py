@@ -19,6 +19,8 @@ The same reason puts the multi-asset ``nba_stats_synergy``, ``nba_stats_hustle``
 tags publishes several files per season whose discriminators (season type, per
 mode, play type, entity) live in the FILE NAME, so one loader unions the files
 of a season and stamps any discriminator a file's rows do not already carry.
+``nba_stats_shooting`` publishes nine tables per season, so its loader takes the
+table's name.
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ from sportsdataverse.config import NBA_STATS_LEAGUEDASH_URL, SDVRELEASES
 
 __all__ = [
     "NBA_STATS_LEAGUEDASH_FAMILIES",
+    "NBA_STATS_SHOOTING_TABLES",
     "NBA_STATS_SYNERGY_PLAY_TYPES",
     "load_nba_stats_draft_combine_anthro",
     "load_nba_stats_draft_combine_drills",
@@ -52,6 +55,7 @@ __all__ = [
     "load_nba_stats_leaguedash",
     "load_nba_stats_matchups",
     "load_nba_stats_matchups_rollup",
+    "load_nba_stats_shooting",
     "load_nba_stats_synergy",
 ]
 
@@ -967,5 +971,124 @@ def load_nba_stats_draft_combine_nonstationary_shooting(
         "draftcombinenonstationaryshooting",
         "load_nba_stats_draft_combine_nonstationary_shooting",
         seasons,
+        return_as_pandas,
+    )
+
+
+# --------------------------------------------------------------------------
+# nba_stats_shooting: nine tables, one file per table and season.
+# --------------------------------------------------------------------------
+
+#: The tables on ``nba_stats_shooting`` and the START year of each one's first
+#: season: shot locations go back to 1996-97, tracked shots and shot defense to
+#: 2013-14 (checked against the published files on 2026-12-25).
+NBA_STATS_SHOOTING_TABLES: Dict[str, int] = {
+    "player_shot_locations": 1996,
+    "team_shot_locations": 1996,
+    "player_opp_shot_locations": 1996,
+    "team_opp_shot_locations": 1996,
+    "player_shots": 2013,
+    "team_shots": 2013,
+    "opp_shots": 2013,
+    "player_shot_defense": 2013,
+    "team_shot_defense": 2013,
+}
+
+
+@overload
+def load_nba_stats_shooting(
+    table: str,
+    seasons: int | Iterable[int],
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+@overload
+def load_nba_stats_shooting(
+    table: str,
+    seasons: int | Iterable[int],
+    return_as_pandas: Literal[False] = ...,
+) -> pl.DataFrame: ...
+@overload
+def load_nba_stats_shooting(
+    table: str,
+    seasons: int | Iterable[int],
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+def load_nba_stats_shooting(
+    table: str,
+    seasons: int | Iterable[int],
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | pd.DataFrame:
+    """Load one table of the ``nba_stats_shooting`` release: shooting by zone, tracked shots or shot defense.
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_shooting
+
+    The tables, exported as :data:`NBA_STATS_SHOOTING_TABLES`:
+
+    * ``player_shot_locations``, ``team_shot_locations``: makes, attempts and percentage in each zone of the floor.
+    * ``player_opp_shot_locations``, ``team_opp_shot_locations``: the same for the opponents, for a player while on
+      the floor.
+    * ``player_shots``, ``team_shots``, ``opp_shots``: two-pointers, three-pointers and effective percentage from
+      tracked shots; ``opp_shots`` is what each team's opponents shot.
+    * ``player_shot_defense``, ``team_shot_defense``: shots taken with the player or team as the closest defender,
+      against the same shooters' usual percentage.
+
+    Every file stacks regular season and playoffs, per-game averages and totals and, for shot defense, six kinds of
+    shot that overlap. Filter on ``season_type``, ``per_mode`` and ``defense_category`` before summing. In
+    ``player_shot_defense`` a player whose listed position changed during the season has a row per position.
+
+    Args:
+        table (str): One of :data:`NBA_STATS_SHOOTING_TABLES`, e.g. ``"team_shot_locations"``.
+        seasons (int | Iterable[int]): Season START year(s), e.g. ``2024`` for 2024-25 (the asset is keyed by the
+            END year; the loader translates). The shot location tables start in 1996, the others in 2013.
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame: One row per player or team per split. ``season`` is the END year (``2025`` for 2024-25). Each
+        table has its own columns: the returns table lists all of them and says which table a column belongs to. An
+        empty frame when no requested season is published.
+
+    Raises:
+        ValueError: If ``table`` is not one of :data:`NBA_STATS_SHOOTING_TABLES`.
+        SeasonNotFoundError: If any requested season is below the table's first one.
+        AssetFetchError: If a release asset request fails (a 403 or an exhausted
+            retry budget) -- distinct from an absent season, which is skipped.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nba import load_nba_stats_shooting
+            zones = load_nba_stats_shooting("team_shot_locations", seasons=2024)
+            print(zones.shape)
+
+        Corner threes attempted per game in the regular season::
+
+            import polars as pl
+            split = (pl.col("season_type") == "regular-season") & (pl.col("per_mode") == "pergame")
+            zones.filter(split).sort("corner_3_fga", descending=True).select("team_name", "corner_3_fga").head()
+
+        Pipeline next step (rim defenders over three seasons)::
+
+            defense = load_nba_stats_shooting("player_shot_defense", seasons=range(2022, 2025))
+            defense.filter(
+                pl.col("defense_category") == "less-than-6ft",
+                pl.col("season_type") == "regular-season",
+                pl.col("per_mode") == "totals",
+                pl.col("d_fga") >= 300,
+            ).sort("pct_plusminus").head()
+
+        See Also:
+            * `hoopR <https://hoopR.sportsdataverse.org>`_ -- R sister package for the same release
+            * :func:`load_nba_stats_shots` -- every shot with its location, one row per attempt
+    """
+    if table not in NBA_STATS_SHOOTING_TABLES:
+        raise ValueError(
+            f"load_nba_stats_shooting: unknown table {table!r}; expected one of {', '.join(NBA_STATS_SHOOTING_TABLES)}"
+        )
+    return _load_season_assets(
+        "load_nba_stats_shooting",
+        "nba_stats_shooting",
+        [(table, {})],
+        seasons,
+        NBA_STATS_SHOOTING_TABLES[table],
         return_as_pandas,
     )

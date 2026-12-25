@@ -13550,6 +13550,38 @@ load_nba_tracking_value:
   rim_protect_pts_saved: 'Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their
     bucket''s rate.'
   rim_protect_pts_saved_per_36: rim_protect_pts_saved per 36 minutes played.
+load_nba_players_from_college:
+  nba_id: stats.nba.com player identifier as text; cast it before joining to the nba_stats loaders.
+  player_name: Player's full name.
+  draft_year: Year of the NBA draft the player was picked in; null if undrafted.
+  draft_round: Draft round; null if undrafted.
+  overall_pick: Overall draft pick; null if undrafted.
+  draft_team: Abbreviation of the team that made the pick; null if undrafted.
+  organization: College, club or school the player was drafted from, as the NBA lists it.
+  organization_type: Kind of organization, e.g. 'College/University', 'Other Team/Club' or 'High School'.
+  country: Player's country as stats.nba.com lists it.
+  drafted: True if the player was picked in an NBA draft.
+  school: College stats.nba.com lists for the player; null for a player who didn't go to one.
+  class_year: Draft year, or for an undrafted player the year before the first NBA season.
+  college_espn_id: ESPN college player id as text (espn_id of load_nba_college_seasons); null when not linked.
+  college_match: 'How the college and NBA player were linked: ''espn_id'', ''draft_slot'', ''name_school'', ''name_variant''
+    or ''name_only''; null when not linked.'
+  first_college_season: First college season found (END year); null when not linked.
+  last_college_season: Last college season found (END year); null when not linked.
+  college_history_complete: True when the first college season found is 2005-06 or later, so earlier ones can't be missing;
+    null when not linked.
+  first_nba_season: First NBA regular season played (END year); null if none.
+  last_nba_season: Last NBA regular season played (END year); null if none.
+  nba_seasons: NBA regular seasons played, through the last finished one.
+  nba_games: NBA regular-season games played.
+  nba_minutes: NBA regular-season minutes played.
+  nba_war: Wins above replacement summed over the NBA regular seasons, from load_nba_player_impact.
+  first4_minutes: NBA regular-season minutes in the four seasons after the class year.
+  first4_war: Wins above replacement in the four seasons after the class year.
+  best_adj_rapm: Best single-season adjusted plus-minus (adj_rapm of load_nba_player_impact) with at least 1,000 offensive
+    possessions; null without such a season.
+  first4_complete: True when all of the four seasons after the class year have been played. Don't train on career totals
+    where it is False.
 load_nba_playtype:
   season: NBA season, ending year (2026 = 2025-26). Regular season only.
   team_id: NBA stats team id.
@@ -13764,6 +13796,55 @@ load_wnba_playtype_impact:
     ridge fit with offense and defense effects. Higher = better defense. Point estimate, no standard error.'
   matchup_poss: Partial matchup possessions they guarded, summed over the matchup rows the fit used (rows with 25 or more
     partial possessions).
+load_nba_best_stretches:
+  n_seasons: Length of the window in seasons, 1 to 5. Compare ratings only within one length.
+  first_season: 'First season of the window (END year: 2025 for 2024-25).'
+  last_season: Last season of the window (END year).
+  decade: Decade of the window's last season, e.g. 2010 for 2010 to 2019.
+  player_id: stats.nba.com player identifier; joins to the nba_stats loaders.
+  player_name: Player's full name.
+  rating: Regularized plus-minus per 100 possessions over the whole window, o_rating plus d_rating. Zero is the league average
+    over the window.
+  o_rating: Offensive part of rating, in points per 100 possessions.
+  d_rating: Defensive part of rating, in points per 100 possessions; positive is good defense.
+  rating_se: Standard error of rating, in points per 100 possessions.
+  off_poss: Offensive possessions the player was on the floor for in the window (regular season).
+  def_poss: Defensive possessions the player was on the floor for in the window (regular season).
+  min_season_poss: Offensive possessions in the window's lightest season; at least 1,000 in every row.
+  rating_rank: Rank of rating among every window of the same length, 1 the best.
+  window_rank: Rank of rating among the players of the same window (same length and first season), 1 the best.
+  player_best: True for the player's best window of that length.
+load_nba_college_seasons:
+  espn_id: ESPN college player id as text.
+  college_name: Player's name on ESPN's college pages.
+  season: College season END year (2025 for 2024-25).
+  team_id: ESPN college team id as text.
+  min: Minutes the box plus-minus covers; null before 2005-06.
+  box_obpm: Offensive box plus-minus per 100 possessions, from load_mbb_player_value; null before 2005-06.
+  box_dbpm: Defensive box plus-minus per 100 possessions, from load_mbb_player_value; null before 2005-06.
+  box_bpm: Box plus-minus per 100 possessions, from load_mbb_player_value; null before 2005-06.
+  gp: Games played in the season.
+  mpg: Minutes per game.
+  college_team: College team's full name on ESPN.
+  class_year: Draft year, or for an undrafted player the year before the first NBA season; null when not linked.
+  nba_id: stats.nba.com player identifier as text; null when the player isn't linked to an NBA person.
+  drafted: True if the player was later picked in an NBA draft; null when not linked.
+  draft_year: Year of the NBA draft the player was picked in; null if undrafted.
+  draft_round: Draft round; null if undrafted.
+  overall_pick: Overall draft pick; null if undrafted.
+  college_match: 'How the college and NBA player were linked: ''espn_id'', ''draft_slot'', ''name_school'', ''name_variant''
+    or ''name_only''; null when not linked.'
+  nba_seasons: NBA regular seasons played, through the last finished one.
+  nba_games: NBA regular-season games played.
+  nba_minutes: NBA regular-season minutes played.
+  nba_war: Wins above replacement summed over the NBA regular seasons, from load_nba_player_impact.
+  first4_minutes: NBA regular-season minutes in the four seasons after the class year.
+  first4_war: Wins above replacement in the four seasons after the class year.
+  first4_complete: True when all of the four seasons after the class year have been played. Don't train on career totals
+    where it is False.
+  best_adj_rapm: Best single-season adjusted plus-minus (adj_rapm of load_nba_player_impact) with at least 1,000 offensive
+    possessions; null without such a season.
+  years_before_class: 'class_year minus season: 0 for the last season before the draft; null when not linked.'
 load_nba_current_impact:
   player_id: NBA stats person id.
   as_of: 'The rating date: only games dated strictly before it are used.'
@@ -103877,6 +103958,99 @@ load_nba_stats_handle_scores:
   video_med_hls_url: HLS (.m3u8) URL of the clip's medium rendition.
   video_large_hls_url: HLS (.m3u8) URL of the clip's large rendition.
   video_playlist: HLS (.m3u8) master playlist URL of the clip.
+load_nba_stats_shooting:
+  player_id: stats.nba.com player identifier; Int64, joins to every other nba_stats loader. Player tables only.
+  player_name: Player's full name as stats.nba.com lists it. Player tables only.
+  player_last_team_id: stats.nba.com id of the player's last team of the season (player_shots and player_shot_defense).
+  player_last_team_abbreviation: Abbreviation of the player's last team of the season (player_shots and player_shot_defense).
+  player_position: Listed position, e.g. 'G' or 'F-C' (player_shot_defense). A player whose listed position changed during
+    the season has a row for each.
+  team_id: stats.nba.com team identifier; Int64. Team tables and the player shot location tables.
+  team_name: Team's full name, e.g. 'Boston Celtics'. Team tables only.
+  team_abbreviation: Team abbreviation, e.g. 'BOS'. Not in the team shot location tables.
+  age: Player's age in years as stats.nba.com lists it for the season. Player tables only.
+  nickname: Player's first name or nickname as stats.nba.com lists it (player shot location tables).
+  gp: Games played in the split. Tracked shot and shot defense tables.
+  g: Games stats.nba.com counts for the split (its G column). Tracked shot and shot defense tables.
+  fga_frequency: Share (0-1) of all field-goal attempts that the row covers; 1 because these tables cover every shot.
+  fgm: Field goals made in the row's per_mode. In opp_shots, made by the team's opponents.
+  fga: Field goals attempted in the row's per_mode. In opp_shots, attempted by the team's opponents.
+  fg_pct: Field-goal percentage (0-1).
+  efg_pct: Effective field-goal percentage (0-1), weighting made threes by 1.5.
+  fg2_a_frequency: Share (0-1) of field-goal attempts that were two-pointers.
+  fg2_m: Two-point field goals made.
+  fg2_a: Two-point field goals attempted.
+  fg2_pct: Two-point field-goal percentage (0-1).
+  fg3_a_frequency: Share (0-1) of field-goal attempts that were three-pointers.
+  fg3_m: Three-point field goals made.
+  fg3_a: Three-point field goals attempted.
+  fg3_pct: Three-point field-goal percentage (0-1).
+  freq: Share (0-1) of the shots defended that fall in the row's defense_category (shot defense tables).
+  d_fgm: Field goals made while the player or team was the closest defender (shot defense tables).
+  d_fga: Field goals attempted while the player or team was the closest defender (shot defense tables).
+  d_fg_pct: Field-goal percentage (0-1) allowed as the closest defender (shot defense tables).
+  normal_fg_pct: Usual field-goal percentage (0-1) of the same shooters on this kind of shot (shot defense tables).
+  pct_plusminus: 'd_fg_pct minus normal_fg_pct: negative means shooters did worse than usual (shot defense tables).'
+  restricted_area_fgm: Field goals made in the restricted area (shot location tables).
+  restricted_area_fga: Field goals attempted in the restricted area (shot location tables).
+  restricted_area_fg_pct: Field-goal percentage (0-1) in the restricted area (shot location tables).
+  in_the_paint_non_ra_fgm: Field goals made in the paint outside the restricted area (shot location tables).
+  in_the_paint_non_ra_fga: Field goals attempted in the paint outside the restricted area (shot location tables).
+  in_the_paint_non_ra_fg_pct: Field-goal percentage (0-1) in the paint outside the restricted area (shot location tables).
+  mid_range_fgm: Field goals made from mid-range (shot location tables).
+  mid_range_fga: Field goals attempted from mid-range (shot location tables).
+  mid_range_fg_pct: Field-goal percentage (0-1) from mid-range (shot location tables).
+  left_corner_3_fgm: Field goals made from three in the left corner (shot location tables).
+  left_corner_3_fga: Field goals attempted from three in the left corner (shot location tables).
+  left_corner_3_fg_pct: Field-goal percentage (0-1) from three in the left corner (shot location tables).
+  right_corner_3_fgm: Field goals made from three in the right corner (shot location tables).
+  right_corner_3_fga: Field goals attempted from three in the right corner (shot location tables).
+  right_corner_3_fg_pct: Field-goal percentage (0-1) from three in the right corner (shot location tables).
+  above_the_break_3_fgm: Field goals made from three above the break (shot location tables).
+  above_the_break_3_fga: Field goals attempted from three above the break (shot location tables).
+  above_the_break_3_fg_pct: Field-goal percentage (0-1) from three above the break (shot location tables).
+  backcourt_fgm: Field goals made from the backcourt (shot location tables).
+  backcourt_fga: Field goals attempted from the backcourt (shot location tables).
+  backcourt_fg_pct: Field-goal percentage (0-1) from the backcourt (shot location tables).
+  corner_3_fgm: Field goals made from three in either corner (left plus right) (shot location tables).
+  corner_3_fga: Field goals attempted from three in either corner (left plus right) (shot location tables).
+  corner_3_fg_pct: Field-goal percentage (0-1) from three in either corner (left plus right) (shot location tables).
+  restricted_area_opp_fgm: Opponent field goals made in the restricted area (opponent shot location tables).
+  restricted_area_opp_fga: Opponent field goals attempted in the restricted area (opponent shot location tables).
+  restricted_area_opp_fg_pct: Opponent field-goal percentage (0-1) in the restricted area (opponent shot location tables).
+  in_the_paint_non_ra_opp_fgm: Opponent field goals made in the paint outside the restricted area (opponent shot location
+    tables).
+  in_the_paint_non_ra_opp_fga: Opponent field goals attempted in the paint outside the restricted area (opponent shot location
+    tables).
+  in_the_paint_non_ra_opp_fg_pct: Opponent field-goal percentage (0-1) in the paint outside the restricted area (opponent
+    shot location tables).
+  mid_range_opp_fgm: Opponent field goals made from mid-range (opponent shot location tables).
+  mid_range_opp_fga: Opponent field goals attempted from mid-range (opponent shot location tables).
+  mid_range_opp_fg_pct: Opponent field-goal percentage (0-1) from mid-range (opponent shot location tables).
+  left_corner_3_opp_fgm: Opponent field goals made from three in the left corner (opponent shot location tables).
+  left_corner_3_opp_fga: Opponent field goals attempted from three in the left corner (opponent shot location tables).
+  left_corner_3_opp_fg_pct: Opponent field-goal percentage (0-1) from three in the left corner (opponent shot location tables).
+  right_corner_3_opp_fgm: Opponent field goals made from three in the right corner (opponent shot location tables).
+  right_corner_3_opp_fga: Opponent field goals attempted from three in the right corner (opponent shot location tables).
+  right_corner_3_opp_fg_pct: Opponent field-goal percentage (0-1) from three in the right corner (opponent shot location
+    tables).
+  above_the_break_3_opp_fgm: Opponent field goals made from three above the break (opponent shot location tables).
+  above_the_break_3_opp_fga: Opponent field goals attempted from three above the break (opponent shot location tables).
+  above_the_break_3_opp_fg_pct: Opponent field-goal percentage (0-1) from three above the break (opponent shot location
+    tables).
+  backcourt_opp_fgm: Opponent field goals made from the backcourt (opponent shot location tables).
+  backcourt_opp_fga: Opponent field goals attempted from the backcourt (opponent shot location tables).
+  backcourt_opp_fg_pct: Opponent field-goal percentage (0-1) from the backcourt (opponent shot location tables).
+  corner_3_opp_fgm: Opponent field goals made from three in either corner (left plus right) (opponent shot location tables).
+  corner_3_opp_fga: Opponent field goals attempted from three in either corner (left plus right) (opponent shot location
+    tables).
+  corner_3_opp_fg_pct: Opponent field-goal percentage (0-1) from three in either corner (left plus right) (opponent shot
+    location tables).
+  season: Season END year (2025 for 2024-25), the year in the file name.
+  season_type: '''regular-season'' or ''playoffs''. Filter on it before summing: a file holds both.'
+  per_mode: '''pergame'' (per-game averages) or ''totals'' (season totals). Filter on it before summing: a file holds both.'
+  defense_category: 'Kind of shot defended: ''overall'', ''2-pointers'', ''3-pointers'', ''less-than-6ft'', ''less-than-10ft''
+    or ''greater-than-15ft''. They overlap, so read one at a time (shot defense tables).'
 load_nba_stats_shot_quality:
   season: Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is
     the START year, so seasons=2026 returns season 2027 (Int64).

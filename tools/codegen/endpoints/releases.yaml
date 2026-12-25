@@ -1995,6 +1995,24 @@ loaders:
     boban_projected_sd: darko_projected_sd
   example_args:
     seasons: 2024
+- fn: load_nba_best_stretches
+  league: nba
+  base: sdv_releases
+  url: nba_best_stretches/nba_best_stretches.parquet
+  tag: nba_best_stretches
+  notes: "One season-less file: one row per player and window of one to five straight regular seasons from 1996-97, from one regularized plus-minus fit over all of the window's possessions, in points per 100 possessions. A player needs at least 2,000 offensive possessions a season on average and 1,000 in every season of the window. Compare ratings only within one n_seasons: a longer window is pulled toward zero less. The typical rating_se is about 2.3 for one season and 1.4 for five, so the top places are close to ties."
+- fn: load_nba_players_from_college
+  league: nba
+  base: sdv_releases
+  url: nba_college_to_pro/nba_players_from_college.parquet
+  tag: nba_college_to_pro
+  notes: "One season-less file: one row per NBA person, every draft pick from 2003 on plus every undrafted player first seen in the NBA from 2003-04 on, with the ESPN college id where one was found and NBA regular-season totals. ESPN hardly covers college basketball in 2002-03 and 2003-04, so those drafts are mostly unlinked. load_nba_college_seasons has the linked college seasons. The ids are text: cast nba_id to Int64 to join player_id in the nba_stats loaders."
+- fn: load_nba_college_seasons
+  league: nba
+  base: sdv_releases
+  url: nba_college_to_pro/mens_college_seasons_to_nba.parquet
+  tag: nba_college_to_pro
+  notes: "One season-less file: one row per men's college player and season on ESPN from 2002-03 on, with box plus-minus from 2005-06 and, where the player is linked to an NBA person, the later draft slot and NBA regular-season totals. The NBA columns are null for a player who was never linked, which is not proof of never having played in the NBA. load_nba_players_from_college has one row per NBA person."
 - fn: load_nba_current_impact
   league: nba
   base: sdv_releases
