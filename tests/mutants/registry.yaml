@@ -860,7 +860,7 @@
 - id: cfb-second-level-yards-offset
   group: cfb-rush-yards
   finding: C-H1
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(0.5 * (pl.col("adj_rush_yardage") - 4))'
   mutant: '.then(0.5 * (pl.col("adj_rush_yardage") - 3))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "decomposition and (400547866 or 401628455)"
@@ -872,7 +872,7 @@
 - id: cfb-line-yards-band-five-to-ten
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(4 + 0.5 * (pl.col("adj_rush_yardage") - 4))'
   mutant: '.then(3 + 0.5 * (pl.col("adj_rush_yardage") - 3))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "line_yards_band and gains_of_four and (400547866 or 401628455)"
@@ -882,7 +882,7 @@
 - id: cfb-line-yards-cap-seven
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(7.0)'
   mutant: '.then(5.5)'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "line_yards_band and gains_of_four and (400547866 or 401628455)"
@@ -892,13 +892,13 @@
 - id: cfb-adj-rush-yardage-cap-ten
   group: cfb-rush-yards
   finding: C-H1
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: |-
     adj_rush_yardage=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                    .then(10)
+            .then(10)
   mutant: |-
     adj_rush_yardage=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                    .then(8)
+            .then(8)
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "decomposition and (400547866 or 401628455)"
   expected: kill
   note: the pre-2.1 cap of 8 with the line capped at 7 over-credits every 11+ carry by one yard
@@ -906,7 +906,7 @@
 - id: cfb-line-yards-loss-credit
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(1.2 * pl.col("adj_rush_yardage"))'
   mutant: '.then(pl.col("adj_rush_yardage"))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "losses_and_gains and (400547866 or 401628455)"
@@ -916,7 +916,7 @@
 - id: cfb-line-yards-loss-null
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(1.2 * pl.col("adj_rush_yardage"))'
   mutant: '.then(None)'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "losses_and_gains and (400547866 or 401628455)"
@@ -13916,13 +13916,13 @@
 - id: cfb-stuff-gate-on-rush
   group: cfb-stuff-any-rush
   finding: cfb-stuff-any-rush
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: |-
     (pl.col("rush") == True)
-                        .and_(pl.col("yds_rushed") <= 0)
+                .and_(pl.col("yds_rushed") <= 0)
   mutant: |-
     (pl.col("type.text") == "Rush")
-                        .and_(pl.col("yds_rushed") <= 0)
+                .and_(pl.col("yds_rushed") <= 0)
   test: tests/cfb/test_cfb_pbp_processor_fixes.py::test_a_loss_on_a_rush_typed_fumble_or_safety_is_a_stuff
   expected: kill
   note: A loss on a carry the feed types as a fumble recovery or a safety would never be a stuff.
@@ -13930,13 +13930,13 @@
 - id: cfb-stopped-gate-on-rush
   group: cfb-stuff-any-rush
   finding: cfb-stuff-any-rush
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: |-
     (pl.col("rush") == True)
-                        .and_(pl.col("yds_rushed") <= 2)
+                .and_(pl.col("yds_rushed") <= 2)
   mutant: |-
     (pl.col("type.text") == "Rush")
-                        .and_(pl.col("yds_rushed") <= 2)
+                .and_(pl.col("yds_rushed") <= 2)
   test: tests/cfb/test_cfb_pbp_processor_fixes.py::test_a_loss_on_a_rush_typed_fumble_or_safety_is_a_stuff
   expected: kill
   note: The same carries would never be stopped runs.

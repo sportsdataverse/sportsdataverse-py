@@ -207,6 +207,7 @@ nba:
   fox_nba_team_roster: {team_id: '1'}  # 21 rows x 9 cols
   fox_nba_team_stats: {team_id: '1'}  # 16 rows x 6 cols
   load_nba_stats_leaguedash: {family: player_stats_advanced, seasons: 2024}  # 786 rows x 83 cols
+  load_nba_stats_shooting: {table: team_shot_locations, seasons: 2024}
   load_nba_stats_synergy: {seasons: 2024}
   load_nba_stats_hustle_player: {seasons: 2024}
   load_nba_stats_hustle_team: {seasons: 2024}
@@ -278,6 +279,9 @@ nba:
   nba_season_sim: {season: 2026, as_of_date: 2026-01-16}  # 30 rows x 43 cols
   nba_rated_priors: {season: 2026}
   nba_pregame_projections: {season: 2026}
+  nba_projected_box: {season: 2026}  # 29 cols
+  project_box: {logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2025]}}, prior_logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2024]}}, injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2025]}}, prior_injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2024]}}, season: 2026}  # 29 cols
+  grade_projected_box: {projections: {$call: nba.project_box, args: {logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2025]}}, prior_logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2024]}}, injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2025]}}, prior_injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2024]}}, season: 2026}}, logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2025]}}}  # 7 cols
   nba_cup_standings: {season: 2026}  # 30 rows x 17 cols (stats.nba.com scheduleleaguev2)
   nba_cup_sim: {season: 2026, as_of_date: 2025-11-14}  # 30 rows x 23 cols
   nba_neutral_site_games: {seasons: [2026]}  # 6 rows x 12 cols
@@ -845,7 +849,7 @@ pwhl:
   pwhl_game_info: {game_id: 164}
   pwhl_player_info: {player_id: 12}
   pwhl_player_box: {game_id: 164}  # dict of frames -> hand_authored (skaters 38 x 22, goalies 4 x 21)
-  # pwhl_player_game_log: upstream parse error (non-dict items)
+  pwhl_player_game_log: {player_id: 12}
   # pwhl_streaks: returns 0-row frame (off-season)
   # pwhl_transactions: upstream parse error (non-dict items)
   # pwhl_playoff_bracket: upstream parse error (non-dict items)

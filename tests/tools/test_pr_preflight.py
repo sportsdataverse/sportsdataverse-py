@@ -53,6 +53,12 @@ def test_the_steps_that_turned_main_red_are_all_there():
     assert "uv sync" not in commands and "${{" not in commands
 
 
+def test_local_merge_check_uses_the_requested_commits_without_a_github_event():
+    (step,) = [s for s in preflight.load_steps(preflight.ROOT, "main") if "Verify the proposed merge" in s.name]
+    assert "%P" in step.run and "$PREFLIGHT_BASE $PREFLIGHT_HEAD" in step.run
+    assert "--ci-base" not in step.run
+
+
 def test_a_failed_check_does_not_skip_the_ones_after_it_in_ci():
     """The lint job used to stop at its first failure, so each push showed one problem."""
     steps = _specs()["quality.yml"]["jobs"]["lint-typecheck"]["steps"]
@@ -133,6 +139,21 @@ def repo(tmp_path, monkeypatch):
     monkeypatch.setattr(preflight, "ROOT", root)
     monkeypatch.setattr(preflight, "JOBS", {"ci.yml": ("check",)})
     return root
+
+
+def test_an_annotated_tag_uses_its_commit_as_the_merge_parent(repo, monkeypatch):
+    _git(repo, "tag", "-a", "review-base", "-m", "review", "main")
+    commit = _git(repo, "rev-parse", "main")
+    assert commit != _git(repo, "rev-parse", "review-base")
+    observed = []
+
+    def record(step, tree, env):
+        observed.append((env["PREFLIGHT_BASE"], _git(tree, "rev-parse", "HEAD^1")))
+        return preflight.Result(step, True, 0, "")
+
+    monkeypatch.setattr(preflight, "run_step", record)
+    assert preflight.main(["--base", "review-base"]) == 0
+    assert observed and set(observed) == {(commit, commit)}
 
 
 def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys):

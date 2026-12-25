@@ -285,6 +285,50 @@ The BOBAN (Bayesian Online Box-Augmented Net) columns boban_filtered_skill, boba
 load_nba_player_impact(seasons=2024)
 ```
 
+## load_nba_players_from_college
+
+Release: [nba_college_to_pro](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/nba_players_from_college.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per NBA person, every draft pick from 2003 on plus every undrafted player first seen in the NBA from 2003-04 on, with the ESPN college id where one was found and NBA regular-season totals. ESPN hardly covers college basketball in 2002-03 and 2003-04, so those drafts are mostly unlinked. load_nba_college_seasons has the linked college seasons. The ids are text: cast nba_id to Int64 to join player_id in the nba_stats loaders.
+:::
+
+### Returns {#load_nba_players_from_college-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `nba_id` | String | stats.nba.com player identifier as text; cast it before joining to the nba_stats loaders. |
+| `player_name` | String | Player's full name. |
+| `draft_year` | Int64 | Year of the NBA draft the player was picked in; null if undrafted. |
+| `draft_round` | Int64 | Draft round; null if undrafted. |
+| `overall_pick` | Int64 | Overall draft pick; null if undrafted. |
+| `draft_team` | String | Abbreviation of the team that made the pick; null if undrafted. |
+| `organization` | String | College, club or school the player was drafted from, as the NBA lists it. |
+| `organization_type` | String | Kind of organization, e.g. 'College/University', 'Other Team/Club' or 'High School'. |
+| `country` | String | Player's country as stats.nba.com lists it. |
+| `drafted` | Boolean | True if the player was picked in an NBA draft. |
+| `school` | String | College stats.nba.com lists for the player; null for a player who didn't go to one. |
+| `class_year` | Int64 | Draft year, or for an undrafted player the year before the first NBA season. |
+| `college_espn_id` | String | ESPN college player id as text (espn_id of load_nba_college_seasons); null when not linked. |
+| `college_match` | String | How the college and NBA player were linked: 'espn_id', 'draft_slot', 'name_school', 'name_variant' or 'name_only'; null when not linked. |
+| `first_college_season` | Int64 | First college season found (END year); null when not linked. |
+| `last_college_season` | Int64 | Last college season found (END year); null when not linked. |
+| `college_history_complete` | Boolean | True when the first college season found is 2005-06 or later, so earlier ones can't be missing; null when not linked. |
+| `first_nba_season` | Int64 | First NBA regular season played (END year); null if none. |
+| `last_nba_season` | Int64 | Last NBA regular season played (END year); null if none. |
+| `nba_seasons` | Int64 | NBA regular seasons played, through the last finished one. |
+| `nba_games` | Int64 | NBA regular-season games played. |
+| `nba_minutes` | Float64 | NBA regular-season minutes played. |
+| `nba_war` | Float64 | Wins above replacement summed over the NBA regular seasons, from load_nba_player_impact. |
+| `first4_minutes` | Float64 | NBA regular-season minutes in the four seasons after the class year. |
+| `first4_war` | Float64 | Wins above replacement in the four seasons after the class year. |
+| `best_adj_rapm` | Float64 | Best single-season adjusted plus-minus (adj_rapm of load_nba_player_impact) with at least 1,000 offensive possessions; null without such a season. |
+| `first4_complete` | Boolean | True when all of the four seasons after the class year have been played. Don't train on career totals where it is False. |
+
+```python
+load_nba_players_from_college()
+```
+
 ## load_nba_player_aliases
 
 Release: [nba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_player_aliases.parquet`

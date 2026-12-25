@@ -122,6 +122,7 @@ these values on 2026-12-03.
 |---|---|---|
 | `sportsdataverse/nba/models/nba_in_game_wp.ubj` | sdv-py `tools/models/nba_prediction/train_in_game_wp.py --league-id 00` (`2413d0bfb2`) | `2413d0bfb2` |
 | `sportsdataverse/nba/models/wnba_in_game_wp.ubj` | sdv-py `tools/models/nba_prediction/train_in_game_wp.py --league-id 10 --artifact wnba_in_game_wp.ubj` (`2413d0bfb2`) | `2413d0bfb2` |
+| `sportsdataverse/nba/models/nba_play_chance.npz` | sdv-py `tools/models/nba_projected_box/train_play_chance.py` (train 2022-2024, holdout 2025 and 2026, scored once; the chance of playing in `nba_projected_box`) | #1994 |
 | `sportsdataverse/nba/models/nba_epv.ubj` | sdv-py `tools/models/nba_epv/train_epv.py --league-id 00` (train 2022-2024, holdout 2025, confirmation 2026; 8-second transition window since 2026-11-17; shared rim since 2026-12-07; gates, partition and importance beside it) | #1113, refit #1216, #1594 |
 | `sportsdataverse/nba/models/wnba_epv.ubj` | sdv-py `tools/models/nba_epv/train_epv.py --league-id 10` (train 2022-2024, holdout 2025, confirmation 2026; dated as-of scoring level; 8-second transition window since 2026-11-17; shared rim since 2026-12-07; card, gates, partition and importance beside it) | #1120, refit #1216, #1594 |
 | `sportsdataverse/mbb/models/mbb_epv.ubj` | sdv-py `tools/models/nba_epv/train_epv.py --league-id mbb` (train 2022-2024, holdout 2025, confirmation 2026; as-of scoring level; shared rim, by the shot chart, since 2026-12-07; gates, partition and importance beside it) | #1118, refit #1594 |

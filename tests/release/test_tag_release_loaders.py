@@ -1,4 +1,4 @@
-"""Contract tests for the loaders over the 101 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 103 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258, ACC-2026-0262).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
@@ -6,7 +6,8 @@ and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game ta
 shot curves, the basketball percentiles, the MLB depth charts, the
 college hockey group tables, the college softball ESPN crosswalk and conference tables, the CFB matchup features and line,
 the CFB / NFL Paper Index, the NFL team boxes, the NBA / WNBA gravity and leverage boards, the daily ESPN futures and
-coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games and the NHL EDGE season tables.
+coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games, the NBA best stretches and
+college-to-pro tables, and the NHL EDGE season tables.
 
 Offline: ``tests/fixtures/tag_release_loaders/<tag>/<asset>`` holds the first three rows of each loader's real
 season-2026 asset (or its first season's, when that is later: the season its declared schema was captured from), so the declared returns schema is checked
@@ -42,7 +43,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 101 tags (one or more loaders per tag).
+# Every loader under test: 103 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -144,6 +145,8 @@ _TAGS = {
         ),
         "espn_nba_team_power_index",
         "espn_nba_percentiles",
+        "nba_best_stretches",
+        "nba_college_to_pro",
         "yahoo_nba_odds",
     ],
     "wnba": [
@@ -235,10 +238,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 101
+    assert len(_TAG_LEAGUES) == 103
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 112
+    assert len(_FNS) == 115
 
 
 @pytest.mark.parametrize("fn", _FNS)

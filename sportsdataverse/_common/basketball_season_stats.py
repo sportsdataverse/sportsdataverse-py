@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 import polars as pl
 
+from sportsdataverse._basketball_pbp_flags import SAYS_THREE, says_two
+
 __all__ = ["COLLEGE", "NBA", "WNBA", "Rules", "player_stats", "team_stats"]
 
 
@@ -71,7 +73,8 @@ def _three(rules: Rules) -> pl.Expr:
     """Whether a field goal was a three: its value, then its text, then how far out it was.
 
     Some NBA and WNBA seasons (2018-19 most of all) write a missed three as "misses 27-foot step back jumpshot". A
-    shot from past the top of the arc is a three, and so is one 22 feet or more to the side.
+    shot from past the top of the arc is a three, and so is one 22 feet or more to the side, unless the text means
+    a two (``says_two``).
     """
     text = pl.col("text").fill_null("")
     far = pl.lit(False)
@@ -80,7 +83,7 @@ def _three(rules: Rules) -> pl.Expr:
     return (
         pl.when(pl.col("score_value").is_in([2, 3]))
         .then(pl.col("score_value") == 3)
-        .otherwise(text.str.contains("(?i)three point") | (far & ~text.str.contains("(?i)two point")))
+        .otherwise(text.str.contains(SAYS_THREE) | (far & ~says_two(text)))
     )
 
 

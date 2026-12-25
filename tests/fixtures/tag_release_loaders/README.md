@@ -35,6 +35,8 @@ for all, the NBA included) were downloaded on 2026-12-22.
 
 The `espn_nfl_pbp` file (season 2026) was downloaded on 2026-12-24.
 
+The `nba_best_stretches` and `nba_college_to_pro` files were taken on 2026-12-25 from the files published that day.
+
 The files of the 18 tags added for ACC-2026-0286 (`cfb_matchup_*`, `*_paper_index_games`, `espn_nfl_{adv_team,coaches,
 futures,team_box}`, `espn_nhl_futures`, `*_stats_{gravity,leverage}`, `yahoo_*`, `ncaa_tournament_games`,
 `ncaa_softball_groups`) were downloaded on 2026-12-24. `espn_nhl_futures/futures_2027.parquet` is the 2026-27 season, the
