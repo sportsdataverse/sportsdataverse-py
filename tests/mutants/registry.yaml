@@ -17694,7 +17694,38 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py
   expected: kill
   note: >-
-    An explicit incompletion at a missing spot cannot score six.
+    ESPN's 0 for a 2005 snap at midfield is the 50, not the goal line, so an
+    incompletion there neither scores six nor costs 7.5 points of EPA.
+- id: nfl-midfield-no-gain-end
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(("start", at_midfield), ("end", stayed))'
+  mutant: '(("start", at_midfield),)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "missing_snap"
+  expected: kill
+  note: >-
+    A play from the 50 that gained nothing ends there, not at the goal line.
+- id: nfl-replay-ruling-names-catch
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(ruling.str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False)'
+  mutant: '.and_(pl.col("text").str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
+  expected: kill
+  note: >-
+    A catch replay awarded is told as an incompletion first.
+- id: nfl-replay-ruling-cut-short
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(whole | threw)'
+  mutant: 'pl.when(whole)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
+  expected: kill
+  note: >-
+    A pass ruling counts where the feed cut it off or wrote a note after it.
 
 - id: cfb-team-codes-unknown
   group: cfb-team-codes
