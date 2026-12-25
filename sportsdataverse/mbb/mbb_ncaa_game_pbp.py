@@ -48,6 +48,16 @@ the fix reads ``"Draw Foul"`` and the possession's first row. Pass
 before it, up to 0.7% of the time (2009-10) the other team's play or no made shot. The fix
 gives it to its own team's basket. Pass ``fix_assists=False`` for faithful R output
 (the parity tests do).
+
+**Free-throw trips (``fix_ft_trips``, default True).** bigballR ends a possession at every made free
+throw that has no free throw or defensive rebound on the very next row, so a substitution or a timeout
+between two throws, or a page listing "2of2" before "1of2", splits a possession the shooting team keeps.
+The fix ends it at the trip's last throw only. Pass ``fix_ft_trips=False`` for faithful R output (the
+parity tests do).
+
+**Own goals (``fix_own_goals``, default True).** bigballR reads an own goal scored after a turnover
+(``2pt wrongbasket fromturnover;``) as a turnover. The fix reads it as the ``Wrong Basket`` it is. Pass
+``fix_own_goals=False`` for faithful R output (the parity tests do).
 """
 
 from __future__ import annotations
@@ -71,6 +81,7 @@ from .mbb_ncaa_html import _extract_tables, _unsupported_layout
 from .mbb_ncaa_pbp_names import _normalize_v2_name, _split_v1
 from .mbb_ncaa_pbp_order import (
     _FG_TYPES,
+    _FT_OF_RE,
     _ORDER_COLUMNS,
     _arrange,
     _event_priority,
@@ -170,6 +181,9 @@ _SHOT_VALUES: "dict[str, int]" = {
 _SUB_NUMBER_RE = re.compile(r"\.[0-9]+")
 _SUB_TEAM_RE = re.compile(r"\.TEAM$")
 
+#: The V2 word for a basket put in by the team it counts against.
+_OWN_GOAL = "wrongbasket"
+
 #: convert_events (all_functions.R:3179-3238) — V2 → V1 event vocabulary.
 #: First match wins; the order is load-bearing (deadball before defensive /
 #: offensive rebound, specific jumpballs before the generic ``"rebound "``,
@@ -212,7 +226,7 @@ _V2_EVENT_MAP: "tuple[tuple[tuple[str, ...], str], ...]" = (
     ((" jumpball lodgedball",), "Jumpball (lodged ball)"),
     (("Team, foul",), "Team Foul"),
     (("turnover",), "Turnover"),
-    (("wrongbasket",), "Wrong Basket (2pt Opp. Team)"),
+    ((_OWN_GOAL,), "Wrong Basket (2pt Opp. Team)"),
     (("coachchallenge outofbounds",), "Challenge (Out of Bounds)"),
     (("coachchallenge goal",), "Challenge (Interference)"),
 )
@@ -242,12 +256,53 @@ def _is_bad_ft(row: "dict[str, Any]", bad_secs: "set[int]") -> bool:
     return row["event_type"] == "Free Throw" and row["game_seconds"] in bad_secs
 
 
+#: The most seconds between two throws of one trip. A page may post the second late: numbered throws
+#: can sit half a minute apart (the clock left running), and the number tells a new trip from the same one.
+_TRIP_GAP, _NUMBERED_TRIP_GAP = 3, 30
+
+
+def _trip_ends(prs: "list[dict[str, Any]]", bad_secs: "set[int]") -> "set[int]":
+    """Indexes in ``prs`` (one period's rows) of the free throws that end a possession when made.
+
+    A trip is one team's free throws within the gaps above, technical and flagrant ones left out. Where the
+    page numbers them ("freethrow 1of2") a number seen again starts a new trip and the highest one ends
+    it, since the page may list the second throw first; elsewhere the last one listed does. As in bigballR, a throw
+    whose next play is a defensive rebound does not: the rebound ends the possession.
+    """
+    trips: "list[list[tuple[int, int]]]" = []  # each trip's (attempt number or 0, index)
+    open_trip: "dict[tuple[Optional[str], Optional[str]], tuple[int, list[tuple[int, int]]]]" = {}
+    for j, r in enumerate(prs):
+        if r["event_type"] != "Free Throw" or _is_bad_ft(r, bad_secs):
+            continue
+        label = _FT_OF_RE.search(r["event_description"] or "")
+        key = (r["event_team"], label[2] if label else None)
+        number = int(label[1]) if label else 0
+        gap = _NUMBERED_TRIP_GAP if label else _TRIP_GAP
+        last_sec, trip = open_trip.get(key, (None, []))
+        if last_sec is None or r["game_seconds"] - last_sec > gap or (label and any(n == number for n, _ in trip)):
+            trip = []
+            trips.append(trip)
+        trip.append((number, j))
+        open_trip[key] = (r["game_seconds"], trip)
+    ends: "set[int]" = set()
+    for trip in trips:
+        top = max(trip)[0]
+        ends.update(j for n, j in (trip if top else trip[-1:]) if n == top)
+    return {j for j in ends if _next_play(prs, j) != "Defensive Rebound"}
+
+
+def _next_play(prs: "list[dict[str, Any]]", j: int) -> Optional[str]:
+    """The event type of the first row after ``j`` that is neither a substitution nor a timeout."""
+    return next((r["event_type"] for r in prs[j + 1 :] if r["event_type"] not in (*_SUB_TYPES, "Timeout")), None)
+
+
 def _stamp_possessions(
     rows: "list[dict[str, Any]]",
     home_team: Optional[str],
     away_team: Optional[str],
     *,
     fix_technicals: bool = True,
+    fix_ft_trips: bool = True,
 ) -> None:
     """Stamp ``poss_num`` / ``poss_team`` onto arranged pbp rows, in place.
 
@@ -266,6 +321,9 @@ def _stamp_possessions(
         fix_technicals: See :func:`parse_ncaa_bb_game_pbp`. True (default)
             makes technical / flagrant free throws inert; False reproduces
             bigballR, which has no technical / flagrant rules at all.
+        fix_ft_trips: See :func:`parse_ncaa_bb_game_pbp`. True (default) ends a
+            possession at the last made free throw of a trip; False reproduces
+            bigballR, which looks only at the row after each made one.
     """
     poss_num = 0
     max_period = rows[-1]["period"] if rows else 0
@@ -279,6 +337,7 @@ def _stamp_possessions(
         # Free Throw at one of these readings is a bad-foul FT and is INERT for
         # the chain (see _BAD_FOUL_RE + the `fix_technicals` docs).
         bad_secs: "set[int]" = {r["game_seconds"] for r in prs if _is_bad_foul(r)} if fix_technicals else set()
+        trip_ends = _trip_ends(prs, bad_secs) if fix_ft_trips else set()
         first_non_sub = next((r for r in prs if r["event_type"] not in _SUB_TYPES), None)
         poss_team = first_non_sub["event_team"] if first_non_sub is not None else None
         other_team = away_team if poss_team == home_team else home_team
@@ -307,17 +366,20 @@ def _stamp_possessions(
                 for x in prs
                 if x["game_seconds"] == seconds
             )
-            nxt = prs[j + 1] if j + 1 < len(prs) else None
-            next_reb = nxt is not None and (
-                nxt["event_type"] == "Defensive Rebound"
-                or (nxt["event_type"] == "Free Throw" and not _is_bad_ft(nxt, bad_secs))
-            )
+            if fix_ft_trips:
+                ends_trip = j in trip_ends
+            else:
+                nxt = prs[j + 1] if j + 1 < len(prs) else None
+                ends_trip = nxt is None or not (
+                    nxt["event_type"] == "Defensive Rebound"
+                    or (nxt["event_type"] == "Free Throw" and not _is_bad_ft(nxt, bad_secs))
+                )
             if (
                 typ in ("Defensive Rebound", "Turnover")
                 or (typ in _FG_TYPES and result == "made" and not and_one)
                 # A made bad-foul FT does not end the possession (the ball goes
                 # back to whoever had it) — hoop-explorer's `bad_fouls` term.
-                or (typ == "Free Throw" and result == "made" and not next_reb and not bad_ft)
+                or (typ == "Free Throw" and result == "made" and ends_trip and not bad_ft)
             ):
                 poss_switch = True
             r["poss_num"] = poss_num
@@ -341,11 +403,14 @@ def _empty_pbp(order_repairs: bool = False) -> pl.DataFrame:
     return pl.DataFrame(schema={**PBP_SCHEMA, **_ORDER_COLUMNS} if order_repairs else PBP_SCHEMA)
 
 
-def _convert_v2_event(event: Optional[str]) -> Optional[str]:
+def _convert_v2_event(event: Optional[str], *, fix_own_goals: bool = True) -> Optional[str]:
     """convert_events (all_functions.R:3179-3238): V2 grammar → V1 vocabulary."""
     if event is None:
         return None
+    own_goal = fix_own_goals and _OWN_GOAL in event
     for needles, out in _V2_EVENT_MAP:
+        if own_goal and needles != (_OWN_GOAL,):
+            continue  # its qualifiers ("fromturnover") are not the event
         if all(needle in event for needle in needles):
             return out
     return "ERROR CHECK THE EVENT"
@@ -709,7 +774,9 @@ def _play_time(value: str | None, period: int, model: tuple[int, int, int]) -> t
     return clock, 0 if remaining is None else end - remaining
 
 
-def _event_rows(page: _PeriodPage, period_model: tuple[int, int, int]) -> list[dict[str, Any]]:
+def _event_rows(
+    page: _PeriodPage, period_model: tuple[int, int, int], *, fix_own_goals: bool = True
+) -> list[dict[str, Any]]:
     """Decode events in source order. Sorting and assist matching need the full game."""
     home_team, away_team, is_v2 = page.home_team, page.away_team, page.is_v2
     rows: list[dict[str, Any]] = []
@@ -733,7 +800,7 @@ def _event_rows(page: _PeriodPage, period_model: tuple[int, int, int]) -> list[d
             if len(parts) == 3:
                 parts = [parts[0] + parts[1], parts[2]]
             player_name = _normalize_v2_name(parts[0])
-            events = _convert_v2_event(parts[1] if len(parts) > 1 else None)
+            events = _convert_v2_event(parts[1] if len(parts) > 1 else None, fix_own_goals=fix_own_goals)
         else:
             # V1: "LAST,FIRST event description" (R :243-277), or a 2009-10 mixed-case name.
             player_name, events = _split_v1(desc)
@@ -780,6 +847,8 @@ def parse_ncaa_bb_game_pbp(
     order_repairs: bool = False,
     fix_transition: bool = True,
     fix_assists: bool = True,
+    fix_ft_trips: bool = True,
+    fix_own_goals: bool = True,
     mens: bool = False,
 ) -> pl.DataFrame:
     """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
@@ -829,6 +898,16 @@ def parse_ncaa_bb_game_pbp(
             to its own team's basket (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_order._merge_assists`).
             When False, reproduce bigballR (``all_functions.R:353-362``), which gives it to the row
             before it even when that is the other team's play. Parity tests pass False.
+        fix_ft_trips: When True (default, and the CORRECT behavior), a made free throw ends the
+            possession only when it is the last of its trip: the highest number where the page numbers
+            them ("freethrow 1of2"), else the last one listed. When False, reproduce bigballR
+            (``all_functions.R:380-436``), which ends it unless the very next row is a free throw or a
+            defensive rebound, so a substitution between the throws splits a possession the shooting
+            team keeps with an offensive rebound. Parity tests pass False.
+        fix_own_goals: When True (default, and the CORRECT behavior), a V2 ``wrongbasket`` row is a
+            ``Wrong Basket (2pt Opp. Team)`` whatever its qualifiers. When False, reproduce bigballR
+            (``all_functions.R:3179-3238``), which tests ``turnover`` first and so reads
+            ``2pt wrongbasket fromturnover;`` as a turnover. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules (``mbb_ncaa_pbp_order``:
             carried sort score, repair ``oreb_after_missed_last_ft``) and append ``game_play_number`` (1..n),
             ``order_repair`` (the repair that moved the row), the P6 running score ``home_running_score``/
@@ -880,7 +959,7 @@ def parse_ncaa_bb_game_pbp(
         return _empty_pbp(order_repairs)
     home_team, away_team, n_ot = page.home_team, page.away_team, page.n_ot
     game_date, final = page.game_date, page.final
-    rows = _event_rows(page, period_model)
+    rows = _event_rows(page, period_model, fix_own_goals=fix_own_goals)
 
     # -- arrange (R :348): stable sort, NA scores last within ties ------------
     _arrange(rows, order_repairs=order_repairs, is_bad_foul=_is_bad_foul)
@@ -900,7 +979,7 @@ def parse_ncaa_bb_game_pbp(
         r["shot_value"] = _SHOT_VALUES.get(r["event_type"])
 
     # -- possession counting (R :380-436) --------------------------------------
-    _stamp_possessions(rows, home_team, away_team, fix_technicals=fix_technicals)
+    _stamp_possessions(rows, home_team, away_team, fix_technicals=fix_technicals, fix_ft_trips=fix_ft_trips)
 
     # -- possession validity + Poss_Length + isTransition (R :438-462) ---------
     last_type: "dict[int, Optional[str]]" = {}

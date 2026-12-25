@@ -26,6 +26,7 @@ Unmodified (line endings normalized to LF) `https://stats.ncaa.org/contests/<id>
 | `pbp_1114662.html` | MBB 2010 | 2026-08-05 | A page that writes shots as `2PTR` and `PUTBACK` and clocks under ten minutes as `9:07`: the shots scored nothing and those plays sorted to the start of the period. Rebuilds to the line score (73-62). |
 | `pbp_1120072.html` | MBB 2010 | 2026-08-05 | The UNC Asheville player spelled `D,J. Cunnigham`, whose events were not read (95-97 against a 114-97 line score), and two assists that follow the other team's row. |
 | `pbp_1343453.html` | WBB 2010 | 2026-08-14 | An overtime game (75-71) whose line score has no overtime column, so its third play table was not read. |
+| `pbp_6640714.html` | MBB 2027 | 2026-11-04 | An own goal tagged `fromturnover`, read as a turnover (90-74 against a 90-76 line score), and free-throw trips with substitutions between the throws or the second throw listed first. From the `ncaa-mbb-hoops-raw` bundle `mbb/raw/2027/6640714.json.gz`. |
 
-Used by `tests/mbb/test_mbb_ncaa_order_repairs.py`, `tests/mbb/test_mbb_ncaa_pbp_names.py` and
-`tests/mbb/test_mbb_ncaa_pbp_2010.py`.
+Used by `tests/mbb/test_mbb_ncaa_order_repairs.py`, `tests/mbb/test_mbb_ncaa_pbp_names.py`,
+`tests/mbb/test_mbb_ncaa_pbp_2010.py` and `tests/mbb/test_mbb_ncaa_ft_trips_own_goals.py`.

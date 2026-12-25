@@ -249,7 +249,7 @@ def _line_score_final(meta_rows: list[list[str]]) -> tuple[int, int] | None:
 
 def _rebuilt_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tuple[int, int]]:
     """The made shots' points summed per team along the published order: a running ``(home, away)``
-    score that never falls, whatever the page posts."""
+    score that never falls, whatever the page posts. An own goal is two for the other team."""
     hs = aw = 0
     rebuilt = []
     for r in rows:
@@ -258,6 +258,11 @@ def _rebuilt_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tup
                 hs += r["shot_value"]
             elif r["event_team"] == away:
                 aw += r["shot_value"]
+        elif (r.get("event_type") or "").startswith("Wrong Basket"):
+            if r["event_team"] == home:
+                aw += 2
+            elif r["event_team"] == away:
+                hs += 2
         rebuilt.append((hs, aw))
     return rebuilt
 
