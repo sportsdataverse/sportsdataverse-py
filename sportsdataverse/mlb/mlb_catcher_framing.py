@@ -12,8 +12,10 @@ receiving actually moves the call. Restricting to the shadow zone and
 smoothing the edge with a logistic both raise the concurrent correlation with
 Savant's leaderboard over a coarse all-takes grid; conditioning the *location*
 model on count or handedness was measured to hurt, so it is not done (the
-count dependence enters only through the run-value weight). All functions are
-pure over an already-loaded pitch-level Statcast frame -- see
+count dependence enters only through the run-value weight). The runs are then
+centered: the logistic reads slightly high near the edge, so without centering
+a season's league total was -322 (2024) and -344 (2019) runs instead of zero.
+All functions are pure over an already-loaded pitch-level Statcast frame -- see
 :mod:`sportsdataverse.mlb.mlb_run_values` for the shared run-value engine
 and the wire-touching loader.
 
@@ -125,6 +127,24 @@ def called_strike_prob_grid(
     )
 
 
+def _center_on_league(
+    scored: pl.DataFrame,
+    reference: pl.DataFrame,
+    columns: list[str],
+) -> pl.DataFrame:
+    """Subtract the reference takes' mean per take, within each ``abs_era``, from ``columns``.
+
+    An era with no reference takes (a postseason frame whose regular season is
+    missing for that era) is centered on its own takes.
+    """
+    means = reference.group_by("abs_era").agg(pl.col(c).mean().alias(f"{c}_league") for c in columns)
+    return (
+        scored.join(means, on="abs_era", how="left")
+        .with_columns(pl.col(c) - pl.coalesce(pl.col(f"{c}_league"), pl.col(c).mean().over("abs_era")) for c in columns)
+        .drop(f"{c}_league" for c in columns)
+    )
+
+
 def mlb_catcher_framing(
     pitches: pl.DataFrame,
     *,
@@ -147,13 +167,23 @@ def mlb_catcher_framing(
     ``takes`` column counts *all* takes handled (workload), while the runs sum
     only over the frameable shadow-zone subset.
 
+    Both sums are centered on the league: the regular season's mean per take is
+    subtracted once for every take the catcher received, so a regular season's
+    catchers add up to zero. The zone logistic calls near-edge pitches strikes
+    slightly too often (0.508 against 0.499 actual over 2024's shadow zone, and
+    more so with two strikes, where a strike is worth most), which charged
+    every catcher about 0.9 runs per 1,000 takes. On full seasons against
+    Savant's ``rv_tot`` (catchers with 500+ takes), centering moved the
+    correlation from 0.885 to 0.945 in 2024 (n=58) and from 0.898 to 0.945 in
+    2019 (n=64), and the mean gap from -5.2 to -0.2 and from -4.8 to 0.0 runs.
+
     From 2026 every call is challengeable and Savant's location frame moves to
     the middle of the plate (``rules/mlb.yaml#mlb-2026-abs-challenge-system``,
     ``#mlb-2026-savant-plate-location-middle-of-plate``): the location logistic
     is fit on pre-2026 takes only (a ``UserWarning`` when 2026+ rows are
     present) and a catcher's 2026+ takes are summed on their own row,
     ``abs_era = True``, so framing runs earned against challengeable calls are
-    never added to pre-2026 ones.
+    never added to pre-2026 ones. Each era is centered on its own takes.
 
     Season type: the frame is first cut to one season type by Savant's
     ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
@@ -163,8 +193,10 @@ def mlb_catcher_framing(
     postseason takes against that regular-season zone and those run values:
     a postseason has only about 5,000 takes, the zone an umpire calls does not
     change in October, and a postseason-only fit would let one series' umpires
-    define "expected". A frame with no regular-season rows falls back to
-    fitting on the postseason rows, with a ``UserWarning``.
+    define "expected". The league mean that centers the table is the regular
+    season's too, so a postseason table need not add up to zero. A frame with
+    no regular-season rows falls back to fitting on the postseason rows, with a
+    ``UserWarning``.
 
     Args:
         pitches: Pitch-level frame with the take columns
@@ -191,8 +223,8 @@ def mlb_catcher_framing(
         | catcher_id | Utf8 | Catcher MLBAM id (Savant ``fielder_2``) |
         | abs_era | Boolean | The takes are from 2026 on: challengeable calls, middle-of-plate frame |
         | takes | Int64 | Called-strike + ball takes caught (all, workload) |
-        | framing_runs | Float64 | Sum over shadow-zone takes of (actual - P_strike) x count run-value |
-        | strikes_gained | Float64 | Sum over shadow-zone takes of (actual - P_strike), run-value-free |
+        | framing_runs | Float64 | Sum over shadow-zone takes of (actual - P_strike) x count run-value, centered on the league |
+        | strikes_gained | Float64 | Sum over shadow-zone takes of (actual - P_strike), centered on the league |
 
     Raises:
         ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
@@ -250,24 +282,23 @@ def mlb_catcher_framing(
     # Smooth P(called strike | zone location) from the T6.4 logistic, fit on
     # the regular-season takes (all of which are called pitches) and scored
     # onto this season type's takes -- the same rows for the regular season.
-    p_strike = mlb_umpire_called_strike_prob(takes, model=fit_zone_model(fit_takes))["called_strike_prob"]
+    model = fit_zone_model(fit_takes)
     rv = count_strike_run_value(fit_pitches)
-    scored = (
-        takes.with_columns(p_strike.alias("p_strike"))
-        .join(rv, on=["balls", "strikes"], how="left")
-        .with_columns(pl.col("strike_run_value").fill_null(0.0))
-        .with_columns(((pl.col("p_strike") >= shadow_lo) & (pl.col("p_strike") <= shadow_hi)).alias("in_shadow"))
-        .with_columns(
-            pl.when(pl.col("in_shadow"))
-            .then((pl.col("is_strike") - pl.col("p_strike")) * pl.col("strike_run_value"))
-            .otherwise(0.0)
-            .alias("framing_run"),
-            pl.when(pl.col("in_shadow"))
-            .then(pl.col("is_strike") - pl.col("p_strike"))
-            .otherwise(0.0)
-            .alias("strike_gain"),
+
+    def _score(frame: pl.DataFrame) -> pl.DataFrame:
+        p_strike = mlb_umpire_called_strike_prob(frame, model=model)["called_strike_prob"]
+        gain = pl.col("is_strike") - pl.col("p_strike")
+        in_shadow = (pl.col("p_strike") >= shadow_lo) & (pl.col("p_strike") <= shadow_hi)
+        return (
+            frame.with_columns(p_strike.alias("p_strike"))
+            .join(rv, on=["balls", "strikes"], how="left")
+            .with_columns(pl.when(in_shadow).then(gain).otherwise(0.0).alias("strike_gain"))
+            .with_columns((pl.col("strike_gain") * pl.col("strike_run_value").fill_null(0.0)).alias("framing_run"))
         )
-    )
+
+    scored = _score(takes)
+    reference = scored if season_type == "regular" else _score(fit_takes)
+    scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])
     out = (
         scored.group_by("catcher_id", "abs_era")
         .agg(

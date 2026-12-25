@@ -285,6 +285,7 @@ _NONLEAGUE_HOMES = (
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
+    "wpbl",
 )
 
 # Homes that live inside a sport-group container from their first release, so they have no
@@ -298,6 +299,7 @@ _NESTED_HOMES = {
     **{h: f"hockey.{h}" for h in _EURO_HOCKEY_HOMES},
     **{h: f"basketball.{h}" for h in _BASKETBALL_HOMES},
     "del": "hockey.del_",
+    "wpbl": "baseball.wpbl",
     "unrivaled": "basketball.unrivaled",  # 3-on-3, not one of the international leagues
     # cross-sport providers born under providers/ (no top-level alias)
     **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql")},
@@ -397,6 +399,7 @@ _NO_R_DICT_FAMILIES = frozenset(
         "lpga",
         "dpworld",
         "wta",
+        "wpbl",
         "unrivaled",
         "nfl_ngs_trends",
         "nll",
@@ -632,6 +635,8 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     # ESPN sends a subset of the MLB stat columns).
     "college_baseball/espn_college_baseball_team_box": ("espn_mlb_team_box", frozenset()),
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
+    # The offline half of nhl_edge_season: the same rows from pages the caller already holds.
+    "nhl/nhl_edge_season_rows": ("nhl_edge_season", frozenset()),
 }
 
 # A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.
@@ -2699,6 +2704,7 @@ FLAT_APIS = [
     ("lpga", "golf"),  # LPGA and Epson Tour site data (www.lpga.com, www.epsontour.com)
     ("dpworld", "golf"),  # DP World Tour page data (www.europeantour.com)
     ("wta", "tennis"),  # WTA API (api.wtatennis.com)
+    ("wpbl", "wpbl"),  # Women's Pro Baseball League stats feed (stats.womensprobaseballleague.com)
     ("unrivaled", "unrivaled"),  # Unrivaled page data (www.unrivaled.basketball)
     ("nfl_ngs_trends", "nfl"),  # Next Gen Stats team trends (api.nfl.com/ngs-trends)
     ("nll", "lacrosse"),  # National Lacrosse League stats feed (nllstatsapp.aordev.com)
@@ -3058,6 +3064,7 @@ _COVERAGE_LEAGUES = [
     "pwhl",
     *_HOCKEYTECH_MODULE_LEAGUES,  # ahl/ohl/whl/qmjhl + the promoted junior/minor leagues
     "odds",
+    "wpbl",
     "unrivaled",
     "euroleague",
     "f1",
@@ -3525,6 +3532,7 @@ _FLAT_API_DOC = {
     "lpga": "LPGA and Epson Tour site data (lpga.com, epsontour.com; runtime only, no key)",
     "dpworld": "DP World Tour page data (europeantour.com; runtime only, no key)",
     "wta": "WTA API (api.wtatennis.com; runtime only, no key)",
+    "wpbl": "Women's Pro Baseball League stats feed (stats.womensprobaseballleague.com; runtime only, no key)",
     "unrivaled": "Unrivaled page data (unrivaled.basketball; runtime only, no key)",
     "nfl_ngs_trends": "NFL.com team trends (api.nfl.com/ngs-trends; runtime only, anonymous token)",
     "nll": "National Lacrosse League stats feed (nllstatsapp.aordev.com; runtime only, no key)",
@@ -5155,6 +5163,7 @@ _LEAGUE_LABELS = {
     "nbasl_orl": "NBA Summer League (Orlando)",
     "nbasl_gs": "NBA Summer League (Golden State)",
     "odds": "Betting odds",
+    "wpbl": "Women's Pro Baseball League",
     "unrivaled": "Unrivaled (3-on-3)",
     "euroleague": "EuroLeague",
     "f1": "Formula 1",

@@ -1,0 +1,43 @@
+schema: fantasy_luck
+kind: dataframe
+hand_authored: true
+columns:
+- name: team_id
+  type: integer
+  description: 'The team''s id within this league.'
+- name: team_name
+  type: character
+  description: 'The team''s name in the league.'
+- name: games
+  type: integer
+  description: 'Finished regular-season matchups.'
+- name: wins
+  type: integer
+  description: 'Head-to-head wins.'
+- name: losses
+  type: integer
+  description: 'Head-to-head losses.'
+- name: ties
+  type: integer
+  description: 'Head-to-head ties.'
+- name: median_wins
+  type: integer
+  description: 'Weeks above the league''s median score; null unless the league plays the median.'
+- name: median_losses
+  type: integer
+  description: 'Weeks below the league''s median score; null unless the league plays the median.'
+- name: median_ties
+  type: integer
+  description: 'Weeks level with the league''s median score; null unless the league plays the median.'
+- name: points_for
+  type: double
+  description: 'Points scored in finished weeks.'
+- name: points_against
+  type: double
+  description: 'Points opponents scored in finished weeks.'
+- name: expected_wins
+  type: double
+  description: 'Sum over weeks of the share of other teams outscored.'
+- name: luck
+  type: double
+  description: 'Head-to-head wins, a tie as half, minus expected wins.'
