@@ -22,6 +22,7 @@ Lega Basket Serie A site API (`https://www.legabasket.it/api`), keyless, used by
 | `full/championships__s2026.json` | `get-championships?s=2026&cs_id=1&items=1000` |
 | `full/calendar__602__d1.json` | `get-championships-calendar-by-id?id=602&d=1` |
 | `full/calendar__595__d2001.json` | `get-championships-calendar-by-id?id=595&d=2001` (playoff quarterfinals, game 1; saved 2026-12-25) |
+| `full/calendar__596.json` | `get-championships-calendar-by-id?id=596` (a finished regular season: its rounds, no games; saved 2026-12-25) |
 | `full/matches__25602.json` | `get-championships-matches-by-id?id=25602&sc=1` (header + box score) |
 | `full/pbp__25602.json` | `get-championships-matches-play-by-play?id=25602&info=true&sort=asc` (605 actions, ~330 KB) |
 | `full/ranking__602__d3.json` | `get-championship-ranking?id=602&d=3` |

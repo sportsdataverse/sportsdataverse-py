@@ -123,8 +123,8 @@ ENDPOINTS: Dict[str, Entry] = {
                     "round",
                     "d",
                     "Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, "
-                    "4001 = finals game 1 in the playoffs). Omitted = the current round (the last played for a finished "
-                    "championship).",
+                    "4001 = finals game 1 in the playoffs). Omitted = the current round. A finished "
+                    "regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days.",
                     typ="int",
                 ),
             ],

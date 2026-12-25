@@ -123,7 +123,8 @@ kbl_pbp:
   action_number: 1-based position of the event in the feed, which is in game order
     (the wire's n is 0 on every row of some games).
   clock_seconds_left: Seconds left in the period (minutes_left * 60 + seconds_left);
-    quarters are 10 minutes, overtimes 5.
+    quarters are 10 minutes, overtimes 5. Null when the site gives more than the whole
+    period; minutes_left and seconds_left keep what it gave.
   event_number: Sequence number of the event in the game (1-based); 0 on every row
     of some games (e.g. S45G01N95), so order by array position.
   foul: English meaning of foul_code (e.g. TCF = technical foul). No sampled row carries
@@ -636,11 +637,11 @@ kbl_shots:
     (kbl_codes.SEASONS).
   season_code: 'KBL season code: one sequential number over every season and D-League
     edition (47 = 2025-26, 48 = the 2025 D-League).'
-  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). When the
-    chart files a player under a third club, the club of the box score. Joins to /common/teamList
-    `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership
-    changes: the Anyang club is ''40'' (SBS) in 1997-98 and ''70'' today. D-League
-    sides have their own codes (`teamCodeD`).'
+  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). The club
+    that the box score has the player in; the chart can file him under a former one.
+    Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast.
+    Not stable across ownership changes: the Anyang club is ''40'' (SBS) in 1997-98
+    and ''70'' today. D-League sides have their own codes (`teamCodeD`).'
   x: Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left,
     x along the court, right); see basket.
   y: Shot location y, pixels on the 726 x 412 full-court image (origin top-left, y

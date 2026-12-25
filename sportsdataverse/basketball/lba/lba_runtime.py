@@ -33,6 +33,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
+from sportsdataverse.basketball.lba.lba_parsers import _round_number
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -185,6 +186,9 @@ def _error(url: str, body: Any) -> None:
         raise AssetFetchError(f"{where} answered an error envelope: {str(body)[:120]}")
 
 
+_CALENDAR = "/championships/get-championships-calendar-by-id"
+
+
 def _is_empty(value: Any) -> bool:
     if isinstance(value, (list, dict)):
         return not any(v not in (None, "", [], {}) for v in (value if isinstance(value, list) else value.values()))
@@ -198,6 +202,13 @@ def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]
     if path is not None:
         (got,) = _values(body, path)
         if got is _MISSING or _is_empty(got):
+            rounds = _values(body, "filters.days")[0]
+            if route == _CALENDAR and params.get("d") is None and isinstance(rounds, list) and rounds:
+                if not _same(_values(body, "competition.id")[0], int(params["id"])):
+                    raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
+                if not all(map(_round_number, rounds)):
+                    raise AssetFetchError(f"{where}: a round of championship {params['id']} has no number")
+                return  # a finished championship without a current round: no games, but the list of its rounds
             raise NoDataError(f"{where}: the site answered no rows at {path!r}")
     for dotted, key in SCOPE.get(route, []):
         if params.get(key) is None:

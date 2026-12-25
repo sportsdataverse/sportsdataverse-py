@@ -770,15 +770,10 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     files = write(build_tables(http_reader(args.cache)), args.out)
     if args.upload:
-        import subprocess
-
-        from sportsdataverse.release import _gh_env, _invoke_gh, sportsdataverse_upload
+        from sportsdataverse.release import _invoke_gh, _release_exists, sportsdataverse_upload
 
         repo = "sportsdataverse/sportsdataverse-data"
-        view = subprocess.run(["gh", "release", "view", TAG, "-R", repo], capture_output=True, text=True, env=_gh_env())
-        if view.returncode and "not found" not in view.stderr.lower():
-            raise SystemExit(f"gh release view {TAG} failed: {view.stderr.strip()}")  # auth or network, not absence
-        if view.returncode:
+        if not _release_exists(TAG, repo):
             notes = "Men's World Cup matches, 1930 to 2026, from openfootball (CC0 1.0). See README.md."
             _invoke_gh(["release", "create", TAG, "-R", repo, "--title", TAG, "--notes", notes])
         sportsdataverse_upload(files, TAG, pkg_function="sportsdataverse.soccer.load_soccer_world_cup_*()")

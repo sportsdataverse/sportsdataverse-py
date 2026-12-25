@@ -18,5 +18,9 @@ Source: the maintainers' captures of 2026-10-12, host `https://api.kbl.or.kr`.
   Numeric dtypes in the returns schemas come from these bodies.
 - `full/*__S49G01N108.json`: header, player-stat and match-chart of a game whose shot chart files one player under his
   former club, saved 2026-12-25.
+- `full/*__S45G01N138.json`, `full/*__S45G01N103.json`: the same three bodies of a game where that player's shots differ
+  from the box score, and of one where two players are filed under each other's club and two under a third, saved 2026-12-25.
+- `full/text-cast__late_clock__S47G01N218.json`: ten play-by-play rows, two of them with 10:36 left of a ten-minute
+  quarter, saved 2026-12-25.
 - `spec_paths.json`, `season_crosswalk.json`: written by `tools/codegen/gen_kbl.py` (the spec's routes, the route behind
   each wrapper, the README seasonCode crosswalk).
