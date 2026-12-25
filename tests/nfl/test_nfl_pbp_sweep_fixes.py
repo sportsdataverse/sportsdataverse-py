@@ -1183,3 +1183,49 @@ def test_the_2002_feed_wording_charts_a_pass_direction(mia_den_2002):
         rows = passes.filter(pl.col("text").str.contains(phrase, literal=True))
         assert rows.height > 0, phrase
         assert rows["pass_direction"].to_list() == [direction] * rows.height, phrase
+
+
+@pytest.mark.parametrize(
+    ("text", "by", "stands", "wiped", "forced"),
+    [
+        ("D.Henry left end to TEN 30 for 4 yards (T.Watt). FUMBLES (T.Watt), recovered by PIT.", "T.Watt", 1, 0, True),
+        (
+            "LeSean McCoy rush for 5 yards, fumbled, forced by Champ Bailey, recovered by AFC.",
+            "Champ Bailey",
+            1,
+            0,
+            True,
+        ),
+        # a name the short-name reader can't read still names him
+        ("C.Benson up the middle for 2 yards. FUMBLES (Chris Long), recovered by CHI.", None, 1, 0, True),
+        ("J.Allen FUMBLES (Aborted) at BUF 20, and recovers at BUF 18.", None, 1, 0, False),
+        ("J.Allen FUMBLES (Aborted) at BUF 20. K.Allen to BUF 25. FUMBLES (T.Watt).", "T.Watt", 1, 0, True),
+        ("M.Vick to ATL 20 for 3 yards. FUMBLES (Team), recovered by ATL.", None, 1, 0, False),
+        ("D.Henry to TEN 30 for 4 yards. FUMBLES, recovered by TEN-D.Henry at TEN 31.", None, 1, 0, False),
+        # only ESPN's player list has him
+        ("Budda Baker 36 Yd Fumble Return (Phil Dawson Kick)", "Chandler Jones", 1, 0, True),
+        # the replay took the fumble away
+        (
+            "J.Avant to PHI 20 (S.Springs). FUMBLES (S.Springs). Philadelphia challenged the fumble ruling, and the play "
+            "was REVERSED. J.Avant to PHI 19 (S.Springs).",
+            "S.Springs",
+            0,
+            0,
+            False,
+        ),
+        ("D.Culpepper sacked (B.Robinson). FUMBLES (B.Robinson). PENALTY on CIN - No Play.", "B.Robinson", 1, 1, False),
+        (None, None, None, None, False),
+    ],
+)
+def test_a_fumble_is_forced_when_somebody_is_named_and_the_play_counts(text, by, stands, wiped, forced):
+    from sportsdataverse.nfl.nfl_pbp import _forced_fumble
+
+    row = {"text": text, "fumble_forced_player_name": by, "fumble_vec": stands, "penalty_no_play": wiped}
+    schema = {
+        "text": pl.String,
+        "fumble_forced_player_name": pl.String,
+        "fumble_vec": pl.Int64,
+        "penalty_no_play": pl.Int64,
+    }
+    frame = pl.DataFrame([row], schema=schema).with_columns(pl.col("fumble_vec", "penalty_no_play").cast(pl.Boolean))
+    assert frame.select(_forced_fumble()).item() is forced

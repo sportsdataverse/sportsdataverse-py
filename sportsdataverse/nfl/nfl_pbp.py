@@ -465,6 +465,8 @@ _NFL_SACK_SPLIT_2_RE = r"sack split by " + _NFL_NAME + r" and (" + _NFL_NAME + r
 _NFL_SACK_SOLO_RE = r"sacked[^()]*\((" + _NFL_NAME + r")"
 _NFL_INTERCEPTOR_RE = r"INTERCEPTED by (" + _NFL_NAME + r")"
 _NFL_PAREN_NAME_RE = r"\((" + _NFL_NAME + r")"
+# "FUMBLES (Aborted)" is a bad snap and "FUMBLES (Team)" names nobody: neither was forced
+_NFL_UNFORCED_FUMBLE_RE = r"FUMBLES \((?:Aborted|Team)\b"
 _NFL_FUMBLE_FORCED_RE = r"FUMBLES \((" + _NFL_NAME + r")"
 _NFL_RECOVERED_BY_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-(" + _NFL_NAME + r")"
 _NFL_FUMBLER_RE = r"(" + _NFL_NAME + r") (?:FUMBLES|MUFFS)"
@@ -1907,6 +1909,20 @@ def _standing_ruling(text: pl.Expr) -> pl.Expr:
     ruling ("Pass Incompletion"), lists no fumbler, and nflverse has neither the fumble nor the fumbler.
     """
     return text.fill_null("").str.replace(r"(?s)^.*\b(?:was|and) REVERSED\b\.?", "")
+
+
+def _forced_fumble() -> pl.Expr:
+    """A fumble somebody forced: the text names him ("FUMBLES (T.Watt)", "forced by Champ Bailey") or ESPN's player list
+    does. One the replay took away, or on a play a penalty wiped out, isn't counted, as with the rest of ``havoc``."""
+    text = _standing_ruling(pl.col("text"))
+    named = text.str.contains("(?i)forced by") | (
+        text.str.replace_all(_NFL_UNFORCED_FUMBLE_RE, "").str.contains(r"FUMBLES \([A-Z]")
+    )
+    return (
+        (named | pl.col("fumble_forced_player_name").is_not_null())
+        & pl.col("fumble_vec").fill_null(False)
+        & ~pl.col("penalty_no_play").fill_null(False)
+    )
 
 
 def _play_text(text: pl.Expr) -> pl.Expr:
@@ -4599,10 +4615,6 @@ class NFLPlayProcess(object):
                 | pl.col("_untyped_safety"),
                 # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
                 fumble_vec=_standing_ruling(pl.col("text")).str.contains("(?i)fumble"),
-                # ESPN's own words: the league-style rewrite of its long wording drops "forced by"
-                forced_fumble=pl.col("_espn_text" if "_espn_text" in play_df.columns else "text")
-                .str.contains("(?i)forced by")
-                .fill_null(False),
                 # --- Kicks----
                 kickoff_play=pl.col("type.text").is_in(kickoff_vec),
             )
@@ -7345,6 +7357,7 @@ class NFLPlayProcess(object):
                 )
                 .then(True)
                 .otherwise(False),
+                forced_fumble=_forced_fumble(),
                 TFL=pl.when(
                     (pl.col("type.text") != "Penalty").and_(pl.col("sp") == False).and_(pl.col("statYardage") < 0),
                 )

@@ -426,7 +426,7 @@ def test_a_forced_fumble_in_the_long_wording_stays_forced():
     proc.espn_nfl_pbp(summary=summary)
     proc.run_processing_pipeline()
     play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
-    assert play["forced_fumble"] is True
+    assert (play["forced_fumble"], play["havoc"]) == (True, True)
     assert play["text"] == row["text"]
 
 
