@@ -62,7 +62,7 @@ wpbl_seasons()
 
 ## wpbl_schedule
 
-A season's games: start time, teams, score and status.
+The games: start time, teams, score and status, for one season or all of them.
 
 **Endpoint URL:** `GET https://stats.womensprobaseballleague.com/v1/games`
 
@@ -70,7 +70,7 @@ A season's games: start time, teams, score and status.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `season_id` | `season_id` |  |  | `Y` | Season id from ``wpbl_seasons()``; omitted, the league's current season. The playoffs are a season of their own. |
+| `season_id` | `season_id` |  |  | `Y` | Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are a season of their own. |
 
 ### Returns {#wpbl_schedule-returns}
 
@@ -229,7 +229,7 @@ A season's teams, with their ids and logos.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `season_id` | `season_id` |  |  | `Y` | Season id from ``wpbl_seasons()``; omitted, the league's current season. The playoffs are a season of their own. |
+| `season_id` | `season_id` |  |  | `Y` | Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are a season of their own. |
 
 ### Returns {#wpbl_teams-returns}
 

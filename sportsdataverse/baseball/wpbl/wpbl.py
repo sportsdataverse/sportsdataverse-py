@@ -112,13 +112,13 @@ def wpbl_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """A season's games: start time, teams, score and status.
+    """The games: start time, teams, score and status, for one season or all of them.
 
     Endpoint: ``GET https://stats.womensprobaseballleague.com/v1/games``
     Example URL: https://stats.womensprobaseballleague.com/v1/games?season_id=c9sgab9f9yx00z75&limit=200
 
     Args:
-        season_id: Season id from ``wpbl_seasons()``; omitted, the league's current season. The playoffs are a season of their own.
+        season_id: Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are a season of their own.
         return_parsed: parse the payload through parse_wpbl_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -301,7 +301,7 @@ def wpbl_teams(
     Example URL: https://stats.womensprobaseballleague.com/v1/teams?season_id=c9sgab9f9yx00z75
 
     Args:
-        season_id: Season id from ``wpbl_seasons()``; omitted, the league's current season. The playoffs are a season of their own.
+        season_id: Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are a season of their own.
         return_parsed: parse the payload through parse_wpbl_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

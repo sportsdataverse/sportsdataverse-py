@@ -36,7 +36,7 @@ endpoints:
 - example_args:
     season_id: c9sgab9f9yx00z75
   extra_params:
-  - description: Season id from ``wpbl_seasons()``; omitted, the league's current season. The playoffs are
+  - description: Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are
       a season of their own.
     name: season_id
     query_key: season_id
@@ -45,7 +45,7 @@ endpoints:
   path: /v1/games
   returns_schema: native/wpbl/schedule
   short: schedule
-  summary: 'A season''s games: start time, teams, score and status.'
+  summary: 'The games: start time, teams, score and status, for one season or all of them.'
 - example_args:
     season_id: c9sgab9f9yx00z75
   parser: parse_wpbl_standings
@@ -84,7 +84,7 @@ endpoints:
 - example_args:
     season_id: c9sgab9f9yx00z75
   extra_params:
-  - description: Season id from ``wpbl_seasons()``; omitted, the league's current season. The playoffs are
+  - description: Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are
       a season of their own.
     name: season_id
     query_key: season_id

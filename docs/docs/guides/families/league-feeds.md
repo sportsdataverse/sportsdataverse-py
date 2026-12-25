@@ -92,7 +92,7 @@ A season is a calendar year in most of these sports. The exceptions:
 | `ncaa_gql_scoreboard`, `ncaa_gql_schedule_dates` | The year the school year **starts** in: spring 2027 sports are `2026`. `ncaa_gql_championship` takes `year` instead, the year the title is played for |
 | `dpworld_*` | No argument: you get the current season, which is named for the year it **ends** in |
 | `unrivaled_*` | The year it is played in: `2026` is January to March 2026 |
-| `wpbl_*` | An id, one for the regular season and one for the playoffs: `wpbl_seasons()`. Without one you get the 2026 regular season |
+| `wpbl_*` | An id, one for the regular season and one for the playoffs: `wpbl_seasons()`. `wpbl_schedule()` and `wpbl_teams()` cover every season without one |
 | `motogp_*`, `afl_*`, `champion_data_*` | An id, not a year. Look it up with `motogp_seasons()`, `afl_seasons()` or `champion_data_competitions()` |
 
 ## Traps
