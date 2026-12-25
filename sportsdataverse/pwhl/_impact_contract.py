@@ -171,9 +171,7 @@ def replay_strength(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     plays = plays.join(found, on="_source", how="left", maintain_order="left").drop("_source")
 
     def men(column: str) -> pl.Expr:
-        return (
-            pl.col(column).str.split(",").list.eval(pl.element().filter(pl.element() != "")).list.len().cast(pl.Int64)
-        )
+        return pl.col(column).str.count_matches(r"[^,]+").cast(pl.Int64)
 
     teams = pbp.group_by(pl.col("game_id").cast(pl.Int64)).agg(pl.col("home_team").first())
     moves = (
@@ -220,6 +218,14 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
     return _adapted_plays(replay_strength(pbp)[0], xg_model)
 
 
+def _check_shot_alignment(on_net: pl.DataFrame, scored: pl.DataFrame) -> None:
+    """Check the positional join before attaching xG to ordered events."""
+    assert scored.height == on_net.height, f"pwhl_shot_xg scored {scored.height} of {on_net.height} shots"
+    for key in ("game_id", "player_id"):
+        aligned = on_net[key].cast(pl.Int64).eq_missing(scored[key].cast(pl.Int64)).all()
+        assert aligned, f"pwhl_shot_xg rows are not in pbp order ({key})"
+
+
 def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
     """:func:`adapt_pwhl_pbp` of plays that have their :func:`replay_strength`."""
     _assert_rink_feet(pbp)
@@ -227,10 +233,7 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
     # pwhl_shot_xg scores the `event == "shot"` rows and returns them in pbp order.
     on_net = pbp.filter(pl.col("event") == "shot")
     scored = pwhl_shot_xg(pbp.drop("_row"), model=xg_model)
-    assert scored.height == on_net.height, f"pwhl_shot_xg scored {scored.height} of {on_net.height} shots"
-    for key in ("game_id", "player_id"):
-        aligned = on_net[key].cast(pl.Int64).eq_missing(scored[key].cast(pl.Int64)).all()
-        assert aligned, f"pwhl_shot_xg rows are not in pbp order ({key})"
+    _check_shot_alignment(on_net, scored)
     return hockeytech_contract(pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left"))
 
 

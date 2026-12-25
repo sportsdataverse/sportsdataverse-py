@@ -110,6 +110,26 @@ def _faceoff_penalty_components(pbp: pl.DataFrame, *, league: str = "nhl") -> pl
     return out.select("player_id", "faceoffs_goals", "pens_goals")
 
 
+def _join_war_inputs(ev_rapm: pl.DataFrame, st: pl.DataFrame, fp: pl.DataFrame) -> pl.DataFrame:
+    """Keep players with a contribution in only one component, aligned by player ID."""
+    out = ev_rapm.select("player_id", "xg_rapm_off", "xg_rapm_def", "toi_minutes")
+    for other, name in ((st, "nhl_special_teams_value"), (fp, "_faceoff_penalty_components")):
+        assert out.schema["player_id"] == other.schema["player_id"], (
+            f"player_id dtype mismatch joining {name}: {out.schema['player_id']} vs {other.schema['player_id']}"
+        )
+    out = out.join(st, on="player_id", how="full", coalesce=True)
+    out = out.join(fp, on="player_id", how="full", coalesce=True)
+    return out.with_columns(
+        pl.col("xg_rapm_off").fill_null(0.0),
+        pl.col("xg_rapm_def").fill_null(0.0),
+        pl.col("toi_minutes").fill_null(0.0),
+        pl.col("pp_value").fill_null(0.0),
+        pl.col("pk_value").fill_null(0.0),
+        pl.col("faceoffs_goals").fill_null(0.0),
+        pl.col("pens_goals").fill_null(0.0),
+    )
+
+
 def nhl_skater_war(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
@@ -189,22 +209,7 @@ def nhl_skater_war(
     if ev_rapm.height == 0:
         return pl.DataFrame(schema=_WAR_SCHEMA)
 
-    out = ev_rapm.select("player_id", "xg_rapm_off", "xg_rapm_def", "toi_minutes")
-    for other, name in ((st, "nhl_special_teams_value"), (fp, "_faceoff_penalty_components")):
-        assert out.schema["player_id"] == other.schema["player_id"], (
-            f"player_id dtype mismatch joining {name}: {out.schema['player_id']} vs {other.schema['player_id']}"
-        )
-    out = out.join(st, on="player_id", how="full", coalesce=True)
-    out = out.join(fp, on="player_id", how="full", coalesce=True)
-    out = out.with_columns(
-        pl.col("xg_rapm_off").fill_null(0.0),
-        pl.col("xg_rapm_def").fill_null(0.0),
-        pl.col("toi_minutes").fill_null(0.0),
-        pl.col("pp_value").fill_null(0.0),
-        pl.col("pk_value").fill_null(0.0),
-        pl.col("faceoffs_goals").fill_null(0.0),
-        pl.col("pens_goals").fill_null(0.0),
-    )
+    out = _join_war_inputs(ev_rapm, st, fp)
     # The RAPM coefficients are deviations from the league average, so the replacement level
     # must be on that scale too, never the raw team rate (which charged every average skater
     # about -1.9 and -2.6 xG per 60 EV minutes).
