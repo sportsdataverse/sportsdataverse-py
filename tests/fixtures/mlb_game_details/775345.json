@@ -1,0 +1,893 @@
+{
+ "gamePk": 775345,
+ "gameData": {
+  "game": {
+   "pk": 775345,
+   "type": "F",
+   "doubleHeader": "N",
+   "id": "2024/10/01/detmlb-houmlb-1",
+   "gamedayType": "P",
+   "tiebreaker": "N",
+   "gameNumber": 1,
+   "calendarEventID": "14-775345-2024-10-01",
+   "season": "2024",
+   "seasonDisplay": "2024"
+  },
+  "datetime": {
+   "dateTime": "2024-10-01T18:32:00Z",
+   "originalDate": "2024-10-01",
+   "officialDate": "2024-10-01",
+   "dayNight": "day",
+   "time": "1:32",
+   "ampm": "PM"
+  },
+  "status": {
+   "abstractGameState": "Final",
+   "codedGameState": "F",
+   "detailedState": "Final",
+   "statusCode": "F",
+   "startTimeTBD": false,
+   "abstractGameCode": "F"
+  },
+  "venue": {
+   "id": 2392,
+   "name": "Minute Maid Park"
+  },
+  "weather": {
+   "condition": "Roof Closed",
+   "temp": "73",
+   "wind": "0 mph, None"
+  },
+  "probablePitchers": {
+   "away": {
+    "id": 669373,
+    "fullName": "Tarik Skubal",
+    "link": "/api/v1/people/669373"
+   },
+   "home": {
+    "id": 664285,
+    "fullName": "Framber Valdez",
+    "link": "/api/v1/people/664285"
+   }
+  },
+  "officialScorer": {
+   "id": 431016,
+   "fullName": "Rick Blount",
+   "link": "/api/v1/people/431016"
+  },
+  "teams": {
+   "away": {
+    "id": 116,
+    "name": "Detroit Tigers",
+    "league": {
+     "id": 103,
+     "name": "American League",
+     "link": "/api/v1/league/103"
+    }
+   },
+   "home": {
+    "id": 117,
+    "name": "Houston Astros",
+    "league": {
+     "id": 103,
+     "name": "American League",
+     "link": "/api/v1/league/103"
+    }
+   }
+  }
+ },
+ "liveData": {
+  "boxscore": {
+   "officials": [
+    {
+     "official": {
+      "id": 427413,
+      "fullName": "Tony Randazzo",
+      "link": "/api/v1/people/427413"
+     },
+     "officialType": "Home Plate"
+    },
+    {
+     "official": {
+      "id": 490319,
+      "fullName": "Jordan Baker",
+      "link": "/api/v1/people/490319"
+     },
+     "officialType": "First Base"
+    },
+    {
+     "official": {
+      "id": 504381,
+      "fullName": "Will Little",
+      "link": "/api/v1/people/504381"
+     },
+     "officialType": "Second Base"
+    },
+    {
+     "official": {
+      "id": 427315,
+      "fullName": "Alfonso Márquez",
+      "link": "/api/v1/people/427315"
+     },
+     "officialType": "Third Base"
+    },
+    {
+     "official": {
+      "id": 605672,
+      "fullName": "Jeremie Rehak",
+      "link": "/api/v1/people/605672"
+     },
+     "officialType": "Left Field"
+    },
+    {
+     "official": {
+      "id": 608093,
+      "fullName": "Junior Valentine",
+      "link": "/api/v1/people/608093"
+     },
+     "officialType": "Right Field"
+    }
+   ],
+   "info": [
+    {
+     "label": "Pitches-strikes",
+     "value": "Skubal 88-64; Vest 24-18; Holton 2-2; Foley 17-13; Brieske 17-10; Valdez, F 78-48; Neris 16-10; King, B 12-7; Blanco 50-29; Ferguson, C 1-0; Hader 15-11."
+    },
+    {
+     "label": "Groundouts-flyouts",
+     "value": "Skubal 4-3; Vest 0-0; Holton 1-0; Foley 1-0; Brieske 0-0; Valdez, F 6-1; Neris 0-0; King, B 0-0; Blanco 2-0; Ferguson, C 0-0; Hader 2-0."
+    },
+    {
+     "label": "Batters faced",
+     "value": "Skubal 23; Vest 5; Holton 1; Foley 4; Brieske 3; Valdez, F 21; Neris 3; King, B 3; Blanco 10; Ferguson, C 0; Hader 4."
+    },
+    {
+     "label": "Inherited runners-scored",
+     "value": "Brieske 2-0; Neris 1-0; Blanco 1-0; Ferguson, C 1-0."
+    },
+    {
+     "label": "Umpires",
+     "value": "HP: Tony Randazzo. 1B: Jordan Baker. 2B: Will Little. 3B: Alfonso Márquez. LF: Jeremie Rehak. RF: Junior Valentine. "
+    },
+    {
+     "label": "Weather",
+     "value": "73 degrees, Roof Closed."
+    },
+    {
+     "label": "Wind",
+     "value": "0 mph, None."
+    },
+    {
+     "label": "First pitch",
+     "value": "1:34 PM."
+    },
+    {
+     "label": "T",
+     "value": "3:01."
+    },
+    {
+     "label": "Att",
+     "value": "40,617."
+    },
+    {
+     "label": "Venue",
+     "value": "Minute Maid Park."
+    },
+    {
+     "label": "October 1, 2024"
+    }
+   ],
+   "teams": {
+    "away": {
+     "players": {
+      "ID674944": {
+       "person": {
+        "id": 674944,
+        "fullName": "Sean Guenther",
+        "link": "/api/v1/people/674944"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID676428": {
+       "person": {
+        "id": 676428,
+        "fullName": "Brant Hurter",
+        "link": "/api/v1/people/676428"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID669234": {
+       "person": {
+        "id": 669234,
+        "fullName": "Justyn-Henry Malloy",
+        "link": "/api/v1/people/669234"
+       },
+       "position": {
+        "code": "10",
+        "name": "Designated Hitter",
+        "type": "Hitter",
+        "abbreviation": "DH"
+       },
+       "battingOrder": "200"
+      },
+      "ID690291": {
+       "person": {
+        "id": 690291,
+        "fullName": "Jace Jung",
+        "link": "/api/v1/people/690291"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       }
+      },
+      "ID656716": {
+       "person": {
+        "id": 656716,
+        "fullName": "Zach McKinstry",
+        "link": "/api/v1/people/656716"
+       },
+       "position": {
+        "code": "4",
+        "name": "Second Base",
+        "type": "Infielder",
+        "abbreviation": "2B"
+       },
+       "battingOrder": "402"
+      },
+      "ID669373": {
+       "person": {
+        "id": 669373,
+        "fullName": "Tarik Skubal",
+        "link": "/api/v1/people/669373"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID700242": {
+       "person": {
+        "id": 700242,
+        "fullName": "Trey Sweeney",
+        "link": "/api/v1/people/700242"
+       },
+       "position": {
+        "code": "6",
+        "name": "Shortstop",
+        "type": "Infielder",
+        "abbreviation": "SS"
+       },
+       "battingOrder": "900"
+      },
+      "ID663554": {
+       "person": {
+        "id": 663554,
+        "fullName": "Casey Mize",
+        "link": "/api/v1/people/663554"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID681857": {
+       "person": {
+        "id": 681857,
+        "fullName": "Reese Olson",
+        "link": "/api/v1/people/681857"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID689225": {
+       "person": {
+        "id": 689225,
+        "fullName": "Beau Brieske",
+        "link": "/api/v1/people/689225"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID680744": {
+       "person": {
+        "id": 680744,
+        "fullName": "Ty Madden",
+        "link": "/api/v1/people/680744"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID682985": {
+       "person": {
+        "id": 682985,
+        "fullName": "Riley Greene",
+        "link": "/api/v1/people/682985"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "300"
+      },
+      "ID663947": {
+       "person": {
+        "id": 663947,
+        "fullName": "Tyler Holton",
+        "link": "/api/v1/people/663947"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID681481": {
+       "person": {
+        "id": 681481,
+        "fullName": "Kerry Carpenter",
+        "link": "/api/v1/people/681481"
+       },
+       "position": {
+        "code": "10",
+        "name": "Designated Hitter",
+        "type": "Hitter",
+        "abbreviation": "DH"
+       },
+       "battingOrder": "201"
+      },
+      "ID679529": {
+       "person": {
+        "id": 679529,
+        "fullName": "Spencer Torkelson",
+        "link": "/api/v1/people/679529"
+       },
+       "position": {
+        "code": "3",
+        "name": "First Base",
+        "type": "Infielder",
+        "abbreviation": "1B"
+       },
+       "battingOrder": "600"
+      },
+      "ID671345": {
+       "person": {
+        "id": 671345,
+        "fullName": "Jason Foley",
+        "link": "/api/v1/people/671345"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID668670": {
+       "person": {
+        "id": 668670,
+        "fullName": "Jake Rogers",
+        "link": "/api/v1/people/668670"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       },
+       "battingOrder": "800"
+      },
+      "ID669724": {
+       "person": {
+        "id": 669724,
+        "fullName": "Brenan Hanifee",
+        "link": "/api/v1/people/669724"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID663837": {
+       "person": {
+        "id": 663837,
+        "fullName": "Matt Vierling",
+        "link": "/api/v1/people/663837"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       },
+       "battingOrder": "100"
+      },
+      "ID628451": {
+       "person": {
+        "id": 628451,
+        "fullName": "Andy Ibáñez",
+        "link": "/api/v1/people/628451"
+       },
+       "position": {
+        "code": "4",
+        "name": "Second Base",
+        "type": "Infielder",
+        "abbreviation": "2B"
+       },
+       "battingOrder": "400"
+      },
+      "ID678009": {
+       "person": {
+        "id": 678009,
+        "fullName": "Parker Meadows",
+        "link": "/api/v1/people/678009"
+       },
+       "position": {
+        "code": "8",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "CF"
+       },
+       "battingOrder": "700"
+      },
+      "ID693307": {
+       "person": {
+        "id": 693307,
+        "fullName": "Dillon Dingler",
+        "link": "/api/v1/people/693307"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       }
+      },
+      "ID676684": {
+       "person": {
+        "id": 676684,
+        "fullName": "Will Vest",
+        "link": "/api/v1/people/676684"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID695549": {
+       "person": {
+        "id": 695549,
+        "fullName": "Jackson Jobe",
+        "link": "/api/v1/people/695549"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID690993": {
+       "person": {
+        "id": 690993,
+        "fullName": "Colt Keith",
+        "link": "/api/v1/people/690993"
+       },
+       "position": {
+        "code": "4",
+        "name": "Second Base",
+        "type": "Infielder",
+        "abbreviation": "2B"
+       },
+       "battingOrder": "401"
+      },
+      "ID672761": {
+       "person": {
+        "id": 672761,
+        "fullName": "Wenceel Pérez",
+        "link": "/api/v1/people/672761"
+       },
+       "position": {
+        "code": "9",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "RF"
+       },
+       "battingOrder": "500"
+      }
+     }
+    },
+    "home": {
+     "players": {
+      "ID664285": {
+       "person": {
+        "id": 664285,
+        "fullName": "Framber Valdez",
+        "link": "/api/v1/people/664285"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID650556": {
+       "person": {
+        "id": 650556,
+        "fullName": "Bryan Abreu",
+        "link": "/api/v1/people/650556"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID593576": {
+       "person": {
+        "id": 593576,
+        "fullName": "Héctor Neris",
+        "link": "/api/v1/people/593576"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID605170": {
+       "person": {
+        "id": 605170,
+        "fullName": "Victor Caratini",
+        "link": "/api/v1/people/605170"
+       },
+       "position": {
+        "code": "3",
+        "name": "First Base",
+        "type": "Infielder",
+        "abbreviation": "1B"
+       },
+       "battingOrder": "700"
+      },
+      "ID663656": {
+       "person": {
+        "id": 663656,
+        "fullName": "Kyle Tucker",
+        "link": "/api/v1/people/663656"
+       },
+       "position": {
+        "code": "9",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "RF"
+       },
+       "battingOrder": "200"
+      },
+      "ID572138": {
+       "person": {
+        "id": 572138,
+        "fullName": "Jon Singleton",
+        "link": "/api/v1/people/572138"
+       },
+       "position": {
+        "code": "11",
+        "name": "Pinch Hitter",
+        "type": "Hitter",
+        "abbreviation": "PH"
+       },
+       "battingOrder": "801"
+      },
+      "ID686613": {
+       "person": {
+        "id": 686613,
+        "fullName": "Hunter Brown",
+        "link": "/api/v1/people/686613"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID643289": {
+       "person": {
+        "id": 643289,
+        "fullName": "Mauricio Dubón",
+        "link": "/api/v1/people/643289"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "800"
+      },
+      "ID669854": {
+       "person": {
+        "id": 669854,
+        "fullName": "Ronel Blanco",
+        "link": "/api/v1/people/669854"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID623352": {
+       "person": {
+        "id": 623352,
+        "fullName": "Josh Hader",
+        "link": "/api/v1/people/623352"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID608324": {
+       "person": {
+        "id": 608324,
+        "fullName": "Alex Bregman",
+        "link": "/api/v1/people/608324"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       },
+       "battingOrder": "400"
+      },
+      "ID518792": {
+       "person": {
+        "id": 518792,
+        "fullName": "Jason Heyward",
+        "link": "/api/v1/people/518792"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "901"
+      },
+      "ID676694": {
+       "person": {
+        "id": 676694,
+        "fullName": "Jake Meyers",
+        "link": "/api/v1/people/676694"
+       },
+       "position": {
+        "code": "8",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "CF"
+       },
+       "battingOrder": "900"
+      },
+      "ID657571": {
+       "person": {
+        "id": 657571,
+        "fullName": "Caleb Ferguson",
+        "link": "/api/v1/people/657571"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID663967": {
+       "person": {
+        "id": 663967,
+        "fullName": "César Salazar",
+        "link": "/api/v1/people/663967"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       }
+      },
+      "ID666197": {
+       "person": {
+        "id": 666197,
+        "fullName": "Grae Kessinger",
+        "link": "/api/v1/people/666197"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       }
+      },
+      "ID514888": {
+       "person": {
+        "id": 514888,
+        "fullName": "Jose Altuve",
+        "link": "/api/v1/people/514888"
+       },
+       "position": {
+        "code": "4",
+        "name": "Second Base",
+        "type": "Infielder",
+        "abbreviation": "2B"
+       },
+       "battingOrder": "100"
+      },
+      "ID665161": {
+       "person": {
+        "id": 665161,
+        "fullName": "Jeremy Peña",
+        "link": "/api/v1/people/665161"
+       },
+       "position": {
+        "code": "6",
+        "name": "Shortstop",
+        "type": "Infielder",
+        "abbreviation": "SS"
+       },
+       "battingOrder": "600"
+      },
+      "ID701305": {
+       "person": {
+        "id": 701305,
+        "fullName": "Zach Dezenzo",
+        "link": "/api/v1/people/701305"
+       },
+       "position": {
+        "code": "12",
+        "name": "Pinch Runner",
+        "type": "Runner",
+        "abbreviation": "PR"
+       },
+       "battingOrder": "301"
+      },
+      "ID579328": {
+       "person": {
+        "id": 579328,
+        "fullName": "Yusei Kikuchi",
+        "link": "/api/v1/people/579328"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID687911": {
+       "person": {
+        "id": 687911,
+        "fullName": "Bryan King",
+        "link": "/api/v1/people/687911"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID519151": {
+       "person": {
+        "id": 519151,
+        "fullName": "Ryan Pressly",
+        "link": "/api/v1/people/519151"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID681293": {
+       "person": {
+        "id": 681293,
+        "fullName": "Spencer Arrighetti",
+        "link": "/api/v1/people/681293"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID676801": {
+       "person": {
+        "id": 676801,
+        "fullName": "Chas McCormick",
+        "link": "/api/v1/people/676801"
+       },
+       "position": {
+        "code": "8",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "CF"
+       },
+       "battingOrder": "802"
+      },
+      "ID673237": {
+       "person": {
+        "id": 673237,
+        "fullName": "Yainer Diaz",
+        "link": "/api/v1/people/673237"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       },
+       "battingOrder": "500"
+      },
+      "ID670541": {
+       "person": {
+        "id": 670541,
+        "fullName": "Yordan Alvarez",
+        "link": "/api/v1/people/670541"
+       },
+       "position": {
+        "code": "10",
+        "name": "Designated Hitter",
+        "type": "Hitter",
+        "abbreviation": "DH"
+       },
+       "battingOrder": "300"
+      }
+     }
+    }
+   }
+  }
+ }
+}

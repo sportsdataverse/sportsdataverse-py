@@ -1,10 +1,10 @@
 ---
-title: "MLB — additional Python functions — Retrosheet: ballparks–relatives"
-sidebar_label: "Retrosheet: ballparks–relatives"
+title: "MLB — additional Python functions — Retrosheet: ballparks–players"
+sidebar_label: "Retrosheet: ballparks–players"
 sidebar_position: 6
-description: "MLB — additional Python functions — Retrosheet: ballparks–relatives — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Retrosheet: ballparks–players — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Retrosheet: ballparks–relatives
+# MLB — additional Python functions — Retrosheet: ballparks–players
 
 ### load_mlb_retrosheet_ballparks {#load_mlb_retrosheet_ballparks}
 
@@ -430,6 +430,47 @@ fielding = load_mlb_retrosheet_fielding(2023)
 import polars as pl
 regular = fielding.filter((pl.col("stattype") == "value") & (pl.col("gametype") == "regular"))
 regular.filter(pl.col("d_pos") == 6).group_by("id").agg(pl.col("d_ifouts").sum())
+```
+
+### load_mlb_retrosheet_franchises {#load_mlb_retrosheet_franchises}
+
+`load_mlb_retrosheet_franchises(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load Retrosheet's list of franchises: every name and team code the 30 clubs of today have played under.
+
+A team code changes when a club moves (the Braves are BSN, MLN and ATL). `franchise` is the club's code today,
+so it joins their seasons. Clubs that no longer exist are not in it, Negro League clubs included.
+
+The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
+may contact Retrosheet at "www.retrosheet.org".
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
+
+**Returns**
+
+One row per franchise and span of dates with the same code, league, division and name. | col_name | type | description | |:---|:---|:---| | franchise | Utf8 | Team code the club has today. | | team | Utf8 | Team code in Retrosheet's tables for games of that span. | | league | Utf8 | League the club played in (NA, NL, AA, AL). | | division | Utf8 | Division (E, C or W); null before 1969. | | location | Utf8 | City or area in the club's name. | | nickname | Utf8 | Nickname of the club. | | alternate_nickname | Utf8 | Another nickname in use at the time. | | start | Date | First game under that name. | | end | Date | Last game under that name; null for the current one. | | city | Utf8 | City of the home ballpark. | | state | Utf8 | State or province of the home ballpark. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection), or a web page came back. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import load_mlb_retrosheet_franchises
+franchises = load_mlb_retrosheet_franchises()
+
+# Every code the Braves have had
+
+import polars as pl
+franchises.filter(pl.col("franchise") == "ATL")["team"].unique()
 ```
 
 ### load_mlb_retrosheet_game_logs {#load_mlb_retrosheet_game_logs}
@@ -1016,281 +1057,4 @@ players = load_mlb_retrosheet_players(2023)
 from sportsdataverse.mlb import load_mlb_chadwick_register
 ids = load_mlb_chadwick_register().select("key_retro", "key_mlbam")
 players.join(ids, left_on="id", right_on="key_retro", how="left")
-```
-
-### load_mlb_retrosheet_plays {#load_mlb_retrosheet_plays}
-
-`load_mlb_retrosheet_plays(seasons: 'Seasons', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Load Retrosheet's parsed play-by-play: one row per play, back to 1903 (and the 1900 postseason).
-
-Each play carries Retrosheet's own event string and everything read from it: the batter, pitcher and all nine
-fielders, the runners before and after, outs, runs, who fielded the ball, and the pitch sequence where known.
-
-Each season asked for is read from the `mlb_retrosheet` data release, whose README dates it, and from
-retrosheet.org where the release does not have the season.
-
-The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
-may contact Retrosheet at "www.retrosheet.org". Show that notice (`RETROSHEET_NOTICE`) with anything you publish
-from this data.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| Iterable[int]` |  | Season or seasons: 1900, 1903 and 1905 on. A recent season is about 200,000 rows and 175 MB in memory, and all of them are 17 million rows, so load long spans a few seasons at a time. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
-
-**Returns**
-
-One row per play, in game order within `gid`. Counting columns (`pa`, `hr`, `runs` ...) are 0 or 1 (or a count) and add up to the box score. `pbp` is `deduced` where the plays were worked out from newspaper box scores and stories, and `full` where a full account survives. `gid` and `pn` are unique together: Retrosheet's files hold two games twice (NYA190810020, ANA201904040), returned once here. `load_field_descriptions(function="load_mlb_retrosheet_plays")` describes every column.
-
-| col_name | type | description |
-|---|---|---|
-| `gid` | String | Retrosheet game id: home team, date and game number (BOS202304010). Joins every table. |
-| `event` | String | The play as Retrosheet's event file writes it (S8/L78, K, 643/GDP). |
-| `inning` | Int64 | Inning of the play. |
-| `top_bot` | Int64 | 0 for the top of the inning, 1 for the bottom. |
-| `vis_home` | Int64 | 0 if the visiting team is batting, 1 if the home team is. |
-| `site` | String | Retrosheet ballpark id; it changes within a suspended game that was finished elsewhere. |
-| `batteam` | String | Retrosheet code of the team batting. |
-| `pitteam` | String | Retrosheet code of the team in the field. |
-| `score_v` | Int64 | Visiting team's runs before the play. |
-| `score_h` | Int64 | Home team's runs before the play. |
-| `batter` | String | Retrosheet id of the batter. |
-| `pitcher` | String | Retrosheet id of the pitcher. |
-| `lp` | Int64 | Batter's place in the lineup. |
-| `bat_f` | Int64 | Batter's fielding position by scorer's number (10 designated hitter, 11 pinch hitter, 12 pinch runner). |
-| `bathand` | String | Side the batter hit from: L, R or B where not known for a switch hitter. |
-| `pithand` | String | Hand the pitcher threw with: L or R. |
-| `balls` | Int64 | Balls before the last pitch; null where not known. |
-| `strikes` | Int64 | Strikes before the last pitch; null where not known. |
-| `count` | String | Balls and strikes before the last pitch as text; ?? where not known. |
-| `pitches` | String | Pitch sequence in Retrosheet's codes (B ball, C called strike, S swinging strike, F foul, X in play). |
-| `nump` | Int64 | Pitches thrown to the batter; null where not known. |
-| `pa` | Int64 | 1 if the play ended a plate appearance, else 0. |
-| `ab` | Int64 | 1 if the play was an at bat, else 0. |
-| `single` | Int64 | 1 for a single, else 0. |
-| `double` | Int64 | 1 for a double, else 0. |
-| `triple` | Int64 | 1 for a triple, else 0. |
-| `hr` | Int64 | 1 for a home run, else 0. |
-| `sh` | Int64 | 1 for a sacrifice hit, else 0. |
-| `sf` | Int64 | 1 for a sacrifice fly, else 0. |
-| `hbp` | Int64 | 1 for a hit batter, else 0. |
-| `walk` | Int64 | 1 for a walk, intentional ones included, else 0. |
-| `k` | Int64 | 1 for a strikeout, else 0. |
-| `xi` | Int64 | 1 if the batter reached on interference or obstruction, else 0. |
-| `roe` | Int64 | 1 if the batter reached on an error, else 0. |
-| `fc` | Int64 | 1 if the batter reached on a fielder's choice, else 0. |
-| `othout` | Int64 | 1 for a batting out of any other kind, else 0. |
-| `noout` | Int64 | 1 for a plate appearance no other column covers, else 0. |
-| `oth` | Int64 | Sum of othout and noout. |
-| `bip` | Int64 | 1 for a ball in play, else 0. |
-| `bunt` | Int64 | 1 for a bunt, else 0. |
-| `ground` | Int64 | 1 for a ground ball, else 0. |
-| `fly` | Int64 | 1 for a fly ball or pop up, else 0. |
-| `line` | Int64 | 1 for a line drive, else 0. |
-| `iw` | Int64 | 1 for an intentional walk, else 0. |
-| `gdp` | Int64 | 1 if the batter grounded into a double play, else 0. |
-| `othdp` | Int64 | 1 for a double play of any other kind, else 0. |
-| `tp` | Int64 | 1 for a triple play, else 0. |
-| `fle` | Int64 | 1 for an error on a foul ball that kept the batter at bat, else 0. |
-| `wp` | Int64 | 1 for a wild pitch, else 0. |
-| `pb` | Int64 | 1 for a passed ball, else 0. |
-| `bk` | Int64 | 1 for a balk, else 0. |
-| `oa` | Int64 | 1 for a runner out advancing or another advance no column covers, else 0. |
-| `di` | Int64 | 1 for defensive indifference, else 0. |
-| `sb2` | Int64 | 1 for a steal of second, else 0. |
-| `sb3` | Int64 | 1 for a steal of third, else 0. |
-| `sbh` | Int64 | 1 for a steal of home, else 0. |
-| `cs2` | Int64 | 1 for a runner caught stealing second, else 0. |
-| `cs3` | Int64 | 1 for a runner caught stealing third, else 0. |
-| `csh` | Int64 | 1 for a runner caught stealing home, else 0. |
-| `pko1` | Int64 | 1 for a pickoff at first, else 0. |
-| `pko2` | Int64 | 1 for a pickoff at second, else 0. |
-| `pko3` | Int64 | 1 for a pickoff at third, else 0. |
-| `k_safe` | Int64 | 1 for a strikeout on which the batter reached base, else 0. |
-| `e1` | Int64 | Errors on the play by the pitcher. |
-| `e2` | Int64 | Errors on the play by the catcher. |
-| `e3` | Int64 | Errors on the play by the first baseman. |
-| `e4` | Int64 | Errors on the play by the second baseman. |
-| `e5` | Int64 | Errors on the play by the third baseman. |
-| `e6` | Int64 | Errors on the play by the shortstop. |
-| `e7` | Int64 | Errors on the play by the left fielder. |
-| `e8` | Int64 | Errors on the play by the center fielder. |
-| `e9` | Int64 | Errors on the play by the right fielder. |
-| `outs_pre` | Int64 | Outs before the play. |
-| `outs_post` | Int64 | Outs after the play. |
-| `br1_pre` | String | Retrosheet id of the runner on first before the play. |
-| `br2_pre` | String | Retrosheet id of the runner on second before the play. |
-| `br3_pre` | String | Retrosheet id of the runner on third before the play. |
-| `br1_post` | String | Retrosheet id of the runner on first after the play. |
-| `br2_post` | String | Retrosheet id of the runner on second after the play. |
-| `br3_post` | String | Retrosheet id of the runner on third after the play. |
-| `lob_id1` | String | Retrosheet id of a runner left on base at the end of the inning (first of three). |
-| `lob_id2` | String | Retrosheet id of a runner left on base at the end of the inning (second of three). |
-| `lob_id3` | String | Retrosheet id of a runner left on base at the end of the inning (third of three). |
-| `pr1_pre` | String | Retrosheet id of the pitcher charged with the runner on first before the play. |
-| `pr2_pre` | String | Retrosheet id of the pitcher charged with the runner on second before the play. |
-| `pr3_pre` | String | Retrosheet id of the pitcher charged with the runner on third before the play. |
-| `pr1_post` | String | Retrosheet id of the pitcher charged with the runner on first after the play. |
-| `pr2_post` | String | Retrosheet id of the pitcher charged with the runner on second after the play. |
-| `pr3_post` | String | Retrosheet id of the pitcher charged with the runner on third after the play. |
-| `run_b` | String | Retrosheet id of the batter if that player scored on the play. |
-| `run1` | String | Retrosheet id of the runner on first if that player scored on the play. |
-| `run2` | String | Retrosheet id of the runner on second if that player scored on the play. |
-| `run3` | String | Retrosheet id of the runner on third if that player scored on the play. |
-| `prun_b` | String | Retrosheet id of the pitcher charged with the batter's run. |
-| `prun1` | String | Retrosheet id of the pitcher charged with the runner on first's run. |
-| `prun2` | String | Retrosheet id of the pitcher charged with the runner on second's run. |
-| `prun3` | String | Retrosheet id of the pitcher charged with the runner on third's run. |
-| `ur_b` | Int64 | 1 if the batter's run was unearned, else 0. |
-| `ur1` | Int64 | 1 if the runner on first's run was unearned, else 0. |
-| `ur2` | Int64 | 1 if the runner on second's run was unearned, else 0. |
-| `ur3` | Int64 | 1 if the runner on third's run was unearned, else 0. |
-| `rbi_b` | Int64 | 1 if the batter's run was batted in, else 0. |
-| `rbi1` | Int64 | 1 if the runner on first's run was batted in, else 0. |
-| `rbi2` | Int64 | 1 if the runner on second's run was batted in, else 0. |
-| `rbi3` | Int64 | 1 if the runner on third's run was batted in, else 0. |
-| `runs` | Int64 | Runs scored on the play. |
-| `rbi` | Int64 | Runs batted in on the play. |
-| `er` | Int64 | Earned runs scored on the play. |
-| `tur` | Int64 | Runs on the play that are earned for the pitcher and unearned for the team. |
-| `sb2_id` | String | Retrosheet id of the runner who stole second. |
-| `sb3_id` | String | Retrosheet id of the runner who stole third. |
-| `sbh_id` | String | Retrosheet id of the runner who stole home. |
-| `cs2_id` | String | Retrosheet id of the runner caught stealing second. |
-| `cs3_id` | String | Retrosheet id of the runner caught stealing third. |
-| `csh_id` | String | Retrosheet id of the runner caught stealing home. |
-| `l1` | String | Retrosheet id of the player batting first for the team at bat. |
-| `l2` | String | Retrosheet id of the player batting second for the team at bat. |
-| `l3` | String | Retrosheet id of the player batting third for the team at bat. |
-| `l4` | String | Retrosheet id of the player batting fourth for the team at bat. |
-| `l5` | String | Retrosheet id of the player batting fifth for the team at bat. |
-| `l6` | String | Retrosheet id of the player batting sixth for the team at bat. |
-| `l7` | String | Retrosheet id of the player batting seventh for the team at bat. |
-| `l8` | String | Retrosheet id of the player batting eighth for the team at bat. |
-| `l9` | String | Retrosheet id of the player batting ninth for the team at bat. |
-| `lf1` | Int64 | Fielding position of the player batting first. |
-| `lf2` | Int64 | Fielding position of the player batting second. |
-| `lf3` | Int64 | Fielding position of the player batting third. |
-| `lf4` | Int64 | Fielding position of the player batting fourth. |
-| `lf5` | Int64 | Fielding position of the player batting fifth. |
-| `lf6` | Int64 | Fielding position of the player batting sixth. |
-| `lf7` | Int64 | Fielding position of the player batting seventh. |
-| `lf8` | Int64 | Fielding position of the player batting eighth. |
-| `lf9` | Int64 | Fielding position of the player batting ninth. |
-| `f2` | String | Retrosheet id of the catcher. |
-| `f3` | String | Retrosheet id of the first baseman. |
-| `f4` | String | Retrosheet id of the second baseman. |
-| `f5` | String | Retrosheet id of the third baseman. |
-| `f6` | String | Retrosheet id of the shortstop. |
-| `f7` | String | Retrosheet id of the left fielder. |
-| `f8` | String | Retrosheet id of the center fielder. |
-| `f9` | String | Retrosheet id of the right fielder. |
-| `po0` | Int64 | Putouts on the play by a fielder not identified. |
-| `po1` | Int64 | Putouts on the play by the pitcher. |
-| `po2` | Int64 | Putouts on the play by the catcher. |
-| `po3` | Int64 | Putouts on the play by the first baseman. |
-| `po4` | Int64 | Putouts on the play by the second baseman. |
-| `po5` | Int64 | Putouts on the play by the third baseman. |
-| `po6` | Int64 | Putouts on the play by the shortstop. |
-| `po7` | Int64 | Putouts on the play by the left fielder. |
-| `po8` | Int64 | Putouts on the play by the center fielder. |
-| `po9` | Int64 | Putouts on the play by the right fielder. |
-| `a1` | Int64 | Assists on the play by the pitcher. |
-| `a2` | Int64 | Assists on the play by the catcher. |
-| `a3` | Int64 | Assists on the play by the first baseman. |
-| `a4` | Int64 | Assists on the play by the second baseman. |
-| `a5` | Int64 | Assists on the play by the third baseman. |
-| `a6` | Int64 | Assists on the play by the shortstop. |
-| `a7` | Int64 | Assists on the play by the left fielder. |
-| `a8` | Int64 | Assists on the play by the center fielder. |
-| `a9` | Int64 | Assists on the play by the right fielder. |
-| `fseq` | String | Fielders on the out in order, by scorer's number (643); 0 is a fielder not known. |
-| `batout1` | Int64 | Position of the fielder who began the first batting out. |
-| `batout2` | Int64 | Position of the fielder who began the second batting out. |
-| `batout3` | Int64 | Position of the fielder who began the third batting out. |
-| `brout_b` | Int64 | Position of the fielder who began a baserunning out of the batter. |
-| `brout1` | Int64 | Position of the fielder who began a baserunning out of the runner on first. |
-| `brout2` | Int64 | Position of the fielder who began a baserunning out of the runner on second. |
-| `brout3` | Int64 | Position of the fielder who began a baserunning out of the runner on third. |
-| `firstf` | Int64 | Position of the first fielder to touch a ball in play; 0 where not known. |
-| `loc` | String | Where the ball was hit, in Retrosheet's location codes; null where not known. |
-| `hittype` | String | Kind of ball in play: G ground, F fly, L line, P pop up, and BG, BP or BL for bunts. |
-| `dpopp` | Int64 | 1 with a runner on first and fewer than two outs, else 0. |
-| `pivot` | Int64 | Position of the fielder who had the double play to turn; null where there was no chance. |
-| `pn` | Int64 | Number of the play within the game. |
-| `umphome` | String | Retrosheet id of the home plate umpire. |
-| `ump1b` | String | Retrosheet id of the first base umpire. |
-| `ump2b` | String | Retrosheet id of the second base umpire. |
-| `ump3b` | String | Retrosheet id of the third base umpire. |
-| `umplf` | String | Retrosheet id of the left field umpire. |
-| `umprf` | String | Retrosheet id of the right field umpire. |
-| `date` | Date | Date the play happened; it changes within a suspended game that was finished later. |
-| `gametype` | String | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
-| `pbp` | String | full for a complete account, deduced for one worked out from newspaper accounts. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | No season, a season that is not a whole year, or HTTP 400 / 422. |
-| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
-| `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
-
-**Example**
-
-```python
-from sportsdataverse.mlb import load_mlb_retrosheet_plays
-plays = load_mlb_retrosheet_plays(2023)
-
-# Home runs by batter
-
-import polars as pl
-plays.group_by("batter").agg(pl.col("hr").sum()).sort("hr", descending=True).head()
-```
-
-### load_mlb_retrosheet_relatives {#load_mlb_retrosheet_relatives}
-
-`load_mlb_retrosheet_relatives(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Load Retrosheet's family ties between people in the biographical file.
-
-The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
-may contact Retrosheet at "www.retrosheet.org".
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe, else polars (default). |
-
-**Returns**
-
-One row per tie: `id1` is the `relation` of `id2`.
-
-| col_name | type | description |
-|---|---|---|
-| `id1` | String | Retrosheet id of the person who is the relation. |
-| `relation` | String | What id1 is to id2: Brother, Father, Grandfather, Uncle and so on. |
-| `id2` | String | Retrosheet id of the person id1 is related to. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
-| `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
-
-**Example**
-
-```python
-from sportsdataverse.mlb import load_mlb_retrosheet_relatives
-relatives = load_mlb_retrosheet_relatives()
-
-# Brothers
-
-import polars as pl
-relatives.filter(pl.col("relation") == "Brother")
 ```

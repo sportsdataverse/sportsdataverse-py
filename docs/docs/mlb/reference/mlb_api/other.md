@@ -25,7 +25,7 @@ GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
 ### Returns {#mlb_pbp-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_list`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_pbp`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_pbp-raises}
@@ -369,6 +369,7 @@ GET /api/v1/game/{gamePk}/winProbability — per-play WP timeline.
 |---|---|:---:|:---:|:---:|---|
 | `game_pk` | `game_pk` |  | `Y` |  | game_pk path parameter. |
 | `fields` | `fields` |  |  | `Y` | fields query parameter. |
+| `timecode` | `timecode` |  |  | `Y` | Moment to answer for, as `YYYYMMDD_HHMMSS` in UTC; :func:`mlb_game_timestamps` lists a game's own. |
 
 ### Returns {#mlb_win_probability-returns}
 
@@ -934,6 +935,7 @@ GET /api/v1/venues — list venues.
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `sportIds` | `sport_ids` |  |  | `Y` | sportIds query parameter. |
 | `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+| `venueIds` | `venue_ids` |  |  | `Y` | Ids of the ballparks to keep. |
 
 ### Returns {#mlb_venues-returns}
 

@@ -108,6 +108,42 @@ def _home_advantage(results: pl.DataFrame, z: float) -> dict[int, float]:
     return out
 
 
+def _rate(results: pl.DataFrame, club: dict[str, str], config: EloConfig) -> pl.DataFrame:
+    """The ratings before and after each of ``results``, a club's own whatever its code that season."""
+    walk = results.with_columns(
+        home_team=pl.col("home").replace(club),
+        away_team=pl.col("away").replace(club),
+        # ``results`` is in the order played, which is the order the ratings are walked in.
+        week=pl.int_range(pl.len()),
+        neutral_site=pl.lit(False),
+    )
+    advantage = _home_advantage(results, config.z)
+    rated = elo_ratings(walk, config, hfa_by_season=advantage)
+    gain = [
+        0.0 if margin is None else _home_gain(home + advantage[season] - away, p_home, margin, config)
+        for season, margin, home, away, p_home in rated.select(
+            "season", "home_margin", "home_elo_pre", "away_elo_pre", "p_home"
+        ).iter_rows()
+    ]
+    return rated.with_columns(gain=pl.Series(gain, dtype=pl.Float64)).select(
+        "game_id",
+        "season",
+        "date",
+        "game_type",
+        home_team="home",
+        away_team="away",
+        home_franchise="home_team",
+        away_franchise="away_team",
+        home_runs="home_runs",
+        away_runs="away_runs",
+        home_elo_pre="home_elo_pre",
+        away_elo_pre="away_elo_pre",
+        home_win_prob="p_home",
+        home_elo_post=pl.col("home_elo_pre") + pl.col("gain"),
+        away_elo_post=pl.col("away_elo_pre") - pl.col("gain"),
+    )
+
+
 def mlb_retrosheet_elo(
     games: pl.DataFrame | None = None,
     game_logs: pl.DataFrame | None = None,
@@ -120,8 +156,8 @@ def mlb_retrosheet_elo(
 
     Every regular-season and postseason game counts, Negro League games included. A rating never uses a later result:
     it is what the games before that one say. A club keeps its rating when it changes city, and goes a third of the way
-    back to 1500 between one season it plays and the next. A win by more runs counts for more, and home-field advantage is set by the home teams'
-    record in the ten seasons before. A forfeited game changes nobody's rating.
+    back to 1500 between one season it plays and the next. A win by more runs counts for more, and home-field advantage
+    is set by the home teams' record in the ten seasons before. A forfeited game changes nobody's rating.
 
     Ratings compare teams that share opponents. The American and National Leagues met only in the World Series before
     1997, and the Negro Leagues' games against them are exhibitions, which are left out: a 1550 there and a 1550 here
@@ -196,39 +232,7 @@ def mlb_retrosheet_elo(
     if results.height == 0:
         return _output(pl.DataFrame(schema=_SCHEMA), return_as_pandas)
     club = dict(franchises.select("team", "franchise").iter_rows())
-    walk = results.with_columns(
-        home_team=pl.col("home").replace(club),
-        away_team=pl.col("away").replace(club),
-        # ``results`` is in the order played, which is the order the ratings are walked in.
-        week=pl.int_range(pl.len()),
-        neutral_site=pl.lit(False),
-    )
-    advantage = _home_advantage(results, config.z)
-    rated = elo_ratings(walk, config, hfa_by_season=advantage)
-    gain = [
-        0.0 if margin is None else _home_gain(home + advantage[season] - away, p_home, margin, config)
-        for season, margin, home, away, p_home in rated.select(
-            "season", "home_margin", "home_elo_pre", "away_elo_pre", "p_home"
-        ).iter_rows()
-    ]
-    out = rated.with_columns(gain=pl.Series(gain, dtype=pl.Float64)).select(
-        "game_id",
-        "season",
-        "date",
-        "game_type",
-        home_team="home",
-        away_team="away",
-        home_franchise="home_team",
-        away_franchise="away_team",
-        home_runs="home_runs",
-        away_runs="away_runs",
-        home_elo_pre="home_elo_pre",
-        away_elo_pre="away_elo_pre",
-        home_win_prob="p_home",
-        home_elo_post=pl.col("home_elo_pre") + pl.col("gain"),
-        away_elo_post=pl.col("away_elo_pre") - pl.col("gain"),
-    )
-    return _output(out, return_as_pandas)
+    return _output(_rate(results, club, config), return_as_pandas)
 
 
 def _output(frame: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:

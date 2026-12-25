@@ -19,10 +19,11 @@ GET /api/v1/game/{gamePk}/contextMetrics — WP, leverage index, in-game context
 |---|---|:---:|:---:|:---:|---|
 | `game_pk` | `game_pk` |  | `Y` |  | game_pk path parameter. |
 | `fields` | `fields` |  |  | `Y` | fields query parameter. |
+| `timecode` | `timecode` |  |  | `Y` | Moment to answer for, as `YYYYMMDD_HHMMSS` in UTC; :func:`mlb_game_timestamps` lists a game's own. |
 
 ### Returns {#mlb_game_context_metrics-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_list`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_game_context_metrics`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_game_context_metrics-raises}
@@ -53,7 +54,7 @@ GET /api/v1/game/{gamePk}/content — articles, highlights, editorial content.
 
 ### Returns {#mlb_game_content-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_list`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_game_content`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_game_content-raises}

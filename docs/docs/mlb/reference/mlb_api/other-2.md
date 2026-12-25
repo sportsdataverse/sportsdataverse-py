@@ -21,7 +21,7 @@ GET /api/v1/{metaType} — enum lookup (the API's self-describing surface).
 
 ### Returns {#mlb_meta-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_list`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_meta`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_meta-raises}
@@ -145,6 +145,8 @@ GET /api/v1/jobs/umpires — current umpire crew assignments.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `sportId` | `sport_id` |  |  | `Y` | Level the umpires work at: 1 is MLB (the default), 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. |
+| `date` | `date` |  |  | `Y` | Day of the assignments, as `YYYY-MM-DD`; today by default. |
 
 ### Returns {#mlb_umpires-returns}
 

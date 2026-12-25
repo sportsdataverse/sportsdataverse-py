@@ -702,6 +702,14 @@ mlb:
   load_mlb_retrosheet_team_stats: {seasons: 2023}
   load_mlb_retrosheet_events: {seasons: 2023}
   load_mlb_retrosheet_game_logs: {seasons: 2023}
+  mlb_retrosheet_base_out_states: {plays: {$call: mlb.load_mlb_retrosheet_plays, args: {seasons: 2023}}}
+  mlb_retrosheet_play_values: {plays: {$call: mlb.load_mlb_retrosheet_plays, args: {seasons: 2023}}}
+  # Without games, every season is downloaded.
+  mlb_retrosheet_elo: {games: {$call: mlb.load_mlb_retrosheet_games, args: {seasons: 2023}}}
+  mlb_game_pks: {date: "2026-07-10", sport_ids: [11, 12]}
+  mlb_probables: {game_pk: 816933}
+  mlb_batting_orders: {game_pk: 816933}
+  mlb_game_info: {game_pk: 816933}
   load_mlb_retrosheet_subset: {subset: federal}  # dict of frames -> hand_authored
   # --- Baseball Savant / Statcast (hand-written; the leaderboards/gamefeed are
   # now codegen-generated and documented on the mlb_statcast reference page) ---
