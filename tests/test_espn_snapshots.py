@@ -1084,6 +1084,72 @@ def test_transactions_fetch_reads_back_to_since_date_after_an_outage(monkeypatch
         espn_transactions_snapshot("nfl", max_pages=0, request_delay=0)
 
 
+def _nba_feed_by_year(monkeypatch, current, years):
+    """Serve ``current`` to the bare request and ``years[season]`` to ``season=<year>``; returns the calls."""
+    calls = []
+
+    def fake_get(url, params=None):
+        calls.append(params)
+        answer = years[params["season"]] if "season" in params else current
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(daily, "_get", fake_get)
+    return calls
+
+
+def _nba_january_2026():
+    """The real 2026 NBA feed as it stood on 2026-01-05: its January rows only."""
+    feed = load_fixture("espn", "transactions_nba_2026")
+    return {**feed, "transactions": [row for row in feed["transactions"] if row["date"] < "2026-01-06"]}
+
+
+def test_transactions_new_years_day_snapshot_reads_the_year_that_just_ended(monkeypatch):
+    """ESPN's 2027 feed is empty (real answer, 2026-12-25); December's moves are under ``season=2026``."""
+    empty_2027, feed_2026 = (load_fixture("espn", f"transactions_nba_{year}") for year in (2027, 2026))
+    calls = _nba_feed_by_year(monkeypatch, empty_2027, {2026: feed_2026})
+    df = espn_transactions_snapshot("nba", as_of_date=date(2027, 1, 1), request_delay=0)
+    assert calls == [{"limit": 500}, {"limit": 500, "season": 2026}]
+    assert df["transaction_date"].max().date() == date(2026, 12, 20)
+    # ESPN may turn the year over before the snapshot's own date does
+    calls.clear()
+    assert espn_transactions_snapshot("nba", as_of_date=date(2026, 12, 31), request_delay=0).height == df.height
+    assert calls == [{"limit": 500}, {"limit": 500, "season": 2026}]
+
+
+def test_transactions_january_snapshot_keeps_late_december(monkeypatch):
+    january, feed_2025 = _nba_january_2026(), load_fixture("espn", "transactions_nba_2025")
+    calls = _nba_feed_by_year(monkeypatch, january, {2025: feed_2025})
+    df = espn_transactions_snapshot("nba", as_of_date=date(2026, 1, 6), request_delay=0)
+    assert calls == [{"limit": 500}, {"limit": 500, "season": 2025}]
+    days = df["transaction_date"].dt.date().to_list()
+    assert days[:4] == [date(2026, 1, 5), date(2026, 1, 3), date(2026, 1, 2), date(2025, 12, 31)]
+    assert df.height == 3 + len(feed_2025["transactions"])
+    # from February the default stays in the current year; an older since_date still crosses over
+    calls.clear()
+    espn_transactions_snapshot("nba", as_of_date=date(2026, 2, 10), request_delay=0)
+    assert calls == [{"limit": 500}]
+    calls.clear()
+    outage = espn_transactions_snapshot(
+        "nba", as_of_date=date(2026, 2, 10), since_date=date(2025, 12, 28), request_delay=0
+    )
+    assert calls == [{"limit": 500}, {"limit": 500, "season": 2025}]
+    assert outage["transaction_key"].to_list() == df["transaction_key"].to_list()
+
+
+def test_transactions_january_snapshot_warns_when_december_was_not_read(monkeypatch):
+    calls = _nba_feed_by_year(monkeypatch, _nba_january_2026(), {2025: AssetFetchError("HTTP 503")})
+    with pytest.warns(UserWarning, match="the 2025 feed was not read, so moves before 2026-01-01 may be missing"):
+        df = espn_transactions_snapshot("nba", as_of_date=date(2026, 1, 6), request_delay=0)
+    assert df.height == 3  # the January rows are kept
+    # max_pages covers both years together
+    calls.clear()
+    with pytest.warns(UserWarning, match="2025 feed was not read.*max_pages=1"):
+        espn_transactions_snapshot("nba", as_of_date=date(2026, 1, 6), max_pages=1, request_delay=0)
+    assert calls == [{"limit": 500}]
+
+
 @pytest.mark.parametrize("error", [AssetFetchError("403"), ValueError("HTTP 400: bad request")])
 def test_transactions_fetch_keeps_page_one_when_a_later_page_fails(monkeypatch, error):
     def fake_get(url, params=None):
