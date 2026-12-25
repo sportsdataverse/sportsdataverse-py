@@ -447,6 +447,7 @@ def test_html_entities_are_unescaped_at_load(nyg_no_2009):
     ("grammar", "text", "name"),
     [
         ("PUNT_RETURNER", "Punt by Todd Sauerbrun (CAR) returned 9 yards by Antwaan Randle El (PIT) to", "A.Randle El"),
+        ("PUNT_RETURNER", "Punt by Mark Royals (MIA) returned by Bradford Banta (DET) to the Miami 20.", "B.Banta"),
         ("KICK_RETURNER", "Kickoff returned by Kyle Vanden Bosch (ARI) for 7 yards.", "K.Vanden Bosch"),
         ("RECEIVER", "Marc Bulger (STL) pass complete to Joe Dean Davenport (IND) for 4 yards.", "J.Dean Davenport"),
         ("RECEIVER", "Chris Redman (BAL) pass left side complete to Terry Jones Jr. (BAL) for 4 yards.", "T.Jones"),
@@ -468,6 +469,30 @@ def test_a_tagged_name_keeps_its_whole_surname(grammar, text, name):
 
     pattern = getattr(nfl_pbp, f"_NFL_TAGGED_{grammar}_RE")
     assert pl.DataFrame({"text": [text]}).select(nfl_pbp._abbreviated_name(pattern)).item() == name
+
+
+@pytest.mark.parametrize(
+    ("grammar", "text", "name"),
+    [
+        (
+            "PUNT",
+            "Jeremy Kapinos punt for 41 yards, returned by Lardarius Webb for 3 yards to the BALTIMORE 32.",
+            "L.Webb",
+        ),
+        (
+            "KICK",
+            "Lawrence Tynes kickoff for 62 yards returned by Joe Adams for 15 yards to the CAROLINA 18.",
+            "J.Adams",
+        ),
+    ],
+)
+def test_the_long_wording_names_its_returner(grammar, text, name):
+    """The league-style rewrite of this wording has no landing spot and no snapper before the returner."""
+    from sportsdataverse.nfl import nfl_pbp
+    from sportsdataverse.nfl.vendor_wording import _league_wording
+
+    pattern = getattr(nfl_pbp, f"_NFL_{grammar}_RETURNER_RE")
+    assert pl.Series([_league_wording(text)]).str.extract(pattern, 1).item() == name
 
 
 def test_legacy_team_tagged_text_names_players(mia_den_2002):
