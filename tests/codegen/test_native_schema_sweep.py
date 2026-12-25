@@ -132,6 +132,29 @@ def test_an_indexed_capture_feeds_its_endpoint(stem: str, short: str, rel: str):
 
 @pytest.mark.parametrize(("stem", "short", "cap"), _CASES)
 def test_native_schema_rederives_from_its_capture(stem, short, cap):
+    _check_capture_schema(stem, short, cap)
+
+
+def test_pff_weekly_pass_blocking_preserves_all_fields():
+    """The published weekly example includes the 20 fields absent from the career example."""
+    from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail
+
+    short = "player_offense_pass_blocking"
+    cap = FIX / "pff_api" / "weekly" / f"{short}.json"
+    _check_capture_schema("pff_api", short, cap)
+    response = _load(cap)["pass_blocking"]
+    (week,) = response["weeks"]
+    assert week["game_id"] == 23108 and week["grades_pass_block"] == 76.5
+    expected = {k: v for k, v in week.items() if k != "game"}
+    expected.update({f"game_{k}": v for k, v in week["game"].items()})
+    expected.update({k: response["subject"][k] for k in ("league_id", "season")})
+    polars = parse_pff_player_detail(_load(cap))
+    pandas = parse_pff_player_detail(_load(cap), return_as_pandas=True)
+    assert polars.columns == list(pandas.columns) == list(expected)
+    assert polars.to_dicts() == pandas.to_dict("records") == [expected]
+
+
+def _check_capture_schema(stem, short, cap):
     api = _api(stem)
     ep = next(e for e in api.endpoints if e.short == short)
     parser = getattr(importlib.import_module(f"sportsdataverse.{api.parser_module}"), ep.parser)

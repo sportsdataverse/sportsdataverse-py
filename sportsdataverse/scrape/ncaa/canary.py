@@ -31,6 +31,7 @@ Run via ``scripts/run_canary.sh`` (wires PYTHONPATH + the venv python).
 
 from __future__ import annotations
 
+import logging
 import argparse
 import base64
 import os
@@ -281,8 +282,8 @@ class _PatchrightTransport:
             try:
                 if obj is not None:
                     getattr(obj, meth)()
-            except Exception:  # noqa: BLE001 - best-effort teardown
-                pass
+            except Exception as exc:  # noqa: BLE001 - best-effort teardown
+                logging.getLogger(__name__).debug("Could not close session resource (%s)", type(exc).__name__)
         self._pw = self._ctx = self._page = None
         self._current_proxy = None
         if self._temp_dir is not None:
@@ -360,8 +361,8 @@ class _ManagedCdpTransport:
             try:
                 if obj is not None:
                     getattr(obj, meth)()
-            except Exception:  # noqa: BLE001 - best-effort teardown
-                pass
+            except Exception as exc:  # noqa: BLE001 - best-effort teardown
+                logging.getLogger(__name__).debug("Could not close browser resource (%s)", type(exc).__name__)
         self._pw = self._browser = self._page = None
 
     def __enter__(self) -> "_ManagedCdpTransport":

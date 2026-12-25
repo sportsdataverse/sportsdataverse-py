@@ -219,6 +219,96 @@ PLAYS = [
         ("9", "Fumble Recovery (Own)"),
         {"rush": False, "pass": True},
     ),
+    # ESPN's full-name wording, told by 23 games of 2009-16 (the Pro Bowls and two Super Bowls among them). The names
+    # come out as the league writes them, and "text" stays ESPN's. 331209003, 2013
+    (
+        "Kyle Orton pass complete to Miles Austin for 15 yards to the CHICAGO 31 for a 1ST down.",
+        ("24", "Pass Completion"),
+        {
+            "type.text": "Pass Completion",
+            "passer_player_name": "K.Orton",
+            "receiver_player_name": "M.Austin",
+        },
+    ),
+    (
+        "Eli Manning pass incomplete to Victor Cruz, broken up by Patrick Peterson.",
+        INCOMPLETE,
+        {"receiver_player_name": "V.Cruz", "pass_breakup_player_name": "P.Peterson", "completion": False},
+    ),
+    (
+        "Joe Flacco sacked by Ahmad Brooks for a loss of 8 yards to the BALTIMORE 9.",
+        SACK,
+        {"sack_player_name": "A.Brooks", "passer_player_name": "J.Flacco"},
+    ),
+    (
+        "Thomas Morstead punt for 50 yards, punt out-of-bounds at the DETROIT 36.",
+        PUNT,
+        {"punter_player_name": "T.Morstead", "yds_punted": 50, "punt_oob": True},
+    ),
+    (
+        "Andy Dalton pass intercepted Richard Sherman return for 6 yds to the NFC 42",
+        ("26", "Interception Return"),
+        {"interception_player_name": "R.Sherman", "int": True},
+    ),
+    # Typed an interception, told as an incompletion. 331208023, 2013
+    (
+        "Ryan Tannehill pass incomplete to Mike Wallace.",
+        ("26", "Interception Return"),
+        {"type.text": "Pass Incompletion", "int": False, "receiver_player_name": "M.Wallace"},
+    ),
+    # A first name cut to two or three letters, then a space
+    (
+        "A.Luck pass short right to Jo. Brown to IND 40 for 6 yards (Jz. Rodgers).",
+        CATCH,
+        {"receiver_player_name": "Jo.Brown"},
+    ),
+    # A play ESPN types "Penalty" and whose text never gets to "No Play" is one: cut off at 256 characters, or
+    # without the foul. 331229004 and 320909005
+    (
+        "(Shotgun) A.Dalton pass incomplete deep left to M.Jones (J.Ihedigbo). BLT-J.Ihedigbo was injured during the "
+        "play.  Penalty on BLT-J.Ihedigbo, Illegal Contact, declined. PENALTY on BLT-J.Ihedigbo, Unnecessary "
+        "Roughness, 12 yards, enforced at BLT 24 - No Pla",
+        PENALTY,
+        {"type.text": "Penalty", "penalty_no_play": True, "pass_attempt": False},
+    ),
+    (
+        "(Shotgun) M.Vick pass short right to C.Harbor to PHI 35 for 5 yards (C.Robertson). ",
+        PENALTY,
+        {"type.text": "Penalty", "penalty_no_play": True, "completion": False},
+    ),
+    # Two share a sack in ESPN's long wording. ESPN 400878708, 2017
+    (
+        "Kirk Cousins sacked by Von Miller and Geno Atkins for a loss of 8 yards to the AFC 28",
+        SACK,
+        {"sack_player_name": "V.Miller", "sack_player_name2": "G.Atkins", "yds_sacked": -8},
+    ),
+    # A completion replay turned into an interception is the interception
+    (
+        "Kyle Orton pass complete to Miles Austin for 15 yards. The play was REVERSED. Kyle Orton pass intercepted by "
+        "Von Miller at the DALLAS 32, returned for no gain",
+        ("52", "Pass Interception"),
+        {"completion": False, "int": True, "interception_player_name": "V.Miller"},
+    ),
+    # A kick a flag wiped out is kicked again. Fox 401772883, 2025
+    (
+        "Y.Koo extra point is good. PENALTY on NYG-A.Schlottmann, Chop Block, 15 yards, accepted. No Play.",
+        PENALTY,
+        {"xp_attempt": False, "xp_made": False},
+    ),
+    # A pass to no one names no one. ESPN 400874717, 2016
+    (
+        "(Shotgun) D.Brees to NO 23 for -4 yards. FUMBLES, and recovers at NO 11. D.Brees pass incomplete left. PENALTY "
+        "on NO-D.Brees, Intentional Grounding, 20 yards, enforced at NO 27.",
+        INCOMPLETE,
+        {"receiver_player_name": None},
+    ),
+    # A passer past the line is a runner, whatever he throws. CBS 401128063, 2019
+    (
+        "G.Minshew II scrambles up the middle to JAX 24 for 4 yards. G.Minshew II pass incomplete short right to "
+        "L.Fournette. PENALTY on JAX-G.Minshew II, Illegal Forward Pass, 5 yards, enforced at JAX 24.",
+        INCOMPLETE,
+        {"type.text": "Rush", "rusher_player_name": "G.Minshew II", "pass_attempt": False},
+    ),
 ]
 
 
@@ -322,3 +412,43 @@ def test_a_moved_club_is_credited_with_its_recovery():
     )
     assert play["recovery_team"] is not None
     assert play["recovery_team"] == play["start.pos_team.id"]
+
+
+def test_a_forced_fumble_in_the_long_wording_stays_forced():
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"][1:-1]]
+    row = next(p for p in plays if p["type"]["text"] == "Rush" and not p.get("scoringPlay"))
+    row["text"] = (
+        "LeSean McCoy rush over right tackle for 5 yards, fumbled, forced by Champ Bailey, recovered by AFC Champ "
+        "Bailey at the AFC 15, tackled by Tony Gonzalez."
+    )
+    proc = NFLPlayProcess(gameId=401772921)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
+    assert play["forced_fumble"] is True
+    assert play["text"] == row["text"]
+
+
+def test_a_completion_espn_gives_no_yards_or_spot_is_no_touchdown():
+    """ESPN files 3209200290119 as an interception, 0 yards from a spot 0 yards out, on a 12-yard completion."""
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"][1:-1]]
+    row = next(p for p in plays if p["type"]["text"] == "Rush" and not p.get("scoringPlay"))
+    row["text"] = (
+        "Newton, Cam pass short right complete to Tolbert, Mike for 12 yards to the CAROLINA32 (Webster, Corey)."
+    )
+    row["type"] = {**row["type"], "id": "6", "text": "Pass Interception"}
+    row["statYardage"] = 0
+    row["start"] = {**row["start"], "yardsToEndzone": 0, "yardLine": 0}
+    proc = NFLPlayProcess(gameId=401772921)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
+    assert (play["pass_depth"], play["pass_direction"], play["pass_length"]) == ("short", "right", "short")
+    assert (play["type.text"], play["pass_td"], play["int"], play["completion"]) == (
+        "Pass Completion",
+        False,
+        False,
+        True,
+    )
