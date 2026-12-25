@@ -13131,6 +13131,47 @@
   expected: kill
   note: A page the origin 500s on halts the nightly capture as BAN-SUSPECT instead of counting one failed contest.
 
+# --- NCAA college baseball pbp: runners named by a uniform number, runs told twice (2026-12-25) ------
+- id: bb-number-after-colon-not-cut
+  group: bb-uniform-number-runners
+  finding: bb-uniform-number-runners
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '    r"|:\s+(?=\d{1,2}\s+(?:out at|advanced|scored|stole)\b)"'
+  mutant: '    r""'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"uniform_number_after_a_colon\""
+  expected: kill
+  note: "A numbered runner's base goes to the batter: 'Gellos,D singled (0-0): 48 advanced to second.' moves Gellos."
+
+- id: bb-present-number-scores-dropped
+  group: bb-uniform-number-runners
+  finding: bb-uniform-number-runners
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '({_NAME}|\d{{1,2}})\s+scores\b'
+  mutant: '({_NAME})\s+scores\b'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"uniform_number_scores\""
+  expected: kill
+  note: "'Henderson scores. 9 scores' counts one run on a present-tense page."
+
+- id: bb-restated-run-counted-twice
+  group: bb-uniform-number-runners
+  finding: bb-restated-runs
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '    _drop_restated_runs(out)'
+  mutant: '    pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"repeats_a_run\""
+  expected: kill
+  note: "'Tatom stole home on a delayed steal ...' after 'Tatom, J. stole home.' is a second run and a second steal."
+
+- id: bb-restated-run-ignores-the-score
+  group: bb-uniform-number-runners
+  finding: bb-restated-runs
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if moved[i - 1] == moved[i] or None in scores[i - 1] + scores[i]:'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"runners_of_one_name\""
+  expected: kill
+  note: "Two teammates with one surname who score back to back lose a run."
+
 # --- NCAA college baseball pbp: runner clauses in every page format (2026-11-26) -------------------
 - id: bb-runner-clauses-not-cut
   group: bb-runner-clauses
