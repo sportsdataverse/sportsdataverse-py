@@ -134,7 +134,7 @@ def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys):
     head = _git(repo, "rev-parse", "HEAD")
     assert preflight.main(["--base", "main"]) == 1
     out = capsys.readouterr().out
-    assert "FAILED check: fails\nthe cause" in out and "never" not in out
+    assert "FAIL  fails\nthe cause" in out and "never" not in out
     assert "2 of 3 steps passed." in out
     assert _git(repo, "rev-parse", "HEAD") == head
     assert len(_git(repo, "worktree", "list").splitlines()) == 1

@@ -176,12 +176,18 @@ def merge_into_base(base: str, tree: Path) -> None:
         raise SystemExit(f"nothing to check: {head[:9]} is already in {base}")
 
 
+def show(result: Result) -> None:
+    """Print how a step ended as soon as it does, with the end of its output if it failed."""
+    if result.passed:
+        print(f"pass  {result.step.name}", flush=True)
+        return
+    tail = "\n".join(result.output.rstrip().splitlines()[-TAIL:])
+    print(f"\nFAIL  {result.step.name}\n{tail}\n", flush=True)
+
+
 def report(results: list[Result]) -> int:
-    """Print the end of each failure, then one line per step. Returns the exit code."""
+    """Print one line per step. Returns the exit code."""
     failed = [r for r in results if not r.passed]
-    for result in failed:
-        tail = "\n".join(result.output.rstrip().splitlines()[-TAIL:])
-        print(f"\n--- FAILED {result.step.job}: {result.step.name}\n{tail}")
     print()
     for result in results:
         print(f"{'pass' if result.passed else 'FAIL'}  {result.seconds:6.0f}s  {result.step.job}: {result.step.name}")
@@ -209,6 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Uncommitted changes are not checked: this tests your last commit.", flush=True)
     if args.base.startswith("origin/"):
         git("fetch", "--quiet", "origin", base_name)
+    print(f"Testing the merge into {args.base} at {git('rev-parse', '--short', args.base).strip()}", flush=True)
 
     with tempfile.TemporaryDirectory(prefix="pr-preflight-") as folder:
         scratch = Path(folder)
@@ -234,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             results = []
             for step in choose(load_steps(tree, base_name), args.only, args.quick):
                 results.append(run_step(step, tree, env, scratch))
-                print(f"{'pass' if results[-1].passed else 'FAIL'}  {step.name}", flush=True)
+                show(results[-1])
         finally:
             subprocess.run(
                 ["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, check=False, capture_output=True
