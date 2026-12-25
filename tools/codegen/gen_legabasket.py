@@ -134,7 +134,7 @@ ENDPOINTS: Dict[str, Entry] = {
                     "stage",
                     "ph_id",
                     "Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its "
-                    "games. Omitted = every stage that has the round.",
+                    "games. Omitted: the round alone decides, and a round that several stages share needs a stage.",
                     typ="int",
                 ),
             ],

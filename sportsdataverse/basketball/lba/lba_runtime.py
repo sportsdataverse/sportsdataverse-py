@@ -33,7 +33,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.lba.lba_parsers import _in_stage, _round_number, _stages
+from sportsdataverse.basketball.lba.lba_parsers import _in_stage, _list, _obj, _round_number, _stages
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -258,11 +258,10 @@ def _stage(where: str, params: Mapping[str, Any], body: Mapping[str, Any]) -> No
                 f"{where}: asked for stage {params['ph_id']} of {stages}, the body has {sorted(map(str, got))}"
             )
     elif params.get("d") is not None:
-        days = [_round_number(day) for day in _values(body, "filters.days")[0] or []] if stages else []
+        days = [_round_number(day) for day in _list(_obj(body.get("filters")).get("days"))]
         if days.count(int(params["d"])) > 1:  # the site answers with one of them
-            raise AssetFetchError(
-                f"{where}: several stages have a round {params['d']}; pass stage too, one of {stages}"
-            )
+            known = f", one of {stages}" if stages else ""
+            raise AssetFetchError(f"{where}: several stages have a round {params['d']}; pass stage too{known}")
 
 
 def _round(where: str, body: Mapping[str, Any], day: int) -> None:
@@ -294,13 +293,15 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     Raises:
         NoDataError: the host answered 404, or a body with no rows (an unknown season, a play-by-play before
             2017-18, standings of a finished championship without a round).
-        ValueError: the season is not an END year, or the host answered 400 / 422.
+        ValueError: the season is not an END year, the stage is not an int, or the host answered 400 / 422.
         AssetFetchError: any other non-2xx (a 500 at once, unretried: unknown id or outage), a connection
             failure after retries, an empty / non-JSON / error-shaped 200, a game that is not final on a stat
             route, a truncated page, or a body for another season, championship, game, team, player, round or
             category than the one asked for.
     """
     wire = {k: v for k, v in (params or {}).items() if v is not None}
+    if type(wire.get("ph_id", 0)) is not int:
+        raise ValueError(f"stage must be a whole number (5, 6 or 7); got {wire['ph_id']!r}")
     sent = _to_start(wire)
     kwargs.setdefault("session", SESSION)
     kwargs.setdefault("retry_statuses", RETRY_STATUSES)

@@ -258,8 +258,11 @@ def _round_number(day: Any) -> Optional[int]:
 
 
 def _in_stage(round_name: Any, stage: str) -> bool:
-    """``Semifinale - Gara 1`` is in ``Semifinali``: most seasons name the round in the singular."""
-    return str(round_name).startswith(stage[:-1])
+    """``Semifinale - Gara 1`` is in ``Semifinali``: most seasons name the round in the singular.
+
+    Nothing is in a stage without a name. Known limit: ``Quarti`` numbered 7 would pass for the finals.
+    """
+    return len(stage) > 1 and str(round_name).startswith(stage[:-1])
 
 
 def _stages(body: Any) -> Dict[int, str]:

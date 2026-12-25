@@ -73,7 +73,7 @@ Games of one round of a championship, or of one stage of its playoffs: teams, sc
 |---|---|:---:|:---:|:---:|---|
 | `id` | `championship_id` |  | `Y` |  | Championship id (championship_id in lba_championships): one season AND one phase. |
 | `d` | `round` |  |  | `Y` | Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished championship has none (NoDataError, which lists the rounds and stages); return_parsed=False then still has them in filters.days and filters.phases. The 2023-24 playoffs number the games of every stage from 1, so a round needs its stage there (AssetFetchError without). |
-| `ph_id` | `stage` |  |  | `Y` | Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its games. Omitted = every stage that has the round. |
+| `ph_id` | `stage` |  |  | `Y` | Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its games. Omitted: the round alone decides, and a round that several stages share needs a stage. |
 
 ### Returns {#lba_calendar-returns}
 

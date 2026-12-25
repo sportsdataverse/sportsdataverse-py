@@ -395,6 +395,30 @@ def test_a_round_that_several_stages_have_needs_its_stage(transport):
     transport(_response(body=page))
     with pytest.raises(AssetFetchError, match=r"several stages have a round 1; pass stage too, one of \{5: 'Quarti'"):
         lba.lba_calendar(championship_id=529, round=1)
+    days = page["filters"]["days"]
+    two = [day for day in days if not day["name"].startswith("Finale")]
+    transport(_response(body={**page, "filters": {**page["filters"], "days": two}}))
+    with pytest.raises(AssetFetchError, match="several stages have a round 1"):  # two of them are enough
+        lba.lba_calendar(championship_id=529, round=1)
+
+
+@pytest.mark.parametrize("phases", [None, [], [{"id": 6, "phase_name": "SEMIFINALI"}], [{"id": 6, "phase_name": ""}]])
+def test_a_shared_round_is_refused_without_a_usable_list_of_stages(transport, phases):
+    page = _load("full/calendar__529__d1__cut.json")
+    page["filters"]["phases"] = phases
+    transport(_response(body=page))
+    with pytest.raises(AssetFetchError, match="several stages have a round 1; pass stage too$"):
+        lba.lba_calendar(championship_id=529, round=1)
+    transport(_response(body=page))
+    with pytest.raises(AssetFetchError, match="asked for stage 6"):  # nothing proves whose games these are
+        lba.lba_calendar(championship_id=529, stage=6)
+
+
+@pytest.mark.parametrize("stage", ["Finale", "7", [7], True, 7.0])
+def test_a_stage_that_is_no_number_is_refused_before_the_request(monkeypatch, stage):
+    monkeypatch.setattr(bb, "_get", lambda *a, **k: pytest.fail("asked the site"))
+    with pytest.raises(ValueError, match="stage must be a whole number"):
+        lba.lba_calendar(championship_id=529, stage=stage)
 
 
 def test_finished_playoffs_name_their_rounds_and_stages(transport):
