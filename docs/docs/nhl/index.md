@@ -10,7 +10,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 121 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 45 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 49 | none |
 | [NHL Web API](#nhl-web-api) | `api-web.nhle.com` | 39 | none |
 | [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 38 | none |
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
@@ -33,7 +33,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 39 |
+| [sportsdataverse-data releases](reference/loaders) | 43 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 6 |
 
 ## NHL Web API {#nhl-web-api}

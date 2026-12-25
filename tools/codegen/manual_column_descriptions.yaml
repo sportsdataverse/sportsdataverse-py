@@ -122217,3 +122217,253 @@ mlb_retrosheet_elo:
   home_win_prob: Chance of a home win those ratings and home-field advantage give.
   home_elo_post: Rating of the home team after the game.
   away_elo_post: Rating of the visitors after the game.
+load_nhl_edge_skater_season:
+  season: Season's end year (2024 for 2023-24).
+  game_type: 2 for the regular season, 3 for the playoffs.
+  player_id: NHL player id of the skater (Int64).
+  player_name: Player's first and last name.
+  current_team_abbrev: The player's current or last club as EDGE lists it today, not the season's club.
+  position: 'Skater''s position: C, L, R or D.'
+  shoots: Hand the skater shoots with, L or R.
+  games_played: Games played, over every club the player was with that season.
+  assists: Assists by the skater.
+  points: 'Points: goals plus assists.'
+  top_speed: Top skating speed in km/h.
+  top_speed_percentile: EDGE percentile of top_speed among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  speed_bursts_18: Skating bursts from 18 to 20 mph.
+  speed_bursts_18_percentile: EDGE percentile of speed_bursts_18 among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  speed_bursts_20: Skating bursts from 20 to 22 mph.
+  speed_bursts_20_percentile: EDGE percentile of speed_bursts_20 among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  speed_bursts_22: Skating bursts over 22 mph.
+  speed_bursts_22_percentile: EDGE percentile of speed_bursts_22 among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  distance_km: Kilometers skated.
+  distance_km_percentile: EDGE percentile of distance_km among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  distance_km_per_60: Kilometers skated per 60 minutes.
+  distance_km_per_60_percentile: EDGE percentile of distance_km_per_60 among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  distance_km_es: Kilometers skated at even strength.
+  distance_km_per_60_es: Kilometers skated per 60 minutes at even strength.
+  distance_km_pp: Kilometers skated on the power play.
+  distance_km_per_60_pp: Kilometers skated per 60 minutes on the power play.
+  distance_km_pk: Kilometers skated on the penalty kill.
+  distance_km_per_60_pk: Kilometers skated per 60 minutes on the penalty kill.
+  distance_km_max_game: Most kilometers skated in one game.
+  distance_km_max_game_percentile: EDGE percentile of distance_km_max_game among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  distance_km_max_period: Most kilometers skated in one period.
+  distance_km_max_period_percentile: EDGE percentile of distance_km_max_period among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  top_shot_speed: Hardest shot in km/h.
+  top_shot_speed_percentile: EDGE percentile of top_shot_speed among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  avg_shot_speed: Average shot speed in km/h.
+  avg_shot_speed_percentile: EDGE percentile of avg_shot_speed among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shots_70_to_80_mph: Shot attempts at 70 to 80 mph.
+  shots_70_to_80_mph_percentile: EDGE percentile of shots_70_to_80_mph among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shots_80_to_90_mph: Shot attempts at 80 to 90 mph.
+  shots_80_to_90_mph_percentile: EDGE percentile of shots_80_to_90_mph among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shots_90_to_100_mph: Shot attempts at 90 to 100 mph.
+  shots_90_to_100_mph_percentile: EDGE percentile of shots_90_to_100_mph among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shots_over_100_mph: Shot attempts over 100 mph.
+  shots_over_100_mph_percentile: EDGE percentile of shots_over_100_mph among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  oz_time_pct: Share of time with the puck in the offensive zone, 0 to 1.
+  oz_time_pct_percentile: EDGE percentile of oz_time_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  nz_time_pct: Share of time with the puck in the neutral zone, 0 to 1.
+  nz_time_pct_percentile: EDGE percentile of nz_time_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  dz_time_pct: Share of time with the puck in the defensive zone, 0 to 1.
+  dz_time_pct_percentile: EDGE percentile of dz_time_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1; a lower value gets a higher percentile.
+  oz_time_pct_es: Share of time with the puck in the offensive zone at even strength, 0 to 1.
+  nz_time_pct_es: Share of time with the puck in the neutral zone at even strength, 0 to 1.
+  dz_time_pct_es: Share of time with the puck in the defensive zone at even strength, 0 to 1.
+  oz_time_pct_pp: Share of time with the puck in the offensive zone on the power play, 0 to 1.
+  nz_time_pct_pp: Share of time with the puck in the neutral zone on the power play, 0 to 1.
+  dz_time_pct_pp: Share of time with the puck in the defensive zone on the power play, 0 to 1.
+  oz_time_pct_pk: Share of time with the puck in the offensive zone on the penalty kill, 0 to 1.
+  nz_time_pct_pk: Share of time with the puck in the neutral zone on the penalty kill, 0 to 1.
+  dz_time_pct_pk: Share of time with the puck in the defensive zone on the penalty kill, 0 to 1.
+  oz_start_pct: Share of the skater's zone starts that were in the offensive zone, 0 to 1.
+  oz_start_pct_percentile: EDGE percentile of oz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  nz_start_pct: Share of the skater's zone starts that were in the neutral zone, 0 to 1.
+  nz_start_pct_percentile: EDGE percentile of nz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  dz_start_pct: Share of the skater's zone starts that were in the defensive zone, 0 to 1.
+  dz_start_pct_percentile: EDGE percentile of dz_start_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1; a lower value gets a higher percentile.
+  sog: Shots on goal in the season's games of that type.
+  sog_percentile: EDGE percentile of sog among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  goals: Goals scored in the season's games of that type.
+  goals_percentile: EDGE percentile of goals among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shooting_pct: Goals per shot on goal, 0 to 1.
+  shooting_pct_percentile: EDGE percentile of shooting_pct among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  sog_high: Shots on goal from the high-danger area.
+  sog_high_percentile: EDGE percentile of sog_high among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  goals_high: Goals scored from the high-danger area.
+  goals_high_percentile: EDGE percentile of goals_high among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shooting_pct_high: Goals per shot on goal from the high-danger area, 0 to 1.
+  shooting_pct_high_percentile: EDGE percentile of shooting_pct_high among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  sog_mid: Shots on goal from mid-range.
+  sog_mid_percentile: EDGE percentile of sog_mid among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  goals_mid: Goals scored from mid-range.
+  goals_mid_percentile: EDGE percentile of goals_mid among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shooting_pct_mid: Goals per shot on goal from mid-range, 0 to 1.
+  shooting_pct_mid_percentile: EDGE percentile of shooting_pct_mid among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  sog_long: Shots on goal from long range.
+  sog_long_percentile: EDGE percentile of sog_long among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  goals_long: Goals scored from long range.
+  goals_long_percentile: EDGE percentile of goals_long among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  shooting_pct_long: Goals per shot on goal from long range, 0 to 1.
+  shooting_pct_long_percentile: EDGE percentile of shooting_pct_long among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+load_nhl_edge_goalie_season:
+  season: Season's end year (2024 for 2023-24).
+  game_type: 2 for the regular season, 3 for the playoffs.
+  player_id: NHL player id of the goalie (Int64).
+  player_name: Player's first and last name.
+  current_team_abbrev: The player's current or last club as EDGE lists it today, not the season's club.
+  catches: Hand the goalie catches with, L or R.
+  games_played: Games played, over every club the player was with that season.
+  wins: Games won by the goalie.
+  losses: Regulation losses by the goalie.
+  ot_losses: Overtime and shootout losses by the goalie.
+  goals_against_avg: Goals the goalie allowed per 60 minutes.
+  goals_against_avg_percentile: EDGE percentile of goals_against_avg among the season's goalies, 0 to 1; a lower value gets a higher percentile.
+  goal_differential_per_60: Goals for minus goals against with the goalie in net, per 60 minutes.
+  goal_differential_per_60_percentile: EDGE percentile of goal_differential_per_60 among the season's goalies, 0 to 1.
+  goal_support_avg: Goals the goalie's team scored with the goalie in net, per 60 minutes.
+  goal_support_avg_percentile: EDGE percentile of goal_support_avg among the season's goalies, 0 to 1.
+  point_pct: Share of possible standings points won in the goalie's games, 0 to 1.
+  point_pct_percentile: EDGE percentile of point_pct among the season's goalies, 0 to 1.
+  games_above_900: Starts in which the goalie's save percentage was above .900.
+  games_above_900_percentile: EDGE percentile of games_above_900 among the season's goalies, 0 to 1.
+  games_above_900_pct: Share of the goalie's starts with a save percentage above .900, 0 to 1.
+  games_above_900_pct_percentile: EDGE percentile of games_above_900_pct among the season's goalies, 0 to 1.
+  save_pct_5v5: Goalie's save percentage at five on five, 0 to 1.
+  save_pct_5v5_percentile: EDGE percentile of save_pct_5v5 among the season's goalies, 0 to 1.
+  save_pct_5v5_close: Goalie's save percentage at five on five with the score close, 0 to 1.
+  save_pct_5v5_close_percentile: EDGE percentile of save_pct_5v5_close among the season's goalies, 0 to 1.
+  shots_against_5v5: Shots on goal the goalie faced at five on five.
+  shots_against_5v5_percentile: EDGE percentile of shots_against_5v5 among the season's goalies, 0 to 1.
+  shots_against_5v5_per_60: Shots on goal the goalie faced per 60 minutes at five on five.
+  shots_against_5v5_per_60_percentile: EDGE percentile of shots_against_5v5_per_60 among the season's goalies, 0 to 1.
+  shots_against: Shots on goal the goalie faced.
+  shots_against_percentile: EDGE percentile of shots_against among the season's goalies, 0 to 1.
+  saves: Saves by the goalie.
+  saves_percentile: EDGE percentile of saves among the season's goalies, 0 to 1.
+  goals_against: Goals the goalie allowed.
+  goals_against_percentile: EDGE percentile of goals_against among the season's goalies, 0 to 1; a lower value gets a higher percentile.
+  save_pct: Goalie's saves per shot faced, 0 to 1.
+  save_pct_percentile: EDGE percentile of save_pct among the season's goalies, 0 to 1.
+  shots_against_high: Shots on goal the goalie faced from the high-danger area.
+  shots_against_high_percentile: EDGE percentile of shots_against_high among the season's goalies, 0 to 1.
+  saves_high: Saves by the goalie on shots from the high-danger area.
+  saves_high_percentile: EDGE percentile of saves_high among the season's goalies, 0 to 1.
+  goals_against_high: Goals the goalie allowed from the high-danger area.
+  goals_against_high_percentile: EDGE percentile of goals_against_high among the season's goalies, 0 to 1; a lower value gets a higher percentile.
+  save_pct_high: Goalie's saves per shot faced from the high-danger area, 0 to 1.
+  save_pct_high_percentile: EDGE percentile of save_pct_high among the season's goalies, 0 to 1.
+  shots_against_mid: Shots on goal the goalie faced from mid-range.
+  shots_against_mid_percentile: EDGE percentile of shots_against_mid among the season's goalies, 0 to 1.
+  saves_mid: Saves by the goalie on shots from mid-range.
+  saves_mid_percentile: EDGE percentile of saves_mid among the season's goalies, 0 to 1.
+  goals_against_mid: Goals the goalie allowed from mid-range.
+  goals_against_mid_percentile: EDGE percentile of goals_against_mid among the season's goalies, 0 to 1; a lower value gets a higher percentile.
+  save_pct_mid: Goalie's saves per shot faced from mid-range, 0 to 1.
+  save_pct_mid_percentile: EDGE percentile of save_pct_mid among the season's goalies, 0 to 1.
+  shots_against_long: Shots on goal the goalie faced from long range.
+  shots_against_long_percentile: EDGE percentile of shots_against_long among the season's goalies, 0 to 1.
+  saves_long: Saves by the goalie on shots from long range.
+  saves_long_percentile: EDGE percentile of saves_long among the season's goalies, 0 to 1.
+  goals_against_long: Goals the goalie allowed from long range.
+  goals_against_long_percentile: EDGE percentile of goals_against_long among the season's goalies, 0 to 1; a lower value gets a higher percentile.
+  save_pct_long: Goalie's saves per shot faced from long range, 0 to 1.
+  save_pct_long_percentile: EDGE percentile of save_pct_long among the season's goalies, 0 to 1.
+load_nhl_edge_team_season:
+  season: Season's end year (2024 for 2023-24).
+  game_type: 2 for the regular season, 3 for the playoffs.
+  team_id: NHL id of the team (Int64).
+  team_abbrev: Team abbreviation, e.g. "TOR".
+  team_name: Team nickname, e.g. "Maple Leafs".
+  conference: Name of the team's conference, e.g. "Eastern".
+  division: Name of the team's division, e.g. "Atlantic".
+  games_played: Games the team played, of that game type.
+  wins: Games the team won, of that game type.
+  losses: Games the team lost in regulation.
+  ot_losses: Games the team lost in overtime or a shootout.
+  points: Standings points the team earned.
+  top_speed: Top skating speed in km/h of the team's fastest skater.
+  top_speed_rank: Team's EDGE rank in top_speed, 1 is best.
+  speed_bursts_18: Skating bursts from 18 to 20 mph.
+  speed_bursts_18_rank: Team's EDGE rank in speed_bursts_18, 1 is best.
+  speed_bursts_20: Skating bursts from 20 to 22 mph.
+  speed_bursts_20_rank: Team's EDGE rank in speed_bursts_20, 1 is best.
+  speed_bursts_22: Skating bursts over 22 mph.
+  speed_bursts_22_rank: Team's EDGE rank in speed_bursts_22, 1 is best.
+  distance_km: Kilometers skated.
+  distance_km_rank: Team's EDGE rank in distance_km, 1 is best.
+  distance_km_per_60: Kilometers skated per 60 minutes.
+  distance_km_per_60_rank: Team's EDGE rank in distance_km_per_60, 1 is best.
+  distance_km_es: Kilometers skated at even strength.
+  distance_km_per_60_es: Kilometers skated per 60 minutes at even strength.
+  distance_km_pp: Kilometers skated on the power play.
+  distance_km_per_60_pp: Kilometers skated per 60 minutes on the power play.
+  distance_km_pk: Kilometers skated on the penalty kill.
+  distance_km_per_60_pk: Kilometers skated per 60 minutes on the penalty kill.
+  distance_km_max_game: Most kilometers skated in one game.
+  distance_km_max_game_rank: Team's EDGE rank in distance_km_max_game, 1 is best.
+  distance_km_max_period: Most kilometers skated in one period.
+  distance_km_max_period_rank: Team's EDGE rank in distance_km_max_period, 1 is best.
+  top_shot_speed: Hardest shot in km/h.
+  top_shot_speed_rank: Team's EDGE rank in top_shot_speed, 1 is best.
+  avg_shot_speed: Average shot speed in km/h.
+  avg_shot_speed_rank: Team's EDGE rank in avg_shot_speed, 1 is best.
+  shots_70_to_80_mph: Shot attempts at 70 to 80 mph.
+  shots_80_to_90_mph: Shot attempts at 80 to 90 mph.
+  shots_90_to_100_mph: Shot attempts at 90 to 100 mph.
+  shots_90_to_100_mph_rank: Team's EDGE rank in shots_90_to_100_mph, 1 is best.
+  shots_over_100_mph: Shot attempts over 100 mph.
+  shots_over_100_mph_rank: Team's EDGE rank in shots_over_100_mph, 1 is best.
+  oz_time_pct: Share of time with the puck in the offensive zone, 0 to 1.
+  oz_time_pct_rank: Team's EDGE rank in oz_time_pct, 1 is best.
+  nz_time_pct: Share of time with the puck in the neutral zone, 0 to 1.
+  nz_time_pct_rank: Team's EDGE rank in nz_time_pct, 1 is best.
+  dz_time_pct: Share of time with the puck in the defensive zone, 0 to 1.
+  dz_time_pct_rank: Team's EDGE rank in dz_time_pct, 1 is best (lowest first).
+  oz_time_pct_es: Share of time with the puck in the offensive zone at even strength, 0 to 1.
+  nz_time_pct_es: Share of time with the puck in the neutral zone at even strength, 0 to 1.
+  dz_time_pct_es: Share of time with the puck in the defensive zone at even strength, 0 to 1.
+  oz_time_pct_pp: Share of time with the puck in the offensive zone on the power play, 0 to 1.
+  nz_time_pct_pp: Share of time with the puck in the neutral zone on the power play, 0 to 1.
+  dz_time_pct_pp: Share of time with the puck in the defensive zone on the power play, 0 to 1.
+  oz_time_pct_pk: Share of time with the puck in the offensive zone on the penalty kill, 0 to 1.
+  nz_time_pct_pk: Share of time with the puck in the neutral zone on the penalty kill, 0 to 1.
+  dz_time_pct_pk: Share of time with the puck in the defensive zone on the penalty kill, 0 to 1.
+  shot_attempt_differential: Team shot attempts for minus against, per game.
+  shot_attempt_differential_rank: Team's EDGE rank in shot_attempt_differential, 1 is best.
+  sog_differential: Team shots on goal for minus against, per game.
+  sog_differential_rank: Team's EDGE rank in sog_differential, 1 is best.
+  sog: Shots on goal in the season's games of that type.
+  sog_rank: Team's EDGE rank in sog, 1 is best.
+  goals: Goals scored in the season's games of that type.
+  goals_rank: Team's EDGE rank in goals, 1 is best.
+  shooting_pct: Goals per shot on goal, 0 to 1.
+  shooting_pct_rank: Team's EDGE rank in shooting_pct, 1 is best.
+  sog_high: Shots on goal from the high-danger area.
+  sog_high_rank: Team's EDGE rank in sog_high, 1 is best.
+  goals_high: Goals scored from the high-danger area.
+  goals_high_rank: Team's EDGE rank in goals_high, 1 is best.
+  shooting_pct_high: Goals per shot on goal from the high-danger area, 0 to 1.
+  shooting_pct_high_rank: Team's EDGE rank in shooting_pct_high, 1 is best.
+  sog_mid: Shots on goal from mid-range.
+  sog_mid_rank: Team's EDGE rank in sog_mid, 1 is best.
+  goals_mid: Goals scored from mid-range.
+  goals_mid_rank: Team's EDGE rank in goals_mid, 1 is best.
+  shooting_pct_mid: Goals per shot on goal from mid-range, 0 to 1.
+  shooting_pct_mid_rank: Team's EDGE rank in shooting_pct_mid, 1 is best.
+  sog_long: Shots on goal from long range.
+  sog_long_rank: Team's EDGE rank in sog_long, 1 is best.
+  goals_long: Goals scored from long range.
+  goals_long_rank: Team's EDGE rank in goals_long, 1 is best.
+  shooting_pct_long: Goals per shot on goal from long range, 0 to 1.
+  shooting_pct_long_rank: Team's EDGE rank in shooting_pct_long, 1 is best.
+load_nhl_edge_skating_value:
+  player_id: NHL player id of the skater (Int64).
+  season: Season's end year (2024 for 2023-24).
+  top_speed: Skater's top skating speed from the EDGE data, used as a component of `skating_value`.
+  distance_km: Distance the skater covered on the ice, in kilometers, used as a component of `skating_value`.
+  speed_bursts_20: Skating bursts from 20 to 22 mph, used as a component of `skating_value`.
+  oz_time_pct: Share of time spent in the offensive zone, as a fraction from 0 to 1, used as a component of `skating_value`.
+  skating_value: Weighted mean z-score of top_speed, distance_km, speed_bursts_20 and oz_time_pct across the season's skaters.
+  skating_value_rank: Rank of skating_value in the season, 1 = highest.

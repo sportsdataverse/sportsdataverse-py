@@ -4824,3 +4824,49 @@ loaders:
     production, pace, betting lines, weather, venue and opponent Elo. Bowl games are left out, College Football Playoff games kept. Two cautions for a pregame model: the quarterback columns name the season''s
     actual main quarterback, known only afterwards, and team and venue details are the current ones for each school. The EPA columns are SportsDataverse''s own, on one model for every season; files published
     before December 25, 2026 held CollegeFootballData''s ppa on another scale. Published 2015-2026.'
+- fn: load_nhl_edge_skater_season
+  league: nhl
+  base: sdv_releases
+  url: nhl_edge_skater_season/nhl_edge_skater_season_{season}.parquet
+  tag: nhl_edge_skater_season
+  min_season: 2022
+  example_args:
+    seasons: 2024
+  notes: 'One row per (skater, game type): skating speed, bursts and distance, shot speed, zone time, zone starts, and shots by distance. Built from the public NHL EDGE pages. EDGE starts in 2021-22, and
+    season is the END year like the other NHL loaders, so 2022 is the first season. game_type is 2 for the regular season and 3 for the playoffs: filter on it before adding or ranking rows. current_team_abbrev
+    is the club EDGE lists for the player today, not the season''s club. Percentiles are among the season''s forwards or defensemen, whichever the skater is. Speeds are in km/h, while burst and shot-speed
+    bands are in mph. The live source is nhl_edge_season.'
+- fn: load_nhl_edge_goalie_season
+  league: nhl
+  base: sdv_releases
+  url: nhl_edge_goalie_season/nhl_edge_goalie_season_{season}.parquet
+  tag: nhl_edge_goalie_season
+  min_season: 2022
+  example_args:
+    seasons: 2024
+  notes: 'One row per (goalie, game type): save percentage overall, at five on five and by shot distance, with EDGE percentiles among the season''s goalies. Built from the public NHL EDGE pages. EDGE starts
+    in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. game_type is 2 for the regular season and 3 for the playoffs: filter on it before adding or ranking rows.
+    current_team_abbrev is the club EDGE lists for the player today, not the season''s club. For a few goalies EDGE''s goals_against is one off the league''s official total. The live source is nhl_edge_season
+    with kind=''goalie''.'
+- fn: load_nhl_edge_team_season
+  league: nhl
+  base: sdv_releases
+  url: nhl_edge_team_season/nhl_edge_team_season_{season}.parquet
+  tag: nhl_edge_team_season
+  min_season: 2022
+  example_args:
+    seasons: 2024
+  notes: 'One row per (team, game type): the team''s skating, shot speed, zone time and shots by distance, with EDGE''s ranks. Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is
+    the END year like the other NHL loaders, so 2022 is the first season. game_type is 2 for the regular season and 3 for the playoffs: filter on it before adding or ranking rows. The live source is nhl_edge_season
+    with kind=''team''.'
+- fn: load_nhl_edge_skating_value
+  league: nhl
+  base: sdv_releases
+  url: nhl_edge_skating_value/nhl_edge_skating_value_{season}.parquet
+  tag: nhl_edge_skating_value
+  min_season: 2022
+  example_args:
+    seasons: 2024
+  notes: 'One row per skater of the regular season: nhl_edge_skating_value over load_nhl_edge_skater_season, an equal-weight composite of top speed, distance, bursts of 20 to 22 mph and offensive-zone time.
+    Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. Scores are relative to every skater with a game, few
+    or many, so a skater with little ice time scores low on distance: join games_played from load_nhl_edge_skater_season to set a floor.'

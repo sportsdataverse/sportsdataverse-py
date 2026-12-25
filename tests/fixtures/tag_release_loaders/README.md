@@ -38,6 +38,8 @@ futures,team_box}`, `espn_nhl_futures`, `*_stats_{gravity,leverage}`, `yahoo_*`,
 `ncaa_softball_groups`) were downloaded on 2026-12-24. `espn_nhl_futures/futures_2027.parquet` is the 2026-27 season, the
 first one published, keyed by its end year.
 
+The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on 2026-12-25, the day they were published.
+
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
@@ -53,6 +55,7 @@ first one published, keyed by its end year.
 | `espn_wnba_percentiles` | wehoop-wnba-data |
 | `nba_stats_*` | hoopR-nba-stats-data |
 | `wnba_stats_*` | wehoop-wnba-stats-data |
+| `nhl_edge_*` | fastRhockey-nhl-data (`python/nhl_data_build/analytics_publish.py --only edge`) |
 | `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk`, `ncaa_softball_groups`, `ncaa_tournament_games` | sdv-reference-data |
 
 Refresh after a producer changes a schema: download the new asset, take `head(3)` again, and update

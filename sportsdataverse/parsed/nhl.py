@@ -341,6 +341,10 @@ from sportsdataverse.nhl import load_ncaa_whockey_group_seasons as load_ncaa_who
 from sportsdataverse.nhl import load_ncaa_whockey_groups as load_ncaa_whockey_groups  # noqa: F401
 from sportsdataverse.nhl import load_ncaa_whockey_team_group_seasons as load_ncaa_whockey_team_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_nhl_depth_charts as load_nhl_depth_charts  # noqa: F401
+from sportsdataverse.nhl import load_nhl_edge_goalie_season as load_nhl_edge_goalie_season  # noqa: F401
+from sportsdataverse.nhl import load_nhl_edge_skater_season as load_nhl_edge_skater_season  # noqa: F401
+from sportsdataverse.nhl import load_nhl_edge_skating_value as load_nhl_edge_skating_value  # noqa: F401
+from sportsdataverse.nhl import load_nhl_edge_team_season as load_nhl_edge_team_season  # noqa: F401
 from sportsdataverse.nhl import load_nhl_futures as load_nhl_futures  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_info as load_nhl_game_info  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_rosters as load_nhl_game_rosters  # noqa: F401
@@ -659,6 +663,10 @@ __all__ = [
     "load_ncaa_whockey_groups",
     "load_ncaa_whockey_team_group_seasons",
     "load_nhl_depth_charts",
+    "load_nhl_edge_goalie_season",
+    "load_nhl_edge_skater_season",
+    "load_nhl_edge_skating_value",
+    "load_nhl_edge_team_season",
     "load_nhl_futures",
     "load_nhl_game_info",
     "load_nhl_game_rosters",

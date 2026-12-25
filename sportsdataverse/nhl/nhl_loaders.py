@@ -58,6 +58,10 @@ __all__ = [
     "load_ncaa_whockey_group_aliases",
     "load_ncaa_whockey_team_group_seasons",
     "load_nhl_futures",
+    "load_nhl_edge_skater_season",
+    "load_nhl_edge_goalie_season",
+    "load_nhl_edge_team_season",
+    "load_nhl_edge_skating_value",
 ]
 
 
@@ -2693,4 +2697,454 @@ def load_nhl_futures(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_futures")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_edge_skater_season(seasons, return_as_pandas: bool = False):
+    """Load nhl_edge_skater_season (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_skater_season
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2022).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                          |type    |
+        |:---------------------------------|:-------|
+        |season                            |Int64   |
+        |game_type                         |Int64   |
+        |player_id                         |Int64   |
+        |player_name                       |String  |
+        |current_team_abbrev               |String  |
+        |position                          |String  |
+        |shoots                            |String  |
+        |games_played                      |Int64   |
+        |assists                           |Int64   |
+        |points                            |Int64   |
+        |top_speed                         |Float64 |
+        |top_speed_percentile              |Float64 |
+        |speed_bursts_18                   |Int64   |
+        |speed_bursts_18_percentile        |Float64 |
+        |speed_bursts_20                   |Int64   |
+        |speed_bursts_20_percentile        |Float64 |
+        |speed_bursts_22                   |Int64   |
+        |speed_bursts_22_percentile        |Float64 |
+        |distance_km                       |Float64 |
+        |distance_km_percentile            |Float64 |
+        |distance_km_per_60                |Float64 |
+        |distance_km_per_60_percentile     |Float64 |
+        |distance_km_es                    |Float64 |
+        |distance_km_per_60_es             |Float64 |
+        |distance_km_pp                    |Float64 |
+        |distance_km_per_60_pp             |Float64 |
+        |distance_km_pk                    |Float64 |
+        |distance_km_per_60_pk             |Float64 |
+        |distance_km_max_game              |Float64 |
+        |distance_km_max_game_percentile   |Float64 |
+        |distance_km_max_period            |Float64 |
+        |distance_km_max_period_percentile |Float64 |
+        |top_shot_speed                    |Float64 |
+        |top_shot_speed_percentile         |Float64 |
+        |avg_shot_speed                    |Float64 |
+        |avg_shot_speed_percentile         |Float64 |
+        |shots_70_to_80_mph                |Int64   |
+        |shots_70_to_80_mph_percentile     |Float64 |
+        |shots_80_to_90_mph                |Int64   |
+        |shots_80_to_90_mph_percentile     |Float64 |
+        |shots_90_to_100_mph               |Int64   |
+        |shots_90_to_100_mph_percentile    |Float64 |
+        |shots_over_100_mph                |Int64   |
+        |shots_over_100_mph_percentile     |Float64 |
+        |oz_time_pct                       |Float64 |
+        |oz_time_pct_percentile            |Float64 |
+        |nz_time_pct                       |Float64 |
+        |nz_time_pct_percentile            |Float64 |
+        |dz_time_pct                       |Float64 |
+        |dz_time_pct_percentile            |Float64 |
+        |oz_time_pct_es                    |Float64 |
+        |nz_time_pct_es                    |Float64 |
+        |dz_time_pct_es                    |Float64 |
+        |oz_time_pct_pp                    |Float64 |
+        |nz_time_pct_pp                    |Float64 |
+        |dz_time_pct_pp                    |Float64 |
+        |oz_time_pct_pk                    |Float64 |
+        |nz_time_pct_pk                    |Float64 |
+        |dz_time_pct_pk                    |Float64 |
+        |oz_start_pct                      |Float64 |
+        |oz_start_pct_percentile           |Float64 |
+        |nz_start_pct                      |Float64 |
+        |nz_start_pct_percentile           |Float64 |
+        |dz_start_pct                      |Float64 |
+        |dz_start_pct_percentile           |Float64 |
+        |sog                               |Int64   |
+        |sog_percentile                    |Float64 |
+        |goals                             |Int64   |
+        |goals_percentile                  |Float64 |
+        |shooting_pct                      |Float64 |
+        |shooting_pct_percentile           |Float64 |
+        |sog_high                          |Int64   |
+        |sog_high_percentile               |Float64 |
+        |goals_high                        |Int64   |
+        |goals_high_percentile             |Float64 |
+        |shooting_pct_high                 |Float64 |
+        |shooting_pct_high_percentile      |Float64 |
+        |sog_mid                           |Int64   |
+        |sog_mid_percentile                |Float64 |
+        |goals_mid                         |Int64   |
+        |goals_mid_percentile              |Float64 |
+        |shooting_pct_mid                  |Float64 |
+        |shooting_pct_mid_percentile       |Float64 |
+        |sog_long                          |Int64   |
+        |sog_long_percentile               |Float64 |
+        |goals_long                        |Int64   |
+        |goals_long_percentile             |Float64 |
+        |shooting_pct_long                 |Float64 |
+        |shooting_pct_long_percentile      |Float64 |
+
+    Note:
+        One row per (skater, game type): skating speed, bursts and distance, shot speed, zone time, zone starts, and shots by distance. Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. game_type is 2 for the regular season and 3 for the playoffs: filter on it before adding or ranking rows. current_team_abbrev is the club EDGE lists for the player today, not the season's club. Percentiles are among the season's forwards or defensemen, whichever the skater is. Speeds are in km/h, while burst and shot-speed bands are in mph. The live source is nhl_edge_season.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2022.
+
+    Example:
+        Quick start::
+
+            load_nhl_edge_skater_season(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2022:
+            raise SeasonNotFoundError("season cannot be less than 2022")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_edge_skater_season/nhl_edge_skater_season_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_edge_skater_season: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_edge_skater_season")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_edge_goalie_season(seasons, return_as_pandas: bool = False):
+    """Load nhl_edge_goalie_season (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_goalie_season
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2022).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                            |type    |
+        |:-----------------------------------|:-------|
+        |season                              |Int64   |
+        |game_type                           |Int64   |
+        |player_id                           |Int64   |
+        |player_name                         |String  |
+        |current_team_abbrev                 |String  |
+        |catches                             |String  |
+        |games_played                        |Int64   |
+        |wins                                |Int64   |
+        |losses                              |Int64   |
+        |ot_losses                           |Int64   |
+        |goals_against_avg                   |Float64 |
+        |goals_against_avg_percentile        |Float64 |
+        |goal_differential_per_60            |Float64 |
+        |goal_differential_per_60_percentile |Float64 |
+        |goal_support_avg                    |Float64 |
+        |goal_support_avg_percentile         |Float64 |
+        |point_pct                           |Float64 |
+        |point_pct_percentile                |Float64 |
+        |games_above_900                     |Int64   |
+        |games_above_900_percentile          |Float64 |
+        |games_above_900_pct                 |Float64 |
+        |games_above_900_pct_percentile      |Float64 |
+        |save_pct_5v5                        |Float64 |
+        |save_pct_5v5_percentile             |Float64 |
+        |save_pct_5v5_close                  |Float64 |
+        |save_pct_5v5_close_percentile       |Float64 |
+        |shots_against_5v5                   |Int64   |
+        |shots_against_5v5_percentile        |Float64 |
+        |shots_against_5v5_per_60            |Float64 |
+        |shots_against_5v5_per_60_percentile |Float64 |
+        |shots_against                       |Int64   |
+        |shots_against_percentile            |Float64 |
+        |saves                               |Int64   |
+        |saves_percentile                    |Float64 |
+        |goals_against                       |Int64   |
+        |goals_against_percentile            |Float64 |
+        |save_pct                            |Float64 |
+        |save_pct_percentile                 |Float64 |
+        |shots_against_high                  |Int64   |
+        |shots_against_high_percentile       |Float64 |
+        |saves_high                          |Int64   |
+        |saves_high_percentile               |Float64 |
+        |goals_against_high                  |Int64   |
+        |goals_against_high_percentile       |Float64 |
+        |save_pct_high                       |Float64 |
+        |save_pct_high_percentile            |Float64 |
+        |shots_against_mid                   |Int64   |
+        |shots_against_mid_percentile        |Float64 |
+        |saves_mid                           |Int64   |
+        |saves_mid_percentile                |Float64 |
+        |goals_against_mid                   |Int64   |
+        |goals_against_mid_percentile        |Float64 |
+        |save_pct_mid                        |Float64 |
+        |save_pct_mid_percentile             |Float64 |
+        |shots_against_long                  |Int64   |
+        |shots_against_long_percentile       |Float64 |
+        |saves_long                          |Int64   |
+        |saves_long_percentile               |Float64 |
+        |goals_against_long                  |Int64   |
+        |goals_against_long_percentile       |Float64 |
+        |save_pct_long                       |Float64 |
+        |save_pct_long_percentile            |Float64 |
+
+    Note:
+        One row per (goalie, game type): save percentage overall, at five on five and by shot distance, with EDGE percentiles among the season's goalies. Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. game_type is 2 for the regular season and 3 for the playoffs: filter on it before adding or ranking rows. current_team_abbrev is the club EDGE lists for the player today, not the season's club. For a few goalies EDGE's goals_against is one off the league's official total. The live source is nhl_edge_season with kind='goalie'.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2022.
+
+    Example:
+        Quick start::
+
+            load_nhl_edge_goalie_season(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2022:
+            raise SeasonNotFoundError("season cannot be less than 2022")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_edge_goalie_season/nhl_edge_goalie_season_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_edge_goalie_season: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_edge_goalie_season")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_edge_team_season(seasons, return_as_pandas: bool = False):
+    """Load nhl_edge_team_season (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_team_season
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2022).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                       |type    |
+        |:------------------------------|:-------|
+        |season                         |Int64   |
+        |game_type                      |Int64   |
+        |team_id                        |Int64   |
+        |team_abbrev                    |String  |
+        |team_name                      |String  |
+        |conference                     |String  |
+        |division                       |String  |
+        |games_played                   |Int64   |
+        |wins                           |Int64   |
+        |losses                         |Int64   |
+        |ot_losses                      |Int64   |
+        |points                         |Int64   |
+        |top_speed                      |Float64 |
+        |top_speed_rank                 |Int64   |
+        |speed_bursts_18                |Int64   |
+        |speed_bursts_18_rank           |Int64   |
+        |speed_bursts_20                |Int64   |
+        |speed_bursts_20_rank           |Int64   |
+        |speed_bursts_22                |Int64   |
+        |speed_bursts_22_rank           |Int64   |
+        |distance_km                    |Float64 |
+        |distance_km_rank               |Int64   |
+        |distance_km_per_60             |Float64 |
+        |distance_km_per_60_rank        |Int64   |
+        |distance_km_es                 |Float64 |
+        |distance_km_per_60_es          |Float64 |
+        |distance_km_pp                 |Float64 |
+        |distance_km_per_60_pp          |Float64 |
+        |distance_km_pk                 |Float64 |
+        |distance_km_per_60_pk          |Float64 |
+        |distance_km_max_game           |Float64 |
+        |distance_km_max_game_rank      |Int64   |
+        |distance_km_max_period         |Float64 |
+        |distance_km_max_period_rank    |Int64   |
+        |top_shot_speed                 |Float64 |
+        |top_shot_speed_rank            |Int64   |
+        |avg_shot_speed                 |Float64 |
+        |avg_shot_speed_rank            |Int64   |
+        |shots_70_to_80_mph             |Int64   |
+        |shots_80_to_90_mph             |Int64   |
+        |shots_90_to_100_mph            |Int64   |
+        |shots_90_to_100_mph_rank       |Int64   |
+        |shots_over_100_mph             |Int64   |
+        |shots_over_100_mph_rank        |Int64   |
+        |oz_time_pct                    |Float64 |
+        |oz_time_pct_rank               |Int64   |
+        |nz_time_pct                    |Float64 |
+        |nz_time_pct_rank               |Int64   |
+        |dz_time_pct                    |Float64 |
+        |dz_time_pct_rank               |Int64   |
+        |oz_time_pct_es                 |Float64 |
+        |nz_time_pct_es                 |Float64 |
+        |dz_time_pct_es                 |Float64 |
+        |oz_time_pct_pp                 |Float64 |
+        |nz_time_pct_pp                 |Float64 |
+        |dz_time_pct_pp                 |Float64 |
+        |oz_time_pct_pk                 |Float64 |
+        |nz_time_pct_pk                 |Float64 |
+        |dz_time_pct_pk                 |Float64 |
+        |shot_attempt_differential      |Float64 |
+        |shot_attempt_differential_rank |Int64   |
+        |sog_differential               |Float64 |
+        |sog_differential_rank          |Int64   |
+        |sog                            |Int64   |
+        |sog_rank                       |Int64   |
+        |goals                          |Int64   |
+        |goals_rank                     |Int64   |
+        |shooting_pct                   |Float64 |
+        |shooting_pct_rank              |Int64   |
+        |sog_high                       |Int64   |
+        |sog_high_rank                  |Int64   |
+        |goals_high                     |Int64   |
+        |goals_high_rank                |Int64   |
+        |shooting_pct_high              |Float64 |
+        |shooting_pct_high_rank         |Int64   |
+        |sog_mid                        |Int64   |
+        |sog_mid_rank                   |Int64   |
+        |goals_mid                      |Int64   |
+        |goals_mid_rank                 |Int64   |
+        |shooting_pct_mid               |Float64 |
+        |shooting_pct_mid_rank          |Int64   |
+        |sog_long                       |Int64   |
+        |sog_long_rank                  |Int64   |
+        |goals_long                     |Int64   |
+        |goals_long_rank                |Int64   |
+        |shooting_pct_long              |Float64 |
+        |shooting_pct_long_rank         |Int64   |
+
+    Note:
+        One row per (team, game type): the team's skating, shot speed, zone time and shots by distance, with EDGE's ranks. Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. game_type is 2 for the regular season and 3 for the playoffs: filter on it before adding or ranking rows. The live source is nhl_edge_season with kind='team'.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2022.
+
+    Example:
+        Quick start::
+
+            load_nhl_edge_team_season(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2022:
+            raise SeasonNotFoundError("season cannot be less than 2022")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_edge_team_season/nhl_edge_team_season_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_edge_team_season: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_edge_team_season")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_edge_skating_value(seasons, return_as_pandas: bool = False):
+    """Load nhl_edge_skating_value (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_skating_value
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2022).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |player_id          |Int64   |
+        |season             |Int64   |
+        |top_speed          |Float64 |
+        |distance_km        |Float64 |
+        |speed_bursts_20    |Float64 |
+        |oz_time_pct        |Float64 |
+        |skating_value      |Float64 |
+        |skating_value_rank |Int64   |
+
+    Note:
+        One row per skater of the regular season: nhl_edge_skating_value over load_nhl_edge_skater_season, an equal-weight composite of top speed, distance, bursts of 20 to 22 mph and offensive-zone time. Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. Scores are relative to every skater with a game, few or many, so a skater with little ice time scores low on distance: join games_played from load_nhl_edge_skater_season to set a floor.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2022.
+
+    Example:
+        Quick start::
+
+            load_nhl_edge_skating_value(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2022:
+            raise SeasonNotFoundError("season cannot be less than 2022")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_edge_skating_value/nhl_edge_skating_value_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_edge_skating_value: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_edge_skating_value")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
