@@ -943,6 +943,7 @@ providers:
       - sportsdataverse.soccer.soccer_events
       - sportsdataverse.soccer.spadl
       - sportsdataverse.soccer.xthreat
+      - sportsdataverse.soccer.match_measures
 
   reep:
     label: reep football id register
