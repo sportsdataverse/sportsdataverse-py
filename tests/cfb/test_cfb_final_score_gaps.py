@@ -11,7 +11,7 @@ Every case runs the real pipeline, offline, on a capture in ``fixtures/final_sco
   drive), 401761635 and 401757303 (re-issued copies of plays already in place).
 * Edges: 401756966 (a lone stale post-final copy the clock test already moves, left to it) and 400934543 (2017, at ``e789a8db4c``: a feed off the final that the cause-A repair
   cannot bring to it, so the repair must not apply).
-* Early points: 273210166 (2007), whose feed files the 23 plays before a touchdown late, at its score.
+* Early points: 273210166 (2007), whose feed shows a touchdown's score on the 23 plays before it.
 """
 
 from __future__ import annotations
@@ -242,8 +242,8 @@ def test_the_stale_block_rule_spares_the_marker_score_and_scoring_plays():
     assert _reorder_late_inserts(df)["id"].to_list() == ["r1", "x", "r2", "r3", "r4", "z", "y"]
 
 
-def test_plays_filed_late_do_not_show_a_touchdown_before_it_is_scored():
-    """273210166: the 23 plays (three drives) before New Mexico State's touchdown ran at 7-3, not the 7-10 they were filed at."""
+def test_the_plays_before_a_touchdown_do_not_show_its_points():
+    """273210166: 23 plays (three drives) before New Mexico State's touchdown show 7-10; the score was 7-3."""
     plays = _plays(273210166)
     ids = [str(i)[-3:] for i in plays["id"]]
     touchdown, start = ids.index("081"), ids.index("055")
@@ -253,79 +253,141 @@ def test_plays_filed_late_do_not_show_a_touchdown_before_it_is_scored():
     assert boards[touchdown] == (7, 10)
 
 
-def _held(*rows: tuple, **columns: list) -> list[tuple[int, int]]:
+def _held(
+    *rows: tuple,
+    season: int = 2007,
+    period: list | None = None,
+    drive: list | None = None,
+) -> list[tuple]:
     """The (home, away) boards after the rule, for rows of (home, away, text[, scoringPlay])."""
     df = pl.DataFrame(
         {
-            "type.text": columns.get("type", [""] * len(rows)),
+            "season": [season] * len(rows),
+            "type.text": [""] * len(rows),
             "text": [r[2] for r in rows],
             "scoringPlay": [r[3] if len(r) > 3 else False for r in rows],
-            "period.number": columns.get("period", [1] * len(rows)),
-            "drive.id": [str(d) for d in columns.get("drive", [1] * len(rows))],
+            "period.number": period or [1] * len(rows),
+            "drive.id": [str(d) for d in drive or [1] * len(rows)],
         },
         schema_overrides={"scoringPlay": pl.Boolean, "period.number": pl.Int64},
     )
-    return list(zip(*_hold_back_early_points(df, [r[0] for r in rows], [r[1] for r in rows]), strict=True))
+    return list(
+        zip(
+            *_hold_back_early_points(df, [r[0] for r in rows], [r[1] for r in rows]),
+            strict=True,
+        )
+    )
 
 
 RUN = "Smith run for 3 yards"
-SCORE = "Smith run for 3 yards for a TOUCHDOWN"
+TD = "Smith run for 3 yards for a TOUCHDOWN"
+TRY = "Lee extra point GOOD"
 KICKOFF = "Lee kickoff for 65 yards for a touchback"
-BLOCKED = "Lee 40 yd FG BLOCKED"
 
 
 def test_only_an_early_later_score_is_held_back():
-    # filed late, before the touchdown that made it 7-0
-    assert _held((0, 0, RUN), (7, 0, RUN), (7, 0, SCORE, True), (7, 0, RUN))[1] == (0, 0)
-    # no scoring play ever stands at 3-0: ESPN dropped the field goal, and its points stay
-    assert _held((0, 0, RUN), (3, 0, RUN), (10, 0, SCORE, True))[1] == (3, 0)
-    # overtime, a missing period and a missing score are left alone
-    early = (7, 0, RUN), (7, 0, SCORE, True)
+    assert _held((0, 0, RUN), (7, 0, RUN), (7, 0, TD, True), (7, 0, RUN)) == [
+        (0, 0),
+        (0, 0),
+        (7, 0),
+        (7, 0),
+    ]
+    # no scoring play stands at 3-0: ESPN dropped the field goal, and its points stay
+    assert _held((3, 0, RUN), (10, 0, TD, True))[0] == (3, 0)
+    # from 2014, in overtime, and with no period or no score, the feed stands
+    early = (7, 0, RUN), (7, 0, TD, True)
+    assert _held(*early, season=2013)[0] == (0, 0)
+    assert _held(*early, season=2014)[0] == (7, 0)
     assert _held(*early, period=[5, 5])[0] == _held(*early, period=[None, 1])[0] == (7, 0)
     assert _held((None, 0, RUN), *early) == [(None, 0), (0, 0), (7, 0)]
 
 
-def test_a_kick_that_missed_or_was_blocked_scores_nothing():
-    for miss in (
+@pytest.mark.parametrize(
+    ("text", "flagged", "points"),
+    [
+        (TD, False, (6, 7, 8)),
+        (TD + ", Mississippi St penalty declined", False, (6, 7, 8)),
+        (TD + " (Lee Kick failed)", False, (6, 7, 8)),
+        ("Lee 40 yard field goal GOOD, Mississippi St penalty declined", False, (3,)),
+        ("Smith tackled in the end zone for a SAFETY", False, (2,)),
+        ("Smith run for 3 yards", True, (2, 3, 6, 7, 8)),
+    ],
+)
+def test_a_score_counts_only_when_it_adds_what_its_kind_can(text, flagged, points):
+    for gain in range(1, 9):
+        for board in ((gain, 0), (0, gain)):
+            held = _held((*board, RUN), (*board, text, flagged))
+            assert held == [(0, 0) if gain in points else board, board]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
         "Lee 40 yard field goal MISSED",
-        BLOCKED,
+        "Lee 40 yard field goal NO GOOD",
+        "Lee 40 yd FG BLOCKED",
         "Blocked Field Goal, recovered by State",
+        "Lee extra point failed",
+        "Smith 40 yard field goal, penalty holding, no play",
+        "Smith run for a TOUCHDOWN, nullified by penalty",
         "3rd down conversion",
-    ):
-        assert _held((7, 0, RUN), (7, 0, miss), (7, 0, RUN), (7, 0, SCORE, True))[:3] == [(0, 0)] * 3
-    # the try is on the kickoff, and the block after it takes nothing back
-    late_try = [(6, 0, SCORE, True), (7, 0, KICKOFF), (7, 0, RUN), (7, 0, BLOCKED)]
-    assert _held(*late_try) == [r[:2] for r in late_try]
-
-
-def test_a_touchdown_espn_did_not_flag_still_scores():
-    for words in ("", ", Mississippi St penalty declined", " (Lee Kick failed)"):
-        rows = [(6, 0, SCORE + words), (6, 0, RUN), (6, 0, "Lee extra point", True)]
-        assert _held(*rows) == [(6, 0)] * 3
+    ],
+)
+def test_a_play_that_scored_nothing_does_not_carry_the_next_score(text):
+    assert _held((7, 0, RUN), (7, 0, text), (7, 0, TD, True))[:2] == [(0, 0)] * 2
 
 
 @pytest.mark.parametrize(
     "rows",
     [
-        # the board is still at 0-0 on the touchdown and moves on the kickoff, twice
-        [(0, 0, SCORE, True), (7, 0, KICKOFF), (7, 0, RUN), (7, 0, SCORE, True), (7, 7, KICKOFF)],
-        # the try is on the kickoff, and the next touchdown moves nothing
-        [(6, 0, SCORE, True), (7, 0, KICKOFF), (7, 0, RUN), (7, 0, SCORE, True)],
+        # the board stays at 0-0 on the touchdown and moves on the kickoff, twice
+        [
+            (0, 0, TD, True),
+            (7, 0, KICKOFF),
+            (7, 0, RUN),
+            (7, 0, TD, True),
+            (7, 7, KICKOFF),
+        ],
+        # the next touchdown moves nothing
+        [(6, 0, TD, True), (7, 0, KICKOFF), (7, 0, RUN), (7, 0, TD, True)],
         # the touchdown is missing, and a run has no flag
         [(7, 0, KICKOFF), (7, 0, RUN), (7, 0, RUN, None)],
+        # the touchdown is missing, and a field goal that did not count sits at its score
+        [(7, 0, KICKOFF), (7, 0, RUN), (7, 0, "Lee 41 yd FG GOOD", True)],
+        # both teams' scores move at once
+        [(7, 7, RUN), (7, 7, TD, True)],
     ],
 )
 def test_points_that_come_late_are_not_taken_back(rows):
     assert _held(*rows) == [r[:2] for r in rows]
 
 
+def test_a_try_with_no_row_of_its_own_is_kept():
+    """As in 272510201, where Oklahoma's early points go back to 14, not to the 13 on its touchdown."""
+    rows = [(6, 0, TD, True), (7, 0, KICKOFF), (14, 0, RUN), (14, 0, TD, True)]
+    assert _held(*rows) == [(6, 0), (7, 0), (7, 0), (14, 0)]
+    # a field goal is then counted from 7, not from 6
+    rows = [(6, 0, TD, True), (7, 0, KICKOFF), (10, 0, RUN), (10, 0, "Lee 41 yard field goal GOOD", True)]
+    assert _held(*rows)[2] == (7, 0)
+    # a try with a row of its own does not show before it
+    assert _held((6, 0, TD, True), (7, 0, "Timeout STATE"), (7, 0, TRY, True))[1] == (
+        6,
+        0,
+    )
+
+
 def test_a_touchdown_filed_after_the_next_drive_keeps_its_points():
-    rows = [(7, 0, KICKOFF), (7, 0, RUN), (7, 0, SCORE, True)]
+    rows = [(7, 0, KICKOFF), (7, 0, RUN), (7, 0, TD, True)]
     assert _held(*rows, drive=[2, 2, 1]) == [(7, 0)] * 3
 
 
 def test_the_rule_stops_where_the_scores_stop_adding_up():
-    # 14 points in one play: nothing from there on is judged, and what came before still is
-    td = [(7, 0, SCORE, True), (21, 0, SCORE, True), (28, 0, SCORE, True)]
-    held = _held((7, 0, RUN), td[0], (21, 0, RUN), td[1], (28, 0, RUN), td[2])
-    assert held == [(0, 0), (7, 0), (21, 0), (21, 0), (28, 0), (28, 0)]
+    # 14 points in one play: the feed stands from there on, and what came before is still held
+    rows = [(7, 0, TD, True), (21, 0, RUN), (21, 0, TD, True), (20, 0, RUN), (14, 0, TD, True), (20, 0, TD, True)]
+    assert _held((7, 0, RUN), *rows) == [(0, 0), *(r[:2] for r in rows)]
+
+
+@pytest.mark.parametrize("after_try", [6, 7, 8])
+def test_a_try_adds_nothing_one_or_two(after_try):
+    rows = [(6, 0, TD, True), (after_try, 0, TRY, True), (after_try + 6, 0, RUN), (after_try + 6, 0, TD, True)]
+    assert _held(*rows)[2] == (after_try, 0)

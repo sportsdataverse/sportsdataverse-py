@@ -279,7 +279,7 @@ one request each) for the NCAA box-score rushing convention (`tests/cfb/test_cfb
 for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor_fixes.py`); not a `summary_*` file either.
 
 `final_score/273210166_trimmed.json.gz` (Utah State at New Mexico State, 2007; same form and source, trimmed 2026-12-25)
-files the 23 plays before a touchdown late, at its score.
+shows a touchdown's score on the 23 plays before it.
 
 ## Captures
 

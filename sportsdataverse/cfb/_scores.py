@@ -370,53 +370,72 @@ def _credit_overtime_scores(df: pl.DataFrame, home: list, away: list) -> None:
 
 _TOUCHDOWN = r"(?i)touchdown|\bTD\b"
 _TRY = r"(?i)extra point|two.?point|\b2.?p(?:oin)?t\b|conversion (?:attempt|good|failed)"
-_KICK_OR_SAFETY = r"(?i)field goal|\bFG\b|\bsafety\b"
+_FIELD_GOAL = r"(?i)field goal|\bFG\b"
+_SAFETY = r"(?i)\bsafety\b"
 _NULLIFIED = r"(?i)no play|nullified|overturned"
 _NO_GOOD = r"(?i)\bmiss(?:ed)?\b|no good|\bfailed\b|blocked (?:field goal|FG)\b|\b(?:field goal|FG)\W+(?:is )?block"
+#: what a scoring play can add; a try adds nothing when its points already show on the touchdown
+_GAINS = {"touchdown": (6, 7, 8), "try": (0, 1, 2), "field goal": (3,), "safety": (2,), "score": (2, 3, 6, 7, 8)}
 
 
 def _hold_back_early_points(df: pl.DataFrame, home: list, away: list) -> tuple[list, list]:
-    """Set a regulation play that already shows a later score back to the score it was run at.
+    """Through 2013, take a later score's points off the regulation plays before it.
 
-    ESPN stamps a play it files late with the score at filing time: 273210166 shows New Mexico State's
-    touchdown on the 23 plays before it. The boards of the plays that can score are followed from 0-0,
-    each one legal gain past the last. The first that is not ends the search: a touchdown that moves
-    nothing, or one point on a play that is no try, means the board runs late, not early. A play from a
-    drive after the scoring play's own is left alone too, because there the scoring play is what is out of place.
+    ESPN's older boards often show a score too soon: 273210166 has New Mexico State's touchdown on the 23 plays
+    before it. The scoring plays are followed from 0-0 for as long as each adds what its kind of score can; from the
+    first that does not, the feed stands. A play that shows a coming scoring play's board gets the last score before
+    it, unless its drive is later than that scoring play's: then the scoring play is what is out of place.
     """
     if not {"period.number", "drive.id"} <= set(df.columns):
         return home, away
+    if (df["season"].max() or CFB_ESPN_TRY_ON_TD_ROW_FROM) >= CFB_ESPN_TRY_ON_TD_ROW_FROM:
+        return home, away
     words = pl.concat_str("type.text", "text", separator=" ", ignore_nulls=True)
-    touchdown = words.str.contains(_TOUCHDOWN)
+    good = words.str.contains(_NO_GOOD) == False
+    kind = (
+        pl.when(words.str.contains(_TOUCHDOWN))
+        .then(pl.lit("touchdown"))
+        .when(good & words.str.contains(_TRY))
+        .then(pl.lit("try"))
+        .when(good & words.str.contains(_FIELD_GOAL))
+        .then(pl.lit("field goal"))
+        .when(good & words.str.contains(_SAFETY))
+        .then(pl.lit("safety"))
+    )
     rows = df.select(
-        event=(pl.col("scoringPlay").fill_null(False) == True)
-        | (
-            (words.str.contains(_NULLIFIED) == False)
-            & (touchdown | (words.str.contains(f"{_TRY}|{_KICK_OR_SAFETY}") & (words.str.contains(_NO_GOOD) == False)))
-        ),
-        is_try=words.str.contains(_TRY) & (touchdown == False),
-        drive=pl.col("drive.id").cast(pl.Utf8).cast(pl.Int64, strict=False),
-        regulation=pl.col("period.number").fill_null(5) <= 4,
+        pl.when(pl.col("scoringPlay").fill_null(False) == True)
+        .then(kind.fill_null("score"))
+        .when(words.str.contains(_NULLIFIED) == False)
+        .then(kind),
+        pl.col("drive.id").cast(pl.Utf8).cast(pl.Int64, strict=False).alias("drive"),
+        (pl.col("period.number").fill_null(5) <= 4).alias("regulation"),
     ).rows()
     boards = list(zip(home, away, strict=True))
-    coming, last = [], (0, 0)
-    for board, (event, is_try, drive, _) in zip(boards, rows, strict=True):
-        if not event:
-            continue
-        if None in board or min(gain := (board[0] - last[0], board[1] - last[1])) != 0:
-            break
-        if max(gain) not in ((0, 1, 2) if is_try else (2, 3, 6, 7, 8)):
-            break
-        coming.append((board, drive))
-        last = board
-    out, last = [], (0, 0)
-    for board, (event, _, drive, regulation) in zip(boards, rows, strict=True):
-        if event and coming:
-            last = coming.pop(0)[0]
-        elif regulation and drive is not None:
-            scored_in = next((d for later, d in coming if later == board), None)
-            if scored_in is not None and drive <= scored_in:
-                board = last
+
+    def gain(board: tuple, last: tuple) -> int | None:
+        """The points one team added, or None when a score is missing, fell, or moved for both teams."""
+        if None in board or min(moved := (board[0] - last[0], board[1] - last[1])) != 0:
+            return None
+        return max(moved)
+
+    coming, last, before = [], (0, 0), None
+    for board, (scored, drive, _) in zip(boards, rows, strict=True):
+        if scored:
+            if gain(board, last) not in _GAINS[scored]:
+                break
+            coming.append((board, drive))
+            last, before = board, scored
+        elif before == "touchdown" and gain(board, last) in (1, 2):  # its try has no row of its own
+            last = board
+    out, last, before = [], (0, 0), None
+    for board, (scored, drive, regulation) in zip(boards, rows, strict=True):
+        if scored and coming:
+            last, before = coming.pop(0)[0], scored
+        elif (scored_in := next((d for later, d in coming if later == board), None)) is None:
+            if before == "touchdown" and gain(board, last) in (1, 2):
+                last = board
+        elif regulation and drive is not None and drive <= scored_in:
+            board = last
         out.append(board)
     return [h for h, _ in out], [a for _, a in out]
 
