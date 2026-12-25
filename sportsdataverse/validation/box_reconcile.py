@@ -194,8 +194,10 @@ def _nfl_first_downs() -> pl.Expr:
 
 
 def _nfl_forced() -> pl.Expr:
-    """NFL ``fumbles``: the ones the defense forced, not a punt's coverage off its returner."""
-    return (_t("forced_fumble") & (c("forced_fumble_team") == c("def_pos_team")).fill_null(False)).sum()
+    """NFL ``fumbles``: the ones the defense forced, not the offense off a returner."""
+    # a published frame holds club names in ``def_pos_team``
+    same = c("forced_fumble_team").cast(pl.Int64, strict=False) == c("def_pos_team").cast(pl.Int64, strict=False)
+    return (_t("forced_fumble") & same.fill_null(False)).sum()
 
 
 def _first_down_part(name: str, nfl: bool) -> Callable[[], pl.Expr]:

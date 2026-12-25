@@ -1923,7 +1923,7 @@ def _add_forced_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
 
     The text or, on a scoring summary ("Budda Baker 36 Yd Fumble Return"), ESPN's player list names him; that list is
     joined late, so this runs again after it. One the replay took away, or on a play a penalty wiped out, isn't counted.
-    A punt's coverage forcing one off the returner is forced, but it's no havoc by the returner's club.
+    One forced off a returner, by a kick's coverage or after an interception, is no havoc.
     """
     text = pl.col("text").fill_null("")
     # a name from the text is no proof here: it can come from before the reversal
@@ -1934,7 +1934,11 @@ def _add_forced_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
         & ~pl.col("penalty_no_play").fill_null(False)
     ).with_columns(
         havoc=pl.col("havoc")
-        | (pl.col("forced_fumble") & (pl.col("forced_fumble_team") == pl.col("def_pos_team")).fill_null(False))
+        | (
+            pl.col("forced_fumble")
+            & (pl.col("forced_fumble_team") == pl.col("def_pos_team")).fill_null(False)
+            & ~pl.col("kickoff_play").fill_null(False)
+        )
     )
 
 

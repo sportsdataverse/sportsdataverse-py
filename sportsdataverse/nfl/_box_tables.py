@@ -258,7 +258,7 @@ def defensive_box(play_df: pl.DataFrame, drive_rows: pl.DataFrame) -> pl.DataFra
             TFL_rush=pl.col("TFL_rush").sum(),
             havoc_total=pl.col("havoc").sum(),
             havoc_total_rate=pl.col("havoc").mean(),
-            # not the ones a punt's coverage forces off this club's returner
+            # not the ones the offense forces off this club's returner
             fumbles=(pl.col("forced_fumble") & (pl.col("forced_fumble_team") == pl.col("def_pos_team"))).sum(),
             def_int=pl.col("int").sum(),
         )
