@@ -769,6 +769,7 @@ def lba_championships(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -834,6 +835,7 @@ def lba_calendar(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -896,6 +898,7 @@ def lba_game(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -958,6 +961,7 @@ def lba_box_score(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1020,6 +1024,7 @@ def lba_team_box_score(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1084,6 +1089,7 @@ def lba_pbp(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1147,6 +1153,7 @@ def lba_pbp_legend(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1210,6 +1217,7 @@ def lba_shots(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1274,6 +1282,7 @@ def lba_standings(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1336,6 +1345,7 @@ def lba_teams(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1398,6 +1408,7 @@ def lba_roster(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1459,6 +1470,7 @@ def lba_roster_coach(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1522,6 +1534,7 @@ def lba_team_players_stats(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1589,6 +1602,7 @@ def lba_players(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1652,6 +1666,7 @@ def lba_player(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1714,6 +1729,7 @@ def lba_player_stats(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1777,6 +1793,7 @@ def lba_game_log(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1842,6 +1859,7 @@ def lba_players_leaderboard(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1909,6 +1927,7 @@ def lba_teams_leaderboard(
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     if board not in ("teams_offensive", "teams_defensive"):
