@@ -8427,6 +8427,16 @@
   expected: kill
   note: "One player's page is stored under another's id."
 
+- id: nhl-edge-season-stand-in-page-gives-no-row
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if _is_stand_in(detail, season, game_type):'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "playoffs_the_team_missed"
+  expected: kill
+  note: "A team that missed the playoffs gets a playoff row holding its regular season."
+
 - id: nhl-edge-season-only-404-is-null
   group: nhl-edge-season
   finding: ACC-2026-0262
