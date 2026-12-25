@@ -107,7 +107,7 @@ def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
         .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
     pbp_txt = {}
-    summary_url = f"http://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event={game_id}"
+    summary_url = f"https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event={game_id}"
     summary = _download_json(download, summary_url, **kwargs)
     for k in _LIST_SECTIONS:
         pbp_txt[k] = key_check(obj=summary, key=k, replacement=np.array([]))

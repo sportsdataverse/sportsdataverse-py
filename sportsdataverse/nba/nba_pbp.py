@@ -125,7 +125,7 @@ def espn_nba_pbp(
 
 def _espn_nba_summary_json(game_id: int | str, **kwargs: object) -> dict:
     """The raw ESPN ``summary`` payload for one game (the one request every per-game wrapper makes)."""
-    summary_url = f"http://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={game_id}"
+    summary_url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={game_id}"
     return _download_json(download, summary_url, **kwargs)
 
 

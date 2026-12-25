@@ -112,7 +112,7 @@ def espn_wbb_pbp(
     pbp_txt: dict[str, _Any] = {"timeouts": {}}
     # summary endpoint for pickcenter array
     summary_url = (
-        f"http://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
+        f"https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
     )
     summary = _download_json(download, summary_url, **kwargs)
     incoming_keys_expected = [

@@ -230,14 +230,23 @@ def test_a_held_ball_opening_a_possession_is_its_hand_over(
 
 @pytest.mark.parametrize("case", ALL)
 def test_free_throw_trips(case: Path | str) -> None:
-    text, df, _ = _load(case)
+    text, df, rows = _load(case)
     ft = df.filter(pl.col("ft_trip_id").is_not_null())
     trips = ft.group_by("ft_trip_id").agg(
         pl.len().alias("n"), pl.col("ft_attempts").max().alias("m"), pl.col("ft_number")
     )
     numbered = trips.filter(pl.col("m").is_not_null())
-    # every numbered trip is whole (the fixtures hold no missed one-and-one front end), and holds one "1 of m"
-    assert numbered.filter(pl.col("n") != pl.col("m")).height == 0
+    # every numbered trip is whole (the fixtures hold no missed one-and-one front end), and holds one "1 of m". A
+    # lane violation by the shooting team takes its last free throw away: only that one may be missing
+    for r in numbered.filter(pl.col("n") != pl.col("m")).iter_rows(named=True):
+        last = max(i for i, p in enumerate(rows) if p["ft_trip_id"] == r["ft_trip_id"])
+        lost = [
+            p
+            for p in rows[last + 1 :]
+            if p["is_turnover"] and p["_team"] == rows[last]["_team"] and p["_sec"] == rows[last]["_sec"]
+        ]
+        assert r["n"] == r["m"] - 1 and sorted(r["ft_number"]) == list(range(1, r["m"]))
+        assert [p["turnover_type_std"] for p in lost] == ["lane_violation"]
     # stats.ncaa.org: the page's "freethrow 1of2" tokens; ESPN: each play's own text ("makes free throw
     # flagrant 1 of 2"), not its type
     plays = text if isinstance(case, str) else "\n".join(df["text"].drop_nulls())

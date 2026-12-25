@@ -28,6 +28,7 @@ from sportsdataverse._espn_basketball_roles import (
     shot_distance,
     text_kind,
     text_name,
+    with_flags,
 )
 from sportsdataverse.mbb import mbb_pbp
 from sportsdataverse.nba import nba_pbp
@@ -388,6 +389,33 @@ def test_a_college_free_throw_type_is_a_shot_type() -> None:
 def test_wnba_2012_distance_with_a_space_after_the_dash() -> None:
     df = pl.DataFrame({"type_text": ["JumpShot"], "text": ["Lauren Jackson  misses 4- foot jumper"]})
     assert df.select(shot_distance(df.columns))["shot_distance"].to_list() == [4.0]
+
+
+def test_a_free_throw_whose_text_is_on_the_challenge_row() -> None:
+    """NBA 401197813, 4th 0:00.0: the challenge row holds the free throw's text, its row the rebound's."""
+    path = BB / "final" / "nba_final_401197813.json.gz"
+    plays = json.loads(gzip.decompress(path.read_bytes()))["plays"]
+    df = pl.DataFrame(
+        [
+            {
+                "game_id": p["game_id"],
+                "type_text": p["type.text"],
+                "text": p["text"],
+                "clock_display_value": p["clock.displayValue"],
+            }
+            for p in plays
+        ],
+        infer_schema_length=None,
+    )
+    out, _ = with_flags(df)
+    end = out.filter(pl.col("clock_display_value") == "0:0.0").tail(5).head(3)
+    assert end["type_text"].to_list() == ["Coach's Challenge (Supported)", "Free Throw - 1 of 2", "Free Throw - 2 of 2"]
+    assert end["_is_ft"].to_list() == [False, True, True]
+    assert end["_is_rebound"].to_list() == [False] * 3
+    # without that challenge row the text decides, as everywhere else
+    alone, _ = with_flags(df.filter(pl.col("type_text") != "Coach's Challenge (Supported)"))
+    row = alone.filter(pl.col("type_text") == "Free Throw - 1 of 2", pl.col("text").str.contains("team rebound"))
+    assert row.select("_is_ft", "_is_rebound").rows() == [(False, True)]
 
 
 def test_a_challenge_is_not_read_as_the_call_it_quotes() -> None:

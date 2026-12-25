@@ -7,6 +7,10 @@
     "sha256": "bfc26279ddaddaed506eefdbb7ac61bf9ec90e8f6ffd1f75f2d056986a4a925e",
     "trainer": "tools/fit_third_down_curves.py"
   },
+  "cfb/models/cfb_yards_projection.json": {
+    "sha256": "5bbd20607ab892f9e0ff111a99b0b217b66adabb45dafebae5fe83dcaf6c26a6",
+    "trainer": "tools/models/cfb_yards_projection/fit.py"
+  },
   "cfb/models/punt_distribution.parquet": {
     "sha256": "cc768a79587c85955f9deafbe47d63d6fdf25884e21e82534af51ce8ed7dd037",
     "frozen_legacy": "External punt table without a retained local fit"

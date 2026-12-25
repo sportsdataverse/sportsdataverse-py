@@ -529,15 +529,9 @@ def _odds_events(sport: str, **kwargs: Any) -> List[Dict[str, Any]]:
     return out
 
 
-# Plain http, like every other ESPN call this module reaches (espn_cfb_teams,
-# espn_cfb_schedule, espn_cfb_calendar): ESPN's https host answers 403 from
-# datacenter egress, the http host does not, so a crosswalk that was otherwise
-# fully http died on this one leg. The codegen-emitted
-# `cfb_espn_ext.espn_cfb_team_roster` pins https and generated files are not
-# hand-edited, so the URL is built here instead of calling that wrapper.
-# ponytail: one endpoint, inlined. If a second generated wrapper needs the same
-# treatment, give _codegen_runtime._get a host-scheme override instead.
-_ESPN_ROSTER_URL = "http://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster"
+# https, like every other ESPN call this module reaches. A 403 from this host (it refuses some
+# datacenter addresses) is retried on ESPN's other host by `dl_utils.download`, on either scheme.
+_ESPN_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster"
 
 
 def _espn_roster(team_id: Union[int, str], **kwargs: Any) -> List[Dict[str, Any]]:
