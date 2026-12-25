@@ -786,6 +786,15 @@ providers:
       - sportsdataverse.tennis.wta_runtime
       - sportsdataverse.tennis.wta_parsers
 
+  wpbl:
+    label: Women's Pro Baseball League stats feed
+    home: https://www.womensprobaseballleague.com
+    auth: none (undocumented feed behind womensprobaseballleague.com)
+    flat_apis: [wpbl]
+    modules:
+      - sportsdataverse.baseball.wpbl.wpbl_runtime
+      - sportsdataverse.baseball.wpbl.wpbl_parsers
+
   unrivaled:
     label: Unrivaled page data
     home: https://www.unrivaled.basketball

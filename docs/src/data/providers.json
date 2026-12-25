@@ -1,5 +1,5 @@
 {
-  "total": 110,
+  "total": 111,
   "sports": [
     {
       "label": "Football",
@@ -448,6 +448,11 @@
           "key": "retrosheet",
           "label": "Retrosheet",
           "href": "https://www.retrosheet.org"
+        },
+        {
+          "key": "wpbl",
+          "label": "Women's Pro Baseball League stats feed",
+          "href": "https://www.womensprobaseballleague.com"
         },
         {
           "key": "fox",

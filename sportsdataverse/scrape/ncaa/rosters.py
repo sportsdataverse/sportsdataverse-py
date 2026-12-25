@@ -109,6 +109,39 @@ def _lost_by_refresh(payload: Dict[str, Any], old_html: Optional[str], new_html:
     return None
 
 
+def _season_teams(season: int, league: str) -> list[tuple[int, str | None]]:
+    """``(team id, team name)`` for every crosswalk team of *season*."""
+    season_str = f"{season - 1}-{str(season)[-2:]}"
+    crosswalk = _TEAM_ID_CROSSWALKS[league]()
+    rows = crosswalk.filter(pl.col("season") == season_str)
+    if rows.height == 0:
+        raise ValueError(f"no crosswalk teams for season={season} ({season_str})")
+    return list(zip(rows.get_column("id").to_list(), rows.get_column("team").to_list(), strict=True))
+
+
+def _write_team_payload(
+    dest: Path, html: str, team_id: int, team_name: str | None, *, season: int, league: str
+) -> None:
+    """Write the ``team_rosters`` payload parsed from *html*, stamped with the capture time."""
+    df = parse_ncaa_bb_team_roster(html, int(team_id))
+    payload = {
+        "team_id": int(team_id),
+        "team": team_name,
+        "season": season,
+        "league": league,
+        "captured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "players": df.to_dicts(),
+    }
+    dest.write_text(json.dumps(payload), encoding="utf-8")
+    logger.info(
+        "team_id=%s (%s): %d players%s",
+        team_id,
+        team_name or "?",
+        df.height,
+        "" if df.height else " (EMPTY roster table)",
+    )
+
+
 def capture_rosters(
     season: int,
     *,
@@ -136,15 +169,7 @@ def capture_rosters(
     root = Path(root)
     out_dir = root / league / "team_rosters" / str(season)
 
-    if team_ids is None:
-        season_str = f"{season - 1}-{str(season)[-2:]}"
-        crosswalk = _TEAM_ID_CROSSWALKS[league]()
-        rows = crosswalk.filter(pl.col("season") == season_str)
-        if rows.height == 0:
-            raise ValueError(f"no crosswalk teams for season={season} ({season_str})")
-        pairs = list(zip(rows.get_column("id").to_list(), rows.get_column("team").to_list(), strict=True))
-    else:
-        pairs = [(t, None) for t in team_ids]
+    pairs = _season_teams(season, league) if team_ids is None else [(t, None) for t in team_ids]
     if limit_teams is not None:
         pairs = pairs[:limit_teams]
     i, n = shard
@@ -205,24 +230,8 @@ def capture_rosters(
             continue
         # rosters/{html,json,parquet}/ -- the tidy tree, ids + readable names.
         persist_roster(html, team_id, season, league=league, root=root, overwrite=refresh)
-        df = parse_ncaa_bb_team_roster(html, int(team_id))
-        payload = {
-            "team_id": int(team_id),
-            "team": team_name,
-            "season": season,
-            "league": league,
-            "captured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-            "players": df.to_dicts(),
-        }
-        dest.write_text(json.dumps(payload), encoding="utf-8")
+        _write_team_payload(dest, html, team_id, team_name, season=season, league=league)
         written += 1
-        logger.info(
-            "team_id=%s (%s): %d players%s",
-            team_id,
-            team_name or "?",
-            df.height,
-            "" if df.height else " (EMPTY roster table)",
-        )
     if failed:
         logger.warning("finished with %d/%d teams failed: %s", len(failed), len(pairs), failed[:10])
     return written, skipped_existing, len(failed)

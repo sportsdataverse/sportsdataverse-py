@@ -1,0 +1,941 @@
+{
+ "boxscore": {
+  "game_id": "8alsgvzc90ypwphl",
+  "status": {
+   "complete": true,
+   "inning": 0,
+   "half": "",
+   "batting_team_id": "",
+   "outs": 0,
+   "balls": 0,
+   "strikes": 0,
+   "batter_name": "",
+   "pitcher_name": "",
+   "first_base": "",
+   "second_base": "",
+   "third_base": "",
+   "bases_occupied": [],
+   "bases_loaded": false,
+   "away_runs": 10,
+   "home_runs": 8
+  },
+  "teams": [
+   {
+    "side": "away",
+    "id": "v4gisr4rbgmn67b0",
+    "team_url": "https://www.womensprobaseballleague.com/teams/los-angeles/",
+    "code": "WPBL002",
+    "name": "Los Angeles Queens",
+    "record": "1-0",
+    "line": [
+     {
+      "inning": 1,
+      "runs": 2
+     },
+     {
+      "inning": 2,
+      "runs": 0
+     },
+     {
+      "inning": 3,
+      "runs": 0
+     },
+     {
+      "inning": 4,
+      "runs": 2
+     },
+     {
+      "inning": 5,
+      "runs": 0
+     },
+     {
+      "inning": 6,
+      "runs": 2
+     },
+     {
+      "inning": 7,
+      "runs": 4
+     }
+    ],
+    "totals": {
+     "runs": 10,
+     "hits": 10,
+     "errors": 2,
+     "left_on_base": 5,
+     "batting": {
+      "ab": "31",
+      "bb": "5",
+      "cs": "0",
+      "double": "4",
+      "fly": "6",
+      "gdp": "0",
+      "ground": "7",
+      "h": "10",
+      "hbp": "0",
+      "hitdp": "1",
+      "hittp": "0",
+      "hr": "0",
+      "ibb": "0",
+      "kl": "3",
+      "picked": "0",
+      "r": "10",
+      "rbi": "10",
+      "sb": "1",
+      "sf": "0",
+      "sh": "0",
+      "so": "7",
+      "triple": "0"
+     },
+     "pitching": {
+      "ab": "31",
+      "bb": "3",
+      "bf": "35",
+      "bk": "1",
+      "double": "1",
+      "er": "5",
+      "fly": "7",
+      "gdp": "0",
+      "ground": "8",
+      "h": "12",
+      "hbp": "0",
+      "hr": "1",
+      "ibb": "0",
+      "ip": "7.0",
+      "kl": "2",
+      "picked": "0",
+      "pitches": "138",
+      "r": "8",
+      "sfa": "1",
+      "sha": "0",
+      "so": "5",
+      "strikes": "88",
+      "triple": "0",
+      "wp": "0"
+     },
+     "fielding": {
+      "a": "9",
+      "ci": "0",
+      "e": "2",
+      "indp": "1",
+      "pb": "0",
+      "po": "21",
+      "sba": "2"
+     }
+    },
+    "players": [
+     {
+      "id": "621he4harla4rfs1",
+      "name": "Mo'ne Davis",
+      "uniform": "3",
+      "position": "cf",
+      "spot": "1",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "fly": "2",
+       "ground": "1",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "1",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "4sf1dspa52dw7oew",
+      "name": "Ashton Lansdell",
+      "uniform": "1",
+      "position": "3b",
+      "spot": "2",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "3",
+       "bb": "1",
+       "ground": "1",
+       "h": "0",
+       "obp": ".250",
+       "ops": ".250",
+       "r": "1",
+       "rbi": "0",
+       "slg": ".000",
+       "so": "2"
+      }
+     },
+     {
+      "id": "psop4589hgseq83d",
+      "name": "Jamie Mackay",
+      "uniform": "20",
+      "position": "c",
+      "spot": "3",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "3",
+       "bb": "1",
+       "fly": "1",
+       "ground": "1",
+       "h": "1",
+       "obp": ".500",
+       "ops": ".833",
+       "r": "1",
+       "rbi": "0",
+       "slg": ".333"
+      }
+     },
+     {
+      "id": "g3rfk5r0u3tsd9g5",
+      "name": "Sarah Edwards",
+      "uniform": "25",
+      "position": "1b",
+      "spot": "4",
+      "bats": "B",
+      "throws": "L",
+      "hitting": {
+       "ab": "3",
+       "bb": "1",
+       "ground": "1",
+       "h": "0",
+       "hitdp": "1",
+       "kl": "1",
+       "obp": ".250",
+       "ops": ".250",
+       "r": "1",
+       "rbi": "0",
+       "slg": ".000",
+       "so": "2"
+      }
+     },
+     {
+      "id": "v4hgumauqrlhu8cl",
+      "name": "Maggie Fox",
+      "uniform": "11",
+      "position": "lf/p",
+      "spot": "5",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "3",
+       "bb": "1",
+       "double": "1",
+       "h": "3",
+       "obp": "1.000",
+       "ops": "2.333",
+       "r": "3",
+       "rbi": "2",
+       "sb": "1",
+       "slg": "1.333"
+      }
+     },
+     {
+      "id": "a8mrjimrhgjeg3xx",
+      "name": "Michelle Roche",
+      "uniform": "27",
+      "position": "rf",
+      "spot": "6",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "double": "1",
+       "fly": "1",
+       "h": "2",
+       "kl": "1",
+       "obp": ".500",
+       "ops": "1.250",
+       "r": "2",
+       "rbi": "2",
+       "slg": ".750",
+       "so": "1"
+      }
+     },
+     {
+      "id": "46594pfod50536vw",
+      "name": "Amira Hondras",
+      "uniform": "7",
+      "position": "2b",
+      "spot": "7",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "double": "1",
+       "ground": "2",
+       "h": "2",
+       "obp": ".500",
+       "ops": "1.250",
+       "r": "1",
+       "rbi": "4",
+       "slg": ".750"
+      }
+     },
+     {
+      "id": "puw0xequvfn0dua3",
+      "name": "Tháima Maximiliana",
+      "uniform": "2",
+      "position": "dh/lf",
+      "spot": "8",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "3",
+       "fly": "1",
+       "h": "1",
+       "obp": ".333",
+       "ops": ".667",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".333",
+       "so": "1"
+      }
+     },
+     {
+      "id": "tjwiwtd9nzc4y23e",
+      "name": "Isabella Villareal",
+      "uniform": "10",
+      "position": "ph",
+      "spot": "8",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "1",
+       "double": "1",
+       "h": "1",
+       "obp": "1.000",
+       "ops": "3.000",
+       "r": "0",
+       "rbi": "2",
+       "slg": "2.000"
+      }
+     },
+     {
+      "id": "30ocq6k7leu3uiw1",
+      "name": "Brittany Apgar",
+      "uniform": "0",
+      "position": "lf",
+      "spot": "8",
+      "bats": "R",
+      "throws": "L",
+      "hitting": {
+       "ab": "0",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "r3alfpx10dzb94lc",
+      "name": "Samaria Benitez",
+      "uniform": "58",
+      "position": "ss",
+      "spot": "9",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "3",
+       "bb": "1",
+       "fly": "1",
+       "ground": "1",
+       "h": "0",
+       "kl": "1",
+       "obp": ".250",
+       "ops": ".250",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000",
+       "so": "1"
+      }
+     },
+     {
+      "id": "3d36iqt0pwdh6i8b",
+      "name": "Ayami Sato",
+      "uniform": "18",
+      "position": "p",
+      "spot": "10",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "0",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "qia9474ayx8cyeuw",
+      "name": "Meggie Meidlinger",
+      "uniform": "13",
+      "position": "p",
+      "spot": "10",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "0",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     }
+    ],
+    "starters": [
+     {
+      "name": "Mo'ne Davis",
+      "uniform": "3",
+      "position": "cf",
+      "spot": "1"
+     },
+     {
+      "name": "Ashton Lansdell",
+      "uniform": "1",
+      "position": "3b",
+      "spot": "2"
+     },
+     {
+      "name": "Jamie Mackay",
+      "uniform": "20",
+      "position": "c",
+      "spot": "3"
+     },
+     {
+      "name": "Sarah Edwards",
+      "uniform": "25",
+      "position": "1b",
+      "spot": "4"
+     },
+     {
+      "name": "Maggie Fox",
+      "uniform": "11",
+      "position": "lf",
+      "spot": "5"
+     },
+     {
+      "name": "Michelle Roche",
+      "uniform": "27",
+      "position": "rf",
+      "spot": "6"
+     },
+     {
+      "name": "Amira Hondras",
+      "uniform": "7",
+      "position": "2b",
+      "spot": "7"
+     },
+     {
+      "name": "Tháima Maximiliana",
+      "uniform": "2",
+      "position": "dh",
+      "spot": "8"
+     },
+     {
+      "name": "Samaria Benitez",
+      "uniform": "58",
+      "position": "ss",
+      "spot": "9"
+     },
+     {
+      "name": "Ayami Sato",
+      "uniform": "18",
+      "position": "p",
+      "spot": "10"
+     }
+    ]
+   },
+   {
+    "side": "home",
+    "id": "fttth861nft1j2s7",
+    "team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+    "code": "WPBL003",
+    "name": "New York Heights",
+    "record": "0-1",
+    "line": [
+     {
+      "inning": 1,
+      "runs": 5
+     },
+     {
+      "inning": 2,
+      "runs": 2
+     },
+     {
+      "inning": 3,
+      "runs": 0
+     },
+     {
+      "inning": 4,
+      "runs": 1
+     },
+     {
+      "inning": 5,
+      "runs": 0
+     },
+     {
+      "inning": 6,
+      "runs": 0
+     },
+     {
+      "inning": 7,
+      "runs": 0
+     }
+    ],
+    "totals": {
+     "runs": 8,
+     "hits": 12,
+     "errors": 1,
+     "left_on_base": 6,
+     "batting": {
+      "ab": "31",
+      "bb": "3",
+      "cs": "0",
+      "double": "1",
+      "fly": "7",
+      "gdp": "0",
+      "ground": "8",
+      "h": "12",
+      "hbp": "0",
+      "hitdp": "1",
+      "hittp": "0",
+      "hr": "1",
+      "ibb": "0",
+      "kl": "2",
+      "picked": "0",
+      "r": "8",
+      "rbi": "8",
+      "sb": "2",
+      "sf": "1",
+      "sh": "0",
+      "so": "5",
+      "triple": "0"
+     },
+     "pitching": {
+      "ab": "31",
+      "bb": "5",
+      "bf": "36",
+      "bk": "0",
+      "double": "4",
+      "er": "8",
+      "fly": "6",
+      "gdp": "0",
+      "ground": "7",
+      "h": "10",
+      "hbp": "0",
+      "hr": "0",
+      "ibb": "0",
+      "ip": "7.0",
+      "kl": "3",
+      "picked": "0",
+      "pitches": "151",
+      "r": "10",
+      "sfa": "0",
+      "sha": "0",
+      "so": "7",
+      "strikes": "86",
+      "triple": "0",
+      "wp": "6"
+     },
+     "fielding": {
+      "a": "8",
+      "ci": "0",
+      "e": "1",
+      "indp": "1",
+      "pb": "0",
+      "po": "21",
+      "sba": "1"
+     }
+    },
+    "players": [
+     {
+      "id": "qpz463w9p8a43hmp",
+      "name": "Val Perez",
+      "uniform": "27",
+      "position": "ss",
+      "spot": "1",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "fly": "2",
+       "ground": "1",
+       "h": "1",
+       "obp": ".250",
+       "ops": ".500",
+       "r": "1",
+       "rbi": "0",
+       "slg": ".250"
+      }
+     },
+     {
+      "id": "qo6ahavmzhlynlcv",
+      "name": "Natsuki Yonetani",
+      "uniform": "15",
+      "position": "rf",
+      "spot": "2",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "h": "2",
+       "obp": ".500",
+       "ops": "1.000",
+       "r": "2",
+       "rbi": "0",
+       "slg": ".500",
+       "so": "2"
+      }
+     },
+     {
+      "id": "6fn9036v8jpxmptb",
+      "name": "Denae Benites",
+      "uniform": "2",
+      "position": "c",
+      "spot": "3",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "h": "4",
+       "hr": "1",
+       "obp": "1.000",
+       "ops": "2.750",
+       "r": "3",
+       "rbi": "2",
+       "sb": "1",
+       "slg": "1.750"
+      }
+     },
+     {
+      "id": "54od878q20rx7hv5",
+      "name": "Kylee Lahners",
+      "uniform": "22",
+      "position": "dh/1b",
+      "spot": "4",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "2",
+       "bb": "2",
+       "double": "1",
+       "h": "2",
+       "obp": "1.000",
+       "ops": "2.500",
+       "r": "1",
+       "rbi": "3",
+       "slg": "1.500"
+      }
+     },
+     {
+      "id": "06xgy0o4voly96uv",
+      "name": "Jaida Lee",
+      "uniform": "7",
+      "position": "cf/p",
+      "spot": "5",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "4",
+       "ground": "1",
+       "h": "1",
+       "kl": "1",
+       "obp": ".250",
+       "ops": ".500",
+       "r": "1",
+       "rbi": "2",
+       "sb": "1",
+       "slg": ".250",
+       "so": "2"
+      }
+     },
+     {
+      "id": "v5hhkau8fhbyk14s",
+      "name": "Madison Willan",
+      "uniform": "4",
+      "position": "3b",
+      "spot": "6",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "1",
+       "bb": "1",
+       "fly": "1",
+       "ground": "1",
+       "h": "0",
+       "obp": ".333",
+       "ops": ".333",
+       "r": "0",
+       "rbi": "1",
+       "sf": "1",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "m88moq3qi0q1081g",
+      "name": "Alyssa Zettlemoyer",
+      "uniform": "13",
+      "position": "3b",
+      "spot": "6",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "1",
+       "fly": "1",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "moizfkn9dtrm4vno",
+      "name": "Diana Ibarra",
+      "uniform": "8",
+      "position": "lf",
+      "spot": "7",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "2",
+       "fly": "1",
+       "h": "1",
+       "obp": ".500",
+       "ops": "1.000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".500"
+      }
+     },
+     {
+      "id": "pz426861jkjn70d3",
+      "name": "Claire O'Sullivan",
+      "uniform": "18",
+      "position": "ph",
+      "spot": "7",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "0",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "az0xaf0bwfm1qspg",
+      "name": "Katherine Murphy",
+      "uniform": "10",
+      "position": "lf",
+      "spot": "7",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "2",
+       "fly": "1",
+       "ground": "1",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "qdpgigusdzaox501",
+      "name": "London Studer",
+      "uniform": "5",
+      "position": "1b/cf",
+      "spot": "8",
+      "bats": "L",
+      "throws": "L",
+      "hitting": {
+       "ab": "3",
+       "ground": "1",
+       "h": "1",
+       "hitdp": "1",
+       "kl": "1",
+       "obp": ".333",
+       "ops": ".667",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".333",
+       "so": "1"
+      }
+     },
+     {
+      "id": "5k1pl6aopao2hedi",
+      "name": "Claire Eccles",
+      "uniform": "21",
+      "position": "ph",
+      "spot": "8",
+      "bats": "L",
+      "throws": "L",
+      "hitting": {
+       "ab": "1",
+       "ground": "1",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "fvj1lg6pwlrh58wy",
+      "name": "Keira Izumi",
+      "uniform": "1",
+      "position": "2b",
+      "spot": "9",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "2",
+       "fly": "1",
+       "ground": "1",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "i3arsmdiz1bgw951",
+      "name": "Elodie Ciamarro",
+      "uniform": "19",
+      "position": "2b",
+      "spot": "9",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "1",
+       "ground": "1",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "n4n9isveqnhvmxn1",
+      "name": "Rakyung Kim",
+      "uniform": "29",
+      "position": "p",
+      "spot": "10",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "0",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     },
+     {
+      "id": "a3mzzzpphfnwvx9c",
+      "name": "Jacqui Reynolds",
+      "uniform": "31",
+      "position": "p",
+      "spot": "10",
+      "bats": "R",
+      "throws": "R",
+      "hitting": {
+       "ab": "0",
+       "h": "0",
+       "obp": ".000",
+       "ops": ".000",
+       "r": "0",
+       "rbi": "0",
+       "slg": ".000"
+      }
+     }
+    ],
+    "starters": [
+     {
+      "name": "Val Perez",
+      "uniform": "27",
+      "position": "ss",
+      "spot": "1"
+     },
+     {
+      "name": "Natsuki Yonetani",
+      "uniform": "15",
+      "position": "rf",
+      "spot": "2"
+     },
+     {
+      "name": "Denae Benites",
+      "uniform": "2",
+      "position": "c",
+      "spot": "3"
+     },
+     {
+      "name": "Kylee Lahners",
+      "uniform": "22",
+      "position": "dh",
+      "spot": "4"
+     },
+     {
+      "name": "Jaida Lee",
+      "uniform": "7",
+      "position": "cf",
+      "spot": "5"
+     },
+     {
+      "name": "Madison Willan",
+      "uniform": "4",
+      "position": "3b",
+      "spot": "6"
+     },
+     {
+      "name": "Diana Ibarra",
+      "uniform": "8",
+      "position": "lf",
+      "spot": "7"
+     },
+     {
+      "name": "London Studer",
+      "uniform": "5",
+      "position": "1b",
+      "spot": "8"
+     },
+     {
+      "name": "Keira Izumi",
+      "uniform": "1",
+      "position": "2b",
+      "spot": "9"
+     },
+     {
+      "name": "Rakyung Kim",
+      "uniform": "29",
+      "position": "p",
+      "spot": "10"
+     }
+    ]
+   }
+  ]
+ },
+ "_request": {
+  "game_id": "8alsgvzc90ypwphl"
+ }
+}
