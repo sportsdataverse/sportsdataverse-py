@@ -44,3 +44,10 @@ def test_first_play_gets_one_vote_per_game(tmp_path):
     path.write_text(source + source, encoding="utf8")
     with pytest.raises(ValueError, match="repeated game"):
         review(path)
+
+
+def test_unclassified_game_cannot_be_treated_as_eligible(tmp_path):
+    path = tmp_path / "replay.jsonl"
+    path.write_text(json.dumps(dict(ROWS[0], cohort=None)), encoding="utf8")
+    with pytest.raises(ValueError, match="Unknown opening cohort"):
+        review(path)

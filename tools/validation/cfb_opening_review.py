@@ -23,7 +23,7 @@ def review(path: Path) -> dict:
         for line in stream:
             row = json.loads(line)
             game = row["game"]
-            if not isinstance(game, int) or game in seen:
+            if not isinstance(game, int) or isinstance(game, bool) or game <= 0 or game in seen:
                 raise ValueError(f"Missing or repeated game {game}")
             seen.add(game)
             if not row.get("paired"):
@@ -34,8 +34,12 @@ def review(path: Path) -> dict:
                 raise ValueError(f"Invalid pair for {game}")
             outcome = row["home_win"]
             p, q = opening["home_wp_before"], opening["new_home_wp"]
-            if not isinstance(outcome, bool) or not (0 <= p <= 1 and 0 <= q <= 1):
+            if not isinstance(outcome, bool) or not all(
+                isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1 for value in (p, q)
+            ):
                 raise ValueError(f"Invalid home outcome or probability for {game}")
+            if row["cohort"] not in {"same book correction", "ambiguous prior", "inferred switch", "no eligible book"}:
+                raise ValueError(f"Unknown opening cohort for {game}")
             missing = row["cohort"] == "no eligible book"
             if missing:
                 needs_quotes.append({"season": row["season"], "game": game})
