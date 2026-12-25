@@ -236,6 +236,58 @@ df_pd = soccer_events_to_frame(ds, return_as_pandas=True)
 df.filter(pl.col("event_type") == "SHOT").select("player_id", "coordinates_x", "coordinates_y")
 ```
 
+### soccer_match_measures {#soccer_match_measures}
+
+`soccer_match_measures(actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Passing, territory and pressing measures, one row for each team in each match.
+
+* **Passes** are open-play passes and crosses, completed or not. Set pieces are left out.
+* **Field tilt** is the team's share of both teams' passes that begin in the attacking third.
+* **PPDA** is the opponent's passes in its own 60 % of the pitch divided by the team's tackles,
+  interceptions and fouls in that same area. Lower means more pressing.
+* A **high turnover** is a spell of possession won from the opponent in open play that begins within
+  40 m of the opponent's goal. A spell ends when the other team plays the ball, at a set piece
+  or at a goal.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | SPADL actions from `soccer_spadl`; one frame may hold several matches. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per team and match, sorted by `game_id` and `team_id`. `ppda`, `field_tilt` and `pass_share` are null when their denominator is zero. No actions gives a zero-row frame with the same columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Match identifier as text, from the actions frame. |
+| `team_id` | String | Provider team id, as text. |
+| `passes` | Int64 | Open-play passes and crosses attempted. Throw-ins, free kicks, corners and goal kicks are left out. |
+| `passes_completed` | Int64 | Open-play passes and crosses that reached a teammate. |
+| `pass_share` | Float64 | Team's share of both teams' open-play passes (0 to 1), a common stand-in for possession. |
+| `progressive_passes` | Int64 | Passes and crosses flagged is_progressive by soccer_progressive_actions. |
+| `progressive_carries` | Int64 | Carries flagged is_progressive by soccer_progressive_actions. |
+| `final_third_passes` | Int64 | Open-play passes, completed or not, that began in the attacking third of the pitch. |
+| `field_tilt` | Float64 | Team's share of both teams' passes that began in the attacking third (0 to 1). Null when neither team had one. |
+| `box_entries` | Int64 | Completed open-play passes, crosses and carries that began outside the opponent's penalty area and ended inside it. |
+| `opponent_press_zone_passes` | Int64 | Opponent's open-play passes that began in its own 60% of the pitch, the numerator of ppda. |
+| `press_zone_defensive_actions` | Int64 | Team's tackles, interceptions and fouls in the opponent's own 60% of the pitch, the denominator of ppda. |
+| `ppda` | Float64 | Opponent passes allowed per defensive action in the pressing zone. Lower means more pressing. Null when the team made no defensive action there. |
+| `high_turnovers` | Int64 | Spells of possession won from the opponent in open play that began within 40 m of the opponent's goal. |
+| `high_turnover_shots` | Int64 | High turnovers whose spell of possession included a shot. |
+| `high_turnover_goals` | Int64 | High turnovers whose spell of possession ended in a goal. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import soccer_match_measures, soccer_open_dataset, soccer_spadl
+measures = soccer_match_measures(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
+print(measures.select("team_id", "field_tilt", "ppda", "high_turnovers"))
+```
+
 ### soccer_open_dataset {#soccer_open_dataset}
 
 `soccer_open_dataset(provider: 'str', match_id: 'Union[int, str]', **kwargs: 'Any') -> 'Any'`
@@ -354,6 +406,111 @@ df_pd = soccer_open_events("statsbomb", 8658, coordinates="statsbomb", return_as
 df.filter(pl.col("event_type") == "SHOT").group_by("team_id").len()
 ```
 
+### soccer_pass_network {#soccer_pass_network}
+
+`soccer_pass_network(actions: 'pl.DataFrame', *, starters_only: 'bool' = True, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
+
+Who passed to whom, and where each player passed and received.
+
+SPADL names no receiver, so the receiver of a completed pass is the teammate who makes the next
+action in the same period. A completed pass followed by an opponent's action (a tackle on the
+receiver, for example) or by the passer's own has no receiver and joins no link.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | SPADL actions from `soccer_spadl`; one frame may hold several matches. |
+| `starters_only` | `bool` | `True` | Stop each team's network when its twelfth player first acts, so average positions describe one eleven. `False` uses the whole match. |
+| `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
+
+**Returns**
+
+Two frames: `players` (one row per player with `passes` completed, `received` and the average position `x`, `y` of those touches) and `links` (one row per passer and receiver with `passes`). Positions are meters on the 105 x 68 pitch, attacking left to right.
+
+`players`:
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Match identifier as text, from the actions frame. |
+| `team_id` | String | Provider team id, as text. |
+| `player_id` | String | Provider player id, as text. |
+| `passes` | Int64 | Completed passes the player made, set pieces included. |
+| `received` | Int64 | Completed passes the player received. |
+| `x` | Float64 | Average lengthwise position of the player's passes and receptions, in meters from the team's own goal line (0 to 105). |
+| `y` | Float64 | Average widthwise position of the player's passes and receptions, in meters (0 to 68), in the team's attacking orientation. |
+
+`links`:
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Match identifier as text, from the actions frame. |
+| `team_id` | String | Provider team id, as text. |
+| `passer_id` | String | Provider player id, as text, of the player who made the passes. |
+| `receiver_id` | String | Provider player id, as text, of the teammate who made the next action after the pass. |
+| `passes` | Int64 | Completed passes from this passer to this receiver. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import soccer_open_dataset, soccer_pass_network, soccer_spadl
+network = soccer_pass_network(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
+print(network["links"].sort("passes", descending=True).head())
+```
+
+### soccer_progressive_actions {#soccer_progressive_actions}
+
+`soccer_progressive_actions(actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Flag the passes and carries that move the ball well towards goal.
+
+An action is progressive when it is a completed open-play pass, cross or carry that either ends at
+least 10 yards (9.144 m) nearer the center of the opponent's goal than it began, or goes into the
+penalty area from outside it. Actions that begin in the team's own 40 % of the pitch count only when
+they reach the penalty area.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | SPADL actions from `soccer_spadl`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`actions` with `goal_distance_gained` (meters, negative when the ball went away from goal), `is_box_entry` and `is_progressive`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game identifier as text, taken from the game_id argument when given, otherwise from the kloppy dataset's metadata. |
+| `original_event_id` | String | Provider event id of the source event, as text. Null for synthetic dribble actions inserted between consecutive actions. |
+| `action_id` | Int64 | Zero-based sequence number of the action within the returned frame, assigned after sorting by game, period and time and after synthetic dribbles are inserted. |
+| `period_id` | Int64 | Number of the match period the action occurred in (e.g., 1 for the first half). |
+| `time_seconds` | Float64 | Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions. |
+| `team_id` | String | Provider team id, as text, of the team performing the action. Null when the source event has no team. |
+| `player_id` | String | Provider player id, as text, of the player performing the action. Null when the source event has no player. |
+| `start_x` | Float64 | Lengthwise start location of the action in meters on a 105 x 68 pitch, measured from the acting team's own goal line so the team always attacks toward x = 105. Clamped to 0–105. |
+| `start_y` | Float64 | Widthwise start location of the action in meters on a 105 x 68 pitch with a bottom-left origin, in the acting team's attacking orientation. Clamped to 0–68. |
+| `end_x` | Float64 | Lengthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances; otherwise it equals start_x. For synthetic dribbles it is the next action's start. |
+| `end_y` | Float64 | Widthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances; otherwise it equals start_y. For synthetic dribbles it is the next action's start. |
+| `bodypart_id` | Int64 | Integer code of the body part used for the action, in SPADL's body-part list; bodypart_name holds the label. |
+| `bodypart_name` | String | SPADL label of the body part used for the action (e.g., "foot", "head"). Synthetic dribbles are always "foot". |
+| `type_id` | Int64 | Integer code of the SPADL action type; type_name holds the label. |
+| `type_name` | String | SPADL action type label (e.g., "pass", "shot", "clearance", "dribble"). |
+| `result_id` | Int64 | Integer code of the action's SPADL outcome; result_name holds the label. |
+| `result_name` | String | SPADL outcome label of the action (e.g., "success"). Synthetic dribbles are always "success". |
+| `goal_distance_gained` | Float64 | Meters nearer the center of the opponent's goal at the end of the action than at its start. Negative when the ball went away from goal. |
+| `is_box_entry` | Boolean | True for a completed open-play pass, cross or carry that went into the opponent's penalty area from outside it. |
+| `is_progressive` | Boolean | True for a completed open-play pass, cross or carry that gained at least 9.144 m (10 yards) towards goal from beyond the team's own 40% of the pitch, or that entered the penalty area. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import soccer_open_dataset, soccer_progressive_actions, soccer_spadl
+moves = soccer_progressive_actions(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
+print(moves.group_by("player_id").agg(pl.col("is_progressive").sum()).sort("is_progressive").tail())
+```
+
 ### soccer_spadl {#soccer_spadl}
 
 `soccer_spadl(dataset: 'Any', *, game_id: 'Optional[Union[int, str]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
@@ -466,6 +623,53 @@ import polars as pl
 from sportsdataverse.soccer import soccer_open_dataset, soccer_spadl, soccer_xthreat_rate
 actions = soccer_xthreat_rate(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
 print(actions.group_by("player_id").agg(pl.col("xt_value").sum()).sort("xt_value", descending=True).head())
+```
+
+### soccer_xthreat_timeline {#soccer_xthreat_timeline}
+
+`soccer_xthreat_timeline(actions: 'pl.DataFrame', *, minutes: 'int' = 5, model: 'XThreat | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Expected Threat each team created through the match, in slices of `minutes`.
+
+`xt_created` adds up the positive Expected Threat of completed passes, crosses and carries. Moves
+away from goal are not subtracted. Every slice from kick-off to the period's last action is present
+for both teams, so a quiet spell reads as zero.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | SPADL actions from `soccer_spadl`; one frame may hold several matches. |
+| `minutes` | `int` | `5` | Length of a slice in minutes, at least 1. |
+| `model` | `XThreat \| None` | `None` | A fitted `XThreat`; `None` uses the bundled grid. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per match, period, slice and team: `minute` (the slice's first minute, counted from the period's kick-off), `xt_created`, `shots` and `goals`. Own goals are not in `goals`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Match identifier as text, from the actions frame. |
+| `period_id` | Int64 | Number of the match period (1 for the first half, 2 for the second, 3 and 4 for extra time). |
+| `minute` | Int64 | First minute of the slice, counted from the kick-off of its period. |
+| `team_id` | String | Provider team id, as text. |
+| `xt_created` | Float64 | Expected Threat the team's completed passes, crosses and carries added in the slice, counting only positive values. |
+| `shots` | Int64 | Shots by the team in the slice, penalties and direct free kicks included. |
+| `goals` | Int64 | Shots by the team that scored in the slice. Own goals are not counted. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `minutes` is below 1. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import soccer_open_dataset, soccer_spadl, soccer_xthreat_timeline
+flow = soccer_xthreat_timeline(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
+print(flow.pivot("team_id", index=["period_id", "minute"], values="xt_created"))
 ```
 
 ## reep football id register
