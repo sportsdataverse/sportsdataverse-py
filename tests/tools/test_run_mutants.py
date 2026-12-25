@@ -453,3 +453,30 @@ def test_all_skipped_is_an_error_but_a_partial_skip_can_kill(tree, capsys):
     module.write_text(module.read_text(encoding="utf-8") + TESTS.split("def test_red")[0], encoding="utf-8")
     assert run([row("mixed", "test_mod.py")]) == 0
     assert "KILLED" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_multiline_timeout_mutation_changes_the_file_and_restores_original_bytes(tmp_path, monkeypatch, newline):
+    rule = next(
+        r
+        for r in rm.load_registry(rm.ROOT / "tests/mutants/registry.yaml")
+        if r["id"] == "cfb-ex34b-timeout-row-no-possession-change"
+    )
+    source = tmp_path / rule["file"]
+    source.parent.mkdir(parents=True)
+    text = (rm.ROOT / rule["file"]).read_text(encoding="utf-8")
+    original = text.replace("\n", newline).encode("utf-8")
+    source.write_bytes(original)
+    test = tmp_path / rm.test_file_of(rule)
+    test.parent.mkdir(parents=True)
+    test.write_bytes((rm.ROOT / rm.test_file_of(rule)).read_bytes())
+    observed = []
+
+    def observe(*args):
+        observed.append(source.read_text(encoding="utf-8"))
+        return {"rc": 0 if rule["snippet"] in observed[-1] else 1, "tail": ""}
+
+    monkeypatch.setattr(rm, "_pytest", observe)
+    assert rm.run_row(rule, tmp_path)["status"] == "killed"
+    assert observed == [text, text.replace(rule["snippet"], rule["mutant"], 1)]
+    assert source.read_bytes() == original
