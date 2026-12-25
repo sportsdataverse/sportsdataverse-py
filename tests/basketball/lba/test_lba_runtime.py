@@ -381,6 +381,13 @@ def test_a_stage_of_the_playoffs_has_its_games_only(transport):
         lba.lba_calendar(championship_id=529, stage=7)
 
 
+def test_the_semifinals_are_named_in_the_singular_in_most_seasons(transport):
+    text = json.dumps(_load("full/calendar__529__d1__cut.json")).replace("Semifinali - ", "Semifinale - ")
+    transport(_response(body=json.loads(text)))
+    df = lba.lba_calendar(championship_id=529, round=1, stage=6)
+    assert df["day_name"].to_list() == ["Semifinale - Gara  1"] * 2
+
+
 def test_a_round_that_several_stages_have_needs_its_stage(transport):
     """The 2023-24 playoffs: "round 1" answers with the semifinals, as if that were all."""
     page = _load("full/calendar__529__d1__cut.json")
@@ -482,6 +489,28 @@ def test_a_player_who_did_not_play_is_dropped_from_both_clubs():
     assert _sums(df, "pun") == {s: box["match"][f"{s}_final_score"] for s in ("home", "visitor")}
     del box["match"]["home_final_score"]  # nothing has to be proven for him
     assert parse_lba_box_score(box).equals(df)
+
+
+@pytest.mark.parametrize("empty", [0, 1])
+def test_a_line_of_zeros_for_the_other_club_does_not_drop_him(empty):
+    """He played, so his real line counts, whichever club has the zeros."""
+    box = _box(24681)
+    if empty == 0:  # his real line is the visitors'
+        points, minutes = (_rows_of(box, 7455)[0][stat] for stat in ("pun", "min"))
+        for wire, side, sign in (("ht", "home", -1), ("vt", "visitor", 1)):
+            box["match"][f"{side}_final_score"] += sign * points
+            box["scores"][wire]["totals"]["min"] += sign * minutes
+    _rows_of(box, 7455)[empty].update(pun=0, min=0)
+    mine = parse_lba_box_score(box).filter(player_id=7455)
+    assert mine["side"].to_list() == [["visitor", "home"][empty]] and mine["pun"].item() == 13
+
+
+def test_statistics_sent_as_text_do_not_make_a_player_vanish():
+    box = _box(24681)
+    for row in _rows_of(box, 7455):
+        row.update(pun=str(row["pun"]), min=str(row["min"]))
+    with pytest.raises(AssetFetchError, match=r"listed for both clubs.*\(7455\)"):
+        parse_lba_box_score(box)
 
 
 def test_two_players_listed_for_both_clubs():

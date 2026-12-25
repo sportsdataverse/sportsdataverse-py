@@ -33,7 +33,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.lba.lba_parsers import _round_number, _stages
+from sportsdataverse.basketball.lba.lba_parsers import _in_stage, _round_number, _stages
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -253,7 +253,7 @@ def _stage(where: str, params: Mapping[str, Any], body: Mapping[str, Any]) -> No
     if params.get("ph_id") is not None:
         name = stages.get(int(params["ph_id"]))
         got = {m.get("day_name") if isinstance(m, dict) else None for m in body.get("matches") or []}
-        if any(name is None or not str(day).startswith(name) for day in got):
+        if any(name is None or not _in_stage(day, name) for day in got):
             raise AssetFetchError(
                 f"{where}: asked for stage {params['ph_id']} of {stages}, the body has {sorted(map(str, got))}"
             )

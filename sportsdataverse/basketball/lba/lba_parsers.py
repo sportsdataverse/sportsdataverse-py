@@ -257,12 +257,17 @@ def _round_number(day: Any) -> Optional[int]:
     return (int(text) or None) if text.isdecimal() else None
 
 
+def _in_stage(round_name: Any, stage: str) -> bool:
+    """``Semifinale - Gara 1`` is in ``Semifinali``: most seasons name the round in the singular."""
+    return str(round_name).startswith(stage[:-1])
+
+
 def _stages(body: Any) -> Dict[int, str]:
     """``{id: name}`` of the playoff stages in a calendar's ``filters``: those that its rounds are named for."""
     filters = _obj(_obj(body).get("filters"))
-    rounds = [str(day.get("name")) for day in _list(filters.get("days"))]
+    rounds = [day.get("name") for day in _list(filters.get("days"))]
     named = {_int(phase.get("id")): str(phase.get("phase_name")) for phase in _list(filters.get("phases"))}
-    return {n: name for n, name in named.items() if n is not None and any(r.startswith(name) for r in rounds)}
+    return {n: name for n, name in named.items() if n is not None and any(_in_stage(r, name) for r in rounds)}
 
 
 def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
@@ -354,8 +359,9 @@ def _side_rows(raw: Any) -> Iterable[Tuple[str, str, Optional[int], Mapping[str,
 
 
 def _played(row: Mapping[str, Any]) -> bool:
-    """Whether a player's line has any number besides his ids and his shirt number."""
-    return any(v and k != "player_num" and not _ID_COL.search(k) for k, v in row.items() if type(v) in (int, float))
+    """Whether any statistic of a player's line is not 0. One that came as text counts: it can't be read as 0."""
+    known = DTYPES["parse_lba_box_score"]
+    return any(v and k != "player_num" and known.get(k) != "s" and not _ID_COL.search(k) for k, v in row.items())
 
 
 def _one_club(raw: Any) -> List[List[Mapping[str, Any]]]:
