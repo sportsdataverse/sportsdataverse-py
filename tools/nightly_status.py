@@ -25,6 +25,7 @@ FOLLOW_UP = (
     "nhl-war-faceoff-null-player-dropped",
     "bb-lead-runner-advance-dropped",
     "bb-doubled-name-not-cut",
+    "nfl-lead-ko-needs-no-down",
 )
 
 
