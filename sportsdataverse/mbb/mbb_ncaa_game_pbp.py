@@ -44,10 +44,9 @@ downstream of the fix, not a second change.
 the fix reads ``"Draw Foul"`` and the possession's first row. Pass
 ``fix_transition=False`` for faithful R output (the parity tests do).
 
-**Assists (``fix_assists``, default True).** bigballR gives an assist to the row
-before it, up to 0.7% of the time (2009-10) the other team's play or no made shot. The fix
-gives it to its own team's basket. Pass ``fix_assists=False`` for faithful R output
-(the parity tests do).
+**Assists (``fix_assists``, default True).** bigballR gives an assist to the row before it, up to 0.7%
+of the time (2009-10) the other team's play or no made shot. The fix gives it to its own team's
+basket. Pass ``fix_assists=False`` for faithful R output (the parity tests do).
 """
 
 from __future__ import annotations
@@ -76,9 +75,6 @@ from .mbb_ncaa_pbp_order import (
     _event_priority,
     _line_score_final,
     _merge_assists,
-    _mmss,
-    _play_time,
-    _time_in_seconds as _time_in_seconds,
     _order_series,
 )
 
@@ -360,6 +356,23 @@ def _pad_row(cells: "Sequence[str]", width: int) -> "list[Optional[str]]":
     while len(row) < width:
         row.append(None)
     return row
+
+
+def _time_in_seconds(clock: str) -> Optional[int]:
+    """all_functions.R:157-166 — ``MM:SS`` → seconds; ``End`` rows → 0."""
+    parts = clock.split(":")
+    if "End" in parts[0]:
+        return 0
+    if len(parts[0]) == 2:
+        try:
+            return int(parts[0]) * 60 + int(parts[1])
+        except (IndexError, ValueError):
+            return None
+    return None
+
+
+def _mmss(total: int) -> str:
+    return f"{total // 60:02d}:{total % 60:02d}"
 
 
 def _int_or_none(x: Optional[str]) -> Optional[int]:
@@ -683,6 +696,16 @@ def _period_page(html: str, game_id: str, n_reg: int, reg_len: int) -> _PeriodPa
     if not kept:
         return None
     return _PeriodPage(game_date, final, home_team, away_team, n_ot, is_v2, kept)
+
+
+def _play_time(value: str | None, period: int, model: tuple[int, int, int]) -> tuple[str, int]:
+    """Convert time remaining to elapsed game seconds for either halves or quarters."""
+    n_reg, reg_len, ot_len = model
+    value = value or ""
+    clock = f"0{value}"[:5] if value[1:2] == ":" else value[:5]  # some 2009-10 pages write "9:07"
+    remaining = _time_in_seconds(clock)
+    end = reg_len * min(period, n_reg) + ot_len * max(0, period - n_reg)
+    return clock, 0 if remaining is None else end - remaining
 
 
 def _event_rows(page: _PeriodPage, period_model: tuple[int, int, int]) -> list[dict[str, Any]]:
