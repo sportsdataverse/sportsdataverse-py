@@ -265,10 +265,10 @@ One row per play, columns (in order) and dtypes as the release (`load_nba_pbp`),
 
 | col_name | type | description |
 |---|---|---|
-| `game_play_number` | Int32 | Sequential play number within the game. |
+| `game_play_number` | Int32 | ESPN's play number within the game, starting at 1. Some plays are numbered out of step with the score. Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is there, else by game_play_number. |
 | `id` | Int64 | Id. |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequence_number` | Int32 | Sequence number representing a shot-possession (V3 PBP). |
+| `sequence_number` | Int32 | ESPN's sequence number for the play. Don't sort by it: in most games some plays would move out of time order. Season files carry the corrected order in order_index; without that column, use game_play_number. |
 | `type_id` | Int32 | Type identifier (numeric). |
 | `type_text` | String | Display text for the type field. |
 | `text` | String | Text description of the play / record. |
@@ -282,7 +282,7 @@ One row per play, columns (in order) and dtypes as the release (`load_nba_pbp`),
 | `team_id` | Int32 | Unique team identifier. |
 | `athlete_id_1` | Int32 | Primary athlete identifier (e.g. shooter). |
 | `athlete_id_2` | Int32 | Secondary athlete identifier (e.g. assister / fouler). |
-| `athlete_id_3` | Int32 | Athlete id 3. |
+| `athlete_id_3` | Int32 | ESPN athlete id of the third player named on the play; usually null. |
 | `wallclock` | String | Wallclock. |
 | `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
 | `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
@@ -294,12 +294,12 @@ One row per play, columns (in order) and dtypes as the release (`load_nba_pbp`),
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
-| `home_team_mascot` | String | Home team mascot. |
+| `home_team_mascot` | String | Nickname of the home team, for example "Blue Devils". |
 | `home_team_abbrev` | String | Home team three-letter abbreviation. |
 | `home_team_name_alt` | String | Alternate home team name. |
 | `away_team_id` | Int32 | Unique identifier for the away team. |
 | `away_team_name` | String | Away team name. |
-| `away_team_mascot` | String | Away team mascot. |
+| `away_team_mascot` | String | Nickname of the away team, for example "Tar Heels". |
 | `away_team_abbrev` | String | Away team three-letter abbreviation. |
 | `away_team_name_alt` | String | Alternate away team name. |
 | `game_spread` | Float64 | The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line. |
@@ -316,8 +316,8 @@ One row per play, columns (in order) and dtypes as the release (`load_nba_pbp`),
 | `game_half` | Int32 | Half of the game (1 or 2). |
 | `lag_qtr` | Int32 | Quarter lag (the previous-play's quarter). |
 | `lead_qtr` | Int32 | Quarter lead (the next-play's quarter). |
-| `lag_half` | Int32 | A lag column on the half |
-| `lead_half` | Int32 | A lead column on the half |
+| `lag_half` | Int32 | Half of the previous play. |
+| `lead_half` | Int32 | Half of the next play. |
 | `start_quarter_seconds_remaining` | Float64 | Seconds remaining in the period at the start of the play. |
 | `start_half_seconds_remaining` | Float64 | Seconds remaining in the half at the start of the play. |
 | `start_game_seconds_remaining` | Float64 | Seconds remaining in the game at the start of the play. |

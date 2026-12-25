@@ -136,7 +136,7 @@ Release: [injuries](https://github.com/nflverse/nflverse-data/releases/tag/injur
 |---|---|---|
 | `season` | Int32 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
-| `game_type` | String | The most recent game type of that season that a player appeared on the roster. |
+| `game_type` | String | Part of the season: REG, WC, DIV, CON or SB. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
 | `week` | Int32 | Season week. |
 | `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |

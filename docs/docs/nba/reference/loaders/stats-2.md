@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Stats: player–dunk"
 sidebar_label: "Stats: player–dunk"
-sidebar_position: 4
+sidebar_position: 5
 description: "NBA dataset loaders — Stats: player–dunk — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

@@ -93,7 +93,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `stat_5` | String | Fifth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
 | `category` | String | CFBD stats category name (e.g. passing, rushing, defensive). |
 | `athlete_id` | Int64 | ESPN athlete id. |
-| `athlete_name` | String | Player full name. |
+| `athlete_name` | String | Full name of the player. |
 | `jersey` | String | Jersey number. |
 | `team_id` | Int64 | ESPN team id. |
 | `rushingAttempts` | String | Rushing attempts. |

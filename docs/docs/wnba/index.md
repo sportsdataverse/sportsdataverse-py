@@ -223,7 +223,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`espn_wnba_player_seasons`](reference/core/player#espn_wnba_player_seasons) | [`espn_wnba_player_seasons`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_seasons.html) |
 | [`espn_wnba_player_splits`](reference/web#espn_wnba_player_splits) | [`espn_wnba_player_splits`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_splits.html) |
 | [`espn_wnba_player_statisticslog`](reference/core/player#espn_wnba_player_statisticslog) | [`espn_wnba_player_statisticslog`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_statisticslog.html) |
-| [`espn_wnba_player_stats`](reference/additional/espn#espn_wnba_player_stats) | [`espn_wnba_player_stats`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_stats.html) |
+| [`espn_wnba_player_stats`](reference/additional/espn-2#espn_wnba_player_stats) | [`espn_wnba_player_stats`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_stats.html) |
 | [`espn_wnba_player_stats_v3`](reference/web#espn_wnba_player_stats_v3) | [`espn_wnba_player_stats_v3`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_stats_v3.html) |
 | [`espn_wnba_position`](reference/core/other#espn_wnba_position) | [`espn_wnba_position`](https://wehoop.sportsdataverse.org/reference/espn_wnba_position.html) |
 | [`espn_wnba_positions`](reference/core/other#espn_wnba_positions) | [`espn_wnba_positions`](https://wehoop.sportsdataverse.org/reference/espn_wnba_positions.html) |

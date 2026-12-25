@@ -27,11 +27,11 @@ Release: [nhl_player_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `plus_minus` | Int64 | Plus/minus rating. |
 | `pim` | Int64 | Penalty minutes. |
 | `hits` | Int64 | Hits. |
-| `power_play_goals` | Int64 | Power-play goals. |
-| `shots_on_goal` | Int64 | Shots on goal. |
+| `power_play_goals` | Int64 | Goals scored on the power play. |
+| `shots_on_goal` | Int64 | Shots that were saved or scored. |
 | `faceoff_winning_pctg` | Float64 | Faceoff win percentage. |
 | `toi` | String | Time on ice. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the player. |
 | `shifts` | Int64 | CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag, not a shift count. |
 | `giveaways` | Int64 | Giveaways. |
 | `takeaways` | Int64 | Takeaways. |
@@ -43,9 +43,9 @@ Release: [nhl_player_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `shorthanded_shots_against` | String | Shorthanded shots against (saves/total). |
 | `save_shots_against` | String | Total shots against (saves/total). |
 | `save_pctg` | Float64 | Save percentage. |
-| `even_strength_goals_against` | Int64 | Even-strength goals against. |
-| `power_play_goals_against` | Int64 | Power-play goals against. |
-| `shorthanded_goals_against` | Int64 | Shorthanded goals against. |
+| `even_strength_goals_against` | Int64 | Goals the goalie allowed at even strength. |
+| `power_play_goals_against` | Int64 | Goals the goalie allowed while the other team was on the power play. |
+| `shorthanded_goals_against` | Int64 | Goals the goalie allowed while the other team was shorthanded. |
 | `goals_against` | Int64 | Goals against. |
 | `starter` | Boolean | Whether the goalie started the game. |
 | `decision` | String | Goalie decision (W/L/O). |
@@ -64,20 +64,20 @@ Release: [nhl_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int32 | Unique game identifier. |
-| `season_full` | String | Full season label (e.g. 20212022). |
-| `game_type` | String | Game type the row belongs to. |
+| `season_full` | String | Both years of the season run together, for example "20252026". |
+| `game_type` | String | Season phase: R for regular season, P for playoffs. |
 | `game_date` | String | Game date. |
-| `game_time` | String | Scheduled start time of the game. |
+| `game_time` | String | Scheduled start in UTC. |
 | `home_team_abbr` | String | Home team abbreviation. |
 | `away_team_abbr` | String | Away team abbreviation. |
 | `home_team_name` | String | Home team name. |
 | `away_team_name` | String | Away team name. |
 | `home_score` | Int32 | Home team final score. |
 | `away_score` | Int32 | Away team final score. |
-| `game_state` | String | Game state (e.g., FINAL, LIVE). |
+| `game_state` | String | NHL status code of the game, for example "OFF" once the result is official. |
 | `venue` | String | Venue where the game was played. |
 | `series_letter` | String | Playoff series identifier letter, populated only for postseason games (88 of 1,400 rows in 2024) and null for the regular season. |
-| `playoff_round` | Int32 | Playoff round identifier. |
+| `playoff_round` | Int32 | Playoff round, 1 to 4; null in the regular season. |
 | `series_game_number` | Int32 | Game number within the playoff series (e.g., 7 for a Game 7), populated only for postseason games and null for all other games. |
 | `season` | Int32 | Season year (echoed from arg). |
 | `game_json` | Boolean | Whether processed game JSON is available. |
@@ -97,7 +97,7 @@ Release: [nhl_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `shifts` | Boolean | CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag, not a shift count. |
 | `officials` | Boolean | Whether officials data is available. |
 | `shots_by_period` | Boolean | Whether shots-by-period data is available. |
-| `shootout` | Boolean | Whether shootout data is available. |
+| `shootout` | Boolean | True when shootout data is available for the game. |
 
 ```python
 load_nhl_schedule(seasons=2024)
@@ -115,13 +115,13 @@ Release: [nhl_team_boxscores](https://github.com/sportsdataverse/sportsdataverse
 | `team_abbrev` | String | Team abbreviation. |
 | `team_name` | String | Team name. |
 | `goals` | Int64 | Goals scored. |
-| `shots_on_goal` | Int64 | Shots on goal. |
+| `shots_on_goal` | Int64 | Shots that were saved or scored. |
 | `pim` | Int64 | Penalty minutes. |
 | `hits` | Int64 | Hits. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the team. |
 | `giveaways` | Int64 | Giveaways. |
 | `takeaways` | Int64 | Takeaways. |
-| `power_play_goals` | Int64 | Power-play goals. |
+| `power_play_goals` | Int64 | Goals scored on the power play. |
 | `faceoff_win_pctg` | Float64 | Faceoff win percentage. |
 | `saves` | Int64 | Saves made. |
 | `save_pctg` | Float64 | Save percentage. |
@@ -178,14 +178,14 @@ Release: [nhl_game_info](https://github.com/sportsdataverse/sportsdataverse-data
 |---|---|---|
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season year (echoed from arg). |
-| `game_type` | String | Game type the row belongs to. |
+| `game_type` | String | Season phase: R for regular season, P for playoffs. |
 | `game_date` | String | Game date. |
 | `venue` | String | Venue where the game was played. |
 | `home_team_abbr` | String | Home team abbreviation. |
 | `away_team_abbr` | String | Away team abbreviation. |
 | `home_score` | Int64 | Home team final score. |
 | `away_score` | Int64 | Away team final score. |
-| `game_state` | String | Game state (e.g., FINAL, LIVE). |
+| `game_state` | String | NHL status code of the game, for example "OFF" once the result is official. |
 
 ```python
 load_nhl_game_info(seasons=2024)
@@ -233,9 +233,9 @@ Release: [nhl_goalie_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `shorthanded_shots_against` | String | Shorthanded shots against (saves/total). |
 | `save_shots_against` | String | Total shots against (saves/total). |
 | `save_pctg` | Float64 | Save percentage. |
-| `even_strength_goals_against` | Int64 | Even-strength goals against. |
-| `power_play_goals_against` | Int64 | Power-play goals against. |
-| `shorthanded_goals_against` | Int64 | Shorthanded goals against. |
+| `even_strength_goals_against` | Int64 | Goals the goalie allowed at even strength. |
+| `power_play_goals_against` | Int64 | Goals the goalie allowed while the other team was on the power play. |
+| `shorthanded_goals_against` | Int64 | Goals the goalie allowed while the other team was shorthanded. |
 | `pim` | Int64 | Penalty minutes. |
 | `goals_against` | Int64 | Goals against. |
 | `toi` | String | Time on ice. |
@@ -261,13 +261,13 @@ Release: [nhl_linescore](https://github.com/sportsdataverse/sportsdataverse-data
 | `game_id` | Int64 | Unique game identifier. |
 | `home_team_id` | Int64 | Home team identifier. |
 | `home_team_abbr` | String | Home team abbreviation. |
-| `home_goals` | Int64 | Home goals in the period. |
-| `home_shots` | Int64 | Home team shots in the period. |
+| `home_goals` | Int64 | Goals by the home team in the game. |
+| `home_shots` | Int64 | Shots on goal by the home team in the game. |
 | `away_team_id` | Int64 | Away team identifier. |
 | `away_team_abbr` | String | Away team abbreviation. |
-| `away_goals` | Int64 | Away goals in the period. |
-| `away_shots` | Int64 | Away team shots in the period. |
-| `has_shootout` | Boolean | Flag for whether the game went to shootout. |
+| `away_goals` | Int64 | Goals by the away team in the game. |
+| `away_shots` | Int64 | Shots on goal by the away team in the game. |
+| `has_shootout` | Boolean | True when the game went to a shootout. |
 
 ```python
 load_nhl_linescore(seasons=2024)
@@ -298,7 +298,7 @@ Release: [nhl_penalties](https://github.com/sportsdataverse/sportsdataverse-data
 | col_name | type | description |
 |---|---|---|
 | `timeInPeriod` | String | Time within the period the penalty occurred. |
-| `type` | String | Competitor type (e.g. "team"). |
+| `type` | String | Class of penalty: MIN (minor), MAJ (major), BEN (bench), MIS (misconduct), GAM (game misconduct), MAT (match) or PS (penalty shot). |
 | `duration` | Int64 | Penalty duration in minutes. |
 | `committedByPlayer.firstName.default` | String | Given name of the penalized player as published in the NHL feed's default English locale. |
 | `committedByPlayer.firstName.cs` | String | Alternate given name for the penalized player under the NHL feed's Czech key. Verified against the data it is frequently a different name form rather than a re-spelling (Joshua published as Josh, Aliaksei as Alexei), so it is not a reliable transliteration of the default. |
@@ -335,7 +335,7 @@ Release: [nhl_penalties](https://github.com/sportsdataverse/sportsdataverse-data
 | `drawnBy.lastName.sv` | String | Alternate rendering of the family name published under the NHL feed's Swedish key. It differs from the default in orthography -- usually restoring diacritics the default folds to ASCII, though for some names it strips them instead -- so treat it as an alternate spelling, not a canonical one. |
 | `drawnBy.lastName.fr` | String | Alternate rendering of the family name published under the NHL feed's French key. It differs from the default in orthography -- usually restoring diacritics the default folds to ASCII, though for some names it strips them instead -- so treat it as an alternate spelling, not a canonical one. |
 | `drawnBy.sweaterNumber` | Int64 | Jersey number of the opposing player credited with drawing the infraction; null whenever no victim is credited, as on all bench and game-misconduct penalties. |
-| `descKey` | String | Penalty description key. |
+| `descKey` | String | Infraction as the NHL codes it, for example "tripping". |
 | `game_id` | Int64 | Unique game identifier. |
 | `period_number` | Int64 | Period number (1-3 regulation, 4+ OT). |
 | `period_type` | String | Period type (REG/OT/SO). |
@@ -371,11 +371,11 @@ Release: [nhl_player_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `plus_minus` | Int64 | Plus/minus rating. |
 | `pim` | Int64 | Penalty minutes. |
 | `hits` | Int64 | Hits. |
-| `power_play_goals` | Int64 | Power-play goals. |
-| `shots_on_goal` | Int64 | Shots on goal. |
+| `power_play_goals` | Int64 | Goals scored on the power play. |
+| `shots_on_goal` | Int64 | Shots that were saved or scored. |
 | `faceoff_winning_pctg` | Float64 | Faceoff win percentage. |
 | `toi` | String | Time on ice. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the player. |
 | `shifts` | Int64 | CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag, not a shift count. |
 | `giveaways` | Int64 | Giveaways. |
 | `takeaways` | Int64 | Takeaways. |
@@ -387,9 +387,9 @@ Release: [nhl_player_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `shorthanded_shots_against` | String | Shorthanded shots against (saves/total). |
 | `save_shots_against` | String | Total shots against (saves/total). |
 | `save_pctg` | Float64 | Save percentage. |
-| `even_strength_goals_against` | Int64 | Even-strength goals against. |
-| `power_play_goals_against` | Int64 | Power-play goals against. |
-| `shorthanded_goals_against` | Int64 | Shorthanded goals against. |
+| `even_strength_goals_against` | Int64 | Goals the goalie allowed at even strength. |
+| `power_play_goals_against` | Int64 | Goals the goalie allowed while the other team was on the power play. |
+| `shorthanded_goals_against` | Int64 | Goals the goalie allowed while the other team was shorthanded. |
 | `goals_against` | Int64 | Goals against. |
 | `starter` | Boolean | Whether the goalie started the game. |
 | `decision` | String | Goalie decision (W/L/O). |
@@ -508,10 +508,10 @@ Release: [nhl_scoring](https://github.com/sportsdataverse/sportsdataverse-data/r
 
 | col_name | type | description |
 |---|---|---|
-| `situationCode` | String | Strength/situation code for the goal. |
+| `situationCode` | String | Four digits for the players on the ice: away goalie, away skaters, home skaters, home goalie. |
 | `eventId` | Int64 | Event identifier within the game. |
-| `strength` | String | Strength label (Even, Power Play, Shorthanded). |
-| `playerId` | Int64 | Player identifier involved in the event. |
+| `strength` | String | Strength of the scoring team: ev (even), pp (power play) or sh (shorthanded). |
+| `playerId` | Int64 | NHL player id of the scorer. |
 | `firstName.default` | String | Given name of the goal scorer as rendered in the NHL feed's default English locale. |
 | `firstName.cs` | String | Alternate given name for the player under the NHL feed's Czech key. Verified against the data it is frequently a different name form rather than a re-spelling (Joshua published as Josh, Aliaksei as Alexei), so it is not a reliable transliteration of the default. |
 | `firstName.de` | String | Alternate given name for the player under the NHL feed's German key. Verified against the data it is frequently a different name form rather than a re-spelling (Joshua published as Josh, Aliaksei as Alexei), so it is not a reliable transliteration of the default. |
@@ -541,13 +541,13 @@ Release: [nhl_scoring](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `highlightClipSharingUrl` | String | Shareable URL for the goal highlight clip. |
 | `highlightClip` | Int64 | Highlight clip identifier. |
 | `discreteClip` | Int64 | Discrete clip identifier. |
-| `goalsToDate` | Int64 | Scorer goal total to date in the season. |
+| `goalsToDate` | Int64 | Goals the scorer has this season, this one included. |
 | `awayScore` | Int64 | Away team score after the goal. |
 | `homeScore` | Int64 | Home team score after the goal. |
 | `leadingTeamAbbrev.default` | String | Three-letter code of the team ahead on the scoreboard immediately after this goal, null exactly when the goal tied the game and not always the scoring team. |
-| `timeInPeriod` | String | Time within the period the penalty occurred. |
+| `timeInPeriod` | String | Time elapsed in the period when the goal was scored (MM:SS). |
 | `shotType` | String | Type of shot on the goal. |
-| `goalModifier` | String | Goal modifier (e.g. empty-net, power-play). |
+| `goalModifier` | String | Special kind of goal, for example "empty-net" or "own-goal"; "none" otherwise. |
 | `assists` | String | Assists. |
 | `pptReplayUrl` | String | URL to the play replay, if available. |
 | `homeTeamDefendingSide` | String | Side of the ice the home team is defending. |
@@ -694,11 +694,11 @@ Release: [nhl_skater_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `plus_minus` | Int64 | Plus/minus rating. |
 | `pim` | Int64 | Penalty minutes. |
 | `hits` | Int64 | Hits. |
-| `power_play_goals` | Int64 | Power-play goals. |
-| `shots_on_goal` | Int64 | Shots on goal. |
+| `power_play_goals` | Int64 | Goals scored on the power play. |
+| `shots_on_goal` | Int64 | Shots that were saved or scored. |
 | `faceoff_winning_pctg` | Float64 | Faceoff win percentage. |
 | `toi` | String | Time on ice. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the player. |
 | `shifts` | Int64 | CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag, not a shift count. |
 | `giveaways` | Int64 | Giveaways. |
 | `takeaways` | Int64 | Takeaways. |
@@ -722,13 +722,13 @@ Release: [nhl_team_boxscores](https://github.com/sportsdataverse/sportsdataverse
 | `team_abbrev` | String | Team abbreviation. |
 | `team_name` | String | Team name. |
 | `goals` | Int64 | Goals scored. |
-| `shots_on_goal` | Int64 | Shots on goal. |
+| `shots_on_goal` | Int64 | Shots that were saved or scored. |
 | `pim` | Int64 | Penalty minutes. |
 | `hits` | Int64 | Hits. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the team. |
 | `giveaways` | Int64 | Giveaways. |
 | `takeaways` | Int64 | Takeaways. |
-| `power_play_goals` | Int64 | Power-play goals. |
+| `power_play_goals` | Int64 | Goals scored on the power play. |
 | `faceoff_win_pctg` | Float64 | Faceoff win percentage. |
 | `saves` | Int64 | Saves made. |
 | `save_pctg` | Float64 | Save percentage. |
@@ -749,8 +749,8 @@ Release: [nhl_three_stars](https://github.com/sportsdataverse/sportsdataverse-da
 | col_name | type | description |
 |---|---|---|
 | `star` | Int64 | Star ranking (1, 2, or 3). |
-| `playerId` | Int64 | Player identifier involved in the event. |
-| `teamAbbrev` | String | Penalized team abbreviation (localized list). |
+| `playerId` | Int64 | NHL player id of the star. |
+| `teamAbbrev` | String | Team abbreviation of the star. |
 | `headshot` | String | URL to the player headshot image. |
 | `name.default` | String | Abbreviated name of the player as published in the NHL feed's default English locale. |
 | `name.cs` | String | Alternate abbreviated name (first initial plus family name) published under the NHL feed's Czech key, differing from the default by diacritics or by an alternate given-name form. |
@@ -768,9 +768,9 @@ Release: [nhl_three_stars](https://github.com/sportsdataverse/sportsdataverse-da
 | `goalsAgainstAverage` | Float64 | Goals-against average (goalies). |
 | `savePctg` | Float64 | Save percentage (goalies). |
 | `game_id` | Int64 | Unique game identifier. |
-| `winner_id` | Int64 | Player id of the winning goalie. |
+| `winner_id` | Int64 | NHL player id of the winning goalie. |
 | `winner_name` | String | Name of the winning goalie. |
-| `loser_id` | Int64 | Player id of the losing goalie. |
+| `loser_id` | Int64 | NHL player id of the losing goalie. |
 | `loser_name` | String | Name of the losing goalie. |
 
 ```python

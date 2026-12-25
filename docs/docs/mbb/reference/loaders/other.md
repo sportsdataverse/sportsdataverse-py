@@ -19,10 +19,10 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 
 | col_name | type | description |
 |---|---|---|
-| `game_play_number` | Int32 | Sequential play number within the game. |
+| `game_play_number` | Int32 | ESPN's play number within the game, starting at 1. Some plays are numbered out of step with the score. Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is there, else by game_play_number. |
 | `id` | Int64 | Id. |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequence_number` | Int32 | Sequence number representing a shot-possession (V3 PBP). |
+| `sequence_number` | Int32 | ESPN's sequence number for the play. Don't sort by it: in most games some plays would move out of time order. Season files carry the corrected order in order_index; without that column, use game_play_number. |
 | `type_id` | Int32 | Type identifier (numeric). |
 | `type_text` | String | Display text for the type field. |
 | `text` | String | Text description of the play / record. |
@@ -45,12 +45,12 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
-| `home_team_mascot` | String | Home team mascot. |
+| `home_team_mascot` | String | Nickname of the home team, for example "Blue Devils". |
 | `home_team_abbrev` | String | Home team three-letter abbreviation. |
 | `home_team_name_alt` | String | Alternate home team name. |
 | `away_team_id` | Int32 | Unique identifier for the away team. |
 | `away_team_name` | String | Away team name. |
-| `away_team_mascot` | String | Away team mascot. |
+| `away_team_mascot` | String | Nickname of the away team, for example "Tar Heels". |
 | `away_team_abbrev` | String | Away team three-letter abbreviation. |
 | `away_team_name_alt` | String | Alternate away team name. |
 | `game_spread` | Float64 | The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line. |
@@ -65,12 +65,12 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
 | `lag_period` | Int32 | Period number of the previous play in the same game (period_number shifted forward one row within game_id), and null on each game's first play. |
 | `lead_period` | Int32 | Period number of the next play in the same game (period_number shifted back one row within game_id), and null on each game's final play. |
-| `lag_half` | Int32 | A lag column on the half |
-| `lead_half` | Int32 | A lead column on the half |
+| `lag_half` | Int32 | Half of the previous play. |
+| `lead_half` | Int32 | Half of the next play. |
 | `start_period_seconds_remaining` | Int32 | Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime. |
-| `start_game_seconds_remaining` | Int32 | Seconds remaining in the game at the start of the play. |
+| `start_game_seconds_remaining` | Int32 | Seconds remaining in the game at the start of the play. Season files for 2022 and earlier downloaded before December 22, 2026 ran 1,200 too high in the second half and 600 in the first; download them again. |
 | `end_period_seconds_remaining` | Int32 | Seconds left in the period when the play ended. |
-| `end_game_seconds_remaining` | Int32 | Seconds remaining in the game at the end of the play. |
+| `end_game_seconds_remaining` | Int32 | Seconds remaining in the game at the end of the play. Season files for 2022 and earlier downloaded before December 22, 2026 ran 1,200 too high in the second half and 600 in the first; download them again. |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
 | `coordinate_x` | Float64 | X coordinate on the court (half-court layout). |
@@ -80,7 +80,7 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `athlete_name_1` | String | Display name of the first athlete in the ESPN play participants (e.g., the shooter on a shot attempt). |
 | `athlete_name_2` | String | Display name of the second athlete in the ESPN play participants (e.g., the assisting player), when present. |
 | `athlete_name_3` | String | Display name of the third athlete in the ESPN play participants, when present. |
-| `media_id` | String | Media identifier (video / image). |
+| `media_id` | String | ESPN id of the video clip attached to the play; null when there is none. |
 | `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it. |
 | `pregame_home_prob` | Float64 | Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2003, 2006-07 to 2019-20 and the 2021+ republishes); absent on other seasons (rules/mbb.yaml#mbb-2003-pbp-wp-columns). |
 | `home_win_prob` | Float64 | Estimated probability that the home team wins the game, given at each play, on a 0 to 1 scale where higher favors the home team. |
@@ -243,14 +243,14 @@ Release: [mbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/r
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_o` | Float64 | Adj o. |
-| `adj_d` | Float64 | Adj d. |
-| `adj_em` | Float64 | Adj em. |
+| `adj_o` | Float64 | Points scored per 100 possessions, adjusted for opponent. |
+| `adj_d` | Float64 | Points allowed per 100 possessions, adjusted for opponent. Lower is better. |
+| `adj_em` | Float64 | Adjusted efficiency margin: adj_o - adj_d. |
 | `adj_tempo` | Float64 | Opponent-adjusted possessions per 40 minutes, solved by the same fixed point as the efficiency ratings under the additive model that a game's pace is the two teams' tempos less the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high. |
-| `raw_o` | Float64 | Raw o. |
-| `raw_d` | Float64 | Raw d. |
+| `raw_o` | Float64 | Points scored per 100 possessions before any opponent adjustment. |
+| `raw_d` | Float64 | Points allowed per 100 possessions before any opponent adjustment. |
 | `games` | Int64 | Games played. |
-| `rank` | Int64 | Rank. |
+| `rank` | Int64 | Rank by adjusted efficiency margin; 1 is best. |
 | `adj_em_z` | Float64 | Within-season z-score of adj_em, computed as adj_em minus the season mean divided by the season standard deviation, so each season is centered at zero with unit spread. |
 | `adj_o_blend` | Float64 | Adjusted offensive efficiency with the season sim's preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season's regressed rating as if it had played prior_games extra games at it. |
 | `adj_d_blend` | Float64 | Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better). |
@@ -467,13 +467,13 @@ Release: [espn_mens_college_basketball_game_rosters](https://github.com/sportsda
 | `athlete_first_name` | String | Player's first (given) name. It is null on every row of the 2025 file; use athlete_display_name instead. |
 | `athlete_last_name` | String | Player's last (family) name. It is null on every row of the 2025 file; use athlete_display_name instead. |
 | `athlete_jersey` | String | Athlete jersey number. |
-| `athlete_position` | String | Athlete position. |
+| `athlete_position` | String | Listed position of the player. |
 | `athlete_headshot` | String | URL of the player's ESPN headshot image, whose filename is the athlete_id (verified equal for all 190,365 non-null rows in 2025); null when ESPN publishes no photo for that player. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
 | `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
 | `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | Reason. |
+| `reason` | String | ESPN's reason a player did not play, for example "COACH'S DECISION". |
 
 ```python
 load_mbb_game_rosters(seasons=2025)
