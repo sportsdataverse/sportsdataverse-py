@@ -291,18 +291,19 @@ def _check_team_record(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> N
         raise AssetFetchError(f"{where}: team scores {got} are not the header's {want}")
 
 
-def _box_teams(rows: List[Mapping[str, Any]], box: List[Any]) -> List[Mapping[str, Any]]:
-    """Shot rows with the club of the box score, for each player whose makes and attempts are the same in both.
+def _box_teams(rows: List[Mapping[str, Any]], box: List[Any], teams: set) -> List[Mapping[str, Any]]:
+    """Shot rows in which a player of a third club has the club of the box score, if his shots are the same there.
 
     The chart can file a player under a club he does not play for in this game (his former club, after a move).
+    ``tcodeChart`` keeps the club that the chart gave.
     """
     of = {str(_obj(_obj(b).get("player")).get("pcode")): _obj(b) for b in box}
     out = []
     for row in rows:
         b, logs = _obj(of.get(str(row.get("pcode")))), _rows(row.get("logs"))
         want = [_obj(b.get("records")).get(k) for k in ("fgt", "fgtA")]
-        if logs and want == [sum(shot.get("o") == "O" for shot in logs), len(logs)]:
-            row = {**row, "tcode": _obj(b.get("player")).get("tcode")}
+        if row.get("tcode") not in teams and logs and want == [sum(shot.get("o") == "O" for shot in logs), len(logs)]:
+            row = {**row, "tcode": _obj(b.get("player")).get("tcode"), "tcodeChart": row.get("tcode")}
         out.append(row)
     return out
 
@@ -351,10 +352,14 @@ def _game_route(name: str, gmkey: str, **kw: Any) -> Any:
         (_check_player_stat if name == "player_stat" else _check_team_record)(where, ctx, rows)
         return rows
     shots = _rows(_obj(body).get("shootLog"))
-    if any(row.get("tcode") not in (ctx["home"], ctx["away"]) for row in shots):
-        with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
-            box = _game_route("player_stat", gmkey, **kw)
-        body = {**body, "shootLog": _box_teams(shots, box)}
+    teams = {ctx["home"], ctx["away"]}
+    if any(row.get("tcode") not in teams for row in shots):
+        try:
+            with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
+                box = _game_route("player_stat", gmkey, **kw)
+        except NoDataError:  # no box score to ask: the check below refuses the chart
+            box = []
+        body = {**body, "shootLog": _box_teams(shots, box, teams)}
     _check_match_chart(where, ctx, body)
     return body
 

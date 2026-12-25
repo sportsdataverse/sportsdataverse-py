@@ -90,6 +90,17 @@ def test_a_season_that_is_not_an_end_year_is_a_value_error_before_any_request(ba
     assert t.calls == []
 
 
+def test_a_playoff_round_is_known_by_its_day_serial(transport):
+    """Round 2001 is game 1 of the quarterfinals: ``number`` is 1 there."""
+    cal = _load("full/calendar__595__d2001.json")
+    transport(_response(body=cal))
+    body = _get("/championships/get-championships-calendar-by-id", {"id": 595, "d": 2001})
+    assert [(m["day_serial"], m["number"]) for m in body["matches"]] == [(2001, 1)] * 4
+    transport(_response(body=cal))
+    with pytest.raises(AssetFetchError, match="day_serial"):  # game 1 of the semifinals has the same number
+        _get("/championships/get-championships-calendar-by-id", {"id": 595, "d": 3001})
+
+
 def test_no_season_means_no_stamp(transport):
     transport(_response(body=_load("full/calendar__602__d1.json")))
     assert "_request" not in _get("/championships/get-championships-calendar-by-id", {"id": 602, "d": 1})

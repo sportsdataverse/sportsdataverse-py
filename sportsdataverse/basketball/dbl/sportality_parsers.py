@@ -494,8 +494,9 @@ def _wrong_rebounder(ev: Mapping[str, Any]) -> bool:
     team, player, marks = ev.get("eventTeam"), ev.get("player"), ev.get("qualifiers")
     if ev.get("type") != "rebound" or not isinstance(team, dict) or not isinstance(player, dict):
         return False
-    numbers = {team.get("teamNumber"), player.get("teamNumber")}
-    return numbers == {1, 2} and "team" in (marks.split(";") if isinstance(marks, str) else marks or [])
+    marks = marks.split(";") if isinstance(marks, str) else marks
+    sides = [team.get("teamNumber"), player.get("teamNumber")]
+    return sides in ([1, 2], [2, 1]) and isinstance(marks, list) and "team" in marks
 
 
 # Team-block fields kept on a play-by-play line; the block's own ``id`` (a document id) and its always-empty

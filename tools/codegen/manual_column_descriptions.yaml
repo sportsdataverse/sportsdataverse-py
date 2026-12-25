@@ -34370,7 +34370,7 @@ lba_calendar:
   match_hh: Tip-off hour, local time.
   match_mm: Tip-off minute, local time.
   match_serie_key: The two team ids joined low_high (`1761_1764`).
-  number: Round number of the game, equal to `day_serial` (the `d` echo the capture checks).
+  number: Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5).
   plant_id: Arena id (arena key space; joins nothing specced).
   plant_name: Name of the arena where the game is played.
   referees: JSON list of the game's referees (id, name, surname); null when the site lists none.
@@ -34440,7 +34440,7 @@ lba_game:
   match_mm: Tip-off minute, local time.
   match_serie: All-time head-to-head as `home wins-away wins` (`6-18`; inferred from `match_hw` / `match_vw`).
   match_vw: All-time head-to-head wins of the away club (inferred).
-  number: Round number of the game, equal to `day_serial` (the `d` echo the capture checks).
+  number: Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5).
   ot_hs: Home overtime points (0 without overtime).
   ot_vs: Away overtime points.
   plant_id: Arena id (arena key space; joins nothing specced).

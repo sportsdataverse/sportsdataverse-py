@@ -436,12 +436,23 @@ def test_a_shooter_filed_under_a_third_club_gets_the_club_of_the_box_score(trans
     assert his.height == 12 and his["made"].sum() == 6 and set(his["team_code"]) == {"66"}
     assert [c["route"] for c in t.calls].count(f"/match/{game}/player-stat") == 1
 
+    # raw keeps the chart's own club beside his, and nobody else is changed
     rt.clear_cache()
-    row = next(r for r in chart["shootLog"] if r["tcode"] == "50")
-    row["logs"] = row["logs"][1:]  # his shots are not those of the box score: still refused
+    other = next(r for r in chart["shootLog"] if r["tcode"] == "66")
+    other["tcode"] = "55"
     transport({k: _resp(body=v) for k, v in routes.items()})
-    with pytest.raises(AssetFetchError, match="shot team '50'"):
-        rt._get(f"{API}/match/{game}/match-chart")
+    rows = {r["pcode"]: r for r in rt._get(f"{API}/match/{game}/match-chart")["shootLog"]}
+    assert (rows["291889"]["tcode"], rows["291889"]["tcodeChart"]) == ("66", "50")
+    assert rows[other["pcode"]] == other
+
+    # no box score to ask, or other shots there: still refused, and not as "no data"
+    row = next(r for r in chart["shootLog"] if r["tcode"] == "50")
+    fewer = {**chart, "shootLog": [{**r, "logs": r["logs"][1:]} if r is row else r for r in chart["shootLog"]]}
+    for change in ({f"/match/{game}/player-stat": []}, {f"/match/{game}/match-chart": fewer}):
+        rt.clear_cache()
+        transport({k: _resp(body=v) for k, v in (routes | change).items()})
+        with pytest.raises(AssetFetchError, match="shot team '50'"):
+            rt._get(f"{API}/match/{game}/match-chart")
 
 
 def test_a_chart_with_two_known_clubs_asks_for_no_box_score(transport):

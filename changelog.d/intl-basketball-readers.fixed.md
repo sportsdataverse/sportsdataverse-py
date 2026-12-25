@@ -4,3 +4,6 @@
   box score if his makes and attempts are the same there. (#2029)
 - **Danish league:** `sportality_pbp` reads a game in which a team rebound names a player of the other team. The rebound
   stays with its team, without the name, as in the box score. (#2029)
+- **Danish league:** a play that was entered after the game-end line no longer makes a finished game look unfinished.
+  (#2029)
+- **Italian league:** `lba_calendar` reads a playoff round (2001 = game 1 of the quarterfinals) again. (#2029)
