@@ -55,6 +55,13 @@ ATTEMPTS = {
     ("nm0293/summary_401861968_trimmed.json.gz", 295): 45,
 }
 
+#: (fixture, team) -> first downs created (rushing, passing, penalty), which add up to ESPN's total. The foul gave the
+#: first down on a pass (one too many passing before) and on a run (one too many rushing).
+FIRST_DOWNS = {
+    ("penalty_typed/401864544_trimmed.json.gz", 23): (4, 11, 1),
+    ("enforced_spots/401860889.json.gz", 249): (5, 26, 3),
+}
+
 #: "Penalty" rows whose text says NO PLAY in those games
 WIPED = 100
 
@@ -92,6 +99,16 @@ def test_pass_attempts_match_espns_box(name, tid):
     assert int(stated.replace("/", "-").split("-")[1]) == ATTEMPTS[name, tid]
     passers = sum(r["Att"] or 0 for r in box["pass"] if int(r["pos_team"]) == tid)
     assert passers == ATTEMPTS[name, tid]
+
+
+@pytest.mark.parametrize(("name", "tid"), FIRST_DOWNS)
+def test_a_first_down_the_foul_gave_counts_once(name, tid):
+    summary, _plays, box = _process(name)
+    espn = next(t for t in summary["boxscore"]["teams"] if int(t["team"]["id"]) == tid)
+    team = _team(box, tid)
+    got = tuple(team[f"{kind}_first_downs_created"] for kind in ("rushing", "passing", "penalty"))
+    assert got == FIRST_DOWNS[name, tid]
+    assert sum(got) == int({s["name"]: s["displayValue"] for s in espn["statistics"]}["firstDowns"])
 
 
 @pytest.mark.parametrize("name", sorted({v[0] for v in SNAPS.values()}))

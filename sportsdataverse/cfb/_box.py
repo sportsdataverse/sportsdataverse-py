@@ -7,7 +7,7 @@ from functools import reduce
 
 import polars as pl
 
-from sportsdataverse.cfb._yardage import ball_yards
+from sportsdataverse.cfb._yardage import ball_yards, penalty_typed_carry_or_pass
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _team_rush_tables
 from sportsdataverse.football.box import fill_missing as _fill_missing
 from sportsdataverse.football.box import group_totals as _group_totals
@@ -88,6 +88,24 @@ def rushing_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame, p
     return rusher_box, rush_count_box
 
 
+def _penalty_first_down() -> pl.Expr:
+    """An accepted penalty gave the first down."""
+    return (
+        (pl.col("penalty_1st_conv") == True)
+        & (pl.col("penalty_declined") == False)
+        & (pl.col("penalty_offset") == False)
+    )
+
+
+def _own_first_down() -> pl.Expr:
+    """``first_down_created`` for the rushing and passing counts, without what the penalty count already holds.
+
+    A run or pass ESPN typed "Penalty" can carry both. ESPN's team total counts it once.
+    """
+    counted_as_penalty = (penalty_typed_carry_or_pass() & _penalty_first_down()).fill_null(False)
+    return pl.when(counted_as_penalty).then(False).otherwise(pl.col("first_down_created"))
+
+
 def _penalty_tables(play_df: pl.DataFrame, accepted: pl.Expr) -> tuple[pl.DataFrame, pl.DataFrame]:
     team_pen_box = (
         _group_totals(
@@ -99,16 +117,8 @@ def _penalty_tables(play_df: pl.DataFrame, accepted: pl.Expr) -> tuple[pl.DataFr
             # Only ACCEPTED penalties award a first down; a declined/offsetting penalty
             # whose text mentions "1st down" earned it from the play (counted as a
             # passing/rushing first down), so excluding them avoids double-counting.
-            penalty_first_downs_created=(
-                (pl.col("penalty_1st_conv") == True)
-                & (pl.col("penalty_declined") == False)
-                & (pl.col("penalty_offset") == False)
-            ).sum(),
-            penalty_first_downs_created_rate=(
-                (pl.col("penalty_1st_conv") == True)
-                & (pl.col("penalty_declined") == False)
-                & (pl.col("penalty_offset") == False)
-            ).mean(),
+            penalty_first_downs_created=_penalty_first_down().sum(),
+            penalty_first_downs_created_rate=_penalty_first_down().mean(),
         )
         .with_columns(pl.col(pl.Float32).round(2))
         .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
@@ -170,8 +180,8 @@ def _scrimmage_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame
             # sack-inclusive, the basis of SDV's `yardsdropback`: (pass_yards + sack_yards)
             # over the same dropbacks. yards_per_pass counts a sack as a 0-yard dropback.
             yards_per_dropback=(pl.col("yds_receiving") + pl.col("yds_sacked")).mean(),
-            passing_first_downs_created=pl.col("first_down_created").sum(),
-            passing_first_downs_created_rate=pl.col("first_down_created").mean(),
+            passing_first_downs_created=_own_first_down().sum(),
+            passing_first_downs_created_rate=_own_first_down().mean(),
             EPA_passing_overall=pl.col("EPA").sum(),
             EPA_passing_per_play=pl.col("EPA").mean(),
             EPA_explosive_passing=pl.col("EPA_explosive").sum(),
@@ -193,8 +203,8 @@ def _scrimmage_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame
             rush_yards=pl.col("yds_rushed").sum(),
             yards_per_rush=pl.col("yds_rushed").mean(),
             rushing_power_rate=pl.col("power_rush_attempt").mean(),
-            rushing_first_downs_created=pl.col("first_down_created").sum(),
-            rushing_first_downs_created_rate=pl.col("first_down_created").mean(),
+            rushing_first_downs_created=_own_first_down().sum(),
+            rushing_first_downs_created_rate=_own_first_down().mean(),
             EPA_rushing_overall=pl.col("EPA").sum(),
             EPA_rushing_per_play=pl.col("EPA").mean(),
             EPA_explosive_rushing=pl.col("EPA_explosive").sum(),
