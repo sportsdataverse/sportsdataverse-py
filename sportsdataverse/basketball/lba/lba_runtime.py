@@ -185,6 +185,9 @@ def _error(url: str, body: Any) -> None:
         raise AssetFetchError(f"{where} answered an error envelope: {str(body)[:120]}")
 
 
+_CALENDAR = "/championships/get-championships-calendar-by-id"
+
+
 def _is_empty(value: Any) -> bool:
     if isinstance(value, (list, dict)):
         return not any(v not in (None, "", [], {}) for v in (value if isinstance(value, list) else value.values()))
@@ -198,6 +201,11 @@ def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]
     if path is not None:
         (got,) = _values(body, path)
         if got is _MISSING or _is_empty(got):
+            rounds = _values(body, "filters.days")[0]
+            if route == _CALENDAR and params.get("d") is None and isinstance(rounds, list) and rounds:
+                if not _same(_values(body, "competition.id")[0], int(params["id"])):
+                    raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
+                return  # a finished championship without a current round: no games, but the list of its rounds
             raise NoDataError(f"{where}: the site answered no rows at {path!r}")
     for dotted, key in SCOPE.get(route, []):
         if params.get(key) is None:

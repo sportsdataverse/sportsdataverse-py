@@ -47,6 +47,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64
 from sportsdataverse.basketball.lba.lba_dtypes import DTYPES
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import NoDataError
 
 __all__ = [
     "parse_lba_box_score",
@@ -263,7 +264,7 @@ def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         are null before 2018-19. Zero rows for an empty or malformed body.
 
     Raises:
-        This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.
+        NoDataError: the body lists the championship's rounds and no games (a finished one, asked without a round).
 
     Example:
         Quick start::
@@ -272,6 +273,9 @@ def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
             parse_lba_calendar({"matches": [{"id": 25602, "championship_id": 602, "year": 2026}]})
     """
     body = _obj(raw)
+    days = [d.get("event_serial") for d in _list(_obj(body.get("filters")).get("days"))]
+    if days and not _list(body.get("matches")):
+        raise NoDataError(f"lba_calendar: no current round; pass round, one of {days}")
     referees, broadcasters = _by_id(body.get("referees")), _by_id(body.get("broadcasters"))
     rows = []
     for m in _list(body.get("matches")):

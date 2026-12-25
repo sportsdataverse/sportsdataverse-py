@@ -438,24 +438,53 @@ def test_a_shooter_filed_under_a_third_club_gets_the_club_of_the_box_score(trans
 
     # raw keeps the chart's own club beside his, and nobody else is changed
     rt.clear_cache()
-    other = next(r for r in chart["shootLog"] if r["tcode"] == "66")
-    other["tcode"] = "55"
     transport({k: _resp(body=v) for k, v in routes.items()})
     rows = {r["pcode"]: r for r in rt._get(f"{API}/match/{game}/match-chart")["shootLog"]}
     assert (rows["291889"]["tcode"], rows["291889"]["tcodeChart"]) == ("66", "50")
-    assert rows[other["pcode"]] == other
+    assert [r for r in rows.values() if r["pcode"] != "291889"] == [r for r in chart["shootLog"] if r["tcode"] != "50"]
 
-    # no box score to ask, or other shots there: still refused, and not as "no data"
-    row = next(r for r in chart["shootLog"] if r["tcode"] == "50")
-    fewer = {**chart, "shootLog": [{**r, "logs": r["logs"][1:]} if r is row else r for r in chart["shootLog"]]}
-    for change in ({f"/match/{game}/player-stat": []}, {f"/match/{game}/match-chart": fewer}):
+    # nobody in the box score, or in both of its teams: still refused, and not as "no data"
+    him = next(b for b in box if b["player"]["pcode"] == "291889")
+    twice = [*box, {**him, "player": {**him["player"], "tcode": "55"}}]
+    for rows in ([], twice):
         rt.clear_cache()
-        transport({k: _resp(body=v) for k, v in (routes | change).items()})
+        transport({k: _resp(body=v) for k, v in (routes | {f"/match/{game}/player-stat": rows}).items()})
         with pytest.raises(AssetFetchError, match="shot team '50'"):
             rt._get(f"{API}/match/{game}/match-chart")
 
 
-def test_a_chart_with_two_known_clubs_asks_for_no_box_score(transport):
-    t = transport(_game_routes())
-    rt._get(f"{API}/match/{GM}/match-chart")
-    assert not [c for c in t.calls if c["route"].endswith("player-stat")]
+@pytest.mark.parametrize(
+    ("game", "moved"),
+    [
+        # filed under a third club, with 5 shots in the chart and 7 in the box score
+        ("S45G01N138", {"290781": ("64", "10")}),
+        # two players filed under each other's club, and two under a third one
+        (
+            "S45G01N103",
+            {"291058": ("70", "60"), "291242": ("60", "70"), "290790": ("16", "70"), "291070": ("16", "70")},
+        ),
+    ],
+)
+def test_every_shooter_gets_the_club_of_the_box_score(transport, game, moved):
+    parts = {"": "", "/player-stat": "player-stat__", "/match-chart": "match-chart__"}
+    routes = {f"/match/{game}{r}": _resp(body=_load(f"full/match__gmkey__{f}{game}.json")) for r, f in parts.items()}
+    transport(routes)
+    raw = rt._get(f"{API}/match/{game}/match-chart")
+    assert {r["pcode"]: (r["tcodeChart"], r["tcode"]) for r in raw["shootLog"] if "tcodeChart" in r} == moved
+    club = {b["player"]["pcode"]: b["player"]["tcode"] for b in _load(f"full/match__gmkey__player-stat__{game}.json")}
+    shots = P.parse_kbl_shots(raw)
+    assert all(club[p] == t for p, t in shots.select("pcode", "team_code").rows())
+
+
+def test_an_impossible_clock_is_blank_and_the_sites_own_numbers_stay():
+    """Two plays with 10:36 left of a ten-minute quarter, between 10:00 and 9:23."""
+    rows = P.parse_kbl_pbp(_wrap(_load("full/text-cast__late_clock__S47G01N218.json"), **_G))
+    late = rows.filter(rows["clock_seconds_left"].is_null())
+    assert late["event_number"].to_list() == [460, 461]
+    assert late.select("minutes_left", "seconds_left").rows() == [(10, 36)] * 2
+    assert rows["clock_seconds_left"].max() == 600
+    extra = [
+        {**play, "q": "X1", "m": m, "s": 0}
+        for play, m in zip(_load("full/text-cast__late_clock__S47G01N218.json"), (6, 5))
+    ]
+    assert P.parse_kbl_pbp(_wrap(extra, **_G))["clock_seconds_left"].to_list() == [None, 300]  # an overtime is shorter
