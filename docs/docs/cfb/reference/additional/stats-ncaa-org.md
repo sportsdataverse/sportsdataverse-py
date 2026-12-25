@@ -89,8 +89,8 @@ team-games, by statistic. Where they differ, the text usually names nobody or th
 * The sacker is credited with the fumble when the text of a sack names nobody else, as the official box does.
 * A recovery counts only when the ball changed hands. On kickoffs, punts and returns the credits go by the
   team that had the ball at the fumble, so kick coverage and turnover returns are included.
-* Plays wiped out by a penalty count for nothing. Credits the text gives to nobody by name, or to "TEAM",
-  are on a `TEAM` row.
+* Plays wiped out by a penalty count for nothing. Credits the text gives to nobody by name, to "TEAM" or
+  to the school ("(New Haven)") are on a `TEAM` row.
 
 Tackles are not counted: the text and the official box differ by a tackle or two in most games.
 

@@ -108,6 +108,9 @@ def load_steps(root: Path, base_name: str) -> list[Step]:
         for job in jobs:
             for raw in spec["jobs"][job]["steps"]:
                 run = raw.get("run", "")
+                if raw.get("id") == "verify-merge-inputs":
+                    # No event file locally. Check the actual merge against the two requested commits.
+                    run = 'test "$(git show -s --format=%P HEAD)" = "$PREFLIGHT_BASE $PREFLIGHT_HEAD"'
                 if run.startswith("uv sync") and "--locked" in run:
                     run = "uv lock --check"  # what --locked adds; the environment stays as it is
                 if not run or run.startswith(SETUP) or not on_pull_request(raw.get("if")):
@@ -182,7 +185,7 @@ def merge_into_base(base: str, tree: Path) -> None:
     )
     if merge.returncode:
         raise SystemExit(f"{head[:9]} does not merge into {base}:\n{merge.stdout}{merge.stderr}")
-    if git("rev-parse", "HEAD", cwd=tree) == git("rev-parse", base):
+    if git("rev-parse", "HEAD", cwd=tree) == git("rev-parse", f"{base}^{{commit}}"):
         raise SystemExit(f"nothing to check: {head[:9]} is already in {base}")
 
 
@@ -232,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
         tree = scratch / "tree"
         env = os.environ | {
             "GITHUB_EVENT_NAME": "pull_request",
+            "PREFLIGHT_BASE": git("rev-parse", f"{args.base}^{{commit}}"),
+            "PREFLIGHT_HEAD": git("rev-parse", "HEAD"),
             "GITHUB_ENV": str(scratch / "env"),
             "GITHUB_OUTPUT": str(scratch / "output"),
             "GITHUB_STEP_SUMMARY": os.devnull,

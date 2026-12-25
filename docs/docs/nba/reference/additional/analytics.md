@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: add_ctg–calculate_nba"
 sidebar_label: "Analytics: add_ctg–calculate_nba"
-sidebar_position: 19
+sidebar_position: 20
 description: "NBA — additional Python functions — Analytics: add_ctg–calculate_nba — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: add_ctg–calculate_nba

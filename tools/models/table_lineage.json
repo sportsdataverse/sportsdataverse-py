@@ -83,6 +83,10 @@
     "sha256": "4771ce3ce83e35a7c761785c95320e31d17049785c66d43b7ffcaad772cf77a2",
     "trainer": "tools/models/nba_draft/fit_pick_curve.py"
   },
+  "nba/models/nba_play_chance.npz": {
+    "sha256": "9e7bc6130833099eedf9abcb2c4b7d5cb28f2c96712df14a2aa28b8d8d8c9f60",
+    "trainer": "tools/models/nba_projected_box/train_play_chance.py"
+  },
   "nba/models/nba_play_style_defense_player.json": {
     "sha256": "b87473d8810327c278a930a57dd881d4a1a7159a9333e6df2ceb6c7a07a20126",
     "trainer": "tools/models/play_style/fit_play_style.py"

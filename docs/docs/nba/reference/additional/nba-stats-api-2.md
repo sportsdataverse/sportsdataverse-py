@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — NBA Stats API: pbp_canonical–possessions_canonical"
 sidebar_label: "NBA Stats API: pbp_canonical–possessions_canonical"
-sidebar_position: 5
+sidebar_position: 6
 description: "NBA — additional Python functions — NBA Stats API: pbp_canonical–possessions_canonical — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — NBA Stats API: pbp_canonical–possessions_canonical

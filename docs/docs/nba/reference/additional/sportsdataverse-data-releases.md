@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — sportsdataverse-data releases"
-sidebar_label: "sportsdataverse-data releases"
+title: "NBA — additional Python functions — sportsdataverse-data releases: draft_combine–matchups_rollup"
+sidebar_label: "sportsdataverse-data releases: draft_combine–matchups_rollup"
 sidebar_position: 3
-description: "NBA — additional Python functions — sportsdataverse-data releases — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — sportsdataverse-data releases: draft_combine–matchups_rollup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — sportsdataverse-data releases
+# NBA — additional Python functions — sportsdataverse-data releases: draft_combine–matchups_rollup
 
 ### load_nba_stats_draft_combine_anthro {#load_nba_stats_draft_combine_anthro}
 
@@ -848,90 +848,4 @@ print(rollup.shape)
 
 import polars as pl
 rollup.filter(pl.col("position") == "G").sort("percent_of_time", descending=True).head()
-```
-
-### load_nba_stats_synergy {#load_nba_stats_synergy}
-
-`load_nba_stats_synergy(seasons: 'int | Iterable[int]', season_type: '_Choice' = None, per_mode: '_Choice' = None, type_grouping: '_Choice' = None, play_type: '_Choice' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Load Synergy play-type stats (the `nba_stats_synergy` release).
-
-Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_synergy
-
-`nba_stats_synergy` publishes 72 files per season, one per
-(season type, play type, offensive/defensive, per mode) combination, named
-`{season_type}_{play_type}_{type_grouping}_{per_mode}_{END year}.parquet`.
-This loader reads the requested combinations (all of them by default) and
-unions them into one frame, one row per player per play type per split.
-`season_type` and `per_mode` are stamped from the file name when a file's
-rows do not carry them, so every row says which file it came from.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| Iterable[int]` |  | Season START year(s), e.g. `2024` for 2024-25 (the asset is keyed by the END year; the loader translates). 2015 (2015-16) is the earliest season on the tag. |
-| `season_type` | `str \| Iterable[str] \| None` | `None` | `"regular-season"` and/or `"playoffs"`; `None` reads both. |
-| `per_mode` | `str \| Iterable[str] \| None` | `None` | `"pergame"` and/or `"totals"`; `None` reads both. Counting columns (`poss`, `pts`, `fgm`, `fga`, `fgmx`) are Int64 in `totals` files and Float64 in `pergame` files, so reading both widens them to Float64. |
-| `type_grouping` | `str \| Iterable[str] \| None` | `None` | `"offensive"` and/or `"defensive"`; `None` reads both. |
-| `play_type` | `str \| Iterable[str] \| None` | `None` | Play type(s) from `NBA_STATS_SYNERGY_PLAY_TYPES` (e.g. `"isolation"`); `None` reads every play type of each requested type grouping. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
-
-**Returns**
-
-One row per player per play type per type grouping per season type per per mode. `season` is the END year (`2025` for 2024-25), the published assets' own stamp; `season_id` is stats.nba.com's code (`22024`). An empty frame when no requested season is published.
-
-| col_name | type | description |
-|---|---|---|
-| `season_id` | String | stats.nba.com season code: a season-type digit (2 = regular season, 4 = playoffs) followed by the season's START year, e.g. '22024' = the 2024-25 regular season. |
-| `player_id` | Int64 | stats.nba.com player identifier (PERSON_ID); Int64, joins to every other nba_stats loader. |
-| `player_name` | String | Player's full name as stats.nba.com lists it (e.g. 'Nikola Jokic'). |
-| `team_id` | Int64 | stats.nba.com team identifier; Int64. |
-| `team_abbreviation` | String | Team tricode (e.g. 'BOS'). |
-| `team_name` | String | Team nickname (e.g. 'Celtics'). |
-| `play_type` | String | Synergy play type as stats.nba.com labels it, e.g. 'Isolation', 'PRBallHandler', 'Spotup', 'Transition'. |
-| `type_grouping` | String | 'Offensive' (the player's own possessions of this play type) or 'Defensive' (opponent possessions of this play type the player defended). |
-| `percentile` | Float64 | Percentile rank (0-1) of the row's points per possession among players with this play type. |
-| `gp` | Int64 | Games played in the split. |
-| `poss_pct` | Float64 | Frequency: share (0-1) of the player's possessions that were this play type. |
-| `ppp` | Float64 | Points per possession on this play type. |
-| `fg_pct` | Float64 | Field-goal percentage (0-1) on this play type. |
-| `ft_poss_pct` | Float64 | Share (0-1) of this play type's possessions that produced free throws. |
-| `tov_poss_pct` | Float64 | Share (0-1) of this play type's possessions that ended in a turnover. |
-| `sf_poss_pct` | Float64 | Share (0-1) of this play type's possessions that drew a shooting foul. |
-| `plusone_poss_pct` | Float64 | Share (0-1) of this play type's possessions that ended in an and-one. |
-| `score_poss_pct` | Float64 | Share (0-1) of this play type's possessions that scored at least one point. |
-| `efg_pct` | Float64 | Effective field-goal percentage (0-1), weighting made threes by 1.5. |
-| `poss` | Float64 | Possessions of this play type (Int64 in 'totals' files, Float64 per game). |
-| `pts` | Float64 | Points scored on this play type. |
-| `fgm` | Float64 | Field goals made on this play type. |
-| `fga` | Float64 | Field goals attempted on this play type. |
-| `fgmx` | Float64 | Field goals missed on this play type. |
-| `season` | Int64 | END year of the NBA season (2025 = 2024-25) -- the published asset's own stamp, one more than the `seasons` argument. |
-| `season_type` | String | Season type of the source file: 'regular-season' or 'playoffs' (the release file-name token). |
-| `per_mode` | String | Aggregation of the source file: 'pergame' (per-game averages) or 'totals' (season totals); stamped from the file name when the rows lack it. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a filter value is unknown, or if `play_type` and `type_grouping` select no published file (e.g. a defensive `cut`). |
-| `SeasonNotFoundError` | If any requested season is below 2015. |
-| `AssetFetchError` | If a release asset request fails (a 403 or an exhausted retry budget) -- distinct from an absent season, which is skipped. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import load_nba_stats_synergy
-iso = load_nba_stats_synergy(2024, play_type="isolation", per_mode="totals")
-print(iso.shape)
-
-# Every play type for one split
-
-off = load_nba_stats_synergy(2024, season_type="regular-season", type_grouping="offensive")
-
-# Pipeline next step (most efficient isolation scorers)
-
-import polars as pl
-iso.filter(pl.col("poss") >= 100).sort("ppp", descending=True).head()
 ```
