@@ -306,6 +306,7 @@ def add_attribution_cols(
     trust_text_side: bool = False,
     max_penalty_yards: int | None = None,
     penalty_team_text: pl.Expr | None = None,
+    penalty_side: pl.Expr | None = None,
     sign_penalty_yards: bool = False,
 ) -> pl.DataFrame:
     """Resolve the credited team per play (spec section 5).
@@ -321,7 +322,8 @@ def add_attribution_cols(
     No sorting or season partitioning is required.
 
     ``penalty_team_text`` (college) is the text ``parse_penalty_team_side`` reads for the penalized team, in place of
-    ``text``: there, the enforced foul's clause on a play that also declines one.
+    ``text``: there, the enforced foul's clause on a play that also declines one. ``penalty_side`` (college) is the
+    penalized side ("home" / "away") where it is known without that resolver, which reads only the rows it leaves null.
 
     ``sign_penalty_yards`` (college) signs ``yds_penalty`` by the fouling side in the offense's frame: the
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
@@ -329,7 +331,9 @@ def add_attribution_cols(
     """
     play_df, temporary_flags = _prepare_attribution(play_df)
     play_df = _attribute_recoveries(play_df, parse_recovery_abbrevs, parse_recovery_sides)
-    play_df = _parse_penalty_credit(play_df, parse_penalty_team_side, parse_penalty_spot, penalty_team_text)
+    play_df = _parse_penalty_credit(
+        play_df, parse_penalty_team_side, parse_penalty_spot, penalty_team_text, penalty_side
+    )
     play_df = _identify_fumbling_team(play_df)
     play_df = _charge_fumbles(play_df)
     play_df = _attribute_turnovers(play_df)
@@ -370,6 +374,7 @@ def _prepare_attribution(play_df: pl.DataFrame) -> tuple[pl.DataFrame, set[str]]
         ("penalty_offset", pl.Boolean),
         ("penalty_no_play", pl.Boolean),
         ("end.yardLine", pl.Int64),
+        ("start.yardsToEndzone", pl.Int64),
         ("end.yardsToEndzone", pl.Int64),
         ("scoringPlay", pl.Boolean),
         ("change_of_pos_team", pl.Boolean),
@@ -472,6 +477,7 @@ def _parse_penalty_credit(
     parse_penalty_team_side: Callable[[_TextRow], _Side | None],
     parse_penalty_spot: Callable[[_TextRow], str | None],
     penalty_team_text: pl.Expr | None,
+    penalty_side: pl.Expr | None,
 ) -> pl.DataFrame:
     """Resolve the fouling team and locate the spot relative to the offense's target end zone."""
     team_text = pl.col("text") if penalty_team_text is None else penalty_team_text
@@ -486,8 +492,11 @@ def _parse_penalty_credit(
             # measured on the 13-game box oracle, this resolver scores 61.5%
             # count / 73.1% yards exact vs 46.2% / 50.0% for the era-form one,
             # and resolves 98.6% of the 2025 season's 11,844 penalty rows.
-            _penalty_side=pl.struct([team_text.alias("text"), *_TEAM_TOKENS]).map_elements(
-                parse_penalty_team_side, return_dtype=pl.Utf8
+            _penalty_side=pl.coalesce(
+                pl.lit(None, dtype=pl.Utf8) if penalty_side is None else penalty_side,
+                pl.struct([team_text.alias("text"), *_TEAM_TOKENS]).map_elements(
+                    parse_penalty_team_side, return_dtype=pl.Utf8
+                ),
             ),
             # The enforcement SPOT, resolved the same way and for the same reason:
             # "to the FlaSt 23" names a yardline in one team's half, and which half
