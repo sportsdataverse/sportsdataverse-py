@@ -44,10 +44,9 @@ downstream of the fix, not a second change.
 the fix reads ``"Draw Foul"`` and the possession's first row. Pass
 ``fix_transition=False`` for faithful R output (the parity tests do).
 
-**Assists (``fix_assists``, default True).** bigballR gives an assist to the row
-before it, up to 0.7% of the time (2009-10) the other team's play or no made shot. The fix
-gives it to its own team's basket. Pass ``fix_assists=False`` for faithful R output
-(the parity tests do).
+**Assists (``fix_assists``, default True).** bigballR gives an assist to the row before it, up to 0.7%
+of the time (2009-10) the other team's play or no made shot. The fix gives it to its own team's
+basket. Pass ``fix_assists=False`` for faithful R output (the parity tests do).
 """
 
 from __future__ import annotations
