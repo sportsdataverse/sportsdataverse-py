@@ -1,0 +1,87 @@
+{
+  "fit_seasons": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2021,
+    2022,
+    2023
+  ],
+  "held_out_seasons": [
+    2024,
+    2025
+  ],
+  "rating_sd_points": {
+    "0-3": 9.713,
+    "4-5": 7.383,
+    "6-7": 6.742,
+    "8-20": 6.262
+  },
+  "game_sd_points": 14.495,
+  "held_out_wins": {
+    "without_rating_error": {
+      "crps_wins": 0.7488,
+      "coverage": {
+        "50": 0.413,
+        "80": 0.704,
+        "90": 0.821
+      },
+      "game_log_loss": 0.5781
+    },
+    "with_rating_error": {
+      "crps_wins": 0.7322,
+      "coverage": {
+        "50": 0.516,
+        "80": 0.823,
+        "90": 0.913
+      },
+      "game_log_loss": 0.5767
+    }
+  },
+  "committee_weights_points": {
+    "wins_above": 35.273,
+    "power_conference": 35.606
+  },
+  "held_out_committee": {
+    "2024": {
+      "win_pct": {
+        "top12": 10,
+        "spearman_top25": 0.569
+      },
+      "fitted": {
+        "top12": 10,
+        "spearman_top25": 0.865
+      }
+    },
+    "2025": {
+      "win_pct": {
+        "top12": 9,
+        "spearman_top25": 0.607
+      },
+      "fitted": {
+        "top12": 11,
+        "spearman_top25": 0.939
+      }
+    }
+  },
+  "fcs_gap": {
+    "adopted": false,
+    "held_out": [
+      {
+        "gap": 0.15,
+        "games": 138,
+        "mae": 15.067,
+        "bias": -2.494
+      },
+      {
+        "gap": 0.05,
+        "games": 138,
+        "mae": 15.073,
+        "bias": 0.895
+      }
+    ]
+  }
+}
