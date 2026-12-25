@@ -159,6 +159,19 @@ from sportsdataverse.nfl import nfl_game_summaries as _raw_nfl_game_summaries
 from sportsdataverse.nfl import nfl_injuries as _raw_nfl_injuries
 from sportsdataverse.nfl import nfl_live_player_statistics as _raw_nfl_live_player_statistics
 from sportsdataverse.nfl import nfl_live_team_statistics as _raw_nfl_live_team_statistics
+from sportsdataverse.nfl import nfl_ngs_trends_coaches as _raw_nfl_ngs_trends_coaches
+from sportsdataverse.nfl import nfl_ngs_trends_insights as _raw_nfl_ngs_trends_insights
+from sportsdataverse.nfl import nfl_ngs_trends_league_changes as _raw_nfl_ngs_trends_league_changes
+from sportsdataverse.nfl import nfl_ngs_trends_league_tendencies as _raw_nfl_ngs_trends_league_tendencies
+from sportsdataverse.nfl import nfl_ngs_trends_metric_teams as _raw_nfl_ngs_trends_metric_teams
+from sportsdataverse.nfl import nfl_ngs_trends_playoff_odds as _raw_nfl_ngs_trends_playoff_odds
+from sportsdataverse.nfl import nfl_ngs_trends_similar_teams as _raw_nfl_ngs_trends_similar_teams
+from sportsdataverse.nfl import nfl_ngs_trends_team_games as _raw_nfl_ngs_trends_team_games
+from sportsdataverse.nfl import nfl_ngs_trends_team_metric_history as _raw_nfl_ngs_trends_team_metric_history
+from sportsdataverse.nfl import nfl_ngs_trends_team_season as _raw_nfl_ngs_trends_team_season
+from sportsdataverse.nfl import nfl_ngs_trends_team_tendencies as _raw_nfl_ngs_trends_team_tendencies
+from sportsdataverse.nfl import nfl_ngs_trends_team_timeline as _raw_nfl_ngs_trends_team_timeline
+from sportsdataverse.nfl import nfl_ngs_trends_weekly_epa as _raw_nfl_ngs_trends_weekly_epa
 from sportsdataverse.nfl import nfl_rosters as _raw_nfl_rosters
 from sportsdataverse.nfl import nfl_standings as _raw_nfl_standings
 from sportsdataverse.nfl import nfl_team as _raw_nfl_team
@@ -414,6 +427,19 @@ from sportsdataverse.nfl import nfl_usage_projection as nfl_usage_projection  # 
 from sportsdataverse.nfl import nfl_week_games as nfl_week_games  # noqa: F401
 from sportsdataverse.nfl import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
 from sportsdataverse.nfl import opponent_adjusted_ridge as opponent_adjusted_ridge  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_coaches as parse_nfl_ngs_trends_coaches  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_insights as parse_nfl_ngs_trends_insights  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_league_changes as parse_nfl_ngs_trends_league_changes  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_league_tendencies as parse_nfl_ngs_trends_league_tendencies  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_metric_teams as parse_nfl_ngs_trends_metric_teams  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_playoff_odds as parse_nfl_ngs_trends_playoff_odds  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_similar_teams as parse_nfl_ngs_trends_similar_teams  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_team_games as parse_nfl_ngs_trends_team_games  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_team_metric_history as parse_nfl_ngs_trends_team_metric_history  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_team_season as parse_nfl_ngs_trends_team_season  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_team_tendencies as parse_nfl_ngs_trends_team_tendencies  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_team_timeline as parse_nfl_ngs_trends_team_timeline  # noqa: F401
+from sportsdataverse.nfl import parse_nfl_ngs_trends_weekly_epa as parse_nfl_ngs_trends_weekly_epa  # noqa: F401
 from sportsdataverse.nfl import parse_sleeper as parse_sleeper  # noqa: F401
 from sportsdataverse.nfl import playcall_features as playcall_features  # noqa: F401
 from sportsdataverse.nfl import player_usage_efficiency as player_usage_efficiency  # noqa: F401
@@ -783,6 +809,19 @@ __all__ = [
     "nfl_ngs_separation_oe",
     "nfl_ngs_statboard",
     "nfl_ngs_statboard_leaders",
+    "nfl_ngs_trends_coaches",
+    "nfl_ngs_trends_insights",
+    "nfl_ngs_trends_league_changes",
+    "nfl_ngs_trends_league_tendencies",
+    "nfl_ngs_trends_metric_teams",
+    "nfl_ngs_trends_playoff_odds",
+    "nfl_ngs_trends_similar_teams",
+    "nfl_ngs_trends_team_games",
+    "nfl_ngs_trends_team_metric_history",
+    "nfl_ngs_trends_team_season",
+    "nfl_ngs_trends_team_tendencies",
+    "nfl_ngs_trends_team_timeline",
+    "nfl_ngs_trends_weekly_epa",
     "nfl_ngs_yac_oe",
     "nfl_play_call_probabilities",
     "nfl_play_call_tendencies",
@@ -814,6 +853,19 @@ __all__ = [
     "nfl_weeks_by_date",
     "normalize_team_roster_columns",
     "opponent_adjusted_ridge",
+    "parse_nfl_ngs_trends_coaches",
+    "parse_nfl_ngs_trends_insights",
+    "parse_nfl_ngs_trends_league_changes",
+    "parse_nfl_ngs_trends_league_tendencies",
+    "parse_nfl_ngs_trends_metric_teams",
+    "parse_nfl_ngs_trends_playoff_odds",
+    "parse_nfl_ngs_trends_similar_teams",
+    "parse_nfl_ngs_trends_team_games",
+    "parse_nfl_ngs_trends_team_metric_history",
+    "parse_nfl_ngs_trends_team_season",
+    "parse_nfl_ngs_trends_team_tendencies",
+    "parse_nfl_ngs_trends_team_timeline",
+    "parse_nfl_ngs_trends_weekly_epa",
     "parse_sleeper",
     "playcall_features",
     "player_usage_efficiency",
@@ -2756,6 +2808,188 @@ def nfl_live_team_statistics(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_nfl_live_team_statistics(*args, **kwargs)
+
+
+def nfl_ngs_trends_coaches(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_coaches``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_coaches` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_coaches` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_coaches(*args, **kwargs)
+
+
+def nfl_ngs_trends_insights(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_insights``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_insights` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_insights` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_insights(*args, **kwargs)
+
+
+def nfl_ngs_trends_league_changes(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_league_changes``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_league_changes` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_league_changes` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_league_changes(*args, **kwargs)
+
+
+def nfl_ngs_trends_league_tendencies(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_league_tendencies``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_league_tendencies` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_league_tendencies` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_league_tendencies(*args, **kwargs)
+
+
+def nfl_ngs_trends_metric_teams(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_metric_teams``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_metric_teams` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_metric_teams` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_metric_teams(*args, **kwargs)
+
+
+def nfl_ngs_trends_playoff_odds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_playoff_odds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_playoff_odds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_playoff_odds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_playoff_odds(*args, **kwargs)
+
+
+def nfl_ngs_trends_similar_teams(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_similar_teams``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_similar_teams` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_similar_teams` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_similar_teams(*args, **kwargs)
+
+
+def nfl_ngs_trends_team_games(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_team_games``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_team_games` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_team_games` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_team_games(*args, **kwargs)
+
+
+def nfl_ngs_trends_team_metric_history(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_team_metric_history``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_team_metric_history` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_team_metric_history` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_team_metric_history(*args, **kwargs)
+
+
+def nfl_ngs_trends_team_season(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_team_season``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_team_season` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_team_season` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_team_season(*args, **kwargs)
+
+
+def nfl_ngs_trends_team_tendencies(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_team_tendencies``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_team_tendencies` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_team_tendencies` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_team_tendencies(*args, **kwargs)
+
+
+def nfl_ngs_trends_team_timeline(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_team_timeline``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_team_timeline` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_team_timeline` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_team_timeline(*args, **kwargs)
+
+
+def nfl_ngs_trends_weekly_epa(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nfl.nfl_ngs_trends_weekly_epa``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nfl.nfl_ngs_trends_weekly_epa` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nfl.nfl_ngs_trends_weekly_epa` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nfl_ngs_trends_weekly_epa(*args, **kwargs)
 
 
 def nfl_rosters(*args, **kwargs):
