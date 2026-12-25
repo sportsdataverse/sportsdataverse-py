@@ -52,3 +52,5 @@ families:
   # what no rule can type yet; the source's own type stays in events.source_type_text
   unknown:
     unknown: *play
+# A possession is a half inning. One that ends short of three outs ends the game: a winning run, or a game called.
+possession_ends: [three_outs, end_of_game]
