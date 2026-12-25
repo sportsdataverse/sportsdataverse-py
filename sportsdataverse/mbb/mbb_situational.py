@@ -15,11 +15,14 @@ for the per-game team table):
   The ranking is the release at call time (mid-season, the ratings to date) and is hindsight: the
   split games are in it, so it describes the schedule and is not a predictive feature;
 * ``ncaa_{mbb,wbb}_pbp`` -- the events, for the box counts :func:`mbb_situational_team_games`
-  carries on its ``all`` and ``garbage`` rows (:func:`ncaa_team_game_counts`).
+  carries on its ``all`` and ``garbage`` rows (:func:`ncaa_team_game_counts`), and for each
+  possession's shots, turnovers and offensive rebounds in both team tables
+  (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical`).
 
 ``game_id`` is the stats.ncaa.org ``contest_id``, ``team_id`` the ESPN team id (Int64) and
-``player_id`` the stats.ncaa.org player id (a String), as in BB-D6. The releases carry no
-offensive-rebound count per possession, so college has no ``chance`` family. Men play halves
+``player_id`` the stats.ncaa.org player id (a String), as in BB-D6. The possessions
+release carries no offensive rebounds, so only the two team tables, which read the play-by-play
+too, have the ``chance`` family. Men play halves
 (``p1``, ``p2``); women 10-minute quarters from 2015-16, halves before.
 """
 
@@ -39,10 +42,14 @@ from sportsdataverse._common.situational_splits import (
     situational_team_game_schema,
     situational_team_games,
 )
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _NEEDED, _POSS_PBP_NEEDED
 from sportsdataverse.mbb.mbb_team_season_rates import (
+    _box_counts,
     _check_league,
     _final_period,
     _league_loaders,
+    _no_counts,
+    _with_own_box,
     ncaa_possession_rate_rows,
 )
 from sportsdataverse.mbb.mbb_team_strength import _load_ratings, _ratings
@@ -85,6 +92,8 @@ _PBP_COLUMNS = (
     "event_result",
     "shot_value",
 )
+#: What :func:`_load` keeps of the play-by-play: those and what a possession's own box reads.
+_BOX_PBP_COLUMNS = tuple(dict.fromkeys((*_PBP_COLUMNS, *_NEEDED, *_POSS_PBP_NEEDED)))
 
 
 def ncaa_team_game_counts(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -177,21 +186,24 @@ def _load_pbp(league: str):  # type: ignore[no-untyped-def]
     return load_ncaa_mbb_pbp
 
 
-def ncaa_situation_rows(possessions: pl.DataFrame, schedule: pl.DataFrame, *, league: str = "mens") -> pl.DataFrame:
+def ncaa_situation_rows(
+    possessions: pl.DataFrame, schedule: pl.DataFrame, *, league: str = "mens", pbp: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """Map ``ncaa_{mbb,wbb}_possessions`` rows onto the situational-splits possession frame.
 
     Args:
         possessions: ``load_ncaa_mbb_possessions`` / ``load_ncaa_wbb_possessions`` rows.
         schedule: ``load_mbb_schedule`` / ``load_wbb_schedule`` rows (``game_id``, ``neutral_site``).
         league: ``"mens"`` or ``"womens"``.
+        pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows of the same contests, for each
+            possession's shots, free throws, turnovers and ``is_second_chance``; null without it.
 
     Returns:
         One row per possession in
-        :func:`~sportsdataverse._common.situational_splits.situation_row_schema` (String player ids,
-        null ``is_second_chance``).
+        :func:`~sportsdataverse._common.situational_splits.situation_row_schema` (String player ids).
 
     Raises:
-        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or ``pbp`` has none of the possessions.
 
     Example:
         Quick start::
@@ -203,7 +215,10 @@ def ncaa_situation_rows(possessions: pl.DataFrame, schedule: pl.DataFrame, *, le
     _check_league(league)
     if possessions.height == 0:
         return pl.DataFrame(schema=_ROWS)
+    boxed = possessions if pbp is None else _with_own_box(possessions, pbp)
     home_has = pl.col("poss_team") == pl.col("home")
+    null_flag, null_count = pl.lit(None, dtype=pl.Boolean), pl.lit(None, dtype=pl.Float64)
+    counts = _no_counts() if pbp is None else _box_counts()
 
     def slots(names: tuple[str, ...], ours: bool) -> list[pl.Expr]:
         own, other = ("home", "away") if ours else ("away", "home")
@@ -212,18 +227,20 @@ def ncaa_situation_rows(possessions: pl.DataFrame, schedule: pl.DataFrame, *, le
             for i, s in enumerate(names, 1)
         ]
 
-    extras = possessions.select(
+    extras = boxed.select(
         pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
         pl.col("period").cast(pl.Int64),
         pl.col("poss_num").cast(pl.Int64).alias("possession_number"),
         _final_period(league).cast(pl.Int64).alias("reg_periods"),
         (pl.col("is_transition") == 1).alias("is_transition"),
         (pl.col("is_garbage_time") == 1).alias("is_garbage_time"),
-        pl.lit(None, dtype=pl.Boolean).alias("is_second_chance"),
+        (null_flag if pbp is None else pl.col("is_second_chance")).alias("is_second_chance"),
+        (null_count if pbp is None else pl.col("fg3a").cast(pl.Float64)).alias("fg3a"),
+        *counts,
         *slots(OFF_SLOTS, ours=True),
         *slots(DEF_SLOTS, ours=False),
     )
-    rows = ncaa_possession_rate_rows(possessions, schedule, league=league)
+    rows = ncaa_possession_rate_rows(possessions, schedule, league=league).drop(c.meta.output_name() for c in counts)
     return rows.join(extras, on=_KEY, how="left", validate="1:1").select(list(_ROWS)).cast(_ROWS)
 
 
@@ -233,13 +250,19 @@ def _qualified_ratings(released: pl.DataFrame) -> pl.DataFrame:
     return _ratings(released.filter(keep))
 
 
-def _load(seasons: int | list[int], league: str) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """The situation rows and the qualified published ratings for ``seasons``."""
+def _load(
+    seasons: int | list[int], league: str, *, own_box: bool = False
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame | None]:
+    """The situation rows, the qualified published ratings and, with ``own_box``, the play-by-play behind the rows' box."""
     _check_league(league)
     load_possessions, _, load_schedule = _league_loaders(league)
-    rows = ncaa_situation_rows(load_possessions(seasons), load_schedule(seasons), league=league)
+    possessions = load_possessions(seasons)
+    # the release has some 150 columns: a season of them all does not fit next to the possessions
+    pbp = _load_pbp(league)(seasons) if own_box and possessions.height else None
+    pbp = pbp.select(_BOX_PBP_COLUMNS) if pbp is not None and pbp.height else None  # no asset: no shots, no chance
+    rows = ncaa_situation_rows(possessions, load_schedule(seasons), league=league, pbp=pbp)
     ratings = _qualified_ratings(_load_ratings(league)(seasons)) if rows.height else pl.DataFrame()
-    return rows, ratings
+    return rows, ratings, pbp
 
 
 def _check(league: str, top_n: int) -> None:
@@ -251,7 +274,7 @@ def _check(league: str, top_n: int) -> None:
 def mbb_situational_team(
     seasons: int | list[int], *, league: str = "mens", top_n: int = _TOP_N, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
-    """College team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type.
+    """College team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance.
 
     The families and their splits are in :mod:`sportsdataverse._common.situational_splits`; within
     a family the splits add up to the ``all`` row.
@@ -266,8 +289,9 @@ def mbb_situational_team(
     Returns:
         One row per ``(season, team_id, family, split)`` with the columns of
         :func:`sportsdataverse.nba.nba_situational.nba_situational_team`; ``team_id`` is the ESPN
-        team id (Int64). A non-D1 opponent gets no row. Empty input returns that schema with zero
-        rows.
+        team id (Int64). A non-D1 opponent gets no row. A possession with no play-by-play row (rare) is
+        in the possessions and points but not in the shots and turnovers, nor in the ``chance``
+        family. Empty input returns that schema with zero rows.
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or ``top_n`` is below 1.
@@ -279,7 +303,7 @@ def mbb_situational_team(
             mbb_situational_team(2026).filter(split="vs_top").sort("net_rtg", descending=True).head()
     """
     _check(league, top_n)
-    rows, ratings = _load(seasons, league)
+    rows, ratings, _ = _load(seasons, league, own_box=True)
     out = situational_team(rows, ratings, top_n=top_n)
     return out.to_pandas() if return_as_pandas else out
 
@@ -325,12 +349,9 @@ def mbb_situational_team_games(
             mbb_situational_team_games(2026).filter(family="score").head()
     """
     _check(league, top_n)
-    rows, ratings = _load(seasons, league)
+    rows, ratings, pbp = _load(seasons, league, own_box=True)
     out = situational_team_games(rows, ratings, top_n=top_n)
-    if out.height:
-        counts = ncaa_team_game_counts(_load_pbp(league)(seasons).select(_PBP_COLUMNS))
-    else:  # nothing to join; skip the pbp download
-        counts = pl.DataFrame(schema=_COUNTS_SCHEMA)
+    counts = pl.DataFrame(schema=_COUNTS_SCHEMA) if pbp is None else ncaa_team_game_counts(pbp)
     out = _with_counts(out, counts)
     return out.to_pandas() if return_as_pandas else out
 
@@ -361,7 +382,7 @@ def mbb_situational_player(
             mbb_situational_player(2026).filter(split="clutch").sort("net_rtg_n", descending=True).head()
     """
     _check(league, top_n)
-    rows, ratings = _load(seasons, league)
+    rows, ratings, _ = _load(seasons, league)
     out = situational_player(rows, ratings, top_n=top_n, player_dtype=_PLAYER)
     return out.to_pandas() if return_as_pandas else out
 
@@ -392,6 +413,6 @@ def mbb_situational_lineup(
             mbb_situational_lineup(2026).filter(split="not_garbage_time").sort("poss", descending=True).head()
     """
     _check(league, top_n)
-    rows, ratings = _load(seasons, league)
+    rows, ratings, _ = _load(seasons, league)
     out = situational_lineup(rows, ratings, top_n=top_n, player_dtype=_PLAYER)
     return out.to_pandas() if return_as_pandas else out

@@ -15,7 +15,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse._common.situational_splits import FAMILIES, situational_team_schema
+from sportsdataverse._common.situational_splits import FAMILIES, SHOOTING_COUNTS, situational_team_schema
 from sportsdataverse.mbb import mbb_loaders
 from sportsdataverse.mbb.mbb_situational import (
     COUNT_COLUMNS,
@@ -37,6 +37,7 @@ mbb_team_strength = importlib.import_module("sportsdataverse.mbb.mbb_team_streng
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 SIT = FIXTURES / "bb_situational"
 SUMS = ["poss", "opp_poss", "pts", "opp_pts", "seconds"]
+SHOOTING = [*SHOOTING_COUNTS, *(f"opp_{c}" for c in SHOOTING_COUNTS)]
 #: league -> the two teams whose every game the fixture holds (ESPN ids).
 TEAMS = {"mens": (127, 2509), "womens": (26, 30)}
 _LG = {"mens": "mbb", "womens": "wbb"}
@@ -100,11 +101,13 @@ def _ours(team: pl.DataFrame, league: str) -> pl.DataFrame:
 
 
 def test_families_and_periods(mens: dict[str, pl.DataFrame], womens: pl.DataFrame) -> None:
-    """Men play halves, women quarters (no overtime in these 69); college has no offensive-rebound flag, so no ``chance``."""
+    """Men play halves, women quarters (no overtime in these 69); the play-by-play gives teams the ``chance`` family."""
     for team, periods in ((mens["team"], {"p1", "p2", "ot"}), (womens, {"p1", "p2", "p3", "p4"})):
         assert dict(team.schema) == situational_team_schema()
-        assert set(team["family"]) == set(FAMILIES) - {"chance"}
+        assert set(team["family"]) == set(FAMILIES)
         assert set(team.filter(family="period")["split"]) == periods
+    for name in ("player", "lineup"):  # these don't read the play-by-play, and the possessions have no flag
+        assert set(mens[name]["family"]) == set(FAMILIES) - {"chance"}
     # both teams played neutral-site games (conference tournament, November events)
     for team, league in ((mens["team"], "mens"), (womens, "womens")):
         neutral = _ours(team, league).filter(split="neutral")
@@ -121,7 +124,7 @@ def test_every_family_adds_up_to_all(mens: dict[str, pl.DataFrame], name: str, e
     parts = frame.filter(pl.col("family") != "all").group_by([*keys, "family"]).agg(pl.col(SUMS).sum())
     whole = frame.filter(family="all").select(*keys, *[pl.col(c).alias(f"{c}_all") for c in SUMS])
     j = parts.join(whole, on=keys, how="left", validate="m:1")
-    assert j.height == whole.height * (len(FAMILIES) - 2)  # no chance family
+    assert j.height == whole.height * (len(FAMILIES) - (1 if name == "team" else 2))  # chance is the team's only
     for c in SUMS:
         assert (j[c] - j[f"{c}_all"]).abs().max() <= 1e-6, (name, c)
 
@@ -130,9 +133,60 @@ def test_womens_family_adds_up(womens: pl.DataFrame) -> None:
     parts = womens.filter(pl.col("family") != "all").group_by("team_id", "family").agg(pl.col(SUMS).sum())
     whole = womens.filter(family="all").select("team_id", *[pl.col(c).alias(f"{c}_all") for c in SUMS])
     j = parts.join(whole, on="team_id", validate="m:1")
-    assert j.height == whole.height * (len(FAMILIES) - 2)  # no chance family
+    assert j.height == whole.height * (len(FAMILIES) - 1)
     for c in SUMS:
         assert (j[c] - j[f"{c}_all"]).abs().max() <= 1e-6, c
+
+
+@pytest.mark.parametrize("league", ["mens", "womens"])
+def test_shots_and_turnovers_are_the_team_box(mens: dict[str, pl.DataFrame], womens: pl.DataFrame, league: str) -> None:
+    """The ``all`` row's counts are stats.ncaa.org's own team box, and every family's add up to them.
+
+    All but a few free throws (at most 8 a team-season): a technical's belong to no possession.
+    """
+    team = mens["team"] if league == "mens" else womens
+    box = ncaa_team_box_count_rows(
+        pl.read_parquet(FIXTURES / "bb_team_season_rates" / f"ncaa_{_LG[league]}_team_box_2025.parquet")
+    )
+    contests = _pbp(league)["contest_id"].cast(pl.Utf8).unique()
+    counts = ["fga", "fgm", "fg3m", "tov", "fta", "ftm"]
+    box = box.filter(pl.col("game_id").is_in(contests.implode()))
+    whole = team.filter(family="all")
+    allowed = box.group_by(pl.col("defense_team_id").alias("team_id")).agg(pl.col(counts).sum())
+    theirs = whole.join(allowed, on="team_id", suffix="_box", validate="1:1")
+    assert theirs.height == whole.height
+    for c in counts[:4]:
+        assert (theirs[f"opp_{c}"] == theirs[f"{c}_box"]).all(), c
+    own = box.group_by(pl.col("offense_team_id").alias("team_id")).agg(pl.col(counts).sum())
+    j = whole.join(own, on="team_id", suffix="_box", validate="1:1")
+    assert j.height == whole.height == {"mens": 45, "womens": 44}[league]
+    for c in counts[:4]:
+        assert (j[c] == j[f"{c}_box"]).all(), c
+    for c in counts[4:]:
+        gap = j[f"{c}_box"] - j[c]
+        assert 0 <= gap.min() <= gap.max() <= {"mens": 8, "womens": 2}[league], c
+    parts = team.filter(pl.col("family") != "all").group_by("team_id", "family").agg(pl.col(SHOOTING).sum())
+    k = parts.join(whole, on="team_id", suffix="_all", validate="m:1")
+    for c in SHOOTING:
+        assert (k[c] == k[f"{c}_all"]).all(), c
+    # a second chance takes a miss, so more shots than possessions; a first chance can't have two
+    chance = team.filter(family="chance").group_by("split").agg(pl.col("poss", "fga").sum())
+    shots = {r["split"]: r["fga"] / r["poss"] for r in chance.iter_rows(named=True)}
+    assert shots["second_chance"] > 1.5 and shots["first_chance"] < 1
+
+
+def test_without_play_by_play_the_shots_are_null() -> None:
+    """A season whose play-by-play is not published keeps its splits: null shots and turnovers, no ``chance``."""
+    with pytest.MonkeyPatch.context() as mp:
+        _patch(mp, "mens")
+        full = mbb_situational_team(2025)
+        mp.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pl.DataFrame())
+        bare = mbb_situational_team(2025)
+        games = mbb_situational_team_games(2025)
+    rest = full.filter(pl.col("family") != "chance")
+    assert bare.drop(SHOOTING).equals(rest.drop(SHOOTING))
+    assert all(bare.filter(family="all")[c].null_count() == 45 for c in SHOOTING)
+    assert games.height > 0 and games["fga"].null_count() == games.height
 
 
 def test_all_is_bb_d3s_possessions(mens: dict[str, pl.DataFrame]) -> None:
@@ -156,8 +210,9 @@ def test_all_is_bb_d3s_possessions(mens: dict[str, pl.DataFrame]) -> None:
 def test_players_are_five_times_the_team(mens: dict[str, pl.DataFrame]) -> None:
     keys = ["team_id", "family", "split"]
     players = mens["player"].group_by(keys).agg(pl.col("poss", "opp_poss").sum())
-    j = players.join(_ours(mens["team"], "mens"), on=keys, how="inner", validate="1:1", suffix="_team")
-    assert j.height == _ours(mens["team"], "mens").height
+    team = _ours(mens["team"], "mens").filter(pl.col("family") != "chance")
+    j = players.join(team, on=keys, how="inner", validate="1:1", suffix="_team")
+    assert j.height == team.height
     ratio = (j["poss"] + j["opp_poss"]).sum() / (j["poss_team"] + j["opp_poss_team"]).sum()
     assert 4.99 <= ratio <= 5.0, ratio
     assert mens["player"].schema["player_id"] == pl.Utf8
