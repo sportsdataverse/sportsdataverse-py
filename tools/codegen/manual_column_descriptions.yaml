@@ -39583,8 +39583,8 @@ tbf_leaders_minutes:
   team_name: 'Team name as registered for that season, uppercase with Turkish letters (sponsor name: ''PİZZABULLS BORDO BANDIRMA'').'
   team_process_id: 'Team-season id (takimKodu, sent as a string; key space: TBF team registrations; despite the name NOT the
     club id).'
-  value: 'The ranked statistic: the season total for kind total, the per-game average for kind average (the API names the
-    field grup and sends it as a string).'
+  value: 'Minutes played, as decimal minutes: the season total for kind total, the per-game average for kind average (the
+    API names the field grup and sends a clock: ''01:51:58'' is 111.97).'
 tbf_leaders_points:
   category: 'Statistic of the wrapper: points, assists, blocks, rebounds, steals, minutes, threes, turnovers or efficiency.'
   competition: 'TBF league the row belongs to: bsl, tbl or kbsl (the request''s competition, or the league prefix the API
@@ -88299,6 +88299,38 @@ nba_player_factor_rapm:
     (NBA 2,683, WNBA 1,931; sportsdataverse.nba.nba_rapm.RAPM_PENALTY), the same in every season. Rows fit before November
     2026 carry RidgeCV''s per-season leave-one-out pick instead, on a scale that changed with it.'
   season: Season, named by the year it ends (the WNBA season is its calendar year).
+  o_trans_freq_rapm: 'How often, the first of three transition parts of o_rapm: the ridge fit to pts_per_trans_poss on a possession in transition and pts_per_nontrans_poss on any other, whatever it scored, per 100 offensive possessions. Positive = the team gets out in transition more often with the player on. In transition = the possessions table''s is_transition: it started from a live ball and had a field-goal attempt within 8 seconds, so a fast turnover or fast free throws count with the rest. Null for a season without that flag.'
+  o_trans_freq_rapm_n: 'Sample size of o_trans_freq_rapm: off_poss.'
+  o_trans_freq_rapm_pct: 'Percentile of o_trans_freq_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) o_trans_freq_rapm repeats at Spearman 0.397 on average, so single-season ranks are noisy.'
+  o_trans_freq_rapm_rank: 'Rank of o_trans_freq_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 400 (NBA) or 200 (WNBA)); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) o_trans_freq_rapm repeats at Spearman 0.397 on average, so single-season ranks are noisy.'
+  o_trans_freq_rapm_se: 'Standard error of o_trans_freq_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  o_trans_pts_rapm: 'Scoring in transition, the second of three transition parts of o_rapm: the ridge fit to points less pts_per_trans_poss on possessions in transition, 0 on the others, per 100 offensive possessions. It hardly repeats from season to season: read it as what happened, not as a skill. Null for a season without the is_transition flag.'
+  o_trans_pts_rapm_n: 'Sample size of o_trans_pts_rapm: off_poss.'
+  o_trans_pts_rapm_pct: 'Percentile of o_trans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) o_trans_pts_rapm repeats at Spearman 0.118 on average, so single-season ranks are noisy.'
+  o_trans_pts_rapm_rank: 'Rank of o_trans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 400 (NBA) or 200 (WNBA)); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) o_trans_pts_rapm repeats at Spearman 0.118 on average, so single-season ranks are noisy.'
+  o_trans_pts_rapm_se: 'Standard error of o_trans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  o_nontrans_pts_rapm: 'Scoring the rest of the time, the third of three transition parts of o_rapm: the ridge fit to points less pts_per_nontrans_poss on possessions not in transition, 0 on the others, per 100 offensive possessions. The three add up to o_rapm, a second split of the same total as the four factors, so never add a part of one split to a part of the other. Null for a season without the is_transition flag.'
+  o_nontrans_pts_rapm_n: 'Sample size of o_nontrans_pts_rapm: off_poss.'
+  o_nontrans_pts_rapm_pct: 'Percentile of o_nontrans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) o_nontrans_pts_rapm repeats at Spearman 0.290 on average, so single-season ranks are noisy.'
+  o_nontrans_pts_rapm_rank: 'Rank of o_nontrans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 400 (NBA) or 200 (WNBA)); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) o_nontrans_pts_rapm repeats at Spearman 0.290 on average, so single-season ranks are noisy.'
+  o_nontrans_pts_rapm_se: 'Standard error of o_nontrans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  d_trans_freq_rapm: 'How often, the first of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better: positive = opponents get out in transition less often with the player on. Null for a season without the is_transition flag.'
+  d_trans_freq_rapm_n: 'Sample size of d_trans_freq_rapm: def_poss.'
+  d_trans_freq_rapm_pct: 'Percentile of d_trans_freq_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) d_trans_freq_rapm repeats at Spearman 0.263 on average, so single-season ranks are noisy.'
+  d_trans_freq_rapm_rank: 'Rank of d_trans_freq_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 400 (NBA) or 200 (WNBA)); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) d_trans_freq_rapm repeats at Spearman 0.263 on average, so single-season ranks are noisy.'
+  d_trans_freq_rapm_se: 'Standard error of d_trans_freq_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  d_trans_pts_rapm: 'Opponent scoring in transition, the second of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better. It hardly repeats from season to season: read it as what happened, not as a skill. Null for a season without the is_transition flag.'
+  d_trans_pts_rapm_n: 'Sample size of d_trans_pts_rapm: def_poss.'
+  d_trans_pts_rapm_pct: 'Percentile of d_trans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) d_trans_pts_rapm repeats at Spearman 0.081 on average, so single-season ranks are noisy.'
+  d_trans_pts_rapm_rank: 'Rank of d_trans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 400 (NBA) or 200 (WNBA)); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) d_trans_pts_rapm repeats at Spearman 0.081 on average, so single-season ranks are noisy.'
+  d_trans_pts_rapm_se: 'Standard error of d_trans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  d_nontrans_pts_rapm: 'Opponent scoring the rest of the time, the third of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better. The three add up to d_rapm, a second split of the same total as the four factors. Null for a season without the is_transition flag.'
+  d_nontrans_pts_rapm_n: 'Sample size of d_nontrans_pts_rapm: def_poss.'
+  d_nontrans_pts_rapm_pct: 'Percentile of d_nontrans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) d_nontrans_pts_rapm repeats at Spearman 0.232 on average, so single-season ranks are noisy.'
+  d_nontrans_pts_rapm_rank: 'Rank of d_nontrans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 400 (NBA) or 200 (WNBA)); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2016-17 to 2025-26, 2,591 pairs of seasons over 2,000 possessions) d_nontrans_pts_rapm repeats at Spearman 0.232 on average, so single-season ranks are noisy.'
+  d_nontrans_pts_rapm_se: 'Standard error of d_nontrans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  pts_per_trans_poss: 'The season''s points per possession in transition, the value of one transition possession used in the transition split. Null for a season without the is_transition flag.'
+  pts_per_nontrans_poss: 'The season''s points per possession not in transition, the value of one such possession used in the transition split. Null for a season without the is_transition flag.'
 wnba_player_possessions_ended:
   blocks: 'Shots the player blocked, from the play-by-play.'
   blocks_recovered: 'Blocks followed by a rebound the offense did not get: the ones that ended the possession.'
@@ -88465,6 +88497,38 @@ wnba_player_factor_rapm:
     (NBA 2,683, WNBA 1,931; sportsdataverse.nba.nba_rapm.RAPM_PENALTY), the same in every season. Rows fit before November
     2026 carry RidgeCV''s per-season leave-one-out pick instead, on a scale that changed with it.'
   season: Season, named by the year it ends (the WNBA season is its calendar year).
+  o_trans_freq_rapm: 'How often, the first of three transition parts of o_rapm: the ridge fit to pts_per_trans_poss on a possession in transition and pts_per_nontrans_poss on any other, whatever it scored, per 100 offensive possessions. Positive = the team gets out in transition more often with the player on. In transition = the possessions table''s is_transition: it started from a live ball and had a field-goal attempt within 8 seconds, so a fast turnover or fast free throws count with the rest. Null for a season without that flag.'
+  o_trans_freq_rapm_n: 'Sample size of o_trans_freq_rapm: off_poss.'
+  o_trans_freq_rapm_pct: 'Percentile of o_trans_freq_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_freq_rapm repeats at Spearman 0.309 on average, so single-season ranks are noisy.'
+  o_trans_freq_rapm_rank: 'Rank of o_trans_freq_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_freq_rapm repeats at Spearman 0.309 on average, so single-season ranks are noisy.'
+  o_trans_freq_rapm_se: 'Standard error of o_trans_freq_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  o_trans_pts_rapm: 'Scoring in transition, the second of three transition parts of o_rapm: the ridge fit to points less pts_per_trans_poss on possessions in transition, 0 on the others, per 100 offensive possessions. It hardly repeats from season to season: read it as what happened, not as a skill. Null for a season without the is_transition flag.'
+  o_trans_pts_rapm_n: 'Sample size of o_trans_pts_rapm: off_poss.'
+  o_trans_pts_rapm_pct: 'Percentile of o_trans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_pts_rapm repeats at Spearman 0.154 on average, so single-season ranks are noisy.'
+  o_trans_pts_rapm_rank: 'Rank of o_trans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_pts_rapm repeats at Spearman 0.154 on average, so single-season ranks are noisy.'
+  o_trans_pts_rapm_se: 'Standard error of o_trans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  o_nontrans_pts_rapm: 'Scoring the rest of the time, the third of three transition parts of o_rapm: the ridge fit to points less pts_per_nontrans_poss on possessions not in transition, 0 on the others, per 100 offensive possessions. The three add up to o_rapm, a second split of the same total as the four factors, so never add a part of one split to a part of the other. Null for a season without the is_transition flag.'
+  o_nontrans_pts_rapm_n: 'Sample size of o_nontrans_pts_rapm: off_poss.'
+  o_nontrans_pts_rapm_pct: 'Percentile of o_nontrans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_nontrans_pts_rapm repeats at Spearman 0.279 on average, so single-season ranks are noisy.'
+  o_nontrans_pts_rapm_rank: 'Rank of o_nontrans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_nontrans_pts_rapm repeats at Spearman 0.279 on average, so single-season ranks are noisy.'
+  o_nontrans_pts_rapm_se: 'Standard error of o_nontrans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  d_trans_freq_rapm: 'How often, the first of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better: positive = opponents get out in transition less often with the player on. Null for a season without the is_transition flag.'
+  d_trans_freq_rapm_n: 'Sample size of d_trans_freq_rapm: def_poss.'
+  d_trans_freq_rapm_pct: 'Percentile of d_trans_freq_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_freq_rapm repeats at Spearman 0.254 on average, so single-season ranks are noisy.'
+  d_trans_freq_rapm_rank: 'Rank of d_trans_freq_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_freq_rapm repeats at Spearman 0.254 on average, so single-season ranks are noisy.'
+  d_trans_freq_rapm_se: 'Standard error of d_trans_freq_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  d_trans_pts_rapm: 'Opponent scoring in transition, the second of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better. It hardly repeats from season to season: read it as what happened, not as a skill. Null for a season without the is_transition flag.'
+  d_trans_pts_rapm_n: 'Sample size of d_trans_pts_rapm: def_poss.'
+  d_trans_pts_rapm_pct: 'Percentile of d_trans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_pts_rapm repeats at Spearman 0.031 on average, so single-season ranks are noisy.'
+  d_trans_pts_rapm_rank: 'Rank of d_trans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_pts_rapm repeats at Spearman 0.031 on average, so single-season ranks are noisy.'
+  d_trans_pts_rapm_se: 'Standard error of d_trans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  d_nontrans_pts_rapm: 'Opponent scoring the rest of the time, the third of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better. The three add up to d_rapm, a second split of the same total as the four factors. Null for a season without the is_transition flag.'
+  d_nontrans_pts_rapm_n: 'Sample size of d_nontrans_pts_rapm: def_poss.'
+  d_nontrans_pts_rapm_pct: 'Percentile of d_nontrans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_nontrans_pts_rapm repeats at Spearman 0.216 on average, so single-season ranks are noisy.'
+  d_nontrans_pts_rapm_rank: 'Rank of d_nontrans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_nontrans_pts_rapm repeats at Spearman 0.216 on average, so single-season ranks are noisy.'
+  d_nontrans_pts_rapm_se: 'Standard error of d_nontrans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias.'
+  pts_per_trans_poss: 'The season''s points per possession in transition, the value of one transition possession used in the transition split. Null for a season without the is_transition flag.'
+  pts_per_nontrans_poss: 'The season''s points per possession not in transition, the value of one such possession used in the transition split. Null for a season without the is_transition flag.'
 wnba_epv_plays:
   action_number: stats.wnba.com action number of the event (the game lineups release's key).
   def_player_1: stats.wnba.com player id of defensive player 1 of 5 when the possession started.
@@ -93901,6 +93965,17 @@ nhl_goalie_saves:
   saves_lo: Lower end of the central interval, the (1 - coverage) / 2 quantile of the predicted saves.
   saves_hi: Upper end of the central interval, the (1 + coverage) / 2 quantile of the predicted saves.
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
+nhl_starting_goalies:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Chance that this goalie starts, from what was known before the game; a team's candidates add up to 1.
+  started: True when he started, false when another goalie did, null when the game has not been played.
 nhl_team_ratings_history:
   season: Season's end year (2024 for 2023-24).
   as_of_date: Date the snapshot is for; the ratings use only that season's regular-season games strictly before it.

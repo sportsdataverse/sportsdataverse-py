@@ -220,6 +220,12 @@ def _clock(v: Any) -> Optional[int]:
     return (int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3))) if m else None
 
 
+def _leader_value(v: Any) -> Optional[float]:
+    """A ranked statistic: a number, or the minutes list's clock in minutes (``"01:51:58"`` -> 111.97)."""
+    seconds = _clock(v)
+    return _f(v) if seconds is None else seconds / 60
+
+
 def _end_year(v: Any) -> Optional[int]:
     """Season label ``"2026-2027"`` -> its END year 2027; a bare ``"2027"`` is itself."""
     m = re.search(r"(\d{4})\s*-\s*(\d{4})\s*$", v) if isinstance(v, str) else None
@@ -349,7 +355,7 @@ _LEADER = [
     c("team_process_id", "takimKodu", INT),
     c("team_name", "takimAdi"),
     c("games", "macSayisi", INT),
-    c("value", "grup", F),
+    c("value", "grup", F, _leader_value),
 ]
 _CAREER_STATS = [
     c("games", "matchCount", INT),
@@ -1301,7 +1307,8 @@ def parse_tbf_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        Up to 20 rows per ``kind`` (``total`` and ``average``), best first. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
+        Up to 20 rows per ``kind`` (``total`` and ``average``), best first. ``value`` is in minutes for the minutes
+        list, which the API sends as a clock. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:

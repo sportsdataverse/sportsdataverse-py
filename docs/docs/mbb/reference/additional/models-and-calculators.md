@@ -874,6 +874,31 @@ rates and their shrinkage were chosen. In-sample and descriptive: the fit uses e
 
 One row per (season, team) rated, sorted by both: `season`, `team_id`, then for each published rate and side (`off` = the team's own, `def` = what it allowed) `<rate>_<side>_raw`, `_adj`, `_shrunk` (the display value), `_n` (games) and `_rank` (on `_shrunk` within the season; `off` highest first, `def` lowest first). Men: `efg` both sides, `orb` and `three_share` allowed. Women: `efg` and `orb` both sides, `three_share` allowed. No rows when no team reaches `min_games`.
 
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | String | ESPN team id (text). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
+
 **Raises**
 
 | Exception | Description |

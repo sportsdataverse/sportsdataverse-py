@@ -17,7 +17,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 7 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 29 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 126 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 127 | — |
 
 ## ESPN {#espn}
 
@@ -125,9 +125,10 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`predict_from_card`](reference/additional/models-and-calculators-6#predict_from_card)
 - [`predict_margin`](reference/additional/models-and-calculators-6#predict_margin)
 - [`predict_total`](reference/additional/models-and-calculators-6#predict_total)
+- [`project_cfb_yards`](reference/additional/models-and-calculators-6#project_cfb_yards)
 - [`slope_for_games`](reference/additional/models-and-calculators-6#slope_for_games)
-- [`special_teams_ratings`](reference/additional/models-and-calculators-6#special_teams_ratings)
-- [`win_prob_from_margin`](reference/additional/models-and-calculators-6#win_prob_from_margin)
+- [`special_teams_ratings`](reference/additional/models-and-calculators-7#special_teams_ratings)
+- [`win_prob_from_margin`](reference/additional/models-and-calculators-7#win_prob_from_margin)
 
 ### Analytics {#analytics}
 
