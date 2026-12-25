@@ -140,6 +140,7 @@ _R3_MOVES = {
         (1, "19:03", "MASON.GILLIS"),
         (2, "37:27", "BRIAN.WADDELL"),
     ],
+    "order_repairs/pbp_6640714.html": [(1, "04:23", "ETHAN.BROWN"), (2, "31:45", "TEAM")],
     "bigballr/html/pbp_5733807.html": [(3, "40:30", "HANNAH.HIDALGO")],
 }
 _NCAA_PAGES = sorted(str(p.relative_to(FX.parent)).replace("\\", "/") for p in FX.parent.rglob("*.html"))

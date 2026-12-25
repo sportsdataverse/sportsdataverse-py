@@ -130,8 +130,8 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         313300239: 3687,  # Baylor and Texas Tech at the Cowboys' stadium, listed in Waco
         401553037: 7513,  # Eastern (PA), listed at Eastern New Mexico's field
         401777990: 11539,  # Jamestown (ND), listed at John Carroll's stadium in Ohio
-        # Webber International's Legion Field is in Florida and not in the venue table; listed in Birmingham's
-        **dict.fromkeys((283202691, 292482691)),
+        # Webber International's Legion Field, in Lake Wales, FL; listed at Birmingham's
+        **dict.fromkeys((283202691, 292482691), 3804),
         # at War Memorial Stadium in Little Rock, listed at the one in Laramie
         **dict.fromkeys((401834154, 401834155, 401834156, 401934267, 401934269, 401934270), 3983),
         # bowls of the 2002 season
@@ -140,7 +140,7 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         223620275: 3604,  # Alamo, San Antonio
         223640135: 3810,  # Music City, Nashville
         223650068: 3653,  # Humanitarian, Boise
-        223650259: None,  # San Francisco, in the baseball park
+        223650259: 4112,  # San Francisco, in the baseball park
         # bowls of the 2003 season
         233500249: 3493,  # New Orleans
         233520097: 3797,  # GMAC, Mobile
@@ -163,7 +163,7 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         243622649: 3727,  # Motor City
         243630066: 3766,  # Independence, Shreveport
         243650153: 3628,  # Continental Tire
-        243652426: None,  # Emerald, in San Francisco's baseball park
+        243652426: 4112,  # Emerald, in San Francisco's baseball park
         243650025: 3932,  # Holiday, San Diego
         250010130: 1056,  # Rose, Pasadena
         250010275: 3886,  # Outback
@@ -215,10 +215,12 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
         # listed in Edmonton's Rogers Place, which opened in September 2016
         **dict.fromkeys((2015020140, 2015020160, 2015021139, 2015021140, 2015021158)),
-        # outdoors, with no site on ESPN; Calgary 2011, Denver 2016 and Regina 2019 are not in the venue table
+        # outdoors, with no site on ESPN; it has no id in this table for Denver's Coors Field (2016)
         2010020566: 3752,  # Pittsburgh's football stadium
+        2010020890: 1009,  # McMahon Stadium, Calgary
         2015020565: 3738,  # Foxborough
         2015020884: 3953,  # the University of Minnesota's stadium
+        2019020168: 3845,  # Mosaic Stadium, Regina
         2019020626: 499,  # the Cotton Bowl
         2019020902: 3713,  # the Air Force Academy
     },
@@ -234,7 +236,6 @@ WRONG_ARENAS: Final[tuple[tuple[str, int, int, int | None, int, int | None], ...
     ("cfb", 326, 3643, 3644, 2004, 2008),  # Texas State: Bobcat Stadiums, in Bozeman and San Marcos
     ("cfb", 2448, 3601, 3603, 2004, 2008),  # North Carolina A&T: in Las Cruces and Greensboro
     ("cfb", 2586, 3878, None, 2021, None),  # Southwest Baptist (Bolivar, MO), listed at Missouri State's stadium
-    ("cfb", 2612, 3778, None, 2003, 2005),  # Saint Peter's: JFK Stadiums, in Springfield, MO and New Jersey
     ("cfb", 2803, 3660, 3661, 2009, 2009),  # Bryant: Bulldog Stadiums, in Fresno and Smithfield, RI
     ("cfb", 2911, 3990, 4753, 2026, None),  # William Jewell: both are Greene Stadiums, in Washington and Liberty, MO
     ("cfb", 101161, 3877, None, 2024, None),  # Lyon (Batesville, AR): Pioneer Stadiums, listed at Alfred State's

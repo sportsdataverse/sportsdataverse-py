@@ -850,6 +850,45 @@ from sportsdataverse.mbb.mbb_team_ratings import adjust_tempo, raw_game_efficien
 tempo = adjust_tempo(raw_game_efficiency(sched, box))
 ```
 
+### adjusted_breakdowns {#adjusted_breakdowns}
+
+`adjusted_breakdowns(schedule: 'pl.DataFrame', team_box: 'pl.DataFrame', *, league: 'str' = 'mens', metrics: 'Sequence[str] | None' = None, min_games: 'int' = 10) -> 'pl.DataFrame'`
+
+Season opponent-adjusted team rates from a schedule and a team box, shrunk toward the league mean.
+
+Each rate is on the percent scale and is adjusted by the same fixed point as the team ratings, with the
+season's own home edge in that rate; see the module docstring for the two stages and for how the published
+rates and their shrinkage were chosen. In-sample and descriptive: the fit uses every game given.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `schedule` | `DataFrame` |  | The ESPN schedule release (`~sportsdataverse.mbb.load_mbb_schedule`), one or more seasons. |
+| `team_box` | `DataFrame` |  | The ESPN team box release (`~sportsdataverse.mbb.load_mbb_team_boxscore`), same seasons. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. Selects the published rates and their shrinkage. |
+| `metrics` | `Sequence[str] \| None` | `None` | Rates to return, in that order: `"efg"` (effective field-goal percentage), `"orb"` (offensive rebound percentage), `"three_share"` (three-point share of field-goal attempts). Default: every one. Each name covers the sides published for that league. |
+| `min_games` | `int` | `10` | Leave out teams with fewer rated games than this, and the games against them. The shrinkage was fitted at the default of 10. |
+
+**Returns**
+
+One row per (season, team) rated, sorted by both: `season`, `team_id`, then for each published rate and side (`off` = the team's own, `def` = what it allowed) `<rate>_<side>_raw`, `_adj`, `_shrunk` (the display value), `_n` (games) and `_rank` (on `_shrunk` within the season; `off` highest first, `def` lowest first). Men: `efg` both sides, `orb` and `three_share` allowed. Women: `efg` and `orb` both sides, `three_share` allowed. No rows when no team reaches `min_games`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is unknown or a name in `metrics` is not published for it. |
+| `InsufficientInputError` | When the box carries no turnovers for a season (ESPN's women's box before 2009), as in `~sportsdataverse.mbb.mbb_team_ratings.raw_game_efficiency`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import adjusted_breakdowns, load_mbb_schedule, load_mbb_team_boxscore
+bd = adjusted_breakdowns(load_mbb_schedule([2025]), load_mbb_team_boxscore([2025]))
+bd.sort("efg_off_rank").select("team_id", "efg_off_raw", "efg_off_adj", "efg_off_shrunk").head()
+```
+
 ### adjustment_ledger {#adjustment_ledger}
 
 `adjustment_ledger(game_eff: 'pl.DataFrame', *, league: 'str' = 'mens', tol: 'float' = 1e-12, max_iter: 'int' = 20000, loo: 'bool' = True) -> 'pl.DataFrame'`

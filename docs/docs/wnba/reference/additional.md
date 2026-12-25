@@ -18,7 +18,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wnba_game_officials](additional/espn.md#espn_wnba_game_officials) | Pull the officials assigned to a WNBA game. |
 | [espn_wnba_game_rosters](additional/espn.md#espn_wnba_game_rosters) | espn_wnba_game_rosters() - Pull the game by id. |
 | [espn_wnba_pbp](additional/espn.md#espn_wnba_pbp) | espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint. |
-| [espn_wnba_player_stats](additional/espn.md#espn_wnba_player_stats) | Pull a WNBA athlete's ESPN **season** stat line. |
+| [espn_wnba_player_stats](additional/espn-2.md#espn_wnba_player_stats) | Pull a WNBA athlete's ESPN **season** stat line. |
 | [espn_wnba_schedule](additional/espn-2.md#espn_wnba_schedule) | espn_wnba_schedule - look up the WNBA schedule for a given season |
 | [espn_wnba_standings](additional/espn-2.md#espn_wnba_standings) | Pull ESPN WNBA standings for a season. |
 | [espn_wnba_team_roster](additional/espn-2.md#espn_wnba_team_roster) | Pull the current ESPN team roster for a WNBA team. |
