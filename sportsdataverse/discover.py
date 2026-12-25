@@ -112,6 +112,7 @@ _LEAGUES: Dict[str, str] = {
     "mlb": "mlb",
     "college_baseball": "baseball.college_baseball",
     "college_softball": "baseball.college_softball",
+    "wpbl": "baseball.wpbl",
     "soccer": "soccer",
     "epl": "soccer.epl",
     "laliga": "soccer.laliga",

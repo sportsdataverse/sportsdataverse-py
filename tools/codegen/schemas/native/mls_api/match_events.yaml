@@ -1,0 +1,249 @@
+frames:
+- columns:
+  - description: Sportec match id (MLS-MAT-*)
+    name: match_id
+    type: character
+  - description: Home and away team names, joined by a colon.
+    name: game_title
+    type: character
+  - description: Scheduled kick-off time (UTC).
+    name: planned_kick_off
+    type: character
+  - description: Actual kick-off time (UTC).
+    name: kick_off
+    type: character
+  - description: Name of the competition.
+    name: competition
+    type: character
+  - description: Sportec competition id
+    name: competition_id
+    type: character
+  - description: Match day number within the season.
+    name: match_day
+    type: integer
+  - description: Sportec id of the match day (MLS-DAY-...).
+    name: match_day_id
+    type: character
+  - description: Season year
+    name: season
+    type: integer
+  - description: Sportec season id
+    name: season_id
+    type: character
+  - description: When the feed last wrote this record (UTC).
+    name: creation_date
+    type: character
+  - description: State of the match, e.g. finalWhistle.
+    name: match_status
+    type: character
+  - description: State of the data, e.g. postmatch.
+    name: data_status
+    type: character
+  - description: Last minute played, e.g. 90+9.
+    name: minute_of_play
+    type: character
+  - description: Score, home first, e.g. 3:2; a shootout's kicks are added to it.
+    name: result
+    type: character
+  - description: Goals of the home team, with its shootout kicks when there was one.
+    name: home_team_goals
+    type: integer
+  - description: Goals of the away team, with its shootout kicks when there was one.
+    name: away_team_goals
+    type: integer
+  - description: Home Sportec club id
+    name: home_team_id
+    type: character
+  - description: Home club name
+    name: home_team_name
+    type: character
+  - description: Away Sportec club id
+    name: away_team_id
+    type: character
+  - description: Away club name
+    name: away_team_name
+    type: character
+  - description: JSON list of the periods, each with its score, kick-off and final
+      whistle.
+    name: game_section
+    type: character
+  section: match_info
+- columns:
+  - description: Id of the event in the feed.
+    name: event_id
+    type: character
+  - description: 'Period: firstHalf, secondHalf, penalty (the shootout), half or afterMatch.'
+    name: game_section
+    type: character
+  - description: Match minute; 45 or 90 in stoppage time. Null in the shootout.
+    name: minute
+    type: integer
+  - description: Minute of stoppage time, 2 for 45+2; null outside it.
+    name: stoppage_minute
+    type: integer
+  - description: Time of day of the event (UTC).
+    name: event_time
+    type: character
+  - description: 'home or away: the shooting team.'
+    name: side
+    type: character
+  - description: Sportec id of the shooting team (MLS-CLU-...).
+    name: team_id
+    type: character
+  - description: Name of the shooting team.
+    name: team_name
+    type: character
+  - description: Sportec id of the shooter (MLS-OBJ-...).
+    name: player_id
+    type: character
+  - description: Name of the shooter.
+    name: player_name
+    type: character
+  - description: Sportec id of the player who set up the shot; the shot need not score.
+    name: assist_player_id
+    type: character
+  - description: Name of the player who set up the shot; the shot need not score.
+    name: assist_player_name
+    type: character
+  - description: Sportec id of the player who passed to the assister.
+    name: second_assist_player_id
+    type: character
+  - description: Name of the player who passed to the assister.
+    name: second_assist_player_name
+    type: character
+  - description: 'How the shot was set up: direct, indirect, freekick or others.'
+    name: assist_type
+    type: character
+  - description: 'Part of the body: leftLeg, rightLeg, head or noHeader.'
+    name: shot_type
+    type: character
+  - description: 'What the shot came from: Other (open play), FreeKick or Penalty.'
+    name: origin
+    type: character
+  - description: 'Quality of the chance: none, chance or sitter.'
+    name: chance_evaluation
+    type: character
+  - description: SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork
+      or OtherShot.
+    name: shot_result
+    type: character
+  - description: Whether the shot scored.
+    name: is_goal
+    type: logical
+  - description: Whether the shot was a penalty kick, shootout kicks included.
+    name: is_penalty
+    type: logical
+  - description: Whether the shot was a kick of the penalty shootout, which no goal
+      total counts.
+    name: is_shootout
+    type: logical
+  - description: Expected goals of the shot, from the feed; null outside the MLS regular
+      season.
+    name: xg
+    type: numeric
+  - description: 'Meters toward the goal the team attacks: 0 is its own goal line,
+      105 the opponent''s.'
+    name: x
+    type: numeric
+  - description: Meters across the pitch, 0 to 68; higher is the attacking team's
+      left, 34 the middle.
+    name: y
+    type: numeric
+  - description: Distance to the goal in meters, as the feed gives it; it can differ
+      from x and y by a few meters.
+    name: distance_to_goal
+    type: numeric
+  - description: Whether the shot was taken inside the penalty area.
+    name: inside_box
+    type: logical
+  - description: Meters from the middle of the goal where the ball crossed the goal
+      line, positive to the shooter's right; null when it never got there.
+    name: goal_mouth_y
+    type: numeric
+  - description: Height in meters where the ball crossed the goal line; null when
+      it never got there.
+    name: goal_mouth_z
+    type: numeric
+  - description: 'Part of the frame the ball hit: leftPost, rightPost or crossBar.'
+    name: woodwork_location
+    type: character
+  - description: Speed of the shot as the feed gives it, about 70 to 130 (it reads
+      as km/h); mostly null.
+    name: shot_speed
+    type: numeric
+  - description: The feed's own x in meters, 0 to 105, on the pitch as it lies.
+    name: position_x
+    type: numeric
+  - description: The feed's own y in meters, 0 to 68, on the pitch as it lies.
+    name: position_y
+    type: numeric
+  - description: Score after a goal or at a period's end, home first, e.g. 1:0; null
+      otherwise.
+    name: result
+    type: character
+  section: shots
+- columns:
+  - description: Id of the event in the feed.
+    name: event_id
+    type: character
+  - description: Kind of event, e.g. shot_at_goals, fouls, cards. penalties_not_successful
+      repeats a miss already listed under penalties.
+    name: event_type
+    type: character
+  - description: The feed's finer kind, e.g. goals on a shot that scored.
+    name: sub_type
+    type: character
+  - description: 'Period: firstHalf, secondHalf, penalty (the shootout), half or afterMatch.'
+    name: game_section
+    type: character
+  - description: Match minute; 45 or 90 in stoppage time. Null in the shootout.
+    name: minute
+    type: integer
+  - description: Minute of stoppage time, 2 for 45+2; null outside it.
+    name: stoppage_minute
+    type: integer
+  - description: Time of day of the event (UTC).
+    name: event_time
+    type: character
+  - description: 'home or away: the event''s team.'
+    name: side
+    type: character
+  - description: 'Sportec id of the event''s team: the fouling team of a foul, the
+      conceding one of an own goal.'
+    name: team_id
+    type: character
+  - description: Name of the event's team.
+    name: team_name
+    type: character
+  - description: 'Sportec id of the main person: shooter, fouler, booked player or
+      coach, player coming on.'
+    name: player_id
+    type: character
+  - description: 'Name of the main person: shooter, fouler, booked player or coach,
+      player coming on.'
+    name: player_name
+    type: character
+  - description: 'Sportec id of the second person: assister, fouled player, player
+      going off.'
+    name: other_player_id
+    type: character
+  - description: 'Name of the second person: assister, fouled player, player going
+      off.'
+    name: other_player_name
+    type: character
+  - description: 'Color of a card: yellow, red or yellowRed (a second yellow).'
+    name: card_color
+    type: character
+  - description: 'Kind of foul: foul, handBall, lackOfSportsmanship or other.'
+    name: foul_type
+    type: character
+  - description: 'Side of the pitch a corner was taken from: left or right.'
+    name: corner_side
+    type: character
+  - description: Score after a goal or at a period's end, home first, e.g. 1:0; null
+      otherwise.
+    name: result
+    type: character
+  section: events
+kind: frames
+schema: match_events

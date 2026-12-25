@@ -12,11 +12,11 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 121 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 45 | none |
 | [NHL Web API](#nhl-web-api) | `api-web.nhle.com` | 39 | none |
-| [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 35 | none |
+| [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 38 | none |
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 111 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 114 | — |
 
 ## ESPN {#espn}
 
@@ -48,6 +48,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | Reference | Functions |
 |---|---:|
 | [NHL EDGE API](reference/nhl_edge) | 35 |
+| [Hand-written wrappers](reference/additional/nhl-edge) | 3 |
 
 ## NHL Stats REST {#nhl-stats-rest}
 
