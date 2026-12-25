@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: play_type–rating_intervals"
 sidebar_label: "Analytics: play_type–rating_intervals"
-sidebar_position: 17
+sidebar_position: 18
 description: "College football — additional Python functions — Analytics: play_type–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: play_type–rating_intervals

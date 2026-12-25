@@ -128,7 +128,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 - [`wnba_player_props`](reference/additional/analytics-3#wnba_player_props)
 - [`wnba_player_season_box_rates`](reference/additional/analytics-3#wnba_player_season_box_rates)
 - [`wnba_player_shot_zones`](reference/additional/analytics-3#wnba_player_shot_zones)
-- [`wnba_player_war`](reference/additional/analytics-3#wnba_player_war)
+- [`wnba_player_war`](reference/additional/analytics-4#wnba_player_war)
 - [`wnba_player_wowy`](reference/additional/analytics-4#wnba_player_wowy)
 - [`wnba_playoff_series`](reference/additional/analytics-4#wnba_playoff_series)
 - [`wnba_playoff_series_players`](reference/additional/analytics-4#wnba_playoff_series_players)
@@ -145,7 +145,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 - [`wnba_team_clutch`](reference/additional/analytics-4#wnba_team_clutch)
 - [`wnba_team_game_four_factors`](reference/additional/analytics-4#wnba_team_game_four_factors)
 - [`wnba_team_game_possessions`](reference/additional/analytics-4#wnba_team_game_possessions)
-- [`wnba_team_luck`](reference/additional/analytics-4#wnba_team_luck)
+- [`wnba_team_luck`](reference/additional/analytics-5#wnba_team_luck)
 - [`wnba_team_season_flow`](reference/additional/analytics-5#wnba_team_season_flow)
 - [`wnba_team_season_rates`](reference/additional/analytics-5#wnba_team_season_rates)
 - [`wnba_team_shot_zones`](reference/additional/analytics-5#wnba_team_shot_zones)
@@ -224,7 +224,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`espn_wnba_player_seasons`](reference/core/player#espn_wnba_player_seasons) | [`espn_wnba_player_seasons`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_seasons.html) |
 | [`espn_wnba_player_splits`](reference/web#espn_wnba_player_splits) | [`espn_wnba_player_splits`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_splits.html) |
 | [`espn_wnba_player_statisticslog`](reference/core/player#espn_wnba_player_statisticslog) | [`espn_wnba_player_statisticslog`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_statisticslog.html) |
-| [`espn_wnba_player_stats`](reference/additional/espn#espn_wnba_player_stats) | [`espn_wnba_player_stats`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_stats.html) |
+| [`espn_wnba_player_stats`](reference/additional/espn-2#espn_wnba_player_stats) | [`espn_wnba_player_stats`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_stats.html) |
 | [`espn_wnba_player_stats_v3`](reference/web#espn_wnba_player_stats_v3) | [`espn_wnba_player_stats_v3`](https://wehoop.sportsdataverse.org/reference/espn_wnba_player_stats_v3.html) |
 | [`espn_wnba_position`](reference/core/other#espn_wnba_position) | [`espn_wnba_position`](https://wehoop.sportsdataverse.org/reference/espn_wnba_position.html) |
 | [`espn_wnba_positions`](reference/core/other#espn_wnba_positions) | [`espn_wnba_positions`](https://wehoop.sportsdataverse.org/reference/espn_wnba_positions.html) |

@@ -854,9 +854,9 @@ One row per game played: `id` (the game id), `date_played`, `home_team_code` / `
 | col_name | type | description |
 |---|---|---|
 | `g_month` | String | Month the game was played. |
-| `id` | Int64 | Unique player identifier. |
-| `home_team` | String | Home team name. |
-| `visiting_team` | String | Visiting team identifier. |
+| `id` | Int64 | HockeyTech game ID for this appearance. |
+| `home_team` | String | HockeyTech ID of the home team. |
+| `visiting_team` | String | HockeyTech ID of the visiting team. |
 | `date_played` | String | Date the game was played. |
 | `home` | String | Whether the player's team was home. |
 | `shots` | String | Shots on goal. |
@@ -871,27 +871,27 @@ One row per game played: `id` (the game id), `date_played`, `home_team_code` / `
 | `ice_time_minutes_seconds` | String | Ice time in minutes and seconds. |
 | `hits` | String | Hits. |
 | `shots_blocked_by_player` | String | Shots blocked by the player. |
-| `plusminus` | String |  |
+| `plusminus` | String | Plus/minus as displayed by HockeyTech. This field can be blank when plus_minus is zero. |
 | `assists` | String | Assists. |
 | `shootout_goals` | String | Shootout goals. |
 | `shootout_attempts` | String | Shootout attempts. |
-| `shootout_goals_win` | String |  |
-| `shootout_shots` | String | Shootout shots faced. |
+| `shootout_goals_win` | String | Game-deciding shootout goals credited to the player. |
+| `shootout_shots` | String | Shootout shots recorded for the player in this game. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `shooting_percentage` | String | Shooting percentage. |
-| `shootout_shots_percentage` | Int64 | Shootout save percentage. |
+| `shootout_shots_percentage` | Int64 | Shootout shot percentage reported by HockeyTech for this game. |
 | `points` | Int64 | Total points (goals + assists). |
-| `player_team` | String | The player's team. |
-| `plus_minus` | String | Plus/minus rating. |
+| `player_team` | String | HockeyTech ID of the team the player represented in this game. |
+| `plus_minus` | String | Player's plus/minus for the game. |
 | `power_play_goals` | String | Power-play goals. |
 | `short_handed_goals` | String | Short-handed goals. |
 | `empty_net_goals` | String | Empty-net goals. |
-| `insurange_goals` | String |  |
+| `insurange_goals` | String | Insurance goals credited to the player. The column preserves HockeyTech's spelling. |
 | `game_winning_goals` | String | Game-winning goals. |
-| `first_goals_scored` | String |  |
+| `first_goals_scored` | String | Opening goals credited to the player in this game. |
 | `game_tieing_goals` | String | Game-tying goals. |
-| `faceoffs_taken` | String | Faceoffs taken in the season. |
-| `faceoffs_won` | String | Faceoffs won in the season. |
+| `faceoffs_taken` | String | Faceoffs taken by the player in this game. |
+| `faceoffs_won` | String | Faceoffs won by the player in this game. |
 
 **Raises**
 

@@ -1243,6 +1243,13 @@ def _warn_period_steps_back(play_df: pl.DataFrame, game_id: str | int) -> None:
         )
 
 
+def _note_only() -> pl.Expr:
+    """A period marker or possession note that ESPN typed a run, pass, sack or punt (24 rows, 2004-2025)."""
+    return (
+        pl.col("text").cast(pl.String).str.contains(_NOTE_ONLY_RE) & pl.col("type.text").str.contains(_NOTE_TYPES_RE)
+    ).fill_null(False)
+
+
 def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     """Repair ``homeScore`` / ``awayScore`` before the end markers are dropped and any margin is derived."""
     # An "End of Game" / "End of OT" marker is dropped after this, but it is often the only row
@@ -1251,7 +1258,7 @@ def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     # 38-38 against a 43-41 marker). Carry a marker's higher score back onto the play before
     # it, so the game still ends at its final; a lower score on a marker is a glitch and is
     # ignored.
-    marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period")
+    marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period") | _note_only()
     play_df = play_df.with_columns(
         *[
             pl.when(marker.shift(-1).fill_null(False) & (pl.col(c).shift(-1) > pl.col(c)))
@@ -2054,6 +2061,12 @@ _SPOT_RE = r"at (.+)$"
 #: "... pass complete to Diondre Overton for 8 yds for a TD", "... for a 11 yard touchdown".
 # ESPN period markers and 2011-13 possession notes it sometimes types as a run or a pass
 _SNAP_NOTE_RE = r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)"
+# a period marker or possession note and nothing else, on a row typed a snap: "End of 4th Quarter" (Rush),
+# "OKST ball on OKST 25." (Passing Touchdown), "Start of 2nd quarter, BYU ball on BYU28." (Punt). A kickoff or
+# field goal keeps its row, the only record of that kick; a play whose text opens with the marker keeps its row too
+_BALL_ON = r"\S+ ball on \S+ ?\d{1,2}"
+_NOTE_ONLY_RE = rf"(?i)^\s*(?:{_BALL_ON}|(?:end|start) of (?:the )?(?:\S+ )?(?:quarter|half|game|ot|overtime)(?:, {_BALL_ON})?)\.?\s*$"
+_NOTE_TYPES_RE = r"(?i)^(?:rush|pass|sack|punt)"
 _TD_GAIN_RE = r"(?i)\b(\d{1,3}) Yd (?:Run|Rush|pass)\b|\bfor (?:a )?(\d{1,3})[ -](?:yards?|yds?|yd)\b"
 
 
@@ -2185,8 +2198,7 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         return play_df
     text = pl.col("text").cast(pl.String).fill_null("")
     # period markers and 2011-13 possession notes ESPN typed a run or a pass ("End of OT", "WFrst ball
-    # on Syrac 25.") are no snap and get no down or spot. They keep the flag: the series logic leans on
-    # a note to split two possessions ESPN filed under one drive id (323290201)
+    # on Syrac 25.") are no snap and get no down or spot; __add_downs_data drops the rows that say nothing else
     scrimmage = (pl.col("rush").eq(True) | pl.col("pass").eq(True)).fill_null(False)
     scrimmage = scrimmage & ~text.str.contains(_SNAP_NOTE_RE)
     down_bad = scrimmage & ~pl.col("start.down").is_between(1, 4).fill_null(True)
@@ -4451,7 +4463,7 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
     )
 
 
-def _overtime_period(columns: "list[str]") -> pl.Expr:
+def _overtime_period(columns: list[str]) -> pl.Expr:
     """The overtime period a play belongs to, for feeds that number every overtime 5 (401112081, 3OT; #505).
 
     Two possessions per period, each starting at the 25, so the overtime drives are paired; a split
@@ -7084,7 +7096,7 @@ def _kickoff_returner() -> pl.Expr:
 def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
-            punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+            punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
             .then(
                 pl.col("text")
                 .str.extract(r"(?i)(.+) yd return of blocked")
@@ -7578,7 +7590,7 @@ def _turnovers_and_kicks() -> dict[str, pl.Expr]:
     }
 
 
-class CFBPlayProcess(object):
+class CFBPlayProcess:
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``playbyplay`` / ``summary`` endpoints (or a local JSON dump)
@@ -8172,6 +8184,7 @@ class CFBPlayProcess(object):
         play_df = _reconcile_play_scores(play_df)
         play_df = play_df.filter(
             pl.col("type.text").str.contains("(?i)end of|(?i)coin toss|(?i)end period|(?i)wins toss") == False,
+            ~_note_only(),
         )
         _warn_period_steps_back(play_df, self.gameId)
         play_df = _restore_confirmed_first_downs(play_df)
@@ -8613,6 +8626,7 @@ class CFBPlayProcess(object):
         """
         home, away = self._repaired_running_scores(play_df)
         _scores._credit_bundled_conversion(play_df, home, away)
+        _scores._credit_overtime_scores(play_df, home, away)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
@@ -10316,7 +10330,8 @@ class CFBPlayProcess(object):
         kick = (t.is_in(kickoff_vec) | (pl.col("penalty_assessed_on_kickoff") == True)).fill_null(False)
         kick_team = _next(start_team, ~kick)
         # The scorer's lead before the try, read off the kickoff row the try hands to: the
-        # receiver's margin there is -(lead + the try's points). Where ESPN counts the kick
+        # receiver's margin there is -(lead + the try's points), or lead + the try's points when
+        # the scorer itself receives (a try that ends the first half). Where ESPN counts the kick
         # on the touchdown row already, end.pos_score_diff sits a point high; the kickoff's
         # margin is the one the try's wp_after is restated from, so the board is built on it.
         _try_type = _next(t, dead)
@@ -10332,7 +10347,9 @@ class CFBPlayProcess(object):
         _kick_psd = _next(pl.col("pos_score_diff_start"), ~kick)
         lead = (
             pl.when(_realised.is_not_null() & _kick_psd.is_not_null())
-            .then(-_kick_psd.cast(pl.Float64) - _realised)
+            .then(
+                pl.when(kick_team == end_team).then(_kick_psd).otherwise(-_kick_psd).cast(pl.Float64) - _realised,
+            )
             .otherwise(
                 pl.when(start_team == end_team)
                 .then(pl.col("end.pos_score_diff"))
@@ -10552,7 +10569,7 @@ class CFBPlayProcess(object):
             "Tar", descending=True
         )
 
-        team_box = _cfb_box.team_table(play_df, rush_count_box, _ran, _penalty_accepted())
+        team_box = _cfb_box.team_table(play_df, rush_count_box, _penalty_accepted())
         # CFB averages the success flag only over eligible late-down plays.
         situation_box = _build_situation_box(
             play_df,

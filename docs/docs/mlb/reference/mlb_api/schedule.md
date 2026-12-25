@@ -18,8 +18,10 @@ GET /api/v1/schedule/postseason — postseason-only schedule for a season.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
+| `sportId` | `sport_id` |  |  | `Y` | MLB answers with its own postseason whatever the level. For a minor league's, use `mlb_schedule(season=2026, sport_id=11, game_type='F,D,L,W,C')`. |
 | `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+| `gameTypes` | `game_types` |  |  | `Y` | Rounds to keep, comma-separated: `F` wild card, `D` division series, `L` league championship, `W` World Series. |
+| `seriesNumber` | `series_number` |  |  | `Y` | Number of the series within its round. |
 
 ### Returns {#mlb_schedule_postseason-returns}
 

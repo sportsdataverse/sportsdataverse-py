@@ -54,6 +54,8 @@ def test_mbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
         event_lineups=False,
         fix_transition=False,
         fix_assists=False,
+        fix_ft_trips=False,
+        fix_own_goals=False,
     )
     exp = oracle.filter(pl.col("game_id") == game_id)
 
