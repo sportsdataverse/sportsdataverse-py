@@ -228,15 +228,6 @@ def test_a_held_ball_opening_a_possession_is_its_hand_over(
     assert out["_to_base"].to_list() == [to_base]
 
 
-#: Trips the game or ESPN left one throw short: (trip, numbers of the throws it holds, throws awarded).
-SHORT_TRIPS = {
-    # the first throw's text sits on a "Coach's Challenge" row, one row off its type
-    "nba_final_401197813.json.gz": (20, [2], 2),
-    # a lane violation on the shooter's team took the second throw away
-    "nba_final_401585658.json.gz": (12, [1], 2),
-}
-
-
 @pytest.mark.parametrize("case", ALL)
 def test_free_throw_trips(case: Path | str) -> None:
     text, df, _ = _load(case)
@@ -245,9 +236,8 @@ def test_free_throw_trips(case: Path | str) -> None:
         pl.len().alias("n"), pl.col("ft_attempts").max().alias("m"), pl.col("ft_number")
     )
     numbered = trips.filter(pl.col("m").is_not_null())
-    # every numbered trip but those two is whole (the fixtures hold no missed one-and-one front end), and holds one "1 of m"
-    short = numbered.filter(pl.col("n") != pl.col("m")).select("ft_trip_id", "ft_number", "m").rows()
-    assert short == ([SHORT_TRIPS[case.name]] if isinstance(case, Path) and case.name in SHORT_TRIPS else [])
+    # every numbered trip is whole (the fixtures hold no missed one-and-one front end), and holds one "1 of m"
+    assert numbered.filter(pl.col("n") != pl.col("m")).height == 0
     # stats.ncaa.org: the page's "freethrow 1of2" tokens; ESPN: each play's own text ("makes free throw
     # flagrant 1 of 2"), not its type
     plays = text if isinstance(case, str) else "\n".join(df["text"].drop_nulls())
