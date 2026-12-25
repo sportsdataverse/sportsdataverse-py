@@ -13,7 +13,8 @@ description: "Men's college basketball — additional Python functions — Model
 A season's play-by-play with win-probability columns joined in.
 
 Loads the season's play-by-play, schedule, and team boxscores, builds a
-leakage-free weekly as-of pregame anchor per game, scores every play through
+leakage-free pregame anchor per game (weekly as-of ratings, or the day-by-day
+projections with `pregame="projection"`), scores every play through
 the bundled in-game win-probability artifact, and returns the full
 `load_mbb_pbp` frame with `pregame_home_prob` + `home_win_prob`
 appended -- the enrich-in-place shape that overwrites the season's
@@ -93,7 +94,7 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `athlete_name_2` | String | Name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
 | `athlete_name_3` | String |  |
 | `media_id` | String | Media identifier (video / image). |
-| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
 | `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |
 
 **Raises**

@@ -105133,9 +105133,9 @@ audio_matches:
 build_mbb_season_wp:
   home_win_prob: In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model
     from the score, clock and possession state, anchored on pregame_home_prob.
-  pregame_home_prob: Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before
-    the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every
-    row of the game.
+  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on
+    games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior.
+    Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
   lag_period: Period number of the previous play.
@@ -105271,8 +105271,9 @@ build_wbb_season_wp:
   home_win_prob: In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability
     model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the
     possession.
-  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. It comes from leakage-free weekly as-of team ratings
-    turned into an expected margin and passed through a normal CDF. Games without an as-of rating fall back to a flat home-court-advantage-only
+  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of
+    team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are
+    day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only
     value. It is constant across every play of a game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.

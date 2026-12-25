@@ -336,7 +336,8 @@ def build_mbb_season_wp(
     """A season's play-by-play with win-probability columns joined in.
 
     Loads the season's play-by-play, schedule, and team boxscores, builds a
-    leakage-free weekly as-of pregame anchor per game, scores every play through
+    leakage-free pregame anchor per game (weekly as-of ratings, or the day-by-day
+    projections with ``pregame="projection"``), scores every play through
     the bundled in-game win-probability artifact, and returns the full
     ``load_mbb_pbp`` frame with ``pregame_home_prob`` + ``home_win_prob``
     appended -- the enrich-in-place shape that overwrites the season's
