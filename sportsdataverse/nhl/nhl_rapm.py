@@ -14,6 +14,7 @@ obligation (see ``NOTICE``).
 
 from __future__ import annotations
 
+import warnings
 from bisect import bisect_left, bisect_right
 from collections import Counter
 from itertools import groupby
@@ -23,6 +24,7 @@ import numpy as np
 import polars as pl
 import scipy.sparse as sp
 
+from sportsdataverse.errors import SchemaDriftWarning
 from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_gsax import _attribute_goalie  # noqa: F401  (re-export convenience)
 from sportsdataverse.nhl.nhl_player_impact_constants import (
@@ -233,6 +235,14 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
         if "team_abbr" in shifts.columns
         else pl.col("event_team").replace_strict(NHL_TEAM_FULLNAME_TO_ABBR, default=None)
     )
+    if "team_abbr" not in shifts.columns:
+        unknown = sorted(set(shifts["event_team"].drop_nulls().unique()) - set(NHL_TEAM_FULLNAME_TO_ABBR))
+        if unknown:
+            warnings.warn(
+                f"build_stints: no abbreviation for the shift-chart teams {unknown}; their shifts are left out",
+                SchemaDriftWarning,
+                stacklevel=2,
+            )
     shifts_work = shifts.with_columns(team_abbr=team_abbr).sort("game_id", "game_seconds", maintain_order=True)
 
     rows: list[dict] = []

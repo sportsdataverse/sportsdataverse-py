@@ -1,14 +1,14 @@
 columns:
-- description: ''
+- description: "Current week of the season."
   name: week
   type: integer
 - description: ''
   name: leg
   type: integer
-- description: ''
+- description: "Season year, such as `2018`."
   name: season
   type: character
-- description: ''
+- description: "Part of the season, such as `regular`."
   name: season_type
   type: character
 - description: ''

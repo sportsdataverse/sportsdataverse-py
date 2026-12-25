@@ -45,6 +45,7 @@ FAMILIES = (
     "dpworld",
     "wta",
     "unrivaled",
+    "nfl_ngs_trends",
     "nll",
     "wagr",
     "let",

@@ -949,6 +949,8 @@ files = [
     "sportsdataverse/tennis/wta_runtime.py",
     "sportsdataverse/basketball/unrivaled/unrivaled_parsers.py",
     "sportsdataverse/basketball/unrivaled/unrivaled_runtime.py",
+    "sportsdataverse/nfl/nfl_ngs_trends_parsers.py",
+    "sportsdataverse/nfl/nfl_ngs_trends_runtime.py",
     "sportsdataverse/basketball/unrivaled/__init__.py",
     "sportsdataverse/boxing/__init__.py",
     "sportsdataverse/providers/champion_data/__init__.py",

@@ -532,7 +532,8 @@ def wnba_crosswalks_from_archive(
     ESPN game rosters (``espn_wnba_schedules`` / ``espn_wnba_game_rosters``
     parquet, 2002+) and the local stats.wnba.com JSON archive
     (``wehoop-wnba-stats-raw/wnba_stats/json``: ``boxscoretraditionalv3``, with
-    ``boxscoresummaryv2`` / ``leaguegamelog`` for the game date).
+    ``leaguegamelog`` for the date a game was played and ``boxscoresummaryv2``,
+    which keeps a rescheduled game's first date, for a game the log lacks).
 
     Teams pair by game-date co-occurrence (``match_method`` ``game_dates``),
     games join on (US-Eastern date, home ESPN team, away ESPN team), and

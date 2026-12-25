@@ -10,13 +10,13 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 121 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 43 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 44 | none |
 | [NHL Web API](#nhl-web-api) | `api-web.nhle.com` | 39 | none |
 | [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 35 | none |
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 110 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 111 | — |
 
 ## ESPN {#espn}
 
@@ -34,7 +34,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | Reference | Functions |
 |---|---:|
 | [sportsdataverse-data releases](reference/loaders) | 38 |
-| [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 5 |
+| [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 6 |
 
 ## NHL Web API {#nhl-web-api}
 
@@ -425,6 +425,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`nhl_stats_rest_team_by_id`](reference/nhl_stats_rest#nhl_stats_rest_team_by_id) | [`nhl_stats_team_listing`](https://fastRhockey.sportsdataverse.org/reference/nhl_stats_team_listing.html) |
 | [`nhl_stats_rest_team_report`](reference/nhl_stats_rest#nhl_stats_rest_team_report) | [`nhl_stats_teams`](https://fastRhockey.sportsdataverse.org/reference/nhl_stats_teams.html) |
 | [`nhl_team_prospects`](reference/nhl_api_web/other#nhl_team_prospects) | [`nhl_team_prospects`](https://fastRhockey.sportsdataverse.org/reference/nhl_team_prospects.html) |
+| [`nhl_teams`](reference/additional/sportsdataverse-data-releases#nhl_teams) | [`nhl_teams`](https://fastRhockey.sportsdataverse.org/reference/nhl_teams.html) |
 | [`nhl_tv_schedule`](reference/nhl_api_web/other#nhl_tv_schedule) | [`nhl_tv_schedule`](https://fastRhockey.sportsdataverse.org/reference/nhl_tv_schedule.html) |
 | [`nhl_web_schedule`](reference/nhl_api_web/web#nhl_web_schedule) | [`nhl_schedule`](https://fastRhockey.sportsdataverse.org/reference/nhl_schedule.html) |
 | [`nhl_where_to_watch`](reference/nhl_api_web/other#nhl_where_to_watch) | [`nhl_where_to_watch`](https://fastRhockey.sportsdataverse.org/reference/nhl_where_to_watch.html) |

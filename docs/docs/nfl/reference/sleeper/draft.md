@@ -37,11 +37,11 @@ A draft.
 | `last_message_time` | Int64 | Time of the most recent chat message in the draft, as Unix epoch milliseconds. |
 | `last_picked` | Int64 | Time the most recent pick was made, as Unix epoch milliseconds. |
 | `league_id` | String | Sleeper league id the draft belongs to, as a string. |
-| `season` | String | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `season` | String | Season year, such as `2018`. |
+| `season_type` | String | Part of the season, such as `regular`. |
 | `slot_to_roster_id` | String | JSON-encoded object mapping each draft slot number to the league roster id that picks from it. |
 | `sport` | String | Sport code of the draft (e.g., "nfl"). |
-| `start_time` | Int64 | Kickoff time in eastern time zone. |
+| `start_time` | Int64 | Scheduled start of the draft, in milliseconds since 1970-01-01 UTC. |
 | `status` | String | Draft status (e.g. 'pre_draft', 'drafting', 'complete'). |
 | `type` | String | Draft type (e.g. 'snake', 'linear', 'auction'). |
 | `metadata_description` | String | Free-text description of the draft; may be an empty string. |
@@ -155,10 +155,10 @@ Drafts of a league.
 | `last_message_time` | Int64 | Time of the most recent message in the draft's chat, as Unix epoch milliseconds. |
 | `last_picked` | Int64 | Time the most recent pick was made in the draft, as Unix epoch milliseconds. |
 | `league_id` | String | Sleeper league id the draft belongs to, as a string. |
-| `season` | String | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `season` | String | Season year, such as `2018`. |
+| `season_type` | String | Part of the season, such as `regular`. |
 | `sport` | String | Sport code of the draft (e.g., "nfl"). |
-| `start_time` | Int64 | Kickoff time in eastern time zone. |
+| `start_time` | Int64 | Scheduled start of the draft, in milliseconds since 1970-01-01 UTC. |
 | `status` | String | Draft status (e.g. 'pre_draft', 'drafting', 'complete'). |
 | `type` | String | Draft type (e.g. 'snake', 'linear', 'auction'). |
 | `metadata_description` | String | User-entered description of the draft; often an empty string. |

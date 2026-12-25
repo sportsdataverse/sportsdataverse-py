@@ -1,0 +1,317 @@
+api: nfl_ngs_trends
+auth: true
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the feed behind the team trends pages of NFL.com, which
+    is undocumented. sdv-py publishes no data from it and ships no bulk tooling. The anonymous NFL.com
+    token is fetched for you; pass ``headers`` from ``nfl_headers_gen()`` to reuse one.'
+  - Expected points, success and explosive rates are Next Gen Stats' own, not those of ``load_nfl_pbp``.
+    A defense's are what it allowed, so lower is better.
+  - '``season`` is the year it starts in. The trends begin in 2018; omitted, the season is the one in
+    progress, and ``nfl_ngs_trends_weekly_epa`` then lists the weeks still to come with no result.'
+  - '``team_id`` is NFL.com''s four-digit id, kept as text because of its leading zero. Join on it, not
+    on the abbreviation: the feed writes both ``LA`` and ``LAR``, and both ``ARI`` and ``AZ``. ``team_smart_id``
+    is the id ``nfl_teams_history`` uses.'
+  - '``nfl_ngs_trends_team_season``, ``nfl_ngs_trends_team_tendencies`` and ``nfl_ngs_trends_similar_teams``
+    read the same answer: with ``return_parsed=False`` one call gives all of it, including each tendency''s
+    results on the plays without it.'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: NFL.com has no such season or team.'
+  - 'ValueError: an unknown ``metric`` or ``conference``, or an argument the feed rejected (HTTP 400 or
+    422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or an answer that is not JSON.'
+  see_also:
+  - name: NFL.com team trends
+    note: the pages these routes feed
+    url: https://www.nfl.com/stats/ngs/trends
+endpoints:
+- example_args:
+    season: 2025
+  extra_params:
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_league_tendencies
+  path: /ngs-trends/trends/league/averages/history
+  returns_schema: native/nfl_ngs_trends/league_tendencies
+  short: league_tendencies
+  summary: How often the league used each formation, coverage and play type, one row per tendency and
+    season since 2018.
+- example_args:
+    season: 2025
+  extra_params:
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_league_changes
+  path: /ngs-trends/trends/league/averages/history
+  returns_schema: native/nfl_ngs_trends/league_changes
+  short: league_changes
+  summary: How far each league-wide tendency has moved over one, three and five years, and since 2018.
+- example_args:
+    metric: motion
+    season: 2025
+  extra_params:
+  - choices:
+    - 11Personnel
+    - 12Personnel
+    - 21Personnel
+    - 13Personnel
+    - motion
+    - earlyDownPlayAction
+    - calledPassRate
+    - quickPassing
+    - inBreakingTargets
+    - outBreakingTargets
+    - downfieldPassing
+    - manBlocking
+    - gapBlocking
+    - insideZoneBlocking
+    - outsideZoneBlocking
+    - base
+    - nickel
+    - dime
+    - manCoverage
+    - zoneCoverage
+    - pressCoverage
+    - singleHigh
+    - splitSafety
+    - cover0
+    - blitzRate
+    - pressureRateBlitz
+    - pressureRateNoBlitz
+    description: Tendency to rank teams by, e.g. ``motion`` or ``blitzRate``; the ``metric`` column of
+      ``nfl_ngs_trends_league_tendencies`` lists them (``tempo`` has no ranking here).
+    name: metric
+    query_key: metric
+    required: true
+    type: str
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_metric_teams
+  path: /ngs-trends/trends/team/scatter/season
+  returns_schema: native/nfl_ngs_trends/metric_teams
+  short: metric_teams
+  summary: Every team ranked on one tendency for a season, with its results when it uses it.
+- example_args:
+    metric: motion
+    team_id: '0610'
+  extra_params:
+  - choices:
+    - 11Personnel
+    - 12Personnel
+    - 21Personnel
+    - 13Personnel
+    - motion
+    - earlyDownPlayAction
+    - calledPassRate
+    - quickPassing
+    - inBreakingTargets
+    - outBreakingTargets
+    - downfieldPassing
+    - manBlocking
+    - gapBlocking
+    - insideZoneBlocking
+    - outsideZoneBlocking
+    - base
+    - nickel
+    - dime
+    - manCoverage
+    - zoneCoverage
+    - pressCoverage
+    - singleHigh
+    - splitSafety
+    - cover0
+    - blitzRate
+    - pressureRateBlitz
+    - pressureRateNoBlitz
+    description: Tendency to rank teams by, e.g. ``motion`` or ``blitzRate``; the ``metric`` column of
+      ``nfl_ngs_trends_league_tendencies`` lists them (``tempo`` has no ranking here).
+    name: metric
+    query_key: metric
+    required: true
+    type: str
+  - description: 'Four-digit team id, e.g. ``0610`` for Buffalo (``610`` works too): the ``team_id`` column
+      of ``nfl_ngs_trends_playoff_odds``.'
+    name: team_id
+    query_key: teamId
+    required: true
+    type: str
+  parser: parse_nfl_ngs_trends_team_metric_history
+  path: /ngs-trends/trends/team/scatter/history
+  returns_schema: native/nfl_ngs_trends/team_metric_history
+  short: team_metric_history
+  summary: One team on one tendency, a row per season since 2018.
+- example_args:
+    season: 2025
+  extra_params:
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  - choices:
+    - AFC
+    - NFC
+    description: '``AFC`` or ``NFC``; omitted, both.'
+    name: conference
+    query_key: conference
+    type: str
+  parser: parse_nfl_ngs_trends_weekly_epa
+  path: /ngs-trends/trends/teams/performance/week
+  returns_schema: native/nfl_ngs_trends/weekly_epa
+  short: weekly_epa
+  summary: Expected points by team and week, passing and rushing apart, with the season ranks after each
+    week.
+- example_args:
+    season: 2025
+  extra_params:
+  - description: Season, from 2019; omitted, the season in progress. NFL.com has no odds for 2018 or 2020.
+    name: season
+    query_key: season
+    type: int
+  - choices:
+    - AFC
+    - NFC
+    description: '``AFC`` or ``NFC``; omitted, both.'
+    name: conference
+    query_key: conference
+    type: str
+  parser: parse_nfl_ngs_trends_playoff_odds
+  path: /ngs-trends/trends/playoff/season
+  returns_schema: native/nfl_ngs_trends/playoff_odds
+  short: playoff_odds
+  summary: Playoff, division, first-seed and first-pick odds for every team, with its seeds and averages.
+- example_args:
+    season: 2025
+    team_id: '0610'
+  extra_params:
+  - description: 'Four-digit team id, e.g. ``0610`` for Buffalo (``610`` works too): the ``team_id`` column
+      of ``nfl_ngs_trends_playoff_odds``.'
+    name: team_id
+    query_key: teamId
+    required: true
+    type: str
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_team_season
+  path: /ngs-trends/trends/team/summary/season
+  returns_schema: native/nfl_ngs_trends/team_season
+  short: team_season
+  summary: 'One team''s season: points, yards and expected points on both sides of the ball, with ranks.'
+- example_args:
+    season: 2025
+    team_id: '0610'
+  extra_params:
+  - description: 'Four-digit team id, e.g. ``0610`` for Buffalo (``610`` works too): the ``team_id`` column
+      of ``nfl_ngs_trends_playoff_odds``.'
+    name: team_id
+    query_key: teamId
+    required: true
+    type: str
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_team_tendencies
+  path: /ngs-trends/trends/team/summary/season
+  returns_schema: native/nfl_ngs_trends/team_tendencies
+  short: team_tendencies
+  summary: Every tendency of one team's offense and defense, with its rank and results.
+- example_args:
+    season: 2025
+    team_id: '0610'
+  extra_params:
+  - description: 'Four-digit team id, e.g. ``0610`` for Buffalo (``610`` works too): the ``team_id`` column
+      of ``nfl_ngs_trends_playoff_odds``.'
+    name: team_id
+    query_key: teamId
+    required: true
+    type: str
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_similar_teams
+  path: /ngs-trends/trends/team/summary/season
+  returns_schema: native/nfl_ngs_trends/similar_teams
+  short: similar_teams
+  summary: The three offenses and three defenses closest to one team's.
+- example_args:
+    season: 2025
+    team_id: '0610'
+  extra_params:
+  - description: 'Four-digit team id, e.g. ``0610`` for Buffalo (``610`` works too): the ``team_id`` column
+      of ``nfl_ngs_trends_playoff_odds``.'
+    name: team_id
+    query_key: teamId
+    required: true
+    type: str
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_nfl_ngs_trends_team_games
+  path: /ngs-trends/trends/team/summary/week
+  returns_schema: native/nfl_ngs_trends/team_games
+  short: team_games
+  summary: 'One team''s season by week: result, expected points and success rates for and against.'
+- example_args:
+    team_id: '0610'
+  extra_params:
+  - description: 'Four-digit team id, e.g. ``0610`` for Buffalo (``610`` works too): the ``team_id`` column
+      of ``nfl_ngs_trends_playoff_odds``.'
+    name: team_id
+    query_key: teamId
+    required: true
+    type: str
+  parser: parse_nfl_ngs_trends_team_timeline
+  path: /ngs-trends/trends/team/timeline/history
+  returns_schema: native/nfl_ngs_trends/team_timeline
+  short: team_timeline
+  summary: 'Dated notes on one team since 2022: signings, trades, and coaching and scheme changes.'
+- example_args:
+    team_id: '1400'
+  extra_params:
+  - description: Four-digit team id, e.g. ``0610`` for Buffalo; omitted, every team.
+    name: team_id
+    query_key: teamId
+    type: str
+  parser: parse_nfl_ngs_trends_coaches
+  path: /ngs-trends/trends/coaches
+  returns_schema: native/nfl_ngs_trends/coaches
+  short: coaches
+  summary: Head coaches, coordinators and play callers of the season in progress.
+- example_args:
+    season: 2023
+  extra_params:
+  - description: Season, from 2018; omitted, the season in progress.
+    name: season
+    query_key: season
+    type: int
+  - description: Four-digit team id, e.g. ``0610`` for Buffalo; omitted, the newest for the league.
+    name: team_id
+    query_key: teamId
+    type: str
+  parser: parse_nfl_ngs_trends_insights
+  path: /ngs-trends/trends/insights
+  returns_schema: native/nfl_ngs_trends/insights
+  short: insights
+  summary: The newest written insights of a season, at most four.
+getter_module: sportsdataverse.nfl.nfl_ngs_trends_runtime
+host: https://api.nfl.com
+module: nfl_ngs_trends
+name_pattern: nfl_ngs_trends_{short}
+parser_module: nfl.nfl_ngs_trends_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: nfl_ngs_trends_
