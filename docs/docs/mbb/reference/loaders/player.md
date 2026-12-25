@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — Player"
 sidebar_label: "Player"
-sidebar_position: 3
+sidebar_position: 4
 description: "MBB dataset loaders — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

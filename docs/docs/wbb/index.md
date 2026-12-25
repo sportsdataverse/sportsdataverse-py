@@ -10,7 +10,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 41 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 44 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 114 | none (Terms gate + rate rotation) |
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
@@ -33,7 +33,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 41 |
+| [sportsdataverse-data releases](reference/loaders) | 44 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
@@ -413,7 +413,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_ncaa_wbb_team_box`](reference/loaders/ncaa#load_ncaa_wbb_team_box) | [`load_ncaa_wbb_team_box`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_box.html) |
 | [`load_ncaa_wbb_team_ids`](reference/loaders/ncaa#load_ncaa_wbb_team_ids) | [`load_ncaa_wbb_team_ids`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_ids.html) |
 | [`load_ncaa_wbb_team_rosters`](reference/loaders/ncaa#load_ncaa_wbb_team_rosters) | [`load_ncaa_wbb_team_rosters`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_rosters.html) |
-| [`load_wbb_game_rosters`](reference/loaders/other#load_wbb_game_rosters) | [`load_wbb_game_rosters`](https://wehoop.sportsdataverse.org/reference/load_wbb_game_rosters.html) |
+| [`load_wbb_game_rosters`](reference/loaders/game#load_wbb_game_rosters) | [`load_wbb_game_rosters`](https://wehoop.sportsdataverse.org/reference/load_wbb_game_rosters.html) |
 | [`load_wbb_group_aliases`](reference/loaders/other#load_wbb_group_aliases) | [`load_wbb_group_aliases`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_aliases.html) |
 | [`load_wbb_group_seasons`](reference/loaders/other#load_wbb_group_seasons) | [`load_wbb_group_seasons`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_seasons.html) |
 | [`load_wbb_groups`](reference/loaders/other#load_wbb_groups) | [`load_wbb_groups`](https://wehoop.sportsdataverse.org/reference/load_wbb_groups.html) |

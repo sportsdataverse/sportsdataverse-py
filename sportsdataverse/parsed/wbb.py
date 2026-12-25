@@ -428,11 +428,14 @@ from sportsdataverse.wbb import load_ncaa_wbb_team_box as load_ncaa_wbb_team_box
 from sportsdataverse.wbb import load_ncaa_wbb_team_ids as load_ncaa_wbb_team_ids  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_rosters as load_ncaa_wbb_team_rosters  # noqa: F401
 from sportsdataverse.wbb import load_proxybonanza_pool as load_proxybonanza_pool  # noqa: F401
+from sportsdataverse.wbb import load_wbb_game_player_splits as load_wbb_game_player_splits  # noqa: F401
 from sportsdataverse.wbb import load_wbb_game_rosters as load_wbb_game_rosters  # noqa: F401
+from sportsdataverse.wbb import load_wbb_game_team_splits as load_wbb_game_team_splits  # noqa: F401
 from sportsdataverse.wbb import load_wbb_group_aliases as load_wbb_group_aliases  # noqa: F401
 from sportsdataverse.wbb import load_wbb_group_seasons as load_wbb_group_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_groups as load_wbb_groups  # noqa: F401
 from sportsdataverse.wbb import load_wbb_ncaa_tournament_games as load_wbb_ncaa_tournament_games  # noqa: F401
+from sportsdataverse.wbb import load_wbb_official_seasons as load_wbb_official_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_officials as load_wbb_officials  # noqa: F401
 from sportsdataverse.wbb import load_wbb_pbp as load_wbb_pbp  # noqa: F401
 from sportsdataverse.wbb import load_wbb_percentiles as load_wbb_percentiles  # noqa: F401
@@ -1050,11 +1053,14 @@ __all__ = [
     "load_ncaa_wbb_team_ids",
     "load_ncaa_wbb_team_rosters",
     "load_proxybonanza_pool",
+    "load_wbb_game_player_splits",
     "load_wbb_game_rosters",
+    "load_wbb_game_team_splits",
     "load_wbb_group_aliases",
     "load_wbb_group_seasons",
     "load_wbb_groups",
     "load_wbb_ncaa_tournament_games",
+    "load_wbb_official_seasons",
     "load_wbb_officials",
     "load_wbb_pbp",
     "load_wbb_percentiles",

@@ -1,11 +1,11 @@
 ---
-title: "WNBA dataset loaders — Other"
-sidebar_label: "Other"
-sidebar_position: 6
-description: "WNBA dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
+title: "WNBA dataset loaders — Other: pbp–group_aliases"
+sidebar_label: "Other: pbp–group_aliases"
+sidebar_position: 7
+description: "WNBA dataset loaders — Other: pbp–group_aliases — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# WNBA dataset loaders — Other
+# WNBA dataset loaders — Other: pbp–group_aliases
 
 ## load_wnba_pbp
 
@@ -290,40 +290,6 @@ ESPN has no WNBA drafts before 2018 (the site and core draft endpoints return no
 
 ```python
 load_wnba_draft(seasons=2026)
-```
-
-## load_wnba_game_rosters
-
-Release: [espn_wnba_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_rosters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_game_rosters/game_rosters_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/game_rosters.md)
-### Returns {#load_wnba_game_rosters-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
-| `game_id` | Int32 | Unique game identifier. |
-| `team_id` | Int32 | Unique team identifier. |
-| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_display_name` | String | Full team display name. |
-| `home_away` | String | Game venue label ('home' or 'away'). |
-| `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
-| `athlete_uid` | String | ESPN athlete UID (universal identifier). |
-| `athlete_guid` | String | ESPN athlete GUID. |
-| `athlete_display_name` | String | Athlete display name (full). |
-| `athlete_short_name` | String | Athlete short display name. |
-| `athlete_first_name` | String | Player's first (given) name, as a separate field alongside the display and short names. It may be empty; it was null on every row in the 2024 file, so athlete_display_name is the reliable name column. |
-| `athlete_last_name` | String | Player's last (family) name, as a separate field alongside the display and short names. It may be empty; it was null on every row in the 2024 file, so athlete_display_name is the reliable name column. |
-| `athlete_jersey` | String | Athlete jersey number. |
-| `athlete_position` | String | Athlete position. |
-| `athlete_headshot` | String | Direct link to the player's ESPN headshot image, always of the form https://a.espncdn.com/i/headshots/wnba/players/full/{athlete_id}.png, and null for the few players ESPN has no photo for. |
-| `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
-| `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | Reason. |
-
-```python
-load_wnba_game_rosters(seasons=2024)
 ```
 
 ## load_wnba_officials

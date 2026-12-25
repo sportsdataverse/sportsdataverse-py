@@ -1,7 +1,7 @@
 ---
 title: "WBB dataset loaders — NCAA (stats.ncaa.org): wbb–tournament"
 sidebar_label: "NCAA (stats.ncaa.org): wbb–tournament"
-sidebar_position: 2
+sidebar_position: 3
 description: "WBB dataset loaders — NCAA (stats.ncaa.org): wbb–tournament — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

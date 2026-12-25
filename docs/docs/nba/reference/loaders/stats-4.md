@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Stats: team–leverage"
 sidebar_label: "Stats: team–leverage"
-sidebar_position: 7
+sidebar_position: 9
 description: "NBA dataset loaders — Stats: team–leverage — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

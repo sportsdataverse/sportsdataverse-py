@@ -287,11 +287,14 @@ from sportsdataverse.nba import load_nba_college_seasons as load_nba_college_sea
 from sportsdataverse.nba import load_nba_current_impact as load_nba_current_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_depth_charts as load_nba_depth_charts  # noqa: F401
 from sportsdataverse.nba import load_nba_draft as load_nba_draft  # noqa: F401
+from sportsdataverse.nba import load_nba_game_player_splits as load_nba_game_player_splits  # noqa: F401
 from sportsdataverse.nba import load_nba_game_rosters as load_nba_game_rosters  # noqa: F401
+from sportsdataverse.nba import load_nba_game_team_splits as load_nba_game_team_splits  # noqa: F401
 from sportsdataverse.nba import load_nba_group_aliases as load_nba_group_aliases  # noqa: F401
 from sportsdataverse.nba import load_nba_group_seasons as load_nba_group_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_groups as load_nba_groups  # noqa: F401
 from sportsdataverse.nba import load_nba_odds as load_nba_odds  # noqa: F401
+from sportsdataverse.nba import load_nba_official_seasons as load_nba_official_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_officials as load_nba_officials  # noqa: F401
 from sportsdataverse.nba import load_nba_pbp as load_nba_pbp  # noqa: F401
 from sportsdataverse.nba import load_nba_percentiles as load_nba_percentiles  # noqa: F401
@@ -310,6 +313,7 @@ from sportsdataverse.nba import load_nba_playtype as load_nba_playtype  # noqa: 
 from sportsdataverse.nba import load_nba_rosters as load_nba_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule as load_nba_schedule  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule_crosswalk as load_nba_schedule_crosswalk  # noqa: F401
+from sportsdataverse.nba import load_nba_shot_lineups as load_nba_shot_lineups  # noqa: F401
 from sportsdataverse.nba import load_nba_shot_value as load_nba_shot_value  # noqa: F401
 from sportsdataverse.nba import load_nba_shot_xfg as load_nba_shot_xfg  # noqa: F401
 from sportsdataverse.nba import load_nba_shots as load_nba_shots  # noqa: F401
@@ -850,11 +854,14 @@ __all__ = [
     "load_nba_current_impact",
     "load_nba_depth_charts",
     "load_nba_draft",
+    "load_nba_game_player_splits",
     "load_nba_game_rosters",
+    "load_nba_game_team_splits",
     "load_nba_group_aliases",
     "load_nba_group_seasons",
     "load_nba_groups",
     "load_nba_odds",
+    "load_nba_official_seasons",
     "load_nba_officials",
     "load_nba_pbp",
     "load_nba_percentiles",
@@ -873,6 +880,7 @@ __all__ = [
     "load_nba_rosters",
     "load_nba_schedule",
     "load_nba_schedule_crosswalk",
+    "load_nba_shot_lineups",
     "load_nba_shot_value",
     "load_nba_shot_xfg",
     "load_nba_shots",

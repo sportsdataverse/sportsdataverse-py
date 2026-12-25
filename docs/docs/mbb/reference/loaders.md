@@ -55,6 +55,17 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mbb_team_aliases` | [mbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_groups) | — |
 | `load_mbb_player_aliases` | [mbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_groups) | — |
 | `load_mbb_ncaa_tournament_games` | [ncaa_tournament_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games) | — |
+| `load_mbb_official_seasons` | [espn_mens_college_basketball_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_official_seasons) | — |
+| `load_mbb_game_team_splits` | [espn_mens_college_basketball_game_team_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_team_splits) | — |
+| `load_mbb_game_player_splits` | [espn_mens_college_basketball_game_player_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_player_splits) | — |
+
+## Game
+
+| Function | Summary |
+|---|---|
+| [load_mbb_game_rosters](loaders/game.md#load_mbb_game_rosters) | Release: espn_mens_college_basketball_game_rosters · asset … |
+| [load_mbb_game_team_splits](loaders/game.md#load_mbb_game_team_splits) | Release: espn_mens_college_basketball_game_team_splits · asset … |
+| [load_mbb_game_player_splits](loaders/game.md#load_mbb_game_player_splits) | Release: espn_mens_college_basketball_game_player_splits · asset … |
 
 ## NCAA (stats.ncaa.org)
 
@@ -118,7 +129,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mbb_standings](loaders/other.md#load_mbb_standings) | Release: espn_mens_college_basketball_standings · asset … |
 | [load_mbb_rosters](loaders/other.md#load_mbb_rosters) | Release: espn_mens_college_basketball_rosters · asset … |
 | [load_mbb_officials](loaders/other.md#load_mbb_officials) | Release: espn_mens_college_basketball_officials · asset … |
-| [load_mbb_game_rosters](loaders/other.md#load_mbb_game_rosters) | Release: espn_mens_college_basketball_game_rosters · asset … |
 | [load_mbb_groups](loaders/other.md#load_mbb_groups) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_groups.parquet` |
 | [load_mbb_group_seasons](loaders/other.md#load_mbb_group_seasons) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_group_seasons.parquet` |
 | [load_mbb_group_aliases](loaders/other.md#load_mbb_group_aliases) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_group_aliases.parquet` |
+| [load_mbb_official_seasons](loaders/other.md#load_mbb_official_seasons) | Release: espn_mens_college_basketball_official_seasons · asset … |

@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Schedule"
 sidebar_label: "Schedule"
-sidebar_position: 2
+sidebar_position: 3
 description: "WNBA dataset loaders — Schedule — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

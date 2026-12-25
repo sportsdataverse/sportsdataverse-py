@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Other: pbp–shot_xfg"
-sidebar_label: "Other: pbp–shot_xfg"
-sidebar_position: 9
-description: "NBA dataset loaders — Other: pbp–shot_xfg — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA dataset loaders — Other: pbp–tracking_value"
+sidebar_label: "Other: pbp–tracking_value"
+sidebar_position: 11
+description: "NBA dataset loaders — Other: pbp–tracking_value — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Other: pbp–shot_xfg
+# NBA dataset loaders — Other: pbp–tracking_value
 
 ## load_nba_pbp
 
@@ -239,40 +239,6 @@ The 1st to 99th percentile of a season's NBA team-games (regular season and play
 load_nba_percentiles(seasons=2026)
 ```
 
-## load_nba_game_rosters
-
-Release: [espn_nba_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_game_rosters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_game_rosters/game_rosters_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/game_rosters.md)
-### Returns {#load_nba_game_rosters-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | Season year. |
-| `game_id` | Int32 | Unique game identifier. |
-| `team_id` | Int32 | Unique team identifier. |
-| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_display_name` | String | Full team display name. |
-| `home_away` | String | Game venue label ('home' or 'away'). |
-| `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
-| `athlete_uid` | String | ESPN athlete UID (universal identifier). |
-| `athlete_guid` | String | ESPN athlete GUID. |
-| `athlete_display_name` | String | Athlete display name (full). |
-| `athlete_short_name` | String | Athlete short display name. |
-| `athlete_first_name` | String | Player's given (first) name as listed on the game roster. It can be null, and in the 2002 season release it is null on every row. |
-| `athlete_last_name` | String | Player's family (last) name as listed on the game roster. It can be null, and in the 2002 season release it is null on every row. |
-| `athlete_jersey` | String | Athlete jersey number. |
-| `athlete_position` | String | Athlete position. |
-| `athlete_headshot` | String | URL of the player's headshot image. |
-| `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
-| `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | Reason. |
-
-```python
-load_nba_game_rosters(seasons=2002)
-```
-
 ## load_nba_officials
 
 Release: [espn_nba_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_officials) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_officials/officials_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/officials.md)
@@ -290,38 +256,6 @@ Release: [espn_nba_officials](https://github.com/sportsdataverse/sportsdataverse
 
 ```python
 load_nba_officials(seasons=2002)
-```
-
-## load_nba_shots
-
-Release: [espn_nba_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_shots/shots_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/shots.md)
-### Returns {#load_nba_shots-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int32 | Unique game identifier. |
-| `season` | Int32 | Season year. |
-| `period_number` | Int32 | Numeric period (1-4 for quarters; 5+ for OT). |
-| `clock_display_value` | String | Game clock display string (e.g. '8:32'). |
-| `team_id` | Int32 | Unique team identifier. |
-| `athlete_id_1` | Int32 | Primary athlete identifier (e.g. shooter). |
-| `athlete_id_2` | Int32 | Secondary athlete identifier (e.g. assister / fouler). |
-| `type_id` | Int32 | Type identifier (numeric). |
-| `type_text` | String | Display text for the type field. |
-| `scoring_play` | Boolean | TRUE if the play resulted in points scored. |
-| `score_value` | Int32 | Point value of the play (2 / 3 / 1). |
-| `coordinate_x` | Float64 | X coordinate on the court (half-court layout). |
-| `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
-| `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
-| `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
-| `athlete_name_1` | String | Name of the shooter on the attempt. |
-| `athlete_name_2` | String | Name of the secondary athlete on the attempt (e.g. the assister). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `team_mascot` | String | Mascot (nickname) portion of the shooting team's name. |
-| `team_abbrev` | String | Abbreviation for team. |
-
-```python
-load_nba_shots(seasons=2002)
 ```
 
 ## load_nba_standings
@@ -598,66 +532,71 @@ One row per player per weekly as_of date: the player's current impact entering t
 load_nba_current_impact(seasons=2026)
 ```
 
-## load_nba_shot_value
+## load_nba_tracking_value
 
-Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_value_{season}.parquet`
+Release: [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_tracking_value/nba_tracking_value_{season}.parquet`
 
 :::caution[Coverage]
-One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26.
 :::
 
-### Returns {#load_nba_shot_value-returns}
+### Returns {#load_nba_tracking_value-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | NBA season, ending year (2026 = 2025-26). |
-| `player_id` | Int64 | NBA stats person id of the shooter. |
-| `player_name` | String | Shooter's surname as the shots table writes it (e.g. Jokić), from their last attempt for team_id. |
-| `team_id` | Int64 | Team with the player's most regular-season attempts (lowest team id on a tie). |
-| `n_att` | Int64 | Regular-season located field-goal attempts (two and three; only players with 50 or more are listed). |
-| `actual_makes` | Int64 | Field goals made on those attempts. |
-| `exp_makes` | Float64 | Expected makes: the sum of each attempt's xfg (the shot-make model, recentered to the season's regular-season make rate). |
-| `points_above_expected` | Float64 | Field-goal points scored minus xpoints over the attempts (free throws excluded). Positive = scored more than the shots' make chances imply. |
-| `raw_above_pct` | Float64 | Makes above expected per attempt, (actual_makes - exp_makes) / n_att, as a fraction (0.05 = 5 points of FG%). |
-| `talent_pct` | Float64 | raw_above_pct shrunk toward 0 by n_att / (n_att + 58.1): the regressed shooting-talent estimate, a fraction. Positive = better shooter than their shots' make chances. |
-| `xev_per_shot` | Float64 | Mean expected points per attempt (xfg x shot value): the value of the looks they take, independent of makes. |
-| `league_xev_per_shot` | Float64 | League mean expected points per regular-season attempt that season (every shooter, not only the listed ones); the same on every row. |
-| `selection_quality` | Float64 | xev_per_shot minus league_xev_per_shot, points per shot. Positive = higher-value looks than the league average (rim and three heavy). The model reads the shot type, so this also credits shot type. |
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season totals. |
+| `player_id` | Int64 | NBA stats person id. |
+| `team_id` | Int64 | NBA stats team id on the player's leaguedashptstats row. |
+| `player_name` | String | Player name as stats.nba's tracking tables give it. |
+| `position_bucket` | String | Role bucket (guard, wing or big) from the season's stats.nba player positions; every baseline below is computed within it. |
+| `gp` | Int64 | Regular-season games played (stats.nba tracking tables). |
+| `min` | Float64 | Minutes played (season total); the per-36 columns divide by it. |
+| `reb` | Float64 | Rebounds (null when the Rebounding tracking table does not list the player, as for every reb_* and *reb_oe column). |
+| `reb_chances` | Float64 | Rebound chances, stats.nba tracking. |
+| `reb_baseline_rate` | Float64 | Rebounds per chance in the player's bucket this season (bucket rebounds / bucket chances). |
+| `reb_expected` | Float64 | reb_chances x reb_baseline_rate. |
+| `reb_oe` | Float64 | Rebounds over expected: reb - reb_expected. Positive = converts more chances than their bucket; sums to 0 within a bucket. |
+| `reb_oe_per_36` | Float64 | reb_oe per 36 minutes played. |
+| `oreb_oe` | Float64 | Offensive rebounds over expected, the same construction on offensive chances. |
+| `dreb_oe` | Float64 | Defensive rebounds over expected, the same construction on defensive chances. |
+| `ast` | Float64 | Regular-season assists, season total (stats.nba Passing tracking measure). |
+| `passes` | Float64 | Passes made, stats.nba tracking. |
+| `ast_baseline_rate` | Float64 | Assists per pass in the player's bucket this season. |
+| `ast_expected` | Float64 | passes x ast_baseline_rate. |
+| `ast_oe` | Float64 | Assists over expected: ast - ast_expected. Positive = more assists per pass than their bucket. |
+| `ast_oe_per_36` | Float64 | ast_oe per 36 minutes played. |
+| `ast_pts_created` | Float64 | Points created by the player's assists, as stats.nba's Passing table reports it. |
+| `drives` | Float64 | Drives, stats.nba tracking. |
+| `drive_pts` | Float64 | Points the player scored on their drives. |
+| `drive_baseline_rate` | Float64 | Points per drive in the player's bucket this season. |
+| `drive_expected` | Float64 | drives x drive_baseline_rate. |
+| `drive_pts_oe` | Float64 | Drive points over expected: drive_pts - drive_expected. Positive = more points per drive than their bucket. |
+| `drive_pts_oe_per_36` | Float64 | drive_pts_oe per 36 minutes played. |
+| `drive_fta` | Float64 | Free-throw attempts drawn on drives. |
+| `rim_pressure` | Float64 | Z-score of drive_fta / drives within the bucket (foul drawing on drives). Null when drives is 0. |
+| `drive_ast` | Float64 | Assists on drives. |
+| `drive_tov` | Float64 | Turnovers on drives. |
+| `cs_fga` | Float64 | Catch-and-shoot field-goal attempts. |
+| `cs_pts` | Float64 | Points on catch-and-shoot attempts. |
+| `cs_pts_oe` | Float64 | Catch-and-shoot points over expected: cs_pts - cs_fga x the bucket's points per catch-and-shoot attempt. |
+| `pu_fga` | Float64 | Pull-up field-goal attempts. |
+| `pu_pts` | Float64 | Points on pull-up attempts. |
+| `pu_pts_oe` | Float64 | Pull-up points over expected: pu_pts - pu_fga x the bucket's points per pull-up attempt. |
+| `shot_diet_delta` | Float64 | cs_pts_oe / cs_fga minus pu_pts_oe / pu_fga, points per attempt. Positive = their edge comes from catch-and-shoot, negative = off the dribble. Null when either attempt count is 0. |
+| `touches` | Float64 | Touches, stats.nba tracking. |
+| `touch_pts` | Float64 | Points scored (stats.nba Possessions table). |
+| `touch_baseline_rate` | Float64 | Points per touch in the player's bucket this season. |
+| `touch_expected` | Float64 | touches x touch_baseline_rate. |
+| `pts_per_touch_oe` | Float64 | Points over expected from touches: touch_pts - touch_expected, a season total in points (not a per-touch rate, despite the name). |
+| `time_of_poss` | Float64 | Time of possession, minutes (stats.nba Possessions table, season total). |
+| `time_of_poss_eff` | Float64 | Z-score of touch_pts / time_of_poss within the bucket: scoring per unit of time on the ball. |
+| `d_fga` | Float64 | Opponent field-goal attempts at the rim defended by the player (stats.nba Defense table). |
+| `d_fgm` | Float64 | Opponent field goals made at the rim on those attempts. |
+| `d_fg_pct` | Float64 | Opponent FG% at the rim on those attempts, a fraction (stats.nba's value). |
+| `normal_fg_pct` | Float64 | The bucket's rim FG% allowed this season, a fraction (bucket d_fgm / bucket d_fga): the expected rate. |
+| `rim_protect_pts_saved` | Float64 | Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their bucket's rate. |
+| `rim_protect_pts_saved_per_36` | Float64 | rim_protect_pts_saved per 36 minutes played. |
 
 ```python
-load_nba_shot_value(seasons=2026)
-```
-
-## load_nba_shot_xfg
-
-Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet`
-
-:::caution[Coverage]
-One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_nba_shot_xfg-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | NBA stats game id (10-character string, e.g. 0022500001). |
-| `season` | Int64 | NBA season, ending year (2026 = 2025-26). |
-| `season_type_id` | String | Third digit of the game id: '2' regular season, '4' playoffs, '5' play-in, '6' NBA Cup final. |
-| `period` | Int64 | Period of the shot (5 and up are overtimes). |
-| `clock` | String | Game clock remaining in the period at the shot, ISO 8601 duration (e.g. PT11M36.00S). |
-| `team_id` | Int64 | NBA stats id of the shooting team. |
-| `person_id` | Int64 | NBA stats person id of the shooter (load_nba_shot_value calls it player_id). |
-| `shot_value` | Int64 | Points the shot is worth if made (2 or 3). |
-| `shot_distance` | Int64 | Shot distance in feet as the play-by-play records it (whole feet). The model does not read it; it uses the distance from x_legacy / y_legacy. |
-| `x_legacy` | Int64 | Shot location, tenths of a foot left or right of the hoop. |
-| `y_legacy` | Int64 | Shot location, tenths of a foot from the hoop toward half court. |
-| `action_type` | String | Play-by-play action (Made Shot or Missed Shot). |
-| `sub_type` | String | Play-by-play shot type (e.g. Jump Shot, Driving Layup Shot), written by the scorer after the play. |
-| `shot_result` | String | Made or Missed. |
-| `xfg_booster` | Float64 | Raw make chance (0-1) from the bundled shot-make booster (location, value and shot type; trained on the 2022-23 to 2024-25 regular seasons), before recentering. |
-| `xfg` | Float64 | Make chance (0-1): xfg_booster after one logit shift per season so the regular-season mean equals that season's observed regular-season make rate. Every season type gets the same shift. |
-| `xpoints` | Float64 | Expected points of the attempt: xfg x shot_value. |
-
-```python
-load_nba_shot_xfg(seasons=2026)
+load_nba_tracking_value(seasons=2026)
 ```

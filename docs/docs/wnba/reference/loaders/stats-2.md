@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Stats: team–gravity"
 sidebar_label: "Stats: team–gravity"
-sidebar_position: 4
+sidebar_position: 5
 description: "WNBA dataset loaders — Stats: team–gravity — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

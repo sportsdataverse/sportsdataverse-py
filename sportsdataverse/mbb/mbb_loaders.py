@@ -61,6 +61,9 @@ __all__ = [
     "load_mbb_team_aliases",
     "load_mbb_player_aliases",
     "load_mbb_ncaa_tournament_games",
+    "load_mbb_official_seasons",
+    "load_mbb_game_team_splits",
+    "load_mbb_game_player_splits",
 ]
 
 
@@ -3545,4 +3548,301 @@ def load_mbb_ncaa_tournament_games(return_as_pandas: bool = False):
         cli_warn("load_mbb_ncaa_tournament_games: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mbb_ncaa_tournament_games")
     out = _cast_ids_int64(out, ["winner_id", "loser_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_official_seasons(seasons, return_as_pandas: bool = False):
+    """Load espn_mens_college_basketball_official_seasons (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_official_seasons
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2005).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                |type    |
+        |:-----------------------|:-------|
+        |season                  |Int64   |
+        |official_id             |Int64   |
+        |official_name           |String  |
+        |games                   |Int64   |
+        |fouls_per_game          |Float64 |
+        |fouls_per_game_n        |Int64   |
+        |fta_per_game            |Float64 |
+        |fta_per_game_n          |Int64   |
+        |pace                    |Float64 |
+        |pace_n                  |Int64   |
+        |home_win_pct            |Float64 |
+        |home_win_pct_n          |Int64   |
+        |home_minus_away_fouls   |Float64 |
+        |home_minus_away_fouls_n |Int64   |
+
+    Note:
+        One row per official and men's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.mbb.mbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. 2009, 2010 and the seasons before 2005 are not published: ESPN has the officials or the fouls of too few games. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2005.
+
+    Example:
+        Quick start::
+
+            load_mbb_official_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2005:
+            raise SeasonNotFoundError("season cannot be less than 2005")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_official_seasons/official_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_official_seasons: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_official_seasons")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_game_team_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_mens_college_basketball_game_team_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_team_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2011).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type    |
+        |:----------------------|:-------|
+        |game_id                |Int32   |
+        |season                 |Int32   |
+        |team_id                |Int32   |
+        |points                 |Int64   |
+        |possessions            |Int64   |
+        |ppp                    |Float64 |
+        |non_possession_points  |Int64   |
+        |avg_possession_seconds |Float64 |
+        |transition_poss        |Int64   |
+        |transition_pts         |Int64   |
+        |transition_ppp         |Float64 |
+        |half_court_poss        |Int64   |
+        |half_court_pts         |Int64   |
+        |half_court_ppp         |Float64 |
+        |second_chance_poss     |Int64   |
+        |second_chance_pts      |Int64   |
+        |second_chance_ppp      |Float64 |
+        |first_chance_poss      |Int64   |
+        |first_chance_pts       |Int64   |
+        |first_chance_ppp       |Float64 |
+        |tov                    |Int64   |
+        |live_tov               |Int64   |
+        |dead_tov               |Int64   |
+        |tov_pct                |Float64 |
+        |pts_off_live_tov       |Int64   |
+        |pts_off_dead_tov       |Int64   |
+        |fga                    |Int64   |
+        |fgm                    |Int64   |
+        |rim_fga                |Int64   |
+        |rim_fgm                |Int64   |
+        |rim_fg_pct             |Float64 |
+        |mid_fga                |Int64   |
+        |mid_fgm                |Int64   |
+        |mid_fg_pct             |Float64 |
+        |fg2_unlocated_fga      |Int64   |
+        |fg2_unlocated_fgm      |Int64   |
+        |fg2_unlocated_fg_pct   |Float64 |
+        |fg3_fga                |Int64   |
+        |fg3_fgm                |Int64   |
+        |fg3_fg_pct             |Float64 |
+        |corner3_fga            |Int64   |
+        |corner3_fgm            |Int64   |
+        |corner3_fg_pct         |Float64 |
+        |above_break3_fga       |Int64   |
+        |above_break3_fgm       |Int64   |
+        |above_break3_fg_pct    |Float64 |
+        |fg3_unlocated_fga      |Int64   |
+        |fg3_unlocated_fgm      |Int64   |
+        |fg3_unlocated_fg_pct   |Float64 |
+        |layup_dunk_fga         |Int64   |
+        |layup_dunk_fgm         |Int64   |
+        |layup_dunk_fg_pct      |Float64 |
+        |rim_rate               |Float64 |
+        |fg3a_rate              |Float64 |
+        |avg_fg2_distance       |Float64 |
+        |assisted_fgm           |Int64   |
+        |assisted_share         |Float64 |
+        |fta                    |Int64   |
+        |ftm                    |Int64   |
+        |ft_rate                |Float64 |
+        |bench_points           |Int64   |
+        |largest_lead           |Int64   |
+        |max_run                |Int64   |
+        |sc_poss                |Int64   |
+        |sc_fga                 |Int64   |
+        |sc_fgm                 |Int64   |
+        |sc_fg3a                |Int64   |
+        |sc_fg3m                |Int64   |
+        |sc_fta                 |Int64   |
+        |sc_ftm                 |Int64   |
+        |sc_fg_pts              |Int64   |
+        |sc_ft_pts              |Int64   |
+        |sc_pts                 |Int64   |
+        |sc_ast                 |Int64   |
+        |sc_pts_unattributed    |Int64   |
+        |sc_fg_pct              |Float64 |
+        |sc_fg3_pct             |Float64 |
+        |sc_ft_pct              |Float64 |
+        |sc_ppp                 |Float64 |
+        |opp_sc_poss            |Int64   |
+        |opp_sc_fga             |Int64   |
+        |opp_sc_fgm             |Int64   |
+        |opp_sc_fg3a            |Int64   |
+        |opp_sc_fg3m            |Int64   |
+        |opp_sc_fta             |Int64   |
+        |opp_sc_ftm             |Int64   |
+        |opp_sc_fg_pts          |Int64   |
+        |opp_sc_ft_pts          |Int64   |
+        |opp_sc_pts             |Int64   |
+        |opp_sc_ast             |Int64   |
+        |opp_sc_fg_pct          |Float64 |
+        |opp_sc_ppp             |Float64 |
+
+    Note:
+        One row per team and men's college game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2011 are not published because their plays miss too much of the scoring. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2011.
+
+    Example:
+        Quick start::
+
+            load_mbb_game_team_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2011:
+            raise SeasonNotFoundError("season cannot be less than 2011")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_game_team_splits/game_team_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_game_team_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_game_team_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_game_player_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_mens_college_basketball_game_player_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_player_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2011).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |game_id            |Int32   |
+        |season             |Int32   |
+        |athlete_id         |Int32   |
+        |team_id            |Int32   |
+        |minutes            |Float64 |
+        |est_possessions    |Float64 |
+        |points             |Int64   |
+        |fga                |Int64   |
+        |fgm                |Int64   |
+        |assisted_fgm       |Int64   |
+        |assisted_share     |Float64 |
+        |rim_fga            |Int64   |
+        |rim_fgm            |Int64   |
+        |rim_assisted_fgm   |Int64   |
+        |rim_assisted_share |Float64 |
+        |fg3a               |Int64   |
+        |fg3m               |Int64   |
+        |fg3_assisted_fgm   |Int64   |
+        |fg3_assisted_share |Float64 |
+        |assists            |Int64   |
+        |rebounds           |Int64   |
+        |tov                |Int64   |
+        |live_tov           |Int64   |
+        |pts_per100         |Float64 |
+        |ast_per100         |Float64 |
+        |reb_per100         |Float64 |
+        |tov_per100         |Float64 |
+        |sc_fga             |Int64   |
+        |sc_fgm             |Int64   |
+        |sc_fg3a            |Int64   |
+        |sc_fg3m            |Int64   |
+        |sc_fta             |Int64   |
+        |sc_ftm             |Int64   |
+        |sc_fg_pts          |Int64   |
+        |sc_ft_pts          |Int64   |
+        |sc_pts             |Int64   |
+        |sc_ast             |Int64   |
+        |sc_fg_pct          |Float64 |
+
+    Note:
+        One row per player and men's college game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2011 are not published because their plays miss too much of the scoring. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2011.
+
+    Example:
+        Quick start::
+
+            load_mbb_game_player_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2011:
+            raise SeasonNotFoundError("season cannot be less than 2011")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_game_player_splits/game_player_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_game_player_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_game_player_splits")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

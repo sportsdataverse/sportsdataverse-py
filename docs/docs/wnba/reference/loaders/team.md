@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Team"
 sidebar_label: "Team"
-sidebar_position: 5
+sidebar_position: 6
 description: "WNBA dataset loaders — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
