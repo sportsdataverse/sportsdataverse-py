@@ -1,0 +1,155 @@
+"""tools/pr_preflight.py: the local run covers what a pull request runs, and one failure hides nothing."""
+
+from __future__ import annotations
+
+import subprocess
+
+import pytest
+import yaml
+
+from tools import pr_preflight as preflight
+
+WORKFLOWS = preflight.ROOT / preflight.WORKFLOWS
+
+
+def _specs() -> dict[str, dict]:
+    return {path.name: yaml.safe_load(path.read_text(encoding="utf-8")) for path in sorted(WORKFLOWS.glob("*.yml"))}
+
+
+def _triggers(spec: dict) -> dict:
+    return spec.get("on", spec.get(True))  # YAML 1.1 reads a bare `on` as True
+
+
+def test_every_pull_request_job_is_run_or_named_as_ci_only():
+    jobs = {
+        f"{name}/{job}"
+        for name, spec in _specs().items()
+        if "pull_request" in _triggers(spec)
+        for job, body in spec["jobs"].items()
+        if preflight.on_pull_request(body.get("if"))
+    }
+    here = {f"{name}/{job}" for name, names in preflight.JOBS.items() for job in names}
+    assert jobs == here | set(preflight.CI_ONLY)
+    assert not here & set(preflight.CI_ONLY)
+
+
+def test_the_steps_that_turned_main_red_are_all_there():
+    """#1958 and #1960 skipped the scoreboard and the mutation dry-run, and both failed after the merge."""
+    commands = "\n".join(step.run for step in preflight.load_steps(preflight.ROOT, "main"))
+    for command in (
+        "test_mypy_inventory.py",
+        "quality_scoreboard.py --check",
+        "run_guards.py",
+        "run_mutants.py --dry-run",
+        "ruff check --no-fix",
+        "ruff format --check",
+        "uv run --frozen mypy",
+        "pytest tests/contracts/",
+        "generate.py --check",
+        "pytest tests/codegen/",
+    ):
+        assert command in commands
+    assert "uv sync" not in commands and "${{" not in commands
+
+
+def test_a_failed_check_does_not_skip_the_ones_after_it_in_ci():
+    """The lint job used to stop at its first failure, so each push showed one problem."""
+    steps = _specs()["quality.yml"]["jobs"]["lint-typecheck"]["steps"]
+    assert [step["name"] for step in steps[2:] if "!cancelled()" not in step.get("if", "")] == []
+
+
+@pytest.mark.parametrize(
+    ("condition", "runs"),
+    [
+        (None, True),
+        ("${{ !cancelled() && steps.sync.outcome == 'success' }}", True),
+        ("${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}", True),
+        ("${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}", False),
+        ("${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}", False),
+        ("${{ needs.coverage.result != 'skipped' && github.ref == 'refs/heads/main' }}", False),
+    ],
+)
+def test_on_pull_request(condition, runs):
+    assert preflight.on_pull_request(condition) is runs
+
+
+def test_an_unknown_expression_stops_the_run():
+    assert preflight.expand("${{ github.base_ref }}", "devel-x") == "devel-x"
+    with pytest.raises(SystemExit, match="github.actor"):
+        preflight.expand("${{ github.actor }}", "main")
+
+
+def test_only_and_quick():
+    steps = preflight.load_steps(preflight.ROOT, "main")
+    names = [step.name for step in preflight.choose(steps, ["scoreboard (no metric"], quick=False)]
+    assert len(names) == 2 and names[0].startswith("Read the scoreboard")  # it writes the file the gate reads
+    quick = preflight.choose(steps, [], quick=True)
+    assert 0 < len(quick) < len(steps)
+    assert not [
+        step.name for step in quick if "run_mutants.py --changed-since" in step.run or "tests/codegen/ " in step.run
+    ]
+
+
+def _git(cwd, *args):
+    who = ["-c", "user.name=t", "-c", "user.email=t@x", "-c", "commit.gpgsign=false"]
+    return subprocess.run(["git", *who, *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """A base with one commit the branch lacks, and a branch whose second check fails."""
+    root = tmp_path / "repo"
+    (root / preflight.WORKFLOWS).mkdir(parents=True)
+    steps = [
+        {"name": "Install", "run": "uv sync --frozen"},
+        {"name": "exports", "run": 'echo "MARK=kept" >> "$GITHUB_ENV"'},
+        {"name": "fails", "run": "echo the cause; false; echo never"},
+        {
+            "name": "sees both sides",
+            "run": 'cat from_base from_branch; git diff --name-only HEAD^1; test "$MARK" = kept',
+        },
+        {"name": "main only", "if": "github.event_name == 'push'", "run": "exit 1"},
+    ]
+    workflow = {"on": {"pull_request": None}, "jobs": {"check": {"steps": steps}}}
+    (root / preflight.WORKFLOWS / "ci.yml").write_text(yaml.safe_dump(workflow), encoding="utf-8")
+    (root / "uv.lock").write_text("", encoding="utf-8")
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "add", ".")
+    _git(root, "commit", "-qm", "start")
+    _git(root, "checkout", "-qb", "topic")
+    (root / "from_branch").write_text("branch\n", encoding="utf-8")
+    _git(root, "add", ".")
+    _git(root, "commit", "-qm", "branch")
+    _git(root, "checkout", "-q", "main")
+    (root / "from_base").write_text("base\n", encoding="utf-8")
+    _git(root, "add", ".")
+    _git(root, "commit", "-qm", "base")
+    _git(root, "checkout", "-q", "topic")
+    monkeypatch.setattr(preflight, "ROOT", root)
+    monkeypatch.setattr(preflight, "JOBS", {"ci.yml": ("check",)})
+    return root
+
+
+def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys):
+    head = _git(repo, "rev-parse", "HEAD")
+    assert preflight.main(["--base", "main"]) == 1
+    out = capsys.readouterr().out
+    assert "FAILED check: fails\nthe cause" in out and "never" not in out
+    assert "2 of 3 steps passed." in out
+    assert _git(repo, "rev-parse", "HEAD") == head
+    assert len(_git(repo, "worktree", "list").splitlines()) == 1
+
+
+def test_a_branch_that_does_not_merge_is_reported(repo):
+    (repo / "from_base").write_text("clash\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "clash")
+    with pytest.raises(SystemExit, match="does not merge into main"):
+        preflight.main(["--base", "main"])
+    assert len(_git(repo, "worktree", "list").splitlines()) == 1
+
+
+def test_nothing_to_check(repo):
+    _git(repo, "checkout", "-q", "main")
+    with pytest.raises(SystemExit, match="already in main"):
+        preflight.main(["--base", "main"])
