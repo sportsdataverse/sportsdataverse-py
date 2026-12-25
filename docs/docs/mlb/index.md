@@ -11,12 +11,12 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 75 | none |
-| [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 80 | none |
+| [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 84 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 6 | none |
-| [Retrosheet](#retrosheet) | `www.retrosheet.org` | 23 | none |
+| [Retrosheet](#retrosheet) | `www.retrosheet.org` | 29 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 23 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 149 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 159 | — |
 
 ## ESPN {#espn}
 
@@ -41,7 +41,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Reference | Functions |
 |---|---:|
 | [MLB Stats API](reference/mlb_api) | 64 |
-| [Hand-written wrappers](reference/additional/mlb-stats-api) | 16 |
+| [Hand-written wrappers](reference/additional/mlb-stats-api) | 20 |
 
 ## Baseball Savant (Statcast) {#baseball-savant-statcast}
 
@@ -60,7 +60,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/retrosheet) | 23 |
+| [Hand-written wrappers](reference/additional/retrosheet) | 29 |
 
 ## Fox Sports API {#fox-sports-api}
 
@@ -294,6 +294,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_attendance`](reference/additional/mlb-stats-api#mlb_attendance) | [`mlb_attendance`](https://billpetti.github.io/baseballr/reference/mlb_attendance.html) |
 | [`mlb_award_recipients`](reference/mlb_api/other-2#mlb_award_recipients) | [`mlb_awards_recipient`](https://billpetti.github.io/baseballr/reference/mlb_awards_recipient.html) |
 | [`mlb_awards`](reference/mlb_api/other-2#mlb_awards) | [`mlb_awards`](https://billpetti.github.io/baseballr/reference/mlb_awards.html) |
+| [`mlb_batting_orders`](reference/additional/mlb-stats-api#mlb_batting_orders) | [`mlb_batting_orders`](https://billpetti.github.io/baseballr/reference/mlb_batting_orders.html) |
 | [`mlb_conferences`](reference/mlb_api/other-2#mlb_conferences) | [`mlb_conferences`](https://billpetti.github.io/baseballr/reference/mlb_conferences.html) |
 | [`mlb_datacasters`](reference/mlb_api/other-2#mlb_datacasters) | [`mlb_jobs_datacasters`](https://billpetti.github.io/baseballr/reference/mlb_jobs_datacasters.html) |
 | [`mlb_divisions`](reference/additional/mlb-stats-api#mlb_divisions) | [`mlb_divisions`](https://billpetti.github.io/baseballr/reference/mlb_divisions.html) |
@@ -304,7 +305,9 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_game_changes`](reference/mlb_api/game#mlb_game_changes) | [`mlb_game_changes`](https://billpetti.github.io/baseballr/reference/mlb_game_changes.html) |
 | [`mlb_game_content`](reference/mlb_api/game#mlb_game_content) | [`mlb_game_content`](https://billpetti.github.io/baseballr/reference/mlb_game_content.html) |
 | [`mlb_game_context_metrics`](reference/mlb_api/game#mlb_game_context_metrics) | [`mlb_game_context_metrics`](https://billpetti.github.io/baseballr/reference/mlb_game_context_metrics.html) |
+| [`mlb_game_info`](reference/additional/mlb-stats-api#mlb_game_info) | [`mlb_game_info`](https://billpetti.github.io/baseballr/reference/mlb_game_info.html) |
 | [`mlb_game_pace`](reference/mlb_api/game#mlb_game_pace) | [`mlb_game_pace`](https://billpetti.github.io/baseballr/reference/mlb_game_pace.html) |
+| [`mlb_game_pks`](reference/additional/mlb-stats-api#mlb_game_pks) | [`mlb_game_pks`](https://billpetti.github.io/baseballr/reference/mlb_game_pks.html) |
 | [`mlb_game_story`](reference/additional/analytics#mlb_game_story) | [`mlb_game_story`](https://billpetti.github.io/baseballr/reference/mlb_game_story.html) |
 | [`mlb_game_timestamps`](reference/mlb_api/game#mlb_game_timestamps) | [`mlb_game_timecodes`](https://billpetti.github.io/baseballr/reference/mlb_game_timecodes.html) |
 | [`mlb_high_low`](reference/mlb_api/other-2#mlb_high_low) | [`mlb_high_low_stats`](https://billpetti.github.io/baseballr/reference/mlb_high_low_stats.html) |
@@ -312,13 +315,14 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_home_run_derby_bracket`](reference/mlb_api/home#mlb_home_run_derby_bracket) | [`mlb_homerun_derby_bracket`](https://billpetti.github.io/baseballr/reference/mlb_homerun_derby_bracket.html) |
 | [`mlb_home_run_derby_pool`](reference/mlb_api/home#mlb_home_run_derby_pool) | [`mlb_homerun_derby_players`](https://billpetti.github.io/baseballr/reference/mlb_homerun_derby_players.html) |
 | [`mlb_jobs`](reference/mlb_api/other-2#mlb_jobs) | [`mlb_jobs`](https://billpetti.github.io/baseballr/reference/mlb_jobs.html) |
-| [`mlb_leagues`](reference/mlb_api/other#mlb_leagues) | [`mlb_league`](https://billpetti.github.io/baseballr/reference/mlb_league.html) |
+| [`mlb_leagues`](reference/mlb_api/other-2#mlb_leagues) | [`mlb_league`](https://billpetti.github.io/baseballr/reference/mlb_league.html) |
 | [`mlb_linescore`](reference/mlb_api/other#mlb_linescore) | [`mlb_game_linescore`](https://billpetti.github.io/baseballr/reference/mlb_game_linescore.html) |
 | [`mlb_official_scorers`](reference/mlb_api/other-2#mlb_official_scorers) | [`mlb_jobs_official_scorers`](https://billpetti.github.io/baseballr/reference/mlb_jobs_official_scorers.html) |
 | [`mlb_pbp`](reference/mlb_api/other#mlb_pbp) | [`mlb_pbp`](https://billpetti.github.io/baseballr/reference/mlb_pbp.html) |
 | [`mlb_pbp_diff`](reference/additional/mlb-stats-api#mlb_pbp_diff) | [`mlb_pbp_diff`](https://billpetti.github.io/baseballr/reference/mlb_pbp_diff.html) |
 | [`mlb_people`](reference/mlb_api/other#mlb_people) | [`mlb_people`](https://billpetti.github.io/baseballr/reference/mlb_people.html) |
 | [`mlb_person_game_stats`](reference/mlb_api/other#mlb_person_game_stats) | [`mlb_player_game_stats`](https://billpetti.github.io/baseballr/reference/mlb_player_game_stats.html) |
+| [`mlb_probables`](reference/additional/mlb-stats-api#mlb_probables) | [`mlb_probables`](https://billpetti.github.io/baseballr/reference/mlb_probables.html) |
 | [`mlb_schedule`](reference/additional/mlb-stats-api#mlb_schedule) | [`mlb_schedule`](https://billpetti.github.io/baseballr/reference/mlb_schedule.html) |
 | [`mlb_schedule_postseason`](reference/mlb_api/schedule#mlb_schedule_postseason) | [`mlb_schedule_postseason`](https://billpetti.github.io/baseballr/reference/mlb_schedule_postseason.html) |
 | [`mlb_schedule_postseason_series`](reference/mlb_api/schedule#mlb_schedule_postseason_series) | [`mlb_schedule_postseason_series`](https://billpetti.github.io/baseballr/reference/mlb_schedule_postseason_series.html) |
@@ -326,8 +330,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_seasons`](reference/additional/mlb-stats-api#mlb_seasons) | [`mlb_seasons`](https://billpetti.github.io/baseballr/reference/mlb_seasons.html) |
 | [`mlb_seasons_all`](reference/mlb_api/other-2#mlb_seasons_all) | [`mlb_seasons_all`](https://billpetti.github.io/baseballr/reference/mlb_seasons_all.html) |
 | [`mlb_sport`](reference/mlb_api/other-2#mlb_sport) | [`mlb_sports_info`](https://billpetti.github.io/baseballr/reference/mlb_sports_info.html) |
-| [`mlb_sport_players`](reference/mlb_api/other#mlb_sport_players) | [`mlb_sports_players`](https://billpetti.github.io/baseballr/reference/mlb_sports_players.html) |
-| [`mlb_sports`](reference/mlb_api/other#mlb_sports) | [`mlb_sports`](https://billpetti.github.io/baseballr/reference/mlb_sports.html) |
+| [`mlb_sport_players`](reference/mlb_api/other-2#mlb_sport_players) | [`mlb_sports_players`](https://billpetti.github.io/baseballr/reference/mlb_sports_players.html) |
+| [`mlb_sports`](reference/mlb_api/other-2#mlb_sports) | [`mlb_sports`](https://billpetti.github.io/baseballr/reference/mlb_sports.html) |
 | [`mlb_standings`](reference/additional/mlb-stats-api#mlb_standings) | [`mlb_standings`](https://billpetti.github.io/baseballr/reference/mlb_standings.html) |
 | [`mlb_statcast_leaderboard_arm_strength`](reference/mlb_statcast/leaderboard#mlb_statcast_leaderboard_arm_strength) | [`statcast_leaderboards`](https://billpetti.github.io/baseballr/reference/statcast_leaderboards.html) |
 | [`mlb_statcast_leaderboard_catch_probability`](reference/mlb_statcast/leaderboard#mlb_statcast_leaderboard_catch_probability) | [`statcast_leaderboards`](https://billpetti.github.io/baseballr/reference/statcast_leaderboards.html) |
@@ -358,6 +362,6 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_teams_stats`](reference/mlb_api/team#mlb_teams_stats) | [`mlb_teams_stats`](https://billpetti.github.io/baseballr/reference/mlb_teams_stats.html) |
 | [`mlb_teams_stats_leaders`](reference/mlb_api/team#mlb_teams_stats_leaders) | [`mlb_teams_stats_leaders`](https://billpetti.github.io/baseballr/reference/mlb_teams_stats_leaders.html) |
 | [`mlb_umpires`](reference/mlb_api/other-2#mlb_umpires) | [`mlb_jobs_umpires`](https://billpetti.github.io/baseballr/reference/mlb_jobs_umpires.html) |
-| [`mlb_venues`](reference/mlb_api/other#mlb_venues) | [`mlb_venues`](https://billpetti.github.io/baseballr/reference/mlb_venues.html) |
+| [`mlb_venues`](reference/mlb_api/other-2#mlb_venues) | [`mlb_venues`](https://billpetti.github.io/baseballr/reference/mlb_venues.html) |
 | [`mlb_win_probability`](reference/mlb_api/other#mlb_win_probability) | [`mlb_game_wp`](https://billpetti.github.io/baseballr/reference/mlb_game_wp.html) |
 | [`most_recent_mlb_season`](reference/additional/dates-and-seasons#most_recent_mlb_season) | [`most_recent_mlb_season`](https://billpetti.github.io/baseballr/reference/most_recent_mlb_season.html) |

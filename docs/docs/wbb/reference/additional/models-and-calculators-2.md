@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment"
-sidebar_label: "Models and calculators: build_productivity–wbb_adjustment"
+title: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjusted"
+sidebar_label: "Models and calculators: build_productivity–wbb_adjusted"
 sidebar_position: 12
-description: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjusted — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment
+# Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjusted
 
 ### build_productivity {#build_productivity}
 
@@ -36,7 +36,7 @@ Oliver's PUE ("Player Usage Efficiency") formulation, SoS-adjusted via
 
 ### build_wbb_season_wp {#build_wbb_season_wp}
 
-`build_wbb_season_wp(season: 'int', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`build_wbb_season_wp(season: 'int', *, pregame: "Literal['weekly', 'projection']" = 'weekly', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 A WBB season's play-by-play with win-probability columns joined in.
 
@@ -48,6 +48,7 @@ with `league="womens"` (WBB loaders + women's constants).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `int` |  | Season year (e.g. `2024`); bounded by `load_wbb_pbp` release availability. |
+| `pregame` | `Literal['weekly', 'projection']` | `'weekly'` | The pregame anchor: `"weekly"` (default, what the releases carry) or `"projection"`, the prior-blended `rated_home_prob`. Seasons through 2008 use `"weekly"` either way. See the mbb core. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -120,7 +121,7 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `athlete_name_2` | String | Full name of the secondary athlete on the play, such as an assister, matching `athlete_id_2`; null when no second athlete is recorded. |
 | `athlete_name_3` | String |  |
 | `media_id` | Int64 | Where did you come from |
-| `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. It comes from leakage-free weekly as-of team ratings turned into an expected margin and passed through a normal CDF. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
+| `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
 | `home_win_prob` | Float64 | In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the possession. |
 
 **Example**
@@ -1474,62 +1475,31 @@ bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
 moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
 ```
 
-### wbb_adjustment_ledger {#wbb_adjustment_ledger}
+### wbb_adjusted_breakdowns {#wbb_adjusted_breakdowns}
 
-`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wbb_adjusted_breakdowns(seasons: 'int | list[int]', *, metrics: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
+Women's season opponent-adjusted team rates, shrunk toward the league mean.
 
-Delegates to `sportsdataverse.mbb.mbb_adjustment_ledger.mbb_adjustment_ledger`
-with `league="womens"`.
+Delegates to `sportsdataverse.mbb.mbb_adjusted_breakdowns.mbb_adjusted_breakdowns` with
+`league="womens"`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
-| `loo` | `bool` | `True` | Fill `loo_influence`. |
-| `main_group` | `bool` | `False` | Rate only each season's main schedule group (2020 raises without it). |
-| `team_names` | `bool` | `False` | Append the display names `team` and `opponent`. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. ESPN's women's box has no turnovers before 2009. |
+| `metrics` | `Sequence[str] \| None` | `None` | Rates to return, in that order (default: every published one): `"efg"`, `"orb"`, `"three_share"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
 
-One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`, plus `team` and `opponent` with `team_names=True`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
-| `game_id` | String | ESPN game id (text). |
-| `date` | Date | Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against. |
-| `team_id` | String | ESPN team id (text) of the team this row describes. |
-| `opp_team_id` | String | ESPN team id (text) of its opponent. |
-| `is_home` | Boolean | True when the team is the home side. |
-| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
-| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
-| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
-| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
-| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
-| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
-| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
-| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
-| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
-| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
-| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
-| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
-| `games` | Int64 | The team's games in the season (the solver's count). |
-| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
-| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
-| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
-| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
-| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
-| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
-| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
-| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+One row per (season, team) rated: `season`, `team_id`, `team`, then `<rate>_<side>_raw`, `_adj`, `_shrunk` (the display value), `_n` and `_rank` for `efg` and `orb` on both sides (`off` = the team's own, `def` = what it allowed) and `three_share` allowed.
 
 **Example**
 
 ```python
-from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
-wbb_adjustment_ledger(2025).sort("loo_influence").head()
+from sportsdataverse.wbb import wbb_adjusted_breakdowns
+bd = wbb_adjusted_breakdowns(2025)
+bd.sort("orb_off_rank").select("team", "orb_off_raw", "orb_off_adj", "orb_off_shrunk").head()
 ```

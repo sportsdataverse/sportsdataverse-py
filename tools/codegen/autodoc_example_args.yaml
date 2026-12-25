@@ -535,6 +535,8 @@ mbb:
   adjust_efficiency: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 8 cols
   adjust_tempo: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 3 cols
   main_schedule_group: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2014}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2014}}}}}  # 11848 rows x 11 cols (2014 drops 2 unlinked teams)  [private: _normalize_schedule]
+  adjusted_breakdowns: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}  # 365 rows x 22 cols
+  mbb_adjusted_breakdowns: {seasons: 2025}  # 365 rows x 23 cols
   adjustment_ledger: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}}}  # 12570 rows x 27 cols  [private: _normalize_schedule]
   mbb_adjustment_ledger: {seasons: 2025}  # 12570 rows x 27 cols
   torvik_ratings_daily: {year: 2025}  # 58604 rows x 46 cols
@@ -574,6 +576,7 @@ mbb:
 wbb:
   wbb_predict_games: {games: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}}
   strength_of_schedule: {results: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}, league: womens}
+  wbb_adjusted_breakdowns: {seasons: 2025}  # 362 rows x 28 cols
   wbb_adjustment_ledger: {seasons: 2025}  # 11252 rows x 27 cols
   espn_wbb_calendar: {season: 2025}
   espn_wbb_standings: {season: 2025}
@@ -702,6 +705,14 @@ mlb:
   load_mlb_retrosheet_team_stats: {seasons: 2023}
   load_mlb_retrosheet_events: {seasons: 2023}
   load_mlb_retrosheet_game_logs: {seasons: 2023}
+  mlb_retrosheet_base_out_states: {plays: {$call: mlb.load_mlb_retrosheet_plays, args: {seasons: 2023}}}
+  mlb_retrosheet_play_values: {plays: {$call: mlb.load_mlb_retrosheet_plays, args: {seasons: 2023}}}
+  # Without games, every season is downloaded.
+  mlb_retrosheet_elo: {games: {$call: mlb.load_mlb_retrosheet_games, args: {seasons: 2023}}}
+  mlb_game_pks: {date: "2026-07-10", sport_ids: [11, 12]}
+  mlb_probables: {game_pk: 816933}
+  mlb_batting_orders: {game_pk: 816933}
+  mlb_game_info: {game_pk: 816933}
   load_mlb_retrosheet_subset: {subset: federal}  # dict of frames -> hand_authored
   # --- Baseball Savant / Statcast (hand-written; the leaderboards/gamefeed are
   # now codegen-generated and documented on the mlb_statcast reference page) ---
