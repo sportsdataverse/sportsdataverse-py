@@ -316,7 +316,7 @@ id whose pages are all `None` (EDGE has nothing on the player) gives no row.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pages` | `Mapping[int, Mapping[str, Mapping[str, Any] \| None]]` |  | `{id: {page: raw JSON or None}}`, with the player ids (or team ids for `kind="team"`) as keys and the names in `EDGE_SEASON_PAGES[kind]` as pages. |
+| `pages` | `Mapping[int, Mapping[str, Mapping[str, Any] \| None]]` |  | `{id: {page: raw JSON or None}}`, with the player ids (or team ids for `kind="team"`) as keys and the names in `EDGE_SEASON_PAGES[kind]` as pages. Only the detail page says whose it is, so keep the others filed under the id they were fetched for. |
 | `season` | `int \| str` |  | Season end year (`2024` for 2023-24) or `"20232024"`. EDGE pages do not name their season, so this labels the rows. |
 | `kind` | `EdgeKind` | `'skater'` | `"skater"` (default), `"goalie"` or `"team"`. |
 | `game_type` | `int` | `2` | `2` for the regular season (default), `3` for the playoffs. |
@@ -514,7 +514,7 @@ One row per id, in the order given; the columns of `nhl_edge_season`. No ids giv
 
 | Exception | Description |
 |---|---|
-| `ValueError` | An id lacks a page, a page belongs to another id, or `season` / `kind` / `game_type` is not one EDGE has. |
+| `ValueError` | An id lacks a page, its detail page is another id's, or `season` / `kind` / `game_type` is not one EDGE has. |
 
 **Example**
 

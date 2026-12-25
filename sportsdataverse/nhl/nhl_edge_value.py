@@ -177,7 +177,7 @@ def nhl_edge_skating_value(
         season: Season end-year (e.g. ``2024`` for 2023-24).
         league: ``"nhl"`` or ``"pwhl"``. PWHL short-circuits to a zero-row
             frame (no EDGE feed) BEFORE any network access.
-        detail_frames: The skaters to score, one row each: the skater frame of
+        detail_frames: The skaters to score, one row each, in polars: the skater frame of
             :func:`~sportsdataverse.nhl.nhl_edge_season.nhl_edge_season`, or any
             frame with ``player_id``, ``season``, ``top_speed``,
             ``distance_km``, ``speed_bursts_20`` and ``oz_time_pct``. Scores are

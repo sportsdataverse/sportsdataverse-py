@@ -101,7 +101,7 @@ Per-skater EDGE skating-value composite (z-score or percentile blend).
 |---|---|---|---|
 | `season` | `int` |  | Season end-year (e.g. `2024` for 2023-24). |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. PWHL short-circuits to a zero-row frame (no EDGE feed) BEFORE any network access. |
-| `detail_frames` | `DataFrame \| None` | `None` | The skaters to score, one row each: the skater frame of `~sportsdataverse.nhl.nhl_edge_season.nhl_edge_season`, or any frame with `player_id`, `season`, `top_speed`, `distance_km`, `speed_bursts_20` and `oz_time_pct`. Scores are relative to the skaters in it, so pass the season (or everyone past a games cut), not one player. `None` returns zero rows; nothing is fetched here. |
+| `detail_frames` | `DataFrame \| None` | `None` | The skaters to score, one row each, in polars: the skater frame of `~sportsdataverse.nhl.nhl_edge_season.nhl_edge_season`, or any frame with `player_id`, `season`, `top_speed`, `distance_km`, `speed_bursts_20` and `oz_time_pct`. Scores are relative to the skaters in it, so pass the season (or everyone past a games cut), not one player. `None` returns zero rows; nothing is fetched here. |
 | `method` | `Literal['zscore', 'percentile']` | `'zscore'` | `"zscore"` (default, original composite) or `"percentile"` -- see the module docstring's flesh-out note. |
 | `include_zone_balance` | `bool` | `False` | add the derived `oz_dz_time_balance` component when `dz_time_pct` is present in `detail_frames` (default `False` -- preserves the original 4-component output). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
