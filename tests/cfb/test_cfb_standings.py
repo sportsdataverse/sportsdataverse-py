@@ -1106,7 +1106,7 @@ class TestPac12_2026:
     """
 
     def test_epochs(self) -> None:
-        from sportsdataverse.cfb.cfb_standings import _GENERIC_CASCADE, _conf_rules
+        from sportsdataverse.cfb.cfb_tiebreaker_rules import _GENERIC_CASCADE, _conf_rules
 
         rungs_25, _, two_25 = _conf_rules("Pac-12", 2025)
         assert rungs_25 is _GENERIC_CASCADE and two_25 is None
