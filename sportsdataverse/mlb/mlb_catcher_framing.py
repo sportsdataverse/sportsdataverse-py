@@ -145,6 +145,54 @@ def _center_on_league(
     )
 
 
+def _score_takes(pitches: pl.DataFrame, *, season_type: str, shadow_lo: float, shadow_hi: float) -> pl.DataFrame:
+    """One row per take with ``strike_gain`` and ``framing_run``, centered on the league."""
+
+    def _takes(frame: pl.DataFrame) -> pl.DataFrame:
+        return frame.filter(
+            pl.col("description").is_in(_TAKES) & pl.all_horizontal([pl.col(c).is_not_null() for c in _ZONE_COLS])
+        ).with_columns(
+            (pl.col("description") == "called_strike").cast(pl.Int64).alias("is_strike"),
+            pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"),
+            pl.col("balls").cast(pl.Int64),
+            pl.col("strikes").cast(pl.Int64),
+            abs_era_expr(frame.columns).alias("abs_era"),
+        )
+
+    # Select the season type by Savant game_type, never by date, and score its
+    # takes against a zone model and run values fit on the regular season.
+    season_pitches = filter_season_type(pitches, season_type)
+    takes = _takes(season_pitches)
+    if takes.height == 0:
+        return takes
+    if season_type == "regular":
+        fit_pitches, fit_takes = season_pitches, takes
+    else:
+        fit_pitches = season_type_fit_frame(pitches, season_type)
+        fit_takes = _takes(fit_pitches)
+
+    # Smooth P(called strike | zone location) from the T6.4 logistic, fit on
+    # the regular-season takes (all of which are called pitches) and scored
+    # onto this season type's takes -- the same rows for the regular season.
+    model = fit_zone_model(fit_takes)
+    rv = count_strike_run_value(fit_pitches)
+
+    def _score(frame: pl.DataFrame) -> pl.DataFrame:
+        p_strike = mlb_umpire_called_strike_prob(frame, model=model)["called_strike_prob"]
+        gain = pl.col("is_strike") - pl.col("p_strike")
+        in_shadow = (pl.col("p_strike") >= shadow_lo) & (pl.col("p_strike") <= shadow_hi)
+        return (
+            frame.with_columns(p_strike.alias("p_strike"))
+            .join(rv, on=["balls", "strikes"], how="left")
+            .with_columns(pl.when(in_shadow).then(gain).otherwise(0.0).alias("strike_gain"))
+            .with_columns((pl.col("strike_gain") * pl.col("strike_run_value").fill_null(0.0)).alias("framing_run"))
+        )
+
+    scored = _score(takes)
+    reference = scored if season_type == "regular" else _score(fit_takes)
+    return _center_on_league(scored, reference, ["framing_run", "strike_gain"])
+
+
 def mlb_catcher_framing(
     pitches: pl.DataFrame,
     *,
@@ -255,50 +303,10 @@ def mlb_catcher_framing(
         out = pl.DataFrame(schema=_FRAMING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    def _takes(frame: pl.DataFrame) -> pl.DataFrame:
-        return frame.filter(
-            pl.col("description").is_in(_TAKES) & pl.all_horizontal([pl.col(c).is_not_null() for c in _ZONE_COLS])
-        ).with_columns(
-            (pl.col("description") == "called_strike").cast(pl.Int64).alias("is_strike"),
-            pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"),
-            pl.col("balls").cast(pl.Int64),
-            pl.col("strikes").cast(pl.Int64),
-            abs_era_expr(frame.columns).alias("abs_era"),
-        )
-
-    # Select the season type by Savant game_type, never by date, and score its
-    # takes against a zone model and run values fit on the regular season.
-    season_pitches = filter_season_type(pitches, season_type)
-    takes = _takes(season_pitches)
-    if takes.height == 0:
+    scored = _score_takes(pitches, season_type=season_type, shadow_lo=shadow_lo, shadow_hi=shadow_hi)
+    if scored.height == 0:
         out = pl.DataFrame(schema=_FRAMING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
-    if season_type == "regular":
-        fit_pitches, fit_takes = season_pitches, takes
-    else:
-        fit_pitches = season_type_fit_frame(pitches, season_type)
-        fit_takes = _takes(fit_pitches)
-
-    # Smooth P(called strike | zone location) from the T6.4 logistic, fit on
-    # the regular-season takes (all of which are called pitches) and scored
-    # onto this season type's takes -- the same rows for the regular season.
-    model = fit_zone_model(fit_takes)
-    rv = count_strike_run_value(fit_pitches)
-
-    def _score(frame: pl.DataFrame) -> pl.DataFrame:
-        p_strike = mlb_umpire_called_strike_prob(frame, model=model)["called_strike_prob"]
-        gain = pl.col("is_strike") - pl.col("p_strike")
-        in_shadow = (pl.col("p_strike") >= shadow_lo) & (pl.col("p_strike") <= shadow_hi)
-        return (
-            frame.with_columns(p_strike.alias("p_strike"))
-            .join(rv, on=["balls", "strikes"], how="left")
-            .with_columns(pl.when(in_shadow).then(gain).otherwise(0.0).alias("strike_gain"))
-            .with_columns((pl.col("strike_gain") * pl.col("strike_run_value").fill_null(0.0)).alias("framing_run"))
-        )
-
-    scored = _score(takes)
-    reference = scored if season_type == "regular" else _score(fit_takes)
-    scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])
     out = (
         scored.group_by("catcher_id", "abs_era")
         .agg(
