@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot"
-sidebar_label: "Analytics: ncaa_mbb–regress_shot"
+title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–project_bracket"
+sidebar_label: "Analytics: ncaa_mbb–project_bracket"
 sidebar_position: 23
-description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–project_bracket — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot
+# Men's college basketball — additional Python functions — Analytics: ncaa_mbb–project_bracket
 
 ### ncaa_mbb_lineups {#ncaa_mbb_lineups}
 
@@ -965,70 +965,32 @@ Select and seed a tournament field from a per-team résumé frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w` (the ratings + strength-of-schedule outputs joined). |
+| `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w`: the frame `mbb_strength_of_schedule()` or `wbb_strength_of_schedule()` returns. With its `eligible` column, teams barred from the tournament are left out of the field. |
 | `auto_bids` | `set[str]` |  | `team_id` set of conference auto-bid teams (see `~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always in the field. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (kept for shim parity; the blend is league-agnostic). |
 | `field_size` | `int` | `68` | Tournament field size (68). |
 
 **Returns**
 
-One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; in a 68-team field the last four at-large teams and the four worst auto-bids share First Four slots, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true).
+One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; in a 68-team field the last four at-large teams and the four worst auto-bids share First Four slots, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true, or every scored team when there are fewer). A team that is not eligible, or whose résumé is still incomplete (no Division I game yet), is not scored: null numbers and no bid, last in its season.
 
-No returns table is published for this function: no capture: it needs a resume frame (strength of schedule joined with the ratings' adj_em_z) that no package function returns.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_bracketology import project_bracket
-field = project_bracket(resume, auto_bids)
-```
-
-### regress_shot_quality {#regress_shot_quality}
-
-`regress_shot_quality(stat: 'float', pos: 'int', feat: 'str', player: 'dict[str, Any]') -> 'float'`
-
-Shrink a small-sample shot-quality stat toward its positional average.
-
-Faithful port of `PositionUtils.regressShotQuality`
-(`PositionUtils.ts:216-258`). Only the three relative shot-quality
-features (`calc_three_relative` / `calc_rim_relative` /
-`calc_mid_relative`) are regressed; any other `feat` passes `stat`
-through unchanged. A player is regressed toward the positional average
-whenever the relevant shot volume is below `max(0.25 * total_fga, 15)`
-(i.e. under 25% of their attempts come from that zone, floored at 15
-attempts). A `center` (`pos == 4`) who took 0-2 threes and made none is
-left at `0` to avoid widespread changes.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `stat` | `float` |  | The raw (unregressed) feature value. |
-| `pos` | `int` |  | Position index (`0=pg` ... `4=c`). |
-| `feat` | `str` |  | Feature field name (only the three relative shot-quality keys trigger regression; anything else is a passthrough). |
-| `player` | `dict[str, Any]` |  | The player stat dict; reads `total_off_fga` and the per-feature volume field (`total_off_{3p,2pmid,2prim}_attempts`), each shaped `{"value": N}`. |
-
-**Returns**
-
-The regressed feature value (or `stat` unchanged when the feature is not regressed, volume is sufficient, or the center-3s carve-out fires).
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If `player` lacks `total_off_fga` (faithful to the TS, which throws on the same missing field). |
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
+| `team_id` | String | ESPN team id (Utf8). |
+| `resume_score` | Float64 | Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored teams. Null for a team that is not eligible or has no Division I game yet. |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
+| `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
+| `auto_bid` | Boolean | True for a scored team the caller listed in auto_bids. |
+| `at_large_rank` | Int64 | Order among scored teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and unscored teams. |
+| `bid` | Boolean | In the projected field. |
 
 **Example**
 
 ```python
-from sportsdataverse.mbb.mbb_positions import regress_shot_quality
-player = {"total_off_fga": {"value": 25},
-          "total_off_3p_attempts": {"value": 1}}
-regress_shot_quality(-15.5, 2, "misc_feature", player)
+from sportsdataverse.mbb import mbb_strength_of_schedule, project_bracket
+resume = mbb_strength_of_schedule([2025])
+field = project_bracket(resume, auto_bids={"2", "150"})
 
-# Low-volume shrink toward the positional average
-
-regress_shot_quality(100, 3, "calc_rim_relative",
-    {"total_off_fga": {"value": 25},
-     "total_off_2prim_attempts": {"value": 8}})
+:func:`mbb_bracketology` does both steps and works out the auto-bids itself.
 ```

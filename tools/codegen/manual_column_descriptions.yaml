@@ -2781,6 +2781,14 @@ cfb_advanced_stats:
   plays: Situation-neutral offensive plays in the aggregate.
   season: Season the stats cover.
   team_id: Team ESPN id (character join key).
+cfb_committee_rankings:
+  rank: Place in the simulated committee order (1 = best) within the simulation.
+  score: Committee score in points - team strength plus weighted wins above the 12th-strongest team plus a step for
+    power-conference teams, independents and teams with no conference.
+  sim: Simulation identifier the ranking belongs to, as given in standings.
+  team: Team name as given in teams.
+  wins_above: Wins above what the simulation's 12th-strongest team (by rating) would be expected to have against the same
+    schedule.
 cfb_compute_results:
   away_team: Team name of the away team in the simulated game (returned games frame).
   game_type: Game classification in the seedr engine schema - REG (regular season), CONF_CHAMP (conference championship) or
@@ -46627,6 +46635,19 @@ wnba_draft_lottery_odds:
   lottery_slot: Pre-lottery slot, 1 = the worst record.
   pick: Draft pick number.
   probability: Exact probability that the slot gets the pick, from enumerating every ordered draw.
+project_bracket:
+  at_large_prob: 'At-large probability: a logistic in resume_score centered midway between the last at-large team in and the
+    first out.'
+  at_large_rank: Order among scored teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and unscored
+    teams.
+  auto_bid: True for a scored team the caller listed in auto_bids.
+  bid: In the projected field.
+  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
+    in pairs, so every line has four slots. Null outside the field.
+  resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored
+    teams. Null for a team that is not eligible or has no Division I game yet.'
+  season: Season, named by its end year (2024 is 2023-24).
+  team_id: ESPN team id (Utf8).
 mbb_bracketology:
   as_of_date: 'The as-of date: only games strictly before it count as played. Null when every completed game is used.'
   at_large_prob: 'At-large probability: a logistic in resume_score centered midway between the last at-large team in and the
@@ -57783,9 +57804,10 @@ mlb_catcher_framing:
   abs_era: The pitch is from 2026 on -- Savant location at the middle of the plate against the ABS zone, and the call was challengeable (rules/mlb.yaml#mlb-2026-abs-challenge-system); excluded from the fit, scored and reported on its own row.
   catcher_id: MLBAM player id of the catcher, taken from Savant's fielder_2 and stored as a string.
   framing_runs: 'Framing runs above expected, summed over shadow-zone takes only: for each take, (1 if called strike else 0,
-    minus the modeled called-strike probability) times the count''s strike run value. Positive means runs saved for the defense.'
+    minus the modeled called-strike probability) times the count''s strike run value. Centered: the regular season''s league mean per take is subtracted, so a regular
+    season adds up to zero. Positive means runs saved for the defense.'
   strikes_gained: Extra called strikes above expected over shadow-zone takes, summed as (1 if called strike else 0, minus the
-    modeled called-strike probability) without any run-value weighting.
+    modeled called-strike probability) without any run-value weighting, centered on the regular season's league mean per take.
   takes: Count of all called-strike and ball takes the catcher handled in that era for the chosen season type, including takes
     outside the shadow zone; a workload measure.
 mlb_command_plus:
@@ -108811,6 +108833,225 @@ next_match:
   match_results: List of result entries for the match, stored as text; `[]` when no results are recorded, as for a fixture
     not yet played.
   goals: List of goals recorded for the match, stored as text; `[]` when none are recorded, as for a fixture not yet played.
+nhl_edge_season:
+  season: Season's end year (2024 for 2023-24), the season asked for.
+  game_type: 2 for the regular season, 3 for the playoffs.
+  player_id: NHL player id (skater and goalie frames).
+  player_name: Player's first and last name (skater and goalie frames).
+  current_team_abbrev: The player's current or last club as EDGE lists it today, not the season's club (skater and
+    goalie frames).
+  position: 'Skater''s position: C, L, R or D.'
+  shoots: Hand the skater shoots with, L or R.
+  games_played: Games played, over every club the player was with that season.
+  assists: Assists by the skater.
+  points: 'Points: a skater''s goals plus assists, or a team''s standings points.'
+  top_speed: Top skating speed in km/h; for a team, its fastest skater's.
+  top_speed_percentile: EDGE percentile of top_speed among the season's forwards or defensemen, whichever the skater
+    is, 0 to 1.
+  speed_bursts_18: Skating bursts from 18 to 20 mph.
+  speed_bursts_18_percentile: EDGE percentile of speed_bursts_18 among the season's forwards or defensemen, whichever
+    the skater is, 0 to 1.
+  speed_bursts_20: Skating bursts from 20 to 22 mph.
+  speed_bursts_20_percentile: EDGE percentile of speed_bursts_20 among the season's forwards or defensemen, whichever
+    the skater is, 0 to 1.
+  speed_bursts_22: Skating bursts over 22 mph.
+  speed_bursts_22_percentile: EDGE percentile of speed_bursts_22 among the season's forwards or defensemen, whichever
+    the skater is, 0 to 1.
+  distance_km: Kilometers skated.
+  distance_km_percentile: EDGE percentile of distance_km among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1.
+  distance_km_per_60: Kilometers skated per 60 minutes.
+  distance_km_per_60_percentile: EDGE percentile of distance_km_per_60 among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  distance_km_es: Kilometers skated at even strength.
+  distance_km_per_60_es: Kilometers skated per 60 minutes at even strength.
+  distance_km_pp: Kilometers skated on the power play.
+  distance_km_per_60_pp: Kilometers skated per 60 minutes on the power play.
+  distance_km_pk: Kilometers skated on the penalty kill.
+  distance_km_per_60_pk: Kilometers skated per 60 minutes on the penalty kill.
+  distance_km_max_game: Most kilometers skated in one game.
+  distance_km_max_game_percentile: EDGE percentile of distance_km_max_game among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  distance_km_max_period: Most kilometers skated in one period.
+  distance_km_max_period_percentile: EDGE percentile of distance_km_max_period among the season's forwards or
+    defensemen, whichever the skater is, 0 to 1.
+  top_shot_speed: Hardest shot in km/h.
+  top_shot_speed_percentile: EDGE percentile of top_shot_speed among the season's forwards or defensemen, whichever
+    the skater is, 0 to 1.
+  avg_shot_speed: Average shot speed in km/h.
+  avg_shot_speed_percentile: EDGE percentile of avg_shot_speed among the season's forwards or defensemen, whichever
+    the skater is, 0 to 1.
+  shots_70_to_80_mph: Shot attempts at 70 to 80 mph.
+  shots_70_to_80_mph_percentile: EDGE percentile of shots_70_to_80_mph among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  shots_80_to_90_mph: Shot attempts at 80 to 90 mph.
+  shots_80_to_90_mph_percentile: EDGE percentile of shots_80_to_90_mph among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  shots_90_to_100_mph: Shot attempts at 90 to 100 mph.
+  shots_90_to_100_mph_percentile: EDGE percentile of shots_90_to_100_mph among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  shots_over_100_mph: Shot attempts over 100 mph.
+  shots_over_100_mph_percentile: EDGE percentile of shots_over_100_mph among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  oz_time_pct: Share of time with the puck in the offensive zone, 0 to 1.
+  oz_time_pct_percentile: EDGE percentile of oz_time_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1.
+  nz_time_pct: Share of time with the puck in the neutral zone, 0 to 1.
+  nz_time_pct_percentile: EDGE percentile of nz_time_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1.
+  dz_time_pct: Share of time with the puck in the defensive zone, 0 to 1.
+  dz_time_pct_percentile: EDGE percentile of dz_time_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1; a lower value gets a higher percentile.
+  oz_time_pct_es: Share of time with the puck in the offensive zone at even strength, 0 to 1.
+  nz_time_pct_es: Share of time with the puck in the neutral zone at even strength, 0 to 1.
+  dz_time_pct_es: Share of time with the puck in the defensive zone at even strength, 0 to 1.
+  oz_time_pct_pp: Share of time with the puck in the offensive zone on the power play, 0 to 1.
+  nz_time_pct_pp: Share of time with the puck in the neutral zone on the power play, 0 to 1.
+  dz_time_pct_pp: Share of time with the puck in the defensive zone on the power play, 0 to 1.
+  oz_time_pct_pk: Share of time with the puck in the offensive zone on the penalty kill, 0 to 1.
+  nz_time_pct_pk: Share of time with the puck in the neutral zone on the penalty kill, 0 to 1.
+  dz_time_pct_pk: Share of time with the puck in the defensive zone on the penalty kill, 0 to 1.
+  oz_start_pct: Share of the skater's zone starts that were in the offensive zone, 0 to 1.
+  oz_start_pct_percentile: EDGE percentile of oz_start_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1.
+  nz_start_pct: Share of the skater's zone starts that were in the neutral zone, 0 to 1.
+  nz_start_pct_percentile: EDGE percentile of nz_start_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1.
+  dz_start_pct: Share of the skater's zone starts that were in the defensive zone, 0 to 1.
+  dz_start_pct_percentile: EDGE percentile of dz_start_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1; a lower value gets a higher percentile.
+  sog: Shots on goal in the season's games of that type.
+  sog_percentile: EDGE percentile of sog among the season's forwards or defensemen, whichever the skater is, 0 to 1.
+  goals: Goals scored in the season's games of that type.
+  goals_percentile: EDGE percentile of goals among the season's forwards or defensemen, whichever the skater is, 0 to
+    1.
+  shooting_pct: Goals per shot on goal, 0 to 1.
+  shooting_pct_percentile: EDGE percentile of shooting_pct among the season's forwards or defensemen, whichever the
+    skater is, 0 to 1.
+  sog_high: Shots on goal from the high-danger area.
+  sog_high_percentile: EDGE percentile of sog_high among the season's forwards or defensemen, whichever the skater is,
+    0 to 1.
+  goals_high: Goals scored from the high-danger area.
+  goals_high_percentile: EDGE percentile of goals_high among the season's forwards or defensemen, whichever the skater
+    is, 0 to 1.
+  shooting_pct_high: Goals per shot on goal from the high-danger area, 0 to 1.
+  shooting_pct_high_percentile: EDGE percentile of shooting_pct_high among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  sog_mid: Shots on goal from mid-range.
+  sog_mid_percentile: EDGE percentile of sog_mid among the season's forwards or defensemen, whichever the skater is, 0
+    to 1.
+  goals_mid: Goals scored from mid-range.
+  goals_mid_percentile: EDGE percentile of goals_mid among the season's forwards or defensemen, whichever the skater
+    is, 0 to 1.
+  shooting_pct_mid: Goals per shot on goal from mid-range, 0 to 1.
+  shooting_pct_mid_percentile: EDGE percentile of shooting_pct_mid among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  sog_long: Shots on goal from long range.
+  sog_long_percentile: EDGE percentile of sog_long among the season's forwards or defensemen, whichever the skater is,
+    0 to 1.
+  goals_long: Goals scored from long range.
+  goals_long_percentile: EDGE percentile of goals_long among the season's forwards or defensemen, whichever the skater
+    is, 0 to 1.
+  shooting_pct_long: Goals per shot on goal from long range, 0 to 1.
+  shooting_pct_long_percentile: EDGE percentile of shooting_pct_long among the season's forwards or defensemen,
+    whichever the skater is, 0 to 1.
+  catches: Hand the goalie catches with, L or R.
+  wins: Games won by the goalie or team.
+  losses: Regulation losses by the goalie or team.
+  ot_losses: Overtime and shootout losses by the goalie or team.
+  goals_against_avg: Goals the goalie allowed per 60 minutes.
+  goals_against_avg_percentile: EDGE percentile of goals_against_avg among the season's goalies, 0 to 1; a lower value
+    gets a higher percentile.
+  goal_differential_per_60: Goals for minus goals against with the goalie in net, per 60 minutes.
+  goal_differential_per_60_percentile: EDGE percentile of goal_differential_per_60 among the season's goalies, 0 to 1.
+  goal_support_avg: Goals the goalie's team scored with the goalie in net, per 60 minutes.
+  goal_support_avg_percentile: EDGE percentile of goal_support_avg among the season's goalies, 0 to 1.
+  point_pct: Share of possible standings points won in the goalie's games, 0 to 1.
+  point_pct_percentile: EDGE percentile of point_pct among the season's goalies, 0 to 1.
+  games_above_900: Starts in which the goalie's save percentage was above .900.
+  games_above_900_percentile: EDGE percentile of games_above_900 among the season's goalies, 0 to 1.
+  games_above_900_pct: Share of the goalie's starts with a save percentage above .900, 0 to 1.
+  games_above_900_pct_percentile: EDGE percentile of games_above_900_pct among the season's goalies, 0 to 1.
+  save_pct_5v5: Goalie's save percentage at five on five, 0 to 1.
+  save_pct_5v5_percentile: EDGE percentile of save_pct_5v5 among the season's goalies, 0 to 1.
+  save_pct_5v5_close: Goalie's save percentage at five on five with the score close, 0 to 1.
+  save_pct_5v5_close_percentile: EDGE percentile of save_pct_5v5_close among the season's goalies, 0 to 1.
+  shots_against_5v5: Shots on goal the goalie faced at five on five.
+  shots_against_5v5_percentile: EDGE percentile of shots_against_5v5 among the season's goalies, 0 to 1.
+  shots_against_5v5_per_60: Shots on goal the goalie faced per 60 minutes at five on five.
+  shots_against_5v5_per_60_percentile: EDGE percentile of shots_against_5v5_per_60 among the season's goalies, 0 to 1.
+  shots_against: Shots on goal the goalie faced.
+  shots_against_percentile: EDGE percentile of shots_against among the season's goalies, 0 to 1.
+  saves: Saves by the goalie.
+  saves_percentile: EDGE percentile of saves among the season's goalies, 0 to 1.
+  goals_against: Goals the goalie allowed.
+  goals_against_percentile: EDGE percentile of goals_against among the season's goalies, 0 to 1; a lower value gets a
+    higher percentile.
+  save_pct: Goalie's saves per shot faced, 0 to 1.
+  save_pct_percentile: EDGE percentile of save_pct among the season's goalies, 0 to 1.
+  shots_against_high: Shots on goal the goalie faced from the high-danger area.
+  shots_against_high_percentile: EDGE percentile of shots_against_high among the season's goalies, 0 to 1.
+  saves_high: Saves by the goalie on shots from the high-danger area.
+  saves_high_percentile: EDGE percentile of saves_high among the season's goalies, 0 to 1.
+  goals_against_high: Goals the goalie allowed from the high-danger area.
+  goals_against_high_percentile: EDGE percentile of goals_against_high among the season's goalies, 0 to 1; a lower
+    value gets a higher percentile.
+  save_pct_high: Goalie's saves per shot faced from the high-danger area, 0 to 1.
+  save_pct_high_percentile: EDGE percentile of save_pct_high among the season's goalies, 0 to 1.
+  shots_against_mid: Shots on goal the goalie faced from mid-range.
+  shots_against_mid_percentile: EDGE percentile of shots_against_mid among the season's goalies, 0 to 1.
+  saves_mid: Saves by the goalie on shots from mid-range.
+  saves_mid_percentile: EDGE percentile of saves_mid among the season's goalies, 0 to 1.
+  goals_against_mid: Goals the goalie allowed from mid-range.
+  goals_against_mid_percentile: EDGE percentile of goals_against_mid among the season's goalies, 0 to 1; a lower value
+    gets a higher percentile.
+  save_pct_mid: Goalie's saves per shot faced from mid-range, 0 to 1.
+  save_pct_mid_percentile: EDGE percentile of save_pct_mid among the season's goalies, 0 to 1.
+  shots_against_long: Shots on goal the goalie faced from long range.
+  shots_against_long_percentile: EDGE percentile of shots_against_long among the season's goalies, 0 to 1.
+  saves_long: Saves by the goalie on shots from long range.
+  saves_long_percentile: EDGE percentile of saves_long among the season's goalies, 0 to 1.
+  goals_against_long: Goals the goalie allowed from long range.
+  goals_against_long_percentile: EDGE percentile of goals_against_long among the season's goalies, 0 to 1; a lower
+    value gets a higher percentile.
+  save_pct_long: Goalie's saves per shot faced from long range, 0 to 1.
+  save_pct_long_percentile: EDGE percentile of save_pct_long among the season's goalies, 0 to 1.
+  team_id: NHL team id (team frame).
+  team_abbrev: Team abbreviation (team frame), e.g. "TOR".
+  team_name: Team nickname (team frame), e.g. "Maple Leafs".
+  conference: Conference name (team frame).
+  division: Division name (team frame).
+  top_speed_rank: Team's EDGE rank in top_speed, 1 is best (team frame).
+  speed_bursts_18_rank: Team's EDGE rank in speed_bursts_18, 1 is best (team frame).
+  speed_bursts_20_rank: Team's EDGE rank in speed_bursts_20, 1 is best (team frame).
+  speed_bursts_22_rank: Team's EDGE rank in speed_bursts_22, 1 is best (team frame).
+  distance_km_rank: Team's EDGE rank in distance_km, 1 is best (team frame).
+  distance_km_per_60_rank: Team's EDGE rank in distance_km_per_60, 1 is best (team frame).
+  distance_km_max_game_rank: Team's EDGE rank in distance_km_max_game, 1 is best (team frame).
+  distance_km_max_period_rank: Team's EDGE rank in distance_km_max_period, 1 is best (team frame).
+  top_shot_speed_rank: Team's EDGE rank in top_shot_speed, 1 is best (team frame).
+  avg_shot_speed_rank: Team's EDGE rank in avg_shot_speed, 1 is best (team frame).
+  shots_90_to_100_mph_rank: Team's EDGE rank in shots_90_to_100_mph, 1 is best (team frame).
+  shots_over_100_mph_rank: Team's EDGE rank in shots_over_100_mph, 1 is best (team frame).
+  oz_time_pct_rank: Team's EDGE rank in oz_time_pct, 1 is best (team frame).
+  nz_time_pct_rank: Team's EDGE rank in nz_time_pct, 1 is best (team frame).
+  dz_time_pct_rank: Team's EDGE rank in dz_time_pct, 1 is best (lowest first) (team frame).
+  shot_attempt_differential: Team shot attempts for minus against, per game.
+  shot_attempt_differential_rank: Team's EDGE rank in shot_attempt_differential, 1 is best (team frame).
+  sog_differential: Team shots on goal for minus against, per game.
+  sog_differential_rank: Team's EDGE rank in sog_differential, 1 is best (team frame).
+  sog_rank: Team's EDGE rank in sog, 1 is best (team frame).
+  goals_rank: Team's EDGE rank in goals, 1 is best (team frame).
+  shooting_pct_rank: Team's EDGE rank in shooting_pct, 1 is best (team frame).
+  sog_high_rank: Team's EDGE rank in sog_high, 1 is best (team frame).
+  goals_high_rank: Team's EDGE rank in goals_high, 1 is best (team frame).
+  shooting_pct_high_rank: Team's EDGE rank in shooting_pct_high, 1 is best (team frame).
+  sog_mid_rank: Team's EDGE rank in sog_mid, 1 is best (team frame).
+  goals_mid_rank: Team's EDGE rank in goals_mid, 1 is best (team frame).
+  shooting_pct_mid_rank: Team's EDGE rank in shooting_pct_mid, 1 is best (team frame).
+  sog_long_rank: Team's EDGE rank in sog_long, 1 is best (team frame).
+  goals_long_rank: Team's EDGE rank in goals_long, 1 is best (team frame).
+  shooting_pct_long_rank: Team's EDGE rank in shooting_pct_long, 1 is best (team frame).
 nhl_edge_skating_value:
   skating_value: Weighted composite of the skating components, scored across all skaters in the input. With the default method
     it is the weighted mean z-score; with the percentile method it is the weighted mean percentile rank (0 to 1). It is 0.0
@@ -109466,6 +109707,76 @@ soccer_open_events:
   player_id: Provider identifier of the player who performed the event.
   team_id: Provider identifier of the team that performed the event.
   timestamp: Time the event occurred, measured within its period.
+soccer_match_measures:
+  box_entries: Completed open-play passes, crosses and carries that began outside the opponent's penalty area and ended inside it.
+  field_tilt: Team's share of both teams' passes that began in the attacking third (0 to 1). Null when neither team had one.
+  final_third_passes: Open-play passes, completed or not, that began in the attacking third of the pitch.
+  game_id: Match identifier as text, from the actions frame.
+  high_turnover_goals: High turnovers whose spell of possession ended in a goal.
+  high_turnover_shots: High turnovers whose spell of possession included a shot.
+  high_turnovers: Spells of possession won from the opponent in open play that began within 40 m of the opponent's goal.
+  opponent_press_zone_passes: Opponent's open-play passes that began in its own 60% of the pitch, the numerator of ppda.
+  pass_share: Team's share of both teams' open-play passes (0 to 1), a common stand-in for possession.
+  passes: Open-play passes and crosses attempted. Throw-ins, free kicks, corners and goal kicks are left out.
+  passes_completed: Open-play passes and crosses that reached a teammate.
+  ppda: Opponent passes allowed per defensive action in the pressing zone. Lower means more pressing. Null when the team made
+    no defensive action there.
+  press_zone_defensive_actions: Team's tackles, interceptions and fouls in the opponent's own 60% of the pitch, the denominator of ppda.
+  progressive_carries: Carries flagged is_progressive by soccer_progressive_actions.
+  progressive_passes: Passes and crosses flagged is_progressive by soccer_progressive_actions.
+  team_id: Provider team id, as text.
+soccer_pass_network:
+  links.game_id: Match identifier as text, from the actions frame.
+  links.passer_id: Provider player id, as text, of the player who made the passes.
+  links.passes: Completed passes from this passer to this receiver.
+  links.receiver_id: Provider player id, as text, of the teammate who made the next action after the pass.
+  links.team_id: Provider team id, as text.
+  players.game_id: Match identifier as text, from the actions frame.
+  players.passes: Completed passes the player made, set pieces included.
+  players.player_id: Provider player id, as text.
+  players.received: Completed passes the player received.
+  players.team_id: Provider team id, as text.
+  players.x: Average lengthwise position of the player's passes and receptions, in meters from the team's own goal line (0 to 105).
+  players.y: Average widthwise position of the player's passes and receptions, in meters (0 to 68), in the team's attacking orientation.
+soccer_progressive_actions:
+  goal_distance_gained: Meters nearer the center of the opponent's goal at the end of the action than at its start. Negative when the ball
+    went away from goal.
+  is_box_entry: True for a completed open-play pass, cross or carry that went into the opponent's penalty area from outside it.
+  is_progressive: True for a completed open-play pass, cross or carry that gained at least 9.144 m (10 yards) towards goal from
+    beyond the team's own 40% of the pitch, or that entered the penalty area.
+  action_id: Zero-based sequence number of the action within the returned frame, assigned after sorting by game, period and
+    time and after synthetic dribbles are inserted.
+  bodypart_id: Integer code of the body part used for the action, in SPADL's body-part list; bodypart_name holds the label.
+  bodypart_name: SPADL label of the body part used for the action (e.g., "foot", "head"). Synthetic dribbles are always "foot".
+  end_x: Lengthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver
+    location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances;
+    otherwise it equals start_x. For synthetic dribbles it is the next action's start.
+  end_y: Widthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver
+    location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances;
+    otherwise it equals start_y. For synthetic dribbles it is the next action's start.
+  game_id: Game identifier as text, taken from the game_id argument when given, otherwise from the kloppy dataset's metadata.
+  original_event_id: Provider event id of the source event, as text. Null for synthetic dribble actions inserted between consecutive
+    actions.
+  period_id: Number of the match period the action occurred in (e.g., 1 for the first half).
+  player_id: Provider player id, as text, of the player performing the action. Null when the source event has no player.
+  result_id: Integer code of the action's SPADL outcome; result_name holds the label.
+  result_name: SPADL outcome label of the action (e.g., "success"). Synthetic dribbles are always "success".
+  start_x: Lengthwise start location of the action in meters on a 105 x 68 pitch, measured from the acting team's own goal line
+    so the team always attacks toward x = 105. Clamped to 0–105.
+  start_y: Widthwise start location of the action in meters on a 105 x 68 pitch with a bottom-left origin, in the acting team's
+    attacking orientation. Clamped to 0–68.
+  team_id: Provider team id, as text, of the team performing the action. Null when the source event has no team.
+  time_seconds: Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions.
+  type_id: Integer code of the SPADL action type; type_name holds the label.
+  type_name: SPADL action type label (e.g., "pass", "shot", "clearance", "dribble").
+soccer_xthreat_timeline:
+  game_id: Match identifier as text, from the actions frame.
+  goals: Shots by the team that scored in the slice. Own goals are not counted.
+  minute: First minute of the slice, counted from the kick-off of its period.
+  period_id: Number of the match period (1 for the first half, 2 for the second, 3 and 4 for extra time).
+  shots: Shots by the team in the slice, penalties and direct free kicks included.
+  team_id: Provider team id, as text.
+  xt_created: Expected Threat the team's completed passes, crosses and carries added in the slice, counting only positive values.
 soccer_spadl:
   action_id: Zero-based sequence number of the action within the returned frame, assigned after sorting by game, period and
     time and after synthetic dribbles are inserted.
@@ -120013,6 +120324,343 @@ qmjhl_team_games:
   against_faceoffs_won: 'The other team: faceoffs won.'
   against_penalties_taken: 'The other team: penalties taken, bench penalties included.'
   against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
+wpbl_seasons:
+  season_id: Season id that the other functions take.
+  season: Year of the season.
+  season_name: Name of the season as the league gives it.
+  is_default: Whether this is the season the feed uses when none is asked for.
+wpbl_schedule:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  game_id: Game id that the box score functions take.
+  game_type: 'Kind of game as the feed codes it: regularSeason or postSeason.'
+  start_time: Scheduled start, in UTC.
+  status: Status as the feed words it, such as Not Started or Final - 8 innings.
+  is_final: Whether the game has been completed.
+  innings: Innings played in a completed game; seven is regulation.
+  away_team_id: Team id of the away team.
+  away_team: Full name of the away team.
+  away_score: Runs of the away team; null before the game.
+  home_team_id: Team id of the home team.
+  home_team: Full name of the home team.
+  home_score: Runs of the home team; null before the game.
+  counts_in_standings: Whether the game counts in the standings.
+  is_weather_delay: Whether the feed marks the game as delayed by weather.
+  completed_at: When the feed recorded the end of the game, in UTC.
+  updated_at: When the feed last changed the game, in UTC.
+wpbl_standings:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  rank: Place in the table.
+  is_tied: Whether the place is shared.
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  games_played: Games played by the team.
+  wins: Games won by the team.
+  losses: Games lost by the team.
+  ties: Games tied by the team.
+  winning_percentage: Share of games won.
+  games_behind: Games behind the leader.
+  runs_for: Runs scored by the team.
+  runs_against: Runs allowed by the team.
+  run_differential: Runs scored less runs allowed.
+  hits: Hits by the team.
+  errors: Errors by the team.
+  left_on_base: Runners the team left on base.
+  home_wins: Games won at home.
+  home_losses: Games lost at home.
+  away_wins: Games won on the road.
+  away_losses: Games lost on the road.
+  last_ten_wins: Wins in the last ten games.
+  last_ten_losses: Losses in the last ten games.
+  streak_type: Kind of the current streak as the feed codes it.
+  streak_length: Games in the current streak.
+  logo_url: Address of the team's logo.
+wpbl_leaders:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  stat: Statistic the board ranks by.
+  rank: Place on the board; ties share one.
+  is_tied: Whether the place is shared.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  team_ids: Ids of the teams the player appeared for.
+  value: Value of the ranked statistic.
+  games_played: Games the player played.
+wpbl_teams:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  team_id: Team id that the roster and statistics functions take.
+  team: Full name of the team.
+  team_code: Code of the team, the same in the playoffs.
+  team_url: Team's page on the league's website.
+  logo_url: Address of the team's logo.
+wpbl_roster:
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  position: Listed position, such as SS or P.
+  uniform: Uniform number, as text.
+  bats: 'Batting hand: L, R or S for both.'
+  throws: 'Throwing hand: L or R.'
+  is_active: Whether the feed lists the player as active.
+  player_status: Roster status as the feed words it, such as ACTIVE.
+  profile_url: Player's page on the league's website.
+wpbl_player:
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  position: Listed position, such as SS or P.
+  uniform: Uniform number, as text.
+  bats: 'Batting hand: L, R or S for both.'
+  throws: 'Throwing hand: L or R.'
+  is_active: Whether the feed lists the player as active.
+  player_status: Roster status as the feed words it, such as ACTIVE.
+  profile_url: Player's page on the league's website.
+wpbl_player_stats:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  team_ids: Ids of the teams the player appeared for.
+  batting_games: Games counted in the batting totals.
+  plate_appearances: 'Plate appearances: at-bats, walks, hit by pitch and sacrifices added up.'
+  at_bats: Official at-bats.
+  runs: Runs scored by the player or team.
+  hits: Hits of any kind.
+  doubles: Hits good for two bases.
+  triples: Hits good for three bases.
+  home_runs: Home runs hit at bat.
+  rbi: Runs batted in.
+  walks: Walks drawn, intentional ones included.
+  hit_by_pitch: Times hit by a pitch.
+  strikeouts: Times struck out batting.
+  sacrifice_hits: Sacrifice bunts.
+  sacrifice_flies: Sacrifice flies hit.
+  stolen_bases: Bases stolen as a runner.
+  caught_stealing: Times caught stealing.
+  total_bases: 'Total bases: one for a single up to four for a home run.'
+  batting_average: Hits per at-bat; null without an at-bat.
+  on_base_percentage: On-base percentage; null without a plate appearance.
+  slugging_percentage: Total bases per at-bat, worked out here because the feed sends 0.
+  ops: On-base plus slugging percentage, worked out here because the feed leaves slugging out.
+  pitching_games: Games pitched in.
+  pitching_games_started: Games started as the pitcher.
+  outs_pitched: Outs recorded while pitching.
+  innings_pitched: 'Innings pitched as text: 4.2 is four innings and two outs.'
+  hits_allowed: Hits allowed by the pitcher or staff.
+  runs_allowed: Runs allowed, earned or not.
+  earned_runs: Earned runs allowed.
+  era: Earned runs allowed per seven innings; null without an out.
+  walks_allowed: Walks allowed by the pitcher or staff.
+  pitching_strikeouts: Strikeouts by the pitcher or staff.
+  home_runs_allowed: Home runs allowed.
+  batters_faced: Batters faced by the pitcher or staff.
+  pitch_count: Pitches thrown.
+  pitching_wins: Wins credited to the pitcher or staff.
+  pitching_losses: Losses charged to the pitcher or staff.
+  saves: Saves credited.
+  fielding_games: Games counted in the fielding totals.
+  putouts: Putouts made in the field.
+  assists: Assists on outs.
+  errors: Fielding errors made.
+  total_chances: Putouts, assists and errors added up.
+  passed_balls: Passed balls by the catcher.
+  fielding_percentage: Share of total chances handled without an error; null without a chance.
+wpbl_team_stats:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  wins: Games won by the team.
+  losses: Games lost by the team.
+  ties: Games tied by the team.
+  batting_games: Games counted in the batting totals.
+  plate_appearances: 'Plate appearances: at-bats, walks, hit by pitch and sacrifices added up.'
+  at_bats: Official at-bats.
+  runs: Runs scored by the player or team.
+  hits: Hits of any kind.
+  doubles: Hits good for two bases.
+  triples: Hits good for three bases.
+  home_runs: Home runs hit at bat.
+  rbi: Runs batted in.
+  walks: Walks drawn, intentional ones included.
+  hit_by_pitch: Times hit by a pitch.
+  strikeouts: Times struck out batting.
+  sacrifice_hits: Sacrifice bunts.
+  sacrifice_flies: Sacrifice flies hit.
+  stolen_bases: Bases stolen as a runner.
+  caught_stealing: Times caught stealing.
+  total_bases: 'Total bases: one for a single up to four for a home run.'
+  batting_average: Hits per at-bat; null without an at-bat.
+  on_base_percentage: On-base percentage; null without a plate appearance.
+  slugging_percentage: Total bases per at-bat, worked out here because the feed sends 0.
+  ops: On-base plus slugging percentage, worked out here because the feed leaves slugging out.
+  pitching_games: Games pitched in.
+  pitching_games_started: Games started as the pitcher.
+  outs_pitched: Outs recorded while pitching.
+  innings_pitched: 'Innings pitched as text: 4.2 is four innings and two outs.'
+  hits_allowed: Hits allowed by the pitcher or staff.
+  runs_allowed: Runs allowed, earned or not.
+  earned_runs: Earned runs allowed.
+  era: Earned runs allowed per seven innings; null without an out.
+  walks_allowed: Walks allowed by the pitcher or staff.
+  pitching_strikeouts: Strikeouts by the pitcher or staff.
+  home_runs_allowed: Home runs allowed.
+  batters_faced: Batters faced by the pitcher or staff.
+  pitch_count: Pitches thrown.
+  pitching_wins: Wins credited to the pitcher or staff.
+  pitching_losses: Losses charged to the pitcher or staff.
+  saves: Saves credited.
+  fielding_games: Games counted in the fielding totals.
+  putouts: Putouts made in the field.
+  assists: Assists on outs.
+  errors: Fielding errors made.
+  total_chances: Putouts, assists and errors added up.
+  passed_balls: Passed balls by the catcher.
+  fielding_percentage: Share of total chances handled without an error; null without a chance.
+wpbl_line_score:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  record: Team's record as the feed gives it with the game, wins then losses.
+  runs_by_inning: Runs in each inning, in order; null for a half that was not played.
+  runs: Runs in the game.
+  hits: Hits in the game.
+  errors: Errors in the game.
+  left_on_base: Runners left on base.
+wpbl_batting:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  uniform: Uniform number, as text.
+  position: Position played, such as ss or p; several joined by a slash in the order played.
+  is_starter: Whether the player started the game.
+  batting_order: Place in the batting order, 1 to 9; a substitute has the place of the player replaced.
+  bats: 'Batting hand: L, R or S for both.'
+  plate_appearances: 'Plate appearances: at-bats, walks, hit by pitch and sacrifices added up.'
+  at_bats: Official at-bats.
+  runs: Runs scored by the player or team.
+  hits: Hits of any kind.
+  doubles: Hits good for two bases.
+  triples: Hits good for three bases.
+  home_runs: Home runs hit at bat.
+  total_bases: 'Total bases: one for a single up to four for a home run.'
+  rbi: Runs batted in.
+  walks: Walks drawn, intentional ones included.
+  intentional_walks: Intentional walks drawn.
+  strikeouts: Times struck out batting.
+  strikeouts_looking: Strikeouts on a called third strike.
+  hit_by_pitch: Times hit by a pitch.
+  sacrifice_hits: Sacrifice bunts.
+  sacrifice_flies: Sacrifice flies hit.
+  stolen_bases: Bases stolen as a runner.
+  caught_stealing: Times caught stealing.
+  picked_off: Times picked off base.
+  hit_into_double_plays: Double plays hit into.
+  grounded_into_double_plays: Double plays grounded into.
+  ground_outs: Ground outs made at bat.
+  fly_outs: Fly outs made at bat.
+wpbl_pitching:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  uniform: Uniform number, as text.
+  position: Position played, such as ss or p; several joined by a slash in the order played.
+  is_starter: Whether the player started the game.
+  throws: 'Throwing hand: L or R.'
+  decision: 'Decision credited: W, L or S; null without one.'
+  innings_pitched: 'Innings pitched as text: 4.2 is four innings and two outs.'
+  outs_pitched: Outs recorded while pitching.
+  batters_faced: Batters faced by the pitcher or staff.
+  at_bats: Official at-bats against the pitcher.
+  hits: Hits allowed by the pitcher or staff.
+  runs: Runs allowed, earned or not.
+  earned_runs: Earned runs allowed.
+  walks: Walks allowed, intentional ones included.
+  intentional_walks: Intentional walks given.
+  strikeouts: Batters struck out.
+  strikeouts_looking: Strikeouts on a called third strike.
+  home_runs: Home runs allowed.
+  doubles: Doubles allowed.
+  triples: Triples allowed.
+  hit_batters: Batters hit by a pitch.
+  wild_pitches: Wild pitches thrown.
+  balks: Balks committed.
+  sacrifice_hits: Sacrifice bunts allowed.
+  sacrifice_flies: Sacrifice flies allowed.
+  pickoffs: Runners picked off.
+  ground_outs: Outs on the ground.
+  fly_outs: Outs in the air.
+  pitches: Pitches thrown.
+  strikes: Strikes thrown, balls put in play included.
+  is_complete_game: Whether the pitcher pitched the whole game.
+  is_shutout: Whether the pitcher is credited with a shutout.
+wpbl_fielding:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  uniform: Uniform number, as text.
+  position: Position played, such as ss or p; several joined by a slash in the order played.
+  is_starter: Whether the player started the game.
+  putouts: Putouts made in the field.
+  assists: Assists on outs.
+  errors: Fielding errors made.
+  double_plays: Double plays taken part in.
+  stolen_bases_allowed: Bases stolen against the player as pitcher or catcher.
+  caught_stealing: Runners caught stealing with the player as pitcher or catcher.
+  passed_balls: Passed balls by the catcher.
+  catcher_interference: Times called for catcher's interference.
+wpbl_play_by_play:
+  game_id: Game id, as in wpbl_schedule().
+  play: Number of the play within the game, from 1.
+  inning: Inning of the play, from 1.
+  half: 'Half of the inning: top or bottom.'
+  batting_team_id: Team id of the side at bat.
+  batting_team: Full name of the side at bat.
+  outs: Outs before the play.
+  runner_on_first: Name of the runner on first before the play.
+  runner_on_second: Name of the runner on second before the play.
+  runner_on_third: Name of the runner on third before the play.
+  batter_id: Player id of the batter; null where the feed names nobody.
+  batter: Full name of the batter.
+  pitcher_id: Player id of the pitcher.
+  pitcher: Full name of the pitcher.
+  event_type: Result of the play, such as single or groundout; read from the text where the feed says unknown.
+  is_hit: Whether the play is a hit.
+  is_scoring_play: Whether a run scored on the play.
+  runs_scored: Runs scored on the play, the batter of a home run included.
+  balls: 'Balls on the batter once the play is over: 4 after a walk.'
+  strikes: 'Strikes on the batter once the play is over: 3 after a strikeout.'
+  pitches: Pitches thrown during the play.
+  pitch_sequence: Codes of the pitches in order; wpbl_pitches() has one row for each.
+  description: Text of the play as the scorer wrote it.
+wpbl_pitches:
+  game_id: Game id, as in wpbl_schedule().
+  play: Number of the play within the game, from 1.
+  inning: Inning of the play, from 1.
+  half: 'Half of the inning: top or bottom.'
+  batting_team_id: Team id of the side at bat.
+  outs: Outs before the play.
+  batter_id: Player id of the batter; null where the feed names nobody.
+  batter: Full name of the batter.
+  pitcher_id: Player id of the pitcher.
+  pitcher: Full name of the pitcher.
+  pitch_number: Number of the pitch within the play, from 1.
+  balls: Balls before the pitch.
+  strikes: Strikes before the pitch.
+  pitch_code: 'Code of the pitch: B, K, S, F, P or H.'
+  pitch_result: 'What the code means: ball, called_strike, swinging_strike, foul, in_play or hit_by_pitch.'
+  is_strike: Whether the pitch counts as a strike, a ball put in play included.
+  is_last_pitch: Whether the pitch ended the play.
 nfl_ngs_trends_league_tendencies:
   metric: Tendency, by the feed's name for it, such as motion or blitzRate.
   season: Season, named by the year it starts in.

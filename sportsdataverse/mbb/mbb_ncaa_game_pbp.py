@@ -43,6 +43,10 @@ downstream of the fix, not a second change.
 ``isTransition`` test ``"Draws Foul"`` (never emitted) and each row's own team;
 the fix reads ``"Draw Foul"`` and the possession's first row. Pass
 ``fix_transition=False`` for faithful R output (the parity tests do).
+
+**Assists (``fix_assists``, default True).** bigballR gives an assist to the row before it, up to 0.7%
+of the time (2009-10) the other team's play or no made shot. The fix gives it to its own team's
+basket. Pass ``fix_assists=False`` for faithful R output (the parity tests do).
 """
 
 from __future__ import annotations
@@ -64,7 +68,15 @@ from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
 from .mbb_ncaa_html import _extract_tables, _unsupported_layout
 from .mbb_ncaa_pbp_names import _normalize_v2_name, _split_v1
-from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _line_score_final, _order_series
+from .mbb_ncaa_pbp_order import (
+    _FG_TYPES,
+    _ORDER_COLUMNS,
+    _arrange,
+    _event_priority,
+    _line_score_final,
+    _merge_assists,
+    _order_series,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -637,7 +649,10 @@ def _period_page(html: str, game_id: str, n_reg: int, reg_len: int) -> _PeriodPa
     line_score = tables[1]
     # R: ncol(half_scores) == 4 -> 0 OTs, else length - 4 (:106-110);
     # generalized: columns = Team + n_reg + n_OT + Total.
-    n_ot = max(0, len(line_score[0]) - (2 + n_reg))
+    # A line score may leave overtime out (WBB 1343453: "1 2 S" over a 75-71 overtime game), so a
+    # play table past regulation counts as well.
+    n_tables = sum(t[0][:1] == ["Time"] and "Score" in t[0] for t in tables[3:] if t)
+    n_ot = max(0, len(line_score[0]) - (2 + n_reg), n_tables - n_reg)
     meta_rows = line_score[1:]
     datetime_str = meta_rows[2][0] if len(meta_rows) > 2 and meta_rows[2] else ""
     final = _line_score_final(meta_rows)
@@ -686,7 +701,8 @@ def _period_page(html: str, game_id: str, n_reg: int, reg_len: int) -> _PeriodPa
 def _play_time(value: str | None, period: int, model: tuple[int, int, int]) -> tuple[str, int]:
     """Convert time remaining to elapsed game seconds for either halves or quarters."""
     n_reg, reg_len, ot_len = model
-    clock = (value or "")[:5]
+    value = value or ""
+    clock = f"0{value}"[:5] if value[1:2] == ":" else value[:5]  # some 2009-10 pages write "9:07"
     remaining = _time_in_seconds(clock)
     end = reg_len * min(period, n_reg) + ot_len * max(0, period - n_reg)
     return clock, 0 if remaining is None else end - remaining
@@ -762,6 +778,7 @@ def parse_ncaa_bb_game_pbp(
     event_lineups: bool = True,
     order_repairs: bool = False,
     fix_transition: bool = True,
+    fix_assists: bool = True,
     mens: bool = False,
 ) -> pl.DataFrame:
     """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
@@ -807,6 +824,10 @@ def parse_ncaa_bb_game_pbp(
             :3202), so a foul-drawn opening is never transition, and it compares each row's own
             team to the offense, so a ``Commits Foul`` opening is transition on the defense's rows
             only, whichever team fouled. Parity tests pass False.
+        fix_assists: When True (default, and the CORRECT behavior), an assist listed on its own row goes
+            to its own team's basket (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_order._merge_assists`).
+            When False, reproduce bigballR (``all_functions.R:353-362``), which gives it to the row
+            before it even when that is the other team's play. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules (``mbb_ncaa_pbp_order``:
             carried sort score, repair ``oreb_after_missed_last_ft``) and append ``game_play_number`` (1..n),
             ``order_repair`` (the repair that moved the row), the P6 running score ``home_running_score``/
@@ -864,11 +885,7 @@ def parse_ncaa_bb_game_pbp(
     _arrange(rows, order_repairs=order_repairs, is_bad_foul=_is_bad_foul)
 
     # -- assist merge (R :353-362) --------------------------------------------
-    for idx in range(len(rows)):
-        nxt = rows[idx + 1] if idx + 1 < len(rows) else None
-        if nxt is not None and nxt["event_type"] == "Assist":
-            rows[idx]["player_2"] = nxt["player_1"]
-            rows[idx]["event_description"] = f"{rows[idx]['event_description']} - {nxt['event_description']}"
+    _merge_assists(rows, fix_assists=fix_assists)
     # R filter(Event_Type != "Assist") also NA-drops null event types.
     rows = [r for r in rows if r["event_type"] is not None and r["event_type"] != "Assist"]
     if not rows:

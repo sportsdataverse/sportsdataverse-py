@@ -52,6 +52,7 @@ _VOCAB_GETTERS = frozenset(
         "sportsdataverse.golf.dpworld_runtime",
         "sportsdataverse.tennis.wta_runtime",
         "sportsdataverse.basketball.unrivaled.unrivaled_runtime",
+        "sportsdataverse.baseball.wpbl.wpbl_runtime",
         "sportsdataverse.lacrosse.nll_runtime",
         "sportsdataverse.golf.wagr_runtime",
         "sportsdataverse.golf.let_runtime",

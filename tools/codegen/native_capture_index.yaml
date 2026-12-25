@@ -376,6 +376,7 @@ mls_api:
   competitions: mls_api/statsapi_competitions.json
   content_seasons: mls_api/dapi_seasons_query.json
   match: mls_api/statsapi_match_single.json
+  match_events: mls_api/match_events.json
   season_matches: mls_api/statsapi_matches_by_season.json
   sportapi_club_players: mls_api/sportapi_players_byclub.json
   sportapi_match: mls_api/sportapi_match_single.json

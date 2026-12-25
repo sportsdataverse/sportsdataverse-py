@@ -520,6 +520,7 @@ mbb:
   mbb_situational_lineup: {seasons: 2026}
   mbb_strength_of_schedule: {seasons: [2025]}  # 364 rows x 48 cols
   mbb_bracketology: {season: 2025}  # 364 rows x 21 cols
+  project_bracket: {resume: {$call: mbb.mbb_strength_of_schedule, args: {seasons: [2025]}}, auto_bids: []}
   mbb_tournament_ineligible: {seasons: [2024]}  # 22 rows x 8 cols
   mbb_season_projections: {season: 2025, n_sims: 500}  # 364 rows x 40 cols
   ncaa_possession_rate_rows: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2025}}, schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}
@@ -634,6 +635,7 @@ wbb:
   wbb_situational_lineup: {seasons: 2026}
   wbb_strength_of_schedule: {seasons: [2025]}  # 362 rows x 48 cols
   wbb_bracketology: {season: 2025}  # 362 rows x 21 cols
+  project_bracket: {resume: {$call: wbb.wbb_strength_of_schedule, args: {seasons: [2025]}}, auto_bids: [], league: womens}
   wbb_season_projections: {season: 2025, n_sims: 500}  # 362 rows x 40 cols
   raw_game_efficiency: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: wbb.load_wbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: wbb.load_wbb_team_boxscore, args: {seasons: 2024}}}  # 11796 rows x 10 cols
   adjust_efficiency: {game_eff: {$call: wbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: wbb.load_wbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: wbb.load_wbb_team_boxscore, args: {seasons: 2024}}}}, league: womens}  # 621 rows x 8 cols
@@ -740,7 +742,8 @@ nhl:
   espn_nhl_schedule: {}
   espn_nhl_teams: {}
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
-  nhl_edge_skating_value: {season: 2024}  # 0 rows x 8 cols (schema-only: no producer for detail_frames)
+  nhl_edge_season: {season: 2024, player_ids: [8478402, 8480039]}  # hand_authored: the schema is the three kinds' union
+  nhl_edge_skating_value: {season: 2024, detail_frames: {$call: nhl.nhl_edge_season, args: {season: 2024, player_ids: [8478402, 8480039, 8477492]}}}  # 3 rows x 8 cols
   fox_nhl_boxscore: {game_id: "44398"}  # 438 rows x 7 cols
   fox_nhl_odds: {game_id: "44398"}  # 2 rows x 5 cols
   fox_nhl_pbp: {game_id: "44398"}  # 817 rows x 12 cols
@@ -924,6 +927,10 @@ soccer:
   soccer_events_to_frame: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}  # 3036 rows x 24 cols
   soccer_spadl: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}  # 1709 rows x 17 cols
   soccer_xthreat_rate: {actions: {$call: soccer.soccer_spadl, args: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}}}  # 1709 rows x 18 cols
+  soccer_progressive_actions: {actions: {$call: soccer.soccer_spadl, args: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}}}  # 1709 rows x 20 cols
+  soccer_match_measures: {actions: {$call: soccer.soccer_spadl, args: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}}}  # 2 rows x 16 cols
+  soccer_pass_network: {actions: {$call: soccer.soccer_spadl, args: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}}}  # dict of frames -> hand_authored
+  soccer_xthreat_timeline: {actions: {$call: soccer.soccer_spadl, args: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}}}  # 40 rows x 7 cols
 elh:
   elh_game_ids: {season: 2025}
 
