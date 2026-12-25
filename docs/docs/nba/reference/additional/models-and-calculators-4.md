@@ -959,7 +959,7 @@ score_win_prob(one, league="mbb", neutral_site=True)
 
 ### season_game_excitement {#season_game_excitement}
 
-`season_game_excitement(pbp: 'pl.DataFrame', *, league_id: 'str | None' = None, league: 'str | None' = None, schedule: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
+`season_game_excitement(pbp: 'pl.DataFrame', *, league_id: 'str | None' = None, league: 'str | None' = None, schedule: 'pl.DataFrame | None' = None, rated_home_probs: 'Mapping[int, float | None] | None' = None) -> 'pl.DataFrame'`
 
 Every game's excitement index, lead changes and biggest swing, ranked within its season.
 
@@ -978,6 +978,7 @@ schedules carry no such games.
 | `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
 | `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
 | `schedule` | `DataFrame \| None` | `None` | Optional `load_<league>_schedule` frame; its `game_id` / `neutral_site` give each game's neutral site for the prior (games it lacks are not neutral), and its `type_abbreviation` / `notes_headline` (when present) the NBA / WNBA exhibitions to drop. Without a schedule nothing is dropped. |
+| `rated_home_probs` | `Mapping[int, float \| None] \| None` | `None` | Optional rated pregame home win probability per `game_id` (NBA / WNBA: `wp_prior_home_prob` of `~sportsdataverse.nba.nba_pregame_projection.nba_pregame_projections`), the prior of a game without a line, as `score_win_prob`'s `rated_home_prob`. Pass the ones the game pages were scored with, so a game's GEI fits its win-probability chart. A game it lacks, or gives as `None`, starts from home court. |
 
 **Returns**
 
