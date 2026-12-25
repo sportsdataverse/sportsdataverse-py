@@ -611,6 +611,10 @@
  "espn_nfl_depthcharts": [
   "depthcharts_2026.parquet"
  ],
+ "espn_nfl_pbp": [
+  "play_by_play_2002.parquet",
+  "play_by_play_2026.parquet"
+ ],
  "espn_nfl_drives": [
   "drives_2002.parquet",
   "drives_2026.parquet"
