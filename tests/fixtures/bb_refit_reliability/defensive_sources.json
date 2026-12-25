@@ -1,0 +1,10 @@
+{
+  "nba_raw": "0e62f44f8853708ef914b52f08549787722e6138",
+  "wnba_raw": "13be9de13dd76464e74721051586aeb081637e9f",
+  "partial_nba": {
+    "nba_player_impact_2027.parquet": "bd8a16a15f3ebf1f07cdc8e3a5c3182b16ee754263addc26d46a027940c6f65c",
+    "nba_player_impact_card.json": "ef6c958df2a4954b0590f51833c2390e9eb0cf330898ec93cdd1b0c232495c59",
+    "nba_possessions_2027.parquet": "c4a402da92dbcbdec41873b0f6245f4290c02e43f9f01bf1fc537715d3b1724d",
+    "nba_schedule_2027.parquet": "5a540fb534f7042a9b5b9b20dfe3b38ef54d1a064605b8a870ee235076d6621e"
+  }
+}

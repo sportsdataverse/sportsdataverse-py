@@ -20,7 +20,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 321 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 324 | — |
 
 ## ESPN {#espn}
 
@@ -218,6 +218,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`clutch_delta`](reference/additional/analytics-2#clutch_delta)
 - [`flag_garbage_time`](reference/additional/analytics-2#flag_garbage_time)
 - [`flag_heave_possessions`](reference/additional/analytics-2#flag_heave_possessions)
+- [`grade_projected_box`](reference/additional/analytics-2#grade_projected_box)
 - [`hoopshype_salaries`](reference/additional/analytics-2#hoopshype_salaries)
 - [`lineup_play_context`](reference/additional/analytics-2#lineup_play_context)
 - [`load_shot_make_model`](reference/additional/analytics-2#load_shot_make_model)
@@ -230,7 +231,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_coach_seasons`](reference/additional/analytics-2#nba_coach_seasons)
 - [`nba_cup_sim`](reference/additional/analytics-2#nba_cup_sim)
 - [`nba_cup_standings`](reference/additional/analytics-2#nba_cup_standings)
-- [`nba_draft_lottery_odds`](reference/additional/analytics-2#nba_draft_lottery_odds)
+- [`nba_draft_lottery_odds`](reference/additional/analytics-3#nba_draft_lottery_odds)
 - [`nba_epv_lineup_games`](reference/additional/analytics-3#nba_epv_lineup_games)
 - [`nba_epv_player_games`](reference/additional/analytics-3#nba_epv_player_games)
 - [`nba_epv_plays`](reference/additional/analytics-3#nba_epv_plays)
@@ -273,9 +274,10 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_playtype_ratings`](reference/additional/analytics-6#nba_playtype_ratings)
 - [`nba_possession_rate_rows`](reference/additional/analytics-6#nba_possession_rate_rows)
 - [`nba_pregame_projections`](reference/additional/analytics-6#nba_pregame_projections)
+- [`nba_projected_box`](reference/additional/analytics-6#nba_projected_box)
 - [`nba_rated_priors`](reference/additional/analytics-6#nba_rated_priors)
 - [`nba_ratings_panel`](reference/additional/analytics-6#nba_ratings_panel)
-- [`nba_raw_store_season_frame`](reference/additional/analytics-6#nba_raw_store_season_frame)
+- [`nba_raw_store_season_frame`](reference/additional/analytics-7#nba_raw_store_season_frame)
 - [`nba_referee_assignments`](reference/additional/analytics-7#nba_referee_assignments)
 - [`nba_score_rows`](reference/additional/analytics-7#nba_score_rows)
 - [`nba_season_sim`](reference/additional/analytics-7#nba_season_sim)
@@ -291,8 +293,8 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_team_clutch`](reference/additional/analytics-7#nba_team_clutch)
 - [`nba_team_game_four_factors`](reference/additional/analytics-7#nba_team_game_four_factors)
 - [`nba_team_game_possessions`](reference/additional/analytics-7#nba_team_game_possessions)
-- [`nba_team_luck`](reference/additional/analytics-7#nba_team_luck)
-- [`nba_team_play_styles`](reference/additional/analytics-7#nba_team_play_styles)
+- [`nba_team_luck`](reference/additional/analytics-8#nba_team_luck)
+- [`nba_team_play_styles`](reference/additional/analytics-8#nba_team_play_styles)
 - [`nba_team_season_flow`](reference/additional/analytics-8#nba_team_season_flow)
 - [`nba_team_season_rates`](reference/additional/analytics-8#nba_team_season_rates)
 - [`nba_team_shot_zones`](reference/additional/analytics-8#nba_team_shot_zones)
@@ -311,6 +313,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`players_on_court_from_quarter_boxscores`](reference/additional/analytics-10#players_on_court_from_quarter_boxscores)
 - [`players_on_court_from_rotation`](reference/additional/analytics-10#players_on_court_from_rotation)
 - [`prob_over`](reference/additional/analytics-10#prob_over)
+- [`project_box`](reference/additional/analytics-10#project_box)
 - [`project_player_line`](reference/additional/analytics-10#project_player_line)
 - [`prop_distribution`](reference/additional/analytics-10#prop_distribution)
 - [`ratings_as_of`](reference/additional/analytics-10#ratings_as_of)
