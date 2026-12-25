@@ -8856,6 +8856,8 @@ load_cfb_adv_defensive:
   pass_breakups: Passes the defense broke up, counted from plays whose narrative contains the phrase broken up by.
   sacks_rate: Sacks divided by pass plays faced, the defense's per-pass-play sack rate as a 0-to-1 fraction.
   scrimmage_plays: Number of plays from scrimmage (rushes plus passes), excluding special teams.
+  havoc_total: Havoc plays by the defense.
+  sacks: Sacks by the defense.
 load_cfb_adv_defensive_players:
   def_pos_team: Display name of the team on defense (e.g. 'Ohio State Buckeyes'). Held an ESPN team id until the 2026-08 republish;
     the id now lives in def_pos_team_id.
@@ -8922,6 +8924,7 @@ load_cfb_adv_passing:
   xCompPct: 'Expected completion rate on a 0-to-1 scale: xComp divided by Att (sacks excluded). 0 when Att is 0.'
   WPA: Win Probability Added summed over the passer's plays in the game, on a scale where 1 is a full win; negative values
     mean the plays lowered the team's chance of winning.
+  spread: Pregame point spread for the passer's team, an input to the QBR model.
 load_cfb_adv_receiving:
   AirYds: Air yards -- distance the ball traveled in the air, past the line of scrimmage, summed over the player's attempts/targets.
   AirYdsPct: 'Air-yards rate published alongside AirYds. Despite the `Pct` suffix this is NOT a 0-100 percentage and is not
@@ -9169,6 +9172,7 @@ load_cfb_adv_team:
   total_yards: Total yards the team gained across all plays.
   yards_per_play: Yards gained per play.
   yards_per_rush: Yards gained per rushing attempt.
+  yards_per_pass: Receiving yards per dropback, with a sack counted as a play of 0 yards.
 load_cfb_adv_team_gamelog:
   EPA_explosive: Count of explosive plays, per ESPN's advanced box score. Despite the EPA_ prefix this is a play COUNT, not
     an EPA total.
@@ -9269,6 +9273,7 @@ load_cfb_adv_team_gamelog:
   points_against: Final points scored by this team's opponent in the game.
   points_for: Final points scored by this team in the game.
   win: Whether this team won the game, i.e. finished with more points than its opponent.
+  yards_per_pass: Receiving yards per dropback, with a sack counted as a play of 0 yards.
 load_cfb_adv_turnover:
   Int: Interceptions thrown.
   Int_pbp: Interception count derived from the play-by-play, kept alongside the ESPN-sourced Int for reconciliation.
@@ -11689,6 +11694,10 @@ load_cfb_drives:
     games in 2024 and 2025), so pair it with is_postseason == False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. A game the schedule lacks keeps a pair the release already ships, else takes the play-by-play seasonType where the frame has one, else is null.
+  description: Summary of the drive, for example "8 plays, 75 yards, 3:28".
+  drive_id: ESPN drive id, unique within the season.
+  end_yard_line: Yard line where the drive ended, measured from the home team's goal line (0-100).
+  start_yard_line: Yard line where the drive started, measured from the home team's goal line (0-100).
 load_cfb_fpi_weekly:
   accomplishment: Reflects chance that an average Top 25 team would have team's record or better, given the schedule. On a
     0 to 100 scale, where 100 is best.
@@ -11808,6 +11817,15 @@ load_cfb_game_rosters:
     "Inactive").
   team_guid: ESPN globally unique identifier for the athlete's team, as a hyphenated UUID-style string.
   team_uid: ESPN universal identifier for the team, a tilde-delimited string encoding sport, league and team id (e.g., "s:20~l:23~t:48").
+  draft_display_text: ESPN's summary of the player's NFL draft pick, for example "Year 2021 Round 6 Pick 203"; null when
+    there is none.
+  draft_round: NFL draft round; null for nearly every row.
+  draft_selection: Overall NFL draft pick number; null for nearly every row.
+  draft_year: NFL draft year; null for nearly every row.
+  nickname: Short name of the team, usually the school.
+  order: ESPN's order of the two teams in the game, 0 or 1.
+  slug: URL slug of the player.
+  team_nickname: Short name of the team, usually the school.
 load_cfb_group_aliases:
   group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a
     new conference, or a merger the sources treat as new) gets a new one.'
@@ -12133,6 +12151,8 @@ load_cfb_passing:
     group have the metric. Rows with a null metric are excluded from the denominator.
   yardsplay_rank: Rank of the passer's yards per play among passers clearing the leaderboard minimum of 14 dropbacks per team
     game, where 1 is best.
+  passing_td: Passing touchdowns.
+  plays: Passing plays counted in the season totals.
 load_cfb_pbp:
   A_score_diff: Away team's score minus the home team's, from the away perspective.
   EPA_explosive: True when the play was explosive.
@@ -12930,6 +12950,30 @@ load_cfb_pbp:
     describe a pass or an interception.
   two_point_rush: True on a two-point try ESPN types as a rush, else whose own words describe a run; a try that names neither
     is False in both two_point_pass and two_point_rush.
+  air_yards: Yards from the line of scrimmage to the catch or thrown-to spot the play text names, negative behind the line;
+    null when the text names none.
+  athlete_name: The passer on a pass play or the rusher on a run, spelled as in the play text, so it can differ from passer_player_name
+    and rusher_player_name.
+  change_of_poss: True when the team in possession after the play differs from the one before it.
+  def_pos_team: Name of the team on defense at the start of the play.
+  def_pos_unit: Unit on the field for the other team, for example "Defense" or "Punt Return".
+  era: 'Rule era used by the models: 0 through 2006, 1 for 2007-2013, 2 for 2014-2020, 3 from 2021.'
+  fg_make_prob: Modeled probability of making the field goal (0-1).
+  field_goal_result: 'Result of a field goal attempt: made, missed or blocked.'
+  fumble_lost: True when the fumble was recovered by the other team.
+  is_home: True when the team in possession is the home team.
+  orig_play_type: ESPN's play type before SportsDataverse corrected it.
+  penalty_text: The part of the play text that describes the penalty; null without one.
+  pos_unit: Unit on the field for the team in possession, for example "Offense" or "Punt Offense".
+  priority: True when ESPN marks the play as a priority play.
+  punter_player_name: Name of the player who punted.
+  rz_play: True when the play started 20 yards or fewer from the opponent's end zone.
+  scoring_opp: True when the play started 40 yards or fewer from the opponent's end zone.
+  sp: True on a special teams play (kickoff, punt or field goal attempt).
+  wpa: Win probability added on the play for the team in possession, from the SportsDataverse model.
+  xpass: Modeled probability of a pass given the game situation (0-1); null outside runs and passes.
+  yards_after_catch: Yards the receiver gained after the catch, negative when yardage was lost; null when the play text
+    gives no catch spot.
 load_cfb_pbp_r:
   away_team_pregame_elo: Away team's pregame Elo rating, carried on the cfbfastR-shaped schema.
   home_team_pregame_elo: Home team's pregame Elo rating, carried on the cfbfastR-shaped schema.
@@ -13204,6 +13248,7 @@ load_cfb_player_box:
   yardsPerRushAttempt: Yards gained per rushing attempt.
   receptions: Passes the player caught in the game (ESPN box score), stored as a numeric string (e.g., "4"); null on rows from
     non-receiving stat categories.
+  athlete_name: Full name of the player.
 load_cfb_player_war:
   air_ipa: 'Air-yards WPA added per target: the model intercept (receivers in `split`; null otherwise).'
   air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s); receivers in `split`, null otherwise.'
@@ -13913,6 +13958,7 @@ load_cfb_receiving:
     the group have the metric. Rows with a null metric are excluded from the denominator.
   yardsplay_rank: Rank of the receiver's yards per play among receivers clearing the leaderboard minimum of 1.875 targets
     per team game, where 1 is best.
+  passing_td: Receiving touchdowns, as credited on the team's passes.
 load_cfb_recruiting_proj:
   pred_margin: Ridge projection of the team's average per-game scoring margin, from the same preseason-known feature set as
     pred_wins.
@@ -14229,6 +14275,7 @@ load_cfb_rushing:
     group have the metric. Rows with a null metric are excluded from the denominator.
   yardsplay_rank: Rank of the rusher's yards per play among rushers clearing the leaderboard minimum of 6.25 plays per team
     game, where 1 is best.
+  plays: Rushing plays counted in the season totals.
 load_cfb_schedule:
   attendance: Announced attendance for the game as reported to ESPN. Null for games with no announced figure and for closed-door
     2020 games; a null is unknown, not zero, so exclude it rather than filling it.
@@ -14399,6 +14446,10 @@ load_cfb_team_info:
   twitter: The football program's Twitter/X handle including the leading at sign, populated for only a minority of listed
     teams.
   logo: URL of the team's primary logo image hosted on the College Football Data CDN; null for some teams with no logo listed.
+  abbreviation: Team abbreviation, for example "ALA".
+  alt_color: Secondary team color as a hex string.
+  mascot: Team nickname, for example "Crimson Tide".
+  school: School name, such as Alabama or Air Force.
 load_cfb_team_portal:
   net_transfer_talent: Incoming minus outgoing transfer talent points (transfer_talent_in - transfer_talent_out); positive
     means the team gained talent.
@@ -46986,6 +47037,8 @@ load_mbb_game_rosters:
     non-null rows in 2025); null when ESPN publishes no photo for that player.
   athlete_first_name: Player's first (given) name. It is null on every row of the 2025 file; use athlete_display_name instead.
   athlete_last_name: Player's last (family) name. It is null on every row of the 2025 file; use athlete_display_name instead.
+  athlete_position: Listed position of the player.
+  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
 load_mbb_group_aliases:
   group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a
     new conference, or a merger the sources treat as new) gets a new one.'
@@ -47200,6 +47253,20 @@ load_mbb_pbp:
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
   sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
   wp_pace_prior: True on every play of a game whose pregame_home_prob comes from ratings built at the league's usual pace, because the season's box carries no turnovers (WBB 2004-2008); False otherwise.
+  away_team_mascot: Nickname of the away team, for example "Tar Heels".
+  end_game_seconds_remaining: Seconds remaining in the game at the end of the play. Season files for 2022 and earlier downloaded
+    before December 22, 2026 ran 1,200 too high in the second half and 600 in the first; download them again.
+  game_play_number: 'ESPN''s play number within the game, starting at 1. Some plays are numbered out of step with the score.
+    Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is
+    there, else by game_play_number.'
+  home_team_mascot: Nickname of the home team, for example "Blue Devils".
+  lag_half: Half of the previous play.
+  lead_half: Half of the next play.
+  media_id: ESPN id of the video clip attached to the play; null when there is none.
+  sequence_number: 'ESPN''s sequence number for the play. Don''t sort by it: in most games some plays would move out of
+    time order. Season files carry the corrected order in order_index; without that column, use game_play_number.'
+  start_game_seconds_remaining: Seconds remaining in the game at the start of the play. Season files for 2022 and earlier
+    downloaded before December 22, 2026 ran 1,200 too high in the second half and 600 in the first; download them again.
 load_mbb_percentiles:
   pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
   pts: "Points scored by a team in a game."
@@ -47277,6 +47344,12 @@ load_mbb_ratings:
     so each season is centered at zero with unit spread.
   adj_tempo: Opponent-adjusted possessions per 40 minutes, solved by the same fixed point as the efficiency ratings under
     the additive model that a game's pace is the two teams' tempos less the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
+  adj_d: Points allowed per 100 possessions, adjusted for opponent. Lower is better.
+  adj_em: 'Adjusted efficiency margin: adj_o - adj_d.'
+  adj_o: Points scored per 100 possessions, adjusted for opponent.
+  rank: Rank by adjusted efficiency margin; 1 is best.
+  raw_d: Points allowed per 100 possessions before any opponent adjustment.
+  raw_o: Points scored per 100 possessions before any opponent adjustment.
 load_mbb_team_adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
@@ -47339,6 +47412,51 @@ load_mbb_schedule:
     feed.
   highlights: ESPN highlight clips for the game, stored as a stringified list of dictionaries with fields such as `cerebroId`
     and `ad`; `[]` when the list is empty.
+  away_alternate_color: Secondary color of the away team as a hex string without the leading "#".
+  away_color: Primary color of the away team as a hex string without the leading "#".
+  away_conference_id: ESPN conference id of the away team.
+  away_display_name: Full name of the away team, for example "North Carolina Tar Heels".
+  away_id: ESPN team id of the away team.
+  away_is_active: ESPN's flag for whether the away team is an active program or franchise.
+  away_name: Nickname of the away team, for example "Tar Heels".
+  away_short_display_name: Short name of the away team, for example "North Carolina".
+  away_uid: ESPN universal id string of the away team.
+  away_venue_id: ESPN venue id of the away team's usual arena.
+  away_winner: True when the away team won.
+  broadcast: Networks and streams showing the game, separated by slashes.
+  broadcast_market: Market of the listed broadcast ("national", "home" or "away"); empty when none is listed.
+  broadcast_name: Network or stream of the listed broadcast; empty when none is listed.
+  format_regulation_periods: 'Periods in regulation: 2 for halves, 4 for quarters.'
+  groups_id: ESPN conference id for a conference game; null for other games.
+  groups_is_conference: True when the group is a conference; null for non-conference games.
+  groups_name: Conference name for a conference game; null for other games.
+  groups_short_name: Conference abbreviation or short name for a conference game; null for other games.
+  home_alternate_color: Secondary color of the home team as a hex string without the leading "#".
+  home_color: Primary color of the home team as a hex string without the leading "#".
+  home_conference_id: ESPN conference id of the home team.
+  home_display_name: Full name of the home team, for example "Duke Blue Devils".
+  home_id: ESPN team id of the home team.
+  home_is_active: ESPN's flag for whether the home team is an active program or franchise.
+  home_name: Nickname of the home team, for example "Blue Devils".
+  home_short_display_name: Short name of the home team, for example "Duke".
+  home_uid: ESPN universal id string of the home team.
+  home_venue_id: ESPN venue id of the home team's usual arena, not always where this game was played.
+  home_winner: True when the home team won.
+  id: ESPN game id, the same value as game_id.
+  notes_headline: ESPN's headline for the game, such as the tournament and round; empty when there is none.
+  notes_type: Type of ESPN's note on the game ("event" for a named event or round); empty when there is none.
+  player_box: True when a player box score is available for the game.
+  recent: ESPN's flag for a recently played game.
+  season_type: 'ESPN season phase: 2 for the regular season, 3 for the postseason.'
+  status_clock: Seconds left on the game clock when the schedule was read.
+  status_display_clock: Game clock as text when the schedule was read, for example "0:00".
+  status_period: Period the game had reached when the schedule was read; for a finished game, the last period played.
+  status_type_alt_detail: Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise.
+  team_box: True when a team box score is available for the game.
+  time_valid: True when ESPN lists a confirmed start time; false when the time is still to be announced.
+  type_abbreviation: ESPN's kind of game, for example "STD" (standard), "TRNMNT" (tournament) or "EXH" (exhibition). Often
+    missing or "N/A" in older seasons, and a conference tournament game can also be marked "STD".
+  type_id: ESPN code for the kind of game; type_abbreviation spells it out.
 load_mbb_schedule_crosswalk:
   fox_game_id: Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game.
   yahoo_game_id: 'Yahoo Sports game id, ncaab.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 4 digits>, filled when built with yahoo=True and checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home; null otherwise and where Yahoo lists no such game (a non-Division-I home team).'
@@ -47366,6 +47484,13 @@ load_mbb_standings:
     null for some statistics.
 load_mbb_team_boxscore:
   lead_percentage: Share of game time the team held the lead, as reported in ESPN's team boxscore.
+  lead_changes: Times the lead changed hands in the game.
+  opponent_team_short_display_name: Short name of the opponent.
+  opponent_team_slug: URL slug of the opponent.
+  opponent_team_uid: ESPN universal id string of the opponent.
+  team_home_away: Whether the row's team was "home" or "away".
+  total_rebounds: Offensive plus defensive rebounds.
+  turnover_points: Points scored off the opponent's turnovers.
 load_mbb_team_group_seasons:
   conference_id: SDV group_id of the team's conference that season; null where the team had no conference (an independent,
     or a season played without conferences).
@@ -47836,6 +47961,11 @@ load_nba_draft:
   athlete_height: Listed height of the drafted player as a feet-and-inches display string (e.g., "6' 8\"").
   athlete_last_name: Last name of the drafted player (e.g., "Flagg").
   athlete_weight: Listed weight of the drafted player as a display string in pounds (e.g., "221 lbs").
+  college_id: ESPN id of the player's college; null when ESPN lists none.
+  college_name: Name of the player's college; null when ESPN lists none.
+  college_short_name: Short name of the player's college; null when ESPN lists none.
+  overall_pick: Pick number counted across all rounds.
+  round: Draft round the pick was made in, starting at 1.
 load_nba_game_rosters:
   athlete_headshot: URL of the player's headshot image.
   athlete_first_name: Player's given (first) name as listed on the game roster. It can be null, and in the 2002 season release
@@ -48046,6 +48176,16 @@ load_nba_pbp:
   is_second_chance_possession: The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null.
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
   sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
+  athlete_id_3: ESPN athlete id of the third player named on the play; usually null.
+  away_team_mascot: Nickname of the away team, for example "Tar Heels".
+  game_play_number: 'ESPN''s play number within the game, starting at 1. Some plays are numbered out of step with the score.
+    Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is
+    there, else by game_play_number.'
+  home_team_mascot: Nickname of the home team, for example "Blue Devils".
+  lag_half: Half of the previous play.
+  lead_half: Half of the next play.
+  sequence_number: 'ESPN''s sequence number for the play. Don''t sort by it: in most games some plays would move out of
+    time order. Season files carry the corrected order in order_index; without that column, use game_play_number.'
 load_nba_percentiles:
   pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
   pts: "Points scored by a team in a game."
@@ -48290,6 +48430,46 @@ load_nba_schedule:
   highlights: Stringified list of ESPN highlight-video entries for the game (each with ad bundle, title, links and similar metadata);
     "[]" when the game has no highlights.
   play_by_play_available: ESPN's flag for whether play-by-play data is available for the game.
+  PBP: True when play-by-play is available for the game.
+  away_alternate_color: Secondary color of the away team as a hex string without the leading "#".
+  away_color: Primary color of the away team as a hex string without the leading "#".
+  away_display_name: Full name of the away team, for example "North Carolina Tar Heels".
+  away_id: ESPN team id of the away team.
+  away_is_active: ESPN's flag for whether the away team is an active program or franchise.
+  away_name: Nickname of the away team, for example "Tar Heels".
+  away_short_display_name: Short name of the away team, for example "North Carolina".
+  away_uid: ESPN universal id string of the away team.
+  away_venue_id: ESPN venue id of the away team's usual arena.
+  away_winner: True when the away team won.
+  broadcast: Networks and streams showing the game, separated by slashes.
+  broadcast_market: Market of the listed broadcast ("national", "home" or "away"); empty when none is listed.
+  broadcast_name: Network or stream of the listed broadcast; empty when none is listed.
+  format_regulation_periods: 'Periods in regulation: 2 for halves, 4 for quarters.'
+  game_json: True when the processed game file is available.
+  home_alternate_color: Secondary color of the home team as a hex string without the leading "#".
+  home_color: Primary color of the home team as a hex string without the leading "#".
+  home_display_name: Full name of the home team, for example "Duke Blue Devils".
+  home_id: ESPN team id of the home team.
+  home_is_active: ESPN's flag for whether the home team is an active program or franchise.
+  home_name: Nickname of the home team, for example "Blue Devils".
+  home_short_display_name: Short name of the home team, for example "Duke".
+  home_uid: ESPN universal id string of the home team.
+  home_venue_id: ESPN venue id of the home team's usual arena, not always where this game was played.
+  home_winner: True when the home team won.
+  id: ESPN game id, the same value as game_id.
+  notes_headline: ESPN's headline for the game, such as the tournament and round; empty when there is none.
+  notes_type: Type of ESPN's note on the game ("event" for a named event or round); empty when there is none.
+  player_box: True when a player box score is available for the game.
+  recent: ESPN's flag for a recently played game.
+  season_type: 'ESPN season phase: 2 for the regular season, 3 for the playoffs, 5 for the play-in.'
+  status_clock: Seconds left on the game clock when the schedule was read.
+  status_display_clock: Game clock as text when the schedule was read, for example "0:00".
+  status_period: Period the game had reached when the schedule was read; for a finished game, the last period played.
+  status_type_alt_detail: Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise.
+  team_box: True when a team box score is available for the game.
+  time_valid: True when ESPN lists a confirmed start time; false when the time is still to be announced.
+  type_abbreviation: ESPN's kind of game, for example "STD" (standard), "ALLSTAR", "SEMI" or "FINAL" (a playoff round).
+  type_id: ESPN code for the kind of game; type_abbreviation spells it out.
 load_nba_schedule_crosswalk:
   yahoo_game_id: Yahoo Sports game id, nba.g.<YYYYMMDD US-Eastern date><home ESPN team id, 2 digits> (Yahoo's NBA team ids equal ESPN's), from the 2014 season on; null for earlier seasons.
   fox_game_id: Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game.
@@ -49546,6 +49726,13 @@ load_nba_stats_team_season_stats:
   w_rank: League rank of the row's wins for the season and split.
 load_nba_team_boxscore:
   lead_percentage: Percentage of the game the team held the lead, from ESPN's team box score stats.
+  lead_changes: Times the lead changed hands in the game.
+  opponent_team_short_display_name: Short name of the opponent.
+  opponent_team_slug: URL slug of the opponent.
+  opponent_team_uid: ESPN universal id string of the opponent.
+  team_home_away: Whether the row's team was "home" or "away".
+  total_rebounds: Offensive plus defensive rebounds.
+  turnover_points: Points scored off the opponent's turnovers.
 load_nba_team_crosswalk:
   yahoo_team_id: Yahoo Sports team id, nba.t.<espn_team_id> (Yahoo's NBA ids equal ESPN's), from the 2014 season on; null for earlier seasons.
   nba_conference: Team's conference as listed by the NBA Stats API.
@@ -50492,6 +50679,7 @@ load_ncaa_mfb_rosters:
   games_started: Number of games the player started during the season, as recorded on the NCAA roster (e.g., 12).
   high_school: Name of the high school the player attended, as listed on the NCAA roster (e.g., "Quince Orchard HS"); null when
     the roster omits it.
+  player_name: Name of the player as listed on the roster.
 load_ncaa_mfb_schedule:
   academic_year: Academic year the game was played in (the ENDING year of the fall/spring split, e.g. 2025 for the 2024 fall
     season) -- distinct from `season`, which is the STARTING year.
@@ -53451,6 +53639,9 @@ load_nfl_pbp:
     so a completed pass with cp 0.368 scores +63.2 and the same pass falling incomplete scores -36.8. Averaged over a passer's
     attempts it is the familiar CPOE of a few points either way; divide by 100 before combining it with 0-1 probabilities
     such as cp. Null on non-pass rows.
+  passer_jersey_number: Jersey number of the player who threw the pass.
+  receiver_jersey_number: Jersey number of the player the pass was thrown to.
+  rusher_jersey_number: Jersey number of the player who ran with the ball.
 load_nfl_percentiles:
   pctile: Percentile level of the row, 0.01 to 0.99 (the 1st to 99th percentile).
   GEI: Value of game excitement index at the percentile this row reports.
@@ -55533,12 +55724,27 @@ load_nhl_penalties:
     from the default by diacritics or by an alternate given-name form.
   teamAbbrev.default: Three-letter code of the team charged with the penalty, matching the committing player's boxscore team
     rather than the team that drew it.
+  descKey: Infraction as the NHL codes it, for example "tripping".
+  type: 'Class of penalty: MIN (minor), MAJ (major), BEN (bench), MIS (misconduct), GAM (game misconduct), MAT (match) or
+    PS (penalty shot).'
 load_nhl_player_boxscore:
   shifts: 'CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag,
     not a shift count.'
+  blocked_shots: Opponents' shot attempts blocked by the player.
+  even_strength_goals_against: Goals the goalie allowed at even strength.
+  power_play_goals: Goals scored on the power play.
+  power_play_goals_against: Goals the goalie allowed while the other team was on the power play.
+  shorthanded_goals_against: Goals the goalie allowed while the other team was shorthanded.
+  shots_on_goal: Shots that were saved or scored.
 load_nhl_player_boxscores:
   shifts: 'CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag,
     not a shift count.'
+  blocked_shots: Opponents' shot attempts blocked by the player.
+  even_strength_goals_against: Goals the goalie allowed at even strength.
+  power_play_goals: Goals scored on the power play.
+  power_play_goals_against: Goals the goalie allowed while the other team was on the power play.
+  shorthanded_goals_against: Goals the goalie allowed while the other team was shorthanded.
+  shots_on_goal: Shots that were saved or scored.
 load_nhl_schedule:
   game_info: 'CONSTANT true: marks that the source game record carried a game-info block.'
   linescore: 'CONSTANT: true on every published row, so it carries no information as shipped. It marks that a linescore block
@@ -55555,6 +55761,12 @@ load_nhl_schedule:
   three_stars: 'CONSTANT true: marks that the source game record carried a three-stars block.'
   series_game_number: Game number within the playoff series (e.g., 7 for a Game 7), populated only for postseason games and
     null for all other games.
+  game_state: NHL status code of the game, for example "OFF" once the result is official.
+  game_time: Scheduled start in UTC.
+  game_type: 'Season phase: R for regular season, P for playoffs.'
+  playoff_round: Playoff round, 1 to 4; null in the regular season.
+  season_full: Both years of the season run together, for example "20252026".
+  shootout: True when shootout data is available for the game.
 load_nhl_schedules:
   linescore: Flag indicating a period-by-period linescore payload was captured for this game in the NHL raw store.
   scratches: Flag indicating a scratches payload was captured for this game in the NHL raw store.
@@ -55632,6 +55844,12 @@ load_nhl_scoring:
     from the default by diacritics or by an alternate given-name form.
   teamAbbrev.default: Three-letter code of the team that scored the goal, resolving to the home club exactly when isHome is
     true and to the visitor otherwise.
+  goalModifier: Special kind of goal, for example "empty-net" or "own-goal"; "none" otherwise.
+  goalsToDate: Goals the scorer has this season, this one included.
+  playerId: NHL player id of the scorer.
+  situationCode: 'Four digits for the players on the ice: away goalie, away skaters, home skaters, home goalie.'
+  strength: 'Strength of the scoring team: ev (even), pp (power play) or sh (shorthanded).'
+  timeInPeriod: Time elapsed in the period when the goal was scored (MM:SS).
 load_nhl_shootout:
   discreteClipFr: Numeric NHL video identifier of the French-language clip of the shootout attempt, distinct from the id in
     discreteClip.
@@ -55681,6 +55899,9 @@ load_nhl_shots_by_period:
 load_nhl_skater_boxscores:
   shifts: 'CONSTANT false in every published row: the shift-chart block is not carried on this asset. An availability flag,
     not a shift count.'
+  blocked_shots: Opponents' shot attempts blocked by the player.
+  power_play_goals: Goals scored on the power play.
+  shots_on_goal: Shots that were saved or scored.
 load_nhl_team_group_seasons:
   conference_id: SDV group_id of the team's conference that season; null where the team had no conference (an independent,
     or a season played without conferences).
@@ -55712,6 +55933,10 @@ load_nhl_three_stars:
     from the default by diacritics or by an alternate given-name form.
   name.sv: Alternate abbreviated name (first initial plus family name) published under the NHL feed's Swedish key, differing
     from the default by diacritics or by an alternate given-name form.
+  loser_id: NHL player id of the losing goalie.
+  playerId: NHL player id of the star.
+  teamAbbrev: Team abbreviation of the star.
+  winner_id: NHL player id of the winning goalie.
 load_officials:
   game_key: Unique numeric key assigned by the NFL to identify the specific game in official records.
   official_name: Full name of the official assigned to the game, such as Terry McAulay.
@@ -55740,7 +55965,7 @@ load_pfr_advstats:
 load_phf_pbp:
   away_goalie_jersey: Jersey number of the away goaltender on the ice.
   away_nickname: Nickname of the away team.
-  away_score_total: Away team's cumulative score after the play.
+  away_score_total: Away team's final score, repeated on every play of the game; `away_goals` holds the running score.
   defending_team_abbrev: Abbreviation of the team defending on the play.
   defending_team_on_ice: Skaters the defending team had on the ice for the play.
   defensive_player_jersey_1: Jersey number of the defending team's skater in on-ice slot 1 for the play.
@@ -55755,13 +55980,14 @@ load_phf_pbp:
   defensive_player_name_4: Name of the defending team's skater in on-ice slot 4 for the play.
   defensive_player_name_5: Name of the defending team's skater in on-ice slot 5 for the play.
   defensive_player_name_6: Name of the defending team's skater in on-ice slot 6 for the play.
-  end_power_play: True on the play where a power play ends.
-  goalie_change: True when the play records a goaltender change.
+  end_power_play: Seconds from the start of the game to the end of the latest penalty (`start_power_play` plus the penalty's
+    length); null before the first one.
+  goalie_change: 'Goaltender change on the play: "Starting", "Pulled" or "Returned"; null on other plays.'
   goalie_involved: Name of the goaltender involved in the play.
   home_goalie_jersey: Jersey number of the home goaltender on the ice.
   home_nickname: Nickname of the home team.
-  home_score_total: Home team's cumulative score after the play.
-  leader: Team leading the game at this point in the play sequence.
+  home_score_total: Home team's final score, repeated on every play of the game; `home_goals` holds the running score.
+  leader: Abbreviation of the team in the lead after the play; "T" when the score is tied.
   offensive_player_jersey_1: Jersey number of the attacking team's skater in on-ice slot 1 for the play.
   offensive_player_jersey_2: Jersey number of the attacking team's skater in on-ice slot 2 for the play.
   offensive_player_jersey_3: Jersey number of the attacking team's skater in on-ice slot 3 for the play.
@@ -55783,10 +56009,10 @@ load_phf_pbp:
   player_name_1: Name of the player in slot 1 of the play's participant list.
   player_name_2: Name of the player in slot 2 of the play's participant list.
   player_name_3: Name of the player in slot 3 of the play's participant list.
-  power_play_seconds: Elapsed seconds of the power play at this play.
+  power_play_seconds: Length in seconds of the penalty called on the play (for example 120 for a minor); 0 on other plays.
   scoring_team_abbrev: Abbreviation of the team credited with the goal.
   scoring_team_on_ice: Skaters the scoring team had on the ice for the goal.
-  start_power_play: True on the play where a power play begins.
+  start_power_play: Seconds from the start of the game to the latest penalty called; null before the first one.
   penalty: Indicator equal to 1 when the play is a penalty and 0 otherwise.
   penalty_type: Infraction called on a penalty play (e.g., "Hooking", "Tripping"); null on plays that are not penalties.
   play_type: Category of the play-by-play event (e.g., "Goalie", "Faceoff", "Shot", "Goal").
@@ -55794,6 +56020,10 @@ load_phf_pbp:
     contains that phrase; null when it contains none of them, which covers most non-shot plays.'
   time_elapsed: Game-clock time elapsed in the period at the play, as an "MM:SS" string (e.g., "00:27").
   time_remaining: Game-clock time remaining in the period at the play, as an "MM:SS" string (e.g., "19:33").
+  away_goals: Goals the away team has at this point in the game, as text.
+  home_goals: Goals the home team has at this point in the game, as text.
+  penalty_length: Length of the penalty as text, for example "2 mins".
+  score: Score after the play with the leading team's abbreviation, for example "2 - 1 MET".
 load_phf_player_boxscores:
   faceoffs_win_pct: Share of the player's faceoffs won.
   faceoffs_won_lost: Faceoffs won and lost, as the league's combined won-lost string.
@@ -55805,6 +56035,11 @@ load_phf_player_boxscores:
   skaters_href: Relative link to the league's skater table for this game.
   blocks: Blocks credited to the skater in the game (the box score's skater-table "Blk" column, separate from shots_blocked);
     null on goalie rows, which come from the goalie table.
+  faceoffs_lost: Faceoffs the player lost in the game.
+  faceoffs_won: Faceoffs the player won in the game.
+  minutes_played: Time the goalie played as minutes and seconds, for example "58:40"; null for skaters.
+  shorthanded_goals: Goals the player scored while the team was shorthanded.
+  shots_on_goal: Shots that were saved or scored.
 load_phf_schedules:
   allow_players: League flag for whether player-level detail is published for the game.
   away_division_id: League identifier for the away team's division.
@@ -55849,6 +56084,18 @@ load_phf_schedules:
   away_division: Name of the away team's division as the league's schedule feed labels it; in the 2023 release every game reads
     "PHF", the league name.
   overtime: True when the game went to overtime.
+  away_shots: Shots by the away team in the game.
+  game_type: 'Season phase: Exhibition, Regular Season or Playoffs.'
+  home_division: Division of the home team as the league labels it.
+  home_shots: Shots by the home team in the game.
+  league_id: The league's own id in its schedule feed.
+  notes: The league's note on the game, for example "Championship Game"; empty when there is none.
+  number: The league's number for the game within the season.
+  season_id: The league's own id for the season; use `season` for the year.
+  shootout: True when the game went to a shootout.
+  status: Status of the game, "Final" once it is over.
+  tournament_id: The league's id for a tournament; null when the game belongs to none.
+  type: Kind of record the league lists; "game" for every row.
 load_phf_team_boxscores:
   blocked_opponent_shots: Opponent shots the team blocked.
   overtime_scoring: Goals the team scored in overtime.
@@ -55867,6 +56114,7 @@ load_phf_team_boxscores:
   successful_power_play: Number of power plays on which the team scored.
   total_scoring: Goals the team scored in the game.
   total_shots: Shots the team took in the game.
+  power_play_opportunities: Power plays the team had in the game.
 load_player_stats:
   opponent_team: Abbreviation of the opposing team the player faced in the game or week represented by this row.
 load_players:
@@ -55916,9 +56164,18 @@ load_pwhl_pbp:
     derived from shift data.
   strength_state_valid: True when both shift-derived skater counts are between 3 and 6 inclusive; false when a count falls
     outside that range; null when a count is unavailable.
+  home_win: '"1" when the home player won the faceoff, "0" when not; null on other events.'
+  x_coord: Horizontal rink coordinate in feet, -100 to 100, center ice at 0.
+  x_coord_neutral: Horizontal coordinate in the feed's own units, moved so center ice is 0.
+  x_coord_original: Horizontal coordinate in the feed's own units, 0 to 600.
+  y_coord: Vertical rink coordinate in feet, -42.5 to 42.5, center ice at 0.
+  y_coord_neutral: Vertical coordinate in the feed's own units, moved so center ice is 0.
+  y_coord_original: Vertical coordinate in the feed's own units, 0 to 300, measured from the top.
 load_pwhl_schedules:
   game_info: 'CONSTANT true: marks that the source game record carried a game-info block.'
   three_stars: 'CONSTANT true: marks that the source game record carried a three-stars block.'
+  shootout: True when shootout data is available for the game.
+  venue_url: Web address of the arena.
 load_recruit_classes:
   grade: 247 composite rating on the 0-100 scale.
   position: Primary position abbreviation from the 247 recruit record.
@@ -56209,6 +56466,8 @@ load_wbb_game_rosters:
     use athlete_display_name instead.
   athlete_last_name: Player's family name as listed on the game roster entry. It is null in every row of the 2026 release, so
     use athlete_display_name instead.
+  athlete_position: Listed position of the player.
+  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
 load_wbb_group_aliases:
   group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a
     new conference, or a merger the sources treat as new) gets a new one.'
@@ -56427,6 +56686,15 @@ load_wbb_pbp:
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
   sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
   wp_pace_prior: True on every play of a game whose pregame_home_prob comes from ratings built at the league's usual pace, because the season's box carries no turnovers (WBB 2004-2008); False otherwise.
+  away_team_mascot: Nickname of the away team, for example "Tar Heels".
+  game_play_number: 'ESPN''s play number within the game, starting at 1. Some plays are numbered out of step with the score.
+    Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is
+    there, else by game_play_number.'
+  home_team_mascot: Nickname of the home team, for example "Blue Devils".
+  lag_half: Half of the previous play.
+  lead_half: Half of the next play.
+  sequence_number: 'ESPN''s sequence number for the play. Don''t sort by it: in most games some plays would move out of
+    time order. Season files carry the corrected order in order_index; without that column, use game_play_number.'
 load_wbb_percentiles:
   pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
   pts: "Points scored by a team in a game."
@@ -56514,6 +56782,12 @@ load_wbb_ratings:
   adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies
     applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
+  adj_d: Points allowed per 100 possessions, adjusted for opponent. Lower is better.
+  adj_em: 'Adjusted efficiency margin: adj_o - adj_d.'
+  adj_o: Points scored per 100 possessions, adjusted for opponent.
+  rank: Rank by adjusted efficiency margin; 1 is best.
+  raw_d: Points allowed per 100 possessions before any opponent adjustment.
+  raw_o: Points scored per 100 possessions before any opponent adjustment.
 load_wbb_team_adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
@@ -56583,6 +56857,53 @@ load_wbb_schedule:
     schedule feed.
   highlights: ESPN highlight clips for the game, stored as a stringified list of dictionaries with fields such as `id` and
     `source`; `[]` when the list is empty.
+  PBP: True when play-by-play is available for the game.
+  away_alternate_color: Secondary color of the away team as a hex string without the leading "#".
+  away_color: Primary color of the away team as a hex string without the leading "#".
+  away_conference_id: ESPN conference id of the away team.
+  away_display_name: Full name of the away team, for example "North Carolina Tar Heels".
+  away_id: ESPN team id of the away team.
+  away_is_active: ESPN's flag for whether the away team is an active program or franchise.
+  away_name: Nickname of the away team, for example "Tar Heels".
+  away_short_display_name: Short name of the away team, for example "North Carolina".
+  away_uid: ESPN universal id string of the away team.
+  away_venue_id: ESPN venue id of the away team's usual arena.
+  away_winner: True when the away team won.
+  broadcast: Networks and streams showing the game, separated by slashes.
+  broadcast_market: Market of the listed broadcast ("national", "home" or "away"); empty when none is listed.
+  broadcast_name: Network or stream of the listed broadcast; empty when none is listed.
+  format_regulation_periods: 'Periods in regulation: 2 for halves, 4 for quarters.'
+  game_json: True when the processed game file is available.
+  groups_id: ESPN conference id for a conference game; null for other games.
+  groups_is_conference: True when the group is a conference; null for non-conference games.
+  groups_name: Conference name for a conference game; null for other games.
+  groups_short_name: Conference abbreviation or short name for a conference game; null for other games.
+  home_alternate_color: Secondary color of the home team as a hex string without the leading "#".
+  home_color: Primary color of the home team as a hex string without the leading "#".
+  home_conference_id: ESPN conference id of the home team.
+  home_display_name: Full name of the home team, for example "Duke Blue Devils".
+  home_id: ESPN team id of the home team.
+  home_is_active: ESPN's flag for whether the home team is an active program or franchise.
+  home_name: Nickname of the home team, for example "Blue Devils".
+  home_short_display_name: Short name of the home team, for example "Duke".
+  home_uid: ESPN universal id string of the home team.
+  home_venue_id: ESPN venue id of the home team's usual arena, not always where this game was played.
+  home_winner: True when the home team won.
+  id: ESPN game id, the same value as game_id.
+  notes_headline: ESPN's headline for the game, such as the tournament and round; empty when there is none.
+  notes_type: Type of ESPN's note on the game ("event" for a named event or round); empty when there is none.
+  player_box: True when a player box score is available for the game.
+  recent: ESPN's flag for a recently played game.
+  season_type: 'ESPN season phase: 2 for the regular season, 3 for the postseason.'
+  status_clock: Seconds left on the game clock when the schedule was read.
+  status_display_clock: Game clock as text when the schedule was read, for example "0:00".
+  status_period: Period the game had reached when the schedule was read; for a finished game, the last period played.
+  status_type_alt_detail: Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise.
+  team_box: True when a team box score is available for the game.
+  time_valid: True when ESPN lists a confirmed start time; false when the time is still to be announced.
+  type_abbreviation: ESPN's kind of game, for example "STD" (standard), "TRNMNT" (tournament) or "EXH" (exhibition). Often
+    missing or "N/A" in older seasons, and a conference tournament game can also be marked "STD".
+  type_id: ESPN code for the kind of game; type_abbreviation spells it out.
 load_wbb_schedule_crosswalk:
   ncaa_contest_id: stats.ncaa.org contest id (string, the contest_id of the load_ncaa_wbb_* releases), matched on the
     game date and the two teams' ESPN ids through the NCAA team crosswalk, then on one team's only game that day; null
@@ -56610,6 +56931,13 @@ load_wbb_standings:
 load_wbb_team_boxscore:
   lead_percentage: Share of game time the team held the lead, as reported in ESPN's team boxscore.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
+  lead_changes: Times the lead changed hands in the game.
+  opponent_team_short_display_name: Short name of the opponent.
+  opponent_team_slug: URL slug of the opponent.
+  opponent_team_uid: ESPN universal id string of the opponent.
+  team_home_away: Whether the row's team was "home" or "away".
+  total_rebounds: Offensive plus defensive rebounds.
+  turnover_points: Points scored off the opponent's turnovers.
 load_wbb_team_crosswalk:
   yahoo_team_id: Dotted Yahoo Sports team id (e.g. 'ncaab.t.173'), filled when built with yahoo=True from Yahoo's team listing joined on full name, short name, then nickname; null otherwise and where no Yahoo team matched.
   yahoo_team_name: Yahoo Sports full team name for yahoo_team_id; null when yahoo_team_id is.
@@ -56651,6 +56979,11 @@ load_wnba_draft:
   athlete_last_name: Family name of the drafted player. Null on every pick in the 2026 file.
   athlete_weight: Listed weight of the drafted player as a string. Null on every pick in the 2026 file.
   college_short_name: Shortened name of the drafted player's college. Null on every pick in the 2026 file.
+  college_id: ESPN id of the player's college; null when ESPN lists none.
+  college_name: Name of the player's college; null when ESPN lists none.
+  overall_pick: Pick number counted across all rounds.
+  pick: Pick number within the round.
+  round: Draft round the pick was made in, starting at 1.
 load_wnba_game_rosters:
   athlete_headshot: Direct link to the player's ESPN headshot image, always of the form https://a.espncdn.com/i/headshots/wnba/players/full/{athlete_id}.png,
     and null for the few players ESPN has no photo for.
@@ -56949,6 +57282,16 @@ load_wnba_pbp:
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
   sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes. In the 2005 to 2010 files; the other seasons get it when they are next rebuilt.'
+  athlete_id_3: ESPN athlete id of the third player named on the play; usually null.
+  away_team_mascot: Nickname of the away team, for example "Tar Heels".
+  game_play_number: 'ESPN''s play number within the game, starting at 1. Some plays are numbered out of step with the score.
+    Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is
+    there, else by game_play_number.'
+  home_team_mascot: Nickname of the home team, for example "Blue Devils".
+  lag_half: Half of the previous play.
+  lead_half: Half of the next play.
+  sequence_number: 'ESPN''s sequence number for the play. Don''t sort by it: in most games some plays would move out of
+    time order. Season files carry the corrected order in order_index; without that column, use game_play_number.'
 load_wnba_percentiles:
   pctile: "Rung of the ladder, 0.01 to 0.99. Every other cell is the value at that quantile of the season's team-games."
   pts: "Points scored by a team in a game."
@@ -56979,6 +57322,7 @@ load_wnba_percentiles:
   team_games: "Regular-season and playoff team-games the ladder ranks. ESPN has no box score for about one game in ten of 2004."
 load_wnba_player_boxscore:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
+  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
 load_wnba_player_core:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
   birth_country: Country where the player was born, as listed on the player's ESPN profile (e.g., "USA", "England"); null when
@@ -57101,6 +57445,44 @@ load_wnba_schedule:
   highlights: JSON-encoded list of the game's video highlight entries from the ESPN schedule feed; an empty list reads "[]".
   play_by_play_available: ESPN's flag for whether play-by-play data is available for the game, passed through from the schedule
     feed.
+  away_alternate_color: Secondary color of the away team as a hex string without the leading "#".
+  away_color: Primary color of the away team as a hex string without the leading "#".
+  away_display_name: Full name of the away team, for example "North Carolina Tar Heels".
+  away_id: ESPN team id of the away team.
+  away_is_active: ESPN's flag for whether the away team is an active program or franchise.
+  away_name: Nickname of the away team, for example "Tar Heels".
+  away_short_display_name: Short name of the away team, for example "North Carolina".
+  away_uid: ESPN universal id string of the away team.
+  away_venue_id: ESPN venue id of the away team's usual arena.
+  away_winner: True when the away team won.
+  broadcast: Networks and streams showing the game, separated by slashes.
+  broadcast_market: Market of the listed broadcast ("national", "home" or "away"); empty when none is listed.
+  broadcast_name: Network or stream of the listed broadcast; empty when none is listed.
+  format_regulation_periods: 'Periods in regulation: 2 for halves, 4 for quarters.'
+  home_alternate_color: Secondary color of the home team as a hex string without the leading "#".
+  home_color: Primary color of the home team as a hex string without the leading "#".
+  home_display_name: Full name of the home team, for example "Duke Blue Devils".
+  home_id: ESPN team id of the home team.
+  home_is_active: ESPN's flag for whether the home team is an active program or franchise.
+  home_name: Nickname of the home team, for example "Blue Devils".
+  home_short_display_name: Short name of the home team, for example "Duke".
+  home_uid: ESPN universal id string of the home team.
+  home_venue_id: ESPN venue id of the home team's usual arena, not always where this game was played.
+  home_winner: True when the home team won.
+  id: ESPN game id, the same value as game_id.
+  notes_headline: ESPN's headline for the game, such as the tournament and round; empty when there is none.
+  notes_type: Type of ESPN's note on the game ("event" for a named event or round); empty when there is none.
+  player_box: True when a player box score is available for the game.
+  recent: ESPN's flag for a recently played game.
+  season_type: 'ESPN season phase: 2 for the regular season, 3 for the postseason.'
+  status_clock: Seconds left on the game clock when the schedule was read.
+  status_display_clock: Game clock as text when the schedule was read, for example "0:00".
+  status_period: Period the game had reached when the schedule was read; for a finished game, the last period played.
+  status_type_alt_detail: Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise.
+  team_box: True when a team box score is available for the game.
+  time_valid: True when ESPN lists a confirmed start time; false when the time is still to be announced.
+  type_abbreviation: ESPN's kind of game, for example "STD" (standard), "ALLSTAR", "SEMI" or "FINAL" (a playoff round).
+  type_id: ESPN code for the kind of game; type_abbreviation spells it out.
 load_wnba_schedule_crosswalk:
   fox_game_id: Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game.
   yahoo_game_id: 'Yahoo Sports game id, wnba.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 3 digits>, filled when built with yahoo=True and checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home; null otherwise and where Yahoo lists no such game (a non-Division-I home team).'
@@ -57284,6 +57666,13 @@ load_wnba_stats_team_boxscores:
 load_wnba_team_boxscore:
   lead_percentage: Share of game time the team spent in the lead, as reported by ESPN.
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
+  lead_changes: Times the lead changed hands in the game.
+  opponent_team_short_display_name: Short name of the opponent.
+  opponent_team_slug: URL slug of the opponent.
+  opponent_team_uid: ESPN universal id string of the opponent.
+  team_home_away: Whether the row's team was "home" or "away".
+  total_rebounds: Offensive plus defensive rebounds.
+  turnover_points: Points scored off the opponent's turnovers.
 load_wnba_team_crosswalk:
   yahoo_team_id: Dotted Yahoo Sports team id (e.g. 'wnba.t.4'), filled when built with yahoo=True from Yahoo's team listing joined on full name, short name, then nickname; null otherwise and where no Yahoo team matched.
   yahoo_team_name: Yahoo Sports full team name for yahoo_team_id; null when yahoo_team_id is.
@@ -98217,6 +98606,17 @@ load_nhl_pbp:
     are not counted, so the score stays level through the shootout and the goal the official final credits the winner
     is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
     load_nhl_schedule.
+  away_on_7: Name of a seventh away skater listed on the ice; almost always null.
+  event_goalie_name: Name of the goalie facing the shot.
+  event_id: Event number within the game; the same value as event_idx.
+  home_on_7: Name of a seventh home skater listed on the ice; almost always null.
+  penalty_severity: Class of the penalty, for example "Minor" or "Major".
+  period_seconds_remaining: Seconds left in the period at the time of the event.
+  reason: Reason for a stoppage, miss or other event, as the NHL codes it.
+  season_type: 'Season phase: R for regular season, P for playoffs.'
+  secondary_type: Shot type on shots, or the infraction on penalties.
+  x: Horizontal rink coordinate in feet, -99 to 99, center ice at 0.
+  y: Vertical rink coordinate in feet, -42 to 42, center ice at 0.
 load_nhl_pbp_full:
   event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
     FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes,
@@ -99843,6 +100243,7 @@ conferences:
   depth: Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it.
   children_count: Number of groups directly beneath this one in the hierarchy, with 0 when there are none.
   name_short: Short name of the conference, such as PCL American.
+  short_name: ESPN's short name for the conference or division.
 event:
   $ref: URL of the ESPN Core API resource for this event (game), the canonical link to the event record.
   competitions: JSON-encoded list of the event's competition nodes, each holding the matchup details (teams, status, and similar)
@@ -104808,9 +105209,9 @@ audio_matches:
 build_mbb_season_wp:
   home_win_prob: In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model
     from the score, clock and possession state, anchored on pregame_home_prob.
-  pregame_home_prob: Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before
-    the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every
-    row of the game.
+  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on
+    games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior.
+    Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
   lag_period: Period number of the previous play.
@@ -104946,8 +105347,9 @@ build_wbb_season_wp:
   home_win_prob: In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability
     model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the
     possession.
-  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. It comes from leakage-free weekly as-of team ratings
-    turned into an expected margin and passed through a normal CDF. Games without an as-of rating fall back to a flat home-court-advantage-only
+  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of
+    team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are
+    day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only
     value. It is constant across every play of a game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
@@ -120632,6 +121034,65 @@ nfl_ngs_trends_insights:
   note_3: Third supporting note, if any.
   tags: Labels NFL.com files it under.
   image_url: Address of the chart or picture shown with it, if any.
+load_nba_player_boxscore:
+  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
+load_nfl_injuries:
+  game_type: 'Part of the season: REG, WC, DIV, CON or SB.'
+load_nhl_game_info:
+  game_state: NHL status code of the game, for example "OFF" once the result is official.
+  game_type: 'Season phase: R for regular season, P for playoffs.'
+load_nhl_linescore:
+  away_goals: Goals by the away team in the game.
+  away_shots: Shots on goal by the away team in the game.
+  has_shootout: True when the game went to a shootout.
+  home_goals: Goals by the home team in the game.
+  home_shots: Shots on goal by the home team in the game.
+load_pwhl_xg_pbp:
+  x_coord: Horizontal rink coordinate in feet, -100 to 100, center ice at 0.
+  y_coord: Vertical rink coordinate in feet, -42.5 to 42.5, center ice at 0.
+load_nhl_team_boxscore:
+  blocked_shots: Opponents' shot attempts blocked by the team.
+  power_play_goals: Goals scored on the power play.
+  shots_on_goal: Shots that were saved or scored.
+load_nhl_team_boxscores:
+  blocked_shots: Opponents' shot attempts blocked by the team.
+  power_play_goals: Goals scored on the power play.
+  shots_on_goal: Shots that were saved or scored.
+load_nhl_goalie_boxscores:
+  even_strength_goals_against: Goals the goalie allowed at even strength.
+  power_play_goals_against: Goals the goalie allowed while the other team was on the power play.
+  shorthanded_goals_against: Goals the goalie allowed while the other team was shorthanded.
+load_pwhl_rosters:
+  jersey_number: Number the player wears.
+load_pwhl_scoring_summary:
+  scorer_position: Playing position of the goal scorer.
+load_pwhl_goalie_boxscores:
+  faceoff_attempts: Faceoffs taken.
+  faceoff_losses: Faceoffs credited to the goalie as lost in the game, normally 0.
+  faceoff_pct: Share of faceoffs won (0-1); null without a faceoff.
+  faceoff_wins: Faceoffs credited to the goalie as won in the game, normally 0.
+  time_on_ice: Time on ice in minutes, as a decimal.
+load_pwhl_player_boxscores:
+  blocked_shots: Opponents' shot attempts blocked by the player.
+  faceoff_attempts: Faceoffs taken.
+  faceoff_losses: Faceoffs the player lost in the game.
+  faceoff_pct: Share of faceoffs won (0-1); null without a faceoff.
+  faceoff_wins: Faceoffs the player won in the game.
+  time_on_ice: Time on ice in minutes, as a decimal.
+load_pwhl_skater_boxscores:
+  blocked_shots: Opponents' shot attempts blocked by the player.
+  faceoff_attempts: Faceoffs taken.
+  faceoff_losses: Faceoffs the player lost in the game.
+  faceoff_pct: Share of faceoffs won (0-1); null without a faceoff.
+  faceoff_wins: Faceoffs the player won in the game.
+  time_on_ice: Time on ice in minutes, as a decimal.
+load_pwhl_team_boxscores:
+  assist_count: Assists credited to the team.
+  faceoff_attempts: Faceoffs taken.
+  faceoff_win_pct: Percentage of faceoffs won, on a 0-100 scale.
+  faceoff_wins: Faceoffs the team won in the game.
+  goal_count: Goals scored by the team.
+  infraction_count: Penalties called on the team.
 load_nfl_futures:
   as_of_date: Day of the snapshot (Date, UTC). A market still open repeats on every snapshot, so filter to one as_of_date before counting rows.
   league: League code ("nfl" on every row).

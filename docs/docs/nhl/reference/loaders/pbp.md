@@ -21,7 +21,7 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 |---|---|---|
 | `event_type` | String | Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes, which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT; exclude period_type == "SHOOTOUT" to count goals. |
 | `event` | String | Event description label. |
-| `secondary_type` | String | Secondary event type (e.g. shot type). |
+| `secondary_type` | String | Shot type on shots, or the infraction on penalties. |
 | `event_team_abbr` | String | Abbreviation of the team credited with the event. |
 | `event_team_type` | String | Whether the event team is home or away. |
 | `description` | String | Full text description of the event. |
@@ -29,7 +29,7 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `period_type` | String | REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime can also reach period 5, as OVERTIME); every shootout row has a null xg, and strength_state is "1v0" or "0v1" (a few 2010 and 2020 rows read null or a skater count such as "5v5"). |
 | `period_time` | String | Elapsed time in the period (MM:SS). |
 | `period_seconds` | Int64 | Elapsed seconds in the period. |
-| `period_seconds_remaining` | Int64 | Seconds remaining in the period. |
+| `period_seconds_remaining` | Int64 | Seconds left in the period at the time of the event. |
 | `period_time_remaining` | String | Time remaining in the period (MM:SS). |
 | `game_seconds` | Int64 | Elapsed seconds in the game. |
 | `game_seconds_remaining` | Int64 | Seconds remaining in regulation. |
@@ -44,17 +44,17 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `event_player_3_name` | String | Name of the tertiary event player. |
 | `event_player_3_type` | String | Role of the tertiary event player. |
 | `event_player_3_id` | Int64 | Player ID of the tertiary event player. |
-| `event_goalie_name` | String | Name of the goalie on the event. |
+| `event_goalie_name` | String | Name of the goalie facing the shot. |
 | `event_goalie_id` | Int64 | Player id of the goalie on the event. |
-| `penalty_severity` | String | Severity of the penalty. |
+| `penalty_severity` | String | Class of the penalty, for example "Minor" or "Major". |
 | `penalty_minutes` | Int64 | Penalty minutes. |
 | `strength_state` | String | Strength state (e.g. 5v5, 5v4). |
 | `strength_code` | String | Strength state code (e.g., all, even, pp, pk). |
 | `strength` | String | Strength label (Even, Power Play, Shorthanded). |
 | `empty_net` | Boolean | Whether the net was empty. |
 | `extra_attacker` | Boolean | Whether an extra attacker was on the ice. |
-| `x` | Int64 | Raw x-coordinate of the event. |
-| `y` | Int64 | Raw y-coordinate of the event. |
+| `x` | Int64 | Horizontal rink coordinate in feet, -99 to 99, center ice at 0. |
+| `y` | Int64 | Vertical rink coordinate in feet, -42 to 42, center ice at 0. |
 | `x_fixed` | Int64 | Normalized x coordinate (home shoots right). |
 | `y_fixed` | Int64 | Normalized y coordinate (home shoots right). |
 | `shot_distance` | Float64 | Distance of the shot from the net. |
@@ -67,14 +67,14 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `home_on_4` | String | Name of home skater 4 on the ice. |
 | `home_on_5` | String | Name of home skater 5 on the ice. |
 | `home_on_6` | String | Name of home skater 6 on the ice. |
-| `home_on_7` | String | Name of home skater 7 on the ice. |
+| `home_on_7` | String | Name of a seventh home skater listed on the ice; almost always null. |
 | `away_on_1` | String | Name of away skater 1 on the ice. |
 | `away_on_2` | String | Name of away skater 2 on the ice. |
 | `away_on_3` | String | Name of away skater 3 on the ice. |
 | `away_on_4` | String | Name of away skater 4 on the ice. |
 | `away_on_5` | String | Name of away skater 5 on the ice. |
 | `away_on_6` | String | Name of away skater 6 on the ice. |
-| `away_on_7` | String | Name of away skater 7 on the ice. |
+| `away_on_7` | String | Name of a seventh away skater listed on the ice; almost always null. |
 | `home_goalie` | String | Name of the home goalie on the ice. |
 | `away_goalie` | String | Name of the away goalie on the ice. |
 | `num_on` | Int64 | Number of players coming on (line change). |
@@ -83,15 +83,15 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `players_off` | String | Names of players going off. |
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | String | Season year (echoed from arg). |
-| `season_type` | String | Season type code (echoed from arg). |
+| `season_type` | String | Season phase: R for regular season, P for playoffs. |
 | `home_abbr` | String | Home team abbreviation. |
 | `away_abbr` | String | Away team abbreviation. |
 | `event_idx` | Int64 | Sequential event index within the game. |
-| `event_id` | Int64 | ESPN event id (echoed from arg). |
+| `event_id` | Int64 | Event number within the game; the same value as event_idx. |
 | `pptReplayUrl` | String | URL to the play replay, if available. |
 | `away_goalie_in` | Int64 | Whether the away goalie is on the ice (1/0). |
 | `home_goalie_in` | Int64 | Whether the home goalie is on the ice (1/0). |
-| `reason` | String | Reason for the event (e.g. stoppage reason). |
+| `reason` | String | Reason for a stoppage, miss or other event, as the NHL codes it. |
 | `secondaryReason` | String | Secondary reason for a stoppage. |
 | `ids_on` | String | Player ids coming on. |
 | `ids_off` | String | Player ids going off. |
