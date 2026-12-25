@@ -1,0 +1,74 @@
+{
+ "timestamp": "2026-12-25T06:09:20Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27"
+ },
+ "requestedYear": {
+  "year": 2025,
+  "displayName": "2025"
+ },
+ "count": 481,
+ "pageIndex": 1,
+ "pageSize": 500,
+ "pageCount": 1,
+ "transactions": [
+  {
+   "date": "2025-12-31T08:00Z",
+   "description": "Signed G RayJ Dennis to a two-way contract. Waived F Eli John Ndiaye.",
+   "team": {
+    "id": "1",
+    "abbreviation": "ATL",
+    "displayName": "Atlanta Hawks"
+   }
+  },
+  {
+   "date": "2025-12-29T08:00Z",
+   "description": "Signed C Mo Bamba to a rest-of-season contract.",
+   "team": {
+    "id": "28",
+    "abbreviation": "TOR",
+    "displayName": "Toronto Raptors"
+   }
+  },
+  {
+   "date": "2025-12-26T08:00Z",
+   "description": "Signed F MarJon Beauchamp to a two-way contract.",
+   "team": {
+    "id": "20",
+    "abbreviation": "PHI",
+    "displayName": "Philadelphia 76ers"
+   }
+  },
+  {
+   "date": "2025-12-26T08:00Z",
+   "description": "Signed C Micah Potter to a rest-of-season contract.",
+   "team": {
+    "id": "11",
+    "abbreviation": "IND",
+    "displayName": "Indiana Pacers"
+   }
+  },
+  {
+   "date": "2025-12-24T08:00Z",
+   "description": "Signed C PJ Hall to a two-way contract. Waived F Drew Peterson.",
+   "team": {
+    "id": "30",
+    "abbreviation": "CHA",
+    "displayName": "Charlotte Hornets"
+   }
+  },
+  {
+   "date": "2025-01-01T08:00Z",
+   "description": "Waived G Tristen Newton.",
+   "team": {
+    "id": "11",
+    "abbreviation": "IND",
+    "displayName": "Indiana Pacers"
+   }
+  }
+ ]
+}
