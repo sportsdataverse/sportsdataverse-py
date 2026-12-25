@@ -135,6 +135,47 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
     }
 
 
+def quarter_trace(directory: Path, game: dict) -> list[dict]:
+    """Locate score divergence between NBA v2 events and official regulation lines."""
+    gid = game["game_id"]
+    events = (
+        pl.read_parquet(directory / "nba_v2_events.parquet")
+        .filter(game_id=gid)
+        .sort(pl.col("event_num").cast(pl.Int64))
+    )
+    lines = [row for row in json.loads((directory / "nba_v2_lines.json").read_bytes()) if row["GAME_ID"] == gid]
+    teams = [game[side]["team_id"] for side in ("home", "away")]
+    if len(lines) != 2 or {line["TEAM_ID"] for line in lines} != set(teams):
+        raise ValueError(f"{gid}: expected a line for each team")
+    if events["event_num"].n_unique() != events.height or set(events["period"].cast(pl.Int64)) != {1, 2, 3, 4}:
+        raise ValueError(f"{gid}: expected unique events from four periods")
+    totals = {line["TEAM_ID"]: 0 for line in lines}
+    trace = []
+    for quarter in range(1, 5):
+        scores = events.filter(pl.col("period").cast(pl.Int64) == quarter).drop_nulls("score")
+        if scores.is_empty():
+            raise ValueError(f"{gid}: no scoring evidence in quarter {quarter}")
+        event = scores.row(-1, named=True)
+        away, home = map(int, event["score"].split(" - "))
+        for line in lines:
+            totals[line["TEAM_ID"]] += line[f"PTS_QTR{quarter}"]
+        trace.append(
+            {
+                "period": quarter,
+                "last_scoring_event": event["event_num"],
+                "home_gap": totals[teams[0]] - home,
+                "away_gap": totals[teams[1]] - away,
+            }
+        )
+    # Cleveland's four quarter totals contradict the PTS column in the very same V2 response.
+    listed = {row["TEAM_ID"]: row["PTS"] for row in lines}
+    for side, team in zip(("home", "away"), teams, strict=True):
+        if listed[team] != game[side]["official"]:
+            raise ValueError(f"{gid}: line score and schedule disagree")
+        trace[-1][side + "_final_minus_quarters"] = listed[team] - totals[team]
+    return trace
+
+
 def disputed(game: dict) -> bool:
     """Never let equal team totals hide player or lineup discrepancies."""
     return bool(game["review_order_indices"] or game["review_possession_numbers"]) or any(
@@ -146,7 +187,20 @@ def disputed(game: dict) -> bool:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--v2", type=Path, help="Include quarter discrepancies from the historical NBA v2 archives")
     args = parser.parse_args()
     results = [inspect_game(args.directory, season, gid) for season, ids in GAMES.items() for gid in ids]
+    if args.v2:
+        for game in results:
+            game["quarters"] = quarter_trace(args.v2, game)
     print(json.dumps(results, indent=2))
-    raise SystemExit(int(any(disputed(result) for result in results)))
+    unresolved = any(disputed(result) for result in results)
+    if args.v2:
+        unresolved |= any(
+            value != 0
+            for game in results
+            for quarter in game["quarters"]
+            for key, value in quarter.items()
+            if key.endswith(("_gap", "_final_minus_quarters"))
+        )
+    raise SystemExit(int(unresolved))

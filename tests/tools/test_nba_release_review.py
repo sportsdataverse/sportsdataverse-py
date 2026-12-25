@@ -104,3 +104,18 @@ def test_unstamped_control_still_reports_player_and_score_differences(tmp_path: 
     assert set(report["errors"]) == {"player_counts", "scores_or_sequence", "published_fit"}
     assert len(report["player_differences"]["def_poss"]) == 501
     assert not report["player_differences"]["off_poss"]
+
+
+def test_disputed_quarters_follow_the_scoring_sequence():
+    from tools.nba_disputed_games import GAMES, quarter_trace
+
+    for season, games in GAMES.items():
+        for gid in games:
+            game = inspect_game(DISPUTES, season, gid)
+            trace = quarter_trace(DISPUTES, game)
+            assert [row["period"] for row in trace] == [1, 2, 3, 4]
+            for side in ("home", "away"):
+                line_gap = trace[-1][side + "_final_minus_quarters"]
+                expected = {"home": 7, "away": -7} if gid == "0029600070" else {"home": 0, "away": 0}
+                assert line_gap == expected[side]
+                assert trace[-1][side + "_gap"] + line_gap == game[side]["official"] - game[side]["events"]

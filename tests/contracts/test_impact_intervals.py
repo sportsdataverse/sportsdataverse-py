@@ -39,3 +39,18 @@ def test_impact_intervals_reject_duplicate_or_incomplete_players():
         assess(pl.concat([pairs, pairs.head(1)]), curves)
     with pytest.raises(ValueError, match="Missing split"):
         assess(pairs.filter(split="seeded"), curves)
+
+
+def test_defensive_support_is_measured_within_each_season():
+    pairs = pl.read_parquet(FIX / "impact_pairs.parquet")
+    curves = pl.read_csv(FIX / "impact_refits.csv")
+    seasons = assess(pairs, curves, defensive_seasons=True)
+    pooled = assess(pairs, curves).filter(part="def")
+    assert seasons.height == 2 * pooled.height
+    for row in pooled.iter_rows(named=True):
+        sample = seasons.filter(league=row["league"], metric=row["metric"], split=row["split"])
+        assert set(sample["season"]) == {2025, 2026}
+        assert sample["players"].sum() == row["pairs"]
+        assert sample["players"].max() <= row["players"]
+    assert seasons.filter(pl.col("players_needed") > 0).height > 0
+    assert (seasons["lower"].is_null() == (seasons["players_needed"] > 0)).all()
