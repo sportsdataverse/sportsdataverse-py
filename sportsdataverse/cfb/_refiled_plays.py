@@ -93,9 +93,9 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       words at the same score, in one drive, within 15 seconds or without a clock (:func:`_same_scores`).
     * **A flagged play again** with its words corrected: the same foul on one down (:func:`_same_fouls`).
 
-    A first drive that opens the game and is filed again later under its own id stays at the start: 282432426
-    files it again after two more touchdowns. Otherwise, between two filings of one drive the first of these
-    decides which stays:
+    A first drive filed again later under its own id stays at the start of the game if that copy's spots,
+    clocks and gains are as good: 282432426 files it again after two more touchdowns. Otherwise, between two
+    filings of one drive the first of these decides which stays:
 
     1. its drive id is listed under the team that has the ball;
     2. its drive id holds the least else, then shares plays with the fewest others. The live feed can
@@ -613,18 +613,22 @@ class _Copies:
                         self.partners[row["drive"]].add(other["drive"])
 
     def opens_game(self, filing: list[int], twins: list[int]) -> bool:
-        """Whether a filing starts the game, no drive has a lower number, and its twins know no more than it does."""
+        """Whether a filing starts the game, no drive has a lower number, and it is no worse than its twins.
+
+        No worse means as many start spots, clocks off a period's edge, and gains that fit their spots.
+        282502393's early copy ends every play where it began, and 401387250 opens on a stray row at 0:00.
+        """
         drive = str(self.rows[filing[0]]["drive"])
-        others = [r for r in self.rows if str(r["drive"]) != drive]
-        known, twins_known = (
-            sum(not self.rows[i]["blank"] and bool(self.rows[i]["spot"]) for i in f) for f in (filing, twins)
+        others = [str(r["drive"]) for r in self.rows if str(r["drive"]) != drive]
+        if any(str(r["drive"]) != drive for r in self.rows[: min(filing)]) or not all(
+            map(str.isdigit, (drive, *others))
+        ):
+            return False
+        ours, theirs = (
+            [sum(map(good, side)) for good in (lambda r: bool(r["spot"]), lambda r: not r["edge"], _gain_fits)]
+            for side in ([self.rows[i] for i in f] for f in (filing, twins))
         )
-        return (
-            known >= twins_known
-            and all(r["i"] > min(filing) for r in others)
-            and all(d.isdigit() for d in (drive, *(str(r["drive"]) for r in others)))
-            and all(int(r["drive"]) > int(drive) for r in others)
-        )
+        return all(int(d) > int(drive) for d in others) and all(a >= b for a, b in zip(ours, theirs, strict=True))
 
     def drop_link(self, link: _Link, late_filing_wrong: bool) -> None:
         """Drop one side of a drive filed twice."""

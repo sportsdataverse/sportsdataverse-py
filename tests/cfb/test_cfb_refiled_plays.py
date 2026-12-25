@@ -772,6 +772,13 @@ def test_an_opening_drive_filed_again_under_its_own_id_stays_at_the_start():
     assert _parsed(282432426)["firstHalfKickoffTeamId"].cast(pl.Utf8).unique().to_list() == ["2426"]
 
 
+@pytest.mark.parametrize("game_id", [282502393, 401387250])
+def test_a_worse_copy_at_the_start_of_the_game_goes(game_id):
+    """282502393 opens on a copy whose plays all end where they began; 401387250 on a stray row at 0:00."""
+    plays = _plays_in(game_id)
+    assert plays["id"][0] not in drop_refiled_plays(plays)["id"].to_list()
+
+
 def test_a_frame_without_the_columns_passes_through():
     plays = _plays_in(401636866).drop("end.yardsToEndzone")
     assert drop_refiled_plays(plays).height == plays.height
