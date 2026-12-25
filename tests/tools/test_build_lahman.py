@@ -10,6 +10,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse import release
 from tools import build_lahman as build
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "lahman"
@@ -322,16 +323,12 @@ def _github(
 
     def gh(args):
         calls.append(args)
+        if "--silent" in args and view[0]:
+            raise release._GhCliError(view[1], view[1])
         return json.dumps(
             {"assets": [{"name": n, "digest": f"sha256:{d}" if digest else None} for n, d in there.items()]}
         )
 
-    def run(args, **_):
-        calls.append(args[1:])
-        return type("Ran", (), {"returncode": view[0], "stderr": view[1]})
-
-    monkeypatch.setattr("subprocess.run", run)
-    monkeypatch.setattr("sportsdataverse.release._gh_env", dict)
     monkeypatch.setattr("sportsdataverse.release._invoke_gh", gh)
     monkeypatch.setattr("sportsdataverse.release.sportsdataverse_upload", send)
     return calls
@@ -342,10 +339,10 @@ def test_upload(csv_dir, tmp_path, excerpt_sized, monkeypatch, capsys):
     _build(csv_dir, out)
     only = ["--out", str(out), "--upload-only"]
     repo = "sportsdataverse/sportsdataverse-data"
-    view = ["release", "view", "mlb_lahman", "-R", repo]
+    view = ["api", f"repos/{repo}/releases/tags/mlb_lahman", "--silent"]
     after = [["upload", "mlb_lahman"], ["api", f"repos/{repo}/releases/tags/mlb_lahman"]]
 
-    calls = _github(monkeypatch, view=(1, "release not found"))
+    calls = _github(monkeypatch, view=(1, "gh: Not Found (HTTP 404)"))
     assert build.main(only) == 0
     create = calls[1]
     assert calls == [view, create, *after]
@@ -380,11 +377,11 @@ def test_upload_sends_nothing_without_github_or_a_finished_build(csv_dir, tmp_pa
     out = tmp_path / "out"
     only = ["--out", str(out), "--upload-only"]
     _build(csv_dir, out)
-    for error in ("HTTP 401: Bad credentials", "HTTP 502: Server Error", "dial tcp: no such host"):
+    for error in ("HTTP 401: Bad credentials", "HTTP 502: Server Error", "dial tcp: no such host", "release not found"):
         calls = _github(monkeypatch, view=(1, error))
-        with pytest.raises(SystemExit, match=error):
+        with pytest.raises(RuntimeError, match=error):
             build.main(only)
-        assert [c[1] for c in calls] == ["view"]
+        assert [c[-1] for c in calls] == ["--silent"]
 
     (out / "schools.parquet").write_bytes(b"changed")
     calls = _github(monkeypatch)

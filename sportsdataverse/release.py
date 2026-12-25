@@ -120,8 +120,28 @@ def _gh_permanent(exc: Exception) -> bool:
 _GH_TIMEOUT_SECONDS = 600.0
 
 
+def _release_exists(tag: str, repo: str) -> bool:
+    """Whether ``repo`` has a published release for ``tag``; raise when GitHub did not answer.
+
+    Asks REST, not ``gh release view``, which looks the tag up twice at once (REST for a published
+    release, GraphQL for a draft) and says "release not found" when either one does. A spent hourly
+    request limit (GraphQL has its own) or a 5xx is hidden that way for a release that exists. Only
+    a 404 means missing.
+    """
+    try:
+        _invoke_gh(["api", f"repos/{repo}/releases/tags/{tag}", "--silent"])
+    except _GhCliError as exc:
+        if "HTTP 404" in exc.stderr:
+            return False
+        raise
+    return True
+
+
 def _invoke_gh(args: list[str]) -> str:
     """Run ``gh <args>`` and return stdout; raise on any failure.
+
+    A ``gh release`` command's "release not found" is checked with :func:`_release_exists` first,
+    so a request limit or a 5xx raises as itself and is retried.
 
     The single subprocess chokepoint — tests monkeypatch this to run offline.
     """
@@ -139,6 +159,9 @@ def _invoke_gh(args: list[str]) -> str:
             f"The GitHub CLI timed out after {_GH_TIMEOUT_SECONDS:.0f}s for 'gh {' '.join(args)}'"
         ) from exc
     if proc.returncode != 0:
+        if args[0] == "release" and "-R" in args and "release not found" in proc.stderr.lower():
+            if _release_exists(args[2], args[args.index("-R") + 1]):
+                raise _GhCliError(f"gh missed release {args[2]}, which exists, for 'gh {' '.join(args)}'", "")
         raise _GhCliError(
             f"The GitHub CLI errored (exit {proc.returncode}) for 'gh {' '.join(args)}': {proc.stderr.strip()}",
             proc.stderr,
