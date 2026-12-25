@@ -1191,3 +1191,63 @@ def test_the_2002_feed_wording_charts_a_pass_direction(mia_den_2002):
         rows = passes.filter(pl.col("text").str.contains(phrase, literal=True))
         assert rows.height > 0, phrase
         assert rows["pass_direction"].to_list() == [direction] * rows.height, phrase
+
+
+@pytest.mark.parametrize(
+    ("text", "by", "stands", "wiped", "forced"),
+    [
+        ("D.Henry left end to TEN 30 for 4 yards (T.Watt). FUMBLES (T.Watt), recovered by PIT.", "T.Watt", 1, 0, True),
+        (
+            "LeSean McCoy rush for 5 yards, fumbled, forced by Champ Bailey, recovered by AFC.",
+            "Champ Bailey",
+            1,
+            0,
+            True,
+        ),
+        # a name the short-name reader can't read still names him
+        ("C.Benson up the middle for 2 yards. FUMBLES (Chris Long), recovered by CHI.", None, 1, 0, True),
+        ("J.Allen FUMBLES (Aborted) at BUF 20, and recovers at BUF 18.", None, 1, 0, False),
+        ("J.Allen FUMBLES (Aborted) at BUF 20. K.Allen to BUF 25. FUMBLES (T.Watt).", "T.Watt", 1, 0, True),
+        ("M.Vick to ATL 20 for 3 yards. FUMBLES (Team), recovered by ATL.", None, 1, 0, False),
+        ("D.Henry to TEN 30 for 4 yards. FUMBLES, recovered by TEN-D.Henry at TEN 31.", None, 1, 0, False),
+        # only ESPN's player list has him
+        ("Budda Baker 36 Yd Fumble Return (Phil Dawson Kick)", "Chandler Jones", 1, 0, True),
+        # the replay took the fumble away
+        (
+            "J.Avant to PHI 20 (S.Springs). FUMBLES (S.Springs). Philadelphia challenged the fumble ruling, and the play "
+            "was REVERSED. J.Avant to PHI 19 (S.Springs).",
+            "S.Springs",
+            0,
+            0,
+            False,
+        ),
+        ("D.Culpepper sacked (B.Robinson). FUMBLES (B.Robinson). PENALTY on CIN - No Play.", "B.Robinson", 1, 1, False),
+        # the forcer's name comes from before the reversal; the fumble that stands was nobody's doing
+        (
+            "J.Allen to BUF 30. FUMBLES (D.Flannigan-Fowles). The Replay Official reviewed the play, and the play was "
+            "REVERSED. J.Allen to BUF 31. FUMBLES, recovered by BUF.",
+            "D.Flannigan-Fowles",
+            1,
+            0,
+            False,
+        ),
+        (None, None, None, None, False),
+    ],
+)
+def test_a_fumble_is_forced_when_somebody_is_named_and_the_play_counts(text, by, stands, wiped, forced):
+    from sportsdataverse.nfl.nfl_pbp import _add_forced_fumbles
+
+    frame = pl.DataFrame(
+        {"text": [text] * 3, "fumble_forced_player_name": [by] * 3, "fumble_vec": [stands] * 3, "wiped": [wiped] * 3},
+        schema={"text": pl.String, "fumble_forced_player_name": pl.String, "fumble_vec": pl.Int64, "wiped": pl.Int64},
+    ).with_columns(
+        pl.col("fumble_vec").cast(pl.Boolean),
+        penalty_no_play=pl.col("wiped").cast(pl.Boolean),
+        havoc=False,
+        def_pos_team=pl.lit(1),
+        forced_fumble_team=pl.Series([1, 2, 1]),  # the second one by the offense, as when a punt's coverage does it
+        kickoff_play=pl.Series([False, False, True]),
+    )
+    out = _add_forced_fumbles(frame)
+    assert out["forced_fumble"].to_list() == [forced] * 3
+    assert out["havoc"].to_list() == [forced, False, False]
