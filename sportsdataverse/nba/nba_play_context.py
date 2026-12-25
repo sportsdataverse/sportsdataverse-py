@@ -861,11 +861,11 @@ def build_play_context_shots(
 
         in_transition = trans_by_poss.get(poss_num, False)
         if in_transition:
-            ctx = "transition"  # CTG: transition wins over putback
+            shot_context = "transition"  # CTG: transition wins over putback
         elif is_putback:
-            ctx = "putback"
+            shot_context = "putback"
         else:
-            ctx = "halfcourt"
+            shot_context = "halfcourt"
 
         records.append(
             {
@@ -881,7 +881,7 @@ def build_play_context_shots(
                 "is_assisted": assisted,
                 "is_putback": is_putback,
                 "is_second_chance_shot": second_chance,
-                "shot_context": ctx,
+                "shot_context": shot_context,
             }
         )
 
