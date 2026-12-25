@@ -16,5 +16,7 @@ Source: the maintainers' captures of 2026-10-12, host `https://api.kbl.or.kr`.
   `/leagues/S45G01/stats/players`, `/league/rank/S45G01`, `/league/playoff/new/S45G01`,
   `/league/rank/S45G01/team-tracks`, and the first 600 rows of `/players` (1,495 rows live; cut for size).
   Numeric dtypes in the returns schemas come from these bodies.
+- `full/*__S49G01N108.json`: header, player-stat and match-chart of a game whose shot chart files one player under his
+  former club, saved 2026-12-25.
 - `spec_paths.json`, `season_crosswalk.json`: written by `tools/codegen/gen_kbl.py` (the spec's routes, the route behind
   each wrapper, the README seasonCode crosswalk).

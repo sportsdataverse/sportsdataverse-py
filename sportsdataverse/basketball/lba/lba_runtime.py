@@ -94,7 +94,7 @@ SCOPE: Dict[str, List[Tuple[str, str]]] = {
     "/championships/get-championships-calendar-by-id": [
         ("competition.id", "id"),
         ("matches[].championship_id", "id"),
-        ("matches[].number", "d"),  # `number` is the round (the `d` echo)
+        ("matches[].day_serial", "d"),  # not `number`: in the playoffs that is the game of the series
     ],
     "/championships/get-championships-matches-by-id": [("match.id", "id")],
     "/championships/get-championships-matches-scores-by-id": [("match.id", "id")],

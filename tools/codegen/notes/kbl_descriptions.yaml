@@ -636,10 +636,11 @@ kbl_shots:
     (kbl_codes.SEASONS).
   season_code: 'KBL season code: one sequential number over every season and D-League
     edition (47 = 2025-26, 48 = the 2025 D-League).'
-  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). Joins to
-    /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable
-    across ownership changes: the Anyang club is ''40'' (SBS) in 1997-98 and ''70''
-    today. D-League sides have their own codes (`teamCodeD`).'
+  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). When the
+    chart files a player under a third club, the club of the box score. Joins to /common/teamList
+    `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership
+    changes: the Anyang club is ''40'' (SBS) in 1997-98 and ''70'' today. D-League
+    sides have their own codes (`teamCodeD`).'
   x: Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left,
     x along the court, right); see basket.
   y: Shot location y, pixels on the 726 x 412 full-court image (origin top-left, y
