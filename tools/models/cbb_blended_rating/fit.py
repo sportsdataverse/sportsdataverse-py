@@ -165,7 +165,7 @@ def tune(seasons: "dict[int, Season]", k: Constants, targets: "list[int]") -> "t
 def range_misses(early: Rating, late: Rating, minimum: int = 1000) -> np.ndarray:
     """``|later rating - rating| / its standard error`` for players with ``minimum`` possessions when first rated.
 
-    The later rating is the same season's final blended rating.
+    For point 5 the later rating is the same season's final blended rating.
     """
     j = early.players.filter(pl.col("off_poss") + pl.col("def_poss") >= minimum).join(
         late.players.select("person_id", pl.col("rapm_net").alias("late")), on="person_id", how="inner"

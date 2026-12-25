@@ -293,6 +293,9 @@ def test_the_whole_pass_rule_runs(seasons, constants):
     assert set(report["next_season"]) == {2019}
     ahead = report["next_season"][2019]["blend"]
     assert 0 < ahead["all"] < 1 and ahead["transfers"] is None  # nobody moved within the conference
+    assert next(iter(report)) == "newest_season" and report["newest_season"]["season"] == 2020
+    assert report["newest_season"]["box_only"] == report["against"]["box_only"]["by_season"][2020]
+    assert report["range_80_next_season"]["players"] > 20 and 0 <= report["range_80_next_season"]["held"] <= 1
     assert sum(g["possessions"] for g in report["by_group"]["blend"][2020].values()) == pytest.approx(
         split(seasons[2020], fit.cutoff(2020))[1].stints["n_poss"].sum()
     )

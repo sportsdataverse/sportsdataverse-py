@@ -103,7 +103,11 @@ def evaluate(
         )
         for n, by in rated.items()
     }
+    against = {n: score.beats(games["blend"], games[n]) for n in games if n != "blend"}
+    newest = max(targets)
     out: "dict[str, Any]" = {
+        # First, by itself: the earlier held-out seasons were partly seen by a 2026-09 study of the same idea.
+        "newest_season": {"season": newest, **{n: a["by_season"][newest] for n, a in against.items()}},
         "seasons": targets,
         "starting_values": k.starting,
         "recruiting": "not used: grades cover the 2025 and 2026 classes only",
@@ -114,11 +118,12 @@ def evaluate(
             }
             for n, g in games.items()
         },
-        "against": {n: score.beats(games["blend"], games[n]) for n in games if n != "blend"},
+        "against": against,
     }
 
     # Point 4: season-end ratings against the next season's on-court rating, fitted on that season alone.
     ahead = {}
+    next_misses = []
     for year in targets:
         whole = looks[year].whole
         if year + 1 not in seasons or whole is None:
@@ -132,9 +137,16 @@ def evaluate(
             "on_court_only": model.on_court_only(whole.seen, past(year), whole.team),
         }
         ahead[year] = {n: score.next_season(r, target, groups) for n, r in ends.items()}
+        if ranges:
+            final = model.blend(whole.seen, whole.features, whole.team, k.starting, k, compute_se=True)
+            next_misses.append(fit.range_misses(final, target))
     out["next_season"] = ahead
     mean = {n: float(np.mean([a[n]["all"] for a in ahead.values()])) for n in ("blend", "box_only", "on_court_only")}
     out["next_season_mean"] = mean
+
+    if next_misses:  # reported, not required: point 5 compares two ratings that share games, this one does not
+        miss = np.concatenate(next_misses)
+        out["range_80_next_season"] = {"players": len(miss), "held": float((miss <= fit.Z80 * k.range_scale).mean())}
 
     # Point 5: does the 80% range hold the season's final rating?
     if ranges:
