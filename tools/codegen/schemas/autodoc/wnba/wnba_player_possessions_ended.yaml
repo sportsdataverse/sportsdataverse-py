@@ -1,0 +1,39 @@
+schema: wnba_player_possessions_ended
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: def_poss
+  type: integer
+  description: ''
+- name: steals
+  type: integer
+  description: ''
+- name: blocks
+  type: integer
+  description: ''
+- name: blocks_recovered
+  type: integer
+  description: ''
+- name: charges_drawn
+  type: integer
+  description: ''
+- name: charges_counted
+  type: boolean
+  description: ''
+- name: poss_ended
+  type: integer
+  description: ''
+- name: poss_ended_share
+  type: double
+  description: ''
+- name: poss_ended_share_rank
+  type: double
+  description: ''
+- name: poss_ended_share_pct
+  type: double
+  description: ''
