@@ -1,5 +1,7 @@
 import re
 
+import yaml
+
 from tools.codegen import generate as gen
 from tools.codegen import extract_residual_columns as extract
 from tools.codegen import spec
@@ -201,3 +203,18 @@ def test_the_docs_drop_only_a_returns_table_that_ends_the_text():
     assert gen._RETURNS_TABLE_RE.sub("", f"One row per game. {squashed}") == "One row per game."
     after = f"{table}\n\nNull when unknown."
     assert gen._RETURNS_TABLE_RE.sub("", after) == after
+
+
+def test_wrapped_descriptions_are_indented_past_their_key():
+    """PyYAML accepts a quoted value that wraps back to its key's column. The YAML spec does not, and nor does
+    the parser of sportsdataverse-js, which copies this file: 152 such lines stopped its weekly sync."""
+    text = (gen.ROOT / "tools" / "codegen" / "manual_column_descriptions.yaml").read_text(encoding="utf-8")
+    lines = text.splitlines()
+    bad = [
+        n + 1
+        for _, block in yaml.compose(text, Loader=spec.YAML_LOADER).value
+        for key, value in getattr(block, "value", ())
+        for n in range(value.start_mark.line + 1, value.end_mark.line + 1)
+        if value.style in ("'", '"') and lines[n].strip() and not lines[n].startswith(" " * (key.start_mark.column + 1))
+    ]
+    assert bad == []
