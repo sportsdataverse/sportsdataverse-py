@@ -22,7 +22,7 @@ down/dist/yardline + ``<span>`` play text. ``scoring_play`` class = drive scored
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 from bs4 import BeautifulSoup
@@ -61,9 +61,12 @@ _NAME = (
     rf"|{_TOKEN}(?:\s{_TOKEN}){{0,2}}{_SUFFIX}(?!\w))"
 )
 _LAST_FIRST_RE = re.compile(rf"^{_LAST}{_SUFFIX},\s?{_FIRST}$")
+# one tackler, alone in the group: "First Last[ Jr.]", "A. J. Davis", "Maye,Jon Ross"
+_FIRST_LAST_RE = re.compile(rf"^(?:[{_UP}]\.\s)?{_TOKEN}(?:\s{_TOKEN})?{_SUFFIX}$")
+_LAST_TWO_FIRST_RE = re.compile(rf"^{_LAST}{_SUFFIX},\s?{_FIRST}(?:\s[{_UP}][a-z]+)?$")
 
 
-def _clean_name(name: "str | None") -> "str | None":
+def _clean_name(name: str | None) -> str | None:
     """Drop the sentence period the regex swallows ("DRAYTON, Matt." / "Hodge, C..") -- an
     initial keeps its own ("Covington, J.")."""
     if not name:
@@ -107,7 +110,7 @@ _DD_RE = re.compile(
 _DOWN = {"1st": 1, "2nd": 2, "3rd": 3, "4th": 4}
 
 
-def _yl_candidates(token: str) -> "list[tuple[str, int]]":
+def _yl_candidates(token: str) -> list[tuple[str, int]]:
     """(code, yard) splits of a token: the yard is its last 2 or 1 digits (<= 50)."""
     out = []
     for k in (2, 1):
@@ -122,7 +125,7 @@ def _norm_code(code: str) -> str:
     return re.sub(r"[^a-z0-9]", "", code.lower())
 
 
-def _side_codes(tokens: "list[str]") -> "list[str]":
+def _side_codes(tokens: list[str]) -> list[str]:
     """The game's (up to two) side codes, from its drive-header/down-distance tokens.
 
     Greedy cover: the code that explains the most tokens wins, then the best code
@@ -130,9 +133,9 @@ def _side_codes(tokens: "list[str]") -> "list[str]":
     all share "SFA2" but not "SFA" (225 > 50) nor "SFA22"/"SFA23".
     """
     remaining = [t for t in tokens if _yl_candidates(t)]
-    codes: "list[str]" = []
+    codes: list[str] = []
     while remaining and len(codes) < 2:
-        counts: "dict[str, int]" = {}
+        counts: dict[str, int] = {}
         for t in remaining:
             for c, _ in _yl_candidates(t):
                 counts[c] = counts.get(c, 0) + 1
@@ -142,7 +145,7 @@ def _side_codes(tokens: "list[str]") -> "list[str]":
     return codes
 
 
-def _match_code(code: str, codes: "list[str]") -> "str | None":
+def _match_code(code: str, codes: list[str]) -> str | None:
     """The game side code a text code names: the same code (case/punctuation aside) or a
     unique prefix either way ("SDSU" -> "SDS", "Hawaii" -> "HAW")."""
     n = _norm_code(code)
@@ -158,7 +161,7 @@ def _match_code(code: str, codes: "list[str]") -> "str | None":
 _SCRIMMAGE_TYPES = ("rush", "pass", "sack", "kneel", "punt", "field_goal")
 
 
-def _own_side_codes(rows: "list[dict]") -> "dict[str, str]":
+def _own_side_codes(rows: list[dict]) -> dict[str, str]:
     """Each offense's own yard-line side code (e.g. Merrimack -> 'MC').
 
     Drives overwhelmingly start in the offense's own territory, so of the two
@@ -178,7 +181,7 @@ def _own_side_codes(rows: "list[dict]") -> "dict[str, str]":
     sides = sorted({r["yard_line_side"] for r in rows if r["yard_line_side"]})
     if len(teams) != 2 or len(sides) != 2:
         return {}
-    firsts: "dict[int, dict]" = {}
+    firsts: dict[int, dict] = {}
     for r in rows:
         if r["yard_line_side"] and r["play_type"] in _SCRIMMAGE_TYPES:
             firsts.setdefault(r["drive_number"], r)
@@ -193,7 +196,7 @@ def _own_side_codes(rows: "list[dict]") -> "dict[str, str]":
     return a if score_a >= score_b else b
 
 
-def _split_yard_line(token: "str | None", codes: "list[str]") -> "tuple[str | None, int] | None":
+def _split_yard_line(token: str | None, codes: list[str]) -> tuple[str | None, int] | None:
     """Split a yard-line token into (game side code, yard) -> ``None`` when unresolvable.
 
     Matches a candidate code against ``codes`` case/punctuation-insensitively, then by a
@@ -227,6 +230,8 @@ def _split_yard_line(token: "str | None", codes: "list[str]") -> "tuple[str | No
 _CLOCK_RE = re.compile(r"^(?:\((\d{1,2}:\d{2})\)|Clock (\d{1,2}:\d{2}),)\s*")
 _REVIEW_RE = re.compile(r"\s*(?:The previous play is under|\(Original Play:)")
 _RECOVERED_BY_RE = re.compile(r"recovered by (\S+) ")
+# "recovered by UNI Friedrich, J. at SDSU39", "recovered by MIN 35 D.LeCaptain at MIN35", "recovered by UM Chris Herndon on DU48"
+_RECOVERER_RE = re.compile(rf"recovered by (?P<code>\S+) (?:\d{{1,2}} )?(?P<player>{_NAME})(?= (?:at|on) |[,.;]|$)")
 # 2025 words, or the 2019-era codes "SH,"/"SHOT,"/"SG,"/"SGUN,"/"NHSG,"/"NH,"/"PSTL,"
 _FORMATION_RE = re.compile(
     r"^(Shotgun, No Huddle|No Huddle, Shotgun|No Huddle(?:-Shotgun)?|Shotgun|Wildcat|Pistol|(?:SHOT|SGUN|NHSG|PSTL|SG|SH|NH),),?\s+"
@@ -248,7 +253,7 @@ _YARDS_RE = re.compile(
 _END_YL_RE = re.compile(rf"to the (?:(50) yard ?line|({_YL_TOKEN})(?!\w))")
 
 
-def _end_yard_line(text: str) -> "str | None":
+def _end_yard_line(text: str) -> str | None:
     """The last spot the text walks the ball to -- the play's end yard line."""
     return next((a or b for a, b in reversed(_END_YL_RE.findall(text))), None)
 
@@ -297,8 +302,8 @@ _KIND_MARKERS = (
 )
 
 
-def _play_kind(tl: str) -> "str | None":
-    best: "tuple[int, int, str] | None" = None
+def _play_kind(tl: str) -> str | None:
+    best: tuple[int, int, str] | None = None
     for prio, (kind, markers) in enumerate(_KIND_MARKERS):
         hits = [m.start() for m in (re.search(x, tl) for x in markers) if m]
         if hits and (best is None or min(hits) < best[0]):
@@ -363,6 +368,8 @@ _DECOMP_KEYS = (
     "hurrier_2",
     "broken_up_by",
     "forced_by",
+    "fumble_recovered_by",
+    "fumble_recovery_team",
     "holder",
     "long_snapper",
     "kick_yards",
@@ -396,7 +403,7 @@ def _spaces(text: str) -> str:
 _CREDITED_RUN_RE = re.compile(r"\bfor \d+ yards? (?:gain|loss) \((-?\d+)\)", re.IGNORECASE)
 
 
-def _credited_run(text: str, gain: "int | None") -> "int | None":
+def _credited_run(text: str, gain: int | None) -> int | None:
     """A run's yards after an enforced foul, as stats.ncaa.org's own box counts them.
 
     Quarter by quarter, 2021-26, the box takes the number in parentheses 1,151 times to 21 when it is no longer than
@@ -406,7 +413,7 @@ def _credited_run(text: str, gain: "int | None") -> "int | None":
     return int(m.group(1)) if m and gain is not None and -20 <= int(m.group(1)) <= gain else gain
 
 
-def _yards_gained(text: str) -> "int | None":
+def _yards_gained(text: str) -> int | None:
     """Signed yards of the play's FIRST ``for N yards`` clause -- the ball carrier's gain.
 
     After a fumble or lateral the text carries a second clause for the recovering /
@@ -426,43 +433,134 @@ def _yards_gained(text: str) -> "int | None":
     return int(m.group("plain")) if m.group("plain") else 0
 
 
-def _tacklers(text: str) -> "tuple[str | None, str | None]":
-    """The (up to two) tacklers in the play's last parenthesized group.
+# Two tacklers in one group, as the pages separate them: ";" (2021 on), ":" (2013-20), the ":" mangled into "3a" (2019), or
+# nothing: "Smith, JohnDOE, Jane", and after a bare initial "Harold, EDean, D" / "McDonald, DMcCarthy, C".
+_SEPARATOR = rf"\s*[;:]\s*|(?<=[\w.])3a(?=[{_UP}])"
+_TACKLER_SPLIT_RE = re.compile(
+    rf"{_SEPARATOR}|(?<=[a-z.])(?=[{_UP}][{_LET}.'\-]*,\s?[{_UP}])"
+    rf"|(?:(?<=,[{_UP}])|(?<=, [{_UP}]))(?=(?:Mc|Mac)?[{_UP}][a-z']+(?:-[{_UP}][a-z']+)?,\s?[{_UP}])"
+)
+# a lone space or a comma does it too: "Jarvis, Richard Banfield, Daryl", "Lawson,Jordan, Narcisse,Mason"
+_LAST_FIRST_PAIR_RE = re.compile(
+    rf"^({_TOKEN}{_SUFFIX},\s?{_TOKEN})\s({_LAST}{_SUFFIX},\s?{_FIRST})$|^({_LAST}{_SUFFIX},{_FIRST}),\s({_LAST}{_SUFFIX},{_FIRST})$"
+)
+# plain names run together part only before an initial, "K. BrooksM. Rainwater"; in capitals ("LAMARN. TURNER") not even there
+_PLAIN_SPLIT_RE = re.compile(rf"{_SEPARATOR}|(?<=[a-z]{{3}})(?=[{_UP}]\.\s?[{_UP}])")
+_FUMBLE_RE = re.compile(r"\bfumble", re.I)
+_RUN_TOGETHER_RE = re.compile(rf"^[{_UP}]{{5,}}\.\s")
 
-    2025 pages separate them with ";". 2019-era pages arrive damaged: the separator is
-    a mangled ":" ("MORGAN, D.J.3aPAUL, Keyshawn") or gone entirely, one name running
-    into the next ("Smith, JohnDOE, Jane", "Kristian FultonJaCoby Stevens"). "Last, First"
-    names can still be pulled apart at the "Last, " that starts the next one; "First Last"
-    names cannot (a CamelCase first name looks the same), so a comma-less group is trusted
-    only as a single name and is otherwise left null rather than emitted as garbage.
+
+def _split_tacklers(group: str) -> list[str]:
+    """The names in one tackler group, or ``[]`` when it cannot be read name by name."""
+    if "," not in group:
+        plain = [x.strip() for x in _PLAIN_SPLIT_RE.split(group) if x.strip()]
+        return plain if all(_FIRST_LAST_RE.match(n) and not _RUN_TOGETHER_RE.match(n) for n in plain) else []
+    pair = _LAST_FIRST_PAIR_RE.match(group)
+    if pair:
+        return [n for n in pair.groups() if n]
+    names: list[str] = []
+    for piece in (x.strip() for x in _TACKLER_SPLIT_RE.split(group)):
+        # a piece without a comma is a "Last, First" cut inside its surname ("Mc|Clellan, Matt")
+        if names and "," not in names[-1]:
+            names[-1] += piece
+        elif piece:
+            names.append(piece)
+    return names if all(_LAST_TWO_FIRST_RE.match(n) for n in names) else []
+
+
+def _tackler_match(text: str) -> re.Match[str] | None:
+    """The parenthesized group that names who stopped the play (not a kick's crew, not a clock).
+
+    The last one, except on a fumble that prints one on each side of it: "sacked for loss of 8 yards to the
+    KU24 (Smith,K.J.), fumble ... Bonds,Byron for 8 yards to the KU18 (Smithburg,Mike)." is Smith's sack.
     """
     pre = text.split("PENALTY")[0]  # tacklers belong to the play, before any penalty note
     cand = [
-        g.strip()
-        for g in re.findall(r"\(([^()]+)\)", pre)
-        if not g.startswith(("H:", "LS:")) and not g.strip().isdigit()
+        m
+        for m in re.finditer(r"\(([^()]+)\)", pre)
+        if not m.group(1).startswith(("H:", "LS:")) and not m.group(1).strip().isdigit()
     ]
-    if not cand:
+    fumble = _FUMBLE_RE.search(pre)
+    first = [m for m in cand if fumble and m.start() < fumble.start()]
+    return (first or cand)[-1] if cand else None
+
+
+def _tackler_group(text: str) -> str | None:
+    """The names inside :func:`_tackler_match`'s group."""
+    m = _tackler_match(text)
+    return re.sub(r"\s+,", ",", m.group(1).strip()) if m else None  # "Murphy ,Brandon"
+
+
+def _tacklers(text: str) -> tuple[str | None, str | None]:
+    """The (up to two) tacklers in the play's tackler group (:func:`_tackler_match`).
+
+    2025 pages separate them with ";", the pages of 2013 to 2020 with ":". Some of the older ones
+    arrive damaged: the ":" is mangled ("MORGAN, D.J.3aPAUL, Keyshawn") or gone entirely, one name
+    running into the next ("Smith, JohnDOE, Jane", "Kristian FultonJaCoby Stevens"). "Last, First"
+    names can still be pulled apart at the "Last, " that starts the next one; "First Last" names
+    with no separator cannot (a CamelCase first name looks the same), so those are left null
+    rather than emitted as garbage.
+    """
+    group = _tackler_group(text)
+    if group is None:
         return None, None
-    group = cand[-1]
-    if "," not in group:
-        one = re.fullmatch(rf"{_TOKEN}(?:\s{_TOKEN})?{_SUFFIX}", group) is not None  # one "First Last[ Jr.]"
-        return (group if one else None), None
-    pieces = [
-        x.strip()
-        for x in re.split(rf";\s*|(?<=[\w.])3a(?=[{_UP}])|(?<=[a-z.])(?=[{_UP}][{_LET}.'\-]*,\s?[{_UP}])", group)
-        if x.strip()
-    ]
-    # a piece without a comma is a "Last, First" cut inside its surname ("Mc|Clellan, Matt")
-    names: "list[str]" = []
-    for piece in pieces:
-        if names and "," not in names[-1]:
-            names[-1] += piece
-        else:
-            names.append(piece)
-    if not all(_LAST_FIRST_RE.match(n) for n in names):
-        return None, None
-    return names[0], (names[1] if len(names) > 1 else None)
+    names = _split_tacklers(group)
+    return (names[0], names[1] if len(names) > 1 else None) if names else (None, None)
+
+
+# a first and a last name: "Smith, J", "Carson Primrose", "CH. SMITH", "Ronald Kent Jr."; not "HUGGINS" or " L."
+_WHOLE_NAME_RE = re.compile(
+    rf"{_LAST_FIRST_RE.pattern}|^(?:[{_UP}]\.\s)?(?:{_TOKEN}[a-z]|[{_UP}]{{1,2}}\.)\s[{_UP}][{_LET}.'\u2019\-]+{_SUFFIX}$"
+)
+_LAST_SEP_RE = re.compile(r"\s*(?:[;:,]|3a)?\s*$")
+_FIRST_SEP_RE = re.compile(r"^\s*(?:[;:,]|3a)?\s*")
+#: rows that are not plays
+_MARKER_TYPES = ("drive_start", "period_marker", "timeout", "coin_toss")
+
+
+def _split_by_known_names(rows: list[dict]) -> None:
+    """Pull run-together tacklers apart by the names the same game prints on their own.
+
+    "Kristian FultonJaCoby Stevens" has no reading by itself, but a game that also credits "Kristian Fulton"
+    elsewhere settles it. One half must be such a name and the other a whole name; a group with more than
+    one such reading stays as it was (two known halves come first). A group already read as one name
+    ("THOMASFOSTER", "D. TomlinsonDaRon Payne") is only cut where its known half is no lone surname
+    or both halves are known.
+    """
+    known = {r[k] for r in rows for k in ("tackler_1", "tackler_2") if r.get(k)}
+    for r in rows:
+        if r.get("play_type") in _MARKER_TYPES or r.get("tackler_2") or not r["play_text"]:
+            continue
+        group = r.get("tackler_1") or _tackler_group(_REVIEW_RE.split(_CLOCK_RE.sub("", r["play_text"]), 1)[0])
+        if not group:
+            continue
+        cuts = {
+            (_LAST_SEP_RE.sub("", group[:i]).strip(), _FIRST_SEP_RE.sub("", group[i:]).strip())
+            for i in range(3, len(group) - 2)
+        }
+        both = {c for c in cuts if c[0] in known and c[1] in known}
+        one = {
+            c
+            for c in cuts
+            for a, b in (c, c[::-1])
+            if a in known and _WHOLE_NAME_RE.match(b) and (not r.get("tackler_1") or _WHOLE_NAME_RE.match(a))
+        }
+        hits = both or one
+        if len(hits) == 1:
+            r["tackler_1"], r["tackler_2"] = hits.pop()
+
+
+def _name_the_breakups(rows: list[dict]) -> None:
+    """Move the name after an incompletion from ``tackler_1`` to ``broken_up_by``.
+
+    Pages before 2022 (and some to 2025) write "pass incomplete to JACKSON, L. (Rochell, Robert).": nobody
+    was tackled, Rochell broke the pass up. Those names match the official breakup totals of the 2014 to 2019 seasons.
+    """
+    for r in rows:
+        if r.get("pass_complete") is not False or r.get("is_turnover") or r["is_fumble"]:
+            continue
+        if r["tackler_1"] and not r["tackler_2"] and not r["broken_up_by"]:
+            r["broken_up_by"], r["tackler_1"] = r["tackler_1"], None
 
 
 def _named_actors(text: str) -> dict[str, str | None]:
@@ -488,8 +586,8 @@ def _named_actors(text: str) -> dict[str, str | None]:
     return {k: _clean_name(v) for k, v in found.items()}
 
 
-def _decompose_play_text(text: str) -> "dict":
-    out: "dict" = dict.fromkeys(_DECOMP_KEYS)
+def _decompose_play_text(text: str) -> dict:
+    out: dict = dict.fromkeys(_DECOMP_KEYS)
     cm = _CLOCK_RE.match(text)
     if cm:
         out["clock"] = cm.group(1)
@@ -639,7 +737,7 @@ def _decompose_play_text(text: str) -> "dict":
 
 
 # base structural columns, then decomposed fields, then raw play_text, then the play-text flags.
-PBP_SCHEMA: "dict[str, pl.DataType]" = {
+PBP_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "drive_number": pl.Int64,
     "play_number": pl.Int64,
@@ -675,6 +773,8 @@ PBP_SCHEMA: "dict[str, pl.DataType]" = {
     "hurrier_2": pl.Utf8,
     "broken_up_by": pl.Utf8,
     "forced_by": pl.Utf8,
+    "fumble_recovered_by": pl.Utf8,
+    "fumble_recovery_team": pl.Utf8,
     "holder": pl.Utf8,
     "long_snapper": pl.Utf8,
     "kick_yards": pl.Int64,
@@ -719,12 +819,42 @@ PBP_SCHEMA: "dict[str, pl.DataType]" = {
 }
 
 
+def _settle_recoveries(rows: list[dict], own: dict[str, str]) -> None:
+    """Name who recovered each fumble, and call it a turnover only when the OTHER team did.
+
+    The last "recovered by <code>" names the team (matched to ``own``, the game's side codes per team); a code
+    they cannot place falls back to the drive structure (an own recovery keeps the drive alive), except on a
+    touchdown, where the scorer is settled downstream.
+    """
+    team_of = {v: k for k, v in own.items()}
+    for i, r in enumerate(rows):
+        ruling = _REVIEW_RE.split(r["play_text"] or "", 1)[0]
+        recov = _RECOVERED_BY_RE.findall(ruling)
+        code = _match_code(recov[-1], list(team_of)) if recov else None
+        if r["is_fumble"] and recov:
+            who = list(_RECOVERER_RE.finditer(ruling))
+            # the last recovery holds; one whose player cannot be read leaves the name null, not an earlier one's
+            r["fumble_recovered_by"] = _clean_name(who[-1]["player"]) if who and who[-1]["code"] == recov[-1] else None
+            r["fumble_recovery_team"] = team_of[code] if code is not None else None
+        if r["turnover_type"] != "fumble":
+            continue
+        if code is not None:
+            turnover = team_of[code] != r["offense"]
+        elif r["is_touchdown"]:
+            continue
+        else:
+            nxt = rows[i + 1] if i + 1 < len(rows) else None
+            turnover = nxt is not None and nxt["drive_number"] != r["drive_number"] and nxt["offense"] != r["offense"]
+        r["is_turnover"] = turnover
+        r["turnover_type"] = "fumble" if turnover else None
+
+
 def parse_cfb_ncaa_pbp(
     html: str,
-    contest_id: "str | int | None" = None,
+    contest_id: str | int | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a stats.ncaa.org college-football ``play_by_play`` page into a tidy frame.
 
     One row per play, cfbfastR-style: drive context (``drive_number``/``offense``/
@@ -771,13 +901,13 @@ def parse_cfb_ncaa_pbp(
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
     soup = BeautifulSoup(html or "", "html.parser")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     drive_number = 0
     cid = str(contest_id) if contest_id is not None else None
-    start_tokens: "list[str]" = []
+    start_tokens: list[str] = []
 
     for container in soup.select("div.drives"):
-        drive: "dict" = {}
+        drive: dict = {}
         for child in container.find_all(["h5", "div"], recursive=False):
             classes = child.get("class") or []
             if not ("scoring_play" in classes or "non_scoring_play" in classes):
@@ -820,31 +950,15 @@ def parse_cfb_ncaa_pbp(
                     row.update(_decompose_play_text(play_text))
                     rows.append(row)
 
+    _split_by_known_names(rows)
+    _name_the_breakups(rows)
     # split every token against the game's own side codes (drive headers + down/distance)
     codes = _side_codes(start_tokens + [r["yard_line"] for r in rows if r["yard_line"]])
     for r in rows:
         side, num = _split_yard_line(r["yard_line"], codes) or (None, None)
         r["yard_line_side"], r["yard_line_number"] = side, num
-    # a recovered fumble is a turnover only when the OTHER team recovered: the last
-    # "recovered by <code>" names the team (matched to the game's side codes); a code
-    # the codes cannot place falls back to the drive structure (an own recovery keeps
-    # the drive alive) -- except on a touchdown, where the scorer is settled downstream
     own = _own_side_codes(rows)
-    team_of = {v: k for k, v in own.items()}
-    for i, r in enumerate(rows):
-        if r["turnover_type"] != "fumble":
-            continue
-        recov = _RECOVERED_BY_RE.findall(_REVIEW_RE.split(r["play_text"] or "", 1)[0])
-        code = _match_code(recov[-1], list(team_of)) if recov else None
-        if code is not None:
-            turnover = team_of[code] != r["offense"]
-        elif r["is_touchdown"]:
-            continue
-        else:
-            nxt = rows[i + 1] if i + 1 < len(rows) else None
-            turnover = nxt is not None and nxt["drive_number"] != r["drive_number"] and nxt["offense"] != r["offense"]
-        r["is_turnover"] = turnover
-        r["turnover_type"] = "fumble" if turnover else None
+    _settle_recoveries(rows, own)
     df = _frame_columns(
         pl.DataFrame(rows, schema=PBP_SCHEMA) if rows else pl.DataFrame(schema=PBP_SCHEMA), rows, codes, own
     )
@@ -869,7 +983,7 @@ def _frame_columns(df: pl.DataFrame, rows: list[dict], codes: list[str], own: di
 
 # --- drive titles (running-score checkpoints) -----------------------------
 
-DRIVE_TITLES_SCHEMA: "dict[str, pl.DataType]" = {
+DRIVE_TITLES_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "drive_number": pl.Int64,
     "team": pl.Utf8,
@@ -886,10 +1000,10 @@ DRIVE_TITLES_SCHEMA: "dict[str, pl.DataType]" = {
 
 def parse_cfb_ncaa_drive_titles(
     html: str,
-    contest_id: "str | int | None" = None,
+    contest_id: str | int | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the drive ``h5`` titles of a ``play_by_play`` page -> one row per drive.
 
     Each drive header on the stats.ncaa.org pbp page reads
@@ -932,7 +1046,7 @@ def parse_cfb_ncaa_drive_titles(
     """
     soup = BeautifulSoup(html or "", "html.parser")
     cid = str(contest_id) if contest_id is not None else None
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     n = 0
     for container in soup.select("div.drives"):
         for h5 in container.find_all("h5", recursive=False):

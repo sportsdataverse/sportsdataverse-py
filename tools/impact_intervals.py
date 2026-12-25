@@ -32,22 +32,66 @@ def project(frame: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def collect(data: Path, releases: Path) -> pl.DataFrame:
+def _verify_period(source: refit.ProData, partial_nba: Path) -> None:
+    """Verify the producer's snapshot and the complete-lineup sample separately."""
+    from tools.verified_nba_release import load
+
+    manifest = json.loads((FIX / "defensive_sources.json").read_bytes())
+    for name, digest in manifest["partial_nba"].items():
+        if hashlib.sha256((partial_nba / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Partial-season digest mismatch for {name}")
+    verified, games, _ = load(partial_nba, 2027, published=True)
+    # load_pro uses complete lineups throughout the study, including this period.
+    eligible = verified.drop_nulls(["points", *refit.OFF, *refit.DEF])
+    if source.poss.height != eligible.height or set(source.games) != set(games["game_id"]):
+        raise ValueError("Verified game or possession sample changed")
+    for logs in (source.players, source.teams):
+        if set(source.games).difference(logs["game_id"]):
+            raise ValueError("Missing game in NBA logs")
+
+
+def _role_pairs(pairs: pl.DataFrame, bio: pl.DataFrame) -> pl.DataFrame:
+    """Keep unmatched player-index rows in their own group."""
+    position = pl.col("position_num")
+    roles = bio.select(
+        "player_id",
+        role=pl.when(position <= 2.5)
+        .then(pl.lit("backcourt"))
+        .when(position >= 3.5)
+        .then(pl.lit("frontcourt"))
+        .otherwise(pl.lit("unknown")),
+    )
+    return (
+        pairs.filter(part="def")
+        .join(roles, on="player_id", how="left", validate="m:1")
+        .with_columns(pl.col("role").fill_null("unknown"))
+    )
+
+
+def collect(data: Path, releases: Path, *, partial_nba: Path | None = None) -> pl.DataFrame:
+    """The optional defense study uses a verified in-season snapshot and player-index positions."""
     rows = []
     hashes = json.loads((FIX / "impact_sources.json").read_bytes())
     for league in gates.START:
         priors: dict[str, list[pl.DataFrame]] = {"alternate": [], "seeded": []}
-        for year in (2024, *refit.TEST_SEASONS):
+        years = [2024, *refit.TEST_SEASONS]
+        if partial_nba is not None and league == "nba":
+            years.append(2027)
+        for year in years:
             path = releases / f"{league}_possessions_{year}.parquet"
-            if hashlib.sha256(path.read_bytes()).hexdigest() != hashes[league]["releases"][str(year)]:
+            if year == 2027 and partial_nba is not None:
+                path = partial_nba / path.name
+            elif hashlib.sha256(path.read_bytes()).hexdigest() != hashes[league]["releases"][str(year)]:
                 raise ValueError(f"Digest mismatch for {path}")
             source = refit.load_pro(data, league, year, path)
             if source.poss["season"].unique().to_list() != [year] or not source.games:
                 raise ValueError(f"Invalid season in {path}")
+            if year == 2027 and partial_nba is not None:
+                _verify_period(source, partial_nba)
             for split, seed in (("alternate", None), ("seeded", refit.SEED)):
                 pairs, priors[split] = gates.season(source, priors[split], seed=seed)
                 if year != 2024:
-                    rows.append(pairs)
+                    rows.append(pairs if partial_nba is None else _role_pairs(pairs, source.bio))
             print(league, year, len(source.games), flush=True)
     return project(pl.concat(rows))
 
@@ -73,10 +117,13 @@ def interval(frame: pl.DataFrame) -> dict:
     return {**row, "r": rho[0], "lower": lo, "upper": hi}
 
 
-def assess(pairs: pl.DataFrame, curves: pl.DataFrame, *, defensive_seasons: bool = False) -> pl.DataFrame:
-    """Estimate observed correlation above the floor, distinct from the fitted value at the floor."""
-    keys = ["league", "metric", "part", "split", "season", "cluster"]
-    if pairs.n_unique(keys) != pairs.height or set(pairs["season"]) != set(refit.TEST_SEASONS):
+GROUPS = ["league", "metric", "part", "split"]
+ROLES = ("backcourt", "frontcourt", "unknown")
+
+
+def _validate(pairs: pl.DataFrame, years: set[int]) -> None:
+    keys = [*GROUPS, "season", "cluster"]
+    if pairs.n_unique(keys) != pairs.height or set(pairs["season"]) != years:
         raise ValueError("Expected unique players for each held-out league, metric, side, split and season")
     if (
         pairs.drop_nulls().height != pairs.height
@@ -85,8 +132,69 @@ def assess(pairs: pl.DataFrame, curves: pl.DataFrame, *, defensive_seasons: bool
         or not pairs.select(pl.all_horizontal(pl.col("n_0", "n_1", "refit_0", "refit_1").is_finite()).all()).item()
     ):
         raise ValueError("Missing or non-finite player evidence")
+
+
+def _select(frame: pl.DataFrame, minimum: int) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Center by season before any floor or role selection."""
+    eligible = frame.filter(pl.min_horizontal("n_0", "n_1") >= 25)
+    centered = eligible.with_columns(
+        (pl.col(c) - pl.col(c).mean().over("season")).alias(c) for c in ("refit_0", "refit_1")
+    )
+    selected = centered.filter(pl.min_horizontal("n_0", "n_1") >= minimum)
+    return centered, selected
+
+
+def defensive_roles(pairs: pl.DataFrame, curves: pl.DataFrame) -> pl.DataFrame:
+    """Keep the partial NBA season separate. Never combine split assignments for support."""
+    _validate(pairs, {*refit.TEST_SEASONS, 2027})
+    if set(pairs["role"]).difference(ROLES):
+        raise ValueError("Unknown player role")
+    groups = pairs.partition_by(GROUPS, as_dict=True)
+    defense = {d: m for m, (_, d) in gates.SIDES.items()}
     rows = []
-    groups = pairs.partition_by(keys[:4], as_dict=True)
+    for gate in gates.evaluate(curves).iter_rows(named=True):
+        metric = defense.get(gate["metric"])
+        if not metric:
+            continue
+        minimum = gate["candidate"] or gate["published"]
+        league = gate["league"]
+        years = set(refit.TEST_SEASONS)
+        if league == "nba":
+            years.add(2027)
+        for split in ("alternate", "seeded"):
+            key = league, metric, "def", split
+            frame = groups.pop(key, None)
+            if frame is None or set(frame["season"]) != years:
+                raise ValueError(f"Missing or unexpected defensive period for {key}")
+            _, selected = _select(frame, minimum)
+            for year in sorted(years):
+                period = selected.filter(season=year)
+                for role in ("all", *ROLES):
+                    sample = period if role == "all" else period.filter(role=role)
+                    stats = interval(sample)
+                    rows.append(
+                        {
+                            "league": league,
+                            "metric": gate["metric"],
+                            "split": split,
+                            "season": year,
+                            "partial": year == 2027,
+                            "role": role,
+                            "threshold": minimum,
+                            **stats,
+                            "players_needed": max(0, MIN_PLAYERS - stats["players"]),
+                        }
+                    )
+    if groups:
+        raise ValueError("Unexpected defense groups")
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def assess(pairs: pl.DataFrame, curves: pl.DataFrame, *, defensive_seasons: bool = False) -> pl.DataFrame:
+    """Estimate observed correlation above the floor, distinct from the fitted value at the floor."""
+    _validate(pairs, set(refit.TEST_SEASONS))
+    rows = []
+    groups = pairs.partition_by(GROUPS, as_dict=True)
     for gate in gates.evaluate(curves).iter_rows(named=True):
         metric, part = next(
             (m, s)
@@ -100,11 +208,7 @@ def assess(pairs: pl.DataFrame, curves: pl.DataFrame, *, defensive_seasons: bool
             frame = groups.pop(key, None)
             if frame is None or set(frame["season"]) != set(refit.TEST_SEASONS):
                 raise ValueError(f"Missing split or season for {key}")
-            eligible = frame.filter(pl.min_horizontal("n_0", "n_1") >= 25)
-            centered = eligible.with_columns(
-                (pl.col(c) - pl.col(c).mean().over("season")).alias(c) for c in ("refit_0", "refit_1")
-            )
-            selected = centered.filter(pl.min_horizontal("n_0", "n_1") >= minimum)
+            centered, selected = _select(frame, minimum)
             if defensive_seasons:
                 if part == "def":
                     for year in sorted(refit.TEST_SEASONS):
@@ -142,7 +246,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("data", "releases", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--partial-nba", type=Path, help="Run the defense study with the verified 2027 snapshot")
     args = parser.parse_args()
+    if args.partial_nba is not None:
+        pairs = collect(args.data, args.releases, partial_nba=args.partial_nba)
+        roles = defensive_roles(pairs, pl.read_csv(FIX / "impact_refits.csv"))
+        args.out.mkdir(parents=True, exist_ok=True)
+        pairs.write_parquet(args.out / "defensive_pairs.parquet")
+        roles.write_csv(args.out / "defensive_roles.csv", float_precision=8)
+        return
     pairs = collect(args.data, args.releases)
     curves = pl.read_csv(FIX / "impact_refits.csv")
     report = assess(pairs, curves)

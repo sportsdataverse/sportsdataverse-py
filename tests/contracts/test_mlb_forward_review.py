@@ -88,3 +88,28 @@ def test_replay_aligns_pitchers_and_rejects_incomplete_samples():
         review.replay_deltas(frame, frame.slice(1))
     with pytest.raises(ValueError, match="unique returning"):
         review.replay_deltas(frame, pl.concat([frame, frame.head(1)]))
+
+
+def test_ordered_inputs_are_bound_to_the_complete_registered_replay(tmp_path):
+    replay = review.CARDS / "replay"
+    evidence = json.loads((replay / "ordered_inputs.json").read_bytes())
+    for model in review.refit.FEATURES:
+        name = f"{model}.card.json"
+        fields = json.loads((replay / name).read_bytes())
+        assert set(evidence[model]) == {"ordered_inputs_sha256", "numpy"}
+        assert not fields.keys() & evidence[model].keys()
+        digests = evidence[model]["ordered_inputs_sha256"]
+        assert set(map(int, digests)) == set(range(2015, 2027))
+        assert all(set(values) == {"events", "features", "target"} for values in digests.values())
+        (tmp_path / name).write_text(json.dumps({**fields, **evidence[model]}))
+    cards = review._registered(tmp_path)
+    name = "mlb_command_plus.card.json"
+    # Mixing independently valid cards invalidates the pair.
+    (tmp_path / name).write_bytes((replay / name).read_bytes())
+    with pytest.raises(ValueError, match="registered candidate pair"):
+        review._registered(tmp_path)
+    command = cards["mlb_command_plus"]
+    command["ordered_inputs_sha256"] = cards["mlb_stuff_plus"]["ordered_inputs_sha256"]
+    (tmp_path / name).write_text(json.dumps(command))
+    with pytest.raises(ValueError, match="registered candidate pair"):
+        review._registered(tmp_path)

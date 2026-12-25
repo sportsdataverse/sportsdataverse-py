@@ -44,6 +44,8 @@ cfb:
   cfb_rosters_crosswalk: {espn_team_id: 194, fox_team_id: 25, season: 2024}  # 119 rows x 12 cols
   cfb_schedule_crosswalk: {season: 2024, week: 5}  # 109 rows x 11 cols
   cfb_ratings: {seasons: 2026}  # 138 rows x 18 cols
+  # the live pages refuse plain requests: captured from tests/fixtures/cfb_ncaa/mfb_play_by_play_1735539.html
+  cfb_ncaa_player_defense: {}  # hand_authored
   cfb_special_teams_phase: {plays: {$call: cfb.load_cfb_pbp, args: {seasons: 2025}}}  # hand_authored
   add_play_type_canonical: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}}  # 67447 rows x 507 cols
   add_era_columns: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}, model: xpass_model}  # 67447 rows x 505 cols
@@ -276,6 +278,9 @@ nba:
   nba_season_sim: {season: 2026, as_of_date: 2026-01-16}  # 30 rows x 43 cols
   nba_rated_priors: {season: 2026}
   nba_pregame_projections: {season: 2026}
+  nba_projected_box: {season: 2026}  # 29 cols
+  project_box: {logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2025]}}, prior_logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2024]}}, injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2025]}}, prior_injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2024]}}, season: 2026}  # 29 cols
+  grade_projected_box: {projections: {$call: nba.project_box, args: {logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2025]}}, prior_logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2024]}}, injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2025]}}, prior_injury_report: {$call: nba.load_nba_stats_injury_report, args: {seasons: [2024]}}, season: 2026}}, logs: {$call: nba.load_nba_stats_player_game_logs, args: {seasons: [2025]}}}  # 7 cols
   nba_cup_standings: {season: 2026}  # 30 rows x 17 cols (stats.nba.com scheduleleaguev2)
   nba_cup_sim: {season: 2026, as_of_date: 2025-11-14}  # 30 rows x 23 cols
   nba_neutral_site_games: {seasons: [2026]}  # 6 rows x 12 cols

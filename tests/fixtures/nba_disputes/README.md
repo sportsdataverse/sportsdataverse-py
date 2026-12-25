@@ -70,3 +70,24 @@ The possession releases on December 23 postdate both December 22 impact
 files. Matching the four disputed scores alone cannot verify these fits.
 Recheck the complete seasons against corrected feeds and fresh producer
 cards before reconsidering the hold.
+
+
+**Ordered scoring replay.** Pass `--v2 tests/fixtures/nba_disputes` to cross-check archived NBA score
+changes and processed events in chronological order. The two feeds use
+different identifiers. Period markers repeat the running score, so the
+trace matches only changes and requires the same scorer, team and score
+on both sides. Every possession must appear in order.
+
+The four games have 99, 119, 99 and 116 scoring changes. At
+hoopR-nba-stats-data revision 6842b81d3a04, all 433 still mapped to the
+same possession numbers as the frozen projections, even though seven
+processed event indices shifted. The three disputed baskets by player
+36 map from V2 events 317, 320 and 330 to possessions 135, 137 and 141.
+The final Jeffries three maps from event 462 to possession 193. Neither
+mapping resolves the official score conflicts. The first game's lineup
+flags fell from 40 to 33 in the newer feed.
+
+The 452-game 2027 possession snapshot (88,899 rows) also failed the
+published-fit digest and player-count checks against the earlier 434-game
+impact snapshot. Compare only assets with matching cutoffs when using
+2027 as a control. The historical holds remain independent of that lag.

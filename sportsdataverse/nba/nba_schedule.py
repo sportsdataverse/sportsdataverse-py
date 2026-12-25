@@ -53,7 +53,7 @@ def espn_nba_schedule(
             * `hoopR <https://hoopR.sportsdataverse.org>`_ -- R sister package for NBA data
             * `nba_api <https://github.com/swar/nba_api>`_ -- Python alternative to the NBA Stats API
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
     params = {"dates": dates, "seasontype": season_type, "limit": limit}
     events_txt = _download_json(download, url, params=params, **kwargs)
     return _schedule_frame(events_txt.get("events"), scoreboard_event_parsing, "nba", return_as_pandas=return_as_pandas)
@@ -121,7 +121,7 @@ def espn_nba_calendar(
     if ondays is not None:
         full_schedule = __ondays_nba_calendar(season, **kwargs)
     else:
-        url = f"http://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={season}"
+        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={season}"
         txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
         datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
         date = list(map(lambda x: x[:10], txt))
@@ -139,7 +139,7 @@ def espn_nba_calendar(
         }
         full_schedule = pl.DataFrame(data)
         full_schedule = full_schedule.with_columns(
-            url="http://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + pl.col("dateURL"),
+            url="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + pl.col("dateURL"),
         )
     return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
@@ -150,7 +150,7 @@ def __ondays_nba_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     result = pl.DataFrame(txt, schema=["dates"])
     result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
     result = result.with_columns(
-        url="http://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + pl.col("dateURL"),
+        url="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + pl.col("dateURL"),
     )
 
     return result

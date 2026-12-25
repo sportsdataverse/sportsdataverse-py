@@ -112,3 +112,19 @@ releases are separate captures. Their coverage and exact rates can differ.
 The held-out seasons clear the 0.04 Command+ floor and miss the 0.20 Stuff+
 floor. Recalibration cannot change these ranks. Leave the weights in place
 while both signed rank failures and calibration are reviewed.
+
+The denominator check compares Savant pitches, regular-season event counts
+and eligible model pitches for each pitcher and pitch type. Equal totals do
+not establish equal event identities. Keep all matched arsenals in the gate.
+
+| Stuff+ on equal counts | Arsenals | Savant rank correlation | Event prevention rank correlation |
+|---|---:|---:|---:|
+| 2024 fixture | 28 | −0.3665 | −0.3623 |
+| 2025 | 384 | 0.0492 | 0.0555 |
+| 2026 | 348 | 0.0081 | 0.0300 |
+
+The largest 2024 gaps both involve curveballs with all three counts equal.
+Pitcher 607625 had 503 pitches and ranked 37th on Stuff+ against third on
+both references. Pitcher 605483 had 462 pitches and ranked 41st on Command+
+against first on both. Removing count differences leaves both 2024 rank
+failures and both later Stuff+ failures in place.

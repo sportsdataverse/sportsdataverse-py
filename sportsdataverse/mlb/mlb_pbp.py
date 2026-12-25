@@ -11,7 +11,7 @@ def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
 
     Wraps the Site v2 endpoint::
 
-        http://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event={game_id}
+        https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event={game_id}
 
     Args:
         game_id (int): ESPN game id (the "event id"). Obtainable from
@@ -46,6 +46,6 @@ def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
         ``boxscore_player``, ...). ESPN's ``outs`` is not the count after the play in every game: some games
         carry the half-inning's last count on every row, and runner plays often carry 0.
     """
-    url = f"http://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event={game_id}"
+    url = f"https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event={game_id}"
     payload = _download_json(download, url, **kwargs)
     return payload

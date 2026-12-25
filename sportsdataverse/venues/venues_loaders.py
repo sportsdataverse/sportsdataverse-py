@@ -33,6 +33,7 @@ FIRST_SEASONS: Final[dict[str, int]] = {
     "nfl": 2006,
     "nhl": 2011,
     "mlb": 2001,
+    "pwhl": 2024,
 }
 
 #: Columns of :func:`load_espn_venues`; ``venue_id`` is published as text and read as an integer.
@@ -128,28 +129,28 @@ def load_game_locations(
     :func:`~sportsdataverse.venues.team_game_locations` returns for the league's whole schedule, with no schedule to
     load first. The season being played is rebuilt daily and includes the games still to come.
 
-    Ids are those of the league's schedule: ESPN's, except the NHL's own game and team ids and MLB's own game, team and
-    venue ids. Every other ``venue_id`` is a row of :func:`load_espn_venues`. Three things to know:
+    Ids are those of the league's schedule: ESPN's, except the NHL's own game and team ids and MLB's and the PWHL's own
+    game, team and venue ids. Every other ``venue_id`` is a row of :func:`load_espn_venues`. Three things to know:
 
     * ESPN's older schedules name few venues. A game without one is placed at the host's home
       (``venue_source == "home_venue"``), and a team whose season names too few gets its home from its nearest season
       that does (``home_venue_source == "override"``).
-    * ``neutral_site`` also covers the 2020 NBA, WNBA and NHL bubbles, MLB games in neither club's park, and a few
-      outdoor NHL games whose stadium ESPN does not name, which have no distance.
+    * ``neutral_site`` also covers the 2020 NBA, WNBA and NHL bubbles, MLB games in neither club's park, the PWHL's
+      Takeover Tour, and a few outdoor NHL games whose stadium ESPN does not name, which have no distance.
     * NFL games abroad before 2014 are not marked neutral, but the site and the distance are right.
 
     Args:
-        league: ``"nba"``, ``"wnba"``, ``"mbb"``, ``"wbb"``, ``"cfb"``, ``"nfl"``, ``"nhl"`` or ``"mlb"``.
+        league: ``"nba"``, ``"wnba"``, ``"mbb"``, ``"wbb"``, ``"cfb"``, ``"nfl"``, ``"nhl"``, ``"mlb"`` or ``"pwhl"``.
         seasons: One season or several, numbered as the league's schedule numbers them (2025 is the NBA's 2024-25 and
             the NFL's 2025-26). The first is 2001 for ``"cfb"`` and ``"mlb"``, 2002 for ``"nba"``, ``"wnba"`` and
-            ``"mbb"``, 2006 for ``"nfl"``, 2011 for ``"nhl"`` and 2012 for ``"wbb"``.
+            ``"mbb"``, 2006 for ``"nfl"``, 2011 for ``"nhl"``, 2012 for ``"wbb"`` and 2024 for ``"pwhl"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         pl.DataFrame: One row per ``game_id`` and ``team_id``. A season that is not published is skipped with a warning.
 
     Raises:
-        ValueError: If the league is not one of the eight.
+        ValueError: If the league is not one of the nine.
         SeasonNotFoundError: If a season is before the league's first.
 
     Example:

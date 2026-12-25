@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.guard
+
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs" / "docs" / "architecture" / "model-lineage.md"
 # An sdv-py-relative script path: `dev/...py` or `tools/...py` not preceded by another path segment, so a
@@ -95,7 +97,7 @@ def test_non_booster_evidence_is_tracked():
     from tools.models.audit_boosters import table_inventory
 
     rows = table_inventory()
-    assert len(rows) == 36
+    assert len(rows) == 37
     for row in rows:
         if row["trainer"]:
             assert row["trainer"] in _tracked()

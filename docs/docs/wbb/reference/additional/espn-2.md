@@ -55,7 +55,7 @@ Polars (or pandas) DataFrame with one row per team. Documented columns include `
 | `road_losses` | Int64 | Road losses. |
 | `division_wins` | Int64 | Wins against division opponents, as ESPN's standings report them. |
 | `division_losses` | Int64 | Losses against division opponents, as ESPN's standings report them. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 
 **Raises**
 
@@ -136,7 +136,7 @@ Polars (or pandas) DataFrame with one row per athlete: `athlete_id`, `athlete_ui
 | `link_web` | String | Web link / URL. |
 | `status_name` | String | Status label. |
 | `team_id` | Int64 | Unique team identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 
 **Raises**
 

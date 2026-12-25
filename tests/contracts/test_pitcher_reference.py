@@ -41,6 +41,18 @@ def test_incumbent_signed_rank_decisions():
             assert [g["gap"] for g in gaps] == sorted(
                 (abs(g["plus_rank"] - g["pitcher_rank"]) for g in gaps), reverse=True
             )
+            counts = row["denominators"]
+            assert counts["all"]["arsenals"] == n
+            assert counts["all"]["savant_rho"] == row["rho"]
+            assert counts["savant_vs_statcast"] == {2024: 0, 2025: 9, 2026: 36}[year]
+            if year == 2024:
+                leader = gaps[0]
+                pitches = 503 if name == "mlb_stuff_plus" else 462
+                assert leader["pitch_type"] == "CU"
+                assert leader["pitches"] == leader["count"] == leader[name + "_n"] == pitches
+                assert leader["pitcher_rank"] == leader["event_rank"]
+                assert counts["equal_counts"]["savant_rho"] < 0
+                assert counts["equal_counts"]["event_prevention_rho"] < 0
             assert row["floor"] == floor
             assert row["passes"] is (value >= floor)
 
@@ -70,3 +82,23 @@ def test_pitcher_and_event_ranks_have_opposite_directions():
     assert top["gap"] == abs(pitcher[position] - model[position])
     index = rows.select("pitcher", "pitch_type").rows().index((top["pitcher"], top["pitch_type"]))
     assert (top["pitcher_rank"], top["event_rank"], top["plus_rank"]) == (pitcher[index], event[index], model[index])
+
+
+@pytest.mark.parametrize("year, matched", [(2025, 384), (2026, 348)])
+def test_stuff_rank_still_misses_with_equal_denominators(year, matched):
+    from scipy.stats import spearmanr
+    from tools.models.mlb_pitching.pitcher_reference import denominator_review
+
+    keys = ["pitcher", "pitch_type"]
+    board = pl.read_parquet(FIX / f"savant_pitch_arsenal_stats_{year}.parquet")
+    rows = pl.read_parquet(FIX / f"incumbent_arsenals_{year}.parquet").join(board.select(*keys, "pitches"), on=keys)
+    review = denominator_review(rows.reverse(), "mlb_stuff_plus")
+    balanced = rows.filter(pl.col("pitches") == pl.col("count"), pl.col("pitches") == pl.col("mlb_stuff_plus_n"))
+    assert review["equal_counts"]["arsenals"] == balanced.height == matched
+    for label, target in (
+        ("savant_rho", balanced["run_value_per_100"]),
+        ("event_prevention_rho", -balanced["batting"]),
+    ):
+        rho = spearmanr(balanced["mlb_stuff_plus"], target).statistic
+        assert review["equal_counts"][label] == pytest.approx(rho)
+        assert rho < 0.20

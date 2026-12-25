@@ -19122,3 +19122,13 @@
   test: tests/basketball/test_sources_ncaa.py::test_a_level_score_with_no_basket_is_refused
   expected: kill
   note: A game whose plays do not tell the order would be served as if home first.
+
+- id: cfb-ncaa-defense-kickoff-possession
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_defense.py
+  snippet: 'other[offense] if play["play_type"] == "punt" else offense'
+  mutant: 'other[offense] if play["play_type"] in _KICKS else offense'
+  test: tests/cfb/test_cfb_ncaa_defense.py -k "official_totals"
+  expected: kill
+  note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.

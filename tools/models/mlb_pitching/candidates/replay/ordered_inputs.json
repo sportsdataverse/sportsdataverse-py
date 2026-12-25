@@ -1,0 +1,132 @@
+{
+  "mlb_command_plus": {
+    "ordered_inputs_sha256": {
+      "2015": {
+        "events": "cbc28bdb1bb780ce16e3c3d936c617cc77555bf2bd1598ee85778e877809ec53",
+        "features": "3fcf022c84040e9be896620a0e33b2b0c06d90b2a7349ce1fec002f2c1a1cbb2",
+        "target": "06607b8abfb2938bcba568f758f40cf202ef7a925ec57d0620070f36466fd608"
+      },
+      "2016": {
+        "events": "069f43a720d0a4c0e138b989d8f38786f2b2e3197b8f080558eaaa653e3af545",
+        "features": "a988b42674647cedfe2d27bc1fa922af69e5022325ab54b53b70b68fed46a5cc",
+        "target": "5fffc105d4f6cc6cad7e4958ade149455dea6f3d79447314dacf860f72bde1c5"
+      },
+      "2017": {
+        "events": "8587a550c1a1b765769bcd2469bf1ef96f4f5ed3b10d83c36cc774228e5148a3",
+        "features": "f364dea734013e4f86a43922b7c504db8335a5723622bf472c308facd678c3e1",
+        "target": "04677b3393c7fa243395da68f852d60f05fb8b2ddbfab509285f3d054b6f0839"
+      },
+      "2018": {
+        "events": "155a0ac3a6d5a5cf9e55ba38697fcffd1665f23c3600c073b4352308bc040076",
+        "features": "9349175eb3d9b140760627107d93d03c84c2464146c69749d5fd31fa2a86bf56",
+        "target": "6e69dfce853dd197788acb3558783b890790f7bb06f9b24a22c3af15f375eeec"
+      },
+      "2019": {
+        "events": "c9404c9a56b2f2d6a6327e2313308e980349df80d6ff8841daf35a1c50da26d2",
+        "features": "8b92bfcfcfa253ffa549a47accea077640dc35320f0712aa86cb82abc602a1f6",
+        "target": "71b31070f6eef3fdf5d5ea6b382652306f814859be7f6081c2bbce4a216d77ca"
+      },
+      "2020": {
+        "events": "1658df90f28f900f1a721f77e32e7035c56ef78addb914048f6a218ee3c08bd9",
+        "features": "fdb584629ba05b306c0bdca98e72c13b91c0bda614ba4b2e01d52e134e83aaf7",
+        "target": "2c55d2bb39605dc6ff3f6def4b6b2daf390f98b45457d71bf1dbdbad9c9b5675"
+      },
+      "2021": {
+        "events": "c935fdab02240fd484587773b85af1fe4ec6eb2fbc5e1152dcd35284d582748d",
+        "features": "679f8bce1aa25db73f6697fe5d096071ae0402fa9d14d31966a95ef361c89167",
+        "target": "8b0ebc1c03d70b83ae92a0f83db084c3c83bd3f3950c91f6790eace75b0f7dd8"
+      },
+      "2022": {
+        "events": "c104b352d4ff193b5048ae1f2beee7152272304a83479233c58d7be2a4eaf83d",
+        "features": "f9a51c149e20778fb6294357c0eb15a59fa0734c3c339b5d7289d590db06d1ee",
+        "target": "f66df1453ccdcc63578b083be2d0955485bcf124e607da662ee7e5002028fc37"
+      },
+      "2023": {
+        "events": "79b902265ad4dd33a00b5e64cda6126b4c5392d75e3fb9d557111a56e2eaaf6d",
+        "features": "e9fb6a8b81c006daee495c45348ac75db0fb29f11fc42fe27b9af3a59530c42e",
+        "target": "702dfdf1e627a3dc5384c4350ba8157f71fdaf02a87bc0ed3d5f7fec170c169a"
+      },
+      "2024": {
+        "events": "51cc0fda0efda5711b3625db3391ce7aa63c8b2f84c10cb2f62f5dca6a7f0f7b",
+        "features": "f9d473d25d501b9e904ec6b4339ad477af0db0ad85e6abc1221ac33120c339b1",
+        "target": "dac6d71876e7643cafa99fc4a26a2354bbc3a304fedfbb9a12503c4be6693cf0"
+      },
+      "2025": {
+        "events": "9a5883c9edf0682e7256ec842659e59cdcd467ab981ee9b5092d163f0aae1a22",
+        "features": "b5f314c47dfcf0d582652730d304e2f53ceffb6ade930ad444cc4d9c1783f804",
+        "target": "99f51c17ddabecbe6055eb5efc7e258d1fa27a7c1b81c47d5457f842da9fe106"
+      },
+      "2026": {
+        "events": "5658f00b56c5b050f3930e49f21a598b1f16325025e64d135a3352008fcd6e59",
+        "features": "34cb75027af9b9ae33fcecd821a4affb75f1005ddc05db9a33789b51c103fa6e",
+        "target": "4499649ef865b88543802b2254a6afa9584688e74d57b368099cf8b27e1a9639"
+      }
+    },
+    "numpy": "2.5.0"
+  },
+  "mlb_stuff_plus": {
+    "ordered_inputs_sha256": {
+      "2015": {
+        "events": "caa09f568f2932b2fef10188894d3321aff30b255ff603f4b28e9b660dbdfc9b",
+        "features": "8cf654ea7733ca1d6fb5b30054e500257a40c6e3d82772c0a32d7114e432b798",
+        "target": "e369288d20427e7d81755eb008a2d602d23715bbdd657c3437aa93fb7a5c4cef"
+      },
+      "2016": {
+        "events": "26279b88283d2528516f53360468fecc1282f929e37885177fe3bfda832069d4",
+        "features": "1793ddeaa35992f7d00d42d52a67ca9e65cd88b954e50a0297f7cafcb14e244a",
+        "target": "079dd8f61310680651a544225b64a4ee2b77687a66695880f1ccd81b1a7422dd"
+      },
+      "2017": {
+        "events": "57fdf3084efba6db54950263d3edbce8d7d2cb9a0c5ae07ab22d422e7ed49dba",
+        "features": "3ae935e68187bbe17b3f901a56c1420138aefe2ba0c80616db8a7c6a7f5c67d6",
+        "target": "62941e9c1574257222457f510ecd2d07d8bf606f5f1c376efdee15e632cdeff2"
+      },
+      "2018": {
+        "events": "c706dd0296cd52017bc0ee1cd6c271f090e3e0fd26ecf9c490ac7148debf2dd0",
+        "features": "1dc6af3d85ab7dfaa85f4f27f7075348645a0ff639973576e88b7b5d9bd9bb72",
+        "target": "793dda525459194ed7063a118f0823248100e729aa0e4ff39676a40c46edc9a1"
+      },
+      "2019": {
+        "events": "1fa4f7ac6466e3c9425df8107bf7db0aad44744494e6e453cee74195a6976060",
+        "features": "02a6932aec9f8c933a828b74154dc1cc6147f636a237b2a92ab5e5fdec1c510c",
+        "target": "6d393a53e4c69fdcc8279479ccbfb6d3c2e913662c39773fcea5d735f27b5ed6"
+      },
+      "2020": {
+        "events": "0765d5f7588c7740fca7287bc2e4fe75804055aa1179e069d189febd54223747",
+        "features": "59f219b84e1a14e663ba0e14adabcb32fb532d1323622598b71228b4dca6ed7e",
+        "target": "4f90b2d0c4014dd84e5094e6f08112248478f23b00916a02ade355211fbcde8e"
+      },
+      "2021": {
+        "events": "86d99ee4c84e445bb29e177273442b2b6c7b45f9aabb58eccbf4040d82a88c43",
+        "features": "7be36749ddf0b5f225442039077fa7f9e1099f8df3edcad996aa78879f1cbafe",
+        "target": "fc0af9899ffb07e4c2ca025b132801c3595dc8487eb2df10c4490690e61dae9b"
+      },
+      "2022": {
+        "events": "b265d9dfa865c6cf27394d961d5ab300bf5c546f0c255ced7f548ec786ba7f52",
+        "features": "cc3d2c6c08ca4705af2f400ca1b805c5a2ee26e50544c7ab22b3734c20726c64",
+        "target": "40bc962852aaddfa7775c2c2814b39dd9e821b5dff130e2fe0acfa8bd9f1e735"
+      },
+      "2023": {
+        "events": "3b536bd0f4cb522026e31bed13f769336e837721cb9f166e9a6953f9e786c44a",
+        "features": "0fb69639a0547ef422b1183f5a9f0c4ba34feeb8f5eed87415b4f4817ce0d17d",
+        "target": "7faec8b28fce3f149ba024691b2703bfbd93bb3b496a8af7db7f9c8a80363788"
+      },
+      "2024": {
+        "events": "704e597a8db208438b8c84e858239aa46e40817ad5bb220467a1bafcfbaf6c17",
+        "features": "ed11bb840c2ff75719243c11c71ec49afb870783e99a614705cc15c444460731",
+        "target": "ba1fc9083f9f2591b650937cc72a99baef49bccfed162bfc01f04f9dffd21d5c"
+      },
+      "2025": {
+        "events": "33d07a3d961b38337ca6a056f845b4146f68355fc311bf0b9f12ebd6b59e1942",
+        "features": "1f01f664c3cca5fcc5f972db7a3b2178ae19084664c615bc3a6226d107ce517a",
+        "target": "b53508852fa6a809e66b325e674eb68733d1969adff20688e8ee7dfb673988d0"
+      },
+      "2026": {
+        "events": "6a6b3a7ed3ef967b3ed970dd2c523471a9913d7464a740024827afd464fcb065",
+        "features": "a2ca8dec89343ecec587b09f580a88bd3f044ced41d92f4b9dfb874b67b0c4f9",
+        "target": "0f19c3b02d3dba16e92c1ba1198fb3505fcf2301ea5f687017e557c7e6fa5381"
+      }
+    },
+    "numpy": "2.5.0"
+  }
+}

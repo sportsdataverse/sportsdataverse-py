@@ -61,6 +61,6 @@ def espn_wbb_teams(
         .. _ESPN: https://www.espn.com
 
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams"
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams"
     params = {"groups": groups if groups is not None else "50", "limit": 1000}
     return _espn_teams.teams_frame(url, params, return_as_pandas, **kwargs)

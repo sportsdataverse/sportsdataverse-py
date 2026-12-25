@@ -138,9 +138,8 @@ def test_special_teams_frame_is_narrow(games, league):
 @pytest.mark.parametrize(
     "league, expected",
     [
-        # 42 for 134 is ESPN's box: its last carry, a declined holding, was typed "Penalty" and read as no carry.
-        # That row is no scrimmage play, so it is a rushing attempt but not one of the team's 37 `rushes`
-        ("cfb", [(152, 42, 134, 37, 9, 7 / 9, 3.03, 2.71), (52, 34, 180, 34, 2, 1.0, 4.0, 2.07)]),
+        # 42 for 134 is ESPN's box: its last carry, a declined holding, was typed "Penalty" and read as no carry
+        ("cfb", [(152, 42, 134, 38, 9, 7 / 9, 3.03, 2.71), (52, 34, 180, 34, 2, 1.0, 4.0, 2.07)]),
         ("nfl", [(30, 32, 126, 29, 3, 1.0, 3.29, 2.17), (5, 22, 87, 22, None, None, 3.3, 1.12)]),
     ],
 )

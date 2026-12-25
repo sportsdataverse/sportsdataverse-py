@@ -22,6 +22,7 @@ if not __package__:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from tools.codegen.generate import ENDPOINTS, FLAT_APIS, _manual_col_desc, _r_col_desc, _r_dict_applies
+from tools.codegen.spec import YAML_LOADER
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCHEMA_DIR = os.path.join(ROOT, "tools", "codegen", "schemas")
@@ -41,7 +42,7 @@ def _flat_leagues() -> dict[str, str]:
     for stem, prefix in FLAT_APIS:
         p = ENDPOINTS / f"{stem}.yaml"
         if p.exists():
-            for ep in (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("endpoints") or []:
+            for ep in (yaml.load(p.read_text(encoding="utf-8"), Loader=YAML_LOADER) or {}).get("endpoints") or []:
                 if ep.get("returns_schema"):
                     out.setdefault(ep["returns_schema"], prefix)
     return out
@@ -252,7 +253,7 @@ def _rendering_loaders() -> set[str]:
     path = os.path.join(ROOT, "tools", "codegen", "endpoints", "releases.yaml")
     try:
         with open(path, encoding="utf-8") as fh:
-            raw = yaml.safe_load(fh) or {}
+            raw = yaml.load(fh, Loader=YAML_LOADER) or {}
     except (yaml.YAMLError, OSError):
         return set()
     return {ld["fn"] for ld in raw.get("loaders", []) if "fn" in ld}
@@ -299,7 +300,7 @@ def iter_schema_columns() -> list[dict]:
     for f in glob.glob(os.path.join(SCHEMA_DIR, "**", "*.yaml"), recursive=True):
         try:
             with open(f, encoding="utf-8") as fh:
-                d = yaml.safe_load(fh)
+                d = yaml.load(fh, Loader=YAML_LOADER)
         except (yaml.YAMLError, OSError):
             continue
         if not isinstance(d, dict):
@@ -350,19 +351,25 @@ def _uncovered(r: dict) -> bool:
     return not (_r_dict_applies(key) and _r_col_desc(r["league"], r["col"], r["schema"]))
 
 
-def residual_columns() -> list[dict]:
+def residual_columns(rows: list[dict] | None = None) -> list[dict]:
     """Uncovered blank columns OUTSIDE the deferred buckets (the ratchet target)."""
-    return [r for r in iter_schema_columns() if _uncovered(r) and r["bucket"] not in _DEFERRED_BUCKETS]
+    if rows is None:
+        rows = iter_schema_columns()
+    return [r for r in rows if r["bucket"] not in _DEFERRED_BUCKETS and _uncovered(r)]
 
 
-def deferred_columns() -> list[dict]:
+def deferred_columns(rows: list[dict] | None = None) -> list[dict]:
     """Uncovered blank columns INSIDE the deferred buckets (tracked follow-up)."""
-    return [r for r in iter_schema_columns() if _uncovered(r) and r["bucket"] in _DEFERRED_BUCKETS]
+    if rows is None:
+        rows = iter_schema_columns()
+    return [r for r in rows if r["bucket"] in _DEFERRED_BUCKETS and _uncovered(r)]
 
 
-def residual_by_bucket() -> dict:
+def residual_by_bucket(residual: list[dict] | None = None) -> dict:
+    if residual is None:
+        residual = residual_columns()
     counts: dict[str, int] = {}
-    for r in residual_columns():
+    for r in residual:
         counts[r["bucket"]] = counts.get(r["bucket"], 0) + 1
     return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
 
@@ -370,12 +377,13 @@ def residual_by_bucket() -> dict:
 def report() -> str:
     """Each deferred bucket's uncovered count beside its cap, then the totals (``--report``)."""
     counts: dict[str, int] = {}
-    for r in deferred_columns():
+    rows = iter_schema_columns()
+    for r in deferred_columns(rows):
         counts[r["bucket"]] = counts.get(r["bucket"], 0) + 1
     lines = [f"{b}: {counts.get(b, 0)} / {cap}" for b, cap in sorted(_DEFERRED_BUCKETS.items())]
     below = sum(1 for b, cap in _DEFERRED_BUCKETS.items() if cap is not None and counts.get(b, 0) < cap)
     lines += [
-        f"residual (outside the deferred buckets): {len(residual_columns())}",
+        f"residual (outside the deferred buckets): {len(residual_columns(rows))}",
         f"deferred cells: {sum(counts.values())}; buckets below their cap (lower it): {below}",
         f"deferred buckets: {len(_DEFERRED_BUCKETS)}",
     ]
@@ -386,14 +394,15 @@ def main() -> None:
     if "--report" in sys.argv[1:]:
         print(report())
         return
-    residual = residual_columns()
-    deferred = deferred_columns()
+    rows = iter_schema_columns()
+    residual = residual_columns(rows)
+    deferred = deferred_columns(rows)
     print(
         json.dumps(
             {
                 "residual": len(residual),
                 "deferred": len(deferred),
-                "by_bucket": residual_by_bucket(),
+                "by_bucket": residual_by_bucket(residual),
                 "columns": residual,
             },
             indent=2,

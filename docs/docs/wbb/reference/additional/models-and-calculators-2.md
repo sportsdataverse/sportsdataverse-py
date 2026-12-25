@@ -76,7 +76,7 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
 | `athlete_id_2` | Int64 | Secondary athlete identifier (e.g. assister / fouler). |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -998,7 +998,7 @@ One row per (player_id, season): ids as `Utf8` plus the 17 rate / per-100 featur
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | Unique player identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `min` | Float64 | Minutes played. |
 | `usage` | Float64 | Usage rate. |
@@ -1142,7 +1142,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `team_id` | String | Unique team identifier. |
 | `opp_team_id` | String | Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game in the team box score. |

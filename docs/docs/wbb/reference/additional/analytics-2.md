@@ -511,7 +511,7 @@ One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. 
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `sos` | Float64 | Strength of schedule. |
 | `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |

@@ -2831,6 +2831,20 @@ cfb_games_from_schedule:
     for the simulation engine.
   season: Season the game belongs to; consumed as the sim/season identifier by cfb_standings and cfb_simulations.
   week: Week of the season the game is scheduled in, passed through from the schedule frame.
+cfb_ncaa_player_defense:
+  assist_tfl: Tackles for loss the player shared with one teammate.
+  contest_id: stats.ncaa.org contest id, as text.
+  forced_fumbles: Fumbles the play text credits to the player, or lost on a sack that names only the sacker.
+  fumble_recoveries: Opponent fumbles the player recovered. A team falling on its own fumble does not count.
+  pass_breakups: Passes the player broke up.
+  player: Defender's name as the page prints it. TEAM holds the credits the text gives to nobody by name.
+  qb_hurries: Quarterback hurries the play text credits to the player.
+  sack_yards: Yards lost on the player's sacks, halved when shared.
+  sacks: Sacks, with a shared one counted as half.
+  solo_tfl: Tackles for loss the player made alone.
+  team: Team the player was defending for, as the page's drive titles name it.
+  tfl: Tackles for loss, with a shared one counted as half. Sacks that lost yards are included.
+  tfl_yards: Yards lost on the player's tackles for loss, halved when shared.
 cfb_odds_events_crosswalk:
   commence_time: Scheduled kickoff of the Odds API event, an ISO-8601 UTC string with a trailing Z (e.g. '2026-09-19T16:00:00Z'),
     kept as text.
@@ -47849,16 +47863,16 @@ load_espn_venues:
   n_neutral_games: How many of n_games were at a neutral site.
   notes: Null unless a curated placement needs an explanation.
 load_game_locations:
-  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's or MLB's own).
-  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL and college basketball).
+  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's, MLB's or PWHL's own).
+  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL, PWHL and college basketball).
   season_type: Season type (2 regular season, 3 postseason).
   game_date: Date of the game.
   start_utc: Scheduled start in UTC; null when the schedule has no date.
-  team_id: Id of the team the row describes (ESPN's, or the NHL's or MLB's own).
+  team_id: Id of the team the row describes (ESPN's, or the NHL's, MLB's or PWHL's own).
   opponent_id: The opponent's id, from the same source as team_id.
   is_home: Whether the team is listed as the home team.
-  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games.
-  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id); null when unknown.
+  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games, and the PWHL's Takeover Tour.
+  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id; for the PWHL, HockeyTech's); null when unknown.
   venue_source: '"schedule", or "home_venue" when the schedule named no venue.'
   home_venue_id: Venue id of the team's home that season.
   home_venue_source: '"schedule" (the team''s most-used venue), "override" (from its nearest season that names venues) or "listed" (the building ESPN lists for the team today).'
@@ -91440,6 +91454,76 @@ nba_pregame_projections:
   wp_prior_margin_sd: 'In-game WP prior: the probit scale of a game''s margin in points (the season sim''s).'
   wp_prior_exp_home_margin: 'In-game WP prior''s expected home margin in points: (wp_prior_home_rating - wp_prior_away_rating) x wp_prior_poss / 100 + wp_prior_hfa.'
   wp_prior_home_prob: 'The pregame home win probability the in-game win-probability booster starts from when there is no line (BB-D25): Phi(wp_prior_exp_home_margin / wp_prior_margin_sd). Null only for a game with no stats match.'
+nba_projected_box:
+  season: 'Season, named by the year it ends (2027 is 2026-27).'
+  game_id: 'stats.nba.com game id (10 digits).'
+  game_date: 'Game date (US Eastern).'
+  team_id: 'stats.nba.com id of the player''s team: the team of their latest game, so a traded player stays with the old team until the first game for the new one.'
+  opponent_team_id: 'stats.nba.com id of the opponent.'
+  is_home: 'Whether the player''s team is at home.'
+  player_id: 'stats.nba.com player id.'
+  player_name: 'Player name, from the latest game log.'
+  tip_off: 'Start time printed on the injury report used (US Eastern).'
+  report_datetime: 'When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played.'
+  report_submitted: 'False while the player''s team had not submitted its own report for the game; a player listed Out for the team''s last game then gets a fixed chance of playing.'
+  injury_status: 'Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed.'
+  play_prob: 'Chance of playing, 0 to 1 (0 for a player listed Out), from the player''s recent games played, listed status, rest and place in the rotation.'
+  proj_min: 'Projected minutes if the player plays; a team''s play_prob x proj_min adds up to 240, or falls short when it has too few known players. Null for a player listed Out.'
+  proj_pts: 'Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out.'
+  proj_reb: 'Projected rebounds if the player plays. Null for a player listed Out.'
+  proj_ast: 'Projected assists if the player plays. Null for a player listed Out.'
+  proj_fg3m: 'Projected threes made if the player plays. Null for a player listed Out.'
+  proj_stl: 'Projected steals if the player plays. Null for a player listed Out.'
+  proj_tov: 'Projected turnovers if the player plays. Null for a player listed Out.'
+  proj_team_pts: 'The team''s projected points: the sum of play_prob x proj_pts over its players.'
+  games: 'Games played this season before this one.'
+  avg_min: 'Minutes per game played this season before this one.'
+  last5_min: 'Minutes per game over the player''s last five games played.'
+  avg_pts: 'Points per game played this season before this one.'
+  avg_reb: 'Rebounds per game played this season before this one.'
+  avg_ast: 'Assists per game played this season before this one.'
+  avg_fg3m: 'Threes made per game played this season before this one.'
+  avg_stl: 'Steals per game played this season before this one.'
+  avg_tov: 'Turnovers per game played this season before this one.'
+project_box:
+  season: 'Season, named by the year it ends (2027 is 2026-27).'
+  game_id: 'stats.nba.com game id (10 digits).'
+  game_date: 'Game date (US Eastern).'
+  team_id: 'stats.nba.com id of the player''s team: the team of their latest game, so a traded player stays with the old team until the first game for the new one.'
+  opponent_team_id: 'stats.nba.com id of the opponent.'
+  is_home: 'Whether the player''s team is at home.'
+  player_id: 'stats.nba.com player id.'
+  player_name: 'Player name, from the latest game log.'
+  tip_off: 'Start time printed on the injury report used (US Eastern).'
+  report_datetime: 'When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played.'
+  report_submitted: 'False while the player''s team had not submitted its own report for the game; a player listed Out for the team''s last game then gets a fixed chance of playing.'
+  injury_status: 'Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed.'
+  play_prob: 'Chance of playing, 0 to 1 (0 for a player listed Out), from the player''s recent games played, listed status, rest and place in the rotation.'
+  proj_min: 'Projected minutes if the player plays; a team''s play_prob x proj_min adds up to 240, or falls short when it has too few known players. Null for a player listed Out.'
+  proj_pts: 'Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out.'
+  proj_reb: 'Projected rebounds if the player plays. Null for a player listed Out.'
+  proj_ast: 'Projected assists if the player plays. Null for a player listed Out.'
+  proj_fg3m: 'Projected threes made if the player plays. Null for a player listed Out.'
+  proj_stl: 'Projected steals if the player plays. Null for a player listed Out.'
+  proj_tov: 'Projected turnovers if the player plays. Null for a player listed Out.'
+  proj_team_pts: 'The team''s projected points: the sum of play_prob x proj_pts over its players.'
+  games: 'Games played this season before this one.'
+  avg_min: 'Minutes per game played this season before this one.'
+  last5_min: 'Minutes per game over the player''s last five games played.'
+  avg_pts: 'Points per game played this season before this one.'
+  avg_reb: 'Rebounds per game played this season before this one.'
+  avg_ast: 'Assists per game played this season before this one.'
+  avg_fg3m: 'Threes made per game played this season before this one.'
+  avg_stl: 'Steals per game played this season before this one.'
+  avg_tov: 'Turnovers per game played this season before this one.'
+grade_projected_box:
+  season: 'Season, named by the year it ends (2027 is 2026-27).'
+  game_date: 'Game date (US Eastern).'
+  stat: 'What is graded: min, pts, reb, ast, fg3m, stl, tov, or play (the chance of playing).'
+  n: 'Player games graded: players who played for the box stats, players not listed Out for play.'
+  error: 'Mean absolute error of the projection; for play, the Brier score of play_prob.'
+  avg_error: 'Mean absolute error of the player''s season average before the game, on the same rows. Null for play.'
+  bias: 'Mean projected minus actual; for play, the mean chance minus the share who played.'
 mbb_team_ratings:
   adj_o_blend: 'Adjusted offensive efficiency with the season sim''s preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season''s regressed rating as if it had played prior_games extra games at it.'
   adj_d_blend: 'Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better).'

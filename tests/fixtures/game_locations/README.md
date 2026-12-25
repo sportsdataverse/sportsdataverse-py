@@ -14,6 +14,8 @@ dropped or changed; only the columns (or JSON keys) `tools/build_game_locations.
 | `mlb_schedule_2019.parquet` | `mlb_schedules` | 3,010 rows, spring training and postponements included |
 | `nhl_scoreboard_{2012,2016,2020}.json.gz` | `site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=YYYYMM&limit=1000`, one request per month, events joined | 1,425, 1,431 and 1,513 events |
 | `nfl_scoreboard_2020.json.gz` | the same endpoint for `football/nfl` | every event of September 2020 to February 2021 |
+| `pwhl_schedule_feed.json.gz` | HockeyTech `modulekit/schedule` for PWHL season ids 1, 3, 5, 6, 8, 9 and 11, downloaded 2026-12-25, under season and season type | 500 games: 2023-24 to 2026-27, playoffs included |
+| `pwhl_seasons_feed.json.gz` | HockeyTech `modulekit/seasons`, the same day: the seasons, whole | 11 seasons |
 
 `misplaced_home_games.parquet` (downloaded 2026-12-23) is a selection of 1,286 games: the home games of the 39 teams in
 `WRONG_ARENAS`, in the seasons that table names, those of Saint Peter's (2003 to 2005; its stadium turned out to be the

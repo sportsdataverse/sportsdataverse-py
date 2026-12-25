@@ -76,7 +76,7 @@ def espn_mbb_schedule(
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _ESPN: https://www.espn.com
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
     params = {
         "dates": dates,
         "seasontype": season_type,
@@ -214,7 +214,7 @@ def espn_mbb_calendar(
     if ondays is not None:
         full_schedule = __ondays_mbb_calendar(season, **kwargs)
     else:
-        url = f"http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates={season}"
+        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates={season}"
         txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
         datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
         date = list(map(lambda x: x[:10], txt))
@@ -232,7 +232,7 @@ def espn_mbb_calendar(
         }
         full_schedule = pl.DataFrame(data)
         full_schedule = full_schedule.with_columns(
-            url="http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
+            url="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
             + pl.col("dateURL"),
         )
     return _as_pandas(full_schedule) if return_as_pandas else full_schedule
@@ -244,7 +244,7 @@ def __ondays_mbb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     result = pl.DataFrame(txt, schema=["dates"])
     result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
     result = result.with_columns(
-        url="http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
+        url="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
         + pl.col("dateURL"),
     )
 
