@@ -11,7 +11,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 9 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 41 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 42 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 139 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
@@ -34,7 +34,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 41 |
+| [sportsdataverse-data releases](reference/loaders) | 42 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
@@ -292,7 +292,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`order_lineup`](reference/additional/analytics-7#order_lineup)
 - [`pos_class_to_score`](reference/additional/analytics-7#pos_class_to_score)
 - [`project_bracket`](reference/additional/analytics-7#project_bracket)
-- [`regress_shot_quality`](reference/additional/analytics-7#regress_shot_quality)
+- [`regress_shot_quality`](reference/additional/analytics-8#regress_shot_quality)
 - [`strength_of_schedule`](reference/additional/analytics-8#strength_of_schedule)
 - [`test_positional_aware_filter`](reference/additional/analytics-8#test_positional_aware_filter)
 - [`using_roster_pos`](reference/additional/analytics-8#using_roster_pos)

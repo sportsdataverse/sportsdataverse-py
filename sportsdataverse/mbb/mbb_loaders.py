@@ -60,6 +60,7 @@ __all__ = [
     "load_mbb_team_group_seasons",
     "load_mbb_team_aliases",
     "load_mbb_player_aliases",
+    "load_mbb_ncaa_tournament_games",
 ]
 
 
@@ -3375,4 +3376,57 @@ def load_mbb_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mbb_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mbb_player_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_ncaa_tournament_games(return_as_pandas: bool = False):
+    """Load ncaa_tournament_games (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name     |type    |
+        |:------------|:-------|
+        |season       |Int64   |
+        |teams_left   |Int64   |
+        |winner_id    |Int64   |
+        |winner       |String  |
+        |winner_seed  |Int64   |
+        |loser_id     |Int64   |
+        |loser        |String  |
+        |loser_seed   |Int64   |
+        |winner_score |Int64   |
+        |loser_score  |Int64   |
+        |source       |String  |
+        |region       |String  |
+        |region_order |Int64   |
+        |bracket_slot |Int64   |
+        |overtimes    |Int64   |
+        |no_contest   |Boolean |
+        |game_id      |Int64   |
+
+    Note:
+        One season-less file: one row per NCAA tournament game from the round of 64 on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out. 1985 to 2026, 63 games a season; 2020 was not played.
+
+    Example:
+        Quick start::
+
+            load_mbb_ncaa_tournament_games()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_tournament_games/mbb_ncaa_tournament_games.parquet"
+    )
+    if df is None:
+        cli_warn("load_mbb_ncaa_tournament_games: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mbb_ncaa_tournament_games")
+    out = _cast_ids_int64(out, ["winner_id", "loser_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

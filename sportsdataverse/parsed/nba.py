@@ -288,6 +288,7 @@ from sportsdataverse.nba import load_nba_game_rosters as load_nba_game_rosters  
 from sportsdataverse.nba import load_nba_group_aliases as load_nba_group_aliases  # noqa: F401
 from sportsdataverse.nba import load_nba_group_seasons as load_nba_group_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_groups as load_nba_groups  # noqa: F401
+from sportsdataverse.nba import load_nba_odds as load_nba_odds  # noqa: F401
 from sportsdataverse.nba import load_nba_officials as load_nba_officials  # noqa: F401
 from sportsdataverse.nba import load_nba_pbp as load_nba_pbp  # noqa: F401
 from sportsdataverse.nba import load_nba_percentiles as load_nba_percentiles  # noqa: F401
@@ -325,11 +326,13 @@ from sportsdataverse.nba import load_nba_stats_game_report_moments as load_nba_s
 from sportsdataverse.nba import load_nba_stats_game_report_shots as load_nba_stats_game_report_shots  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_report_spotlights as load_nba_stats_game_report_spotlights  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_rosters as load_nba_stats_game_rosters  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_gravity as load_nba_stats_gravity  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_handle_scores as load_nba_stats_handle_scores  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_player as load_nba_stats_hustle_player  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_team as load_nba_stats_hustle_team  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_injury_report as load_nba_stats_injury_report  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_leaguedash as load_nba_stats_leaguedash  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_leverage as load_nba_stats_leverage  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_lineups as load_nba_stats_lineups  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_lineups_v3 as load_nba_stats_lineups_v3  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_matchups as load_nba_stats_matchups  # noqa: F401
@@ -438,6 +441,7 @@ from sportsdataverse.nba import nba_player_impact_league_averages as nba_player_
 from sportsdataverse.nba import nba_player_on_off as nba_player_on_off  # noqa: F401
 from sportsdataverse.nba import nba_player_play_styles as nba_player_play_styles  # noqa: F401
 from sportsdataverse.nba import nba_player_positions as nba_player_positions  # noqa: F401
+from sportsdataverse.nba import nba_player_possessions_ended as nba_player_possessions_ended  # noqa: F401
 from sportsdataverse.nba import nba_player_props as nba_player_props  # noqa: F401
 from sportsdataverse.nba import nba_player_season_box_rates as nba_player_season_box_rates  # noqa: F401
 from sportsdataverse.nba import nba_player_shot_zones as nba_player_shot_zones  # noqa: F401
@@ -839,6 +843,7 @@ __all__ = [
     "load_nba_group_aliases",
     "load_nba_group_seasons",
     "load_nba_groups",
+    "load_nba_odds",
     "load_nba_officials",
     "load_nba_pbp",
     "load_nba_percentiles",
@@ -874,11 +879,13 @@ __all__ = [
     "load_nba_stats_game_report_shots",
     "load_nba_stats_game_report_spotlights",
     "load_nba_stats_game_rosters",
+    "load_nba_stats_gravity",
     "load_nba_stats_handle_scores",
     "load_nba_stats_hustle_player",
     "load_nba_stats_hustle_team",
     "load_nba_stats_injury_report",
     "load_nba_stats_leaguedash",
+    "load_nba_stats_leverage",
     "load_nba_stats_lineups",
     "load_nba_stats_lineups_v3",
     "load_nba_stats_matchups",
@@ -987,6 +994,7 @@ __all__ = [
     "nba_player_on_off",
     "nba_player_play_styles",
     "nba_player_positions",
+    "nba_player_possessions_ended",
     "nba_player_props",
     "nba_player_season_box_rates",
     "nba_player_shot_zones",
