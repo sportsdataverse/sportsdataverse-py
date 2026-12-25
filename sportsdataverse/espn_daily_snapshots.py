@@ -552,8 +552,8 @@ def _transaction_pages(
         )
         frames += pages
         if note:
+            # one year's trouble does not cost the earlier year: its own check above covers max_pages
             warnings.warn(f"espn_transactions_snapshot({slug}): {note}", stacklevel=5)
-            break
     return pl.concat(frames, how="vertical").unique(
         subset=["transaction_key", "description"], keep="first", maintain_order=True
     )

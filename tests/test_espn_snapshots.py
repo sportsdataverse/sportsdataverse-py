@@ -1150,6 +1150,18 @@ def test_transactions_january_snapshot_warns_when_december_was_not_read(monkeypa
     assert calls == [{"limit": 500}]
 
 
+def test_transactions_january_snapshot_reads_december_after_a_bad_january_page(monkeypatch):
+    """A January page that cannot be paged past warns, and December is still read."""
+    january = {k: v for k, v in _nba_january_2026().items() if k != "pageCount"}
+    # every row on or after since_date (January 1): the pager has to ask whether page 2 exists
+    december = load_fixture("espn", "transactions_nba_2025")
+    calls = _nba_feed_by_year(monkeypatch, january, {2025: december})
+    with pytest.warns(UserWarning, match="cannot say whether page 2 exists"):
+        df = espn_transactions_snapshot("nba", as_of_date=date(2026, 1, 2), request_delay=0)
+    assert calls == [{"limit": 500}, {"limit": 500, "season": 2025}]
+    assert df.height == 3 + len(december["transactions"])
+
+
 @pytest.mark.parametrize("error", [AssetFetchError("403"), ValueError("HTTP 400: bad request")])
 def test_transactions_fetch_keeps_page_one_when_a_later_page_fails(monkeypatch, error):
     def fake_get(url, params=None):
