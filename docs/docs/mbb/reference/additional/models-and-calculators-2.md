@@ -1146,6 +1146,37 @@ from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
 ledger = adjustment_ledger(main_schedule_group(raw_game_efficiency(sched, box)))
 ```
 
+### mbb_adjusted_breakdowns {#mbb_adjusted_breakdowns}
+
+`mbb_adjusted_breakdowns(seasons: 'int | list[int]', *, league: 'str' = 'mens', metrics: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load a season's schedule and team box and build its `adjusted_breakdowns`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
+| `metrics` | `Sequence[str] \| None` | `None` | Rates to return, in that order (default: every published one): `"efg"`, `"orb"`, `"three_share"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`adjusted_breakdowns`'s table with the display name `team` after `team_id` (null where the schedule has none).
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_adjusted_breakdowns
+bd = mbb_adjusted_breakdowns(2025)
+bd.sort("efg_def_rank").select("team", "efg_def_raw", "efg_def_adj", "efg_def_shrunk").head()
+
+# Only the shooting rates
+
+mbb_adjusted_breakdowns(2025, metrics=["efg"])
+```
+
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
 `mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
