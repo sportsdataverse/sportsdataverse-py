@@ -76,6 +76,8 @@ def audit_nightly(run, jobs, reports, registry):
         and any(s["name"].startswith("coverage delta (") and s["conclusion"] == "success" for s in coverage[0]["steps"])
     )
     failures = {k: status for k, status in outcomes.items() if status != "killed"}
+    # A selector can change after the scheduled run. Keep its historical
+    # outcome, but do not assign that result to a different local test.
     after_repair = included(REPAIR, sha)
     incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
     includes_wbb = included(WBB_EXPORT_REPAIR, sha)
@@ -106,12 +108,25 @@ def audit_nightly(run, jobs, reports, registry):
     }
 
 
+def changed_failures(result, scheduled, current):
+    """Report survivors whose definition differs from the one under review."""
+    at_run = _manifest(scheduled)
+    at_head = _manifest(current)
+    return {
+        key: "removed" if key not in at_head else "changed"
+        for key in sorted(result["not_killed"])
+        if key in at_run and (key not in at_head or at_run[key][1] != at_head[key][1])
+    }
+
+
 def main():
     run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
     audit = Audit()
     files = pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
     reports = evidence({run["id"]: run}, files, audit)
-    result = audit_nightly(run, audit.jobs(run), reports, registry_at(run["head_sha"]))
+    scheduled = registry_at(run["head_sha"])
+    result = audit_nightly(run, audit.jobs(run), reports, scheduled)
+    result["changed_since_run"] = changed_failures(result, scheduled, registry_at("HEAD"))
     if audit.errors:
         result.update(recovered=False, unavailable=audit.errors)
     print(json.dumps(result, indent=2))
