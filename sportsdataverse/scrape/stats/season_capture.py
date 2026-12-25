@@ -26,11 +26,13 @@ import json
 import os
 import time
 from collections.abc import Callable, Iterator
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .endpoints import discover, season_variants, slug
 from .periods import STORE_YEAR_OFFSET
+from .staff_log import STAFF_LOG_ENDPOINT, update_staff_log
 
 __all__ = [
     "capture_season",
@@ -193,6 +195,21 @@ def _row_count(payload: Any) -> int:
     return _items(payload)
 
 
+def _log_staff(path: Path, before: Any, after: Any, date: str) -> None:
+    """Bring the staff log at ``path`` up to date with the roster ``after``.
+
+    ``before`` is the roster capture that ``after`` replaced: a log that starts today
+    starts from it, so a coach gone since that capture is still recorded. The file is
+    rewritten only when the staff changed.
+    """
+    log = _read_payload(path)
+    if log is None and path.exists():
+        raise ValueError(f"{path} is unreadable, left as it is")
+    new = update_staff_log(log if log is not None else update_staff_log(None, before, date), after, date)
+    if new is not None and new is not log:
+        write_payload(path, new)
+
+
 def capture_season(
     season: int,
     root: str | Path,
@@ -227,6 +244,11 @@ def capture_season(
     exits 0. A refresh that fails, or that still answers with no rows where the
     previous capture had some after ``_EMPTY_REFRESH_RETRIES`` more attempts, keeps
     the previous capture.
+
+    A refreshed ``commonteamroster`` names today's staff only, so ``refresh`` also keeps
+    ``coachingstafflog/{store year}/{team}.json``: every coach the season's captures have
+    listed, and when he came and went (:mod:`.staff_log`). It costs no request and is not
+    in the counts returned.
     """
     written = skipped = failed = 0
     team_source: Any = None
@@ -307,12 +329,20 @@ def capture_season(
     # commonteamroster is per (season, team); team ids come from the team-stats
     # capture above rather than a second index call.
     if hasattr(module, f"{prefix}_commonteamroster"):
+        today = datetime.now(timezone.utc).date().isoformat()
         for team_id in _ids_from(team_source, "TEAM_ID"):
-            _capture(
-                payload_path(root, "commonteamroster", store_year, team_id),
+            path = payload_path(root, "commonteamroster", store_year, team_id)
+            before = _read_payload(path) if refresh else None
+            roster = _capture(
+                path,
                 "commonteamroster",
                 {"season": str(season), "team_id": team_id, "league_id": league_id},
                 f"commonteamroster[{team_id}]",
             )
+            if refresh and roster is not None:
+                try:
+                    _log_staff(payload_path(root, STAFF_LOG_ENDPOINT, store_year, team_id), before, roster, today)
+                except Exception as exc:  # noqa: BLE001 - the log is an extra: never lose the sweep over it
+                    log(f"season {season} {STAFF_LOG_ENDPOINT}[{team_id}]: {exc}")
 
     return written, skipped, failed

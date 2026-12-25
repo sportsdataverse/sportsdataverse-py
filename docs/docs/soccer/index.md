@@ -17,10 +17,10 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 | [FIFA](#fifa) | `api.fifa.com` | 9 | none |
 | [Football-Data.co.uk](#football-data-co-uk) | `www.football-data.co.uk` | 3 | none (CSV archive) |
 | [OpenLigaDB](#openligadb) | `api.openligadb.de` | 11 | none |
-| [kloppy open event data](#kloppy-open-event-data) | `kloppy.pysport.org` | 8 | none (optional `soccer` extra) |
+| [kloppy open event data](#kloppy-open-event-data) | `kloppy.pysport.org` | 12 | none (optional `soccer` extra) |
 | [reep football id register](#reep-football-id-register) | `github.com` | 1 | none (bundled table, CC0 1.0) |
 | [Transfermarkt dataset (CC0)](#transfermarkt-dataset-cc0) | `github.com` | 7 | none (public CSV files, CC0 1.0) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 17 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 21 | — |
 
 ## ESPN {#espn}
 
@@ -77,7 +77,7 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 8 |
+| [Hand-written wrappers](reference/additional) | 12 |
 
 ## reep football id register {#reep-football-id-register}
 
