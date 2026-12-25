@@ -1,0 +1,72 @@
+{
+ "season": 2023,
+ "blurbs": [
+  {
+   "id": "65c9999c1f3a0d6dc0ae33ca",
+   "week": 23,
+   "season": 2023,
+   "seasonType": "POST",
+   "teamId": "4500",
+   "teamAbbr": "SF",
+   "teamType": "offense",
+   "title": "The 49ers lost -37.4% in win probability across a fumble, a muffed punt, and a blocked extra point in their Super Bowl loss against the Chiefs. ",
+   "subNote1": "Christian McCaffrey fumble (Q1, 12:24): -12.5% | Darrell Luter Jr muffed punt (Q3, 2:42): -20.6% | Jake Moody blocked extra point (Q4, 11:27): -4.3% ",
+   "evergreen": false,
+   "createdAt": "2024-02-11T20:07:56.834",
+   "updatedAt": "2024-02-11T20:07:56.834",
+   "date": "2024-02-11",
+   "secondTeamId": "2310",
+   "secondTeamAbbr": "KC",
+   "secondTeamType": "defense",
+   "gameId": 2024021100,
+   "tags": [
+    "next-gen-stats",
+    "nfl-pro",
+    "postgame"
+   ]
+  },
+  {
+   "id": "65c999c660057c54155969a8",
+   "playerName": "Brandon Aiyuk",
+   "nflId": 52433,
+   "week": 23,
+   "season": 2023,
+   "seasonType": "POST",
+   "esbId": "AIY189231",
+   "gsisId": "00-0036261",
+   "smartId": "32004149-5918-9231-4476-63b611051b08",
+   "position": "WR",
+   "jerseyNumber": 11,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/league/mprcyhqhfgzi57ebelbz",
+   "teamId": "4500",
+   "teamAbbr": "SF",
+   "title": "Brandon Aiyuk caught all 3 of his targets for 49 yards on in-breaking routes against the Chiefs.",
+   "subNote1": "L’Jarius Sneed lined up across from Aiyuk on 18 of 38 routes (47.4%) while pressing Aiyuk on 12 of those routes (66.7%).",
+   "subNote2": "Aiyuk was targeted just once with Sneed as the nearest defender in coverage, finishing with zero receptions against Sneed.",
+   "subNote3": "Sneed lined up against 7 receivers on 65.0% or more of their routes in a league-leading 7 games during the regular season.",
+   "evergreen": true,
+   "createdAt": "2024-02-11T20:08:38.039",
+   "updatedAt": "2024-02-11T20:08:38.040",
+   "date": "2024-02-11",
+   "secondNflId": 52546,
+   "secondPlayerName": "L'Jarius Sneed",
+   "secondEsbId": "SNE237684",
+   "secondGsisId": "00-0036374",
+   "secondSmartId": "3200534e-4523-7684-351f-445a251aa795",
+   "secondJerseyNumber": 38,
+   "secondPosition": "CB",
+   "secondTeamId": "2310",
+   "secondTeamAbbr": "KC",
+   "gameId": 2024021100,
+   "tags": [
+    "next-gen-stats",
+    "nfl-pro",
+    "postgame"
+   ],
+   "imageUrl": "https://static.nflngs.com/tools/insights/2023/POST/23/65c999c660057c54155969a8-route-chart_AIY189231_2023-POST-23.png"
+  }
+ ],
+ "_request": {
+  "season": 2023
+ }
+}

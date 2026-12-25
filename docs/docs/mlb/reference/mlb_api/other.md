@@ -17,11 +17,11 @@ GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `game_pk` | `game_pk` |  | `Y` |  |  |
-| `language` | `language` |  |  | `Y` |  |
-| `timecode` | `timecode` |  |  | `Y` |  |
-| `hydrate` | `hydrate` |  |  | `Y` |  |
-| `fields` | `fields` |  |  | `Y` |  |
+| `game_pk` | `game_pk` |  | `Y` |  | game_pk path parameter. |
+| `language` | `language` |  |  | `Y` | language query parameter. |
+| `timecode` | `timecode` |  |  | `Y` | timecode query parameter. |
+| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+| `fields` | `fields` |  |  | `Y` | fields query parameter. |
 
 ### Returns {#mlb_pbp-returns}
 
@@ -379,8 +379,8 @@ GET /api/v1/game/{gamePk}/winProbability — per-play WP timeline.
 | `pitch_index` | String | A serialized list of indices identifying individual pitch events within the at-bat for this win-probability row. |
 | `action_index` | String | A serialized list of indices identifying action-type events (stolen bases, pickoffs, etc.) within the at-bat for this win-probability row. |
 | `runner_index` | String | A serialized list of indices identifying baserunner movement events during the play in this win-probability row. |
-| `runners` | String | A serialized representation of baserunner movement records for this play in the win-probability feed, capturing start/end base positions and event types. |
-| `play_events` | String | A serialized representation of the sequence of pitch and action events comprising the at-bat for this win-probability row. |
+| `runners` | String | The runner movements of this play in the win-probability feed (starting base, ending base, event), as JSON text (`json.loads`). |
+| `play_events` | String | The pitches and other events of the at-bat for this win-probability row, as JSON text (`json.loads`). |
 | `credits` | String | A serialized list of player credit records for this play, linking fielding, pitching, or batting achievements to specific player identifiers. |
 | `flags` | String | A serialized representation of situational boolean flags associated with this play (e.g., whether it was a big lead situation or a save opportunity). |
 | `home_team_win_probability` | Float64 | Home team win probability (percent) entering the at-bat. |

@@ -12,61 +12,61 @@ columns:
   description: "Season year."
 - name: xwoba
   type: integer
-  description: "Expected wOBA."
+  description: "Percentile rank, 0 to 100, for expected wOBA."
 - name: xba
   type: integer
-  description: "Expected batting average."
+  description: "Percentile rank, 0 to 100, for expected batting average."
 - name: xslg
   type: integer
-  description: "Expected slugging."
+  description: "Percentile rank, 0 to 100, for expected slugging."
 - name: xiso
   type: integer
-  description: "Expected isolated power."
+  description: "Percentile rank, 0 to 100, for expected isolated power."
 - name: xobp
   type: integer
-  description: "Expected on-base percentage."
+  description: "Percentile rank, 0 to 100, for expected on-base percentage."
 - name: brl
   type: integer
-  description: "Barrels."
+  description: "Percentile rank, 0 to 100, for barrels."
 - name: brl_percent
   type: integer
-  description: "Barrel rate (% of batted balls)."
+  description: "Percentile rank, 0 to 100, for barrel rate (% of batted balls)."
 - name: exit_velocity
   type: integer
-  description: "Exit velocity (mph)."
+  description: "Percentile rank, 0 to 100, for exit velocity."
 - name: max_ev
   type: integer
-  description: "Max ev."
+  description: "Percentile rank, 0 to 100, for maximum exit velocity."
 - name: hard_hit_percent
   type: integer
-  description: "Hard-hit rate (95+ mph EV)."
+  description: "Percentile rank, 0 to 100, for hard-hit rate (95+ mph EV)."
 - name: k_percent
   type: integer
-  description: "Strikeout rate."
+  description: "Percentile rank, 0 to 100, for strikeout rate."
 - name: bb_percent
   type: integer
-  description: "Walk rate."
+  description: "Percentile rank, 0 to 100, for walk rate."
 - name: whiff_percent
   type: integer
-  description: "Whiff rate (swings and misses / swings)."
+  description: "Percentile rank, 0 to 100, for whiff rate."
 - name: chase_percent
   type: integer
-  description: "Chase rate."
+  description: "Percentile rank, 0 to 100, for chase rate."
 - name: arm_strength
-  type: double
-  description: "Arm strength (mph, top throws)."
+  type: integer
+  description: "Percentile rank, 0 to 100, for arm strength."
 - name: sprint_speed
   type: integer
-  description: "Sprint speed (ft/sec, top 50% of competitive runs)."
+  description: "Percentile rank, 0 to 100, for sprint speed."
 - name: oaa
-  type: double
-  description: "Outs Above Average."
+  type: integer
+  description: "Percentile rank, 0 to 100, for Outs Above Average."
 - name: bat_speed
-  type: double
-  description: "Bat speed (mph)."
+  type: integer
+  description: "Percentile rank, 0 to 100, for bat speed."
 - name: squared_up_rate
-  type: double
-  description: "Squared up rate."
+  type: integer
+  description: "Percentile rank, 0 to 100, for squared up rate."
 - name: swing_length
-  type: double
-  description: "Swing length (ft, head travel)."
+  type: integer
+  description: "Percentile rank, 0 to 100, for swing length."

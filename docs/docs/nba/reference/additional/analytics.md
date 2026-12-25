@@ -755,7 +755,8 @@ play-level view — one row per field-goal attempt.
   attempt whose preceding event is a **real offensive rebound by the same
   player**, within `putback_seconds`. A three is never a putback.
 * `is_second_chance_shot` — the shot follows an offensive rebound earlier in
-  the same possession.
+  the same possession, a player's or the team's, on the possession builder's own
+  rule for a real rebound (the placeholder row between two free throws is none).
 * `shot_context` — `transition` / `putback` / `halfcourt`. **Transition
   wins over putback**, reproducing CTG exactly: "if a team comes down in
   transition and misses a shot but gets a putback, that putback is classified

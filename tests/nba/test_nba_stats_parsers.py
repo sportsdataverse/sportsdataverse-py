@@ -112,6 +112,25 @@ def test_parse_ragged_rows_returns_zero_row_frame():
     assert isinstance(df, pl.DataFrame) and df.height == 0
 
 
+def test_parse_drops_only_the_rows_of_another_width():
+    raw = _load("cap_leaguedashplayerstats_nba.json")
+    rs = raw["resultSets"][0]
+    whole = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    cut = {"resultSets": [{**rs, "rowSet": [rs["rowSet"][0][:-1], *rs["rowSet"]]}]}
+    assert parse_nba_stats_result_sets(cut, result_set=rs["name"]).equals(whole)
+
+
+def test_parse_headers_that_are_not_strings():
+    raw = _load("cap_leaguedashplayerstats_nba.json")
+    rs = raw["resultSets"][0]
+    whole = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    odd = {"resultSets": [{**rs, "headers": [None, 7, *rs["headers"][2:]]}]}
+    df = parse_nba_stats_result_sets(odd, result_set=rs["name"])
+    assert df.columns == ["column_1", "7", *whole.columns[2:]]
+    assert df.rows() == whole.rows()
+    assert parse_nba_stats_result_sets({"resultSets": [{**rs, "headers": None}]}, result_set=rs["name"]).width == 0
+
+
 def test_parse_video_envelope_videodetailsasset():
     # video endpoints ship resultSets as {Meta: {videoUrls: [...]}, playlist: [...]}
     # (a dict, not the tabular list) — the 2026-08 capture sweep misread that as dead.

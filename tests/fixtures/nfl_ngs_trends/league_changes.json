@@ -1,0 +1,34 @@
+{
+ "season": 2025,
+ "throughWeek": 23,
+ "yoyStartSeason": 2024,
+ "threeYearStartSeason": 2023,
+ "fiveYearStartSeason": 2021,
+ "ngsHistoryStartSeason": 2018,
+ "summary": [
+  {
+   "metric": "motion",
+   "yearOverYear": 1.8,
+   "threeYear": 5.3,
+   "fiveYear": 9.3,
+   "ngsHistory": 16.6
+  },
+  {
+   "metric": "tempo",
+   "yearOverYear": -2.3,
+   "threeYear": -1.4,
+   "fiveYear": -2.2,
+   "ngsHistory": -1.6
+  },
+  {
+   "metric": "blitzRate",
+   "yearOverYear": 0.3,
+   "threeYear": 0.2,
+   "fiveYear": 1,
+   "ngsHistory": 1.5
+  }
+ ],
+ "_request": {
+  "season": 2025
+ }
+}

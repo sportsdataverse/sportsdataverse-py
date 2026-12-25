@@ -7528,37 +7528,6 @@ def _touchdown_flags() -> dict[str, pl.Expr]:
     }
 
 
-def _play_directions_and_pressure() -> dict[str, pl.Expr]:
-    return {
-        # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
-        # Read from the phrase ESPN writes for a charted pass, "pass [complete|incomplete]
-        # short|deep left|middle|right" (football/espn_text.py PASS_DEPTH_RE /
-        # PASS_DIRECTION_RE); null when the phrase is absent (sacks, screens, and almost
-        # every play before 2025 Week 9, whose text omits it; the older "pass up the
-        # middle" and the 2004 feed's "pass incomplete to the left side." / "pass across
-        # the middle" still give a direction).
-        # Depth: ESPN's "short" | "deep" -- deep is 20+ air yards, short anything under
-        # Direction: "left" | "middle" | "right"
-        "pass_depth": pl.when(pl.col("pass") == True)
-        .then(pl.col("text").str.extract(_espn_text.PASS_DEPTH_RE, 1))
-        .otherwise(None),
-        "pass_direction": pl.when(pl.col("pass") == True)
-        .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
-        .otherwise(None),
-        # Rush direction from the rush clause's gap phrase ("rush left", "left end",
-        # "up the middle", 2003-04's "rushed right side"), not from a later clause
-        # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
-        "rush_direction": pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
-        # QB pressured into a hurried throw -- ESPN appends "QB hurried by
-        # #NN X.Name" to the play text. A whitespace-bounded flag (null text
-        # -> False) so it stays a clean boolean for downstream filters/models.
-        # It records hurried incompletions far more than pressures: on 2026 FBS
-        # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
-        # of sacks, and 236 of 1,517 FBS defense-games have none.
-        "qb_hurry": pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
-    }
-
-
 def _turnovers_and_kicks() -> dict[str, pl.Expr]:
     return {
         # --- Change of possession via turnover
@@ -9188,7 +9157,32 @@ class CFBPlayProcess(object):
                 .otherwise(False),
                 **_pass_attempts_and_targets(),
                 **_touchdown_flags(),
-                **_play_directions_and_pressure(),
+                # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
+                # Read from the phrase ESPN writes for a charted pass, "pass [complete|incomplete]
+                # short|deep left|middle|right" (football/espn_text.py PASS_DEPTH_RE /
+                # PASS_DIRECTION_RE); null when the phrase is absent (sacks, screens, and almost
+                # every play before 2025 Week 9, whose text omits it; the older "pass up the
+                # middle" and the 2004 feed's "pass incomplete to the left side." / "pass across
+                # the middle" still give a direction).
+                # Depth: ESPN's "short" | "deep" -- deep is 20+ air yards, short anything under
+                # Direction: "left" | "middle" | "right"
+                pass_depth=pl.when(pl.col("pass") == True)
+                .then(pl.col("text").str.extract(_espn_text.PASS_DEPTH_RE, 1))
+                .otherwise(None),
+                pass_direction=pl.when(pl.col("pass") == True)
+                .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
+                .otherwise(None),
+                # Rush direction from the rush clause's gap phrase ("rush left", "left end",
+                # "up the middle", 2003-04's "rushed right side"), not from a later clause
+                # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
+                rush_direction=pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
+                # QB pressured into a hurried throw -- ESPN appends "QB hurried by
+                # #NN X.Name" to the play text. A whitespace-bounded flag (null text
+                # -> False) so it stays a clean boolean for downstream filters/models.
+                # It records hurried incompletions far more than pressures: on 2026 FBS
+                # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
+                # of sacks, and 236 of 1,517 FBS defense-games have none.
+                qb_hurry=pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
                 **_turnovers_and_kicks(),
             )
             # who hurried the throw: name + jersey from the text, the id later from the defense's roster

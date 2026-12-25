@@ -44,7 +44,7 @@ def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
 
 
 #: What a sentence says was snapped, first match first, in CBS's own subplay names.
-_TOLD_TYPES: tuple[tuple["re.Pattern[str]", tuple[str, ...]], ...] = (
+_TOLD_TYPES: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
     (re.compile(r"\bkicks (?:onside )?-?\d+ yards? from\b"), ("Kickoff",)),
     (re.compile(r"\bpunts -?\d+ yards?\b"), ("Punt",)),
     (re.compile(r"\bfield goal is GOOD\b"), ("FieldGoal",)),
@@ -135,7 +135,7 @@ _TOLD_GAIN_RE = re.compile(r" for (-?\d+) yards?\b")
 _TOLD_RETURN_RE = re.compile(r"\b(?:kicks|punts) (?:onside )?-?\d+ yards?\b.*? for (-?\d+) yards?\b", re.S)
 
 
-def _told_yardage(pattern: "re.Pattern[str]", text: str) -> int:
+def _told_yardage(pattern: re.Pattern[str], text: str) -> int:
     """The yards the standing part of *text* tells before any fumble, muff, lateral or penalty, else 0."""
     standing = [part for part in text.split("REVERSED") if part.strip(" .")][-1:] or [""]
     told = pattern.search(re.split(r"\b(?:FUMBLES|MUFFS|[Ll]ateral|PENALTY)\b", standing[0], maxsplit=1)[0])

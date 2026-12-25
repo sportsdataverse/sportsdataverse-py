@@ -167,7 +167,7 @@ A pandas copy of `pbp_df` plus `fg_make_prob`, `make_fg_wp`, `miss_fg_wp` and `f
 | `end.down` | Int64 | ESPN's `down` value for the play state at the end of the play. |
 | `end.distance` | Int64 | ESPN's `distance` value for the play state at the end of the play. |
 | `end.yardLine` | Int64 | ESPN's `yardLine` value for the play state at the end of the play. |
-| `end.yardsToEndzone` | Float64 | ESPN's `yardsToEndzone` value for the play state at the end of the play. |
+| `end.yardsToEndzone` | Int64 | ESPN's `yardsToEndzone` value for the play state at the end of the play. |
 | `end.downDistanceText` | String | ESPN's `downDistanceText` value for the play state at the end of the play. |
 | `end.shortDownDistanceText` | String | ESPN's `shortDownDistanceText` value for the play state at the end of the play. |
 | `end.possessionText` | String | ESPN's `possessionText` value for the play state at the end of the play. |

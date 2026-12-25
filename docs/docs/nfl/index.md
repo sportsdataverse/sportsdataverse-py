@@ -10,7 +10,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
-| [NFL.com Shield API](#nfl-com-shield-api) | `api.nfl.com` | 22 | WEB_DESKTOP bearer token |
+| [NFL.com Shield API](#nfl-com-shield-api) | `api.nfl.com` | 35 | WEB_DESKTOP bearer token |
 | [NFL Pro](#nfl-pro) | `pro.nfl.com` | 32 | none |
 | [Sleeper fantasy API](#sleeper-fantasy-api) | `api.sleeper.app` | 15 | none |
 | [PFF Developer API](#pff-developer-api) | `api.pff.com` | 68 | API key (SDV_PY_PFF_API_KEY) |
@@ -36,6 +36,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 | Reference | Functions |
 |---|---:|
 | [NFL.com API](reference/nfl_api) | 15 |
+| [NFL.com team trends (api.nfl.com/ngs-trends; runtime only, anonymous token)](reference/nfl_ngs_trends) | 13 |
 | [Hand-written wrappers](reference/additional/nfl-com-shield-api) | 7 |
 
 ## NFL Pro {#nfl-pro}

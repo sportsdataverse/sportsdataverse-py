@@ -170,8 +170,8 @@ def nhl_player_props(
     per-projected-game ratings.
 
     Args:
-        seasons: an int or iterable of seasons (``load_nhl_skater_boxscores``
-            only publishes seasons >= 2024).
+        seasons: an int or iterable of seasons, each named by the year it ends
+            (``load_nhl_skater_boxscores`` publishes 2010 onward).
         league: resolves ``prop_kappa``/``pos_priors``/``prop_team_volume_slope``
             via :func:`get_constants`.
         as_of_date: if given, only games strictly before this date are
@@ -194,6 +194,8 @@ def nhl_player_props(
     Returns:
         A polars (or pandas) DataFrame, one row per (player, game, stat).
         Empty/malformed input returns a zero-row frame with the documented schema.
+        ``season`` is the box's own: both years for the NHL (``20242025``), the ending
+        year for the PWHL (``2025``).
 
         |col_name  |type   |
         |:---------|:------|
