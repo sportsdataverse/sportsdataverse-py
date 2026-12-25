@@ -14,7 +14,7 @@ import pytest
 import yaml
 
 from sportsdataverse.nba.nba_game_page import game_page_tables, shot_coordinates
-from sportsdataverse.nba.nba_game_splits import _split_events, player_game_splits, team_game_splits
+from sportsdataverse.nba.nba_game_splits import _possessions, _split_events, player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_game_story import nba_game_story
 from sportsdataverse.nba.nba_second_chance import (
     SC_COUNTS,
@@ -436,7 +436,12 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     assert pbp["points_attempted"].null_count() == pbp.height
     threes = _split_events(_with_coordinates(pbp)).filter(pl.col("_three") == True)["game_play_number"].to_list()
     assert 385 in threes
-    text = pl.col("text").str.replace(r"(?i)three point ", "").str.replace(r"\d+-foot ", "")
+    # ESPN's own wording for a three it does not name; a bare "jumper" is a two
+    text = (
+        pl.col("text")
+        .str.replace(r"(?i)three point (jumper|shot)?", "step back jumpshot")
+        .str.replace(r"\d+-foot ", "")
+    )
     bare = pbp.with_columns(text.alias("text"))
     want = team_second_chance_box(pbp, league="nba").select("team_id", "sc_fg3a", "sc_fg3m", "sc_pts")
     assert want["sc_fg3a"].sum() > 0
@@ -445,4 +450,191 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     ref = _reference_walk(bare, 4)
     assert {t: c["sc_fg3a"] for t, c in ref.items()} == dict(got.select("team_id", "sc_fg3a").iter_rows())
     no_spot = bare.drop("coordinate_x_raw", "coordinate_y_raw")
-    assert team_second_chance_box(no_spot, league="nba")["sc_fg3a"].sum() == 0
+    # without a spot only the made threes are left (they scored 3), and without the score none is
+    left = team_second_chance_box(no_spot, league="nba")
+    assert left["sc_fg3a"].to_list() == left["sc_fg3m"].to_list() == want["sc_fg3m"].to_list()
+    assert left["sc_fg3m"].sum() > 0
+    assert team_second_chance_box(no_spot.drop("score_value"), league="nba")["sc_fg3a"].sum() == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "home", "away", "points"),
+    [
+        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 3], 0, 3),
+        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 2], 0, 2),
+        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 0], 0, 1),  # a stale score: the one free throw it was read as
+        ("Briana Day made Free Throw.", [0, 0, 0, 3], 0, 1),  # one basket on the row stays one, whatever the score does
+        ("Briana Day makes technical free throw", [0, 0, 0, 3], 0, 1),
+        ("Sean Mosley made three Free Throws.", [0, 0, 0, 3], 0, 3),
+        ("Briana Day made Three Point Jumper.  Briana Day made Free Throw.", [0, 0, 0, 4], 0, 4),
+        ("Briana Day made Layup.  Briana Day missed Free Throw.", [0, 0, 0, 2], 0, 2),
+        ("Briana Day made Layup.  Ann Lee made Free Throw.", [0, 0, 0, 3], 0, 3),  # two players of one team
+        (
+            "Opp One made Layup.  Briana Day made Free Throw.",
+            [0, 0, 0, 1],
+            2,
+            1,
+        ),  # the other team's basket is not theirs
+        ("Opp One made Layup.  Briana Day made Free Throw.", [0, 0, 0, 3], 2, 1),  # nor with late points on the row
+        ("Maya Moore makes ", [0, 0, 0, 5], 0, 1),  # a cut-off text tells no other basket
+        ("Briana Day made  Free Throw.", [0, 0, 0, 5], 0, 1),
+        ("Briana Day makes clear-path free throw", [0, 0, 0, 5], 0, 1),
+        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 7], 0, 3),  # a score catching up on this row
+        ("Briana Day made one of two Free Throws.", [0, 0, 0, 3], 0, 1),
+        ("Briana Day makes 1 of 2 free throws", [0, 0, 0, 3], 0, 1),
+        ("Briana Day makes 2 of 2 free throws", [0, 0, 0, 3], 0, 2),
+        ("Briana Day makes 3 of 3 free throws", [0, 0, 0, 3], 0, 3),
+        ("Briana Day made 3 technical Free-Throws.", [0, 0, 0, 3], 0, 3),
+        ("Briana Day made Layup.  Ann Lee missed Three Point Jumper.  Briana Day made Free Throw.", [0, 0, 0, 4], 0, 3),
+        (None, [0, 0, 0, 3], 0, 1),
+    ],
+)
+def test_a_row_of_several_baskets_counts_them_all(text: str | None, home: list[int], away: int, points: int) -> None:
+    pbp = pl.DataFrame(
+        {
+            "game_id": [1] * 4,
+            "game_play_number": [1, 2, 3, 4],
+            "period_number": [1] * 4,
+            "start_quarter_seconds_remaining": [500, 490, 488, 480],
+            "team_id": [7, 7, 7, 7],
+            "type_text": ["JumpShot", "Offensive Rebound", "PersonalFoul", "MadeFreeThrow"],
+            "text": ["A missed Jumper.", "A Offensive Rebound.", "Foul on B.", text],
+            "shooting_play": [True, False, False, True],
+            "scoring_play": [False, False, False, True],
+            "home_score": home,
+            "away_score": [0, 0, 0, away],
+            "home_team_id": [7] * 4,
+            "away_team_id": [8] * 4,
+        }
+    )
+    assert second_chance_plays(pbp)["sc_play_pts"].to_list() == [0, 0, 0, points]
+
+
+def test_a_text_column_of_nothing_but_nulls_counts_a_free_throw_as_one() -> None:
+    pbp = pl.DataFrame(
+        {
+            "game_id": [1] * 3,
+            "game_play_number": [1, 2, 3],
+            "period_number": [1] * 3,
+            "start_quarter_seconds_remaining": [500, 490, 480],
+            "team_id": [7] * 3,
+            "type_text": ["JumpShot", "Offensive Rebound", "MadeFreeThrow"],
+            "text": [None] * 3,
+            "shooting_play": [True, False, True],
+            "scoring_play": [False, False, True],
+            "home_score": [0, 0, 1],
+            "away_score": [0] * 3,
+            "home_team_id": [7] * 3,
+            "away_team_id": [8] * 3,
+        }
+    )
+    assert pbp.schema["text"] == pl.Null
+    assert second_chance_plays(pbp)["sc_play_pts"].to_list() == [0, 0, 1]
+
+
+# --- college feeds without turnovers (through 2007-08, and part of 2008-09) ---------------------------------------
+
+
+def _no_turnovers() -> pl.DataFrame:
+    """LSU (99) at Tennessee (2633), February 9, 2006: 283 plays, none a turnover."""
+    return pl.read_parquet(SC / "wbb_260402633_pbp.parquet")
+
+
+def test_a_side_scoring_twice_in_a_row_has_two_possessions_without_turnovers() -> None:
+    """Counted by hand from the play text: the basket that ends a second chance ends the possession."""
+    got = team_second_chance_box(_no_turnovers(), league="wbb").sort("team_id")
+    assert got.select("team_id", "sc_fta", "sc_pts").rows() == [(99, 3, 9), (2633, 1, 20)]
+
+
+def test_a_possession_after_an_unlisted_turnover_has_no_known_start() -> None:
+    """Not ``made_shot``: the side's own basket did not hand it the ball."""
+    poss = _possessions(_split_events(_with_coordinates(_no_turnovers())), "wbb", 2)
+    again = poss.filter(
+        (pl.col("offense") == pl.col("offense").shift(1)) & (pl.col("period") == pl.col("period").shift(1))
+    )
+    assert again.height > 0
+    assert set(again["start_type"]) <= {"other", "def_rebound"}
+
+
+def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone() -> None:
+    pbp = _no_turnovers()
+    made = pl.col("scoring_play") & (pl.col("team_id") == 99)
+    first = pbp.filter(made)["game_play_number"][0]
+    listed = pbp.with_columns(
+        pl.when(pl.col("game_play_number") == first + 1)
+        .then(pl.lit("Someone Turnover."))
+        .otherwise(pl.col("text"))
+        .alias("text")
+    )
+    clock = pl.col("start_quarter_seconds_remaining") * 0.6  # periods of twelve minutes, as the NBA plays
+    for frame in (listed, pbp.head(90), pbp.with_columns(clock)):
+        runs = _split_events(_with_coordinates(frame)).filter(pl.col("_new")).select("_team", "period_number")
+        again = (runs["_team"] == runs["_team"].shift(1)) & (runs["period_number"] == runs["period_number"].shift(1))
+        assert not again.any()
+
+
+@pytest.mark.parametrize(
+    ("clock", "text", "new"),
+    [
+        (582, "A made Free Throw.", False),
+        (581, "A made Free Throw.", True),
+        (600, "A made Two Point Jumper.", False),  # a clock that runs backward says nothing
+        (570, "A Offensive Rebound.", False),  # of a miss the feed lists late or not at all
+        (570, "A Defensive Rebound.", True),
+        (590, "A made Free Throw.", False),  # the and-one, at the basket's clock
+        (584, "A made Free Throw.", False),  # ... and where the clock ran on a few seconds
+        (570, "A made Free Throw.", True),
+        (590, "A made Two Point Tip Shot.", False),
+        (584, "A made Two Point Jumper.", True),
+        (589, "A made Two Point Jumper.", True),
+        (570, "A missed Two Point Jumper.", True),
+    ],
+)
+def test_what_follows_a_basket_by_the_same_side(clock: int, text: str, new: bool) -> None:
+    """After its own basket a side has the ball again only once the other side lost it: on a later clock."""
+    assert _starts([(590, "A made Two Point Layup.", 1), (clock, text, 1)])[-1] is new
+
+
+def test_free_throws_far_apart_are_one_trip_unless_a_foul_came_between() -> None:
+    first, second, foul = (590, "A made Free Throw.", 1), (575, "A made Free Throw.", 1), (576, "Foul on B.", 2)
+    assert _starts([first, second])[-1] is False
+    assert _starts([first, foul, second])[-1] is True
+    assert _starts([first, (575, "C made Free Throw.", 1)])[-1] is True  # another shooter: another trip
+
+
+def test_a_game_needs_70_shots_and_no_turnover_that_says_so() -> None:
+    again = [(590, "A made Two Point Layup.", 1), (570, "A missed Two Point Jumper.", 1)]
+    assert _starts(again, shots=68)[-1] is True
+    assert _starts(again, shots=67)[-1] is False
+    timeout, turnover = (400, "Official TV Timeout.", 2), (400, "B Turnover.", 2)
+    assert _starts([*again, timeout])[-2] is True  # mistyped by ESPN as "Foul Turnover"
+    assert _starts([*again, turnover])[-2] is False
+    assert _starts([*again, (400, "24 second", 2)])[-2] is False  # WNBA 220623012, played in halves
+    assert _starts([*again, *[(400, "nan", 2)] * 5])[-6] is True
+    assert _starts([*again, *[(400, "nan", 2)] * 6])[-7] is False  # real ones, their text lost
+
+
+def _starts(last: list[tuple[int, str, int]], shots: int = 70) -> list[bool]:
+    """Which plays start a possession when ``last`` ends a full game that lists no turnover."""
+    rows = [(1000 - 410 * (i % 2), "A missed Two Point Jumper.", 1 + i % 2) for i in range(shots)]
+    rows += last
+    pbp = pl.DataFrame(rows, schema=["start_quarter_seconds_remaining", "text", "team_id"], orient="row").with_columns(
+        pl.lit(1).alias("game_id"),
+        pl.int_range(pl.len()).alias("game_play_number"),
+        pl.lit(1).alias("period_number"),
+        pl.when(pl.col("text").str.contains("Turnover|Timeout|nan|second"))
+        .then(pl.lit("Foul Turnover"))
+        .when(pl.col("text").str.contains("Rebound"))
+        .then(pl.lit("Rebound"))
+        .when(pl.col("text").str.contains("Free"))
+        .then(pl.lit("MadeFreeThrow"))
+        .otherwise(pl.lit("JumpShot"))
+        .alias("type_text"),
+        pl.col("text").str.contains("made|missed").alias("shooting_play"),
+        pl.col("text").str.contains("made").alias("scoring_play"),
+        pl.lit(0).alias("home_score"),
+        pl.lit(0).alias("away_score"),
+        pl.lit(1).alias("home_team_id"),
+        pl.lit(2).alias("away_team_id"),
+    )
+    return _split_events(_with_coordinates(pbp))["_new"].to_list()

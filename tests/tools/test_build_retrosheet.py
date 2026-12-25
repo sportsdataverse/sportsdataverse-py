@@ -155,8 +155,7 @@ def _release(monkeypatch, out, there: dict[str, str], lose: str = "") -> list[st
                 there[f.name] = build._sha256(f)
 
     monkeypatch.setattr("sportsdataverse.release.sportsdataverse_upload", send)
-    monkeypatch.setattr("sportsdataverse.release._gh_env", dict)
-    monkeypatch.setattr("subprocess.run", lambda *a, **k: type("R", (), {"returncode": 0, "stderr": ""})())
+    monkeypatch.setattr("sportsdataverse.release._release_exists", lambda tag, repo: True)
     monkeypatch.setattr(build, "_published", lambda: dict(there))
     return sent
 

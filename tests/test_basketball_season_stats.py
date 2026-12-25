@@ -142,6 +142,25 @@ def test_a_double_foul_counts_for_both_players_and_teams() -> None:
     assert teams == {"Charlotte": (0, 1), "Cleveland": (0, 0)}
 
 
+def test_a_missed_jumper_from_past_the_arc_is_a_three_only_when_the_text_leaves_it_open() -> None:
+    from sportsdataverse._common.basketball_season_stats import NBA, _three
+
+    plays = pl.DataFrame(
+        [
+            ("Kobe Bryant misses 25-foot step back jumpshot", 0, 25.0, True),
+            ("Josh Hart misses 24-foot jumper", 0, 24.0, False),
+            ("Paul George  misses 25-foot jumper", 0, 25.0, True),
+            ("De'Aaron Fox misses 24-foot pullup jump shot", 0, 24.0, False),
+            ("Rudy Gay  misses 23-foot 3-point jumper", 0, 23.0, True),
+            ("Josh Hart makes 24-foot jumper", 3, 24.0, True),
+            ("Kobe Bryant makes 25-foot step back jumpshot", 2, 25.0, False),
+        ],
+        schema=["text", "score_value", "shot_distance", "three"],
+        orient="row",
+    ).with_columns(_corner=pl.lit(False))
+    assert plays.select(_three(NBA)).to_series().to_list() == plays["three"].to_list()
+
+
 def test_all_star_games_are_left_out() -> None:
     plays = _plays("nba")
     assert plays.filter(pl.col("game_id") == ALL_STAR).height == 120

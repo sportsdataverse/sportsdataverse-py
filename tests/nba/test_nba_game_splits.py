@@ -374,8 +374,8 @@ def test_a_three_without_points_attempted_is_read_from_the_play(monkeypatch: pyt
     """
     f = _frames(monkeypatch, "nba", name)
     box = dict(f["team_box"].select(pl.col("team_id").cast(pl.Int32), "three_point_field_goals_attempted").iter_rows())
-    # the text that names no three either ("misses 26-foot jumper", "jump shot"), as those seasons print it
-    text = pl.col("text").str.replace(r"(?i)three point ", "")
+    # the text that names no three either ("misses 26-foot step back jumpshot"), as those seasons print it
+    text = pl.col("text").str.replace(r"(?i)three point (pullup |shot |jumper)?", "step back jumpshot ")
     every, half = pl.lit(True), pl.col("game_play_number").cast(pl.Int64) % 2 == 0
     for lost, empty in ((every, None), (half, None), (every, 0)):  # 2021-22 has 1,975 zeros among the nulls
         pbp = f["pbp"].with_columns(
@@ -384,6 +384,39 @@ def test_a_three_without_points_attempted_is_read_from_the_play(monkeypatch: pyt
         )
         got = dict(gs.team_game_splits(pbp, league="nba").select("team_id", "fg3_fga").iter_rows())
         assert got == box
+
+
+def test_a_basket_is_worth_what_it_scored_and_a_bare_jumper_is_a_two() -> None:
+    """Rows of the published ESPN files, none with a ``points_attempted``; the box scores agree with every one.
+
+    The location alone called 1,456 made twos of 2001-02 threes, and 34 to 130 in each later season to 2023-24.
+    """
+    rows = [
+        # NBA 270515026, 220609017, 401469329: twos past the arc by distance or location
+        ("Baron Davis makes 24-foot jumper (Stephen Jackson assists)", True, 2, 140.0, 190.0, False),
+        ("Kobe Bryant made 22 ft Jumper.", True, 2, 220.0, 10.0, False),
+        ("James Harden makes 24-foot pullup jump shot (Joel Embiid assists)", True, 2, 40.0, 230.0, False),
+        # WNBA 401578566: a three inside the 23.75 feet
+        ("Kelsey Plum makes 23-foot step back jumpshot", True, 3, -150.0, 180.0, True),
+        # misses score nothing: NBA 401544976, 270529005 name a two, 401544850 names nothing
+        ("Josh Hart misses 24-foot jumper", False, 0, 70.0, 230.0, False),
+        ("Richard Hamilton misses 22-foot jumper", False, 0, -220.0, -20.0, False),
+        ("Michael Porter Jr. misses 26-foot step back jumpshot", False, 0, -170.0, 200.0, True),
+        # a "pullup jump shot" is a two too (401070732); a jumper from 25 feet (400277991) is a three
+        ("De'Aaron Fox misses 24-foot pullup jump shot", False, 0, -100.0, 220.0, False),
+        ("Paul George  misses 25-foot jumper", False, 0, 80.0, 240.0, True),
+        # 400489103: a hyphen, and a number
+        ("Rudy Gay  misses 23-foot 3-point jumper", False, 0, -230.0, 10.0, True),
+        ("Trae Young misses 26-foot running pullup jump shot", False, 0, 80.0, 250.0, True),
+    ]
+    names = ["text", "scoring_play", "score_value", "x_legacy", "y_legacy", "want"]
+    pbp = pl.DataFrame(rows, schema=names, orient="row")
+    for dtype in (pl.Int64, pl.Float64, pl.String):
+        frame = pbp.with_columns(pl.col("score_value").cast(dtype))
+        assert frame.select(gs._three(frame)).to_series().to_list() == pbp["want"].to_list()
+    # without the score, a made basket is read as a miss is
+    bare = pbp.drop("score_value")
+    assert bare.select(gs._three(bare)).to_series().to_list() == [False] * 6 + [True, False, True, True, True]
 
 
 def test_a_frame_without_locations_still_reads_its_threes(monkeypatch: pytest.MonkeyPatch) -> None:

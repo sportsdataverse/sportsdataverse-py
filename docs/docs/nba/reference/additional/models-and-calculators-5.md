@@ -21,7 +21,7 @@ dropped with a UserWarning.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<league>_pbp` or `game_page_frames(...)["pbp"]`): `game_id`, `game_play_number`, `period_number`, a period clock (`start_quarter_seconds_remaining` or `start_period_seconds_remaining`), `team_id`, `type_text`, `text`, `shooting_play`, `scoring_play`, `home_score`, `away_score`, `home_team_id`, `away_team_id`; `points_attempted` if present (a play without it is a three by its text and its `coordinate_x_raw` / `coordinate_y_raw`). |
+| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<league>_pbp` or `game_page_frames(...)["pbp"]`): `game_id`, `game_play_number`, `period_number`, a period clock (`start_quarter_seconds_remaining` or `start_period_seconds_remaining`), `team_id`, `type_text`, `text`, `shooting_play`, `scoring_play`, `home_score`, `away_score`, `home_team_id`, `away_team_id`; `score_value` and `points_attempted` if present (a play without either is a three by its text and its `coordinate_x_raw` / `coordinate_y_raw`). |
 | `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); every league counts alike. |
 
 **Returns**
@@ -35,7 +35,7 @@ dropped with a UserWarning.
 | `chance_number` | Int64 | 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null. |
 | `is_second_chance_possession` | Boolean | The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null. |
 | `is_second_chance_play` | Boolean | The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null. |
-| `sc_play_pts` | Int64 | Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. |
+| `sc_play_pts` | Int64 | Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw's row whose text tells other baskets too counts each: at least 1, less what the other team's score rose on the row, at most what the offense's rose. |
 
 **Raises**
 

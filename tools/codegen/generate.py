@@ -639,6 +639,16 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
     # The offline half of nhl_edge_season: the same rows from pages the caller already holds.
     "nhl/nhl_edge_season_rows": ("nhl_edge_season", frozenset()),
+    # ESPN's NFL and college play participants are one parser's frame (play_participants._pivot_wide); the roles
+    # only the NFL feed carries are described under espn_nfl_play_participants.
+    "nfl/espn_nfl_play_participants": ("espn_cfb_play_participants", frozenset()),
+    # The three on-court builders return one LINEUPS_SCHEMA frame.
+    "nba/players_on_court_from_rotation": ("players_on_court_from_pbp", frozenset()),
+    "nba/players_on_court_from_quarter_boxscores": ("players_on_court_from_pbp", frozenset()),
+    # A row filter over the lineups frame.
+    "wbb/ncaa_wbb_player_lineups": ("ncaa_wbb_lineups", frozenset()),
+    # soccer_open_events loads a dataset and passes it to soccer_events_to_frame.
+    "soccer/soccer_open_events": ("soccer_events_to_frame", frozenset()),
 }
 
 # A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.

@@ -399,7 +399,7 @@ vtb_infobasket_pbp:
   parent_play_id: 'play_id of the parent play (a made shot''s children: shot type,
     assist, possession change).'
   person_id: Infobasket PersonID of the player of the line-up slot; null for a play
-    with no player.
+    with no player, a coach or bench foul included.
   play_flag: Play flag; 0 in every sample (meaning unverified).
   play_id: Play id within the game (the row-0 header play included); parent_play_id
     points at another play_id.
@@ -418,10 +418,10 @@ vtb_infobasket_pbp:
     3-pointers sit in zones 7-12; the full map is unverified.'
   start_id: Line-up slot id within this game's line-up (0 = the placeholder row);
     not a person id.
-  team_id: Infobasket TeamID of the team the play belongs to; null for a play with
-    no player.
+  team_id: Infobasket TeamID of the team the play belongs to (coach and bench fouls
+    included); null for a play of neither team.
   team_number: Side (1 or 2) of the line-up slot the play belongs to; null for a play
-    with no player.
+    of neither team.
   video_from: Video clip start, Unix epoch seconds; 0 when none.
   video_to: Video clip end, Unix epoch seconds; 0 when none.
 vtb_infobasket_player:

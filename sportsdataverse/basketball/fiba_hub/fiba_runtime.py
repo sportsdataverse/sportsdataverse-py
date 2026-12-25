@@ -186,7 +186,7 @@ def _api_key() -> str:
     """The subscription key from the live fiba.basketball page (cached); the documented public key otherwise."""
     try:
         with _rt._transport_errors(KEY_PAGE):
-            resp = _rt.download(url=KEY_PAGE, session=SESSION, num_retries=2)
+            resp = _rt.download(url=KEY_PAGE, session=SESSION, num_retries=2, retry_statuses=_RETRY_STATUSES)
         match = _KEY_RE.search(_rt._text_body(resp, KEY_PAGE))
     except (AssetFetchError, NoDataError):
         match = None

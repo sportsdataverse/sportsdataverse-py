@@ -523,3 +523,82 @@ def test_the_rarer_foul_codes_have_names():
         "foul_disruptive",
     ]
     assert C.action_name(92) is None  # never seen in a game
+
+
+def test_ticket_links_inside_an_upcoming_game_are_not_games():
+    page = _html("schedule_2026_1226.html.gz")
+    games = P._schedule_record(page, 1, 2026, 2, 12, 26)["games"]
+    assert len(games) == 11 and page.count("list-item item-media") == 22
+    assert all(g["home_team_id"] and g["away_team_id"] and g["home_score"] is None for g in games)
+    key = games[0]["schedule_key"]
+    with pytest.raises(P._NotParsed, match="without a matching game_detail link"):
+        P._schedule_record(page.replace(f"ScheduleKey={key}&", "ScheduleKey=1&"), 1, 2026, 2, 12, 26)
+    with pytest.raises(P._NotParsed, match="without a matching game_detail link"):
+        P._schedule_record(page.replace(f' id="{key}"', ""), 1, 2026, 2, 12, 26)
+
+
+def test_all_star_weekend_teams_have_a_name_and_no_club_id():
+    page = _html("schedule_2025_0116.html.gz")
+    df = P.parse_bleague_schedule(P._schedule_record(page, 1, 2025, 2, 1, 16))
+    assert df["schedule_key"].to_list() == [506052, 506053, 506054, 506055]
+    assert df["home_team"][0] == "KYUSHU UNITED" and df["away_team"][0] == "B2 SELECTED"
+    assert df["home_team_id"].null_count() == df["away_team_id"].null_count() == 4
+    assert (df["home_score"][0], df["away_score"][0]) == (10, 20)
+    # a name that begins like a club's (長崎) is still no club
+    renamed = P.parse_bleague_schedule(
+        P._schedule_record(page.replace("KYUSHU UNITED", "長崎 UNITED"), 1, 2025, 2, 1, 16)
+    )
+    assert (renamed["home_team"][0], renamed["home_team_id"][0]) == ("長崎 UNITED", None)
+    club_logo = page.replace("/s/a8.png", "/s/at.png")  # one side is a club, under a name the page does not list
+    with pytest.raises(P._NotParsed, match="'KYUSHU UNITED' not in the club select"):
+        P._schedule_record(club_logo, 1, 2025, 2, 1, 16)
+    with pytest.raises(P._NotParsed, match="home team '' not in|home team None not in"):
+        P._schedule_record(page.replace("KYUSHU UNITED", ""), 1, 2025, 2, 1, 16)
+
+
+def test_a_team_that_is_not_known_yet_has_no_club_id():
+    page = _html("schedule_2026_0115.html.gz")
+    df = P.parse_bleague_schedule(P._schedule_record(page, 1, 2026, 2, 1, 15))
+    assert set(df["home_team"]) | set(df["away_team"]) >= {"TOKAI-KANSAI UNITED", "未定"}
+    assert df["home_team_id"].null_count() == df["away_team_id"].null_count() == df.height
+    # a club can wait for its opponent; a club against an All-Star team, or an unknown team with points, is a mistake
+    bracket = page.replace("TOKAI-KANSAI UNITED", "長崎").replace("/s/a9.png", "/s/ng.png")
+    games = P._schedule_record(bracket, 1, 2026, 2, 1, 15)["games"]
+    assert [("長崎", True), ("未定", False)] == [
+        (g[s], g[f"{s}_id"] is not None) for g in games if g["home_team"] == "長崎" for s in ("home_team", "away_team")
+    ]
+    star = page.replace("/s/a9.png", "/s/at.png").replace("/s/tbd.png", "/s/a7.png")
+    with pytest.raises(P._NotParsed, match="'TOKAI-KANSAI UNITED' not in the club select"):
+        P._schedule_record(star, 1, 2026, 2, 1, 15)
+    played = page.replace('<span class="point font-blg">', '<span class="away-score">71</span><span class="point">')
+    for points in (71, 0):
+        with pytest.raises(P._NotParsed, match="'未定' not in the club select"):
+            P._schedule_record(played.replace(">71<", f">{points}<"), 1, 2026, 2, 1, 15)
+    # two clubs whose logos are not there keep their ids
+    clubs = page.replace("TOKAI-KANSAI UNITED", "長崎").replace("/s/a9.png", "/s/tbd.png").replace("未定", "群馬")
+    teams = P.parse_bleague_schedule(P._schedule_record(clubs, 1, 2026, 2, 1, 15)).filter(home_team="長崎")
+    assert teams.height == 1 and None not in teams.select("home_team_id", "away_team_id").row(0)
+
+
+def test_an_event_that_was_not_held_is_no_data(monkeypatch):
+    page = _html("schedule_2025_b2_event11.html.gz")
+    monkeypatch.setattr(R, "_text", lambda *args, **kw: page)
+    with pytest.raises(NoDataError, match="division 2 has no event 11 in 2025"):
+        R._schedule({"tab": 2, "season": 2026, "event": 11, "month": 4, "day": 4})
+    # an event that is on the list, another season or division, or no list at all: still a wrong page
+    for tab, year, event in ((2, 2025, 8), (2, 2024, 11), (1, 2025, 11)):
+        with pytest.raises(P._NotParsed) as refused:
+            P._schedule_record(page, tab, year, event, 4, 4)
+        assert not refused.value.empty
+    options = re.compile(r'(name="event">)(.*?)(</select>)', re.S)
+    assert options.search(page)
+    for wrong in (
+        page.replace('name="event"', 'name="gone"'),
+        # lists without event numbers
+        *(options.sub(rf'\1<option value="{value}"></option>\3', page) for value in ("", " ", "x")),
+        page.replace('<option value="8"', '<option value="8" selected', 1),  # another event's page
+        page[: page.index('<option value="8"')],  # cut before the playoffs
+    ):
+        with pytest.raises(P._NotParsed, match="selected event") as refused:
+            P._schedule_record(wrong, 2, 2025, 11, 4, 4)
+        assert not refused.value.empty

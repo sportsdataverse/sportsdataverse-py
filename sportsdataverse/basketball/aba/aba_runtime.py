@@ -31,21 +31,22 @@ Seven routes: four server-rendered pages (match, calendar, standings, player) an
   honoring ``Retry-After``), a dead connection, a non-HTML page or non-JSON helper, a page for another scope, an
   unfinished game, a redirect to anywhere else, a helper that does not belong to the game, and layout drift.
 
-Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn (at
-least 1 s per host). ``www.aba-liga.com/robots.txt`` is the single line ``User-agent: *`` (no ``Crawl-delay``, nothing
-disallowed) and ``druga.aba-liga.com`` has no robots.txt, so the shared 1 s spacing is the only delay required.
+Every request, retries and redirect hops included, goes through :data:`SESSION` and so waits its turn: :data:`INTERVAL`
+(2 s) per host, the ``Crawl-delay`` both hosts' robots.txt ask for (read 2026-12-25). Both files also disallow
+``/live-match/rezultati-1718/``, the folder of the three JSON helpers.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.aba import aba_parsers as P
-from sportsdataverse.basketball.basketball_runtime import SESSION
+from sportsdataverse.basketball.basketball_runtime import SpacedSession
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -59,6 +60,8 @@ HOSTS = {"aba": "https://www.aba-liga.com", "aba2": "https://druga.aba-liga.com"
 LEAGUE_IDS = {"aba": 1, "aba2": 2}
 ATTEMPTS = 3
 TIMEOUT = 60
+#: Seconds between two requests to one host: the ``Crawl-delay`` of both hosts' robots.txt.
+INTERVAL = 2.0
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 LIVE = "/live-match/rezultati-1718"
 _HELPERS = {
@@ -72,6 +75,9 @@ _ROUTES = (
     ("standings", re.compile(r"^/standings/(?P<season>\d+)/?$")),
     ("player", re.compile(r"^/player/(?P<player_id>\d+)/(?P<season>\d+)/?$")),
 )
+
+#: The pooled session every ABA request goes through.
+SESSION = SpacedSession(INTERVAL)
 
 
 def sez_for_season(season: int) -> int:
@@ -151,6 +157,13 @@ def _body(url: str, params: Optional[Dict[str, Any]] = None) -> Tuple[str, str]:
     return final.path, getattr(resp, "text", "") or ""
 
 
+@lru_cache(maxsize=2)
+def _record_json(kind: str, text: str, want: tuple[tuple[str, int], ...]) -> str:
+    """The page record as JSON. The match wrappers share one page, so the last pages are parsed once, not per wrapper;
+    JSON hands every caller its own copy."""
+    return json.dumps(P.record_for(kind, text, dict(want)))
+
+
 def _page(kind: str, url: str, want: Dict[str, int], final_ok: "re.Pattern[str]") -> Dict[str, Any]:
     """Fetch one HTML page and return its scoped record. Raises as the module docstring says."""
     path, text = _body(url)
@@ -162,7 +175,7 @@ def _page(kind: str, url: str, want: Dict[str, int], final_ok: "re.Pattern[str]"
     if not text.strip():
         raise _fail(f"{where} answered HTTP 200 with an empty body")
     try:
-        return P.record_for(kind, text, want)
+        return json.loads(_record_json(kind, text, tuple(want.items())))
     except P._NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{where}: {exc}") from None

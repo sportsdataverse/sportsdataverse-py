@@ -12,7 +12,9 @@ Definitions:
 * **Possession** -- counted, not estimated. A field-goal attempt, a free throw, a
   turnover or a rebound names the offense (a defensive rebound is the new offense's first play; a play before
   its period's first such play belongs to no possession), and a possession
-  runs until the next such play is the other team's or the period ends. On the test fixtures the
+  runs until the next such play is the other team's or the period ends (in a college game that lists no turnovers,
+  also until the side's own basket when it plays on at a later clock; such a possession's length then includes the
+  other side's unlisted one). On the test fixtures the
   count runs 0.95-1.01 of the box estimate (FGA - ORB + TOV + 0.44 FTA) in the pros and 0.99-1.05 in
   college, where 0.44 undercounts the one-and-one trips. A technical free throw neither starts nor
   ends a possession; its points land in ``non_possession_points`` when the shooting team was on
@@ -43,10 +45,12 @@ Definitions:
 * **Shot zones** -- ``rim`` is a two under 4 feet (play coordinates), ``mid`` any other located two,
   ``corner3`` a three at or below 8.75 feet above the rim's line (``y_legacy`` 87.5) and
   ``above_break3`` any other located three; plays without a location count as ``fg2_unlocated`` /
-  ``fg3_unlocated``. A three is ``points_attempted`` 3; a play without that value, or with 0
-  (older captures, and most NBA shots of 2020-21 to 2023-24), reads the text ("three point", or 24 feet
-  or more) and the location (22 feet or more to
-  the side, or 23.75 out). ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
+  ``fg3_unlocated``. A made three is one that scored 3. A miss is one when its text says "three point",
+  else by ``points_attempted``, and without that value, or with 0 (older captures, and most NBA shots of
+  2020-21 to 2023-24), by the location (24 feet or more in the text, 22 feet or more to the side, or 23.75
+  out), unless the text means a two (a "jumper" from under 25 feet, a plain "pullup jump
+  shot", a layup, a dunk, a hook or a tip).
+  ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
   an assisted make is one whose text credits an assist. A missed heave (ESPN's "Heave Jump Shot")
   is left out of every shot count, as the official box leaves it out of FGA and 3PA; it still names
   the offense of its possession.
@@ -208,25 +212,32 @@ def _shot_kind() -> pl.Expr:
 
 
 def _three(pbp: pl.DataFrame) -> pl.Expr:
-    """A three: ``points_attempted`` 3 where the play has it; otherwise the text and the location.
+    """A three: what a made basket scored, else "three point" in the text, ``points_attempted``, or the location.
 
-    ESPN left ``points_attempted`` null (some 0) on most NBA shots of 2020-21 to 2023-24, so it is read play by play.
-    Older NBA misses read "misses 25-foot" or nothing, so without ``points_attempted`` a shot whose
-    text gives 24 feet or more, or that sits 22 feet or more to the side or 23.75 feet or more out
-    (past every league's arc) but under 70, is a three unless the text says "two point". A
-    ``points_attempted`` of 0 is no value.
+    A made basket with a ``score_value`` of 2 or 3 is that. ESPN left ``points_attempted`` null (some 0) on most NBA
+    shots of 2020-21 to 2023-24, so it is read play by play, and a 0 is no value. A miss without it is a three when
+    the text says "three point", or when the text does not say what the shot was ("misses 25-foot step back
+    jumpshot", or nothing) and gives 24 feet or more, or the shot sits 22 feet or more to the side or 23.75 feet or
+    more out (past every league's arc) but under 70. Text that means a two (``says_two``) settles it whatever the
+    spot, as some 2001-02 games have their shots placed wrong.
     """
+    from sportsdataverse._basketball_pbp_flags import SAYS_THREE, says_two
+
     txt = pl.col("text").fill_null("")
     told = txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot")
     if {"x_legacy", "y_legacy"} <= set(pbp.columns):
         x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
         # 70 feet out or more is a shot placed at the wrong basket (college layups sit 73 to 84 feet out)
         told |= (((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)) & (y < 700.0)).fill_null(False)
-    told &= ~txt.str.contains("(?i)two point")
+    told &= ~says_two(txt)
     if "points_attempted" in pbp.columns:
         value = pl.col("points_attempted").cast(pl.Float64, strict=False)
         told = pl.when(value.is_in([2.0, 3.0])).then(value == 3).otherwise(told)
-    return txt.str.contains("(?i)three point") | told
+    three = txt.str.contains(SAYS_THREE) | told
+    if {"scoring_play", "score_value"} <= set(pbp.columns):
+        scored = pl.col("score_value").cast(pl.Float64, strict=False)
+        three = pl.when((pl.col("scoring_play") == True) & scored.is_in([2.0, 3.0])).then(scored == 3).otherwise(three)
+    return three
 
 
 #: A heave, as a whole word: a shooter named "Heaven" takes real attempts.
@@ -342,6 +353,45 @@ def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
     return (int(rows["_hs"][-1]), int(rows["_as"][-1])) if rows.height else (0, 0)
 
 
+#: field-goal attempts that make a game's plays enough to say its feed lists no turnovers
+_FULL_GAME_SHOTS = 70
+#: up to this many turnover rows with no text, or a timeout's ("Official TV Timeout."), are mistyped, not turnovers; a
+#: full game that lists them has more
+_MISTYPED_TURNOVERS = 5
+#: a free throw this soon after its team's make is the make's own (and-ones, and trips the clock ran in)
+_OWN_FREE_THROW_SECONDS = 8
+
+
+def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
+    """On the offense-naming plays: the team scored just before, so it lost a possession the feed does not show.
+
+    ESPN's college plays list no turnover through 2007-08 (and in part of 2008-09). When the other team turned the
+    ball over between two of a side's baskets nothing said so, and the two possessions read as one. In 151 men's
+    games of 2010-11, which list them, a turnover stood between a make and the same team's next shot on a later
+    clock 97 times in 100. False on every play of a game that lists a turnover, is too short to tell or is played in
+    quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
+    """
+    halves = (rows["_clk"].max() or 0) > 900
+    mistyped = pl.col("text").cast(pl.String).fill_null("").str.contains(r"(?i)^\s*(?:nan)?\s*$|timeout")
+    listed = rows.filter(pl.col("_tov") & ~mistyped).height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
+    if not halves or listed or rows["_fga"].sum() < _FULL_GAME_SHOTS:
+        return pl.lit(False)
+    scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
+    gone = pl.col("_clk").shift(1) - pl.col("_clk")
+    later = gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0)
+    # the same trip, its shots logged seconds apart: one shooter, and no foul between them
+    shooter = pl.col("text").cast(pl.String).str.extract(r"(?i)^(.*?)\s+(?:made|missed)\b")
+    trip = (
+        pl.col("_ft")
+        & pl.col("_ft").shift(1)
+        & shooter.eq_missing(shooter.shift(1))
+        & (pl.col("_fouls") == pl.col("_fouls").shift(1))
+    )
+    # a rebound listed as offensive is of a miss the feed has late or not at all, not of a new possession
+    own_miss = pl.col("_reb") & pl.col("text").cast(pl.String).str.contains("(?i)offensive rebound").fill_null(False)
+    return scored & later & ~trip & ~own_miss
+
+
 def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """:func:`_flags` plus the possession each play belongs to (``_poss``), its start (``_new``) and ``_oreb``.
 
@@ -356,13 +406,17 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
             (pl.col("_fga") | (pl.col("_ft") & ~pl.col("_tech")) | pl.col("_tov") | pl.col("_reb"))
             & pl.col("_team").is_in([home, away])
         ).alias("_off"),
+        pl.col("text").cast(pl.String).str.contains(r"(?i)\bfoul\b").fill_null(False).cum_sum().alias("_fouls"),
         # the most recent shot before the play, and the next shot after it, with its clock
         _shot_kind().forward_fill().shift(1).alias("_prev_shot"),
         _shot_kind().backward_fill().shift(-1).alias("_next_shot"),
         pl.when(_shot_kind().is_not_null()).then(clk).backward_fill().shift(-1).alias("_next_shot_clk"),
     )
     ev = rows.filter(pl.col("_off")).with_columns(
-        ((pl.col("_team") != pl.col("_team").shift(1)) | (per != per.shift(1))).fill_null(True).alias("_new")
+        (
+            ((pl.col("_team") != pl.col("_team").shift(1)) | (per != per.shift(1))).fill_null(True)
+            | _unseen_turnover(rows).fill_null(False)
+        ).alias("_new")
     )
     dead_ball = (
         (pl.col("_prev_shot") == "ft") & pl.col("_next_shot").is_in(["ft", "tech"]) & (pl.col("_next_shot_clk") == clk)
@@ -392,6 +446,9 @@ def _start_type() -> pl.Expr:
         .then(pl.lit("period_start"))
         .when(pl.col("_starts_on_reb"))
         .then(pl.lit("def_rebound"))
+        # the side's own possession before it: the turnover between them is not in the feed (_unseen_turnover)
+        .when(pl.col("offense") == pl.col("offense").shift(1))
+        .then(pl.lit("other"))
         .when(pl.col("_ends_made").shift(1))
         .then(pl.lit("made_shot"))
         .when(pl.col("_ends_live_tov").shift(1))
@@ -585,7 +642,7 @@ def team_game_splits(
     Args:
         pbp: One game's plays in the basketball pbp schema, after
             :func:`~sportsdataverse.nba.nba_game_page.shot_coordinates` (``type_text``, ``text``,
-            ``shooting_play``, ``scoring_play``, ``points_attempted`` if present, ``team_id``,
+            ``shooting_play``, ``scoring_play``, ``points_attempted`` and ``score_value`` if present, ``team_id``,
             ``home_team_id``, ``away_team_id``, ``home_score``, ``away_score``, ``period_number``, a
             period clock and ``x_legacy`` / ``y_legacy``), in play order.
         player_box: The game's player box, for ``bench_points`` (``team_id``, ``points``, ``starter``;

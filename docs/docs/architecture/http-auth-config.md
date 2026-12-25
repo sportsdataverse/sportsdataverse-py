@@ -88,15 +88,33 @@ passed on every call, or a source-specific env var.
 | KenPom | `proxy=` | `SDV_PY_KENPOM_PROXY` | **Yes** |
 | Her Hoop Stats | `proxy=` | `SDV_PY_HERHOOPSTATS_PROXY` | **Yes** |
 | RealGM | `proxy=` | `SDV_PY_REALGM_PROXY` | **Yes** |
+| International basketball families (`sportsdataverse.basketball.*`) | `proxy=` on some, see below | `GENIUS_PROXY` (Genius), `CBA_PROXY` (CBA) | **Yes**, except Unrivaled, the FIBA game pages and pleagueofficial.com, which never read it |
 | Basketball-Reference | `proxy=` | — | No — pass `proxy=` explicitly every call |
 | stats.nba.com / stats.wnba.com | `proxy_url=` (note the different name) | — | No |
 | stats.ncaa.org (`ncaa_mbb_*`/`ncaa_wbb_*`/`cfb_ncaa_*`/college baseball) | via `update_config(proxy_url=...)` | `SDV_PY_NCAA_PROXY_URL`, plus a managed rotating pool via `SDV_PY_PROXYBONANZA_KEY`/`SDV_PY_PROXYBONANZA_PKG` | No |
 | Every ESPN cross-league wrapper + other flat-API families | `proxy=` → `download()` | — | No |
 | ESPN Site API (`site.api` / `site.web.api`), only after a 403 neither host answers with data (the twin off or failing counts) | — (a caller's `proxy=` turns it off) | `SDV_PY_ESPN_PROXY=1`, then ProxyBonanza (`SDV_PY_PROXYBONANZA_KEY`/`_PKG`, or `PROXY_KEY`/`PROXY_PKG`) and Decodo (`DECODO_USER_NAME`/`DECODO_PASSWORD`, `DECODO_ENDPOINT` default `us.decodo.com:10001`), in that order; the leg that answers is used first for 30 min | No |
 
-The KenPom/Her Hoop Stats/RealGM three are the only sources where setting one
-env var (`SDV_PY_PROXY`) transparently covers every call with no per-call
-kwarg needed.
+KenPom, Her Hoop Stats, RealGM and the international basketball families are the
+only sources where setting one env var (`SDV_PY_PROXY`) covers calls with no
+per-call kwarg needed.
+
+**International basketball without the proxy.** If `SDV_PY_PROXY` is set for
+another source, these leagues use it too (Unrivaled, the FIBA game pages and
+pleagueofficial.com never read it). Three ways to avoid that:
+
+- Set the other source's own variable (`SDV_PY_KENPOM_PROXY`,
+  `SDV_PY_HERHOOPSTATS_PROXY`, `SDV_PY_REALGM_PROXY`) and leave `SDV_PY_PROXY`
+  unset. This works for every league.
+- Pass `proxy={}` on the call: an empty mapping means "no proxy", even when
+  `HTTP_PROXY` or `HTTPS_PROXY` is set, while `None` means "read the variable". The Atrium, EASL, EuroLeague/EuroCup, KBL, KZS,
+  LBA, NBL, VTB and WJBL wrappers take it. DBL, FIBA and SCB take it
+  too, but a lookup they make first (DBL's current round, FIBA's and SCB's key
+  page, a FIBA game's competition) still uses the proxy. TBF ignores it, and the
+  other leagues raise a `TypeError` for it. (On the shared `requests` session
+  itself the argument is `proxies={}`.)
+- Set `CBA_DIRECT=1` for the CBA. It wins over `CBA_PROXY`, `SDV_PY_PROXY`,
+  `HTTP_PROXY` and `HTTPS_PROXY`.
 
 ## 3. Username/password, session-cookie auth (KenPom, Her Hoop Stats)
 
@@ -282,8 +300,8 @@ model-artifact download), not package-wide.
 ## Quick reference: "I need to..."
 
 - **...route one call through a proxy.** Use `proxy=` (or `proxy_url=` for
-  `nba_stats`/`wnba_stats`) on the call. For KenPom/Her Hoop Stats/RealGM,
-  setting `SDV_PY_PROXY` once covers every call instead.
+  `nba_stats`/`wnba_stats`) on the call. For KenPom, Her Hoop Stats, RealGM
+  and the international basketball families, set `SDV_PY_PROXY` once instead.
 - **...supply my own subscription login.** `email=`/`password=` on any
   KenPom/Her Hoop Stats call, or the matching env vars in §3.
 - **...authenticate against PFF Premium without Playwright.** Set

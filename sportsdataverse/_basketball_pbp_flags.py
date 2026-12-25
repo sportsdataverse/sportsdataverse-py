@@ -216,6 +216,10 @@ _OPTIONAL: dict[str, pl.DataType] = {
     "points_attempted": pl.Int64,
     "athlete_id_1": pl.Int64,
     "clock_display_value": pl.String,
+    "rebound_player_name": pl.String,
+    "turnover_player_name": pl.String,
+    "home_team_name": pl.String,
+    "away_team_name": pl.String,
 }
 
 
@@ -238,13 +242,36 @@ def _is_timeout(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     return tt.str.contains(r"time ?out") | (untyped & tx.str.contains(r"\btime ?-?out\b"))
 
 
+#: ESPN calling a field goal a three.
+SAYS_THREE = r"(?i)(?:three|\b3)[- ]point"
+
+
+def says_two(text: pl.Expr) -> pl.Expr:
+    """Whether ESPN's text means a two, for text that does not match :data:`SAYS_THREE`.
+
+    ESPN writes a three as "three point jumper" or leaves the kind of shot open ("25-foot step back jumpshot"), so a
+    bare "jumper" is a two. Two wordings are left open: a "jumper" from 25 feet or more (NBA 2012-13 to 2016-17: all
+    33 made ones scored 3; before that the 12 made ones scored 2, and 19 misses are read wrong for it), and a "running
+    pullup jump shot", often a three (6,487 of 8,784 made in the NBA, 636 of 1,520 in the WNBA). A plain "pullup jump
+    shot" is a two.
+    """
+    far = text.str.contains(r"(?i)\b(?:2[5-9]|[3-9]\d)-foot")
+    return (
+        text.str.contains(r"(?i)\btwo[- ]point|\b(?:layup|dunk|hook|tip)\b")
+        | (text.str.contains(r"(?i)\bjumper\b") & ~far)
+        | (text.str.contains(r"(?i)\bpullup jump shot\b") & ~text.str.contains(r"(?i)\brunning pullup"))
+    )
+
+
 def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     """2 or 3 on a field goal: the text, else ``type_text``, ``points_attempted``, a make's ``score_value``, or the shot.
 
     ESPN's ``score_value`` is 0 on an NBA or WNBA miss, and ``points_attempted`` starts in 2020-21. A missed
     layup, dunk, hook or tip is a 2 (of 1.3M NBA makes so described, 4 were threes). Any other miss whose text
-    gives no value stays null: 27,065 made NBA threes read only "24-foot jumper". The G League's type "Two Point Shot"
-    is a catch-all that also covers threes, so it settles nothing.
+    gives no value stays null: 27,065 made NBA threes read only, say, "24-foot step back jumpshot". The G League's type "Two Point Shot"
+    is a catch-all that also covers threes, so it settles nothing. A made shot in the words "made Free Throw" is a
+    2 whatever ESPN's fields say: only a score that rose by 2 makes it a field goal
+    (``_espn_basketball_roles._shot_in_ft_words``).
     """
 
     def said(e: pl.Expr) -> pl.Expr:
@@ -254,7 +281,8 @@ def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     given = [pl.when(p.is_in([2, 3])).then(p) for p in points]
     typed = pl.when(tt.str.strip_chars() != "two point shot").then(said(tt))
     close = pl.when(tx.str.contains(r"\b(?:lay-?up|dunk|hook|tip)")).then(2)
-    return pl.when(pl.col("is_field_goal")).then(pl.coalesce(said(tx), typed, *given, close)).cast(pl.Int32)
+    worded = pl.when(pl.col("_ft_worded")).then(2)
+    return pl.when(pl.col("is_field_goal")).then(pl.coalesce(worded, said(tx), typed, *given, close)).cast(pl.Int32)
 
 
 def _event_flags(tt: pl.Expr, tx: pl.Expr, f: dict[str, pl.Expr]) -> list[pl.Expr]:
@@ -344,14 +372,18 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     from_text = _first_match(tx, _TURNOVER_TYPE)
     from_type = pl.when(tt != _GENERIC_TURNOVER_TYPE).then(_first_match(tt, _TURNOVER_TYPE))
     chall = tt.str.contains(r"challenge|review")
-    says_team = tx.str.contains(r"team rebound|^(?:-+ ?)?team\b")
+    says_team = tx.str.contains(r"team rebound|^(?:-+ *)?team\b")
     reb_side = _text_first(r"\b(offensive|defensive|dead ?-?ball)(?: team)? ?reb", tx, tt)
     # a missing athlete marks a team rebound or turnover; a shot or free throw needs the text to say so
     # ... but only in a game that names athletes at all (a participant-less payload names none)
     player = pl.col("athlete_id_1").is_not_null()
     stand_in = (pl.col("athlete_id_1") == _TEAM_STAND_IN).fill_null(False)
     stand_in &= (stand_in & _is_timeout(tt, tx)).any().over("game_id")
-    no_athlete = (~player & player.any().over("game_id")) | stand_in
+    # nor a player ESPN gave no id, whom the text names ("Yves Mbala Defensive Rebound.": add_roles' name)
+    said = pl.when(reb).then(pl.col("rebound_player_name")).otherwise(pl.col("turnover_player_name"))
+    teams = [pl.col(c).cast(pl.String) for c in ("home_team_name", "away_team_name")]
+    person = said.is_not_null() & ~pl.any_horizontal((said == t).fill_null(False) for t in teams)
+    no_athlete = (~player & ~person & player.any().over("game_id")) | stand_in
     team = ((reb | tov) & no_athlete) | ((reb | tov | pl.col("is_field_goal") | ftr) & says_team)
     return [
         # the type first: where the two disagree (NBA and WNBA 2013-17) the text's numbers are the wrong ones
@@ -459,6 +491,9 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
             ``points_attempted``, ``athlete_id_1``,
             ``clock_display_value`` and the in-game row order when present: ``order_index`` (the
             ``order_repairs`` / ``v3_placement`` order), else ``game_play_number``.
+            Also reads :func:`~sportsdataverse._espn_basketball_roles.add_roles`' ``rebound_player_name`` and
+            ``turnover_player_name`` (with ``home_team_name`` / ``away_team_name``), so run it first: a rebound or
+            turnover by a player without an ``athlete_id_1`` counts as the team's when they are missing.
             Descriptor columns already on ``pbp`` are replaced.
 
     Returns:

@@ -24620,12 +24620,15 @@ aba_box_players:
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Null on did-not-play
     rows (played = false).
   points: Points scored (overall Pts). Null on did-not-play rows (played = false).
-  pts_fast_break: Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
-  pts_paint: Points in the paint (Points from Paint). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
-  pts_second_chance: Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
+  pts_fast_break: Fast-break points (Points from FstBr). Null where the season has
+    no such column (2008-09), on did-not-play rows and on a row the site prints without
+    it.
+  pts_paint: Points in the paint (Points from Paint). Null where the season has no
+    such column (2008-09), on did-not-play rows and on a row the site prints without
+    it.
+  pts_second_chance: Second-chance points (Points from 2ndCh). Null where the season
+    has no such column (2008-09), on did-not-play rows and on a row the site prints
+    without it.
   reb_def: Defensive rebounds (Rebs D). Null on did-not-play rows (played = false).
   reb_off: Offensive rebounds (Rebs O). Null on did-not-play rows (played = false).
   reb_tot: Total rebounds (Rebs T). Null on did-not-play rows (played = false).
@@ -24660,9 +24663,12 @@ aba_box_teams:
     season, league_id). Unplayed playoff games leave gaps. The {gameNo} of the match route.'
   league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper''s league argument.'
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
-  minutes: 'Minutes played, ''mm:ss'' text. Team rows sum the five on court: ''200:00'', ''225:00'' with one overtime.'
-  plus_minus: 'Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Team rows: the final
-    margin (0 on the 2008-09 sample).'
+  minutes: 'Minutes played, ''mmm:ss'' text: the five on court together, ''200:00'',
+    ''225:00'' with one overtime. The site''s one-digit seconds of a double-overtime
+    game (''250:1'') are written ''250:01''.'
+  plus_minus: 'The players'' plus/minus summed and divided by 5, as the site prints
+    it: the final margin, or a decimal off it (-17.4 in a 20-point loss) where the
+    site''s player values do not add up. 0 on the 2008-09 sample (not tracked then).'
   points: Points scored (overall Pts).
   pts_fast_break: Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play
     rows.
@@ -27113,7 +27119,7 @@ bleague_player_box:
 bleague_schedule:
   away_score: Away final score; null for a game without one.
   away_team: Away club short name in Japanese as the page prints it (三遠 = San-en).
-  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   date: Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START
@@ -27122,7 +27128,7 @@ bleague_schedule:
     8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
   home_score: Home final score; null for a game without one.
   home_team: Home club short name in Japanese as the page prints it (大阪 = Osaka).
-  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   prefecture: Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.
@@ -33010,6 +33016,7 @@ kbl_pbp:
   action_number: 1-based position of the event in the feed, which is in game order (the wire's n is 0 on every row of some
     games).
   clock_seconds_left: Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5.
+    Null when the site gives more than the whole period; minutes_left and seconds_left keep what it gave.
   event_number: Sequence number of the event in the game (1-based); 0 on every row of some games (e.g. S45G01N95), so order
     by array position.
   foul: English meaning of foul_code (e.g. TCF = technical foul). No sampled row carries a foul code, so this is unverified.
@@ -33406,7 +33413,8 @@ kbl_shots:
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk (kbl_codes.SEASONS).
   season_code: 'KBL season code: one sequential number over every season and D-League edition (47 = 2025-26, 48 = the 2025
     D-League).'
-  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`,
+  team_code: 'KBL team code (2-digit string, e.g. ''50'' = Changwon LG). The club that the box score has the player in;
+    the chart can file him under a former one. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`,
     `t` in text-cast. Not stable across ownership changes: the Anyang club is ''40'' (SBS) in 1997-98 and ''70'' today. D-League
     sides have their own codes (`teamCodeD`).'
   x: Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket.
@@ -34387,7 +34395,7 @@ lba_calendar:
   match_hh: Tip-off hour, local time.
   match_mm: Tip-off minute, local time.
   match_serie_key: The two team ids joined low_high (`1761_1764`).
-  number: Round number of the game, equal to `day_serial` (the `d` echo the capture checks).
+  number: Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5).
   plant_id: Arena id (arena key space; joins nothing specced).
   plant_name: Name of the arena where the game is played.
   referees: JSON list of the game's referees (id, name, surname); null when the site lists none.
@@ -34457,7 +34465,7 @@ lba_game:
   match_mm: Tip-off minute, local time.
   match_serie: All-time head-to-head as `home wins-away wins` (`6-18`; inferred from `match_hw` / `match_vw`).
   match_vw: All-time head-to-head wins of the away club (inferred).
-  number: Round number of the game, equal to `day_serial` (the `d` echo the capture checks).
+  number: Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5).
   ot_hs: Home overtime points (0 without overtime).
   ot_vs: Away overtime points.
   plant_id: Arena id (arena key space; joins nothing specced).
@@ -41635,7 +41643,7 @@ vtb_infobasket_game_staff:
 vtb_infobasket_pbp:
   game_id: Infobasket GameID of the game (the v2 matches' match_id); global across seasons.
   parent_play_id: 'play_id of the parent play (a made shot''s children: shot type, assist, possession change).'
-  person_id: Infobasket PersonID of the player of the line-up slot; null for a play with no player.
+  person_id: Infobasket PersonID of the player of the line-up slot; null for a play with no player, a coach or bench foul included.
   play_flag: Play flag; 0 in every sample (meaning unverified).
   play_id: Play id within the game (the row-0 header play included); parent_play_id points at another play_id.
   play_period: 'Period: 1-4 quarters, 5+ overtimes.'
@@ -41649,8 +41657,8 @@ vtb_infobasket_pbp:
   play_zone: 'Court zone code of a shot: 1-3 count as paint in the site''s widget, 3-pointers sit in zones 7-12; the full
     map is unverified.'
   start_id: Line-up slot id within this game's line-up (0 = the placeholder row); not a person id.
-  team_id: Infobasket TeamID of the team the play belongs to; null for a play with no player.
-  team_number: Side (1 or 2) of the line-up slot the play belongs to; null for a play with no player.
+  team_id: Infobasket TeamID of the team the play belongs to (coach and bench fouls included); null for a play of neither team.
+  team_number: Side (1 or 2) of the line-up slot the play belongs to; null for a play of neither team.
   video_from: Video clip start, Unix epoch seconds; 0 when none.
   video_to: Video clip end, Unix epoch seconds; 0 when none.
 vtb_infobasket_player:
@@ -47483,7 +47491,7 @@ load_mbb_pbp:
   is_looseball_foul: True on a loose-ball foul; False on other fouls and off fouls; null on a college foul whose text names no class.
   turnover_type_std: 'Canonical turnover type, read from the text first, then from ``type_text`` (not the college catch-all ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass, lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row in the game''s play order is a college steal row. False otherwise. The 2003-08 seasons log no turnover rows, so their steals link to none.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first (ESPN''s college challenge types are swapped), then the type; null off those rows and on a review that names no ruling.'
@@ -47491,11 +47499,11 @@ load_mbb_pbp:
   challenge_timeout_retained: On a challenge or review row, True when the text says the team retains its timeout and False when it names the timeout otherwise; null when the text names no timeout. False off those rows.
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound`` never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, in a game whose plays name athletes), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_start_type: 'How the row''s possession began: period_start for a period''s first possession; otherwise the last hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession; never negative. Null on a row in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m (older ESPN college finals: ``missed Free Throw.``).'
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
   ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed non-shooting foul); null off free throws and when no foul tells the kind.'
@@ -47506,14 +47514,14 @@ load_mbb_pbp:
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty, with a shot clock (30 seconds; 35 from 1993-94 through 2014-15, the 2015 NIT, CBI and CIT included though they tried 30) or less left in the period; False otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul call); False otherwise. Null on a row with no clock and in a game where no made shot moves the home score (a truncated frame).
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left, other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null here).'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession.'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of 25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise; null on a row in no possession.'
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or the period ends. Null on a play before its period''s first play that names an offense.'
   offense_team_id: ESPN team id of the possession's offense, Int32; null where possession_number is.
   chance_number: 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null.
   is_second_chance_possession: The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null.
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
-  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
+  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw''s row whose text tells other baskets too counts each: at least 1, less what the other team''s score rose on the row, at most what the offense''s rose.'
   wp_pace_prior: True on every play of a game whose pregame_home_prob comes from ratings built at the league's usual pace, because the season's box carries no turnovers (WBB 2004-2008); False otherwise.
   away_team_mascot: Nickname of the away team, for example "Tar Heels".
   end_game_seconds_remaining: Seconds remaining in the game at the end of the play. Season files for 2022 and earlier downloaded
@@ -48441,7 +48449,7 @@ load_nba_pbp:
   is_looseball_foul: True on a loose-ball foul; False on other fouls and off fouls; null on a college foul whose text names no class.
   turnover_type_std: 'Canonical turnover type, read from the text first, then from ``type_text`` (not the college catch-all ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass, lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer. False otherwise.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first (ESPN''s college challenge types are swapped), then the type; null off those rows and on a review that names no ruling.'
@@ -48449,11 +48457,11 @@ load_nba_pbp:
   challenge_timeout_retained: On a challenge or review row, True when the text says the team retains its timeout and False when it names the timeout otherwise; null when the text names no timeout. False off those rows.
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound`` never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, in a game whose plays name athletes), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_start_type: 'How the row''s possession began: period_start for a period''s first possession; otherwise the last hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession; never negative. Null on a row in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m (older ESPN college finals: ``missed Free Throw.``).'
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
   ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed non-shooting foul); null off free throws and when no foul tells the kind.'
@@ -48464,14 +48472,14 @@ load_nba_pbp:
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty, with a shot clock (24 seconds) or less left in the period; False otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul call); False otherwise. Null on a row with no clock and in a game where no made shot moves the home score (a truncated frame).
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left, other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession.'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of 25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise; null on a row in no possession.'
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or the period ends. Null on a play before its period''s first play that names an offense.'
   offense_team_id: ESPN team id of the possession's offense, Int32; null where possession_number is.
   chance_number: 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null.
   is_second_chance_possession: The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null.
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
-  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
+  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw''s row whose text tells other baskets too counts each: at least 1, less what the other team''s score rose on the row, at most what the offense''s rose.'
   athlete_id_3: ESPN athlete id of the third player named on the play; usually null.
   away_team_mascot: Nickname of the away team, for example "Tar Heels".
   game_play_number: 'ESPN''s play number within the game, starting at 1. Some plays are numbered out of step with the score.
@@ -57415,7 +57423,7 @@ load_wbb_pbp:
   is_looseball_foul: True on a loose-ball foul; False on other fouls and off fouls; null on a college foul whose text names no class.
   turnover_type_std: 'Canonical turnover type, read from the text first, then from ``type_text`` (not the college catch-all ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass, lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row in the game''s play order is a college steal row. False otherwise. The 2004-08 seasons log no turnover rows, so their steals link to none.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first (ESPN''s college challenge types are swapped), then the type; null off those rows and on a review that names no ruling.'
@@ -57423,11 +57431,11 @@ load_wbb_pbp:
   challenge_timeout_retained: On a challenge or review row, True when the text says the team retains its timeout and False when it names the timeout otherwise; null when the text names no timeout. False off those rows.
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound`` never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, in a game whose plays name athletes), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_start_type: 'How the row''s possession began: period_start for a period''s first possession; otherwise the last hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession; never negative. Null on a row in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m (older ESPN college finals: ``missed Free Throw.``).'
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
   ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed non-shooting foul); null off free throws and when no foul tells the kind.'
@@ -57438,14 +57446,14 @@ load_wbb_pbp:
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty, with a shot clock (30 seconds) or less left in the period; False otherwise. Null on a row with no clock and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women's college).
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul call); False otherwise. Null on a row with no clock and in a game where no made shot moves the home score (a truncated frame).
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left, other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null here).'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of 25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise; null on a row in no possession.'
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or the period ends. Null on a play before its period''s first play that names an offense.'
   offense_team_id: ESPN team id of the possession's offense, Int32; null where possession_number is.
   chance_number: 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null.
   is_second_chance_possession: The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null.
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
-  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
+  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw''s row whose text tells other baskets too counts each: at least 1, less what the other team''s score rose on the row, at most what the offense''s rose.'
   wp_pace_prior: True on every play of a game whose pregame_home_prob comes from ratings built at the league's usual pace, because the season's box carries no turnovers (WBB 2004-2008); False otherwise.
   away_team_mascot: Nickname of the away team, for example "Tar Heels".
   game_play_number: 'ESPN''s play number within the game, starting at 1. Some plays are numbered out of step with the score.
@@ -58057,7 +58065,7 @@ load_wnba_pbp:
   is_looseball_foul: True on a loose-ball foul; False on other fouls and off fouls; null on a college foul whose text names no class.
   turnover_type_std: 'Canonical turnover type, read from the text first, then from ``type_text`` (not the college catch-all ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass, lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer. False otherwise.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first (ESPN''s college challenge types are swapped), then the type; null off those rows and on a review that names no ruling.'
@@ -58065,11 +58073,11 @@ load_wnba_pbp:
   challenge_timeout_retained: On a challenge or review row, True when the text says the team retains its timeout and False when it names the timeout otherwise; null when the text names no timeout. False off those rows.
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound`` never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, in a game whose plays name athletes), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_start_type: 'How the row''s possession began: period_start for a period''s first possession; otherwise the last hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession; never negative. Null on a row in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m (older ESPN college finals: ``missed Free Throw.``).'
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
   ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed non-shooting foul); null off free throws and when no foul tells the kind.'
@@ -58080,14 +58088,14 @@ load_wnba_pbp:
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty, with a shot clock (24 seconds; 30 in the halves era through 2005) or less left in the period; False otherwise. Null on a row with no clock and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women's college).
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul call); False otherwise. Null on a row with no clock and in a game where no made shot moves the home score (a truncated frame).
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left, other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of 25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise; null on a row in no possession.'
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or the period ends. Null on a play before its period''s first play that names an offense.'
   offense_team_id: ESPN team id of the possession's offense, Int32; null where possession_number is.
   chance_number: 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null.
   is_second_chance_possession: The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null.
   is_second_chance_play: The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.
-  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
+  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw''s row whose text tells other baskets too counts each: at least 1, less what the other team''s score rose on the row, at most what the offense''s rose.'
   shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes. In the 2005 to 2010 files; the other seasons get it when they are next rebuilt.'
   athlete_id_3: ESPN athlete id of the third player named on the play; usually null.
   away_team_mascot: Nickname of the away team, for example "Tar Heels".
@@ -93367,6 +93375,14 @@ shield_nfl_pbp:
   fg_wp_diff: Win probability from attempting a field goal minus that of the recommended option, 0 when a field goal is recommended
     and otherwise 0 or below.
   fourth_down_recommendation: 'Fourth-down choice with the highest estimated win probability: `go`, `punt` or `field_goal`.'
+  play_seq: Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq
+    is unique).
+  home: 1 when the possession team is the home team, else 0 (model feature).
+  two_point_return: Binary indicator (1/0) that the defense returned a failed conversion attempt for two points.
+  Diff_Time_Ratio: Win-probability model feature, score_differential divided by exp(-4 * elapsed_share), so a lead weighs
+    more as the game runs down.
+  go_boost: Percentage points of win probability gained by going for it over the better of kicking and punting, 100 * (go_wp
+    - max(fg_wp, punt_wp)); null on plays that are not fourth downs.
 split_pat_rows:
   id: ESPN play id; on a split try row, the touchdown's id + 1 (ESPN gives the try no id of its own).
   play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, ...) mapped from ESPN's
@@ -97988,7 +98004,7 @@ second_chance_plays:
   chance_number: '1 + the possession''s offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null.'
   is_second_chance_possession: 'The play''s possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null.'
   is_second_chance_play: 'The play is after the possession''s first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null.'
-  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0.'
+  sc_play_pts: 'Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw''s row whose text tells other baskets too counts each: at least 1, less what the other team''s score rose on the row, at most what the offense''s rose.'
 team_second_chance_box:
   game_id: 'ESPN game id, the join key to the play-by-play and box-score frames (Int32, as the releases carry it).'
   team_id: 'ESPN team id, the join key to the team box score (Int32).'
@@ -98791,8 +98807,7 @@ espn_mbb_pbp:
     illegal_screen, basket_from_below, too_many_players, excess_timeout, out_of_bounds or isolation; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row
     in the game''s play order is a college steal row. False otherwise. The 2003-08 seasons log no turnover rows, so their steals link to none.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 (or a player id ESPN uses for the team) in a game whose plays name athletes, or text
-    that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
     illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
@@ -98805,9 +98820,7 @@ espn_mbb_pbp:
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound``
     never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, or a player id ESPN uses for the team, in a game whose plays name athletes),
-    or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False
-    otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not
     a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or
     the period ends. Null on a play before its period''s first play that names an offense.'
@@ -98826,9 +98839,7 @@ espn_mbb_pbp:
     overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
-    dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
-    first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw
     alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False
     when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m
@@ -98864,9 +98875,7 @@ espn_mbb_pbp:
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
     other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null here).'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
-    or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
-    8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession.'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of
     25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
@@ -98982,8 +98991,7 @@ espn_nba_pbp:
     palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist,
     illegal_screen, basket_from_below, too_many_players, excess_timeout, out_of_bounds or isolation; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer. False otherwise.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 (or a player id ESPN uses for the team) in a game whose plays name athletes, or text
-    that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
     illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
@@ -98996,9 +99004,7 @@ espn_nba_pbp:
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound``
     never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, or a player id ESPN uses for the team, in a game whose plays name athletes),
-    or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False
-    otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not
     a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or
     the period ends. Null on a play before its period''s first play that names an offense.'
@@ -99017,9 +99023,7 @@ espn_nba_pbp:
     overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
-    dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
-    first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw
     alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False
     when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m
@@ -99055,9 +99059,7 @@ espn_nba_pbp:
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
     other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
-    or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
-    8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession.'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of
     25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
@@ -99174,8 +99176,7 @@ espn_wbb_pbp:
     illegal_screen, basket_from_below, too_many_players, excess_timeout, out_of_bounds or isolation; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row
     in the game''s play order is a college steal row. False otherwise. The 2004-08 seasons log no turnover rows, so their steals link to none.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 (or a player id ESPN uses for the team) in a game whose plays name athletes, or text
-    that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
     illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
@@ -99188,9 +99189,7 @@ espn_wbb_pbp:
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound``
     never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, or a player id ESPN uses for the team, in a game whose plays name athletes),
-    or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False
-    otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not
     a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or
     the period ends. Null on a play before its period''s first play that names an offense.'
@@ -99209,9 +99208,7 @@ espn_wbb_pbp:
     overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
-    dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
-    first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw
     alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False
     when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m
@@ -99247,9 +99244,7 @@ espn_wbb_pbp:
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
     other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null here).'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
-    or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
-    8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of
     25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
@@ -99365,8 +99360,7 @@ espn_wnba_pbp:
     palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist,
     illegal_screen, basket_from_below, too_many_players, excess_timeout, out_of_bounds or isolation; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer. False otherwise.'
-  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 (or a player id ESPN uses for the team) in a game whose plays name athletes, or text
-    that starts ``Team``; False otherwise.'
+  is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, o, or a player id ESPN uses for the team, or text that starts ``Team``; False otherwise.'
   violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
     illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
@@ -99379,9 +99373,7 @@ espn_wnba_pbp:
   is_offensive_rebound: True on a rebound whose type or text says offensive; False otherwise. ESPN's ``Deadball Team Rebound``
     never says offensive, so it is False there.
   is_deadball_rebound: True on a rebound whose type or text says dead ball; False otherwise.
-  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, or a player id ESPN uses for the team, in a game whose plays name athletes),
-    or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False
-    otherwise.
+  is_team_play: True on a rebound or turnover credited to the team (no athlete_id_1, nor a player in rebound_player_name or turnover_player_name, in a game whose plays name athletes, or a player id ESPN uses for the team), or a rebound, turnover, field goal or free throw whose text says team (``team rebound``, a text starting ``Team``); False otherwise.
   possession_number: 'The play''s possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not
     a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team''s or
     the period ends. Null on a play before its period''s first play that names an offense.'
@@ -99400,9 +99392,7 @@ espn_wnba_pbp:
     overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
-  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
-    dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
-    first); False otherwise.
+  is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or foul (other than one at the shot's own clock) is a player's live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first); False otherwise.
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw
     alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False
     when that free throw is a technical or flagrant one, and on other rows; null where the next free throw names no n of m
@@ -99438,9 +99428,7 @@ espn_wnba_pbp:
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
     other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
-  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
-    or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
-    8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
+  is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession''s last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women''s college).'
   is_garbage_time: 'On every row of the possession: True when some row of it, in regulation''s last period, has a margin of
     25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR''s bands), or comes in an overtime with a
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
@@ -99568,8 +99556,8 @@ ncaa_mbb_game_pbp:
     for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
     possession''s first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old
     possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
-  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
-    offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
+  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or
+    foul (other than one at the shot''s own clock) is a player''s live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
     first). Null on every row of an unsplit 2009-10 page.'
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team shoots the next free
     throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where
@@ -100046,8 +100034,8 @@ ncaa_pbp_canonical:
     for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
     possession''s first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old
     possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
-  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
-    offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
+  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or
+    foul (other than one at the shot''s own clock) is a player''s live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
     first). Null on every row of an unsplit 2009-10 page.'
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team shoots the next free
     throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where
@@ -100277,8 +100265,8 @@ ncaa_pbp_shot_locations:
     for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
     possession''s first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old
     possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
-  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
-    offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
+  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball or
+    foul (other than one at the shot''s own clock) is a player''s live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
     first). Null on every row of an unsplit 2009-10 page.'
   is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team shoots the next free
     throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where
@@ -107892,6 +107880,27 @@ calculate_win_probability:
     up to and including the second (1 if so, otherwise 0).
   era2: Binary indicator for whether or not the season falls in the third model era, after the second era cutoff season and
     up to and including the third (1 if so, otherwise 0).
+players_on_court_from_pbp:
+  home_player_1: NBA Stats player id of the home team's first on-court player, with the ids sorted ascending; null when none
+    is known.
+  home_player_2: NBA Stats player id of the home team's second on-court player, with the ids sorted ascending; null when fewer
+    than two are known.
+  home_player_3: NBA Stats player id of the home team's third on-court player, with the ids sorted ascending; null when fewer
+    than three are known.
+  home_player_4: NBA Stats player id of the home team's fourth on-court player, with the ids sorted ascending; null when fewer
+    than four are known.
+  home_player_5: NBA Stats player id of the home team's fifth on-court player, with the ids sorted ascending; null when fewer
+    than five are known.
+  away_player_1: NBA Stats player id of the away team's first on-court player, with the ids sorted ascending; null when none
+    is known.
+  away_player_2: NBA Stats player id of the away team's second on-court player, with the ids sorted ascending; null when fewer
+    than two are known.
+  away_player_3: NBA Stats player id of the away team's third on-court player, with the ids sorted ascending; null when fewer
+    than three are known.
+  away_player_4: NBA Stats player id of the away team's fourth on-court player, with the ids sorted ascending; null when fewer
+    than four are known.
+  away_player_5: NBA Stats player id of the away team's fifth on-court player, with the ids sorted ascending; null when fewer
+    than five are known.
 calculate_xyac:
   home: Indicator that is 1 when the possession team is the home team (posteam equals home_team) and 0 otherwise.
   shield_play_type: Play type label from the NFL Shield feed, kept alongside the nflverse `play_type`.
@@ -107965,6 +107974,18 @@ calculate_xyac:
   punt_wp: Estimated win probability if the offense punts on fourth down, null on plays that are not fourth downs.
   fourth_down_recommendation: Recommended fourth-down decision from the nfl4th models, stored as text and null on plays that
     are not fourth downs.
+  play_seq: Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq
+    is unique).
+  receive_2h_ko: 1 on a first-half play when the possession team receives the second-half kickoff, else 0 (win-probability
+    model feature).
+  go_boost: Percentage points of win probability gained by going for it over the better of kicking and punting, 100 * (go_wp
+    - max(fg_wp, punt_wp)); null on plays that are not fourth downs.
+  go_wp_diff: Fourth downs only. go_wp minus the recommended option's win probability; 0 when going for it is recommended,
+    negative otherwise.
+  punt_wp_diff: Fourth downs only. punt_wp minus the recommended option's win probability; 0 when punting is recommended,
+    negative otherwise.
+  fg_wp_diff: Fourth downs only. fg_wp minus the recommended option's win probability; 0 when kicking is recommended, negative
+    otherwise.
 called_strike_prob_grid:
   p_strike: Laplace-smoothed empirical called-strike probability for the bin, computed as (called strikes + alpha) / (n + 2
     * alpha) with alpha defaulting to 1.0.
@@ -111810,6 +111831,33 @@ soccer_events_to_frame:
   player_id: Provider's identifier for the player who performed the event; empty for events without a player.
   team_id: Provider's identifier for the team that performed the event.
   timestamp: Time of the event measured from the start of its period, as provided by kloppy.
+  end_timestamp: 'When the event ended, on the same clock as timestamp: the time a pass was received or a carry stopped; null
+    for every other event.'
+  ball_state: Whether the ball was in play at the event, alive or dead; null when the provider does not say.
+  ball_owning_team: Provider's identifier for the team in possession at the event; null when the provider does not say.
+  result: Outcome of a pass, carry, take-on, duel, interception or shot, as kloppy names it, such as COMPLETE, INCOMPLETE,
+    OUT, WON, LOST, GOAL or SAVED; null for other events.
+  success: True when the outcome in result counts as a success (COMPLETE, WON, SUCCESS or GOAL) and False otherwise; null
+    when result is null.
+  end_coordinates_x: 'Where the event ended along the length of the pitch, in the units of coordinates_x: where a pass was
+    received, a carry stopped or a shot ended up; null for every other event.'
+  end_coordinates_y: 'Where the event ended across the width of the pitch, in the units of coordinates_y: where a pass was
+    received, a carry stopped or a shot ended up; null for every other event.'
+  receiver_player_id: Provider's identifier for the player who received the pass; null when no receiver is recorded and for
+    events that are not passes.
+  set_piece_type: 'Set piece the event was taken from: GOAL_KICK, FREE_KICK, THROW_IN, CORNER_KICK, PENALTY or KICK_OFF; null
+    in open play.'
+  body_part_type: Body part used, such as RIGHT_FOOT, LEFT_FOOT, HEAD or KEEPER_ARM; null when the provider does not give
+    one.
+  is_under_pressure: True when the provider marks the player as under pressure during the event; null when it does not say.
+  pass_type: Kind of pass, such as CROSS, LONG_BALL, HIGH_PASS, HEAD_PASS or THROUGH_BALL; null for an ordinary pass and for
+    events that are not passes. When a pass has several kinds, the last one listed is kept.
+  duel_type: 'Kind of duel: AERIAL, GROUND, LOOSE_BALL, TACKLE or SLIDING_TACKLE; null for events that are not duels. When
+    a duel has several kinds, the last one listed is kept.'
+  goalkeeper_type: 'What the goalkeeper did: SAVE, CLAIM, PUNCH, PICK_UP, SMOTHER, REFLEX or SAVE_ATTEMPT; null for events
+    that are not goalkeeper actions.'
+  is_counter_attack: True when the provider marks the event as part of a counter-attack; null when it does not say.
+  card_type: 'Card shown: FIRST_YELLOW, SECOND_YELLOW or RED; null when no card was shown.'
 soccer_open_events:
   coordinates_x: 'Pitch x (length-wise) location of the event, in the dataset''s coordinate system: provider units by default
     (e.g., StatsBomb''s 0-120 yards), or 0-1 when loaded with coordinates="kloppy".'
@@ -112194,6 +112242,111 @@ xfl_pbp:
   punt_wp: Possession team's estimated win probability if it punts on fourth down.
   go_boost: Win probability advantage of going for it on fourth down over the better kicking option, always null here.
   fourth_down_recommendation: Recommended fourth-down decision from the fourth-down model, always null here.
+  td_prob: Predicted probability of the possession team scoring a TD next. 'Next' in this context means the next score in
+    the same game half.
+  opp_td_prob: Predicted probability of the defense scoring a TD next. 'Next' in this context means the next score in the
+    same game half.
+  fg_prob: Predicted probability of the possession team scoring a FG next. 'Next' in this context means the next score in
+    the same game half.
+  opp_fg_prob: Predicted probability of the defense scoring a FG next. 'Next' in this context means the next score in the
+    same game half.
+  safety_prob: Predicted probability of the possession team scoring a safety next. 'Next' in this context means the next score
+    in the same game half.
+  opp_safety_prob: Predicted probability of the defense scoring a safety next. 'Next' in this context means the next score
+    in the same game half.
+  no_score_prob: Predicted probability of no score occurring for the rest of the half based on the expected points model.
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  air_epa: EPA from the air yards alone. For completions this represents the actual value provided through the air. For incompletions
+    this represents the hypothetical value that could've been added through the air if the pass was completed. Always null
+    here because no air yards are published for this league.
+  yac_epa: EPA from the yards after catch alone. For completions this represents the actual value provided after the catch.
+    For incompletions this represents the difference between the hypothetical air_epa and the play's raw observed EPA (how
+    much the incomplete pass cost the possession team). Always null here because no air yards are published for this league.
+  comp_air_epa: EPA from the air yards alone only for completions. Always null here because no air yards are published for
+    this league.
+  comp_yac_epa: EPA from the yards after catch alone only for completions. Always null here because no air yards are published
+    for this league.
+  total_home_comp_air_epa: Cumulative total completions air EPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_air_epa: Cumulative total completions air EPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_comp_yac_epa: Cumulative total completions yac EPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_yac_epa: Cumulative total completions yac EPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_raw_air_epa: Cumulative total raw air EPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_air_epa: Cumulative total raw air EPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_home_raw_yac_epa: Cumulative total raw yac EPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_yac_epa: Cumulative total raw yac EPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  posteam_spread: Point spread from the possession team's side. Always null here because no betting line is available.
+  elapsed_share: Share of regulation elapsed at the snap, (3600 - game_seconds_remaining) / 3600 clipped to [0, 1].
+  spread_time: Win-probability model feature, posteam_spread * exp(-4 * elapsed_share). Always 0 here because no betting line
+    is available.
+  Diff_Time_Ratio: Win-probability model feature, score_differential divided by exp(-4 * elapsed_share), so a lead weighs
+    more as the game runs down.
+  home_wp: Estimated win probability for the home team.
+  away_wp: Estimated win probability for the away team.
+  def_wp: Estimated win probability for the defense.
+  vegas_home_wpa: Win probability added (WPA) for the home team. No betting line is available for this league, so it comes
+    from the model without a spread.
+  vegas_wpa: Win probability added (WPA) for the possession team. No betting line is available for this league, so it comes
+    from the model without a spread and equals wpa.
+  air_wpa: WPA through the air (same logic as air_epa). Always null here because no air yards are published for this league.
+  yac_wpa: WPA from yards after the catch (same logic as yac_epa). Always null here because no air yards are published for
+    this league.
+  comp_air_wpa: The air_wpa for completions only. Always null here because no air yards are published for this league.
+  comp_yac_wpa: The yac_wpa for completions only. Always null here because no air yards are published for this league.
+  total_home_comp_air_wpa: Cumulative total completions air WPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_air_wpa: Cumulative total completions air WPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_comp_yac_wpa: Cumulative total completions yac WPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_yac_wpa: Cumulative total completions yac WPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_raw_air_wpa: Cumulative total raw air WPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_air_wpa: Cumulative total raw air WPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_home_raw_yac_wpa: Cumulative total raw yac WPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_yac_wpa: Cumulative total raw yac WPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  xpass: Probability of dropback scaled from 0 to 1.
+  pass_oe: Dropback percent over expected on a given play scaled from 0 to 100.
+  xyac_epa: Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch
+    would be listed as zero EPA. Always null here because no air yards are published for this league.
+  xyac_mean_yardage: Average expected yards after the catch based on where the ball was caught. Always null here because no
+    air yards are published for this league.
+  xyac_median_yardage: Median expected yards after the catch based on where the ball was caught. Always null here because
+    no air yards are published for this league.
+  xyac_success: Probability play earns positive EPA (relative to where play started) based on where ball was caught. Always
+    null here because no air yards are published for this league.
+  xyac_fd: Probability play earns a first down based on where the ball was caught. Always null here because no air yards are
+    published for this league.
+  home_opening_kickoff: 1 if the home team received the opening kickoff, taken here as the home team being the possession team
+    on the game's first play that has one, else 0.
+  wp_succeed: Fourth downs only. Possession team's win probability if going for it converts. Always null here because there
+    is no betting total to score fourth downs with.
+  wp_fail: Fourth downs only. Possession team's win probability if going for it fails to convert. Always null here because
+    there is no betting total to score fourth downs with.
+  fg_make_prob: Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model. Always
+    null here because there is no betting total to score fourth downs with.
+  make_fg_wp: Fourth downs only. Possession team's win probability if the field goal is good. Always null here because there
+    is no betting total to score fourth downs with.
+  miss_fg_wp: Fourth downs only. Possession team's win probability if the field goal is missed. Always null here because there
+    is no betting total to score fourth downs with.
+  go_wp_diff: Fourth downs only. go_wp minus the recommended option's win probability; 0 when going for it is recommended,
+    negative otherwise. Always null here because there is no betting total to score fourth downs with.
+  punt_wp_diff: Fourth downs only. punt_wp minus the recommended option's win probability; 0 when punting is recommended,
+    negative otherwise. Always null here because there is no betting total to score fourth downs with.
+  fg_wp_diff: Fourth downs only. fg_wp minus the recommended option's win probability; 0 when kicking is recommended, negative
+    otherwise. Always null here because there is no betting total to score fourth downs with.
 xpoints_baseline:
   is_three: Whether the zone counts as a three-point zone, true when the basic zone name contains "3" (e.g., "Above the Break
     3", "Left Corner 3").
@@ -118157,6 +118310,22 @@ espn_nfl_play_participants:
     more than one.
   assisted_by_player_ids: List of ESPN athlete ids for every player ESPN lists as an `assisted_by` participant on the play.
   tackler_player_ids: List of ESPN athlete ids for every player ESPN lists as a tackler on the play.
+  other_player_name: Display name of the play's first participant ESPN types ``other``; null when the play has none.
+  snapper_player_name: Display name of the play's first participant ESPN types ``snapper``; null when the play has none.
+  other_player_id: ESPN athlete id of the play's first participant ESPN types ``other``; null when the play has none.
+  snapper_player_id: ESPN athlete id of the play's first participant ESPN types ``snapper``; null when the play has none.
+  other_position_id: ESPN position id of the play's first participant ESPN types ``other`` (see sportsdataverse.football.positions);
+    null when none.
+  snapper_position_id: ESPN position id of the play's first participant ESPN types ``snapper`` (see sportsdataverse.football.positions);
+    null when none.
+  holder_position_id: ESPN position id of the play's first participant ESPN types ``holder`` (see sportsdataverse.football.positions);
+    null when none.
+  other_player_names: Display names of every participant ESPN types ``other`` on the play, in ESPN's order; [] when none.
+  snapper_player_names: Display names of every participant ESPN types ``snapper`` on the play, in ESPN's order; [] when none.
+  holder_player_names: Display names of every participant ESPN types ``holder`` on the play, in ESPN's order; [] when none.
+  other_player_ids: ESPN athlete ids of every participant ESPN types ``other`` on the play, in ESPN's order; [] when none.
+  snapper_player_ids: ESPN athlete ids of every participant ESPN types ``snapper`` on the play, in ESPN's order; [] when none.
+  holder_player_ids: ESPN athlete ids of every participant ESPN types ``holder`` on the play, in ESPN's order; [] when none.
 espn_wbb_teams:
   team_logos: List of ESPN logo images for the team, each entry a dict with fields including the image URL (`href`), `height`
     and `alt` text.

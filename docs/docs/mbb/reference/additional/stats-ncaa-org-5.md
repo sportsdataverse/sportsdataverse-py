@@ -1,10 +1,63 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup"
-sidebar_label: "stats.ncaa.org: remove_diacritics–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: possession_deciles–validate_lineup"
+sidebar_label: "stats.ncaa.org: possession_deciles–validate_lineup"
 sidebar_position: 8
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: possession_deciles–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: possession_deciles–validate_lineup
+
+### possession_deciles {#possession_deciles}
+
+`possession_deciles(players: 'pl.DataFrame', *, n_bins: 'int' = 10) -> 'pl.DataFrame'`
+
+Equal-count possession bins: median of every SE column, mean of every coverage flag.
+
+One table serves both SE validations: on `solve_rapm_league`
+output the median posterior SE must fall with playing time (Spearman
+strongly negative; the top deciles flatten at a collinearity floor --
+heavy-minute starters share the floor with the same four teammates); on
+`split_half_se_check` output the sampling coverage should sit
+near 0.95 in every bin. Uses `poss` when present, else
+`off_poss + def_poss`. Bins are rank-based (always `n_bins`
+equal-count bins), so heavy ties at low possessions cannot collapse a
+decile.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `players` | `DataFrame` |  | Output of `solve_rapm_league` or the `per_player` frame of `split_half_se_check`. |
+| `n_bins` | `int` | `10` | Number of equal-count bins (10 = deciles). |
+
+**Returns**
+
+One row per bin, sorted: `decile` (0 = fewest possessions), `n`, `poss_min`, `poss_max`, `median_<se col>` ... and `coverage_<c>[_sampling]` ... (only for the columns present).
+
+| col_name | type | description |
+|---|---|---|
+| `decile` | Int64 | Possession-exposure bin, 0 = the players with the fewest possessions. |
+| `n` | Int64 | Number of players in the bin. |
+| `poss_min` | Int64 | Fewest possessions of any player in the bin. |
+| `poss_max` | Int64 | Most possessions of any player in the bin. |
+| `median_orapm_se` | Float64 | Median orapm_se of the players in the bin. |
+| `median_drapm_se` | Float64 | Median drapm_se of the players in the bin. |
+| `median_rapm_net_se` | Float64 | Median rapm_net_se of the players in the bin. |
+| `median_orapm_se_sampling` | Float64 | Median orapm_se_sampling of the players in the bin. |
+| `median_drapm_se_sampling` | Float64 | Median drapm_se_sampling of the players in the bin. |
+| `median_rapm_net_se_sampling` | Float64 | Median rapm_net_se_sampling of the players in the bin. |
+| `coverage_orapm` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_orapm_sampling` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_drapm` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_drapm_sampling` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_rapm_net` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_rapm_net_sampling` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+
+**Example**
+
+```python
+d = possession_deciles(players)
+assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
+```
 
 ### remove_diacritics {#remove_diacritics}
 

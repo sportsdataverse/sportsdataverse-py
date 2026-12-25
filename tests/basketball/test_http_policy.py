@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Any, List
 
 import pytest
+import requests
 
 from sportsdataverse.basketball import basketball_runtime as bb
 from sportsdataverse.basketball.cba import cba_runtime as cba
@@ -55,6 +56,26 @@ def test_a_deterministic_500_is_not_retried(name):
 @pytest.mark.parametrize("name", sorted(WITH_500))
 def test_a_transient_500_is_retried(name):
     assert 500 in _statuses(WITH_500[name])
+
+
+@pytest.mark.parametrize("name", sorted({**NO_500, **WITH_500}))
+def test_a_403_is_a_refusal_and_is_not_retried(name):
+    assert 403 not in _statuses({**NO_500, **WITH_500}[name])
+
+
+def test_a_403_is_not_retried_by_the_families_on_the_shared_getter():
+    sent: List[str] = []
+
+    class Refusing(requests.Session):
+        def get(self, url, **kwargs):
+            sent.append(url)
+            resp = requests.Response()
+            resp.status_code, resp.url, resp._content = 403, url, b"<html>Access denied</html>"
+            return resp
+
+    with pytest.raises(AssetFetchError, match="403"):
+        bb._get("https://league.invalid/api/games", session=Refusing())
+    assert len(sent) == 1
 
 
 def test_the_policy_is_written_down_where_the_families_are_listed():
