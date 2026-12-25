@@ -21,16 +21,23 @@ The compiled ``rosters/parquet/{season}.parquet`` is NOT written here (a
 Disk-is-checkpoint: an existing team file is skipped, so Ctrl-C + re-run
 resumes. Tolerant sweep (same rationale as discovery): per-team retries, skip
 after retries, abort only on a consecutive-failure run (real-ban signature).
+
+A roster page keeps changing after it is captured: games played, the players
+listed, and the coach card's record. ``refresh_before`` (CLI
+``--refresh-before``) fetches again every team whose saved copy is older than a
+date, which is how a finished season's pages are brought up to date.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import logging
 import os
 import time
+from functools import partial
 from pathlib import Path
-from typing import Callable, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional, Union
 
 import polars as pl
 
@@ -40,6 +47,7 @@ import polars as pl
 from .datasets import TEAM_ID_CROSSWALKS as _TEAM_ID_CROSSWALKS
 from .datasets import persist_roster, read_html
 from sportsdataverse.errors import AssetFetchError, NoDataError
+from sportsdataverse.mbb.mbb_coach_seasons import parse_ncaa_team_coach
 from sportsdataverse.mbb.mbb_ncaa_schedule import parse_ncaa_bb_team_roster
 
 logger = logging.getLogger(__name__)
@@ -50,17 +58,21 @@ _MAX_CONSECUTIVE_TEAM_FAILURES = 5
 __all__ = ["capture_rosters"]
 
 
-def _default_fetch_fn(root: "Union[str, Path]", shard_i: int = 0, shard_n: int = 1) -> Callable[[str], str]:
+def _default_fetch_fn(
+    root: "Union[str, Path]", shard_i: int = 0, shard_n: int = 1, *, force: bool = False
+) -> Callable[[str], str]:
+    """The canary-vendor (``NCAA_VENDOR``) or default fetcher; ``force`` skips its page cache."""
     vendor = os.environ.get("NCAA_VENDOR")
     if vendor:
         from .capture import _vendor_fetcher
 
         repo_root = Path(root)
         fetcher = _vendor_fetcher(vendor, repo_root, shard_i=shard_i, shard_n=shard_n)
-        return fetcher.fetch_html
+        return partial(fetcher.fetch_html, force=True) if force else fetcher.fetch_html
     from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
-    return NcaaFetcher.with_browser().fetch_html
+    fetch_html = NcaaFetcher.with_browser().fetch_html
+    return partial(fetch_html, force=True) if force else fetch_html
 
 
 def _fetch_roster(fn: Callable[[str], str], team_id: int) -> tuple[str | None, bool]:
@@ -80,6 +92,23 @@ def _fetch_roster(fn: Callable[[str], str], team_id: int) -> tuple[str | None, b
     return None, False
 
 
+def _captured_on(payload: Dict[str, Any]) -> Optional[dt.date]:
+    """The day a saved ``team_rosters`` payload was captured; None when it does not say."""
+    try:
+        return dt.date.fromisoformat(str(payload["captured_at"])[:10])
+    except (KeyError, ValueError):
+        return None
+
+
+def _lost_by_refresh(payload: Dict[str, Any], old_html: Optional[str], new_html: str, team_id: int) -> Optional[str]:
+    """What the saved capture has and the newly fetched page lacks; None when nothing is lost."""
+    if payload.get("players") and parse_ncaa_bb_team_roster(new_html, team_id).height == 0:
+        return "roster table"
+    if old_html is not None and parse_ncaa_team_coach(old_html) and not parse_ncaa_team_coach(new_html):
+        return "coach card"
+    return None
+
+
 def capture_rosters(
     season: int,
     *,
@@ -89,8 +118,16 @@ def capture_rosters(
     fetch_fn: Optional[Callable[[str], str]] = None,
     team_ids: Optional[List[int]] = None,
     shard: "tuple[int, int]" = (0, 1),
+    refresh_before: Optional[dt.date] = None,
 ) -> "tuple[int, int, int]":
-    """Capture every team roster for *season*. Returns (written, skipped_existing, failed)."""
+    """Capture every team roster for *season*. Returns (written, skipped_existing, failed).
+
+    With *refresh_before*, a team whose saved copy was captured before that day is fetched
+    again (past the fetcher's page cache) and its files are replaced; one captured on or
+    after it is skipped, so a stopped refresh resumes under the same date. A new page
+    without the roster table or the coach card the saved page has replaces nothing: the
+    saved files stay and the team counts as failed.
+    """
     if root is None:
         raise ValueError(
             "root is required: the engine cannot infer a -raw repo's location. "
@@ -113,7 +150,8 @@ def capture_rosters(
     i, n = shard
     pairs = pairs[i::n]  # disjoint slice per worker
 
-    fn = fetch_fn if fetch_fn is not None else _default_fetch_fn(root, shard_i=i, shard_n=n)
+    refresh = refresh_before is not None
+    fn = fetch_fn if fetch_fn is not None else _default_fetch_fn(root, shard_i=i, shard_n=n, force=refresh)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     written = skipped_existing = 0
@@ -121,7 +159,13 @@ def capture_rosters(
     failed: List[int] = []
     for team_id, team_name in pairs:
         dest = out_dir / f"{team_id}.json"
-        if dest.exists():
+        payload: Dict[str, Any] = {}
+        stale = False
+        if refresh_before is not None and dest.exists():
+            payload = json.loads(dest.read_text(encoding="utf-8"))
+            captured_on = _captured_on(payload)
+            stale = captured_on is None or captured_on < refresh_before
+        if dest.exists() and not stale:
             # Captured already. Seasons captured BEFORE the rosters tree existed
             # have no html to re-parse; ncaa_datasets.rebuild_missing seeds their
             # json + parquet from this payload instead -- still no re-fetch.
@@ -130,7 +174,9 @@ def capture_rosters(
         # A committed roster page is re-parsed offline rather than re-fetched:
         # that is how an interrupted run resumes without spending a request, and
         # how a parser fix reaches every captured season for free.
-        html, missing = read_html(root, league, "rosters", season, team_id), False
+        # A refresh is the exception: the committed page is the one being replaced.
+        saved = read_html(root, league, "rosters", season, team_id)
+        html, missing = (None if refresh else saved), False
         if html is None:
             html, missing = _fetch_roster(fn, team_id)
         if missing:
@@ -152,8 +198,13 @@ def capture_rosters(
                 )
             continue
         consecutive = 0
+        lost = _lost_by_refresh(payload, saved, html, int(team_id)) if refresh else None
+        if lost is not None:
+            failed.append(team_id)
+            logger.warning("team_id=%s: the new page has no %s -- kept the saved one", team_id, lost)
+            continue
         # rosters/{html,json,parquet}/ -- the tidy tree, ids + readable names.
-        persist_roster(html, team_id, season, league=league, root=root)
+        persist_roster(html, team_id, season, league=league, root=root, overwrite=refresh)
         df = parse_ncaa_bb_team_roster(html, int(team_id))
         payload = {
             "team_id": int(team_id),
@@ -190,10 +241,22 @@ def _main(default_league: str, default_root: str) -> None:
     )
     parser.add_argument("--limit-teams", type=int, default=None)
     parser.add_argument("--shard", default="0/1", help="This process's shard as 'i/N'.")
+    parser.add_argument(
+        "--refresh-before",
+        type=dt.date.fromisoformat,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="Fetch again every team whose saved roster was captured before this day (default: keep saved rosters).",
+    )
     args = parser.parse_args()
     i, n = (int(x) for x in args.shard.split("/"))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     w, s, f = capture_rosters(
-        args.season, league=args.league, root=Path(args.root), limit_teams=args.limit_teams, shard=(i, n)
+        args.season,
+        league=args.league,
+        root=Path(args.root),
+        limit_teams=args.limit_teams,
+        shard=(i, n),
+        refresh_before=args.refresh_before,
     )
     print(f"rosters season={args.season} shard={args.shard}: written={w} skipped_existing={s} failed={f}")
