@@ -11,12 +11,15 @@ was fitted on the 2021-22 to 2023-24 regular seasons. A player listed Out gets 0
 
 **Minutes.** ``0.6 * m1.5 + 0.4 * m12`` (minutes per game played, weighted by half-lives of 1.5 and
 12 games), moved by one amount per team on the logit scale (cap 38) until the team's expected
-minutes, chance of playing times minutes, are 240.
+minutes, chance of playing times minutes, are 240. Too few known players to fill 240 (7 of 12,674 team
+games from 2021-22 to December 23, 2026, most of them in December 2021) all end just under the cap, and
+the team's total falls short.
 
 **Box line.** Per-minute rates from recency-weighted totals, shrunk to last season's rate, itself
 shrunk to last season's league rate (:data:`_RATES`). Points are then scaled by the square root of
 (team projection / sum of the players' expected points): the team projection is from the two teams'
-scoring averages, the league average as of the day and home court.
+scoring averages, the league average as of the day (the mean of the scoring averages teams took into
+their games so far) and home court.
 ``proj_team_pts`` is the sum of ``play_prob * proj_pts`` after that scaling, so the players always
 add up to the team number printed beside them.
 
@@ -172,6 +175,8 @@ def _final_reports(injury_report: pl.DataFrame) -> _Reports:
         .drop_nulls("game_id")
         .sort("report_datetime", maintain_order=True)
     )
+    # A player keeps their last status when a later report leaves them off: of 180 last listed Out, from
+    # 2021-22 to December 2026, 3 played.
     named = rows.drop_nulls(["person_id", "current_status"])
     status = named.group_by("game_id", "person_id", maintain_order=True).agg(pl.col("current_status").last())
     # The latest report's tip-off: a game can be moved after it was first listed.
