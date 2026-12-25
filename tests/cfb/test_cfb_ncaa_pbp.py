@@ -785,6 +785,31 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
             "the NIU19, 1ST DOWN NEB, NO PLAY.",
             {"receiver": "JD Spielman"},
         ),
+        # a school's state in brackets stopped nobody, a nickname in brackets is part of the name (all 2026)
+        ("(00:06) Kneel down by Miami (OH) at MIA17 for loss of 1 yard.", {"tackler_1": None}),
+        (
+            "No Huddle-Shotgun Triplett,Jayden pass incomplete short middle thrown to LN(PA)33 broken up by Keys,Byron.",
+            {"tackler_1": None, "broken_up_by": "Keys,Byron"},
+        ),
+        (
+            "No Huddle-Shotgun Flottmeyer,Jackson pass complete short left to Clark,Julius caught at UST42, for 2 yards "
+            "to the UST42 (St. Thomas (MN)).",
+            {"receiver": "Clark,Julius", "tackler_1": None},
+        ),
+        (
+            "No Huddle-Shotgun Smith Jr.,Kenny rush middle for 5 yards loss to the MON16 (Walker,Scott (Tre)).",
+            {"tackler_1": "Walker,Scott", "tackler_2": None},
+        ),
+        (
+            "(01:16) No Huddle-Shotgun Hellums,Cale pass complete short middle to Howard,Samari caught at Bryant26, for "
+            "12 yards to the Bryant25 QB hurried by Walker,Scott (Tre) (Carter,Ezra), 1ST DOWN.",
+            {"hurrier_1": "Walker,Scott", "tackler_1": "Carter,Ezra"},
+        ),
+        (
+            "No Huddle-Shotgun Boyd,Quinn rush left for 4 yards gain to the STON12 fumbled by Boyd,Quinn at STON08 forced "
+            "by Tyler Williams,Ryan recovered by BRY Walker,Scott (Tre) at STON12, End Of Play.",
+            {"forced_by": "Tyler Williams,Ryan", "tackler_1": None},
+        ),
         # and a player whose first name is QB keeps it
         (
             "Shotgun Baxter,CJ rush right for 2 yards gain to the UK38 (Reese,QB; Woodson,Caleb).",
