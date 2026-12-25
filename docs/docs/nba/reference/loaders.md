@@ -57,6 +57,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_team_crosswalk` | [nba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_crosswalk) | — |
 | `load_nba_player_core` | [espn_nba_player_core](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_player_core) | — |
 | `load_nba_player_impact` | [nba_player_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_player_impact) | — |
+| `load_nba_best_stretches` | [nba_best_stretches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_best_stretches) | — |
+| `load_nba_players_from_college` | [nba_college_to_pro](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro) | — |
+| `load_nba_college_seasons` | [nba_college_to_pro](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro) | — |
 | `load_nba_current_impact` | [nba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact) | — |
 | `load_nba_shot_value` | [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) | — |
 | `load_nba_shot_xfg` | [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) | — |
@@ -103,6 +106,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_player_crosswalk](loaders/player.md#load_nba_player_crosswalk) | Release: nba_crosswalk · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_crosswalk/nba_player_crosswalk_{season}.parquet` … |
 | [load_nba_player_core](loaders/player.md#load_nba_player_core) | Release: espn_nba_player_core · asset … |
 | [load_nba_player_impact](loaders/player.md#load_nba_player_impact) | Release: nba_player_impact · asset … |
+| [load_nba_players_from_college](loaders/player.md#load_nba_players_from_college) | Release: nba_college_to_pro · asset … |
 | [load_nba_player_aliases](loaders/player.md#load_nba_player_aliases) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_player_aliases.parquet` |
 
 ## Schedule
@@ -176,10 +180,12 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_draft](loaders/other.md#load_nba_draft) | Release: espn_nba_draft · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_draft/draft_{season}.parquet` · dataset page |
 | [load_nba_rosters](loaders/other.md#load_nba_rosters) | Release: espn_nba_rosters · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_rosters/rosters_{season}.parquet` · … |
 | [load_nba_depth_charts](loaders/other.md#load_nba_depth_charts) | Release: espn_nba_depthcharts · asset … |
+| [load_nba_best_stretches](loaders/other.md#load_nba_best_stretches) | Release: nba_best_stretches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_best_stretches/nba_best_stretches.parquet` |
+| [load_nba_college_seasons](loaders/other.md#load_nba_college_seasons) | Release: nba_college_to_pro · asset … |
 | [load_nba_current_impact](loaders/other.md#load_nba_current_impact) | Release: nba_current_impact · asset … |
 | [load_nba_shot_value](loaders/other.md#load_nba_shot_value) | Release: nba_shot_value · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_value_{season}.parquet` |
 | [load_nba_shot_xfg](loaders/other.md#load_nba_shot_xfg) | Release: nba_shot_value · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet` |
-| [load_nba_tracking_value](loaders/other.md#load_nba_tracking_value) | Release: nba_tracking_value · asset … |
+| [load_nba_tracking_value](loaders/other-2.md#load_nba_tracking_value) | Release: nba_tracking_value · asset … |
 | [load_nba_playtype](loaders/other-2.md#load_nba_playtype) | Release: nba_playtype · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_playtype/nba_playtype_{season}.parquet` |
 | [load_nba_groups](loaders/other-2.md#load_nba_groups) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_groups.parquet` |
 | [load_nba_group_seasons](loaders/other-2.md#load_nba_group_seasons) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_seasons.parquet` |

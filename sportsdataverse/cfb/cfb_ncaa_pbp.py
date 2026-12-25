@@ -325,6 +325,10 @@ _PUNT_YDS_RE = re.compile(r"punt (\d+) yards?", re.I)
 #: (capped and without punctuation, so an unbalanced quote such as 'Drummer,Ja"Mez' cannot swallow a span up to a
 #: later quote)
 _NICKNAME_RE = re.compile(r'(?<=[A-Za-z.\u2019\']) "[^".()]{1,20}"')
+#: 2026: a nickname in brackets, inside a tackler's own ("(Walker,Scott (Tre)).") or before the next words
+_BRACKET_NICKNAME_RE = re.compile(r"(,\s?[A-Z][\w.'\u2019-]*) \([A-Z][a-z]{1,11}\)(?=\)| \(| at )")
+#: a school's state, not a tackler: "Miami (OH)", "LN(PA)23"; "TM" is the team
+_STATE_RE = re.compile(r"(?!TM)[A-Z]{2}")
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # "from 24 yards GOOD" (2025) / "from 24 GOOD" (2019-era)
 #: 2013-2023 pages print "attempt from 45 GOOD | MISSED | BLOCKED"; 2020 on, "attempt from 34 yards
@@ -469,7 +473,7 @@ def _split_tacklers(group: str) -> list[str]:
 
 
 def _tackler_match(text: str) -> re.Match[str] | None:
-    """The parenthesized group that names who stopped the play (not a kick's crew, not a clock).
+    """The parenthesized group that names who stopped the play (not a kick's crew, a clock or a school's state).
 
     The last one, except on a fumble that prints one on each side of it: "sacked for loss of 8 yards to the
     KU24 (Smith,K.J.), fumble ... Bonds,Byron for 8 yards to the KU18 (Smithburg,Mike)." is Smith's sack.
@@ -478,7 +482,9 @@ def _tackler_match(text: str) -> re.Match[str] | None:
     cand = [
         m
         for m in re.finditer(r"\(([^()]+)\)", pre)
-        if not m.group(1).startswith(("H:", "LS:")) and not m.group(1).strip().isdigit()
+        if not m.group(1).startswith(("H:", "LS:"))
+        and not m.group(1).strip().isdigit()
+        and not _STATE_RE.fullmatch(m.group(1))
     ]
     fumble = _FUMBLE_RE.search(pre)
     first = [m for m in cand if fumble and m.start() < fumble.start()]
@@ -600,6 +606,7 @@ def _decompose_play_text(text: str) -> dict:
     # ("... PLAY OVERTURNED. (Original Play: ... TOUCHDOWN ...)"); only the ruling before
     # the note is the play (play_text keeps the whole string)
     text = _FAKE_PUNT_RE.sub("", _NICKNAME_RE.sub("", _REVIEW_RE.split(text, 1)[0]))
+    text = _BRACKET_NICKNAME_RE.sub(r"\1", text)
     tl = text.lower()
 
     # non-play markers -- classify + return early (no per-play fields apply)

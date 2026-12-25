@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: game_excitement–nba_draft"
 sidebar_label: "Models and calculators: game_excitement–nba_draft"
-sidebar_position: 15
+sidebar_position: 16
 description: "NBA — additional Python functions — Models and calculators: game_excitement–nba_draft — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: game_excitement–nba_draft

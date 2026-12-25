@@ -186,19 +186,23 @@ def _block_opportunities(
     )
 
 
-def _blocks_above_expected(opps: pl.DataFrame) -> pl.DataFrame:
-    """Per-catcher blocks against the block rate of all pitches in the same height bin, and their run value."""
+def _score_blocks(opps: pl.DataFrame) -> pl.DataFrame:
+    """Each pitch's ``block_gain``: blocked or not, less the block rate of all pitches in the same height bin."""
     rate = opps.group_by("dirt_bin").agg(pl.col("is_blocked").mean().alias("expected_block_prob"))
-    rv = RUN_VALUES["wp_pb"]
-    scored = (
+    return (
         opps.join(rate, on="dirt_bin", how="left")
         .with_columns(pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"))
         .with_columns((pl.col("is_blocked") - pl.col("expected_block_prob")).alias("block_gain"))
     )
+
+
+def _blocks_above_expected(opps: pl.DataFrame) -> pl.DataFrame:
+    """Per-catcher blocks above expected and their run value."""
     return (
-        scored.group_by("catcher_id")
+        _score_blocks(opps)
+        .group_by("catcher_id")
         .agg(pl.len().alias("block_opps"), pl.col("block_gain").sum().alias("blocks_above_expected"))
-        .with_columns((pl.col("blocks_above_expected") * rv).alias("blocking_runs"))
+        .with_columns((pl.col("blocks_above_expected") * RUN_VALUES["wp_pb"]).alias("blocking_runs"))
         .sort("blocking_runs", descending=True)
         .select("catcher_id", "block_opps", "blocks_above_expected", "blocking_runs")
     )

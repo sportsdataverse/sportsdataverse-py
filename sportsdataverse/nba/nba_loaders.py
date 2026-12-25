@@ -64,6 +64,9 @@ __all__ = [
     "load_nba_team_crosswalk",
     "load_nba_player_core",
     "load_nba_player_impact",
+    "load_nba_best_stretches",
+    "load_nba_players_from_college",
+    "load_nba_college_seasons",
     "load_nba_current_impact",
     "load_nba_shot_value",
     "load_nba_shot_xfg",
@@ -4765,6 +4768,181 @@ def load_nba_player_impact(seasons, return_as_pandas: bool = False):
             "boban_projected_sd": "darko_projected_sd",
         },
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_best_stretches(return_as_pandas: bool = False):
+    """Load nba_best_stretches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_best_stretches
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name        |type    |
+        |:---------------|:-------|
+        |n_seasons       |Int64   |
+        |first_season    |Int64   |
+        |last_season     |Int64   |
+        |decade          |Int64   |
+        |player_id       |Int64   |
+        |player_name     |String  |
+        |rating          |Float64 |
+        |o_rating        |Float64 |
+        |d_rating        |Float64 |
+        |rating_se       |Float64 |
+        |off_poss        |Int64   |
+        |def_poss        |Int64   |
+        |min_season_poss |Int64   |
+        |rating_rank     |Int64   |
+        |window_rank     |Int64   |
+        |player_best     |Boolean |
+
+    Note:
+        One season-less file: one row per player and window of one to five straight regular seasons from 1996-97, from one regularized plus-minus fit over all of the window's possessions, in points per 100 possessions. A player needs at least 2,000 offensive possessions a season on average and 1,000 in every season of the window. Compare ratings only within one n_seasons: a longer window is pulled toward zero less. The typical rating_se is about 2.3 for one season and 1.4 for five, so the top places are close to ties.
+
+    Example:
+        Quick start::
+
+            load_nba_best_stretches()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_best_stretches/nba_best_stretches.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_best_stretches: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_best_stretches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_players_from_college(return_as_pandas: bool = False):
+    """Load nba_college_to_pro (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |nba_id                   |String  |
+        |player_name              |String  |
+        |draft_year               |Int64   |
+        |draft_round              |Int64   |
+        |overall_pick             |Int64   |
+        |draft_team               |String  |
+        |organization             |String  |
+        |organization_type        |String  |
+        |country                  |String  |
+        |drafted                  |Boolean |
+        |school                   |String  |
+        |class_year               |Int64   |
+        |college_espn_id          |String  |
+        |college_match            |String  |
+        |first_college_season     |Int64   |
+        |last_college_season      |Int64   |
+        |college_history_complete |Boolean |
+        |first_nba_season         |Int64   |
+        |last_nba_season          |Int64   |
+        |nba_seasons              |Int64   |
+        |nba_games                |Int64   |
+        |nba_minutes              |Float64 |
+        |nba_war                  |Float64 |
+        |first4_minutes           |Float64 |
+        |first4_war               |Float64 |
+        |best_adj_rapm            |Float64 |
+        |first4_complete          |Boolean |
+
+    Note:
+        One season-less file: one row per NBA person, every draft pick from 2003 on plus every undrafted player first seen in the NBA from 2003-04 on, with the ESPN college id where one was found and NBA regular-season totals. ESPN hardly covers college basketball in 2002-03 and 2003-04, so those drafts are mostly unlinked. load_nba_college_seasons has the linked college seasons. The ids are text: cast nba_id to Int64 to join player_id in the nba_stats loaders.
+
+    Example:
+        Quick start::
+
+            load_nba_players_from_college()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/nba_players_from_college.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_players_from_college: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_players_from_college")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_college_seasons(return_as_pandas: bool = False):
+    """Load nba_college_to_pro (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |espn_id            |String  |
+        |college_name       |String  |
+        |season             |Int64   |
+        |team_id            |String  |
+        |min                |Float64 |
+        |box_obpm           |Float64 |
+        |box_dbpm           |Float64 |
+        |box_bpm            |Float64 |
+        |gp                 |Float64 |
+        |mpg                |Float64 |
+        |college_team       |String  |
+        |class_year         |Int64   |
+        |nba_id             |String  |
+        |drafted            |Boolean |
+        |draft_year         |Int64   |
+        |draft_round        |Int64   |
+        |overall_pick       |Int64   |
+        |college_match      |String  |
+        |nba_seasons        |Int64   |
+        |nba_games          |Int64   |
+        |nba_minutes        |Float64 |
+        |nba_war            |Float64 |
+        |first4_minutes     |Float64 |
+        |first4_war         |Float64 |
+        |first4_complete    |Boolean |
+        |best_adj_rapm      |Float64 |
+        |years_before_class |Int64   |
+
+    Note:
+        One season-less file: one row per men's college player and season on ESPN from 2002-03 on, with box plus-minus from 2005-06 and, where the player is linked to an NBA person, the later draft slot and NBA regular-season totals. The NBA columns are null for a player who was never linked, which is not proof of never having played in the NBA. load_nba_players_from_college has one row per NBA person.
+
+    Example:
+        Quick start::
+
+            load_nba_college_seasons()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/mens_college_seasons_to_nba.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_college_seasons: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_college_seasons")
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

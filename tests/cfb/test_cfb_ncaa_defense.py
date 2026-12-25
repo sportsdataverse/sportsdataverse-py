@@ -12,7 +12,8 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import cfb_ncaa_player_defense, parse_cfb_ncaa_pbp
-from sportsdataverse.cfb.cfb_ncaa_defense import PLAYER_DEFENSE_SCHEMA
+from sportsdataverse.cfb.cfb_ncaa_defense import _NEEDED, PLAYER_DEFENSE_SCHEMA
+from sportsdataverse.cfb.cfb_ncaa_pbp import _decompose_play_text
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "cfb_ncaa"
 
@@ -57,6 +58,22 @@ def test_credits_go_to_the_named_defenders() -> None:
     assert rows["Jalen Porter"]["forced_fumbles"] == 1
     assert rows["Jalen Porter"]["sack_yards"] >= 9
     assert rows["Nasir Player"]["fumble_recoveries"] == 1
+
+
+def test_a_stop_given_to_the_school_or_its_state_is_no_player() -> None:
+    """New Haven at LIU and St. Thomas (MN) at Davidson, both 2026."""
+    texts = {
+        "LIU": "No Huddle-Shotgun Greenwood,Ethan rush middle for 3 yards loss to the LIU22 (New Haven).",
+        "St. Thomas (MN)": "No Huddle-Shotgun St. Thomas (MN) rush middle for 2 yards loss to the DAVID25, End Of Play.",
+    }
+    rivals = {"LIU": "New Haven", "St. Thomas (MN)": "Davidson"}
+    empty = dict.fromkeys(_NEEDED)
+    rows = [
+        {**empty, **_decompose_play_text(text), "contest_id": offense, "offense": offense, "play_text": text}
+        for offense, text in texts.items()
+    ] + [{**empty, "contest_id": home, "offense": away, "play_type": "drive_start"} for home, away in rivals.items()]
+    got = cfb_ncaa_player_defense(pl.DataFrame(rows, infer_schema_length=None))
+    assert got.select("team", "player", "solo_tfl", "tfl_yards").rows() == [("New Haven", "TEAM", 1, 3.0)]
 
 
 def test_shared_stops_are_halves_and_the_columns_agree() -> None:
