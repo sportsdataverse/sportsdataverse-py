@@ -11010,6 +11010,26 @@
   expected: kill
   note: A season without play-by-play would read as a team that never took a shot.
 
+- id: bb-preseason-shared-miss
+  group: bb-situational
+  finding: ACC-2026-0316
+  file: sportsdataverse/mbb/mbb_preseason.py
+  snippet: 'miss = rng.standard_normal((b, n)) * sd'
+  mutant: 'miss = rng.standard_normal((b, n)) * 0.0'
+  test: tests/mbb/test_mbb_preseason.py::test_against_the_season_that_followed
+  expected: kill
+  note: Each game would miss by itself, so a season's wins would bunch and the 80% range hold too few teams.
+
+- id: bb-preseason-line
+  group: bb-situational
+  finding: ACC-2026-0316
+  file: sportsdataverse/mbb/mbb_preseason.py
+  snippet: 'em = fit.intercept + fit.slope * prior'
+  mutant: 'em = fit.intercept + prior'
+  test: tests/mbb/test_mbb_preseason.py::test_against_the_season_that_followed
+  expected: kill
+  note: The women's prior is shrunk to blend with games; read by itself it puts the best teams far too low.
+
 - id: bb-sit-college-slots
   group: bb-situational
   finding: BB-D21
@@ -18463,6 +18483,26 @@
   expected: kill
   note: >-
     Four 7-inning games that the schedule lists as single games would count as 9.
+- id: canon-half-inning-end-always-three-outs
+  group: canon-half-innings
+  finding: ACC-2026-0081
+  file: sportsdataverse/_common/canon_adapt_retrosheet.py
+  snippet: 'end_type=pl.when(pl.col("outs") == _OUTS)'
+  mutant: 'end_type=pl.when(pl.col("outs") <= _OUTS)'
+  test: tests/common/test_canon_retrosheet.py -k half_innings
+  expected: kill
+  note: >-
+    A half that ends on the winning run would look like any other.
+- id: canon-half-inning-counts-over-the-file
+  group: canon-half-innings
+  finding: ACC-2026-0081
+  file: sportsdataverse/_common/canon_adapt_retrosheet.py
+  snippet: 'number = pl.int_range(1, pl.len() + 1).over("game_key")'
+  mutant: 'number = pl.int_range(1, pl.len() + 1)'
+  test: tests/common/test_canon_retrosheet.py -k half_innings
+  expected: kill
+  note: >-
+    Half innings would be numbered through the whole file instead of within each game.
 - id: bb-sacrifice-tag-needs-comma
   group: bb-play-types
   finding: bb-play-types
@@ -19082,3 +19122,13 @@
   test: tests/basketball/test_sources_ncaa.py::test_a_level_score_with_no_basket_is_refused
   expected: kill
   note: A game whose plays do not tell the order would be served as if home first.
+
+- id: cfb-ncaa-defense-kickoff-possession
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_defense.py
+  snippet: 'other[offense] if play["play_type"] == "punt" else offense'
+  mutant: 'other[offense] if play["play_type"] in _KICKS else offense'
+  test: tests/cfb/test_cfb_ncaa_defense.py -k "official_totals"
+  expected: kill
+  note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.

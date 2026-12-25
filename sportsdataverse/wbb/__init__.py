@@ -507,7 +507,13 @@ from sportsdataverse.wbb.wbb_season_producers import (
     helper_wbb_team_season_opponent_stats,
     helper_wbb_team_season_stats,
 )
-from sportsdataverse.wbb.wbb_season_sim import simulate_game, wbb_bracket_sim, wbb_season_projections, wbb_season_sim
+from sportsdataverse.wbb.wbb_season_sim import (
+    simulate_game,
+    wbb_bracket_sim,
+    wbb_preseason_outlook,
+    wbb_season_projections,
+    wbb_season_sim,
+)
 from sportsdataverse.wbb.wbb_standings import espn_wbb_standings
 from sportsdataverse.wbb.wbb_strength_of_schedule import strength_of_schedule, wbb_strength_of_schedule
 from sportsdataverse.wbb.wbb_team_box import helper_wbb_team_box
@@ -1152,6 +1158,7 @@ __all__ = [
     "wbb_schedule",
     "wbb_schedule_crosswalk",
     "wbb_season_producers",
+    "wbb_preseason_outlook",
     "wbb_season_projections",
     "wbb_season_sim",
     "wbb_season_stats",

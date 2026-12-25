@@ -28,3 +28,34 @@ def test_stage_checks_both_sides_against_the_previous_week():
         _holdout_deltas(games, weekly.filter(pl.col("through_week") != 5))
     other = weekly.with_columns(adj_net=pl.col("adj_net").reverse())
     assert _holdout_deltas(games, other)["changed_games"] > 0
+
+
+def test_public_audit_keeps_unknown_engines_blocked_even_when_inputs_match(tmp_path, monkeypatch, capsys):
+    import json
+    import sys
+    from tools.validation.cfb_ratings_stage import main
+
+    panel = pl.read_parquet(FIX / "cfb_ratings_review/ratings.parquet")
+    for season in (2024, 2025):
+        rows = panel.filter(pl.col("season") == season)
+        rows.write_parquet(tmp_path / f"cfb_ratings_weekly_{season}.parquet")
+        rows.filter(pl.col("through_week") == rows["through_week"].max()).drop("through_week").write_parquet(
+            tmp_path / f"cfb_ratings_{season}.parquet"
+        )
+    monkeypatch.setattr(sys, "argv", ["stage", str(tmp_path)])
+    legacy = FIX / "cfb_prediction/ratings_weekly_2024.parquet"
+    (tmp_path / "cfb_ratings_weekly_2024.parquet").write_bytes(legacy.read_bytes())
+    assert main() == 1
+    report = json.loads(capsys.readouterr().out)
+    assert len(report["assets"]) == 6
+    assert "ratings_engine" in report["assets"]["cfb_ratings_weekly_2024.parquet"]["error"]
+    assert "error" in report["assets"]["cfb_ratings_2026.parquet"]
+    assert report["published_holdout"]["changed_games"] == 0
+    assert report["assets"]["cfb_ratings_weekly_2025.parquet"]["engine"] == "adj-epa-margin-2026-11-25"
+
+    weekly = tmp_path / "cfb_ratings_weekly_2025.parquet"
+    rows.filter(pl.col("through_week") != 5).write_parquet(weekly)
+    assert main() == 1
+    report = json.loads(capsys.readouterr().out)
+    assert "preceding-week" in report["published_holdout"]["error"]
+    assert len(report["assets"]) == 6

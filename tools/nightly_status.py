@@ -16,11 +16,17 @@ import yaml
 
 from tools.main_checks import api
 from tools.run_mutants import load_registry
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages, wbb_export_status
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
 SHARDS = 12
+FOLLOW_UP = (
+    "nhl-war-faceoff-null-player-dropped",
+    "bb-lead-runner-advance-dropped",
+    "bb-doubled-name-not-cut",
+    "nfl-lead-ko-needs-no-down",
+)
 
 
 def registry_at(sha):
@@ -81,15 +87,19 @@ def audit_nightly(run, jobs, reports, registry):
     # A selector can change after the scheduled run. Keep its historical
     # outcome, but do not assign that result to a different local test.
     after_repair = included(REPAIR, sha)
+    follow_up = {key: outcomes.get(key) for key in FOLLOW_UP}
     incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
+    export = wbb_export_status(coverage)
     includes_wbb = included(WBB_EXPORT_REPAIR, sha)
     recovered = (
         after_repair
         and includes_wbb
+        and export == "success"
         and run["conclusion"] == "success"
         and coverage_passed
         and seen == names.keys()
         and outcomes.get(UAB) == "killed"
+        and all(status == "killed" for status in follow_up.values())
         and not (incomplete or problems or missing or failures)
     )
     return {
@@ -98,11 +108,15 @@ def audit_nightly(run, jobs, reports, registry):
         "revision": sha,
         "includes_repair": after_repair,
         "includes_wbb_export_repair": includes_wbb,
+        "wbb_export": export,
         "coverage_passed": coverage_passed,
         "missing_artifacts": sorted(names.keys() - seen),
         "unverified_jobs": incomplete,
         "outcomes": dict(Counter(outcomes.values())),
         "uab": outcomes.get(UAB),
+        "follow_up": follow_up,
+        "scheduled_cases": len(expected),
+        "matched_cases": len(outcomes),
         "not_killed": failures,
         "missing_cases": sorted(missing),
         "problems": problems,
@@ -123,11 +137,18 @@ def changed_failures(result, scheduled, current):
 
 def compare_current(result, scheduled):
     """Keep the historical decision available if the local comparison cannot run."""
-    if not result["not_killed"]:
+    if not result["not_killed"] and not result.get("follow_up"):
         return {"changed_since_run": {}}
     try:
         current = registry_at("HEAD")
-        return {"changed_since_run": changed_failures(result, scheduled, current)}
+        # A killed case with a changed selector also needs another schedule.
+        at_run = _manifest(scheduled)
+        at_head = _manifest(current)
+        same = {
+            key: key in at_head and key in at_run and at_head[key][1] == at_run[key][1]
+            for key in result.get("follow_up", {})
+        }
+        return {"changed_since_run": changed_failures(result, scheduled, current), "same_follow_up_definitions": same}
     except (
         OSError,
         subprocess.CalledProcessError,
@@ -149,10 +170,18 @@ def main():
     scheduled = registry_at(run["head_sha"])
     result = audit_nightly(run, audit.jobs(run), reports, scheduled)
     result.update(compare_current(result, scheduled))
+    # Historical results remain intact. Report current applicability separately.
+    comparisons = result.get("same_follow_up_definitions")
+    result["follow_up_verified"] = bool(
+        comparisons
+        and all(comparisons.values())
+        and not (audit.errors or result["problems"] or result["missing_cases"])
+        and all(value == "killed" for value in result["follow_up"].values())
+    )
     if audit.errors:
         result.update(recovered=False, unavailable=audit.errors)
     print(json.dumps(result, indent=2))
-    return 0 if result["recovered"] else 1
+    return 0 if result["recovered"] and result["follow_up_verified"] else 1
 
 
 if __name__ == "__main__":

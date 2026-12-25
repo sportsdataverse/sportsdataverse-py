@@ -465,6 +465,8 @@ _NFL_SACK_SPLIT_2_RE = r"sack split by " + _NFL_NAME + r" and (" + _NFL_NAME + r
 _NFL_SACK_SOLO_RE = r"sacked[^()]*\((" + _NFL_NAME + r")"
 _NFL_INTERCEPTOR_RE = r"INTERCEPTED by (" + _NFL_NAME + r")"
 _NFL_PAREN_NAME_RE = r"\((" + _NFL_NAME + r")"
+# "FUMBLES (Aborted)" is a bad snap and "FUMBLES (Team)" names nobody: neither was forced
+_NFL_UNFORCED_FUMBLE_RE = r"FUMBLES \((?:Aborted|Team)\b"
 _NFL_FUMBLE_FORCED_RE = r"FUMBLES \((" + _NFL_NAME + r")"
 _NFL_RECOVERED_BY_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-(" + _NFL_NAME + r")"
 _NFL_FUMBLER_RE = r"(" + _NFL_NAME + r") (?:FUMBLES|MUFFS)"
@@ -1907,6 +1909,37 @@ def _standing_ruling(text: pl.Expr) -> pl.Expr:
     ruling ("Pass Incompletion"), lists no fumbler, and nflverse has neither the fumble nor the fumbler.
     """
     return text.fill_null("").str.replace(r"(?s)^.*\b(?:was|and) REVERSED\b\.?", "")
+
+
+def _names_forcer(text: pl.Expr) -> pl.Expr:
+    """The text says who forced a fumble: "FUMBLES (T.Watt)" or "forced by Champ Bailey"."""
+    return text.str.contains("(?i)forced by") | (
+        text.str.replace_all(_NFL_UNFORCED_FUMBLE_RE, "").str.contains(r"FUMBLES \([A-Z]")
+    )
+
+
+def _add_forced_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Flag the fumbles somebody forced, and count the defense's as ``havoc``.
+
+    The text or, on a scoring summary ("Budda Baker 36 Yd Fumble Return"), ESPN's player list names him; that list is
+    joined late, so this runs again after it. One the replay took away, or on a play a penalty wiped out, isn't counted.
+    One forced off a returner, by a kick's coverage or after an interception, is no havoc.
+    """
+    text = pl.col("text").fill_null("")
+    # a name from the text is no proof here: it can come from before the reversal
+    listed = pl.col("fumble_forced_player_name").is_not_null() & ~_names_forcer(text)
+    return play_df.with_columns(
+        forced_fumble=(_names_forcer(_standing_ruling(text)) | listed)
+        & pl.col("fumble_vec").fill_null(False)
+        & ~pl.col("penalty_no_play").fill_null(False)
+    ).with_columns(
+        havoc=pl.col("havoc")
+        | (
+            pl.col("forced_fumble")
+            & (pl.col("forced_fumble_team") == pl.col("def_pos_team")).fill_null(False)
+            & ~pl.col("kickoff_play").fill_null(False)
+        )
+    )
 
 
 def _play_text(text: pl.Expr) -> pl.Expr:
@@ -4039,7 +4072,7 @@ class NFLPlayProcess:
             cache_buster = int(time.time() * 1000)
             # summary endpoint for pickcenter array
             summary_url = (
-                f"http://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
+                f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
             )
             summary = _download_json(download, summary_url, **kwargs)
         incoming_keys_expected = _NFL_SUMMARY_KEYS
@@ -4599,10 +4632,6 @@ class NFLPlayProcess:
                 | pl.col("_untyped_safety"),
                 # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
                 fumble_vec=_standing_ruling(pl.col("text")).str.contains("(?i)fumble"),
-                # ESPN's own words: the league-style rewrite of its long wording drops "forced by"
-                forced_fumble=pl.col("_espn_text" if "_espn_text" in play_df.columns else "text")
-                .str.contains("(?i)forced by")
-                .fill_null(False),
                 # --- Kicks----
                 kickoff_play=pl.col("type.text").is_in(kickoff_vec),
             )
@@ -6663,6 +6692,7 @@ class NFLPlayProcess:
                     .then(pl.col("rusher_player_name"))
                     .otherwise(pl.col("athlete_name")),
                 )
+            joined = _add_forced_fumbles(joined)
             self._participant_names_joined = True
             return joined
         except Exception as exc:
@@ -7362,12 +7392,10 @@ class NFLPlayProcess:
                 .then(True)
                 .when(pl.col("int") == True)
                 .then(True)
-                .when(pl.col("forced_fumble") == True)
-                .then(True)
                 .otherwise(False),
             )
         )
-        return play_df
+        return _add_forced_fumbles(play_df)
 
     def __add_spread_time(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (

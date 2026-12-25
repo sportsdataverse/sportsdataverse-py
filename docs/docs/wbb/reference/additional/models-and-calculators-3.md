@@ -172,6 +172,56 @@ from sportsdataverse.wbb import wbb_predict_games, wbb_team_ratings
 preds = wbb_predict_games(games, wbb_team_ratings(2024))
 ```
 
+### wbb_preseason_outlook {#wbb_preseason_outlook}
+
+`wbb_preseason_outlook(season: 'int', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every women's Division I team before its season: rating, projected wins, and an 80% range for both.
+
+Delegates to `sportsdataverse.mbb.mbb_preseason.mbb_preseason_outlook` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to look ahead to, named by the year it ends (e.g. `2027`). |
+| `n_sims` | `int` | `10000` | Simulated seasons. |
+| `seed` | `int` | `0` | RNG seed (deterministic output). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per Division I team, best rating first -- see the mbb core for the full contract.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `team_id` | String | ESPN team id (Utf8). |
+| `team` | String | ESPN's name for the school, without the nickname, e.g. Duke. |
+| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
+| `conference` | String | Conference short name; null for independents. |
+| `opening_date` | Date | Date of the season's first game. No result from it on is used. |
+| `rating` | Float64 | Preseason rating: the final AdjEM (points per 100 possessions against an average team) that last season's results point to. It does not know the roster. |
+| `rating_lo` | Float64 | Low end of the 80% range for the final rating. |
+| `rating_hi` | Float64 | High end of the 80% range for the final rating. |
+| `rating_rank` | Float64 | Rank of rating within Division I, 1 is best. |
+| `rating_pct` | Float64 | Percentile of rating within Division I. |
+| `games` | Int64 | Regular-season games on the schedule, conference tournaments left out; a game called off is not one. |
+| `proj_wins` | Float64 | Projected regular-season wins: the mean over the simulated seasons. |
+| `proj_losses` | Float64 | Projected regular-season losses: games - proj_wins. |
+| `wins_lo` | Int64 | Low end of the 80% range for regular-season wins. |
+| `wins_hi` | Int64 | High end of the 80% range for regular-season wins. |
+| `conf_games` | Int64 | Regular-season conference games on the schedule. |
+| `proj_conf_wins` | Float64 | Projected regular-season conference wins: the mean over the simulated seasons. |
+| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_preseason_outlook
+wbb_preseason_outlook(2027).head(25)
+```
+
 ### wbb_season_projections {#wbb_season_projections}
 
 `wbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -303,7 +353,7 @@ One row per (season, team_id) -- see the mbb core for the schema.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
