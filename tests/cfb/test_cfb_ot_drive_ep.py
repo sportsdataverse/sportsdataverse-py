@@ -250,8 +250,13 @@ def test_a_blocked_field_goal_espn_types_kickoff_is_valued_as_the_snap_it_was():
 @pytest.mark.parametrize(
     ("text", "was", "now"),
     [
-        # 292832633110, 401856783430, 401864520414, 273330097212, then 401862809427 and 401778319767
-        ("Daniel Lincoln 30 yard field goal GOOD.", "Kickoff", "Field Goal Good"),
+        # 313090197139, 401779841230, 401856783430, 401864520414, 273330097212, 401862809427, 401778319767
+        ("Quinn Sharp 29 yard field goal GOOD.", "Kickoff", "Field Goal Good"),
+        (
+            "(11:41) #99 J.Zirkel field goal attempt from 22 yards NO GOOD blocked by #90 A.Smith",
+            "Kickoff",
+            "Blocked Field Goal",
+        ),
         (
             "(00:04) #48 S.Harrington field goal attempt from 63 yards NO GOOD (H: #49 W.Karoll), clock 00:00 "
             "#12 J.Legree return 34 yards to the OSU34",
@@ -287,3 +292,50 @@ def test_a_snap_typed_kickoff_takes_its_texts_type(text, was, now):
     ends = {f"{side}.{key}": [n] for n, side in enumerate(("start", "end")) for key in keys}  # the ball changed hands
     frame = pl.DataFrame({"type.text": [was], "text": [text], "period.number": [2], "half": [1], **ends})
     assert _resolve_vendor_snap_types(frame)["type.text"].to_list() == [now]
+
+
+def _snaps(*rows: dict) -> pl.DataFrame:
+    keys = ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+    blank = {f"{side}.{key}": 1 for side in ("start", "end") for key in keys}
+    return pl.DataFrame([{**blank, "period.number": 2, "half": 1, **row} for row in rows])
+
+
+def test_a_completion_typed_kickoff_is_no_lost_fumble_when_the_offense_keeps_the_ball():
+    text = "#10 H.King pass complete short left to #85 J.Allen fumbled by #85 J.Allen recovered by GT"
+    out = _resolve_vendor_snap_types(_snaps({"type.text": "Kickoff", "text": text}))
+    assert out["type.text"].to_list() == ["Kickoff"]
+
+
+def test_a_kickoff_that_repeats_the_last_plays_text_stays_a_kickoff():
+    # 292832633110: a real kickoff from the 30, filed with the field goal's text
+    text = "Daniel Lincoln 30 yard field goal GOOD."
+    out = _resolve_vendor_snap_types(
+        _snaps({"type.text": "Field Goal Good", "text": text}, {"type.text": "Kickoff", "text": text, "start.down": -1})
+    )
+    assert out["type.text"].to_list() == ["Field Goal Good", "Kickoff"]
+    assert out["start.down"].to_list() == [1, -1]
+
+
+def test_a_field_goal_typed_kickoff_with_no_down_starts_where_the_last_play_ended():
+    # 313090197139: a 29-yard field goal filed at the next kickoff's spot, 70 yards out
+    out = _resolve_vendor_snap_types(
+        _snaps(
+            {
+                "type.text": "Pass Incompletion",
+                "text": "Brandon Weeden pass incomplete to Team",
+                "end.down": 4,
+                "end.distance": 7,
+                "end.yardLine": 88,
+                "end.yardsToEndzone": 12,
+            },
+            {"type.text": "Timeout", "text": "Timeout OKLAHOMA ST", "end.down": 0},
+            {
+                "type.text": "Kickoff",
+                "text": "Quinn Sharp 29 yard field goal GOOD.",
+                "start.down": -1,
+                "start.distance": -1,
+                "start.yardsToEndzone": 70,
+            },
+        )
+    )
+    assert out.select(pl.col("^start\\.(down|distance|yardLine|yardsToEndzone)$")).row(2) == (4, 7, 88, 12)

@@ -6121,9 +6121,11 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
     "Punt" values the next snap for the receivers.
 
-    ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 27 released rows
-    in 2007-26, 24 field goals and punts (18 of them 2025-26 kicks blocked or returned, such as 401866418785 in
-    overtime) and three 2025-26 turnovers on passes that ended in a lateral (401862809427).
+    ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 26 released rows
+    in 2007-26, 23 field goals and punts (18 of them 2025-26 kicks blocked or returned, such as 401866418785 in
+    overtime) and three 2025-26 turnovers on passes that ended in a lateral (401862809427). A real kickoff that only
+    repeats the last play's text stays one (292832633110). The four of 2007-13 have no down, and the field goals have
+    the next kickoff's spot (313090197139); the end of the last play has both.
 
     ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
     3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
@@ -6134,7 +6136,11 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     flagged = _penalty_typed_snap()
     declined = flagged & ruling.str.contains(r"(?i)\bdeclined\b") & ~ruling.str.contains(r"\d yards? from \w")
     kick = ty.is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble"]) | flagged
-    not_kickoff = ty.str.contains(r"^Kickoff") & ~ruling.str.contains(r"(?i)kick ?off")
+    not_kickoff = (
+        ty.str.contains(r"^Kickoff")
+        & ~ruling.str.contains(r"(?i)kick ?off")
+        & pl.col("text").ne_missing(pl.col("text").shift(1))
+    )
     kicker_re = r"(?i)\b(?:running into|roughing) (?:the )?kicker\b"
     # that foul declined, not another one on the play
     kicker_fouled = ruling.str.contains(kicker_re) & ~ruling.str.contains(kicker_re + r"(?: \([^)]*\))? *declined\b")
@@ -6178,15 +6184,33 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         .otherwise(ty)
         .alias("type.text"),
     )
-    stood = pl.col("_declined") & (pl.col("type.text") != pl.col("_was"))
+    retyped = pl.col("type.text") != pl.col("_was")
+    stood = pl.col("_declined") & retyped
+
+    def _last_end(key: str) -> pl.Expr:
+        real = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+        return pl.when(real).then(pl.col(f"end.{key}")).shift(1).forward_fill()
+
+    no_down = (
+        retyped
+        & pl.col("_was").str.contains(r"^Kickoff")
+        & (pl.col("start.down") == -1)
+        & (pl.col("start.team.id") == _last_end("team.id"))
+    )
     return typed.with_columns(
-        pl.when(stood & _in_same_half(_next_real_play))
-        .then(_next_real_play(f"start.{key}"))
-        .when(stood)
-        .then(pl.col(f"start.{key}"))
-        .otherwise(pl.col(f"end.{key}"))
-        .alias(f"end.{key}")
-        for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+        *(
+            pl.when(no_down).then(_last_end(key)).otherwise(pl.col(f"start.{key}")).alias(f"start.{key}")
+            for key in ("down", "distance", "yardLine", "yardsToEndzone")
+        ),
+        *(
+            pl.when(stood & _in_same_half(_next_real_play))
+            .then(_next_real_play(f"start.{key}"))
+            .when(stood)
+            .then(pl.col(f"start.{key}"))
+            .otherwise(pl.col(f"end.{key}"))
+            .alias(f"end.{key}")
+            for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+        ),
     ).drop("_declined", "_was")
 
 
