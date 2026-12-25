@@ -206,13 +206,13 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `qb_hurry` | Boolean | True when the play text says the quarterback was hurried ("QB hurried by"), else False. Null in a game built before the column was added, which so far is nearly all of them. |
 | `kickoff_onside` | Boolean | True when the kickoff was an onside kick, else False. |
 | `touchback` | Boolean | True when the play text calls a touchback, else False. End-zone interceptions and fumbles count as well as kicks. Null in a game built before the column was added, which so far is nearly all of them. |
-| `kickoff_tb` | Boolean | Binary flag for a kickoff touchback. |
-| `punt_tb` | Boolean | Binary flag for a punt touchback. |
-| `kickoff_fair_catch` | Boolean | Binary flag for a kickoff fair catch. |
-| `kickoff_oob` | Boolean | Binary flag for a kickoff out of bounds. |
-| `punt_oob` | Boolean | Binary flag for a punt out of bounds. |
-| `kickoff_downed` | Boolean | Binary flag for a kickoff downed in the field of play. |
-| `punt_downed` | Boolean | Binary flag for a punt downed in the field of play. |
+| `kickoff_tb` | Boolean | True on a kickoff ruled a touchback, and from 2018 on a kickoff caught by fair catch inside the 25, which the rules spot like a touchback; False on other rows. Null in a game built before the column was added, which so far is nearly all of them. |
+| `punt_tb` | Boolean | True on a punt ruled a touchback; False on other rows. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kickoff_fair_catch` | Boolean | True when the kickoff was caught by fair catch; False on other rows. Null on the rows that only sum up an overtime drive. |
+| `kickoff_oob` | Boolean | True when the text says the kickoff itself went out of bounds, not its returner; False on other rows. Null on the rows that only sum up an overtime drive. |
+| `punt_oob` | Boolean | True when the text says the punt itself went out of bounds, not its returner; False on other rows. Null on the rows that only sum up an overtime drive. |
+| `kickoff_downed` | Boolean | True when the text says the kickoff was downed; False when it states another outcome and on other rows; null on a kickoff with no stated outcome. |
+| `punt_downed` | Boolean | True when the text says the punt was downed, which pages stopped saying about 2022; False when it states another outcome and on other rows; null on a punt with no stated outcome, which can be a downed one. |
 | `muffed` | Boolean | True when the play text says a kick was muffed, else False. Null in a game built before the column was added, which so far is nearly all of them. |
 | `muffed_player_name` | String | Name of the player the play text says muffed the kick; null on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
 | `kick_blocked` | Boolean | True when the play text says a punt, field goal or try was blocked, else False. Null in a game built before the column was added, which so far is nearly all of them. |
@@ -246,18 +246,18 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `play_after_turnover` | Boolean | True when the play comes right after a turnover. |
 | `n_plays_in_game` | UInt32 | Total number of plays in the game this row belongs to, repeated on every row for convenience. |
 | `espn_game_id` | String | ESPN game id matched to the NCAA contest; null when no match was found. |
-| `ep_before` | Float64 | Expected points value before the play (cfbfastR EPA model). |
-| `ep_after` | Float64 | Expected points value after the play (cfbfastR EPA model). |
-| `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
-| `wp_before` | Float64 | Win probability for the possession team before the play (0-1). |
-| `wp_after` | Float64 | Win probability for the possession team after the play (0-1). |
-| `wpa` | Float64 | Win Probability Added on the play (cfbfastR WP model output). |
-| `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
-| `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
-| `home_wp_before` | Float64 | Home team win probability before the play (0-1). |
-| `away_wp_before` | Float64 | Away team win probability before the play (0-1). |
-| `home_wp_after` | Float64 | Home team win probability after the play (0-1). |
-| `away_wp_after` | Float64 | Away team win probability after the play (0-1). |
+| `ep_before` | Float64 | Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92). An overtime snap outside a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and yards to goal (4.67 at 1st and 10 from the 25), as the ESPN path does. |
+| `ep_after` | Float64 | Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null on an unresolved transition (no later live play yet in a game not over), so a made field goal still carries 3. |
+| `EPA` | Float64 | ep_after - ep_before; 0 on a timeout, period marker or other dead ball; null where ep_after is. |
+| `wp_before` | Float64 | Offense win probability at the snap from wp_naive (no spread); timeouts counted from the page's "Timeout <team>" rows, starting at 3 per team per half and 1 per overtime window, each named timeout charging its team once (an adjacent repeat counts once, never below 0); a try holds the expected board at the ensuing kickoff. |
+| `wp_after` | Float64 | Offense win probability after the play (the next live snap's WP from this offense's view); 1 or 0 (0.5 on a tie) once the game is over and no live play follows; an overtime try in a game not over carries the overtime rules' value; null on any other unresolved transition (no later live play yet in a game not over). |
+| `wpa` | Float64 | wp_after - wp_before; 0 on a timeout, period marker or other dead ball; null where wp_after is. |
+| `def_wp_before` | Float64 | Defense win probability at the snap (1 - wp_before). |
+| `def_wp_after` | Float64 | Defense win probability after the play (1 - wp_after). |
+| `home_wp_before` | Float64 | Home team win probability at the snap. |
+| `away_wp_before` | Float64 | Away team win probability at the snap. |
+| `home_wp_after` | Float64 | Home team win probability after the play. |
+| `away_wp_after` | Float64 | Away team win probability after the play. |
 
 ```python
 load_ncaa_mfb_pbp_cfbfastr(seasons=2024)

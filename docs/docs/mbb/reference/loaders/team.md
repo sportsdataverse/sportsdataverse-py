@@ -265,7 +265,7 @@ Release: [mbb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data
 | `espn_pbp_name` | String | Team name as ESPN play-by-play prints it, from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `warren_nolan_team` | String | Warren Nolan team name, from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `team_247` | String | 247Sports team name, from the bundled mbb_team_names table; the same for every season, null where unknown. |
-| `sref_slug` | String | Sports-Reference school URL slug (/cbb/schools/<slug>/), from the bundled mbb_team_names table; the same for every season, null where unknown. |
+| `sref_slug` | String | Sports-Reference school URL slug (the last part of the /cbb/schools/ address), from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `sref_team` | String | Sports-Reference school name, from the bundled mbb_team_names table; the same for every season, null where unknown. |
 | `yahoo_team_id` | String | Dotted Yahoo Sports team id (e.g. 'ncaab.t.173'), filled when built with yahoo=True from Yahoo's team listing joined on full name, short name, then nickname; null otherwise and where no Yahoo team matched. |
 | `yahoo_team_name` | String | Yahoo Sports full team name for yahoo_team_id; null when yahoo_team_id is. |

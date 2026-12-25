@@ -21241,7 +21241,7 @@ load_mbb_team_crosswalk:
   espn_pbp_name: Team name as ESPN play-by-play prints it, from the bundled mbb_team_names table; the same for every season, null where unknown.
   warren_nolan_team: Warren Nolan team name, from the bundled mbb_team_names table; the same for every season, null where unknown.
   team_247: 247Sports team name, from the bundled mbb_team_names table; the same for every season, null where unknown.
-  sref_slug: Sports-Reference school URL slug (/cbb/schools/<slug>/), from the bundled mbb_team_names table; the same for every season, null where unknown.
+  sref_slug: Sports-Reference school URL slug (the last part of the /cbb/schools/ address), from the bundled mbb_team_names table; the same for every season, null where unknown.
   sref_team: Sports-Reference school name, from the bundled mbb_team_names table; the same for every season, null where unknown.
 load_nba_stats_player_game_logs:
   ast: Assists credited.
@@ -21315,7 +21315,7 @@ mbb_team_crosswalk:
   espn_pbp_name: Team name as ESPN play-by-play prints it, from the bundled mbb_team_names table; the same for every season, null where unknown.
   warren_nolan_team: Warren Nolan team name, from the bundled mbb_team_names table; the same for every season, null where unknown.
   team_247: 247Sports team name, from the bundled mbb_team_names table; the same for every season, null where unknown.
-  sref_slug: Sports-Reference school URL slug (/cbb/schools/<slug>/), from the bundled mbb_team_names table; the same for every season, null where unknown.
+  sref_slug: Sports-Reference school URL slug (the last part of the /cbb/schools/ address), from the bundled mbb_team_names table; the same for every season, null where unknown.
   sref_team: Sports-Reference school name, from the bundled mbb_team_names table; the same for every season, null where unknown.
   yahoo_team_id: Dotted Yahoo Sports team id (e.g. 'ncaab.t.173'), filled when built with yahoo=True from Yahoo's team listing joined on full name, short name, then nickname; null otherwise and where no Yahoo team matched.
   yahoo_team_name: Yahoo Sports full team name for yahoo_team_id; null when yahoo_team_id is.
@@ -50591,7 +50591,6 @@ load_ncaa_mbb_metric_curves:
   rate: "Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing."
   epa_per_att: "Null on every row; only the football curves of the shared contract use it."
 load_ncaa_mbb_pbp:
-  assist_player: Name of the player credited with the assist on a made shot, when present.
   away_1: Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
   away_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.
   away_1_player_id: stats.ncaa.org player identifier for the away slot-1 on-floor player.
@@ -50616,7 +50615,6 @@ load_ncaa_mbb_pbp:
   foul_class: Parsed category of the foul event (e.g. personal, offensive).
   foul_tech_class: Parsed technical-foul class for technical foul events, when present.
   ft_attempts: Total free throws in the trip this attempt belongs to.
-  ft_awarded: Number of free throws awarded by the foul.
   ft_number: Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.).
   home_1: Name of the home team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
   home_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.
@@ -50634,14 +50632,10 @@ load_ncaa_mbb_pbp:
   home_5_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.
   home_5_player_id: stats.ncaa.org player identifier for the home slot-5 on-floor player.
   home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
-  is_fastbreak: Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.
   is_flagrant: Flag marking the foul as flagrant.
-  is_from_turnover: Flag marking an attempt generated off an opponent turnover.
   is_garbage_time: Flag marking events in garbage time under the score-margin and clock rule of the pbp builder.
   is_looseball_foul: Flag marking the foul as a loose-ball foul.
   is_one_and_one: Flag marking a bonus one-and-one free-throw trip.
-  is_paint: Flag marking the shot as attempted in the paint.
-  is_second_chance: Flag marking a second-chance attempt following an offensive rebound.
   is_shooting_foul: Flag marking the foul as a shooting foul.
   is_team_turnover: Flag marking a turnover charged to the team rather than an individual player.
   is_transition: Flag marking events that occurred in transition, within the opening seconds of the possession.
@@ -50659,7 +50653,6 @@ load_ncaa_mbb_pbp:
   sub_deviate: Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect
     substitution data.
   timeout_type: Type of timeout called (e.g. full, 30-second, media).
-  turnover_type: Parsed turnover subtype (e.g. lost ball, bad pass, travel).
   game_seconds: Seconds of game time elapsed since the opening tip when the event occurred, counting up through halves and
     any overtime.
   event_team: Name of the team credited with the event.
@@ -51245,6 +51238,41 @@ load_ncaa_mfb_pbp_cfbfastr:
   pass_depth: Depth of the pass as the play text gives it, "short" or "deep"; null when the text omits it.
   pass_direction: Side of the field the pass was thrown to, "left", "middle" or "right"; null when the play text omits it.
   kickoff_onside: True when the kickoff was an onside kick, else False.
+  kickoff_tb: True on a kickoff ruled a touchback, and from 2018 on a kickoff caught by fair catch inside the 25, which
+    the rules spot like a touchback; False on other rows. Null in a game built before the column was added, which so far
+    is nearly all of them.
+  punt_tb: True on a punt ruled a touchback; False on other rows. Null in a game built before the column was added, which
+    so far is nearly all of them.
+  kickoff_fair_catch: True when the kickoff was caught by fair catch; False on other rows. Null on the rows that only sum
+    up an overtime drive.
+  kickoff_oob: True when the text says the kickoff itself went out of bounds, not its returner; False on other rows. Null
+    on the rows that only sum up an overtime drive.
+  punt_oob: True when the text says the punt itself went out of bounds, not its returner; False on other rows. Null on the
+    rows that only sum up an overtime drive.
+  kickoff_downed: True when the text says the kickoff was downed; False when it states another outcome and on other rows;
+    null on a kickoff with no stated outcome.
+  punt_downed: True when the text says the punt was downed, which pages stopped saying about 2022; False when it states
+    another outcome and on other rows; null on a punt with no stated outcome, which can be a downed one.
+  ep_before: Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92). An overtime snap outside
+    a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and
+    yards to goal (4.67 at 1st and 10 from the 25), as the ESPN path does.
+  ep_after: 'Expected points of the same offense after the play: the next live snap''s EP (negated on a change of possession),
+    the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null
+    on an unresolved transition (no later live play yet in a game not over), so a made field goal still carries 3.'
+  EPA: ep_after - ep_before; 0 on a timeout, period marker or other dead ball; null where ep_after is.
+  wp_before: Offense win probability at the snap from wp_naive (no spread); timeouts counted from the page's "Timeout <team>"
+    rows, starting at 3 per team per half and 1 per overtime window, each named timeout charging its team once (an adjacent
+    repeat counts once, never below 0); a try holds the expected board at the ensuing kickoff.
+  wp_after: Offense win probability after the play (the next live snap's WP from this offense's view); 1 or 0 (0.5 on a
+    tie) once the game is over and no live play follows; an overtime try in a game not over carries the overtime rules'
+    value; null on any other unresolved transition (no later live play yet in a game not over).
+  wpa: wp_after - wp_before; 0 on a timeout, period marker or other dead ball; null where wp_after is.
+  def_wp_before: Defense win probability at the snap (1 - wp_before).
+  def_wp_after: Defense win probability after the play (1 - wp_after).
+  home_wp_before: Home team win probability at the snap.
+  away_wp_before: Away team win probability at the snap.
+  home_wp_after: Home team win probability after the play.
+  away_wp_after: Away team win probability after the play.
 load_ncaa_mfb_player_stats:
   asst_tack: Assisted tackles.
   fg_blocks_allowed: Field goals blocked against the player's unit.
@@ -51457,7 +51485,6 @@ load_ncaa_wbb_metric_curves:
   rate: "Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing."
   epa_per_att: "Null on every row; only the football curves of the shared contract use it."
 load_ncaa_wbb_pbp:
-  assist_player: Name of the player credited with the assist on a made shot, when present.
   away_1: Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
   away_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.
   away_1_player_id: stats.ncaa.org player identifier for the away slot-1 on-floor player.
@@ -51482,7 +51509,6 @@ load_ncaa_wbb_pbp:
   foul_class: Parsed category of the foul event (e.g. personal, offensive).
   foul_tech_class: Parsed technical-foul class for technical foul events, when present.
   ft_attempts: Total free throws in the trip this attempt belongs to.
-  ft_awarded: Number of free throws awarded by the foul.
   ft_number: Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.).
   home_1: Name of the home team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
   home_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.
@@ -51500,14 +51526,10 @@ load_ncaa_wbb_pbp:
   home_5_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.
   home_5_player_id: stats.ncaa.org player identifier for the home slot-5 on-floor player.
   home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
-  is_fastbreak: Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.
   is_flagrant: Flag marking the foul as flagrant.
-  is_from_turnover: Flag marking an attempt generated off an opponent turnover.
   is_garbage_time: Flag marking events in garbage time under the score-margin and clock rule of the pbp builder.
   is_looseball_foul: Flag marking the foul as a loose-ball foul.
   is_one_and_one: Flag marking a bonus one-and-one free-throw trip.
-  is_paint: Flag marking the shot as attempted in the paint.
-  is_second_chance: Flag marking a second-chance attempt following an offensive rebound.
   is_shooting_foul: Flag marking the foul as a shooting foul.
   is_team_turnover: Flag marking a turnover charged to the team rather than an individual player.
   is_transition: Flag marking events that occurred in transition, within the opening seconds of the possession.
@@ -51526,7 +51548,6 @@ load_ncaa_wbb_pbp:
   sub_deviate: Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect
     substitution data.
   timeout_type: Type of timeout called (e.g. full, 30-second, media).
-  turnover_type: Parsed turnover subtype (e.g. lost ball, bad pass, travel).
   game_seconds: Seconds of game time elapsed since the opening tip when the event occurred, counting up across periods.
   event_team: Name of the team credited with the event, such as South Carolina.
   event_description: Play-by-play text of the event, giving the player or team, the action and any details, such as Jennifer

@@ -168,7 +168,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/college_baseball": 3,
     "autodoc/mch": 5,
     "autodoc/soccer": 32,
-    "loader_schemas": 17,
+    "loader_schemas": 14,
     "native/cbs_napi": 12,
     "native/mls_api": 1,
     "native/nhl_api_web": 1,  # was 6: right_rail / club_stats(_season) built 2026-10-07 (dict -> frames)
