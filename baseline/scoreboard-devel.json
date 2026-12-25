@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1304,
+      "value": 1305,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1249,
+      "value": 1250,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -895,6 +895,7 @@
       "sportsdataverse/hockey/whl/__init__.py",
       "sportsdataverse/hockeytech/__init__.py",
       "sportsdataverse/hockeytech/_analytics.py",
+      "sportsdataverse/hockeytech/_canon_adapt.py",
       "sportsdataverse/hockeytech/_client.py",
       "sportsdataverse/hockeytech/_family.py",
       "sportsdataverse/hockeytech/_game_tables.py",
@@ -1709,7 +1710,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,304 explicit mypy targets, including 1,249 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,305 explicit mypy targets, including 1,250 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
