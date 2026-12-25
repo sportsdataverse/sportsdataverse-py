@@ -2,9 +2,12 @@
 
 * :data:`PLAY_TYPES` / :data:`PLAY_TYPE_MEANINGS`: the ``playType`` of play-by-play and shot events (bundle enum
   ``PLAYS_IDS``, 129 names; the bundle never expands ``BD``, ``CAT1`` / ``CAT2`` or the bench ``NO_ACCUMULATE`` /
-  ``WITH_ACCUMULATE`` technicals, so those glosses are marked unverified). Code 600 (a minute marker, inferred) is
-  not in the enum and has no entry.
-* :data:`PLAY_TAGS`: the turnover detail ``playTag`` (bundle enum ``PLAY_TAGS``; tag 1, seen once, is unmapped).
+  ``WITH_ACCUMULATE`` technicals, so those glosses are marked unverified). Code 600 is not in the enum: ``MINUTE_MARKER`` is our
+  name. In 34 games (2016-17 to 2026-27) it always sits at second 0 with no player, team or statistic, once for each
+  minute from 10 to 1 of a quarter (one quarter in two of the games has 9 or 11).
+* :data:`PLAY_TAGS`: the turnover detail ``playTag`` (bundle enum ``PLAY_TAGS``, read again on 2026-12-24). Tag 27 is not in
+  the enum and stays unnamed: 3 turnovers in 34 games, all in game 105491, each charged to the team right after a
+  technical free throw.
 * :data:`SHOT_ZONES`: the ten ``zone`` values (legacy zones, up to 2019-20, are unreliable).
 * :data:`COUNTRIES`: the Spanish country names the API sends, as ``(English name, ISO 3166-1 alpha-2)``.
 
@@ -108,6 +111,7 @@ PLAY_TYPES: Dict[int, str] = {
     562: "TECHNICAL_FOUL_BENCH_WITH_ACCUMULATE_DOUBLE",
     563: "TECHNICAL_FOUL_BENCH_NO_FREE_THROW",
     599: "STARTING_LINEUP",
+    600: "MINUTE_MARKER",
     748: "IR_CHALLENGE_WON",
     749: "IR_CHALLENGE_LOST",
     750: "TECHNICAL_FOUL_BD_DISQUALIFYING_ONE_FREE_THROW",
@@ -241,6 +245,7 @@ PLAY_TYPE_MEANINGS: Dict[int, str] = {
     562: "Technical foul bench with accumulate double; WITH_ACCUMULATE: counts toward the head coach's technical-foul total (inferred)",
     563: "Technical foul bench, no free throws",
     599: "Starting lineup: one row per starter at 10:00 of period 1",
+    600: "Minute marker: usually one row per minute of a quarter, not an event (our name; the site has none)",
     748: "Coach's challenge won",
     749: "Coach's challenge lost",
     750: "Technical foul BD disqualifying, 1 free throw; BD: an abbreviation the bundle never expands (unverified)",
@@ -284,6 +289,7 @@ PLAY_TYPE_MEANINGS: Dict[int, str] = {
 }
 
 PLAY_TAGS: Dict[int, str] = {
+    1: "TRAVELING",
     2: "THREE_SECONDS_ZONE",
     7: "TWENTY_FOUR_SECOND_VIOLATION",
     8: "EIGHT_SECOND_VIOLATION",

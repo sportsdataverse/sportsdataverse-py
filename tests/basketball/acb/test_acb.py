@@ -165,14 +165,15 @@ def test_pbp_clock_codes_and_running_stats():
     first = pbp.row(0, named=True)
     assert (first["play_type"], first["play_name"], first["clock_seconds"]) == (599, "STARTING_LINEUP", 600)
     tagged = pbp.filter(pl.col("play_tag").is_not_null())
-    assert tagged.filter(pl.col("play_tag") != 1)["turnover_type"].is_in(list(acb_codes.PLAY_TAGS.values())).all()
-    assert (
-        tagged.filter(pl.col("play_tag") == 1)["turnover_type"].null_count()
-        == tagged.filter(pl.col("play_tag") == 1).height
-    )
+    assert tagged["turnover_type"].null_count() == 0
+    assert tagged["turnover_type"].is_in(list(acb_codes.PLAY_TAGS.values())).all()
+    assert set(tagged.filter(pl.col("play_tag") == 1)["turnover_type"]) == {"TRAVELING"}
     last_score = pbp.filter(pl.col("score_home").is_not_null()).sort("play_index").row(-1, named=True)
     assert (last_score["score_home"], last_score["score_away"]) == (89, 86)
-    assert pbp.filter(pl.col("play_type") == 600).select(pl.col("play_name").null_count()).item() > 0  # unmapped code
+    marks = pbp.filter(pl.col("play_type") == 600)
+    assert marks.height and set(marks["play_name"]) == {"MINUTE_MARKER"}
+    assert marks["clock_seconds"].null_count() == 0 and (marks["clock_seconds"] % 60 == 0).all()
+    assert marks["player_id"].null_count() == marks.height
     assert pbp.schema["run_points"] == pl.Int64 and pbp.schema["player_id"] == pl.Int64
     # the running points of each player never go down
     grouped = pbp.filter(pl.col("player_id").is_not_null()).group_by("player_id", maintain_order=True)
@@ -368,7 +369,9 @@ def test_competition_data_frames():
 
 def test_codes_decode_the_bundle_enums():
     assert acb_codes.PLAY_TYPES[93] == "TWO_POINTER_MADE" and acb_codes.PLAY_TAGS[12] == "BAD_PASS"
-    assert len(acb_codes.PLAY_TYPES) == len(acb_codes.PLAY_TYPE_MEANINGS) >= 129
+    assert acb_codes.PLAY_TYPES.keys() == acb_codes.PLAY_TYPE_MEANINGS.keys() and len(acb_codes.PLAY_TYPES) >= 130
+    assert acb_codes.PLAY_TAGS[1] == "TRAVELING"
+    assert 27 not in acb_codes.PLAY_TAGS  # the ACB's own list has no name for it
     assert acb_codes.COUNTRIES["EE.UU."] == ("United States", "US") and len(acb_codes.COUNTRIES) == 31
     assert len(acb_codes.SHOT_ZONES) == 10
 

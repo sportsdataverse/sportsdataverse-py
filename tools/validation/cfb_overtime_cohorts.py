@@ -94,8 +94,32 @@ def _strata(frame: pl.DataFrame) -> dict:
 def compare(folder: Path) -> dict:
     """Reconcile identical game, period and possession-order keys across vintages."""
     old = pl.read_csv(folder / "opening_626.csv")
-    new = opening_snaps(pl.read_parquet(folder / "overtime_2022_2025.parquet"))
+    plays = pl.read_parquet(folder / "overtime_2022_2025.parquet")
+    new = opening_snaps(plays)
     later = opening_snaps(pl.read_parquet(folder / "overtime_2026.parquet"))
+    missing = old.join(new, on=_KEYS, how="anti").select(_SNAP)
+    second = (
+        plays.filter(pl.col("ot_second"))
+        .sort(_SNAP)
+        .unique(_KEYS, keep="first")
+        .select(
+            *_KEYS,
+            pl.col("game_play_number").alias("first_second_snap"),
+            pl.col("pos_score_diff_start").alias("opening_margin"),
+        )
+    )
+    # A historical play number can refer to another snap after a feed correction.
+    # Keep both the current opening state and the old number's current state.
+    discrepancies = (
+        missing.join(second, on=_KEYS, how="left", validate="1:1")
+        .join(
+            plays.select(*_SNAP, pl.col("pos_score_diff_start").alias("margin_at_old_number")),
+            on=_SNAP,
+            how="left",
+            validate="1:1",
+        )
+        .sort(_KEYS)
+    )
     shared = old.join(new, on=_KEYS, validate="1:1")
     if shared.filter(pl.col("won") != pl.col("won_right")).height:
         raise ValueError("The winner changed on a shared possession")
@@ -108,7 +132,8 @@ def compare(folder: Path) -> dict:
         .select(*_SNAP, "game_play_number_right")
         .sort(_KEYS)
         .to_dicts(),
-        "original_only": old.join(new, on=_KEYS, how="anti").select(_SNAP).to_dicts(),
+        "original_only": missing.to_dicts(),
+        "original_only_review": discrepancies.to_dicts(),
         "current_only": new.join(old, on=_KEYS, how="anti").select(_SNAP).to_dicts(),
     }
 

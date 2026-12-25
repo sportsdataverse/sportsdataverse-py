@@ -105,11 +105,6 @@ load_mlb_leverage_index(seasons=2024)
 ## load_mlb_pbp
 
 Release: [mlb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pbp/mlb_pbp_{season}.parquet`
-
-:::caution[Coverage]
-game_type comes from the same season's mlb_schedules release: one more small download a season.
-:::
-
 ### Returns {#load_mlb_pbp-returns}
 
 | col_name | type | description |
@@ -133,7 +128,7 @@ game_type comes from the same season's mlb_schedules release: one more small dow
 | `post_on_first_id` | Int64 | Person id on first base after the plate appearance; null when unoccupied. |
 | `post_on_second_id` | Int64 | Person id on second base after the plate appearance; null when unoccupied. |
 | `post_on_third_id` | Int64 | Person id on third base after the plate appearance; null when unoccupied. |
-| `game_type` | String | statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship series, `W` World Series), from the season's `mlb_schedules` release; null when that release has no such game. |
+| `game_type` | String | statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship series, `W` World Series). |
 
 ```python
 load_mlb_pbp(seasons=2024)
@@ -144,7 +139,7 @@ load_mlb_pbp(seasons=2024)
 Release: [mlb_pitches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitches/mlb_pitches_{season}.parquet`
 
 :::caution[Coverage]
-Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 210 more (mostly 1999) have long stretches of it. Leave a game out of pitch counts when over 60% of its plate appearances, or 10 in a row, have the fewest pitches their result allows. No game from 2000 on does.
+Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,080 games nearly every plate appearance is like that, and about 270 more (mostly 1999) have a long stretch of it or extra innings like that. is_placeholder marks them: leave those rows out of pitch counts. It is a SportsDataverse rule, not an MLB field, and False means the rule did not find the pitch, not that the pitch is real. No pitch from 2000 on is marked.
 :::
 
 ### Returns {#load_mlb_pitches-returns}
@@ -176,6 +171,7 @@ Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball
 | `total_distance` | Float64 | Batted-ball distance traveled in feet. statsapi `hitData`, Statcast-era and batted balls only: null before 2015 and ~17% populated after, which is the share of pitches put in play rather than a coverage gap. |
 | `trajectory` | String | Batted-ball trajectory (`ground_ball`, `line_drive`, `fly_ball`, `popup`). Legacy scorer field, batted balls only: ~20% populated in every season back to 1988, and present long before Statcast. |
 | `hardness` | String | Scorer's contact-quality grade (`soft`, `medium`, `hard`). Legacy scorer field, batted balls only: ~20% populated in every season back to 1988, and present long before Statcast. |
+| `is_placeholder` | Boolean | True for each pitch of a plate appearance whose pitches look made up in MLB's own feed, 1988 to 1999 only: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk, in a long run of such plate appearances or through a 1999 game's extra innings. Intentional walks and hit batters among them are marked too. A SportsDataverse rule, not an MLB field; False means the rule did not find it. Leave these rows out of pitch counts. |
 
 ```python
 load_mlb_pitches(seasons=2024)

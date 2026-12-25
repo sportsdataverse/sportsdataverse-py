@@ -1,5 +1,5 @@
 {
-  "revision": "e3eabf9d948bc5051607b01ab9bf82f3d036c329",
+  "revision": "08ef28ab054836f1f9567d8628c03bed967a4dd1",
   "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON uses LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
   "expected": "tests/tools/test_pr_data_diff.py",
   "exclusions": [],
@@ -429,6 +429,26 @@
         }
       ],
       "date_kind": "first_commit"
+    },
+    {
+      "provider": "kalshi",
+      "source": "tests/codegen/test_kalshi_series_scope.py",
+      "date": "2026-12-25",
+      "transformation": "Complete single-series GET response with a final newline",
+      "season": null,
+      "captures": [
+        {
+          "event": "series/KXUCL1HSPREAD",
+          "file": "tests/fixtures/kalshi/scope-KXUCL1HSPREAD.json",
+          "sha256": "5436f17c8d5c5cf4c5c896d243a7b19bdeef81122cd820080a9f29283ce93641"
+        },
+        {
+          "event": "series/KXWNBADRAFTTOP5",
+          "file": "tests/fixtures/kalshi/scope-KXWNBADRAFTTOP5.json",
+          "sha256": "9cd958433ac5b0ea9c31d5441ca5088e39786782abef53739d1938652a0cc0d5"
+        }
+      ],
+      "date_kind": "captured"
     }
   ]
 }

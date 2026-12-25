@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 > **Note:** Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: `feb_runtime` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
 
-> **Note:** Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (`season=1997`). Segunda FEB and the youth and Tercera FEB groups share the same routes; `group` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+> **Note:** Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (`season=1997`). Segunda FEB and the youth and Tercera FEB groups share the same routes; `group` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
 
 > **Note:** Seasons are END years everywhere in this package (`season=2027` is 2026-27); the site's own `t` is the START year, so the runtime sends `t = season - 1` (`t=2026` is 2026-27).
 
@@ -53,8 +53,8 @@ Game header: competition, tip-off, venue, officials, status, both teams and the 
 | `referee1` | String | Crew chief (arbitro principal), 'SURNAMES, NAME'. |
 | `referee2` | String | First umpire (arbitro auxiliar 1), 'SURNAMES, NAME'. |
 | `referee3` | String | Second umpire (arbitro auxiliar 2), 'SURNAMES, NAME'; null when the game had two referees. |
-| `status` | Int64 | Game state code: 3 = finished (status_text FINISHED). Null on 2020-21 games. |
-| `status_text` | String | Game state label in English ('FINISHED'). Null on 2020-21 games. |
+| `status` | Int64 | Game state code: 3 = finished (status_text FINISHED). Null up to 2024-25. |
+| `status_text` | String | Game state label in English ('FINISHED'). Null up to 2024-25. |
 | `home_team_id` | Int64 | Home team-season id (key space: FEB team registrations, new every season). |
 | `home_team` | String | Home team name for the season (sponsor name, uppercase). |
 | `home_team_code` | String | Home federation team code, 8 digits as a string. Null on 2020-21 games. |
@@ -221,7 +221,7 @@ Per-player box score of a game: minutes, points, shooting splits, rebounds, assi
 | `shirt_number` | String | Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this number. |
 | `player` | String | Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ'). |
 | `starter` | Boolean | True when the player was in the starting five (the page's I column), false when on the bench. |
-| `captain` | Boolean | True for the team captain. Null on 2020-21 games, where the feed does not send it. |
+| `captain` | Boolean | True for the team captain. Null up to 2024-25, where the feed does not send it. |
 | `seconds_played` | Int64 | Seconds on court (the feed's min, an integer count of seconds: 1064 = 17:44; a team row sums its players, 12000 = 200:00). Null on /TeamStats rows. |
 | `min_formatted` | String | Time played as 'mm:ss'. |
 | `pts` | Int64 | Points scored (the team's points on team rows; the final score when the clock is FINAL, else live). |
@@ -292,15 +292,15 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `clock` | String | Game clock REMAINING in the period as 'mm:ss' (it counts down from 10:00). |
 | `clock_seconds` | Int64 | The clock as whole seconds remaining in the period (08:34 = 514), derived by the parser. |
 | `team_side` | String | Side of the acting team: home (feed code 1) or away (2); null on period lines. |
-| `team_id` | Int64 | Team-season id of the acting team (new every season); null on period lines and 2020-21 games. |
-| `player_id` | Int64 | FEB person id of the actor (stable across seasons); null on team, period and 2020-21 lines. |
-| `license_id` | Int64 | Per-season player license id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and 2020-21 games. |
-| `action` | String | Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, subst, timeout, period. Null on 2020-21 games. |
-| `text` | String | Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older wording and are text only. |
+| `team_id` | Int64 | Team-season id of the acting team (new every season); null on period lines and on every play up to 2023-24. |
+| `player_id` | Int64 | FEB person id of the actor (stable across seasons); null on team and period lines and on every play up to 2023-24. |
+| `license_id` | Int64 | Per-season player license id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24. |
+| `action` | String | Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, subst, timeout, period. Null up to 2023-24. |
+| `text` | String | Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older wording, and up to 2023-24 this is all a play has. |
 | `score_home` | Int64 | Home score AFTER the play; filled on scoring plays only. |
 | `score_away` | Int64 | Away score AFTER the play; filled on scoring plays only. |
-| `x` | Float64 | Court x position of a shoot line: percent (0-100) of the length of a horizontal full-court image, origin top-left (the same scale as feb_shots). Null when the action has none and on 2020-21 games. |
-| `y` | Float64 | Court y position of a shoot line: percent (0-100) of the width from the top edge (the same scale as feb_shots). Null when the action has none and on 2020-21 games. |
+| `x` | Float64 | Court x position of a shoot line: percent (0-100) of the length of a horizontal full-court image, origin top-left (the same scale as feb_shots). Null when the action has none and on every play up to 2023-24. |
+| `y` | Float64 | Court y position of a shoot line: percent (0-100) of the width from the top edge (the same scale as feb_shots). Null when the action has none and on every play up to 2023-24. |
 | `log_param1` | String | Action parameter 1 (string). Team and player actions: a pseudo-GUID '00000000-0000-000{side}-0000-{game id, 12 digits}' (side 1 home, 2 away); period lines: the period number. |
 | `log_param2` | String | Action parameter 2 (string). The actor's license id on shoot, fthrow, foul, rebound, assist, recovery and blockshot lines; period lines: '0' start, '1' end; lose: '0' or '1' (meaning unverified). |
 | `log_param3` | String | Action parameter 3 (string). fthrow: '1' made, '0' missed; subst: the outgoing player's license; foul: a foul-type code. Others unverified. |
@@ -311,8 +311,8 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `log_param8` | String | Action parameter 8 (string): a small integer on shoot, foul and lose lines (by distribution a zone or sub-type code); unverified. |
 | `log_param9` | String | Action parameter 9 (string); blank or null in every sampled game. |
 | `log_param10` | String | Action parameter 10 (string): '1' on almost every foul; meaning unverified. |
-| `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null on 2020-21 games. |
-| `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null on 2020-21 games. |
+| `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most 2025-26 games. |
+| `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null up to 2024-25 and in most 2025-26 games. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
 
@@ -404,7 +404,7 @@ Each team's top players of a game by points, rebounds, assists and fouls.
 | `shirt_number` | String | Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this number. |
 | `player` | String | Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ'). |
 | `starter` | Boolean | True when the player was in the starting five (the page's I column), false when on the bench. |
-| `captain` | Boolean | True for the team captain. Null on 2020-21 games, where the feed does not send it. |
+| `captain` | Boolean | True for the team captain. Null up to 2024-25, where the feed does not send it. |
 | `value` | Int64 | The player's count in the row's category (points, rebounds, assists or personal fouls). |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).

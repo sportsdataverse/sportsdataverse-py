@@ -217,11 +217,11 @@ def _fumbler(text: str) -> str | None:
             "for a 1ST down.",
             "Tom Johnson",
         ),
-        # 313370228010 (2011): reviewed and overturned -- stays null
+        # 313370228010 (2011): the overturned call was "down by contact", so the fumble stood (Clemson's ball next)
         (
             "Logan Thomas rush for a loss of 1 yard, fumbled, forced by Stephone Anthony, recovered by Clem Andre Branch at "
             "the VTech 24.  Play reviewed and overturned (runner originally ruled down by contact).",
-            None,
+            "Logan Thomas",
         ),
         # 313160024047 (2011) -- was ".  Ruling on field of a"
         (

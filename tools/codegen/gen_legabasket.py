@@ -390,8 +390,8 @@ LOCAL: Dict[str, str] = {
     "home_team_id": "Home team-season id of the game (the play-by-play ht_id).",
     "visitor_team_id": "Visitor team-season id of the game (the play-by-play vt_id).",
     "team_side": "Side of the acting team, home or visitor; null for a clock action without a team.",
-    "home_score": "Home points after the action, parsed from the score text (2021-22 on; else null).",
-    "visitor_score": "Visitor points after the action, parsed from the score text (2021-22 on; else null).",
+    "home_score": "Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).",
+    "visitor_score": "Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).",
     "coord_frame": "Frame of x and y: half_court_px (2017-18 and 2018-19 image pixels) or court_pct (2019-20 on, 0-100).",
     "code": "Qualifier code, the value of action_1_qualifier_code / action_2_qualifier_code on the actions.",
     "label": "Italian label of the qualifier code, as sent.",
@@ -469,6 +469,8 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "avg_points": "The player's plus-minus in the game (the site's name is misleading).",
         "match_adp": "The player's plus-minus in the game (the site's name is misleading).",
         "championships_match_id": "Game id (global across seasons); joins lba_calendar and lba_game.",
+        "home_score": "Final points of the home team.",
+        "visitor_score": "Final points of the visiting team.",
         "number": "Jersey number the player wore in the game.",
         "player_team_name": "Short name of the player's team in the game (without the season sponsor).",
     },
@@ -622,6 +624,8 @@ NOTES = [
     "Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player "
     "ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id "
     "is one season AND one phase (Regular Season and Play Off differ).",
+    "Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and "
+    "2021-22, and nearly every play does from 2022-23.",
     "Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see "
     "lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).",
 ]

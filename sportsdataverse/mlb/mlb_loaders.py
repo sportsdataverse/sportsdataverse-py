@@ -352,9 +352,6 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
         |post_on_third_id  |Int64   |
         |game_type         |String  |
 
-    Note:
-        game_type comes from the same season's mlb_schedules release: one more small download a season.
-
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.
 
@@ -426,9 +423,10 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
         |total_distance   |Float64 |
         |trajectory       |String  |
         |hardness         |String  |
+        |is_placeholder   |Boolean |
 
     Note:
-        Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 210 more (mostly 1999) have long stretches of it. Leave a game out of pitch counts when over 60% of its plate appearances, or 10 in a row, have the fewest pitches their result allows. No game from 2000 on does.
+        Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,080 games nearly every plate appearance is like that, and about 270 more (mostly 1999) have a long stretch of it or extra innings like that. is_placeholder marks them: leave those rows out of pitch counts. It is a SportsDataverse rule, not an MLB field, and False means the rule did not find the pitch, not that the pitch is real. No pitch from 2000 on is marked.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.

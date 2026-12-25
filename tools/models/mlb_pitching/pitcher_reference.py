@@ -62,6 +62,45 @@ def measure(raw: pl.DataFrame, year: int, board: pl.DataFrame) -> pl.DataFrame:
     return reference.sort(KEYS)
 
 
+def largest_rank_gaps(paired: pl.DataFrame, model: str) -> list[dict]:
+    """Show which pitcher and pitch combinations disagree most with the signed leaderboard."""
+    reference = "run_value_per_100"
+    # Rank one is best for Plus and Savant. For batting value, a smaller number favors the pitcher.
+    ranked = paired.select(
+        *KEYS,
+        "count",
+        model + "_n",
+        pl.col(model).rank(descending=True).alias("plus_rank"),
+        pl.col(reference).rank(descending=True).alias("pitcher_rank"),
+        pl.col("batting").rank().alias("event_rank"),
+    ).with_columns((pl.col("plus_rank") - pl.col("pitcher_rank")).abs().alias("gap"))
+    return ranked.sort(["gap", *KEYS], descending=[True, False, False]).head(5).to_dicts()
+
+
+def pitch_groups(paired: pl.DataFrame, model: str) -> list[dict]:
+    """Compare matching arsenals against pitcher value and the opposite batting sign."""
+    rows = []
+    for frame in paired.sort(KEYS).partition_by("pitch_type"):
+
+        def rank(column: str, values: pl.DataFrame = frame) -> float | None:
+            if min(values[model].n_unique(), values[column].n_unique()) < 2:
+                return None
+            return float(spearmanr(values[model], values[column]).statistic)
+
+        rows.append(
+            {
+                "pitch_type": frame["pitch_type"][0],
+                "pitchers": frame.height,
+                "event_pitches": frame["count"].sum(),
+                "scored_pitches": frame[model + "_n"].sum(),
+                "different_counts": (frame["count"] != frame[model + "_n"]).sum(),
+                "pitcher_rho": rank("run_value_per_100"),
+                "batting_rho": rank("batting"),
+            }
+        )
+    return rows
+
+
 def report(reference: pl.DataFrame) -> dict:
     """Both Plus and Savant score run prevention positively. Only batting value points the other way."""
     if reference.height < 20 or reference.n_unique(KEYS) != reference.height:
@@ -78,7 +117,14 @@ def report(reference: pl.DataFrame) -> dict:
         rank = float(spearmanr(paired[name], paired[rate]).statistic)
         if not math.isfinite(rank):
             raise ValueError(f"Undefined rank for {name}")
-        results[name] = {"arsenals": paired.height, "rho": rank, "floor": floor, "passes": rank >= floor}
+        results[name] = {
+            "arsenals": paired.height,
+            "rho": rank,
+            "floor": floor,
+            "passes": rank >= floor,
+            "pitch_groups": pitch_groups(paired, name),
+            "largest_gaps": largest_rank_gaps(paired, name),
+        }
     return {"batting_rho": rho, "models": results}
 
 

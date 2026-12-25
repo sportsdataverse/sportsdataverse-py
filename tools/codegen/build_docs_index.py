@@ -236,7 +236,8 @@ def _add_python(
     if w is not None:
         kind, league = w.kind, w.league
     elif name in loaders:
-        kind, league = "loader", loaders[name].league
+        home = loaders[name].league
+        kind, league = "loader", None if home in _SUBPACKAGE_SCOPES else home  # venues cover every league
     else:
         kind, league = ("parser" if name.startswith("parse_") else "function"), leaf
     view = describe_callable(obj)

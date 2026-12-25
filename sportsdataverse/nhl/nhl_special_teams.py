@@ -78,6 +78,30 @@ def special_teams_split(rec: dict) -> tuple[str, str, float] | None:
     return "away_ids", "home_ids", float(rec["xgf_away"] or 0.0)
 
 
+def _skater_shares(stints: pl.DataFrame) -> tuple[dict[int, dict[str, float]], dict[int, dict[str, float]]]:
+    """Split each special-teams stint among its skaters before applying league rates."""
+    pp_stats: dict[int, dict[str, float]] = {}
+    pk_stats: dict[int, dict[str, float]] = {}
+
+    for rec in stints.to_dicts():
+        split = special_teams_split(rec)
+        if split is None:
+            continue
+        pp_side, pk_side, xgf = split
+        duration = rec["duration"]
+
+        # Each skater takes 1/n of the unit's seconds and xG, so the unit's value is split, not
+        # copied to all n (which counted every PP goal about 5x and PK goal about 4x in GAR).
+        for side, stats in ((pp_side, pp_stats), (pk_side, pk_stats)):
+            ids = rec[side] or []
+            for pid in ids:
+                slot = stats.setdefault(pid, {"toi": 0.0, "share_s": 0.0, "share_xg": 0.0})
+                slot["toi"] += duration
+                slot["share_s"] += duration / len(ids)
+                slot["share_xg"] += xgf / len(ids)
+    return pp_stats, pk_stats
+
+
 def nhl_special_teams_value(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
@@ -139,26 +163,7 @@ def nhl_special_teams_value(
     if stints.height == 0:
         return pl.DataFrame(schema=_ST_SCHEMA)
 
-    pp_stats: dict[int, dict[str, float]] = {}
-    pk_stats: dict[int, dict[str, float]] = {}
-
-    for rec in stints.to_dicts():
-        split = special_teams_split(rec)
-        if split is None:
-            continue
-        pp_side, pk_side, xgf = split
-        duration = rec["duration"]
-
-        # Each skater takes 1/n of the unit's seconds and xG, so the unit's value is split, not
-        # copied to all n (which counted every PP goal about 5x and PK goal about 4x in GAR).
-        for side, stats in ((pp_side, pp_stats), (pk_side, pk_stats)):
-            ids = rec[side] or []
-            for pid in ids:
-                slot = stats.setdefault(pid, {"toi": 0.0, "share_s": 0.0, "share_xg": 0.0})
-                slot["toi"] += duration
-                slot["share_s"] += duration / len(ids)
-                slot["share_xg"] += xgf / len(ids)
-
+    pp_stats, pk_stats = _skater_shares(stints)
     all_players = set(pp_stats) | set(pk_stats)
     if not all_players:
         return pl.DataFrame(schema=_ST_SCHEMA)

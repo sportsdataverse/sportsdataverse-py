@@ -25,6 +25,9 @@ else:
     from main_checks import REQUIRED, history, jobs, timestamp
 
 
+WBB_EXPORT_REPAIR = "ab7d6cb96f5c"
+
+
 def fetch(path):
     return subprocess.check_output(
         ["gh", "api", "repos/{owner}/{repo}/actions/" + path], stderr=subprocess.PIPE, timeout=45

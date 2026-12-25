@@ -39,3 +39,10 @@ def test_2026_evaluation_uses_only_separate_games_and_no_unobserved_periods():
     assert stats["forced_try"] == stats["shootout_period"] == {"starts": 0, "games": 0}
     with pytest.raises(ValueError, match="duplicate snap"):
         opening_snaps(pl.concat([holdout, holdout.head(1)]))
+
+
+def test_excluded_2022_start_was_already_trailing():
+    (row,) = compare(FIXTURE)["original_only_review"]
+    assert (row["game_id"], row["period"]) == (401404065, 5)
+    assert (row["first_second_snap"], row["opening_margin"]) == (168, -7)
+    assert (row["game_play_number"], row["margin_at_old_number"]) == (173, -13)

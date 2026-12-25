@@ -130,7 +130,7 @@ _MISTYPED_KINDS: tuple[tuple[str, str], ...] = (
     ("tov", r"(?i)\btravell?ing\b"),
     ("foul", r"(?i)\b(?:offensive|technical) foul\b"),
 )
-_SHOT_TYPE = r"(?i)shot|dunk|layup|free throw|rebound"
+_SHOT_TYPE = r"(?i)shot|dunk|layup|free ?throw|rebound"  # college types "MadeFreeThrow"
 
 # The columns add_roles appends, in order, with their dtypes (the ids follow ``athlete_id_1``: Int32
 # in all four releases). ``load_<lg>_pbp`` has them too, in the release's own order.

@@ -18,7 +18,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _ot_drive_ep_on, _penalty_typed_try
+from sportsdataverse.cfb.cfb_pbp import (
+    CFBPlayProcess,
+    _ot_drive_ep_on,
+    _penalty_typed_try,
+    _resolve_vendor_snap_types,
+)
 from sportsdataverse.cfb.cfb_wp_overtime import _drive_probs, ot_drive_ep, ot_drive_rows
 
 FIX = Path(__file__).parent / "fixtures"
@@ -231,3 +236,126 @@ def test_overtime_penalty_counterfactual_takes_the_drive_model():
     assert row["EP_penalty_cf"] == pytest.approx(EP_25, abs=0.001)
     assert row["EPA_penalty_direct"] == pytest.approx(row["EP_end"] - row["EP_penalty_cf"], abs=1e-6)
     assert abs(row["EPA_penalty_direct"]) < 1
+
+
+def test_a_blocked_field_goal_espn_types_kickoff_is_valued_as_the_snap_it_was():
+    # 401866418785: a kickoff's teams and expected points gave the block +4.29 EPA
+    row = _row("summary_401866418_trimmed.json.gz", "#47 W.Hryszko field goal attempt from 42 yards")
+    assert row["type.text"] == "Blocked Field Goal"
+    assert row["start.pos_team.id"] == 195  # Ohio, the kicking team
+    assert row["EP_start"] == pytest.approx(_drive(row), abs=1e-6)
+    assert row["EPA"] < -2
+
+
+@pytest.mark.parametrize(
+    ("text", "was", "now"),
+    [
+        # 313090197139, 401779841230, 401856783430, 401864520414, 273330097212, 401862809427, 401778319767
+        ("Quinn Sharp 29 yard field goal GOOD.", "Kickoff", "Field Goal Good"),
+        (
+            "(11:41) #99 J.Zirkel field goal attempt from 22 yards NO GOOD blocked by #90 A.Smith",
+            "Kickoff",
+            "Blocked Field Goal",
+        ),
+        (
+            "(00:04) #48 S.Harrington field goal attempt from 63 yards NO GOOD (H: #49 W.Karoll), clock 00:00 "
+            "#12 J.Legree return 34 yards to the OSU34",
+            "Kickoff",
+            "Field Goal Missed",
+        ),
+        (
+            "(00:03) #84 J.McFadden field goal attempt from 57 yards NO GOOD, clock 00:00 #18 J.Williams return "
+            "100 yards to the NEV00 TOUCHDOWN",
+            "Kickoff Return Touchdown",
+            "Field Goal Missed",
+        ),
+        ("Corey Goettsche punt for 37 yards.", "Kickoff", "Punt"),
+        (
+            "No Huddle-Shotgun #10 C.Veltkamp pass intercepted by #10 K.Condoll at RIC10 broken up by #13 T.May "
+            "#10 K.Condoll return 0 yards to the RIC10 lateral to #3 K.Akui for 12 yards gain to the RIC22",
+            "Kickoff",
+            "Interception Return",
+        ),
+        (
+            "(11:06) Shotgun #10 H.King pass complete short left to #85 J.Allen caught at BYU15, for 4 yards loss to "
+            "the BYU15 fumbled by #85 J.Allen at BYU15 forced by #5 N.Taumoepeau recovered by BYU at BYU15",
+            "Kickoff",
+            "Fumble Recovery (Opponent)",
+        ),
+        ("Joe Smith on-side kick recovered by UTAH at the ARIZ 45", "Kickoff", "Kickoff"),
+        ("Joe Smith kickoff for 60 yards after the field goal was good.", "Kickoff", "Kickoff"),
+        ("Joe Smith 30 yard field goal MISSED.", "Penalty", "Penalty"),
+    ],
+)
+def test_a_snap_typed_kickoff_takes_its_texts_type(text, was, now):
+    keys = ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+    ends = {f"{side}.{key}": [n] for n, side in enumerate(("start", "end")) for key in keys}  # the ball changed hands
+    frame = pl.DataFrame({"type.text": [was], "text": [text], "period.number": [2], "half": [1], **ends})
+    assert _resolve_vendor_snap_types(frame)["type.text"].to_list() == [now]
+
+
+def _snaps(*rows: dict) -> pl.DataFrame:
+    keys = ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+    blank = {f"{side}.{key}": 1 for side in ("start", "end") for key in keys}
+    return pl.DataFrame([{**blank, "period.number": 2, "half": 1, **row} for row in rows])
+
+
+def test_a_completion_typed_kickoff_is_no_lost_fumble_when_the_offense_keeps_the_ball():
+    text = "#10 H.King pass complete short left to #85 J.Allen fumbled by #85 J.Allen recovered by GT"
+    out = _resolve_vendor_snap_types(_snaps({"type.text": "Kickoff", "text": text}))
+    assert out["type.text"].to_list() == ["Kickoff"]
+
+
+def test_a_kickoff_that_repeats_the_last_plays_text_stays_a_kickoff():
+    # 292832633110: a real kickoff from the 30, filed with the field goal's text
+    text = "Daniel Lincoln 30 yard field goal GOOD."
+    out = _resolve_vendor_snap_types(
+        _snaps({"type.text": "Field Goal Good", "text": text}, {"type.text": "Kickoff", "text": text, "start.down": -1})
+    )
+    assert out["type.text"].to_list() == ["Field Goal Good", "Kickoff"]
+    assert out["start.down"].to_list() == [1, -1]
+
+
+def test_a_field_goal_typed_kickoff_with_no_down_starts_where_the_last_play_ended():
+    # 313090197139: a 29-yard field goal filed at the next kickoff's spot, 70 yards out
+    out = _resolve_vendor_snap_types(
+        _snaps(
+            {
+                "type.text": "Pass Incompletion",
+                "text": "Brandon Weeden pass incomplete to Team",
+                "end.down": 4,
+                "end.distance": 7,
+                "end.yardLine": 88,
+                "end.yardsToEndzone": 12,
+            },
+            {"type.text": "Timeout", "text": "Timeout OKLAHOMA ST", "end.down": 0},
+            {
+                "type.text": "Kickoff",
+                "text": "Quinn Sharp 29 yard field goal GOOD.",
+                "start.down": -1,
+                "start.distance": -1,
+                "start.yardsToEndzone": 70,
+            },
+        )
+    )
+    assert out.select(pl.col("^start\\.(down|distance|yardLine|yardsToEndzone)$")).row(2) == (4, 7, 88, 12)
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        # a down of its own (2025-26), another team's snap before it, and a real kickoff typed for its fumble
+        {"type.text": "Kickoff", "text": "Quinn Sharp 29 yard field goal GOOD.", "start.down": 3},
+        {"type.text": "Kickoff", "text": "Quinn Sharp 29 yard field goal GOOD.", "start.down": -1, "start.team.id": 2},
+        {
+            "type.text": "Fumble Recovery (Opponent)",
+            "text": "#26 B.Vorosmarty kickoff 57 yards to the NIU08 #24 E.Porter return fumbled by #24 E.Porter",
+            "start.down": -1,
+        },
+    ],
+)
+def test_other_retyped_rows_keep_their_own_start(row):
+    before = {"type.text": "Rush", "text": "Joe Smith rush for no gain", "end.down": 4}
+    out = _resolve_vendor_snap_types(_snaps(before, row))
+    assert out["type.text"][1] != row["type.text"]
+    assert out["start.down"][1] == row["start.down"]
