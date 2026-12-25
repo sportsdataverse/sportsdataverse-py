@@ -1,0 +1,36 @@
+schema: nfl_ngs_trends_league_changes
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: through_week
+  type: integer
+  description: ''
+- name: metric
+  type: character
+  description: ''
+- name: one_year_change
+  type: number
+  description: ''
+- name: three_year_change
+  type: number
+  description: ''
+- name: five_year_change
+  type: number
+  description: ''
+- name: since_first_season_change
+  type: number
+  description: ''
+- name: one_year_start_season
+  type: integer
+  description: ''
+- name: three_year_start_season
+  type: integer
+  description: ''
+- name: five_year_start_season
+  type: integer
+  description: ''
+- name: first_season
+  type: integer
+  description: ''

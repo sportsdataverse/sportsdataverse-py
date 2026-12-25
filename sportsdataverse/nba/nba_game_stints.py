@@ -5,9 +5,9 @@ the game impact box reads (:mod:`sportsdataverse.nba.nba_game_impact`):
 
 * the **stints** walk the ``nba_stats_pbp`` actions in ``order_index`` order on the
   ``nba_stats_game_lineups`` lineup at each action; the clock in and out is the action's
-  ``seconds_remaining``, and each ``nba_stats_possessions`` row is counted on the action at its
-  ``start_order_index`` (on the 2025-26 fixture games that action's lineup is the possession's on
-  99.5% of possessions, on every 2026 WNBA one);
+  ``seconds_remaining``, and each ``nba_stats_possessions`` row is counted on its first action
+  played by the possession's own ten (the one at its ``start_order_index`` when none is: a
+  possession can open on the substitutions before it);
 * the **units** and **on/off** roll up the game impact rows, with the four-factor counts of each
   possession (:func:`sportsdataverse.nba.nba_lineup_seasons.nba_lineup_count_rows`) and its rim and
   mid-range twos from the pbp shots (a rim attempt is a two under 4 feet);
@@ -195,6 +195,31 @@ def _garbage_from(pbp: pl.DataFrame, possessions: pl.DataFrame, games: pl.DataFr
     return flagged.group_by("game_id").agg(start.filter(pl.col("is_garbage_time")).min().alias("_garbage_from"))
 
 
+def _possession_actions(poss: pl.DataFrame, actions: pl.DataFrame) -> pl.DataFrame:
+    """``game_id``, ``order_index``, ``home_poss``, ``away_poss``: the possessions counted on each action."""
+    home, away = [f"home_{i}" for i in range(1, 6)], [f"away_{i}" for i in range(1, 6)]
+    ten = [pl.concat_list(side).list.sort().alias(name) for name, side in (("_home", home), ("_away", away))]
+    poss = poss.select(
+        "game_id",
+        pl.col("start_order_index", "end_order_index").cast(pl.Int64),
+        "home_poss",
+        "away_poss",
+        *ten,
+    ).with_row_index("_poss")
+    own = (
+        actions.select("game_id", "order_index", *ten)
+        .join(poss, on=["game_id", "_home", "_away"], how="inner")
+        .filter(pl.col("order_index").is_between(pl.col("start_order_index"), pl.col("end_order_index")))
+        .group_by("_poss")
+        .agg(pl.col("order_index").min().alias("_own"))
+    )
+    return (
+        poss.join(own, on="_poss", how="left")
+        .group_by("game_id", pl.coalesce("_own", "start_order_index").alias("order_index"))
+        .agg(pl.col("home_poss", "away_poss").sum())
+    )
+
+
 def nba_stint_rows(
     pbp: pl.DataFrame,
     game_lineups: pl.DataFrame,
@@ -255,10 +280,8 @@ def nba_stint_rows(
     )
     garbage = pl.DataFrame(schema={"game_id": pl.Utf8(), "_garbage_from": pl.Int64()})
     if possessions.height:
-        starts = (
-            _possession_rows(possessions, games, keep=("start_order_index",))
-            .group_by("game_id", pl.col("start_order_index").cast(pl.Int64).alias("order_index"))
-            .agg(pl.col("home_poss", "away_poss").sum())
+        starts = _possession_actions(
+            _possession_rows(possessions, games, keep=("start_order_index", "end_order_index")), actions
         )
         garbage = _garbage_from(pbp, possessions, games.select("game_id"))
     out = actions.join(starts, on=["game_id", "order_index"], how="left", validate="1:1", maintain_order="left")

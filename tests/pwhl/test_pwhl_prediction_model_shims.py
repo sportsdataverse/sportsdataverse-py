@@ -104,6 +104,22 @@ def test_pwhl_player_props_routing_reads_pwhl_loaders_only(loader_calls):
     assert out["opp_team"].null_count() == 0
 
 
+def test_pwhl_player_props_takes_the_callers_box_and_ratings(loader_calls):
+    default = pwhl_props.pwhl_player_props(2025, stats=("shots",))
+    box = pwhl_props._pwhl_props_box(2025)
+    ratings = pwhl_ratings.pwhl_team_ratings(2025)
+    loader_calls.clear()
+
+    out = pwhl_props.pwhl_player_props(
+        2025,
+        stats=("shots",),
+        load_skater_boxscores=lambda seasons: box,
+        team_ratings=lambda seasons, as_of_date=None: ratings,
+    )
+    assert loader_calls == []
+    assert out.equals(default)
+
+
 def test_pwhl_predict_games_defaults_league_pwhl(monkeypatch):
     captured = {}
 

@@ -59433,6 +59433,19 @@ nflfastr_attempts:
   x: 'Position on the metric''s axis in yards: kick_distance, air_yards or ydstogo.'
   epa: EPA of the play from nfl_model_pbp.
   id_source: 'Always "gsis": player ids are nflfastR gsis ids and teams are nflfastR abbreviations.'
+nhl_teams:
+  abbreviation: Team abbreviation used by ESPN, such as `ANA`.
+  alternate_color: Secondary team color as a hexadecimal code without the leading `#`.
+  color: Primary team color as a hexadecimal code without the leading `#`.
+  display_name: Full team name, such as `Anaheim Ducks`.
+  espn_team_id: ESPN's id for the team.
+  logo: URL of the team logo for light backgrounds.
+  logo_dark: URL of the team logo for dark backgrounds.
+  logos_href_3: URL of the scoreboard version of the logo for light backgrounds.
+  logos_href_4: URL of the scoreboard version of the logo for dark backgrounds.
+  mascot: Team nickname, such as `Ducks`.
+  short_name: Short team name, the same as the nickname for most teams.
+  team: City or region of the team, such as `Anaheim`.
 nhl_scoreboard:
   away_team_name_default: Full English-language team name for the away team, as returned by the NHL api-web scoreboard feed.
   away_team_name_fr: Full French-language team name for the away team, as returned by the NHL api-web scoreboard feed.
@@ -67936,7 +67949,8 @@ play_by_play:
   pitch_index: A serialized list of indices identifying individual pitch events that occurred within this at-bat.
   play_end_time: The ISO 8601 timestamp marking the conclusion of the entire play (as distinct from a single pitch event)
     within the game feed.
-  play_events: A serialized representation of the sequence of individual pitch and action events comprising this at-bat.
+  play_events: The pitches and other events of this at-bat, as JSON text (`json.loads`). `parse_mlb_api_pitches` gives the
+    pitches as a table from the raw payload.
   result_away_score: The away team's cumulative run total at the conclusion of this play.
   result_description: A human-readable text description of the play result as reported by the MLB Stats API (e.g., 'Strikeout',
     'Single to left field').
@@ -67957,8 +67971,8 @@ play_by_play:
     replay review.
   review_details_review_type: The type of review mechanism applied to this play (e.g., 'managerChallenge', 'umpireReview').
   runner_index: A serialized list of indices identifying baserunner movement events that occurred during or after this play.
-  runners: A serialized representation of baserunner movement records for this play, including starting base, ending base,
-    and relevant event types.
+  runners: The runner movements of this play (starting base, ending base, event), as JSON text (`json.loads`). `parse_mlb_api_runners`
+    gives them as a table from the raw payload.
 playbyplayv2:
   eventmsgactiontype: Numeric sub-type code refining eventmsgtype (e.g. the specific shot, foul, or turnover variety).
   eventmsgtype: Numeric event type code (1 = made shot, 2 = missed shot, 3 = free throw, 4 = rebound, 5 = turnover, 6 = foul,
@@ -76309,8 +76323,7 @@ win_probability:
   pitch_index: A serialized list of indices identifying individual pitch events within the at-bat for this win-probability
     row.
   play_end_time: The ISO 8601 timestamp marking the conclusion of the play associated with this win-probability snapshot.
-  play_events: A serialized representation of the sequence of pitch and action events comprising the at-bat for this win-probability
-    row.
+  play_events: The pitches and other events of the at-bat for this win-probability row, as JSON text (`json.loads`).
   result_away_score: The away team's cumulative run total at the conclusion of the play in this win-probability row.
   result_description: A human-readable text description of the play result as reported in the win-probability game feed.
   result_event: The short categorical label for the play outcome in the win-probability feed (e.g., 'Single', 'Home Run',
@@ -76330,8 +76343,8 @@ win_probability:
     'umpireReview').
   runner_index: A serialized list of indices identifying baserunner movement events during the play in this win-probability
     row.
-  runners: A serialized representation of baserunner movement records for this play in the win-probability feed, capturing
-    start/end base positions and event types.
+  runners: The runner movements of this play in the win-probability feed (starting base, ending base, event), as JSON text
+    (`json.loads`).
 wnba_aging_curve:
   peak_age: Age at which rel_value reaches its maximum of 1.0, repeated on every row for filtering and joining (29.0 in the
     bundled curve).
@@ -100592,8 +100605,12 @@ team:
   schedule_table.4: Game result for the team, W or L followed by the final score with the winner's points first, such as `L,
     77-72`.
   schedule_table.5: Pace of the game, in possessions.
+  schedule_table.6: Overtime marker for the game, such as `OT` or `2OT`; null when the game ended in regulation.
   schedule_table.7: 'Where the game was played from the team''s perspective: `Home`, `Away` or `Neutral`.'
   schedule_table.8: Team's overall win-loss record after the game, wins first, such as `2-1`.
+  schedule_table.9: Team's conference win-loss record after a conference game, wins first; null for other games.
+  schedule_table.10: Unlabeled last column. The page fills it with an image for the toughest games, which reads as null, so
+    it holds text only on a heading row that spans the table.
 team_core:
   $ref: URL of the ESPN Core API resource for this team in the given season (the team record itself).
   abbreviation: Short uppercase team code used by ESPN (e.g., "CHI").
@@ -119569,3 +119586,299 @@ qmjhl_team_games:
   against_faceoffs_won: 'The other team: faceoffs won.'
   against_penalties_taken: 'The other team: penalties taken, bench penalties included.'
   against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
+nfl_ngs_trends_league_tendencies:
+  metric: Tendency, by the feed's name for it, such as motion or blitzRate.
+  season: Season, named by the year it starts in.
+  frequency: League-wide share of the eligible plays it was used on, from 0 to 1.
+  avg_seconds_between_plays: Average seconds between plays; only for tempo.
+nfl_ngs_trends_league_changes:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  metric: Tendency, by the feed's name for it, such as motion or blitzRate.
+  one_year_change: Change in the league-wide share since the season before, in percentage points.
+  three_year_change: Change since the three-year start season, in percentage points.
+  five_year_change: Change since the five-year start season, in percentage points.
+  since_first_season_change: Change since the first season of the data, in percentage points.
+  one_year_start_season: Season the one-year change is measured from.
+  three_year_start_season: Season the three-year change is measured from.
+  five_year_start_season: Season the five-year change is measured from.
+  first_season: First season of the data.
+nfl_ngs_trends_metric_teams:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  metric: Tendency, by the feed's name for it, such as motion or blitzRate.
+  unit: 'Side of the ball: offense or defense.'
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  conference_seed: Seed in the conference, from 1 to 16.
+  play_count: Plays on which it was used.
+  eligible_play_count: Plays on which it could have been used.
+  frequency: How often it is used, as a share of the eligible plays from 0 to 1.
+  rank: Rank among the 32 teams, 1 for the one that uses it the most.
+  percentile: Percentile among the 32 teams; higher means it is used more.
+  avg_epa: Average Next Gen Stats expected points added per play when it is used.
+  success_rate: Share of those plays that were a success, from 0 to 1.
+  explosive_rate: Share of those plays that were explosive, from 0 to 1.
+  league_frequency: Average share across the league, from 0 to 1.
+  league_avg_epa: League average of expected points added per play when it is used.
+  league_success_rate: League success rate on those plays, from 0 to 1.
+  league_explosive_rate: League explosive-play rate on those plays, from 0 to 1.
+nfl_ngs_trends_team_metric_history:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  metric: Tendency, by the feed's name for it, such as motion or blitzRate.
+  unit: 'Side of the ball: offense or defense.'
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  conference_seed: Seed in the conference, from 1 to 16.
+  play_count: Plays on which it was used.
+  eligible_play_count: Plays on which it could have been used.
+  frequency: How often it is used, as a share of the eligible plays from 0 to 1.
+  rank: Rank among the 32 teams, 1 for the one that uses it the most.
+  percentile: Percentile among the 32 teams; higher means it is used more.
+  avg_epa: Average Next Gen Stats expected points added per play when it is used.
+  success_rate: Share of those plays that were a success, from 0 to 1.
+  explosive_rate: Share of those plays that were explosive, from 0 to 1.
+nfl_ngs_trends_weekly_epa:
+  season: Season, named by the year it starts in.
+  week: Week of the season; playoff weeks run on from 19.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  conference: 'Conference of the team: AFC or NFC.'
+  division: Division of the team, abbreviated, such as ACE for AFC East or NCW for NFC West.
+  bye_week: Whether the team had the week off; the game columns are then empty.
+  game_id: 'NFL.com numeric id of the game: its date, then a two-digit number.'
+  game_date: Date of the game, in US Eastern time.
+  game_state: State of the game, such as PRE or POST.
+  home_away: Whether the team was HOME or AWAY.
+  opponent_id: Four-digit NFL.com id of the opponent, kept as text.
+  opponent_smart_id: NFL.com UUID of the opponent.
+  opponent: Abbreviation of the opponent.
+  result: WIN, LOSS or TIE, from the team's side.
+  team_points: Points the team scored.
+  opponent_points: Points the opponent scored.
+  offense_epa: Next Gen Stats expected points added by the offense in total.
+  offense_pass_epa: Next Gen Stats expected points added by the offense on passing plays.
+  offense_rush_epa: Next Gen Stats expected points added by the offense on rushing plays.
+  defense_epa: Next Gen Stats expected points the defense allowed in total; lower is better.
+  defense_pass_epa: Next Gen Stats expected points the defense allowed on passing plays; lower is better.
+  defense_rush_epa: Next Gen Stats expected points the defense allowed on rushing plays; lower is better.
+  net_epa: Offense expected points less those the defense allowed.
+  season_point_differential: Points scored less points allowed, season to date.
+  season_point_differential_rank: Rank of the point differential to date, 1 the best.
+  season_offense_epa: Expected points added by the offense, season to date.
+  season_offense_epa_rank: Rank of the offense's expected points to date, 1 the best.
+  season_defense_epa: Expected points the defense allowed, season to date; lower is better.
+  season_defense_epa_rank: Rank of the defense's expected points allowed to date, 1 the best.
+  season_net_epa: Net expected points, season to date.
+  season_net_epa_rank: Rank of the net expected points to date, 1 the best.
+  season_net_epa_rank_change: Places gained or lost in that rank since the week before; positive is up.
+nfl_ngs_trends_playoff_odds:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  conference: 'Conference of the team: AFC or NFC.'
+  division: Division of the team, abbreviated, such as ACE for AFC East or NCW for NFC West.
+  conference_seed: Seed in the conference, from 1 to 16.
+  division_seed: Place in the division, from 1 to 4.
+  record: Record in the season, such as 12-5.
+  projected_wins: Wins projected for the regular season.
+  playoff_probability: Chance of making the playoffs, from 0 to 1.
+  playoff_leverage: How far the playoff chance swings on the game, as the feed rates it.
+  division_win_probability: Chance of winning the division, from 0 to 1.
+  first_seed_probability: Chance of the conference's first seed, from 0 to 1.
+  first_pick_probability: Chance of the first pick in the draft, from 0 to 1.
+  game_id: NFL.com numeric id of the team's current or last game.
+  game_date: Date of the game, in US Eastern time.
+  game_state: State of the game, such as PRE or POST.
+  home_away: Whether the team was HOME or AWAY.
+  opponent_id: Four-digit NFL.com id of the opponent, kept as text.
+  opponent_smart_id: NFL.com UUID of the opponent.
+  opponent: Abbreviation of the opponent.
+  result: WIN, LOSS or TIE in that game; empty until it is played.
+  team_points: Points the team scored.
+  opponent_points: Points the opponent scored.
+  points_per_game: Points scored per game.
+  points_per_game_rank: Rank of points scored per game, 1 the most.
+  yards_per_game: Yards gained per game.
+  yards_per_game_rank: Rank of yards gained per game, 1 the most.
+  avg_offense_epa: Next Gen Stats expected points added per offensive play.
+  avg_offense_epa_rank: Rank of the offense's expected points per play, 1 the best.
+  opponent_points_per_game: Points allowed per game.
+  opponent_points_per_game_rank: Rank of points allowed per game, 1 the fewest.
+  opponent_yards_per_game: Yards allowed per game.
+  opponent_yards_per_game_rank: Rank of yards allowed per game, 1 the fewest.
+  avg_defense_epa: Next Gen Stats expected points allowed per defensive play; lower is better.
+  avg_defense_epa_rank: Rank of the defense's expected points allowed per play, 1 the best.
+nfl_ngs_trends_team_season:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  games_played: Games played, playoffs included.
+  projected_wins: Wins projected for the regular season.
+  playoff_probability: Chance of making the playoffs, from 0 to 1.
+  playoff_leverage: How far the playoff chance swings on the game, as the feed rates it.
+  division_win_probability: Chance of winning the division, from 0 to 1.
+  first_seed_probability: Chance of the conference's first seed, from 0 to 1.
+  first_pick_probability: Chance of the first pick in the draft, from 0 to 1.
+  offensive_plays: Offensive plays run.
+  called_passing_plays: Passing plays called.
+  called_rushing_plays: Rushing plays called.
+  points: Points scored in total.
+  points_per_game: Points scored per game.
+  points_per_game_rank: Rank of points scored per game, 1 the most.
+  points_per_game_percentile: Percentile of points scored per game.
+  yards: Yards gained in total.
+  yards_per_game: Yards gained per game.
+  yards_per_game_rank: Rank of yards gained per game, 1 the most.
+  yards_per_game_percentile: Percentile of yards gained per game.
+  offense_epa: Next Gen Stats expected points added by the offense in total.
+  avg_offense_epa: Next Gen Stats expected points added per offensive play.
+  avg_offense_epa_rank: Rank of the offense's expected points per play, 1 the best.
+  avg_offense_epa_percentile: Percentile of the offense's expected points per play.
+  avg_offense_pass_epa: Next Gen Stats expected points added per passing play.
+  avg_offense_rush_epa: Next Gen Stats expected points added per rushing play.
+  defensive_plays: Plays the defense faced.
+  opponent_called_passing_plays: Passing plays opponents called.
+  opponent_called_rushing_plays: Rushing plays opponents called.
+  points_allowed: Points allowed in total.
+  opponent_points_per_game: Points allowed per game.
+  opponent_points_per_game_rank: Rank of points allowed per game, 1 the fewest.
+  opponent_points_per_game_percentile: Percentile of points allowed per game; higher is better.
+  yards_allowed: Yards allowed in total.
+  opponent_yards_per_game: Yards allowed per game.
+  opponent_yards_per_game_rank: Rank of yards allowed per game, 1 the fewest.
+  opponent_yards_per_game_percentile: Percentile of yards allowed per game; higher is better.
+  defense_epa: Next Gen Stats expected points the defense allowed in total; lower is better.
+  avg_defense_epa: Next Gen Stats expected points allowed per defensive play; lower is better.
+  avg_defense_epa_rank: Rank of the defense's expected points allowed per play, 1 the best.
+  avg_defense_epa_percentile: Percentile of the defense's expected points per play; higher is better.
+  avg_defense_pass_epa: Expected points allowed per opposing passing play; lower is better.
+  avg_defense_rush_epa: Expected points allowed per opposing rushing play; lower is better.
+  point_differential: Points scored less points allowed.
+  point_differential_rank: Rank of the point differential, 1 the best.
+nfl_ngs_trends_team_tendencies:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  unit: 'Side of the ball: offense or defense.'
+  metric: Tendency, by the feed's name for it, such as motion or blitzRate.
+  identity_rank: 1 to 3 for the three tendencies NFL.com says define the unit; empty for the rest.
+  play_count: Plays on which it was used.
+  eligible_play_count: Plays on which it could have been used.
+  frequency: How often it is used, as a share of the eligible plays from 0 to 1.
+  rank: Rank among the 32 teams, 1 for the one that uses it the most.
+  percentile: Percentile among the 32 teams; higher means it is used more.
+  avg_epa: Average expected points added per play when it is used; for a defense, allowed.
+  success_rate: Share of those plays that were a success, from 0 to 1; for a defense, allowed.
+  explosive_rate: Share of those plays that were explosive, from 0 to 1; for a defense, allowed.
+  avg_seconds_between_plays: Average seconds between plays; only for tempo, which has no results.
+  league_frequency: Average share across the league, from 0 to 1.
+nfl_ngs_trends_similar_teams:
+  season: Season, named by the year it starts in.
+  through_week: Latest week the numbers reach, the one in progress included; playoff weeks run on from 19.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  unit: 'Side of the ball: offense or defense.'
+  similar_season: Season of the similar unit.
+  similar_team_id: Four-digit NFL.com id of the similar team, kept as text.
+  similar_team_smart_id: NFL.com UUID of the similar team.
+  similar_team: Abbreviation of the similar team.
+  similarity_score: How alike the two units' tendencies are; higher is closer.
+nfl_ngs_trends_team_games:
+  season: Season, named by the year it starts in.
+  week: Week of the season; playoff weeks run on from 19.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  bye_week: Whether the team had the week off; the game columns are then empty.
+  game_id: 'NFL.com numeric id of the game: its date, then a two-digit number.'
+  game_date: Date of the game, in US Eastern time.
+  game_state: State of the game, such as PRE or POST.
+  home_away: Whether the team was HOME or AWAY.
+  opponent_id: Four-digit NFL.com id of the opponent, kept as text.
+  opponent_smart_id: NFL.com UUID of the opponent.
+  opponent: Abbreviation of the opponent.
+  result: WIN, LOSS or TIE, from the team's side.
+  team_points: Points the team scored.
+  opponent_points: Points the opponent scored.
+  offensive_plays: Offensive plays the team ran.
+  offense_epa: Next Gen Stats expected points added by the offense in total.
+  offense_pass_epa: Next Gen Stats expected points added by the offense on passing plays.
+  offense_rush_epa: Next Gen Stats expected points added by the offense on rushing plays.
+  defense_epa: Next Gen Stats expected points the defense allowed in total; lower is better.
+  defense_pass_epa: Next Gen Stats expected points the defense allowed on passing plays; lower is better.
+  defense_rush_epa: Next Gen Stats expected points the defense allowed on rushing plays; lower is better.
+  net_epa: Offense expected points less those the defense allowed.
+  success_rate: Share of the team's plays that were a success, from 0 to 1.
+  pass_success_rate: Share of its passing plays that were a success, from 0 to 1.
+  rush_success_rate: Share of its rushing plays that were a success, from 0 to 1.
+  explosive_rate: Share of its plays that were explosive, from 0 to 1.
+  explosive_plays: Explosive plays the team made.
+  opponent_success_rate: Share of the opponent's plays that were a success, from 0 to 1.
+  opponent_pass_success_rate: Share of the opponent's passing plays that were a success, from 0 to 1.
+  opponent_rush_success_rate: Share of the opponent's rushing plays that were a success, from 0 to 1.
+  opponent_explosive_rate: Share of the opponent's plays that were explosive, from 0 to 1.
+nfl_ngs_trends_team_timeline:
+  season: Season, named by the year it starts in.
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team.
+  unit: 'Side of the ball the note is about: offense or defense.'
+  date: Date of the change.
+  text: The note, as NFL.com wrote it.
+nfl_ngs_trends_coaches:
+  team_id: Four-digit NFL.com id of the team, kept as text for its leading zero.
+  team_smart_id: NFL.com UUID of the team, the one nfl_teams_history uses.
+  team: Abbreviation of the team; the coaches route writes AZ for Arizona.
+  coach_id: NFL.com UUID of the coach.
+  coach: Full name of the coach.
+  role: Job title, as the team gives it.
+  head_coach: Whether the coach is the head coach.
+  offensive_coordinator: Whether the coach is the offensive coordinator.
+  defensive_coordinator: Whether the coach is the defensive coordinator.
+  offense_play_caller: Whether the coach calls the offensive plays.
+  defense_play_caller: Whether the coach calls the defensive plays.
+  experience: Years of coaching experience, where given.
+  college: College of the coach, where given.
+  slug: Name of the coach as written in NFL.com addresses.
+  headshot: Address of the coach's picture.
+  published_at: When the profile was published, in UTC.
+  updated_at: When the profile was last changed, in UTC.
+nfl_ngs_trends_insights:
+  insight_id: Id of the insight.
+  season: Season, named by the year it starts in.
+  season_type: 'Part of the season: PRE, REG or POST.'
+  week: Week of the season; playoff weeks run on from 19.
+  date: Date of the insight.
+  game_id: NFL.com numeric id of the game it is about.
+  nfl_id: NFL.com numeric id of the player it is about, if any.
+  player: Name of the player it is about.
+  gsis_id: GSIS id of the player, the one nflverse data uses.
+  position: Position of the player.
+  jersey_number: Jersey number of the player.
+  team_id: Four-digit NFL.com id of the player's team, or of the team it is about.
+  team: Abbreviation of that team.
+  second_nfl_id: NFL.com numeric id of the second player, if any.
+  second_player: Name of the second player.
+  second_gsis_id: GSIS id of the second player.
+  second_position: Position of the second player.
+  second_jersey_number: Jersey number of the second player.
+  second_team_id: Four-digit NFL.com id of the other team.
+  second_team: Abbreviation of the other team.
+  title: The insight in a sentence.
+  note_1: First supporting note.
+  note_2: Second supporting note, if any.
+  note_3: Third supporting note, if any.
+  tags: Labels NFL.com files it under.
+  image_url: Address of the chart or picture shown with it, if any.

@@ -431,7 +431,7 @@ columns:
   type: integer
   description: ''
 - name: end.yardsToEndzone
-  type: double
+  type: integer
   description: ''
 - name: end.downDistanceText
   type: character

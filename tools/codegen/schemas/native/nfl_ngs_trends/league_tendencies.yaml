@@ -1,0 +1,15 @@
+schema: nfl_ngs_trends_league_tendencies
+kind: dataframe
+columns:
+- name: metric
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: frequency
+  type: number
+  description: ''
+- name: avg_seconds_between_plays
+  type: number
+  description: ''

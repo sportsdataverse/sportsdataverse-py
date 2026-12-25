@@ -1,0 +1,44 @@
+{
+ "teamId": "0610",
+ "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+ "teamAbbr": "BUF",
+ "seasons": [
+  {
+   "season": 2026,
+   "offense": [
+    {
+     "date": "2026-03-11",
+     "utcDate": "2026-03-11T16:00:00.000Z",
+     "text": "Acquired WR D.J. Moore and a 2026 fifth-round pick from Chicago for the 60th overall pick, giving QB Josh Allen a new lead receiver."
+    }
+   ],
+   "defense": [
+    {
+     "date": "2026-11-10",
+     "utcDate": "2026-11-10T00:00:00.000Z",
+     "text": "Acquired S Amani Hooker and a 2027 fifth-round pick from the Titans in exchange for a 2027 second-round pick."
+    }
+   ]
+  },
+  {
+   "season": 2025,
+   "offense": [
+    {
+     "date": "2026-01-04",
+     "utcDate": "2026-01-04T17:00:00.000Z",
+     "text": "More than doubled 13 personnel usage, running 50 plays from the grouping compared with 22 in 2024."
+    }
+   ],
+   "defense": [
+    {
+     "date": "2025-03-13",
+     "utcDate": "2025-03-13T16:00:00.000Z",
+     "text": "Signed EDGE Joey Bosa in free agency."
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "teamId": "0610"
+ }
+}

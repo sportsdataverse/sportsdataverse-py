@@ -181,6 +181,7 @@ from sportsdataverse.mlb import mlb_leagues as _raw_mlb_leagues
 from sportsdataverse.mlb import mlb_linescore as _raw_mlb_linescore
 from sportsdataverse.mlb import mlb_meta as _raw_mlb_meta
 from sportsdataverse.mlb import mlb_official_scorers as _raw_mlb_official_scorers
+from sportsdataverse.mlb import mlb_pbp as _raw_mlb_pbp
 from sportsdataverse.mlb import mlb_people as _raw_mlb_people
 from sportsdataverse.mlb import mlb_person as _raw_mlb_person
 from sportsdataverse.mlb import mlb_person_game_stats as _raw_mlb_person_game_stats
@@ -476,6 +477,8 @@ from sportsdataverse.mlb import most_recent_mlb_season as most_recent_mlb_season
 from sportsdataverse.mlb import parse_mlb_api_list as parse_mlb_api_list  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_officials as parse_mlb_api_officials  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_person_stats as parse_mlb_api_person_stats  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_pitches as parse_mlb_api_pitches  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_runners as parse_mlb_api_runners  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_schedule as parse_mlb_api_schedule  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_standings as parse_mlb_api_standings  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_team_roster as parse_mlb_api_team_roster  # noqa: F401
@@ -816,6 +819,7 @@ __all__ = [
     "mlb_markov_run_expectancy",
     "mlb_meta",
     "mlb_official_scorers",
+    "mlb_pbp",
     "mlb_pbp_diff",
     "mlb_pbp_live",
     "mlb_people",
@@ -929,6 +933,8 @@ __all__ = [
     "parse_mlb_api_list",
     "parse_mlb_api_officials",
     "parse_mlb_api_person_stats",
+    "parse_mlb_api_pitches",
+    "parse_mlb_api_runners",
     "parse_mlb_api_schedule",
     "parse_mlb_api_standings",
     "parse_mlb_api_team_roster",
@@ -3168,6 +3174,20 @@ def mlb_official_scorers(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_mlb_official_scorers(*args, **kwargs)
+
+
+def mlb_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mlb.mlb_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mlb.mlb_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mlb.mlb_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_mlb_pbp(*args, **kwargs)
 
 
 def mlb_people(*args, **kwargs):
