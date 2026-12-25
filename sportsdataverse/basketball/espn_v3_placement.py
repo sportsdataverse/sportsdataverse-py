@@ -41,7 +41,9 @@ basket. stats.nba.com's v3 play-by-play places the same events by ``actionId``, 
 * **Placement.** Inside each tick (a run of equal ``(period_number, clock_display_value)`` in array
   order) the rows sort by the aligned action's position in the v3 event order. An unaligned row keeps
   the key of the aligned row before it in the tick (rows before the tick's first aligned row stay at
-  its front). A tick with no aligned row gets the named repairs R1 / R2 instead. No row leaves its tick,
+  its front). A coach's challenge request that v3 files after its own ruling, or after the free throws the
+  overturned call gave, goes just before them when ESPN lists it before them. A tick with no aligned row gets the
+  named repairs R1 / R2 instead. No row leaves its tick,
   and none is added or dropped.
 * **Gate.** A game is placed only when at least 95% of its rows align in the first pass, and only from the
   2013 season (2012-13 NBA; the frame's ``season``, else the season the v3 game id encodes): before it ESPN's
@@ -85,6 +87,11 @@ MIN_ALIGNED_SHARE = 0.95
 MAX_NUMBER_OFFSET = 3
 #: Largest clock gap (seconds) an alignment accepts: ESPN 2013-2017 clocks run up to 1 s off v3's.
 MAX_CLOCK_GAP = 1.5
+
+#: ESPN's type for a coach's challenge request; its ruling is ``"Coach's Challenge (Overturned)"`` and the like.
+_CHALLENGE_REQUEST = r"(?i)^challenge$"
+#: Sorts after every ``__v3_rank``.
+_NO_RANK = 2**62
 
 #: The v3 provenance columns :func:`place_espn_by_v3` appends after the order columns.
 V3_COLUMNS: dict[str, pl.DataType] = {"v3_game_id": pl.String(), "v3_action_number": pl.Int64()}
@@ -186,7 +193,7 @@ def _espn_class(df: pl.DataFrame) -> pl.Expr:
         ("sub", r"(?i)substitution"),
         # a coach's challenge request ("Challenge") is the timeout v3 files it as ("Timeout: Coach Challenge");
         # its ruling ("Coach's Challenge (Overturned)") is v3's Instant Replay
-        ("timeout", r"(?i)time ?out|^challenge$"),
+        ("timeout", rf"(?i)time ?out|{_CHALLENGE_REQUEST}"),
         ("period", r"(?i)(end|start) (of )?(period|game|quarter)"),
         ("replay", r"(?i)replay|challenge|review"),
         ("ejection", r"(?i)^ejection"),
@@ -437,6 +444,23 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(pl.col("__aligned1").fill_null(False))
 
 
+def _requests_first(df: pl.DataFrame) -> pl.DataFrame:
+    """Move a coach's challenge request v3 files too late to just before the row that has to follow it.
+
+    v3 can file the request (``Timeout: Coach Challenge``) after its own ruling, or after the free throws the
+    overturned call gave (NBA 401160736, 401242802). A request comes before both, so where ESPN lists a ruling or
+    a free throw of the same tick after the request, the request takes the ``__v3_rank`` of the lowest-ranked one
+    when that is below its own (:func:`_placement_keys` breaks the tie in ESPN's order). Any other request keeps
+    v3's place.
+    """
+    tt = _col(df, "type_text", pl.String()).fill_null("")
+    follows = tt.str.contains(r"(?i)free[ _]?throw|coach'?s challenge")
+    rank = pl.when(follows).then("__v3_rank").otherwise(None).fill_null(_NO_RANK)
+    first_after = rank.cum_min(reverse=True).over(_GAME, "__tick", order_by="__pos")
+    late = tt.str.contains(_CHALLENGE_REQUEST) & (first_after < pl.col("__v3_rank"))
+    return df.with_columns(pl.when(late).then(first_after).otherwise("__v3_rank").alias("__v3_rank"))
+
+
 def _out_columns(columns: list[str]) -> list[str]:
     """The output column order: existing placement columns stay where they sit.
 
@@ -624,7 +648,7 @@ def place_espn_by_v3(
             pl.lit(False).alias("__aligned1"),
         )
     else:
-        df = _align(df, v3)
+        df = _requests_first(_align(df, v3))
     # the frame's season, else the one the v3 game id encodes (a frame without ``season`` keeps the rule)
     frame_season = pl.col("season").cast(pl.Int64, strict=False) if "season" in df.columns else pl.lit(None, pl.Int64)
     season = pl.coalesce(frame_season, _v3_id_season(pl.col("__v3gid"))).first().over(_GAME) >= FIRST_V3_SEASON
