@@ -91,10 +91,13 @@ def test_names_are_name_shaped(name):
 
 
 def test_spelled_out_receivers_pass_the_name_gate():
-    """2012 "pass complete to Eric Decker for 13 yards": the chain's value, trailing space and all."""
+    """2012 "pass complete to Eric Decker for 13 yards": a held game in full names gets the league's short ones."""
     plays, _box = _process(320909007)
     caught = plays.filter(pl.col("completion") == True)  # noqa: E712
-    assert {"Eric Decker", "Demaryius Thomas", "Antonio Brown"} <= set(caught["receiver_player_name"].drop_nulls())
+    names = set(caught["receiver_player_name"].drop_nulls())
+    # "Brandon Stokley" used to come out as "Brandonokley"
+    assert {"E.Decker", "D.Thomas", "A.Brown", "B.Stokley"} <= names
+    assert not [n for n in names if "." not in n]
     # only the three "DEN. Ben Roethlisberger pass complete Isaac Redman" fragments lose their receiver
     assert caught["receiver_player_name"].null_count() == 3
 
