@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 
 import polars as pl
 import pytest
 
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.venues import weather as wx
 from tools import build_game_weather as build
 
@@ -374,3 +376,133 @@ def test_a_build_that_loses_published_games_is_not_uploaded(denver, monkeypatch,
     # the first upload of a season has nothing to lose
     published = None
     assert build.main(run) == 0 and len(sent) == 2
+
+
+# --- MLB: the plays' own UTC times, and MLB's word on the roof -----------------------------------
+
+
+def _mlb(season: int) -> dict[int, tuple[int | None, ...]]:
+    """Each MLB game's first pitch, fifth inning and end, in whole minutes after its scheduled start."""
+    plays = pl.read_parquet(HERE / "mlb_plays.parquet").filter(pl.col("season") == season).drop("season")
+    games = pl.read_parquet(HERE / "locations_mlb.parquet").unique("game_id").select("game_id", "start_utc")
+    out = (
+        build.mlb_times(plays, games)
+        .join(games, on="game_id")
+        .select("game_id", *((pl.col(s) - pl.col("start_utc")).dt.total_minutes() for s in build.SLICES_OF["mlb"]))
+    )
+    return {row[0]: row[1:] for row in out.iter_rows()}
+
+
+def test_mlb_times_come_from_the_plays_and_a_long_rain_delay_is_kept():
+    assert _mlb(2018) == {529641: (436, 515, 628)}  # seven hours of rain
+    assert set(_mlb(2023)) == {718777, 718682}
+
+
+def test_a_start_time_many_plays_share_is_not_the_first_pitch():
+    # 16 plays of 287535 carry the same start, before the game; 287487's first is an hour early on its own, and MLB's
+    # own first pitch says that game began on time, so it takes the usual times
+    assert _mlb(2011) == {287535: (1, 82, 202)}
+
+
+def test_a_clock_an_hour_off_leaves_the_game_to_the_usual_times():
+    assert _mlb(2010) == {}
+    games = pl.read_parquet(HERE / "locations_mlb.parquet").unique("game_id").filter(pl.col("game_id") == 264394)
+    rows = build.slices("mlb", games, build.mlb_times(pl.read_parquet(HERE / "mlb_plays.parquet"), games))
+    after = rows.select((pl.col("time_utc") - pl.col("start_utc")).dt.total_minutes()).to_series()
+    assert rows["slice"].to_list() == ["first_pitch", "inning_5", "final"]
+    assert after.to_list() == [1, 80, 184] and set(rows["time_source"]) == {"typical"}
+
+
+@pytest.fixture
+def mlb_2023(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    said = json.loads((HERE / "mlb_schedule_2023.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(build, "mlb_schedule", lambda **_: said)
+    monkeypatch.setattr(build, "load_game_locations", lambda *_: pl.read_parquet(HERE / "locations_mlb.parquet"))
+    build.mlb_games.cache_clear()
+    yield
+    build.mlb_games.cache_clear()
+
+
+def test_an_mlb_game_under_a_closed_roof_or_never_finished_that_day_is_left_out(mlb_2023):
+    games = build.outdoor_games("mlb", 2023)
+    # not here: Tropicana Field (718776), Toronto and Phoenix with the roof closed (718622, 718598), a suspended game
+    # at Nationals Park (718203), one Citi Field called early and resumed (716404)
+    assert {row[0]: row[1:] for row in games.select("game_id", "roof", "country").iter_rows()} == {
+        718777: ("outdoors", "US"),
+        718671: ("open", "US"),
+        718603: ("open", "Canada"),
+        717637: ("outdoors", "United Kingdom"),
+        716581: ("outdoors", "US"),  # Coors Field: listed twice, rained out and then played
+    }
+    assert build.mlb_games(2023).filter(pl.col("game_id") == 718777)["temp"].to_list() == [42.0]
+
+
+def test_an_mlb_season_is_held_to_mlbs_own_temperatures(mlb_2023):
+    seen = pl.DataFrame({"game_id": [718777, 718777], "slice": ["first_pitch", "final"], "temp_c": [5.0, 30.0]})
+    assert build.agreement(seen, build.mlb_games(2023)) == (1, 1.0)  # 41 °F against 42
+    assert build.agreement(seen.with_columns(temp_c=pl.lit(12.0)), build.mlb_games(2023)) == (1, 0.0)
+
+
+# --- NHL: the official report's local times ------------------------------------------------------
+
+
+def _reports() -> dict[str, str]:
+    return json.loads((HERE / "nhl_reports.json").read_text(encoding="utf-8"))
+
+
+def test_an_nhl_reports_twelve_hour_clock_is_read_past_noon_and_through_a_long_stop():
+    utc = dt.timezone.utc
+    # Lake Tahoe: noon Pacific, one period, then eight hours until the sun was off the ice
+    times = build.nhl_periods(_reports()["2020020287"], dt.datetime(2021, 2, 20, 20, tzinfo=utc))
+    assert times[0] == dt.datetime(2021, 2, 20, 20, 13, tzinfo=utc)
+    assert times[2] == dt.datetime(2021, 2, 21, 5, 2, tzinfo=utc)
+    assert times[-1] == dt.datetime(2021, 2, 21, 6, 49, tzinfo=utc)
+    # Ann Arbor 2014 went to a shootout: ten times, the last of them the end
+    times = build.nhl_periods(_reports()["2013020610"], dt.datetime(2014, 1, 1, 18, tzinfo=utc))
+    assert len(times) == 10 and times[-1] == dt.datetime(2014, 1, 1, 21, 49, tzinfo=utc)
+
+
+def test_an_nhl_report_in_a_zone_the_build_does_not_know_stops_it():
+    abroad = _reports()["2020020287"].replace("PST", "CET")
+    with pytest.raises(ValueError, match="CET"):
+        build.nhl_periods(abroad, dt.datetime(2021, 2, 20, 20, tzinfo=dt.timezone.utc))
+
+
+def test_an_nhl_game_without_a_report_takes_the_usual_times_and_an_outage_stops_the_build(monkeypatch):
+    games = pl.read_parquet(HERE / "nhl_games.parquet").sort("game_id")
+    asked = []
+
+    def download(url: str, **_: object) -> object:
+        asked.append(url)
+        game = f"20{url.split('/20')[1][:2]}{url[-10:-4]}"
+        if game == "2025020641":
+            raise NoDataError("404")
+        return SimpleNamespace(status_code=200, text=_reports()[game])
+
+    monkeypatch.setattr(wx, "download", download)
+    rows = build.slices("nhl", games, build.nhl_times(games))
+    assert asked[0] == "https://www.nhl.com/scores/htmlreports/20132014/PL020610.HTM"
+    source = dict(rows.select("game_id", "time_source").iter_rows())
+    assert source == {
+        2013020610: "game_report",
+        2020020287: "game_report",
+        2023020573: "game_report",
+        2025020641: "typical",
+    }
+
+    def refused(**_: object) -> object:
+        raise AssetFetchError("HTTP 503")
+
+    monkeypatch.setattr(wx, "download", refused)
+    with pytest.raises(AssetFetchError):
+        build.nhl_times(games)
+
+
+def test_an_nhl_game_under_an_opened_roof_is_outdoors(monkeypatch):
+    monkeypatch.setattr(build, "load_game_locations", lambda *_: pl.read_parquet(HERE / "locations_nhl.parquet"))
+    monkeypatch.setattr(build, "load_espn_venues", lambda: pl.read_parquet(HERE / "venues_nhl.parquet"))
+    # Miami's roof was open for the Winter Classic, Tampa has none, and 2025020014 was in its usual arena
+    assert dict(build.outdoor_games("nhl", 2026).select("game_id", "roof").iter_rows()) == {
+        2025020641: "open",
+        2025020873: "outdoors",
+    }
