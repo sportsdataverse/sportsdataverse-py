@@ -315,6 +315,7 @@ from sportsdataverse.wnba import wnba_player_on_off as wnba_player_on_off  # noq
 from sportsdataverse.wnba import wnba_player_possessions_ended as wnba_player_possessions_ended  # noqa: F401
 from sportsdataverse.wnba import wnba_player_props as wnba_player_props  # noqa: F401
 from sportsdataverse.wnba import wnba_player_season_box_rates as wnba_player_season_box_rates  # noqa: F401
+from sportsdataverse.wnba import wnba_player_season_ranks as wnba_player_season_ranks  # noqa: F401
 from sportsdataverse.wnba import wnba_player_shot_zones as wnba_player_shot_zones  # noqa: F401
 from sportsdataverse.wnba import wnba_player_war as wnba_player_war  # noqa: F401
 from sportsdataverse.wnba import wnba_player_wowy as wnba_player_wowy  # noqa: F401
@@ -648,6 +649,7 @@ __all__ = [
     "wnba_player_possessions_ended",
     "wnba_player_props",
     "wnba_player_season_box_rates",
+    "wnba_player_season_ranks",
     "wnba_player_shot_zones",
     "wnba_player_war",
     "wnba_player_wowy",

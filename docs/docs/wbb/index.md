@@ -16,7 +16,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 376 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 377 | — |
 
 ## ESPN {#espn}
 
@@ -247,13 +247,14 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_player_game_expected_box`](reference/additional/analytics-4#wbb_player_game_expected_box)
 - [`wbb_player_on_off`](reference/additional/analytics-4#wbb_player_on_off)
 - [`wbb_player_season_box_rates`](reference/additional/analytics-4#wbb_player_season_box_rates)
+- [`wbb_player_season_ranks`](reference/additional/analytics-4#wbb_player_season_ranks)
 - [`wbb_player_shot_zones`](reference/additional/analytics-4#wbb_player_shot_zones)
 - [`wbb_player_war`](reference/additional/analytics-4#wbb_player_war)
 - [`wbb_player_wowy`](reference/additional/analytics-4#wbb_player_wowy)
 - [`wbb_situational_lineup`](reference/additional/analytics-4#wbb_situational_lineup)
 - [`wbb_situational_player`](reference/additional/analytics-4#wbb_situational_player)
-- [`wbb_situational_team`](reference/additional/analytics-4#wbb_situational_team)
-- [`wbb_situational_team_games`](reference/additional/analytics-4#wbb_situational_team_games)
+- [`wbb_situational_team`](reference/additional/analytics-5#wbb_situational_team)
+- [`wbb_situational_team_games`](reference/additional/analytics-5#wbb_situational_team_games)
 - [`wbb_strength_of_schedule`](reference/additional/analytics-5#wbb_strength_of_schedule)
 - [`wbb_team_game_four_factors`](reference/additional/analytics-5#wbb_team_game_four_factors)
 - [`wbb_team_game_possessions`](reference/additional/analytics-5#wbb_team_game_possessions)

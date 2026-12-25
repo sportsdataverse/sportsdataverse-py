@@ -734,7 +734,11 @@ from sportsdataverse.mbb.mbb_coach_seasons import (
     parse_ncaa_team_coach,
 )
 from sportsdataverse.mbb.mbb_official_seasons import mbb_official_seasons
-from sportsdataverse.mbb.mbb_player_box_expected import mbb_player_game_expected_box, mbb_player_season_box_rates
+from sportsdataverse.mbb.mbb_player_box_expected import (
+    mbb_player_game_expected_box,
+    mbb_player_season_box_rates,
+    mbb_player_season_ranks,
+)
 from sportsdataverse.mbb.mbb_teams import espn_mbb_teams
 from sportsdataverse.mbb.mbb_win_prob import build_mbb_season_wp
 
