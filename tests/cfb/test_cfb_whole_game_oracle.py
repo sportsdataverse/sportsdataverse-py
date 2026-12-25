@@ -337,6 +337,10 @@ _COLUMNS = (
     "fumble_vec",
     "penalty_flag",
     "penalty_detail",
+    "start.down",
+    "start.distance",
+    "new_down",
+    "new_distance",
     "line_yards",
     "second_level_yards",
     "open_field_yards",
@@ -849,6 +853,23 @@ def test_stated_rush_yardage_is_read(game_id, play_id, yards, oracle):
     row = _frame(game_id).filter(pl.col("id").cast(pl.Int64) == play_id)
     assert row.height == 1
     assert row["yds_rushed"].item() == yards, oracle
+
+
+# Preserve the post-play fields observed before extracting the CFB metric
+# expressions. These are local restart fields, separate from ESPN's end spot.
+_PENALTY_RESTARTS = {
+    313090025: (313090025146, (2, 8, 2, 8)),  # offsetting fouls
+    400869270: (400869270101928104, (4, 11, 1, 11)),  # declined on fourth
+    401301042: (401301042103916701, (3, 13, 4, 13)),  # declined on third
+    401628344: (401628344103894201, (4, 6, 1, 10)),  # first down takes priority over declined
+}
+
+
+@pytest.mark.parametrize("game_id", _params(_PENALTY_RESTARTS))
+def test_penalty_restart_preserves_original_spot_and_down_precedence(game_id):
+    play_id, expected = _PENALTY_RESTARTS[game_id]
+    row = _frame(game_id).filter(pl.col("id").cast(pl.Int64) == play_id)
+    assert row.select("start.down", "start.distance", "new_down", "new_distance").rows() == [expected]
 
 
 @pytest.mark.parametrize("game_id", _params(CAPTURES, _EX_1_2_A))
