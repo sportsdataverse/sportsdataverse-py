@@ -11,7 +11,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 128 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 79 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 82 | none |
 | [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 143 | none (curl_cffi chrome TLS impersonation) |
 | [NBA.com Inside the Game](#nba-com-inside-the-game) | `www.nba.com` | 3 | none (curl_cffi chrome TLS impersonation; blueprint pages' __NEXT_DATA__) |
 | [NBA Official Injury Report](#nba-official-injury-report) | `official.nba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
@@ -20,7 +20,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 320 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 321 | — |
 
 ## ESPN {#espn}
 
@@ -37,7 +37,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 68 |
+| [sportsdataverse-data releases](reference/loaders) | 71 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 11 |
 
 ## NBA Stats API {#nba-stats-api}
@@ -261,6 +261,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_player_on_off`](reference/additional/analytics-5#nba_player_on_off)
 - [`nba_player_play_styles`](reference/additional/analytics-5#nba_player_play_styles)
 - [`nba_player_positions`](reference/additional/analytics-5#nba_player_positions)
+- [`nba_player_possessions_ended`](reference/additional/analytics-5#nba_player_possessions_ended)
 - [`nba_player_props`](reference/additional/analytics-5#nba_player_props)
 - [`nba_player_season_box_rates`](reference/additional/analytics-5#nba_player_season_box_rates)
 - [`nba_player_shot_zones`](reference/additional/analytics-5#nba_player_shot_zones)

@@ -33,12 +33,18 @@ schedules and box scores with the producer's own call,
 The men's and women's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026
 for all, the NBA included) were downloaded on 2026-12-22.
 
+The files of the 18 tags added for ACC-2026-0286 (`cfb_matchup_*`, `*_paper_index_games`, `espn_nfl_{adv_team,coaches,
+futures,team_box}`, `espn_nhl_futures`, `*_stats_{gravity,leverage}`, `yahoo_*`, `ncaa_tournament_games`,
+`ncaa_softball_groups`) were downloaded on 2026-12-24. `espn_nhl_futures/futures_2027.parquet` is the 2026-27 season, the
+first one published, keyed by its end year.
+
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
-| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_player_box` | nfl-data |
+| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_player_box`, `espn_nfl_team_box` | nfl-data |
 | `espn_nfl_depthcharts`, `espn_mlb_depthcharts` | cfbfastR-cfb-data (`python/espn_depthcharts_daily_snapshot.py`) |
 | `espn_{nfl,nba,wnba,mbb}_team_power_index` | cfbfastR-cfb-data (`python/daily_snapshots.py espn_team_power_index`) |
+| `espn_{nfl,nhl}_futures`, `espn_nfl_coaches`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
 | `espn_mens_college_basketball_{rolling_windows,percentiles}`, `ncaa_mbb_metric_curves` | hoopR-mbb-data |
@@ -46,8 +52,8 @@ for all, the NBA included) were downloaded on 2026-12-22.
 | `espn_nba_percentiles` | hoopR-nba-data |
 | `espn_wnba_percentiles` | wehoop-wnba-data |
 | `nba_stats_*` | hoopR-nba-stats-data |
-| `wnba_stats_shot_quality`, `wnba_stats_team_strength` | wehoop-wnba-stats-data |
-| `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk` | sdv-reference-data |
+| `wnba_stats_*` | wehoop-wnba-stats-data |
+| `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk`, `ncaa_softball_groups`, `ncaa_tournament_games` | sdv-reference-data |
 
 Refresh after a producer changes a schema: download the new asset, take `head(3)` again, and update
 `tools/codegen/schemas/loader_schemas.yaml` in the same change.

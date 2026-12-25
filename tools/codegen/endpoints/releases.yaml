@@ -4587,3 +4587,240 @@ loaders:
   url: mlb_lahman/salaries.parquet
   tag: mlb_lahman
   notes: 'One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.'
+- fn: load_nfl_futures
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_futures/futures_{season}.parquet
+  tag: espn_nfl_futures
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s NFL futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Markets cover the Super Bowl, conferences, divisions, making the playoffs, awards and
+    season leaders; every price so far is DraftKings''. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added
+    to: ESPN serves no history, so 2026 is the first season.'
+- fn: load_nhl_futures
+  league: nhl
+  base: sdv_releases
+  url: espn_nhl_futures/futures_{season}.parquet
+  tag: espn_nhl_futures
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NHL futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every price so far is DraftKings''. A market still open repeats on every as_of_date,
+    so filter to one snapshot before counting. season is the END year like the other NHL loaders, so 2027 is the 2026-27 season and the first one published. Snapshots start on December 16, 2026 and are
+    only added to: ESPN serves no history.'
+- fn: load_nfl_coaches
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_coaches/coaches_{season}.parquet
+  tag: espn_nfl_coaches
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s NFL head coaches as captured daily: one row per (snapshot day, team), 32 a day. A change of coach shows as a new coach_id from one as_of_date to the next. Snapshots start on December 16,
+    2026 and are only added to; ESPN lists the current coach, so nothing before that day is dated here.'
+- fn: load_nfl_odds
+  league: nfl
+  base: sdv_releases
+  url: yahoo_nfl_odds/odds_{season}.parquet
+  tag: yahoo_nfl_odds
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'Yahoo''s NFL betting lines as captured daily: one row per (snapshot day, game, bet, option), covering money lines, spreads and totals with the share of wagers on each side where Yahoo gives it.
+    An open bet repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to, so 2026 is the first season. For one closing line per game across seasons use the spread columns
+    of load_nfl_schedule.'
+- fn: load_nba_odds
+  league: nba
+  base: sdv_releases
+  url: yahoo_nba_odds/odds_{season + 1}.parquet
+  season_column: start
+  tag: yahoo_nba_odds
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'Yahoo''s NBA betting lines as captured daily: one row per (snapshot day, game, bet, option), covering money lines, spreads and totals with the share of wagers on each side where Yahoo gives it.
+    An open bet repeats on every as_of_date. Files are named by the season''s END year while the season column keeps Yahoo''s START year, so seasons=2026 reads odds_2027.parquet and returns season 2026
+    (the 2026-27 season). Snapshots start on December 16, 2026 and are only added to, so 2026 is the first season.'
+- fn: load_nfl_yahoo_injuries
+  league: nfl
+  base: sdv_releases
+  url: yahoo_nfl_injuries/injuries_{season}.parquet
+  tag: yahoo_nfl_injuries
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'Yahoo''s NFL injury list as captured daily: one row per (snapshot day, player). An injury that stays listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots
+    start on December 16, 2026 and are only added to, so 2026 is the first season. load_nfl_injuries is nflverse''s table of the official weekly reports, 2009 on, with practice status.'
+- fn: load_nfl_transactions
+  league: nfl
+  base: sdv_releases
+  url: yahoo_nfl_transactions/transactions_{season}.parquet
+  tag: yahoo_nfl_transactions
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'Yahoo''s NFL transaction pages: one row per (transaction, club page that lists it), covering signings, releases, trades, waiver claims, practice squad and injured reserve moves. A move between
+    two clubs is on both clubs'' pages, so it has two rows with different yahoo_team_id; to count it once, keep one row per transaction_date, yahoo_player_id, type_id, yahoo_team_from_id and yahoo_team_to_id.
+    Rows are kept after they leave Yahoo''s page. The 2026 file starts on February 8, 2026, and 2026 is the first season.'
+- fn: load_mbb_ncaa_tournament_games
+  league: mbb
+  base: sdv_releases
+  url: ncaa_tournament_games/mbb_ncaa_tournament_games.parquet
+  tag: ncaa_tournament_games
+  id_int64:
+  - winner_id
+  - loser_id
+  notes: 'One season-less file: one row per NCAA tournament game from the round of 64 on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out. 1985
+    to 2026, 63 games a season; 2020 was not played.'
+- fn: load_wbb_ncaa_tournament_games
+  league: wbb
+  base: sdv_releases
+  url: ncaa_tournament_games/wbb_ncaa_tournament_games.parquet
+  tag: ncaa_tournament_games
+  id_int64:
+  - winner_id
+  - loser_id
+  notes: 'One season-less file: one row per NCAA tournament game from the first full round on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out.
+    1982 to 2026; 2020 was not played. The field grew from 32 teams (1982) to 40 (1986), 48 (1989) and 64 (1994), so earlier seasons hold fewer games: 31, 39 and 47 against 63. The 1983 opening round is
+    left out too.'
+- fn: load_cfb_paper_index_games
+  league: cfb
+  base: sdv_releases
+  url: cfb_paper_index_games/cfb_paper_index_games_{season}.parquet
+  tag: cfb_paper_index_games
+  min_season: 2004
+  example_args:
+    seasons: 2025
+  notes: 'One row per (game, team), two per game: the Paper Index (the win share each team''s play deserved) and the eight margins it is fitted on, built from load_espn_cfb_pbp plays. Games need at least
+    20 scrimmage snaps on both sides. Shares are fitted on who won, so read them as a description of a finished game, not as a forecast; paper_index_span says which seasons the fit saw. Published 2004-2026.'
+- fn: load_nfl_paper_index_games
+  league: nfl
+  base: sdv_releases
+  url: nfl_paper_index_games/paper_index_games_{season}.parquet
+  tag: nfl_paper_index_games
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2025
+  notes: 'One row per (game, team), two per game: the Paper Index (the win share each team''s play deserved) and the eight margins it is fitted on, built from ESPN''s plays. Games need at least 20 scrimmage
+    snaps on both sides. Shares are fitted on who won, so read them as a description of a finished game, not as a forecast; paper_index_span says which seasons the fit saw. Published 2002-2026.'
+- fn: load_nfl_adv_team
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_adv_team/adv_team_{season}.parquet
+  tag: espn_nfl_adv_team
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, offense): the team section of the advanced box score, with success, explosiveness, EPA, scoring opportunities, havoc allowed, penalties and turnovers, computed from ESPN''s
+    plays. The NFL twin of load_cfb_adv_team. Published 2002-2026 (2005 included: the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed). The 2026 file holds preseason games as
+    well, so filter on season_type.'
+- fn: load_nfl_team_box
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_team_box/team_box_{season}.parquet
+  tag: espn_nfl_team_box
+  on_missing: raise
+  min_season: 2002
+  example_args:
+    seasons: 2026
+  notes: 'One row per (game, team): ESPN''s team box score, with ESPN''s own statistic names and text values as published. Cast the counts before arithmetic, and split the paired ones ("4-12", "16/26").
+    Published 2002-2026.'
+- fn: load_nba_stats_gravity
+  league: nba
+  base: sdv_releases
+  url: nba_stats_gravity/gravity_{season + 1}.parquet
+  tag: nba_stats_gravity
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: 'One row per qualified player per season type from stats.nba.com''s gravityleaders endpoint: how much defensive attention the player draws on and off the ball, on the perimeter and inside. Built
+    by hoopR-nba-stats-data. The endpoint filters to qualified players server-side (55 games and 8.4 minutes a game for the full 2025-26 season, 234 players), so a missing player was below the bar. Files
+    carry the season''s END year, so seasons=2025 returns season 2026 (2025-26); nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).'
+- fn: load_nba_stats_leverage
+  league: nba
+  base: sdv_releases
+  url: nba_stats_leverage/leverage_{season + 1}.parquet
+  tag: nba_stats_leverage
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: 'One row per qualified player per season type from stats.nba.com''s leverageleaders endpoint: modeled offensive and defensive impact with its shooting, turnover, rebounding, creation and on-ball
+    defense parts. Built by hoopR-nba-stats-data. The endpoint filters to qualified players server-side (57 games and 8.5 minutes a game for the full 2025-26 season), so a missing player was below the bar.
+    Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26); nba.com serves no earlier season, and a season with no asset is skipped. The WNBA has no such table. Ids are returned
+    as published (no casts).'
+- fn: load_wnba_stats_gravity
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_gravity/gravity_{season}.parquet
+  tag: wnba_stats_gravity
+  min_season: 2025
+  example_args:
+    seasons: 2026
+  notes: One row per qualified player per season type from stats.wnba.com's gravityleaders endpoint, built by wehoop-wnba-stats-data; columns match load_nba_stats_gravity. The endpoint filters to qualified
+    players server-side, so a missing player was below the bar. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset
+    is skipped. Ids are returned as published (no casts).
+- fn: load_ncaa_softball_groups
+  league: mlb
+  base: sdv_releases
+  url: ncaa_softball_groups/ncaa_softball_groups.parquet
+  tag: ncaa_softball_groups
+  notes: 'One season-less file: one row per group lineage (the league, subdivisions, conferences, divisions) with the first and last season it had members. group_id is SDV''s own id (e.g. ncaa_softball:acc)
+    and names a lineage: a rename that keeps continuity keeps the id, a new body gets a new one, and notes records each call. Seasons are the calendar year.'
+- fn: load_ncaa_softball_group_seasons
+  league: mlb
+  base: sdv_releases
+  url: ncaa_softball_groups/ncaa_softball_group_seasons.parquet
+  tag: ncaa_softball_groups
+  notes: 'One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today''s label applied to the past) and its member
+    count. season is the calendar year.'
+- fn: load_ncaa_softball_group_aliases
+  league: mlb
+  base: sdv_releases
+  url: ncaa_softball_groups/ncaa_softball_group_aliases.parquet
+  tag: ncaa_softball_groups
+  notes: 'One season-less file: every name, abbreviation, slug and source id that a source (ncaa, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null = unbounded).
+    Match a source''s conference or division label here to reach group_id.'
+- fn: load_ncaa_softball_team_group_seasons
+  league: mlb
+  base: sdv_releases
+  url: ncaa_softball_groups/ncaa_softball_team_group_seasons_{season}.parquet
+  tag: ncaa_softball_groups
+  min_season: 1982
+  example_args:
+    seasons: 2026
+  notes: 'One row per team, id space and season: the SDV subdivision, conference and division group ids the team belonged to that season (null where a level does not apply), the team name as of that season,
+    where the membership came from, and whether a second source agreed. team_id is a string in the id space team_id_source names: every team has an ncaa_org row (the stats.ncaa.org org id) and, where the
+    ncaa_softball_crosswalk maps the school, a copy under its ESPN college-softball team id (team_id_source espn, notes ncaa_org_id=N). The two id spaces overlap (an ESPN id can be another school''s NCAA
+    org id), so filter on team_id_source before joining on team_id. The source gives no conference for most teams in the earliest seasons, and the 2026 memberships are carried from stats.ncaa.org''s 2026
+    baseball lists. season is the calendar year; seasons 1982-2026.'
+- fn: load_cfb_matchup_features
+  league: cfb
+  base: sdv_releases
+  url: cfb_matchup_features/cfb_matchup_features_{season}.parquet
+  tag: cfb_matchup_features
+  min_season: 2014
+  example_args:
+    seasons: 2025
+  notes: 'One row per (game, FBS team): what the team had done before kickoff. Every value is computed from the team''s plays in games dated strictly before this one, on offense (off_) and against its opponents
+    (def_), so the frame can feed a pregame model without look-ahead; a team''s first game of the season is null. The EPA columns are SportsDataverse''s own, on one model for every season; files published
+    before December 25, 2026 held CollegeFootballData''s ppa on another scale, so refit what was trained on them. Published 2014-2026.'
+- fn: load_cfb_matchup_line
+  league: cfb
+  base: sdv_releases
+  url: cfb_matchup_line/cfb_matchup_line_{season}.parquet
+  tag: cfb_matchup_line
+  min_season: 2015
+  example_args:
+    seasons: 2025
+  notes: 'One row per game between two FBS teams, wide: both teams'' form before the game (the load_cfb_matchup_features blocks), last season''s full-season figures (prev_), coaches, talent and returning
+    production, pace, betting lines, weather, venue and opponent Elo. Bowl games are left out, College Football Playoff games kept. Two cautions for a pregame model: the quarterback columns name the season''s
+    actual main quarterback, known only afterwards, and team and venue details are the current ones for each school. The EPA columns are SportsDataverse''s own, on one model for every season; files published
+    before December 25, 2026 held CollegeFootballData''s ppa on another scale. Published 2015-2026.'

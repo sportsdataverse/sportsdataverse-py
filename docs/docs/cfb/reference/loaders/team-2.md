@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Team: summaries"
 sidebar_label: "Team: summaries"
-sidebar_position: 12
+sidebar_position: 13
 description: "CFB dataset loaders — Team: summaries — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

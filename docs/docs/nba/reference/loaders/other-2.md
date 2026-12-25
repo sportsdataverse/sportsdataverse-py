@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Other: shot_xfg–group_aliases"
-sidebar_label: "Other: shot_xfg–group_aliases"
+title: "NBA dataset loaders — Other: shot_xfg–odds"
+sidebar_label: "Other: shot_xfg–odds"
 sidebar_position: 8
-description: "NBA dataset loaders — Other: shot_xfg–group_aliases — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Other: shot_xfg–odds — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Other: shot_xfg–group_aliases
+# NBA dataset loaders — Other: shot_xfg–odds
 
 ## load_nba_shot_xfg
 
@@ -238,4 +238,45 @@ One season-less file: every name, abbreviation, slug and source id that a source
 
 ```python
 load_nba_group_aliases()
+```
+
+## load_nba_odds
+
+Release: [yahoo_nba_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nba_odds) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nba_odds/odds_{season + 1}.parquet`
+
+:::caution[Coverage]
+Yahoo's NBA betting lines as captured daily: one row per (snapshot day, game, bet, option), covering money lines, spreads and totals with the share of wagers on each side where Yahoo gives it. An open bet repeats on every as_of_date. Files are named by the season's END year while the season column keeps Yahoo's START year, so seasons=2026 reads odds_2027.parquet and returns season 2026 (the 2026-27 season). Snapshots start on December 16, 2026 and are only added to, so 2026 is the first season.
+:::
+
+### Returns {#load_nba_odds-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). An open bet repeats on every snapshot, so filter to one as_of_date before counting. |
+| `league` | String | League code ("nba" on every row). |
+| `yahoo_game_id` | String | Yahoo game id, "nba.g." and a number ("nba.g.2026121602"). |
+| `game_status` | String | Yahoo's status of the game at the snapshot: PREGAME or FINAL. |
+| `start_time` | Datetime(time_unit='us', time_zone='UTC') | Scheduled start of the game, in UTC (Datetime). |
+| `season` | Int64 | Season of the game as Yahoo keys it (Int64): its START year, 2026 for the 2026-27 season, equal to the loader's seasons argument. The file name and most other NBA tables use the END year. |
+| `yahoo_home_team_id` | String | Yahoo team id of the home team ("nba.t.2"). |
+| `yahoo_away_team_id` | String | Yahoo team id of the away team ("nba.t.13"). |
+| `espn_home_team_id` | Int64 | ESPN team id of the home team (Int64), from the number in Yahoo's id: the two sources number the teams alike. |
+| `espn_away_team_id` | Int64 | ESPN team id of the away team (Int64), from the number in Yahoo's id: the two sources number the teams alike. |
+| `bet_id` | Int64 | Yahoo id of the bet (Int64); a bet holds two options. |
+| `bet_type` | String | MONEY_LINE, SPREAD or OVER_UNDER. |
+| `bet_status` | String | AVAILABLE while the bet is offered, CLOSED after. |
+| `bet_event_state` | String | Whether the bet is on the game before it starts (PREGAME) or while it is played (LIVE). |
+| `provider` | String | Source of the price as Yahoo names it ("ACTION_NETWORK"). |
+| `option_id` | Int64 | Yahoo id of the option within the bet (Int64); with as_of_date, yahoo_game_id and bet_id it keys the row. |
+| `option_name` | String | The option as Yahoo writes it: the team, with its points in a spread, or the over or under and its total. |
+| `yahoo_option_team_id` | String | Yahoo team id the option is on; null in an OVER_UNDER bet. |
+| `espn_option_team_id` | Int64 | ESPN team id the option is on (Int64); null in an OVER_UNDER bet. |
+| `option_key` | String | "over" or "under" in an OVER_UNDER bet, "points" in a SPREAD; null in a MONEY_LINE. |
+| `option_value` | Float64 | Points of a SPREAD option (negative for the favorite) or the total of an OVER_UNDER; null in a MONEY_LINE. |
+| `odds_american` | Int64 | American price of the option (Int64). |
+| `odds_decimal` | Float64 | Decimal price of the option: what a stake of 1 returns, stake included. |
+| `wager_percentage` | Float64 | Share of the wagers on this option, 0 to 100, the two options of a bet adding to 100; null on many bets. |
+
+```python
+load_nba_odds(seasons=2026)
 ```

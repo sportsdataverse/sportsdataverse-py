@@ -191,6 +191,7 @@ from sportsdataverse.nba.nba_player_stats_ranks import (  # noqa: F401
     nba_player_stats_advanced_context,
 )
 from sportsdataverse.nba.nba_player_factor_rapm import nba_player_factor_rapm  # noqa: F401
+from sportsdataverse.nba.nba_player_possessions_ended import nba_player_possessions_ended  # noqa: F401
 from sportsdataverse.nba.nba_play_style import (  # noqa: F401
     nba_play_style_features,
     nba_player_play_styles,

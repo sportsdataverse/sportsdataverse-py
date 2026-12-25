@@ -729,3 +729,37 @@ Release: [ncaa_mbb_rapm](https://github.com/sportsdataverse/sportsdataverse-data
 ```python
 load_ncaa_mbb_rapm(seasons=2024)
 ```
+
+## load_mbb_ncaa_tournament_games
+
+Release: [ncaa_tournament_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_tournament_games/mbb_ncaa_tournament_games.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per NCAA tournament game from the round of 64 on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out. 1985 to 2026, 63 games a season; 2020 was not played.
+:::
+
+### Returns {#load_mbb_ncaa_tournament_games-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the tournament (Int64), keyed by its END year (2026 for the 2025-26 season). |
+| `teams_left` | Int64 | Teams left when the game was played, which names the round (Int64): 64 first round, 32 second round, 16 regional semifinal, 8 regional final, 4 national semifinal, 2 championship. |
+| `winner_id` | Int64 | ESPN team id of the winner (Int64). |
+| `winner` | String | School name of the team that won the game, such as St. John's. |
+| `winner_seed` | Int64 | Winner's seed in its region, 1 to 16 (Int64). |
+| `loser_id` | Int64 | ESPN team id of the loser (Int64). |
+| `loser` | String | School name of the team that lost the game, such as Penn State. |
+| `loser_seed` | Int64 | Loser's seed in its region, 1 to 16 (Int64). |
+| `winner_score` | Int64 | Points the winner scored (Int64). Null for the one no-contest. |
+| `loser_score` | Int64 | Points the loser scored (Int64). Null for the one no-contest. |
+| `source` | String | Where the game came from: "ncaa" (1985-2022) or "espn" (2023 on). |
+| `region` | String | Name of the region that year; in some years regions carried the name of their host city. Null in the national semifinals and the championship. |
+| `region_order` | Int64 | Order of the region on the bracket, 1 to 4 (Int64): the winners of 1 and 2 meet in a national semifinal, as do those of 3 and 4. Null in the national semifinals and the championship. |
+| `bracket_slot` | Int64 | Place of the game within its round, counted down the bracket from 1 (Int64). The winner of slot n plays next in slot ceil(n / 2), so the column rebuilds the bracket. |
+| `overtimes` | Int64 | Overtime periods played (Int64); 0 for a game that ended in regulation. |
+| `no_contest` | Boolean | True for a game that was not played and advanced the winner: only VCU against Oregon in 2021 (Boolean). |
+| `game_id` | Int64 | ESPN game id (Int64), from 2003 on; null in earlier seasons and for the one no-contest. |
+
+```python
+load_mbb_ncaa_tournament_games()
+```
