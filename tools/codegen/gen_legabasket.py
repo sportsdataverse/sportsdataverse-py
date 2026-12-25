@@ -109,7 +109,8 @@ ENDPOINTS: Dict[str, Entry] = {
         _R_CAL,
         P.parse_lba_calendar,
         ["full/calendar__602__d1.json", *_cap(_R_CAL)],
-        "Games of one round of a championship: teams, score, venue, referees and broadcasters.",
+        "Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and "
+        "broadcasters.",
         {
             "extra_params": [
                 _q(
@@ -124,7 +125,16 @@ ENDPOINTS: Dict[str, Entry] = {
                     "d",
                     "Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, "
                     "4001 = finals game 1 in the playoffs). Omitted = the current round. A finished "
-                    "regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days.",
+                    "championship has none (NoDataError, which lists the rounds and stages); return_parsed=False then "
+                    "still has them in filters.days and filters.phases. The 2023-24 playoffs number the games of every "
+                    "stage from 1, so a round needs its stage there (AssetFetchError without).",
+                    typ="int",
+                ),
+                _q(
+                    "stage",
+                    "ph_id",
+                    "Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its "
+                    "games. Omitted: the round alone decides, and a round that several stages share needs a stage.",
                     typ="int",
                 ),
             ],

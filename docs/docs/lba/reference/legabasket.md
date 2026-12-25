@@ -49,7 +49,7 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [lba_championships](legabasket/other.md#lba_championships) | Championships of a season, one per phase (Regular Season, Play Off); every season when none is given. |
-| [lba_calendar](legabasket/other.md#lba_calendar) | Games of one round of a championship: teams, score, venue, referees and broadcasters. |
+| [lba_calendar](legabasket/other.md#lba_calendar) | Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and broadcasters. |
 | [lba_game](legabasket/other.md#lba_game) | Game header: teams, venue, quarter scores, coaches, referees and broadcasters. |
 | [lba_box_score](legabasket/other.md#lba_box_score) | Box score of a final game: one row per player of both teams (Italian-named stat columns). |
 | [lba_pbp](legabasket/other.md#lba_pbp) | Play-by-play of a final game (2017-18 on), one row per action with x/y; coordinate frame by era. |

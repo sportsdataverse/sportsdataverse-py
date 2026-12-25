@@ -361,6 +361,74 @@ def test_the_full_fixtures_pass_their_own_checks(transport):
         assert _get(route, params), route
 
 
+STAGES = {5: "Quarti", 6: "Semifinali", 7: "Finale"}
+
+
+def test_a_stage_of_the_playoffs_has_its_games_only(transport):
+    page = _load("full/calendar__529__ph5__cut.json")
+    transport(_response(body=page))
+    df = lba.lba_calendar(championship_id=529, stage=5)
+    assert df.height == 17 and df["day_name"].str.starts_with("Quarti").all()
+    first = {**page, "matches": [m for m in page["matches"] if m["day_serial"] == 1]}
+    transport(_response(body=first))
+    assert lba.lba_calendar(championship_id=529, round=1, stage=5).height == 4
+    for stage in (7, 1):  # the site answers with another stage, or it has no such stage
+        transport(_response(body=page))
+        with pytest.raises(AssetFetchError, match=f"asked for stage {stage} of .*Quarti di Finale"):
+            lba.lba_calendar(championship_id=529, stage=stage)
+    transport(_response(body={**page, "matches": []}))
+    with pytest.raises(NoDataError, match="no rows"):  # not "no current round"
+        lba.lba_calendar(championship_id=529, stage=7)
+
+
+def test_the_semifinals_are_named_in_the_singular_in_most_seasons(transport):
+    text = json.dumps(_load("full/calendar__529__d1__cut.json")).replace("Semifinali - ", "Semifinale - ")
+    transport(_response(body=json.loads(text)))
+    df = lba.lba_calendar(championship_id=529, round=1, stage=6)
+    assert df["day_name"].to_list() == ["Semifinale - Gara  1"] * 2
+
+
+def test_a_round_that_several_stages_have_needs_its_stage(transport):
+    """The 2023-24 playoffs: "round 1" answers with the semifinals, as if that were all."""
+    page = _load("full/calendar__529__d1__cut.json")
+    assert [m["day_name"] for m in page["matches"]] == ["Semifinali - Gara  1"] * 2
+    transport(_response(body=page))
+    with pytest.raises(AssetFetchError, match=r"several stages have a round 1; pass stage too, one of \{5: 'Quarti'"):
+        lba.lba_calendar(championship_id=529, round=1)
+    days = page["filters"]["days"]
+    two = [day for day in days if not day["name"].startswith("Finale")]
+    transport(_response(body={**page, "filters": {**page["filters"], "days": two}}))
+    with pytest.raises(AssetFetchError, match="several stages have a round 1"):  # two of them are enough
+        lba.lba_calendar(championship_id=529, round=1)
+
+
+@pytest.mark.parametrize("phases", [None, [], [{"id": 6, "phase_name": "SEMIFINALI"}], [{"id": 6, "phase_name": ""}]])
+def test_a_shared_round_is_refused_without_a_usable_list_of_stages(transport, phases):
+    page = _load("full/calendar__529__d1__cut.json")
+    page["filters"]["phases"] = phases
+    transport(_response(body=page))
+    with pytest.raises(AssetFetchError, match="several stages have a round 1; pass stage too$"):
+        lba.lba_calendar(championship_id=529, round=1)
+    transport(_response(body=page))
+    with pytest.raises(AssetFetchError, match="asked for stage 6"):  # nothing proves whose games these are
+        lba.lba_calendar(championship_id=529, stage=6)
+
+
+@pytest.mark.parametrize("stage", ["Finale", "7", [7], True, 7.0])
+def test_a_stage_that_is_no_number_is_refused_before_the_request(monkeypatch, stage):
+    monkeypatch.setattr(bb, "_get", lambda *a, **k: pytest.fail("asked the site"))
+    with pytest.raises(ValueError, match="stage must be a whole number"):
+        lba.lba_calendar(championship_id=529, stage=stage)
+
+
+def test_finished_playoffs_name_their_rounds_and_stages(transport):
+    page = {**_load("full/calendar__529__ph5__cut.json"), "matches": None}
+    transport(_response(body=page))
+    with pytest.raises(NoDataError) as said:
+        lba.lba_calendar(championship_id=529)
+    assert str(said.value).endswith(f"pass round, one of [1, 2, 3, 4, 5], or stage, one of {STAGES}")
+
+
 def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     """Asked without a round it has no games; that must not read as a championship without any."""
     page, route = _load("full/calendar__596.json"), "/championships/get-championships-calendar-by-id"
@@ -368,7 +436,7 @@ def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     transport(_response(body=page))
     body = _get(route, {"id": 596})
     assert [d["event_serial"] for d in body["filters"]["days"]] == list(range(1, 31))
-    with pytest.raises(NoDataError, match="pass round, one of"):
+    with pytest.raises(NoDataError, match=r"pass round, one of \[1, .*30\]$"):  # its two halves are no stages
         parse_lba_calendar(body)
     # a round without games, and a championship without rounds, are still nothing; another championship is wrong
     transport(_response(body=page))
@@ -445,6 +513,28 @@ def test_a_player_who_did_not_play_is_dropped_from_both_clubs():
     assert _sums(df, "pun") == {s: box["match"][f"{s}_final_score"] for s in ("home", "visitor")}
     del box["match"]["home_final_score"]  # nothing has to be proven for him
     assert parse_lba_box_score(box).equals(df)
+
+
+@pytest.mark.parametrize("empty", [0, 1])
+def test_a_line_of_zeros_for_the_other_club_does_not_drop_him(empty):
+    """He played, so his real line counts, whichever club has the zeros."""
+    box = _box(24681)
+    if empty == 0:  # his real line is the visitors'
+        points, minutes = (_rows_of(box, 7455)[0][stat] for stat in ("pun", "min"))
+        for wire, side, sign in (("ht", "home", -1), ("vt", "visitor", 1)):
+            box["match"][f"{side}_final_score"] += sign * points
+            box["scores"][wire]["totals"]["min"] += sign * minutes
+    _rows_of(box, 7455)[empty].update(pun=0, min=0)
+    mine = parse_lba_box_score(box).filter(player_id=7455)
+    assert mine["side"].to_list() == [["visitor", "home"][empty]] and mine["pun"].item() == 13
+
+
+def test_statistics_sent_as_text_do_not_make_a_player_vanish():
+    box = _box(24681)
+    for row in _rows_of(box, 7455):
+        row.update(pun=str(row["pun"]), min=str(row["min"]))
+    with pytest.raises(AssetFetchError, match=r"listed for both clubs.*\(7455\)"):
+        parse_lba_box_score(box)
 
 
 def test_two_players_listed_for_both_clubs():

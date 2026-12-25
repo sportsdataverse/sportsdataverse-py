@@ -792,19 +792,21 @@ def lba_championships(
 def lba_calendar(
     championship_id: int,
     round: Optional[int] = None,
+    stage: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Games of one round of a championship: teams, score, venue, referees and broadcasters.
+    """Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and broadcasters.
 
     Endpoint: ``GET https://www.legabasket.it/api/championships/get-championships-calendar-by-id``
     Example URL: https://www.legabasket.it/api/championships/get-championships-calendar-by-id?id=602&d=1
 
     Args:
         championship_id: Championship id (championship_id in lba_championships): one season AND one phase.
-        round: Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days.
+        round: Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished championship has none (NoDataError, which lists the rounds and stages); return_parsed=False then still has them in filters.days and filters.phases. The 2023-24 playoffs number the games of every stage from 1, so a round needs its stage there (AssetFetchError without).
+        stage: Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its games. Omitted: the round alone decides, and a round that several stages share needs a stage.
         return_parsed: parse the payload through parse_lba_calendar -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -842,6 +844,7 @@ def lba_calendar(
     _params = {
         "id": championship_id,
         "d": round,
+        "ph_id": stage,
     }
     _params.update(_caller_params)
     raw = _get(
