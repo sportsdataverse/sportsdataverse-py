@@ -32,3 +32,10 @@ Market data is **keyless**; `/portfolio/*`, order placement and
 `/exchange/announcements` need a `KALSHI-ACCESS-KEY` plus an RSA signature and are
 out of scope for this family. Regenerate by re-copying from the reference repo; do
 not hand-edit.
+
+On 2026-12-25 UTC, `series-with-metadata.json` retained the two matching
+basketball and soccer records in provider order from
+`/trade-api/v2/series?category=Sports&include_product_metadata=true`.
+The untrimmed list contained 4,492 series and had SHA-256
+`6f33c8a151ccd4d3c119efe783baa84d0ad0c95c28faf8a86d57efcbea0469a6`.
+The earlier list response omitted scope. Keep it for the sparse case.
