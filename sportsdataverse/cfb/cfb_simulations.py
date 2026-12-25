@@ -63,6 +63,7 @@ from sportsdataverse.cfb.cfb_standings import (
     cfb_playoff_seeds,
     cfb_standings,
 )
+from sportsdataverse.cfb.model_vars import CFB_PAC12_POWER_CONFERENCE_THROUGH
 
 __all__ = ["cfb_simulations", "cfb_committee_rankings", "cfb_compute_results", "cfb_ratings_compute_results"]
 
@@ -87,7 +88,8 @@ _POWER_CONFS = (*_P4_CONFS, "FBS Independents", "Independent", "Independents")
 
 def _power_conferences(season: int | None) -> tuple[str, ...]:
     """The committee score's power conferences: the Pac-12 counts until most of it left after 2023."""
-    return (*_POWER_CONFS, "Pac-12") if season is not None and season <= 2023 else _POWER_CONFS
+    pac12 = season is not None and season <= CFB_PAC12_POWER_CONFERENCE_THROUGH
+    return (*_POWER_CONFS, "Pac-12") if pac12 else _POWER_CONFS
 
 
 def _round_out(expr: pl.Expr) -> pl.Expr:
