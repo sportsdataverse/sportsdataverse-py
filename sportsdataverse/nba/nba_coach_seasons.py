@@ -16,27 +16,35 @@ season by season. So each team-season takes two candidates: the head coach of th
 after this season: the closer, or next season's hire).
 
 * The same coach in both: he coached the whole season.
-* Different coaches: ESPN's per-coach regular-season record (the core API's
-  ``seasons/{season}/coaches`` records) gives the game count of whichever candidate it lists, and
-  the stints are placed as runs of the team's games in date order whose wins match, the opener's
-  at the start and the closer's at the end. ESPN lists one coach per team-season at most. When it
-  counts the closer, the opener fills the games before him; when it counts the opener, the games
-  after him go to nobody, because the closer without a count of his own is too often next
-  season's hire (every such gap in the 2016-2026 fixtures was: John Beilein would have had Larry
-  Drew's 76 games of 2018-19). A team-season ESPN counts neither candidate for stays uncredited:
-  the change could have come in the season or after it.
+* Different coaches: ESPN's per-coach regular-season records (the core API's
+  ``seasons/{season}/coaches/{id}``) give the games and wins of the candidates it lists, and the
+  stints are placed as runs of the team's games in date order whose wins match, the opener's at
+  the start and the closer's at the end. When ESPN counts only the closer, the opener fills the
+  games before him. When it counts only the opener, the games after him go to the closer if he was
+  promoted during the season: his title is "Interim Head Coach", or the file before lists him in
+  another role on the same staff. A closer from outside gets nothing without a count of his own,
+  because he is too often next season's hire (John Beilein would have had Larry Drew's 76 games
+  of 2018-19). A team-season ESPN counts neither candidate for stays uncredited: the change could
+  have come in the season or after it.
+* ESPN's counts are checked against the games played: an opener with every game leaves none to a
+  closer, a coach who opened and closed and is one game short has the season, and a promoted
+  closer whose count and the opener's miss the team's games gets the games after the opener.
 
 ESPN's coach records are used only for a coach stats.nba.com names for that team and season:
 ESPN also lists, under a team, coaches who were its assistants then (Darko Rajakovic under the
 2019 Thunder). ``espn=False`` skips ESPN and credits only the one-coach seasons.
 
-Against Basketball-Reference for 2016-2026 this credits 77% of the NBA regular-season games
-(19,967 of 25,926 scored) and 99.2% of those to the right coach; per coach-season, 250 of 260
-have BBRef's games and W-L exactly and 4 more are a game apart. The misses: a coach on leave
-whom the staff still lists (Chauncey Billups, 2025-26 Portland), ESPN counting an assistant
-under his later team (Tyronn Lue's 2 games of the 2019-20 Clippers), and Dave / David Joerger,
-the same man. The WNBA's staff files are sparse (none for 2019, five head coaches for 2024):
-2016-2025 credits 55% of games (2,246 of 4,108), all to the right coach.
+**Results depend on when ESPN is read.** It takes a replaced coach off its lists, for past seasons
+too, so a coach credited in one read can be missing from the next (Brian Keefe, 2023-24
+Washington). :func:`espn_coach_records` finds most of them through the teams' own lists and the
+season before.
+
+Against Basketball-Reference, with ESPN as read on 2026-12-25: 2016-2026 credits 92% of the NBA
+regular-season games (23,735 of 25,926 scored) and 98.6% of those to the right coach; per
+coach-season, 308 of 317 have BBRef's games and W-L exactly and 4 more are a game apart. Of the
+330 games that differ, 328 are Dave / David Joerger, the same man. The WNBA's staff files are
+sparse (none for 2019, five head coaches for 2024): 2016-2025 credits 83% of games (3,398 of
+4,108), all but two to the right coach.
 
 Playoff and play-in games go to the coach of the team's last regular-season game.
 """
@@ -98,8 +106,12 @@ _HEAD_COACHES_SCHEMA: dict[str, pl.DataType] = {
 
 
 def _name_key(col: str) -> pl.Expr:
-    """A name compared letters-only and case-folded (``J.B. Bickerstaff`` = ``JB Bickerstaff``)."""
-    return pl.col(col).str.to_lowercase().str.replace_all(r"[^a-z]", "")
+    """A name compared letters-only, case-folded and without its suffix.
+
+    ``J.B. Bickerstaff`` = ``JB Bickerstaff``, ``Wes Unseld Jr.`` = ``Wes Unseld``.
+    """
+    bare = pl.col(col).str.to_lowercase().str.replace(r"[\s,]+(jr|sr|ii|iii|iv)\.?\s*$", "")
+    return bare.str.replace_all(r"[^a-z]", "")
 
 
 def nba_team_games(schedule: pl.DataFrame, *, season_type: str = _REGULAR) -> pl.DataFrame:
@@ -133,6 +145,11 @@ def nba_team_games(schedule: pl.DataFrame, *, season_type: str = _REGULAR) -> pl
     )
 
 
+#: ``coach_type`` values of the coach in charge, the first wanted first. An interim's title replaces
+#: "Head Coach" while the team has no permanent one (James Borrego, 2025-26 New Orleans).
+_HEAD_COACH_TYPES = ("Head Coach", "Interim Head Coach")
+
+
 def head_coaches(staff: pl.DataFrame) -> pl.DataFrame:
     """The head coach of each (file season, team) of a ``*_stats_coaches`` release.
 
@@ -140,36 +157,115 @@ def head_coaches(staff: pl.DataFrame) -> pl.DataFrame:
         staff: ``load_nba_stats_coaches`` / ``load_wnba_stats_coaches`` rows.
 
     Returns:
-        One row per (season, team_id) with ``coach_id`` and ``coach``; the first by
-        ``sort_sequence`` when a file lists two head coaches.
+        One row per (season, team_id) with ``coach_id`` and ``coach``: the head coach, or the
+        interim head coach where the file names no other; the first by ``sort_sequence`` when a
+        file lists two.
     """
     if staff.height == 0:
         return pl.DataFrame(schema=_HEAD_COACHES_SCHEMA)
     return (
-        staff.filter(pl.col("coach_type") == "Head Coach")
-        .sort("season", "team_id", "sort_sequence", "coach_id", nulls_last=True)
+        staff.filter(pl.col("coach_type").is_in(_HEAD_COACH_TYPES))
+        .sort(
+            "season",
+            "team_id",
+            pl.col("coach_type") != _HEAD_COACH_TYPES[0],
+            "sort_sequence",
+            "coach_id",
+            nulls_last=True,
+        )
         .unique(["season", "team_id"], keep="first", maintain_order=True)
         .select("season", "team_id", "coach_id", pl.col("coach_name").alias("coach"))
         .cast(_HEAD_COACHES_SCHEMA)
     )
 
 
-def nba_coach_stints(heads: pl.DataFrame, espn: pl.DataFrame, crosswalk: pl.DataFrame) -> pl.DataFrame:
+def _promoted(staff: pl.DataFrame) -> pl.DataFrame:
+    """``(season, team_id, _name)`` of the head coaches who took over from inside the team's staff.
+
+    An interim head coach, or a head coach the team's file of the season before lists in another
+    role. A hire from outside (John Beilein, 2018-19 Cleveland) is neither.
+    """
+    who = staff.select(
+        pl.col("season").cast(pl.Int64),
+        pl.col("team_id").cast(pl.Int64),
+        "coach_type",
+        _name_key("coach_name").alias("_name"),
+    )
+    key = ["season", "team_id", "_name"]
+    in_charge = pl.col("coach_type").is_in(_HEAD_COACH_TYPES)
+    before = who.filter(~in_charge).select(pl.col("season") + 1, "team_id", "_name")
+    interim = who.filter(pl.col("coach_type") == _HEAD_COACH_TYPES[1]).select(key)
+    return pl.concat([interim, who.filter(in_charge).select(key).join(before, on=key, how="semi")]).unique()
+
+
+def _settle_counts(cands: pl.DataFrame, staff: pl.DataFrame, team_games: pl.DataFrame) -> pl.DataFrame:
+    """ESPN's counts checked against the games the team played.
+
+    Args:
+        cands: One row per candidate: season, team_id, coach_id, coach, games, wins, position and
+            his ``_names``; ``games`` and ``wins`` null without an ESPN count.
+        staff: The staff rows the candidates come from.
+        team_games: Completed games (:func:`nba_team_games`).
+
+    Returns:
+        ``cands`` with three things settled. An opener ESPN credits with every game is the only
+        coach. A coach who opened and closed and is one game short in ESPN has the season. A
+        closer promoted from inside the staff takes the games after a counted opener, when ESPN
+        doesn't count him or the two counts miss the team's games (ESPN had Mike Woodson at 0-2
+        when he had coached eight games of 2026-27 Sacramento).
+    """
+    key = ["season", "team_id"]
+    played = team_games.group_by(key).agg(pl.len().cast(pl.Int64).alias("_played"))
+    inside = _promoted(staff).with_columns(pl.lit(True).alias("_inside"))
+    named = cands.select(*key, "coach_id", pl.col("_names").alias("_name")).explode("_name")
+    inside = named.join(inside, on=[*key, "_name"], how="inner").select(*key, "coach_id", "_inside").unique()
+    opener = cands.filter((pl.col("position") == "first") & pl.col("games").is_not_null())
+    out = (
+        cands.join(played, on=key, how="left", validate="m:1")
+        .join(inside, on=[*key, "coach_id"], how="left", validate="1:1")
+        .join(opener.select(*key, pl.col("games").alias("_opened")), on=key, how="left", validate="m:1")
+        .with_columns(pl.col("_inside").fill_null(False))
+    )
+    last = pl.col("position") == "last"
+    alone = (last & (pl.col("_opened") >= pl.col("_played"))).fill_null(False)
+    fills = last & pl.col("_inside") & pl.col("_opened").is_not_null()
+    misses = (pl.col("_opened") + pl.col("games") != pl.col("_played")).fill_null(True)
+    short = (pl.col("position") == "any") & (pl.col("games") == pl.col("_played") - 1).fill_null(False)
+    uncount = short | (fills & misses)
+    return (
+        out.with_columns(
+            pl.when(uncount).then(None).otherwise(pl.col("games")).alias("games"),
+            pl.when(uncount).then(None).otherwise(pl.col("wins")).alias("wins"),
+        )
+        # a closer from outside with no count never fills a gap: the staff after the season is often
+        # next season's hire (John Beilein for Larry Drew's 76 games, 2018-19 Cleveland)
+        .filter(~alone & (~last | fills | pl.col("games").is_not_null()))
+        .select(cands.columns)
+    )
+
+
+def nba_coach_stints(
+    staff: pl.DataFrame, espn: pl.DataFrame, crosswalk: pl.DataFrame, team_games: pl.DataFrame
+) -> pl.DataFrame:
     """Each team-season's candidate head coaches, with ESPN's counts where ESPN lists one of them.
 
     Args:
-        heads: :func:`head_coaches` rows, covering the season before each wanted season too.
+        staff: ``load_nba_stats_coaches`` / ``load_wnba_stats_coaches`` rows, covering the season
+            before each wanted season too.
         espn: ESPN coach records in :data:`ESPN_RECORDS_SCHEMA` (may be empty).
         crosswalk: ``(season, espn_team_id, team_id)`` rows mapping ESPN teams to stats.nba.com.
+        team_games: The regular season's completed games (:func:`nba_team_games`).
 
     Returns:
         Stints in :data:`~sportsdataverse._common.coach_seasons.STINTS_SCHEMA`. The opener (the
         head coach of the file before; ``position="first"``) without counts; the closer (of the
-        season's own file; ``position="last"``) only with ESPN's count for him; one coach who is
-        both, ``position="any"``. A candidate ESPN lists gets his games and wins. ESPN records that
-        name no candidate are dropped, and counted in a log line.
+        season's own file; ``position="last"``) with ESPN's count for him, or without one when he
+        was promoted from the staff and ESPN counts the opener; one coach who is both,
+        ``position="any"``. A candidate ESPN lists gets his games and wins, unless they don't fit
+        the games played (:func:`_settle_counts`). ESPN records that name no candidate are
+        dropped, and counted in a log line.
     """
-    heads = heads.select(list(_HEAD_COACHES_SCHEMA)).cast(_HEAD_COACHES_SCHEMA)
+    heads = head_coaches(staff)
     cands = pl.concat(
         [
             heads.with_columns(pl.col("season") + 1, pl.lit("first").alias("position")),
@@ -206,32 +302,19 @@ def nba_coach_stints(heads: pl.DataFrame, espn: pl.DataFrame, crosswalk: pl.Data
     unmatched = rec.join(spellings, on=["season", "team_id", "_name"], how="anti").height
     if unmatched:
         logger.info("nba_coach_stints: %d ESPN coach records name no stats.nba.com candidate (dropped)", unmatched)
-    # ESPN's count, only for a coach stats.nba.com names for that team-season, at his position there
+    # ESPN's count, only for a coach stats.nba.com names for that team-season, at his position there;
+    # ESPN can hold a man under two ids (Quin Snyder, 2019-20 Utah): the fuller record is his
     counts = (
-        spellings.join(rec.select("season", "team_id", "_name", "wins", "losses"), on=["season", "team_id", "_name"])
-        .unique(["season", "team_id", "coach_id"], keep="first")
+        spellings.join(
+            rec.select("season", "team_id", "_name", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+            on=["season", "team_id", "_name"],
+        )
+        .sort("games", "wins", descending=True, nulls_last=True)
+        .unique(["season", "team_id", "coach_id"], keep="first", maintain_order=True)
         .drop("_name")
     )
-    counted = named.join(counts, on=["season", "team_id", "coach_id"], how="inner").select(
-        "season",
-        "team_id",
-        "coach_id",
-        "coach",
-        (pl.col("wins") + pl.col("losses")).alias("games"),
-        "wins",
-        "position",
-    )
-    # a closer with no count of his own never fills a gap: the staff after the season is often
-    # next season's hire (John Beilein for Larry Drew's 76 games, 2018-19 Cleveland)
-    rest = named.join(counted.select("season", "team_id", "coach_id"), on=["season", "team_id", "coach_id"], how="anti")
-    rest = rest.filter(pl.col("position") != "last").drop("_names")
-    out = pl.concat(
-        [
-            counted,
-            rest.with_columns(pl.lit(None, dtype=pl.Int64).alias("games"), pl.lit(None, dtype=pl.Int64).alias("wins")),
-        ],
-        how="diagonal",
-    )
+    cands = named.join(counts, on=["season", "team_id", "coach_id"], how="left", validate="1:1")
+    out = _settle_counts(cands, staff, team_games) if cands.height else cands
     return out.select(list(STINTS_SCHEMA)).cast(STINTS_SCHEMA).sort("season", "team_id", "position")
 
 
@@ -243,11 +326,30 @@ def _get_or_none(url: str) -> dict | None:
         return None
 
 
-def espn_coach_records(season: int, *, league_id: str = "00") -> pl.DataFrame:
-    """ESPN's regular-season record of each coach it lists for ``season`` (core API).
+def _ref_ids(listing: dict | None, kind: str) -> list[str]:
+    """The ids an ESPN list links to (``.../<kind>/<id>?lang=en``); none for an absent list."""
+    refs = [item.get("$ref") or "" for item in (listing or {}).get("items") or []]
+    return [ref.split(f"/{kind}/")[1].split("?")[0] for ref in refs if f"/{kind}/" in ref]
 
-    One request for the season's coach list, then one per coach and one per record; about 90 for
-    an NBA season.
+
+def _espn_coach_ids(base: str, season: int) -> list[str]:
+    """The ESPN coach ids ``season`` lists, league-wide or under one of its teams, each once."""
+    ids = _ref_ids(_get_or_none(f"{base}/seasons/{season}/coaches?limit=1000"), "coaches")
+    for team in _ref_ids(_get_or_none(f"{base}/seasons/{season}/teams?limit=100"), "teams"):
+        ids += _ref_ids(_get_or_none(f"{base}/seasons/{season}/teams/{team}/coaches"), "coaches")
+    return list(dict.fromkeys(ids))
+
+
+def espn_coach_records(season: int, *, league_id: str = "00") -> pl.DataFrame:
+    """ESPN's regular-season record of each coach it has one for in ``season`` (core API).
+
+    ESPN drops a coach from a season's list once he is replaced, for past seasons too, but still
+    answers for his record there. So the coaches asked for are those of the season's list, of each
+    of its teams' own lists, and of the season before. A coach in none of them isn't found, and
+    the lists change, so two reads of one season can differ.
+
+    Two lists and one request per team for each of the two seasons, then one per coach and one per
+    record: about 150 requests for an NBA season, 60 for a WNBA one.
 
     Args:
         season: The season, named by the year it ends (the WNBA's calendar year).
@@ -255,17 +357,16 @@ def espn_coach_records(season: int, *, league_id: str = "00") -> pl.DataFrame:
 
     Returns:
         Rows in :data:`ESPN_RECORDS_SCHEMA`; empty when ESPN has no coach list for the season. A
-        coach or record the list links to that answers 404 is skipped; any other failed fetch
+        coach, record or team list that answers 404 is skipped; any other failed fetch
         raises.
     """
     base = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/{_ESPN_LEAGUE[league_id]}"
-    try:
-        listing = _get(f"{base}/seasons/{season}/coaches", params={"limit": 1000})
-    except NoDataError:
+    ids = _espn_coach_ids(base, season)
+    if not ids:
         return pl.DataFrame(schema=ESPN_RECORDS_SCHEMA)
     rows = []
-    for item in listing.get("items") or []:
-        coach = _get_or_none(item["$ref"])
+    for coach_id in dict.fromkeys(ids + _espn_coach_ids(base, season - 1)):
+        coach = _get_or_none(f"{base}/seasons/{season}/coaches/{coach_id}")
         if coach is None:
             continue
         name = " ".join(p for p in (coach.get("firstName"), coach.get("lastName")) if p)
@@ -393,7 +494,7 @@ def nba_coach_seasons(
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
         season_type: ``"regular-season"`` (default), ``"playoffs"`` or ``"play-in"``; the
             postseason games go to the coach of the team's last regular-season game.
-        espn: Read ESPN's per-coach records (2002 on) to split a team-season that changed coach (about 90
+        espn: Read ESPN's per-coach records (2002 on) to split a team-season that changed coach (about 150
             requests a season). ``False`` credits only the seasons one coach had throughout.
         return_as_pandas: Return a pandas frame instead of polars.
 
@@ -441,8 +542,8 @@ def nba_coach_seasons(
         [pl.DataFrame(schema=ESPN_RECORDS_SCHEMA), *(espn_coach_records(s, league_id=league_id) for s in counted)]
     )
     xw = _crosswalk(counted, league_id)
-    stints = nba_coach_stints(head_coaches(staff), records, xw).filter(pl.col("season").is_in(wanted))
     regular = nba_team_games(schedule)
+    stints = nba_coach_stints(staff, records, xw, regular).filter(pl.col("season").is_in(wanted))
     credit = coach_of_record(regular, stints)
     games = regular
     if season_type != _REGULAR:
