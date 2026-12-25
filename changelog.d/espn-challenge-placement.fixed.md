@@ -1,3 +1,3 @@
-- **NBA and WNBA:** a coach's challenge request in `espn_<lg>_pbp()` plays no longer moves behind its ruling or the
-  free throws the overturned call gave when ESPN lists it before them; stats.nba.com sometimes files it after them.
-  Published files change when they are next rebuilt. (#1958)
+- **NBA and WNBA:** with `v3_placement=True`, a coach's challenge request in `espn_<lg>_pbp()` plays no longer moves
+  behind its ruling or the free throws ESPN lists after it; stats.nba.com sometimes files it after them. Published
+  files change when they are next rebuilt. (#1961)

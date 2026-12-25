@@ -41,8 +41,8 @@ basket. stats.nba.com's v3 play-by-play places the same events by ``actionId``, 
 * **Placement.** Inside each tick (a run of equal ``(period_number, clock_display_value)`` in array
   order) the rows sort by the aligned action's position in the v3 event order. An unaligned row keeps
   the key of the aligned row before it in the tick (rows before the tick's first aligned row stay at
-  its front). A coach's challenge request that v3 files after its own ruling, or after the free throws the
-  overturned call gave, goes just before them when ESPN lists it before them. A tick with no aligned row gets the
+  its front). A coach's challenge request that v3 files after its own ruling, or after the free throws
+  that follow it in ESPN's list, goes just before them when ESPN lists it before them. A tick with no aligned row gets the
   named repairs R1 / R2 instead. No row leaves its tick,
   and none is added or dropped.
 * **Gate.** A game is placed only when at least 95% of its rows align in the first pass, and only from the
@@ -449,17 +449,18 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
 def _requests_first(df: pl.DataFrame) -> pl.DataFrame:
     """Move a coach's challenge request v3 files too late to just before the row that has to follow it.
 
-    v3 can file the request (``Timeout: Coach Challenge``) after its own ruling, or after the free throws the
-    overturned call gave (NBA 401160736, 401242802). A request comes before both. So where ESPN lists its ruling
-    (the next one in the tick) or free throws after the request, and v3 ranks one of them before it, the request
-    takes the lowest such ``__v3_rank``; :func:`_placement_keys` breaks the tie in ESPN's order. Any other request
-    keeps v3's place. Only the request moves: a ruling v3 files after those free throws stays after them.
+    v3 can file the request (``Timeout: Coach Challenge``) after its own ruling, or after the free throws shot once
+    it is settled (NBA 401160736, 401242802). A request comes before both. So where ESPN lists its ruling (the next
+    one in the tick) or free throws after the request, and v3 ranks one of them before it, the request takes the
+    lowest such ``__v3_rank``; :func:`_placement_keys` breaks the tie in ESPN's order. Any other request keeps v3's
+    place. No other row's rank changes: a ruling v3 files after those free throws stays after them, and an unaligned
+    row right after the request still follows it.
     """
     tt = _col(df, "type_text", pl.String()).fill_null("")
     rank = pl.col("__v3_rank").fill_null(_NO_RANK)
     ruling = pl.when(tt.str.contains(_CHALLENGE_RULING)).then(rank).otherwise(None)
     free_throw = (
-        pl.when(tt.str.contains(r"(?i)free[ _]?throw") & ~tt.str.contains("(?i)technical"))
+        pl.when(tt.str.contains(r"(?i)free[ _]?throw") & (tt.str.contains("(?i)technical") == False))
         .then(rank)
         .otherwise(_NO_RANK)
     )
@@ -548,8 +549,8 @@ def place_espn_by_v3(
     ``own_sub_after_own_events``; ``replay_at_typed_position`` through ``ft_in_trip_order`` need ``score_home``
     and ``score_away``, and ``reb_after_its_miss`` and ``own_sub_after_own_events`` need ``team_id``, the
     latter also ``player_name``, each read when ``v3_pbp`` carries it). A coach's challenge request that v3
-    files after its ruling or after the free throws the overturned call gave goes before them when ESPN lists it
-    before them. An
+    files after its ruling, or after free throws ESPN lists after it, goes before them when ESPN lists it before
+    them. An
     unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
     gets the named repairs R1 / R2. A game is placed only when at
     least 95% of its rows align in the first pass (so the second pass changes the order inside a placed

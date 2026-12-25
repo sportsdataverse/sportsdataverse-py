@@ -992,17 +992,32 @@ def test_a_challenge_request_comes_before_its_ruling_and_the_free_throws(
     assert out.select("away_score", "home_score").row(at) == score
 
 
-def test_a_technical_free_throw_does_not_pull_a_challenge_request_forward() -> None:
-    """Only a free throw the overturned call can give moves the request; ESPN lists both here after it."""
-
-    def ranks(free_throw: str) -> list[int]:
-        types = ["Shooting Foul", "Challenge", "Coach's Challenge (Overturned)", free_throw]
-        df = pl.DataFrame({"type_text": types, "__v3_rank": [10, 13, 14, 12], "__pos": [0, 1, 2, 3]})
-        df = df.with_columns(pl.lit(1).alias(placement._GAME), pl.lit(1).alias("__tick"))
-        return placement._requests_first(df)["__v3_rank"].to_list()
-
-    assert ranks("Free Throw - Technical") == [10, 13, 14, 12]
-    assert ranks("Free Throw - 1 of 2") == [10, 12, 14, 12]
+@pytest.mark.parametrize(
+    ("types", "ranks", "expected"),
+    [
+        (["Challenge", "Coach's Challenge (Overturned)", "Free Throw - 1 of 2"], [13, 14, 12], [12, 14, 12]),
+        # none of these is a row the request has to come before
+        (["Challenge", "Coach's Challenge (Overturned)", "Free Throw - Technical"], [13, 14, 12], [13, 14, 12]),
+        (
+            ["Challenge", "Coach's Challenge (Overturned)", "Coach's Challenge (replaycenter)"],
+            [13, 14, 12],
+            [13, 14, 12],
+        ),
+        (["Challenge", "Coach's Challenge (replaycenter)"], [13, 12], [13, 12]),
+        # its own ruling is the next one, aligned or not; a later ruling belongs to another request
+        (
+            ["Challenge", "Coach's Challenge (Stands)", "Challenge", "Coach's Challenge (Overturned)"],
+            [3, 4, 2, 1],
+            [3, 4, 1, 1],
+        ),
+        (["Challenge", "Coach's Challenge (Stands)", "Coach's Challenge (Overturned)"], [3, None, 1], [3, None, 1]),
+        (["Challenge", "Coach's Challenge (Stands)"], [None, 1], [None, 1]),
+    ],
+)
+def test_a_challenge_request_moves_only_for_its_ruling_and_the_free_throws(types, ranks, expected) -> None:
+    df = pl.DataFrame({"type_text": types, "__v3_rank": ranks, "__pos": range(len(types))})
+    df = df.with_columns(pl.lit(1).alias(placement._GAME), pl.lit(1).alias("__tick"))
+    assert placement._requests_first(df)["__v3_rank"].to_list() == expected
 
 
 def test_a_clear_path_free_throw_is_a_free_throw_in_every_reader() -> None:
