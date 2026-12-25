@@ -30,6 +30,13 @@ FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
         ("ROBINSON, JR,GALEN made Layup", ("GALEN.ROBINSON", "made Layup")),
         ("Norm Nixon, Jr. made Free Throw", ("NORM.NIXON", "made Free Throw")),
         ("SMITH,JR made Layup", ("JR.SMITH", "made Layup")),  # J.R. Smith
+        # a period typed as a comma, on every UNC Asheville page of 2009-10; the box score key is DJ.CUNNIGHAM
+        ("D,J. Cunnigham made Layup", ("DJ.CUNNIGHAM", "made Layup")),
+        ("D,J. Cunnigham Defensive Rebound", ("DJ.CUNNIGHAM", "Defensive Rebound")),
+        # two scorers' shot words, in the vocabulary of every other page
+        ("Al Nolen made 2PTR", ("AL.NOLEN", "made Two Point Jumper")),
+        ("Al Nolen missed PUTBACK", ("AL.NOLEN", "missed Layup")),
+        ("NOLEN,AL made 2PTR", ("AL.NOLEN", "made Two Point Jumper")),  # the same words on 2010-11 pages
         # bigballR's own split, unchanged
         ("BLACKMON,PRESTON made Layup", ("PRESTON.BLACKMON", "made Layup")),
         ("TEAM Turnover", ("TEAM", "Turnover")),

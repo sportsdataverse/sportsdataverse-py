@@ -224,8 +224,10 @@ Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). 
 page's oldest row is not yet older than `since_date` and the feed's `pageIndex` is below
 its `pageCount`, the next page is read too, up to `max_pages`, so a snapshot reads back
 to `since_date` (after an outage, pass the last day collected) or warns that it could not.
-The feed looks filed by calendar year (`requestedYear`), so an early-January snapshot may
-not reach late December; that warns only when `since_date` was passed. Requests (leagues and pages) are sequential, `request_delay` apart.
+ESPN files the feed by calendar year, so the default request ends at January 1. An older
+`since_date` reads the earlier years too, and every January snapshot also reads the newest
+page of the year before, where late-December moves are. Requests (leagues and pages) are
+sequential, `request_delay` apart.
 A failed later page keeps the pages already read, with a warning. Pages that overlap are
 deduped on `transaction_key` and `description`.
 
@@ -236,7 +238,7 @@ deduped on `transaction_key` and `description`.
 | `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
 | `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `since_date` | `date \| None` | `None` | Oldest transaction date the snapshot must reach; defaults to the day before `as_of_date`. |
-| `max_pages` | `int` | `20` | Most pages read per league (a hard cap; NFL had 6 on 2026-12-15). |
+| `max_pages` | `int` | `20` | Most pages read per league, all years together (a hard cap; NFL had 6 for 2026 on 2026-12-15). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between requests (leagues and pages). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
