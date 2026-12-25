@@ -21,6 +21,57 @@ YEARS = (2025, 2026)
 CARDS = Path(__file__).with_name("candidates")
 
 
+def replay_deltas(original: pl.DataFrame, replay: pl.DataFrame) -> dict[str, float]:
+    """Measure drift in the same returning pitchers, independent of file order."""
+    inputs = ["pitcher", "n", "saved", "n_next", "saved_next"]
+    scores = ["shipped", "candidate", "shipped_next", "candidate_next"]
+    left, right = original.sort("pitcher"), replay.sort("pitcher")
+    for frame in (left, right):
+        if frame.is_empty() or frame["pitcher"].n_unique() != frame.height:
+            raise ValueError("Expected unique returning pitchers")
+        values = frame.select(inputs + scores)
+        if (
+            values.drop_nulls().height != values.height
+            or not values.select(pl.all_horizontal(pl.all().is_finite()).all()).item()
+        ):
+            raise ValueError("Incomplete replay")
+    if not left.select(inputs).equals(right.select(inputs)):
+        raise ValueError("Different pitcher samples or references")
+    return {key: float((left[key] - right[key]).abs().max()) for key in scores}
+
+
+def compare_registered() -> dict:
+    """Distinguish byte differences from prediction changes in both recorded refits."""
+    output = {}
+    for model in ev.FLOORS:
+        frames = []
+        digests = []
+        for label, directory in (("original", CARDS), ("replay", CARDS / "replay")):
+            folder = ev.FIX / "forward" / label
+            row = json.loads((folder / "review.json").read_bytes())[model]
+            card = json.loads((directory / f"{model}.card.json").read_bytes())
+            if (
+                row["partition_sha256"] != refit.partition_digest()
+                or row["partition_sha256"] != card["partition_sha256"]
+                or row["candidate_sha256"] != card["sha256"]
+                or row["shipped_sha256"] != refit.digest(ev.SHIPPED / f"{model}.ubj")
+                or any(
+                    row[str(year)]["reference_sha256"]
+                    != refit.digest(ev.FIX / f"savant_pitch_arsenal_stats_{year}.parquet")
+                    for year in YEARS
+                )
+            ):
+                raise ValueError(f"Unregistered inputs for {model} {label}")
+            digests.append(row["candidate_sha256"])
+            frames.append(pl.read_csv(folder / f"{model}_returners.csv"))
+        output[model] = {
+            "same_bytes": digests[0] == digests[1],
+            "pitchers": frames[0].height,
+            "max_absolute_delta": replay_deltas(*frames),
+        }
+    return output
+
+
 def _rho(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """One Spearman correlation per paired bootstrap sample. Average tied ranks."""
     x, y = (rankdata(v, axis=1) for v in (a, b))
