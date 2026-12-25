@@ -430,6 +430,11 @@ def test_a_made_shot_in_free_throw_words_is_the_shot_the_score_says() -> None:
     assert add_roles(df, {})["shot_distance"].to_list() == [None, 12.0, *[None] * 8]
     valued = espn_descriptor_flags(df.with_columns(pl.lit(1).alias("score_value")))
     assert valued["shot_value"].to_list() == [None, 2, *[None] * 8]
+    three = df.with_columns(pl.lit(3).alias("points_attempted"))
+    assert espn_descriptor_flags(three)["shot_value"][1] == 2
+    # rows out of play order: the score still rises from the play before
+    mixed = df.with_row_index("game_play_number", 1).sample(fraction=1.0, shuffle=True, seed=3)
+    assert with_flags(mixed)[0].sort("game_play_number")["_is_fga"].to_list() == out["_is_fga"].to_list()
     # the type decides even where the feed has no shooting_play, and the text still says "made"
     bare, _ = with_flags(df.drop("shooting_play", "scoring_play"))
     assert (bare["_is_fga"][1], bare["_is_made"][1]) == (True, True)

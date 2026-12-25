@@ -270,8 +270,8 @@ def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     layup, dunk, hook or tip is a 2 (of 1.3M NBA makes so described, 4 were threes). Any other miss whose text
     gives no value stays null: 27,065 made NBA threes read only, say, "24-foot step back jumpshot". The G League's type "Two Point Shot"
     is a catch-all that also covers threes, so it settles nothing. A made shot in the words "made Free Throw" is a
-    2: only a score that rose by 2 makes it a field goal (``_espn_basketball_roles._shot_in_ft_words``), and ESPN's
-    ``score_value`` there is mostly 1.
+    2 whatever ESPN's fields say: only a score that rose by 2 makes it a field goal
+    (``_espn_basketball_roles._shot_in_ft_words``).
     """
 
     def said(e: pl.Expr) -> pl.Expr:
@@ -281,8 +281,8 @@ def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     given = [pl.when(p.is_in([2, 3])).then(p) for p in points]
     typed = pl.when(tt.str.strip_chars() != "two point shot").then(said(tt))
     close = pl.when(tx.str.contains(r"\b(?:lay-?up|dunk|hook|tip)")).then(2)
-    ft_words = pl.when(pl.col("is_made_shot") & tx.str.contains("free throw")).then(2)
-    return pl.when(pl.col("is_field_goal")).then(pl.coalesce(said(tx), typed, *given, close, ft_words)).cast(pl.Int32)
+    worded = pl.when(pl.col("_ft_worded")).then(2)
+    return pl.when(pl.col("is_field_goal")).then(pl.coalesce(worded, said(tx), typed, *given, close)).cast(pl.Int32)
 
 
 def _event_flags(tt: pl.Expr, tx: pl.Expr, f: dict[str, pl.Expr]) -> list[pl.Expr]:

@@ -288,21 +288,21 @@ def _text_on_challenge() -> pl.Expr:
     return (beside & (pl.col("_kind") != "ft")).fill_null(False)
 
 
-def _shot_in_ft_words() -> pl.Expr:
+def _shot_in_ft_words(order: list[pl.Expr] | None) -> pl.Expr:
     """A row typed as a shot whose text says "made Free Throw." but whose score rose by 2.
 
     College 2024-25 words some made jumpers so ("Jadis Jones made Free Throw.", typed JumpShot, 98 plays): the score
     and the box score both count a field goal, so there the type decides. A free throw typed as a shot (rise 1 or 0,
     or 3 where the row before had not yet posted its make) stays the text's. So do a numbered one ("makes free throw 1 of 1" on
     the row of the basket before it: NBA 400579430, where ESPN shifted the texts) and a row that tells more than one
-    basket ("makes driving layup. Carroll makes free throw", "made 2 Free Throws.").
+    basket ("makes driving layup. Carroll makes free throw", "made 2 Free Throws."). ``order`` is the in-game play order (``_basketball_pbp_flags._row_order``), None for the
+    frame's own.
     """
     tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
     typed_shot = tt.str.contains(r"(?i)shot|dunk|layup|jumper") & ~tt.str.contains(FREE_THROW)
     told = (txt.str.count_matches(r"\b[Mm]a(?:kes|de)\b") == 1) & ~txt.str.contains(r"(?i)free throws|\d of \d")
-    before = pl.col("game_id") == pl.col("game_id").shift(1)
     total = pl.col("home_score").cast(pl.Int64, strict=False) + pl.col("away_score").cast(pl.Int64, strict=False)
-    rise = total - pl.when(before).then(total.shift(1)).otherwise(0)
+    rise = total - total.shift(1, fill_value=0).over("game_id", order_by=order)
     return ((pl.col("_kind") == "ft") & typed_shot & told & (rise == 2)).fill_null(False)
 
 
@@ -315,9 +315,12 @@ def with_flags(pbp: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, pl.Expr]]:
     if {"game_id", "type_text", "clock_display_value"} <= set(pbp.columns):
         work = work.with_columns(pl.when(~_text_on_challenge()).then(pl.col("_kind")).alias("_kind"))
     if {"game_id", "type_text", "home_score", "away_score"} <= set(pbp.columns):
-        work = work.with_columns(
-            pl.when(_shot_in_ft_words()).then(pl.lit("fga")).otherwise(pl.col("_kind")).alias("_kind")
-        )
+        from sportsdataverse._basketball_pbp_flags import _row_order
+
+        work = work.with_columns(_shot_in_ft_words(_row_order(pbp)).alias("_ft_worded"))
+        work = work.with_columns(pl.when("_ft_worded").then(pl.lit("fga")).otherwise("_kind").alias("_kind"))
+    else:
+        work = work.with_columns(pl.lit(False).alias("_ft_worded"))
     masks = _flags(pbp.columns, pl.col("_kind"))
     work = work.with_columns(e.alias(f"_is_{k}") for k, e in masks.items())
     return work, {k: pl.col(f"_is_{k}") for k in masks}
