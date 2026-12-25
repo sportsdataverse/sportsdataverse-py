@@ -1000,6 +1000,7 @@ def test_2004_nickname_both_teams_share_is_settled_by_the_ball(ball, start, end,
         "INDIANA Penalty, offside defense (2 Yards) to the Ind 1",
         "PENALTY SHSU False Start (Hagler,Ethan) 5 yards from SHSU43 to SHSU38. NO PLAY.",
         "Michigan penalty 4 yard pass interference accepted, no play.",
+        "15 yard penalty on Tigers. Timeout Auburn.",  # the nickname has to end the text
         None,
     ],
 )
