@@ -53,7 +53,6 @@ Parser → endpoint mapping
 from __future__ import annotations
 
 from collections.abc import Callable as _Callable
-from typing import Dict, Optional, Union
 
 import pandas as pd
 import polars as pl
@@ -148,7 +147,7 @@ _LIST_KEYS = (
 )
 
 
-def parse_mlb_api_list(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_list(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Generic parser for any MLB Stats API response that wraps a list
     of records under a known top-level key.
 
@@ -193,7 +192,7 @@ def parse_mlb_api_list(payload: Dict, return_as_pandas: bool = False) -> pl.Data
 # ---------------------------------------------------------------------------
 
 
-def parse_mlb_api_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Stats API schedule response into a tidy frame of games.
 
     Stats API ships the schedule as
@@ -232,12 +231,12 @@ def parse_mlb_api_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.
 # ---------------------------------------------------------------------------
 
 
-def parse_mlb_api_teams(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_teams(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_teams()`` into one row per team."""
     return _flatten_rows(_as_dict(payload).get("teams"), return_as_pandas, where="parse_mlb_api_teams: teams")
 
 
-def parse_mlb_api_team_roster(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_team_roster(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_team_roster()`` into one row per player.
 
     Input: ``{roster: [{person, jerseyNumber, position, status}, ...],
@@ -253,7 +252,7 @@ def parse_mlb_api_team_roster(payload: Dict, return_as_pandas: bool = False) -> 
 # ---------------------------------------------------------------------------
 
 
-def parse_mlb_api_standings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_standings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_standings()`` into one row per (division × team).
 
     Input: ``{records: [{standingsType, league, division, sport,
@@ -298,7 +297,7 @@ def parse_mlb_api_standings(payload: Dict, return_as_pandas: bool = False) -> pl
 # ---------------------------------------------------------------------------
 
 
-def parse_mlb_api_person_stats(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_person_stats(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_person_stats()`` / ``mlb_team_stats()`` into
     one row per stats split.
 
@@ -349,7 +348,7 @@ _OFFICIALS_SCHEMA = {
 }
 
 
-def parse_mlb_api_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_boxscore()`` into one row per (team-side × player).
 
     Input: ``{teams: {home: {team, teamStats, players: {ID######: {...}}},
@@ -384,8 +383,8 @@ def parse_mlb_api_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.
 
 
 def parse_mlb_api_officials(
-    payload: Dict, return_as_pandas: bool = False, game_pk: Optional[int] = None
-) -> Union[pl.DataFrame, pd.DataFrame]:
+    payload: dict, return_as_pandas: bool = False, game_pk: int | None = None
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a game's umpires into one row per umpire.
 
     Reads the ``officials`` list from either payload that carries it: the boxscore
@@ -434,7 +433,7 @@ def parse_mlb_api_officials(
     return _pandas_ids(df) if return_as_pandas else df
 
 
-def parse_mlb_api_linescore(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_linescore(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_linescore()`` into one row per inning.
 
     Input: ``{innings: [{num, ordinalNum, home: {runs, hits, errors,
@@ -453,7 +452,7 @@ def parse_mlb_api_linescore(payload: Dict, return_as_pandas: bool = False) -> pl
     return _flatten_rows(payload.get("innings"), return_as_pandas, where="parse_mlb_api_linescore: innings")
 
 
-def parse_mlb_api_play_by_play(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_play_by_play(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_play_by_play()`` into one row per play.
 
     Input: ``{allPlays: [{result, about, count, matchup, ...}, ...]}``. Each
@@ -526,7 +525,7 @@ _PITCHES_SCHEMA = {
 }
 
 
-def _all_plays(payload: object) -> tuple[list[dict], Optional[int]]:
+def _all_plays(payload: object) -> tuple[list[dict], int | None]:
     """The play objects of a play-by-play, live feed or win-probability payload, and the game id if it has one."""
     if isinstance(payload, list):
         return _object_rows(payload), None
@@ -535,19 +534,19 @@ def _all_plays(payload: object) -> tuple[list[dict], Optional[int]]:
     return _object_rows(plays.get("allPlays")), body.get("gamePk")
 
 
-def _id_text(entry: object) -> Optional[str]:
+def _id_text(entry: object) -> str | None:
     """The ``id`` of a person object as text, so one odd id warns at the cast instead of failing the frame."""
     value = _as_dict(entry).get("id")
     return None if value is None else str(value)
 
 
-def _at_bat_index(play: dict) -> Optional[int]:
+def _at_bat_index(play: dict) -> int | None:
     """``about.atBatIndex``, or the play's own ``atBatIndex`` where ``about`` lacks it."""
     index = _as_dict(play.get("about")).get("atBatIndex")
     return play.get("atBatIndex") if index is None else index
 
 
-def _runner_row(play: dict, runner: dict, game_pk: Optional[int]) -> dict:
+def _runner_row(play: dict, runner: dict, game_pk: int | None) -> dict:
     """One runner movement of one play, in the columns of ``_RUNNERS_SCHEMA``."""
     move, details = _as_dict(runner.get("movement")), _as_dict(runner.get("details"))
     return {
@@ -572,7 +571,7 @@ def _runner_row(play: dict, runner: dict, game_pk: Optional[int]) -> dict:
     }
 
 
-def _pitch_row(play: dict, event: dict, game_pk: Optional[int]) -> dict:
+def _pitch_row(play: dict, event: dict, game_pk: int | None) -> dict:
     """One pitch of one play, in the columns of ``_PITCHES_SCHEMA``."""
     matchup, details, count = (_as_dict(x) for x in (play.get("matchup"), event.get("details"), event.get("count")))
     pitch, hit = _as_dict(event.get("pitchData")), _as_dict(event.get("hitData"))
@@ -609,9 +608,9 @@ def _pitch_row(play: dict, event: dict, game_pk: Optional[int]) -> dict:
 
 def _play_table(
     payload: object,
-    game_pk: Optional[int],
+    game_pk: int | None,
     schema: dict,
-    rows_of: _Callable[[dict, Optional[int]], list[dict]],
+    rows_of: _Callable[[dict, int | None], list[dict]],
     where: str,
     return_as_pandas: bool,
 ) -> pl.DataFrame | pd.DataFrame:
@@ -628,7 +627,7 @@ def _play_table(
 
 
 def parse_mlb_api_runners(
-    payload: object, return_as_pandas: bool = False, game_pk: Optional[int] = None
+    payload: object, return_as_pandas: bool = False, game_pk: int | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """Parse a game's runner movements into one row per runner per movement.
 
@@ -678,7 +677,7 @@ def parse_mlb_api_runners(
             print(runners.filter(runners["is_scoring_event"]))
     """
 
-    def rows_of(play: dict, pk: Optional[int]) -> list[dict]:
+    def rows_of(play: dict, pk: int | None) -> list[dict]:
         return [_runner_row(play, r, pk) for r in _object_rows(play.get("runners"))]
 
     return _play_table(
@@ -687,7 +686,7 @@ def parse_mlb_api_runners(
 
 
 def parse_mlb_api_pitches(
-    payload: object, return_as_pandas: bool = False, game_pk: Optional[int] = None
+    payload: object, return_as_pandas: bool = False, game_pk: int | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """Parse a game's pitches into one row per pitch.
 
@@ -744,7 +743,7 @@ def parse_mlb_api_pitches(
             print(pitches.group_by("pitch_name").len())
     """
 
-    def rows_of(play: dict, pk: Optional[int]) -> list[dict]:
+    def rows_of(play: dict, pk: int | None) -> list[dict]:
         return [_pitch_row(play, e, pk) for e in _object_rows(play.get("playEvents")) if e.get("isPitch")]
 
     return _play_table(
@@ -782,7 +781,7 @@ def parse_mlb_api_win_probability(payload: object, return_as_pandas: bool = Fals
 # ---------------------------------------------------------------------------
 
 
-def parse_mlb_api_draft_latest(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_api_draft_latest(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``mlb_draft_latest()`` into a single-row frame.
 
     The latest-pick endpoint returns ``{pick: {...}, number, nextUp}`` -- a
