@@ -1,0 +1,1761 @@
+season,week,game_type,home_team,away_team,result,neutral
+2024,1,REG,Air Force,Merrimack,15,0
+2024,1,REG,Alabama,Western Kentucky,63,0
+2024,1,REG,App State,East Tennessee State,28,0
+2024,1,REG,Arizona,New Mexico,22,0
+2024,1,REG,Arizona State,Wyoming,41,0
+2024,1,REG,Arkansas,Arkansas-Pine Bluff,70,1
+2024,1,REG,Arkansas State,Central Arkansas,3,0
+2024,1,REG,Army,Lehigh,35,0
+2024,1,REG,Auburn,Alabama A&M,70,0
+2024,1,REG,BYU,Southern Illinois,28,0
+2024,1,REG,Baylor,Tarleton State,42,0
+2024,1,REG,Bowling Green,Fordham,24,0
+2024,1,REG,Buffalo,Lafayette,17,0
+2024,1,REG,California,UC Davis,18,0
+2024,1,REG,Central Michigan,Central Connecticut,56,0
+2024,1,REG,Charlotte,James Madison,-23,0
+2024,1,REG,Cincinnati,Towson,18,0
+2024,1,REG,Colorado,North Dakota State,5,0
+2024,1,REG,Duke,Elon,23,0
+2024,1,REG,East Carolina,Norfolk State,39,0
+2024,1,REG,Florida,Miami,-24,0
+2024,1,REG,Florida State,Boston College,-15,0
+2024,1,REG,Georgia,Clemson,31,1
+2024,1,REG,Georgia Southern,Boise State,-11,0
+2024,1,REG,Georgia Tech,Georgia State,23,0
+2024,1,REG,Georgia Tech,Florida State,3,1
+2024,1,REG,Hawai'i,Delaware State,21,0
+2024,1,REG,Hawai'i,UCLA,-3,0
+2024,1,REG,Houston,UNLV,-20,0
+2024,1,REG,Illinois,Eastern Illinois,45,0
+2024,1,REG,Indiana,Florida International,24,0
+2024,1,REG,Iowa,Illinois State,40,0
+2024,1,REG,Iowa State,North Dakota,18,0
+2024,1,REG,Jacksonville State,Coastal Carolina,-28,0
+2024,1,REG,Kansas,Lindenwood,45,1
+2024,1,REG,Kansas State,UT Martin,35,0
+2024,1,REG,Kentucky,Southern Miss,31,0
+2024,1,REG,LSU,USC,-7,1
+2024,1,REG,Liberty,Campbell,17,0
+2024,1,REG,Louisiana,Grambling,30,0
+2024,1,REG,Louisiana Tech,Nicholls,8,0
+2024,1,REG,Louisville,Austin Peay,62,0
+2024,1,REG,Marshall,Stony Brook,42,0
+2024,1,REG,Maryland,UConn,43,0
+2024,1,REG,Massachusetts,Eastern Michigan,-14,0
+2024,1,REG,Memphis,North Alabama,40,0
+2024,1,REG,Michigan,Fresno State,20,0
+2024,1,REG,Michigan State,Florida Atlantic,6,0
+2024,1,REG,Middle Tennessee,Tennessee Tech,7,0
+2024,1,REG,Minnesota,North Carolina,-2,0
+2024,1,REG,Mississippi State,Eastern Kentucky,49,0
+2024,1,REG,Missouri,Murray State,51,0
+2024,1,REG,NC State,Western Carolina,17,0
+2024,1,REG,Navy,Bucknell,28,0
+2024,1,REG,Nebraska,UTEP,33,0
+2024,1,REG,Nevada,SMU,-5,0
+2024,1,REG,New Mexico,Montana State,-4,0
+2024,1,REG,New Mexico State,Southeast Missouri State,7,0
+2024,1,REG,Northern Illinois,Western Illinois,39,0
+2024,1,REG,Northwestern,Miami (OH),7,1
+2024,1,REG,Ohio State,Akron,46,0
+2024,1,REG,Oklahoma,Temple,48,0
+2024,1,REG,Oklahoma State,South Dakota State,24,0
+2024,1,REG,Ole Miss,Furman,76,0
+2024,1,REG,Oregon,Idaho,10,0
+2024,1,REG,Oregon State,Idaho State,23,0
+2024,1,REG,Pittsburgh,Kent State,31,0
+2024,1,REG,Purdue,Indiana State,49,0
+2024,1,REG,Rice,Sam Houston,-20,0
+2024,1,REG,Rutgers,Howard,37,0
+2024,1,REG,SMU,Houston Christian,52,0
+2024,1,REG,San Diego State,East Texas A&M,31,0
+2024,1,REG,San José State,Sacramento State,18,0
+2024,1,REG,South Alabama,North Texas,-14,0
+2024,1,REG,South Carolina,Old Dominion,4,0
+2024,1,REG,South Florida,Bethune-Cookman,45,0
+2024,1,REG,Stanford,TCU,-7,0
+2024,1,REG,Syracuse,Ohio,16,0
+2024,1,REG,Tennessee,Chattanooga,66,0
+2024,1,REG,Texas,Colorado State,52,0
+2024,1,REG,Texas A&M,Notre Dame,-10,0
+2024,1,REG,Texas State,Lamar,7,0
+2024,1,REG,Texas Tech,Abilene Christian,1,0
+2024,1,REG,Toledo,Duquesne,39,0
+2024,1,REG,Troy,Nevada,-2,0
+2024,1,REG,Tulane,SE Louisiana,52,0
+2024,1,REG,Tulsa,Northwestern State,34,0
+2024,1,REG,UAB,Alcorn State,38,0
+2024,1,REG,UCF,New Hampshire,54,0
+2024,1,REG,UL Monroe,Jackson State,16,0
+2024,1,REG,UTSA,Kennesaw State,12,0
+2024,1,REG,Utah,Southern Utah,49,0
+2024,1,REG,Utah State,Robert Morris,22,0
+2024,1,REG,Vanderbilt,Virginia Tech,7,0
+2024,1,REG,Virginia,Richmond,21,0
+2024,1,REG,Wake Forest,North Carolina A&T,32,0
+2024,1,REG,Washington,Weber State,32,0
+2024,1,REG,Washington State,Portland State,40,0
+2024,1,REG,West Virginia,Penn State,-22,0
+2024,1,REG,Wisconsin,Western Michigan,14,0
+2024,2,REG,Air Force,San José State,-10,0
+2024,2,REG,Alabama,South Florida,26,0
+2024,2,REG,Arizona,Northern Arizona,12,0
+2024,2,REG,Arizona State,Mississippi State,7,0
+2024,2,REG,Arkansas State,Tulsa,4,0
+2024,2,REG,Auburn,California,-7,0
+2024,2,REG,Ball State,Missouri State,8,0
+2024,2,REG,Boston College,Duquesne,56,0
+2024,2,REG,Cincinnati,Pittsburgh,-1,0
+2024,2,REG,Clemson,App State,46,0
+2024,2,REG,Coastal Carolina,William & Mary,19,0
+2024,2,REG,Colorado State,Northern Colorado,21,0
+2024,2,REG,Florida,Samford,38,0
+2024,2,REG,Florida Atlantic,Army,-17,0
+2024,2,REG,Florida International,Central Michigan,36,1
+2024,2,REG,Fresno State,Sacramento State,16,0
+2024,2,REG,Georgia,Tennessee Tech,45,0
+2024,2,REG,Georgia State,Chattanooga,3,0
+2024,2,REG,Illinois,Kansas,6,0
+2024,2,REG,Indiana,Western Illinois,74,0
+2024,2,REG,Iowa,Iowa State,-1,0
+2024,2,REG,James Madison,Gardner-Webb,7,0
+2024,2,REG,Kennesaw State,Louisiana,-24,0
+2024,2,REG,Kent State,Saint Francis,-6,0
+2024,2,REG,Kentucky,South Carolina,-25,0
+2024,2,REG,LSU,Nicholls,23,0
+2024,2,REG,Louisville,Jacksonville State,35,0
+2024,2,REG,Maryland,Michigan State,-3,0
+2024,2,REG,Memphis,Troy,21,0
+2024,2,REG,Miami,Florida A&M,47,0
+2024,2,REG,Michigan,Texas,-19,0
+2024,2,REG,Minnesota,Rhode Island,48,0
+2024,2,REG,Missouri,Buffalo,38,0
+2024,2,REG,NC State,Tennessee,-41,1
+2024,2,REG,Navy,Temple,27,0
+2024,2,REG,Nebraska,Colorado,18,0
+2024,2,REG,Nevada,Georgia Southern,-3,0
+2024,2,REG,New Mexico State,Liberty,-6,0
+2024,2,REG,North Carolina,Charlotte,18,0
+2024,2,REG,North Texas,Stephen F. Austin,15,0
+2024,2,REG,Northwestern,Duke,-6,1
+2024,2,REG,Notre Dame,Northern Illinois,-2,0
+2024,2,REG,Ohio,South Alabama,7,0
+2024,2,REG,Ohio State,Western Michigan,56,0
+2024,2,REG,Oklahoma,Houston,4,0
+2024,2,REG,Oklahoma State,Arkansas,8,0
+2024,2,REG,Old Dominion,East Carolina,-6,0
+2024,2,REG,Ole Miss,Middle Tennessee,49,0
+2024,2,REG,Oregon,Boise State,3,0
+2024,2,REG,Penn State,Bowling Green,7,0
+2024,2,REG,Rice,Texas Southern,62,0
+2024,2,REG,Rutgers,Akron,32,0
+2024,2,REG,SMU,BYU,-3,0
+2024,2,REG,San Diego State,Oregon State,-21,0
+2024,2,REG,Southern Miss,SE Louisiana,25,0
+2024,2,REG,Stanford,Cal Poly,34,0
+2024,2,REG,Syracuse,Georgia Tech,3,0
+2024,2,REG,TCU,Long Island University,45,0
+2024,2,REG,Texas A&M,McNeese,42,0
+2024,2,REG,Texas State,UTSA,39,0
+2024,2,REG,Toledo,Massachusetts,15,0
+2024,2,REG,Tulane,Kansas State,-7,0
+2024,2,REG,UCF,Sam Houston,31,0
+2024,2,REG,UConn,Merrimack,46,0
+2024,2,REG,UL Monroe,UAB,26,0
+2024,2,REG,UNLV,Utah Tech,58,0
+2024,2,REG,USC,Utah State,48,0
+2024,2,REG,UTEP,Southern Utah,-3,0
+2024,2,REG,Utah,Baylor,11,0
+2024,2,REG,Vanderbilt,Alcorn State,55,0
+2024,2,REG,Virginia Tech,Marshall,17,0
+2024,2,REG,Wake Forest,Virginia,-1,0
+2024,2,REG,Washington,Eastern Michigan,21,0
+2024,2,REG,Washington State,Texas Tech,21,0
+2024,2,REG,West Virginia,UAlbany,35,0
+2024,2,REG,Western Kentucky,Eastern Kentucky,31,0
+2024,2,REG,Wisconsin,South Dakota,14,0
+2024,2,REG,Wyoming,Idaho,-4,0
+2024,3,REG,Akron,Colgate,11,0
+2024,3,REG,Arkansas,UAB,10,0
+2024,3,REG,Auburn,New Mexico,26,0
+2024,3,REG,Baylor,Air Force,28,0
+2024,3,REG,Buffalo,Massachusetts,31,0
+2024,3,REG,California,San Diego State,21,0
+2024,3,REG,Charlotte,Gardner-Webb,1,0
+2024,3,REG,Colorado State,Colorado,-19,0
+2024,3,REG,Duke,UConn,5,0
+2024,3,REG,East Carolina,App State,-2,0
+2024,3,REG,Eastern Michigan,Jacksonville State,3,0
+2024,3,REG,Florida,Texas A&M,-13,0
+2024,3,REG,Florida Atlantic,Florida International,18,0
+2024,3,REG,Florida State,Memphis,-8,0
+2024,3,REG,Fresno State,New Mexico State,48,0
+2024,3,REG,Georgia Southern,South Carolina State,28,0
+2024,3,REG,Georgia State,Vanderbilt,4,0
+2024,3,REG,Georgia Tech,VMI,52,0
+2024,3,REG,Houston,Rice,26,0
+2024,3,REG,Illinois,Central Michigan,21,0
+2024,3,REG,Iowa,Troy,17,0
+2024,3,REG,Kansas,UNLV,-3,1
+2024,3,REG,Kansas State,Arizona,24,0
+2024,3,REG,Kentucky,Georgia,-1,0
+2024,3,REG,Liberty,UTEP,18,0
+2024,3,REG,Miami,Ball State,62,0
+2024,3,REG,Miami (OH),Cincinnati,-11,0
+2024,3,REG,Michigan,Arkansas State,10,0
+2024,3,REG,Michigan State,Prairie View A&M,40,0
+2024,3,REG,Middle Tennessee,Western Kentucky,-28,0
+2024,3,REG,Minnesota,Nevada,27,0
+2024,3,REG,Mississippi State,Toledo,-24,0
+2024,3,REG,Missouri,Boston College,6,0
+2024,3,REG,NC State,Louisiana Tech,10,0
+2024,3,REG,Nebraska,Northern Iowa,31,0
+2024,3,REG,North Carolina,North Carolina Central,35,0
+2024,3,REG,Northwestern,Eastern Illinois,24,1
+2024,3,REG,Ohio,Morgan State,15,0
+2024,3,REG,Oklahoma,Tulane,15,0
+2024,3,REG,Old Dominion,Virginia Tech,-20,0
+2024,3,REG,Oregon State,Oregon,-35,0
+2024,3,REG,Pittsburgh,West Virginia,4,0
+2024,3,REG,Purdue,Notre Dame,-59,0
+2024,3,REG,Sam Houston,Hawai'i,18,0
+2024,3,REG,San José State,Kennesaw State,21,0
+2024,3,REG,South Alabama,Northwestern State,77,0
+2024,3,REG,South Carolina,LSU,-3,0
+2024,3,REG,Southern Miss,South Florida,-25,0
+2024,3,REG,TCU,UCF,-1,0
+2024,3,REG,Temple,Coastal Carolina,-8,0
+2024,3,REG,Tennessee,Kent State,71,0
+2024,3,REG,Texas,UTSA,49,0
+2024,3,REG,Texas State,Arizona State,-3,0
+2024,3,REG,Texas Tech,North Texas,45,0
+2024,3,REG,Tulsa,Oklahoma State,-35,0
+2024,3,REG,UCLA,Indiana,-29,0
+2024,3,REG,Utah State,Utah,-17,0
+2024,3,REG,Virginia,Maryland,-14,0
+2024,3,REG,Wake Forest,Ole Miss,-34,0
+2024,3,REG,Washington,Washington State,-5,1
+2024,3,REG,Western Michigan,Bethune-Cookman,28,0
+2024,3,REG,Wisconsin,Alabama,-32,0
+2024,3,REG,Wyoming,BYU,-20,0
+2024,4,REG,App State,South Alabama,-34,0
+2024,4,REG,Army,Rice,23,0
+2024,4,REG,Auburn,Arkansas,-10,0
+2024,4,REG,BYU,Kansas State,29,0
+2024,4,REG,Boise State,Portland State,42,0
+2024,4,REG,Boston College,Michigan State,4,0
+2024,4,REG,Central Michigan,Ball State,3,0
+2024,4,REG,Cincinnati,Houston,34,0
+2024,4,REG,Clemson,NC State,24,0
+2024,4,REG,Coastal Carolina,Virginia,-19,0
+2024,4,REG,Colorado,Baylor,7,0
+2024,4,REG,Colorado State,UTEP,10,0
+2024,4,REG,Eastern Michigan,Saint Francis,36,0
+2024,4,REG,Florida International,Monmouth,-3,1
+2024,4,REG,Florida State,California,5,0
+2024,4,REG,Hawai'i,Northern Iowa,29,0
+2024,4,REG,Indiana,Charlotte,38,0
+2024,4,REG,Iowa State,Arkansas State,45,0
+2024,4,REG,Jacksonville State,Southern Miss,37,0
+2024,4,REG,Kentucky,Ohio,35,0
+2024,4,REG,LSU,UCLA,17,0
+2024,4,REG,Liberty,East Carolina,11,0
+2024,4,REG,Louisiana,Tulane,-8,0
+2024,4,REG,Louisiana Tech,Tulsa,-3,0
+2024,4,REG,Louisville,Georgia Tech,12,0
+2024,4,REG,Maryland,Villanova,18,0
+2024,4,REG,Massachusetts,Central Connecticut,4,0
+2024,4,REG,Michigan,USC,3,0
+2024,4,REG,Middle Tennessee,Duke,-28,0
+2024,4,REG,Minnesota,Iowa,-17,0
+2024,4,REG,Mississippi State,Florida,-17,0
+2024,4,REG,Missouri,Vanderbilt,3,0
+2024,4,REG,Navy,Memphis,12,0
+2024,4,REG,Nebraska,Illinois,-7,0
+2024,4,REG,Nevada,Eastern Washington,33,0
+2024,4,REG,New Mexico,Fresno State,-17,0
+2024,4,REG,North Carolina,James Madison,-20,0
+2024,4,REG,North Texas,Wyoming,27,0
+2024,4,REG,Northern Illinois,Buffalo,-3,0
+2024,4,REG,Notre Dame,Miami (OH),25,0
+2024,4,REG,Ohio State,Marshall,35,0
+2024,4,REG,Oklahoma,Tennessee,-10,0
+2024,4,REG,Oklahoma State,Utah,-3,0
+2024,4,REG,Ole Miss,Georgia Southern,39,0
+2024,4,REG,Oregon State,Purdue,17,0
+2024,4,REG,Penn State,Kent State,56,0
+2024,4,REG,Pittsburgh,Youngstown State,56,0
+2024,4,REG,SMU,TCU,24,0
+2024,4,REG,Sam Houston,New Mexico State,20,0
+2024,4,REG,South Carolina,Akron,43,0
+2024,4,REG,South Florida,Miami,-35,0
+2024,4,REG,Syracuse,Stanford,-2,0
+2024,4,REG,Temple,Utah State,16,0
+2024,4,REG,Texas,UL Monroe,48,0
+2024,4,REG,Texas A&M,Bowling Green,6,0
+2024,4,REG,Texas Tech,Arizona State,8,0
+2024,4,REG,Troy,Florida A&M,22,0
+2024,4,REG,UConn,Florida Atlantic,34,0
+2024,4,REG,UTSA,Houston Christian,38,0
+2024,4,REG,Virginia Tech,Rutgers,-3,0
+2024,4,REG,Washington,Northwestern,19,0
+2024,4,REG,Washington State,San José State,2,0
+2024,4,REG,West Virginia,Kansas,4,0
+2024,4,REG,Western Kentucky,Toledo,5,0
+2024,5,REG,Alabama,Georgia,7,0
+2024,5,REG,App State,Liberty,0,0
+2024,5,REG,Auburn,Oklahoma,-6,0
+2024,5,REG,Baylor,BYU,-6,0
+2024,5,REG,Boise State,Washington State,21,0
+2024,5,REG,Boston College,Western Kentucky,1,0
+2024,5,REG,Bowling Green,Old Dominion,-3,0
+2024,5,REG,Central Michigan,San Diego State,1,0
+2024,5,REG,Clemson,Stanford,26,0
+2024,5,REG,Duke,North Carolina,1,0
+2024,5,REG,East Carolina,UTSA,10,0
+2024,5,REG,Florida Atlantic,Wagner,31,0
+2024,5,REG,Florida International,Louisiana Tech,7,1
+2024,5,REG,Georgia State,Georgia Southern,-17,0
+2024,5,REG,Houston,Iowa State,-20,0
+2024,5,REG,Indiana,Maryland,14,0
+2024,5,REG,James Madison,Ball State,56,0
+2024,5,REG,Kansas,TCU,-11,1
+2024,5,REG,Kansas State,Oklahoma State,22,0
+2024,5,REG,Kennesaw State,UT Martin,-11,0
+2024,5,REG,Kent State,Eastern Michigan,-19,0
+2024,5,REG,LSU,South Alabama,32,0
+2024,5,REG,Marshall,Western Michigan,7,0
+2024,5,REG,Memphis,Middle Tennessee,17,0
+2024,5,REG,Miami,Virginia Tech,4,0
+2024,5,REG,Miami (OH),Massachusetts,3,0
+2024,5,REG,Michigan,Minnesota,3,0
+2024,5,REG,Michigan State,Ohio State,-31,0
+2024,5,REG,NC State,Northern Illinois,7,0
+2024,5,REG,New Mexico State,New Mexico,-10,0
+2024,5,REG,North Texas,Tulsa,32,0
+2024,5,REG,Notre Dame,Louisville,7,0
+2024,5,REG,Ohio,Akron,20,0
+2024,5,REG,Ole Miss,Kentucky,-3,0
+2024,5,REG,Penn State,Illinois,14,0
+2024,5,REG,Purdue,Nebraska,-18,0
+2024,5,REG,Rice,Charlotte,-1,0
+2024,5,REG,Rutgers,Washington,3,0
+2024,5,REG,SMU,Florida State,26,0
+2024,5,REG,Sam Houston,Texas State,1,1
+2024,5,REG,Syracuse,Holy Cross,28,0
+2024,5,REG,Temple,Army,-28,0
+2024,5,REG,Texas,Mississippi State,22,0
+2024,5,REG,Texas A&M,Arkansas,4,1
+2024,5,REG,Texas Tech,Cincinnati,3,0
+2024,5,REG,Troy,UL Monroe,-4,0
+2024,5,REG,Tulane,South Florida,35,0
+2024,5,REG,UAB,Navy,-23,0
+2024,5,REG,UCF,Colorado,-27,0
+2024,5,REG,UCLA,Oregon,-21,0
+2024,5,REG,UConn,Buffalo,44,0
+2024,5,REG,UNLV,Fresno State,45,0
+2024,5,REG,USC,Wisconsin,17,0
+2024,5,REG,Utah,Arizona,-13,0
+2024,5,REG,Wake Forest,Louisiana,-3,0
+2024,5,REG,Wyoming,Air Force,12,0
+2024,6,REG,Air Force,Navy,-27,0
+2024,6,REG,Akron,Bowling Green,-7,0
+2024,6,REG,Arizona,Texas Tech,-6,0
+2024,6,REG,Arizona State,Kansas,4,0
+2024,6,REG,Arkansas,Tennessee,5,0
+2024,6,REG,Arkansas State,South Alabama,2,0
+2024,6,REG,Ball State,Western Michigan,-3,0
+2024,6,REG,Boise State,Utah State,32,0
+2024,6,REG,California,Miami,-1,0
+2024,6,REG,Charlotte,East Carolina,31,0
+2024,6,REG,Coastal Carolina,Old Dominion,8,0
+2024,6,REG,Florida,UCF,11,0
+2024,6,REG,Florida State,Clemson,-16,0
+2024,6,REG,Georgia,Auburn,18,0
+2024,6,REG,Georgia Tech,Duke,10,0
+2024,6,REG,Iowa State,Baylor,22,0
+2024,6,REG,Kennesaw State,Jacksonville State,-39,0
+2024,6,REG,Louisville,SMU,-7,0
+2024,6,REG,Marshall,App State,15,0
+2024,6,REG,Minnesota,USC,7,0
+2024,6,REG,NC State,Wake Forest,-4,0
+2024,6,REG,Nebraska,Rutgers,7,0
+2024,6,REG,North Carolina,Pittsburgh,-10,0
+2024,6,REG,Northern Illinois,Massachusetts,14,0
+2024,6,REG,Northwestern,Indiana,-17,1
+2024,6,REG,Ohio State,Iowa,28,0
+2024,6,REG,Oklahoma State,West Virginia,-24,0
+2024,6,REG,Oregon,Michigan State,21,0
+2024,6,REG,Oregon State,Colorado State,8,0
+2024,6,REG,Penn State,UCLA,16,0
+2024,6,REG,San Diego State,Hawai'i,3,0
+2024,6,REG,San José State,Nevada,4,0
+2024,6,REG,South Carolina,Ole Miss,-24,0
+2024,6,REG,Southern Miss,Louisiana,-10,0
+2024,6,REG,Stanford,Virginia Tech,-24,0
+2024,6,REG,TCU,Houston,-11,0
+2024,6,REG,Texas A&M,Missouri,31,0
+2024,6,REG,Toledo,Miami (OH),10,0
+2024,6,REG,Troy,Texas State,-21,0
+2024,6,REG,Tulsa,Army,-42,0
+2024,6,REG,UAB,Tulane,-51,0
+2024,6,REG,UConn,Temple,9,0
+2024,6,REG,UL Monroe,James Madison,2,0
+2024,6,REG,UNLV,Syracuse,-3,0
+2024,6,REG,UTEP,Sam Houston,-20,0
+2024,6,REG,Vanderbilt,Alabama,5,0
+2024,6,REG,Virginia,Boston College,10,0
+2024,6,REG,Washington,Michigan,10,0
+2024,6,REG,Wisconsin,Purdue,46,0
+2024,7,REG,Alabama,South Carolina,2,0
+2024,7,REG,Arizona State,Utah,8,0
+2024,7,REG,Army,UAB,34,0
+2024,7,REG,BYU,Arizona,22,0
+2024,7,REG,Bowling Green,Northern Illinois,-10,0
+2024,7,REG,Buffalo,Toledo,15,0
+2024,7,REG,Central Michigan,Ohio,-2,0
+2024,7,REG,Colorado,Kansas State,-3,0
+2024,7,REG,Colorado State,San José State,7,0
+2024,7,REG,Eastern Michigan,Miami (OH),-24,0
+2024,7,REG,Florida Atlantic,North Texas,-4,0
+2024,7,REG,Fresno State,Washington State,-8,0
+2024,7,REG,Georgia,Mississippi State,10,0
+2024,7,REG,Georgia Southern,Marshall,1,0
+2024,7,REG,Georgia State,Old Dominion,-7,0
+2024,7,REG,Hawai'i,Boise State,-21,0
+2024,7,REG,Illinois,Purdue,1,0
+2024,7,REG,Iowa,Washington,24,0
+2024,7,REG,Jacksonville State,New Mexico State,41,0
+2024,7,REG,James Madison,Coastal Carolina,32,0
+2024,7,REG,Kent State,Ball State,-2,0
+2024,7,REG,Kentucky,Vanderbilt,-7,0
+2024,7,REG,LSU,Ole Miss,3,0
+2024,7,REG,Liberty,Florida International,7,0
+2024,7,REG,Louisiana,App State,10,0
+2024,7,REG,Louisiana Tech,Middle Tennessee,27,0
+2024,7,REG,Maryland,Northwestern,-27,0
+2024,7,REG,Massachusetts,Missouri,-42,0
+2024,7,REG,NC State,Syracuse,-7,0
+2024,7,REG,Nevada,Oregon State,5,0
+2024,7,REG,New Mexico,Air Force,15,0
+2024,7,REG,North Carolina,Georgia Tech,-7,0
+2024,7,REG,Notre Dame,Stanford,42,0
+2024,7,REG,Oklahoma,Texas,-31,1
+2024,7,REG,Oregon,Ohio State,1,0
+2024,7,REG,Pittsburgh,California,2,0
+2024,7,REG,Rice,UTSA,2,0
+2024,7,REG,Rutgers,Wisconsin,-35,0
+2024,7,REG,South Florida,Memphis,-18,1
+2024,7,REG,Tennessee,Florida,6,0
+2024,7,REG,Texas State,Arkansas State,32,0
+2024,7,REG,UCF,Cincinnati,-6,0
+2024,7,REG,UCLA,Minnesota,-4,0
+2024,7,REG,UL Monroe,Southern Miss,17,0
+2024,7,REG,USC,Penn State,-3,0
+2024,7,REG,Utah State,UNLV,-16,0
+2024,7,REG,Virginia,Louisville,-4,0
+2024,7,REG,Wake Forest,Clemson,-35,0
+2024,7,REG,West Virginia,Iowa State,-12,0
+2024,7,REG,Western Kentucky,UTEP,27,0
+2024,7,REG,Western Michigan,Akron,10,0
+2024,7,REG,Wyoming,San Diego State,-3,0
+2024,8,REG,Air Force,Colorado State,-8,0
+2024,8,REG,Arizona,Colorado,-27,0
+2024,8,REG,Arkansas,LSU,-24,0
+2024,8,REG,Army,East Carolina,17,0
+2024,8,REG,BYU,Oklahoma State,3,0
+2024,8,REG,Bowling Green,Kent State,21,0
+2024,8,REG,Buffalo,Western Michigan,-7,0
+2024,8,REG,California,NC State,-1,0
+2024,8,REG,Cincinnati,Arizona State,10,0
+2024,8,REG,Clemson,Virginia,17,0
+2024,8,REG,Coastal Carolina,Louisiana,-10,0
+2024,8,REG,Duke,Florida State,7,0
+2024,8,REG,Eastern Michigan,Central Michigan,4,0
+2024,8,REG,Florida,Kentucky,28,0
+2024,8,REG,Georgia Southern,James Madison,14,0
+2024,8,REG,Georgia Tech,Notre Dame,-18,1
+2024,8,REG,Illinois,Michigan,14,0
+2024,8,REG,Indiana,Nebraska,49,0
+2024,8,REG,Iowa State,UCF,3,0
+2024,8,REG,Kansas,Houston,28,1
+2024,8,REG,Louisville,Miami,-7,0
+2024,8,REG,Marshall,Georgia State,15,0
+2024,8,REG,Maryland,USC,1,0
+2024,8,REG,Memphis,North Texas,8,0
+2024,8,REG,Miami (OH),Ohio,10,0
+2024,8,REG,Michigan State,Iowa,12,0
+2024,8,REG,Middle Tennessee,Kennesaw State,9,0
+2024,8,REG,Mississippi State,Texas A&M,-10,0
+2024,8,REG,Missouri,Auburn,4,0
+2024,8,REG,Navy,Charlotte,34,0
+2024,8,REG,Nevada,Fresno State,-3,0
+2024,8,REG,New Mexico State,Louisiana Tech,3,0
+2024,8,REG,Northern Illinois,Toledo,-7,0
+2024,8,REG,Northwestern,Wisconsin,-20,1
+2024,8,REG,Oklahoma,South Carolina,-26,0
+2024,8,REG,Old Dominion,Texas State,10,0
+2024,8,REG,Oregon State,UNLV,-8,0
+2024,8,REG,Purdue,Oregon,-35,0
+2024,8,REG,Rutgers,UCLA,-3,0
+2024,8,REG,Sam Houston,Western Kentucky,-17,0
+2024,8,REG,San José State,Wyoming,10,0
+2024,8,REG,South Alabama,Troy,16,0
+2024,8,REG,South Florida,UAB,10,0
+2024,8,REG,Southern Miss,Arkansas State,-16,0
+2024,8,REG,Stanford,SMU,-30,0
+2024,8,REG,Temple,Tulsa,10,0
+2024,8,REG,Tennessee,Alabama,7,0
+2024,8,REG,Texas,Georgia,-15,0
+2024,8,REG,Texas Tech,Baylor,-24,0
+2024,8,REG,Tulane,Rice,14,0
+2024,8,REG,UConn,Wake Forest,-3,0
+2024,8,REG,UTEP,Florida International,9,0
+2024,8,REG,UTSA,Florida Atlantic,14,0
+2024,8,REG,Utah,TCU,-6,0
+2024,8,REG,Utah State,New Mexico,-5,0
+2024,8,REG,Vanderbilt,Ball State,10,0
+2024,8,REG,Virginia Tech,Boston College,21,0
+2024,8,REG,Washington State,Hawai'i,32,0
+2024,8,REG,West Virginia,Kansas State,-27,0
+2024,9,REG,Akron,Eastern Michigan,4,0
+2024,9,REG,Alabama,Missouri,34,0
+2024,9,REG,App State,Georgia State,7,0
+2024,9,REG,Arizona,West Virginia,-5,0
+2024,9,REG,Arkansas State,Troy,3,0
+2024,9,REG,Ball State,Northern Illinois,2,0
+2024,9,REG,Baylor,Oklahoma State,10,0
+2024,9,REG,Boston College,Louisville,-4,0
+2024,9,REG,California,Oregon State,37,0
+2024,9,REG,Colorado,Cincinnati,11,0
+2024,9,REG,Colorado State,New Mexico,11,0
+2024,9,REG,Duke,SMU,-1,0
+2024,9,REG,East Carolina,Temple,22,0
+2024,9,REG,Florida International,Sam Houston,-3,1
+2024,9,REG,Fresno State,San José State,23,0
+2024,9,REG,Hawai'i,Nevada,21,0
+2024,9,REG,Houston,Utah,3,0
+2024,9,REG,Indiana,Washington,14,0
+2024,9,REG,Iowa,Northwestern,26,0
+2024,9,REG,Jacksonville State,Middle Tennessee,22,0
+2024,9,REG,James Madison,Southern Miss,17,0
+2024,9,REG,Kansas State,Kansas,2,0
+2024,9,REG,Kennesaw State,Liberty,3,0
+2024,9,REG,Kentucky,Auburn,-14,0
+2024,9,REG,Louisiana Tech,UTEP,4,0
+2024,9,REG,Massachusetts,Wagner,28,0
+2024,9,REG,Memphis,Charlotte,5,0
+2024,9,REG,Miami,Florida State,22,0
+2024,9,REG,Miami (OH),Central Michigan,39,0
+2024,9,REG,Michigan,Michigan State,7,0
+2024,9,REG,Minnesota,Maryland,25,0
+2024,9,REG,Mississippi State,Arkansas,-33,0
+2024,9,REG,Navy,Notre Dame,-37,1
+2024,9,REG,North Texas,Tulane,-8,0
+2024,9,REG,Ohio,Buffalo,31,0
+2024,9,REG,Ohio State,Nebraska,4,0
+2024,9,REG,Old Dominion,Georgia Southern,28,0
+2024,9,REG,Ole Miss,Oklahoma,12,0
+2024,9,REG,Oregon,Illinois,29,0
+2024,9,REG,Pittsburgh,Syracuse,28,0
+2024,9,REG,San Diego State,Washington State,-3,0
+2024,9,REG,South Alabama,UL Monroe,29,0
+2024,9,REG,Stanford,Wake Forest,-3,0
+2024,9,REG,TCU,Texas Tech,1,0
+2024,9,REG,Texas A&M,LSU,15,0
+2024,9,REG,Toledo,Bowling Green,-15,0
+2024,9,REG,Tulsa,UTSA,1,0
+2024,9,REG,UCF,BYU,-13,0
+2024,9,REG,UConn,Rice,7,0
+2024,9,REG,UNLV,Boise State,-5,0
+2024,9,REG,USC,Rutgers,22,0
+2024,9,REG,Vanderbilt,Texas,-3,0
+2024,9,REG,Virginia,North Carolina,-27,0
+2024,9,REG,Virginia Tech,Georgia Tech,15,0
+2024,9,REG,Western Michigan,Kent State,31,0
+2024,9,REG,Wisconsin,Penn State,-15,0
+2024,9,REG,Wyoming,Utah State,-2,0
+2024,10,REG,Akron,Buffalo,-11,0
+2024,10,REG,App State,Old Dominion,8,0
+2024,10,REG,Arkansas,Ole Miss,-32,0
+2024,10,REG,Army,Air Force,17,0
+2024,10,REG,Auburn,Vanderbilt,-10,0
+2024,10,REG,Baylor,TCU,3,0
+2024,10,REG,Boise State,San Diego State,32,0
+2024,10,REG,Charlotte,Tulane,-31,0
+2024,10,REG,Clemson,Louisville,-12,0
+2024,10,REG,Eastern Michigan,Toledo,-1,0
+2024,10,REG,Florida Atlantic,South Florida,-23,0
+2024,10,REG,Florida International,New Mexico State,21,1
+2024,10,REG,Florida State,North Carolina,-24,0
+2024,10,REG,Fresno State,Hawai'i,-1,0
+2024,10,REG,Georgia,Florida,14,1
+2024,10,REG,Houston,Kansas State,5,0
+2024,10,REG,Illinois,Minnesota,-8,0
+2024,10,REG,Iowa,Wisconsin,32,0
+2024,10,REG,Iowa State,Texas Tech,-1,0
+2024,10,REG,Liberty,Jacksonville State,-10,0
+2024,10,REG,Marshall,UL Monroe,5,0
+2024,10,REG,Miami,Duke,22,0
+2024,10,REG,Michigan,Oregon,-21,0
+2024,10,REG,Michigan State,Indiana,-37,0
+2024,10,REG,Mississippi State,Massachusetts,25,0
+2024,10,REG,NC State,Stanford,31,0
+2024,10,REG,Nebraska,UCLA,-7,0
+2024,10,REG,Nevada,Colorado State,-17,0
+2024,10,REG,New Mexico,Wyoming,-4,0
+2024,10,REG,Oklahoma,Maine,45,0
+2024,10,REG,Oklahoma State,Arizona State,-21,0
+2024,10,REG,Penn State,Ohio State,-7,0
+2024,10,REG,Purdue,Northwestern,-6,0
+2024,10,REG,Rice,Navy,14,0
+2024,10,REG,SMU,Pittsburgh,23,0
+2024,10,REG,Sam Houston,Louisiana Tech,6,0
+2024,10,REG,South Alabama,Georgia Southern,-4,0
+2024,10,REG,South Carolina,Texas A&M,24,0
+2024,10,REG,Syracuse,Virginia Tech,7,0
+2024,10,REG,Tennessee,Kentucky,10,0
+2024,10,REG,Texas State,Louisiana,-6,0
+2024,10,REG,Troy,Coastal Carolina,14,0
+2024,10,REG,UAB,Tulsa,38,0
+2024,10,REG,UCF,Arizona,44,0
+2024,10,REG,UConn,Georgia State,7,0
+2024,10,REG,UTEP,Middle Tennessee,-7,0
+2024,10,REG,UTSA,Memphis,8,0
+2024,10,REG,Washington,USC,5,0
+2024,10,REG,Western Kentucky,Kennesaw State,17,0
+2024,11,REG,Air Force,Fresno State,8,0
+2024,11,REG,Arizona State,UCF,4,0
+2024,11,REG,Ball State,Miami (OH),-6,0
+2024,11,REG,Boise State,Nevada,7,0
+2024,11,REG,Boston College,Syracuse,6,0
+2024,11,REG,Central Michigan,Bowling Green,-10,0
+2024,11,REG,Cincinnati,West Virginia,-7,0
+2024,11,REG,Coastal Carolina,App State,14,0
+2024,11,REG,East Carolina,Florida Atlantic,35,0
+2024,11,REG,Georgia Tech,Miami,5,0
+2024,11,REG,Hawai'i,UNLV,-2,0
+2024,11,REG,Indiana,Michigan,5,0
+2024,11,REG,James Madison,Georgia State,31,0
+2024,11,REG,Kansas,Iowa State,9,1
+2024,11,REG,Kent State,Ohio,-41,0
+2024,11,REG,LSU,Alabama,-29,0
+2024,11,REG,Louisiana,Arkansas State,36,0
+2024,11,REG,Louisiana Tech,Jacksonville State,-7,0
+2024,11,REG,Memphis,Rice,7,0
+2024,11,REG,Middle Tennessee,Liberty,-20,0
+2024,11,REG,Missouri,Oklahoma,7,0
+2024,11,REG,NC State,Duke,-10,0
+2024,11,REG,New Mexico State,Western Kentucky,-13,0
+2024,11,REG,North Texas,Army,-11,0
+2024,11,REG,Notre Dame,Florida State,49,0
+2024,11,REG,Ohio State,Purdue,45,0
+2024,11,REG,Ole Miss,Georgia,18,0
+2024,11,REG,Oregon,Maryland,21,0
+2024,11,REG,Oregon State,San José State,-11,0
+2024,11,REG,Penn State,Washington,29,0
+2024,11,REG,Pittsburgh,Virginia,-5,0
+2024,11,REG,Rutgers,Minnesota,7,0
+2024,11,REG,San Diego State,New Mexico,-5,0
+2024,11,REG,South Florida,Navy,-21,0
+2024,11,REG,Southern Miss,Marshall,-34,0
+2024,11,REG,TCU,Oklahoma State,25,0
+2024,11,REG,Tennessee,Mississippi State,19,0
+2024,11,REG,Texas,Florida,32,0
+2024,11,REG,Texas Tech,Colorado,-14,0
+2024,11,REG,Tulane,Temple,46,0
+2024,11,REG,UAB,UConn,-8,0
+2024,11,REG,UCLA,Iowa,3,0
+2024,11,REG,UL Monroe,Texas State,-21,0
+2024,11,REG,UTEP,Kennesaw State,8,0
+2024,11,REG,Utah,BYU,-1,0
+2024,11,REG,Vanderbilt,South Carolina,-21,0
+2024,11,REG,Virginia Tech,Clemson,-10,0
+2024,11,REG,Wake Forest,California,-10,0
+2024,11,REG,Washington State,Utah State,21,0
+2024,11,REG,Western Michigan,Northern Illinois,-14,0
+2024,12,REG,Air Force,Oregon State,28,0
+2024,12,REG,Alabama,Mercer,45,0
+2024,12,REG,Arizona,Houston,24,0
+2024,12,REG,Arkansas,Texas,-10,0
+2024,12,REG,Auburn,UL Monroe,34,0
+2024,12,REG,BYU,Kansas,-4,0
+2024,12,REG,Bowling Green,Western Michigan,18,0
+2024,12,REG,Buffalo,Ball State,3,0
+2024,12,REG,California,Syracuse,-8,0
+2024,12,REG,Charlotte,South Florida,-35,0
+2024,12,REG,Colorado,Utah,25,0
+2024,12,REG,Colorado State,Wyoming,14,0
+2024,12,REG,Florida,LSU,11,0
+2024,12,REG,Georgia,Tennessee,14,0
+2024,12,REG,Georgia Southern,Troy,-8,0
+2024,12,REG,Georgia State,Arkansas State,-7,0
+2024,12,REG,Illinois,Michigan State,22,0
+2024,12,REG,Iowa State,Cincinnati,17,0
+2024,12,REG,Jacksonville State,Florida International,3,0
+2024,12,REG,Kansas State,Arizona State,-10,0
+2024,12,REG,Kennesaw State,Sam Houston,-6,0
+2024,12,REG,Kentucky,Murray State,42,0
+2024,12,REG,Louisiana,South Alabama,-2,0
+2024,12,REG,Marshall,Coastal Carolina,12,0
+2024,12,REG,Maryland,Rutgers,-14,0
+2024,12,REG,Massachusetts,Liberty,-1,0
+2024,12,REG,Memphis,UAB,35,0
+2024,12,REG,Miami (OH),Kent State,27,0
+2024,12,REG,Navy,Tulane,-35,0
+2024,12,REG,New Mexico,Washington State,3,0
+2024,12,REG,North Carolina,Wake Forest,7,0
+2024,12,REG,Northern Illinois,Akron,13,0
+2024,12,REG,Northwestern,Ohio State,-24,1
+2024,12,REG,Notre Dame,Virginia,21,0
+2024,12,REG,Ohio,Eastern Michigan,25,0
+2024,12,REG,Old Dominion,James Madison,-3,0
+2024,12,REG,Pittsburgh,Clemson,-4,0
+2024,12,REG,Purdue,Penn State,-39,0
+2024,12,REG,SMU,Boston College,10,0
+2024,12,REG,San José State,Boise State,-21,0
+2024,12,REG,South Carolina,Missouri,4,0
+2024,12,REG,Stanford,Louisville,3,0
+2024,12,REG,Temple,Florida Atlantic,3,0
+2024,12,REG,Texas A&M,New Mexico State,35,0
+2024,12,REG,Texas State,Southern Miss,55,0
+2024,12,REG,Toledo,Central Michigan,27,0
+2024,12,REG,Tulsa,East Carolina,-7,0
+2024,12,REG,UNLV,San Diego State,21,0
+2024,12,REG,USC,Nebraska,8,0
+2024,12,REG,UTSA,North Texas,21,0
+2024,12,REG,Utah State,Hawai'i,45,0
+2024,12,REG,Washington,UCLA,12,0
+2024,12,REG,West Virginia,Baylor,-14,0
+2024,12,REG,Western Kentucky,Louisiana Tech,-5,0
+2024,12,REG,Wisconsin,Oregon,-3,0
+2024,13,REG,App State,James Madison,14,0
+2024,13,REG,Arizona State,BYU,5,0
+2024,13,REG,Arkansas,Louisiana Tech,21,0
+2024,13,REG,Arkansas State,UL Monroe,7,0
+2024,13,REG,Auburn,Texas A&M,2,0
+2024,13,REG,Ball State,Bowling Green,-25,0
+2024,13,REG,Boston College,North Carolina,20,0
+2024,13,REG,California,Stanford,3,0
+2024,13,REG,Central Michigan,Western Michigan,2,0
+2024,13,REG,Clemson,The Citadel,37,0
+2024,13,REG,Coastal Carolina,Georgia Southern,-20,0
+2024,13,REG,Duke,Virginia Tech,3,0
+2024,13,REG,Eastern Michigan,Buffalo,-17,0
+2024,13,REG,Florida,Ole Miss,7,0
+2024,13,REG,Florida Atlantic,Charlotte,-12,0
+2024,13,REG,Florida State,Charleston Southern,34,0
+2024,13,REG,Fresno State,Colorado State,6,0
+2024,13,REG,Georgia,Massachusetts,38,0
+2024,13,REG,Georgia Tech,NC State,1,0
+2024,13,REG,Houston,Baylor,-10,0
+2024,13,REG,Jacksonville State,Sam Houston,10,0
+2024,13,REG,Kansas,Colorado,16,1
+2024,13,REG,Kansas State,Cincinnati,26,0
+2024,13,REG,Kennesaw State,Florida International,1,0
+2024,13,REG,Kent State,Akron,-21,0
+2024,13,REG,LSU,Vanderbilt,7,0
+2024,13,REG,Liberty,Western Kentucky,17,0
+2024,13,REG,Louisiana,Troy,21,0
+2024,13,REG,Louisville,Pittsburgh,28,0
+2024,13,REG,Maryland,Iowa,-16,0
+2024,13,REG,Miami,Wake Forest,28,0
+2024,13,REG,Miami (OH),Northern Illinois,11,0
+2024,13,REG,Michigan,Northwestern,44,0
+2024,13,REG,Michigan State,Purdue,7,0
+2024,13,REG,Middle Tennessee,New Mexico State,-15,0
+2024,13,REG,Minnesota,Penn State,-1,0
+2024,13,REG,Mississippi State,Missouri,-19,0
+2024,13,REG,Nebraska,Wisconsin,19,0
+2024,13,REG,Nevada,Air Force,-3,0
+2024,13,REG,North Texas,East Carolina,-12,0
+2024,13,REG,Notre Dame,Army,35,1
+2024,13,REG,Ohio State,Indiana,23,0
+2024,13,REG,Oklahoma,Alabama,21,0
+2024,13,REG,Oklahoma State,Texas Tech,-8,0
+2024,13,REG,Old Dominion,Marshall,-7,0
+2024,13,REG,Oregon State,Washington State,3,0
+2024,13,REG,Rutgers,Illinois,-7,0
+2024,13,REG,San José State,UNLV,-11,0
+2024,13,REG,South Carolina,Wofford,44,0
+2024,13,REG,South Florida,Tulsa,33,0
+2024,13,REG,Southern Miss,South Alabama,-21,0
+2024,13,REG,Syracuse,UConn,7,0
+2024,13,REG,TCU,Arizona,21,0
+2024,13,REG,Tennessee,UTEP,56,0
+2024,13,REG,Texas,Kentucky,17,0
+2024,13,REG,Texas State,Georgia State,-8,0
+2024,13,REG,Toledo,Ohio,-17,0
+2024,13,REG,UAB,Rice,26,0
+2024,13,REG,UCLA,USC,-6,0
+2024,13,REG,UTSA,Temple,24,0
+2024,13,REG,Utah,Iowa State,-3,0
+2024,13,REG,Utah State,San Diego State,21,0
+2024,13,REG,Virginia,SMU,-26,0
+2024,13,REG,West Virginia,UCF,10,0
+2024,13,REG,Wyoming,Boise State,-4,0
+2024,14,REG,Akron,Toledo,7,0
+2024,14,REG,Alabama,Auburn,14,0
+2024,14,REG,Arizona,Arizona State,-42,0
+2024,14,REG,Arkansas State,Old Dominion,-8,0
+2024,14,REG,Army,UTSA,5,0
+2024,14,REG,BYU,Houston,12,0
+2024,14,REG,Baylor,Kansas,28,0
+2024,14,REG,Boise State,Oregon State,16,0
+2024,14,REG,Boston College,Pittsburgh,11,0
+2024,14,REG,Bowling Green,Miami (OH),-16,0
+2024,14,REG,Buffalo,Kent State,36,0
+2024,14,REG,Charlotte,UAB,2,0
+2024,14,REG,Cincinnati,TCU,-7,0
+2024,14,REG,Clemson,South Carolina,-3,0
+2024,14,REG,Colorado,Oklahoma State,52,0
+2024,14,REG,Colorado State,Utah State,5,0
+2024,14,REG,East Carolina,Navy,-14,0
+2024,14,REG,Florida International,Middle Tennessee,11,1
+2024,14,REG,Florida State,Florida,-20,0
+2024,14,REG,Georgia,Georgia Tech,2,0
+2024,14,REG,Georgia Southern,App State,9,0
+2024,14,REG,Georgia State,Coastal Carolina,-21,0
+2024,14,REG,Hawai'i,New Mexico,8,0
+2024,14,REG,Indiana,Purdue,66,0
+2024,14,REG,Iowa,Nebraska,3,0
+2024,14,REG,Iowa State,Kansas State,8,0
+2024,14,REG,James Madison,Marshall,-2,0
+2024,14,REG,Kentucky,Louisville,-27,0
+2024,14,REG,LSU,Oklahoma,20,0
+2024,14,REG,Louisiana Tech,Kennesaw State,33,0
+2024,14,REG,Massachusetts,UConn,-5,0
+2024,14,REG,Michigan State,Rutgers,-27,0
+2024,14,REG,Missouri,Arkansas,7,0
+2024,14,REG,New Mexico State,UTEP,-7,0
+2024,14,REG,North Carolina,NC State,-5,0
+2024,14,REG,Northern Illinois,Central Michigan,8,0
+2024,14,REG,Northwestern,Illinois,-10,1
+2024,14,REG,Ohio,Ball State,21,0
+2024,14,REG,Ohio State,Michigan,-3,0
+2024,14,REG,Ole Miss,Mississippi State,12,0
+2024,14,REG,Oregon,Washington,28,0
+2024,14,REG,Penn State,Maryland,37,0
+2024,14,REG,Rice,South Florida,7,0
+2024,14,REG,SMU,California,32,0
+2024,14,REG,Sam Houston,Liberty,2,0
+2024,14,REG,San Diego State,Air Force,-11,0
+2024,14,REG,San José State,Stanford,3,0
+2024,14,REG,South Alabama,Texas State,-7,0
+2024,14,REG,Syracuse,Miami,4,0
+2024,14,REG,Temple,North Texas,-7,0
+2024,14,REG,Texas A&M,Texas,-10,0
+2024,14,REG,Texas Tech,West Virginia,37,0
+2024,14,REG,Troy,Southern Miss,32,0
+2024,14,REG,Tulane,Memphis,-10,0
+2024,14,REG,Tulsa,Florida Atlantic,-47,0
+2024,14,REG,UCF,Utah,-14,0
+2024,14,REG,UCLA,Fresno State,7,0
+2024,14,REG,UL Monroe,Louisiana,-14,0
+2024,14,REG,UNLV,Nevada,24,0
+2024,14,REG,USC,Notre Dame,-14,0
+2024,14,REG,Vanderbilt,Tennessee,-13,0
+2024,14,REG,Virginia Tech,Virginia,20,0
+2024,14,REG,Wake Forest,Duke,-6,0
+2024,14,REG,Washington State,Wyoming,-1,0
+2024,14,REG,Western Kentucky,Jacksonville State,2,0
+2024,14,REG,Western Michigan,Eastern Michigan,8,0
+2024,14,REG,Wisconsin,Minnesota,-17,0
+2024,15,CONF_CHAMP,Arizona State,Iowa State,26,1
+2024,15,CONF_CHAMP,Army,Tulane,21,0
+2024,15,CONF_CHAMP,Boise State,UNLV,14,0
+2024,15,CONF_CHAMP,Jacksonville State,Western Kentucky,40,0
+2024,15,CONF_CHAMP,Louisiana,Marshall,-28,0
+2024,15,CONF_CHAMP,Miami (OH),Ohio,-35,1
+2024,15,CONF_CHAMP,Oregon,Penn State,8,1
+2024,15,CONF_CHAMP,SMU,Clemson,-3,1
+2024,15,CONF_CHAMP,Texas,Georgia,-3,1
+2025,1,REG,Air Force,Bucknell,36,0
+2025,1,REG,Akron,Wyoming,-10,0
+2025,1,REG,Arizona,Hawai'i,34,0
+2025,1,REG,Arizona State,Northern Arizona,19,0
+2025,1,REG,Arkansas,Alabama A&M,45,0
+2025,1,REG,Arkansas State,Southeast Missouri State,18,0
+2025,1,REG,Army,Tarleton State,-3,0
+2025,1,REG,BYU,Portland State,69,0
+2025,1,REG,Baylor,Auburn,-14,0
+2025,1,REG,Boston College,Fordham,56,0
+2025,1,REG,Bowling Green,Lafayette,19,0
+2025,1,REG,Charlotte,App State,-23,1
+2025,1,REG,Cincinnati,Nebraska,-3,1
+2025,1,REG,Clemson,LSU,-7,0
+2025,1,REG,Colorado,Georgia Tech,-7,0
+2025,1,REG,Delaware,Delaware State,18,0
+2025,1,REG,Duke,Elon,28,0
+2025,1,REG,Florida,Long Island University,55,0
+2025,1,REG,Florida International,Bethune-Cookman,33,0
+2025,1,REG,Florida State,Alabama,14,0
+2025,1,REG,Fresno State,Georgia Southern,28,0
+2025,1,REG,Georgia,Marshall,38,0
+2025,1,REG,Hawai'i,Stanford,3,0
+2025,1,REG,Houston,Stephen F. Austin,27,0
+2025,1,REG,Illinois,Western Illinois,49,0
+2025,1,REG,Indiana,Old Dominion,13,0
+2025,1,REG,Iowa,UAlbany,27,0
+2025,1,REG,Iowa State,South Dakota,48,0
+2025,1,REG,James Madison,Weber State,35,0
+2025,1,REG,Kansas,Wagner,39,0
+2025,1,REG,Kansas,Fresno State,24,0
+2025,1,REG,Kansas State,North Dakota,3,0
+2025,1,REG,Kansas State,Iowa State,-3,1
+2025,1,REG,Kent State,Merrimack,4,0
+2025,1,REG,Kentucky,Toledo,8,0
+2025,1,REG,Liberty,Maine,21,0
+2025,1,REG,Louisiana,Rice,-2,0
+2025,1,REG,Louisiana Tech,SE Louisiana,24,0
+2025,1,REG,Louisville,Eastern Kentucky,34,0
+2025,1,REG,Maryland,Florida Atlantic,32,0
+2025,1,REG,Massachusetts,Temple,-32,0
+2025,1,REG,Memphis,Chattanooga,35,0
+2025,1,REG,Miami,Notre Dame,3,0
+2025,1,REG,Michigan,New Mexico,17,0
+2025,1,REG,Michigan State,Western Michigan,17,0
+2025,1,REG,Middle Tennessee,Austin Peay,-20,0
+2025,1,REG,Minnesota,Buffalo,13,0
+2025,1,REG,Missouri,Central Arkansas,55,0
+2025,1,REG,NC State,East Carolina,7,0
+2025,1,REG,Navy,VMI,45,0
+2025,1,REG,New Mexico State,Bryant,16,0
+2025,1,REG,North Carolina,TCU,-34,0
+2025,1,REG,North Texas,Lamar,51,0
+2025,1,REG,Northern Illinois,Holy Cross,2,0
+2025,1,REG,Ohio State,Texas,7,0
+2025,1,REG,Oklahoma,Illinois State,32,0
+2025,1,REG,Oklahoma State,UT Martin,20,0
+2025,1,REG,Ole Miss,Georgia State,56,0
+2025,1,REG,Oregon,Montana State,46,0
+2025,1,REG,Oregon State,California,-19,0
+2025,1,REG,Penn State,Nevada,35,0
+2025,1,REG,Pittsburgh,Duquesne,52,0
+2025,1,REG,Purdue,Ball State,31,0
+2025,1,REG,Rutgers,Ohio,3,0
+2025,1,REG,SMU,East Texas A&M,29,0
+2025,1,REG,Sam Houston,UNLV,-17,1
+2025,1,REG,San Diego State,Stony Brook,42,0
+2025,1,REG,San José State,Central Michigan,-2,0
+2025,1,REG,South Alabama,Morgan State,17,0
+2025,1,REG,South Carolina,Virginia Tech,13,1
+2025,1,REG,South Florida,Boise State,27,0
+2025,1,REG,Southern Miss,Mississippi State,-17,0
+2025,1,REG,Tennessee,Syracuse,19,1
+2025,1,REG,Texas A&M,UTSA,18,0
+2025,1,REG,Texas State,Eastern Michigan,25,0
+2025,1,REG,Texas Tech,Arkansas-Pine Bluff,60,0
+2025,1,REG,Troy,Nicholls,18,0
+2025,1,REG,Tulane,Northwestern,20,0
+2025,1,REG,Tulsa,Abilene Christian,28,0
+2025,1,REG,UAB,Alabama State,10,0
+2025,1,REG,UCF,Jacksonville State,7,0
+2025,1,REG,UCLA,Utah,-33,0
+2025,1,REG,UConn,Central Connecticut,46,0
+2025,1,REG,UL Monroe,Saint Francis,29,0
+2025,1,REG,UNLV,Idaho State,7,0
+2025,1,REG,USC,Missouri State,60,0
+2025,1,REG,Utah State,UTEP,12,0
+2025,1,REG,Vanderbilt,Charleston Southern,42,0
+2025,1,REG,Virginia,Coastal Carolina,41,0
+2025,1,REG,Wake Forest,Kennesaw State,1,0
+2025,1,REG,Washington,Colorado State,17,0
+2025,1,REG,Washington State,Idaho,3,0
+2025,1,REG,West Virginia,Robert Morris,42,0
+2025,1,REG,Western Kentucky,North Alabama,49,0
+2025,1,REG,Western Kentucky,Sam Houston,17,0
+2025,1,REG,Wisconsin,Miami (OH),17,0
+2025,2,REG,Alabama,UL Monroe,73,0
+2025,2,REG,App State,Lindenwood,7,0
+2025,2,REG,Arizona,Weber State,45,0
+2025,2,REG,Arkansas,Arkansas State,42,1
+2025,2,REG,Auburn,Ball State,39,0
+2025,2,REG,BYU,Stanford,24,0
+2025,2,REG,Boise State,Eastern Washington,37,0
+2025,2,REG,Buffalo,Saint Francis,39,0
+2025,2,REG,California,Texas Southern,32,0
+2025,2,REG,Charlotte,North Carolina,-17,0
+2025,2,REG,Cincinnati,Bowling Green,14,0
+2025,2,REG,Clemson,Troy,11,0
+2025,2,REG,Coastal Carolina,Charleston Southern,13,0
+2025,2,REG,Colorado,Delaware,24,0
+2025,2,REG,Colorado State,Northern Colorado,4,0
+2025,2,REG,Duke,Illinois,-26,0
+2025,2,REG,East Carolina,Campbell,53,0
+2025,2,REG,Eastern Michigan,Long Island University,-5,0
+2025,2,REG,Florida,South Florida,-2,0
+2025,2,REG,Florida Atlantic,Florida A&M,42,0
+2025,2,REG,Florida State,East Texas A&M,74,0
+2025,2,REG,Georgia,Austin Peay,22,0
+2025,2,REG,Georgia State,Memphis,-22,0
+2025,2,REG,Georgia Tech,Gardner-Webb,47,0
+2025,2,REG,Hawai'i,Sam Houston,17,0
+2025,2,REG,Indiana,Kennesaw State,47,0
+2025,2,REG,Iowa State,Iowa,3,0
+2025,2,REG,Jacksonville State,Liberty,10,0
+2025,2,REG,Kansas State,Army,-3,0
+2025,2,REG,Kentucky,Ole Miss,-7,0
+2025,2,REG,LSU,Louisiana Tech,16,0
+2025,2,REG,Louisiana,McNeese,24,0
+2025,2,REG,Louisville,James Madison,14,0
+2025,2,REG,Marshall,Missouri State,-1,0
+2025,2,REG,Maryland,Northern Illinois,11,0
+2025,2,REG,Massachusetts,Bryant,-1,0
+2025,2,REG,Miami,Bethune-Cookman,42,0
+2025,2,REG,Michigan State,Boston College,2,0
+2025,2,REG,Minnesota,Northwestern State,66,0
+2025,2,REG,Mississippi State,Arizona State,4,0
+2025,2,REG,Missouri,Kansas,11,0
+2025,2,REG,NC State,Virginia,4,0
+2025,2,REG,Navy,UAB,14,0
+2025,2,REG,Nebraska,Akron,68,0
+2025,2,REG,Nevada,Sacramento State,3,0
+2025,2,REG,New Mexico,Idaho State,10,0
+2025,2,REG,New Mexico State,Tulsa,7,0
+2025,2,REG,Northwestern,Western Illinois,35,0
+2025,2,REG,Ohio,West Virginia,7,0
+2025,2,REG,Ohio State,Grambling,70,0
+2025,2,REG,Oklahoma,Michigan,11,0
+2025,2,REG,Old Dominion,North Carolina Central,48,0
+2025,2,REG,Oregon,Oklahoma State,66,0
+2025,2,REG,Oregon State,Fresno State,-9,0
+2025,2,REG,Penn State,Florida International,34,0
+2025,2,REG,Pittsburgh,Central Michigan,28,0
+2025,2,REG,Purdue,Southern Illinois,17,0
+2025,2,REG,Rice,Houston,-26,0
+2025,2,REG,Rutgers,Miami (OH),28,0
+2025,2,REG,SMU,Baylor,-3,0
+2025,2,REG,South Alabama,Tulane,-2,0
+2025,2,REG,South Carolina,South Carolina State,28,0
+2025,2,REG,Southern Miss,Jackson State,18,0
+2025,2,REG,Syracuse,UConn,7,0
+2025,2,REG,Temple,Howard,48,0
+2025,2,REG,Tennessee,East Tennessee State,55,0
+2025,2,REG,Texas,San José State,31,0
+2025,2,REG,Texas A&M,Utah State,22,0
+2025,2,REG,Texas Tech,Kent State,48,0
+2025,2,REG,Toledo,Western Kentucky,24,0
+2025,2,REG,UCF,North Carolina A&T,61,0
+2025,2,REG,UNLV,UCLA,7,0
+2025,2,REG,USC,Georgia Southern,39,0
+2025,2,REG,UTEP,UT Martin,25,0
+2025,2,REG,UTSA,Texas State,-7,0
+2025,2,REG,Utah,Cal Poly,54,0
+2025,2,REG,Virginia Tech,Vanderbilt,-24,0
+2025,2,REG,Wake Forest,Western Carolina,32,0
+2025,2,REG,Washington,UC Davis,60,0
+2025,2,REG,Washington State,San Diego State,23,0
+2025,2,REG,Western Michigan,North Texas,-3,0
+2025,2,REG,Wisconsin,Middle Tennessee,32,0
+2025,2,REG,Wyoming,Northern Iowa,24,0
+2025,3,REG,Alabama,Wisconsin,24,0
+2025,3,REG,Arizona,Kansas State,6,0
+2025,3,REG,Arizona State,Texas State,19,0
+2025,3,REG,Arkansas State,Iowa State,-8,0
+2025,3,REG,Auburn,South Alabama,16,0
+2025,3,REG,Ball State,New Hampshire,5,0
+2025,3,REG,Baylor,Samford,35,0
+2025,3,REG,Bowling Green,Liberty,10,0
+2025,3,REG,California,Minnesota,13,0
+2025,3,REG,Charlotte,Monmouth,7,0
+2025,3,REG,Cincinnati,Northwestern State,70,0
+2025,3,REG,Coastal Carolina,East Carolina,-38,0
+2025,3,REG,Delaware,UConn,3,0
+2025,3,REG,Florida International,Florida Atlantic,10,0
+2025,3,REG,Fresno State,Southern,49,0
+2025,3,REG,Georgia Southern,Jacksonville State,7,0
+2025,3,REG,Georgia State,Murray State,16,0
+2025,3,REG,Georgia Tech,Clemson,3,0
+2025,3,REG,Hawai'i,Portland State,20,0
+2025,3,REG,Houston,Colorado,16,0
+2025,3,REG,Illinois,Western Michigan,38,0
+2025,3,REG,Indiana,Indiana State,73,0
+2025,3,REG,Iowa,Massachusetts,40,0
+2025,3,REG,Kennesaw State,Merrimack,14,0
+2025,3,REG,Kent State,Buffalo,-3,0
+2025,3,REG,Kentucky,Eastern Michigan,25,0
+2025,3,REG,LSU,Florida,10,0
+2025,3,REG,Louisiana Tech,New Mexico State,35,0
+2025,3,REG,Marshall,Eastern Kentucky,31,0
+2025,3,REG,Maryland,Towson,27,0
+2025,3,REG,Miami,South Florida,37,0
+2025,3,REG,Michigan,Central Michigan,60,0
+2025,3,REG,Michigan State,Youngstown State,17,0
+2025,3,REG,Mississippi State,Alcorn State,63,0
+2025,3,REG,Missouri,Louisiana,42,0
+2025,3,REG,Missouri State,SMU,-18,0
+2025,3,REG,Nebraska,Houston Christian,52,0
+2025,3,REG,Nevada,Middle Tennessee,-1,0
+2025,3,REG,North Carolina,Richmond,35,0
+2025,3,REG,North Texas,Washington State,49,0
+2025,3,REG,Northwestern,Oregon,-20,0
+2025,3,REG,Notre Dame,Texas A&M,-1,0
+2025,3,REG,Ohio State,Ohio,28,0
+2025,3,REG,Ole Miss,Arkansas,6,0
+2025,3,REG,Penn State,Villanova,46,0
+2025,3,REG,Purdue,USC,-16,0
+2025,3,REG,Rice,Prairie View A&M,21,0
+2025,3,REG,Rutgers,Norfolk State,50,0
+2025,3,REG,South Carolina,Vanderbilt,-24,0
+2025,3,REG,Southern Miss,App State,16,0
+2025,3,REG,Stanford,Boston College,10,0
+2025,3,REG,Syracuse,Colgate,42,0
+2025,3,REG,TCU,Abilene Christian,21,0
+2025,3,REG,Temple,Oklahoma,-39,0
+2025,3,REG,Tennessee,Georgia,-3,0
+2025,3,REG,Texas,UTEP,17,0
+2025,3,REG,Texas Tech,Oregon State,31,0
+2025,3,REG,Toledo,Morgan State,60,0
+2025,3,REG,Troy,Memphis,-21,0
+2025,3,REG,Tulane,Duke,7,0
+2025,3,REG,Tulsa,Navy,-19,0
+2025,3,REG,UAB,Akron,3,0
+2025,3,REG,UCLA,New Mexico,-25,0
+2025,3,REG,UTSA,Incarnate Word,28,0
+2025,3,REG,Utah State,Air Force,19,0
+2025,3,REG,Virginia,William & Mary,39,0
+2025,3,REG,Virginia Tech,Old Dominion,-19,0
+2025,3,REG,Wake Forest,NC State,-10,0
+2025,3,REG,West Virginia,Pittsburgh,7,0
+2025,3,REG,Wyoming,Utah,-25,0
+2025,4,REG,Air Force,Boise State,-12,0
+2025,4,REG,Akron,Duquesne,44,0
+2025,4,REG,Army,North Texas,-7,0
+2025,4,REG,Baylor,Arizona State,-3,0
+2025,4,REG,Buffalo,Troy,-4,0
+2025,4,REG,Central Michigan,Wagner,39,0
+2025,4,REG,Charlotte,Rice,-11,0
+2025,4,REG,Clemson,Syracuse,-13,0
+2025,4,REG,Colorado,Wyoming,17,0
+2025,4,REG,Colorado State,UTSA,-1,0
+2025,4,REG,Duke,NC State,12,0
+2025,4,REG,East Carolina,BYU,-21,0
+2025,4,REG,Eastern Michigan,Louisiana,3,0
+2025,4,REG,Florida International,Delaware,-22,0
+2025,4,REG,Florida State,Kent State,56,0
+2025,4,REG,Georgia Southern,Maine,28,0
+2025,4,REG,Georgia Tech,Temple,21,0
+2025,4,REG,Hawai'i,Fresno State,-2,0
+2025,4,REG,Indiana,Illinois,53,0
+2025,4,REG,Jacksonville State,Murray State,35,0
+2025,4,REG,Kansas,West Virginia,31,0
+2025,4,REG,Kennesaw State,Arkansas State,7,0
+2025,4,REG,LSU,SE Louisiana,46,0
+2025,4,REG,Liberty,James Madison,-18,0
+2025,4,REG,Louisiana Tech,Southern Miss,10,0
+2025,4,REG,Louisville,Bowling Green,23,0
+2025,4,REG,Memphis,Arkansas,1,0
+2025,4,REG,Miami,Florida,19,0
+2025,4,REG,Miami (OH),UNLV,-3,0
+2025,4,REG,Middle Tennessee,Marshall,-14,0
+2025,4,REG,Mississippi State,Northern Illinois,28,0
+2025,4,REG,Missouri,South Carolina,9,0
+2025,4,REG,Missouri State,UT Martin,32,0
+2025,4,REG,Nebraska,Michigan,-3,0
+2025,4,REG,Notre Dame,Purdue,26,0
+2025,4,REG,Ohio,Gardner-Webb,17,0
+2025,4,REG,Oklahoma,Auburn,7,0
+2025,4,REG,Oklahoma State,Tulsa,-7,0
+2025,4,REG,Ole Miss,Tulane,35,0
+2025,4,REG,Oregon,Oregon State,34,0
+2025,4,REG,Rutgers,Iowa,-10,0
+2025,4,REG,San Diego State,California,34,0
+2025,4,REG,San José State,Idaho,3,0
+2025,4,REG,South Alabama,Coastal Carolina,-18,0
+2025,4,REG,South Florida,South Carolina State,49,0
+2025,4,REG,TCU,SMU,11,0
+2025,4,REG,Tennessee,UAB,32,0
+2025,4,REG,Texas,Sam Houston,55,0
+2025,4,REG,Texas State,Nicholls,32,0
+2025,4,REG,UCF,North Carolina,25,0
+2025,4,REG,UConn,Ball State,6,0
+2025,4,REG,USC,Michigan State,14,0
+2025,4,REG,UTEP,UL Monroe,-6,0
+2025,4,REG,Utah,Texas Tech,-24,0
+2025,4,REG,Utah State,McNeese,41,0
+2025,4,REG,Vanderbilt,Georgia State,49,0
+2025,4,REG,Virginia,Stanford,28,0
+2025,4,REG,Virginia Tech,Wofford,32,0
+2025,4,REG,Washington State,Washington,-35,0
+2025,4,REG,Western Kentucky,Nevada,15,0
+2025,4,REG,Western Michigan,Toledo,1,0
+2025,4,REG,Wisconsin,Maryland,-17,0
+2025,5,REG,Air Force,Hawai'i,-9,0
+2025,5,REG,Arizona State,TCU,3,0
+2025,5,REG,Arkansas,Notre Dame,-43,0
+2025,5,REG,Boise State,App State,33,0
+2025,5,REG,Boston College,California,-4,0
+2025,5,REG,Buffalo,UConn,-3,0
+2025,5,REG,Central Michigan,Eastern Michigan,11,0
+2025,5,REG,Colorado,BYU,-3,0
+2025,5,REG,Colorado State,Washington State,-17,0
+2025,5,REG,East Carolina,Army,22,0
+2025,5,REG,Florida Atlantic,Memphis,-29,0
+2025,5,REG,Georgia,Alabama,-3,0
+2025,5,REG,Illinois,USC,2,0
+2025,5,REG,Iowa,Indiana,-5,0
+2025,5,REG,Iowa State,Arizona,25,0
+2025,5,REG,James Madison,Georgia Southern,25,0
+2025,5,REG,Kansas,Cincinnati,-3,0
+2025,5,REG,Kansas State,UCF,14,0
+2025,5,REG,Kennesaw State,Middle Tennessee,8,0
+2025,5,REG,Louisiana,Marshall,3,0
+2025,5,REG,Miami (OH),Lindenwood,38,0
+2025,5,REG,Minnesota,Rutgers,3,0
+2025,5,REG,Mississippi State,Tennessee,-7,0
+2025,5,REG,Missouri,Massachusetts,36,0
+2025,5,REG,Missouri State,Western Kentucky,-5,0
+2025,5,REG,NC State,Virginia Tech,-2,0
+2025,5,REG,Navy,Rice,8,0
+2025,5,REG,New Mexico,New Mexico State,18,0
+2025,5,REG,North Texas,South Alabama,14,0
+2025,5,REG,Northern Illinois,San Diego State,-3,0
+2025,5,REG,Northwestern,UCLA,3,0
+2025,5,REG,Ohio,Bowling Green,15,0
+2025,5,REG,Oklahoma State,Baylor,-18,0
+2025,5,REG,Old Dominion,Liberty,14,0
+2025,5,REG,Ole Miss,LSU,5,0
+2025,5,REG,Oregon State,Houston,-3,0
+2025,5,REG,Penn State,Oregon,-6,0
+2025,5,REG,Pittsburgh,Louisville,-7,0
+2025,5,REG,South Carolina,Kentucky,22,0
+2025,5,REG,Southern Miss,Jacksonville State,17,0
+2025,5,REG,Stanford,San José State,1,0
+2025,5,REG,Syracuse,Duke,-35,0
+2025,5,REG,Texas A&M,Auburn,6,0
+2025,5,REG,Toledo,Akron,42,0
+2025,5,REG,Tulsa,Tulane,-17,0
+2025,5,REG,UL Monroe,Arkansas State,12,0
+2025,5,REG,UTEP,Louisiana Tech,-19,0
+2025,5,REG,Vanderbilt,Utah State,20,0
+2025,5,REG,Virginia,Florida State,8,0
+2025,5,REG,Wake Forest,Georgia Tech,-1,0
+2025,5,REG,Washington,Ohio State,-18,0
+2025,5,REG,West Virginia,Utah,-34,0
+2025,5,REG,Western Michigan,Rhode Island,33,0
+2025,6,REG,Akron,Central Michigan,6,0
+2025,6,REG,Alabama,Vanderbilt,16,0
+2025,6,REG,App State,Oregon State,4,0
+2025,6,REG,Arizona,Oklahoma State,28,0
+2025,6,REG,Arkansas State,Texas State,1,0
+2025,6,REG,BYU,West Virginia,14,0
+2025,6,REG,Ball State,Ohio,6,0
+2025,6,REG,Baylor,Kansas State,1,0
+2025,6,REG,Buffalo,Eastern Michigan,1,0
+2025,6,REG,California,Duke,-24,0
+2025,6,REG,Cincinnati,Iowa State,8,0
+2025,6,REG,Delaware,Western Kentucky,-3,0
+2025,6,REG,Florida,Texas,8,0
+2025,6,REG,Florida State,Miami,-6,0
+2025,6,REG,Fresno State,Nevada,3,0
+2025,6,REG,Georgia,Kentucky,21,0
+2025,6,REG,Georgia State,James Madison,-7,0
+2025,6,REG,Houston,Texas Tech,-24,0
+2025,6,REG,Louisville,Virginia,-3,0
+2025,6,REG,Maryland,Washington,-4,0
+2025,6,REG,Massachusetts,Western Michigan,-18,0
+2025,6,REG,Memphis,Tulsa,38,0
+2025,6,REG,Michigan,Wisconsin,14,0
+2025,6,REG,NC State,Campbell,46,0
+2025,6,REG,Navy,Air Force,3,0
+2025,6,REG,Nebraska,Michigan State,11,0
+2025,6,REG,New Mexico State,Sam Houston,27,0
+2025,6,REG,North Carolina,Clemson,-28,0
+2025,6,REG,Northern Illinois,Miami (OH),-11,0
+2025,6,REG,Northwestern,UL Monroe,35,0
+2025,6,REG,Notre Dame,Boise State,21,0
+2025,6,REG,Ohio State,Minnesota,39,0
+2025,6,REG,Oklahoma,Kent State,44,0
+2025,6,REG,Old Dominion,Coastal Carolina,40,0
+2025,6,REG,Pittsburgh,Boston College,41,0
+2025,6,REG,Purdue,Illinois,-16,0
+2025,6,REG,Rice,Florida Atlantic,-6,0
+2025,6,REG,SMU,Syracuse,13,0
+2025,6,REG,San Diego State,Colorado State,21,0
+2025,6,REG,San José State,New Mexico,7,0
+2025,6,REG,South Florida,Charlotte,28,0
+2025,6,REG,TCU,Colorado,14,0
+2025,6,REG,Temple,UTSA,6,0
+2025,6,REG,Texas A&M,Mississippi State,22,0
+2025,6,REG,Troy,South Alabama,7,0
+2025,6,REG,UAB,Army,-18,0
+2025,6,REG,UCF,Kansas,-7,0
+2025,6,REG,UCLA,Penn State,5,0
+2025,6,REG,UConn,Florida International,41,0
+2025,6,REG,Virginia Tech,Wake Forest,-7,0
+2025,6,REG,Wyoming,UNLV,-14,0
+2025,7,REG,Akron,Miami (OH),-13,0
+2025,7,REG,Arizona,BYU,-6,0
+2025,7,REG,Army,Charlotte,17,0
+2025,7,REG,Auburn,Georgia,-10,0
+2025,7,REG,Boise State,New Mexico,16,0
+2025,7,REG,Boston College,Clemson,-31,0
+2025,7,REG,Bowling Green,Toledo,5,0
+2025,7,REG,Cincinnati,UCF,9,0
+2025,7,REG,Coastal Carolina,UL Monroe,15,0
+2025,7,REG,Colorado,Iowa State,7,0
+2025,7,REG,Colorado State,Fresno State,28,0
+2025,7,REG,Eastern Michigan,Northern Illinois,6,0
+2025,7,REG,Florida Atlantic,UAB,20,0
+2025,7,REG,Florida State,Pittsburgh,-3,0
+2025,7,REG,Georgia Southern,Southern Miss,-3,0
+2025,7,REG,Georgia State,App State,-21,0
+2025,7,REG,Georgia Tech,Virginia Tech,15,0
+2025,7,REG,Hawai'i,Utah State,18,0
+2025,7,REG,Illinois,Ohio State,-18,0
+2025,7,REG,James Madison,Louisiana,10,0
+2025,7,REG,Kansas State,TCU,13,0
+2025,7,REG,Kennesaw State,Louisiana Tech,28,0
+2025,7,REG,Kent State,Massachusetts,36,0
+2025,7,REG,LSU,South Carolina,10,0
+2025,7,REG,Marshall,Old Dominion,24,0
+2025,7,REG,Maryland,Nebraska,-3,0
+2025,7,REG,Michigan State,UCLA,-25,0
+2025,7,REG,Middle Tennessee,Missouri State,-2,0
+2025,7,REG,Minnesota,Purdue,7,0
+2025,7,REG,Missouri,Alabama,-3,0
+2025,7,REG,Nevada,San Diego State,-34,0
+2025,7,REG,North Texas,South Florida,-27,0
+2025,7,REG,Notre Dame,NC State,29,0
+2025,7,REG,Oklahoma State,Houston,-22,0
+2025,7,REG,Ole Miss,Washington State,3,0
+2025,7,REG,Oregon,Indiana,-10,0
+2025,7,REG,Oregon State,Wake Forest,-25,0
+2025,7,REG,Penn State,Northwestern,-1,0
+2025,7,REG,SMU,Stanford,24,0
+2025,7,REG,Sam Houston,Jacksonville State,-2,1
+2025,7,REG,Temple,Navy,-1,0
+2025,7,REG,Tennessee,Arkansas,3,0
+2025,7,REG,Texas,Oklahoma,17,1
+2025,7,REG,Texas A&M,Florida,17,0
+2025,7,REG,Texas State,Troy,-7,0
+2025,7,REG,Texas Tech,Kansas,25,0
+2025,7,REG,Tulane,East Carolina,7,0
+2025,7,REG,UNLV,Air Force,3,0
+2025,7,REG,USC,Michigan,18,0
+2025,7,REG,UTEP,Liberty,-11,0
+2025,7,REG,UTSA,Rice,48,0
+2025,7,REG,Utah,Arizona State,32,0
+2025,7,REG,Washington,Rutgers,19,0
+2025,7,REG,Western Michigan,Ball State,42,0
+2025,7,REG,Wisconsin,Iowa,-37,0
+2025,7,REG,Wyoming,San José State,7,0
+2025,8,REG,Air Force,Wyoming,3,0
+2025,8,REG,Alabama,Tennessee,17,0
+2025,8,REG,App State,Coastal Carolina,-8,0
+2025,8,REG,Arizona State,Texas Tech,4,0
+2025,8,REG,Arkansas,Texas A&M,-3,0
+2025,8,REG,Auburn,Missouri,-6,0
+2025,8,REG,BYU,Utah,3,0
+2025,8,REG,Ball State,Akron,14,0
+2025,8,REG,Boise State,UNLV,25,0
+2025,8,REG,Boston College,UConn,-15,0
+2025,8,REG,Bowling Green,Central Michigan,-21,0
+2025,8,REG,California,North Carolina,3,0
+2025,8,REG,Charlotte,Temple,-35,0
+2025,8,REG,Clemson,SMU,-11,0
+2025,8,REG,Colorado State,Hawai'i,-12,0
+2025,8,REG,Duke,Georgia Tech,-9,0
+2025,8,REG,East Carolina,Tulsa,14,0
+2025,8,REG,Florida,Mississippi State,2,0
+2025,8,REG,Georgia,Ole Miss,8,0
+2025,8,REG,Georgia Southern,Georgia State,17,0
+2025,8,REG,Houston,Arizona,3,0
+2025,8,REG,Indiana,Michigan State,25,0
+2025,8,REG,Iowa,Penn State,1,0
+2025,8,REG,Jacksonville State,Delaware,13,0
+2025,8,REG,James Madison,Old Dominion,36,0
+2025,8,REG,Kentucky,Texas,-3,0
+2025,8,REG,Liberty,New Mexico State,3,0
+2025,8,REG,Louisiana,Southern Miss,-12,0
+2025,8,REG,Marshall,Texas State,3,0
+2025,8,REG,Massachusetts,Buffalo,-7,0
+2025,8,REG,Miami,Louisville,-3,0
+2025,8,REG,Miami (OH),Eastern Michigan,14,0
+2025,8,REG,Michigan,Washington,17,0
+2025,8,REG,Minnesota,Nebraska,18,0
+2025,8,REG,New Mexico,Nevada,2,0
+2025,8,REG,North Texas,UTSA,38,0
+2025,8,REG,Northwestern,Purdue,19,0
+2025,8,REG,Notre Dame,USC,10,0
+2025,8,REG,Ohio,Northern Illinois,27,0
+2025,8,REG,Oklahoma State,Cincinnati,-32,0
+2025,8,REG,Oregon State,Lafayette,32,0
+2025,8,REG,Rutgers,Oregon,-46,0
+2025,8,REG,Sam Houston,UTEP,-18,1
+2025,8,REG,South Alabama,Arkansas State,-1,0
+2025,8,REG,South Carolina,Oklahoma,-19,0
+2025,8,REG,South Florida,Florida Atlantic,35,0
+2025,8,REG,Stanford,Florida State,7,0
+2025,8,REG,Syracuse,Pittsburgh,-17,0
+2025,8,REG,TCU,Baylor,6,0
+2025,8,REG,Toledo,Kent State,35,0
+2025,8,REG,Tulane,Army,7,0
+2025,8,REG,UAB,Memphis,7,0
+2025,8,REG,UCF,West Virginia,32,0
+2025,8,REG,UCLA,Maryland,3,0
+2025,8,REG,UL Monroe,Troy,-23,0
+2025,8,REG,Utah State,San José State,5,0
+2025,8,REG,Vanderbilt,LSU,7,0
+2025,8,REG,Virginia,Washington State,2,0
+2025,8,REG,Western Kentucky,Florida International,-19,0
+2025,8,REG,Wisconsin,Ohio State,-34,0
+2025,9,REG,Arizona State,Houston,-8,0
+2025,9,REG,Arkansas,Auburn,-9,0
+2025,9,REG,Arkansas State,Georgia Southern,10,0
+2025,9,REG,Buffalo,Akron,-8,0
+2025,9,REG,Central Michigan,Massachusetts,25,0
+2025,9,REG,Charlotte,North Texas,-34,0
+2025,9,REG,Cincinnati,Baylor,21,0
+2025,9,REG,Delaware,Middle Tennessee,3,0
+2025,9,REG,Eastern Michigan,Ohio,-7,0
+2025,9,REG,Florida International,Kennesaw State,-19,0
+2025,9,REG,Fresno State,San Diego State,-23,0
+2025,9,REG,Georgia State,South Alabama,-7,0
+2025,9,REG,Georgia Tech,Syracuse,25,0
+2025,9,REG,Indiana,UCLA,50,0
+2025,9,REG,Iowa,Minnesota,38,0
+2025,9,REG,Iowa State,BYU,-14,0
+2025,9,REG,Kansas,Kansas State,-25,0
+2025,9,REG,Kent State,Bowling Green,3,0
+2025,9,REG,Kentucky,Tennessee,-22,0
+2025,9,REG,LSU,Texas A&M,-24,0
+2025,9,REG,Louisiana Tech,Western Kentucky,-1,0
+2025,9,REG,Louisville,Boston College,14,0
+2025,9,REG,Memphis,South Florida,3,0
+2025,9,REG,Miami,Stanford,35,0
+2025,9,REG,Miami (OH),Western Michigan,9,0
+2025,9,REG,Michigan State,Michigan,-11,0
+2025,9,REG,Mississippi State,Texas,-7,0
+2025,9,REG,Navy,Florida Atlantic,10,0
+2025,9,REG,Nebraska,Northwestern,7,0
+2025,9,REG,Nevada,Boise State,-21,0
+2025,9,REG,New Mexico,Utah State,19,0
+2025,9,REG,New Mexico State,Missouri State,-7,0
+2025,9,REG,North Carolina,Virginia,-1,0
+2025,9,REG,Northern Illinois,Ball State,14,0
+2025,9,REG,Oklahoma,Ole Miss,-8,0
+2025,9,REG,Old Dominion,App State,3,0
+2025,9,REG,Oregon,Wisconsin,14,0
+2025,9,REG,Pittsburgh,NC State,19,0
+2025,9,REG,Purdue,Rutgers,-3,0
+2025,9,REG,Rice,UConn,3,0
+2025,9,REG,South Carolina,Alabama,-7,0
+2025,9,REG,Southern Miss,UL Monroe,28,0
+2025,9,REG,Texas Tech,Oklahoma State,42,0
+2025,9,REG,Troy,Louisiana,12,0
+2025,9,REG,Tulsa,Temple,-1,0
+2025,9,REG,Utah,Colorado,46,0
+2025,9,REG,Vanderbilt,Missouri,7,0
+2025,9,REG,Virginia Tech,California,8,0
+2025,9,REG,Wake Forest,SMU,1,0
+2025,9,REG,Washington,Illinois,17,0
+2025,9,REG,Washington State,Toledo,21,0
+2025,9,REG,West Virginia,TCU,-6,0
+2025,9,REG,Wyoming,Colorado State,28,0
+2025,10,REG,Air Force,Army,-3,0
+2025,10,REG,Arkansas,Mississippi State,-3,0
+2025,10,REG,Auburn,Kentucky,-7,0
+2025,10,REG,Baylor,UCF,27,0
+2025,10,REG,Boise State,Fresno State,-23,0
+2025,10,REG,Boston College,Notre Dame,-15,0
+2025,10,REG,Bowling Green,Buffalo,-25,0
+2025,10,REG,California,Virginia,-10,0
+2025,10,REG,Clemson,Duke,-1,0
+2025,10,REG,Coastal Carolina,Marshall,17,0
+2025,10,REG,Colorado,Arizona,-35,0
+2025,10,REG,Florida,Georgia,-4,1
+2025,10,REG,Florida State,Wake Forest,35,0
+2025,10,REG,Houston,West Virginia,-10,0
+2025,10,REG,Illinois,Rutgers,22,0
+2025,10,REG,Iowa State,Arizona State,-5,0
+2025,10,REG,Kansas,Oklahoma State,17,0
+2025,10,REG,Kansas State,Texas Tech,-23,0
+2025,10,REG,Kennesaw State,UTEP,13,0
+2025,10,REG,Liberty,Delaware,29,0
+2025,10,REG,Louisiana Tech,Sam Houston,41,0
+2025,10,REG,Maryland,Indiana,-45,0
+2025,10,REG,Michigan,Purdue,5,0
+2025,10,REG,Middle Tennessee,Jacksonville State,-3,0
+2025,10,REG,Minnesota,Michigan State,3,0
+2025,10,REG,Missouri State,Florida International,7,0
+2025,10,REG,NC State,Georgia Tech,12,0
+2025,10,REG,Nebraska,USC,-4,0
+2025,10,REG,North Texas,Navy,14,0
+2025,10,REG,Ohio State,Penn State,24,0
+2025,10,REG,Ole Miss,South Carolina,16,0
+2025,10,REG,Oregon State,Washington State,3,0
+2025,10,REG,Rice,Memphis,-24,0
+2025,10,REG,SMU,Miami,6,0
+2025,10,REG,San Diego State,Wyoming,17,0
+2025,10,REG,San José State,Hawai'i,7,0
+2025,10,REG,South Alabama,Louisiana,-9,0
+2025,10,REG,Stanford,Pittsburgh,-15,0
+2025,10,REG,Syracuse,North Carolina,-17,0
+2025,10,REG,Temple,East Carolina,-31,0
+2025,10,REG,Tennessee,Oklahoma,-6,0
+2025,10,REG,Texas,Vanderbilt,3,0
+2025,10,REG,Texas State,James Madison,-32,0
+2025,10,REG,Troy,Arkansas State,-13,0
+2025,10,REG,UConn,UAB,19,0
+2025,10,REG,UL Monroe,Old Dominion,-25,0
+2025,10,REG,UNLV,New Mexico,-5,0
+2025,10,REG,UTSA,Tulane,22,0
+2025,10,REG,Utah,Cincinnati,31,0
+2025,10,REG,Virginia Tech,Louisville,-12,0
+2025,10,REG,Western Kentucky,New Mexico State,19,0
+2025,10,REG,Western Michigan,Central Michigan,3,0
+2025,11,REG,Akron,Massachusetts,34,0
+2025,11,REG,Alabama,LSU,11,0
+2025,11,REG,App State,Georgia Southern,-2,0
+2025,11,REG,Arizona,Kansas,4,0
+2025,11,REG,Arkansas State,Southern Miss,-6,0
+2025,11,REG,Army,Temple,1,0
+2025,11,REG,Ball State,Kent State,4,0
+2025,11,REG,Boston College,SMU,-32,0
+2025,11,REG,Clemson,Florida State,14,0
+2025,11,REG,Coastal Carolina,Georgia State,13,0
+2025,11,REG,Colorado State,UNLV,-32,0
+2025,11,REG,Delaware,Louisiana Tech,1,0
+2025,11,REG,East Carolina,Charlotte,26,0
+2025,11,REG,Eastern Michigan,Bowling Green,6,0
+2025,11,REG,Florida Atlantic,Tulsa,19,0
+2025,11,REG,Hawai'i,San Diego State,32,0
+2025,11,REG,Iowa,Oregon,-2,0
+2025,11,REG,Kentucky,Florida,31,0
+2025,11,REG,Liberty,Missouri State,-4,0
+2025,11,REG,Louisiana,Texas State,3,0
+2025,11,REG,Louisville,California,-3,0
+2025,11,REG,Marshall,James Madison,-12,0
+2025,11,REG,Memphis,Tulane,-6,0
+2025,11,REG,Miami,Syracuse,28,0
+2025,11,REG,Middle Tennessee,Florida International,-26,0
+2025,11,REG,Mississippi State,Georgia,-20,0
+2025,11,REG,Missouri,Texas A&M,-21,0
+2025,11,REG,New Mexico State,Kennesaw State,-3,0
+2025,11,REG,North Carolina,Stanford,5,0
+2025,11,REG,Notre Dame,Navy,39,0
+2025,11,REG,Ohio,Miami (OH),4,0
+2025,11,REG,Ole Miss,The Citadel,49,0
+2025,11,REG,Oregon State,Sam Houston,-4,0
+2025,11,REG,Penn State,Indiana,-3,0
+2025,11,REG,Purdue,Ohio State,-24,0
+2025,11,REG,Rice,UAB,7,0
+2025,11,REG,Rutgers,Maryland,15,0
+2025,11,REG,San José State,Air Force,-10,0
+2025,11,REG,South Florida,UTSA,32,0
+2025,11,REG,TCU,Iowa State,-3,0
+2025,11,REG,Texas Tech,BYU,22,0
+2025,11,REG,Toledo,Northern Illinois,39,0
+2025,11,REG,UCF,Houston,-3,0
+2025,11,REG,UCLA,Nebraska,-7,0
+2025,11,REG,UConn,Duke,3,0
+2025,11,REG,USC,Northwestern,21,0
+2025,11,REG,UTEP,Jacksonville State,-3,0
+2025,11,REG,Utah State,Nevada,37,0
+2025,11,REG,Vanderbilt,Auburn,7,0
+2025,11,REG,Virginia,Wake Forest,-7,0
+2025,11,REG,West Virginia,Colorado,7,0
+2025,11,REG,Wisconsin,Washington,3,0
+2025,12,REG,Akron,Kent State,-7,0
+2025,12,REG,Alabama,Oklahoma,-2,0
+2025,12,REG,Arizona State,West Virginia,2,0
+2025,12,REG,BYU,TCU,31,0
+2025,12,REG,Ball State,Eastern Michigan,-15,0
+2025,12,REG,Baylor,Utah,-27,0
+2025,12,REG,Boston College,Georgia Tech,-2,0
+2025,12,REG,Central Michigan,Buffalo,19,0
+2025,12,REG,Charlotte,UTSA,-21,0
+2025,12,REG,Cincinnati,Arizona,-6,0
+2025,12,REG,Duke,Virginia,-17,0
+2025,12,REG,East Carolina,Memphis,4,0
+2025,12,REG,Florida International,Liberty,7,0
+2025,12,REG,Florida State,Virginia Tech,20,0
+2025,12,REG,Fresno State,Wyoming,21,0
+2025,12,REG,Georgia,Texas,25,0
+2025,12,REG,Georgia Southern,Coastal Carolina,5,0
+2025,12,REG,Georgia State,Marshall,-12,0
+2025,12,REG,Illinois,Maryland,18,0
+2025,12,REG,Indiana,Wisconsin,24,0
+2025,12,REG,Jacksonville State,Kennesaw State,9,0
+2025,12,REG,James Madison,App State,48,0
+2025,12,REG,Kentucky,Tennessee Tech,32,0
+2025,12,REG,LSU,Arkansas,1,0
+2025,12,REG,Louisville,Clemson,-1,0
+2025,12,REG,Massachusetts,Northern Illinois,-42,0
+2025,12,REG,Miami,NC State,34,0
+2025,12,REG,Miami (OH),Toledo,-21,0
+2025,12,REG,Michigan State,Penn State,-18,0
+2025,12,REG,Missouri,Mississippi State,22,0
+2025,12,REG,Missouri State,UTEP,14,0
+2025,12,REG,Navy,South Florida,3,0
+2025,12,REG,Nevada,San José State,45,0
+2025,12,REG,New Mexico,Colorado State,3,0
+2025,12,REG,Northwestern,Michigan,-2,1
+2025,12,REG,Ohio State,UCLA,38,0
+2025,12,REG,Oklahoma State,Kansas State,-8,0
+2025,12,REG,Old Dominion,Troy,33,0
+2025,12,REG,Ole Miss,Florida,10,0
+2025,12,REG,Oregon,Minnesota,29,0
+2025,12,REG,Pittsburgh,Notre Dame,-22,0
+2025,12,REG,Sam Houston,Delaware,3,1
+2025,12,REG,San Diego State,Boise State,10,0
+2025,12,REG,Southern Miss,Texas State,-27,0
+2025,12,REG,Tennessee,New Mexico State,33,0
+2025,12,REG,Texas A&M,South Carolina,1,0
+2025,12,REG,Texas Tech,UCF,39,0
+2025,12,REG,Tulane,Florida Atlantic,11,0
+2025,12,REG,Tulsa,Oregon State,17,0
+2025,12,REG,UAB,North Texas,-29,0
+2025,12,REG,UConn,Air Force,10,0
+2025,12,REG,UL Monroe,South Alabama,-12,0
+2025,12,REG,UNLV,Utah State,3,0
+2025,12,REG,USC,Iowa,5,0
+2025,12,REG,Wake Forest,North Carolina,16,0
+2025,12,REG,Washington,Purdue,36,0
+2025,12,REG,Washington State,Louisiana Tech,25,0
+2025,12,REG,Western Kentucky,Middle Tennessee,16,0
+2025,12,REG,Western Michigan,Ohio,4,0
+2025,13,REG,Air Force,New Mexico,-17,0
+2025,13,REG,Alabama,Eastern Illinois,56,0
+2025,13,REG,App State,Marshall,2,0
+2025,13,REG,Arizona,Baylor,24,0
+2025,13,REG,Arkansas State,Louisiana,-4,0
+2025,13,REG,Army,Tulsa,-1,0
+2025,13,REG,Auburn,Mercer,45,0
+2025,13,REG,Boise State,Colorado State,28,0
+2025,13,REG,Bowling Green,Akron,-3,0
+2025,13,REG,Buffalo,Miami (OH),-17,0
+2025,13,REG,Cincinnati,BYU,-12,0
+2025,13,REG,Clemson,Furman,35,0
+2025,13,REG,Colorado,Arizona State,-25,0
+2025,13,REG,Florida,Tennessee,-20,0
+2025,13,REG,Florida Atlantic,UConn,-3,0
+2025,13,REG,Florida International,Jacksonville State,6,0
+2025,13,REG,Fresno State,Utah State,-11,0
+2025,13,REG,Georgia,Charlotte,32,0
+2025,13,REG,Georgia Southern,Old Dominion,-35,0
+2025,13,REG,Georgia Tech,Pittsburgh,-14,0
+2025,13,REG,Houston,TCU,-3,0
+2025,13,REG,Iowa,Michigan State,3,0
+2025,13,REG,Iowa State,Kansas,24,0
+2025,13,REG,James Madison,Washington State,4,0
+2025,13,REG,Kennesaw State,Missouri State,7,0
+2025,13,REG,Kent State,Central Michigan,-12,0
+2025,13,REG,LSU,Western Kentucky,3,0
+2025,13,REG,Louisiana Tech,Liberty,6,0
+2025,13,REG,Maryland,Michigan,-25,0
+2025,13,REG,Middle Tennessee,Sam Houston,14,0
+2025,13,REG,NC State,Florida State,10,0
+2025,13,REG,North Carolina,Duke,-7,0
+2025,13,REG,Northern Illinois,Western Michigan,-16,0
+2025,13,REG,Northwestern,Minnesota,3,1
+2025,13,REG,Notre Dame,Syracuse,63,0
+2025,13,REG,Ohio,Massachusetts,28,0
+2025,13,REG,Ohio State,Rutgers,33,0
+2025,13,REG,Oklahoma,Missouri,11,0
+2025,13,REG,Oregon,USC,15,0
+2025,13,REG,Penn State,Nebraska,27,0
+2025,13,REG,Rice,North Texas,-32,0
+2025,13,REG,SMU,Louisville,32,0
+2025,13,REG,San Diego State,San José State,22,0
+2025,13,REG,South Alabama,Southern Miss,7,0
+2025,13,REG,South Carolina,Coastal Carolina,44,0
+2025,13,REG,Stanford,California,21,0
+2025,13,REG,Temple,Tulane,-24,0
+2025,13,REG,Texas,Arkansas,15,0
+2025,13,REG,Texas A&M,Samford,48,0
+2025,13,REG,Texas State,UL Monroe,17,0
+2025,13,REG,Toledo,Ball State,29,0
+2025,13,REG,Troy,Georgia State,12,0
+2025,13,REG,UAB,South Florida,-30,0
+2025,13,REG,UCF,Oklahoma State,3,0
+2025,13,REG,UCLA,Washington,-34,0
+2025,13,REG,UNLV,Hawai'i,28,0
+2025,13,REG,UTEP,New Mexico State,-3,0
+2025,13,REG,UTSA,East Carolina,34,0
+2025,13,REG,Utah,Kansas State,4,0
+2025,13,REG,Vanderbilt,Kentucky,28,0
+2025,13,REG,Virginia Tech,Miami,-17,0
+2025,13,REG,Wake Forest,Delaware,38,0
+2025,13,REG,Wisconsin,Illinois,17,0
+2025,13,REG,Wyoming,Nevada,-6,0
+2025,14,REG,App State,Arkansas State,-1,0
+2025,14,REG,Arizona State,Arizona,-16,0
+2025,14,REG,Arkansas,Missouri,-14,0
+2025,14,REG,Auburn,Alabama,-7,0
+2025,14,REG,BYU,UCF,20,0
+2025,14,REG,Baylor,Houston,-7,0
+2025,14,REG,Buffalo,Ohio,-5,0
+2025,14,REG,California,SMU,3,0
+2025,14,REG,Central Michigan,Toledo,-18,0
+2025,14,REG,Coastal Carolina,James Madison,-49,0
+2025,14,REG,Colorado State,Air Force,-21,0
+2025,14,REG,Delaware,UTEP,30,0
+2025,14,REG,Duke,Wake Forest,17,0
+2025,14,REG,Eastern Michigan,Western Michigan,-10,0
+2025,14,REG,Florida,Florida State,19,0
+2025,14,REG,Florida Atlantic,East Carolina,-39,0
+2025,14,REG,Georgia Tech,Georgia,-7,1
+2025,14,REG,Hawai'i,Wyoming,20,0
+2025,14,REG,Illinois,Northwestern,7,0
+2025,14,REG,Jacksonville State,Western Kentucky,3,0
+2025,14,REG,Kansas,Utah,-10,0
+2025,14,REG,Kansas State,Colorado,10,0
+2025,14,REG,Liberty,Kennesaw State,-6,0
+2025,14,REG,Louisiana,UL Monroe,3,0
+2025,14,REG,Louisville,Kentucky,41,0
+2025,14,REG,Marshall,Georgia Southern,-5,0
+2025,14,REG,Massachusetts,Bowling Green,-31,0
+2025,14,REG,Memphis,Navy,-11,0
+2025,14,REG,Miami (OH),Ball State,21,0
+2025,14,REG,Michigan,Ohio State,-18,0
+2025,14,REG,Michigan State,Maryland,10,1
+2025,14,REG,Minnesota,Wisconsin,10,0
+2025,14,REG,Mississippi State,Ole Miss,-19,0
+2025,14,REG,Missouri State,Louisiana Tech,-12,0
+2025,14,REG,NC State,North Carolina,23,0
+2025,14,REG,Nebraska,Iowa,-24,0
+2025,14,REG,Nevada,UNLV,-25,0
+2025,14,REG,New Mexico,San Diego State,6,0
+2025,14,REG,New Mexico State,Middle Tennessee,-7,0
+2025,14,REG,North Texas,Temple,27,0
+2025,14,REG,Northern Illinois,Kent State,-4,0
+2025,14,REG,Oklahoma,LSU,4,0
+2025,14,REG,Oklahoma State,Iowa State,-7,0
+2025,14,REG,Old Dominion,Georgia State,17,0
+2025,14,REG,Pittsburgh,Miami,-31,0
+2025,14,REG,Purdue,Indiana,-53,0
+2025,14,REG,Rutgers,Penn State,-4,0
+2025,14,REG,Sam Houston,Florida International,-40,1
+2025,14,REG,San José State,Fresno State,-27,0
+2025,14,REG,South Carolina,Clemson,-14,0
+2025,14,REG,South Florida,Rice,49,0
+2025,14,REG,Southern Miss,Troy,-10,0
+2025,14,REG,Stanford,Notre Dame,-29,0
+2025,14,REG,Syracuse,Boston College,-22,0
+2025,14,REG,TCU,Cincinnati,22,0
+2025,14,REG,Tennessee,Vanderbilt,-21,0
+2025,14,REG,Texas,Texas A&M,10,0
+2025,14,REG,Texas State,South Alabama,23,0
+2025,14,REG,Tulane,Charlotte,27,0
+2025,14,REG,Tulsa,UAB,-7,0
+2025,14,REG,USC,UCLA,19,0
+2025,14,REG,UTSA,Army,-3,0
+2025,14,REG,Utah State,Boise State,-1,0
+2025,14,REG,Virginia,Virginia Tech,20,0
+2025,14,REG,Washington,Oregon,-12,0
+2025,14,REG,Washington State,Oregon State,24,0
+2025,14,REG,West Virginia,Texas Tech,-49,0
+2025,15,CONF_CHAMP,Alabama,Georgia,-21,1
+2025,15,CONF_CHAMP,Boise State,UNLV,17,0
+2025,15,CONF_CHAMP,Jacksonville State,Kennesaw State,-4,0
+2025,15,CONF_CHAMP,James Madison,Troy,17,0
+2025,15,CONF_CHAMP,Ohio State,Indiana,-3,1
+2025,15,CONF_CHAMP,Texas Tech,BYU,27,1
+2025,15,CONF_CHAMP,Tulane,North Texas,13,0
+2025,15,CONF_CHAMP,Virginia,Duke,-7,1
+2025,15,CONF_CHAMP,Western Michigan,Miami (OH),10,1

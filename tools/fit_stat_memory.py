@@ -1,4 +1,4 @@
-"""Choose each box stat's memory for :mod:`sportsdataverse.nba.nba_stat_memory` on NBA 2007-2013.
+"""Choose each box stat's memory for :mod:`sportsdataverse.nba.nba_stat_memory` on seasons 2007-2013.
 
 Per stat of ``STAT_EXPOSURE`` this fits both forms of ``StatMemory`` (decay, Kalman) by Nelder-Mead on the
 28-day forward error: at every evaluation date (opening night, then weekly) each player's filtered rate
@@ -10,11 +10,13 @@ is today's rule, a 365-day window, with its padding tuned on the same seasons. T
   ``check`` error.
 
 No season after 2013 is read: 2014-2026 is the rating's holdout (``tools/fit_current_impact.py``). This says how
-well stats are forecast, not whether the rating improves.
+well stats are forecast, not whether the rating improves. ``--league wnba`` runs the same fit, on the same
+seasons, from the WNBA's own games.
 
 Usage::
 
     uv run --frozen python tools/fit_stat_memory.py OUT.json --poss-dir DIR --raw DIR
+    uv run --frozen python tools/fit_stat_memory.py OUT.json --league wnba
 """
 
 from __future__ import annotations
@@ -167,14 +169,16 @@ def _one(args: tuple[str, str]) -> tuple[str, dict]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fit_stat_memory")
     ap.add_argument("out", type=Path)
+    ap.add_argument("--league", choices=sorted(_d38.LEAGUES), default="nba")
     ap.add_argument("--poss-dir", default=None)
-    ap.add_argument("--raw", default=_d38.LG.raw)
+    ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args(argv)
+    setattr(_d38, "LG", _d38.LEAGUES[a.league])  # the input readers; the workers read only the cached games
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    cache = a.out.with_suffix(".games.parquet")
+    cache = a.out.with_suffix(f".{a.league}_games.parquet")  # one league per file
     if not cache.exists():
-        load_games(a.poss_dir, a.raw, range(WARMUP, FIT[-1] + 1)).write_parquet(cache)
+        load_games(a.poss_dir, a.raw or _d38.LG.raw, range(WARMUP, FIT[-1] + 1)).write_parquet(cache)
     res: dict = {}
     import multiprocessing as mp  # polars deadlocks after a fork
 
@@ -189,7 +193,13 @@ def main(argv: list[str] | None = None) -> int:
                 {k: round(v, 5) for k, v in r["memories"][r["form"]].items() if k != "form"},
                 flush=True,
             )
-    body = {"fit_seasons": [FIT[0], FIT[-1]], "tune": [TUNE[0], TUNE[-1]], "check": [CHECK[0], CHECK[-1]], "stats": res}
+    body = {
+        "league": a.league,
+        "fit_seasons": [FIT[0], FIT[-1]],
+        "tune": [TUNE[0], TUNE[-1]],
+        "check": [CHECK[0], CHECK[-1]],
+        "stats": res,
+    }
     a.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 
