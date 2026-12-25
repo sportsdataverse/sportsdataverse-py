@@ -578,6 +578,9 @@ def test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko(split):
         before_kick += view.filter(next_kick & (pl.col("down").is_not_null() | (pl.col("touchdown") == 1))).height
         lead = view.filter(ep_wp._lead_kickoff_expr(view))
         assert lead.filter(pl.col("down").is_not_null() | (pl.col("touchdown") == 1)).height == 0, e
+        # On the minimum supported projection, quarter and scoring flags cannot mask a missing down guard.
+        minimal = view.select("game_id", "kickoff_attempt", "desc", "season", "down")
+        assert minimal.filter(ep_wp._lead_kickoff_expr(minimal) & pl.col("down").is_not_null()).is_empty(), e
     assert before_kick >= 3  # the half's last snaps (and, unsplit, the touchdowns) are there to leave alone
 
 
