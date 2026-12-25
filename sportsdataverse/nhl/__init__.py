@@ -125,3 +125,9 @@ from sportsdataverse.nhl.pwhl_microstat import (
     pwhl_penalty_value,
     pwhl_zone_transitions,
 )
+
+# nhl_teams names both this ESPN submodule and the team-table function: importing the submodule above set the
+# package attribute to the module, so the function is bound again here, last. Reach the module with
+# `from sportsdataverse.nhl.nhl_teams import espn_nhl_teams`, which reads sys.modules
+# (tests/test_public_function_shadowing.py pins this for every league).
+from sportsdataverse.nhl.nhl_loaders_extra import nhl_teams

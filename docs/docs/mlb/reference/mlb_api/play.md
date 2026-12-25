@@ -30,8 +30,8 @@ GET /api/v1/game/{gamePk}/playByPlay — play-by-play with at-bat detail.
 | `pitch_index` | String | A serialized list of indices identifying individual pitch events that occurred within this at-bat. |
 | `action_index` | String | A serialized list of indices identifying action-type events (e.g., stolen bases, pickoffs) that occurred within the at-bat. |
 | `runner_index` | String | A serialized list of indices identifying baserunner movement events that occurred during or after this play. |
-| `runners` | String | A serialized representation of baserunner movement records for this play, including starting base, ending base, and relevant event types. |
-| `play_events` | String | A serialized representation of the sequence of individual pitch and action events comprising this at-bat. |
+| `runners` | String | The runner movements of this play (starting base, ending base, event), as JSON text (`json.loads`). `parse_mlb_api_runners` gives them as a table from the raw payload. |
+| `play_events` | String | The pitches and other events of this at-bat, as JSON text (`json.loads`). `parse_mlb_api_pitches` gives the pitches as a table from the raw payload. |
 | `play_end_time` | String | The ISO 8601 timestamp marking the conclusion of the entire play (as distinct from a single pitch event) within the game feed. |
 | `at_bat_index` | Int64 | Zero-based index of the at-bat within the game. |
 | `result_type` | String | The high-level category of the play result as classified by the MLB Stats API (e.g., 'atBat', 'action'). |

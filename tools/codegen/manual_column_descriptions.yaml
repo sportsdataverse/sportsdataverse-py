@@ -59433,6 +59433,19 @@ nflfastr_attempts:
   x: 'Position on the metric''s axis in yards: kick_distance, air_yards or ydstogo.'
   epa: EPA of the play from nfl_model_pbp.
   id_source: 'Always "gsis": player ids are nflfastR gsis ids and teams are nflfastR abbreviations.'
+nhl_teams:
+  abbreviation: Team abbreviation used by ESPN, such as `ANA`.
+  alternate_color: Secondary team color as a hexadecimal code without the leading `#`.
+  color: Primary team color as a hexadecimal code without the leading `#`.
+  display_name: Full team name, such as `Anaheim Ducks`.
+  espn_team_id: ESPN's id for the team.
+  logo: URL of the team logo for light backgrounds.
+  logo_dark: URL of the team logo for dark backgrounds.
+  logos_href_3: URL of the scoreboard version of the logo for light backgrounds.
+  logos_href_4: URL of the scoreboard version of the logo for dark backgrounds.
+  mascot: Team nickname, such as `Ducks`.
+  short_name: Short team name, the same as the nickname for most teams.
+  team: City or region of the team, such as `Anaheim`.
 nhl_scoreboard:
   away_team_name_default: Full English-language team name for the away team, as returned by the NHL api-web scoreboard feed.
   away_team_name_fr: Full French-language team name for the away team, as returned by the NHL api-web scoreboard feed.
@@ -67936,7 +67949,8 @@ play_by_play:
   pitch_index: A serialized list of indices identifying individual pitch events that occurred within this at-bat.
   play_end_time: The ISO 8601 timestamp marking the conclusion of the entire play (as distinct from a single pitch event)
     within the game feed.
-  play_events: A serialized representation of the sequence of individual pitch and action events comprising this at-bat.
+  play_events: The pitches and other events of this at-bat, as JSON text (`json.loads`). `parse_mlb_api_pitches` gives the
+    pitches as a table from the raw payload.
   result_away_score: The away team's cumulative run total at the conclusion of this play.
   result_description: A human-readable text description of the play result as reported by the MLB Stats API (e.g., 'Strikeout',
     'Single to left field').
@@ -67957,8 +67971,8 @@ play_by_play:
     replay review.
   review_details_review_type: The type of review mechanism applied to this play (e.g., 'managerChallenge', 'umpireReview').
   runner_index: A serialized list of indices identifying baserunner movement events that occurred during or after this play.
-  runners: A serialized representation of baserunner movement records for this play, including starting base, ending base,
-    and relevant event types.
+  runners: The runner movements of this play (starting base, ending base, event), as JSON text (`json.loads`). `parse_mlb_api_runners`
+    gives them as a table from the raw payload.
 playbyplayv2:
   eventmsgactiontype: Numeric sub-type code refining eventmsgtype (e.g. the specific shot, foul, or turnover variety).
   eventmsgtype: Numeric event type code (1 = made shot, 2 = missed shot, 3 = free throw, 4 = rebound, 5 = turnover, 6 = foul,
@@ -76309,8 +76323,7 @@ win_probability:
   pitch_index: A serialized list of indices identifying individual pitch events within the at-bat for this win-probability
     row.
   play_end_time: The ISO 8601 timestamp marking the conclusion of the play associated with this win-probability snapshot.
-  play_events: A serialized representation of the sequence of pitch and action events comprising the at-bat for this win-probability
-    row.
+  play_events: The pitches and other events of the at-bat for this win-probability row, as JSON text (`json.loads`).
   result_away_score: The away team's cumulative run total at the conclusion of the play in this win-probability row.
   result_description: A human-readable text description of the play result as reported in the win-probability game feed.
   result_event: The short categorical label for the play outcome in the win-probability feed (e.g., 'Single', 'Home Run',
@@ -76330,8 +76343,8 @@ win_probability:
     'umpireReview').
   runner_index: A serialized list of indices identifying baserunner movement events during the play in this win-probability
     row.
-  runners: A serialized representation of baserunner movement records for this play in the win-probability feed, capturing
-    start/end base positions and event types.
+  runners: The runner movements of this play in the win-probability feed (starting base, ending base, event), as JSON text
+    (`json.loads`).
 wnba_aging_curve:
   peak_age: Age at which rel_value reaches its maximum of 1.0, repeated on every row for filtering and joining (29.0 in the
     bundled curve).
