@@ -1520,6 +1520,7 @@ files = [
     "sportsdataverse/cfb/cfb_player_war.py",
     "sportsdataverse/cfb/cfb_two_point.py",
     "sportsdataverse/cfb/_end_state.py",
+    "sportsdataverse/cfb/_play_metrics.py",
     "sportsdataverse/cfb/_play_labels.py",
     "sportsdataverse/cfb/_wp_derivation.py",
     "sportsdataverse/cfb/_play_ids.py",
