@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: canonical_play–make_ratings"
 sidebar_label: "Analytics: canonical_play–make_ratings"
-sidebar_position: 16
+sidebar_position: 17
 description: "College football — additional Python functions — Analytics: canonical_play–make_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: canonical_play–make_ratings

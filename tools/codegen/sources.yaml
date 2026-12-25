@@ -1121,6 +1121,7 @@ categories:
       - sportsdataverse.mbb.mbb_ncaa_models
       - sportsdataverse.cfb.cfb_draft_projection
       - sportsdataverse.cfb.cfb_recruiting_projection
+      - sportsdataverse.cfb.cfb_yards_projection
       - sportsdataverse.mbb.mbb_draft_projection
       - sportsdataverse.mbb.mbb_recruiting_projection
       - sportsdataverse.mbb.mbb_transfer_projection
