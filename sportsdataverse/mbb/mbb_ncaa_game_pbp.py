@@ -44,10 +44,9 @@ downstream of the fix, not a second change.
 the fix reads ``"Draw Foul"`` and the possession's first row. Pass
 ``fix_transition=False`` for faithful R output (the parity tests do).
 
-**Assists (``fix_assists``, default True).** bigballR gives an assist to the row
-before it, up to 0.7% of the time (2009-10) the other team's play or no made shot. The fix
-gives it to its own team's basket. Pass ``fix_assists=False`` for faithful R output
-(the parity tests do).
+**Assists (``fix_assists``, default True).** bigballR gives an assist to the row before it, up to 0.7%
+of the time (2009-10) the other team's play or no made shot. The fix gives it to its own team's
+basket. Pass ``fix_assists=False`` for faithful R output (the parity tests do).
 
 **Free-throw trips (``fix_ft_trips``, default True).** bigballR ends a possession at every made free
 throw that has no free throw or defensive rebound on the very next row, so a substitution or a timeout
