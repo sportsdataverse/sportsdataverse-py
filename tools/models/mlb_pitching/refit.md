@@ -162,12 +162,15 @@ feature matrix and labels (little-endian float32, C order) per season.
 These hashes cover the actual booster inputs after eligibility filtering.
 
 ```sh
-python -m tools.models.mlb_pitching.refit DOWNLOADS FIT_A
-python -m tools.models.mlb_pitching.refit DOWNLOADS FIT_B --verify-against FIT_A
+python -m tools.models.mlb_pitching.refit DOWNLOADS FIT_A &&
+python -m tools.models.mlb_pitching.refit DOWNLOADS FIT_B --verify-against FIT_A &&
 python -m tools.models.mlb_pitching.forward_review DOWNLOADS FIT_B OUTPUT
 ```
 
-The comparison checks the two private fits before any forward assessment.
+Run the three commands as one shell chain. The second fit writes its files
+before comparing them with the first. If either fit or the comparison fails,
+the shell stops before forward scoring. A standalone forward report checks
+the registered candidate and cannot establish that the two fits matched.
 A repeat alone cannot qualify a new candidate. The forward check also
 requires the registered card pair and verifies the ordered holdouts
 against `candidates/replay/ordered_inputs.json` for the augmented pair.
