@@ -737,6 +737,7 @@ files = [
     "sportsdataverse/cfb/cfb_special_teams_phase.py",
     "sportsdataverse/cfb/cfb_standings.py",
     "sportsdataverse/cfb/cfb_tempo.py",
+    "sportsdataverse/cfb/cfb_tiebreaker_rules.py",
     "sportsdataverse/cfb/cfb_transfer_impact.py",
     "sportsdataverse/cfb/cfb_yahoo_ext.py",
     "sportsdataverse/cfb/yahoo_pbp/participants.py",

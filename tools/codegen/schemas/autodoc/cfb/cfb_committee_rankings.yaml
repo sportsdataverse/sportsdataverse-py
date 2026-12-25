@@ -1,5 +1,6 @@
 schema: cfb_committee_rankings
 kind: dataframe
+hand_authored: true
 columns:
 - name: sim
   type: integer
