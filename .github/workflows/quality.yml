@@ -93,6 +93,17 @@ jobs:
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
           tests/mbb/test_exports.py
+      - name: Verify the proposed merge against the event
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          QUEUE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            python3 tools/merge_inputs.py --ci-base "$(git rev-parse --verify HEAD^1)"
+          else
+            python3 tools/merge_inputs.py --ci-base "${QUEUE_SHA:?missing queue base SHA}"
+          fi
       - name: Read the scoreboard from the tested base commit
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -126,10 +137,6 @@ jobs:
             *) echo "::error::Unknown quality event $GITHUB_EVENT_NAME"; exit 1 ;;
           esac
 
-          # A local rehearsal has no GitHub event. Bind the hosted result to both inputs.
-          if [[ -n "${GITHUB_EVENT_PATH:-}" ]]; then
-            python3 tools/merge_inputs.py --ci-base "$sha"
-          fi
           # Never fall back to a PR-controlled baseline when the base file is missing.
           git show "$sha:baseline/scoreboard-devel.json" > "$dest/scoreboard-devel.json"
           topic="${base#devel-}"
