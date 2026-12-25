@@ -575,7 +575,7 @@ WNBA team splits by situation (league_id='10'). See sportsdataverse.nba.nba_situ
 
 **Returns**
 
-One row per `(season, team_id, family, split)`: `games`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions) and their `_n`. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
+One row per `(season, team_id, family, split)`: `games`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions) and their `_n`, and the possessions' `fga`, `fgm`, `fg3a`, `fg3m`, `fta`, `ftm` and `tov` with the opponents' as `opp_fga` and so on. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -597,6 +597,20 @@ One row per `(season, team_id, family, split)`: `games`, `minutes` / `seconds`, 
 | `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
 | `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
 | `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
+| `fga` | Int64 | Field-goal attempts on the split's offensive possessions. |
+| `fgm` | Int64 | Made field goals on the split's offensive possessions. |
+| `fg3a` | Int64 | Three-point attempts on the split's offensive possessions. |
+| `fg3m` | Int64 | Made threes on the split's offensive possessions. |
+| `fta` | Int64 | Free-throw attempts on the split's offensive possessions (a technical's belong to no possession). |
+| `ftm` | Int64 | Made free throws on the split's offensive possessions (a technical's belong to no possession). |
+| `tov` | Int64 | Turnovers on the split's offensive possessions. |
+| `opp_fga` | Int64 | Opponent field-goal attempts on the split's defensive possessions. |
+| `opp_fgm` | Int64 | Opponent made field goals on the split's defensive possessions. |
+| `opp_fg3a` | Int64 | Opponent three-point attempts on the split's defensive possessions. |
+| `opp_fg3m` | Int64 | Opponent made threes on the split's defensive possessions. |
+| `opp_fta` | Int64 | Opponent free-throw attempts on the split's defensive possessions (a technical's belong to no possession). |
+| `opp_ftm` | Int64 | Opponent made free throws on the split's defensive possessions (a technical's belong to no possession). |
+| `opp_tov` | Int64 | Opponent turnovers on the split's defensive possessions. |
 
 ### wnba_situational_team_games {#wnba_situational_team_games}
 

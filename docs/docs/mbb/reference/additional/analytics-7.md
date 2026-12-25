@@ -616,7 +616,7 @@ rows = ncaa_score_rows(load_ncaa_mbb_pbp(2026), load_mbb_schedule(2026))
 
 ### ncaa_situation_rows {#ncaa_situation_rows}
 
-`ncaa_situation_rows(possessions: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+`ncaa_situation_rows(possessions: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str' = 'mens', pbp: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
 
 Map `ncaa_{mbb,wbb}_possessions` rows onto the situational-splits possession frame.
 
@@ -627,10 +627,11 @@ Map `ncaa_{mbb,wbb}_possessions` rows onto the situational-splits possession fra
 | `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows. |
 | `schedule` | `DataFrame` |  | `load_mbb_schedule` / `load_wbb_schedule` rows (`game_id`, `neutral_site`). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `pbp` | `DataFrame \| None` | `None` | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows of the same contests, for each possession's shots, free throws, turnovers and `is_second_chance`; null without it. |
 
 **Returns**
 
-One row per possession in `~sportsdataverse._common.situational_splits.situation_row_schema` (String player ids, null `is_second_chance`).
+One row per possession in `~sportsdataverse._common.situational_splits.situation_row_schema` (String player ids).
 
 | col_name | type | description |
 |---|---|---|
@@ -674,7 +675,7 @@ One row per possession in `~sportsdataverse._common.situational_splits.situation
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+| `ValueError` | If `league` is not `"mens"` or `"womens"`, or `pbp` has none of the possessions. |
 
 **Example**
 
