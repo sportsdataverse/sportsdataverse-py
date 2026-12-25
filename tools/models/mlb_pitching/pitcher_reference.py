@@ -30,9 +30,13 @@ SCORERS = {"mlb_stuff_plus": mlb_stuff_plus, "mlb_command_plus": mlb_command_plu
 
 
 def leaderboard(year: int) -> pl.DataFrame:
-    board = pl.read_parquet(FIX / f"savant_pitch_arsenal_stats_{year}.parquet").select(*KEYS, "run_value_per_100")
+    board = pl.read_parquet(FIX / f"savant_pitch_arsenal_stats_{year}.parquet").select(
+        *KEYS, "run_value_per_100", "pitches"
+    )
     if board.drop_nulls().height != board.height or not board["run_value_per_100"].is_finite().all():
         raise ValueError(f"Invalid Savant reference for {year}")
+    if board.is_empty() or (board["pitches"] <= 0).any():
+        raise ValueError(f"Missing Savant pitch counts for {year}")
     if board.n_unique(KEYS) != board.height:
         raise ValueError(f"Duplicate Savant arsenal in {year}")
     return board
@@ -69,6 +73,7 @@ def largest_rank_gaps(paired: pl.DataFrame, model: str) -> list[dict]:
     ranked = paired.select(
         *KEYS,
         "count",
+        *(["pitches"] if "pitches" in paired.columns else []),
         model + "_n",
         pl.col(model).rank(descending=True).alias("plus_rank"),
         pl.col(reference).rank(descending=True).alias("pitcher_rank"),
@@ -101,6 +106,39 @@ def pitch_groups(paired: pl.DataFrame, model: str) -> list[dict]:
     return rows
 
 
+def denominator_review(paired: pl.DataFrame, model: str) -> dict:
+    """Isolate count discrepancies without replacing the registered full-sample decision.
+
+    Equal counts need not imply identical pitch identities. Rank the independent
+    Statcast events with their batting sign reversed (higher favors the pitcher).
+    """
+    for key in ("count", "pitches", model + "_n"):
+        if paired[key].null_count() or (paired[key] <= 0).any():
+            raise ValueError(f"Expected positive {key} for every paired arsenal")
+    same_source = pl.col("count") == pl.col("pitches")
+    same_scored = pl.col("count") == pl.col(model + "_n")
+    matched = paired.filter(same_source & same_scored)
+
+    def signed_correlations(frame: pl.DataFrame) -> dict:
+        def rank(target: pl.Series) -> float | None:
+            if min(frame[model].n_unique(), target.n_unique()) < 2:
+                return None
+            return float(spearmanr(frame[model], target).statistic)
+
+        return {
+            "arsenals": frame.height,
+            "savant_rho": rank(frame["run_value_per_100"]),
+            "event_prevention_rho": rank(-frame["batting"]),
+        }
+
+    return {
+        "savant_vs_statcast": paired.filter(~same_source).height,
+        "statcast_vs_scored": paired.filter(~same_scored).height,
+        "all": signed_correlations(paired),
+        "equal_counts": signed_correlations(matched),
+    }
+
+
 def report(reference: pl.DataFrame) -> dict:
     """Both Plus and Savant score run prevention positively. Only batting value points the other way."""
     if reference.height < 20 or reference.n_unique(KEYS) != reference.height:
@@ -125,6 +163,8 @@ def report(reference: pl.DataFrame) -> dict:
             "pitch_groups": pitch_groups(paired, name),
             "largest_gaps": largest_rank_gaps(paired, name),
         }
+        if "pitches" in paired.columns:
+            results[name]["denominators"] = denominator_review(paired, name)
     return {"batting_rho": rho, "models": results}
 
 
@@ -149,10 +189,11 @@ def audit(downloads: Path | None = None) -> dict:
         recorded = pl.read_parquet(FIX / f"incumbent_arsenals_{year}.parquet")
         board = leaderboard(year)
         observed = recorded.select(*KEYS, "run_value_per_100")
-        assert_frame_equal(board.join(observed.select(KEYS), on=KEYS, how="semi").sort(KEYS), observed)
+        assert_frame_equal(board.drop("pitches").join(observed.select(KEYS), on=KEYS, how="semi").sort(KEYS), observed)
         if downloads is not None:
-            assert_frame_equal(holdout(downloads, year), recorded, abs_tol=1e-10, rel_tol=0)
-        results[year] = report(recorded)
+            assert_frame_equal(holdout(downloads, year).drop("pitches"), recorded, abs_tol=1e-10, rel_tol=0)
+        counts = board.select(*KEYS, "pitches")
+        results[year] = report(recorded.join(counts, on=KEYS, how="left", validate="1:1"))
     return {
         "models": models,
         "years": results,
