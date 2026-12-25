@@ -196,10 +196,9 @@ class PreseasonPrior(NamedTuple):
 #: -0.00090 overall (+- 0.00015 clustered by game; the four season means give a season-level SE of
 #: 0.00021, t = -4.28 on 3 df, since a conference shifts all its teams together). On 2025 it costs a little elsewhere: NET agreement 0.9946 -> 0.9939 (gate
 #: re-based with it), exact seeds 40 -> 39, seed MAE 0.585 -> 0.615, Feb-1 bid Brier 0.0626 -> 0.0634.
-#: The men's ``PREGAME_PROB_CALIBRATION`` verdict (keep ``k`` 1.0) was reached on the league-target
-#: blend and is not re-run here. Women's keep ``"league"``: their conference target also wins
-#: (-0.00127 +- 0.00030 by game, 0.00045 by season), but their ``k`` (1.1603) was fit on the league-target prior and is refit
-#: together with that switch.
+#: Women's keep ``"league"``. Their conference target also won that comparison (-0.00127 +- 0.00030 by
+#: game, 0.00045 by season), but switched together with a refit ``k`` it did not pass the registered test
+#: of 2026-12-25 (see ``PREGAME_PROB_CALIBRATION``).
 PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.8, new_team_quantile=0.23, weight=4.0, rating_sd=17.2, target="conference"),
     "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),
@@ -238,6 +237,17 @@ PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
 #:   separate refit.
 #: * **2026 was held out before.** It was also the holdout season for the preseason-prior and in-game-prior
 #:   decisions. No parameter here was fit on it.
+#:
+#: Tested again 2026-12-25 on the conference-target prior, and nothing changed. The rule
+#: (``tools/models/mbb_prediction/REFIT_PREREGISTRATION.md``) was written first; the test games are 2025-26
+#: and the 2026-27 games through December 23, which no earlier fit had used. Records:
+#: ``pregame_calibration_refit_{frozen,holdout}.json``.
+#:
+#: * **Men, ``k`` 1.1344 against 1.0:** log loss -0.0003 (SE 0.0006) over both seasons and +0.0011 (SE 0.0011)
+#:   on 2026-27, where the closed form's calibration slope is already 1.02.
+#: * **Women, conference target with ``k`` 1.1719 against league target with 1.1603:** log loss -0.0007
+#:   (SE 0.0010) over both seasons: better on 2026-27 (-0.0066, SE 0.0021), worse on 2025-26 (+0.0018, SE
+#:   0.0010). The rule asked for a clear gain over both.
 PREGAME_PROB_CALIBRATION: dict[str, float] = {"mens": 1.0, "womens": 1.1603}
 
 
