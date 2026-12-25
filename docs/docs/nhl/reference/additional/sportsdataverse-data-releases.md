@@ -255,3 +255,52 @@ Exactly what `load_nhl_team_boxscore` returns -- one row per team per game, the 
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season year (echoed from arg). |
 | `game_date` | String | Game date. |
+
+### nhl_teams {#nhl_teams}
+
+`nhl_teams(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
+
+Load NHL team ID information and logos
+
+This is a fixed file, not the current league: it has 25 teams, the Arizona Coyotes among them, and lacks
+Columbus, Florida, Minnesota, Nashville, Seattle, Utah, Vegas and Winnipeg. For today's 32 teams use
+`espn_nhl_teams()`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+Polars dataframe with one row per team in the file.
+
+| col_name | type | description |
+|---|---|---|
+| `espn_team_id` | Int64 | ESPN's id for the team. |
+| `team` | String | City or region of the team, such as `Anaheim`. |
+| `mascot` | String | Team nickname, such as `Ducks`. |
+| `abbreviation` | String | Team abbreviation used by ESPN, such as `ANA`. |
+| `display_name` | String | Full team name, such as `Anaheim Ducks`. |
+| `short_name` | String | Short team name, the same as the nickname for most teams. |
+| `color` | String | Primary team color as a hexadecimal code without the leading `#`. |
+| `alternate_color` | String | Secondary team color as a hexadecimal code without the leading `#`. |
+| `logo` | String | URL of the team logo for light backgrounds. |
+| `logo_dark` | String | URL of the team logo for dark backgrounds. |
+| `logos_href_3` | String | URL of the scoreboard version of the logo for light backgrounds. |
+| `logos_href_4` | String | URL of the scoreboard version of the logo for dark backgrounds. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import nhl_teams
+teams = nhl_teams()
+print(teams.shape)
+teams.head()
+
+# Pandas round-trip — convenient for joining against your own roster table
+
+teams_pd = nhl_teams(return_as_pandas=True)
+list(teams_pd.columns)[:10]
+```
