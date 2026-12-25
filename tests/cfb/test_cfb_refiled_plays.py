@@ -759,7 +759,7 @@ def test_a_refiled_drive_takes_its_kickoffs_with_it():
     assert doubled(drop_refiled_plays(plays)) == 0
 
 
-def test_a_drive_filed_again_under_its_own_id_stays_where_its_number_belongs():
+def test_an_opening_drive_filed_again_under_its_own_id_stays_at_the_start():
     """Navy-Towson 2008: Towson's opening drive is filed again after Navy's second touchdown, still as drive 1.
 
     Towson had the ball first and Navy received the second-half kickoff, so Navy kicked off.
