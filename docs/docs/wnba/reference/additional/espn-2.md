@@ -353,7 +353,7 @@ Polars (or pandas) DataFrame with one row per team — see `sportsdataverse.wbb.
 | `road_losses` | Int64 | Road losses. |
 | `division_wins` | Int64 | Wins against division opponents; the WNBA has no divisions, so ESPN sends 0. |
 | `division_losses` | Int64 | Losses against division opponents; the WNBA has no divisions, so ESPN sends 0. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 
 **Raises**
 
@@ -432,7 +432,7 @@ Polars (or pandas) DataFrame with the same columns documented in `sportsdatavers
 | `link_web` | String | Web link / URL. |
 | `status_name` | String | Status label. |
 | `team_id` | Int64 | Unique team identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 
 **Raises**
 

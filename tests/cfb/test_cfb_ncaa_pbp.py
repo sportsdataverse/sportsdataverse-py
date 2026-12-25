@@ -434,7 +434,33 @@ def test_tacklers_split_on_the_mangled_separator_or_left_null() -> None:
     single = df.filter(pl.col("play_text").str.ends_with("(Kristian Fulton).")).row(0, named=True)
     assert (single["tackler_1"], single["tackler_2"]) == ("Kristian Fulton", None)
     glued = df.filter(pl.col("play_text").str.contains("Kristian FultonJaCoby Stevens")).row(0, named=True)
-    assert (glued["tackler_1"], glued["tackler_2"]) == (None, None)  # separator lost: not recoverable
+    # separator lost, but Fulton (above) and Stevens are each named alone elsewhere in the game
+    assert (glued["tackler_1"], glued["tackler_2"]) == ("Kristian Fulton", "JaCoby Stevens")
+    unknown = df.filter(pl.col("play_text").str.contains("Cameron TiddCaleb Peart")).row(0, named=True)
+    assert (unknown["tackler_1"], unknown["tackler_2"]) == (None, None)  # neither is: not recoverable
+
+
+def test_the_name_after_an_incompletion_broke_the_pass_up() -> None:
+    """2019 pages put the breakup in the tackler's place; nobody is tackled on an incompletion."""
+    for game, breakups in {"1735106": 3, "1735120": 5, "1735539": 2, "1735890": 11, "1736435": 7}.items():
+        incomplete = parse_cfb_ncaa_pbp(_variant(game)).filter(
+            (pl.col("pass_complete") == False) & pl.col("is_turnover").is_null() & (pl.col("no_play") == False)
+        )
+        assert incomplete.get_column("tackler_1").null_count() == incomplete.height
+        assert incomplete.get_column("broken_up_by").count() == breakups  # both teams' official PBU
+
+
+def test_a_fumble_keeps_the_man_who_forced_the_stop_and_names_who_recovered() -> None:
+    df = parse_cfb_ncaa_pbp(_variant("1735539"))
+    sack = df.filter(pl.col("play_text").str.starts_with("Tyler Pullum sacked for loss of 9")).row(0, named=True)
+    assert (sack["tackler_1"], sack["fumble_recovered_by"], sack["fumble_recovery_team"]) == (
+        "Jalen Porter",
+        "Nasir Player",
+        "ETSU",
+    )
+    # a returner who falls on his own fumble: his team keeps it
+    kick = df.filter(pl.col("play_text").str.contains("fumble by Jeffery Brewer")).row(0, named=True)
+    assert (kick["fumble_recovered_by"], kick["fumble_recovery_team"]) == ("Jeffery Brewer", "Shorter")
 
 
 # --- NC2: touchdown and PAT printed in one row (1735120) -----------------------

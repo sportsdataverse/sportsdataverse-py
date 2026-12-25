@@ -121,7 +121,7 @@ def espn_wnba_pbp(
     # play by play
     pbp_txt: dict[str, _Any] = {"timeouts": {}}
     # summary endpoint for pickcenter array
-    summary_url = f"http://site.api.espn.com/apis/site/v2/sports/basketball/wnba/summary?event={game_id}"
+    summary_url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/summary?event={game_id}"
     summary = _download_json(download, summary_url, **kwargs)
 
     incoming_keys_expected = [

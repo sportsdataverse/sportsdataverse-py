@@ -50,6 +50,6 @@ def espn_nfl_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataF
     See Also:
         * :func:`espn_nfl_game_rosters` for the players listed for one game.
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/football/nfl/teams"
+    url = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams"
     params = {"limit": 1000}
     return _espn_teams.teams_frame(url, params, return_as_pandas, **kwargs)

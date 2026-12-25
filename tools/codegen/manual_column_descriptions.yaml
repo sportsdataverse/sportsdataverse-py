@@ -2831,6 +2831,20 @@ cfb_games_from_schedule:
     for the simulation engine.
   season: Season the game belongs to; consumed as the sim/season identifier by cfb_standings and cfb_simulations.
   week: Week of the season the game is scheduled in, passed through from the schedule frame.
+cfb_ncaa_player_defense:
+  assist_tfl: Tackles for loss the player shared with one teammate.
+  contest_id: stats.ncaa.org contest id, as text.
+  forced_fumbles: Fumbles the play text credits to the player, or lost on a sack that names only the sacker.
+  fumble_recoveries: Opponent fumbles the player recovered. A team falling on its own fumble does not count.
+  pass_breakups: Passes the player broke up.
+  player: Defender's name as the page prints it. TEAM holds the credits the text gives to nobody by name.
+  qb_hurries: Quarterback hurries the play text credits to the player.
+  sack_yards: Yards lost on the player's sacks, halved when shared.
+  sacks: Sacks, with a shared one counted as half.
+  solo_tfl: Tackles for loss the player made alone.
+  team: Team the player was defending for, as the page's drive titles name it.
+  tfl: Tackles for loss, with a shared one counted as half. Sacks that lost yards are included.
+  tfl_yards: Yards lost on the player's tackles for loss, halved when shared.
 cfb_odds_events_crosswalk:
   commence_time: Scheduled kickoff of the Odds API event, an ISO-8601 UTC string with a trailing Z (e.g. '2026-09-19T16:00:00Z'),
     kept as text.
@@ -47849,16 +47863,16 @@ load_espn_venues:
   n_neutral_games: How many of n_games were at a neutral site.
   notes: Null unless a curated placement needs an explanation.
 load_game_locations:
-  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's or MLB's own).
-  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL and college basketball).
+  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's, MLB's or PWHL's own).
+  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL, PWHL and college basketball).
   season_type: Season type (2 regular season, 3 postseason).
   game_date: Date of the game.
   start_utc: Scheduled start in UTC; null when the schedule has no date.
-  team_id: Id of the team the row describes (ESPN's, or the NHL's or MLB's own).
+  team_id: Id of the team the row describes (ESPN's, or the NHL's, MLB's or PWHL's own).
   opponent_id: The opponent's id, from the same source as team_id.
   is_home: Whether the team is listed as the home team.
-  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games.
-  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id); null when unknown.
+  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games, and the PWHL's Takeover Tour.
+  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id; for the PWHL, HockeyTech's); null when unknown.
   venue_source: '"schedule", or "home_venue" when the schedule named no venue.'
   home_venue_id: Venue id of the team's home that season.
   home_venue_source: '"schedule" (the team''s most-used venue), "override" (from its nearest season that names venues) or "listed" (the building ESPN lists for the team today).'

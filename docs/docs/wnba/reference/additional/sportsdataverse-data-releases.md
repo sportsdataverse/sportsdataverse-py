@@ -120,7 +120,7 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `fga_pg_rank` | Int64 | Rank of the player by field goal attempts per game. |
 | `fg_pct_rank` | Int64 | Rank of the row's player, team or lineup by field goal percentage. |
 | `team_count` | Int64 | Number of teams the player played for in the season. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `per_mode` | String | Basis on which the statistics are reported, such as `Totals` for season totals. |
@@ -238,7 +238,7 @@ A polars (or pandas) DataFrame, one row per lineup-season-measure_type, stacked 
 | `pts_rank` | Int64 | Rank of the lineup by points scored among lineups in the source result set (1 = first). |
 | `plus_minus_rank` | Int64 | Rank of the lineup by plus-minus among lineups in the source result set (1 = first). |
 | `sum_time_played` | Int64 | Total time the lineup played, on a finer scale than `min`, with roughly 3,000 units per minute played. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `per_mode` | String | Basis on which the statistics are reported, such as `Totals` for season totals. |
@@ -375,7 +375,7 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `td3_rank` | Int64 | Player's league-wide rank in triple-doubles. |
 | `wnba_fantasy_pts_rank` | Int64 | Player's league-wide rank in WNBA fantasy points. |
 | `team_count` | Int64 | Number of teams the player played for during the season. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `per_mode` | String | Aggregation mode the provider applied to the row's stats, for example season totals or per-game values. |
@@ -646,7 +646,7 @@ A polars (or pandas) DataFrame, one row per team-season, read from the `wnba_sta
 | `playoff_seeding` | String |  |
 | `clinched_post_season` | Int64 |  |
 | `neutral` | String | Neutral. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 
 **Example**
@@ -732,7 +732,7 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `pfd_rank` | Int64 | Team's league rank in personal fouls drawn among teams in the same season and measure type. |
 | `pts_rank` | Int64 | Team's league rank in points scored among teams in the same season and measure type. |
 | `plus_minus_rank` | Int64 | Team's league rank in plus-minus (point differential) among teams in the same season and measure type. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `per_mode` | String | Basis on which the statistics are reported, such as `Totals` for season totals. |

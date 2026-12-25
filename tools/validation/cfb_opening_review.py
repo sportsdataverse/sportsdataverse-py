@@ -10,14 +10,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 
 def review(path: Path) -> dict:
     seen = set()
     groups: dict[str, list[tuple[float, float]]] = {"eligible": [], "no eligible book": []}
+    sources: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
     skipped: Counter[str] = Counter()
+    unscored = []
     needs_quotes = []
     with path.open(encoding="utf-8") as stream:
         for line in stream:
@@ -28,6 +30,8 @@ def review(path: Path) -> dict:
             seen.add(game)
             if not row.get("paired"):
                 skipped[row["status"]] += 1
+                if row["status"] == "changed":
+                    unscored.append({"season": row["season"], "game": game, "reason": row.get("replay_skipped")})
                 continue
             opening = row["paired"][0]
             if row["status"] != "changed" or not str(opening["id"]).startswith(str(game)):
@@ -41,9 +45,17 @@ def review(path: Path) -> dict:
             if row["cohort"] not in {"same book correction", "ambiguous prior", "inferred switch", "no eligible book"}:
                 raise ValueError(f"Unknown opening cohort for {game}")
             missing = row["cohort"] == "no eligible book"
+            provider, line_type = row.get("provider"), row.get("line_type")
             if missing:
+                if provider is not None or line_type is not None:
+                    raise ValueError(f"Unexpected source for game without a book: {game}")
                 needs_quotes.append({"season": row["season"], "game": game})
-            groups["no eligible book" if missing else "eligible"].append(((p - outcome) ** 2, (q - outcome) ** 2))
+            elif not isinstance(provider, str) or not provider.strip() or line_type not in {"current", "close", "open"}:
+                raise ValueError(f"Missing or invalid opening source for {game}")
+            errors = ((p - outcome) ** 2, (q - outcome) ** 2)
+            groups["no eligible book" if missing else "eligible"].append(errors)
+            if not missing:
+                sources[(provider, line_type)].append(errors)
 
     pairs = groups["eligible"] + groups["no eligible book"]
     if not pairs:
@@ -63,7 +75,12 @@ def review(path: Path) -> dict:
         }
 
     return {
+        "changed_games": len(pairs) + len(unscored),
+        "changed_unscored": sorted(unscored, key=lambda row: (row["season"], row["game"])),
         "overall": summarize(pairs),
+        "eligible_by_source": [
+            {"provider": book, "line_type": kind, **summarize(rows)} for (book, kind), rows in sorted(sources.items())
+        ],
         "by_availability": {name: summarize(rows) for name, rows in groups.items()},
         "unscored_by_status": dict(skipped),
         "needs_dated_quotes": sorted(needs_quotes, key=lambda item: (item["season"], item["game"])),

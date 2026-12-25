@@ -26,7 +26,7 @@ Polars dataframe containing calendar dates for the requested season.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `datetime` | String | The calendar day as ESPN sends it, an ISO 8601 UTC timestamp string. |
 | `date` | String | Date in YYYY-MM-DD format. |
 | `year` | String | 4-digit year. |
@@ -76,7 +76,7 @@ Polars (or pandas) DataFrame with one row per draft pick. Documented columns: `s
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `round_number` | Int64 | Numeric round. |
 | `pick_number` | Int64 | Pick number. |
 | `overall_pick` | Int64 | Overall pick. |

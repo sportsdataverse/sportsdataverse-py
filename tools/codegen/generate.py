@@ -678,6 +678,22 @@ def _manual_col_desc(schema: str | None, col: str, league: str | None = None) ->
     return (d.get(f"*/{league}") or {}).get(col) or (d.get("_global") or {}).get(col, "") or ""
 
 
+#: wehoop's ``season`` text describes stats.wnba.com's text column ("4-digit year or 'YYYY-YY' string").
+#: On an integer column that is wrong, so the league's own season key is named instead.
+_SEASON_LABEL_TEXT = "'YYYY-YY' string"
+_INTEGER_SEASON_TEXT = {
+    "wbb": "Season, named by the year it ends (2026 is 2025-26).",
+    "wnba": "Season, the calendar year it is played in.",
+}
+
+
+def _integer_season(text: str, dtype: str, league: str | None) -> str:
+    """``text``, unless it offers a 'YYYY-YY' label for a column whose ``dtype`` is an integer."""
+    if _SEASON_LABEL_TEXT in text and _doc_dtype(dtype).startswith(("Int", "UInt")):
+        return _INTEGER_SEASON_TEXT.get(league or "", "Season, as a 4-digit year.")
+    return text
+
+
 def table_cell_description(
     stored: str,
     league: str | None,
@@ -685,11 +701,13 @@ def table_cell_description(
     schema: str | None = None,
     *,
     r_dict_key: str | None = None,
+    dtype: str = "",
 ) -> str:
     """A return-table description cell: stored value if non-empty, else the
     hand-curated manual dict (schema-keyed), else the R-dict fill -- and the R-dict
     fill is skipped entirely for a family with no R counterpart (see
-    :func:`_r_dict_applies`).
+    :func:`_r_dict_applies`). ``dtype`` is the column's type, so an integer season is not
+    given the R text of a text one (:func:`_integer_season`).
 
     Never overwrites a non-empty (captured) stored description. The result is
     pipe/newline-escaped so it is safe inside a single markdown table cell.
@@ -704,7 +722,7 @@ def table_cell_description(
         # hands the full ``native/<family>/<short>`` id in explicitly. ``_r_col_desc`` then
         # scopes the fill to the league's own sport and skips the aggregate families.
         if not raw and _r_dict_applies(r_dict_key if r_dict_key is not None else schema):
-            raw = _r_col_desc(league, col, schema)
+            raw = _integer_season(_r_col_desc(league, col, schema), dtype, league)
     normalized = _normalize_rst((raw or "").replace("\n", " ").strip())
     return normalized.replace("|", "\\|")
 
@@ -718,7 +736,8 @@ def column_description(
     ``person_id``, or a drive's and a play's ``plays``, are described differently."""
     stored, name = str(column.get("description") or ""), str(column.get("name", ""))
     keyed = section and table_cell_description(stored, league, f"{section}.{name}", schema, r_dict_key=r_dict_key)
-    return keyed or table_cell_description(stored, league, name, schema, r_dict_key=r_dict_key)
+    dtype = str(column.get("type") or "")
+    return keyed or table_cell_description(stored, league, name, schema, r_dict_key=r_dict_key, dtype=dtype)
 
 
 # ---------------------------------------------------------------------------
@@ -3036,7 +3055,7 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation"
         " and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock"
         " against home, its rest, and its travel since the previous game. `load_game_locations` loads that"
-        " for every season of eight leagues. The weather fetchers return observed"
+        " for every season of nine leagues. The weather fetchers return observed"
         " weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
         " kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row"
         " names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.",
@@ -3622,7 +3641,7 @@ def _loader_schema_table(fn: str, league: str | None = None) -> str:
         return ""
     head = "| col_name | type | description |\n|---|---|---|\n"
     return head + "".join(
-        f"| `{c['name']}` | {_doc_dtype(c['type'])} | {table_cell_description('', league, c['name'], fn)} |\n"
+        f"| `{c['name']}` | {_doc_dtype(c['type'])} | {table_cell_description('', league, c['name'], fn, dtype=c['type'])} |\n"
         for c in cols
     )
 
