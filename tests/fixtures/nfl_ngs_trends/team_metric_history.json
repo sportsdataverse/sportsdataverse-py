@@ -1,0 +1,130 @@
+{
+ "teamId": "0610",
+ "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+ "teamAbbr": "BUF",
+ "metric": "motion",
+ "unit": "offense",
+ "seasons": [
+  {
+   "season": 2021,
+   "throughWeek": 20,
+   "conferenceSeed": 3,
+   "playCount": 611,
+   "eligiblePlayCount": 1260,
+   "frequency": 0.485,
+   "rank": 22,
+   "percentile": 34,
+   "avgEPA": 0.151,
+   "successRate": 0.458,
+   "explosiveRate": 0.164
+  },
+  {
+   "season": 2022,
+   "throughWeek": 20,
+   "conferenceSeed": 2,
+   "playCount": 651,
+   "eligiblePlayCount": 1171,
+   "frequency": 0.556,
+   "rank": 15,
+   "percentile": 49,
+   "avgEPA": 0.082,
+   "successRate": 0.482,
+   "explosiveRate": 0.167
+  },
+  {
+   "season": 2023,
+   "throughWeek": 20,
+   "conferenceSeed": 2,
+   "playCount": 770,
+   "eligiblePlayCount": 1259,
+   "frequency": 0.612,
+   "rank": 13,
+   "percentile": 65,
+   "avgEPA": 0.07,
+   "successRate": 0.475,
+   "explosiveRate": 0.152
+  },
+  {
+   "season": 2024,
+   "throughWeek": 21,
+   "conferenceSeed": 2,
+   "playCount": 887,
+   "eligiblePlayCount": 1224,
+   "frequency": 0.725,
+   "rank": 5,
+   "percentile": 90,
+   "avgEPA": 0.181,
+   "successRate": 0.475,
+   "explosiveRate": 0.156
+  },
+  {
+   "season": 2025,
+   "throughWeek": 20,
+   "conferenceSeed": 6,
+   "playCount": 952,
+   "eligiblePlayCount": 1222,
+   "frequency": 0.779,
+   "rank": 1,
+   "percentile": 98,
+   "avgEPA": 0.11,
+   "successRate": 0.476,
+   "explosiveRate": 0.159
+  },
+  {
+   "season": 2026,
+   "throughWeek": 15,
+   "conferenceSeed": 1,
+   "playCount": 695,
+   "eligiblePlayCount": 889,
+   "frequency": 0.782,
+   "rank": 1,
+   "percentile": 98,
+   "avgEPA": 0.096,
+   "successRate": 0.482,
+   "explosiveRate": 0.16
+  },
+  {
+   "season": 2018,
+   "throughWeek": 17,
+   "conferenceSeed": 13,
+   "playCount": 326,
+   "eligiblePlayCount": 1008,
+   "frequency": 0.323,
+   "rank": 29,
+   "percentile": 10,
+   "avgEPA": -0.233,
+   "successRate": 0.347,
+   "explosiveRate": 0.104
+  },
+  {
+   "season": 2019,
+   "throughWeek": 18,
+   "conferenceSeed": 5,
+   "playCount": 384,
+   "eligiblePlayCount": 1099,
+   "frequency": 0.349,
+   "rank": 30,
+   "percentile": 11,
+   "avgEPA": -0.011,
+   "successRate": 0.411,
+   "explosiveRate": 0.141
+  },
+  {
+   "season": 2020,
+   "throughWeek": 20,
+   "conferenceSeed": 2,
+   "playCount": 573,
+   "eligiblePlayCount": 1217,
+   "frequency": 0.471,
+   "rank": 20,
+   "percentile": 32,
+   "avgEPA": 0.07,
+   "successRate": 0.476,
+   "explosiveRate": 0.147
+  }
+ ],
+ "_request": {
+  "metric": "motion",
+  "teamId": "0610"
+ }
+}

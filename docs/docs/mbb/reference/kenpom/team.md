@@ -110,11 +110,11 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `3` | String | Name of the opposing school. |
 | `4` | String | Game result for the team, W or L followed by the final score with the winner's points first, such as `L, 77-72`. |
 | `5` | Int64 | Pace of the game, in possessions. |
-| `6` | String |  |
+| `6` | String | Overtime marker for the game, such as `OT` or `2OT`; null when the game ended in regulation. |
 | `7` | String | Where the game was played from the team's perspective: `Home`, `Away` or `Neutral`. |
 | `8` | String | Team's overall win-loss record after the game, wins first, such as `2-1`. |
-| `9` | String |  |
-| `10` | String |  |
+| `9` | String | Team's conference win-loss record after a conference game, wins first; null for other games. |
+| `10` | String | Unlabeled last column. The page fills it with an image for the toughest games, which reads as null, so it holds text only on a heading row that spans the table. |
 
 **player_table**
 
