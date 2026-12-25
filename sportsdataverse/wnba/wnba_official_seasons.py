@@ -28,7 +28,8 @@ def wnba_official_seasons(
     minutes, over the games' minutes including overtime; ``home_win_pct`` and
     ``home_minus_away_fouls`` (home fouls less away fouls, per game) leave out neutral-site
     games. Every rate has ``<m>_n``, the games it is computed over. The release keys officials by
-    ESPN's ``official_id``.
+    ESPN's ``official_id``. ESPN gives many officials two or three ids, sometimes both on one game: a
+    name counts as one official here, under the lowest of them. Match seasons on the name.
 
     Args:
         seasons: A season or list of seasons, named by the year it ends (the WNBA season is its calendar year).
