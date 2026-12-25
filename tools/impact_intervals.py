@@ -73,7 +73,7 @@ def interval(frame: pl.DataFrame) -> dict:
     return {**row, "r": rho[0], "lower": lo, "upper": hi}
 
 
-def assess(pairs: pl.DataFrame, curves: pl.DataFrame) -> pl.DataFrame:
+def assess(pairs: pl.DataFrame, curves: pl.DataFrame, *, defensive_seasons: bool = False) -> pl.DataFrame:
     """Estimate observed correlation above the floor, distinct from the fitted value at the floor."""
     keys = ["league", "metric", "part", "split", "season", "cluster"]
     if pairs.n_unique(keys) != pairs.height or set(pairs["season"]) != set(refit.TEST_SEASONS):
@@ -105,6 +105,23 @@ def assess(pairs: pl.DataFrame, curves: pl.DataFrame) -> pl.DataFrame:
                 (pl.col(c) - pl.col(c).mean().over("season")).alias(c) for c in ("refit_0", "refit_1")
             )
             selected = centered.filter(pl.min_horizontal("n_0", "n_1") >= minimum)
+            if defensive_seasons:
+                if part == "def":
+                    for year in sorted(refit.TEST_SEASONS):
+                        sample = selected.filter(season=year)
+                        stats = interval(sample)
+                        rows.append(
+                            {
+                                "league": gate["league"],
+                                "metric": gate["metric"],
+                                "split": split,
+                                "threshold": minimum,
+                                "season": year,
+                                **stats,
+                                "players_needed": max(0, MIN_PLAYERS - stats["players"]),
+                            }
+                        )
+                continue
             rows.append(
                 {
                     **gate,
@@ -127,8 +144,11 @@ def main() -> None:
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
     pairs = collect(args.data, args.releases)
-    report = assess(pairs, pl.read_csv(FIX / "impact_refits.csv"))
+    curves = pl.read_csv(FIX / "impact_refits.csv")
+    report = assess(pairs, curves)
+    seasons = assess(pairs, curves, defensive_seasons=True)
     args.out.mkdir(parents=True, exist_ok=True)
+    seasons.write_csv(args.out / "defensive_seasons.csv", float_precision=8)
     pairs.write_parquet(args.out / "impact_pairs.parquet")
     report.write_csv(args.out / "impact_intervals.csv", float_precision=8)
 

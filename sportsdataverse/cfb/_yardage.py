@@ -141,17 +141,18 @@ def _repair_completion_distance(play_df: pl.DataFrame) -> pl.DataFrame:
     # would wrongly rebuild incompletions), and on non-penalty plays
     # (penalty_detail null) so the penalty-residual chain below -- which only fires
     # when penalty_detail is set -- is untouched. Completions are never
-    # interceptions, so A3's interception handling is also unaffected.
+    # interceptions, so A3's interception handling is also unaffected. A catch that ends in a
+    # safety keeps its 0: CBS and Fox end that play at the free kick's spot.
+    rebuild = (pl.col("completion") == True).and_(pl.col("type.text") != "Safety")  # noqa: E712
     return play_df.with_columns(
         statYardage=pl.when(
-            (pl.col("completion") == True)
-            .and_(pl.col("statYardage") == 0)
+            rebuild.and_(pl.col("statYardage") == 0)
             .and_(pl.col("penalty_detail").is_null())
             .and_(pl.col("start.team.id") != pl.col("end.team.id")),
         )
         .then((pl.col("start.yardsToEndzone") - (100 - pl.col("end.yardsToEndzone"))).cast(pl.Int64))
         .when(
-            (pl.col("completion") == True).and_(pl.col("statYardage") == 0).and_(pl.col("penalty_detail").is_null()),
+            rebuild.and_(pl.col("statYardage") == 0).and_(pl.col("penalty_detail").is_null()),
         )
         .then((pl.col("start.yardsToEndzone") - pl.col("end.yardsToEndzone")).cast(pl.Int64))
         .otherwise(pl.col("statYardage")),
@@ -269,7 +270,9 @@ def _receiving(_gain_text: pl.Expr) -> pl.Expr:
         pl.when(
             (pl.col("pass") == True)
             .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-            .and_(_catch_text.str.contains(r"(?i)for no gain")),
+            .and_(_catch_text.str.contains(r"(?i)for no gain"))
+            # CBS adds the foul's own line: "for -11 yards. Penalty ... to NEB End Zone for no gain safety."
+            .and_((pl.col("type.text") != "Safety") | (_catch_text.str.contains(r"for -\d+ yards") == False)),
         )
         .then(0)
         .when(
@@ -564,7 +567,8 @@ def _fill_missing_catch(play_df: pl.DataFrame) -> pl.DataFrame:
     # all) -- takes ESPN's statYardage: it equals the stated gain on all 79 such 2025 rows and
     # the field-position change on all 874 such 2024 rows. The completion flag keeps
     # incompletions and sacks out; a play with a penalty or a fumble is left alone, since its
-    # statYardage can carry the enforcement or the return.
+    # statYardage can carry the enforcement or the return. A catch that ends in a safety cannot
+    # gain: Fox lists 99 on the laterals of 401309555.
     return play_df.with_columns(
         yds_receiving=pl.coalesce(
             pl.col("yds_receiving"),
@@ -573,6 +577,7 @@ def _fill_missing_catch(play_df: pl.DataFrame) -> pl.DataFrame:
                 & (pl.col("completion") == True)  # noqa: E712
                 & pl.col("penalty_detail").is_null()
                 & (pl.col("fumble_vec").fill_null(False) == False)  # noqa: E712
+                & ((pl.col("type.text") != "Safety") | (pl.col("statYardage") <= 0))
             ).then(pl.col("statYardage").cast(pl.Int32)),
         )
     )

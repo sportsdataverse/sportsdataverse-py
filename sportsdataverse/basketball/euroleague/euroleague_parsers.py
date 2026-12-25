@@ -390,7 +390,7 @@ def parse_euroleague_pbp(
                     closed = key == "ExtraTime" and code == "EP"
                     rows.append({"Quarter": quarter, **head, **play})
                     rows[-1]["Quarter"] = quarter  # ours, whatever the play itself carries
-    for row, left in zip(rows, _pbp_clock_seconds(rows)):
+    for row, left in zip(rows, _pbp_clock_seconds(rows), strict=True):
         row["clock"] = None if left is None else f"{left // 60:02d}:{left % 60:02d}"
         row["clock_seconds"] = left
     df = _live_frame("game_pbp", rows)

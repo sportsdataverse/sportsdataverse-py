@@ -89,6 +89,42 @@ def test_missing_columns_are_named(plays: pl.DataFrame) -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "no_play", "flag"),
+    [
+        (  # Virginia, 2020: one of five such catches cfbfastR's 2014-2026 releases left out
+            "Keytaon Thompson pass complete for a SAFETY to Lindell Stone for a loss of 3 yards for a SAFETY"
+            " VIRGINIA Penalty, substitution infraction ( Yards) declined",
+            False,
+            1,
+        ),
+        (  # Texas-San Antonio, 2015: the holding was the safety
+            "Bogenschutz crossing pass complete to Thomas Jr. for 6 yards to the UTSA7 (Elliott), PENALTY UTSA"
+            " holding (Anzaldua) 1 yards to the UTSA0, NO PLAY, Team safety, clock 04:25. for a SAFETY",
+            True,
+            0,
+        ),
+        (  # made up: the review took the catch away
+            "T.Bell pass incomplete short right. SAFETY, clock 03:25. The previous play is under review. PLAY"
+            " OVERTURNED. (Original Play: T.Bell pass complete short right to K.Jones for 2 yards loss)",
+            False,
+            0,
+        ),
+        ("Garrett Grayson pass incomplete, PENALTY CSU grounding, for a SAFETY", False, 0),
+        ("Garrett Grayson sacked by Joe Smith for a loss of 9 yards for a SAFETY", False, 0),
+    ],
+)
+@pytest.mark.parametrize("feed_type", ["Safety", "Pass Reception"])  # the cleaner retypes the second
+def test_catch_that_ends_in_a_safety_is_a_completion(
+    plays: pl.DataFrame, feed_type: str, text: str, no_play: bool, flag: int
+) -> None:
+    safety = plays.filter(pl.col("orig_play_type") == "Safety").head(1)
+    safety = safety.with_columns(play_type=pl.lit(feed_type), orig_play_type=pl.lit(feed_type))
+    one = safety.with_columns(play_text=pl.lit(text), penalty_no_play=pl.lit(no_play))
+    row = clean_cfb_pbp(one).row(0, named=True)
+    assert [row["completion"], row["pass_attempt"], row["target"]] == [flag] * 3
+
+
+@pytest.mark.parametrize(
     ("here", "there"),
     [
         ("_REVIEW_TAIL_RE", "_REVIEW_TAIL_RE"),

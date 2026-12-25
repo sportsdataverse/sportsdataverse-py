@@ -238,6 +238,14 @@ def _period_box_oncourt(period_box_payload: dict) -> Dict[int, List[int]]:
       correctly falls back to pbp seeding instead of trusting a partial or
       ambiguous set.
 
+    **WNBA quarters (2006 on) work the other way round.** The corrected window
+    lists exactly the five on court, with small non-zero minutes, so every
+    listed player counts. An overtime window can also list players from the end
+    of the fourth quarter: more than five, which the caller rejects. A payload
+    captured before the windows were corrected lists another moment and gives
+    no one (:func:`~sportsdataverse.scrape.stats.periods.window_is_corrected`).
+    The first half of the two-halves era keeps the zero-minutes rule.
+
     Args:
         period_box_payload: One period's raw range-boxscore payload (the same
             ``boxscoretraditionalv3`` shape as :func:`_starters_from_boxscore_v3`,
@@ -259,7 +267,12 @@ def _period_box_oncourt(period_box_payload: dict) -> Dict[int, List[int]]:
             on_court = _period_box_oncourt(periods["2"])
             print({tid: len(ids) for tid, ids in on_court.items()})
     """
+    from sportsdataverse.scrape.stats.periods import window_is_corrected
+
     bt = (period_box_payload or {}).get("boxScoreTraditional") or {}
+    game_id = str(bt.get("gameId") or "")
+    wnba_quarters = game_id.startswith("10") and _regulation_clock(game_id)[0] == 4
+    trusted = not wnba_quarters or window_is_corrected(period_box_payload, "10")
     out: Dict[int, List[int]] = {}
     for side in ("homeTeam", "awayTeam"):
         t = bt.get(side) or {}
@@ -267,7 +280,7 @@ def _period_box_oncourt(period_box_payload: dict) -> Dict[int, List[int]]:
         on = [
             int(p["personId"])
             for p in (t.get("players") or [])
-            if (p.get("statistics") or {}).get("minutes") in _MINUTES_ZERO
+            if trusted and (wnba_quarters or (p.get("statistics") or {}).get("minutes") in _MINUTES_ZERO)
         ]
         out[tid] = on
     return out

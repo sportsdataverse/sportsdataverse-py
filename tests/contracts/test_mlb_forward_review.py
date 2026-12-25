@@ -69,3 +69,22 @@ def test_wrong_season_cannot_replace_the_pitcher_reference(tmp_path):
     (tmp_path / boards[2025].name).write_bytes(boards[2026].read_bytes())
     with pytest.raises(ValueError, match="Wrong Savant"):
         review._references(tmp_path)
+
+
+def test_replay_changes_predictions_on_the_same_returners():
+    results = review.compare_registered()
+    for model, maximum in (("mlb_stuff_plus", 5.673388364925103), ("mlb_command_plus", 0.08914358948477741)):
+        result = results[model]
+        assert result["pitchers"] == 324 and not result["same_bytes"]
+        delta = result["max_absolute_delta"]
+        assert max(delta["candidate"], delta["candidate_next"]) == pytest.approx(maximum)
+        assert max(delta["shipped"], delta["shipped_next"]) < 1e-12
+
+
+def test_replay_aligns_pitchers_and_rejects_incomplete_samples():
+    frame = pl.read_csv(BASE / "original" / "mlb_command_plus_returners.csv")
+    assert not any(review.replay_deltas(frame, frame.reverse()).values())
+    with pytest.raises(ValueError, match="Different pitcher"):
+        review.replay_deltas(frame, frame.slice(1))
+    with pytest.raises(ValueError, match="unique returning"):
+        review.replay_deltas(frame, pl.concat([frame, frame.head(1)]))
