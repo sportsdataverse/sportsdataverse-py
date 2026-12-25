@@ -130,7 +130,7 @@ Play-by-play of a game (2016-17 onward): every shot, rebound, foul, turnover, su
 | `play_type` | Int64 | Event code (acb_codes.PLAY_TYPES decodes it; 599 = starting lineup, one row per starter at 10:00). |
 | `play_name` | String | Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code the table lacks. Code 600 is on no ACB list; MINUTE_MARKER is our name for it. |
 | `play_tag` | Int64 | Turnover detail code on turnovers (acb_codes.PLAY_TAGS); null otherwise. |
-| `turnover_type` | String | Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no tag, and on tags 1 and 27, which the ACB's list does not name (see acb_codes). |
+| `turnover_type` | String | Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no tag, and on tag 27, which the ACB's list does not name (see acb_codes). |
 | `is_home` | Boolean | True when the event belongs to the home team (the API's local); false for the away team and for neutral events. |
 | `score_home` | Int64 | Home score after the event. |
 | `score_away` | Int64 | Away score after the event. |
