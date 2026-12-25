@@ -60,7 +60,7 @@ plays:
   gid: events.game_key
   pn: events.source_event_id
   event: events.source_type_text
-  inning: events.period
+  inning: events.period  # with top_bot, also possessions: one row per half inning
   top_bot: events.half
   vis_home: events.team_key
   site: "none: games.venue_key"

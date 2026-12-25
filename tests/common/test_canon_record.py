@@ -81,12 +81,12 @@ def test_a_value_with_no_row_is_unmapped() -> None:
 
 
 def test_retrosheets_games_fit_the_baseball_record() -> None:
-    """Five games, 1908 to 2021. The half innings its events name have no ``possessions`` rows yet."""
+    """Five games, 1908 to 2021."""
     parsed = Path(__file__).parents[1] / "fixtures" / "mlb_retrosheet" / "parsed"
     given = retrosheet_record(pl.read_parquet(parsed / "plays.parquet"), pl.read_parquet(parsed / "games.parquet"))
     record = make_record("baseball", given)
     assert all(record[name].height == given[name].height for name in given)
-    assert record_problems(record) == ["events: 435 values of possession_key are not in possessions"]
+    assert record_problems(record) == []
 
 
 def test_every_retrosheet_rule_is_in_the_vocabulary() -> None:
