@@ -5,8 +5,8 @@ who started for it last season), less any who has since dressed for another team
 weighs them against each other, so a team's chances add up to one. What it reads is who started, who dressed, how the
 last start went, rest, and the schedule on both sides of the game. ``tools/models/nhl_prediction/fit_starting_goalies.py`` fits it.
 
-Nothing about the game itself is read: not its lineup, and not a team's announcement. A goalie announced as the starter
-beats any forecast; see :func:`~sportsdataverse.nhl.nhl_loaders.load_nhl_pregame_snapshots` for those.
+Nothing about the game itself is read: not its lineup, and not a team's announcement. A confirmed starter beats this
+forecast; see :func:`~sportsdataverse.nhl.nhl_loaders.load_nhl_pregame_snapshots` for those.
 """
 
 from __future__ import annotations
@@ -383,8 +383,7 @@ def nhl_starting_goalies(
 
     Every row uses only games before its own, and nothing announced about it. On 2024-25 to December 2026, seasons the
     tested model was not fitted on, the likeliest goalie started 77% of the time, against 59% for the goalie with the
-    most starts in the team's last ten games. A team's named starter, once there is one, is right more often than
-    this.
+    most starts in the team's last ten games. A starter the team has confirmed is a better guide than this.
 
     Args:
         season: the year the season ends (2027 is 2026-27), 2011 or later.
@@ -397,8 +396,9 @@ def nhl_starting_goalies(
     Returns:
         A polars (or pandas) DataFrame, one row per team-game and candidate goalie, likeliest first. The candidates are
         the goalies the team dressed in its last 25 games and, in its first five games, those who started for it last
-        season, but for any who has since dressed for another team, so a goalie new to the team has no row before he first dresses. A team's chances add up to 1.
-        ``started`` is null for a game not played yet. No data returns a zero-row frame with this schema.
+        season, but for any who has since dressed for another team, so a goalie new to the team has no row before he
+        first dresses. A team's chances add up to 1. ``started`` is null for a game not played yet. No data returns a
+        zero-row frame with this schema.
 
         |col_name    |type    |
         |:-----------|:-------|
@@ -424,10 +424,11 @@ def nhl_starting_goalies(
             goalies = nhl_starting_goalies(2027)
             goalies.filter(pl.col("started").is_null())  # each team's next game
 
-        The likeliest starters of the games to come, as :func:`~sportsdataverse.nhl.nhl_player_props.nhl_goalie_saves`
-        takes them::
+        The likeliest starters of the games to come, both teams of each, as ``nhl_goalie_saves(starters=...)`` takes
+        them::
 
             starters = goalies.filter(pl.col("started").is_null()).unique(["game_id", "team"], keep="first")
+            starters = starters.filter(pl.len().over("game_id") == 2)
     """
     if season < FIRST_SEASON:
         raise ValueError(f"season must be {FIRST_SEASON} or later, got {season}")

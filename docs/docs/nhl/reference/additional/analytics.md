@@ -689,8 +689,7 @@ Chance that each of a team's goalies starts, for every game played this season a
 
 Every row uses only games before its own, and nothing announced about it. On 2024-25 to December 2026, seasons the
 tested model was not fitted on, the likeliest goalie started 77% of the time, against 59% for the goalie with the
-most starts in the team's last ten games. A team's named starter, once there is one, is right more often than
-this.
+most starts in the team's last ten games. A starter the team has confirmed is a better guide than this.
 
 **Parameters**
 
@@ -732,9 +731,10 @@ from sportsdataverse.nhl import nhl_starting_goalies
 goalies = nhl_starting_goalies(2027)
 goalies.filter(pl.col("started").is_null())  # each team's next game
 
-# The likeliest starters of the games to come, as :func:`~sportsdataverse.nhl.nhl_player_props.nhl_goalie_saves` takes them
+# The likeliest starters of the games to come, both teams of each, as ``nhl_goalie_saves(starters=...)`` takes them
 
 starters = goalies.filter(pl.col("started").is_null()).unique(["game_id", "team"], keep="first")
+starters = starters.filter(pl.len().over("game_id") == 2)
 ```
 
 ### nhl_total_goals_distribution {#nhl_total_goals_distribution}
