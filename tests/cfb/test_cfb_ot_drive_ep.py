@@ -250,7 +250,7 @@ def test_a_blocked_field_goal_espn_types_kickoff_is_valued_as_the_snap_it_was():
 @pytest.mark.parametrize(
     ("text", "was", "now"),
     [
-        # 292832633110, 401856783430, 401864520414, 273330097212
+        # 292832633110, 401856783430, 401864520414, 273330097212, then 401862809427 and 401778319767
         ("Daniel Lincoln 30 yard field goal GOOD.", "Kickoff", "Field Goal Good"),
         (
             "(00:04) #48 S.Harrington field goal attempt from 63 yards NO GOOD (H: #49 W.Karoll), clock 00:00 "
@@ -265,12 +265,25 @@ def test_a_blocked_field_goal_espn_types_kickoff_is_valued_as_the_snap_it_was():
             "Field Goal Missed",
         ),
         ("Corey Goettsche punt for 37 yards.", "Kickoff", "Punt"),
+        (
+            "No Huddle-Shotgun #10 C.Veltkamp pass intercepted by #10 K.Condoll at RIC10 broken up by #13 T.May "
+            "#10 K.Condoll return 0 yards to the RIC10 lateral to #3 K.Akui for 12 yards gain to the RIC22",
+            "Kickoff",
+            "Interception Return",
+        ),
+        (
+            "(11:06) Shotgun #10 H.King pass complete short left to #85 J.Allen caught at BYU15, for 4 yards loss to "
+            "the BYU15 fumbled by #85 J.Allen at BYU15 forced by #5 N.Taumoepeau recovered by BYU at BYU15",
+            "Kickoff",
+            "Fumble Recovery (Opponent)",
+        ),
+        ("Joe Smith on-side kick recovered by UTAH at the ARIZ 45", "Kickoff", "Kickoff"),
         ("Joe Smith kickoff for 60 yards after the field goal was good.", "Kickoff", "Kickoff"),
         ("Joe Smith 30 yard field goal MISSED.", "Penalty", "Penalty"),
     ],
 )
-def test_a_kick_from_scrimmage_typed_kickoff_takes_its_texts_type(text, was, now):
+def test_a_snap_typed_kickoff_takes_its_texts_type(text, was, now):
     keys = ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
-    ends = {f"{side}.{key}": [1] for side in ("start", "end") for key in keys}
+    ends = {f"{side}.{key}": [n] for n, side in enumerate(("start", "end")) for key in keys}  # the ball changed hands
     frame = pl.DataFrame({"type.text": [was], "text": [text], "period.number": [2], "half": [1], **ends})
     assert _resolve_vendor_snap_types(frame)["type.text"].to_list() == [now]

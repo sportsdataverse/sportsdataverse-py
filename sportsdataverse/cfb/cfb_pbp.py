@@ -292,8 +292,8 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     * the carrier is not read past a lateral, a hand-on chain ("A rush for 20 yards, B for 11 yards,
       fumbled" is B's, which ``legacy`` keeps).
     * a 2009-16 review note is not the play ("Ruling on field of a fumble was reviewed and overturned"): with
-      no fumble left ahead of it, nobody fumbled. A fumble told ahead of the note stood ("fumbled, ... Play
-      reviewed and overturned (runner originally ruled down by contact)").
+      no fumble left ahead of it, nobody fumbled. A fumble told ahead of the note stood, on the one released
+      row that has both (313370228010, "fumbled, ... overturned (runner originally ruled down by contact)").
     * "for a SAFETY TEAM fumbled", "for a TD Ladevin Fair fumbled": the score tag is no part of the name.
     * stats.ncaa's replay text keeps the overturned call after the ruling ("... CALL OVERTURNED.
       (Original Play: ... fumbled by #0 C.Bell ...)", 2023's "(OVERTURNED PLAY: ...)"): only the
@@ -6121,8 +6121,9 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
     "Punt" values the next snap for the receivers.
 
-    ESPN also types some field goals and punts "Kickoff" (24 released rows in 2007-26, 18 of them blocked or returned
-    misses of 2025-26, such as 401866418785 in overtime): they took a kickoff's teams and expected points.
+    ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 27 released rows
+    in 2007-26, 24 field goals and punts (18 of them 2025-26 kicks blocked or returned, such as 401866418785 in
+    overtime) and three 2025-26 turnovers on passes that ended in a lateral (401862809427).
 
     ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
     3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
@@ -6156,6 +6157,14 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         .then(pl.lit("Field Goal Good"))
         .when(not_kickoff & ruling.str.contains(r"(?i)\bpunt\b"))
         .then(pl.lit("Punt"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bpass intercepted\b"))
+        .then(pl.lit("Interception Return"))
+        .when(
+            not_kickoff
+            & ruling.str.contains(r"(?i)\bpass complete\b.*\bfumbled\b")
+            & (pl.col("start.team.id") != pl.col("end.team.id"))
+        )
+        .then(pl.lit("Fumble Recovery (Opponent)"))
         .when(flagged & _says(r" sacked for\b"))
         .then(pl.lit("Sack"))
         .when(flagged & _says(r" pass intercepted\b"))
