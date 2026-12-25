@@ -2147,6 +2147,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -2158,6 +2159,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -10415,8 +10417,12 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'spellings.join(rec.select("season", "team_id", "_name", "wins", "losses"), on=["season", "team_id", "_name"])'
-  mutant: 'spellings.join(rec.select("season", "team_id", "wins", "losses"), on=["season", "team_id"])'
+  snippet: |-
+    rec.select("season", "team_id", "_name", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id", "_name"],
+  mutant: |-
+    rec.select("season", "team_id", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id"],
   test: tests/nba/test_nba_coach_seasons.py::test_coach_of_record_against_basketball_reference
   expected: kill
   note: Taking ESPN's count for any coach it lists under the team (its assistants too) puts the wrong runs on the stats candidates.
@@ -10435,9 +10441,9 @@
   file: sportsdataverse/_common/coach_seasons.py
   snippet: '"all" if last == 0 else "first" if j == 0 else "last" if j == last else "middle"'
   mutant: '"all" if last == 0 else "last" if j == 0 else "first" if j == last else "middle"'
-  test: tests/nba/test_nba_coach_seasons.py::test_mid_season_change_is_split_by_game
+  test: tests/nba/test_nba_coach_seasons.py::test_a_promoted_interim_follows_the_fired_opener
   expected: kill
-  note: A gap at the start filled by the closer credits Lue with Blatt's 41 games.
+  note: A gap at the end is the closer's; given to the opener, Mike Woodson's eight games of 2026-27 Sacramento go uncredited.
 - id: bb-cs-run-wins
   group: bb-coach-seasons
   finding: BB-D8
@@ -10487,8 +10493,8 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'pl.col("position") != "last"'
-  mutant: 'pl.col("position") != "none"'
+  snippet: 'fills = last & pl.col("_inside") & pl.col("_opened").is_not_null()'
+  mutant: 'fills = last & pl.col("_opened").is_not_null()'
   test: tests/nba/test_nba_coach_seasons.py::test_coach_season_counts_against_basketball_reference
   expected: kill
   note: A count-less closer filling the games after a counted opener gives John Beilein Larry Drew's 76 games of 2018-19.
@@ -15891,10 +15897,11 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: '        & pl.col("down").is_null()'
   mutant: '        & pl.lit(True)'
-  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_snap_before_a_kickoff_in_the_same_quarter_is_not_lead_ko
   expected: kill
   note: >-
-    On ESPN pbp the half's last snap comes right before the third quarter's kickoff; it is not a kickoff.
+    A snap right before a kickoff is not a kickoff. The quarter guard covers the half's last snap, so this one
+    needs a snap in the kickoff's own quarter.
 - id: nfl-try-scenario-flips-receive-2h-ko
   group: nfl-try-kickoff-wp
   finding: nfl-try-kickoff-wp
@@ -16539,8 +16546,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'return marked & ~scored.fill_null(False) &'
-  mutant: 'return marked &'
+  snippet: 'return (marked & ~scored.fill_null(False) &'
+  mutant: 'return (marked &'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
@@ -18970,8 +18977,8 @@
   group: mlb-framing
   finding: NM-0772
   file: sportsdataverse/mlb/mlb_catcher_framing.py
-  snippet: 'scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
-  mutant: 'scored = scored'
+  snippet: 'return _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'return scored'
   test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
   expected: kill
   note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
@@ -18985,3 +18992,93 @@
   test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
   expected: kill
   note: A postseason table would be centered on October's own catchers instead of the regular season.
+
+- id: mlb-value-swing-by-stint
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'swing = pl.when(outs.sum().over(stint) > 0).then(pl.col("contact") - even_contact).otherwise(0.0)'
+  mutant: 'swing = pl.col("contact") - even_contact'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A pitcher who got nobody out would carry contact runs no other game of his takes back.
+
+- id: mlb-value-traded-pitcher
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'even_contact = pl.col("contact").sum().over(stint) * outs / outs.sum().over(stint)'
+  mutant: 'even_contact = pl.col("contact").sum().over("season", "player_id") * outs / outs.sum().over("season", "player_id")'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A traded pitcher's contact would move runs from one of his clubs to the other.
+
+- id: mlb-value-pitches-sorted
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'pitches = pitches.sort([*_PA, "pitch_number"])'
+  mutant: 'pitches = pitches'
+  test: tests/mlb/test_mlb_player_value.py::test_the_same_inputs_in_another_order_give_the_same_parts
+  expected: kill
+  note: The fitted models would depend on the order the pitches were read in.
+
+- id: mlb-value-placed-runner-stays
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.select(*_PA, pl.coalesce("placed", *stayed))'
+  mutant: '.select(*_PA, "placed")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: An extra inning whose first batter leaves the runner on second would start with the bases empty.
+
+- id: mlb-value-placed-runner-advances
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.with_columns(pl.coalesce("on_2b", "placed"))'
+  mutant: '.with_columns("on_2b")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: That runner's chance to score on a single would be missing from baserunning and outfield arms.
+
+- id: mlb-value-replacement-regulars
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '_REGULARS = {"hitter": 13, "pitcher": 12}'
+  mutant: '_REGULARS = {"hitter": 9, "pitcher": 12}'
+  test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
+  expected: kill
+  note: Bench regulars would count as replacements and shrink every hitter's total.
+
+- id: ncaa-score-order-votes
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if votes:\n        return votes < 0"
+  mutant: "    if False:\n        return votes < 0"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: Point totals alone tie or point the wrong way on real pages with plays missing or listed twice.
+
+- id: ncaa-score-order-last-row
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "if (h < home or a < away) and a >= home and h >= away:"
+  mutant: "if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: An away-first page whose last score is already home first would end with its final reversed.
+
+- id: ncaa-score-order-refuses
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if as_is == crossed:"
+  mutant: "    if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_a_level_score_with_no_basket_is_refused
+  expected: kill
+  note: A game whose plays do not tell the order would be served as if home first.

@@ -48,5 +48,5 @@ views of one game, so neither establishes the full schema of a neighboring game.
 | Kalshi series | Keep `product_metadata_scope`. The original list omits scope. The metadata-enabled list and individual endpoints agree on the two matching basketball and soccer records across both backends. |
 | NFL game by slug | Keep `replays`. The one game in this response omits it. |
 | MLB Statcast gamefeed | Keep the two projections distinct. The four pitch rows add 39 keys and lack nine batted-ball keys found in the same response's `exit_velocity` records. Validate both projections before revising the public schema. |
-| PFF offense pass blocking | One row omits 20 fields in the combined NFL and NCAA schema. Require representative responses from both leagues before pruning fields. |
+| PFF offense pass blocking | PFF’s weekly example for game 23108 supplies all 20 fields missing from the career example. Check both backends against the weekly response and retain the separate strict career expectation. |
 | PFF receiving leaders | Keep the eight WAR and WAA fields added in #1256. This three-row capture predates them. |

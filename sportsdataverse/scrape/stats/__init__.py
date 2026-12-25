@@ -27,6 +27,8 @@ Phase 2 added the league-parameterized capture layer:
       year) keys off ``league_id``.
     * :mod:`~sportsdataverse.scrape.stats.season_capture` — atomic, resumable
       season-level captures (validity-guarded writes).
+    * :mod:`~sportsdataverse.scrape.stats.staff_log` — who joined and left each
+      team's coaching staff, kept beside the roster captures that forget them.
     * :mod:`~sportsdataverse.scrape.stats.periods` — league- and era-aware
       per-period window math (NBA 12-min quarters; WNBA halves→quarters 2006).
     * :mod:`~sportsdataverse.scrape.stats.refill` — repair pass for the

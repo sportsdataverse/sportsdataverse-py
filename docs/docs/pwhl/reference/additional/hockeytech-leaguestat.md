@@ -849,7 +849,7 @@ PWHL player game-by-game log.
 
 **Returns**
 
-One row per game played: `id` (the game id), `date_played`, `home_team_code` / `visiting_team_code` and names, `player_team`, `goals`, `assists`, `points`, `plus_minus`, `shots`, `hits`, `penalty_minutes`, `ice_time_minutes_seconds`, faceoff, power-play, short-handed and shootout counts. Counts arrive as strings except `points` and the percentages (Int64). A pandas DataFrame when `return_as_pandas` is True; a zero-row frame for a player with no games.
+One row per game played: `id` (the game id), `date_played`, `home_team_code` / `visiting_team_code` and names, `player_team`, `goals`, `assists`, `points`, `plus_minus`, `shots`, `hits`, `penalty_minutes`, `ice_time_minutes_seconds`, faceoff, power-play, short-handed and shootout counts. Most counts arrive as strings. The game ID and points are integers. `shooting_percentage` is an integer for integer-only responses and a string when the feed mixes formatted percentages with integers. Returns a pandas DataFrame when `return_as_pandas` is True and a zero-row frame for a player with no games.
 
 | col_name | type | description |
 |---|---|---|
@@ -878,7 +878,7 @@ One row per game played: `id` (the game id), `date_played`, `home_team_code` / `
 | `shootout_goals_win` | String | Game-deciding shootout goals credited to the player. |
 | `shootout_shots` | String | Shootout shots recorded for the player in this game. |
 | `penalty_minutes` | String | Penalty minutes. |
-| `shooting_percentage` | String | Shooting percentage. |
+| `shooting_percentage` | Int64 / String | Shooting percentage. |
 | `shootout_shots_percentage` | Int64 | Shootout shot percentage reported by HockeyTech for this game. |
 | `points` | Int64 | Total points (goals + assists). |
 | `player_team` | String | HockeyTech ID of the team the player represented in this game. |

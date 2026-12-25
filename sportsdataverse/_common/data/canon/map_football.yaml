@@ -1,0 +1,137 @@
+# What each source calls a football play, and what the record calls it. One row per value.
+#
+# `type`: "family.type" of vocab_football.yaml, with "/subtype" where there is one. `outcome`: null when the value alone
+# does not say. `facts`: football_plays columns the value settles. `needs_text`: the value names a result, or is generic,
+# so the play's words are needed for the type or the outcome. `status`: exact; lossy (the source folds things the record
+# keeps apart); unknown. Seeded from cfb/cfb_play_types.py PLAY_TYPE_CANONICAL and the ESPN payloads under tests/.
+espn:
+  type.text:
+    # rushes
+    Rush: {type: scrimmage.rush, outcome: gain, status: lossy}
+    Rushing Touchdown: {type: scrimmage.rush, outcome: gain, facts: {touchdown: true}, status: exact}
+    # passes
+    Pass: {type: scrimmage.pass, needs_text: true, status: lossy}
+    Pass Completion: {type: scrimmage.pass, outcome: complete, status: exact}
+    Pass Reception: {type: scrimmage.pass, outcome: complete, status: exact}
+    Pass Incompletion: {type: scrimmage.pass, outcome: incomplete, status: exact}
+    Passing Touchdown: {type: scrimmage.pass, outcome: complete, facts: {touchdown: true}, status: exact}
+    Sack: {type: scrimmage.pass, outcome: sacked, status: exact}
+    Sack Opp Fumble Recovery: {type: scrimmage.pass, outcome: sacked, facts: {fumble: true, fumble_lost: true}, status: exact}
+    Interception: {type: scrimmage.pass, outcome: intercepted, status: exact}
+    Interception Return: {type: scrimmage.pass, outcome: intercepted, status: exact}
+    Pass Interception: {type: scrimmage.pass, outcome: intercepted, status: exact}
+    Pass Interception Return: {type: scrimmage.pass, outcome: intercepted, status: exact}
+    Interception Return Touchdown: {type: scrimmage.pass, outcome: intercepted, facts: {touchdown: true}, status: exact}
+    # fumbles: the attempt is only in the text
+    Fumble: {type: unknown.unknown, facts: {fumble: true}, needs_text: true, status: lossy}
+    Fumble Recovery (Own): {type: unknown.unknown, facts: {fumble: true, fumble_lost: false}, needs_text: true, status: lossy}
+    Fumble Recovery (Own) Touchdown: {type: unknown.unknown, facts: {fumble: true, fumble_lost: false, touchdown: true}, needs_text: true, status: lossy}
+    Fumble Recovery (Opponent): {type: unknown.unknown, facts: {fumble: true, fumble_lost: true}, needs_text: true, status: lossy}
+    Fumble Recovery (Opponent) Touchdown: {type: unknown.unknown, facts: {fumble: true, fumble_lost: true, touchdown: true}, needs_text: true, status: lossy}
+    Fumble Return Touchdown: {type: unknown.unknown, facts: {fumble: true, touchdown: true}, needs_text: true, status: lossy}
+    # punts
+    Punt: {type: kick.punt, status: lossy}
+    Punt Return: {type: kick.punt, outcome: returned, status: exact}
+    Punt Return Touchdown: {type: kick.punt, outcome: returned, facts: {touchdown: true}, status: exact}
+    Blocked Punt: {type: kick.punt, outcome: blocked, status: exact}
+    Blocked Punt Touchdown: {type: kick.punt, outcome: blocked, facts: {touchdown: true}, status: exact}
+    Muffed Punt Recovery (Opponent): {type: kick.punt, outcome: muffed, facts: {muffed: true}, status: exact}
+    Punt (Safety): {type: kick.punt, facts: {safety: true}, status: lossy}
+    Punt Team Fumble Recovery: {type: kick.punt, facts: {fumble: true}, status: lossy}
+    Punt Team Fumble Recovery Touchdown: {type: kick.punt, facts: {fumble: true, touchdown: true}, status: lossy}
+    # kickoffs
+    Kickoff: {type: kick.kickoff, status: lossy}
+    Kickoff Return (Offense): {type: kick.kickoff, outcome: returned, status: exact}
+    Kickoff Return (Defense): {type: kick.kickoff, outcome: returned, status: exact}
+    Kickoff Return Touchdown: {type: kick.kickoff, outcome: returned, facts: {touchdown: true}, status: exact}
+    Kickoff Team Fumble Recovery: {type: kick.kickoff, facts: {fumble: true}, status: lossy}
+    Kickoff Team Fumble Recovery Touchdown: {type: kick.kickoff, facts: {fumble: true, touchdown: true}, status: lossy}
+    Kickoff (Safety): {type: kick.kickoff, facts: {safety: true}, status: lossy}
+    # field goals
+    Field Goal Good: {type: kick.field_goal, outcome: good, status: exact}
+    Field Goal Missed: {type: kick.field_goal, outcome: no_good, status: exact}
+    Missed Field Goal Return: {type: kick.field_goal, outcome: no_good, status: exact}
+    Missed Field Goal Return Touchdown: {type: kick.field_goal, outcome: no_good, facts: {touchdown: true}, status: exact}
+    Blocked Field Goal: {type: kick.field_goal, outcome: blocked, status: exact}
+    Blocked Field Goal Touchdown: {type: kick.field_goal, outcome: blocked, facts: {touchdown: true}, status: exact}
+    # tries with a row of their own; a null outcome is read from the score
+    Extra Point Good: {type: try.extra_point, outcome: good, status: exact}
+    Extra Point Missed: {type: try.extra_point, outcome: no_good, status: exact}
+    Blocked PAT: {type: try.extra_point, outcome: blocked, status: exact}
+    Two Point Pass: {type: try.two_point_pass, status: exact}
+    Two Point Rush: {type: try.two_point_rush, status: exact}
+    2pt Conversion: {type: try.unknown, needs_text: true, status: lossy}
+    Two-Point Conversion Good: {type: try.unknown, outcome: good, needs_text: true, status: lossy}
+    Two-Point Conversion Missed: {type: try.unknown, outcome: no_good, needs_text: true, status: lossy}
+    Defensive 2pt Conversion: {type: try.defensive_conversion, outcome: good, status: exact}
+    # results that name no attempt
+    Safety: {type: unknown.unknown, facts: {safety: true}, needs_text: true, status: lossy}
+    Uncategorized Touchdown: {type: unknown.unknown, facts: {touchdown: true}, needs_text: true, status: lossy}
+    # penalties
+    Penalty: {type: penalty.penalty, status: lossy}
+    Penalty (Safety): {type: penalty.penalty, facts: {safety: true}, status: lossy}
+    # markers
+    Timeout: {type: admin.timeout, status: exact}
+    Official Timeout: {type: admin.timeout/official, status: exact}
+    Two-minute warning: {type: admin.two_minute_warning, status: exact}
+    Coin Toss: {type: admin.coin_toss, status: exact}
+    End Period: {type: admin.period_end, status: exact}
+    End of Regulation: {type: admin.period_end/regulation, status: exact}
+    End of Half: {type: admin.end_of_half, status: exact}
+    End of Game: {type: admin.end_of_game, status: exact}
+    Unknown: {type: unknown.unknown, needs_text: true, status: unknown}
+  # The try ESPN folds into a touchdown's row (pointAfterAttempt.id).
+  pointAfterAttempt.id:
+    10: {type: try.extra_point, outcome: good, status: exact}
+    15: {type: try.two_point_pass, status: exact}
+    16: {type: try.two_point_rush, status: exact}
+    43: {type: try.extra_point, outcome: blocked, status: exact}
+    61: {type: try.extra_point, outcome: good, status: exact}
+    62: {type: try.extra_point, outcome: no_good, status: exact}
+  # A try with no pointAfterAttempt: the points of the touchdown's row say what was made (6 says nothing).
+  touchdown.points:
+    7: {type: try.extra_point, outcome: good, status: exact}
+    8: {type: try.unknown, outcome: good, status: lossy}
+  scoringType.name:
+    touchdown: touchdown
+    field-goal: field_goal
+    extra-point: extra_point
+    two-point-conversion: two_point
+    safety: safety
+    defensive-two-point-conversion: defensive_two_point
+  # How a drive ended for the team that had the ball. A result not listed gives a null end_type; ESPN's own word stays in
+  # possessions.source_result.
+  drive.result:
+    TD: touchdown
+    RUSHING TD: touchdown
+    PASSING TD: touchdown
+    FG: field_goal
+    FG GOOD: field_goal
+    MADE FG: field_goal
+    MISSED FG: missed_fg
+    FG MISSED: missed_fg
+    MISSED FG TD: missed_fg
+    BLOCKED FG: missed_fg
+    BLOCKED FG TD: missed_fg
+    PUNT: punt
+    BLOCKED PUNT: punt
+    PUNT TD: punt
+    PUNT RETURN TD: punt
+    INT: turnover
+    INT TD: turnover
+    INT RETURN TOUCH: turnover
+    INTERCEPTED PASS: turnover
+    INTERCEPTED PASS TD: turnover
+    PASS INT: turnover
+    FUMBLE: turnover
+    FUMBLE TD: turnover
+    FUMBLE RETURN TD: turnover
+    FUMBLE RECOVERY (OPPONENT): turnover
+    DOWNS: downs
+    TURNOVER ON DOWNS: downs
+    TURNOVER ON DOWNS TD: downs
+    POSS. ON DOWNS: downs
+    SF: safety
+    END OF HALF: end_of_half
+    END OF 1ST HALF: end_of_half
+    END OF GAME: end_of_game

@@ -77,7 +77,7 @@ columns:
   type: character
   description: ''
 - name: shooting_percentage
-  type: character
+  type: integer / character
   description: ''
 - name: shootout_shots_percentage
   type: integer

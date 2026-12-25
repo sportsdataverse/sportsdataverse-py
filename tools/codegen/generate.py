@@ -4401,7 +4401,8 @@ def _merge_autodoc_columns(committed: list, df: pl.DataFrame | pd.DataFrame) -> 
         keep = (
             # The committed type in its polars form (``double`` -> ``Float64``, ``Int32`` as is), then folded the way
             # the fresh capture was: ``Int32`` matches ``integer``, but ``double`` never matches ``character``.
-            f["type"] in (c["type"], _pl_to_doc_type(_doc_dtype(c["type"])))
+            # One capture may show just one of the documented alternatives.
+            any(f["type"] in (kind, _pl_to_doc_type(_doc_dtype(kind))) for kind in c["type"].split(" / "))
             # a pandas list, dict or ``datetime.date`` column is dtype ``object``, which maps to ``character``
             or (c["type"] in ("list", "struct", "date") and f["type"] == "character")
             or all_null(c["name"])

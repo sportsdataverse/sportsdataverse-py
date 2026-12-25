@@ -1318,6 +1318,13 @@ result_rows:
   metric: Metric name (brier, log_loss, winner_accuracy, ece).
   value: The metric's value for this model, season and slice.
   n: Games scored (ties and null probabilities dropped).
+retrosheet_fielding_time:
+  game_pk: MLB game id (`gamePk`).
+  player_id: MLB id of the player.
+  position: Scorer's position number, 2 to 9.
+  season: Season the row covers.
+  team_id: MLB id of the club.
+  time: Plate appearances in the field, at 38 for each 27 outs.
 ridge_margin_vintages:
   season: Season of the vintage.
   as_of_week: Week the vintage is for; its current-season games all come from weeks strictly before it (history_seasons
@@ -3973,6 +3980,11 @@ nhl_chain_steps:
   points_against: "Goals the other team scores on the step."
   skaters: "Skaters at the faceoff, for the team that won it: 5 on 5, a power play for either side, or anything else."
   score_state: "Score at the faceoff, for the team that won it: Trailing, Tied or Leading."
+mlb_event_run_values:
+  event_type: How the plate appearance ended.
+  n: Plate appearances that ended this way and count toward the average. Under 25, the value is shared with the other rare endings.
+  run_value: Average runs added.
+  season: Season the row covers.
 mlb_inning_chain_steps:
   game_id: "Game the row belongs to, as text."
   unit: "Number of the half-inning, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
@@ -57833,6 +57845,11 @@ mlb_markov_run_expectancy:
   n: Number of plate appearances observed departing this base-out state.
   outs: Outs at the start of the base-out state (0-2).
   re: Markov-chain expected runs from this state through the end of the half-inning, (I - Q)^-1 r; null when the state was never observed.
+mlb_park_run_factors:
+  games: Games in the window.
+  park_factor: Runs against an average park, 1 is average.
+  season: Season the row covers.
+  venue_id: MLB id of the ballpark.
 mlb_pitch_classify:
   pitch_type: Savant-reported pitch-type abbreviation.
   pitch_type_reclass: Reclassified pitch-type label from the per-pitcher GMM clustering (may differ from pitch_type).
@@ -57855,6 +57872,44 @@ mlb_pitch_tunneling:
   plate_dist: Euclidean distance between this pitch's plate location and the previous pitch's plate location.
   release_dist: Euclidean distance between this pitch's release point and the previous pitch's release point.
   tunnel_ratio: plate_dist / max(release_dist, eps) -- higher means better tunneling (similar release, different result).
+mlb_player_value:
+  arm: Outfield arm runs.
+  batters_faced: Batters the pitcher faced.
+  batting: Batting runs, park adjusted.
+  blocking: Catcher blocking runs.
+  double_plays: Double-play runs.
+  extra_bases: Runs from bases taken on hits and outs.
+  framing: Catcher framing runs.
+  games: Games with any part.
+  leverage: Runs for the leverage a reliever entered in.
+  pitching: Runs prevented.
+  plate_appearances: Plate appearances, none for a pitcher at bat.
+  player_id: MLB id of the player.
+  position: Runs for the positions played.
+  range: Range runs, from outs above average.
+  replacement_runs: Runs a replacement would have cost in the same playing time.
+  runs_above_average: Sum of the parts in the total.
+  runs_above_average_no_fielding: "`runs_above_average` for seasons before 2015, which have no fielding part."
+  runs_above_replacement: Runs above average plus the replacement runs.
+  runs_above_replacement_no_fielding: "`runs_above_replacement` for seasons before 2015, which have no fielding part."
+  season: Season the row covers.
+  steals: Runs from stolen bases and times caught.
+  team_id: MLB club id (only with ``by_team``).
+  throwing: Catcher throwing runs.
+  wins_above_replacement: Runs above replacement over the season's runs per win.
+  wins_above_replacement_no_fielding: "`wins_above_replacement` for seasons before 2015, which have no fielding part."
+  wins_high: High end of the 80% range, null with one game.
+  wins_high_no_fielding: "`wins_high` for seasons before 2015, which have no fielding part."
+  wins_low: Low end of the 80% range, null with one game.
+  wins_low_no_fielding: "`wins_low` for seasons before 2015, which have no fielding part."
+mlb_player_value_parts:
+  game_pk: MLB game id (`gamePk`).
+  opportunities: Plate appearances for ``batting`` (none for a pitcher at bat), batters faced for ``pitching``, chances otherwise.
+  part: Part of the value the row holds, such as `batting`.
+  player_id: MLB id of the player.
+  runs: Runs above average; each part adds to zero over the season.
+  season: Season the row covers.
+  team_id: MLB id of the club.
 mlb_props:
   away_team_id: Away team identifier.
   exp_runs_away: Expected away-team runs (log5-style rate blend).
@@ -57876,6 +57931,10 @@ mlb_run_expectancy_matrix:
   n: Number of plate appearances observed starting in this base-out state.
   outs: Outs at the start of the base-out state (0-2).
   re: Empirical mean runs scored from this state through the end of the half-inning (RE24).
+mlb_runs_per_win:
+  runs_per_game: Both clubs' runs per game.
+  runs_per_win: Runs that buy one win for an average club.
+  season: Season the row covers.
 mlb_sequence_run_value:
   mean_run_value: Mean run value of the current pitch, grouped by the ordered (prev_pitch_type, pitch_type) pair.
   n: Number of pitches observed for this ordered pair.
@@ -97537,14 +97596,14 @@ cfb_special_teams_phase:
   games: Games the team appears in within the input plays (the per-game denominator).
   punt_n: 'Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none.'
   punt_epa_raw: 'Raw value: the punting team''s EPA per punt, mean over its opportunities outside garbage time.'
-  punt_epa_shrunk: 'Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 63.1).'
+  punt_epa_shrunk: 'Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 62.7).'
   punt_epa_per_game: 'The shrunk punt EPA per opportunity above the league mean, times the team''s opportunities per game:
     EPA the phase adds per game.'
   punt_rank: Rank of punt_epa_shrunk (highest = 1, ties averaged).
   kickoff_n: 'Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none.'
   kickoff_epa_raw: 'Raw value: the kicking team''s EPA per kickoff (the negative of the receiving team''s EPA on the play),
     mean over its opportunities outside garbage time.'
-  kickoff_epa_shrunk: 'Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 160.2).'
+  kickoff_epa_shrunk: 'Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 155.4).'
   kickoff_epa_per_game: 'The shrunk kickoff EPA per opportunity above the league mean, times the team''s opportunities per
     game: EPA the phase adds per game.'
   kickoff_rank: Rank of kickoff_epa_shrunk (highest = 1, ties averaged).
@@ -97553,7 +97612,7 @@ cfb_special_teams_phase:
   punt_return_epa_raw: 'Raw value: the returning team''s EPA per punt received (the negative of the punting team''s EPA),
     mean over its opportunities outside garbage time.'
   punt_return_epa_shrunk: 'Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n
-    / (n + 215.6).'
+    / (n + 216.7).'
   punt_return_epa_per_game: 'The shrunk punt return EPA per opportunity above the league mean, times the team''s opportunities
     per game: EPA the phase adds per game.'
   punt_return_rank: Rank of punt_return_epa_shrunk (highest = 1, ties averaged).
@@ -97562,8 +97621,8 @@ cfb_special_teams_phase:
   kick_return_epa_raw: 'Raw value: the receiving team''s EPA per kickoff received, mean over its opportunities outside garbage
     time.'
   kick_return_epa_shrunk: 'Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n
-    / (n + 119.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on
-    2014-2023 (.259 vs .267), so it is published labeled as noisier.'
+    / (n + 123.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on
+    2014-2023 (.251 vs .260), so it is published labeled as noisier.'
   kick_return_epa_per_game: 'The shrunk kick return EPA per opportunity above the league mean, times the team''s opportunities
     per game: EPA the phase adds per game.'
   kick_return_rank: Rank of kick_return_epa_shrunk (highest = 1, ties averaged).
@@ -97573,7 +97632,7 @@ cfb_special_teams_phase:
   fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id.'
   fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts.'
   fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
-    a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team''s kickers by attempts.'
+    a beta-binomial prior of 99.1 attempts (n / (n + 99.1)), averaged over the team''s kickers by attempts.'
   fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged).
 load_cfb_special_teams_phase:
   season: 'Season the values cover (the year the season starts): its FBS-vs-FBS games in the released play-by-play when the
@@ -97586,7 +97645,7 @@ load_cfb_special_teams_phase:
   punt_epa_raw: 'Raw value: the punting team''s EPA per punt, mean over its opportunities outside garbage time; null when
     none.'
   punt_epa_shrunk: 'Display value: punt EPA per opportunity shrunk toward the season''s league mean of the phase by n / (n
-    + 63.1); null when none.'
+    + k), k the phase''s fixed penalty in ``cfb_special_teams_phase``; null when none.'
   punt_epa_per_game: 'The shrunk punt EPA per opportunity above the league mean, times the team''s opportunities per game:
     EPA the phase adds per game; null when none.'
   punt_rank: Rank of punt_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity
@@ -97595,7 +97654,7 @@ load_cfb_special_teams_phase:
   kickoff_epa_raw: 'Raw value: the kicking team''s EPA per kickoff (the negative of the receiving team''s EPA on the play),
     mean over its opportunities outside garbage time; null when none.'
   kickoff_epa_shrunk: 'Display value: kickoff EPA per opportunity shrunk toward the season''s league mean of the phase by
-    n / (n + 160.2); null when none.'
+    n / (n + k), k the phase''s fixed penalty in ``cfb_special_teams_phase``; null when none.'
   kickoff_epa_per_game: 'The shrunk kickoff EPA per opportunity above the league mean, times the team''s opportunities per
     game: EPA the phase adds per game; null when none.'
   kickoff_rank: Rank of kickoff_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity
@@ -97605,7 +97664,7 @@ load_cfb_special_teams_phase:
   punt_return_epa_raw: 'Raw value: the receiving team''s EPA per punt received (the negative of the punting team''s EPA),
     mean over its opportunities outside garbage time; null when none.'
   punt_return_epa_shrunk: 'Display value: punt return EPA per opportunity shrunk toward the season''s league mean of the phase
-    by n / (n + 215.6); null when none.'
+    by n / (n + k), k the phase''s fixed penalty in ``cfb_special_teams_phase``; null when none.'
   punt_return_epa_per_game: 'The shrunk punt return EPA per opportunity above the league mean, times the team''s opportunities
     per game: EPA the phase adds per game; null when none.'
   punt_return_rank: Rank of punt_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with
@@ -97615,8 +97674,8 @@ load_cfb_special_teams_phase:
   kick_return_epa_raw: 'Raw value: the receiving team''s EPA per kickoff received, mean over its opportunities outside garbage
     time; null when none.'
   kick_return_epa_shrunk: 'Display value: kick return EPA per opportunity shrunk toward the season''s league mean of the phase
-    by n / (n + 119.5); null when none. Labeled noisier: kick returns are the one phase whose shrunk value was less reliable
-    split-half than the raw value on 2014-2023 (.259 vs .267), so read it as a weak signal.'
+    by n / (n + k), k the phase''s fixed penalty in ``cfb_special_teams_phase``; null when none. Labeled noisier: kick returns are the one phase whose shrunk value was less reliable
+    split-half than the raw value on 2014-2023 (.251 vs .260), so read it as a weak signal.'
   kick_return_epa_per_game: 'The shrunk kick return EPA per opportunity above the league mean, times the team''s opportunities
     per game: EPA the phase adds per game; null when none. Noisier phase: see kick_return_epa_shrunk.'
   kick_return_rank: 'Rank of kick_return_epa_shrunk among the season''s rated teams (highest = 1, ties averaged); a team with
@@ -97629,7 +97688,7 @@ load_cfb_special_teams_phase:
   fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts;
     null when none.'
   fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
-    a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team''s kickers by attempts; null when none.'
+    the beta-binomial prior in ``cfb_special_teams_phase``, averaged over the team''s kickers by attempts; null when none.'
   fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning,
     so filter on fg_att not null.
 espn_mbb_pbp:
@@ -102088,6 +102147,745 @@ load_nfl_espn_depth_charts:
   athlete_short_name: Player's abbreviated name as ESPN displays it (e.g. 'A. Al-Shaair').
   espn_timestamp: ESPN's payload timestamp at capture, ISO 8601 UTC text. In 2026 it always falls inside that day's capture
     run (e.g. '2026-09-08T17:07:49Z'), so it marks when ESPN served the chart rather than when the team last edited it.
+load_nfl_espn_pbp:
+  game_play_number: 1-based order of the row in the game, numbered after duplicate plays are dropped (it skips the coin-toss
+    and end-of-period / half / game rows removed later).
+  id: 'Play id (Int64): the ESPN game id followed by the play''s number in the game.'
+  sequenceNumber: ESPN's sequenceNumber, the feed's ordering number for the play within the game.
+  text: ESPN's play description, with the HTML entities `&apos;`, `&quot;` and `&amp;` unescaped.
+  awayScore: Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on
+    or right after a scoring play).
+  homeScore: Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises only on
+    or right after a scoring play).
+  scoringPlay: ESPN flag marking the play as a scoring play.
+  priority: ESPN's priority flag for the play, passed through as sent.
+  modified: ESPN's modified timestamp for the play record (ISO 8601, UTC).
+  wallclock: ESPN's wallclock -- the real-world time of the play (ISO 8601, UTC).
+  teamParticipants: Raw ESPN team-level participants payload carried through from the plays feed, a list as the live feed
+    sends it, stringified in the release files.
+  isPenalty: ESPN's per-play flag that a penalty occurred on the play.
+  statYardage: Yardage ESPN credits to the play for statistical purposes.
+  isTurnover: ESPN's per-play turnover flag as shipped in the plays feed (broader than the giveaway-based is_turnover derivation).
+  type.id: ESPN's numeric identifier for the play type.
+  type.text: ESPN's text label for the play type.
+  type.abbreviation: ESPN's abbreviation for the play type.
+  period.number: Period (quarter) number in which the play occurred.
+  clock.displayValue: Game clock at the play, as the displayed mm:ss string.
+  start.down: ESPN's `down` value for the play state at the start of the play; on a Timeout row, the next snap's down when
+    that snap is the same team's in the same half.
+  start.distance: ESPN's `distance` value for the play state at the start of the play.
+  start.yardLine: ESPN's `yardLine` value for the play state at the start of the play.
+  start.yardsToEndzone: ESPN's `yardsToEndzone` value for the play state at the start of the play.
+  start.team.id: ESPN's `team.id` value for the play state at the start of the play.
+  end.down: ESPN's `down` value for the play state at the end of the play.
+  end.distance: ESPN's `distance` value for the play state at the end of the play.
+  end.yardLine: ESPN's `yardLine` value for the play state at the end of the play.
+  end.yardsToEndzone: ESPN's `yardsToEndzone` value for the play state at the end of the play.
+  end.downDistanceText: ESPN's `downDistanceText` value for the play state at the end of the play.
+  end.shortDownDistanceText: ESPN's `shortDownDistanceText` value for the play state at the end of the play.
+  end.possessionText: ESPN's `possessionText` value for the play state at the end of the play.
+  end.team.id: ESPN's `team.id` value for the play state at the end of the play.
+  start.downDistanceText: ESPN's `downDistanceText` value for the play state at the start of the play.
+  start.shortDownDistanceText: ESPN's `shortDownDistanceText` value for the play state at the start of the play.
+  start.possessionText: ESPN's `possessionText` value for the play state at the start of the play.
+  yardsAfterCatch: ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it.
+  penalty.yards: ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on recent
+    seasons only.
+  penalty.type.slug: ESPN's penalty type, as a slug (false-start, defensive-holding, kickoff-out-of-bounds, ...); null when
+    ESPN attaches no penalty object.
+  penalty.type.text: ESPN's penalty type, as display text (False Start, Defensive Holding, ...); null when ESPN attaches no
+    penalty object.
+  penalty.status.slug: ESPN's status of the play's penalty, as a slug (accepted, declined, offsetting); null when ESPN attaches
+    no penalty object to the play.
+  penalty.status.text: ESPN's status of the play's penalty, as display text (Accepted, Declined, ...); null when ESPN attaches
+    no penalty object.
+  scoringType.name: ESPN's name for the scoring type (e.g. touchdown, field goal).
+  scoringType.displayName: ESPN's display label for the scoring type.
+  scoringType.abbreviation: ESPN's abbreviation for the scoring type.
+  pointAfterAttempt.id: ESPN identifier for the point-after attempt type on the scoring play.
+  pointAfterAttempt.text: ESPN description of the point-after attempt and its result.
+  pointAfterAttempt.abbreviation: ESPN abbreviation of the point-after attempt type; drives the extra-point / two-point result
+    derivation.
+  pointAfterAttempt.value: Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try).
+  drive.id: ESPN's `id` field for the drive containing this play.
+  drive.displayResult: ESPN's `displayResult` field for the drive containing this play.
+  drive.isScore: ESPN's `isScore` field for the drive containing this play.
+  drive.team.shortDisplayName: ESPN's `team.shortDisplayName` field for the drive containing this play.
+  drive.team.displayName: ESPN's `team.displayName` field for the drive containing this play.
+  drive.team.name: ESPN's `team.name` field for the drive containing this play.
+  drive.team.abbreviation: ESPN's `team.abbreviation` field for the drive containing this play.
+  drive.yards: ESPN's `yards` field for the drive containing this play.
+  drive.offensivePlays: ESPN's `offensivePlays` field for the drive containing this play.
+  drive.result: ESPN's `result` field for the drive containing this play.
+  drive.description: ESPN's `description` field for the drive containing this play.
+  drive.shortDisplayResult: ESPN's `shortDisplayResult` field for the drive containing this play.
+  drive.timeElapsed.displayValue: ESPN's `timeElapsed.displayValue` field for the drive containing this play.
+  drive.start.period.number: ESPN's `start.period.number` field for the drive containing this play.
+  drive.start.period.type: ESPN's `start.period.type` field for the drive containing this play.
+  drive.start.yardLine: ESPN's `start.yardLine` field for the drive containing this play.
+  drive.start.clock.displayValue: ESPN's `start.clock.displayValue` field for the drive containing this play.
+  drive.start.text: ESPN's `start.text` field for the drive containing this play.
+  drive.end.period.number: ESPN's `end.period.number` field for the drive containing this play.
+  drive.end.period.type: ESPN's `end.period.type` field for the drive containing this play.
+  drive.end.yardLine: ESPN's `end.yardLine` field for the drive containing this play.
+  drive.end.clock.displayValue: ESPN's `end.clock.displayValue` field for the drive containing this play.
+  game_id: ESPN game id (Int64, e.g. 401872656); nflverse_game_id has the nflverse one.
+  season: Season as its starting calendar year (2026 = the 2026-27 season).
+  seasonType: ESPN season type for the game (2 = regular season, 3 = postseason).
+  week: Week of the season type; the four playoff rounds continue the regular season's count.
+  status_type_completed: True when ESPN's game header marks the game completed (one value per game).
+  homeTeamId: ESPN's home-team Id for the game, stamped on every play.
+  awayTeamId: ESPN's away-team Id for the game, stamped on every play.
+  homeTeamName: ESPN's home-team Name for the game, stamped on every play.
+  awayTeamName: ESPN's away-team Name for the game, stamped on every play.
+  homeTeamMascot: ESPN's home-team Mascot for the game, stamped on every play.
+  awayTeamMascot: ESPN's away-team Mascot for the game, stamped on every play.
+  homeTeamAbbrev: ESPN's home-team Abbrev for the game, stamped on every play.
+  awayTeamAbbrev: ESPN's away-team Abbrev for the game, stamped on every play.
+  homeTeamNameAlt: ESPN's home-team NameAlt for the game, stamped on every play.
+  awayTeamNameAlt: ESPN's away-team NameAlt for the game, stamped on every play.
+  gameSpread: Point spread used as an input to the win-probability model.
+  homeFavorite: True when the home team was favored by the spread.
+  gameSpreadAvailable: True when gameSpread / homeFavorite are a market line, False when no line was found and they are the
+    neutral default model inputs.
+  overUnder: Over/under total used as a model input.
+  roof: outdoors, dome, closed or open, from the schedule.
+  nflverse_game_id: nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team abbreviations
+    for the season; null for a game between non-NFL sides (the Pro Bowl).
+  homeTeamSpread: ESPN's home-team Spread for the game, stamped on every play.
+  clock.minutes: Minutes remaining on the game clock at the play.
+  clock.seconds: Seconds component of the game clock at the play.
+  half: Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included).
+  lag_half: Value of half on the previous play, used for sequence-aware derivations.
+  lead_half: Value of half on the next play, used for sequence-aware derivations.
+  start.TimeSecsRem: Seconds remaining in the half when the play started; tops out at 1800.
+  start.adj_TimeSecsRem: 'Seconds left in the game when the play starts, worked out by the parser.'
+  orig_play_type: ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a mistyped
+    two-minute warning is relabelled first).
+  penalty_no_play: True when the penalty wiped the play out ("No Play" / "nullified by penalty").
+  lead_text: Value of text on the next play, used for sequence-aware derivations.
+  lead_start_team: Value of start_team on the next play, used for sequence-aware derivations.
+  lead_start_yardsToEndzone: Value of start_yardsToEndzone on the next play, used for sequence-aware derivations.
+  lead_start_down: Value of start_down on the next play, used for sequence-aware derivations.
+  lead_start_distance: Value of start_distance on the next play, used for sequence-aware derivations.
+  lead_scoringPlay: Value of scoringPlay on the next play, used for sequence-aware derivations.
+  text_dupe: Always False in the emitted frame -- the duplicate-row filter it gates runs before the column is returned, so
+    it marks nothing and is retained only for schema stability.
+  start.pos_team.id: 'ESPN id of the team with the ball at the start of the play, as the parser reads it; on a kickoff, the receiving team.'
+  start.def_pos_team.id: 'ESPN id of the team without the ball at the start of the play, as the parser reads it; on a kickoff, the kicking team.'
+  end.def_pos_team.id: 'ESPN id of the team without the ball at the end of the play, as the parser reads it; on a kickoff, the kicking team.'
+  end.pos_team.id: 'ESPN id of the team with the ball at the end of the play, as the parser reads it; on a kickoff, the receiving team.'
+  start.pos_team.name: 'Name of the team with the ball at the start of the play, as the parser reads it.'
+  start.def_pos_team.name: 'Name of the team without the ball at the start of the play, as the parser reads it.'
+  end.pos_team.name: 'Name of the team with the ball at the end of the play, as the parser reads it.'
+  end.def_pos_team.name: 'Name of the team without the ball at the end of the play, as the parser reads it.'
+  start.is_home: 'True when the team with the ball at the start of the play is the home team.'
+  end.is_home: 'True when the team with the ball at the end of the play is the home team.'
+  homeTimeoutCalled: True when the home team called a timeout on the play.
+  awayTimeoutCalled: True when the away team called a timeout on the play.
+  end.homeTeamTimeouts: 'Timeouts the home team has left at the end of the play, counted by the parser from the timeouts taken.'
+  end.awayTeamTimeouts: 'Timeouts the away team has left at the end of the play, counted by the parser from the timeouts taken.'
+  start.homeTeamTimeouts: 'Timeouts the home team has left at the start of the play, counted by the parser from the timeouts taken.'
+  start.awayTeamTimeouts: 'Timeouts the away team has left at the start of the play, counted by the parser from the timeouts taken.'
+  end.TimeSecsRem: 'Seconds left in the half when the next play starts; 0 on the last play of a half or an overtime.'
+  end.adj_TimeSecsRem: 'Seconds left in the game when the next play starts, worked out by the parser.'
+  start.posTeamTimeouts: 'Timeouts the team with the ball has left at the start of the play, counted by the parser from the timeouts taken.'
+  start.defPosTeamTimeouts: 'Timeouts the team without the ball has left at the start of the play, counted by the parser from the timeouts taken.'
+  end.posTeamTimeouts: 'Timeouts the team with the ball has left at the end of the play, counted by the parser from the timeouts taken.'
+  end.defPosTeamTimeouts: 'Timeouts the team without the ball has left at the end of the play, counted by the parser from the timeouts taken.'
+  firstHalfKickoffTeamId: ESPN id of the team that kicked the opening kickoff (it receives the second-half kickoff), one value
+    per game.
+  period: Quarter of the game from ESPN's period.number (5 and up in overtime), with out-of-place periods repaired.
+  start.yard: ESPN's `yard` value for the play state at the start of the play.
+  end.yard: ESPN's `yard` value for the play state at the end of the play.
+  lag_scoringPlay: Value of scoringPlay on the previous play, used for sequence-aware derivations.
+  end_of_half: True on the play that ends a half -- the first half's last play, regulation's last play before overtime, and
+    a completed game's last play (clock stoppages excluded).
+  down_1: True when it is 1st down at the start of the play.
+  down_2: True when it is 2nd down at the start of the play.
+  down_3: True when it is 3rd down at the start of the play.
+  down_4: True when it is 4th down at the start of the play.
+  down_1_end: True when it is 1st down at the end of the play.
+  down_2_end: True when it is 2nd down at the end of the play.
+  down_3_end: True when it is 3rd down at the end of the play.
+  down_4_end: True when it is 4th down at the end of the play.
+  scoring_play: True when ESPN's play type is in the processor's scoring list (touchdowns other than kickoff returns, a made
+    field goal, safeties, a defensive two-point return); a try is not one.
+  td_play: True when the play text or type names a touchdown that stood ("touchdown", "for a TD").
+  touchdown: 'True on: touchdown scored on the play.'
+  td_check: Internal flag used while reconciling whether the play produced a touchdown.
+  safety: 'True on: safety.'
+  fumble_vec: True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the play
+    was REVERSED.") is none. A muff is not one.
+  forced_fumble: True when the defense forced a fumble on the play.
+  kickoff_play: True when ESPN's play type is a kickoff type (kickoff, kickoff return or touchdown, kicking-team recovery,
+    kickoff safety, kickoff penalty).
+  kickoff_tb: True on a kickoff whose text says touchback (or ends in "kickoff").
+  kickoff_onside: True on a kickoff whose text calls it onside.
+  kickoff_oob: True on a kickoff whose text says it went out of bounds.
+  kickoff_fair_catch: 'True on: kickoff fair catch.'
+  kickoff_downed: 'True on: kickoff downed.'
+  kick_play: True when the play text mentions a kick (kickoffs, and any text naming a kick).
+  kickoff_safety: True on a safety whose text mentions a kickoff (a blocked punt or penalty excluded).
+  punt: True when ESPN's play type is a punt type (punt, punt return or touchdown, blocked punt, punt safety, ...).
+  punt_play: True when the play text mentions a punt (including the "(Punt formation)" annotation).
+  punt_tb: True on a punt whose text says touchback.
+  punt_oob: True on a punt whose text says it went out of bounds.
+  punt_fair_catch: 'True on: punt fair catch.'
+  punt_downed: 'True on: punt downed.'
+  punt_safety: True on a safety whose text mentions a punt.
+  punt_blocked: 'True on: blocked punt.'
+  penalty_safety: True on a safety that ESPN types "Penalty".
+  rush: 'True on: a designed run with a rusher (not a kneel or a pass), nflfastR clean_pbp''s rush.'
+  pass: 'True on: a dropback (pass, sack or scramble text), nflfastR clean_pbp''s pass.'
+  sack_vec: True when ESPN types the play a sack, or a fumble recovery on a pass whose text says "sacked".
+  pos_team_id: Team id of the offense (possession team) on the play.
+  pos_team: 'Name of the team with the ball; pos_team_id has its ESPN id.'
+  def_pos_team_id: Team id of the defense on the play.
+  def_pos_team: 'Name of the team without the ball; def_pos_team_id has its ESPN id.'
+  is_home: True when the possession team (pos_team) is the home team.
+  lag_HA_score_diff: Value of HA_score_diff on the previous play, used for sequence-aware derivations.
+  HA_score_diff: Home score minus away score for the play.
+  net_HA_score_pts: Net points the play added to the home-minus-away score margin.
+  H_score_diff: Home team's score minus the away team's, from the home perspective.
+  A_score_diff: Away team's score minus the home team's, from the away perspective.
+  lag_homeScore: Value of homeScore on the previous play, used for sequence-aware derivations.
+  lag_awayScore: Value of awayScore on the previous play, used for sequence-aware derivations.
+  start.homeScore: Home team's score at the start of the play -- the previous play's repaired `homeScore` (0 on the first
+    play).
+  start.awayScore: Away team's score at the start of the play -- the previous play's repaired `awayScore` (0 on the first
+    play).
+  end.homeScore: Home team's score at the end of the play -- the repaired `homeScore` (not the raw ESPN value).
+  end.awayScore: Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value).
+  pos_team_score: Possession team's score after the play.
+  def_pos_team_score: Defensive team's score after the play.
+  start.pos_team_score: 'Points of the team with the ball at the start of the play, from the parser''s repaired score.'
+  start.def_pos_team_score: 'Points of the team without the ball at the start of the play, from the parser''s repaired score.'
+  start.pos_score_diff: 'Points of the team with the ball minus the other team''s at the start of the play, from the parser''s repaired score.'
+  end.pos_team_score: 'Points of the team with the ball at the end of the play, from the parser''s repaired score.'
+  end.def_pos_team_score: 'Points of the team without the ball at the end of the play, from the parser''s repaired score.'
+  end.pos_score_diff: 'Points of the team with the ball minus the other team''s at the end of the play, from the parser''s repaired score.'
+  lag_pos_team: Previous row's possession team id; this row's own on the first row.
+  lead_pos_team: Next row's possession team id; null on the last row.
+  lead_pos_team2: Value of pos_team 2 plays ahead, used for sequence-aware derivations.
+  pos_score_diff: Possession team's score minus the defense's, after the play.
+  lag_pos_score_diff: Previous row's pos_score_diff (from that row's possession team's side); 0 on the first row.
+  pos_score_pts: Points the play put on the board, from the possession team's side (negative when the defense scored).
+  pos_score_diff_start: Possession team's score differential before the play -- the previous row's pos_score_diff, sign-flipped
+    when that row's possession team was the other team.
+  start.pos_team_receives_2H_kickoff: ESPN's `pos_team_receives_2H_kickoff` value for the play state at the start of the play.
+  end.pos_team_receives_2H_kickoff: ESPN's `pos_team_receives_2H_kickoff` value for the play state at the end of the play.
+  change_of_poss: True when ESPN's end-of-play team differs from the start-of-play possession team.
+  penalty_flag: True when ESPN types the play "Penalty" or the text reads "PENALTY on".
+  penalty_declined: True when the play text mentions a penalty that was declined.
+  penalty_offset: True when the play text mentions offsetting penalties.
+  penalty_1st_conv: True when an accepted foul by the defense gave the offense a first down -- an automatic first-down foul,
+    or one whose yardage reached the line to gain (never on a kickoff, touchdown, try, possession change or offsetting fouls).
+  penalty_in_text: True when the play description mentions a penalty.
+  penalty_detail: Name of the foul -- ESPN's penalty.type.text when the feed has it, else matched from the text; "Offsetting"
+    / "Declined" / "Missing" when no foul name is found, null on plays with no penalty.
+  penalty_text: The play text after "Penalty" (" on NE-M.Onwenu, False Start, 5 yards, ..."); null when no penalty is flagged.
+  yds_penalty: Penalty yards as a signed whole number (Int64; a numeric string before 2026-12) -- from the penalty clause
+    ("5 yards") or ESPN's penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty or an implausible
+    number.
+  penalty_count: Number of penalties flagged on the play (0-4 observed).
+  penalty_declined_count: Number of the flagged penalties that were declined.
+  penalty_all_declined: Whether every penalty flagged on the play was declined.
+  penalty_enforcement: 'How the penalty was resolved: one of no_play, declined, offsetting, negating_foul, play_stands, unknown.'
+  penalty_negated_play: Whether the penalty negated the play's result.
+  sack: 'True when the play is a sack, a sack that ended in a fumble included.'
+  int: True when ESPN types the play "Interception Return" or "Interception Return Touchdown".
+  int_td: True when ESPN types the play "Interception Return Touchdown".
+  completion: True on a completed pass; False when a penalty wiped the play out.
+  pass_attempt: True on a pass attempt (complete, incomplete or intercepted).
+  target: True on a pass attempt that targeted a receiver (any pass that is not a sack); False when a penalty wiped the play
+    out.
+  pass_breakup: True when a defender broke up the pass.
+  pass_td: True on the offense's passing touchdown; False on a return touchdown and on a touchdown that did not stand.
+  rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not stand.
+  pass_depth: Pass depth named in the play text ("short" or "deep"); null when the text names none.
+  pass_direction: Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
+  rush_direction: Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it.
+  turnover_vec: True when ESPN's play type is a turnover type (interception, opponent fumble recovery, blocked or missed field
+    goal, blocked punt, punt-return touchdown, ...).
+  offense_score_play: True when ESPN's play type is an offensive score (passing, rushing or kick-return touchdown, made field
+    goal, ...).
+  defense_score_play: True when ESPN's play type is a defensive score (return touchdown, safety, defensive two-point return,
+    ...).
+  downs_turnover: True on a 4th-down rush, pass or sack whose ESPN statYardage fell short of the distance and drew no penalty
+    first down.
+  yds_punted: Distance of the punt in yards ("punts 46 yards"), 0 on a blocked punt; null on other plays.
+  yds_punt_gained: ESPN's statYardage on a punt play; null on other plays.
+  fg_attempt: True when the play was a field-goal attempt.
+  fg_made: True when ESPN types the play "Field Goal Good".
+  yds_fg: Distance of the field-goal attempt in yards, parsed from the play text; null on other plays.
+  pos_unit: Possession team's unit on the play -- "Punt Offense", "Kickoff Return", "Field Goal Offense" or "Offense".
+  def_pos_unit: Defensive unit on the play -- "Punt Return", "Kickoff Defense", "Field Goal Defense" or "Defense".
+  lead_play_type: Play type (type.text, as the processor has re-typed it) of the next row; null on the last row.
+  sp: True on a special-teams play (kickoff, punt, field goal, extra point).
+  play: True on a play from scrimmage or a kick that counts; False on a penalty that wiped the play out, a timeout or another
+    administrative row.
+  kneel_down: Whether the play is an offensive kneel, from explicit kneel text plus an end-of-half TEAM-rush heuristic.
+  scrimmage_play: True when the play is a play from scrimmage rather than a special-teams or administrative row.
+  change_of_pos_team: True when the next row's possession team differs from this one's, and on the game's last row.
+  pos_score_diff_end: Score differential from the possessing team's perspective at the end of the play.
+  fumble_lost: 'True on: fumble recovered by the other team.'
+  fumble_recovered: True when a fumble on the play was recovered.
+  field_goal_result: made, missed or blocked.
+  extra_point_result: good, failed or blocked.
+  two_point_conv_result: success or failure.
+  qb_hurry: Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN's NFL feed does
+    not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on every play; it
+    is kept to match the CFB processor's columns.
+  xp_attempt: Whether an extra-point kick was attempted on the play.
+  xp_made: Whether the extra-point kick was successful.
+  two_point_attempt: Binary indicator for two point conversion attempt.
+  defensive_two_point_attempt: True when the defense returned a failed or blocked try.
+  defensive_two_point_conv: True when the defense scored two points on a returned try.
+  two_point_pass: True on a two-point try whose text describes a pass.
+  two_point_rush: True on a two-point try whose text describes no pass.
+  yds_rushed: Rushing yards credited on a rush (ESPN's statYardage on a plain run, the gain to the spot of an offensive foul,
+    0 when a penalty wiped it out); null on non-rush plays.
+  yds_receiving: Receiving yards credited on a pass play (0 on an incompletion, sack or interception, the gain to the spot
+    of an offensive foul); null on non-pass plays.
+  yds_int_return: Yards the interception was returned (0 when the text gives none); null on other plays.
+  yds_kickoff: Distance of the kickoff in yards ("kicks 65 yards"); null on other plays.
+  yds_kickoff_return: Kickoff return yards (0 on a fair catch or no gain); on a touchback, the season's touchback yard line
+    (the 30 in 2024); null on other plays.
+  yds_punt_return: Punt return yards (0 on a fair catch, touchback, downed or out-of-bounds punt); null on other plays.
+  yds_fumble_return: Yards the recovering player returned the fumble (0 when the text gives none); null when there was no
+    fumble.
+  yds_sacked: Yards lost on the sack, as a negative number; null on other plays.
+  sack_players: The play text after "sacked by" on a sack or fumbled pass (the college phrasing); null when the text has none.
+  xp_kicker_player_name: Name of the kicker attempting the extra point.
+  passer_player_name: 'Name of the passer on a pass or sack: ESPN''s participant where it lists one, else the name in the
+    play text (D.Prescott).'
+  rusher_player_name: 'Name of the ball carrier on a run: ESPN''s participant where it lists one, else the name in the play
+    text (T.Barber).'
+  receiver_player_name: 'Name of the targeted receiver: ESPN''s participant where it lists one, else the name in the play
+    text.'
+  sack_player_name: 'Name of the sacker: ESPN''s participant where it lists one, else the name in the play text.'
+  sack_player_name2: Second defender on a split sack ("sack split by A and B") -- ESPN's second sackedBy participant, else
+    parsed from the play text.
+  pass_breakup_player_name: Name of the defender credited with defending the pass (not an interceptor) -- ESPN's per-play
+    participant name, else parsed from the play text.
+  interception_player_name: 'Name of the player who intercepted the pass: ESPN''s participant where it lists one, else the
+    name in the play text.'
+  fg_kicker_player_name: Name of the field-goal kicker -- ESPN's per-play participant name, else parsed from the play text;
+    null on other plays.
+  fg_block_player_name: Name of the player who blocked the field goal, parsed from the play text; null when none.
+  fg_return_player_name: Name of the player returning a blocked or missed field goal, parsed from the play text.
+  kickoff_player_name: Name of the kicker on a kickoff, parsed from the play text ("C.Little kicks 65 yards ...").
+  kickoff_return_player_name: Name of the player returning the kickoff, when the play was returned.
+  punter_player_name: 'Name of the punter: ESPN''s participant where it lists one, else the name in the play text.'
+  punt_block_player_name: Name of the player who blocked the punt, parsed from the play text; null when none.
+  punt_return_player_name: Name of the player returning the punt, when the punt was returned.
+  punt_block_return_player_name: Name of the player returning a blocked punt, parsed from the play text.
+  fumble_player_name: Name of the player who fumbled, or muffed a punt -- ESPN's fumbler participant, else parsed from the
+    play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on other plays.
+  fumble_forced_player_name: Name of the player who forced the fumble -- ESPN's per-play participant name, else parsed from
+    the play text.
+  fumble_recovered_player_name: Name of the player who recovered the fumble -- ESPN's per-play participant name, else parsed
+    from the play text.
+  kicking_team: Team id of the kicking team on kickoff, punt, and field-goal plays.
+  return_team: Team id of the returning side; set on interception, fumble, kickoff, punt, and blocked-kick returns.
+  fumble_or_muff: Whether the play includes a fumble or a muffed kick or punt (widened beyond ESPN's fumble play types).
+  recovery_team: Team id parsed from the play text as recovering the fumble or muff.
+  recovery_team_2: Team id of the second recovery in a multi-recovery scramble, parsed from the play text.
+  penalty_spot_yardline: Yard line (0-50) at which the penalty was spotted.
+  penalty_spot_side: 'Side of the field the penalty was spotted on: ''home'', ''away'' or ''mid'' (midfield).'
+  penalty_spot_yardsToEndzone: Yards from the penalty spot to the end zone (0-100).
+  fumbling_team: Team id of the side that fumbled or muffed the ball, parsed from the play text.
+  int_turnover: Whether the play is an interception giveaway.
+  pos_fumble_lost: Whether the possession team fumbled and lost the ball.
+  def_fumble_lost: Whether the defending team (e.g. a returner after a takeaway) fumbled and lost the ball back.
+  is_pos_team_turnover: Whether the possession team committed a giveaway (interception or fumble lost).
+  is_def_pos_team_turnover: Whether the defending team gave the ball back via a lost fumble.
+  is_turnover: True when the play is a giveaway-based turnover (interception thrown or fumble lost); blocked kicks recovered
+    by the defense are carried by the blocked-kick fields instead.
+  turnover_team: Team id charged with the giveaway on the play.
+  is_st_turnover: Whether the giveaway happened on a special-teams play (kick or punt snap, or a return).
+  is_blocked_punt_turnover: Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover
+    to match ESPN's giveaway-only box.
+  is_blocked_fg_turnover: Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover
+    to match ESPN's giveaway-only box.
+  sack_team: Team id credited with the sack (the defense).
+  interception_team: Team id credited with the interception (the defense).
+  pass_breakup_team: Team id credited with the pass breakup (the defense).
+  forced_fumble_team: Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team
+    on returns).
+  fumble_recovery_team: Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback.
+  punt_return_team: Team id of the punt-returning side.
+  kick_return_team: Team id of the kick-returning side.
+  fg_team: Team id attempting the field goal (the kicking team).
+  punt_team: Team id punting the ball (the kicking team).
+  penalized_team: Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback.
+  penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
+    is not a reliable enforcement direction (NFL; college signs it by the fouling side).
+  penalty_side: Which side committed the penalty -- 'off' (offense) or 'def' (defense).
+  penalty_yards_net: Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25).
+  penalty_team_id: Team id of the side that committed the penalty.
+  lateral_player_name: After a completed pass, the player the ball was lateraled to ("Lateral to ..."); null otherwise.
+  yds_lateral: After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise.
+  yards_after_catch: Yards the receiver gained after the catch, from ESPN; null before 2025, when ESPN states none.
+  air_yards: Yards the pass traveled past the line of scrimmage, from ESPN; null before 2025, when ESPN states none.
+  air_yardsToEndzone: 'Yards from the catch spot or target to the end zone: start.yardsToEndzone less the air yards; null
+    without air yards.'
+  new_down: Down after the play, including any penalty enforcement.
+  new_distance: Distance to go after the play, including any penalty enforcement.
+  middle_8: True in the middle eight minutes -- the last four of the first half and the first four of the second (34:00 to
+    26:00 of game time remaining).
+  rz_play: True when the play starts 20 or fewer yards from the end zone.
+  under_2: Whether the play began with two minutes or less remaining in the half.
+  goal_to_go: 'True on: goal-to-go situation.'
+  scoring_opp: True when the play starts 40 or fewer yards from the end zone.
+  stuffed_run: True on a rush (any play type the processor counts as a rush, not a kneel) that gained zero or fewer yards;
+    its mean over scrimmage rushes (rush and scrimmage_play) is the stuff rate.
+  stopped_run: True on a rush (any play type the processor counts as a rush, not a kneel) that gained two or fewer yards;
+    a rushing touchdown of one or two yards counts.
+  opportunity_run: True on a rush that gained 4 or more yards.
+  highlight_run: True when the rush gained 8 or more yards.
+  adj_rush_yardage: Rushing yards capped at 10, the input to the line-yards split.
+  line_yards: 'Yards credited to the offensive line on a rush: 1.2x the yardage on a loss, all of yards 0-4, half of each
+    yard from 5 to 10, nothing beyond 10. Line, second-level and open-field yards sum to the carry on every gain.'
+  second_level_yards: The ball carrier's half of yards 5-10 of a rush (the line takes the other half); 0 on carries of 4 yards
+    or fewer.
+  open_field_yards: Rushing yards gained beyond 10, credited to the ball carrier rather than the line.
+  highlight_yards: Second-level plus open-field yards -- the yardage credited to the carrier.
+  opp_highlight_yards: 'Highlight yards earned on opportunity runs: the carrier''s production on carries where the blocking
+    succeeded.'
+  short_rush_success: True when a short-yardage rush gained the yardage needed.
+  short_rush_attempt: True when the play is a rush in a short-yardage situation.
+  power_rush_success: True when a power rushing attempt gained the yardage needed.
+  power_rush_attempt: True when the play is a short-yardage power rushing attempt.
+  early_down: True when the play is a scrimmage play on first or second down.
+  late_down: True when the play is a scrimmage play on third or fourth down.
+  early_down_pass: True when the play is a pass on an early down.
+  early_down_rush: True when the play is a rush on an early down.
+  late_down_pass: True when the play is a pass on a late down.
+  late_down_rush: True when the play is a rush on a late down.
+  standard_down: True when the offense is on schedule for the series -- first down, second down needing fewer than 8, or third/fourth
+    down needing fewer than 5.
+  passing_down: True when the offense is behind schedule for the series -- second down needing 8 or more, or third/fourth
+    down needing 5 or more.
+  TFL: True when the play was a tackle for loss.
+  TFL_pass: True when the play was a tackle for loss on a pass play (a sack).
+  TFL_rush: True when the play was a tackle for loss on a rush play.
+  havoc: 'True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble.'
+  first_down_yards: Whether the play gained enough yardage to earn a first down.
+  first_down_penalty: 'True on: first down awarded by penalty.'
+  first_down_earned: Whether the play earned a first down, by yards or by penalty.
+  new_series: True on the first play of a series of downs -- a half's first row, a new drive, or the play after a first down
+    earned by yards or penalty (cfbfastR's rule).
+  firstD_by_kickoff: Series-start flag (cfbfastR's rule) set on every kickoff; not an earned first down.
+  firstD_by_poss: Series-start flag (cfbfastR's rule), True on a possession's first play -- after a kickoff, punt, turnover,
+    turnover on downs or scoring play, or a drive's first play that is not a kickoff; not an earned first down.
+  firstD_by_penalty: Series-start flag (cfbfastR's rule), True on the play after a first down earned by penalty with no change
+    of possession (a timeout or end-of-period row in between is skipped).
+  firstD_by_yards: Series-start flag (cfbfastR's rule), True on the play after a first down earned by yards with no change
+    of possession (a timeout or end-of-period row in between is skipped).
+  start.pos_team_spread: 'Pregame spread (homeTeamSpread) from the side of the team with the ball at the start of the play.'
+  start.elapsed_share: 'Share of the 3,600 seconds of regulation gone at the start of the play, 0 to 1.'
+  start.spread_time: 'start.pos_team_spread shrunk as the game goes on, by an exponential decay in start.elapsed_share.'
+  end.pos_team_spread: 'Pregame spread (homeTeamSpread) from the side of the team with the ball at the end of the play.'
+  end.elapsed_share: 'Share of the 3,600 seconds of regulation gone at the end of the play, 0 to 1.'
+  end.spread_time: 'end.pos_team_spread shrunk as the game goes on, by an exponential decay in end.elapsed_share.'
+  pass_length: short or deep, from the text.
+  pass_location: left, middle or right, from the text.
+  shotgun: 1 when the play text opens with a shotgun formation ("(Shotgun)", "(No Huddle, Shotgun)"), else 0; a text that
+    never states the formation reads 0.
+  no_huddle: 1 when the play text opens with "(No Huddle)" or "(No Huddle, Shotgun)", else 0; a text that never states the
+    formation reads 0.
+  aborted_play: Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp
+    rule.
+  play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, PENALTY, KICK_OFF, XP_KICK, ...) mapped from ESPN's type.text --
+    PENALTY on a no-play penalty and then SACK on a sack, whatever ESPN typed (a nullified sack is PENALTY), PASS / RUSH from
+    the play flags on a fumble or safety type, UNSPECIFIED for an ESPN type with no mapping.
+  pass_middle: 1 when the pass location parsed from the text is "middle", else 0.
+  out_of_bounds: Binary indicator (1/0) that the play text says the ball carrier went out of bounds (ran ob, pushed ob or
+    sacked ob), nflfastR's rule; a kick out of bounds is 0. ESPN's text carries the wording from week 8 of 2008 on, so earlier
+    games read 0.
+  replay_or_challenge: Binary indicator (1/0) that the play text mentions a review (a booth review or a coach's challenge),
+    nflfastR's rule; 0 means no review is in the text, not that the play was not reviewed. ESPN's text carries the wording
+    from week 8 of 2008 on, so earlier games read 0, and from 2025 ESPN records some reviews the text never mentions (an automatic
+    touchdown review) only in review.type / review.upheld.
+  replay_or_challenge_result: Result of the review read from the play text (upheld, reversed, confirmed, else denied), nflfastR's
+    rule; null when the text mentions no review, which includes a review recorded only in review.type / review.upheld.
+  touchback: Binary indicator (1/0) that the play text mentions a touchback (kickoff, punt, interception or fumble), nflfastR's
+    rule; kickoff_tb / punt_tb remain the kick-specific flags. ESPN's text names it from week 8 of 2008 on; 2005-08 games
+    read the NFL's own text (text_source nfl_gsis).
+  penalty_type: The penalty named in the play text ("PENALTY on X, <type>, N yards"), nflfastR's rule, on a play with a penalty
+    flag; the two dynamic-kickoff fouls (2024+) are named as nflverse names them. Null on a declined or offsetting foul ("Penalty
+    on X, <type>, declined."), on a foul not written in that form (no uppercase "PENALTY on" or no yardage), as nflverse's
+    own column is. ESPN's text names it from week 8 of 2008 on; 2005-08 games read the NFL's own text (text_source nfl_gsis).
+  qb_scramble: Binary indicator (1/0) that the play text says the quarterback scrambled (" scrambles"), nflfastR's rule. With
+    source="shield" the column is nflverse's own, whose fix_scrambles also marks 1999-2005 scrambles the text does not name.
+    ESPN's text names it from week 8 of 2008 on; 2005-08 games read the NFL's own text (text_source nfl_gsis).
+  qb_spike: Binary indicator (1/0) that the play text says the ball was spiked (" spiked"), nflfastR's rule. ESPN's text names
+    it from week 8 of 2008 on; 2005-08 games read the NFL's own text (text_source nfl_gsis).
+  run_gap: The gap of a run as the play text names it (end, tackle or guard; "left end" is end), nflfastR's rule; null on
+    a run up the middle, on a no-play, on a play that is not a run. ESPN's text names it from week 8 of 2008 on; 2005-08 games
+    read the NFL's own text (text_source nfl_gsis).
+  qb_hit: 'Binary indicator (1/0) that the passer was hit: a bracketed name in the play text ("[A.Name]"), or a sack credited
+    to a defender that is neither out of bounds nor a fumble (read from the ruling that stands after a review), as nflverse''s
+    stat feed counts it; 0 on a no-play. The nflverse view''s qb_hit counts every sack. ESPN''s text names it from week 8
+    of 2008 on; 2005-08 games read the NFL''s own text (text_source nfl_gsis).'
+  qb_hit_1_player_name: 'Name of the player who hit the passer, as the play text writes it: the bracketed name, else the credited
+    sacker (the first of a split sack). Null when qb_hit is 0.'
+  down: Down; null on kickoffs, tries and timeouts.
+  distance: Yards to go for a first down at the start of the play (10 on a kickoff).
+  start.yardsToEndzone.touchback: ESPN's `yardsToEndzone.touchback` value for the play state at the start of the play.
+  penalty_assessed_on_kickoff: Whether a penalty was assessed on a kickoff; such plays take the kickoff/touchback win-probability
+    handling.
+  EP_start_touchback: Expected points the offense would have had from a touchback on this play.
+  EP_start: Expected points for the offense at the start of the play.
+  EP_end: Expected points for the offense at the end of the play.
+  EP_penalty_cf: Counterfactual expected points for the penalty branch -- the EP had the alternative penalty outcome been
+    taken (null unless a penalty decision existed).
+  penalty_cf_yardsToEndzone: Yards to the end zone in the counterfactual penalty branch.
+  lag_EP_end: Value of EP_end on the previous play, used for sequence-aware derivations.
+  lag_change_of_pos_team: Previous row's change_of_pos_team within the game; False on the first row.
+  EP_between: Change in expected points across the play, before penalty adjustment.
+  EPA: Expected points added, EP_end - EP_start from the bundled ESPN EP model with nflfastR's rules -- 0 on a clock stoppage;
+    -EP_start on an unscored play that ends a half (this rule wins); otherwise plus EP_between (the gap from the previous
+    play's end EP, sign-adjusted for a possession change) on a play whose text carries a penalty and that is neither a kickoff
+    nor typed "Penalty".
+  def_EPA: EPA for the defensive team on the play (-1 * EPA).
+  EPA_scrimmage: EPA credited to the play on plays from scrimmage.
+  EPA_rush: EPA credited to the play on rush plays.
+  EPA_pass: EPA credited to the play on pass plays.
+  EPA_explosive: True when the play was explosive.
+  EPA_non_explosive: EPA credited to the play on non-explosive plays.
+  EPA_explosive_pass: True when the pass play was explosive.
+  EPA_explosive_rush: True when the rush play was explosive.
+  first_down_created: 'True when the play gave the offense a first down, by yards or by penalty, as ESPN''s box counts them:
+    a touchdown counts when it passed the line to gain, a goal-to-go touchdown does not.'
+  EPA_success: True when the play was successful by EPA.
+  EPA_success_early_down: True when the play on an early down was successful by EPA.
+  EPA_success_early_down_pass: True when the pass play on an early down was successful by EPA.
+  EPA_success_early_down_rush: True when the rush play on an early down was successful by EPA.
+  EPA_success_late_down: True when the play on a late down was successful by EPA.
+  EPA_success_late_down_pass: True when the pass play on a late down was successful by EPA.
+  EPA_success_late_down_rush: True when the rush play on a late down was successful by EPA.
+  EPA_success_standard_down: True when the play on a standard down was successful by EPA.
+  EPA_success_passing_down: True when the play on a passing down was successful by EPA.
+  EPA_success_pass: True when the pass play was successful by EPA.
+  EPA_success_rush: True when the rush play was successful by EPA.
+  EPA_success_EPA: EPA on successful plays.
+  EPA_success_standard_down_EPA: EPA on successful plays on a standard down.
+  EPA_success_passing_down_EPA: EPA on successful plays on a passing down.
+  EPA_success_pass_EPA: EPA on successful pass plays.
+  EPA_success_rush_EPA: EPA on successful rush plays.
+  EPA_middle_8_success: True when the play in the middle eight was successful by EPA.
+  EPA_middle_8_success_pass: True when the pass play in the middle eight was successful by EPA.
+  EPA_middle_8_success_rush: True when the rush play in the middle eight was successful by EPA.
+  EPA_penalty: EPA credited to the play attributable to penalties.
+  EPA_penalty_direct: EPA attributable directly to the penalty on the play, separated from the EPA of the play itself (observed
+    -11.7 to 8.05; null when no penalty applied).
+  EPA_sp: EPA credited to the play on special-teams plays.
+  EPA_fg: EPA credited to the play on field-goal attempts.
+  EPA_punt: EPA credited to the play on punt plays.
+  EPA_kickoff: EPA credited to the play on kickoff plays.
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  start.ExpScoreDiff_touchback: 'start.ExpScoreDiff with the expected points a touchback would give, worked out by the parser.'
+  start.ExpScoreDiff: 'Score margin of the team with the ball plus its expected points at the start of the play, worked out by the parser.'
+  start.ExpScoreDiff_Time_Ratio_touchback: 'start.ExpScoreDiff_touchback divided by the seconds left in the game plus one.'
+  start.ExpScoreDiff_Time_Ratio: 'start.ExpScoreDiff divided by the seconds left in the game plus one.'
+  end.ExpScoreDiff: 'Score margin of the team with the ball plus its expected points at the end of the play, worked out by the parser.'
+  end.ExpScoreDiff_Time_Ratio: 'end.ExpScoreDiff divided by the seconds left in the game plus one.'
+  wp_before: Win probability before the play for the possession team (0-1), from the bundled spread-adjusted wp_spread model;
+    a kickoff takes the touchback state's value.
+  wp_touchback: Win probability the offense would have had starting from a touchback.
+  wp_after: Win probability after the play for the team that had the ball at the snap (0-1), from the bundled wp_spread model;
+    1 or 0 on a completed game's last play.
+  def_wp_before: Defensive team's win probability before the play (1 - wp_before).
+  home_wp_before: Home team's win probability before the play (0-1).
+  away_wp_before: Away team's win probability before the play (0-1).
+  lead_wp_before: Value of wp_before on the next play, used for sequence-aware derivations.
+  lead_wp_before2: Value of wp_before 2 plays ahead, used for sequence-aware derivations.
+  def_wp_after: Defensive team's win probability after the play (1 - wp_after).
+  home_wp_after: Home team's win probability after the play (0-1).
+  away_wp_after: Away team's win probability after the play (0-1).
+  wpa: Win probability added by the play for the team with the ball.
+  wp: Win probability of the team with the ball before the play.
+  vegas_wp: Win probability of the team with the ball before the play, from the model that also reads the point spread.
+  def_wp: Win probability of the defense before the play (1 - wp).
+  home_wp: Win probability of the home team before the play.
+  away_wp: Win probability of the away team before the play.
+  wp_before_naive: Pre-snap possession-team win probability from the spread-free (naive) WP model.
+  wp_after_naive: End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain,
+    which takes the next real play's wp_before_naive restated for this play's team (within a period, or a half of regulation),
+    so a game's wpa_naive telescopes.
+  wpa_naive: Win probability added on the play under the spread-free (naive) model.
+  def_wp_before_naive: Pre-snap defense win probability under the naive model (1 - wp_before_naive).
+  def_wp_after_naive: End-of-play defense win probability under the naive model.
+  home_wp_before_naive: Pre-snap naive win probability mapped to the home team.
+  home_wp_after_naive: End-of-play naive win probability mapped to the home team.
+  lead_wp_before_naive: Next play's pre-snap naive win probability, used in the end-of-half and change-of-possession adjustments.
+  lead_wp_before2_naive: Pre-snap naive win probability two plays ahead, used where the immediately following row is a non-play.
+  wp_touchback_naive: Naive-model win probability for the kickoff-touchback substitute state, used as the pre-snap WP on kickoffs.
+  away_wp_before_naive: Pre-snap naive win probability mapped to the away team.
+  away_wp_after_naive: End-of-play naive win probability mapped to the away team.
+  cp: Completion probability of the pass; null without air yards.
+  cpoe: 'Completion percentage over expected on the pass: 100 * (complete - cp); null without air yards.'
+  xpass: Probability that the play is a dropback, from the game situation; null before 2006.
+  pass_oe: 'Pass rate over expected on the play: 100 * (dropback - xpass).'
+  xyac_epa: Expected EPA from yards after the catch; null in every season so far.
+  xyac_mean_yardage: Expected mean yards after the catch; null in every season so far.
+  xyac_median_yardage: Expected median yards after the catch; null in every season so far.
+  xyac_success: Probability that the yards after the catch make the play a success; null in every season so far.
+  xyac_fd: Probability that the yards after the catch reach a first down; null in every season so far.
+  drive_start: Yard line at which the drive began.
+  drive_stopped: True when the play ended the drive.
+  drive_play_index: Sequence number of the play within its drive.
+  drive_offense_plays: Offensive plays run on the drive.
+  prog_drive_EPA: Cumulative EPA accrued by the drive up to and including this play.
+  prog_drive_WPA: Cumulative win-probability added by the drive up to and including this play.
+  drive_offense_yards: Offensive yards gained on the drive.
+  drive_total_yards: Total yards gained on the drive.
+  drive_start_transition: 'How the possession began, in nflverse''s vocabulary (KICKOFF, PUNT, INTERCEPTION, FUMBLE, DOWNS,
+    MISSED_FG, BLOCKED_FG, BLOCKED_PUNT, MUFFED_PUNT, ONSIDE_KICK), read from the previous ESPN drive''s result (older spellings
+    mapped): a score, the end of a half or a defensive / return touchdown is followed by a KICKOFF; ONSIDE_KICK, MUFFED_PUNT
+    and a return FUMBLE are read from the plays and need the same team to keep the ball. Constant within a drive; null where
+    ESPN states no previous result, outside the vocabulary, and on a college overtime possession.'
+  short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an interception,
+    fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
+  two_minute_drill: Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the
+    4th the offense was not ahead. Constant within a drive.
+  hurry_up: Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. Constant within a drive; null on
+    a game whose feed tags no no-huddle snap (CFB's is partial before 2025; the NFL feeds tag it stadium by stadium, e.g.
+    seven 2010 home teams never).
+  after_timeout: Binary indicator (1/0) that this is the first snap after a team timeout, with no down or kick between (an
+    official timeout, the two-minute warning and college's two-minute timeout are not one).
+  secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's first
+    snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap, in a game
+    whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no wallclock).
+  garbage_time: 'Binary indicator (1/0) that the margin says the result is settled (owner''s rule, 2026-12-05): the margin
+    is above 28 points in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. 4.5% of 2026 nflverse
+    run / pass plays.'
+  success_yards: 'Binary indicator (1/0) that a run or pass gained at least 50% of the distance on 1st down, 70% on 2nd, or
+    all of it on 3rd / 4th (or the offense scored; 0 on an interception or lost fumble): the yards-based success rate, beside
+    the EPA-based success flags. A sack counts as a pass. Null on a play that is not a run or pass, a no-play, a kneel-down
+    or a spike, and when the feed lost the run''s or sack''s yards.'
+  explosive_yards: Binary indicator (1/0) that a run gained 10 or more yards, or a pass 15 or more (the offense's own yards;
+    0 on an interception or lost fumble). Null on a play that is not a run or pass, a no-play, a kneel-down or a spike, and
+    when the feed lost the run's or sack's yards.
+  fake_punt: 'Binary indicator (1/0) that the punt unit ran or passed instead of punting: the NFL''s text names the formation
+    ("(Punt formation)"); in CFB the passer or rusher is the punter on 4th down, so a fake field goal by a punter who holds
+    counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or pass, a no-play, a kneel-down
+    or a spike.'
+  fake_fg: 'Binary indicator (1/0) that the field-goal unit ran or passed instead of kicking: the NFL''s text names the formation
+    ("(Field Goal formation)"); in CFB the passer or rusher is the place-kicker on 4th down. A botched snap counts. Null on
+    a play that is not a run or pass, a no-play, a kneel-down or a spike.'
+  fixed_drive: Drive number in the game, from ESPN's own drives.
+  fixed_drive_result: 'How the drive ended (Touchdown, Punt, Field goal, Turnover, ...): nflfastR''s drive-result cascade
+    over ESPN''s drive.'
+  series: Series number in the game (a new series on each first down or new drive), nflfastR's add_series_data on ESPN's drives.
+  series_result: 'How the series ended, nflfastR''s ladder over its plays: First down, Touchdown, Opp touchdown, Field goal,
+    Missed field goal, Safety, Punt, Turnover, Turnover on downs, QB kneel or End of half; null when no play of the series
+    has an outcome.'
+  series_success: Binary indicator (1/0) that the series ended in a first down or a touchdown (nflfastR's add_series_data).
+  go_wp: 'Win probability of going for it on fourth down: the mean of the converted and failed states, weighted by the chance
+    of converting (nfl4th port).'
+  first_down_prob: Modeled probability of converting the fourth down when going for it.
+  wp_succeed: Mean win probability across yardage outcomes given the fourth-down attempt converts.
+  wp_fail: Mean win probability given the fourth-down attempt fails.
+  fg_make_prob: Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled nfl4th fg_model;
+    null on every other row.
+  make_fg_wp: Win probability given the field-goal attempt is made.
+  miss_fg_wp: Win probability given the field-goal attempt misses.
+  fg_wp: Make-probability-weighted win probability of attempting the field goal.
+  punt_wp: Win probability of punting, from the bundled punt-outcome distribution.
+  go_boost: 'nfl4th''s headline number: 100 * (go_wp - max(fg_wp, punt_wp)), in percentage points.'
+  go_wp_diff: go_wp minus the recommended option's WP (0 when going for it is the recommendation, otherwise <= 0).
+  punt_wp_diff: punt_wp minus the recommended option's WP (0 when punting is the recommendation, otherwise <= 0).
+  fg_wp_diff: fg_wp minus the recommended option's WP (0 when the field goal is the recommendation, otherwise <= 0).
+  fourth_down_recommendation: Max-WP fourth-down choice among "go", "punt", and "field_goal".
+  two_pt_wp: Win probability of going for two after a touchdown, weighted by the chance of converting (nfl4th port).
+  xp_wp: Touchdowns with a try only. Win probability of kicking the extra point for the scoring team (the make probability
+    at the PAT spot weighs the 1- and 0-point outcomes, nfl4th's method); null on every other row.
+  prob_2pt: Touchdowns with a try only. Two-point conversion probability for the scoring team, from the bundled nfl4th two-point
+    model; null on every other row.
+  two_pt_wp_diff: two_pt_wp minus xp_wp; positive favors going for two.
+  two_pt_recommendation: 'Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp".'
+  qbr_epa: The quarterback's EPA on the play as the QBR model reads it, floored at -5 and set to -3.5 on a fumble.
+  weight: 'The play''s weight in the QBR model: below 1 once the score makes the play matter less.'
+  non_fumble_sack: True for a sack with no fumble on the play (QBR model input).
+  sack_epa: qbr_epa on sacks without a fumble, null otherwise (QBR model input).
+  pass_epa: qbr_epa on pass plays, null otherwise (QBR model input).
+  rush_epa: qbr_epa on rushing plays, null otherwise (QBR model input).
+  pen_epa: qbr_epa on plays with a penalty, null otherwise (QBR model input).
+  sack_weight: The play's QBR weight on sacks without a fumble, null otherwise.
+  pass_weight: The play's QBR weight on pass plays, null otherwise.
+  rush_weight: The play's QBR weight on rushing plays, null otherwise.
+  pen_weight: The play's QBR weight on plays with a penalty, null otherwise.
+  action_play: True when the play's qb_epa is non-zero, i.e. the play counts toward the QBR model's inputs.
+  athlete_name: The play's passer, else its rusher (passer_player_name, then rusher_player_name); null when neither.
+  sack_player_id2: ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot).
+  passer_player_id: ESPN athlete id of the passer.
+  rusher_player_id: ESPN athlete id of the rusher.
+  receiver_player_id: ESPN athlete id of the targeted receiver.
+  punter_player_id: ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits.
+  fg_kicker_player_id: ESPN athlete id of the field-goal kicker.
+  sack_player_id: ESPN athlete id of the sacker.
+  punt_return_player_id: ESPN athlete id of the punt returner.
+  kickoff_return_player_id: ESPN athlete id of the kickoff returner.
+  interception_player_id: ESPN athlete id of the player who intercepted the pass.
+  pass_breakup_player_id: ESPN athlete id of the defender credited with defending the pass (the play's participants, else
+    matched by name in the game's box score).
+  fumble_forced_player_id: ESPN athlete id of the player who forced the fumble (the play's participants, else matched by name
+    in the game's box score).
+  fumble_recovered_player_id: ESPN athlete id of the player who recovered the fumble (the play's participants, else matched
+    by name in the game's box score).
+  fumble_player_id: ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler participant,
+    else matched by name and team in the game's box score.
+  punt_block_player_id: ESPN athlete id of the player who blocked the punt.
+  punt_block_return_player_id: ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is,
+    with the same two limits.
+  kickoff_player_id: ESPN athlete id of the player kicking off.
+  fg_block_player_id: ESPN athlete id of the player who blocked the field goal.
+  fg_return_player_id: ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id
+    is, with the same two limits.
+  xp_kicker_player_id: ESPN athlete id of the extra-point kicker, matched by name and team in the game's box score.
+  solo_tackle_1_player_id: ESPN athlete id of the solo tackler -- ESPN's lone tackler with no assist, or a lone sacker with
+    no tackler (nflverse's rule); null on a no-play.
+  solo_tackle_1_player_name: Name of the solo tackler, ESPN's participant display name.
+  tackle_with_assist_1_player_id: ESPN athlete id of the tackler on an assisted tackle -- ESPN's tackler beside an assisted_by,
+    or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first (nflverse's rule).
+  tackle_with_assist_1_player_name: Name of the tackler on an assisted tackle, ESPN's participant display name.
+  assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN's first assisted_by, or the first of two
+    split sackers).
+  assist_tackle_1_player_name: Name of the first assisting tackler, ESPN's participant display name.
+  assist_tackle_2_player_id: ESPN athlete id of the second assisting tackler (ESPN's second assisted_by, or the second of
+    two split sackers).
+  assist_tackle_2_player_name: Name of the second assisting tackler, ESPN's participant display name.
+  tackle_for_loss_1_player_id: ESPN athlete id credited with the tackle for loss (nflverse's rule) -- the tackler on a run
+    or completed pass that loses yards (not a fumble), or a lone sacker on a sack for lost yards.
+  tackle_for_loss_1_player_name: Name of the player credited with the tackle for loss, ESPN's participant display name.
+  tackle_for_loss_2_player_id: Second tackle-for-loss credit, kept for nflverse's schema; nflverse credits one player per
+    play (0 of 79,831 2025-26 plays fill it), so it is null.
+  tackle_for_loss_2_player_name: Name of the second tackle-for-loss credit; null (see tackle_for_loss_2_player_id).
+  penalty_player_id: ESPN athlete id of the penalized player (ESPN's penalized participant), kept on a no-play.
+  penalty_player_name: Name of the penalized player, ESPN's participant display name.
+  td_player_id: ESPN athlete id of the player who scored the touchdown (ESPN's scorer participant); null off touchdowns.
+  td_player_name: Name of the touchdown scorer, ESPN's participant display name.
+  blocked_player_id: ESPN athlete id of the player who blocked a kick or punt -- ESPN's blocker participant, else the text's
+    ("is BLOCKED (93-S.Harris)") matched in the box score.
+  blocked_player_name: Name of the player who blocked the kick, ESPN's participant display name.
+  holder_player_id: ESPN athlete id of the holder on a field goal or extra point (ESPN's holder participant; an SDV extension,
+    nflverse has no holder column). On a touchdown row it is the try's holder.
+  holder_player_name: Name of the holder, ESPN's participant display name.
+  long_snapper_player_id: ESPN athlete id of the long snapper on a field goal or extra point (ESPN's snapper participant;
+    an SDV extension, nflverse has no long-snapper column). On a touchdown row it is the try's snapper.
+  long_snapper_player_name: Name of the long snapper, ESPN's participant display name.
+  review.team.$ref: ESPN Core API link to the team that challenged the ruling; null for a booth review or an unreviewed play.
+  review.type: ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review); null
+    when the play was not reviewed or ESPN attaches no review object.
+  review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed
+    or ESPN attaches no review object.
+  text_source: 'Where the play text came from: "espn", or "nfl_gsis" for the 2005-08 games ESPN lists without text.'
+  season_type: 'ESPN season type: 1 preseason, 2 regular season, 3 postseason.'
 load_mlb_depth_charts:
   as_of_date: Date of the daily snapshot the row belongs to; one ESPN depth chart per team per as_of_date, so filter to one
     date (the latest is the current chart).
@@ -108003,8 +108801,9 @@ mch_ratings:
   adj_net: Opponent-adjusted goal-margin rating for the team, built from its completed games on the scoreboard dates supplied,
     where higher is better.
 mlb_catcher_blocking:
-  block_opps: Count of block opportunities the catcher faced. An opportunity is a pitch below the strike zone with a runner
-    on base, or a pitch whose description narrates a wild pitch or passed ball.
+  block_opps: Count of pitches the catcher had to stop. An opportunity is a pitch with a runner on base that was not hit,
+    fouled off or a hit batter, plus every wild pitch and passed ball. Without `runners`, only pitches below the strike
+    zone with a runner on base and those the pitch text calls a wild pitch or passed ball.
   blocking_runs: 'Run value of the catcher''s blocking: blocks above expected multiplied by the package''s fixed run value for
     a wild pitch or passed ball. Positive values mean runs saved.'
   blocks_above_expected: Sum over the catcher's block opportunities of the blocked indicator (1 unless the pitch became a wild
