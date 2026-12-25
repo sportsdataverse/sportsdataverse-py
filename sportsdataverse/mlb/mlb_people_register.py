@@ -446,7 +446,7 @@ def mlb_playerid_lookup(
         by_last, by_first = _folded(want_last, ignore_accents), _folded(want_first, ignore_accents)
         found = [i for i, name in enumerate(lasts) if name == by_last and (want_first is None or firsts[i] == by_first)]
         if not found and fuzzy:
-            full = [f"{f} {n}".strip() for f, n in zip(firsts, lasts)]
+            full = [f"{f} {n}".strip() for f, n in zip(firsts, lasts, strict=True)]
             closest = get_close_matches(f"{by_first} {by_last}".strip(), sorted(set(full)), n=5, cutoff=0)
             found = [i for name in closest for i, candidate in enumerate(full) if candidate == name]
         rows.extend(found)

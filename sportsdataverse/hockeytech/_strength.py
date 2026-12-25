@@ -154,7 +154,7 @@ def _whistles(plays: list[tuple], end: int) -> list[_Change]:
     after = [*late[1:], (late[-1][0], end)] if late else []
     return [
         _Change(t + ALIVE, 3 * period + 1, -1, "whistle")
-        for (period, t), (then, following) in zip(late, after)
+        for (period, t), (then, following) in zip(late, after, strict=True)
         if period == then and following - t > ALIVE
     ]
 

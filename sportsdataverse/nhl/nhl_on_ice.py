@@ -192,7 +192,7 @@ class _Chart:
         """
         empty = ~self.in_net[home] & (self.count[home] > 0) & (self.count[home] < 6)
         edge = np.flatnonzero(np.diff(np.r_[0, empty.astype(np.int8), 0]))
-        for start, stop in zip(edge[::2], edge[1::2]):
+        for start, stop in zip(edge[::2], edge[1::2], strict=True):
             said = [x for t, *both in seen if start < t < stop and (x := both[0 if home else 1]) is not None]
             if said and all(said):
                 self.in_net[home][start:stop] = True
@@ -635,7 +635,7 @@ def _chart_rows(
             for s in SITUATIONS:
                 sec = c.on[rows][:, c.masks[h][s]].sum(1)
                 team = int(c.masks[h][s].sum())
-                time.extend((g, c.players[r], h, s, int(n), team - int(n)) for r, n in zip(rows, sec))
+                time.extend((g, c.players[r], h, s, int(n), team - int(n)) for r, n in zip(rows, sec, strict=True))
         for r, t0, t1 in c.shifts:
             if c.goalie[r]:
                 continue
@@ -831,7 +831,9 @@ def _line_ice(charts: Any, pos: dict[int, str]) -> tuple[pl.DataFrame, dict[int,
             if not on.shape[1]:
                 continue
             sets, seconds = np.unique(on, axis=1, return_counts=True)
-            rows += [(g, "-".join(map(str, ids[who[u]])), name, h, int(n)) for u, n in zip(sets.T, seconds)]
+            rows += [
+                (g, "-".join(map(str, ids[who[u]])), name, h, int(n)) for u, n in zip(sets.T, seconds, strict=True)
+            ]
     schema = {"game_id": pl.Int64(), "unit_ids": pl.Utf8(), "line_type": pl.Utf8(), "home": pl.Boolean(), "ice_time": pl.Int64()}  # fmt: skip
     return pl.DataFrame(rows, schema=schema, orient="row"), kept
 
