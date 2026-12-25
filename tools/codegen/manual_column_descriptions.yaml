@@ -109365,6 +109365,76 @@ soccer_open_events:
   player_id: Provider identifier of the player who performed the event.
   team_id: Provider identifier of the team that performed the event.
   timestamp: Time the event occurred, measured within its period.
+soccer_match_measures:
+  box_entries: Completed open-play passes, crosses and carries that began outside the opponent's penalty area and ended inside it.
+  field_tilt: Team's share of both teams' passes that began in the attacking third (0 to 1). Null when neither team had one.
+  final_third_passes: Open-play passes, completed or not, that began in the attacking third of the pitch.
+  game_id: Match identifier as text, from the actions frame.
+  high_turnover_goals: High turnovers whose spell of possession ended in a goal.
+  high_turnover_shots: High turnovers whose spell of possession included a shot.
+  high_turnovers: Spells of possession won from the opponent in open play that began within 40 m of the opponent's goal.
+  opponent_press_zone_passes: Opponent's open-play passes that began in its own 60% of the pitch, the numerator of ppda.
+  pass_share: Team's share of both teams' open-play passes (0 to 1), a common stand-in for possession.
+  passes: Open-play passes and crosses attempted. Throw-ins, free kicks, corners and goal kicks are left out.
+  passes_completed: Open-play passes and crosses that reached a teammate.
+  ppda: Opponent passes allowed per defensive action in the pressing zone. Lower means more pressing. Null when the team made
+    no defensive action there.
+  press_zone_defensive_actions: Team's tackles, interceptions and fouls in the opponent's own 60% of the pitch, the denominator of ppda.
+  progressive_carries: Carries flagged is_progressive by soccer_progressive_actions.
+  progressive_passes: Passes and crosses flagged is_progressive by soccer_progressive_actions.
+  team_id: Provider team id, as text.
+soccer_pass_network:
+  links.game_id: Match identifier as text, from the actions frame.
+  links.passer_id: Provider player id, as text, of the player who made the passes.
+  links.passes: Completed passes from this passer to this receiver.
+  links.receiver_id: Provider player id, as text, of the teammate who made the next action after the pass.
+  links.team_id: Provider team id, as text.
+  players.game_id: Match identifier as text, from the actions frame.
+  players.passes: Completed passes the player made, set pieces included.
+  players.player_id: Provider player id, as text.
+  players.received: Completed passes the player received.
+  players.team_id: Provider team id, as text.
+  players.x: Average lengthwise position of the player's passes and receptions, in meters from the team's own goal line (0 to 105).
+  players.y: Average widthwise position of the player's passes and receptions, in meters (0 to 68), in the team's attacking orientation.
+soccer_progressive_actions:
+  goal_distance_gained: Meters nearer the center of the opponent's goal at the end of the action than at its start. Negative when the ball
+    went away from goal.
+  is_box_entry: True for a completed open-play pass, cross or carry that went into the opponent's penalty area from outside it.
+  is_progressive: True for a completed open-play pass, cross or carry that gained at least 9.144 m (10 yards) towards goal from
+    beyond the team's own 40% of the pitch, or that entered the penalty area.
+  action_id: Zero-based sequence number of the action within the returned frame, assigned after sorting by game, period and
+    time and after synthetic dribbles are inserted.
+  bodypart_id: Integer code of the body part used for the action, in SPADL's body-part list; bodypart_name holds the label.
+  bodypart_name: SPADL label of the body part used for the action (e.g., "foot", "head"). Synthetic dribbles are always "foot".
+  end_x: Lengthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver
+    location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances;
+    otherwise it equals start_x. For synthetic dribbles it is the next action's start.
+  end_y: Widthwise end location in meters on the 105 x 68 pitch, in the acting team's attacking orientation. It is the receiver
+    location for passes, the carry end for carries, the result location for shots, and the next action's start for clearances;
+    otherwise it equals start_y. For synthetic dribbles it is the next action's start.
+  game_id: Game identifier as text, taken from the game_id argument when given, otherwise from the kloppy dataset's metadata.
+  original_event_id: Provider event id of the source event, as text. Null for synthetic dribble actions inserted between consecutive
+    actions.
+  period_id: Number of the match period the action occurred in (e.g., 1 for the first half).
+  player_id: Provider player id, as text, of the player performing the action. Null when the source event has no player.
+  result_id: Integer code of the action's SPADL outcome; result_name holds the label.
+  result_name: SPADL outcome label of the action (e.g., "success"). Synthetic dribbles are always "success".
+  start_x: Lengthwise start location of the action in meters on a 105 x 68 pitch, measured from the acting team's own goal line
+    so the team always attacks toward x = 105. Clamped to 0–105.
+  start_y: Widthwise start location of the action in meters on a 105 x 68 pitch with a bottom-left origin, in the acting team's
+    attacking orientation. Clamped to 0–68.
+  team_id: Provider team id, as text, of the team performing the action. Null when the source event has no team.
+  time_seconds: Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions.
+  type_id: Integer code of the SPADL action type; type_name holds the label.
+  type_name: SPADL action type label (e.g., "pass", "shot", "clearance", "dribble").
+soccer_xthreat_timeline:
+  game_id: Match identifier as text, from the actions frame.
+  goals: Shots by the team that scored in the slice. Own goals are not counted.
+  minute: First minute of the slice, counted from the kick-off of its period.
+  period_id: Number of the match period (1 for the first half, 2 for the second, 3 and 4 for extra time).
+  shots: Shots by the team in the slice, penalties and direct free kicks included.
+  team_id: Provider team id, as text.
+  xt_created: Expected Threat the team's completed passes, crosses and carries added in the slice, counting only positive values.
 soccer_spadl:
   action_id: Zero-based sequence number of the action within the returned frame, assigned after sorting by game, period and
     time and after synthetic dribbles are inserted.

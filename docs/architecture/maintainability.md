@@ -74,7 +74,7 @@ The full gate includes 1,270 paths across the library and tooling.
 | `rugby_league` | 3 | 3 |
 | `schemas` | 1 | 1 |
 | `scrape` | 38 | 38 |
-| `soccer` | 33 | 33 |
+| `soccer` | 34 | 34 |
 | `tennis` | 4 | 4 |
 | `validation` | 6 | 6 |
 | `venues` | 6 | 6 |
