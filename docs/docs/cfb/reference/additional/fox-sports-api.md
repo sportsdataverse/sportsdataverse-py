@@ -117,8 +117,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `group` | String | Title of the group (bucket) under which Fox lists the conference in its directory. |
 | `fox_id` | String | Fox group id of the conference as a string, the trailing number of content_uri (e.g. '9' for the ACC); the same ids are the groupId filters in the Fox scoreboard navigation. |
-| `abbreviation` | String | Metric abbreviation. |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `abbreviation` | String | Short conference name as Fox prints it (e.g. 'Big Ten'). |
+| `name` | String | Conference name in capitals with the sport (e.g. 'BIG TEN FOOTBALL'). |
 | `content_uri` | String | Fox Bifrost content path of the conference (e.g. 'football/cfb/groups/9'). |
 | `content_type` | String | Fox entity type of the linked item; 'league' on every sampled conference row. |
 | `web_url` | String | Site-relative foxsports.com path of the conference page (e.g. '/college-football/acc'). |
@@ -259,13 +259,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `title` | String |  |
 | `subtitle` | String | Team abbreviation, jersey number and position of the player, formatted like 'LSU #10 - QB'. |
-| `headline` | String | Headline ESPN attaches to the poll release. |
-| `description` | String | ESPN's description of the stat. |
+| `headline` | String | Headline of the player news item. |
+| `description` | String | Text of the news item about the player. |
 | `impact_title` | String | Heading Fox shows above the impact paragraph; always 'Impact' in sampled data. |
 | `impact` | String | Fox's analysis paragraph under the 'Impact' heading, explaining what the news means for the player (e.g. 'Leavitt was listed as doubtful in LSU's initial injury report...'). |
-| `date` | String | Date of the poll release. |
+| `date` | String | Time the news item was published (ISO 8601, UTC). |
 | `source` | String |  |
-| `athlete_id` | String | ESPN athlete id. |
+| `athlete_id` | String | Fox Sports athlete id of the player, stored as text; the trailing number of `content_uri`. |
 | `content_uri` | String | Fox Bifrost content path of the athlete the item is about (e.g. 'football/cfb/athletes/212300'); athlete_id is its trailing number. |
 | `web_url` | String | Site-relative foxsports.com path of the player's page (e.g. '/college-football/sam-leavitt-player'). |
 
@@ -321,13 +321,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `selection_list` | String | Which Fox navigation list the row came from: 'groupList' (group filters such as FEATURED, TOP 25, ACC) or 'selectionList' (the season's week segments); the parser also emits 'dailyList', which CFB samples never show. |
-| `id` | String | 247Sports referencing id for the recruit. |
+| `id` | String | Fox id of the selection: the group id on a `groupList` row (e.g. '9', or 'cfp' and 'bowls'), the segment id on a `selectionList` row. |
 | `title` | String | Display label for a schedule selection in the Fox navigation list, such as a week or event name. |
-| `date` | String | Date of the poll release. |
+| `date` | String | Start time of the week segment (ISO 8601, UTC); null on every `groupList` row. |
 | `uri` | String | Absolute Bifrost API URL of the week segment (e.g. 'https://api.foxsports.com/bifrost/v1/cfb/league/schedule-segment/2026-1-1?groupId=-4'); null on every groupList row. |
 | `web_url` | String | Site-relative foxsports.com path for the selection, e.g. '/college-football/schedule?groupId=9' on a group row. |
 | `selected` | Boolean | Fox's default-selection flag: True on the one group filter (a groupList row) Fox pre-selects, and null (never False) on every other row. |
-| `group_id` | String | ESPN group (conference) id for the season. |
+| `group_id` | String | Fox group id of the selection when Fox sends one; null on every row sampled, where `id` holds the group id. |
 
 **Example**
 
@@ -351,13 +351,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `selection_list` | String | Which Fox navigation list the row came from: 'groupList' (group filters such as FEATURED, TOP 25, ACC) or 'selectionList' (the season's week segments); the parser also emits 'dailyList', which CFB samples never show. |
-| `id` | String | 247Sports referencing id for the recruit. |
+| `id` | String | Fox id of the selection: the group id on a `groupList` row (e.g. '9', or 'cfp' and 'bowls'), the segment id on a `selectionList` row. |
 | `title` | String | Display label Fox Sports gives the navigation selection, for example the name of a group filter on a `groupList` row. |
-| `date` | String | Date of the poll release. |
+| `date` | String | Start time of the week segment (ISO 8601, UTC); null on every `groupList` row. |
 | `uri` | String | Absolute Bifrost API URL of the week segment (e.g. 'https://api.foxsports.com/bifrost/v1/cfb/league/scores-segment/2026-1-1?groupId=-4'); null on every groupList row. |
 | `web_url` | String | Site-relative foxsports.com path for the selection, e.g. '/college-football/scores?groupId=9' on a group row. |
 | `selected` | Boolean | Fox's default-selection flag: True on the one group filter (a groupList row) Fox pre-selects, and null (never False) on every other row. |
-| `group_id` | String | ESPN group (conference) id for the season. |
+| `group_id` | String | Fox group id of the selection when Fox sends one; null on every row sampled, where `id` holds the group id. |
 
 **Example**
 
@@ -572,14 +572,14 @@ A polars DataFrame (default) with columns `game_id`, `date`, `status`, `week_lab
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String | ESPN game identifier. |
-| `date` | String | Date of the poll release. |
+| `game_id` | String | Fox Sports game id, stored as text. |
+| `date` | String | Kickoff time of the game (ISO 8601, UTC). |
 | `status` | String | Game status (e.g. "scheduled", "in_progress", "completed"). |
 | `week_label` | String | Label of the Fox section that listed the game, e.g. 'WEEK 3', 'Bowls' or 'Playoffs'. |
 | `home_team` | String | Home team name. |
-| `home_team_id` | String | ESPN home team id (parsed from `home_team_ref`). |
+| `home_team_id` | String | Fox Sports id of the home team, stored as text. |
 | `away_team` | String | Away team name. |
-| `away_team_id` | String | ESPN away team id (parsed from `away_team_ref`). |
+| `away_team_id` | String | Fox Sports id of the away team, stored as text. |
 | `segment_id` | String | Fox scoreboard segment the game was fetched from: '{season}-{week}-1' for a regular-season week (sampled '2026-3-1'), '{season}-bowls-2' or '{season}-cfp-2' for the postseason. |
 
 **Example**
@@ -609,13 +609,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `selection_list` | String | Which Fox navigation list the row came from: 'groupList' (group filters such as FEATURED, TOP 25, ACC) or 'selectionList' (the season's week segments); the parser also emits 'dailyList', which CFB samples never show. |
-| `id` | String | 247Sports referencing id for the recruit. |
-| `title` | String |  |
-| `date` | String | Date of the poll release. |
+| `id` | String | Fox id of the selection: the group id on a `groupList` row (e.g. '9', or 'cfp' and 'bowls'), the segment id on a `selectionList` row. |
+| `title` | String | Display label Fox Sports gives the navigation selection, for example the name of a group filter on a `groupList` row. |
+| `date` | String | Start time of the week segment (ISO 8601, UTC); null on every `groupList` row. |
 | `uri` | String | Absolute Bifrost API URL of the week segment (e.g. 'https://api.foxsports.com/bifrost/v1/cfb/scoreboard/segment/2026-1-1?groupId=-4'); null on every groupList row. |
 | `web_url` | String | Site-relative foxsports.com path for the selection, e.g. '/scores/college-football?groupId=9' on a group row; week rows add seasonType and week parameters ('...?groupId=-4&seasonType=reg&week=1'). |
 | `selected` | Boolean | Fox's default-selection flag: True on the one group filter (a groupList row) Fox pre-selects, and null (never False) on every other row. |
-| `group_id` | String | ESPN group (conference) id for the season. |
+| `group_id` | String | Fox group id of the selection when Fox sends one; null on every row sampled, where `id` holds the group id. |
 
 **Example**
 
@@ -856,8 +856,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `group` | String | Title of the group (bucket) the team is listed under in Fox's team navigation. |
 | `fox_id` | String | Fox Bifrost team id as a string, the trailing number of content_uri; the same id fox_cfb_teams returns as fox_team_id from this endpoint. |
-| `abbreviation` | String | Metric abbreviation. |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `abbreviation` | String | Team abbreviation as Fox prints it (e.g. 'TEX'). |
+| `name` | String | Team's full name in capitals, school and nickname (e.g. 'TEXAS LONGHORNS'). |
 | `content_uri` | String | Fox Bifrost content path of the team (e.g. 'football/cfb/teams/25'). |
 | `content_type` | String | Fox entity type of the linked item; 'team' on every sampled row. |
 | `web_url` | String | Site-relative foxsports.com team page path (e.g. '/college-football/ohio-state-buckeyes-team'); null for some teams. |
@@ -899,8 +899,8 @@ A polars DataFrame (default) with columns `fox_team_id`, `abbreviation`, `name`,
 | col_name | type | description |
 |---|---|---|
 | `fox_team_id` | String | Fox Sports Bifrost numeric team id, stored as a string and parsed from the nav item's content URI (the digits after "teams/"); this is the team_id the other Fox CFB wrappers expect. |
-| `abbreviation` | String | Metric abbreviation. |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `abbreviation` | String | Team abbreviation as Fox prints it (e.g. 'TEX'). |
+| `name` | String | Team's full name in capitals, school and nickname (e.g. 'TEXAS LONGHORNS'). |
 | `slug` | String | URL slug for the team. |
 | `color` | String | Primary team color (hex, no `#`). |
 | `logo_url` | String | URL of the team's logo image as given on the Fox team-nav item. |

@@ -152,7 +152,7 @@ The input rows in their input order, with `play_type` settled, `orig_play_type` 
 | `neutral_site` | Boolean | TRUE/FALSE flag for if the game took place at a neutral site. |
 | `conference_game` | Boolean | TRUE/FALSE flag for this game qualifying as a conference game. |
 | `season_type` | String | ESPN season type (2 = regular, 3 = postseason). |
-| `start_date` | String | Season start timestamp (ISO 8601, UTC). |
+| `start_date` | String | Kickoff time of the game (ISO 8601, UTC). |
 | `completed` | Boolean | `TRUE` if the game is complete. |
 | `home_team_id` | Int64 | ESPN home team id (parsed from `home_team_ref`). |
 | `home_team` | String | Home team name. |
@@ -225,7 +225,7 @@ The input rows in their input order, with `play_type` settled, `orig_play_type` 
 | `yds_punted` | Float64 | Yards the ball traveled on the punt. |
 | `punt_returner_player_name` | String | Name of the punt returner. |
 | `yds_punt_return` | Float64 | Yards gained on the punt return. |
-| `yds_punt_gained` | Float64 | Net yards gained on the punt (punt distance minus return). |
+| `yds_punt_gained` | Float64 | The play's `yards_gained` on punt plays; null otherwise. |
 | `punt_block_player_name` | String | Name of the player credited with blocking the punt. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt. |
 | `fg_kicker_player_name` | String | Name of the field goal kicker. |
