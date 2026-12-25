@@ -329,6 +329,22 @@ def test_a_stub_game_without_two_teams_is_refused(transport):
         ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
 
 
+@pytest.mark.parametrize(
+    "field,value,refused", [("DisplayNumber", "99", False), ("Points", 31, True), ("TeamNumber", 2, True)]
+)
+def test_a_player_listed_twice_is_refused_unless_only_the_number_differs(field, value, refused, transport):
+    def mutate(d):
+        players = d["GameTeams"][0]["Players"]
+        players.append({**players[0], field: value})
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    if not refused:
+        assert ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})["Online"]["GameID"] == 921391
+        return
+    with pytest.raises(AssetFetchError, match=r"game 921391 lists person \d+ twice"):
+        ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+
+
 def test_the_game_page_needs_its_id_and_a_final_status(transport):
     page = raw("vtb_infobasket", "captures/Widget__GamePage__gameId__2026.json")
     live = {**page, "GameStatus": 2}

@@ -496,6 +496,28 @@ def _teams(raw: Any) -> List[Mapping[str, Any]]:
     return F.rows(F.obj(raw).get("GameTeams"))
 
 
+#: Rows about the clock or the record, not about play: they keep the feed's time even past the end of a period.
+_NOT_PLAY = (0, 69, 70)  # header, correction, clock stopped
+
+
+def _once(players: List[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
+    """The players with one listed under two shirt numbers as one row; what the two entries disagree on is null.
+
+    Entries that differ in anything else (a statistic, the team) are left alone: the runtime refuses such a game.
+    """
+    out: List[Mapping[str, Any]] = []
+    at: Dict[Any, int] = {}
+    for p in players:
+        who = p.get("PersonID")
+        if who and who in at and F.same_player(out[at[who]], p):
+            first = out[at[who]]
+            out[at[who]] = {**first, **{k: None for k in F.LISTING if first.get(k) != p.get(k)}}
+            continue
+        at.setdefault(who, len(out))
+        out.append(p)
+    return out
+
+
 def parse_vtb_infobasket_game(
     raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
 ) -> Frame:
@@ -572,8 +594,10 @@ def parse_vtb_infobasket_box_score(
         calendar; the body has no explicit home flag, unverified), ``is_home``, ``person_id``, names, ``birth_date`` (a
         player's public bio), ``height``, ``weight``, nationality, the shooting line (``shot*`` attempts, ``goal*`` made),
         rebounds, assists, steals, blocks, turnovers, fouls, ``plus_minus``, ``seconds``, ``played_time`` and the
-        ``*_percent`` columns as floats. Null counts are 0; a player who did not play has ``seconds`` 0. The paint
-        statistics are dropped (broken in the source). Zero rows for an empty or malformed body.
+        ``*_percent`` columns as floats. Null counts are 0; a player who did not play has ``seconds`` 0. A player the feed
+        lists twice, under two shirt numbers and otherwise the same, is one row, with what the two entries disagree on
+        (``player_number``, ``display_number``, ``pos_id``) null. The paint statistics are dropped (broken in the source).
+        Zero rows for an empty or malformed body.
 
     Raises:
         This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.
@@ -587,7 +611,7 @@ def parse_vtb_infobasket_box_score(
     gid = _online_game_id(raw)
     data = []
     for t in _teams(raw):
-        for p in F.rows(t.get("Players")):
+        for p in _once(F.rows(t.get("Players"))):
             row = {
                 "game_id": gid,
                 "team_id": t.get("TeamID"),
@@ -659,7 +683,8 @@ def parse_vtb_infobasket_pbp(
         ``play_id``, ``parent_play_id`` (a made shot has children for the shot type, the
         assist and the possession change; a miss has the rebound; a foul has the free throws awarded), ``play_type_id`` with
         its widget label ``play_type``, ``play_period``, ``play_second`` (tenths of a second ELAPSED in the period; 6000 =
-        the end of a 10-minute quarter), ``play_sort_order``, ``start_id`` and the ``person_id`` / ``team_id`` /
+        the end of a 10-minute quarter; null for a play the feed puts after the end of its period, whose real time it
+        does not say), ``play_sort_order``, ``start_id`` and the ``person_id`` / ``team_id`` /
         ``team_number`` it resolves to in the line-up (a coach or bench foul has the team and no ``person_id``), the shot
         ``play_zone``, ``play_x`` / ``play_y`` (decimeters from the basket center; see ``vtb-returns.md``; orientation
         unverified) and the video clip window. Play-by-play exists from 2022-23, and for some 2021-22 games: other games
@@ -678,6 +703,7 @@ def parse_vtb_infobasket_pbp(
     gid = _online_game_id(raw)
     team_ids = {t.get("TeamNumber"): t.get("TeamID") for t in F.rows(body.get("OnlineTeams")) if t.get("TeamNumber")}
     slots = {s.get("StartID"): s for s in F.rows(body.get("OnlineStarts")) if s.get("StartID")}
+    ends = {n.get("Period"): F.int_or_none(n.get("Seconds")) for n in F.rows(body.get("OnlinePeriods"))}
     data = []
     for p in F.rows(body.get("OnlinePlays")):
         if p.get("SysStatus") == 0:  # canceled by the scorer: not in the box score or the final score
@@ -687,6 +713,9 @@ def parse_vtb_infobasket_pbp(
         ptype = F.int_or_none(p.get("PlayTypeID"))
         known = PLAY_TYPES.get(ptype) if ptype is not None else None
         label = known[0] if known else None
+        second, end = p.get("PlaySecond"), ends.get(p.get("PlayPeriod"))
+        if end and (F.int_or_none(second) or 0) > end * 10 and ptype not in _NOT_PLAY:
+            second = None
         data.append(
             {
                 "game_id": gid,
@@ -695,7 +724,7 @@ def parse_vtb_infobasket_pbp(
                 "play_type_id": p.get("PlayTypeID"),
                 "play_type": label,
                 "play_period": p.get("PlayPeriod"),
-                "play_second": p.get("PlaySecond"),
+                "play_second": second,
                 "play_sort_order": p.get("PlaySortOrder"),
                 "play_flag": p.get("PlayFlag"),
                 "start_id": p.get("StartID"),
