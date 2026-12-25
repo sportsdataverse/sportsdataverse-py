@@ -427,6 +427,44 @@ def test_attach_possession_lineups(game_id: str) -> None:
         )
 
 
+#: Observed: shots, turnovers and rebounds by a player outside his possession's ten, of all of them. Taking the
+#: ten from each possession's first row gave 1, 6 and 4: the row was a substitution or timeout before the swap.
+OUTSIDE_THE_TEN = {"0022200001": (0, 253), "0022300001": (2, 276), "0022100001": (0, 306)}
+
+
+@pytest.mark.parametrize("game_id", GAMES)
+def test_possession_lineup_is_the_ten_on_the_floor_once_play_is_live(game_id: str) -> None:
+    home, _away = boxscore_home_away(_box(game_id))
+    oncourt, enh = _oncourt(game_id)
+    poss = attach_possession_lineups(build_possessions(enh), oncourt, enh, home_team_id=home)
+    ten = pl.concat_list(f"{s}_player_{i}" for s in ("off", "def") for i in range(1, 6)).alias("ten")
+    acts = enh.filter(
+        pl.col("event_type").is_in(["made_shot", "missed_shot", "turnover", "rebound"])
+        & pl.col("person_id").is_between(1, 1_609_999_999)  # team rows carry 0 or a team id
+    ).sort("order_index")
+    seen = acts.join_asof(
+        poss.select("start_order_index", "end_order_index", ten).sort("start_order_index"),
+        left_on="order_index",
+        right_on="start_order_index",
+    ).filter(pl.col("order_index") <= pl.col("end_order_index"))
+    outside = seen.filter(~pl.col("ten").list.contains(pl.col("person_id")))
+    assert (outside.height, seen.height) == OUTSIDE_THE_TEN[game_id]
+
+
+def test_possession_of_dead_rows_only_takes_its_first_row() -> None:
+    home, _away = boxscore_home_away(_box(GAMES[0]))
+    oncourt, enh = _oncourt(GAMES[0])
+    poss = build_possessions(enh)
+    dead = enh.with_columns(pl.lit("substitution").alias("event_type"))
+    got = attach_possession_lineups(poss, oncourt, dead, home_team_id=home)
+    want = poss.select(pl.col("start_order_index").alias("order_index")).join(
+        oncourt, on="order_index", how="left", maintain_order="left"
+    )
+    for r, w in zip(got.iter_rows(named=True), want.iter_rows(named=True)):
+        side = "home" if r["offense_team_id"] == home else "away"
+        assert [r[f"off_player_{i}"] for i in range(1, 6)] == [w[f"{side}_player_{i}"] for i in range(1, 6)]
+
+
 # ---------------------------------------------------------------------------
 # Task 4: offline monkeypatch tests for the public nba_possessions() fetcher
 # ---------------------------------------------------------------------------

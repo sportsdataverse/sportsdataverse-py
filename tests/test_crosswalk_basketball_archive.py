@@ -15,7 +15,9 @@ import polars as pl
 import pytest
 
 from sportsdataverse._crosswalk_basketball_archive import (
+    _espn_games,
     _pair_exhibition_by_roster,
+    _with_summary_dates,
     build_archive_crosswalks,
     read_stats_archive,
     vote_block_matches,
@@ -34,18 +36,71 @@ def _espn(league: str, season: int = 2015) -> tuple[pl.DataFrame, pl.DataFrame]:
     )
 
 
-def test_read_stats_archive_dates_from_summary_then_game_log() -> None:
+def test_read_stats_archive_dates_from_game_log_then_summary() -> None:
     stats = read_stats_archive(F / "nba_stats" / "json", "nba", 2015)
     games = stats["games"].sort("nba_game_id")
     assert games.schema["game_date"] == pl.Date
     assert games["nba_game_id"].to_list() == ["0041400405", "0041400406"]
-    # 405 has a boxscoresummaryv2 file; 406 does not, so its date comes from leaguegamelog.
+    # 405 is not in the trimmed game log, so its date is boxscoresummaryv2's; 406 has no summary file.
     assert games["game_date"].to_list() == [date(2015, 6, 14), date(2015, 6, 16)]
     assert games["nba_game_code"].to_list() == ["20150614/CLEGSW", None]
     assert games["season_type"].unique().to_list() == ["Playoffs"]
     players = stats["players"]
     assert all(players.schema[c] == pl.Utf8 for c in players.columns)
     assert {"2544", "201939"} <= set(players["nba_player_id"].to_list())
+
+
+def _rescheduled(league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame, Path]:
+    root = F / "rescheduled"
+    return (
+        pl.read_parquet(root / "espn" / f"{league}_schedule_{season}.parquet"),
+        pl.read_parquet(root / "espn" / f"{league}_game_rosters_{season}.parquet"),
+        root / f"{league}_stats" / "json",
+    )
+
+
+def test_rescheduled_game_links_to_the_game_that_was_played() -> None:
+    """boxscoresummaryv2 keeps the first date: MIA-CHI was postponed from 2026-01-08 to 01-29, and
+    SAS-GSW is listed there on 2026-03-18 but was played on 04-01."""
+    schedule, rosters, stats_dir = _rescheduled("nba", 2026)
+    games = read_stats_archive(stats_dir, "nba", 2026)["games"].sort("nba_game_id")
+    assert games.select("nba_game_id", "game_date", "summary_date").rows() == [
+        ("0022500529", date(2026, 1, 29), date(2026, 1, 8)),
+        ("0022501003", date(2026, 4, 1), date(2026, 3, 18)),
+    ]
+    sched = nba_crosswalks_from_archive(2026, schedule, rosters, stats_dir)["schedule"].sort("espn_game_id")
+    assert sched.select("espn_game_id", "nba_game_id", "game_date", "match_method").rows() == [
+        ("401810384", None, date(2026, 1, 8), "espn_only"),  # ESPN's postponed listing
+        ("401810858", "0022501003", date(2026, 4, 1), "both"),
+        ("401850920", "0022500529", date(2026, 1, 29), "both"),
+    ]
+
+
+def test_makeup_missing_from_espn_does_not_link_to_the_postponed_listing() -> None:
+    schedule, rosters, stats_dir = _rescheduled("nba", 2026)
+    # SAS and GSW stay paired; MIA and CHI pair through another season date in production.
+    stats = read_stats_archive(stats_dir, "nba", 2026)
+    no_makeup = schedule.filter(pl.col("game_id") != 401850920)
+    pairs = pl.DataFrame(
+        {"espn_team_id": [4, 14], "nba_team_id": ["1610612741", "1610612748"], "match_confidence": [1.0, 1.0]},
+        schema_overrides={"espn_team_id": pl.Int32},
+    )
+    dated = _with_summary_dates(stats["games"], _espn_games(no_makeup), no_makeup, pairs, "nba")
+    assert dated.equals(stats["games"])
+    # without a completed flag nothing tells the listing from a played game, so the date match stands
+    blind = no_makeup.drop("status_type_completed")
+    dated = _with_summary_dates(stats["games"], _espn_games(blind), blind, pairs, "nba")
+    assert dated.filter(pl.col("nba_game_id") == "0022500529")["game_date"].to_list() == [date(2026, 1, 8)]
+
+
+def test_suspended_game_links_on_the_day_it_was_finished() -> None:
+    """WAS-LVA started 2019-07-05 (the game log's date) and was resumed on 08-05 (ESPN's and the summary's)."""
+    schedule, rosters, stats_dir = _rescheduled("wnba", 2019)
+    sched = wnba_crosswalks_from_archive(2019, schedule, rosters, stats_dir)["schedule"].sort("wnba_game_id")
+    assert sched.select("espn_game_id", "wnba_game_id", "game_date", "match_method").rows() == [
+        ("401104961", "1021900049", date(2019, 6, 20), "both"),
+        ("401156333", "1021900079", date(2019, 8, 5), "both"),
+    ]
 
 
 def test_nba_archive_crosswalks_match_teams_games_and_players() -> None:
