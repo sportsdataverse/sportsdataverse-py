@@ -30,6 +30,11 @@ def test_incumbent_signed_rank_decisions():
         for name, value, floor in (("mlb_stuff_plus", stuff, 0.20), ("mlb_command_plus", command, 0.04)):
             row = year_result["models"][name]
             assert row["arsenals"] == n
+            groups = row["pitch_groups"]
+            assert sum(group["pitchers"] for group in groups) == n
+            assert len({group["pitch_type"] for group in groups}) == len(groups)
+            assert all(group["event_pitches"] >= group["pitchers"] * 10 for group in groups)
+            assert all(group["scored_pitches"] >= group["pitchers"] * 10 for group in groups)
             assert row["rho"] == pytest.approx(value, abs=1e-7)
             assert row["floor"] == floor
             assert row["passes"] is (value >= floor)
