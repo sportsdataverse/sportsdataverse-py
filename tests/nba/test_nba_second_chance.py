@@ -530,3 +530,67 @@ def test_a_text_column_of_nothing_but_nulls_counts_a_free_throw_as_one() -> None
     )
     assert pbp.schema["text"] == pl.Null
     assert second_chance_plays(pbp)["sc_play_pts"].to_list() == [0, 0, 1]
+
+
+# --- college feeds without turnovers (through 2007-08, and part of 2008-09) ---------------------------------------
+
+
+def _no_turnovers() -> pl.DataFrame:
+    """LSU (99) at Tennessee (2633), February 9, 2006: 283 plays, none a turnover."""
+    return pl.read_parquet(SC / "wbb_260402633_pbp.parquet")
+
+
+def test_a_side_scoring_twice_in_a_row_has_two_possessions_without_turnovers() -> None:
+    """Counted by hand from the play text: the basket that ends a second chance ends the possession."""
+    got = team_second_chance_box(_no_turnovers(), league="wbb").sort("team_id")
+    assert got.select("team_id", "sc_fta", "sc_pts").rows() == [(99, 3, 9), (2633, 1, 20)]
+
+
+def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone() -> None:
+    pbp = _no_turnovers()
+    made = pl.col("scoring_play") & (pl.col("team_id") == 99)
+    first = pbp.filter(made)["game_play_number"][0]
+    listed = pbp.with_columns(
+        pl.when(pl.col("game_play_number") == first + 1)
+        .then(pl.lit("Someone Turnover."))
+        .otherwise(pl.col("text"))
+        .alias("text")
+    )
+    clock = pl.col("start_quarter_seconds_remaining") / 2  # periods of ten minutes: quarters, as the pro leagues play
+    for frame in (listed, pbp.head(90), pbp.with_columns(clock)):
+        runs = _split_events(_with_coordinates(frame)).filter(pl.col("_new")).select("_team", "period_number")
+        again = (runs["_team"] == runs["_team"].shift(1)) & (runs["period_number"] == runs["period_number"].shift(1))
+        assert not again.any()
+
+
+@pytest.mark.parametrize(
+    ("clock", "text", "new"),
+    [
+        (590, "A made Free Throw.", False),  # the and-one, at the basket's clock
+        (584, "A made Free Throw.", False),  # ... and where the clock ran on a few seconds
+        (570, "A made Free Throw.", True),
+        (590, "A made Two Point Tip Shot.", False),
+        (584, "A made Two Point Jumper.", True),
+        (570, "A missed Two Point Jumper.", True),
+    ],
+)
+def test_what_follows_a_basket_by_the_same_side(clock: int, text: str, new: bool) -> None:
+    """After its own basket a side has the ball again only once the other side lost it: on a later clock."""
+    rows = [(1000 - 410 * (i % 2), "A missed Two Point Jumper.", 1 + i % 2) for i in range(70)]
+    rows += [(590, "A made Two Point Layup.", 1), (clock, text, 1)]
+    pbp = pl.DataFrame(rows, schema=["start_quarter_seconds_remaining", "text", "team_id"], orient="row").with_columns(
+        pl.lit(1).alias("game_id"),
+        pl.int_range(pl.len()).alias("game_play_number"),
+        pl.lit(1).alias("period_number"),
+        pl.when(pl.col("text").str.contains("Free"))
+        .then(pl.lit("MadeFreeThrow"))
+        .otherwise(pl.lit("JumpShot"))
+        .alias("type_text"),
+        pl.lit(True).alias("shooting_play"),
+        pl.col("text").str.contains("made").alias("scoring_play"),
+        pl.lit(0).alias("home_score"),
+        pl.lit(0).alias("away_score"),
+        pl.lit(1).alias("home_team_id"),
+        pl.lit(2).alias("away_team_id"),
+    )
+    assert _split_events(_with_coordinates(pbp))["_new"][-1] is new

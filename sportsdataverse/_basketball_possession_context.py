@@ -16,7 +16,8 @@ and that possession's offense (the source's own: ESPN through
   else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise. A
   held ball on the first row, at a team rebound's clock (a tie-up on the rebound) or with no hand-over, makes it
   ``after_jump_ball``; after a make, a turnover or a player's rebound it is a held ball within the possession
-  that hand-over began.
+  that hand-over began. An ESPN possession right after one of the same side (a game that lists no turnovers) has
+  no hand-over either: the turnover between them is not in the feed.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
   first-row rebound or held ball) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
@@ -214,6 +215,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
     need += ["is_team_play", "is_jump_ball", "_lastreb_ord", "_lastreb_sec", "_lastpreb_ord"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
+    need += [c for c in ev.columns if c == "_unseen_to"]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
     first = first.with_columns(
@@ -223,6 +225,8 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     seen = ((pl.col("_last_ord") >= pl.col("_prev_start")) & (pl.col("_last_period") == pl.col("_period"))).fill_null(
         False
     )
+    if "_unseen_to" in ev.columns:  # ESPN's: a turnover the feed does not list came before the possession
+        seen &= ~pl.col("_unseen_to")
     rebound = _true("is_rebound")
     # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
@@ -612,6 +616,16 @@ def espn_possession_context(
         *([pl.lit(pro).alias("_pro")] if pro is not None else []),
         *([pl.lit(shot_clock, dtype=pl.Float64).alias("_shot_clock")] if shot_clock is not None else []),
         *([pl.col("athlete_id_1").alias("_player")] if "athlete_id_1" in pbp.columns else []),
+    )
+    # two possessions of one side in a row: a turnover the feed does not list came between (_unseen_turnover), so the
+    # basket before it did not hand the ball over
+    runs = ev.group_by(_G, "_poss").agg(pl.col("_offense").first(), pl.col("_period").first())
+    again = [(pl.col(c) == pl.col(c).shift(1).over(_G, order_by="_poss")) for c in ("_offense", "_period")]
+    runs = runs.filter(pl.col("_poss").is_not_null()).select(
+        _G, "_poss", (again[0] & again[1]).fill_null(False).alias("_unseen_to")
+    )
+    ev = ev.join(runs, on=[_G, "_poss"], how="left", maintain_order="left").with_columns(
+        pl.col("_unseen_to").fill_null(False)
     )
     ev = infer_foul_class(ev)
     base = indexed.drop(_FOUL_FILLED).join(

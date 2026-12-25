@@ -751,3 +751,22 @@ def test_an_and_one_before_a_technical_free_throw_is_no_and_one() -> None:
         *(pl.when(at).then(None).otherwise(pl.col(c)).alias(c) for c in ("ft_attempts", "ft_number")),
     )
     assert ncaa_possession_context(tech)["is_and_one"][make["r"]] is False
+
+
+def test_a_side_that_scored_twice_running_did_not_start_on_its_own_basket() -> None:
+    """College through 2007-08 lists no turnover: the one that handed the ball over is unseen, so no make gets it."""
+    pbp = pl.read_parquet(FX / "second_chance" / "wbb_260402633_pbp.parquet")
+    out = enrich_release_pbp(pbp, {})
+    first = (
+        out.filter(pl.col("possession_number").is_not_null())
+        .unique("possession_number", keep="first")
+        .sort("possession_number")
+    )
+    again = (pl.col("offense_team_id") == pl.col("offense_team_id").shift(1)) & (
+        pl.col("period_number") == pl.col("period_number").shift(1)
+    )
+    runs = first.filter(again)
+    assert runs.height == 8
+    assert set(runs["possession_start_type"]) <= {"after_other_dead_ball", "after_def_rebound"}
+    assert runs["seconds_into_possession"].max() == 0
+    assert "after_made_fg" in set(first.filter(~again)["possession_start_type"])

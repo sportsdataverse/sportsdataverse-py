@@ -351,6 +351,29 @@ def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
     return (int(rows["_hs"][-1]), int(rows["_as"][-1])) if rows.height else (0, 0)
 
 
+#: field-goal attempts that make a game's plays enough to say its feed lists no turnovers (a full one has 10 or more)
+_FULL_GAME_SHOTS = 70
+#: a free throw this soon after its team's make is the make's own (and-ones, and trips the clock ran in)
+_OWN_FREE_THROW_SECONDS = 8
+
+
+def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
+    """On the offense-naming plays: the team scored just before, so it lost a possession the feed does not show.
+
+    ESPN's college plays list no turnover through 2007-08 (and in part of 2008-09). When the other team turned the
+    ball over between two of a side's baskets nothing said so, and the two possessions read as one. In 151 men's
+    games of 2010-11, which list them, a turnover stood between a make and the same team's next shot on a later
+    clock 97 times in 100. False on every play of a game that lists a turnover, is too short to tell or is played in
+    quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
+    """
+    halves = (rows["_clk"].max() or 0) > 900
+    if not halves or rows["_tov"].any() or rows["_fga"].sum() < _FULL_GAME_SHOTS:
+        return pl.lit(False)
+    scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
+    gone = pl.col("_clk").shift(1) - pl.col("_clk")
+    return scored & (gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0))
+
+
 def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """:func:`_flags` plus the possession each play belongs to (``_poss``), its start (``_new``) and ``_oreb``.
 
@@ -371,7 +394,10 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.when(_shot_kind().is_not_null()).then(clk).backward_fill().shift(-1).alias("_next_shot_clk"),
     )
     ev = rows.filter(pl.col("_off")).with_columns(
-        ((pl.col("_team") != pl.col("_team").shift(1)) | (per != per.shift(1))).fill_null(True).alias("_new")
+        (
+            ((pl.col("_team") != pl.col("_team").shift(1)) | (per != per.shift(1))).fill_null(True)
+            | _unseen_turnover(rows).fill_null(False)
+        ).alias("_new")
     )
     dead_ball = (
         (pl.col("_prev_shot") == "ft") & pl.col("_next_shot").is_in(["ft", "tech"]) & (pl.col("_next_shot_clk") == clk)
@@ -401,6 +427,9 @@ def _start_type() -> pl.Expr:
         .then(pl.lit("period_start"))
         .when(pl.col("_starts_on_reb"))
         .then(pl.lit("def_rebound"))
+        # the side's own possession before it: the turnover between them is not in the feed (_unseen_turnover)
+        .when(pl.col("offense") == pl.col("offense").shift(1))
+        .then(pl.lit("other"))
         .when(pl.col("_ends_made").shift(1))
         .then(pl.lit("made_shot"))
         .when(pl.col("_ends_live_tov").shift(1))
