@@ -851,7 +851,13 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "game_time": "Tip-off as an ISO 8601 string in Moscow time (+03:00).",
         "game_date_time": "Tip-off as an ISO 8601 string in Moscow time (+03:00).",
     },
-    "box_score": {"game_id": _CTX_GAME, "team_id": _CTX_TEAM},
+    "box_score": {
+        "game_id": _CTX_GAME,
+        "team_id": _CTX_TEAM,
+        "player_number": "Shirt number as an integer (-1 when none); null when the feed lists the player twice with different ones.",
+        "display_number": "Shirt number as displayed ('0' and '00' differ); null when the feed lists the player twice with different ones.",
+        "pos_id": "Position code: 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 center; null when the feed lists the player twice with different ones.",
+    },
     "team_box_score": {
         "game_id": _CTX_GAME,
         "score": "Final points of the team.",
@@ -862,6 +868,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "play_id": "Play id within the game (the row-0 header play included); parent_play_id points at another play_id.",
         "parent_play_id": "play_id of the parent play (a made shot's children: shot type, assist, possession change).",
         "play_type_id": "Play type code (see play_type; the full table is in vtb-returns.md).",
+        "play_second": "Time ELAPSED in the period, in tenths of a second (6000 = 600 s = the end of a 10-minute quarter); null for a play the feed puts after the end of its period; header (type 0), correction (69) and clock-stopped (70) rows keep the feed's time there. Game clock = period length - play_second / 10.",
         "play_sort_order": "Order among plays sharing the same play_second.",
         "play_flag": "Play flag; 0 in every sample (meaning unverified).",
         "start_id": "Line-up slot id within this game's line-up (0 = the placeholder row); not a person id.",
