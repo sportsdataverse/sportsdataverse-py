@@ -271,7 +271,7 @@ luck.sort("luck_z", descending=True).head(10)  # the season's luckiest teams
 
 ### paper_index_game {#paper_index_game}
 
-`paper_index_game(pbp: 'pl.DataFrame', home_id: 'Union[int, str]', away_id: 'Union[int, str]', league: 'str') -> 'Optional[dict[str, Any]]'`
+`paper_index_game(pbp: 'pl.DataFrame', home_id: 'int | str', away_id: 'int | str', league: 'str') -> 'dict[str, Any] | None'`
 
 Paper Index of one game: each side's deserved-win share and the eight margins.
 
@@ -283,8 +283,8 @@ no tie rule, just the model applied to the plays given.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | one game's released `espn_{cfb,nfl}_pbp` plays: `game_play_number` and the `PBP_COLUMNS` from `pos_team_id` on (`fg_made` only for the NFL; `game_id` optional). |
-| `home_id` | `Union[int, str]` |  | the home team's id as `pos_team_id` carries it (int or str). |
-| `away_id` | `Union[int, str]` |  | the away team's id. |
+| `home_id` | `int \| str` |  | the home team's id as `pos_team_id` carries it (int or str). |
+| `away_id` | `int \| str` |  | the away team's id. |
 | `league` | `str` |  | `"cfb"` or `"nfl"` -- picks the fitted weights, the field-position curve and the field-goal rule. |
 
 **Returns**
@@ -322,14 +322,16 @@ A game counts when it passes the trainer's filters (fit_paper_index.py
 (the Pro Bowl dropped). The port adds two checks of its own: the game's last
 play is marked completed (`status_type_completed`), and both sides' eight
 inputs are computable and finite (where the trainer required a finite mean EPA).
-Final scores and the home/away ids are the last play's (by `game_play_number`).
+The home/away ids are the last play's (by `game_play_number`). So is the score,
+unless the frame has `FINAL_SCORE_COLUMNS`: those decide the winner then, as a
+feed can stop before the last score or number a play out of order.
 On the NFL seasons the fit read, this selects exactly the fit's games.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | released `espn_{cfb,nfl}_pbp` plays, any number of games and seasons; project to `PBP_COLUMNS` first (`load_cfb_pbp(s).select(PBP_COLUMNS)`). |
+| `pbp` | `DataFrame` |  | released `espn_{cfb,nfl}_pbp` plays, any number of games and seasons; project to `PBP_COLUMNS` first, plus `FINAL_SCORE_COLUMNS` for college (`load_cfb_pbp(s).select(*PBP_COLUMNS, *FINAL_SCORE_COLUMNS)`). |
 | `league` | `str` |  | `"cfb"` or `"nfl"`. |
 
 **Returns**
