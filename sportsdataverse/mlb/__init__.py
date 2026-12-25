@@ -38,6 +38,8 @@ from sportsdataverse.mlb.mlb_people_register import (
     mlb_playerid_reverse_lookup,
 )
 from sportsdataverse.mlb.mlb_retrosheet import *
+from sportsdataverse.mlb.mlb_retrosheet_elo import *
+from sportsdataverse.mlb.mlb_retrosheet_expectancy import *
 from sportsdataverse.mlb.mlb_retrosheet_files import *
 from sportsdataverse.mlb.mlb_command_plus import mlb_command_plus
 from sportsdataverse.mlb.mlb_pitch_classify import mlb_pitch_classify
