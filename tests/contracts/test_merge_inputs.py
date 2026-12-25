@@ -48,3 +48,19 @@ def test_merge_checkout_preserves_pinned_replay_sources():
     root = Path(__file__).resolve().parents[2]
     manifest = json.loads((root / "tests/fixtures/replay_sources.json").read_bytes())
     verify_replay_sources(root, manifest)
+
+
+def test_quality_runs_for_numbered_and_unversioned_stack_bases():
+    from fnmatch import fnmatchcase
+    from pathlib import Path
+
+    import yaml
+
+    path = Path(__file__).resolve().parents[2] / ".github/workflows/quality.yml"
+    # PyYAML's default schema parses an unquoted "on" as True.
+    triggers = yaml.load(path.read_bytes(), Loader=yaml.BaseLoader)["on"]
+    assert "merge_group" in triggers
+    patterns = triggers["pull_request"]["branches"]
+    for branch in ("main", "codex/sdv-stack", "codex/sdv23-142", "refactor/sdv-types"):
+        assert any(fnmatchcase(branch, pattern) for pattern in patterns)
+    assert not any(fnmatchcase("codex/unrelated", pattern) for pattern in patterns)

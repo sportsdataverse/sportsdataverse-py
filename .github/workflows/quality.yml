@@ -29,7 +29,8 @@
 name: quality
 on:
   pull_request:
-    branches: [main, "devel-*", "codex/sdv-*", "refactor/sdv-*"]
+    # Include numbered batches such as codex/sdv23-142 when another PR targets them.
+    branches: [main, "devel-*", "codex/sdv-*", "codex/sdv[0-9]*-*", "refactor/sdv-*"]
   push:
     branches: [main, "devel-*"]
   merge_group:
