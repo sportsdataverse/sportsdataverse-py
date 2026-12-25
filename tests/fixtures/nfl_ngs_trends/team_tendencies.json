@@ -1,0 +1,356 @@
+{
+ "season": 2025,
+ "throughWeek": 20,
+ "teamId": "0610",
+ "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+ "teamAbbr": "BUF",
+ "tendencies": {
+  "offense": {
+   "identity": [
+    "motion",
+    "inBreakingTargets",
+    "manBlocking"
+   ],
+   "11Personnel": {
+    "playCount": 742,
+    "eligiblePlayCount": 1222,
+    "frequency": 0.607,
+    "rank": 13,
+    "percentile": 67,
+    "avgOffenseEPA": 0.071,
+    "successRate": 0.468,
+    "explosiveRate": 0.16,
+    "leagueAverageFrequency": 0.564
+   },
+   "12Personnel": {
+    "playCount": 134,
+    "eligiblePlayCount": 1222,
+    "frequency": 0.11,
+    "rank": 26,
+    "percentile": 13,
+    "avgOffenseEPA": 0.039,
+    "successRate": 0.5,
+    "explosiveRate": 0.134,
+    "leagueAverageFrequency": 0.217
+   },
+   "21Personnel": {
+    "playCount": 92,
+    "eligiblePlayCount": 1222,
+    "frequency": 0.075,
+    "rank": 10,
+    "percentile": 56,
+    "avgOffenseEPA": 0.014,
+    "successRate": 0.413,
+    "explosiveRate": 0.152,
+    "leagueAverageFrequency": 0.063
+   },
+   "13Personnel": {
+    "playCount": 63,
+    "eligiblePlayCount": 1222,
+    "frequency": 0.052,
+    "rank": 13,
+    "percentile": 50,
+    "avgOffenseEPA": 0.294,
+    "successRate": 0.508,
+    "explosiveRate": 0.206,
+    "leagueAverageFrequency": 0.053
+   },
+   "motion": {
+    "playCount": 952,
+    "eligiblePlayCount": 1222,
+    "frequency": 0.779,
+    "rank": 1,
+    "percentile": 98,
+    "avgOffenseEPA": 0.11,
+    "successRate": 0.476,
+    "explosiveRate": 0.159,
+    "leagueAverageFrequency": 0.623,
+    "without": {
+     "playCount": 270,
+     "avgOffenseEPA": -0.01,
+     "successRate": 0.433,
+     "explosiveRate": 0.137
+    }
+   },
+   "earlyDownPlayAction": {
+    "playCount": 152,
+    "eligiblePlayCount": 481,
+    "frequency": 0.316,
+    "rank": 22,
+    "percentile": 38,
+    "avgOffenseEPA": 0.312,
+    "successRate": 0.586,
+    "explosiveRate": 0.25,
+    "leagueAverageFrequency": 0.33,
+    "without": {
+     "playCount": 329,
+     "avgOffenseEPA": 0.06,
+     "successRate": 0.459,
+     "explosiveRate": 0.161
+    }
+   },
+   "calledPassRate": {
+    "playCount": 673,
+    "eligiblePlayCount": 1222,
+    "frequency": 0.551,
+    "rank": 30,
+    "percentile": 11,
+    "avgOffenseEPA": 0.141,
+    "successRate": 0.484,
+    "explosiveRate": 0.187,
+    "leagueAverageFrequency": 0.597,
+    "without": {
+     "playCount": 549,
+     "avgOffenseEPA": 0.013,
+     "successRate": 0.444,
+     "explosiveRate": 0.113
+    }
+   },
+   "tempo": {
+    "playCount": 58,
+    "eligiblePlayCount": 796,
+    "avgSecondsBetweenPlays": 35.58,
+    "rank": 29,
+    "percentile": 14,
+    "leagueAverageFrequency": 0.09
+   },
+   "quickPassing": {
+    "playCount": 233,
+    "eligiblePlayCount": 569,
+    "frequency": 0.409,
+    "rank": 19,
+    "percentile": 38,
+    "avgOffenseEPA": 0.322,
+    "successRate": 0.519,
+    "explosiveRate": 0.137,
+    "leagueAverageFrequency": 0.421,
+    "without": {
+     "playCount": 335,
+     "avgOffenseEPA": 0.205,
+     "successRate": 0.493,
+     "explosiveRate": 0.239
+    }
+   },
+   "inBreakingTargets": {
+    "playCount": 213,
+    "eligiblePlayCount": 569,
+    "frequency": 0.374,
+    "rank": 4,
+    "percentile": 90,
+    "avgOffenseEPA": 0.293,
+    "successRate": 0.507,
+    "explosiveRate": 0.225,
+    "leagueAverageFrequency": 0.322
+   },
+   "outBreakingTargets": {
+    "playCount": 159,
+    "eligiblePlayCount": 569,
+    "frequency": 0.279,
+    "rank": 29,
+    "percentile": 18,
+    "avgOffenseEPA": 0.307,
+    "successRate": 0.585,
+    "explosiveRate": 0.189,
+    "leagueAverageFrequency": 0.308
+   },
+   "downfieldPassing": {
+    "playCount": 182,
+    "eligiblePlayCount": 569,
+    "frequency": 0.32,
+    "rank": 17,
+    "percentile": 51,
+    "avgOffenseEPA": 0.52,
+    "successRate": 0.516,
+    "explosiveRate": 0.379,
+    "leagueAverageFrequency": 0.319
+   },
+   "manBlocking": {
+    "playCount": 170,
+    "eligiblePlayCount": 521,
+    "frequency": 0.326,
+    "rank": 4,
+    "percentile": 90,
+    "avgOffenseEPA": -0.039,
+    "successRate": 0.453,
+    "explosiveRate": 0.118,
+    "leagueAverageFrequency": 0.209
+   },
+   "gapBlocking": {
+    "playCount": 72,
+    "eligiblePlayCount": 521,
+    "frequency": 0.138,
+    "rank": 25,
+    "percentile": 24,
+    "avgOffenseEPA": 0.025,
+    "successRate": 0.347,
+    "explosiveRate": 0.097,
+    "leagueAverageFrequency": 0.201
+   },
+   "insideZoneBlocking": {
+    "playCount": 94,
+    "eligiblePlayCount": 521,
+    "frequency": 0.18,
+    "rank": 25,
+    "percentile": 24,
+    "avgOffenseEPA": 0.024,
+    "successRate": 0.489,
+    "explosiveRate": 0.106,
+    "leagueAverageFrequency": 0.226
+   },
+   "outsideZoneBlocking": {
+    "playCount": 137,
+    "eligiblePlayCount": 521,
+    "frequency": 0.263,
+    "rank": 18,
+    "percentile": 42,
+    "avgOffenseEPA": -0.053,
+    "successRate": 0.46,
+    "explosiveRate": 0.153,
+    "leagueAverageFrequency": 0.286
+   }
+  },
+  "defense": {
+   "identity": [
+    "splitSafety",
+    "pressCoverage",
+    "dime"
+   ],
+   "base": {
+    "playCount": 236,
+    "eligiblePlayCount": 1072,
+    "frequency": 0.22,
+    "rank": 26,
+    "percentile": 25,
+    "avgDefenseEPA": -0.121,
+    "successRateAllowed": 0.381,
+    "explosiveRateAllowed": 0.102,
+    "leagueAverageFrequency": 0.298
+   },
+   "nickel": {
+    "playCount": 689,
+    "eligiblePlayCount": 1072,
+    "frequency": 0.643,
+    "rank": 10,
+    "percentile": 68,
+    "avgDefenseEPA": -0.084,
+    "successRateAllowed": 0.421,
+    "explosiveRateAllowed": 0.154,
+    "leagueAverageFrequency": 0.591
+   },
+   "dime": {
+    "playCount": 145,
+    "eligiblePlayCount": 1072,
+    "frequency": 0.135,
+    "rank": 9,
+    "percentile": 70,
+    "avgDefenseEPA": 0.072,
+    "successRateAllowed": 0.434,
+    "explosiveRateAllowed": 0.186,
+    "leagueAverageFrequency": 0.093
+   },
+   "manCoverage": {
+    "playCount": 171,
+    "eligiblePlayCount": 612,
+    "frequency": 0.279,
+    "rank": 15,
+    "percentile": 53,
+    "avgDefenseEPA": 0.007,
+    "successRateAllowed": 0.433,
+    "explosiveRateAllowed": 0.17,
+    "leagueAverageFrequency": 0.273
+   },
+   "zoneCoverage": {
+    "playCount": 440,
+    "eligiblePlayCount": 612,
+    "frequency": 0.719,
+    "rank": 18,
+    "percentile": 47,
+    "avgDefenseEPA": -0.169,
+    "successRateAllowed": 0.409,
+    "explosiveRateAllowed": 0.15,
+    "leagueAverageFrequency": 0.725
+   },
+   "pressCoverage": {
+    "playCount": 361,
+    "eligiblePlayCount": 612,
+    "frequency": 0.59,
+    "rank": 7,
+    "percentile": 78,
+    "avgDefenseEPA": -0.203,
+    "successRateAllowed": 0.388,
+    "explosiveRateAllowed": 0.175,
+    "leagueAverageFrequency": 0.51
+   },
+   "singleHigh": {
+    "playCount": 273,
+    "eligiblePlayCount": 612,
+    "frequency": 0.446,
+    "rank": 30,
+    "percentile": 13,
+    "avgDefenseEPA": -0.08,
+    "successRateAllowed": 0.44,
+    "explosiveRateAllowed": 0.179,
+    "leagueAverageFrequency": 0.521
+   },
+   "splitSafety": {
+    "playCount": 308,
+    "eligiblePlayCount": 612,
+    "frequency": 0.503,
+    "rank": 3,
+    "percentile": 91,
+    "avgDefenseEPA": -0.191,
+    "successRateAllowed": 0.386,
+    "explosiveRateAllowed": 0.146,
+    "leagueAverageFrequency": 0.422
+   },
+   "cover0": {
+    "playCount": 30,
+    "eligiblePlayCount": 612,
+    "frequency": 0.049,
+    "rank": 19,
+    "percentile": 38,
+    "avgDefenseEPA": 0.249,
+    "successRateAllowed": 0.5,
+    "explosiveRateAllowed": 0.033,
+    "leagueAverageFrequency": 0.055
+   },
+   "blitzRate": {
+    "playCount": 166,
+    "eligiblePlayCount": 612,
+    "frequency": 0.271,
+    "rank": 21,
+    "percentile": 39,
+    "avgDefenseEPA": 0.048,
+    "successRateAllowed": 0.464,
+    "explosiveRateAllowed": 0.181,
+    "leagueAverageFrequency": 0.286
+   },
+   "pressureRateBlitz": {
+    "playCount": 70,
+    "eligiblePlayCount": 166,
+    "frequency": 0.422,
+    "rank": 18,
+    "percentile": 53,
+    "avgDefenseEPA": 0.048,
+    "successRateAllowed": 0.464,
+    "explosiveRateAllowed": 0.181,
+    "leagueAverageFrequency": 0.42
+   },
+   "pressureRateNoBlitz": {
+    "playCount": 139,
+    "eligiblePlayCount": 446,
+    "frequency": 0.312,
+    "rank": 16,
+    "percentile": 51,
+    "avgDefenseEPA": -0.187,
+    "successRateAllowed": 0.397,
+    "explosiveRateAllowed": 0.146,
+    "leagueAverageFrequency": 0.311
+   }
+  }
+ },
+ "_request": {
+  "teamId": "0610",
+  "season": 2025
+ }
+}
