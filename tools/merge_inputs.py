@@ -1,9 +1,10 @@
 """Bind quality evidence to the tested PR or merge-group revision.
 
 CI prints the base and proposed head in the quality summary. Before using a
-PR result, rerun the printed command from the same repository with gh logged
-in. A later push to either branch invalidates that result. This is a read-only
-check, and does not replace review or GitHub's merge queue.
+PR result, run the verifier from a trusted checkout of the default branch
+with gh logged in. Never run the proposed checkout with reviewer credentials.
+A push to either branch or a change of target invalidates that result.
+This read-only check supplements review and the merge queue.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 
 
@@ -37,12 +39,12 @@ def check_revision(event, payload, checkout, base, parents):
             raise ValueError("checkout does not combine the tested base and the event's PR head")
         # In run 51748126898 the PR recorded 7e937aec, but GitHub merged
         # the same head into 774ee019. Require a live match in that case.
+        branch = pr["base"]["ref"]
         recorded = pr["base"]["sha"]
         if base != recorded:
-            branch = pr["base"]["ref"]
             if _target_tip(branch) != base:
                 raise ValueError(f"tested base {base} matches neither the event {recorded} nor {branch}")
-        return f"python tools/merge_inputs.py --pr {int(pr['number'])} {base} {head}"
+        return shlex.join(["python", "tools/merge_inputs.py", "--pr", str(int(pr["number"])), branch, base, head])
     if event == "merge_group":
         group = payload["merge_group"]
         # A group can stack many commits beyond the fetch depth. Its base
@@ -53,7 +55,7 @@ def check_revision(event, payload, checkout, base, parents):
     raise ValueError(f"unexpected merge event {event}")
 
 
-def check_live(number, base, head):
+def check_live(number, branch, base, head):
     """Read both current OIDs together, including on a contributor's fork."""
     # baseRefOid can remain pinned to the old merge base after main advances.
     # Resolve both actual refs in one query. Deleted branches are stale too.
@@ -62,6 +64,7 @@ def check_live(number, base, head):
           repository(owner:$owner, name:$name) {
             pullRequest(number:$number) {
               state
+              baseRefName
               baseRef { target { oid } }
               headRef { target { oid } }
             }
@@ -89,6 +92,7 @@ def check_live(number, base, head):
     if (
         not pr
         or pr.get("state") != "OPEN"
+        or pr.get("baseRefName") != branch
         or any(pr.get(key) != {"target": {"oid": expected}} for key, expected in (("baseRef", base), ("headRef", head)))
     ):
         raise SystemExit("PR closed or merge inputs changed. Recheck the new proposal.")
@@ -97,7 +101,7 @@ def check_live(number, base, head):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--pr", nargs=3, metavar=("NUMBER", "BASE", "HEAD"))
+    mode.add_argument("--pr", nargs=4, metavar=("NUMBER", "TARGET", "BASE", "HEAD"))
     mode.add_argument("--ci-base", help="tested base selected by the quality workflow")
     args = parser.parse_args()
     if args.pr:
@@ -110,7 +114,11 @@ def main():
     command = check_revision(os.environ["GITHUB_EVENT_NAME"], payload, checkout, args.ci_base, parents)
     summary = f"Tested merge `{checkout}` against `{args.ci_base}`."
     if command:
-        summary += f" Recheck before landing with `{command}`."
+        summary += (
+            " Recheck the target branch and both tips before landing. Use a trusted checkout of the "
+            "default branch containing the verifier. Never run PR code with reviewer credentials."
+            f"\n\n    {command}\n"
+        )
     print(summary)
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
         print(summary, file=stream)

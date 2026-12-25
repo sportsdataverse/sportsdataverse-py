@@ -12,9 +12,9 @@ MERGED = "62bc7df86db2efcbf50c61562db63eb7b58f2cea"
 
 
 def test_only_the_combined_checkout_can_use_the_reviewed_base():
-    pr = {"pull_request": {"number": 1946, "base": {"sha": BASE}, "head": {"sha": HEAD}}}
+    pr = {"pull_request": {"number": 1946, "base": {"sha": BASE, "ref": "main"}, "head": {"sha": HEAD}}}
     command = check_revision("pull_request", pr, MERGED, BASE, [BASE, HEAD])
-    assert command.endswith(f"--pr 1946 {BASE} {HEAD}")
+    assert command.endswith(f"--pr 1946 main {BASE} {HEAD}")
     for parents in ([BASE], [BASE, MERGED], [MERGED, HEAD]):
         with pytest.raises(ValueError):
             check_revision("pull_request", pr, MERGED, BASE, parents)
@@ -37,7 +37,7 @@ def test_stale_pr_base_requires_a_matching_target_ref(monkeypatch):
 
     monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", target)
     command = check_revision("pull_request", event, checkout, base, [base, head])
-    assert command.endswith(f"--pr 1977 {base} {head}")
+    assert command.endswith(f"--pr 1977 {branch} {base} {head}")
     with pytest.raises(ValueError):
         check_revision("pull_request", event, checkout, base, [base, recorded])
     tip = "5cde91a8eed9d8df45fe094f61a19497bbc07562"
@@ -54,16 +54,27 @@ def test_queue_uses_the_group_base_even_with_shallow_history():
 
 
 def test_invalidates_after_either_tip_moves_or_the_pr_closes(monkeypatch):
-    observed = {"baseRef": {"target": {"oid": BASE}}, "headRef": {"target": {"oid": HEAD}}, "state": "OPEN"}
+    observed = {
+        "baseRefName": "main",
+        "baseRef": {"target": {"oid": BASE}},
+        "headRef": {"target": {"oid": HEAD}},
+        "state": "OPEN",
+    }
     payload = {"data": {"repository": {"pullRequest": observed}}}
     monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", lambda *a, **kw: json.dumps(payload))
-    check_live(1946, BASE, HEAD)
+    check_live(1946, "main", BASE, HEAD)
     moved = {"target": {"oid": MERGED}}
-    for key, value in (("baseRef", moved), ("headRef", moved), ("headRef", None), ("state", "MERGED")):
+    for key, value in (
+        ("baseRefName", "codex/sdv23-142"),
+        ("baseRef", moved),
+        ("headRef", moved),
+        ("headRef", None),
+        ("state", "MERGED"),
+    ):
         old = observed[key]
         observed[key] = value
         with pytest.raises(SystemExit, match="Recheck"):
-            check_live(1946, BASE, HEAD)
+            check_live(1946, "main", BASE, HEAD)
         observed[key] = old
 
 

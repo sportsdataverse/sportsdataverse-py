@@ -141,6 +141,21 @@ def repo(tmp_path, monkeypatch):
     return root
 
 
+def test_an_annotated_tag_uses_its_commit_as_the_merge_parent(repo, monkeypatch):
+    _git(repo, "tag", "-a", "review-base", "-m", "review", "main")
+    commit = _git(repo, "rev-parse", "main")
+    assert commit != _git(repo, "rev-parse", "review-base")
+    observed = []
+
+    def record(step, tree, env):
+        observed.append((env["PREFLIGHT_BASE"], _git(tree, "rev-parse", "HEAD^1")))
+        return preflight.Result(step, True, 0, "")
+
+    monkeypatch.setattr(preflight, "run_step", record)
+    assert preflight.main(["--base", "review-base"]) == 0
+    assert observed and set(observed) == {(commit, commit)}
+
+
 def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys):
     head = _git(repo, "rev-parse", "HEAD")
     assert preflight.main(["--base", "main"]) == 1

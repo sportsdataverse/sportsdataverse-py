@@ -185,7 +185,7 @@ def merge_into_base(base: str, tree: Path) -> None:
     )
     if merge.returncode:
         raise SystemExit(f"{head[:9]} does not merge into {base}:\n{merge.stdout}{merge.stderr}")
-    if git("rev-parse", "HEAD", cwd=tree) == git("rev-parse", base):
+    if git("rev-parse", "HEAD", cwd=tree) == git("rev-parse", f"{base}^{{commit}}"):
         raise SystemExit(f"nothing to check: {head[:9]} is already in {base}")
 
 
@@ -235,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         tree = scratch / "tree"
         env = os.environ | {
             "GITHUB_EVENT_NAME": "pull_request",
-            "PREFLIGHT_BASE": git("rev-parse", args.base),
+            "PREFLIGHT_BASE": git("rev-parse", f"{args.base}^{{commit}}"),
             "PREFLIGHT_HEAD": git("rev-parse", "HEAD"),
             "GITHUB_ENV": str(scratch / "env"),
             "GITHUB_OUTPUT": str(scratch / "output"),
