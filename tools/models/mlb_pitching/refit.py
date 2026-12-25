@@ -70,11 +70,25 @@ def prepare(raw: pl.DataFrame, year: int) -> pl.DataFrame:
     if regular.drop_nulls(KEY + ["pitcher"]).height != regular.height or regular.n_unique(KEY) != regular.height:
         raise ValueError(f"Missing or duplicate pitch identity in {year}")
     enriched = _encode_categoricals(pitch_features(regular.sort(KEY)))
-    return enriched.select("pitcher", "pitch_type", "run_value", *STUFF_FEATURES, *FEATURES["mlb_command_plus"])
+    return enriched.select(*KEY, "pitcher", "pitch_type", "run_value", *STUFF_FEATURES, *FEATURES["mlb_command_plus"])
 
 
 def complete(frame: pl.DataFrame, features: list[str]) -> pl.DataFrame:
     return frame.filter(pl.all_horizontal(pl.col(f).is_finite() for f in [*features, "run_value"]))
+
+
+def input_digests(frame: pl.DataFrame, features: list[str]) -> dict[str, str]:
+    """Identify event, feature and target drift separately in the ordered fit inputs."""
+
+    def fingerprint(columns: list[str], dtype: str) -> str:
+        values = np.ascontiguousarray(frame.select(columns).to_numpy(), dtype=dtype)
+        return hashlib.sha256(values).hexdigest()
+
+    return {
+        "events": fingerprint(KEY, "<i8"),
+        "features": fingerprint(features, "<f4"),
+        "target": fingerprint(["run_value"], "<f4"),
+    }
 
 
 def matrix(frame: pl.DataFrame, features: list[str]) -> xgb.DMatrix:
@@ -89,11 +103,17 @@ def matrix(frame: pl.DataFrame, features: list[str]) -> xgb.DMatrix:
 def fit(name: str, frames: dict[int, pl.DataFrame], train: list[int], holdout: list[int], output: Path) -> dict:
     if not train or not holdout or max(train) >= min(holdout) or sorted(train + holdout) != sorted(frames):
         raise ValueError("Expected a complete, chronological season split")
+    # Row subsampling depends on the sequence handed to XGBoost. Normalize
+    # both dimensions even when a caller provides a different partition order.
+    train, holdout = sorted(train), sorted(holdout)
+    for year, frame in frames.items():
+        if frame.select(KEY).null_count().sum_horizontal().item() or frame.n_unique(KEY) != frame.height:
+            raise ValueError(f"Missing or duplicate prepared pitch identity in {year}")
     path = output / f"{name}.ubj"
     if path.exists() or path.resolve().is_relative_to(Path(__file__).resolve().parents[3] / "sportsdataverse"):
         raise ValueError("Choose a new output outside the package")
     features = FEATURES[name]
-    usable = {y: complete(d, features) for y, d in frames.items()}
+    usable = {y: complete(frames[y], features).sort(KEY) for y in train + holdout}
     if any(d.is_empty() for d in usable.values()):
         raise ValueError("No eligible pitches in a season")
     training = pl.concat([usable[y].select(*features, "run_value") for y in train], how="vertical_relaxed")
@@ -128,6 +148,8 @@ def fit(name: str, frames: dict[int, pl.DataFrame], train: list[int], holdout: l
         "holdout_seasons": holdout,
         "fitting_script": "tools/models/mlb_pitching/refit.py",
         "source": "mlb_statcast regular season",
+        "ordered_inputs_sha256": {year: input_digests(frame, features) for year, frame in usable.items()},
+        "numpy": np.__version__,
         "partition_sha256": partition_digest(),
         "xgboost": xgb.__version__,
         "polars": pl.__version__,
@@ -143,11 +165,57 @@ def fit(name: str, frames: dict[int, pl.DataFrame], train: list[int], holdout: l
     }
 
 
-def main() -> None:
+def verify_repeat(name: str, first: Path, second: Path) -> None:
+    """Fail before forward comparisons and identify which fit input changed."""
+    if first.resolve() == second.resolve():
+        raise ValueError("Two separate fit directories are required")
+    cards = []
+    for folder in (first, second):
+        card = json.loads((folder / f"{name}.card.json").read_bytes())
+        if card["model_type"] != name or card["sha256"] != digest(folder / f"{name}.ubj"):
+            raise ValueError(f"Artifact mismatch for {name} in {folder}")
+        if not card.get("ordered_inputs_sha256"):
+            raise ValueError(f"Missing ordered input evidence for {name}")
+        cards.append(card)
+    a, b = cards
+    for key in (
+        "partition_sha256",
+        "training_seasons",
+        "holdout_seasons",
+        "params",
+        "features",
+        "num_boost_round",
+        "numpy",
+        "polars",
+        "xgboost",
+    ):
+        if a[key] != b[key]:
+            raise ValueError(f"{name}: differing {key}")
+    for year in a["training_seasons"] + a["holdout_seasons"]:
+        for key in ("events", "features", "target"):
+            left, right = (card["ordered_inputs_sha256"][str(year)][key] for card in cards)
+            if left != right:
+                raise ValueError(f"{name}: differing {year} {key}")
+    for key in ("sha256", "training_prediction_mean", "training_prediction_sd", "holdout_metrics"):
+        if a[key] != b[key]:
+            raise ValueError(f"{name}: differing {key} despite identical fit inputs")
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("downloads", type=Path)
     parser.add_argument("output", type=Path)
-    args = parser.parse_args()
+    parser.add_argument("--verify-against", type=Path, help="First fit directory to compare before evaluation")
+    args = parser.parse_args(argv)
+    if args.verify_against is not None:
+        if args.verify_against.resolve() == args.output.resolve():
+            parser.error("Two separate fit directories are required")
+        if not args.verify_against.is_dir():
+            parser.error("The first fit directory must already exist")
+        for model in FEATURES:
+            for suffix in (".ubj", ".card.json"):
+                if not (args.verify_against / (model + suffix)).is_file():
+                    parser.error(f"Incomplete first fit for {model}")
     partition = json.loads(PARTITION.read_bytes())
     expected = {str(y): "training" if y <= 2024 else "holdout" for y in range(2015, 2027)}
     if {year: r["split"] for year, r in partition.items()} != expected:
@@ -167,6 +235,9 @@ def main() -> None:
         (args.output / f"{name}.card.json").write_text(
             json.dumps(card, indent=2, allow_nan=False) + "\n", encoding="utf8"
         )
+    if args.verify_against is not None:
+        for name in FEATURES:
+            verify_repeat(name, args.verify_against, args.output)
 
 
 if __name__ == "__main__":
