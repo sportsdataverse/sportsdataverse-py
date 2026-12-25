@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1278,
+      "value": 1280,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1225,
+      "value": 1227,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -901,6 +901,7 @@
       "sportsdataverse/mbb/_exports.py",
       "sportsdataverse/mbb/_ncaa_browser_profiles.py",
       "sportsdataverse/mbb/kenpom_runtime.py",
+      "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
       "sportsdataverse/mbb/mbb_adjustment_ledger.py",
       "sportsdataverse/mbb/mbb_archetypes.py",
       "sportsdataverse/mbb/mbb_box_bpm.py",
@@ -1476,6 +1477,7 @@
       "sportsdataverse/water_polo/__init__.py",
       "sportsdataverse/wbb/__init__.py",
       "sportsdataverse/wbb/herhoopstats.py",
+      "sportsdataverse/wbb/wbb_adjusted_breakdowns.py",
       "sportsdataverse/wbb/wbb_adjustment_ledger.py",
       "sportsdataverse/wbb/wbb_archetypes.py",
       "sportsdataverse/wbb/wbb_box_bpm.py",
@@ -1683,7 +1685,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,278 explicit mypy targets, including 1,225 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,280 explicit mypy targets, including 1,227 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
