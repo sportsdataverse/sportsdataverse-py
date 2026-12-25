@@ -339,6 +339,12 @@ SAFETIES = [
         {"completion": False},
     ),
     (
+        "J.Smith pass complete to K.Jones for a loss of 2 yards for a SAFETY, PENALTY UTSA holding 1 yard accepted, "
+        "PENALTY UTEP offside declined",
+        "Safety",
+        {"completion": False},
+    ),
+    (
         "J.Ogle pass complete. Catch made by T.Chopper for -8 yards. Tackled by J.Jones at MURR End Zone. SAFETY. "
         "PENALTY on GAST-J.Jones Personal Foul 15 yards accepted.",
         "Safety",

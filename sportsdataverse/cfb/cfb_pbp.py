@@ -424,8 +424,10 @@ _WIPES_OUT_CATCH_RE = (
 def _catch_wiped_out() -> pl.Expr:
     """An accepted foul of :data:`_WIPES_OUT_CATCH_RE`. Only the NCAA says "NO PLAY" as well; CBS has "PENALTY on
     UK-L.Heard Offensive Holding 10 yards accepted. SAFETY."."""
+    # a period after each foul's own clause, so one foul's "declined" can't reach back to another's
+    clauses = pl.col("text").str.replace_all(r"PENALTY|Penalty,|accepted", ". ")
     declined = _WIPES_OUT_CATCH_RE + r"(?:\([^)]*\)|[^.(])*?declined"
-    return pl.col("text").str.replace_all(declined, "").str.contains(_WIPES_OUT_CATCH_RE)
+    return clauses.str.replace_all(declined, "").str.contains(_WIPES_OUT_CATCH_RE)
 
 
 # Fox and CBS names, "N.Weishar", "E.St.Brown" or "C.Van Andel", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
