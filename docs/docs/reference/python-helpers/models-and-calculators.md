@@ -271,7 +271,7 @@ luck.sort("luck_z", descending=True).head(10)  # the season's luckiest teams
 
 ### paper_index_game {#paper_index_game}
 
-`paper_index_game(pbp: 'pl.DataFrame', home_id: 'Union[int, str]', away_id: 'Union[int, str]', league: 'str') -> 'Optional[dict[str, Any]]'`
+`paper_index_game(pbp: 'pl.DataFrame', home_id: 'int | str', away_id: 'int | str', league: 'str') -> 'dict[str, Any] | None'`
 
 Paper Index of one game: each side's deserved-win share and the eight margins.
 
@@ -283,8 +283,8 @@ no tie rule, just the model applied to the plays given.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | one game's released `espn_{cfb,nfl}_pbp` plays: `game_play_number` and the `PBP_COLUMNS` from `pos_team_id` on (`fg_made` only for the NFL; `game_id` optional). |
-| `home_id` | `Union[int, str]` |  | the home team's id as `pos_team_id` carries it (int or str). |
-| `away_id` | `Union[int, str]` |  | the away team's id. |
+| `home_id` | `int \| str` |  | the home team's id as `pos_team_id` carries it (int or str). |
+| `away_id` | `int \| str` |  | the away team's id. |
 | `league` | `str` |  | `"cfb"` or `"nfl"` -- picks the fitted weights, the field-position curve and the field-goal rule. |
 
 **Returns**
