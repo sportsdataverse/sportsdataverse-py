@@ -945,6 +945,7 @@ def retrosheet_fielding_time(
         .unique(["gid", "team"], keep="first", maintain_order=True)
         .drop("len")
     )
+    # Retrosheet counts outs in the field; a club faces about 38 batters per 27 outs.
     out = (
         rows.drop("season", strict=False)
         .join(key, on=["gid", "team"])

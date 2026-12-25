@@ -90,22 +90,22 @@
       "same_guess_for_all_rmse_wins": 11.561,
       "gap_80": [
         -0.109,
-        0.521
+        0.52
       ],
       "chance_better": 0.201,
       "without": {
-        "batting": 9.5731,
+        "batting": 9.573,
         "steals": 9.0415,
-        "extra_bases": 8.9618,
+        "extra_bases": 8.9619,
         "range": 9.1916,
         "double_plays": 8.9539,
-        "arm": 9.0162,
-        "framing": 9.0361,
+        "arm": 9.0163,
+        "framing": 9.0362,
         "throwing": 8.9809,
-        "blocking": 8.9827,
-        "position": 8.9853,
+        "blocking": 8.9828,
+        "position": 8.9854,
         "pitching": 9.6195,
-        "leverage": 8.9791
+        "leverage": 8.9792
       }
     },
     "passed": false
@@ -135,42 +135,42 @@
       "run_difference_rmse_wins": 8.7744,
       "same_guess_for_all_rmse_wins": 11.561,
       "gap_80": [
-        -0.182,
+        -0.183,
         0.445
       ],
       "chance_better": 0.279,
       "without": {
-        "batting": 9.4072,
+        "batting": 9.4071,
         "steals": 8.9701,
         "range": 9.1361,
         "arm": 8.9456,
-        "framing": 8.9711,
+        "framing": 8.9712,
         "pitching": 9.515
       }
     },
     "everyone_on_next_seasons_club": {
       "club_seasons": 90,
-      "rmse_wins": 8.7985,
+      "rmse_wins": 8.7984,
       "run_difference_rmse_wins": 8.7744,
       "same_guess_for_all_rmse_wins": 11.561,
       "gap_80": [
         -0.535,
         0.594
       ],
-      "chance_better": 0.498,
+      "chance_better": 0.499,
       "without": {
-        "batting": 9.2574,
-        "steals": 8.874,
-        "extra_bases": 8.7747,
-        "range": 8.9434,
-        "double_plays": 8.7825,
-        "arm": 8.8134,
-        "framing": 8.8866,
-        "throwing": 8.7689,
-        "blocking": 8.8093,
-        "position": 8.794,
-        "pitching": 9.3939,
-        "leverage": 8.7927
+        "batting": 9.2572,
+        "steals": 8.8739,
+        "extra_bases": 8.7746,
+        "range": 8.9433,
+        "double_plays": 8.7824,
+        "arm": 8.8133,
+        "framing": 8.8865,
+        "throwing": 8.7688,
+        "blocking": 8.8092,
+        "position": 8.7939,
+        "pitching": 9.3937,
+        "leverage": 8.7926
       }
     },
     "team_rmse_runs_passing_parts_only": 19.4
