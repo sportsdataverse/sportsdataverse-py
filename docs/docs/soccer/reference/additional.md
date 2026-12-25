@@ -506,6 +506,7 @@ they reach the penalty area.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.soccer import soccer_open_dataset, soccer_progressive_actions, soccer_spadl
 moves = soccer_progressive_actions(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
 print(moves.group_by("player_id").agg(pl.col("is_progressive").sum()).sort("is_progressive").tail())
