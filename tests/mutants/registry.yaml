@@ -12048,7 +12048,7 @@
 - id: cfb-standings-descent-common-opponents-big12
   group: cfb-standings
   finding: '#1140'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '{"kind": "record_vs_common_desc", "mode": "next_highest", "grouped_ties": True, "common_only": True},'
   mutant: '{"kind": "record_vs_common_desc", "mode": "next_highest", "grouped_ties": True},'
   test: tests/cfb/test_cfb_standings.py::TestCommonOpponentDescent::test_2026_big12_descent_skips_opponents_not_all_tied_teams_played
@@ -12061,7 +12061,7 @@
 - id: cfb-standings-mac-2025-epoch
   group: cfb-standings
   finding: '#1145'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '    "MAC": [_epoch(_P5_TEMPLATE), _epoch(_MAC_2025, 2025)],'
   mutant: '    "MAC": [_epoch(_P5_TEMPLATE)],'
   test: tests/cfb/test_cfb_standings.py::TestRegistry2026Parity::test_matches_cfbseedr_standings
@@ -12072,7 +12072,7 @@
 - id: cfb-standings-mac-2025-order-of-finish
   group: cfb-standings
   finding: '#1145'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: "    {\"kind\": \"analytics_rating\"},\n    {\"kind\": \"record_vs_common_desc\", \"mode\": \"order_of_finish\", \"grouped_ties\": True, \"common_only\": True},\n"
   mutant: "    {\"kind\": \"analytics_rating\"},\n"
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs::test_2023_mac_order_of_finish_under_both_epochs
@@ -12083,7 +12083,7 @@
 - id: cfb-standings-cusa-2025-epoch
   group: cfb-standings
   finding: '#1146'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '    "Conference USA": [_epoch(_CUSA_2024), _epoch(_CUSA_2025, 2025)],'
   mutant: '    "Conference USA": [_epoch(_CUSA_2024)],'
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs
@@ -12094,7 +12094,7 @@
 - id: cfb-standings-cusa-2025-descent
   group: cfb-standings
   finding: '#1146'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: "    {\"kind\": \"record_vs_common\"},\n    {\"kind\": \"record_vs_common_desc\", \"mode\": \"order_of_finish\", \"grouped_ties\": True, \"common_only\": True},\n    {\"kind\": \"analytics_rating\"},\n"
   mutant: "    {\"kind\": \"record_vs_common\"},\n    {\"kind\": \"analytics_rating\"},\n"
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs::test_2026_cusa_win_pct_then_descent

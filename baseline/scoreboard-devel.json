@@ -713,6 +713,7 @@
       "sportsdataverse/cfb/cfb_teams.py",
       "sportsdataverse/cfb/cfb_tempo.py",
       "sportsdataverse/cfb/cfb_text_features.py",
+      "sportsdataverse/cfb/cfb_tiebreaker_rules.py",
       "sportsdataverse/cfb/cfb_transfer_impact.py",
       "sportsdataverse/cfb/cfb_two_point.py",
       "sportsdataverse/cfb/cfb_wp_overtime.py",
