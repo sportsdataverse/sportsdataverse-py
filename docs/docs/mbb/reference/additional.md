@@ -326,7 +326,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_adjustment_ledger](additional/models-and-calculators-2.md#mbb_adjustment_ledger) | Load a season's schedule and team box and build its `adjustment_ledger`. |
 | [mbb_box_bpm](additional/models-and-calculators-2.md#mbb_box_bpm) | Per-player-season box Plus/Minus (offense, defense, total). |
 | [mbb_bracket_sim](additional/models-and-calculators-2.md#mbb_bracket_sim) | Single-elimination Monte Carlo over a bracket-ordered field. |
-| [mbb_draft_projection](additional/models-and-calculators-2.md#mbb_draft_projection) | Draft probability, projected pick, and pro tier per player-season. |
+| [mbb_draft_projection](additional/models-and-calculators-3.md#mbb_draft_projection) | Draft probability, projected pick, and pro tier per player-season. |
 | [mbb_in_game_win_prob](additional/models-and-calculators-3.md#mbb_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
 | [mbb_predict_games](additional/models-and-calculators-3.md#mbb_predict_games) | Vectorized pregame predictions for a schedule of games. |
 | [mbb_pregame_projections](additional/models-and-calculators-3.md#mbb_pregame_projections) | Rated pregame projection for every ESPN game of a college season, as of each game's date. |
@@ -355,8 +355,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [slow_regression](additional/models-and-calculators-3.md#slow_regression) | Build the Tikhonov (ridge) regression solver matrix. |
 | [spearman_corr](additional/models-and-calculators-3.md#spearman_corr) | Spearman rank correlation between two arrays. |
 | [talent_split_mse](additional/models-and-calculators-3.md#talent_split_mse) | Weighted MSE of the k-regressed first half predicting the raw second half. |
-| [transfer_cohort](additional/models-and-calculators-3.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
-| [win_prob_from_margin](additional/models-and-calculators-3.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
+| [transfer_cohort](additional/models-and-calculators-4.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
+| [win_prob_from_margin](additional/models-and-calculators-4.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
 
 ## Analytics
 

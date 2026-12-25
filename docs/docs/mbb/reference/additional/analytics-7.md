@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–project_bracket"
 sidebar_label: "Analytics: ncaa_mbb–project_bracket"
-sidebar_position: 23
+sidebar_position: 24
 description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–project_bracket — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: ncaa_mbb–project_bracket

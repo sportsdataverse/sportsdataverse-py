@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: regress_shot–weighted_avg"
 sidebar_label: "Analytics: regress_shot–weighted_avg"
-sidebar_position: 24
+sidebar_position: 25
 description: "Men's college basketball — additional Python functions — Analytics: regress_shot–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: regress_shot–weighted_avg
