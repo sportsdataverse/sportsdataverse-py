@@ -27,6 +27,7 @@ import pytest
 
 from sportsdataverse.analytics.paper_index import (
     DESERVED_WINS_SCHEMA,
+    FINAL_SCORE_COLUMNS,
     GAMES_SCHEMA,
     HOLDOUT_SEASONS,
     LEAGUE_PTS_PER_OPP,
@@ -419,6 +420,23 @@ def test_feed_loss_warns():
     with pytest.warns(UserWarning, match="inputs computable for 11 of 12"):
         out = paper_index_games(broken, "nfl")
     assert gid not in out["game_id"].to_list()
+
+
+def test_the_final_score_decides_the_winner_where_the_last_play_stops_short():
+    """ACC-2026-0624: ESPN's last play can carry an older score, or a level one. Three released
+    cfb games (2008, 2022, 2024) with the final score on every row."""
+    late = pl.read_parquet(FIX / "final_score_slice.parquet")
+
+    def winners(pbp):
+        return dict(paper_index_games(pbp, "cfb").filter("won").select("game_id", "team_id").iter_rows())
+
+    assert winners(late) == {282852084: 2711, 401416568: 2006, 401643846: 276}
+    # without the final columns the last play decides, as before: two losers credited, the level game dropped
+    running = winners(late.drop(*FINAL_SCORE_COLUMNS))
+    assert len(running) == 2 and all(winners(late)[g] != t for g, t in running.items())
+    # a missing final falls back to the last play's score
+    blank = late.with_columns(pl.lit(None, pl.Int64).alias(c) for c in FINAL_SCORE_COLUMNS)
+    assert winners(blank) == running
 
 
 # ------------------------------------------------------------ deserved wins

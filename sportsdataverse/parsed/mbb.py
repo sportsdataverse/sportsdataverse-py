@@ -262,6 +262,7 @@ from sportsdataverse.mbb import add_stats_to_lineups as add_stats_to_lineups  # 
 from sportsdataverse.mbb import adjust_efficiency as adjust_efficiency  # noqa: F401
 from sportsdataverse.mbb import adjust_off_rating_stats as adjust_off_rating_stats  # noqa: F401
 from sportsdataverse.mbb import adjust_tempo as adjust_tempo  # noqa: F401
+from sportsdataverse.mbb import adjusted_breakdowns as adjusted_breakdowns  # noqa: F401
 from sportsdataverse.mbb import adjustment_ledger as adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import aggregate_player_seasons as aggregate_player_seasons  # noqa: F401
 from sportsdataverse.mbb import aggregate_stints as aggregate_stints  # noqa: F401
@@ -503,6 +504,7 @@ from sportsdataverse.mbb import logistic_fit as logistic_fit  # noqa: F401
 from sportsdataverse.mbb import mae as mae  # noqa: F401
 from sportsdataverse.mbb import main_schedule_group as main_schedule_group  # noqa: F401
 from sportsdataverse.mbb import matching_player as matching_player  # noqa: F401
+from sportsdataverse.mbb import mbb_adjusted_breakdowns as mbb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.mbb import mbb_adjustment_ledger as mbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import mbb_archetypes as mbb_archetypes  # noqa: F401
 from sportsdataverse.mbb import mbb_box_bpm as mbb_box_bpm  # noqa: F401
@@ -815,6 +817,7 @@ __all__ = [
     "adjust_efficiency",
     "adjust_off_rating_stats",
     "adjust_tempo",
+    "adjusted_breakdowns",
     "adjustment_ledger",
     "aggregate_player_seasons",
     "aggregate_stints",
@@ -1220,6 +1223,7 @@ __all__ = [
     "mae",
     "main_schedule_group",
     "matching_player",
+    "mbb_adjusted_breakdowns",
     "mbb_adjustment_ledger",
     "mbb_archetypes",
     "mbb_box_bpm",
