@@ -301,18 +301,24 @@ _NFL_LEGACY_PUNT_RETURNER_RE = (
 # for 28 yards", "33 yard field goal by Jason Elam (DEN) is good" (2005-07 drop the
 # tag), "Extra point by Jason Elam (DEN) is good", "intercepted by Montae Reagor
 # (DEN)", "Denver fumble by Mike Anderson (DEN), recovered by Larry Chester (MIA)".
+# A surname can run to three words there ("Antwaan Randle El", "Kimo von Oelhoffen", "Joe Dean Davenport");
+# ``_abbreviated_name`` drops a "Jr.".
+_NFL_TAGGED_NAME = (
+    r"([A-Z]\.[A-Z]\.|[A-Z])[A-Za-z'\-]* "
+    r"((?:St\. |(?:van|von|de|der|den) )?[A-Z][A-Za-z'\-]+(?: [A-Z][A-Za-z'\-]*){0,2})\.?"
+)
 _NFL_TEAM_TAG = r" \([A-Z]{2,3}\)"
-_NFL_TAGGED_RUSHER_RE = r"^" + _NFL_LONG_NAME + _NFL_TEAM_TAG + r" rushed"
-_NFL_TAGGED_PASSER_RE = r"^" + _NFL_LONG_NAME + _NFL_TEAM_TAG + r" (?:pass|sacked)"
-_NFL_TAGGED_RECEIVER_RE = r"complete to " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_PUNTER_RE = r"Punt by " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_PUNT_RETURNER_RE = r"returned -?\d+ yards? by " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_KICK_RETURNER_RE = r"Kickoff returned by " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_FG_KICKER_RE = r"field goal by " + _NFL_LONG_NAME
-_NFL_TAGGED_XP_KICKER_RE = r"Extra point by " + _NFL_LONG_NAME
-_NFL_TAGGED_INTERCEPTOR_RE = r"intercepted by " + _NFL_LONG_NAME
-_NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_LONG_NAME
-_NFL_TAGGED_RECOVERER_RE = r"recovered by " + _NFL_LONG_NAME
+_NFL_TAGGED_RUSHER_RE = r"^" + _NFL_TAGGED_NAME + _NFL_TEAM_TAG + r" rushed"
+_NFL_TAGGED_PASSER_RE = r"^" + _NFL_TAGGED_NAME + _NFL_TEAM_TAG + r" (?:pass|sacked)"
+_NFL_TAGGED_RECEIVER_RE = r"complete to " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_PUNTER_RE = r"Punt by " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_PUNT_RETURNER_RE = r"returned (?:-?\d+ yards? )?by " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_KICK_RETURNER_RE = r"Kickoff returned by " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_FG_KICKER_RE = r"field goal by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_XP_KICKER_RE = r"Extra point by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_INTERCEPTOR_RE = r"intercepted by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_RECOVERER_RE = r"recovered by (?:[A-Z]{2,} )*" + _NFL_TAGGED_NAME
 # "left for" / "right for": a side with no gap, as the Yahoo adapter writes it (Yahoo gives no gap).
 _NFL_RUSH_DIRECTION = r"(?:up the middle|(?:left|right) (?:end|tackle|guard|for)|scrambles|kneels)"
 # Full names in two more wordings: "Ahmad Bradshaw rush over left end for 4 yards" (ESPN 2006-13) and, in the
@@ -443,7 +449,7 @@ def _abbreviated_name(pattern: str) -> pl.Expr:
         [
             pl.col("text").str.extract(pattern, 1).str.strip_chars_end("."),
             pl.lit("."),
-            pl.col("text").str.extract(pattern, 2),
+            pl.col("text").str.extract(pattern, 2).str.replace(_NFL_NAME_SUFFIX + "$", ""),
         ],
     )
 
@@ -464,15 +470,20 @@ _NFL_RECOVERED_BY_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-(" + _NFL_NAME + 
 _NFL_FUMBLER_RE = r"(" + _NFL_NAME + r") (?:FUMBLES|MUFFS)"
 _NFL_PUNTER_RE = r"(" + _NFL_NAME + r") punts"
 _NFL_PUNT_BLOCK_RE = r"punt is BLOCKED by (" + _NFL_NAME + r")"
+# ESPN's long wording gives no spot and no snapper: "J.Kapinos punts 41 yards. L.Webb to BAL 32 for 3 yards".
 _NFL_PUNT_RETURNER_RE = (
-    r"Center-" + _NFL_NAME + r"\.? (" + _NFL_NAME + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returned punt|for )"
+    r"(?:Center-"
+    + _NFL_NAME
+    + r"\.?|punts \d+ yards\.) ("
+    + _NFL_NAME
+    + r") (?:to (?:[A-Z]|50)|ran ob|pushed ob|MUFFS|returned punt|for )"
 )
 _NFL_FAIR_CATCH_RE = r"fair catch by (" + _NFL_NAME + r")"
 _NFL_KICKER_RE = r"(" + _NFL_NAME + r") kicks"
 _NFL_KICK_RETURNER_RE = (
-    r"(?:to [A-Z]{2,3} -?\d+|end zone|at [A-Z]{2,3} \d+)\. ("
+    r"(?:to (?:[A-Z]{2,3} -?\d+|50)|end zone|at [A-Z]{2,3} \d+|kicks \d+ yards)\. ("
     + _NFL_NAME
-    + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
+    + r") (?:to (?:[A-Z]|50)|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
 )
 _NFL_FG_KICKER_RE = r"(" + _NFL_NAME + r") \d{1,2} yard field goal"
 # 2025 on the text puts the blocker in parentheses ("field goal is BLOCKED (J.Carter)"; nflverse's desc adds a jersey)
