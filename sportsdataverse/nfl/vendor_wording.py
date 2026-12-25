@@ -476,7 +476,8 @@ def _league_wording(text: str) -> str:
         tail = f" FUMBLES{forced}, recovered by {who} at {_long_spot(match['at'])}.{tail}"
         return ""
 
-    way = re.search(r"pass ((?:short|deep) (?:left|middle|right)) (?:in)?complete", rest)
+    # before any "(": the pass of a two-point try told in brackets isn't this play's
+    way = re.match(r"[^(]*? pass ((?:short|deep) (?:left|middle|right)) (?:in)?complete", rest)
     if re.search(r"[A-Z]{4,}\d", rest):
         rest = _surname_first(rest)
     kick = _LONG_KICK_AFTER_RE.search(rest)  # "for a TD, (Cody Parkey KICK)"
