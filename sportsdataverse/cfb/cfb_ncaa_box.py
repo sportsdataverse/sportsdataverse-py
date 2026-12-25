@@ -399,7 +399,8 @@ def parse_cfb_ncaa_player_stats(
     Returns a ``dict`` keyed by stat category (``"rushing"``, ``"passing"``,
     ``"receiving"``, …) -> a frame of that category's player rows across both
     teams. Each frame carries ``contest_id``, ``team_id``, ``team``, ``player_id``,
-    ``number``, ``name``, ``position`` + the category's stat columns (snake-cased). ``team_id`` and ``player_id`` are the season's stats.ncaa.org ids, the ones the
+    ``number``, ``name``, ``position`` + the category's stat columns (snake-cased).
+    ``team_id`` and ``player_id`` are the season's stats.ncaa.org ids, the ones the
     schedule and roster pages use; both are null where the page links to none (an opponent outside the NCAA,
     named in ``team`` only; a team's own totals row). Empty input -> ``{}``.
     """
