@@ -33,7 +33,7 @@ from scipy.special import ndtr
 from scipy.stats import spearmanr
 
 from sportsdataverse.cfb.cfb_prediction_constants import get_constants
-from sportsdataverse.cfb.cfb_simulations import _POWER_CONFS
+from sportsdataverse.cfb.cfb_simulations import _power_conferences
 
 HERE = Path(__file__).resolve().parent
 FIT = (2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023)
@@ -161,8 +161,7 @@ def committee_season(games: pl.DataFrame, weekly: pl.DataFrame, ranks: pl.DataFr
             if conf == opp_conf and not d["champ"]:
                 q["cw"], q["cn"] = q["cw"] + won, q["cn"] + 1
                 q["opp"].append((o, won))
-    # the Pac-12 was a power conference until most of it left after 2023
-    power = {*_POWER_CONFS, *(("Pac-12",) if season <= 2023 else ())}
+    power = _power_conferences(season)
     place = dict(ranks.filter(pl.col("season") == season).select("team_id", "rank").iter_rows())
     conf_pct = {t: q["cw"] / max(q["cn"], 1) for t, q in team.items()}
     beaten = [np.mean([conf_pct.get(o, 0) for o, won in q["opp"] if won] or [0]) for q in team.values()]

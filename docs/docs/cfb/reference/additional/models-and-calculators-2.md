@@ -603,7 +603,7 @@ ledger.sort(pl.col("game_influence").abs(), descending=True).head()
 
 ### cfb_committee_rankings {#cfb_committee_rankings}
 
-`cfb_committee_rankings(standings: 'FrameLike', games: 'FrameLike', teams: 'FrameLike', *, ratings: 'FrameLike', rating_type: 'str' = 'adj_epa', scale: 'float | dict[str, float] | None' = None, home_field: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
+`cfb_committee_rankings(standings: 'FrameLike', games: 'FrameLike', teams: 'FrameLike', *, ratings: 'FrameLike', rating_type: 'str' = 'adj_epa', scale: 'float | dict[str, float] | None' = None, home_field: 'float | None' = None, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
 
 Rank every simulated season's teams the way the CFP committee does.
 
@@ -623,12 +623,13 @@ real one (win percentage 0.57 and 0.61).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `standings` | `FrameLike` |  | One row per (`sim`, `team`) with `conference` (output of `cfb_standings`). An optional `division` column leaves out teams that are not FBS. |
-| `games` | `FrameLike` |  | The simulated games (engine schema); only rows with a `result` count. |
+| `games` | `FrameLike` |  | The simulated games (engine schema); only rows with a `result` count. Without a `neutral` column every game counts as a home game. |
 | `teams` | `FrameLike` |  | Per-sim team table (`sim`, `team`, optionally `_rating_shock`). |
 | `ratings` | `FrameLike` |  | `team`, `rating` and optionally `games`, as for `cfb_ratings_compute_results`. A team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own, whether or not `teams` lists them. |
 | `rating_type` | `str` | `'adj_epa'` | `"adj_epa"` (default, the scale of the fit), `"points"` or `"raw_epa"`. |
 | `scale` | `float \| dict[str, float] \| None` | `None` | Points of margin per rating unit; `None` uses the default for `rating_type`. |
 | `home_field` | `float \| None` | `None` | Home-field advantage in points; `None` uses the default for `rating_type`. |
+| `season` | `int \| None` | `None` | Season being ranked. Through 2023 the Pac-12 counts as a power conference; `None` (default) uses today's four and the independents. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

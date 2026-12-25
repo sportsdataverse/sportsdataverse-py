@@ -85,6 +85,11 @@ _COMMITTEE_BUBBLE_RANK = 12
 _POWER_CONFS = (*_P4_CONFS, "FBS Independents", "Independent", "Independents")
 
 
+def _power_conferences(season: int | None) -> tuple[str, ...]:
+    """The committee score's power conferences: the Pac-12 counts until most of it left after 2023."""
+    return (*_POWER_CONFS, "Pac-12") if season is not None and season <= 2023 else _POWER_CONFS
+
+
 def _round_out(expr: pl.Expr) -> pl.Expr:
     """Round away from zero (nflseedR ``round_out``)."""
     return pl.when(expr > 0).then(expr.ceil()).when(expr < 0).then(expr.floor()).otherwise(0.0).cast(pl.Float64)
@@ -617,6 +622,7 @@ def cfb_committee_rankings(
     rating_type: str = "adj_epa",
     scale: float | dict[str, float] | None = None,
     home_field: float | None = None,
+    season: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | Any:
     """Rank every simulated season's teams the way the CFP committee does.
@@ -635,7 +641,8 @@ def cfb_committee_rankings(
     Args:
         standings: One row per (``sim``, ``team``) with ``conference`` (output of :func:`cfb_standings`). An
             optional ``division`` column leaves out teams that are not FBS.
-        games: The simulated games (engine schema); only rows with a ``result`` count.
+        games: The simulated games (engine schema); only rows with a ``result`` count. Without a ``neutral``
+            column every game counts as a home game.
         teams: Per-sim team table (``sim``, ``team``, optionally ``_rating_shock``).
         ratings: ``team``, ``rating`` and optionally ``games``, as for :func:`cfb_ratings_compute_results`. A
             team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own,
@@ -643,6 +650,8 @@ def cfb_committee_rankings(
         rating_type: ``"adj_epa"`` (default, the scale of the fit), ``"points"`` or ``"raw_epa"``.
         scale: Points of margin per rating unit; ``None`` uses the default for ``rating_type``.
         home_field: Home-field advantage in points; ``None`` uses the default for ``rating_type``.
+        season: Season being ranked. Through 2023 the Pac-12 counts as a power conference; ``None`` (default)
+            uses today's four and the independents.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -672,6 +681,8 @@ def cfb_committee_rankings(
     st, g, t = _to_polars(standings), _to_polars(games), _to_polars(teams)
     st = st.with_columns(_team_id(st, "team"))
     g = g.with_columns(_team_id(g, "home_team"), _team_id(g, "away_team"))
+    if "neutral" not in g.columns:
+        g = g.with_columns(pl.lit(0, dtype=pl.Int64).alias("neutral"))
     strength = _strength_points(t, ratings, rating_type, scale)
     field = st.select("sim", "team", "conference", *(["division"] if "division" in st.columns else []))
     if "division" in field.columns:
@@ -682,7 +693,7 @@ def cfb_committee_rankings(
         pl.col("_pts").sort(descending=True).head(_COMMITTEE_BUBBLE_RANK).last().alias("_bubble")
     )
     above = _wins_above(g, strength, bubble, hfa)
-    power = pl.col("conference").is_null() | pl.col("conference").is_in(_POWER_CONFS)
+    power = pl.col("conference").is_null() | pl.col("conference").is_in(_power_conferences(season))
     out = (
         field.join(above, on=["sim", "team"], how="left")
         .with_columns(pl.col("wins_above").fill_null(0.0))

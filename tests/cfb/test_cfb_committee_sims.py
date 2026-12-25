@@ -88,6 +88,33 @@ def test_an_fbs_only_team_table_gives_the_same_order(season: int) -> None:
     assert cfb_committee_rankings(st, g, fbs, ratings=ratings).equals(everyone)
 
 
+def test_the_pac_12_counts_as_a_power_conference_through_2023() -> None:
+    """As in the fit. The 2024 teams and games, ranked as if they were an earlier season's."""
+    games, teams, ratings = _season(2024)
+    one = pl.lit(1, pl.Int64).alias("sim")
+    g, t = games.drop("season").with_columns(one), teams.drop("committee_rank").with_columns(one)
+    st = cfb_standings(g, t, season=2024)
+    scores = {
+        s: cfb_committee_rankings(st, g, t, ratings=ratings, season=s).sort("team").select("team", "score")
+        for s in (None, 2023, 2024)
+    }
+    assert scores[None].equals(scores[2024])
+    gain = scores[2023].with_columns((pl.col("score") - scores[2024]["score"]).alias("gain"))
+    pac12 = t.filter(pl.col("conference") == "Pac-12")["team"].sort().to_list()
+    assert len(pac12) == 2
+    assert gain.filter(pl.col("gain") != 0)["team"].to_list() == pac12
+    assert gain.filter(pl.col("gain") != 0)["gain"].to_list() == pytest.approx([_COMMITTEE_POWER] * 2)
+
+
+def test_games_without_a_neutral_column_count_as_home_games() -> None:
+    games, teams, ratings = _season(2024)
+    one = pl.lit(1, pl.Int64).alias("sim")
+    g, t = games.drop("season").with_columns(one), teams.drop("committee_rank").with_columns(one)
+    st = cfb_standings(g, t, season=2024)
+    at_home = cfb_committee_rankings(st, g.with_columns(pl.lit(0).alias("neutral")), t, ratings=ratings)
+    assert cfb_committee_rankings(st, g.drop("neutral"), t, ratings=ratings).equals(at_home)
+
+
 def test_numeric_team_ids_rank_like_names() -> None:
     """Integer ids in every frame join, and give the scores the names give."""
     games, teams, ratings = _season(2025)
