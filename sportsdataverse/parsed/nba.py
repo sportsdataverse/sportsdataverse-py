@@ -282,6 +282,8 @@ from sportsdataverse.nba import load_dunks_threes_stats as load_dunks_threes_sta
 from sportsdataverse.nba import load_epm as load_epm  # noqa: F401
 from sportsdataverse.nba import load_lebron_daily as load_lebron_daily  # noqa: F401
 from sportsdataverse.nba import load_lebron_season as load_lebron_season  # noqa: F401
+from sportsdataverse.nba import load_nba_best_stretches as load_nba_best_stretches  # noqa: F401
+from sportsdataverse.nba import load_nba_college_seasons as load_nba_college_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_current_impact as load_nba_current_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_depth_charts as load_nba_depth_charts  # noqa: F401
 from sportsdataverse.nba import load_nba_draft as load_nba_draft  # noqa: F401
@@ -303,6 +305,7 @@ from sportsdataverse.nba import load_nba_player_core as load_nba_player_core  # 
 from sportsdataverse.nba import load_nba_player_crosswalk as load_nba_player_crosswalk  # noqa: F401
 from sportsdataverse.nba import load_nba_player_impact as load_nba_player_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_player_season_stats as load_nba_player_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_players_from_college as load_nba_players_from_college  # noqa: F401
 from sportsdataverse.nba import load_nba_playtype as load_nba_playtype  # noqa: F401
 from sportsdataverse.nba import load_nba_rosters as load_nba_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule as load_nba_schedule  # noqa: F401
@@ -350,6 +353,7 @@ from sportsdataverse.nba import load_nba_stats_possessions_v3 as load_nba_stats_
 from sportsdataverse.nba import load_nba_stats_rolling_windows as load_nba_stats_rolling_windows  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_rosters as load_nba_stats_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_schedules as load_nba_stats_schedules  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_shooting as load_nba_stats_shooting  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_shot_quality as load_nba_stats_shot_quality  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_shots as load_nba_stats_shots  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_standings as load_nba_stats_standings  # noqa: F401
@@ -840,6 +844,8 @@ __all__ = [
     "load_epm",
     "load_lebron_daily",
     "load_lebron_season",
+    "load_nba_best_stretches",
+    "load_nba_college_seasons",
     "load_nba_current_impact",
     "load_nba_depth_charts",
     "load_nba_draft",
@@ -861,6 +867,7 @@ __all__ = [
     "load_nba_player_crosswalk",
     "load_nba_player_impact",
     "load_nba_player_season_stats",
+    "load_nba_players_from_college",
     "load_nba_playtype",
     "load_nba_rosters",
     "load_nba_schedule",
@@ -906,6 +913,7 @@ __all__ = [
     "load_nba_stats_rolling_windows",
     "load_nba_stats_rosters",
     "load_nba_stats_schedules",
+    "load_nba_stats_shooting",
     "load_nba_stats_shot_quality",
     "load_nba_stats_shots",
     "load_nba_stats_standings",
