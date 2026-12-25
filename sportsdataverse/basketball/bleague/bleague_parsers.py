@@ -1190,7 +1190,7 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
         for side, span in cards.items():
             name_node = span.find("span", cls="team-name") if span is not None else None
             name = name_node.text() if name_node is not None else None
-            club = _club(name, by_name)
+            club = None if all_star else _club(name, by_name)  # _club would take 長崎 UNITED for the club 長崎
             if club is None and not (all_star and name):
                 raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
             score = li.find("span", cls=f"{side}-score")

@@ -544,6 +544,11 @@ def test_all_star_weekend_teams_have_a_name_and_no_club_id():
     assert df["home_team"][0] == "KYUSHU UNITED" and df["away_team"][0] == "B2 SELECTED"
     assert df["home_team_id"].null_count() == df["away_team_id"].null_count() == 4
     assert (df["home_score"][0], df["away_score"][0]) == (10, 20)
+    # a name that begins like a club's (長崎) is still no club
+    renamed = P.parse_bleague_schedule(
+        P._schedule_record(page.replace("KYUSHU UNITED", "長崎 UNITED"), 1, 2025, 2, 1, 16)
+    )
+    assert (renamed["home_team"][0], renamed["home_team_id"][0]) == ("長崎 UNITED", None)
     club_logo = page.replace("/s/a8.png", "/s/at.png")  # one side is a club, under a name the page does not list
     with pytest.raises(P._NotParsed, match="'KYUSHU UNITED' not in the club select"):
         P._schedule_record(club_logo, 1, 2025, 2, 1, 16)

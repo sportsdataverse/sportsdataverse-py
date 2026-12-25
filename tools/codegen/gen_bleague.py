@@ -568,10 +568,12 @@ SCHED: Dict[str, str] = {
     "season's START year).",
     "round_label": "Round label as printed, 第N節 (round N); playoffs print other labels.",
     "round": "Round number parsed from round_label; null when the label is not 第N節.",
-    "home_team_id": "Home club TeamID as text, mapped from the page's club filter. " + TEAM_ID,
+    "home_team_id": "Home club TeamID as text, mapped from the page's club filter. Null for an All-Star weekend team. "
+    + TEAM_ID,
     "home_team": "Home club short name in Japanese as the page prints it (大阪 = Osaka).",
     "home_score": "Home final score; null for a game without one.",
-    "away_team_id": "Away club TeamID as text, mapped from the page's club filter. " + TEAM_ID,
+    "away_team_id": "Away club TeamID as text, mapped from the page's club filter. Null for an All-Star weekend team. "
+    + TEAM_ID,
     "away_team": "Away club short name in Japanese as the page prints it (三遠 = San-en).",
     "away_score": "Away final score; null for a game without one.",
     "prefecture": "Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.",
