@@ -432,8 +432,8 @@ def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
                 row[key] = f"{m.group(1)}:0{m.group(2)}"  # double overtime: '250:1' is 250 minutes 1 second
             elif key == "plus_minus":
                 # the players' sum divided by 5: '-17.4' when they do not add up, '2.2204460492503E-16' for some zeros
-                tiny = re.fullmatch(r"[+-]?\d+(?:\.\d+)?E-\d+", cell.text())
-                row[key] = round(float(tiny.group()) if tiny else _stat(cell, "f", "team compare"), 1) or 0.0
+                tiny = re.fullmatch(r"[+-]?\d(?:\.\d+)?E-\d+", cell.text())
+                row[key] = (round(float(tiny.group()), 1) or 0.0) if tiny else _stat(cell, "f", "team compare")
             else:
                 row[key] = _stat(cell, kind, "team compare")
         out.append(row)
@@ -1379,7 +1379,7 @@ def parse_aba_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Op
     Returns:
         Two rows, home then away. ``minutes`` is the five on court summed (``200:00``, ``225:00`` with one
         overtime); ``points`` equals the final score; ``reb_tot`` equals the players' sum (team rebounds are not
-        added). ``plus_minus`` is the players' sum divided by 5, to one decimal: the final margin, or off it where the
+        added). ``plus_minus`` is the players' sum divided by 5: the final margin, or a decimal off it where the
         site's player values do not add up. Zero rows for an empty or malformed input.
 
     Raises:

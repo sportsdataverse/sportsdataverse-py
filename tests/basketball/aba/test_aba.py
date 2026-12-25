@@ -222,8 +222,11 @@ def test_scientific_notation_is_refused_anywhere_else():
     page = _html("match_36_17_2.html")
     plus_minus = "<td>2.2204460492503E-16</td>"
     assert page.count(plus_minus) == 1
-    with pytest.raises(P._NotParsed, match="team compare: not a number '1E309'"):  # it would be infinity
-        _cut_page(36, 17, 2, lambda p: p.replace(plus_minus, "<td>1E309</td>"))
+    for text in ("1E309", "1" * 400 + "E-16"):  # each would be infinity
+        with pytest.raises(P._NotParsed, match=f"team compare: not a number '{text}'"):
+            _cut_page(36, 17, 2, lambda p: p.replace(plus_minus, f"<td>{text}</td>"))
+    rec = _cut_page(36, 17, 2, lambda p: p.replace(plus_minus, "<td>-17.44</td>"))
+    assert P.parse_aba_box_teams(rec)["plus_minus"].to_list() == [-17.44, -1.0]  # a plain decimal is not rounded
     start = page.index("match_boxscore_teams_compare_table")
     pct = re.search(r"<td>(\d+\.\d)</td>", page[start:])
     assert pct is not None
