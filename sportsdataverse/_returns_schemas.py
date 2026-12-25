@@ -12673,6 +12673,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "total_distance": pl.Float64,
         "trajectory": pl.String,
         "hardness": pl.String,
+        "abs_challenge_team_id": pl.Int64,
+        "abs_challenge_player_id": pl.Int64,
+        "abs_challenge_overturned": pl.Boolean,
         "is_placeholder": pl.Boolean,
     },
     "loader_schemas:load_mlb_re24_matrix": {
