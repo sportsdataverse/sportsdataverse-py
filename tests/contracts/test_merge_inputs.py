@@ -29,10 +29,12 @@ def test_queue_uses_the_group_base_even_with_shallow_history():
 
 
 def test_invalidates_after_either_tip_moves_or_the_pr_closes(monkeypatch):
-    observed = {"baseRefOid": BASE, "headRefOid": HEAD, "state": "OPEN"}
-    monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", lambda *a, **kw: json.dumps(observed))
+    observed = {"baseRef": {"target": {"oid": BASE}}, "headRef": {"target": {"oid": HEAD}}, "state": "OPEN"}
+    payload = {"data": {"repository": {"pullRequest": observed}}}
+    monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", lambda *a, **kw: json.dumps(payload))
     check_live(1946, BASE, HEAD)
-    for key, value in (("baseRefOid", MERGED), ("headRefOid", MERGED), ("state", "MERGED")):
+    moved = {"target": {"oid": MERGED}}
+    for key, value in (("baseRef", moved), ("headRef", moved), ("headRef", None), ("state", "MERGED")):
         old = observed[key]
         observed[key] = value
         with pytest.raises(SystemExit, match="Recheck"):

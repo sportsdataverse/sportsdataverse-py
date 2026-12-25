@@ -35,11 +35,42 @@ def check_revision(event, payload, checkout, base, parents):
 
 def check_live(number, base, head):
     """Read both current OIDs together, including on a contributor's fork."""
+    # baseRefOid can remain pinned to the old merge base after main advances.
+    # Resolve both actual refs in one query. Deleted branches are stale too.
+    query = """
+        query($owner:String!, $name:String!, $number:Int!) {
+          repository(owner:$owner, name:$name) {
+            pullRequest(number:$number) {
+              state
+              baseRef { target { oid } }
+              headRef { target { oid } }
+            }
+          }
+        }
+    """
     result = subprocess.check_output(
-        ["gh", "pr", "view", str(int(number)), "--json", "state,headRefOid,baseRefOid"], text=True, timeout=45
+        [
+            "gh",
+            "api",
+            "graphql",
+            "-f",
+            "query=" + query,
+            "-F",
+            "owner={owner}",
+            "-F",
+            "name={repo}",
+            "-F",
+            f"number={int(number)}",
+        ],
+        text=True,
+        timeout=45,
     )
-    pr = json.loads(result)
-    if (pr["state"], pr["baseRefOid"], pr["headRefOid"]) != ("OPEN", base, head):
+    pr = json.loads(result)["data"]["repository"]["pullRequest"]
+    if (
+        not pr
+        or pr.get("state") != "OPEN"
+        or any(pr.get(key) != {"target": {"oid": expected}} for key, expected in (("baseRef", base), ("headRef", head)))
+    ):
         raise SystemExit("PR closed or merge inputs changed. Recheck the new proposal.")
 
 
