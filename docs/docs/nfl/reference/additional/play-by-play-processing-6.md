@@ -282,7 +282,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `pos_score_diff_end` | Int64 | Score differential from the possessing team's perspective at the end of the play. |
 | `fumble_lost` | Boolean | True when the fumble was recovered by the other team. |
 | `fumble_recovered` | Boolean | True when a fumble on the play was recovered. |
-| `field_goal_result` | String | Result of a field goal attempt: made, missed or blocked. |
+| `field_goal_result` | String | Outcome of the field goal attempt: "made", "missed" or "blocked"; null on other plays. |
 | `extra_point_result` | String | String indicator for the result of the extra point attempt: good, failed, blocked, safety (touchback in defensive endzone is 1 point apparently), or aborted. |
 | `two_point_conv_result` | String | String result of the two-point conversion attempt: success, failure, or safety (touchback in the defensive end zone). |
 | `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN's NFL feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on every play; it is kept to match the CFB processor's columns. |
@@ -341,15 +341,15 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `is_st_turnover` | Boolean | Whether the giveaway happened on a special-teams play (kick or punt snap, or a return). |
 | `is_blocked_punt_turnover` | Boolean | Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
 | `is_blocked_fg_turnover` | Boolean | Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
-| `sack_team` | Int64 | Team id credited with the sack (the defense). |
-| `interception_team` | Int64 | Team id credited with the interception (the defense). |
-| `pass_breakup_team` | Int64 | Team id credited with the pass breakup (the defense). |
-| `forced_fumble_team` | Int64 | Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team on returns). |
+| `sack_team` | Int64 | ESPN team id of the defense, the side a sack is credited to. Filled on every play, not only sacks; filter on `sack`. |
+| `interception_team` | Int64 | ESPN team id of the defense, the side an interception is credited to. Filled on every play; filter on `int`. |
+| `pass_breakup_team` | Int64 | ESPN team id of the defense, the side a pass breakup is credited to. Filled on every play, not only breakups. |
+| `forced_fumble_team` | Int64 | ESPN team id of the side that would be credited with forcing a fumble. Filled on every play; filter on `fumble_vec`. |
 | `fumble_recovery_team` | Int64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
-| `punt_return_team` | Int64 | Team id of the punt-returning side. |
-| `kick_return_team` | Int64 | Team id of the kick-returning side. |
-| `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
-| `punt_team` | Int64 | Team id punting the ball (the kicking team). |
+| `punt_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `punt`. |
+| `kick_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `kickoff_play`. |
+| `fg_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. |
+| `punt_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays; filter on `punt`. |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
 | `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction (NFL; college signs it by the fouling side). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
@@ -414,7 +414,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, ...) mapped from ESPN's type.text and the play flags; XP_KICK / PAT2 on a split try row, UNSPECIFIED for an ESPN type with no mapping. |
 | `pass_middle` | Int64 | 1 when the pass location parsed from the text is "middle", else 0. |
-| `down` | Int64 | The down for the given play. |
+| `down` | Int64 | Down of the play, 1 to 4; 0 or -1 on plays without a down, such as kickoffs. |
 | `distance` | Int64 | Yards to go for a first down at the start of the play (10 on a kickoff). |
 | `start.yardsToEndzone.touchback` | Int64 | ESPN's `yardsToEndzone.touchback` value for the play state at the start of the play. |
 | `penalty_assessed_on_kickoff` | Boolean | Whether a penalty was assessed on a kickoff; such plays take the kickoff/touchback win-probability handling. |
@@ -539,7 +539,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `qbr_epa` | Float64 | EPA variant used as an input to the QBR calculation. |
-| `weight` | Float64 | Official weight, in pounds |
+| `weight` | Float64 | Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. |
 | `non_fumble_sack` | Boolean | True when the play was a sack that did not produce a fumble. |
 | `sack_epa` | Float64 | EPA credited to the play when it is a sack. |
 | `pass_epa` | Float64 | EPA credited to the play when it is a pass. |
