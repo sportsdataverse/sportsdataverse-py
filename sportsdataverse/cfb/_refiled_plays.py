@@ -93,7 +93,9 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       words at the same score, in one drive, within 15 seconds or without a clock (:func:`_same_scores`).
     * **A flagged play again** with its words corrected: the same foul on one down (:func:`_same_fouls`).
 
-    Between two filings of one drive the first of these decides which stays:
+    A drive filed again under its own id keeps the filing that sits where its number belongs: 282432426
+    files its opening drive again after two more touchdowns. Otherwise, between two filings of one drive
+    the first of these decides which stays:
 
     1. its drive id is listed under the team that has the ball;
     2. its drive id holds the least else, then shares plays with the fewest others. The live feed can
@@ -610,6 +612,14 @@ class _Copies:
                     if row["own_drive"]:
                         self.partners[row["drive"]].add(other["drive"])
 
+    def in_order(self, filing: list[int]) -> bool:
+        """Whether a filing sits after a lower-numbered drive and before a higher one, as ESPN numbers them."""
+        drive = self.rows[filing[0]]["drive"]
+        others = [r for r in self.rows if r["drive"] != drive and (r["drive"] or "").isdigit()]
+        before = next((r["drive"] for r in reversed(others) if r["i"] < min(filing)), None)
+        after = next((r["drive"] for r in others if r["i"] > max(filing)), None)
+        return (before is None or int(before) < int(drive)) and (after is None or int(after) > int(drive))
+
     def drop_link(self, link: _Link, late_filing_wrong: bool) -> None:
         """Drop one side of a drive filed twice."""
         first, second = (self.rows[i] for i in link.pairs[0])
@@ -618,8 +628,10 @@ class _Copies:
         elif link.kind == "quarter":
             drop_first = first["period"] == _wrong_quarter(first, second, late_filing_wrong)
         else:
+            again = first["drive"] == second["drive"]
             sides = [
                 (
+                    again and self.in_order([p[s] for p in link.pairs]),
                     sum(self.rows[p[s]]["own_drive"] for p in link.pairs),
                     len(link.pairs) / max(self.snaps[side["drive"]], 1),
                     -len(self.partners[side["drive"]]),

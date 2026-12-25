@@ -8,7 +8,7 @@
 
 # Plays ESPN files twice
 
-58 ESPN college-football summaries for `tests/cfb/test_cfb_refiled_plays.py`, real captures from
+59 ESPN college-football summaries for `tests/cfb/test_cfb_refiled_plays.py`, real captures from
 `cfbfastR-cfb-raw` `f52206ed6f`, trimmed as `../README.md` describes (`boxscore`, `drives`, `gameInfo`,
 `header`, `pickcenter`, `scoringPlays`; ESPN's values untouched). They sit here and not one folder up
 because `test_cfb_whole_game_oracle.py` reads every capture there, and these feeds are out of order by
@@ -24,6 +24,7 @@ design. The test docstrings say what each game shows.
 | 262862116 | 2006 | Pittsburgh Panthers @ UCF Knights | 4 |
 | 263080052 | 2006 | Virginia Cavaliers @ Florida State Seminoles | 4 |
 | 272792711 | 2007 | Akron Zips @ Western Michigan Broncos | 4 |
+| 282432426 | 2008 | Towson Tigers @ Navy Midshipmen | 4 |
 | 282642649 | 2008 | Fresno State Bulldogs @ Toledo Rockets | 5 |
 | 282782116 | 2008 | SMU Mustangs @ UCF Knights | 4 |
 | 282920096 | 2008 | Arkansas Razorbacks @ Kentucky Wildcats | 4 |
