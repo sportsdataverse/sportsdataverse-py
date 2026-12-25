@@ -74,3 +74,18 @@ columns:
 - name: wins_high
   type: double
   description: ''
+- name: runs_above_average_no_fielding
+  type: double
+  description: ''
+- name: runs_above_replacement_no_fielding
+  type: double
+  description: ''
+- name: wins_above_replacement_no_fielding
+  type: double
+  description: ''
+- name: wins_low_no_fielding
+  type: double
+  description: ''
+- name: wins_high_no_fielding
+  type: double
+  description: ''

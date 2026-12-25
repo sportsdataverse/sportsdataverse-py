@@ -625,13 +625,13 @@ seen fewer than 25 times share one value.
 
 **Returns**
 
-one row per season and ending. | Column | Type | Description | |---|---|---| | season | Int64 | Season | | event_type | Utf8 | How the plate appearance ended | | n | Int64 | Plate appearances the value is measured on | | run_value | Float64 | Average runs added |
+one row per season and ending. | Column | Type | Description | |---|---|---| | season | Int64 | Season | | event_type | Utf8 | How the plate appearance ended | | n | Int64 | Plate appearances that ended this way and count toward the average | | run_value | Float64 | Average runs added |
 
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season. |
 | `event_type` | String | How the plate appearance ended. |
-| `n` | Int64 | Plate appearances the value is measured on. |
+| `n` | Int64 | Plate appearances that ended this way and count toward the average. Under 25, the value is shared with the other rare endings. |
 | `run_value` | Float64 | Average runs added. |
 
 **Example**
@@ -1044,6 +1044,11 @@ one row per season, club and player, most wins first. Without fielding the total
 | `wins_above_replacement` | Float64 | Those runs over the season's runs per win. |
 | `wins_low` | Float64 | Low end of the 80% range, null with one game. |
 | `wins_high` | Float64 | High end of the 80% range, null with one game. |
+| `runs_above_average_no_fielding` | Float64 | `runs_above_average` for seasons before 2015, which have no fielding part. |
+| `runs_above_replacement_no_fielding` | Float64 | `runs_above_replacement` for seasons before 2015, which have no fielding part. |
+| `wins_above_replacement_no_fielding` | Float64 | `wins_above_replacement` for seasons before 2015, which have no fielding part. |
+| `wins_low_no_fielding` | Float64 | `wins_low` for seasons before 2015, which have no fielding part. |
+| `wins_high_no_fielding` | Float64 | `wins_high` for seasons before 2015, which have no fielding part. |
 
 **Raises**
 
@@ -1054,10 +1059,15 @@ one row per season, club and player, most wins first. Without fielding the total
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse import mlb
 schedule = mlb.load_mlb_schedule([1993, 1994, 1995])
-parts = mlb.mlb_player_value_parts(mlb.load_mlb_pbp([1995]), mlb.load_mlb_runners([1995]), schedule)
-value = mlb.mlb_player_value(parts, schedule)
+seasons = [
+    mlb.mlb_player_value_parts(mlb.load_mlb_pbp([y]), mlb.load_mlb_runners([y]), schedule)
+    for y in (1993, 1994, 1995)
+]
+# Replacement level is measured on the three seasons together.
+value = mlb.mlb_player_value(seasons[2], schedule, earlier=pl.concat(seasons[:2]))
 ```
 
 ### mlb_player_value_parts {#mlb_player_value_parts}

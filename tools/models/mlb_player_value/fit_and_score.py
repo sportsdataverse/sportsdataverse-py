@@ -19,8 +19,8 @@ Offline: reads release files from one folder, named ``<name>_<season>.parquet``.
 sportsdataverse-data: ``mlb_pbp``, ``mlb_runners`` and ``mlb_schedule`` (1988 on), ``mlb_statcast``,
 ``mlb_xera`` and ``mlb_leverage_index`` (2015 on), and ``retrosheet_fielding`` (1988 to 2014, from the
 ``mlb_retrosheet`` release). The Chadwick register is read as ``people.parquet`` with ``key_retro`` and
-``key_mlbam``. The parts of every season take about 2 minutes on 4 cores and are kept in ``--cache``;
-delete that folder after changing the module.
+``key_mlbam``. The parts of every season take about 2 minutes on 4 cores and are kept in ``--cache``
+and built again when the module or a season's release files are newer.
 
 Usage::
 
@@ -60,7 +60,8 @@ def build_season(job: tuple[int, Path, Path]) -> None:
     """One season's parts, plus (2015 on) time by position and pitching on runs allowed alone."""
     season, data, cache = job
     done = cache / f"parts_{season}.parquet"
-    if done.exists():
+    inputs = [Path(value.__file__), *data.glob(f"*_{season}.parquet")]
+    if done.exists() and done.stat().st_mtime > max(p.stat().st_mtime for p in inputs):
         return
 
     def read(name: str, year: int = season, **kwargs: Any) -> pl.DataFrame:
@@ -300,7 +301,7 @@ def score(data: Path, cache: Path) -> dict[str, Any]:
     failed = [p for p in names if returning["without"][p] <= returning["rmse_wins"]]
     passing = [p for p in names if p not in failed]
     team_error, old_error = club_errors(parts, clubs), club_errors(older, clubs)
-    league = parts.group_by("season", "part").agg(pl.col("runs").sum().abs())["runs"].max()
+    league = every.group_by("season", "part").agg(pl.col("runs").sum().abs())["runs"].max()
     assert isinstance(league, float)
 
     def overall(errors: pl.DataFrame) -> float:
@@ -319,7 +320,7 @@ def score(data: Path, cache: Path) -> dict[str, Any]:
             "team_rmse_runs": overall(team_error),
             "team_rmse_runs_by_season": {str(s): round(e, 1) for s, e, _ in team_error.rows()},
             "no_fielding_team_rmse_runs": overall(old_error),
-            "passed": league < MAX_LEAGUE_RUNS and overall(team_error) < MAX_TEAM_RMSE,
+            "passed": league < MAX_LEAGUE_RUNS and max(overall(team_error), overall(old_error)) < MAX_TEAM_RMSE,
         },
         "predicts": {
             "returning_players": returning,

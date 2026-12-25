@@ -182,12 +182,38 @@ def _part(
 # ---- plate appearances, event values, parks, runs per win ----
 
 
+def _placed_on_second(pbp: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame:
+    """The runner extra innings begin with on second (2020 on), by the half-inning's first play.
+
+    No play puts him there. He is the runner that first play moves off second, or whoever is on base
+    after it and isn't its batter.
+    """
+    moved = runners.filter(pl.col("origin_base") == "2B").group_by(_PA).agg(pl.col("runner_id").first().alias("placed"))
+    stayed = [
+        pl.when(pl.col(c) != pl.col("batter_id")).then(pl.col(c))
+        for c in ("post_on_second_id", "post_on_third_id", "post_on_first_id")
+    ]
+    return (
+        pbp.filter(pl.col("at_bat_index") == pl.col("at_bat_index").min().over(_HALF))
+        .join(moved, on=_PA, how="left")
+        .select(*_PA, pl.coalesce("placed", *stayed))
+        .drop_nulls("placed")
+    )
+
+
 def _plate_appearances(pbp: pl.DataFrame, runners: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
     """One row per play of a final game: who, which clubs, where, base-out state and its run value."""
     pbp = pbp.join(
         games.select("game_pk", "season", "venue_id", "home_team_id", "away_team_id"), on="game_pk", how="inner"
     ).unique(_PA, keep="first", maintain_order=True)
-    named = pbp.rename(_STATSAPI_NAMES)
+    placed = _placed_on_second(pbp, runners)
+    named = (
+        pbp.join(placed, on=_PA, how="left", maintain_order="left")
+        # How the live feed's frame, which the base states are read from, shows a runner who began on second.
+        .with_columns(pl.when(pl.col("placed").is_not_null()).then(pl.lit("{'originBase': '2B'}")).alias("runners"))
+        .drop("placed")
+        .rename(_STATSAPI_NAMES)
+    )
     states = pbp_base_out_states(named).select(
         pl.col("game_id").cast(pl.Int64).alias("game_pk"),
         "at_bat_index",
@@ -224,6 +250,7 @@ def _plate_appearances(pbp: pl.DataFrame, runners: pl.DataFrame, games: pl.DataF
         .join(states, on=_PA)
         .join(matrix, on=["base_state", "outs_start"], how="left")
         .join(moved, on=_PA, how="left")
+        .join(placed, on=_PA, how="left")
         .sort(_PA)
         .with_columns(
             pl.col("moved_during").fill_null(False),
@@ -301,7 +328,7 @@ def mlb_event_run_values(
         |---|---|---|
         | season | Int64 | Season |
         | event_type | Utf8 | How the plate appearance ended |
-        | n | Int64 | Plate appearances the value is measured on |
+        | n | Int64 | Plate appearances that ended this way and count toward the average |
         | run_value | Float64 | Average runs added |
 
     Example:
@@ -478,10 +505,11 @@ def _advancement_frame(plays: pl.DataFrame, pbp: pl.DataFrame, runners: pl.DataF
     bases = {"1B": "on_1b", "2B": "on_2b", "3B": "on_3b"}
     after = pbp.select(*_PA, *[f"post_on_{n}_id" for n in on]).unique(_PA, keep="first")
     start = (
-        plays.select(*_PA, "inning", "half_inning", "event_type", "batter_id", "outs_start", "description")
+        plays.select(*_PA, "inning", "half_inning", "event_type", "batter_id", "outs_start", "description", "placed")
         .join(after, on=_PA)
         .sort(_PA)
         .with_columns(pl.col(f"post_on_{n}_id").shift(1).over(_HALF).alias(c) for n, c in on.items())
+        .with_columns(pl.coalesce("on_2b", "placed"))
     )
     moves = runners.join(plays.select(*_PA, pl.col("event_type").alias("ending")), on=_PA)
     during = pl.col("event_type") != pl.col("ending")
@@ -1045,6 +1073,8 @@ def mlb_player_value_parts(
             (pl.col("at_bat_number") - 1).cast(pl.Int64).alias("at_bat_index"),
             pl.col("pitcher").alias("fielder_1"),
         )
+        if pitches.is_empty():
+            raise ValueError("pitches hold no regular-season rows")
         # Sorted because the fitted models stop at slightly different places when rows change order.
         pitches = pitches.sort([*_PA, "pitch_number"])
         last = pitches.unique(_PA, keep="last", maintain_order=True)
@@ -1167,10 +1197,15 @@ def mlb_player_value(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse import mlb
             schedule = mlb.load_mlb_schedule([1993, 1994, 1995])
-            parts = mlb.mlb_player_value_parts(mlb.load_mlb_pbp([1995]), mlb.load_mlb_runners([1995]), schedule)
-            value = mlb.mlb_player_value(parts, schedule)
+            seasons = [
+                mlb.mlb_player_value_parts(mlb.load_mlb_pbp([y]), mlb.load_mlb_runners([y]), schedule)
+                for y in (1993, 1994, 1995)
+            ]
+            # Replacement level is measured on the three seasons together.
+            value = mlb.mlb_player_value(seasons[2], schedule, earlier=pl.concat(seasons[:2]))
 
     See Also:
         mlb_player_value_parts: The parts this adds up.
@@ -1179,7 +1214,7 @@ def mlb_player_value(
     fielding_seasons = set(parts.filter(pl.col("part") == "range")["season"].to_list())
     if fielding_seasons and fielding_seasons != set(parts["season"].to_list()):
         raise ValueError("seasons with and without fielding give different numbers: value them separately")
-    in_total = tuple(parts_in_total or (_TOTAL if fielding_seasons else _NO_FIELDING))
+    in_total = tuple(parts_in_total if parts_in_total is not None else _TOTAL if fielding_seasons else _NO_FIELDING)
     if unknown := set(in_total) - set(ALL_PARTS):
         raise ValueError(f"unknown parts {sorted(unknown)}; choose from {list(ALL_PARTS)}")
     who = ["season", "team_id", "player_id"] if by_team else ["season", "player_id"]

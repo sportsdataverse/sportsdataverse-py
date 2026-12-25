@@ -18886,6 +18886,26 @@
   expected: kill
   note: The fitted models would depend on the order the pitches were read in.
 
+- id: mlb-value-placed-runner-stays
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.select(*_PA, pl.coalesce("placed", *stayed))'
+  mutant: '.select(*_PA, "placed")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: An extra inning whose first batter leaves the runner on second would start with the bases empty.
+
+- id: mlb-value-placed-runner-advances
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.with_columns(pl.coalesce("on_2b", "placed"))'
+  mutant: '.with_columns("on_2b")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: That runner's chance to score on a single would be missing from baserunning and outfield arms.
+
 - id: mlb-value-replacement-regulars
   group: mlb-player-value
   finding: ACC-2026-0492

@@ -90,6 +90,27 @@ def test_runs_on_the_plays_are_the_final_scores(season, scored, request):
     assert plays["runs_on_play"].sum() == games["home_score"].sum() + games["away_score"].sum() == scored
 
 
+def test_extra_innings_start_with_a_runner_on_second(june_2024, june_1995):
+    """The 12 extra half-innings of 2024's five extra-inning games, and none of 1995's.
+
+    In game 746297 one runner stays for a bunt to third (at bat 69) and another scores on a home run (76).
+    """
+    plays = value._plate_appearances(june_2024["pbp"], june_2024["runners"], value._final_games(june_2024["schedule"]))
+    opening = plays.filter(pl.col("at_bat_index") == pl.col("at_bat_index").min().over(value._HALF))
+    extra = pl.col("inning") > 9
+    assert opening.filter(extra).height == 12
+    assert opening.filter(extra)["base_state"].unique().to_list() == ["_2_"]
+    assert opening.filter(~extra)["base_state"].unique().to_list() == ["___"]
+    named = dict(opening.filter(pl.col("game_pk") == 746297, extra).select("at_bat_index", "placed").iter_rows())
+    assert named == {69: 668942, 76: 666023}
+    # He has a chance to score when the opening batter singles (game 745491, at bat 92).
+    chances = value._extra_bases(plays, june_2024["pbp"], june_2024["runners"])
+    his = chances.filter(pl.col("game_pk") == 745491, pl.col("at_bat_index") == 92)
+    assert his.select(pl.col("runner_id").cast(pl.Int64), "opp_type").rows() == [(656582, "second_to_home")]
+    old = value._plate_appearances(june_1995["pbp"], june_1995["runners"], value._final_games(june_1995["schedule"]))
+    assert old.filter(extra).height > 0 and old["placed"].null_count() == old.height
+
+
 @pytest.mark.parametrize(
     ("season", "clubs", "ceiling", "observed_if_blind"), [("2024", 30, 2.6, 7.72), ("1995", 28, 1.9, 5.52)]
 )
@@ -201,7 +222,7 @@ def test_replacement_is_everyone_outside_the_regulars(seasons):
     out = mlb.mlb_player_value(now, _read("schedule_2024"), earlier=earlier, by_team=False)
     by_hand = pl.col("plate_appearances") * -observed["batting"] + pl.col("batters_faced") * -observed["pitching"]
     assert out.select((pl.col("replacement_runs") - by_hand).abs().max()).item() < 1e-6
-    assert observed["batting"] * 600 == pytest.approx(-10.61, abs=0.02)
+    assert observed["batting"] * 600 == pytest.approx(-10.63, abs=0.02)
     assert observed["pitching"] * 800 == pytest.approx(-0.05, abs=0.02)
 
 
@@ -211,7 +232,7 @@ def test_the_2024_leaders(seasons):
     out = mlb.mlb_player_value(now, _read("schedule_2024"), earlier=earlier, by_team=False)
     assert out["player_id"].head(3).to_list() == [592450, 660271, 665742]
     assert out["wins_above_replacement"].head(3).to_list() == pytest.approx([10.24, 10.15, 7.87], abs=0.02)
-    assert out["wins_above_replacement"].sum() == pytest.approx(334.9, abs=0.5)
+    assert out["wins_above_replacement"].sum() == pytest.approx(335.5, abs=0.5)
     assert out["runs_above_average"].sum() == pytest.approx(0.0, abs=1e-6)
     assert out.select(pl.struct("season", "player_id").is_duplicated().any()).item() is False
 
@@ -320,6 +341,15 @@ def test_refusals(june_2024, june_1995, parts_2024, parts_1995):
         mlb.mlb_player_value(pl.concat([parts_1995, parts_2024]), schedule)
     with pytest.raises(ValueError, match="unknown parts"):
         mlb.mlb_player_value(parts_2024, schedule, parts_in_total=["batting", "clutch"])
+    none = june_2024["pitches"].with_columns(pl.lit("S").alias("game_type"))
+    with pytest.raises(ValueError, match="no regular-season rows"):
+        mlb.mlb_player_value_parts(**{**june_2024, "pitches": none})
+
+
+def test_no_parts_chosen_add_up_to_nothing(parts_2024, june_2024):
+    out = mlb.mlb_player_value(parts_2024, june_2024["schedule"], parts_in_total=[])
+    assert out["runs_above_average"].abs().max() == 0.0
+    assert out["batting"].abs().max() > 1.0
 
 
 def test_pandas_out(parts_2024, june_2024):

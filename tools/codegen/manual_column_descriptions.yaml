@@ -3982,7 +3982,7 @@ nhl_chain_steps:
   score_state: "Score at the faceoff, for the team that won it: Trailing, Tied or Leading."
 mlb_event_run_values:
   event_type: How the plate appearance ended.
-  n: Plate appearances the value is measured on.
+  n: Plate appearances that ended this way and count toward the average. Under 25, the value is shared with the other rare endings.
   run_value: Average runs added.
   season: Season.
 mlb_inning_chain_steps:
@@ -57500,14 +57500,19 @@ mlb_player_value:
   range: Range runs, from outs above average.
   replacement_runs: Runs a replacement would have cost in the same playing time.
   runs_above_average: Sum of the parts in the total.
+  runs_above_average_no_fielding: "`runs_above_average` for seasons before 2015, which have no fielding part."
   runs_above_replacement: The two together.
+  runs_above_replacement_no_fielding: "`runs_above_replacement` for seasons before 2015, which have no fielding part."
   season: Season.
   steals: Steal runs.
   team_id: MLB club id (only with ``by_team``).
   throwing: Catcher throwing runs.
   wins_above_replacement: Those runs over the season's runs per win.
+  wins_above_replacement_no_fielding: "`wins_above_replacement` for seasons before 2015, which have no fielding part."
   wins_high: High end of the 80% range, null with one game.
+  wins_high_no_fielding: "`wins_high` for seasons before 2015, which have no fielding part."
   wins_low: Low end of the 80% range, null with one game.
+  wins_low_no_fielding: "`wins_low` for seasons before 2015, which have no fielding part."
 mlb_player_value_parts:
   game_pk: MLB game id.
   opportunities: Plate appearances for ``batting`` (none for a pitcher at bat), batters faced for ``pitching``, chances otherwise.
