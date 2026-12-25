@@ -239,12 +239,19 @@ def test_subset_returns_every_table_the_set_has(served):
 @pytest.mark.parametrize(
     "table",
     ["people", "coaches", "managers", "umpires", "relatives", "ballparks", "teams", "ejections", "transactions"]
-    + ["discrepancies", "rosters", "schedules"],
+    + ["discrepancies", "franchises", "rosters", "schedules"],
 )
 def test_reference_files_have_the_documented_columns(served, table):
     out = getattr(mlb, f"load_mlb_retrosheet_{table}")()
     assert out.height > 0
     assert dict(out.schema) == _documented(table)
+
+
+def test_the_codes_a_club_has_had(served):
+    names = mlb.load_mlb_retrosheet_franchises()
+    assert set(names.filter(pl.col("franchise") == "ATL")["team"]) == {"BS1", "BSN", "MLN", "ATL"}
+    now = names.filter(pl.col("franchise") == "ANA").sort("start").tail(1)
+    assert now["start"].to_list() == [dt.date(2005, 4, 5)] and now["end"].to_list() == [None]
 
 
 def test_people_and_transactions_values(served):

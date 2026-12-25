@@ -357,6 +357,9 @@ columns, one per quarterback-game ESPN rated in 2023 (regular season and playoff
   (2014 week 4, TEN @ IND; nflverse 2014_04_TEN_IND) from the nfl-raw library
   (`nfl/espn/raw/2014/400554238.json.gz`, nfl-raw commit f2d99262, 2026-09-14), trimmed the same way and
   likewise outside the `summary_*` glob. Play 568 is an onside kick IND recovers (nflverse epa -3.798).
+- `half_end_try_320923022_trimmed.json.gz` (read by `test_nfl_half_end_try_wp.py`): the ESPN summary of 320923022
+  (2012 week 3, PHI @ ARI), fetched live from the URL above on 2026-12-25 and trimmed to the same keys, outside the
+  `summary_*` glob. Arizona's fumble-return touchdown ends the first half and Arizona receives the second-half kickoff.
 - `kickoff_reversed_recovery_301114003_trimmed.json.gz` (task 2.21 / R810-3, read by
   `test_kickoff_reversed_recovery_stays_the_receivers_ball`): the ESPN summary of 301114003 (2010 week 10,
   MIN @ CHI; nflverse 2010_10_MIN_CHI) from the nfl-raw library (`nfl/espn/raw/2010/301114003.json.gz`,

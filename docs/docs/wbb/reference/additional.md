@@ -301,7 +301,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [talent_split_mse](additional/models-and-calculators-2.md#talent_split_mse) | Weighted MSE of the k-regressed first half predicting the raw second half. |
 | [three_point_radius](additional/models-and-calculators-2.md#three_point_radius) | Three-point arc radius (feet) for a league x season. |
 | [transfer_cohort](additional/models-and-calculators-2.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
-| [wbb_adjustment_ledger](additional/models-and-calculators-2.md#wbb_adjustment_ledger) | Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM. |
+| [wbb_adjusted_breakdowns](additional/models-and-calculators-2.md#wbb_adjusted_breakdowns) | Women's season opponent-adjusted team rates, shrunk toward the league mean. |
+| [wbb_adjustment_ledger](additional/models-and-calculators-3.md#wbb_adjustment_ledger) | Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM. |
 | [wbb_bracket_sim](additional/models-and-calculators-3.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
 | [wbb_in_game_win_prob](additional/models-and-calculators-3.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
 | [wbb_predict_games](additional/models-and-calculators-3.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
@@ -382,7 +383,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_player_wowy](additional/analytics-4.md#wbb_player_wowy) | Women's college WOWY pairs: a team's season with two teammates together, apart and both off. |
 | [wbb_situational_lineup](additional/analytics-4.md#wbb_situational_lineup) | Women's college five-man unit splits by situation. |
 | [wbb_situational_player](additional/analytics-4.md#wbb_situational_player) | Women's college player on-floor splits by situation. |
-| [wbb_situational_team](additional/analytics-4.md#wbb_situational_team) | Women's college team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type. |
+| [wbb_situational_team](additional/analytics-4.md#wbb_situational_team) | Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance. |
 | [wbb_situational_team_games](additional/analytics-4.md#wbb_situational_team_games) | Women's college team splits by situation, one game at a time. |
 | [wbb_strength_of_schedule](additional/analytics-5.md#wbb_strength_of_schedule) | Women's daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate. |
 | [wbb_team_game_four_factors](additional/analytics-5.md#wbb_team_game_four_factors) | Women's college per team and game: the four factors in points against the season's league average. |
