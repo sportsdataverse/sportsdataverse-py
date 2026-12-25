@@ -294,7 +294,13 @@ def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
                 "detail": f"test is not green without the mutant: {base['tail']}",
             }
     try:
-        src.write_bytes(mutate(original.decode("utf-8"), row).encode("utf-8"))
+        # Match check_site's universal newlines. Raw CRLF bytes otherwise leave
+        # multiline snippets untouched, producing false survivors on Windows.
+        text = src.read_text(encoding="utf-8")
+        changed = mutate(text, row)
+        if changed == text:
+            return {"status": "error", "detail": "mutation did not change the source", "seconds": time.monotonic() - t0}
+        src.write_bytes(changed.encode("utf-8"))
         run = _pytest(row, root, pycache)
     finally:
         src.write_bytes(original)

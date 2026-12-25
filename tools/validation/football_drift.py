@@ -61,9 +61,11 @@ def _description_sources(rule_name: str, frame: pl.DataFrame) -> dict[str, int]:
     )
 
 
-def replay(root: Path) -> Iterator[dict]:
+def replay(root: Path, *, college_only: bool = False) -> Iterator[dict]:
     """Report even clean files and retain the exact keys for each sampled violation."""
     for dataset, (tag, stem) in RELEASES.items():
+        if college_only and dataset != "cfb_model_pbp":
+            continue
         paths = sorted((root / tag).glob(f"{stem}_[0-9][0-9][0-9][0-9].parquet"))
         if not paths:
             raise FileNotFoundError(f"No season assets for {tag} under {root}")
