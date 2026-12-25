@@ -1,0 +1,201 @@
+"""``nhl_starting_goalies``: the chance each of a team's goalies starts.
+
+Reads the released goalie boxscores of 2023-24 to 22 December 2026 and the 2026-27 schedule (see the fixtures README).
+The shipped booster is fitted through 2025-26, so 2026-27 is a season it has not seen.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+from importlib.resources import files
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+import pytest
+
+from sportsdataverse.nhl.nhl_player_props import nhl_goalie_saves
+from sportsdataverse.nhl.nhl_starting_goalies import (
+    _SCHEMA,
+    FEATURE_NAMES,
+    choice_probabilities,
+    nhl_starting_goalies,
+    starter_inputs,
+)
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_prediction"
+SIDE = ["game_id", "team"]
+
+
+@pytest.fixture(scope="module")
+def box() -> pl.DataFrame:
+    return pl.read_parquet(FIXTURES / "starting_goalies_box_2024_2027.parquet")
+
+
+@pytest.fixture(scope="module")
+def schedule() -> pl.DataFrame:
+    return pl.read_parquet(FIXTURES / "starting_goalies_schedule_2027.parquet")
+
+
+def _run(box: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
+    return nhl_starting_goalies(2027, load_goalie_boxscores=lambda _: box, load_schedule=lambda _: schedule)
+
+
+@pytest.fixture(scope="module")
+def goalies(box, schedule) -> pl.DataFrame:
+    return _run(box, schedule)
+
+
+@pytest.fixture(scope="module")
+def inputs(box, schedule) -> pl.DataFrame:
+    return starter_inputs(box, schedule, 2027)
+
+
+def test_schema_and_chances(goalies):
+    assert goalies.schema == pl.Schema(_SCHEMA)
+    assert goalies.drop("started").null_count().sum_horizontal().item() == 0
+    assert goalies.select(pl.struct("game_id", "player_id").is_duplicated().any()).item() is False
+    totals = goalies.group_by(SIDE).agg(pl.col("start_prob").sum())["start_prob"]
+    assert np.allclose(totals, 1.0)
+    assert goalies.select((pl.col("start_prob").diff().over(SIDE) <= 0).all()).item()
+
+
+def test_beats_the_last_ten_starts_on_a_season_it_was_not_fitted_on(goalies, inputs):
+    """1,200 team-games: the likeliest goalie started 76.0% of the time, the one with most of the last ten 55%."""
+    played = goalies.join(inputs.select("game_id", "player_id", "s10", "recent_share"), on=["game_id", "player_id"])
+    played = played.filter(pl.col("started").any().over(SIDE))
+    assert played.select(pl.struct(SIDE).n_unique()).item() > 1180
+    ours = played.sort("start_prob", descending=True).unique(SIDE, keep="first", maintain_order=True)
+    most = played.sort("s10", "recent_share", descending=True).unique(SIDE, keep="first", maintain_order=True)
+    assert ours["started"].mean() > 0.74
+    assert ours["started"].mean() > most["started"].mean() + 0.15
+    assert -played.filter("started")["start_prob"].log().mean() < 0.56
+
+
+def test_chances_mean_what_they_say(goalies):
+    played = goalies.filter(pl.col("started").is_not_null())
+    bins = played.group_by((pl.col("start_prob") * 5).floor().alias("fifth")).agg(
+        pl.col("start_prob").mean(), pl.col("started").mean().alias("rate"), pl.len()
+    )
+    assert bins.filter(pl.col("len") > 100).height == 5
+    assert (bins["start_prob"] - bins["rate"]).abs().max() < 0.06
+
+
+def test_reads_only_earlier_games(box, schedule, goalies):
+    """Another goalie, another score and another winner from one day on leave the chances up to that day unchanged."""
+    cut = "2026-11-21"
+    later = pl.col("game_date").cast(pl.Utf8) >= cut
+    flipped = box.with_columns(
+        starter=pl.when(later).then(~pl.col("starter")).otherwise("starter"),
+        toi=pl.when(later).then(pl.lit("30:00")).otherwise("toi"),
+        shots_against=pl.when(later).then(pl.lit(50)).otherwise("shots_against"),
+        goals_against=pl.when(later).then(pl.lit(9)).otherwise("goals_against"),
+        decision=pl.when(later).then(pl.lit("W")).otherwise("decision"),
+    )
+    key = ["game_id", "player_id"]
+    upto = pl.col("game_date") <= dt.date.fromisoformat(cut)
+    was = goalies.filter(upto).drop("started").sort(key)
+    assert was.filter(pl.col("game_date") == dt.date.fromisoformat(cut)).height > 0
+    again = _run(flipped, schedule)
+    assert was.equals(again.filter(upto).drop("started").sort(key))
+    assert not goalies.sort(key)["start_prob"].equals(again.sort(key)["start_prob"])
+
+
+def test_next_game_of_every_team(goalies, schedule, box):
+    ahead = goalies.filter(pl.col("started").is_null())
+    assert ahead["team"].n_unique() == 32
+    assert ahead.select(pl.struct(SIDE).n_unique()).item() == 32
+    unplayed = schedule.filter(~pl.col("game_id").is_in(box["game_id"].unique().implode()))
+    for team, date in ahead.select("team", "game_date").unique().iter_rows():
+        mine = unplayed.filter((pl.col("home_team_abbr") == team) | (pl.col("away_team_abbr") == team))
+        assert mine["game_date"].min() == str(date)
+
+
+def test_a_next_game_scores_as_it_does_once_played(box, schedule, goalies):
+    """Dropping the last days' boxscores turns those games into next games, with the same chances."""
+    cut = "2026-12-20"
+    ahead = _run(box.filter(pl.col("game_date").cast(pl.Utf8) < cut), schedule).filter(pl.col("started").is_null())
+    # both teams' next game: the other one's record is then read at the same day
+    ahead = ahead.filter(pl.col("team").n_unique().over("game_id") == 2)
+    both = ahead.join(goalies, on=["game_id", "player_id"], suffix="_played")
+    assert both.filter(pl.col("started_played").is_not_null()).height > 30
+    assert both.height == ahead.height
+    assert np.allclose(both["start_prob"], both["start_prob_played"])
+
+
+def test_inputs_of_a_captured_team(box, inputs):
+    """The Devils' inputs, recounted from their boxscores alone."""
+    games = (
+        box.filter((pl.col("team_abbrev") == "NJD") & (pl.col("game_id") // 10_000 == 202602) & pl.col("starter"))
+        .sort("game_date")
+        .select("game_id", "game_date", "player_id", "decision")
+    )
+    starters, dates = games["player_id"].to_list(), games["game_date"].cast(pl.Utf8).str.to_date().to_list()
+    rows = {(r["game_id"], r["player_id"]): r for r in inputs.filter(pl.col("team") == "NJD").iter_rows(named=True)}
+    checked = 0
+    for i in range(10, len(starters)):
+        for p in set(starters[:i]):
+            r = rows.get((games["game_id"][i], p))
+            if r is None:
+                assert p == 8482076  # Nico Daws, who dressed for Winnipeg from 29 October
+                continue
+            assert r["s10"] == pytest.approx(starters[i - 10 : i].count(p) / 10)
+            assert r["last"] == (starters[i - 1] == p)
+            seen = [d for d, s in zip(dates[:i], starters[:i]) if s == p]
+            assert r["rest"] == min((dates[i] - seen[-1]).days, 30)
+            assert r["starts7"] == sum((dates[i] - d).days <= 7 for d in seen)
+            assert r["played_yesterday"] == ((dates[i] - dates[i - 1]).days == 1)
+            assert r["team_games"] == i
+            checked += 1
+    assert checked > 40
+
+
+def test_opening_night_reads_last_season(inputs):
+    first = inputs.filter(pl.col("team_games") == 0)
+    assert first["team"].n_unique() == 32
+    assert (first["prev_share"] > 0).all()
+    assert (first["s10"] == 0).all()
+
+
+def test_starters_feed_the_saves_projection(goalies, box):
+    ahead = goalies.filter(pl.col("started").is_null()).unique(SIDE, keep="first", maintain_order=True)
+    pairs = ahead.filter(pl.col("team").n_unique().over("game_id") == 2)
+    assert pairs.height >= 20
+    saves = nhl_goalie_saves(2027, starters=pairs, load_goalie_boxscores=lambda _: box)
+    assert saves.height == pairs.height
+    assert saves["exp_saves"].is_between(15, 40).all()
+
+
+def test_no_data_returns_the_documented_schema(schedule, box):
+    assert _run(pl.DataFrame(), schedule).schema == pl.Schema(_SCHEMA)
+    assert _run(box, pl.DataFrame()).schema == pl.Schema(_SCHEMA)
+    assert _run(box.clear(), schedule.clear()).schema == pl.Schema(_SCHEMA)
+
+
+def test_season_without_a_season_before_it_raises():
+    with pytest.raises(ValueError, match="2011"):
+        nhl_starting_goalies(2010)
+
+
+def test_pandas_output(box, schedule, goalies):
+    out = nhl_starting_goalies(
+        2027, load_goalie_boxscores=lambda _: box, load_schedule=lambda _: schedule, return_as_pandas=True
+    )
+    assert list(out.columns) == goalies.columns
+    assert len(out) == goalies.height
+
+
+def test_choice_probabilities_by_hand():
+    p = choice_probabilities(np.array([0.0, np.log(3.0), 5.0]), np.array([0, 0, 1]))
+    assert np.allclose(p, [0.25, 0.75, 1.0])
+
+
+def test_card_describes_the_shipped_booster():
+    models = files("sportsdataverse.nhl").joinpath("models")
+    card = json.loads(models.joinpath("nhl_starting_goalie.card.json").read_text(encoding="utf-8"))
+    raw = models.joinpath("nhl_starting_goalie.ubj").read_bytes()
+    assert card["sha256"] == hashlib.sha256(raw).hexdigest()
+    assert tuple(card["features"]) == FEATURE_NAMES
+    assert card["training_seasons"][1] < card["gate_holdout_seasons"][1]
