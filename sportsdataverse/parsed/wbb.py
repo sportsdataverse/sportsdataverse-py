@@ -432,6 +432,7 @@ from sportsdataverse.wbb import load_wbb_game_rosters as load_wbb_game_rosters  
 from sportsdataverse.wbb import load_wbb_group_aliases as load_wbb_group_aliases  # noqa: F401
 from sportsdataverse.wbb import load_wbb_group_seasons as load_wbb_group_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_groups as load_wbb_groups  # noqa: F401
+from sportsdataverse.wbb import load_wbb_ncaa_tournament_games as load_wbb_ncaa_tournament_games  # noqa: F401
 from sportsdataverse.wbb import load_wbb_officials as load_wbb_officials  # noqa: F401
 from sportsdataverse.wbb import load_wbb_pbp as load_wbb_pbp  # noqa: F401
 from sportsdataverse.wbb import load_wbb_percentiles as load_wbb_percentiles  # noqa: F401
@@ -1050,6 +1051,7 @@ __all__ = [
     "load_wbb_group_aliases",
     "load_wbb_group_seasons",
     "load_wbb_groups",
+    "load_wbb_ncaa_tournament_games",
     "load_wbb_officials",
     "load_wbb_pbp",
     "load_wbb_percentiles",

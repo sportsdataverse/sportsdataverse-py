@@ -37,8 +37,8 @@ __all__ = [
     "load_nfl_adv_team_usage",
     "load_nfl_adv_turnover",
     "load_nfl_drives",
-    "load_nfl_player_box",
     "load_nfl_espn_depth_charts",
+    "load_nfl_player_box",
 ]
 
 

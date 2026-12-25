@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Advanced stats: st–turnover"
-sidebar_label: "Advanced stats: st–turnover"
+title: "NFL dataset loaders — Advanced stats: st–team"
+sidebar_label: "Advanced stats: st–team"
 sidebar_position: 2
-description: "NFL dataset loaders — Advanced stats: st–turnover — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Advanced stats: st–team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Advanced stats: st–turnover
+# NFL dataset loaders — Advanced stats: st–team
 
 ## load_nfl_adv_st_blocks
 
@@ -375,4 +375,112 @@ One row per (game, team), both teams of every game: the turnover section of sdv-
 
 ```python
 load_nfl_adv_turnover(seasons=2026)
+```
+
+## load_nfl_adv_team
+
+Release: [espn_nfl_adv_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_team/adv_team_{season}.parquet`
+
+:::caution[Coverage]
+One row per (game, offense): the team section of the advanced box score, with success, explosiveness, EPA, scoring opportunities, havoc allowed, penalties and turnovers, computed from ESPN's plays. The NFL twin of load_cfb_adv_team. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays from the NFL's GSIS feed). The 2026 file holds preseason games as well, so filter on season_type.
+:::
+
+### Returns {#load_nfl_adv_team-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `pos_team_id` | Int64 | ESPN team id of the offense (possession team) the row describes (Int64); joins to the ESPN NFL teams and schedule datasets on team_id. |
+| `pos_team` | String | Display name of the team in pos_team_id (e.g. "Kansas City Chiefs"), resolved by the producer from the game header's competitors. |
+| `penalties` | Int64 | Number of penalties assessed against the team. |
+| `penalty_yards` | Int64 | Net penalty yardage assessed against the team; can be negative when enforcement moved the team forward on balance. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood. |
+| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
+| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
+| `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
+| `rushing_highlight_yards_per_opp` | Float64 | Highlight yards per rushing opportunity. |
+| `total_pen_yards` | Int64 | Total penalty yards assessed. |
+| `EPA_penalty` | Float64 | Total EPA attributed to penalties. |
+| `penalty_first_downs_created` | Int64 | Accepted penalties that awarded the team a first down. The same play can also count in `first_downs_created`; see `penalty_first_downs`. |
+| `penalty_first_downs_created_rate` | Float64 | Share of the flagged plays with the team in possession, special teams included, on which an accepted penalty awarded a first down. |
+| `special_teams_plays` | Int64 | Number of special-teams plays. |
+| `EPA_sp` | Float64 | Total special-teams EPA, ESPN's abbreviated field for the same phase. |
+| `EPA_special_teams` | Float64 | Total EPA generated on special-teams plays. |
+| `field_goals` | Int64 | Number of field-goal attempts. |
+| `EPA_fg` | Float64 | Total EPA on field-goal attempts. |
+| `punt_plays` | Int64 | Number of punt plays. |
+| `EPA_punt` | Float64 | Total EPA on punt plays. |
+| `kickoff_plays` | Int64 | Number of kickoff plays. |
+| `EPA_kickoff` | Float64 | Total EPA on kickoff plays. |
+| `rushes` | Int64 | Number of designed rushing attempts (sacks and kneel-downs excluded); the per-rush rates (`yards_per_rush`, `EPA_rushing_per_play`, `rushing_first_downs_created_rate`) divide by it. |
+| `rush_yards` | Float64 | Yards the team gained on designed rushes (sacks and kneel-downs excluded). |
+| `yards_per_rush` | Float64 | Yards gained per rushing attempt. |
+| `rushing_power_rate` | Float64 | Share of carries that were power rushing attempts. |
+| `rushing_first_downs_created` | Int64 | Rush plays that gave the team a first down, by yards or by penalty. `rushing_first_downs` is the part by yards. |
+| `rushing_first_downs_created_rate` | Float64 | Share of rush plays counted in `rushing_first_downs_created`. |
+| `EPA_rushing_overall` | Float64 | Total EPA on rush plays. |
+| `EPA_rushing_per_play` | Float64 | EPA per rush play. |
+| `EPA_explosive_rushing` | Int64 | Count of explosive rush plays. A play count, not an EPA total. |
+| `EPA_explosive_rushing_rate` | Float64 | Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. |
+| `EPA_non_explosive_rushing` | Float64 | Total EPA on rush plays with explosive plays excluded. |
+| `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
+| `rushing_attempts` | Int64 | Rushes as the box score counts them, kneel-downs included (Int64); rushes counts scrimmage rushes only. |
+| `rushing_yards` | Float64 | Rushing yards as the box score counts them, kneel-downs included; rush_yards counts scrimmage rushes only. |
+| `passes` | Int64 | Number of pass plays the team ran. |
+| `pass_yards` | Float64 | Total yards the team gained on pass plays. |
+| `pass_yards_net` | Float64 | Net passing yards: pass_yards plus sack_yards (sack_yards is zero or negative). |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number or 0. |
+| `yards_per_pass` | Float64 | Yards per pass attempt: pass_yards / passes, sacks left out of the yards. |
+| `yards_per_dropback` | Float64 | Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
+| `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
+| `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
+| `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
+| `EPA_passing_per_play` | Float64 | EPA per pass play. |
+| `EPA_explosive_passing` | Int64 | Count of explosive pass plays. A play count, not an EPA total. |
+| `EPA_explosive_passing_rate` | Float64 | Explosive-play rate on pass plays, over ESPN's qualifying-play denominator. |
+| `EPA_non_explosive_passing` | Float64 | Total EPA on pass plays with explosive plays excluded. |
+| `EPA_non_explosive_passing_per_play` | Float64 | EPA per pass play with explosive plays excluded. |
+| `scrimmage_plays` | Int64 | Number of plays from scrimmage (rushes plus passes), excluding special teams. |
+| `EPA_overall_off` | Float64 | Total offensive EPA for the team. Duplicated exactly by EPA_overall_offense in every published season checked -- prefer one and ignore the other. |
+| `EPA_overall_offense` | Float64 | Total offensive EPA. An exact duplicate of EPA_overall_off. |
+| `EPA_per_play` | Float64 | Offensive EPA per play. |
+| `EPA_non_explosive` | Float64 | Total EPA with explosive plays excluded, isolating the team's routine-down production. |
+| `EPA_non_explosive_per_play` | Float64 | EPA per play with explosive plays excluded. |
+| `EPA_explosive` | Int64 | Count of explosive plays, per ESPN's advanced box score. Despite the EPA_ prefix this is a play COUNT, not an EPA total. |
+| `EPA_explosive_rate` | Float64 | Explosive-play rate. Note this is NOT EPA_explosive divided by EPA_plays -- ESPN divides by its own smaller qualifying-play count, so deriving it yourself will not reproduce this value. |
+| `passes_rate` | Float64 | Share of the team's plays from scrimmage that were pass plays. |
+| `off_yards` | Int64 | Offensive yards gained from scrimmage. |
+| `total_off_yards` | Int64 | Total offensive yards across all plays. |
+| `yards_per_play` | Float64 | Yards gained per play. |
+| `EPA_plays` | Int64 | Number of plays ESPN's advanced box score scored for the team. |
+| `total_yards` | Int64 | Total yards the team gained across all plays. |
+| `EPA_overall_total` | Float64 | Total EPA across all phases, which is why it differs from the offense-only EPA_overall_off. |
+| `rushes_rate` | Float64 | Share of the team's plays from scrimmage that were rush plays. |
+| `first_downs_created` | Int64 | Scrimmage plays that gave the team a first down, by yards or by penalty. `first_downs` also counts the penalty first downs of plays that were no snap. |
+| `first_downs_created_rate` | Float64 | Share of the team's scrimmage plays counted in `first_downs_created`. |
+| `EPA_rushing_power` | Float64 | Total EPA on power rushing situations, as classified by ESPN's advanced box score. |
+| `EPA_rushing_power_per_play` | Float64 | EPA per play on power rushing situations. |
+| `rushing_power_success` | Int64 | Count of power rushing attempts that gained the yardage needed. An integer count, not a rate -- the rate is published separately as rushing_power_success_rate. |
+| `rushing_power_success_rate` | Float64 | Share of power rushing attempts that succeeded. |
+| `rushing_power` | Int64 | Count of power rushing attempts, in short-yardage situations as classified by ESPN's advanced box score. |
+| `rushing_stuff` | Int64 | Count of stuffed rushing attempts. |
+| `rushing_stuff_rate` | Float64 | Share of the team's carries that were stuffed at or behind the line of scrimmage. |
+| `rushing_stopped` | Int64 | Count of rushing attempts stopped at or behind the line of scrimmage. |
+| `rushing_stopped_rate` | Float64 | Share of carries stopped at or behind the line of scrimmage. |
+| `rushing_opportunity` | Int64 | Count of rushing opportunities -- carries that reached ESPN's opportunity threshold. |
+| `rushing_opportunity_rate` | Float64 | Share of carries that qualified as rushing opportunities. |
+| `rushing_highlight` | Int64 | Highlight yards -- rushing yardage credited to the back rather than the offensive line. |
+| `rushing_highlight_rate` | Float64 | Share of rushing yardage that was highlight (back-credited) yardage. |
+| `rushing_highlight_yards` | Float64 | Total highlight yards the team accumulated -- the yardage credited to ball carriers rather than the line. The per-carry figure is rushing_highlight_yards_per_opp. |
+| `line_yards` | Float64 | Line yards -- the portion of rushing yardage credited to the offensive line under the standard rushing decomposition. ESPN applies its own qualifying threshold for the yardage split. |
+| `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
+| `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
+| `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
+| `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
+| `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
+| `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
+| `season_type` | Int64 | ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl. |
+| `nflverse_game_id` | String | nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null on Pro Bowl rows. |
+
+```python
+load_nfl_adv_team(seasons=2026)
 ```

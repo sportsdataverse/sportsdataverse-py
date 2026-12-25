@@ -150,11 +150,15 @@ def load_nhl_games(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFra
 def nhl_teams(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NHL team ID information and logos
 
+    This is a fixed file, not the current league: it has 25 teams, the Arizona Coyotes among them, and lacks
+    Columbus, Florida, Minnesota, Nashville, Seattle, Utah, Vegas and Winnipeg. For today's 32 teams use
+    ``espn_nhl_teams()``.
+
     Args:
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: Polars dataframe containing teams available for the requested seasons.
+        pl.DataFrame: Polars dataframe with one row per team in the file.
 
     Example:
         Pull the static teams + logos table::

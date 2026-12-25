@@ -816,7 +816,7 @@ def test_preseason_prior_regresses_last_season_and_defaults_new_programs(lg, cor
     avg = float(raw_game_efficiency(played, prev_box)["off_eff"].mean())
     # the shipped targets: men's regress to last season's conference average (measured from the D-I
     # average) when it had CONFERENCE_MIN_TEAMS rated teams, else the league; women's to the league
-    # (their switch waits on a PREGAME_PROB_CALIBRATION refit)
+    # (their switch failed its registered test, see PREGAME_PROB_CALIBRATION)
     assert pp.target == {"mbb": "conference", "wbb": "league"}[lg]
     cid = pl.col("conference_id").cast(pl.Utf8)
     conf = college_teams(prev_sched).select("team_id", pl.when(cid != ESPN_INDEPENDENTS_ID).then(cid).alias("conf"))

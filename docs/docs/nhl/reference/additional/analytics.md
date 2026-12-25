@@ -522,7 +522,7 @@ per-projected-game ratings.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (`load_nhl_skater_boxscores` only publishes seasons >= 2024). |
+| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons, each named by the year it ends (`load_nhl_skater_boxscores` publishes 2010 onward). |
 | `league` | `str` | `'nhl'` | resolves `prop_kappa`/`pos_priors`/`prop_team_volume_slope` via `get_constants`. |
 | `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are projected AND the matchup/game-script ratings snapshot is computed as-of this cutoff. NOTE: the per-player usage rate is strictly-prior regardless of this arg (it never needed a cutoff); this arg tightens *which* games are projected and the *single* ratings snapshot, but does not make the ratings per-projected-game as-of (a documented approximation -- see the module docstring). |
 | `stats` | `tuple[str, ...]` | `('shots', 'points')` | which stat families to project (`"shots"`, `"points"`). |
@@ -532,7 +532,7 @@ per-projected-game ratings.
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malformed input returns a zero-row frame with the documented schema.
+A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malformed input returns a zero-row frame with the documented schema. `season` is the box's own: both years for the NHL (`20242025`), the ending year for the PWHL (`2025`).
 
 | col_name | type | description |
 |---|---|---|

@@ -59,6 +59,16 @@ copied 2026-12-22 and cut to the game's id, date and umpires (`gameData.game`, `
 | `feed_officials_446251.json`     | `/v1.1/game/446251/feed/live`  | 2015 NLDS, six umpires |
 | `feed_officials_194639.json`     | `/v1.1/game/194639/feed/live`  | 1988, MLB's record has one of the crew |
 
+### Runners and pitches
+
+`feed_plays_716390.json` is a real live feed from the same archive (Tampa Bay at Boston, 2023), copied
+2026-12-24 and cut to the game's id and ten of its 63 plays (0 to 5, 13, 18, 19 and 54: substitutions and
+mound visits among the pitches, one runner who moves twice). The parquet files are the rows the
+sportsdataverse-data releases `mlb_runners` and `mlb_pitches` hold for the same plays (`release_runners_716390`,
+`release_pitches_716390`) and for all of game 745282 (`release_runners_745282`), downloaded the same day: a
+second, separately built reading of those games. The pitches of 745282 are not here because MLB re-measured
+some spin rates between that capture and the release.
+
 To refresh, re-capture with the same URLs and overwrite the files
 (stem-matched). The parser tests are payload-agnostic so newer captures
 will keep working as long as the schema doesn't change.

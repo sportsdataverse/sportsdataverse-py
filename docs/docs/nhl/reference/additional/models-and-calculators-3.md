@@ -595,9 +595,14 @@ Score every unblocked shot in `pbp` with the published `nhl_xg_models` boosters.
 
 Ports fastRhockey's `helper_nhl_calculate_xg` -- routes 5v5 shots (including missing strength) to the 5v5
 booster and every other strength state to the special-teams booster, overrides
-penalty shots with the constant `xg_model_ps`, then left-joins `xg` back onto
-`pbp` by `(game_id, event_id)`. Attaches the danger/distance/angle expansion
-(`add_shot_geometry`) after scoring.
+shots whose `secondary_type` is `"Penalty Shot"` with the constant
+`xg_model_ps`, then left-joins `xg` back onto `pbp` by `(game_id, event_id)`.
+Attaches the danger/distance/angle expansion (`add_shot_geometry`) after scoring.
+
+**NHL penalty shots.** The NHL feed names a penalty shot by its skaters alone
+(`strength_state` `"1v0"`) and gives `secondary_type` the kind of
+shot, so the constant never applies to one: the special-teams booster scores it, as
+in the published `xg` and fastRhockey. `nhl_shot_quality` treats it as a penalty shot.
 
 **Historical calibration.** The 2026-11-13 release replaced the April
 boosters after the producer corrected rink orientation and restricted the

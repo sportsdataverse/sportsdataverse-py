@@ -57,6 +57,7 @@ __all__ = [
     "load_ncaa_whockey_group_seasons",
     "load_ncaa_whockey_group_aliases",
     "load_ncaa_whockey_team_group_seasons",
+    "load_nhl_futures",
 ]
 
 
@@ -2634,4 +2635,62 @@ def load_ncaa_whockey_team_group_seasons(seasons, return_as_pandas: bool = False
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_whockey_team_group_seasons")
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's NHL futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every price so far is DraftKings'. A market still open repeats on every as_of_date, so filter to one snapshot before counting. season is the END year like the other NHL loaders, so 2027 is the 2026-27 season and the first one published. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nhl_futures(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_futures")
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

@@ -341,6 +341,7 @@ from sportsdataverse.nhl import load_ncaa_whockey_group_seasons as load_ncaa_who
 from sportsdataverse.nhl import load_ncaa_whockey_groups as load_ncaa_whockey_groups  # noqa: F401
 from sportsdataverse.nhl import load_ncaa_whockey_team_group_seasons as load_ncaa_whockey_team_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_nhl_depth_charts as load_nhl_depth_charts  # noqa: F401
+from sportsdataverse.nhl import load_nhl_futures as load_nhl_futures  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_info as load_nhl_game_info  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_rosters as load_nhl_game_rosters  # noqa: F401
 from sportsdataverse.nhl import load_nhl_games as load_nhl_games  # noqa: F401
@@ -424,6 +425,7 @@ from sportsdataverse.nhl import nhl_stats_rest_ping as nhl_stats_rest_ping  # no
 from sportsdataverse.nhl import nhl_team_games as nhl_team_games  # noqa: F401
 from sportsdataverse.nhl import nhl_team_ratings as nhl_team_ratings  # noqa: F401
 from sportsdataverse.nhl import nhl_team_ratings_history as nhl_team_ratings_history  # noqa: F401
+from sportsdataverse.nhl import nhl_teams as nhl_teams  # noqa: F401
 from sportsdataverse.nhl import nhl_total_goals_distribution as nhl_total_goals_distribution  # noqa: F401
 from sportsdataverse.nhl import nhl_unit_ratings as nhl_unit_ratings  # noqa: F401
 from sportsdataverse.nhl import nhl_web_pbp_to_microstat as nhl_web_pbp_to_microstat  # noqa: F401
@@ -654,6 +656,7 @@ __all__ = [
     "load_ncaa_whockey_groups",
     "load_ncaa_whockey_team_group_seasons",
     "load_nhl_depth_charts",
+    "load_nhl_futures",
     "load_nhl_game_info",
     "load_nhl_game_rosters",
     "load_nhl_games",
@@ -866,6 +869,7 @@ __all__ = [
     "nhl_team_prospects",
     "nhl_team_ratings",
     "nhl_team_ratings_history",
+    "nhl_teams",
     "nhl_total_goals_distribution",
     "nhl_tv_schedule",
     "nhl_unit_ratings",

@@ -55,7 +55,7 @@ def espn_nba_pbp(
         v3_placement (bool): If True, place the rows inside each clock tick by the stats.nba.com v3
             event order (:func:`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see
             ``helper_nba_play_by_play``), falling back to R1 / R2. Reads the season's v3 release and
-            schedule crosswalk. A game that keeps ESPN's posted scores (``score_source`` ``"espn"``)
+            schedule crosswalk. A game whose ESPN scores are kept or patched (``score_source`` ``"espn"`` / ``"patched"``)
             stays in array order even where placement or a repair would move a row (``order_source``
             ``"espn_array+scores_kept"``). Default False.
 
