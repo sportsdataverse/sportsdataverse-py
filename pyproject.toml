@@ -461,6 +461,7 @@ files = [
     "sportsdataverse/nhl/nhl_api_web_extra.py",
     "sportsdataverse/nhl/nhl_api_web_parsers.py",
     "sportsdataverse/nhl/nhl_edge_parsers.py",
+    "sportsdataverse/nhl/nhl_edge_season.py",
     "sportsdataverse/nhl/nhl_game_rosters.py",
     "sportsdataverse/nhl/nhl_loaders_extra.py",
     "sportsdataverse/nhl/nhl_pbp.py",

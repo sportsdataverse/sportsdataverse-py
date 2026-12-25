@@ -382,6 +382,9 @@ from sportsdataverse.nhl import mae as mae  # noqa: F401
 from sportsdataverse.nhl import most_recent_nhl_season as most_recent_nhl_season  # noqa: F401
 from sportsdataverse.nhl import nhl_arena_adjusted_shots as nhl_arena_adjusted_shots  # noqa: F401
 from sportsdataverse.nhl import nhl_deserve_to_win as nhl_deserve_to_win  # noqa: F401
+from sportsdataverse.nhl import nhl_edge_season as nhl_edge_season  # noqa: F401
+from sportsdataverse.nhl import nhl_edge_season_ids as nhl_edge_season_ids  # noqa: F401
+from sportsdataverse.nhl import nhl_edge_season_rows as nhl_edge_season_rows  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_skating_value as nhl_edge_skating_value  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_team_skating_distance_detail as nhl_edge_team_skating_distance_detail  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_team_skating_speed_detail as nhl_edge_team_skating_speed_detail  # noqa: F401
@@ -718,6 +721,9 @@ __all__ = [
     "nhl_edge_goalie_save_percentage_detail",
     "nhl_edge_goalie_shot_location_detail",
     "nhl_edge_goalie_shot_location_top_10",
+    "nhl_edge_season",
+    "nhl_edge_season_ids",
+    "nhl_edge_season_rows",
     "nhl_edge_skater_comparison",
     "nhl_edge_skater_detail",
     "nhl_edge_skater_distance_top_10",
