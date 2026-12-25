@@ -16,7 +16,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 375 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 376 | — |
 
 ## ESPN {#espn}
 
@@ -176,6 +176,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_bracket_sim`](reference/additional/models-and-calculators-3#wbb_bracket_sim)
 - [`wbb_in_game_win_prob`](reference/additional/models-and-calculators-3#wbb_in_game_win_prob)
 - [`wbb_predict_games`](reference/additional/models-and-calculators-3#wbb_predict_games)
+- [`wbb_preseason_outlook`](reference/additional/models-and-calculators-3#wbb_preseason_outlook)
 - [`wbb_season_projections`](reference/additional/models-and-calculators-3#wbb_season_projections)
 - [`wbb_season_sim`](reference/additional/models-and-calculators-3#wbb_season_sim)
 - [`wbb_team_ratings`](reference/additional/models-and-calculators-3#wbb_team_ratings)

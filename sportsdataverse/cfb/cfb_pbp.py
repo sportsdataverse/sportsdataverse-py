@@ -10921,7 +10921,8 @@ class CFBPlayProcess:
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
         # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
-        # credited yds_rushed): the rusher box only, never the team's plays / yards / first downs
+        # credited yds_rushed): the rushers' lines and the team's rushes, as in ESPN's box. scrimmage_plays
+        # leaves that snap out, so passes + rushes can be one more than it
         _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
         # QBR setup predates the participant join. Refresh the name so _passing_table
         # matches cleaned passers (e.g. Eddie Buehler) instead of raw play text.
@@ -10935,7 +10936,7 @@ class CFBPlayProcess:
             "Tar", descending=True
         )
 
-        team_box = _cfb_box.team_table(play_df, rush_count_box, _penalty_accepted())
+        team_box = _cfb_box.team_table(play_df, rush_count_box, _ran, _penalty_accepted())
         # CFB averages the success flag only over eligible late-down plays.
         situation_box = _build_situation_box(
             play_df,
