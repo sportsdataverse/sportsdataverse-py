@@ -14,7 +14,7 @@ import pytest
 import yaml
 
 from sportsdataverse.nba.nba_game_page import game_page_tables, shot_coordinates
-from sportsdataverse.nba.nba_game_splits import _split_events, player_game_splits, team_game_splits
+from sportsdataverse.nba.nba_game_splits import _possessions, _split_events, player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_game_story import nba_game_story
 from sportsdataverse.nba.nba_second_chance import (
     SC_COUNTS,
@@ -546,6 +546,16 @@ def test_a_side_scoring_twice_in_a_row_has_two_possessions_without_turnovers() -
     assert got.select("team_id", "sc_fta", "sc_pts").rows() == [(99, 3, 9), (2633, 1, 20)]
 
 
+def test_a_possession_after_an_unlisted_turnover_has_no_known_start() -> None:
+    """Not ``made_shot``: the side's own basket did not hand it the ball."""
+    poss = _possessions(_split_events(_with_coordinates(_no_turnovers())), "wbb", 2)
+    again = poss.filter(
+        (pl.col("offense") == pl.col("offense").shift(1)) & (pl.col("period") == pl.col("period").shift(1))
+    )
+    assert again.height > 0
+    assert set(again["start_type"]) <= {"other", "def_rebound"}
+
+
 def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone() -> None:
     pbp = _no_turnovers()
     made = pl.col("scoring_play") & (pl.col("team_id") == 99)
@@ -566,6 +576,10 @@ def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone()
 @pytest.mark.parametrize(
     ("clock", "text", "new"),
     [
+        (582, "A made Free Throw.", False),
+        (581, "A made Free Throw.", True),
+        (570, "A Offensive Rebound.", False),  # of a miss the feed lists late or not at all
+        (570, "A Defensive Rebound.", True),
         (590, "A made Free Throw.", False),  # the and-one, at the basket's clock
         (584, "A made Free Throw.", False),  # ... and where the clock ran on a few seconds
         (570, "A made Free Throw.", True),
@@ -576,13 +590,26 @@ def test_a_game_that_lists_a_turnover_is_short_or_plays_quarters_is_left_alone()
 )
 def test_what_follows_a_basket_by_the_same_side(clock: int, text: str, new: bool) -> None:
     """After its own basket a side has the ball again only once the other side lost it: on a later clock."""
+    assert _starts([(590, "A made Two Point Layup.", 1), (clock, text, 1)])[-1] is new
+
+
+def test_free_throws_far_apart_are_one_trip_unless_a_foul_came_between() -> None:
+    first, second, foul = (590, "A made Free Throw.", 1), (575, "A made Free Throw.", 1), (576, "Foul on B.", 2)
+    assert _starts([first, second])[-1] is False
+    assert _starts([first, foul, second])[-1] is True
+
+
+def _starts(last: list[tuple[int, str, int]]) -> list[bool]:
+    """Which plays start a possession when ``last`` ends a full game that lists no turnover."""
     rows = [(1000 - 410 * (i % 2), "A missed Two Point Jumper.", 1 + i % 2) for i in range(70)]
-    rows += [(590, "A made Two Point Layup.", 1), (clock, text, 1)]
+    rows += last
     pbp = pl.DataFrame(rows, schema=["start_quarter_seconds_remaining", "text", "team_id"], orient="row").with_columns(
         pl.lit(1).alias("game_id"),
         pl.int_range(pl.len()).alias("game_play_number"),
         pl.lit(1).alias("period_number"),
-        pl.when(pl.col("text").str.contains("Free"))
+        pl.when(pl.col("text").str.contains("Rebound"))
+        .then(pl.lit("Rebound"))
+        .when(pl.col("text").str.contains("Free"))
         .then(pl.lit("MadeFreeThrow"))
         .otherwise(pl.lit("JumpShot"))
         .alias("type_text"),
@@ -593,4 +620,4 @@ def test_what_follows_a_basket_by_the_same_side(clock: int, text: str, new: bool
         pl.lit(1).alias("home_team_id"),
         pl.lit(2).alias("away_team_id"),
     )
-    assert _split_events(_with_coordinates(pbp))["_new"][-1] is new
+    return _split_events(_with_coordinates(pbp))["_new"].to_list()

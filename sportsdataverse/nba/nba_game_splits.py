@@ -12,7 +12,9 @@ Definitions:
 * **Possession** -- counted, not estimated. A field-goal attempt, a free throw, a
   turnover or a rebound names the offense (a defensive rebound is the new offense's first play; a play before
   its period's first such play belongs to no possession), and a possession
-  runs until the next such play is the other team's or the period ends. On the test fixtures the
+  runs until the next such play is the other team's or the period ends (in a college game that lists no turnovers,
+  also until the side's own basket when it plays on at a later clock; such a possession's length then includes the
+  other side's unlisted one). On the test fixtures the
   count runs 0.95-1.01 of the box estimate (FGA - ORB + TOV + 0.44 FTA) in the pros and 0.99-1.05 in
   college, where 0.44 undercounts the one-and-one trips. A technical free throw neither starts nor
   ends a possession; its points land in ``non_possession_points`` when the shooting team was on
@@ -371,7 +373,12 @@ def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
         return pl.lit(False)
     scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
     gone = pl.col("_clk").shift(1) - pl.col("_clk")
-    return scored & (gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0))
+    later = gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0)
+    # the same trip, its shots logged seconds apart: no foul between them
+    trip = pl.col("_ft") & pl.col("_ft").shift(1) & (pl.col("_fouls") == pl.col("_fouls").shift(1))
+    # a rebound listed as offensive is of a miss the feed has late or not at all, not of a new possession
+    own_miss = pl.col("_reb") & pl.col("text").cast(pl.String).str.contains("(?i)offensive rebound").fill_null(False)
+    return scored & later & ~trip & ~own_miss
 
 
 def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -388,6 +395,7 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
             (pl.col("_fga") | (pl.col("_ft") & ~pl.col("_tech")) | pl.col("_tov") | pl.col("_reb"))
             & pl.col("_team").is_in([home, away])
         ).alias("_off"),
+        pl.col("text").cast(pl.String).str.contains(r"(?i)\bfoul\b").fill_null(False).cum_sum().alias("_fouls"),
         # the most recent shot before the play, and the next shot after it, with its clock
         _shot_kind().forward_fill().shift(1).alias("_prev_shot"),
         _shot_kind().backward_fill().shift(-1).alias("_next_shot"),
