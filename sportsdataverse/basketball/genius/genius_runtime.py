@@ -9,7 +9,8 @@ Hosts (measured 2026-10-12):
 * ``widget.wh.geniussports.com``: a league site's results widget (JavaScript).
 
 **Proxy.** CloudFront refuses datacenter IPs on the first two hosts ("Request blocked", a ~919 byte 403).
-Set ``GENIUS_PROXY`` to an ``http(s)://user:pass@host:port`` URL and every request goes through it. The value is
+Set ``GENIUS_PROXY`` (or the package-wide ``SDV_PY_PROXY``, which it wins over) to an
+``http(s)://user:pass@host:port`` URL and every request goes through it. The value is
 read at call time by :func:`sportsdataverse.basketball.basketball_runtime.proxy_from_env`, may carry credentials,
 and is never logged, printed or put in an error message (an error names the variable and the cause class only).
 
@@ -119,7 +120,7 @@ def _body_text(resp: Any) -> str:
 def _fetch(url: str, params: Optional[Dict[str, Any]]) -> str:
     """The body text of a 200 answer, or the error the answer calls for (see the module docstring)."""
     where = _rt._where(url)
-    proxy = _bb.proxy_from_env(PROXY_ENV)
+    proxy = _bb.proxy_from_env(PROXY_ENV, _bb.GLOBAL_PROXY_ENV)
     try:
         resp = download(
             url,
@@ -141,7 +142,11 @@ def _fetch(url: str, params: Optional[Dict[str, Any]]) -> str:
         return text
     low = text.lower()
     if status == 403 and "request blocked" in low and "cloudfront" in low:
-        via = f"the {PROXY_ENV} proxy" if proxy else f"this egress IP; set {PROXY_ENV} to an http(s) proxy URL"
+        via = (
+            f"the {PROXY_ENV} / {_bb.GLOBAL_PROXY_ENV} proxy"
+            if proxy
+            else f"this egress IP; set {PROXY_ENV} to an http(s) proxy URL"
+        )
         raise AssetFetchError(f"{where}: CloudFront refused {via} (HTTP 403 'Request blocked')")
     if status == 403 and "accessdenied" in low:
         raise NoDataError(

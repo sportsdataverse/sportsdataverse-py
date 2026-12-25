@@ -39,8 +39,6 @@ from datetime import date
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from urllib.parse import urlsplit
 
-from requests.adapters import HTTPAdapter
-
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import PoliteSession
 from sportsdataverse.basketball.tbf.tbf_parsers import LEADER_CATEGORIES, _end_year, _i
@@ -82,8 +80,6 @@ class _TbfSession(PoliteSession):
 
 #: The pooled, throttled, no-redirect session every TBF request goes through.
 SESSION = _TbfSession()
-for _scheme in ("https://", "http://"):
-    SESSION.mount(_scheme, HTTPAdapter(pool_connections=4, pool_maxsize=8))
 
 #: Process caches: competition -> season rows of the prefix list; match id -> verified finished-game context.
 _PREFIX: Dict[str, List[Dict[str, Any]]] = {}

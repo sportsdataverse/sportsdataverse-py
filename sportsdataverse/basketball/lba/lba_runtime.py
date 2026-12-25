@@ -31,12 +31,8 @@ from __future__ import annotations
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 from urllib.parse import urlsplit
 
-import requests
-from requests.adapters import HTTPAdapter
-
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.dl_utils import _RETRYABLE_STATUS
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -47,8 +43,8 @@ INTERVAL = 2.0
 #: Key the request is stamped under (see the module docstring).
 REQUEST_KEY = "_request"
 
-#: Statuses retried by the transport: the package default minus the site's deterministic 500.
-RETRY_STATUSES = frozenset(_RETRYABLE_STATUS) - {500}
+#: Statuses retried by the transport: the shared set (no 403) minus the site's deterministic 500.
+RETRY_STATUSES = _bb.RETRY_STATUSES - {500}
 
 #: The one game status that means final (``0`` scheduled, ``1`` live, ``2`` final).
 FINAL = "2"
@@ -60,16 +56,13 @@ _SEASON_PARAMS = ("s", "year")
 class _LbaSession(_bb.PoliteSession):
     """A polite session whose spacing is :data:`INTERVAL`, not the shared one-second default."""
 
-    def request(self, method: str | bytes, url: str | bytes, *args: Any, **kwargs: Any) -> requests.Response:
-        """Wait :data:`INTERVAL` for ``url``'s host, then send the request (every attempt, retries included)."""
-        _bb._polite_wait(url if isinstance(url, str) else url.decode(), INTERVAL)
-        return requests.Session.request(self, method, url, *args, **kwargs)
+    def _wait(self, url: str) -> None:
+        """Wait :data:`INTERVAL` for ``url``'s host (every attempt, retries included)."""
+        _bb._polite_wait(url, INTERVAL)
 
 
 #: The pooled session every legabasket.it request goes through.
 SESSION = _LbaSession()
-for _scheme in ("https://", "http://"):
-    SESSION.mount(_scheme, HTTPAdapter(pool_connections=4, pool_maxsize=8))
 
 _MISSING = object()
 _ERROR_KEYS = frozenset({"error", "errors", "message", "status", "statusCode", "code", "detail"})
