@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
@@ -156,6 +157,13 @@ def _body(url: str, params: Optional[Dict[str, Any]] = None) -> Tuple[str, str]:
     return final.path, getattr(resp, "text", "") or ""
 
 
+@lru_cache(maxsize=2)
+def _record_json(kind: str, text: str, want: tuple[tuple[str, int], ...]) -> str:
+    """The page record as JSON. The match wrappers share one page, so the last pages are parsed once, not per wrapper;
+    JSON hands every caller its own copy."""
+    return json.dumps(P.record_for(kind, text, dict(want)))
+
+
 def _page(kind: str, url: str, want: Dict[str, int], final_ok: "re.Pattern[str]") -> Dict[str, Any]:
     """Fetch one HTML page and return its scoped record. Raises as the module docstring says."""
     path, text = _body(url)
@@ -167,7 +175,7 @@ def _page(kind: str, url: str, want: Dict[str, int], final_ok: "re.Pattern[str]"
     if not text.strip():
         raise _fail(f"{where} answered HTTP 200 with an empty body")
     try:
-        return P.record_for(kind, text, want)
+        return json.loads(_record_json(kind, text, tuple(want.items())))
     except P._NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{where}: {exc}") from None

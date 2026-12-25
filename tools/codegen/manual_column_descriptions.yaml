@@ -24602,12 +24602,15 @@ aba_box_players:
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Null on did-not-play
     rows (played = false).
   points: Points scored (overall Pts). Null on did-not-play rows (played = false).
-  pts_fast_break: Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
-  pts_paint: Points in the paint (Points from Paint). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
-  pts_second_chance: Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09) and on did-not-play
-    rows.
+  pts_fast_break: Fast-break points (Points from FstBr). Null where the season has
+    no such column (2008-09), on did-not-play rows and on a row the site prints without
+    it.
+  pts_paint: Points in the paint (Points from Paint). Null where the season has no
+    such column (2008-09), on did-not-play rows and on a row the site prints without
+    it.
+  pts_second_chance: Second-chance points (Points from 2ndCh). Null where the season
+    has no such column (2008-09), on did-not-play rows and on a row the site prints
+    without it.
   reb_def: Defensive rebounds (Rebs D). Null on did-not-play rows (played = false).
   reb_off: Offensive rebounds (Rebs O). Null on did-not-play rows (played = false).
   reb_tot: Total rebounds (Rebs T). Null on did-not-play rows (played = false).
@@ -24642,9 +24645,12 @@ aba_box_teams:
     season, league_id). Unplayed playoff games leave gaps. The {gameNo} of the match route.'
   league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper''s league argument.'
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
-  minutes: 'Minutes played, ''mm:ss'' text. Team rows sum the five on court: ''200:00'', ''225:00'' with one overtime.'
-  plus_minus: 'Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Team rows: the final
-    margin (0 on the 2008-09 sample).'
+  minutes: 'Minutes played, ''mmm:ss'' text: the five on court together, ''200:00'',
+    ''225:00'' with one overtime. The site''s one-digit seconds of a double-overtime
+    game (''250:1'') are written ''250:01''.'
+  plus_minus: 'The players'' plus/minus summed and divided by 5, as the site prints
+    it: the final margin, or a decimal off it (-17.4 in a 20-point loss) where the
+    site''s player values do not add up. 0 on the 2008-09 sample (not tracked then).'
   points: Points scored (overall Pts).
   pts_fast_break: Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play
     rows.
