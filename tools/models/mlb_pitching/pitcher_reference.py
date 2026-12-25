@@ -62,6 +62,21 @@ def measure(raw: pl.DataFrame, year: int, board: pl.DataFrame) -> pl.DataFrame:
     return reference.sort(KEYS)
 
 
+def largest_rank_gaps(paired: pl.DataFrame, model: str) -> list[dict]:
+    """Show which pitcher and pitch combinations disagree most with the signed leaderboard."""
+    reference = "run_value_per_100"
+    # Rank one is best for Plus and Savant. For batting value, a smaller number favors the pitcher.
+    ranked = paired.select(
+        *KEYS,
+        "count",
+        model + "_n",
+        pl.col(model).rank(descending=True).alias("plus_rank"),
+        pl.col(reference).rank(descending=True).alias("pitcher_rank"),
+        pl.col("batting").rank().alias("event_rank"),
+    ).with_columns((pl.col("plus_rank") - pl.col("pitcher_rank")).abs().alias("gap"))
+    return ranked.sort(["gap", *KEYS], descending=[True, False, False]).head(5).to_dicts()
+
+
 def pitch_groups(paired: pl.DataFrame, model: str) -> list[dict]:
     """Compare matching arsenals against pitcher value and the opposite batting sign."""
     rows = []
@@ -108,6 +123,7 @@ def report(reference: pl.DataFrame) -> dict:
             "floor": floor,
             "passes": rank >= floor,
             "pitch_groups": pitch_groups(paired, name),
+            "largest_gaps": largest_rank_gaps(paired, name),
         }
     return {"batting_rho": rho, "models": results}
 

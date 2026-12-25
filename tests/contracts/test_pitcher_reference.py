@@ -36,6 +36,11 @@ def test_incumbent_signed_rank_decisions():
             assert all(group["event_pitches"] >= group["pitchers"] * 10 for group in groups)
             assert all(group["scored_pitches"] >= group["pitchers"] * 10 for group in groups)
             assert row["rho"] == pytest.approx(value, abs=1e-7)
+            gaps = row["largest_gaps"]
+            assert len({(g["pitcher"], g["pitch_type"]) for g in gaps}) == 5
+            assert [g["gap"] for g in gaps] == sorted(
+                (abs(g["plus_rank"] - g["pitcher_rank"]) for g in gaps), reverse=True
+            )
             assert row["floor"] == floor
             assert row["passes"] is (value >= floor)
 
@@ -48,3 +53,20 @@ def test_reference_rejects_a_reversed_or_repeated_arsenal():
         report(pl.concat([rows, rows.head(1)]))
     with pytest.raises(ValueError, match="Too few"):
         report(rows.head(19))
+
+
+def test_pitcher_and_event_ranks_have_opposite_directions():
+    from scipy.stats import rankdata
+    from tools.models.mlb_pitching.pitcher_reference import largest_rank_gaps
+
+    name = "mlb_stuff_plus"
+    rows = pl.read_parquet(FIX / "incumbent_arsenals_2026.parquet").drop_nulls(name)
+    gaps = largest_rank_gaps(rows.reverse(), name)
+    pitcher = rankdata(-rows["run_value_per_100"].to_numpy())
+    event = rankdata(rows["batting"].to_numpy())
+    model = rankdata(-rows[name].to_numpy())
+    position = abs(pitcher - model).argmax()
+    top = gaps[0]
+    assert top["gap"] == abs(pitcher[position] - model[position])
+    index = rows.select("pitcher", "pitch_type").rows().index((top["pitcher"], top["pitch_type"]))
+    assert (top["pitcher_rank"], top["event_rank"], top["plus_rank"]) == (pitcher[index], event[index], model[index])
