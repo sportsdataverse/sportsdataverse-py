@@ -165,8 +165,8 @@ def cfb_ncaa_player_defense(
     * The sacker is credited with the fumble when the text of a sack names nobody else, as the official box does.
     * A recovery counts only when the ball changed hands. On kickoffs, punts and returns the credits go by the
       team that had the ball at the fumble, so kick coverage and turnover returns are included.
-    * Plays wiped out by a penalty count for nothing. Credits the text gives to nobody by name, or to "TEAM",
-      are on a ``TEAM`` row.
+    * Plays wiped out by a penalty count for nothing. Credits the text gives to nobody by name, to "TEAM" or
+      to the school ("(New Haven)") are on a ``TEAM`` row.
 
     Tackles are not counted: the text and the official box differ by a tackle or two in most games.
 
@@ -228,7 +228,7 @@ def cfb_ncaa_player_defense(
             if play["offense"] is None or play["no_play"] or play["play_type"] in _MARKER_TYPES:
                 continue
             for team, player, stat, amount in _play_credits(play, other):
-                name = "TEAM" if player is None or player.lower() in _TEAM_NAMES else player
+                name = "TEAM" if player is None or player in other or player.lower() in _TEAM_NAMES else player
                 totals[play["contest_id"], team, name][stat] += amount
     rows = [
         {

@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1299,
+      "value": 1301,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1244,
+      "value": 1246,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1149,6 +1149,7 @@
       "sportsdataverse/nba/nba_possessions.py",
       "sportsdataverse/nba/nba_prediction_constants.py",
       "sportsdataverse/nba/nba_pregame_projection.py",
+      "sportsdataverse/nba/nba_projected_box.py",
       "sportsdataverse/nba/nba_rapm.py",
       "sportsdataverse/nba/nba_rapm_variants.py",
       "sportsdataverse/nba/nba_rated_prior.py",
@@ -1705,7 +1706,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,299 explicit mypy targets, including 1,244 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,301 explicit mypy targets, including 1,246 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

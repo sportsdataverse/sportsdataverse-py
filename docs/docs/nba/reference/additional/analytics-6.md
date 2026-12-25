@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Analytics: nba_player–nba_raw"
-sidebar_label: "Analytics: nba_player–nba_raw"
-sidebar_position: 24
-description: "NBA — additional Python functions — Analytics: nba_player–nba_raw — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA — additional Python functions — Analytics: nba_player–nba_ratings"
+sidebar_label: "Analytics: nba_player–nba_ratings"
+sidebar_position: 25
+description: "NBA — additional Python functions — Analytics: nba_player–nba_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: nba_player–nba_raw
+# NBA — additional Python functions — Analytics: nba_player–nba_ratings
 
 ### nba_player_shot_zones {#nba_player_shot_zones}
 
@@ -674,6 +674,71 @@ out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
 nba_pregame_projections(2025, league_id="10")
 ```
 
+### nba_projected_box {#nba_projected_box}
+
+`nba_projected_box(season: 'int', *, as_of: 'dt.date | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Projected minutes, chance of playing and box line for an NBA regular season, next games included.
+
+Loads the season's and last season's game logs and injury reports and the schedule from the
+SportsDataverse releases, then runs `project_box`. See the module docstring for the method and
+how it measured.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season, named by the year it ends (`2027` is 2026-27). The chance of playing was fitted on 2022 to 2024, so projections of those seasons look better than they are. |
+| `as_of` | `date \| None` | `None` | The first day of unplayed games to project. Defaults to today, US Eastern. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`PROJECTED_BOX_SCHEMA`, one row per player and game: ids and names, the injury report used, `play_prob`, `proj_min`, `proj_pts`, `proj_reb`, `proj_ast`, `proj_fg3m`, `proj_stl`, `proj_tov` (each if the player plays), `proj_team_pts` and the player's averages before the game. See `project_box`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_id` | String | stats.nba.com game id (10 digits). |
+| `game_date` | Date | Game date (US Eastern). |
+| `team_id` | Int64 | stats.nba.com id of the player's team: the team of their latest game, so a traded player stays with the old team until the first game for the new one. |
+| `opponent_team_id` | Int64 | stats.nba.com id of the opponent. |
+| `is_home` | Boolean | Whether the player's team is at home. |
+| `tip_off` | Datetime | Start time printed on the injury report used (US Eastern). |
+| `player_id` | Int64 | stats.nba.com player id. |
+| `player_name` | String | Player name, from the latest game log. |
+| `report_datetime` | Datetime | When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played. |
+| `report_submitted` | Boolean | False while the player's team had not submitted its own report for the game; a player listed Out for the team's last game then gets a fixed chance of playing. |
+| `injury_status` | String | Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed. |
+| `play_prob` | Float64 | Chance of playing, 0 to 1 (0 for a player listed Out), from the player's recent games played, listed status, rest and place in the rotation. |
+| `proj_min` | Float64 | Projected minutes if the player plays; a team's play_prob x proj_min adds up to 240, or falls short when it has too few known players. Null for a player listed Out. |
+| `proj_pts` | Float64 | Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out. |
+| `proj_reb` | Float64 | Projected rebounds if the player plays. Null for a player listed Out. |
+| `proj_ast` | Float64 | Projected assists if the player plays. Null for a player listed Out. |
+| `proj_fg3m` | Float64 | Projected threes made if the player plays. Null for a player listed Out. |
+| `proj_stl` | Float64 | Projected steals if the player plays. Null for a player listed Out. |
+| `proj_tov` | Float64 | Projected turnovers if the player plays. Null for a player listed Out. |
+| `proj_team_pts` | Float64 | The team's projected points: the sum of play_prob x proj_pts over its players. |
+| `games` | Int32 | Games played this season before this one. |
+| `avg_min` | Float64 | Minutes per game played this season before this one. |
+| `last5_min` | Float64 | Minutes per game over the player's last five games played. |
+| `avg_pts` | Float64 | Points per game played this season before this one. |
+| `avg_reb` | Float64 | Rebounds per game played this season before this one. |
+| `avg_ast` | Float64 | Assists per game played this season before this one. |
+| `avg_fg3m` | Float64 | Threes made per game played this season before this one. |
+| `avg_stl` | Float64 | Steals per game played this season before this one. |
+| `avg_tov` | Float64 | Turnovers per game played this season before this one. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import nba_projected_box
+
+box = nba_projected_box(2027)
+box.filter(pl.col("game_date") == pl.col("game_date").max()).sort("proj_pts", descending=True).head()
+```
+
 ### nba_rated_priors {#nba_rated_priors}
 
 `nba_rated_priors(season: 'int', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -779,84 +844,4 @@ print(panel.filter(pl.col("player_id") == 201939).sort("date"))
 # Every game day, no explicit grid
 
 panel = nba_ratings_panel(RidgeRapmModel(), season_poss)
-```
-
-### nba_raw_store_season_frame {#nba_raw_store_season_frame}
-
-`nba_raw_store_season_frame(endpoint: 'str', season: 'int', variant: 'Optional[str]' = None, *, result_set: 'Optional[str]' = None, raw_store_dir: 'RawStoreDir' = None) -> "Optional['pl.DataFrame']"`
-
-Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame.
-
-The per-game half of the store is served by the read-through per-game path;
-this is the season-keyed half (`leaguegamelog`, `playerindex`,
-`leaguedashplayerbiostats`, ...) that the `-raw` scraper writes as
-
-* `{endpoint}/{season}/{variant}.json` -- parameterized captures, where
-  *variant* is the slugified parameter sweep (e.g. `"regular-season"`,
-  `"regular-season_totals"`), and
-* `{endpoint}/{season}.json` -- unparameterized captures (e.g.
-  `playerindex`), i.e. `variant=None`.
-
-Roots may be a local checkout or an `http(s)://` base (the raw repo served
-over raw.githubusercontent / a CDN), so a consumer -- notably the
-`hoopR-nba-stats-data` model producer -- runs clone-free in CI against the
-same committed tree the per-game compile reads.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `endpoint` | `str` |  | stats.nba.com endpoint slug (the store subdirectory). |
-| `season` | `int` |  | Season **END** year (2024 = 2023-24) -- the key both halves of the store are filed under. |
-| `variant` | `Optional[str]` | `None` | Capture variant slug, or `None` for an unparameterized capture. |
-| `result_set` | `Optional[str]` | `None` | Named result set to return when the payload carries several; defaults to the first frame that parses. |
-| `raw_store_dir` | `RawStoreDir` | `None` | Store root spec (dir or URL base) or per-endpoint mapping; `None` falls back to the env vars, `""` disables. |
-
-**Returns**
-
-The parsed `polars.DataFrame`, or `None` when the store is unset, the capture is absent, or the payload carries no usable frame -- so a caller can cleanly fall back to a live fetch.
-
-| col_name | type | description |
-|---|---|---|
-| `season_id` | String | Unique season identifier. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `game_id` | String | Unique game identifier. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
-| `matchup` | String | Matchup. |
-| `wl` | String | Wl. |
-| `min` | Int64 | Minutes played. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goal attempts. |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `fg3_m` | Int64 | Three-point field goals made. |
-| `fg3_a` | Int64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throw attempts. |
-| `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `oreb` | Int64 | Offensive rebounds. |
-| `dreb` | Int64 | Defensive rebounds. |
-| `reb` | Int64 | Rebounds per game. |
-| `ast` | Int64 | Assists. |
-| `stl` | Int64 | Steals. |
-| `blk` | Int64 | Blocks. |
-| `tov` | Int64 | Turnovers. |
-| `pf` | Int64 | Personal fouls. |
-| `pts` | Int64 | Points scored. |
-| `plus_minus` | Int64 | Plus/minus point differential while on court. |
-| `video_available` | Int64 | Video available. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_raw_store_season_frame
-base = "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json"
-logs = nba_raw_store_season_frame("leaguegamelog", 2024, "regular-season", raw_store_dir=base)
-
-# Fall back to a live fetch when the capture is absent
-
-frame = nba_raw_store_season_frame("playerindex", 2024, raw_store_dir=base)
-positions = frame if frame is not None else nba_stats_playerindex(season="2023-24")
 ```

@@ -1,10 +1,58 @@
 ---
-title: "NBA — additional Python functions — Analytics: nba_epv–nba_l2m"
-sidebar_label: "Analytics: nba_epv–nba_l2m"
-sidebar_position: 21
-description: "NBA — additional Python functions — Analytics: nba_epv–nba_l2m — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA — additional Python functions — Analytics: nba_draft–nba_l2m"
+sidebar_label: "Analytics: nba_draft–nba_l2m"
+sidebar_position: 22
+description: "NBA — additional Python functions — Analytics: nba_draft–nba_l2m — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: nba_epv–nba_l2m
+# NBA — additional Python functions — Analytics: nba_draft–nba_l2m
+
+### nba_draft_lottery_odds {#nba_draft_lottery_odds}
+
+`nba_draft_lottery_odds(*, league_id: 'str' = '00', chances: 'Sequence[float] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Exact draft-lottery odds by pre-lottery slot: the chance each slot gets each pick.
+
+NBA: the 2019 odds, 14 slots, four picks drawn. WNBA: two picks drawn, with the published
+chances for the number of lottery teams. Every ordered draw is enumerated (24,024 for the
+NBA), so the odds are exact, not simulated.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
+| `chances` | `Sequence[float] \| None` | `None` | Chances per slot, worst record first. Default: `NBA_LOTTERY_CHANCES` (NBA) or the five-team `WNBA_LOTTERY_CHANCES` table (WNBA, the 2026 lottery; pass `WNBA_LOTTERY_CHANCES[7]` for the seven-team 2027 lottery). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(lottery_slot, pick)`: `lottery_slot` (1 = the worst record), `chances` (the slot's chances), `pick` and `probability`.
+
+| col_name | type | description |
+|---|---|---|
+| `lottery_slot` | Int64 | Pre-lottery slot, 1 = the worst record. |
+| `chances` | Float64 | The slot's chances in 1,000 (NBA 2019 table; WNBA published table or the caller's). |
+| `pick` | Int64 | Draft pick number. |
+| `probability` | Float64 | Exact probability that the slot gets the pick, from enumerating every ordered draw. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league_id` is not `"00"` or `"10"`, or `chances` has a non-positive or non-finite entry or fewer entries than picks drawn. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_season_rules import nba_draft_lottery_odds
+odds = nba_draft_lottery_odds()
+odds.filter(pl.col("lottery_slot") == 1)
+
+# A WNBA lottery with its own chances
+
+nba_draft_lottery_odds(league_id="10", chances=[442, 276, 178, 104])
+```
 
 ### nba_epv_lineup_games {#nba_epv_lineup_games}
 
