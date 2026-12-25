@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1288,
+      "value": 1291,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1234,
+      "value": 1236,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -720,6 +720,7 @@
       "sportsdataverse/cfb/cfb_two_point.py",
       "sportsdataverse/cfb/cfb_wp_overtime.py",
       "sportsdataverse/cfb/cfb_yahoo_ext.py",
+      "sportsdataverse/cfb/cfb_yards_projection.py",
       "sportsdataverse/cfb/fox_pbp/__init__.py",
       "sportsdataverse/cfb/fox_pbp/to_espn_summary.py",
       "sportsdataverse/cfb/model_calculators.py",
@@ -1318,6 +1319,7 @@
       "sportsdataverse/nhl/nhl_shot_quality.py",
       "sportsdataverse/nhl/nhl_shot_value.py",
       "sportsdataverse/nhl/nhl_special_teams.py",
+      "sportsdataverse/nhl/nhl_starting_goalies.py",
       "sportsdataverse/nhl/nhl_stats_rest_parsers.py",
       "sportsdataverse/nhl/nhl_team_goalie_games.py",
       "sportsdataverse/nhl/nhl_team_ratings.py",
@@ -1673,6 +1675,7 @@
       "tools/models/cbb_blended_rating/model.py",
       "tools/models/cbb_blended_rating/run.py",
       "tools/models/cbb_blended_rating/score.py",
+      "tools/models/cfb_yards_projection/fit.py",
       "tools/models/mbb_prediction/fit_pregame_calibration.py",
       "tools/pr_data_diff.py",
       "tools/pr_preflight.py",
@@ -1693,7 +1696,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,288 explicit mypy targets, including 1,234 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,291 explicit mypy targets, including 1,236 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
