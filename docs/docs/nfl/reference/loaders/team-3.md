@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Team: group–opponent"
-sidebar_label: "Team: group–opponent"
+title: "NFL dataset loaders — Team: group–box"
+sidebar_label: "Team: group–box"
 sidebar_position: 9
-description: "NFL dataset loaders — Team: group–opponent — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Team: group–box — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Team: group–opponent
+# NFL dataset loaders — Team: group–box
 
 ## load_nfl_team_group_seasons
 
@@ -147,4 +147,54 @@ One row per team per regular-season game (two per game): the team's offensive EP
 
 ```python
 load_nfl_team_opponent_splits(seasons=2026)
+```
+
+## load_nfl_team_box
+
+Release: [espn_nfl_team_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_box) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_team_box/team_box_{season}.parquet`
+
+:::caution[Coverage]
+One row per (game, team): ESPN's team box score, with ESPN's own statistic names and text values as published. Cast the counts before arithmetic, and split the paired ones ("4-12", "16/26"). Published 2002-2026.
+:::
+
+### Returns {#load_nfl_team_box-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `firstDowns` | String | First downs, all kinds (String). |
+| `firstDownsPassing` | String | First downs by pass (String). |
+| `firstDownsRushing` | String | First downs by rush (String). |
+| `firstDownsPenalty` | String | First downs by penalty (String). |
+| `thirdDownEff` | String | Third downs converted and attempted, "4-12" (String). |
+| `fourthDownEff` | String | Fourth downs converted and attempted, "1-2" (String). |
+| `totalOffensivePlays` | String | Offensive plays: pass attempts, sacks taken and rushes (String). |
+| `totalYards` | String | Total yards: netPassingYards plus rushingYards (String). |
+| `yardsPerPlay` | String | Total yards per offensive play (String). |
+| `totalDrives` | String | Offensive drives (String). |
+| `netPassingYards` | String | Passing yards less the yards lost to sacks (String). |
+| `completionAttempts` | String | Completions and attempts, "16/26" (String). |
+| `yardsPerPass` | String | Net passing yards per pass play: netPassingYards over attempts plus sacks (String). |
+| `interceptions` | String | Interceptions the team threw (String). |
+| `sacksYardsLost` | String | Sacks taken and the yards lost, "3-10" (String). |
+| `rushingYards` | String | Rushing yards (String). |
+| `rushingAttempts` | String | Rushes (String). |
+| `yardsPerRushAttempt` | String | Rushing yards per rush (String). |
+| `redZoneAttempts` | String | Red-zone trips that scored a touchdown and all red-zone trips, "1-5" (String). |
+| `totalPenaltiesYards` | String | Penalties and penalty yards, "5-29" (String). |
+| `turnovers` | String | Turnovers: interceptions plus fumblesLost (String). |
+| `fumblesLost` | String | Fumbles lost (String). |
+| `defensiveTouchdowns` | String | Touchdowns by the defense and special teams, as ESPN counts them (String). |
+| `possessionTime` | String | Time of possession, "27:32" (String). |
+| `team_id` | Int64 | ESPN team id (Int64); joins to the ESPN NFL teams and schedule datasets. |
+| `team_abbreviation` | String | Team abbreviation as ESPN writes it. |
+| `team_name` | String | Team name as ESPN writes it. |
+| `home_away` | String | "home" or "away". |
+| `game_id` | Int64 | ESPN event id of the game (Int64); with team_id it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
+| `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
+| `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
+| `season_type` | Int64 | ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl. |
+| `nflverse_game_id` | String | nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null on Pro Bowl rows. |
+
+```python
+load_nfl_team_box(seasons=2026)
 ```

@@ -108,10 +108,11 @@ def test_schema_is_fixed_and_every_column_is_read_from_a_real_page(capture: dict
     assert frame["season"].unique().to_list() == [2024]
     never_filled = [c for c in frame.columns if frame[c].null_count() == frame.height]
     assert never_filled == []  # a mistyped key would read null for everyone
-    committed = importlib.import_module("yaml").safe_load(
-        Path("tools/codegen/schemas/autodoc/nhl/nhl_edge_season.yaml").read_text(encoding="utf-8")
-    )
-    assert set(frame.columns) <= {c["name"] for c in committed["columns"]}
+    for name in ("nhl_edge_season", "nhl_edge_season_rows"):  # both return this frame
+        committed = importlib.import_module("yaml").safe_load(
+            Path(f"tools/codegen/schemas/autodoc/nhl/{name}.yaml").read_text(encoding="utf-8")
+        )
+        assert set(frame.columns) <= {c["name"] for c in committed["columns"]}
 
 
 def test_incomplete_or_mismatched_pages_raise(capture: dict[str, Any]) -> None:

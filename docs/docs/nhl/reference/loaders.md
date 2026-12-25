@@ -51,6 +51,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_whockey_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
 | `load_ncaa_whockey_group_aliases` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
 | `load_ncaa_whockey_team_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
+| `load_nhl_futures` | [espn_nhl_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_futures) | — |
 
 ## NCAA (stats.ncaa.org)
 
@@ -102,5 +103,6 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nhl_groups](loaders/other.md#load_nhl_groups) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_groups.parquet` |
 | [load_nhl_group_seasons](loaders/other.md#load_nhl_group_seasons) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_group_seasons.parquet` |
 | [load_nhl_group_aliases](loaders/other.md#load_nhl_group_aliases) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_group_aliases.parquet` |
-| [load_nhl_team_group_seasons](loaders/other-2.md#load_nhl_team_group_seasons) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_group_seasons_{season}.parquet` |
+| [load_nhl_team_group_seasons](loaders/other.md#load_nhl_team_group_seasons) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_group_seasons_{season}.parquet` |
 | [load_nhl_team_aliases](loaders/other-2.md#load_nhl_team_aliases) | Release: nhl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_groups/nhl_team_aliases.parquet` |
+| [load_nhl_futures](loaders/other-2.md#load_nhl_futures) | Release: espn_nhl_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_futures/futures_{season}.parquet` |
