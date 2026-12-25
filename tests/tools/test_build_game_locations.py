@@ -10,6 +10,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.venues import team_game_locations
 from sportsdataverse.venues.venues_loaders import FIRST_SEASONS, LOCATIONS_SCHEMA
 from tools import build_game_locations as build
@@ -303,6 +304,33 @@ def test_a_new_pwhl_rink_stops_the_build(pwhl, monkeypatch):
     monkeypatch.setattr(build, "own_venues", lambda league: rinks)
     with pytest.raises(ValueError, match=r"add HockeyTech venues \[50\] to pwhl_venues.csv"):
         pwhl[0].get("pwhl", 2027)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [{}, {"SiteKit": {"Seasons": []}}, NoDataError("HTTP 404"), AssetFetchError("fetch failed")],
+    ids=["refused", "no seasons", "404", "failed"],
+)
+def test_a_feed_failure_costs_only_its_own_file(pwhl, monkeypatch, tmp_path, capsys, answer):
+    """The job ends red, and the files built before and after it still go out."""
+
+    def feed(league, name, view, params):
+        nonlocal season
+        season += view == "seasons"  # asked once a season
+        if season != 2026:
+            return pwhl[1](league, name, view, params)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    season, sent = 2024, []
+    monkeypatch.setattr(build, "hockeytech_api", feed)
+    monkeypatch.setattr(build, "load_espn_venues", lambda: build.own_venues("mlb"))
+    monkeypatch.setattr(build, "upload", sent.extend)
+    args = ["--league", "pwhl", "--season", "2025", "2026", "2027", "--upload"]
+    assert build.main(["--out", str(tmp_path), *args]) == 1
+    assert [f.name for f in sent] == [f"pwhl_game_locations_{y}.parquet" for y in (2025, 2027)]
+    assert "::error::pwhl 2026" in capsys.readouterr().out
 
 
 def test_only_a_changed_file_is_uploaded(tmp_path):

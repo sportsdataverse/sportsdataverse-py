@@ -42,7 +42,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json, _read_release_parquet
 from sportsdataverse.dl_utils import download
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.errors import SportsDataverseError
 from sportsdataverse.hockeytech import hockeytech_api
 from sportsdataverse.hockeytech._parsers import parse_seasons
 from sportsdataverse.release import DEFAULT_REPO, _GhCliError, _invoke_gh, sportsdataverse_upload
@@ -475,6 +475,8 @@ def _hockeytech_season(league: str, season: int) -> pl.DataFrame:
     """The regular season and playoffs, two feeds; no rows when neither is listed."""
     seasons = parse_seasons(hockeytech_api(league, "modulekit", "seasons", {}))
     assert isinstance(seasons, pl.DataFrame)
+    if seasons.is_empty():  # HockeyTech answers a refused key with nothing, which is not "no such season"
+        raise ValueError(f"HockeyTech lists no {league} seasons")
     types = {"regular": 2, "playoffs": 3}
     listed = seasons.filter(pl.col("season_yr") == season, pl.col("game_type_label").is_in(list(types)))
     return hockeytech_games(
@@ -745,8 +747,12 @@ def main(argv: list[str] | None = None) -> int:
         for season in seasons:
             try:
                 df = build(league, season, schedules, own_venues(league) if league in OWN_VENUES else espn_venues)
-            except (AssetFetchError, ValueError) as exc:  # the other files still go out; the job ends red
-                print(f"::error::{league} {season}: {exc}", flush=True)
+            except (
+                SportsDataverseError,
+                LookupError,
+                ValueError,
+            ) as exc:  # the other files still go out; the job ends red
+                print(f"::error::{league} {season}: {exc!r}", flush=True)
                 failed += 1
                 continue
             if df is None:
