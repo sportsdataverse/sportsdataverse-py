@@ -11,12 +11,21 @@ offline.
 
 from __future__ import annotations
 
+import gzip
 import importlib
+import inspect
+import json
+from pathlib import Path
 
 import pandas as pd
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
+from sportsdataverse.discover import list_functions
+from sportsdataverse.hockeytech import LEAGUES as CONFIGS
+from sportsdataverse.hockeytech import _family, enrich_pbp
+from sportsdataverse.hockeytech._parsers import parse_pbp
 from sportsdataverse.hockeytech._shot_model import SHOT_LEAGUES
 from tests.conftest import load_fixture
 
@@ -60,7 +69,6 @@ _FIXTURE_BY_VIEW = {
 @pytest.fixture()
 def patched_api(monkeypatch):
     """Serve captured fixtures from the ``hockeytech_api`` chokepoint, keyed by view."""
-    from sportsdataverse.hockeytech import _family
 
     def fake_api(league, feed, view, params=None, **kwargs):
         stem = _FIXTURE_BY_VIEW.get(view)
@@ -165,6 +173,44 @@ def test_all_four_leagues_share_one_surface():
     for lg in LEAGUES[1:]:
         tables = set() if lg in SHOT_LEAGUES else SHOT_TABLES
         assert surfaces[lg] == ref - tables, f"{lg} surface diverges from ahl"
+
+
+@pytest.mark.parametrize("league,game", [("ahl", 1028197), ("echl", 24823), ("ohl", 28455), ("qmjhl", 31944)])
+def test_game_readers_replay_their_own_league(monkeypatch, league, game):
+    """Binding the factories must preserve names, backend defaults and the captured order of plays."""
+    source = Path(__file__).parents[1] / "fixtures/hockeytech/shot_games" / f"{league}_{game}.json.gz"
+    saved = json.loads(gzip.decompress(source.read_bytes()))
+    meta = {"GC": {"Gamesummary": saved["summary"]}}
+
+    def replay(lg, feed, view, params):
+        assert lg == league and params["game_id"] == game
+        return {
+            ("statviewfeed", "gameCenterPlayByPlay"): saved["pbp"],
+            ("gc", "gamesummary"): meta,
+            ("modulekit", "gameshifts"): {},
+        }[feed, view]
+
+    monkeypatch.setattr(_family, "hockeytech_api", replay)
+    module = importlib.import_module(f"sportsdataverse.hockey.{league}")
+    public = list_functions(league)
+    for suffix in ("pbp", "game_summary", "game_shifts", "player_toi", "game_corsi"):
+        name = f"{league}_{suffix}"
+        reader = getattr(module, name)
+        assert reader.__name__ == reader.__qualname__ == name
+        assert name in public
+        parameters = inspect.signature(reader).parameters
+        if suffix == "game_summary":
+            assert list(parameters) == ["game_id"]
+        else:
+            assert list(parameters) == ["game_id", "return_as_pandas"]
+            assert parameters["return_as_pandas"].default is False
+
+    pbp = getattr(module, f"{league}_pbp")
+    plays = parse_pbp(saved["pbp"], pbp_style=CONFIGS[league].pbp_style, game_id=game)
+    expected = enrich_pbp(plays, league, game, meta_payload=meta, shifts_payload={})
+    assert_frame_equal(pbp(game), expected)
+    pandas = enrich_pbp(plays, league, game, meta_payload=meta, shifts_payload={}, return_as_pandas=True)
+    pd.testing.assert_frame_equal(pbp(game, return_as_pandas=True), pandas)
 
 
 _GAME_42 = {
