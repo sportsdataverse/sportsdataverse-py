@@ -37,8 +37,8 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,238 of 1,238 handwritten modules** are checked by mypy.
-The full gate includes 1,293 paths across the library and tooling.
+**1,239 of 1,239 handwritten modules** are checked by mypy.
+The full gate includes 1,294 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
@@ -62,7 +62,7 @@ The full gate includes 1,293 paths across the library and tooling.
 | `mma` | 4 | 4 |
 | `nba` | 116 | 116 |
 | `nbagl` | 4 | 4 |
-| `nfl` | 101 | 101 |
+| `nfl` | 102 | 102 |
 | `nhl` | 42 | 42 |
 | `odds` | 8 | 8 |
 | `package root` | 46 | 46 |

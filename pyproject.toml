@@ -1611,6 +1611,7 @@ files = [
     "sportsdataverse/nfl/__init__.py",
     "sportsdataverse/nfl/cbs_pbp/__init__.py",
     "sportsdataverse/nfl/cbs_pbp/game_id.py",
+    "sportsdataverse/nfl/cbs_pbp/subplays.py",
     "sportsdataverse/nfl/cbs_pbp/to_espn_summary.py",
     "sportsdataverse/nfl/datasets.py",
     "sportsdataverse/nfl/fox_pbp/__init__.py",
