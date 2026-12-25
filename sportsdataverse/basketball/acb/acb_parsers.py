@@ -1787,7 +1787,7 @@ def parse_acb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         One row per event. ``play_type`` is the API's event code and ``play_name`` its bundle name
         (``acb_codes.PLAY_TYPES``; a code outside the table has no name). Code 600 is no event: it marks
         each minute of a quarter. ``turnover_type`` decodes ``play_tag``; a tag outside
-        ``acb_codes.PLAY_TAGS``, such as 1 or 27, has no name. The clock counts DOWN: ``minute`` / ``second``
+        ``acb_codes.PLAY_TAGS``, such as 27, has no name. The clock counts DOWN: ``minute`` / ``second``
         are the time left in the period and ``clock_seconds`` the same in seconds. ``order`` is not
         unique (the starting five share one); ``play_index`` is the 1-based position in the feed.
         ``is_home`` is true for the home team's events (the feed's ``local``). ``run_*`` columns are the

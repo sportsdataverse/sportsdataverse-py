@@ -5,10 +5,9 @@
   ``WITH_ACCUMULATE`` technicals, so those glosses are marked unverified). Code 600 is not in the enum: ``MINUTE_MARKER`` is our
   name. In 34 games (2016-17 to 2026-27) it always sits at second 0 with no player, team or statistic, once for each
   minute from 10 to 1 of a quarter (one quarter in two of the games has 9 or 11).
-* :data:`PLAY_TAGS`: the turnover detail ``playTag`` (bundle enum ``PLAY_TAGS``). Two tags are not in the enum and stay
-  unnamed, because the games do not settle what they mean. Tag 1 (7 turnovers in 34 games): always charged to a player,
-  never with a steal. Tag 27 (3 turnovers, all in game 105491): always charged to the team, right after a technical
-  free throw.
+* :data:`PLAY_TAGS`: the turnover detail ``playTag`` (bundle enum ``PLAY_TAGS``, read again on 2026-12-24). Tag 27 is not in
+  the enum and stays unnamed: 3 turnovers in 34 games, all in game 105491, each charged to the team right after a
+  technical free throw.
 * :data:`SHOT_ZONES`: the ten ``zone`` values (legacy zones, up to 2019-20, are unreliable).
 * :data:`COUNTRIES`: the Spanish country names the API sends, as ``(English name, ISO 3166-1 alpha-2)``.
 
@@ -290,6 +289,7 @@ PLAY_TYPE_MEANINGS: Dict[int, str] = {
 }
 
 PLAY_TAGS: Dict[int, str] = {
+    1: "TRAVELING",
     2: "THREE_SECONDS_ZONE",
     7: "TWENTY_FOUR_SECOND_VIOLATION",
     8: "EIGHT_SECOND_VIOLATION",

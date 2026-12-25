@@ -25096,7 +25096,7 @@ acb_pbp:
   series_wins: Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only.
   shirt_number: Shirt number as a string; null on starting-lineup rows and on team events.
   turnover_type: Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no tag, and on
-    tags 1 and 27, which the ACB's list does not name (see acb_codes).
+    tag 27, which the ACB's list does not name (see acb_codes).
 acb_period_scores:
   away_score: Points the away team scored IN this period (not cumulative).
   home_score: Points the home team scored IN this period (not cumulative).
