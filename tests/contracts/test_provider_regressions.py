@@ -9,6 +9,7 @@ from tools.hooks.run_provider_regressions import (
     FOOTBALL,
     NCAA,
     NHL_SCORING,
+    FEED_REPLAY,
     WBB_EXPORTS,
     NFL,
     ROOT,
@@ -51,12 +52,25 @@ def test_provider_regression_suite_is_complete_and_present():
         + PWHL
         + WBB_EXPORTS
         + NHL_SCORING
+        + FEED_REPLAY
         + tuple(TOOL_TESTS.values())
     )
     assert selected_tests([".github/workflows/quality.yml"]) == tests
     assert selected_tests(list(reversed(tests))) == tests
     for path in tests:
         assert (ROOT / path).is_file(), path
+
+
+def test_wpbl_and_mls_sources_fixtures_and_metadata_select_the_replay():
+    for path in (
+        "sportsdataverse/baseball/wpbl/wpbl_parsers.py",
+        "sportsdataverse/soccer/mls/mls_api_parsers.py",
+        "tests/fixtures/wpbl/batting.json",
+        "tests/fixtures/mls_api/match_events.json",
+        "tools/codegen/endpoints/wpbl.yaml",
+        "tools/codegen/schemas/native/mls_api/match_events.yaml",
+    ):
+        assert selected_tests([path, path]).count(FEED_REPLAY[0]) == 1
 
 
 def test_windows_handoff_is_explicit_even_when_linux_fails(monkeypatch, tmp_path):

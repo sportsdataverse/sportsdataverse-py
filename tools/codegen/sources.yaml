@@ -1319,6 +1319,7 @@ categories:
       - sportsdataverse.mlb.mlb_pitch_features
       - sportsdataverse.mlb.mlb_pitch_sequencing
       - sportsdataverse.mlb.mlb_pitch_injury
+      - sportsdataverse.mlb.mlb_player_value
       - sportsdataverse.mlb.mlb_stolen_base
       - sportsdataverse.nba.nba_clutch
       - sportsdataverse.nba.nba_team_season_rates
