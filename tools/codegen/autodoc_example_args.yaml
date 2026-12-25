@@ -742,7 +742,8 @@ nhl:
   espn_nhl_schedule: {}
   espn_nhl_teams: {}
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
-  nhl_edge_skating_value: {season: 2024}  # 0 rows x 8 cols (schema-only: no producer for detail_frames)
+  nhl_edge_season: {season: 2024, player_ids: [8478402, 8480039]}  # hand_authored: the schema is the three kinds' union
+  nhl_edge_skating_value: {season: 2024, detail_frames: {$call: nhl.nhl_edge_season, args: {season: 2024, player_ids: [8478402, 8480039, 8477492]}}}  # 3 rows x 8 cols
   fox_nhl_boxscore: {game_id: "44398"}  # 438 rows x 7 cols
   fox_nhl_odds: {game_id: "44398"}  # 2 rows x 5 cols
   fox_nhl_pbp: {game_id: "44398"}  # 817 rows x 12 cols
