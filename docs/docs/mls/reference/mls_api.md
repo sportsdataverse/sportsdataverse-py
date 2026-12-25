@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # MLS — MLS official web API (mlssoccer.com)
 
-`sportsdataverse.soccer.mls` — 12 endpoints.
+`sportsdataverse.soccer.mls` — 13 endpoints.
 
 **See also** (this API family):
 
@@ -463,6 +463,129 @@ Single match detail incl. lineups + referees (stats-api).
 
 ```python
 mls_match(match_id='MLS-MAT-0009H8')
+```
+
+## mls_match_events
+
+Key events of one match: shots with location and xG, fouls, cards, substitutions (stats-api).
+
+**Endpoint URL:** `GET https://stats-api.mlssoccer.com/matches/{match_id}/key_events`
+
+**Valid URL:** [https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/key_events?per_page=1000](https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/key_events?per_page=1000)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `match_id` | `match_id` |  | `Y` |  | match_id path parameter. |
+| `per_page` | `per_page` |  |  | `Y` | Events per page; 1000 returns a whole match |
+| `page_token` | `page_token` |  |  | `Y` | `next_page_token` of the previous page |
+
+### Returns {#mls_match_events-returns}
+
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**match_info**
+
+| col_name | type | description |
+|---|---|---|
+| `match_id` | String | Sportec match id (MLS-MAT-*) |
+| `game_title` | String | Home and away team names, joined by a colon. |
+| `planned_kick_off` | String | Scheduled kick-off time (UTC). |
+| `kick_off` | String | Actual kick-off time (UTC). |
+| `competition` | String | Name of the competition. |
+| `competition_id` | String | Sportec competition id |
+| `match_day` | Int64 | Match day number within the season. |
+| `match_day_id` | String | Sportec id of the match day (MLS-DAY-...). |
+| `season` | Int64 | Season year |
+| `season_id` | String | Sportec season id |
+| `creation_date` | String | When the feed last wrote this record (UTC). |
+| `match_status` | String | State of the match, e.g. finalWhistle. |
+| `data_status` | String | State of the data, e.g. postmatch. |
+| `minute_of_play` | String | Last minute played, e.g. 90+9. |
+| `result` | String | Score, home first, e.g. 3:2; a shootout's kicks are added to it. |
+| `home_team_goals` | Int64 | Goals of the home team, with its shootout kicks when there was one. |
+| `away_team_goals` | Int64 | Goals of the away team, with its shootout kicks when there was one. |
+| `home_team_id` | String | Home Sportec club id |
+| `home_team_name` | String | Home club name |
+| `away_team_id` | String | Away Sportec club id |
+| `away_team_name` | String | Away club name |
+| `game_section` | String | JSON list of the periods, each with its score, kick-off and final whistle. |
+
+**shots**
+
+| col_name | type | description |
+|---|---|---|
+| `event_id` | String | Id of the event in the feed. |
+| `game_section` | String | Period: firstHalf, secondHalf, penalty (the shootout), half or afterMatch. |
+| `minute` | Int64 | Match minute; 45 or 90 in stoppage time. Null in the shootout. |
+| `stoppage_minute` | Int64 | Minute of stoppage time, 2 for 45+2; null outside it. |
+| `event_time` | String | Time of day of the event (UTC). |
+| `side` | String | home or away: the shooting team. |
+| `team_id` | String | Sportec id of the shooting team (MLS-CLU-...). |
+| `team_name` | String | Name of the shooting team. |
+| `player_id` | String | Sportec id of the shooter (MLS-OBJ-...). |
+| `player_name` | String | Name of the shooter. |
+| `assist_player_id` | String | Sportec id of the player who set up the shot; the shot need not score. |
+| `assist_player_name` | String | Name of the player who set up the shot; the shot need not score. |
+| `second_assist_player_id` | String | Sportec id of the player who passed to the assister. |
+| `second_assist_player_name` | String | Name of the player who passed to the assister. |
+| `assist_type` | String | How the shot was set up: direct, indirect, freekick or others. |
+| `shot_type` | String | Part of the body: leftLeg, rightLeg, head or noHeader. |
+| `origin` | String | What the shot came from: Other (open play), FreeKick or Penalty. |
+| `chance_evaluation` | String | Quality of the chance: none, chance or sitter. |
+| `shot_result` | String | SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork or OtherShot. |
+| `is_goal` | Boolean | Whether the shot scored. |
+| `is_penalty` | Boolean | Whether the shot was a penalty kick, shootout kicks included. |
+| `is_shootout` | Boolean | Whether the shot was a kick of the penalty shootout, which no goal total counts. |
+| `xg` | Float64 | Expected goals of the shot, from the feed; null outside the MLS regular season. |
+| `x` | Float64 | Meters toward the goal the team attacks: 0 is its own goal line, 105 the opponent's. |
+| `y` | Float64 | Meters across the pitch, 0 to 68; higher is the attacking team's left, 34 the middle. |
+| `distance_to_goal` | Float64 | Distance to the goal in meters, as the feed gives it; it can differ from x and y by a few meters. |
+| `inside_box` | Boolean | Whether the shot was taken inside the penalty area. |
+| `goal_mouth_y` | Float64 | Meters from the middle of the goal where the ball crossed the goal line, positive to the shooter's right; null when it never got there. |
+| `goal_mouth_z` | Float64 | Height in meters where the ball crossed the goal line; null when it never got there. |
+| `woodwork_location` | String | Part of the frame the ball hit: leftPost, rightPost or crossBar. |
+| `shot_speed` | Float64 | Speed of the shot as the feed gives it, about 70 to 130 (it reads as km/h); mostly null. |
+| `position_x` | Float64 | The feed's own x in meters, 0 to 105, on the pitch as it lies. |
+| `position_y` | Float64 | The feed's own y in meters, 0 to 68, on the pitch as it lies. |
+| `result` | String | Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise. |
+
+**events**
+
+| col_name | type | description |
+|---|---|---|
+| `event_id` | String | Id of the event in the feed. |
+| `event_type` | String | Kind of event, e.g. shot_at_goals, fouls, cards. penalties_not_successful repeats a miss already listed under penalties. |
+| `sub_type` | String | The feed's finer kind, e.g. goals on a shot that scored. |
+| `game_section` | String | Period: firstHalf, secondHalf, penalty (the shootout), half or afterMatch. |
+| `minute` | Int64 | Match minute; 45 or 90 in stoppage time. Null in the shootout. |
+| `stoppage_minute` | Int64 | Minute of stoppage time, 2 for 45+2; null outside it. |
+| `event_time` | String | Time of day of the event (UTC). |
+| `side` | String | home or away: the event's team. |
+| `team_id` | String | Sportec id of the event's team: the fouling team of a foul, the conceding one of an own goal. |
+| `team_name` | String | Name of the event's team. |
+| `player_id` | String | Sportec id of the main person: shooter, fouler, booked player or coach, player coming on. |
+| `player_name` | String | Name of the main person: shooter, fouler, booked player or coach, player coming on. |
+| `other_player_id` | String | Sportec id of the second person: assister, fouled player, player going off. |
+| `other_player_name` | String | Name of the second person: assister, fouled player, player going off. |
+| `card_color` | String | Color of a card: yellow, red or yellowRed (a second yellow). |
+| `foul_type` | String | Kind of foul: foul, handBall, lackOfSportsmanship or other. |
+| `corner_side` | String | Side of the pitch a corner was taken from: left or right. |
+| `result` | String | Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mls_match_events-raises}
+
+| Exception | Description |
+|---|---|
+| `sportsdataverse.errors.NoESPNDataError` | The host answered 404 -- the requested resource does not exist. The MLS host returned 404 (unknown match id). |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mls_match_events-example}
+
+```python
+mls_match_events(match_id='MLS-MAT-0009HM')
 ```
 
 ## mls_season_matches

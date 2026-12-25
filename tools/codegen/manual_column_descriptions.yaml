@@ -57407,9 +57407,10 @@ mlb_catcher_framing:
   abs_era: The pitch is from 2026 on -- Savant location at the middle of the plate against the ABS zone, and the call was challengeable (rules/mlb.yaml#mlb-2026-abs-challenge-system); excluded from the fit, scored and reported on its own row.
   catcher_id: MLBAM player id of the catcher, taken from Savant's fielder_2 and stored as a string.
   framing_runs: 'Framing runs above expected, summed over shadow-zone takes only: for each take, (1 if called strike else 0,
-    minus the modeled called-strike probability) times the count''s strike run value. Positive means runs saved for the defense.'
+    minus the modeled called-strike probability) times the count''s strike run value. Centered: the regular season''s league mean per take is subtracted, so a regular
+    season adds up to zero. Positive means runs saved for the defense.'
   strikes_gained: Extra called strikes above expected over shadow-zone takes, summed as (1 if called strike else 0, minus the
-    modeled called-strike probability) without any run-value weighting.
+    modeled called-strike probability) without any run-value weighting, centered on the regular season's league mean per take.
   takes: Count of all called-strike and ball takes the catcher handled in that era for the chosen season type, including takes
     outside the shadow zone; a workload measure.
 mlb_command_plus:
@@ -119844,6 +119845,343 @@ qmjhl_team_games:
   against_faceoffs_won: 'The other team: faceoffs won.'
   against_penalties_taken: 'The other team: penalties taken, bench penalties included.'
   against_penalty_minutes: 'The other team: penalty minutes, bench penalties included.'
+wpbl_seasons:
+  season_id: Season id that the other functions take.
+  season: Year of the season.
+  season_name: Name of the season as the league gives it.
+  is_default: Whether this is the season the feed uses when none is asked for.
+wpbl_schedule:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  game_id: Game id that the box score functions take.
+  game_type: 'Kind of game as the feed codes it: regularSeason or postSeason.'
+  start_time: Scheduled start, in UTC.
+  status: Status as the feed words it, such as Not Started or Final - 8 innings.
+  is_final: Whether the game has been completed.
+  innings: Innings played in a completed game; seven is regulation.
+  away_team_id: Team id of the away team.
+  away_team: Full name of the away team.
+  away_score: Runs of the away team; null before the game.
+  home_team_id: Team id of the home team.
+  home_team: Full name of the home team.
+  home_score: Runs of the home team; null before the game.
+  counts_in_standings: Whether the game counts in the standings.
+  is_weather_delay: Whether the feed marks the game as delayed by weather.
+  completed_at: When the feed recorded the end of the game, in UTC.
+  updated_at: When the feed last changed the game, in UTC.
+wpbl_standings:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  rank: Place in the table.
+  is_tied: Whether the place is shared.
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  games_played: Games played by the team.
+  wins: Games won by the team.
+  losses: Games lost by the team.
+  ties: Games tied by the team.
+  winning_percentage: Share of games won.
+  games_behind: Games behind the leader.
+  runs_for: Runs scored by the team.
+  runs_against: Runs allowed by the team.
+  run_differential: Runs scored less runs allowed.
+  hits: Hits by the team.
+  errors: Errors by the team.
+  left_on_base: Runners the team left on base.
+  home_wins: Games won at home.
+  home_losses: Games lost at home.
+  away_wins: Games won on the road.
+  away_losses: Games lost on the road.
+  last_ten_wins: Wins in the last ten games.
+  last_ten_losses: Losses in the last ten games.
+  streak_type: Kind of the current streak as the feed codes it.
+  streak_length: Games in the current streak.
+  logo_url: Address of the team's logo.
+wpbl_leaders:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  stat: Statistic the board ranks by.
+  rank: Place on the board; ties share one.
+  is_tied: Whether the place is shared.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  team_ids: Ids of the teams the player appeared for.
+  value: Value of the ranked statistic.
+  games_played: Games the player played.
+wpbl_teams:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  team_id: Team id that the roster and statistics functions take.
+  team: Full name of the team.
+  team_code: Code of the team, the same in the playoffs.
+  team_url: Team's page on the league's website.
+  logo_url: Address of the team's logo.
+wpbl_roster:
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  position: Listed position, such as SS or P.
+  uniform: Uniform number, as text.
+  bats: 'Batting hand: L, R or S for both.'
+  throws: 'Throwing hand: L or R.'
+  is_active: Whether the feed lists the player as active.
+  player_status: Roster status as the feed words it, such as ACTIVE.
+  profile_url: Player's page on the league's website.
+wpbl_player:
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  position: Listed position, such as SS or P.
+  uniform: Uniform number, as text.
+  bats: 'Batting hand: L, R or S for both.'
+  throws: 'Throwing hand: L or R.'
+  is_active: Whether the feed lists the player as active.
+  player_status: Roster status as the feed words it, such as ACTIVE.
+  profile_url: Player's page on the league's website.
+wpbl_player_stats:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  team_ids: Ids of the teams the player appeared for.
+  batting_games: Games counted in the batting totals.
+  plate_appearances: 'Plate appearances: at-bats, walks, hit by pitch and sacrifices added up.'
+  at_bats: Official at-bats.
+  runs: Runs scored by the player or team.
+  hits: Hits of any kind.
+  doubles: Hits good for two bases.
+  triples: Hits good for three bases.
+  home_runs: Home runs hit at bat.
+  rbi: Runs batted in.
+  walks: Walks drawn, intentional ones included.
+  hit_by_pitch: Times hit by a pitch.
+  strikeouts: Times struck out batting.
+  sacrifice_hits: Sacrifice bunts.
+  sacrifice_flies: Sacrifice flies hit.
+  stolen_bases: Bases stolen as a runner.
+  caught_stealing: Times caught stealing.
+  total_bases: 'Total bases: one for a single up to four for a home run.'
+  batting_average: Hits per at-bat; null without an at-bat.
+  on_base_percentage: On-base percentage; null without a plate appearance.
+  slugging_percentage: Total bases per at-bat, worked out here because the feed sends 0.
+  ops: On-base plus slugging percentage, worked out here because the feed leaves slugging out.
+  pitching_games: Games pitched in.
+  pitching_games_started: Games started as the pitcher.
+  outs_pitched: Outs recorded while pitching.
+  innings_pitched: 'Innings pitched as text: 4.2 is four innings and two outs.'
+  hits_allowed: Hits allowed by the pitcher or staff.
+  runs_allowed: Runs allowed, earned or not.
+  earned_runs: Earned runs allowed.
+  era: Earned runs allowed per seven innings; null without an out.
+  walks_allowed: Walks allowed by the pitcher or staff.
+  pitching_strikeouts: Strikeouts by the pitcher or staff.
+  home_runs_allowed: Home runs allowed.
+  batters_faced: Batters faced by the pitcher or staff.
+  pitch_count: Pitches thrown.
+  pitching_wins: Wins credited to the pitcher or staff.
+  pitching_losses: Losses charged to the pitcher or staff.
+  saves: Saves credited.
+  fielding_games: Games counted in the fielding totals.
+  putouts: Putouts made in the field.
+  assists: Assists on outs.
+  errors: Fielding errors made.
+  total_chances: Putouts, assists and errors added up.
+  passed_balls: Passed balls by the catcher.
+  fielding_percentage: Share of total chances handled without an error; null without a chance.
+wpbl_team_stats:
+  season_id: Season id, as in wpbl_seasons(); the playoffs have their own.
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  wins: Games won by the team.
+  losses: Games lost by the team.
+  ties: Games tied by the team.
+  batting_games: Games counted in the batting totals.
+  plate_appearances: 'Plate appearances: at-bats, walks, hit by pitch and sacrifices added up.'
+  at_bats: Official at-bats.
+  runs: Runs scored by the player or team.
+  hits: Hits of any kind.
+  doubles: Hits good for two bases.
+  triples: Hits good for three bases.
+  home_runs: Home runs hit at bat.
+  rbi: Runs batted in.
+  walks: Walks drawn, intentional ones included.
+  hit_by_pitch: Times hit by a pitch.
+  strikeouts: Times struck out batting.
+  sacrifice_hits: Sacrifice bunts.
+  sacrifice_flies: Sacrifice flies hit.
+  stolen_bases: Bases stolen as a runner.
+  caught_stealing: Times caught stealing.
+  total_bases: 'Total bases: one for a single up to four for a home run.'
+  batting_average: Hits per at-bat; null without an at-bat.
+  on_base_percentage: On-base percentage; null without a plate appearance.
+  slugging_percentage: Total bases per at-bat, worked out here because the feed sends 0.
+  ops: On-base plus slugging percentage, worked out here because the feed leaves slugging out.
+  pitching_games: Games pitched in.
+  pitching_games_started: Games started as the pitcher.
+  outs_pitched: Outs recorded while pitching.
+  innings_pitched: 'Innings pitched as text: 4.2 is four innings and two outs.'
+  hits_allowed: Hits allowed by the pitcher or staff.
+  runs_allowed: Runs allowed, earned or not.
+  earned_runs: Earned runs allowed.
+  era: Earned runs allowed per seven innings; null without an out.
+  walks_allowed: Walks allowed by the pitcher or staff.
+  pitching_strikeouts: Strikeouts by the pitcher or staff.
+  home_runs_allowed: Home runs allowed.
+  batters_faced: Batters faced by the pitcher or staff.
+  pitch_count: Pitches thrown.
+  pitching_wins: Wins credited to the pitcher or staff.
+  pitching_losses: Losses charged to the pitcher or staff.
+  saves: Saves credited.
+  fielding_games: Games counted in the fielding totals.
+  putouts: Putouts made in the field.
+  assists: Assists on outs.
+  errors: Fielding errors made.
+  total_chances: Putouts, assists and errors added up.
+  passed_balls: Passed balls by the catcher.
+  fielding_percentage: Share of total chances handled without an error; null without a chance.
+wpbl_line_score:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  record: Team's record as the feed gives it with the game, wins then losses.
+  runs_by_inning: Runs in each inning, in order; null for a half that was not played.
+  runs: Runs in the game.
+  hits: Hits in the game.
+  errors: Errors in the game.
+  left_on_base: Runners left on base.
+wpbl_batting:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  uniform: Uniform number, as text.
+  position: Position played, such as ss or p; several joined by a slash in the order played.
+  is_starter: Whether the player started the game.
+  batting_order: Place in the batting order, 1 to 9; a substitute has the place of the player replaced.
+  bats: 'Batting hand: L, R or S for both.'
+  plate_appearances: 'Plate appearances: at-bats, walks, hit by pitch and sacrifices added up.'
+  at_bats: Official at-bats.
+  runs: Runs scored by the player or team.
+  hits: Hits of any kind.
+  doubles: Hits good for two bases.
+  triples: Hits good for three bases.
+  home_runs: Home runs hit at bat.
+  total_bases: 'Total bases: one for a single up to four for a home run.'
+  rbi: Runs batted in.
+  walks: Walks drawn, intentional ones included.
+  intentional_walks: Intentional walks drawn.
+  strikeouts: Times struck out batting.
+  strikeouts_looking: Strikeouts on a called third strike.
+  hit_by_pitch: Times hit by a pitch.
+  sacrifice_hits: Sacrifice bunts.
+  sacrifice_flies: Sacrifice flies hit.
+  stolen_bases: Bases stolen as a runner.
+  caught_stealing: Times caught stealing.
+  picked_off: Times picked off base.
+  hit_into_double_plays: Double plays hit into.
+  grounded_into_double_plays: Double plays grounded into.
+  ground_outs: Ground outs made at bat.
+  fly_outs: Fly outs made at bat.
+wpbl_pitching:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  uniform: Uniform number, as text.
+  position: Position played, such as ss or p; several joined by a slash in the order played.
+  is_starter: Whether the player started the game.
+  throws: 'Throwing hand: L or R.'
+  decision: 'Decision credited: W, L or S; null without one.'
+  innings_pitched: 'Innings pitched as text: 4.2 is four innings and two outs.'
+  outs_pitched: Outs recorded while pitching.
+  batters_faced: Batters faced by the pitcher or staff.
+  at_bats: Official at-bats against the pitcher.
+  hits: Hits allowed by the pitcher or staff.
+  runs: Runs allowed, earned or not.
+  earned_runs: Earned runs allowed.
+  walks: Walks allowed, intentional ones included.
+  intentional_walks: Intentional walks given.
+  strikeouts: Batters struck out.
+  strikeouts_looking: Strikeouts on a called third strike.
+  home_runs: Home runs allowed.
+  doubles: Doubles allowed.
+  triples: Triples allowed.
+  hit_batters: Batters hit by a pitch.
+  wild_pitches: Wild pitches thrown.
+  balks: Balks committed.
+  sacrifice_hits: Sacrifice bunts allowed.
+  sacrifice_flies: Sacrifice flies allowed.
+  pickoffs: Runners picked off.
+  ground_outs: Outs on the ground.
+  fly_outs: Outs in the air.
+  pitches: Pitches thrown.
+  strikes: Strikes thrown, balls put in play included.
+  is_complete_game: Whether the pitcher pitched the whole game.
+  is_shutout: Whether the pitcher is credited with a shutout.
+wpbl_fielding:
+  game_id: Game id, as in wpbl_schedule().
+  team_id: Team id, as in wpbl_teams(); another one in the playoffs.
+  team: Full name of the team.
+  is_home: Whether this is the home team.
+  player_id: Player id, as in wpbl_roster(); another one in the playoffs.
+  player: Full name of the player.
+  uniform: Uniform number, as text.
+  position: Position played, such as ss or p; several joined by a slash in the order played.
+  is_starter: Whether the player started the game.
+  putouts: Putouts made in the field.
+  assists: Assists on outs.
+  errors: Fielding errors made.
+  double_plays: Double plays taken part in.
+  stolen_bases_allowed: Bases stolen against the player as pitcher or catcher.
+  caught_stealing: Runners caught stealing with the player as pitcher or catcher.
+  passed_balls: Passed balls by the catcher.
+  catcher_interference: Times called for catcher's interference.
+wpbl_play_by_play:
+  game_id: Game id, as in wpbl_schedule().
+  play: Number of the play within the game, from 1.
+  inning: Inning of the play, from 1.
+  half: 'Half of the inning: top or bottom.'
+  batting_team_id: Team id of the side at bat.
+  batting_team: Full name of the side at bat.
+  outs: Outs before the play.
+  runner_on_first: Name of the runner on first before the play.
+  runner_on_second: Name of the runner on second before the play.
+  runner_on_third: Name of the runner on third before the play.
+  batter_id: Player id of the batter; null where the feed names nobody.
+  batter: Full name of the batter.
+  pitcher_id: Player id of the pitcher.
+  pitcher: Full name of the pitcher.
+  event_type: Result of the play, such as single or groundout; read from the text where the feed says unknown.
+  is_hit: Whether the play is a hit.
+  is_scoring_play: Whether a run scored on the play.
+  runs_scored: Runs scored on the play, the batter of a home run included.
+  balls: 'Balls on the batter once the play is over: 4 after a walk.'
+  strikes: 'Strikes on the batter once the play is over: 3 after a strikeout.'
+  pitches: Pitches thrown during the play.
+  pitch_sequence: Codes of the pitches in order; wpbl_pitches() has one row for each.
+  description: Text of the play as the scorer wrote it.
+wpbl_pitches:
+  game_id: Game id, as in wpbl_schedule().
+  play: Number of the play within the game, from 1.
+  inning: Inning of the play, from 1.
+  half: 'Half of the inning: top or bottom.'
+  batting_team_id: Team id of the side at bat.
+  outs: Outs before the play.
+  batter_id: Player id of the batter; null where the feed names nobody.
+  batter: Full name of the batter.
+  pitcher_id: Player id of the pitcher.
+  pitcher: Full name of the pitcher.
+  pitch_number: Number of the pitch within the play, from 1.
+  balls: Balls before the pitch.
+  strikes: Strikes before the pitch.
+  pitch_code: 'Code of the pitch: B, K, S, F, P or H.'
+  pitch_result: 'What the code means: ball, called_strike, swinging_strike, foul, in_play or hit_by_pitch.'
+  is_strike: Whether the pitch counts as a strike, a ball put in play included.
+  is_last_pitch: Whether the pitch ended the play.
 nfl_ngs_trends_league_tendencies:
   metric: Tendency, by the feed's name for it, such as motion or blitzRate.
   season: Season, named by the year it starts in.

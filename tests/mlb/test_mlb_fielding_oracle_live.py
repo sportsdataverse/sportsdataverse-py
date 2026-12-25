@@ -73,7 +73,9 @@ def test_fielding_models_full_season_concurrent_validity_live(statcast_2024: Sea
     jf = framing.join(sav_fr.select("catcher_id", "rv_tot"), on="catcher_id", how="inner")
     assert jf.height >= 30, f"framing join too sparse: {jf.height}"
     r_fr = pearson_corr(jf["framing_runs"].to_numpy(), jf["rv_tot"].to_numpy())
-    assert r_fr >= 0.80, f"framing full-season corr {r_fr:.3f} < 0.80 (observed 0.884)"
+    assert r_fr >= 0.90, f"framing full-season corr {r_fr:.3f} < 0.90 (observed 0.945)"
+    gap = (jf["framing_runs"] - jf["rv_tot"]).mean()
+    assert abs(gap) <= 1.0, f"framing runs sit {gap:.2f} off Savant's on average (observed -0.2; -5.2 uncentered)"
 
     # -- CATCHER_THROWING: caught-stealing above per-base baseline ------------
     sb_attempts = sb_attempts_from_pitches(pitches)

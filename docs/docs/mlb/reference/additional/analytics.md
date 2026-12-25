@@ -480,13 +480,23 @@ per catcher (Savant's `fielder_2`, cast `Utf8` at the boundary). The
 `takes` column counts *all* takes handled (workload), while the runs sum
 only over the frameable shadow-zone subset.
 
+Both sums are centered on the league: the regular season's mean per take is
+subtracted once for every take the catcher received, so a regular season's
+catchers add up to zero. The zone logistic calls near-edge pitches strikes
+slightly too often (0.508 against 0.499 actual over 2024's shadow zone, and
+more so with two strikes, where a strike is worth most), which charged
+every catcher about 0.9 runs per 1,000 takes. On full seasons against
+Savant's `rv_tot` (catchers with 500+ takes), centering moved the
+correlation from 0.885 to 0.945 in 2024 (n=58) and from 0.898 to 0.945 in
+2019 (n=64), and the mean gap from -5.2 to -0.2 and from -4.8 to 0.0 runs.
+
 From 2026 every call is challengeable and Savant's location frame moves to
 the middle of the plate (`rules/mlb.yaml#mlb-2026-abs-challenge-system`,
 `#mlb-2026-savant-plate-location-middle-of-plate`): the location logistic
 is fit on pre-2026 takes only (a `UserWarning` when 2026+ rows are
 present) and a catcher's 2026+ takes are summed on their own row,
 `abs_era = True`, so framing runs earned against challengeable calls are
-never added to pre-2026 ones.
+never added to pre-2026 ones. Each era is centered on its own takes.
 
 Season type: the frame is first cut to one season type by Savant's
 `game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
@@ -496,8 +506,10 @@ frame's regular-season pitches. A `season_type="postseason"` table scores
 postseason takes against that regular-season zone and those run values:
 a postseason has only about 5,000 takes, the zone an umpire calls does not
 change in October, and a postseason-only fit would let one series' umpires
-define "expected". A frame with no regular-season rows falls back to
-fitting on the postseason rows, with a `UserWarning`.
+define "expected". The league mean that centers the table is the regular
+season's too, so a postseason table need not add up to zero. A frame with
+no regular-season rows falls back to fitting on the postseason rows, with a
+`UserWarning`.
 
 **Parameters**
 
@@ -511,15 +523,15 @@ fitting on the postseason rows, with a `UserWarning`.
 
 **Returns**
 
-one row per catcher and era (one per catcher on a frame that does not span 2026), over the chosen season type's takes only. | Column | Type | Description | |---|---|---| | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | abs_era | Boolean | The takes are from 2026 on: challengeable calls, middle-of-plate frame | | takes | Int64 | Called-strike + ball takes caught (all, workload) | | framing_runs | Float64 | Sum over shadow-zone takes of (actual - P_strike) x count run-value | | strikes_gained | Float64 | Sum over shadow-zone takes of (actual - P_strike), run-value-free |
+one row per catcher and era (one per catcher on a frame that does not span 2026), over the chosen season type's takes only. | Column | Type | Description | |---|---|---| | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | abs_era | Boolean | The takes are from 2026 on: challengeable calls, middle-of-plate frame | | takes | Int64 | Called-strike + ball takes caught (all, workload) | | framing_runs | Float64 | Sum over shadow-zone takes of (actual - P_strike) x count run-value, centered on the league | | strikes_gained | Float64 | Sum over shadow-zone takes of (actual - P_strike), centered on the league |
 
 | col_name | type | description |
 |---|---|---|
 | `catcher_id` | String | MLBAM player id of the catcher, taken from Savant's fielder_2 and stored as a string. |
 | `abs_era` | Boolean | The pitch is from 2026 on -- Savant location at the middle of the plate against the ABS zone, and the call was challengeable (rules/mlb.yaml#mlb-2026-abs-challenge-system); excluded from the fit, scored and reported on its own row. |
 | `takes` | Int64 | Count of all called-strike and ball takes the catcher handled in that era for the chosen season type, including takes outside the shadow zone; a workload measure. |
-| `framing_runs` | Float64 | Framing runs above expected, summed over shadow-zone takes only: for each take, (1 if called strike else 0, minus the modeled called-strike probability) times the count's strike run value. Positive means runs saved for the defense. |
-| `strikes_gained` | Float64 | Extra called strikes above expected over shadow-zone takes, summed as (1 if called strike else 0, minus the modeled called-strike probability) without any run-value weighting. |
+| `framing_runs` | Float64 | Framing runs above expected, summed over shadow-zone takes only: for each take, (1 if called strike else 0, minus the modeled called-strike probability) times the count's strike run value. Centered: the regular season's league mean per take is subtracted, so a regular season adds up to zero. Positive means runs saved for the defense. |
+| `strikes_gained` | Float64 | Extra called strikes above expected over shadow-zone takes, summed as (1 if called strike else 0, minus the modeled called-strike probability) without any run-value weighting, centered on the regular season's league mean per take. |
 
 **Raises**
 

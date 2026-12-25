@@ -1,0 +1,572 @@
+{
+ "count": 61,
+ "games": [
+  {
+   "game_id": "8alsgvzc90ypwphl",
+   "provider": "presto",
+   "season_id": "c9sgab9f9yx00z75",
+   "home_team_id": "fttth861nft1j2s7",
+   "away_team_id": "v4gisr4rbgmn67b0",
+   "home_team_name": "New York Heights",
+   "away_team_name": "Los Angeles Queens",
+   "home_team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+   "away_team_url": "https://www.womensprobaseballleague.com/teams/los-angeles/",
+   "game_type": "regular",
+   "venue": "",
+   "counts_in_standings": true,
+   "status": "Final",
+   "scheduled_start": "2026-08-01T21:00:00Z",
+   "completed_at": "2026-08-02T12:29:47Z",
+   "updated_at": "2026-08-08T15:34:22Z",
+   "presto_data": {
+    "tba": false,
+    "city": "",
+    "links": null,
+    "notes": "",
+    "ranks": {
+     "divisionAway": null,
+     "divisionHome": null,
+     "nationalAway": null,
+     "nationalHome": null,
+     "regionalAway": null,
+     "regionalHome": null,
+     "conferenceAway": null,
+     "conferenceHome": null
+    },
+    "score": {
+     "away": "10",
+     "home": "8"
+    },
+    "teams": {
+     "awayTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL002&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "v4gisr4rbgmn67b0",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "Los Angeles Queens",
+      "apiAccess": [
+       "READ"
+      ]
+     },
+     "homeTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "fttth861nft1j2s7",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "New York Heights",
+      "apiAccess": [
+       "READ"
+      ]
+     }
+    },
+    "venue": "",
+    "status": "Final",
+    "address": "",
+    "eventId": "8alsgvzc90ypwphl",
+    "sportId": "bsb",
+    "zipCode": "",
+    "seasonId": "c9sgab9f9yx00z75",
+    "timeZone": "America/New_York",
+    "eventType": {
+     "isNeutral": false,
+     "isOverall": true,
+     "noContest": false,
+     "isDivision": false,
+     "isNational": false,
+     "isRegional": false,
+     "statsCount": true,
+     "isSuspended": false,
+     "isConference": false,
+     "isPostSeason": false,
+     "isWeatherDelay": true
+    },
+    "statusCode": 0,
+    "stateCountry": "",
+    "eventTypeCode": "regular",
+    "startDateTime": "2026-08-01T21:00:00",
+    "timeZoneDisplay": "EDT",
+    "lastUpdatedDateTime": "2026-08-08T15:34:22",
+    "eventTypeDescription": "Regular Season"
+   },
+   "state": {
+    "game_id": "8alsgvzc90ypwphl",
+    "status": "Final",
+    "home_score": 8,
+    "away_score": 10,
+    "inning": 0,
+    "half": "",
+    "outs": 0,
+    "batter_id": "",
+    "updated_at": "2026-08-08T15:34:22Z"
+   }
+  },
+  {
+   "game_id": "uqnlzivjhyjg4cj9",
+   "provider": "presto",
+   "season_id": "c9sgab9f9yx00z75",
+   "home_team_id": "9f08or2mffx81409",
+   "away_team_id": "fttth861nft1j2s7",
+   "home_team_name": "Boston Hunters",
+   "away_team_name": "New York Heights",
+   "home_team_url": "https://www.womensprobaseballleague.com/teams/boston/",
+   "away_team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+   "game_type": "regular",
+   "venue": "",
+   "counts_in_standings": true,
+   "status": "Final - 8 innings",
+   "scheduled_start": "2026-08-09T23:30:00Z",
+   "completed_at": "2026-08-10T02:28:32Z",
+   "updated_at": "2026-08-10T02:28:32Z",
+   "presto_data": {
+    "tba": false,
+    "city": "",
+    "links": null,
+    "notes": "",
+    "ranks": {
+     "divisionAway": null,
+     "divisionHome": null,
+     "nationalAway": null,
+     "nationalHome": null,
+     "regionalAway": null,
+     "regionalHome": null,
+     "conferenceAway": null,
+     "conferenceHome": null
+    },
+    "score": {
+     "away": "7",
+     "home": "6"
+    },
+    "teams": {
+     "awayTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "fttth861nft1j2s7",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "New York Heights",
+      "apiAccess": [
+       "READ"
+      ]
+     },
+     "homeTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL001&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "9f08or2mffx81409",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "Boston Hunters",
+      "apiAccess": [
+       "READ"
+      ]
+     }
+    },
+    "venue": "",
+    "status": "Final - 8 innings",
+    "address": "",
+    "eventId": "uqnlzivjhyjg4cj9",
+    "sportId": "bsb",
+    "zipCode": "",
+    "seasonId": "c9sgab9f9yx00z75",
+    "timeZone": "America/Chicago",
+    "eventType": {
+     "isNeutral": false,
+     "isOverall": true,
+     "noContest": false,
+     "isDivision": false,
+     "isNational": false,
+     "isRegional": false,
+     "statsCount": true,
+     "isSuspended": false,
+     "isConference": false,
+     "isPostSeason": false,
+     "isWeatherDelay": false
+    },
+    "statusCode": 8,
+    "stateCountry": "",
+    "eventTypeCode": "regular",
+    "startDateTime": "2026-08-09T23:30:00",
+    "timeZoneDisplay": "CDT",
+    "lastUpdatedDateTime": "2026-08-10T02:28:32",
+    "eventTypeDescription": "Regular Season"
+   },
+   "state": {
+    "game_id": "uqnlzivjhyjg4cj9",
+    "status": "Final - 8 innings",
+    "home_score": 6,
+    "away_score": 7,
+    "inning": 0,
+    "half": "",
+    "outs": 0,
+    "batter_id": "",
+    "updated_at": "2026-08-10T02:28:32Z"
+   }
+  },
+  {
+   "game_id": "193phvm8rl9cf53w",
+   "provider": "presto",
+   "season_id": "c9sgab9f9yx00z75",
+   "home_team_id": "vhubhz8li07tmgq8",
+   "away_team_id": "fttth861nft1j2s7",
+   "home_team_name": "San Francisco Firebells",
+   "away_team_name": "New York Heights",
+   "home_team_url": "https://www.womensprobaseballleague.com/teams/san-francisco/",
+   "away_team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+   "game_type": "regular",
+   "venue": "",
+   "counts_in_standings": true,
+   "status": "Final - 6 innings",
+   "scheduled_start": "2026-08-19T22:30:00Z",
+   "completed_at": "2026-08-20T02:35:27Z",
+   "updated_at": "2026-09-15T17:41:19Z",
+   "presto_data": {
+    "tba": false,
+    "city": "",
+    "links": null,
+    "notes": "",
+    "ranks": {
+     "divisionAway": null,
+     "divisionHome": null,
+     "nationalAway": null,
+     "nationalHome": null,
+     "regionalAway": null,
+     "regionalHome": null,
+     "conferenceAway": null,
+     "conferenceHome": null
+    },
+    "score": {
+     "away": "11",
+     "home": "8"
+    },
+    "teams": {
+     "awayTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "fttth861nft1j2s7",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "New York Heights",
+      "apiAccess": [
+       "READ"
+      ]
+     },
+     "homeTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL004&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "vhubhz8li07tmgq8",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "San Francisco Firebells",
+      "apiAccess": [
+       "READ"
+      ]
+     }
+    },
+    "venue": "",
+    "status": "Final - 6 innings",
+    "address": "",
+    "eventId": "193phvm8rl9cf53w",
+    "sportId": "bsb",
+    "zipCode": "",
+    "seasonId": "c9sgab9f9yx00z75",
+    "timeZone": "America/New_York",
+    "eventType": {
+     "isNeutral": false,
+     "isOverall": true,
+     "noContest": false,
+     "isDivision": false,
+     "isNational": false,
+     "isRegional": false,
+     "statsCount": true,
+     "isSuspended": false,
+     "isConference": false,
+     "isPostSeason": false,
+     "isWeatherDelay": true
+    },
+    "statusCode": 6,
+    "stateCountry": "",
+    "eventTypeCode": "regular",
+    "startDateTime": "2026-08-19T22:30:00",
+    "timeZoneDisplay": "EDT",
+    "lastUpdatedDateTime": "2026-09-15T17:41:19",
+    "eventTypeDescription": "Regular Season"
+   },
+   "state": {
+    "game_id": "193phvm8rl9cf53w",
+    "status": "Final - 6 innings",
+    "home_score": 8,
+    "away_score": 11,
+    "inning": 0,
+    "half": "",
+    "outs": 0,
+    "batter_id": "",
+    "updated_at": "2026-09-15T17:41:19Z"
+   }
+  },
+  {
+   "game_id": "mcns90grkf4vinwa",
+   "provider": "presto",
+   "season_id": "c9sgab9f9yx00z75",
+   "home_team_id": "fttth861nft1j2s7",
+   "away_team_id": "v4gisr4rbgmn67b0",
+   "home_team_name": "New York Heights",
+   "away_team_name": "Los Angeles Queens",
+   "home_team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+   "away_team_url": "https://www.womensprobaseballleague.com/teams/los-angeles/",
+   "game_type": "regular",
+   "venue": "Robin Roberts Stadium",
+   "counts_in_standings": true,
+   "status": "Not Started",
+   "scheduled_start": "2026-08-01T22:00:00Z",
+   "updated_at": "2026-08-01T20:39:57Z",
+   "presto_data": {
+    "tba": false,
+    "city": "Springfield",
+    "links": null,
+    "notes": "",
+    "ranks": {
+     "divisionAway": null,
+     "divisionHome": null,
+     "nationalAway": null,
+     "nationalHome": null,
+     "regionalAway": null,
+     "regionalHome": null,
+     "conferenceAway": null,
+     "conferenceHome": null
+    },
+    "score": {
+     "away": "0",
+     "home": "0"
+    },
+    "teams": {
+     "awayTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL002&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "v4gisr4rbgmn67b0",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "Los Angeles Queens",
+      "apiAccess": [
+       "READ"
+      ]
+     },
+     "homeTeam": {
+      "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+      "season": {
+       "sport": {
+        "sportId": "bsb",
+        "rpiSport": {
+         "id": "d5e8rraweyackhgj",
+         "name": "Baseball",
+         "seasonSportId": "bsb"
+        },
+        "statcode": 1,
+        "sportName": "Baseball"
+       },
+       "endDate": "2026-11-15T05:00:00",
+       "seasonId": "c9sgab9f9yx00z75",
+       "startDate": "2026-03-01T05:00:00",
+       "seasonName": "Womens Pro Baseball League 2026",
+       "organization": {
+        "id": "468csop8qp31ntwr",
+        "name": "Other (unaffiliated) pro baseball leagues",
+        "shortName": "OPB"
+       },
+       "previousSeasonId": ""
+      },
+      "teamId": "fttth861nft1j2s7",
+      "seasonId": "c9sgab9f9yx00z75",
+      "teamName": "New York Heights",
+      "apiAccess": [
+       "READ"
+      ]
+     }
+    },
+    "venue": "Robin Roberts Stadium",
+    "status": "Not Started",
+    "address": "1415 E North Grand Ave.",
+    "eventId": "mcns90grkf4vinwa",
+    "sportId": "bsb",
+    "zipCode": "",
+    "seasonId": "c9sgab9f9yx00z75",
+    "timeZone": "America/Chicago",
+    "eventType": {
+     "isNeutral": false,
+     "isOverall": true,
+     "noContest": false,
+     "isDivision": false,
+     "isNational": false,
+     "isRegional": false,
+     "statsCount": true,
+     "isSuspended": false,
+     "isConference": false,
+     "isPostSeason": false,
+     "isWeatherDelay": false
+    },
+    "statusCode": -2,
+    "stateCountry": "Il",
+    "eventTypeCode": "regular",
+    "startDateTime": "2026-08-01T22:00:00",
+    "timeZoneDisplay": "CDT",
+    "lastUpdatedDateTime": "2026-08-01T20:39:57",
+    "eventTypeDescription": "Regular Season"
+   },
+   "state": {
+    "game_id": "mcns90grkf4vinwa",
+    "status": "Not Started",
+    "home_score": 0,
+    "away_score": 0,
+    "inning": 0,
+    "half": "",
+    "outs": 0,
+    "batter_id": "",
+    "updated_at": "2026-08-01T20:39:57Z"
+   }
+  }
+ ],
+ "_request": {
+  "season_id": "c9sgab9f9yx00z75",
+  "limit": "200"
+ }
+}
