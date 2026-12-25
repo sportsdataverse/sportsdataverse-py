@@ -31,8 +31,9 @@ import os
 import re
 import time
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -440,14 +441,17 @@ def parse_transactions_snapshot(
 
 
 def _pager_stop(
-    raw: Any, pages: list[pl.DataFrame], stamp: date, since_date: date | None, max_pages: int
+    raw: Any, pages: list[pl.DataFrame], since: date, *, strict: bool, max_pages: int, earlier: int = 0
 ) -> tuple[bool, str | None]:
-    """Whether the transactions pager stops after ``pages[-1]``, and the warning it owes if so."""
-    since = since_date or stamp - timedelta(days=1)
+    """Whether one year's pager stops after ``pages[-1]``, and the warning it owes if so.
+
+    ``strict`` is set when the caller asked for ``since`` and no older year is read after this one;
+    ``earlier`` counts the pages of newer years, which ``max_pages`` covers too.
+    """
     read, page = len(pages), _mapping(raw)
     oldest = pages[-1]["transaction_date"].min()
     if oldest is not None and oldest.date() < since:
-        return True, None  # this page already reaches past since_date
+        return True, None  # this page already reaches past since
     if oldest is None and read == 1:
         listed = _as_int(page.get("count"))
         dated = f"page 1 gave no dated row though the feed counts {listed}"
@@ -463,10 +467,10 @@ def _pager_stop(
     if oldest is None or index >= count:
         # an exhausted feed is normal on a quiet league's daily run: warn when a page that should
         # hold rows is empty, or when the caller asked for a day it does not reach
-        short = oldest is None or (since_date is not None and oldest.date() > since_date)
+        short = oldest is None or (strict and oldest.date() > since)
         ran_out = f"the feed ran out at page {index} of {count} before since_date={since}; older rows may be missing"
         return True, ran_out if short else None
-    if read >= max_pages:
+    if earlier + read >= max_pages:
         return True, (
             f"stopped at max_pages={max_pages} with the oldest row on {oldest.date()}, not yet before "
             f"since_date={since}; raise max_pages to reach it"
@@ -474,32 +478,83 @@ def _pager_stop(
     return False, None
 
 
+def _year_pages(
+    read_page: Callable[[int], Any], first: Any, parse: Callable[[Any], pl.DataFrame], since: date, **stop_args: Any
+) -> tuple[list[pl.DataFrame], str | None]:
+    """One calendar year's pages from its page 1 (``first``) back to ``since``, and any warning."""
+    raw, pages = first, [parse(first)]
+    while True:
+        stop, note = _pager_stop(raw, pages, since, **stop_args)
+        if stop:
+            return pages, note
+        try:
+            raw = read_page(len(pages) + 1)
+        except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422
+            return pages, (
+                f"page {len(pages) + 1} of {_mapping(raw).get('pageCount')} failed; keeping the {len(pages)} read. "
+                f"Error: {exc}"
+            )
+        pages.append(parse(raw))
+
+
 def _transaction_pages(
     slug: str, url: str, stamp: date, since_date: date | None, max_pages: int, request_delay: float
 ) -> pl.DataFrame:
-    """One league's transactions, page by page until :func:`_pager_stop` or a failed later page."""
-    # page 1 is the request verified with no page argument; page=2.. verified 2026-12-15
-    raw = _get(url, params={"limit": _TRANSACTION_PAGE})
-    pages = [parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)]
-    while True:
-        stop, note = _pager_stop(raw, pages, stamp, since_date, max_pages)
-        if not stop:
-            if request_delay > 0:
-                time.sleep(request_delay)
+    """One league's transactions, newest calendar year first, back to ``since_date``.
+
+    ESPN files the feed by calendar year: the default request answers for the current year only and
+    ends at January 1, and ``season=<year>`` answers for an earlier one (checked 2026-12-25).
+    """
+
+    def _read(year: int | None, page: int) -> Any:
+        # the newest year's page 1 is the bare request; page=2.. verified 2026-12-15
+        params = (
+            {"limit": _TRANSACTION_PAGE} | ({"season": year} if year else {}) | ({"page": page} if page > 1 else {})
+        )
+        return _get(url, params=params)
+
+    def _later(year: int | None, page: int) -> Any:
+        if request_delay > 0:
+            time.sleep(request_delay)
+        return _read(year, page)
+
+    def _parse(raw: Any) -> pl.DataFrame:
+        return parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)
+
+    first = _read(None, 1)
+    newest = _as_int(_mapping(_mapping(first).get("requestedYear")).get("year")) or stamp.year
+    since = since_date or stamp - timedelta(days=1)
+    # a January snapshot reads December's newest page too: ESPN posts moves days late, and through
+    # the rest of the year page 1 reaches back weeks
+    oldest_year = min(since.year, newest - 1 if stamp.year == newest and stamp.month == 1 else newest)
+    frames: list[pl.DataFrame] = []
+    for year in range(newest, oldest_year - 1, -1):
+        if year < newest:
             try:
-                raw = _get(url, params={"limit": _TRANSACTION_PAGE, "page": len(pages) + 1})
-            except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422
-                note = (
-                    f"page {len(pages) + 1} of {_mapping(raw).get('pageCount')} failed; keeping the {len(pages)} read. "
-                    f"Error: {exc}"
+                if len(frames) >= max_pages:
+                    raise AssetFetchError(f"max_pages={max_pages} was already read")
+                first = _later(year, 1)
+            except (AssetFetchError, NoDataError, ValueError) as exc:
+                warnings.warn(
+                    f"espn_transactions_snapshot({slug}): the {year} feed was not read, so moves before "
+                    f"{year + 1}-01-01 may be missing. Error: {exc}",
+                    stacklevel=5,
                 )
-                stop = True
+                break
+        pages, note = _year_pages(
+            partial(_later, year if year < newest else None),
+            first,
+            _parse,
+            max(since, date(year, 1, 1)) if year > oldest_year else since,
+            strict=since_date is not None and year == oldest_year,
+            max_pages=max_pages,
+            earlier=len(frames),
+        )
+        frames += pages
         if note:
+            # one year's trouble does not cost the earlier year: its own check above covers max_pages
             warnings.warn(f"espn_transactions_snapshot({slug}): {note}", stacklevel=5)
-        if stop:
-            break
-        pages.append(parse_transactions_snapshot(raw, league=slug, as_of_date=stamp))
-    return pl.concat(pages, how="vertical").unique(
+    return pl.concat(frames, how="vertical").unique(
         subset=["transaction_key", "description"], keep="first", maintain_order=True
     )
 
@@ -519,8 +574,10 @@ def espn_transactions_snapshot(
     page's oldest row is not yet older than ``since_date`` and the feed's ``pageIndex`` is below
     its ``pageCount``, the next page is read too, up to ``max_pages``, so a snapshot reads back
     to ``since_date`` (after an outage, pass the last day collected) or warns that it could not.
-    The feed looks filed by calendar year (``requestedYear``), so an early-January snapshot may
-    not reach late December; that warns only when ``since_date`` was passed. Requests (leagues and pages) are sequential, ``request_delay`` apart.
+    ESPN files the feed by calendar year, so the default request ends at January 1. An older
+    ``since_date`` reads the earlier years too, and every January snapshot also reads the newest
+    page of the year before, where late-December moves are. Requests (leagues and pages) are
+    sequential, ``request_delay`` apart.
     A failed later page keeps the pages already read, with a warning. Pages that overlap are
     deduped on ``transaction_key`` and ``description``.
 
@@ -529,7 +586,8 @@ def espn_transactions_snapshot(
         as_of_date: Observation date stamped on every row; defaults to today (UTC).
         since_date: Oldest transaction date the snapshot must reach; defaults to the day
             before ``as_of_date``.
-        max_pages: Most pages read per league (a hard cap; NFL had 6 on 2026-12-15).
+        max_pages: Most pages read per league, all years together (a hard cap; NFL had 6 for 2026
+            on 2026-12-15).
         request_delay: Seconds to sleep between requests (leagues and pages).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -540,7 +598,7 @@ def espn_transactions_snapshot(
         UserWarning: A later page failed, or a page that needed a successor had no
             ``pageIndex`` / ``pageCount``, or a ``pageIndex`` that did not advance, or
             ``max_pages`` or the feed itself ran out before ``since_date``, or page 1 gave no
-            dated row though the feed counts some.
+            dated row though the feed counts some, or an earlier year's feed could not be read.
 
     Raises:
         ValueError: If a league slug is not one ESPN snapshots know, or ``max_pages`` is below
