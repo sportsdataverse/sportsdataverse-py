@@ -4,11 +4,12 @@ Infobasket is the stats platform of the Russian basketball federation and serves
 player widgets. Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which
 waits at least one second before **every** attempt, retries included (``dl_utils.download`` honors ``Retry-After`` on
 429 / 503). The host needs no key, cookie or proxy (probed direct from a cloud host at 1
-request per second, no throttling), so no proxy variable is read. ``org.infobasket.su/robots.txt`` is a 404 (no rules).
+request per second, no throttling); ``SDV_PY_PROXY`` is used when it is set. ``org.infobasket.su/robots.txt`` is a 404
+(no rules).
 
-**Owner flag.** The league and the platform are run from Russia and several clubs are owned or sponsored by sanctioned
-state companies (the KHL precedent). Fetching on the user's own machine is fine; a published data release, hosted mirror
-or redistribution needs owner sign-off first.
+**Terms.** The league publishes terms of use for vtb-league.com, in Russian
+(https://vtb-league.com/documents/ru/2023-2024/07/terms-of-use-07-2023.pdf). Read them before you use or
+share the data.
 
 What the live host does (probed 2026-10-12):
 

@@ -655,13 +655,15 @@ def parse_vtb_infobasket_pbp(
         columns: documented columns (see the module docstring); defaults to the returns schema.
 
     Returns:
-        One row per play: ``game_id``, ``play_id``, ``parent_play_id`` (a made shot has children for the shot type, the
+        One row per play the scorer kept (a play the host marks cancelled, ``SysStatus`` 0, is left out): ``game_id``,
+        ``play_id``, ``parent_play_id`` (a made shot has children for the shot type, the
         assist and the possession change; a miss has the rebound; a foul has the free throws awarded), ``play_type_id`` with
         its widget label ``play_type``, ``play_period``, ``play_second`` (tenths of a second ELAPSED in the period; 6000 =
         the end of a 10-minute quarter), ``play_sort_order``, ``start_id`` and the ``person_id`` / ``team_id`` /
-        ``team_number`` it resolves to in the line-up, the shot ``play_zone``, ``play_x`` / ``play_y`` (decimeters from the
-        basket center; see ``vtb-returns.md``; orientation unverified) and the video clip window. Play-by-play exists from
-        2022-23 only: earlier games give zero rows. Zero rows for an empty or malformed body.
+        ``team_number`` it resolves to in the line-up (a coach or bench foul has the team and no ``person_id``), the shot
+        ``play_zone``, ``play_x`` / ``play_y`` (decimeters from the basket center; see ``vtb-returns.md``; orientation
+        unverified) and the video clip window. Play-by-play exists from 2022-23, and for some 2021-22 games: other games
+        give zero rows. Zero rows for an empty or malformed body.
 
     Raises:
         This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.
@@ -678,8 +680,10 @@ def parse_vtb_infobasket_pbp(
     slots = {s.get("StartID"): s for s in F.rows(body.get("OnlineStarts")) if s.get("StartID")}
     data = []
     for p in F.rows(body.get("OnlinePlays")):
+        if p.get("SysStatus") == 0:  # cancelled by the scorer: not in the box score or the final score
+            continue
         slot = slots.get(p.get("StartID"), {})
-        tn = slot.get("TeamNumber") if slot.get("StartType") in (0, 1) else None
+        tn = slot.get("TeamNumber") if slot.get("StartType") in (0, 1, 3) else None  # team, player, coach
         ptype = F.int_or_none(p.get("PlayTypeID"))
         known = PLAY_TYPES.get(ptype) if ptype is not None else None
         label = known[0] if known else None

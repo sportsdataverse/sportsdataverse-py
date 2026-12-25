@@ -4,10 +4,11 @@ docstring:
   notes:
   - 'Unofficial use of a public source: these wrappers read the leagues'' own PHP
     sites (www.aba-liga.com, druga.aba-liga.com), keyless, with no bot wall; payloads
-    are not redistributed as release assets. www.aba-liga.com/robots.txt is the single
-    line ``User-agent: *`` (nothing disallowed, no Crawl-delay) and druga has no robots.txt;
-    no terms page was found. The runtime waits at least 1 s per host before every
-    request.'
+    are not redistributed as release assets. No terms page was found. Both hosts''
+    robots.txt ask for 2 s between requests (Crawl-delay: 2), and the runtime waits
+    that long before every request to a host. They also disallow /live-match/rezultati-1718/,
+    the folder aba_shots, aba_score_flow and aba_score_difference read (robots.txt
+    read 2026-12-25).'
   - 'Coverage: box scores from 2001-02; play-by-play, the starter and on-court markers,
     the shot chart and the minute-by-minute score from 2017-18 (earlier games answer
     an empty pbp and NoDataError for the helpers). A game is keyed by (game_no, season,

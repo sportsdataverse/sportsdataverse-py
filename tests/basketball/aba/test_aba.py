@@ -341,7 +341,7 @@ def test_no_path_token_named_league_or_sport():
 
 def test_yaml_carries_the_access_and_coverage_notes():
     notes = " ".join(_yaml()["docstring"]["notes"])
-    assert "robots.txt" in notes and "Crawl-delay" in notes and "at least 1 s" in notes
+    assert "robots.txt" in notes and "Crawl-delay: 2" in notes and "rezultati-1718" in notes
     assert "2017-18" in notes and "game_no" in notes and "AssetFetchError" in notes
 
 
@@ -426,7 +426,7 @@ def site(monkeypatch, waits):
 
     def install(handler):
         adapter = Site(handler)
-        session = basketball_runtime.PoliteSession()
+        session = basketball_runtime.SpacedSession(R.INTERVAL)
         session.mount("https://", adapter)
         monkeypatch.setattr(R, "SESSION", session)
         return adapter
@@ -477,6 +477,35 @@ def test_wrappers_build_the_sites_url_and_every_request_waits(site, waits):
     assert len(waits.urls) == len(adapter.calls)  # one throttled wait per request
     assert aba_pkg.aba_calendar(season=2026).height == 5
     assert adapter.urls()[-1] == f"{WWW}/calendar/25/1/"
+
+
+def test_every_aba_request_waits_two_seconds_retries_and_redirects_included(monkeypatch):
+    """robots.txt asks for 2 s: a 503 retry and a redirect hop wait it too, and the shared session still waits 1 s."""
+    clock = {"now": 100.0}
+    monkeypatch.setattr(basketball_runtime.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(basketball_runtime.time, "sleep", lambda s: clock.__setitem__("now", clock["now"] + s))
+    monkeypatch.setattr(basketball_runtime, "_last", {})
+    monkeypatch.setattr(dl_utils, "_retry_delay", lambda *a, **k: 0.0)
+    sent: List[float] = []
+    page = _html("player_4807_25_1.html")
+    answers = [
+        (503, HTML, "busy"),
+        (302, {**HTML, "Location": "/player/4807/25/1/Carlik-Jones/"}, ""),
+        (200, HTML, page),
+        (200, HTML, page),
+    ]
+
+    def handler(req):
+        sent.append(clock["now"])
+        return answers[len(sent) - 1]
+
+    session = basketball_runtime.SpacedSession(R.INTERVAL)
+    session.mount("https://", Site(handler))
+    monkeypatch.setattr(R, "SESSION", session)
+    for _ in range(2):
+        assert aba_pkg.aba_player(player_id=4807, season=2026).height == 1
+    assert [b - a for a, b in zip(sent, sent[1:])] == [2.0, 2.0, 2.0]
+    assert basketball_runtime.MIN_INTERVAL == 1.0  # the other leagues keep one second
 
 
 def test_the_league_argument_picks_the_host_and_lea(site):

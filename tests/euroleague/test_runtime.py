@@ -7,11 +7,16 @@ such game", which must come back as ``{}`` -- never the shared getter's ``AssetF
 
 from __future__ import annotations
 
+import io
 import json
 from typing import Any, Dict
 
 import pytest
+import requests
+from requests.adapters import HTTPAdapter
 
+from sportsdataverse import dl_utils
+from sportsdataverse.basketball import basketball_runtime as bb
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.basketball.euroleague import euroleague_runtime as rt
 
@@ -98,3 +103,39 @@ def test_api_live_empty_200_body_still_raises(monkeypatch):
     monkeypatch.setattr(rt._rt, "download", lambda url, **kw: _Resp(""))
     with pytest.raises(AssetFetchError):
         rt._get("https://api-live.euroleague.net/v2/competitions")
+
+
+def test_requests_are_four_seconds_apart_over_both_hosts_retries_and_redirects_included(monkeypatch):
+    clock = {"now": 1000.0}
+    monkeypatch.setattr(bb.time, "monotonic", lambda: clock["now"])
+    monkeypatch.setattr(bb.time, "sleep", lambda s: clock.update(now=clock["now"] + s))
+    monkeypatch.setattr(bb, "_last", {})
+    monkeypatch.setattr(dl_utils, "_retry_delay", lambda *a, **k: 0.0)
+    monkeypatch.delenv("SDV_PY_PROXY", raising=False)
+    api = "https://api-live.euroleague.net/v2/competitions"
+    answers = [(503, {}), (302, {"Location": api + "/"}), (200, {}), (200, {})]
+    sent: list = []
+
+    class Site(HTTPAdapter):
+        def send(self, request, **kwargs):
+            sent.append((clock["now"], request.url))
+            resp = requests.Response()
+            resp.status_code, headers = answers[len(sent) - 1]
+            resp.headers.update(headers)
+            resp.raw, resp._content = io.BytesIO(b""), b'{"data": []}'
+            resp.request, resp.url = request, request.url
+            return resp
+
+    session = bb.SpacedSession(rt.INTERVAL, clock=rt.LIVE_HOST)
+    session.mount("https://", Site())
+    monkeypatch.setattr(rt, "SESSION", session)
+    rt._get(api)
+    rt._get(f"{rt.LIVE_HOST}/Header", {"gamecode": 1, "seasoncode": "E2025"})
+    assert [b[0] - a[0] for a, b in zip(sent, sent[1:])] == [4.0, 4.0, 4.0]
+    assert [url.split("/")[2] for _, url in sent] == ["api-live.euroleague.net"] * 3 + ["live.euroleague.net"]
+
+
+def test_the_shipped_session_is_the_spaced_one():
+    assert isinstance(rt.SESSION, bb.SpacedSession)
+    assert (rt.SESSION.interval, rt.SESSION.clock) == (4.0, rt.LIVE_HOST)
+    assert 403 not in rt.RETRY_STATUSES and {429, 503} <= rt.RETRY_STATUSES

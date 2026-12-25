@@ -7,7 +7,17 @@ header, a decrypted body, an HTML page) calls it before each request instead of 
 ``dl_utils.download()`` retries are spaced too. :func:`_get` is the plain JSON getter: the shared
 ``_codegen_runtime._get`` over :data:`SESSION`, with an optional proxy read from a named
 environment variable (:func:`proxy_from_env`; Genius' CloudFront and the CBA host refuse
-datacenter IPs). The proxy URL can carry credentials, so it is never logged or put in an error.
+datacenter IPs). :class:`SpacedSession` is for a provider that needs a longer wait.
+
+**Proxy.** Every request through a :class:`PoliteSession` uses the proxy in ``SDV_PY_PROXY`` when that variable is
+set; ``GENIUS_PROXY`` and ``CBA_PROXY`` win for their own readers. The spacing is the same with or without a proxy.
+A failed or refused request is never sent again by another route: not directly, and not through a second proxy.
+The proxy URL can carry credentials, so a proxied request that fails raises an error of the same class without the
+transport's text, which can quote it. Two transports are not ``requests`` sessions and do not read
+``SDV_PY_PROXY``: the ``fiba_hub`` game pages and ``pleagueofficial.com`` (``plg``).
+
+**HTTP 403.** A 403 is a refusal. It is not retried (:data:`RETRY_STATUSES`): the fetch raises ``AssetFetchError`` at
+once, with no second route and no other client identity.
 
 **HTTP 500 policy (one rule for every family).** A 500 is retried (with the other transient statuses 429 / 502 /
 503 / 504) unless the provider uses 500 for a deterministic answer, in which case retrying only adds load. Not
@@ -34,17 +44,21 @@ from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 import requests
-from requests.adapters import HTTPAdapter
 
 from sportsdataverse import _codegen_runtime as _rt
+from sportsdataverse._proxy_connect import ProxyHostAdapter
+from sportsdataverse.dl_utils import _RETRYABLE_STATUS
 from sportsdataverse.errors import AssetFetchError
 
 __all__ = [
+    "GLOBAL_PROXY_ENV",
     "MIN_INTERVAL",
     "NOREDIRECT_SESSION",
     "SESSION",
     "NoRedirectSession",
     "PoliteSession",
+    "RETRY_STATUSES",
+    "SpacedSession",
     "_get",
     "_polite_wait",
     "proxy_from_env",
@@ -52,6 +66,10 @@ __all__ = [
 
 #: Minimum seconds between two requests to one host (Phase B ruling: at least 1 s).
 MIN_INTERVAL = 1.0
+#: Statuses the shared getter retries: the package default minus 403, a refusal.
+RETRY_STATUSES = frozenset(_RETRYABLE_STATUS) - {403}
+#: The package-wide proxy variable; a reader's own variable wins over it.
+GLOBAL_PROXY_ENV = "SDV_PY_PROXY"
 
 _last: Dict[str, float] = {}
 _lock = threading.Lock()
@@ -83,13 +101,58 @@ class PoliteSession(requests.Session):
     """A ``requests.Session`` whose every request first calls :func:`_polite_wait`.
 
     ``dl_utils.download()`` retries inside one call; handing it this session spaces every
-    attempt (and records it in the per-host clock), not just the first one.
+    attempt (and records it in the per-host clock), not just the first one. A request without
+    ``proxies=`` goes through ``$SDV_PY_PROXY`` when that is set (see the module docstring).
     """
 
+    def __init__(self) -> None:
+        super().__init__()
+        for scheme in ("https://", "http://"):
+            self.mount(scheme, ProxyHostAdapter(pool_connections=16, pool_maxsize=32))
+
+    def _wait(self, url: str) -> None:
+        """Wait for the slot of ``url``'s host; a subclass with its own spacing overrides this."""
+        _polite_wait(url)
+
     def request(self, method: str | bytes, url: str | bytes, *args: Any, **kwargs: Any) -> requests.Response:
-        """Wait for ``url``'s host slot, then send the request as ``requests.Session`` does."""
-        _polite_wait(url if isinstance(url, str) else url.decode())
-        return super().request(method, url, *args, **kwargs)
+        """Wait for ``url``'s host slot, then send the request as ``requests.Session`` does.
+
+        Raises:
+            requests.RequestException: as ``requests`` raises it. Through a proxy: the same class, with a message
+                that names only the class, and no cause.
+        """
+        self._wait(url if isinstance(url, str) else url.decode())
+        proxies = kwargs.get("proxies") or proxy_from_env(GLOBAL_PROXY_ENV)
+        if not proxies:
+            return super().request(method, url, *args, **kwargs)
+        kwargs["proxies"] = proxies
+        try:
+            return super().request(method, url, *args, **kwargs)
+        except requests.RequestException as exc:  # its text can quote the proxy's address and login
+            failed = type(exc)
+        raise failed(f"the request through the proxy failed ({failed.__name__})")  # outside: no __context__
+
+
+class SpacedSession(PoliteSession):
+    """A polite session with its own spacing, applied to everything it sends: first tries, retries, redirect hops.
+
+    Args:
+        interval: seconds between two requests to one host.
+        clock: a URL whose host's slot every request waits for, so that a provider's hosts share one clock.
+    """
+
+    def __init__(self, interval: float, clock: Optional[str] = None) -> None:
+        super().__init__()
+        self.interval = interval
+        self.clock = clock
+
+    def _wait(self, url: str) -> None:
+        """Nothing here: :meth:`send` waits."""
+
+    def send(self, request: requests.PreparedRequest, **kwargs: Any) -> requests.Response:
+        """Wait for the slot, then send (``requests`` sends each redirect hop through here too)."""
+        _polite_wait(self.clock or str(request.url), self.interval)
+        return super().send(request, **kwargs)
 
 
 class NoRedirectSession(PoliteSession):
@@ -105,22 +168,19 @@ class NoRedirectSession(PoliteSession):
 SESSION = PoliteSession()
 #: The same, with redirects off, for requests that carry a credential header.
 NOREDIRECT_SESSION = NoRedirectSession()
-for _scheme in ("https://", "http://"):
-    SESSION.mount(_scheme, HTTPAdapter(pool_connections=16, pool_maxsize=32))
-    NOREDIRECT_SESSION.mount(_scheme, HTTPAdapter(pool_connections=8, pool_maxsize=16))
 
 
-def proxy_from_env(env_var: str) -> Optional[Dict[str, str]]:
-    """The ``requests`` ``proxies=`` mapping for the proxy URL in ``$env_var``, or ``None`` when unset.
+def proxy_from_env(*env_vars: str) -> Optional[Dict[str, str]]:
+    """The ``requests`` ``proxies=`` mapping for the first of ``env_vars`` that holds a proxy URL, or ``None``.
 
     Args:
-        env_var: the NAME of the environment variable (``GENIUS_PROXY``, ``CBA_PROXY``). Its value
-            is never logged, returned in an error or stored.
+        *env_vars: the NAMES of the environment variables, first one first (``GENIUS_PROXY``, ``CBA_PROXY``,
+            ``SDV_PY_PROXY``). A value is never logged, returned in an error or stored.
 
     Returns:
-        ``{"http": url, "https": url}``, or ``None`` when the variable is unset or blank.
+        ``{"http": url, "https": url}``, or ``None`` when every variable is unset or blank.
     """
-    url = os.environ.get(env_var, "").strip()
+    url = next((value for value in (os.environ.get(name, "").strip() for name in env_vars) if value), "")
     return {"http": url, "https": url} if url else None
 
 
@@ -135,7 +195,7 @@ def _fetch_json(url: str, params: Optional[dict] = None, *, proxy_env: Optional[
         params: query-string parameters; ``None`` values are dropped.
         proxy_env: name of an environment variable holding a proxy URL; used when set.
         **kwargs: forwarded to :func:`sportsdataverse._codegen_runtime._get`; ``session``
-            defaults to :data:`SESSION`.
+            defaults to :data:`SESSION`, ``retry_statuses`` to :data:`RETRY_STATUSES`.
 
     Returns:
         The parsed JSON body.
@@ -148,6 +208,7 @@ def _fetch_json(url: str, params: Optional[dict] = None, *, proxy_env: Optional[
             and the cause class only, never the proxy URL.
     """
     kwargs.setdefault("session", SESSION)
+    kwargs.setdefault("retry_statuses", RETRY_STATUSES)
     proxy = proxy_from_env(proxy_env) if proxy_env else None
     # A 204 / 205 raises _NoContent: every caller's ``_get`` carries ``_no_content_is_empty`` (EX-SYNC-a).
     if proxy is None:

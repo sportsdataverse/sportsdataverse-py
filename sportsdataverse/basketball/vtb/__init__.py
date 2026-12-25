@@ -12,10 +12,10 @@ several frames (``GetOnline`` feeds ``vtb_infobasket_game``, ``_box_score``, ``_
     raw = vtb_infobasket_box_score(game_id=921391, return_parsed=False)
     box, plays = parse_vtb_infobasket_box_score(raw), parse_vtb_infobasket_pbp(raw)
 
-Unofficial use of a public source: payloads are not redistributed as release assets. Owner flag:
-the league and the platform are run from Russia and several clubs are owned or
-sponsored by sanctioned state companies (the KHL precedent). Fetching on your own machine is fine; any published data
-release, hosted mirror or redistribution needs owner (sanctions / legal) sign-off first.
+Unofficial use of a public source: payloads are not redistributed as release assets. The league
+publishes terms of use for vtb-league.com, in Russian
+(https://vtb-league.com/documents/ru/2023-2024/07/terms-of-use-07-2023.pdf). Read them before you use or
+share the data.
 """
 
 from __future__ import annotations

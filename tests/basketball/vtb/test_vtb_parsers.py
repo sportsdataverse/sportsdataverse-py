@@ -167,6 +167,33 @@ def test_pbp_resolves_players_and_matches_the_team_box_score():
     assert set(pbp["person_id"].drop_nulls().to_list()) <= ids  # every play's player is in the box score
 
 
+def _trimmed_plays() -> Any:
+    raw = body("vtb_infobasket", "trimmed/online_773878.json.gz", {"game_id": 773878})
+    pbp = PARSERS["vtb_infobasket_pbp"](raw)
+    return raw, pbp, PARSERS["vtb_infobasket_team_box_score"](raw)
+
+
+def test_pbp_leaves_out_the_plays_the_scorer_cancelled():
+    raw, pbp, team = _trimmed_plays()
+    cancelled = {p["PlayID"] for p in raw["OnlinePlays"] if p["SysStatus"] == 0}
+    assert cancelled == {647, 648}  # a layup of team 15 (final score 89, 91 with it) and its shot-type child
+    assert not cancelled & set(pbp["play_id"].to_list()) and pbp.height == len(raw["OnlinePlays"]) - 2
+    points = pbp.filter(pl.col("play_type_id").is_in([1, 2, 3])).group_by("team_id").agg(pl.col("play_type_id").sum())
+    assert dict(points.iter_rows()) == dict(team.select("team_id", "score").iter_rows()) == {15: 89, 1391: 79}
+    bare = PARSERS["vtb_infobasket_pbp"]({"OnlinePlays": [{"PlayID": 1, "PlayTypeID": 2}]})
+    assert bare.height == 1  # a play without the mark stays
+
+
+def test_pbp_gives_coach_and_bench_fouls_their_team():
+    _, pbp, team = _trimmed_plays()
+    fouls = pbp.filter(pl.col("play_type").str.starts_with("Foul"))
+    coach = fouls.filter(pl.col("play_type") == "Foul C").sort("team_id")
+    assert coach["team_id"].to_list() == [15, 1391] and coach["team_number"].to_list() == [1, 2]
+    assert coach["person_id"].null_count() == 2  # the team, never the coach as a player
+    per_team = dict(fouls.group_by("team_id").len().iter_rows())
+    assert per_team == dict(team.select("team_id", "foul").iter_rows()) == {15: 22, 1391: 17}
+
+
 def test_game_header_and_staff_have_no_personal_data():
     game, staff = _game("game"), _game("game_staff")
     assert game.height == 1 and game["game_id"][0] == 921391 and game["season_comp_id"][0] == 50714
