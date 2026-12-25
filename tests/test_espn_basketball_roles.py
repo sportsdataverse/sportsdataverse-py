@@ -18,6 +18,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._basketball_pbp_flags import espn_descriptor_flags
 from sportsdataverse._espn_basketball_pbp import box_names, box_teams
 from sportsdataverse._espn_basketball_roles import (
     ROLE_COLUMNS,
@@ -345,6 +346,8 @@ def test_a_player_whose_name_starts_with_the_team_is_kept() -> None:
         # ... unless the box score has the text's own player, and never another name's
         ("Substitution", "Michael Beasley misses jumper", "Michael Doleac", {1: "Michael Doleac", 2: "Michael Beasley"}, ("shooter", 2)),
         ("Substitution", "Ed Davis misses jumper", "Kyle Lowry", {1: "Kyle Lowry"}, ("shooter", None)),
+        # the text turns the name around (WBB 2013)
+        ("Lost Ball Turnover", "Ockenden Leanne Steal.", "Leanne Ockenden", {1: "Leanne Ockenden"}, ("steal", 1)),
         # ESPN's own slip (WBB 2013, 12 plays): the slot holds another player altogether
         ("Lost Ball Turnover", "Stephanie Geehan Steal.", "Brittany  Obi-Tabot", {1: "Brittany  Obi-Tabot"}, ("steal", None)),
     ],
@@ -366,6 +369,88 @@ def test_the_slot_on_a_row_typed_as_another_event(
     )
     role, player = want
     assert add_roles(df, box)[f"{role}_player_id"].to_list() == [player]
+
+
+def test_two_teammates_the_text_calls_by_other_first_names_are_not_swapped() -> None:
+    """WBB 2025 (401717474, 401717469): the box score has "Katie Dike" and "Kate Novik"."""
+    box = {5242663: "Katie Dike", 5178415: "Kate Novik", 7: "Lee Ann Dike", 8: "Katie Dike"}
+    box |= {11: "Derrick Jones Jr.", 12: "Timothy Hardaway Jr.", 21: "Kateryna Dike"}
+    plays = [
+        ("Kateryna Dike made Layup. Assisted by Katie Novik.", 5242663, 5178415, (5242663, 5178415)),
+        ("Katie Novik made Three Point Jumper. Assisted by Kateryna Dike.", 5178415, 5242663, (5178415, 5242663)),
+        # two of one surname: the surname settles nothing, and slot 1 is the text's second player
+        ("Katie Dike made Layup. Assisted by Lee Ann Dike.", 7, 8, (8, 7)),
+        # "Jr." is no surname
+        ("Tim Hardaway Jr. made Layup. Assisted by Derrick Jones.", 11, 12, (12, 11)),
+        # a slot that is the other text name whole is swapped, whatever the surnames say
+        ("Kateryna Smith made Layup. Assisted by Katie Dike.", 8, 21, (21, 8)),
+    ]
+    df = pl.DataFrame(
+        {
+            "game_id": [1] * 5,
+            "season": [2025] * 5,
+            "type_text": ["LayUpShot"] * 5,
+            "text": [p[0] for p in plays],
+            "shooting_play": [True] * 5,
+            "scoring_play": [True] * 5,
+            "athlete_id_1": [p[1] for p in plays],
+            "athlete_id_2": [p[2] for p in plays],
+            "athlete_name_1": [box[p[1]] for p in plays],
+            "athlete_name_2": [box[p[2]] for p in plays],
+        }
+    )
+    out = add_roles(df, box)
+    assert out.select("shooter_player_id", "assist_player_id").rows() == [p[3] for p in plays]
+
+
+def test_a_made_shot_in_free_throw_words_is_the_shot_the_score_says() -> None:
+    """MBB 2025 401700284: "Jadis Jones made Free Throw.", typed JumpShot, takes the score from 5-4 to 7-4."""
+    rows = [
+        ("MadeFreeThrow", "Marko Maletic made Free Throw.", 5, 4),
+        ("JumpShot", "Jadis Jones made Free Throw.", 7, 4),
+        ("JumpShot", "Jadis Jones made Free Throw.", 8, 4),  # a free throw typed as a shot: the score rises by 1
+        ("JumpShot", "Jadis Jones made Free Throw.", 8, 4),  # ... or stands still
+        ("JumpShot", "Jadis Jones made 2 Free Throws.", 10, 4),
+        ("MadeFreeThrow", "Jadis Jones made Free Throw.", 12, 4),  # the type says free throw too
+        ("JumpShot", "Jadis Jones missed Free Throw.", 14, 4),
+        ("Driving Layup Shot", "DeMarre Carroll makes driving layup. Carroll makes free throw", 17, 4),  # NBA 2013
+        ("JumpShot", "Jadis Jones made Free Throw.", 20, 4),  # MBB 2012: a free throw after a make posted late
+    ]
+    df = pl.DataFrame(rows, schema=["type_text", "text", "home_score", "away_score"], orient="row").with_columns(
+        pl.lit(401700284).alias("game_id"),
+        pl.lit(True).alias("shooting_play"),
+        pl.lit(True).alias("scoring_play"),
+        pl.lit(25.0).alias("coordinate_x_raw"),
+        pl.lit(12.0).alias("coordinate_y_raw"),
+    )
+    out, _ = with_flags(df)
+    assert out["_is_fga"].to_list() == [False, True, *[False] * 7]
+    assert out["_is_ft"].to_list() == [not x for x in out["_is_fga"]]
+    assert add_roles(df, {})["shot_distance"].to_list() == [None, 12.0, *[None] * 7]
+    valued = espn_descriptor_flags(df.with_columns(pl.lit(1).alias("score_value")))
+    assert valued["shot_value"].to_list() == [None, 2, *[None] * 7]
+    # the type decides even where the feed has no shooting_play, and the text still says "made"
+    bare, _ = with_flags(df.drop("shooting_play", "scoring_play"))
+    assert (bare["_is_fga"][1], bare["_is_made"][1]) == (True, True)
+    # another game's last score is no score before this row
+    two = df[:2].with_columns(pl.Series("game_id", [401700283, 401700284]))
+    assert with_flags(two)[0]["_is_ft"].to_list() == [True, True]
+
+
+def test_a_mangled_team_name_is_no_player() -> None:
+    """WBB 2008 273170104: the feed's name for one side is ";' team"."""
+    df = pl.DataFrame(
+        {
+            "game_id": [273170104] * 2,
+            "season": [2008] * 2,
+            "type_text": ["LayUpShot", "Offensive Rebound"],
+            "text": [";' team missed Two Point Layup.", ";' team Offensive Rebound."],
+            "shooting_play": [True, False],
+            "scoring_play": [False] * 2,
+        }
+    )
+    out = add_roles(df, {})
+    assert out.select("shooter_player_name", "rebound_player_name").rows() == [(None, None), (None, None)]
 
 
 def test_a_cut_off_rebound_text_still_names_the_player() -> None:
