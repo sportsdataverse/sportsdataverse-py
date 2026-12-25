@@ -19,6 +19,9 @@ columns:
 - name: is_home
   type: logical
   description: ''
+- name: tip_off
+  type: datetime
+  description: ''
 - name: player_id
   type: integer
   description: ''

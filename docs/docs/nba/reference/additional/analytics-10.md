@@ -214,7 +214,7 @@ Project the box line of every player and game from frames already in hand.
 
 **Returns**
 
-`PROJECTED_BOX_SCHEMA`, one row per player and game. `play_prob` is the chance of playing; `proj_*` are what to expect if the player plays, null for a player listed Out. `proj_team_pts` is the team's sum of `play_prob * proj_pts`. `report_datetime` is the report used (US Eastern) and `report_submitted` is false while the team's own report was still missing from it. `injury_status` is null for a player not on the report. `avg_*` and `last5_min` are the player's averages before the game.
+`PROJECTED_BOX_SCHEMA`, one row per player and game. `play_prob` is the chance of playing; `proj_*` are what to expect if the player plays, null for a player listed Out. `proj_team_pts` is the team's sum of `play_prob * proj_pts`. `report_datetime` is the report used (US Eastern) and `report_submitted` is false while the team's own report was still missing from it. `tip_off` is the start time printed on that report (US Eastern). `injury_status` is null for a player not on the report. `avg_*` and `last5_min` are the player's averages before the game.
 
 | col_name | type | description |
 |---|---|---|
@@ -224,6 +224,7 @@ Project the box line of every player and game from frames already in hand.
 | `team_id` | Int64 | stats.nba.com id of the player's team: the team of their latest game, so a traded player stays with the old team until the first game for the new one. |
 | `opponent_team_id` | Int64 | stats.nba.com id of the opponent. |
 | `is_home` | Boolean | Whether the player's team is at home. |
+| `tip_off` | Datetime | Start time printed on the injury report used (US Eastern). |
 | `player_id` | Int64 | stats.nba.com player id. |
 | `player_name` | String | Player name, from the latest game log. |
 | `report_datetime` | Datetime | When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played. |

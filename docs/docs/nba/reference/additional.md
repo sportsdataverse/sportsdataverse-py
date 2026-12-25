@@ -332,7 +332,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_play_context](additional/analytics-4.md#nba_play_context) | Fetch one game and return its possessions with the full CTG play-context surface. |
 | [nba_play_style_features](additional/analytics-4.md#nba_play_style_features) | The play-style clustering features, one row per qualifying player- or team-season. |
 | [nba_player_ages](additional/analytics-4.md#nba_player_ages) | Per-player age for a season (bulk), for the DARKO aging curve. |
-| [nba_player_factor_rapm](additional/analytics-5.md#nba_player_factor_rapm) | Player RAPM split into Dean Oliver's four factors, offense and defense, per player-season. |
+| [nba_player_factor_rapm](additional/analytics-5.md#nba_player_factor_rapm) | Player RAPM split into Dean Oliver's four factors and by transition, offense and defense, per player-season. |
 | [nba_player_game_expected_box](additional/analytics-5.md#nba_player_game_expected_box) | NBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [nba_player_identity](additional/analytics-5.md#nba_player_identity) | Human-readable identity for every player in a season's box logs. |
 | [nba_player_on_off](additional/analytics-5.md#nba_player_on_off) | Player on/off: each player's team with him on the floor and without him, per team-season. |
@@ -341,7 +341,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_player_possessions_ended](additional/analytics-5.md#nba_player_possessions_ended) | The share of defensive possessions each player ended, per player-season. |
 | [nba_player_props](additional/analytics-5.md#nba_player_props) | Per-player expected prop lines + team pace projection for a matchup. |
 | [nba_player_season_box_rates](additional/analytics-5.md#nba_player_season_box_rates) | NBA per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
-| [nba_player_shot_zones](additional/analytics-5.md#nba_player_shot_zones) | Season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
+| [nba_player_shot_zones](additional/analytics-6.md#nba_player_shot_zones) | Season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
 | [nba_player_war](additional/analytics-6.md#nba_player_war) | WAR and VORP per player-season, from our BPM, RAPM and BOBAN (regular season). |
 | [nba_player_wowy](additional/analytics-6.md#nba_player_wowy) | WOWY pairs: a team's season with two teammates together, apart and both off, per pair. |
 | [nba_playoff_series](additional/analytics-6.md#nba_playoff_series) | Every postseason game keyed to its series, with the series score after it. |
@@ -353,9 +353,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_projected_box](additional/analytics-6.md#nba_projected_box) | Projected minutes, chance of playing and box line for an NBA regular season, next games included. |
 | [nba_rated_priors](additional/analytics-6.md#nba_rated_priors) | Rated pregame home win probability for every ESPN game of a season, as of each game's date. |
 | [nba_ratings_panel](additional/analytics-6.md#nba_ratings_panel) | Player-ratings-through-date long panel: one row per (player_id, date). |
-| [nba_raw_store_season_frame](additional/analytics-6.md#nba_raw_store_season_frame) | Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame. |
-| [nba_referee_assignments](additional/analytics-6.md#nba_referee_assignments) | Fetch and parse NBA referee assignments for a given date from official.nba.com. |
-| [nba_score_rows](additional/analytics-6.md#nba_score_rows) | Map the stats.nba.com play-by-play onto the game-flow score rows. |
+| [nba_raw_store_season_frame](additional/analytics-7.md#nba_raw_store_season_frame) | Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame. |
+| [nba_referee_assignments](additional/analytics-7.md#nba_referee_assignments) | Fetch and parse NBA referee assignments for a given date from official.nba.com. |
+| [nba_score_rows](additional/analytics-7.md#nba_score_rows) | Map the stats.nba.com play-by-play onto the game-flow score rows. |
 | [nba_season_sim](additional/analytics-7.md#nba_season_sim) | Season sim as of a date: projected W-L, division, seed, play-in, playoff and lottery odds. |
 | [nba_season_standings](additional/analytics-7.md#nba_season_standings) | Standings with the league's tiebreakers from completed regular-season games. |
 | [nba_shot_value](additional/analytics-7.md#nba_shot_value) | One-call shot-value spine: fetch, score, and run all five models. |
@@ -369,8 +369,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_team_clutch](additional/analytics-7.md#nba_team_clutch) | Opponent-agnostic clutch skill (shrunk clutch net-rating delta) per team. |
 | [nba_team_game_four_factors](additional/analytics-7.md#nba_team_game_four_factors) | Per team and game: the four factors in points against the season's league-average offense. |
 | [nba_team_game_possessions](additional/analytics-7.md#nba_team_game_possessions) | Per team and game: the possession counts behind `nba_team_season_rates`. |
-| [nba_team_luck](additional/analytics-7.md#nba_team_luck) | Luck and close-game record: Pythagorean expected wins vs actual wins, and close-game W-L. |
-| [nba_team_play_styles](additional/analytics-7.md#nba_team_play_styles) | Defensive play-style archetypes per team-season (BB-D20); team offense has none (see the module). |
+| [nba_team_luck](additional/analytics-8.md#nba_team_luck) | Luck and close-game record: Pythagorean expected wins vs actual wins, and close-game W-L. |
+| [nba_team_play_styles](additional/analytics-8.md#nba_team_play_styles) | Defensive play-style archetypes per team-season (BB-D20); team offense has none (see the module). |
 | [nba_team_season_flow](additional/analytics-8.md#nba_team_season_flow) | Game flow per team and season, with ranks, percentiles and `_n`. |
 | [nba_team_season_rates](additional/analytics-8.md#nba_team_season_rates) | Season team rates from possessions: ORtg/DRtg/net, pace and the four factors, with splits. |
 | [nba_team_shot_zones](additional/analytics-8.md#nba_team_shot_zones) | Season shot profile by zone per team, for and allowed: rim / mid / corner 3 / above-the-break 3. |

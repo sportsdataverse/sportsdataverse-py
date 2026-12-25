@@ -265,7 +265,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_player_possessions_ended`](reference/additional/analytics-5#nba_player_possessions_ended)
 - [`nba_player_props`](reference/additional/analytics-5#nba_player_props)
 - [`nba_player_season_box_rates`](reference/additional/analytics-5#nba_player_season_box_rates)
-- [`nba_player_shot_zones`](reference/additional/analytics-5#nba_player_shot_zones)
+- [`nba_player_shot_zones`](reference/additional/analytics-6#nba_player_shot_zones)
 - [`nba_player_war`](reference/additional/analytics-6#nba_player_war)
 - [`nba_player_wowy`](reference/additional/analytics-6#nba_player_wowy)
 - [`nba_playoff_series`](reference/additional/analytics-6#nba_playoff_series)
@@ -277,9 +277,9 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_projected_box`](reference/additional/analytics-6#nba_projected_box)
 - [`nba_rated_priors`](reference/additional/analytics-6#nba_rated_priors)
 - [`nba_ratings_panel`](reference/additional/analytics-6#nba_ratings_panel)
-- [`nba_raw_store_season_frame`](reference/additional/analytics-6#nba_raw_store_season_frame)
-- [`nba_referee_assignments`](reference/additional/analytics-6#nba_referee_assignments)
-- [`nba_score_rows`](reference/additional/analytics-6#nba_score_rows)
+- [`nba_raw_store_season_frame`](reference/additional/analytics-7#nba_raw_store_season_frame)
+- [`nba_referee_assignments`](reference/additional/analytics-7#nba_referee_assignments)
+- [`nba_score_rows`](reference/additional/analytics-7#nba_score_rows)
 - [`nba_season_sim`](reference/additional/analytics-7#nba_season_sim)
 - [`nba_season_standings`](reference/additional/analytics-7#nba_season_standings)
 - [`nba_shot_value`](reference/additional/analytics-7#nba_shot_value)
@@ -293,8 +293,8 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_team_clutch`](reference/additional/analytics-7#nba_team_clutch)
 - [`nba_team_game_four_factors`](reference/additional/analytics-7#nba_team_game_four_factors)
 - [`nba_team_game_possessions`](reference/additional/analytics-7#nba_team_game_possessions)
-- [`nba_team_luck`](reference/additional/analytics-7#nba_team_luck)
-- [`nba_team_play_styles`](reference/additional/analytics-7#nba_team_play_styles)
+- [`nba_team_luck`](reference/additional/analytics-8#nba_team_luck)
+- [`nba_team_play_styles`](reference/additional/analytics-8#nba_team_play_styles)
 - [`nba_team_season_flow`](reference/additional/analytics-8#nba_team_season_flow)
 - [`nba_team_season_rates`](reference/additional/analytics-8#nba_team_season_rates)
 - [`nba_team_shot_zones`](reference/additional/analytics-8#nba_team_shot_zones)
@@ -529,7 +529,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`nba_pbp_possession_flags`](reference/additional/nba-stats-api-2#nba_pbp_possession_flags) | [`nba_pbp_possession_flags`](https://hoopR.sportsdataverse.org/reference/nba_pbp_possession_flags.html) |
 | [`nba_player_crosswalk`](reference/additional/ids-and-crosswalks#nba_player_crosswalk) | [`nba_player_crosswalk`](https://hoopR.sportsdataverse.org/reference/nba_player_crosswalk.html) |
 | [`nba_possessions_canonical`](reference/additional/nba-stats-api-2#nba_possessions_canonical) | [`nba_possessions_canonical`](https://hoopR.sportsdataverse.org/reference/nba_possessions_canonical.html) |
-| [`nba_referee_assignments`](reference/additional/analytics-6#nba_referee_assignments) | [`nba_referee_assignments`](https://hoopR.sportsdataverse.org/reference/nba_referee_assignments.html) |
+| [`nba_referee_assignments`](reference/additional/analytics-7#nba_referee_assignments) | [`nba_referee_assignments`](https://hoopR.sportsdataverse.org/reference/nba_referee_assignments.html) |
 | [`nba_schedule_crosswalk`](reference/additional/ids-and-crosswalks#nba_schedule_crosswalk) | [`nba_schedule_crosswalk`](https://hoopR.sportsdataverse.org/reference/nba_schedule_crosswalk.html) |
 | [`nba_stats_alltimeleadersgrids`](reference/nba_stats/other#nba_stats_alltimeleadersgrids) | [`nba_alltimeleadersgrids`](https://hoopR.sportsdataverse.org/reference/nba_alltimeleadersgrids.html) |
 | [`nba_stats_assistleaders`](reference/nba_stats/other#nba_stats_assistleaders) | [`nba_assistleaders`](https://hoopR.sportsdataverse.org/reference/nba_assistleaders.html) |
