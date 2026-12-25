@@ -144,10 +144,35 @@ def test_college_pbp_has_fewer_play_fields():
     assert college["season_type"].unique().to_list() == [6]
 
 
-@pytest.mark.parametrize("payload", [{}, {"plays": []}, None, {"plays": ["x"]}])
+@pytest.mark.parametrize("payload", [{}, {"plays": []}, None, {"plays": ["x"]}, {"plays": 1}])
 def test_empty_payloads_keep_the_schema(payload):
     got = helper_espn_mlb_pbp(payload)
     assert got.height == 0 and dict(got.schema) == PBP_SCHEMA
+
+
+def test_malformed_containers_read_as_missing():
+    """A scalar where ESPN sends an object or array blanks that part and leaves the rest of the game."""
+    payload = summary_payload("mlb", MLB_GAMES["regular"])
+    want = helper_espn_mlb_pbp(payload)
+    payload["plays"][0]["participants"] = [{"athlete": "bad"}]
+    payload["plays"][1]["participants"] = 7
+    for comp in payload["header"]["competitions"][0]["competitors"]:
+        comp["team"], comp["record"] = "bad", 3
+    got = helper_espn_mlb_pbp(payload)
+    assert got.height == want.height
+    assert got["athlete_id_1"][:2].to_list() == [None, None]
+    assert got["athlete_id_1"][2:].equals(want["athlete_id_1"][2:])
+    assert got["home_team_id"].null_count() == got["away_team_record"].null_count() == got.height
+    assert got["home_team_score"].equals(want["home_team_score"])
+
+
+def test_a_large_numeric_id_is_exact():
+    """ESPN sends ids as text; as a number past 2**53 one would be rounded by a double."""
+    payload = summary_payload("mlb", MLB_GAMES["regular"])
+    for i, play in enumerate(payload["plays"]):
+        play["id"] = 2**53 + 1 + i
+    got = helper_espn_mlb_pbp(payload)
+    assert got["id"].to_list() == got["play_id"].to_list() == [2**53 + 1 + i for i in range(got.height)]
 
 
 def test_raw_returns_the_payload(offline_espn):  # noqa: F811

@@ -5354,7 +5354,7 @@ espn_mlb_pbp:
   type_alternative_text: ESPN's alternative text for the play-event type.
   type_abbreviation: Play-event type abbreviation.
   period_type: 'Half of the inning: Top or Bottom.'
-  period_number: Inning number (10 and up in extra innings).
+  period_number: The inning (10 and up in extra innings).
   period_display_value: Half-inning label, e.g. Top 1st or Bottom 12th.
   team_id: ESPN team id of the team at bat.
   pitch_count_balls: Balls in the count when the pitch was thrown.
@@ -5392,7 +5392,7 @@ espn_mlb_pbp:
   home_team_full_name: Full name of the home team, e.g. Chicago Cubs.
   home_team_color: 'Primary color of the home team, hex without the leading #.'
   home_team_alternate_color: 'Alternate color of the home team, hex without the leading #.'
-  home_team_score: Final runs of the home team.
+  home_team_score: Runs of the home team in the game header, final once the game is over.
   home_team_winner: True when the home team won the game.
   home_team_record: Overall win-loss record of the home team, as the summary header gives it (e.g. 34-37).
   away_team_id: ESPN team id of the away team.
@@ -5404,7 +5404,7 @@ espn_mlb_pbp:
   away_team_full_name: Full name of the away team, e.g. Chicago Cubs.
   away_team_color: 'Primary color of the away team, hex without the leading #.'
   away_team_alternate_color: 'Alternate color of the away team, hex without the leading #.'
-  away_team_score: Final runs of the away team.
+  away_team_score: Runs of the away team in the game header, final once the game is over.
   away_team_winner: True when the away team won the game.
   away_team_record: Overall win-loss record of the away team, as the summary header gives it (e.g. 34-37).
   game_id: ESPN game (event) id.

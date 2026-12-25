@@ -441,7 +441,7 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
                 if pos is None:
                     pos = atl.get("position")
                 pos = _obj(pos)
-                stats = a.get("stats") or []
+                stats = _arr(a.get("stats"))
                 row: dict[str, Any] = {
                     **meta,
                     "stat_group": gtype,
@@ -526,6 +526,8 @@ def _json_column(name: str, values: list[Any]) -> pl.Series:
     if present and all(isinstance(v, int) and not isinstance(v, bool) for v in present):
         if all(-(2**31) < v < 2**31 for v in present):
             return pl.Series(name, values, dtype=pl.Int32)
+        if (name == "id" or name.endswith(".id")) and all(abs(v) < 2**63 for v in present):
+            return pl.Series(name, values, dtype=pl.Int64)  # a double would round an id past 2**53
         return pl.Series(name, values, dtype=pl.Float64)
     if present and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in present):
         return pl.Series(name, values, dtype=pl.Float64)
@@ -545,12 +547,12 @@ def _team_header(payload: Mapping[str, Any]) -> dict[str, Any]:
     team's logos and the dark logo the second; the record is the competitor's first (overall) one.
     """
     out: dict[str, Any] = {}
-    competitors = [c for c in _competition(payload).get("competitors") or [] if isinstance(c, Mapping)]
+    competitors = [c for c in _arr(_competition(payload).get("competitors")) if isinstance(c, Mapping)]
     for side in ("home", "away"):
         comp = next((c for c in competitors if c.get("homeAway") == side), {})
-        team = comp.get("team") or {}
-        logos = [lg.get("href") for lg in team.get("logos") or [] if isinstance(lg, Mapping)]
-        records = [r for r in comp.get("record") or [] if isinstance(r, Mapping)]
+        team = _obj(comp.get("team"))
+        logos = [lg.get("href") for lg in _arr(team.get("logos")) if isinstance(lg, Mapping)]
+        records = [r for r in _arr(comp.get("record")) if isinstance(r, Mapping)]
         out.update(
             {
                 f"{side}_team_id": _to_int(team.get("id")),
@@ -614,7 +616,7 @@ def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) ->
     :data:`PBP_SCHEMA` when the payload has no plays.
     """
     game = _as_payload(payload)
-    plays = [p for p in game.get("plays") or [] if isinstance(p, Mapping)]
+    plays = [p for p in _arr(game.get("plays")) if isinstance(p, Mapping)]
     if not plays or _competition(game).get("playByPlaySource") == "none":
         return _empty(PBP_SCHEMA)
     names, rows = _flatten_records(plays)
@@ -636,8 +638,8 @@ def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) ->
         for slot in range(_PARTICIPANT_SLOTS):
             slot_ids: list[int | None] = []
             for play in plays:
-                parts = [pt for pt in play.get("participants") or [] if isinstance(pt, Mapping)]
-                slot_ids.append(_to_int((parts[slot].get("athlete") or {}).get("id")) if slot < len(parts) else None)
+                parts = [pt for pt in _arr(play.get("participants")) if isinstance(pt, Mapping)]
+                slot_ids.append(_to_int(_obj(parts[slot].get("athlete")).get("id")) if slot < len(parts) else None)
             columns[f"athlete.id.{slot + 1}"] = pl.Series(f"athlete.id.{slot + 1}", slot_ids, dtype=pl.Int64)
     header = _team_header(game)
     for col, value in header.items():

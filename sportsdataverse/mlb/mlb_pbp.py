@@ -41,8 +41,10 @@ def espn_mlb_pbp(
         ``header``, ``boxscore``, ``plays``, ``winprobability``, ``pickcenter``).
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::

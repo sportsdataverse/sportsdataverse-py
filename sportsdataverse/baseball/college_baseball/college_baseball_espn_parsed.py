@@ -52,8 +52,10 @@ def espn_college_baseball_team_box(
         zero-row frame with the documented columns when ESPN has no box score for the game.
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::
@@ -97,8 +99,10 @@ def espn_college_baseball_player_box(
         smaller games (baseballr returns ``NULL`` there).
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::
@@ -144,8 +148,10 @@ def espn_college_baseball_pbp(
         the game, as it does for many smaller games (baseballr returns ``NULL`` there).
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::
@@ -187,8 +193,10 @@ def espn_college_baseball_game_all(game_id: int | str, return_as_pandas: bool = 
         has no data for is a zero-row frame with its documented columns (baseballr gives ``NULL``).
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::

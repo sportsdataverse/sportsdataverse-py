@@ -66,8 +66,9 @@ baseballr's list names as keys: `"Plays"` (the play-by-play), `"Team"` (the team
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | ESPN answered 404 for the game. |
-| `AssetFetchError` | The request failed (a non-2xx answer or a connection failure after retries). |
+| `NoDataError` | ESPN answered 404 for the game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
 
 **Example**
 
@@ -155,18 +156,18 @@ One row per play event, in ESPN's order. The columns are ESPN's play fields, fla
 | `id` | Int64 | ESPN play id: unique within the game, it orders the plays and joins alternative_play. |
 | `sequence_number` | String | ESPN's sequence number of the play event in the game, as text. |
 | `text` | String | ESPN's description of the play event, e.g. Strike 1 Looking or Goldschmidt singled to left. |
-| `away_score` | Int64 | Away team's runs after the play event. |
-| `home_score` | Int64 | Home team's runs after the play event. |
+| `away_score` | Int32 | Away team's runs after the play event. |
+| `home_score` | Int32 | Home team's runs after the play event. |
 | `scoring_play` | Boolean | True when a run scored on the play event. |
-| `score_value` | Int64 | Runs that scored on the play event. |
+| `score_value` | Int32 | Runs that scored on the play event. |
 | `wallclock` | String | UTC time ESPN logged the play event, ISO 8601 text. |
 | `at_bat_id` | Int64 | ESPN id of the plate appearance the play event belongs to; every pitch of one at-bat shares it. |
 | `summary_type` | String | ESPN's one-letter play summary code: P a pitch, A the start of an at-bat, I the start of an inning, S / N / C a play result; null on the end-of-at-bat and end-of-inning markers. |
-| `outs` | Int64 | ESPN's outs value on the play event, as sent. Not a reliable running count, as it can fall within a half-inning. |
+| `outs` | Int32 | ESPN's outs value on the play event, as sent. Not a reliable running count, as it can fall within a half-inning. |
 | `type` | List | Roles of the play's participants in ESPN's order (pitcher first, then batter, onFirst, onSecond, onThird); athlete_id_1 - athlete_id_3 are the first three of them. |
-| `bat_order` | Int64 | Batting-order spot of the batter at the plate, 1-9. |
-| `at_bat_pitch_number` | Int64 | Pitch number within the at-bat. |
-| `pitch_velocity` | Int64 | Pitch speed in miles per hour (MLB only). |
+| `bat_order` | Int32 | Batting-order spot of the batter at the plate, 1-9. |
+| `at_bat_pitch_number` | Int32 | Pitch number within the at-bat. |
+| `pitch_velocity` | Int32 | Pitch speed in miles per hour (MLB only). |
 | `alternative_play` | String | ESPN play id of the related play event ESPN pairs with this one (the play result behind a pitch, or the reverse). |
 | `trajectory` | String | Batted-ball trajectory code on a ball in play (G ground ball, L line drive, F fly ball, P pop-up). |
 | `type_id` | Int64 | ESPN's id of the play-event type. |
@@ -175,18 +176,18 @@ One row per play event, in ESPN's order. The columns are ESPN's play fields, fla
 | `type_alternative_text` | String | ESPN's alternative text for the play-event type. |
 | `type_abbreviation` | String | Play-event type abbreviation. |
 | `period_type` | String | Half of the inning: Top or Bottom. |
-| `period_number` | Int64 | Inning number (10 and up in extra innings). |
+| `period_number` | Int32 | The inning (10 and up in extra innings). |
 | `period_display_value` | String | Half-inning label, e.g. Top 1st or Bottom 12th. |
 | `team_id` | Int64 | ESPN team id of the team at bat. |
-| `pitch_count_balls` | Int64 | Balls in the count when the pitch was thrown. |
-| `pitch_count_strikes` | Int64 | Strikes in the count when the pitch was thrown. |
-| `result_count_balls` | Int64 | Balls in the count after the pitch. |
-| `result_count_strikes` | Int64 | Strikes in the count after the pitch. |
+| `pitch_count_balls` | Int32 | Balls in the count when the pitch was thrown. |
+| `pitch_count_strikes` | Int32 | Strikes in the count when the pitch was thrown. |
+| `result_count_balls` | Int32 | Balls in the count after the pitch. |
+| `result_count_strikes` | Int32 | Strikes in the count after the pitch. |
 | `bats_type` | String | Side the batter hit from: LEFT or RIGHT. |
 | `bats_abbreviation` | String | Abbreviation of the side the batter hit from: L or R. |
 | `bats_display_value` | String | Side the batter hit from, as displayed: Left or Right. |
-| `pitch_coordinate_x` | Int64 | Horizontal position of the pitch in ESPN's strike-zone grid. |
-| `pitch_coordinate_y` | Int64 | Vertical position of the pitch in ESPN's strike-zone grid. |
+| `pitch_coordinate_x` | Int32 | Horizontal position of the pitch in ESPN's strike-zone grid. |
+| `pitch_coordinate_y` | Int32 | Vertical position of the pitch in ESPN's strike-zone grid. |
 | `pitch_type_id` | Int64 | ESPN's id of the pitch type (MLB only). |
 | `pitch_type_text` | String | Pitch type, e.g. Four-seam FB, Slider (MLB only). |
 | `pitch_type_abbreviation` | String | Pitch type abbreviation, e.g. FF, SL (MLB only). |
@@ -195,8 +196,8 @@ One row per play event, in ESPN's order. The columns are ESPN's play fields, fla
 | `alternative_type_abbreviation` | String | Event-type abbreviation of the alternative_play event. |
 | `alternative_type_alternative_text` | String | ESPN's alternative text for the alternative_play event's type. |
 | `alternative_type_type` | String | Event-type slug of the alternative_play event, e.g. ball, strike-swinging. |
-| `hit_coordinate_x` | Int64 | Horizontal position of the batted ball in ESPN's field grid. |
-| `hit_coordinate_y` | Int64 | Vertical position of the batted ball in ESPN's field grid. |
+| `hit_coordinate_x` | Int32 | Horizontal position of the batted ball in ESPN's field grid. |
+| `hit_coordinate_y` | Int32 | Vertical position of the batted ball in ESPN's field grid. |
 | `on_first_athlete_id` | Int64 | ESPN athlete id of the runner on first base. |
 | `on_second_athlete_id` | Int64 | ESPN athlete id of the runner on second base. |
 | `on_third_athlete_id` | Int64 | ESPN athlete id of the runner on third base. |
@@ -213,7 +214,7 @@ One row per play event, in ESPN's order. The columns are ESPN's play fields, fla
 | `home_team_full_name` | String | Full name of the home team, e.g. Chicago Cubs. |
 | `home_team_color` | String | Primary color of the home team, hex without the leading #. |
 | `home_team_alternate_color` | String | Alternate color of the home team, hex without the leading #. |
-| `home_team_score` | Int64 | Final runs of the home team. |
+| `home_team_score` | Int32 | Runs of the home team in the game header, final once the game is over. |
 | `home_team_winner` | Boolean | True when the home team won the game. |
 | `home_team_record` | String | Overall win-loss record of the home team, as the summary header gives it (e.g. 34-37). |
 | `away_team_id` | Int64 | ESPN team id of the away team. |
@@ -225,12 +226,12 @@ One row per play event, in ESPN's order. The columns are ESPN's play fields, fla
 | `away_team_full_name` | String | Full name of the away team, e.g. Chicago Cubs. |
 | `away_team_color` | String | Primary color of the away team, hex without the leading #. |
 | `away_team_alternate_color` | String | Alternate color of the away team, hex without the leading #. |
-| `away_team_score` | Int64 | Final runs of the away team. |
+| `away_team_score` | Int32 | Runs of the away team in the game header, final once the game is over. |
 | `away_team_winner` | Boolean | True when the away team won the game. |
 | `away_team_record` | String | Overall win-loss record of the away team, as the summary header gives it (e.g. 34-37). |
 | `game_id` | Int64 | ESPN game (event) id. |
-| `season` | Int64 | Season (four-digit year) of the game, from the summary header. |
-| `season_type` | Int64 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
+| `season` | Int32 | Season (four-digit year) of the game, from the summary header. |
+| `season_type` | Int32 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
 | `game_date` | Date | US/Eastern calendar date of the scheduled first pitch. |
 | `game_date_time` | Datetime | Scheduled first pitch, US/Eastern. |
 
@@ -238,8 +239,9 @@ One row per play event, in ESPN's order. The columns are ESPN's play fields, fla
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | ESPN answered 404 for the game. |
-| `AssetFetchError` | The request failed (a non-2xx answer or a connection failure after retries). |
+| `NoDataError` | ESPN answered 404 for the game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
 
 **Example**
 
@@ -321,8 +323,9 @@ The game header, `stat_group` (`batting` or `pitching`), the team and athlete id
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | ESPN answered 404 for the game. |
-| `AssetFetchError` | The request failed (a non-2xx answer or a connection failure after retries). |
+| `NoDataError` | ESPN answered 404 for the game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
 
 **Example**
 

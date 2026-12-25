@@ -11,16 +11,16 @@ columns:
   type: character
   description: ''
 - name: away_score
-  type: integer
+  type: Int32
   description: ''
 - name: home_score
-  type: integer
+  type: Int32
   description: ''
 - name: scoring_play
   type: logical
   description: ''
 - name: score_value
-  type: integer
+  type: Int32
   description: ''
 - name: wallclock
   type: character
@@ -32,19 +32,19 @@ columns:
   type: character
   description: ''
 - name: outs
-  type: integer
+  type: Int32
   description: ''
 - name: type
   type: list
   description: ''
 - name: bat_order
-  type: integer
+  type: Int32
   description: ''
 - name: at_bat_pitch_number
-  type: integer
+  type: Int32
   description: ''
 - name: pitch_velocity
-  type: integer
+  type: Int32
   description: ''
 - name: alternative_play
   type: character
@@ -71,7 +71,7 @@ columns:
   type: character
   description: ''
 - name: period_number
-  type: integer
+  type: Int32
   description: ''
 - name: period_display_value
   type: character
@@ -80,16 +80,16 @@ columns:
   type: integer
   description: ''
 - name: pitch_count_balls
-  type: integer
+  type: Int32
   description: ''
 - name: pitch_count_strikes
-  type: integer
+  type: Int32
   description: ''
 - name: result_count_balls
-  type: integer
+  type: Int32
   description: ''
 - name: result_count_strikes
-  type: integer
+  type: Int32
   description: ''
 - name: bats_type
   type: character
@@ -101,10 +101,10 @@ columns:
   type: character
   description: ''
 - name: pitch_coordinate_x
-  type: integer
+  type: Int32
   description: ''
 - name: pitch_coordinate_y
-  type: integer
+  type: Int32
   description: ''
 - name: pitch_type_id
   type: integer
@@ -131,10 +131,10 @@ columns:
   type: character
   description: ''
 - name: hit_coordinate_x
-  type: integer
+  type: Int32
   description: ''
 - name: hit_coordinate_y
-  type: integer
+  type: Int32
   description: ''
 - name: on_first_athlete_id
   type: integer
@@ -185,7 +185,7 @@ columns:
   type: character
   description: ''
 - name: home_team_score
-  type: integer
+  type: Int32
   description: ''
 - name: home_team_winner
   type: logical
@@ -221,7 +221,7 @@ columns:
   type: character
   description: ''
 - name: away_team_score
-  type: integer
+  type: Int32
   description: ''
 - name: away_team_winner
   type: logical
@@ -233,10 +233,10 @@ columns:
   type: integer
   description: ''
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: season_type
-  type: integer
+  type: Int32
   description: ''
 - name: game_date
   type: date

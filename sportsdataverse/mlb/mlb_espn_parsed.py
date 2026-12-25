@@ -119,8 +119,10 @@ def espn_mlb_team_box(game_id: int | str, return_as_pandas: bool = False, **kwar
         ``pl.concat(frames, how="diagonal")``.
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::
@@ -166,8 +168,10 @@ def espn_mlb_player_box(
         ESPN lists no athletes for the game.
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::
@@ -240,8 +244,10 @@ def espn_mlb_game_all(game_id: int | str, return_as_pandas: bool = False, **kwar
         with its documented columns (baseballr gives ``NULL``).
 
     Raises:
-        NoDataError: ESPN answered 404 for the game.
-        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+        NoDataError: ESPN answered 404 for the game, or 400 saying it is not supported.
+        ValueError: ESPN rejected the request (any other HTTP 400, or 422).
+        AssetFetchError: The request failed (any other non-2xx answer, or a connection failure
+            after retries).
 
     Example:
         Quick start::
