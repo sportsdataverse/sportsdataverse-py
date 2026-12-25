@@ -309,7 +309,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_home_run_derby_bracket`](reference/mlb_api/home#mlb_home_run_derby_bracket) | [`mlb_homerun_derby_bracket`](https://billpetti.github.io/baseballr/reference/mlb_homerun_derby_bracket.html) |
 | [`mlb_home_run_derby_pool`](reference/mlb_api/home#mlb_home_run_derby_pool) | [`mlb_homerun_derby_players`](https://billpetti.github.io/baseballr/reference/mlb_homerun_derby_players.html) |
 | [`mlb_jobs`](reference/mlb_api/other-2#mlb_jobs) | [`mlb_jobs`](https://billpetti.github.io/baseballr/reference/mlb_jobs.html) |
-| [`mlb_leagues`](reference/mlb_api/other#mlb_leagues) | [`mlb_league`](https://billpetti.github.io/baseballr/reference/mlb_league.html) |
+| [`mlb_leagues`](reference/mlb_api/other-2#mlb_leagues) | [`mlb_league`](https://billpetti.github.io/baseballr/reference/mlb_league.html) |
 | [`mlb_linescore`](reference/mlb_api/other#mlb_linescore) | [`mlb_game_linescore`](https://billpetti.github.io/baseballr/reference/mlb_game_linescore.html) |
 | [`mlb_official_scorers`](reference/mlb_api/other-2#mlb_official_scorers) | [`mlb_jobs_official_scorers`](https://billpetti.github.io/baseballr/reference/mlb_jobs_official_scorers.html) |
 | [`mlb_pbp`](reference/mlb_api/other#mlb_pbp) | [`mlb_pbp`](https://billpetti.github.io/baseballr/reference/mlb_pbp.html) |
@@ -324,8 +324,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_seasons`](reference/additional/mlb-stats-api#mlb_seasons) | [`mlb_seasons`](https://billpetti.github.io/baseballr/reference/mlb_seasons.html) |
 | [`mlb_seasons_all`](reference/mlb_api/other-2#mlb_seasons_all) | [`mlb_seasons_all`](https://billpetti.github.io/baseballr/reference/mlb_seasons_all.html) |
 | [`mlb_sport`](reference/mlb_api/other-2#mlb_sport) | [`mlb_sports_info`](https://billpetti.github.io/baseballr/reference/mlb_sports_info.html) |
-| [`mlb_sport_players`](reference/mlb_api/other#mlb_sport_players) | [`mlb_sports_players`](https://billpetti.github.io/baseballr/reference/mlb_sports_players.html) |
-| [`mlb_sports`](reference/mlb_api/other#mlb_sports) | [`mlb_sports`](https://billpetti.github.io/baseballr/reference/mlb_sports.html) |
+| [`mlb_sport_players`](reference/mlb_api/other-2#mlb_sport_players) | [`mlb_sports_players`](https://billpetti.github.io/baseballr/reference/mlb_sports_players.html) |
+| [`mlb_sports`](reference/mlb_api/other-2#mlb_sports) | [`mlb_sports`](https://billpetti.github.io/baseballr/reference/mlb_sports.html) |
 | [`mlb_standings`](reference/additional/mlb-stats-api#mlb_standings) | [`mlb_standings`](https://billpetti.github.io/baseballr/reference/mlb_standings.html) |
 | [`mlb_statcast_leaderboard_arm_strength`](reference/mlb_statcast/leaderboard#mlb_statcast_leaderboard_arm_strength) | [`statcast_leaderboards`](https://billpetti.github.io/baseballr/reference/statcast_leaderboards.html) |
 | [`mlb_statcast_leaderboard_catch_probability`](reference/mlb_statcast/leaderboard#mlb_statcast_leaderboard_catch_probability) | [`statcast_leaderboards`](https://billpetti.github.io/baseballr/reference/statcast_leaderboards.html) |
@@ -356,6 +356,6 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`mlb_teams_stats`](reference/mlb_api/team#mlb_teams_stats) | [`mlb_teams_stats`](https://billpetti.github.io/baseballr/reference/mlb_teams_stats.html) |
 | [`mlb_teams_stats_leaders`](reference/mlb_api/team#mlb_teams_stats_leaders) | [`mlb_teams_stats_leaders`](https://billpetti.github.io/baseballr/reference/mlb_teams_stats_leaders.html) |
 | [`mlb_umpires`](reference/mlb_api/other-2#mlb_umpires) | [`mlb_jobs_umpires`](https://billpetti.github.io/baseballr/reference/mlb_jobs_umpires.html) |
-| [`mlb_venues`](reference/mlb_api/other#mlb_venues) | [`mlb_venues`](https://billpetti.github.io/baseballr/reference/mlb_venues.html) |
+| [`mlb_venues`](reference/mlb_api/other-2#mlb_venues) | [`mlb_venues`](https://billpetti.github.io/baseballr/reference/mlb_venues.html) |
 | [`mlb_win_probability`](reference/mlb_api/other#mlb_win_probability) | [`mlb_game_wp`](https://billpetti.github.io/baseballr/reference/mlb_game_wp.html) |
 | [`most_recent_mlb_season`](reference/additional/dates-and-seasons#most_recent_mlb_season) | [`most_recent_mlb_season`](https://billpetti.github.io/baseballr/reference/most_recent_mlb_season.html) |

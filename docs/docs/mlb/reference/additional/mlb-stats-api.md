@@ -36,7 +36,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_batting_orders {#mlb_batting_orders}
 
-`mlb_batting_orders(game_pk: 'int | str | None' = None, type: 'str' = 'starting', *, feed: 'Mapping[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mlb_batting_orders(game_pk: 'int | None' = None, type: 'str' = 'starting', *, feed: 'Mapping[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Batting orders of both teams: the starting nine, or everyone who took a lineup spot.
 
@@ -44,14 +44,26 @@ Batting orders of both teams: the starting nine, or everyone who took a lineup s
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_pk` | `int \| str \| None` | `None` | MLB game id. Ignored when `feed` is given. |
+| `game_pk` | `int \| None` | `None` | MLB game id. Ignored when `feed` is given. |
 | `type` | `str` | `'starting'` | `"starting"` (default) for the starters, `"all"` to add the substitutes in the spot each one took. |
 | `feed` | `Mapping[str, Any] \| None` | `None` | A live feed already returned by `~sportsdataverse.mlb.mlb_pbp_live`, to avoid a second download. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas dataframe, else polars (default). |
 
 **Returns**
 
-One row per player with a lineup spot, away team first, in batting order. Zero rows before the lineups are posted. | col_name | type | description | |:---|:---|:---| | game_pk | Int64 | MLB game id | | id | Int64 | MLBAM person id of the player | | full_name | Utf8 | Player name | | abbreviation | Utf8 | Fielding position abbreviation (DH, PH and PR included) | | batting_order | Int64 | Lineup spot, 1 to 9 | | batting_position_num | Int64 | 0 for the starter in that spot, 1 for the first substitute, and so on | | team | Utf8 | `away` or `home` | | team_name | Utf8 | Full name of the team | | team_id | Int64 | MLBAM id of the team |
+One row per player with a lineup spot, away team first, in batting order. Zero rows before the lineups are posted.
+
+| col_name | type | description |
+|---|---|---|
+| `game_pk` | Int64 | MLB id of the game. |
+| `id` | Int64 | MLBAM person id of the player |
+| `full_name` | String | Name of the player |
+| `abbreviation` | String | Fielding position abbreviation (DH, PH and PR included) |
+| `batting_order` | Int64 | Lineup spot, 1 to 9 |
+| `batting_position_num` | Int64 | 0 for the starter in that spot, 1 for the first substitute, and so on |
+| `team` | String | `away` or `home` |
+| `team_name` | String | Full name of the team |
+| `team_id` | Int64 | MLBAM id of the team |
 
 **Raises**
 
@@ -131,7 +143,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_game_info {#mlb_game_info}
 
-`mlb_game_info(game_pk: 'int | str | None' = None, *, feed: 'Mapping[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mlb_game_info(game_pk: 'int | None' = None, *, feed: 'Mapping[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Venue, weather, attendance, first pitch and length of a game, in one row.
 
@@ -139,13 +151,32 @@ Venue, weather, attendance, first pitch and length of a game, in one row.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_pk` | `int \| str \| None` | `None` | MLB game id. Ignored when `feed` is given. |
+| `game_pk` | `int \| None` | `None` | MLB game id. Ignored when `feed` is given. |
 | `feed` | `Mapping[str, Any] \| None` | `None` | A live feed already returned by `~sportsdataverse.mlb.mlb_pbp_live`, to avoid a second download. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas dataframe, else polars (default). |
 
 **Returns**
 
-One row. Attendance, first pitch and length come from the box score notes, so they are null until the game is over, and any note an older game lacks is null. An empty feed gives zero rows with the same columns. | col_name | type | description | |:---|:---|:---| | game_date | Utf8 | Date of the game (YYYY-MM-DD) | | game_pk | Int64 | MLB game id | | venue_name | Utf8 | Ballpark name | | venue_id | Int64 | MLBAM id of the ballpark | | temperature | Int64 | Temperature at first pitch, degrees Fahrenheit | | other_weather | Utf8 | Sky or roof condition (Clear, Overcast, Roof Closed) | | wind | Utf8 | Wind speed and direction (`8 mph, Out To CF`) | | attendance | Int64 | Announced attendance | | start_time | Utf8 | Local time of the first pitch, as the box score prints it | | elapsed_time | Utf8 | Length of the game (H:MM), with any delay in parentheses | | game_id | Utf8 | MLB Gameday game id (`2024/10/01/detmlb-houmlb-1`) | | game_type | Utf8 | Game type code (R regular season, F, D, L and W postseason rounds) | | official_scorer | Utf8 | Official scorer | | status_ind | Utf8 | Status code of the game (F final, S scheduled) | | home_league_id | Int64 | MLBAM id of the home team's league (103 American, 104 National) | | gameday_sw | Utf8 | Gameday coverage type code |
+One row. Attendance, first pitch and length come from the box score notes, so they are null until the game is over, and any note an older game lacks is null. An empty feed gives zero rows with the same columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Date of the game (YYYY-MM-DD) |
+| `game_pk` | Int64 | MLB id of the game. |
+| `venue_name` | String | Name of the ballpark |
+| `venue_id` | Int64 | MLBAM id of the ballpark |
+| `temperature` | Int64 | Temperature at first pitch, degrees Fahrenheit |
+| `other_weather` | String | Sky or roof condition (Clear, Overcast, Roof Closed) |
+| `wind` | String | Wind speed and direction (`8 mph, Out To CF`) |
+| `attendance` | Int64 | Announced attendance |
+| `start_time` | String | Local time of the first pitch, as the box score prints it |
+| `elapsed_time` | String | Length of the game (H:MM), with any delay in parentheses |
+| `game_id` | String | MLB Gameday game id (`2024/10/01/detmlb-houmlb-1`) |
+| `game_type` | String | Game type code (R regular season, F, D, L and W postseason rounds) |
+| `official_scorer` | String | Official scorer |
+| `status_ind` | String | Status code of the game (F final, S scheduled) |
+| `home_league_id` | Int64 | MLBAM id of the home team's league (103 American, 104 National) |
+| `gameday_sw` | String | Gameday coverage type code |
 
 **Raises**
 
@@ -231,7 +262,42 @@ summer leagues, 23 independent leagues and 51 international. Class A Short Seaso
 
 **Returns**
 
-One row per game, postponed ones included. A day without games gives zero rows with the same columns. | col_name | type | description | |:---|:---|:---| | game_pk | Int64 | MLB game id | | game_date | Utf8 | Date of the game at the ballpark (YYYY-MM-DD) | | start_time | Utf8 | Scheduled start in UTC (ISO 8601) | | sport_id | Int64 | Level of the home team, one of `sport_ids` | | sport_name | Utf8 | Name of that level (Triple-A) | | league_id | Int64 | MLB id of the home team's league | | league_name | Utf8 | Name of the home team's league | | season | Int64 | Season of the game | | game_type | Utf8 | Game type code (R regular season, F, D, L and W postseason rounds) | | series_description | Utf8 | What the game's series is (Regular Season, World Series) | | series_game_number | Int64 | Number of the game within its series | | games_in_series | Int64 | Games in the series | | double_header | Utf8 | N for a single game, Y for a doubleheader, S for a split one | | game_number | Int64 | Number of the game in a doubleheader | | scheduled_innings | Int64 | Innings scheduled: 7 in many minor-league doubleheaders | | day_night | Utf8 | Whether it is a `day` or a `night` game | | status | Utf8 | State of the game in words (Final, Postponed) | | status_code | Utf8 | Code of that state (F final, S scheduled) | | home_team_id | Int64 | MLB id of the home team | | home_team | Utf8 | Name of the home team | | home_parent_org_id | Int64 | MLB id of the major-league club the home team belongs to | | home_parent_org_name | Utf8 | Name of the major-league club the home team belongs to | | home_score | Int64 | Runs of the home team; null before the game | | away_team_id | Int64 | MLB id of the visiting team | | away_team | Utf8 | Name of the visiting team | | away_parent_org_id | Int64 | MLB id of the major-league club the visitors belong to | | away_parent_org_name | Utf8 | Name of the major-league club the visitors belong to | | away_score | Int64 | Runs of the visiting team; null before the game | | is_tie | Boolean | Whether the game ended in a tie; null before the game | | venue_id | Int64 | MLB id of the ballpark | | venue_name | Utf8 | Ballpark name | | gameday_type | Utf8 | Gameday coverage code: games with P or E have pitch tracking, the others none |
+One row per game, postponed ones included. A day without games gives zero rows with the same columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_pk` | Int64 | MLB id of the game. |
+| `game_date` | String | Date of the game at the ballpark (YYYY-MM-DD) |
+| `start_time` | String | Scheduled start in UTC (ISO 8601) |
+| `sport_id` | Int64 | Level of the home team, one of `sport_ids` |
+| `sport_name` | String | Name of that level (Triple-A) |
+| `league_id` | Int64 | MLB id of the home team's league |
+| `league_name` | String | Name of the home team's league |
+| `season` | Int64 | Season of the game |
+| `game_type` | String | Game type code (R regular season, F, D, L and W postseason rounds) |
+| `series_description` | String | What the game's series is (Regular Season, World Series) |
+| `series_game_number` | Int64 | Number of the game within its series |
+| `games_in_series` | Int64 | Games in the series |
+| `double_header` | String | N for a single game, Y for a doubleheader, S for a split one |
+| `game_number` | Int64 | Number of the game in a doubleheader |
+| `scheduled_innings` | Int64 | Innings scheduled: 7 in many minor-league doubleheaders |
+| `day_night` | String | Whether it is a `day` or a `night` game |
+| `status` | String | State of the game in words (Final, Postponed) |
+| `status_code` | String | Code of that state (F final, S scheduled) |
+| `home_team_id` | Int64 | MLB id of the home team |
+| `home_team` | String | Name of the home team |
+| `home_parent_org_id` | Int64 | MLB id of the major-league club the home team belongs to |
+| `home_parent_org_name` | String | Name of the major-league club the home team belongs to |
+| `home_score` | Int64 | Runs of the home team; null before the game |
+| `away_team_id` | Int64 | MLB id of the visiting team |
+| `away_team` | String | Name of the visiting team |
+| `away_parent_org_id` | Int64 | MLB id of the major-league club the visitors belong to |
+| `away_parent_org_name` | String | Name of the major-league club the visitors belong to |
+| `away_score` | Int64 | Runs of the visiting team; null before the game |
+| `is_tie` | Boolean | Whether the game ended in a tie; null before the game |
+| `venue_id` | Int64 | MLB id of the ballpark |
+| `venue_name` | String | Name of the ballpark |
+| `gameday_type` | String | Gameday coverage code: games with P or E have pitch tracking, the others none |
 
 **Raises**
 
@@ -348,7 +414,7 @@ The StatsAPI JSON body, unparsed: `copyright` and `stats` -- one dict per reques
 
 ### mlb_probables {#mlb_probables}
 
-`mlb_probables(game_pk: 'int | str | None' = None, *, feed: 'Mapping[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mlb_probables(game_pk: 'int | None' = None, *, feed: 'Mapping[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Probable starting pitchers for a game, with its home-plate umpire.
 
@@ -356,13 +422,24 @@ Probable starting pitchers for a game, with its home-plate umpire.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_pk` | `int \| str \| None` | `None` | MLB game id. Ignored when `feed` is given. |
+| `game_pk` | `int \| None` | `None` | MLB game id. Ignored when `feed` is given. |
 | `feed` | `Mapping[str, Any] \| None` | `None` | A live feed already returned by `~sportsdataverse.mlb.mlb_pbp_live`, to avoid a second download. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas dataframe, else polars (default). |
 
 **Returns**
 
-Two rows, the away team first. A pitcher not announced yet is a row with null `full_name` and `id`; the umpire columns are null until the crew is posted. An empty feed gives zero rows with the same columns. | col_name | type | description | |:---|:---|:---| | game_pk | Int64 | MLB game id | | game_date | Utf8 | Date of the game (YYYY-MM-DD) | | full_name | Utf8 | Probable starting pitcher | | id | Int64 | MLBAM person id of the pitcher | | team | Utf8 | Full name of the pitcher's team | | team_id | Int64 | MLBAM id of the pitcher's team | | home_plate_full_name | Utf8 | Home-plate umpire | | home_plate_id | Int64 | MLBAM person id of the home-plate umpire |
+Two rows, the away team first. A pitcher not announced yet is a row with null `full_name` and `id`; the umpire columns are null until the crew is posted. An empty feed gives zero rows with the same columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_pk` | Int64 | MLB id of the game. |
+| `game_date` | String | Date of the game (YYYY-MM-DD) |
+| `full_name` | String | Probable starting pitcher |
+| `id` | Int64 | MLBAM person id of the pitcher |
+| `team` | String | Full name of the pitcher's team |
+| `team_id` | Int64 | MLBAM id of the pitcher's team |
+| `home_plate_full_name` | String | Home-plate umpire |
+| `home_plate_id` | Int64 | MLBAM person id of the home-plate umpire |
 
 **Raises**
 

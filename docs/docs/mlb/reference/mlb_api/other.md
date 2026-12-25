@@ -1,11 +1,11 @@
 ---
-title: "MLB — MLB Stats API — Other: pbp–venue"
-sidebar_label: "Other: pbp–venue"
+title: "MLB — MLB Stats API — Other: pbp–person_game"
+sidebar_label: "Other: pbp–person_game"
 sidebar_position: 8
-description: "MLB — MLB Stats API — Other: pbp–venue — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — MLB Stats API — Other: pbp–person_game — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MLB — MLB Stats API — Other: pbp–venue
+# MLB — MLB Stats API — Other: pbp–person_game
 
 ## mlb_pbp
 
@@ -25,7 +25,179 @@ GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
 ### Returns {#mlb_pbp-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_pbp`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_pk` | Int64 | MLB id of the game. |
+| `game_date` | String | Official date of the game (YYYY-MM-DD), the ballpark's own day. |
+| `at_bat_index` | Int64 | Number of the plate appearance in the game, from 0. |
+| `index` | Int64 | Number of the event within its plate appearance, from 0. |
+| `pitch_number` | Int64 | Number of the pitch within its plate appearance, from 1; null on other events. |
+| `player_id` | Int64 | MLBAM id of the player an action is about, such as the substitute who comes in. |
+| `details_away_score` | Int64 | Runs of the visitors after the event, on actions such as a steal; null on pitches. |
+| `details_home_score` | Int64 | Runs of the home team after the event, on actions such as a steal; null on pitches. |
+| `details_disengagement_num` | Int64 | How many times the pitcher has stepped off or thrown to a base in the plate appearance; null before 2023. |
+| `base` | Int64 | Base a pickoff throw or a runner's action is about (1, 2 or 3). |
+| `count_balls` | Int64 | Balls as the feed gives them on the event, which is after a pitch; `count_balls_start` is before it. |
+| `count_strikes` | Int64 | Strikes as the feed gives them on the event, which is after a pitch; `count_strikes_start` is before it. |
+| `count_outs` | Int64 | Outs as the feed gives them on the event. On a pitch they are the outs when it was thrown. |
+| `pitch_data_zone` | Int64 | Part of the strike zone the pitch crossed (1 to 9 inside, 11 to 14 outside); null where pitches aren't tracked. |
+| `pitch_data_breaks_spin_rate` | Int64 | Spin of the pitch in revolutions per minute. |
+| `pitch_data_breaks_spin_direction` | Int64 | Direction of the pitch's spin axis in degrees. |
+| `replaced_player_id` | Int64 | MLBAM id of the player a substitute takes over from. |
+| `umpire_id` | Int64 | MLBAM id of the umpire, on events about an umpire such as a change of umpire. |
+| `details_violation_player_id` | Int64 | MLBAM id of the player charged with a pitch-timer violation. |
+| `review_details_challenge_team_id` | Int64 | MLB id of the team that asked for a review of this event. |
+| `review_details_player_id` | Int64 | MLBAM id of the player who asked for a review of this event. |
+| `start_time` | String | When the event began, in UTC (ISO 8601). |
+| `end_time` | String | When the event ended, in UTC (ISO 8601). |
+| `type` | String | Kind of event: `pitch`, `action` (substitution, steal, mound visit), `pickoff`, `stepoff` or `no_pitch`. |
+| `play_id` | String | MLB's unique id of the pitch or pickoff throw, the one Baseball Savant videos use. |
+| `pfx_id` | String | Id of the pitch in the older PITCHf/x system. |
+| `action_play_id` | String | Id of the pitch on which an action, such as a steal, took place. |
+| `batting_order` | String | Lineup place of the player an action is about, as in the box score (`300` third, `301` his first substitute). |
+| `injury_type` | String | Part of the body hurt, on an injury event. |
+| `details_description` | String | What happened in the event, in words. |
+| `details_event` | String | Name of the action (Stolen Base 2B, Pitching Substitution); null on pitches. |
+| `details_event_type` | String | Code of the action (`stolen_base_2b`, `pitching_substitution`); null on pitches. |
+| `details_code` | String | Code of the call on a pitch, or of the base on a pickoff throw. |
+| `details_call_code` | String | Code of the call on a pitch: B ball, C called strike, S swinging strike, F foul, and X, D or E for a ball in play. |
+| `details_call_description` | String | The call on a pitch in words (Called Strike, In play, out(s)). |
+| `details_type_code` | String | Code of the pitch type (FF four-seam fastball, SL slider); null where pitches aren't tracked. |
+| `details_type_description` | String | Name of the pitch type (Four-Seam Fastball, Slider). |
+| `details_ball_color` | String | Color MLB's Gameday draws the pitch in, by its result, as an `rgba()` text. |
+| `details_trail_color` | String | Color MLB's Gameday draws the pitch's path in, by its type, as an `rgba()` text. |
+| `details_violation_type` | String | Kind of rule violation (`pitcher_pitch_timer`, `batter_pitch_timer`). |
+| `details_violation_description` | String | The rule violation in words (Pitcher Pitch Timer Violation). |
+| `details_violation_player_full_name` | String | Name of the player charged with a pitch-timer violation. |
+| `hit_data_trajectory` | String | How the ball left the bat: `ground_ball`, `line_drive`, `fly_ball`, `popup`, `bunt_grounder` or `bunt_popup`. |
+| `hit_data_hardness` | String | How hard the scorer judged the ball was hit: `soft`, `medium` or `hard`. |
+| `hit_data_location` | String | Fielding position the ball was hit to (1 pitcher to 9 right field; 78 is between left and center). |
+| `position_code` | String | Code of the fielding position a substitute takes (1 pitcher to 9 right field, 10 designated hitter). |
+| `position_name` | String | Name of the position a substitute takes. |
+| `position_type` | String | Kind of position a substitute takes (Pitcher, Infielder, Outfielder). |
+| `position_abbreviation` | String | Abbreviation of the position a substitute takes (P, SS, PH). |
+| `review_details_review_type` | String | MLB's code for what was reviewed on this event, such as MJ for a challenged ball or strike. |
+| `review_details_player_full_name` | String | Name of the player who asked for a review of this event. |
+| `is_pitch` | Boolean | Whether the event is a pitch. |
+| `is_base_running_play` | Boolean | Whether the action moved a runner, such as a steal or a wild pitch. |
+| `is_substitution` | Boolean | Whether the event is a substitution. |
+| `details_is_in_play` | Boolean | Whether the pitch was put in play. |
+| `details_is_strike` | Boolean | Whether the pitch counts as a strike, fouls included. |
+| `details_is_ball` | Boolean | Whether the pitch was a ball. |
+| `details_is_out` | Boolean | Whether the event made an out. |
+| `details_is_scoring_play` | Boolean | Whether a run scored on the action. |
+| `details_has_review` | Boolean | Whether the event was reviewed. |
+| `details_from_catcher` | Boolean | Whether a pickoff throw came from the catcher. |
+| `details_runner_going` | Boolean | Whether a runner was going on the pitch. |
+| `review_details_is_overturned` | Boolean | Whether the review changed the call on this event. |
+| `review_details_in_progress` | Boolean | Whether the review was still going when the feed was read. |
+| `pitch_data_start_speed` | Float64 | Speed of the pitch out of the hand, in miles per hour. |
+| `pitch_data_end_speed` | Float64 | Speed of the pitch as it crosses the plate, in miles per hour. |
+| `pitch_data_strike_zone_top` | Float64 | Top of the batter's strike zone, in feet above the ground. |
+| `pitch_data_strike_zone_bottom` | Float64 | Bottom of the batter's strike zone, in feet above the ground. |
+| `pitch_data_strike_zone_width` | Float64 | Width of the strike zone, in inches. |
+| `pitch_data_strike_zone_depth` | Float64 | How far behind the front of the plate the zone is measured, in inches. |
+| `pitch_data_type_confidence` | Float64 | MLB's confidence in the pitch type; its scale has changed over the years. |
+| `pitch_data_plate_time` | Float64 | Seconds from the pitcher's hand to the plate. |
+| `pitch_data_extension` | Float64 | How far in front of the rubber the ball was let go, in feet. |
+| `pitch_data_coordinates_a_x` | Float64 | Sideways acceleration of the pitch, in feet per second squared. |
+| `pitch_data_coordinates_a_y` | Float64 | Acceleration of the pitch along the line to the plate, in feet per second squared. |
+| `pitch_data_coordinates_a_z` | Float64 | Vertical acceleration of the pitch, in feet per second squared. |
+| `pitch_data_coordinates_pfx_x` | Float64 | Sideways movement of the pitch against one thrown without spin, in inches. |
+| `pitch_data_coordinates_pfx_z` | Float64 | Vertical movement of the pitch against one thrown without spin, in inches. |
+| `pitch_data_coordinates_p_x` | Float64 | Where the pitch crossed the plate, in feet from its middle, seen from the catcher. |
+| `pitch_data_coordinates_p_z` | Float64 | Height at which the pitch crossed the plate, in feet above the ground. |
+| `pitch_data_coordinates_v_x0` | Float64 | Sideways speed of the pitch at release, in feet per second. |
+| `pitch_data_coordinates_v_y0` | Float64 | Speed of the pitch toward the plate at release, in feet per second (negative is toward the plate). |
+| `pitch_data_coordinates_v_z0` | Float64 | Vertical speed of the pitch at release, in feet per second. |
+| `pitch_data_coordinates_x` | Float64 | Sideways place of the pitch on Gameday's picture of the plate, in pixels. Older games have it without tracking. |
+| `pitch_data_coordinates_y` | Float64 | Height of the pitch on Gameday's picture of the plate, in pixels from the top. |
+| `pitch_data_coordinates_x0` | Float64 | Sideways place of the ball at release, in feet from the middle of the plate. |
+| `pitch_data_coordinates_y0` | Float64 | Distance from the plate at which the release is measured, in feet. |
+| `pitch_data_coordinates_z0` | Float64 | Height of the ball at release, in feet. |
+| `pitch_data_breaks_break_angle` | Float64 | Angle of the pitch's break, in degrees. |
+| `pitch_data_breaks_break_length` | Float64 | Greatest distance between the pitch's path and a straight line, in inches. |
+| `pitch_data_breaks_break_y` | Float64 | Distance from the plate at which the break is greatest, in feet. |
+| `pitch_data_breaks_break_vertical` | Float64 | Vertical break of the pitch with gravity included, in inches. |
+| `pitch_data_breaks_break_vertical_induced` | Float64 | Vertical break of the pitch without gravity, in inches. |
+| `pitch_data_breaks_break_horizontal` | Float64 | Sideways break of the pitch, in inches. |
+| `hit_data_launch_speed` | Float64 | Speed of the ball off the bat, in miles per hour. |
+| `hit_data_launch_angle` | Float64 | Angle at which the ball left the bat, in degrees above level. |
+| `hit_data_total_distance` | Float64 | Projected distance of the batted ball, in feet. |
+| `hit_data_coordinates_coord_x` | Float64 | Sideways place where the ball was fielded on Gameday's picture of the field, in pixels. |
+| `hit_data_coordinates_coord_y` | Float64 | Place where the ball was fielded on Gameday's picture of the field, in pixels from the top. |
+| `count_balls_start` | Int64 | Balls before the event. |
+| `count_strikes_start` | Int64 | Strikes before the event. |
+| `count_outs_start` | Int64 | Outs before the event, those made earlier in the plate appearance included. |
+| `count_balls_end` | Int64 | Balls at the end of the plate appearance. |
+| `count_strikes_end` | Int64 | Strikes at the end of the plate appearance. |
+| `count_outs_end` | Int64 | Outs at the end of the plate appearance. |
+| `pre_on_1b` | Int64 | MLBAM id of the runner on first base before the event; null when the base is empty. |
+| `pre_on_2b` | Int64 | MLBAM id of the runner on second base before the event, a runner placed there in extra innings included. |
+| `pre_on_3b` | Int64 | MLBAM id of the runner on third base before the event; null when the base is empty. |
+| `last_pitch_of_ab` | Boolean | Whether the event is the last pitch of its plate appearance. |
+| `result_rbi` | Int64 | Runs batted in of the plate appearance. |
+| `result_away_score` | Int64 | Runs of the visitors after the plate appearance. |
+| `result_home_score` | Int64 | Runs of the home team after the plate appearance. |
+| `about_inning` | Int64 | Inning of the plate appearance. |
+| `about_captivating_index` | Int64 | MLB's 0 to 100 score of how exciting the play was. |
+| `matchup_batter_id` | Int64 | MLBAM id of the batter. |
+| `matchup_pitcher_id` | Int64 | MLBAM id of the pitcher who ended the plate appearance. |
+| `matchup_post_on_first_id` | Int64 | MLBAM id of the runner on first base after the plate appearance. |
+| `matchup_post_on_second_id` | Int64 | MLBAM id of the runner on second base after the plate appearance. |
+| `matchup_post_on_third_id` | Int64 | MLBAM id of the runner on third base after the plate appearance. |
+| `result_type` | String | Kind of play, always `atBat`. |
+| `result_event` | String | Result of the plate appearance in words (Single, Strikeout). |
+| `result_event_type` | String | Code of the result of the plate appearance (`single`, `strikeout`). |
+| `result_description` | String | Account of the plate appearance in a sentence. |
+| `about_half_inning` | String | Half of the inning: `top` or `bottom`. |
+| `about_start_time` | String | When the plate appearance began, in UTC (ISO 8601). |
+| `about_end_time` | String | When the plate appearance ended, in UTC (ISO 8601). |
+| `matchup_batter_full_name` | String | Name of the batter. |
+| `matchup_bat_side_code` | String | Side the batter hits from: L or R. |
+| `matchup_bat_side_description` | String | Side the batter hits from, in words (Left, Right). |
+| `matchup_pitcher_full_name` | String | Name of the pitcher who ended the plate appearance. |
+| `matchup_pitch_hand_code` | String | Hand the pitcher throws with: L or R. |
+| `matchup_pitch_hand_description` | String | Hand the pitcher throws with, in words (Left, Right). |
+| `matchup_splits_batter` | String | Split the plate appearance counts for on the batter's side: `vs_RHP` or `vs_LHP`. |
+| `matchup_splits_pitcher` | String | Split the plate appearance counts for on the pitcher's side: `vs_RHB` or `vs_LHB`. |
+| `matchup_splits_men_on_base` | String | Runners on base: `Empty`, `Men_On`, `RISP` (one in scoring position) or `Loaded`. |
+| `matchup_post_on_first_full_name` | String | Name of the runner on first base after the plate appearance. |
+| `matchup_post_on_second_full_name` | String | Name of the runner on second base after the plate appearance. |
+| `matchup_post_on_third_full_name` | String | Name of the runner on third base after the plate appearance. |
+| `result_is_out` | Boolean | Whether the batter was put out. |
+| `about_is_top_inning` | Boolean | Whether it is the top of the inning, when the visitors bat. |
+| `about_is_complete` | Boolean | Whether the plate appearance was over when the feed was read. |
+| `about_is_scoring_play` | Boolean | Whether a run scored in the plate appearance. |
+| `about_has_review` | Boolean | Whether anything in the plate appearance was reviewed. |
+| `about_has_out` | Boolean | Whether an out was made in the plate appearance. |
+| `play_review_details_challenge_team_id` | Int64 | MLB id of the team that asked for a review of the plate appearance's result. |
+| `play_review_details_player_id` | Int64 | MLBAM id of the player who asked for a review of the plate appearance's result. |
+| `play_review_details_review_type` | String | MLB's code for what was reviewed about the plate appearance's result, such as MF or MA. |
+| `play_review_details_player_full_name` | String | Name of the player who asked for a review of the plate appearance's result. |
+| `play_review_details_is_overturned` | Boolean | Whether the review changed the plate appearance's result. |
+| `play_review_details_in_progress` | Boolean | Whether that review was still going when the feed was read. |
+| `batting_team` | String | Name of the team at bat. |
+| `fielding_team` | String | Name of the team in the field. |
+| `home_team` | String | Name of the home team. |
+| `home_team_id` | Int64 | MLB id of the home team. |
+| `home_level_id` | Int64 | Level the home team plays at: 1 MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. |
+| `home_level_name` | String | Name of the level the home team plays at (Triple-A). |
+| `home_parent_org_id` | Int64 | MLB id of the major-league club the home team belongs to; null for a major-league club. |
+| `home_parent_org_name` | String | Name of the major-league club the home team belongs to; null for a major-league club. |
+| `home_league_id` | Int64 | MLB id of the league of the home team. |
+| `home_league_name` | String | Name of the league of the home team. |
+| `away_team` | String | Name of the visiting team. |
+| `away_team_id` | Int64 | MLB id of the visiting team. |
+| `away_level_id` | Int64 | Level the visiting team plays at: 1 MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. |
+| `away_level_name` | String | Name of the level the visiting team plays at (Triple-A). |
+| `away_parent_org_id` | Int64 | MLB id of the major-league club the visiting team belongs to; null for a major-league club. |
+| `away_parent_org_name` | String | Name of the major-league club the visiting team belongs to; null for a major-league club. |
+| `away_league_id` | Int64 | MLB id of the league of the visiting team. |
+| `away_league_name` | String | Name of the league of the visiting team. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_pbp-raises}
@@ -656,353 +828,4 @@ GET /api/v1/people/{personId}/stats/game/{gamePk} — one player, one game.
 
 ```python
 mlb_person_game_stats(person_id=660271, game_pk=716390)
-```
-
-## mlb_sport_players
-
-GET /api/v1/sports/{sportId}/players — every player in a sport for a season.
-
-**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/sports/{sport_id}/players`
-
-**Valid URL:** [https://statsapi.mlb.com/api/v1/sports/1/players](https://statsapi.mlb.com/api/v1/sports/1/players)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `sport_id` | `sport_id` |  |  | `Y` | sport_id path parameter. |
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
-| `fields` | `fields` |  |  | `Y` | fields query parameter. |
-
-### Returns {#mlb_sport_players-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Id. |
-| `full_name` | String | Player's full name. |
-| `link` | String | API link to the game feed. |
-| `first_name` | String | Player first name. |
-| `last_name` | String | Player last name. |
-| `primary_number` | String | Player uniform number. |
-| `birth_date` | String | Date of birth (YYYY-MM-DD). |
-| `current_age` | Int64 | Current age in years. |
-| `birth_city` | String | City of birth. |
-| `birth_state_province` | String | State or province of birth. |
-| `birth_country` | String | Country of birth. |
-| `height` | String | Height (feet and inches). |
-| `weight` | Int64 | Weight in pounds. |
-| `active` | Boolean | Whether the player is currently active. |
-| `use_name` | String | Preferred first name. |
-| `use_last_name` | String | Preferred last name. |
-| `middle_name` | String | Player middle name. |
-| `boxscore_name` | String | Name as shown in box scores. |
-| `gender` | String | Player gender. |
-| `is_player` | Boolean | Whether the person is a player. |
-| `is_verified` | Boolean | Whether the player profile is verified. |
-| `draft_year` | Int64 | Year the player was drafted. |
-| `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
-| `name_first_last` | String | Name in first-last order. |
-| `name_slug` | String | URL-friendly name slug. |
-| `first_last_name` | String | First and last name. |
-| `last_first_name` | String | Name in last, first order. |
-| `last_init_name` | String | Last name with first initial. |
-| `init_last_name` | String | First initial with last name. |
-| `full_fml_name` | String | Full name (first-middle-last). |
-| `full_lfm_name` | String | Full name (last-first-middle). |
-| `strike_zone_top` | Float64 | Top of the player's strike zone (feet). |
-| `strike_zone_bottom` | Float64 | Bottom of the player's strike zone (feet). |
-| `current_team_id` | Int64 | Current team MLBAM ID. |
-| `current_team_name` | String | Current team name. |
-| `current_team_link` | String | API link to the current team. |
-| `primary_position_code` | String | Primary position code. |
-| `primary_position_name` | String | Primary fielding position name. |
-| `primary_position_type` | String | Primary position type (e.g. Infielder). |
-| `primary_position_abbreviation` | String | Primary position abbreviation. |
-| `bat_side_code` | String | Batting side code (L/R/S). |
-| `bat_side_description` | String | Batting side description. |
-| `pitch_hand_code` | String | Throwing hand code (L/R). |
-| `pitch_hand_description` | String | Throwing hand description. |
-| `name_matrilineal` | String | Maternal family name. |
-| `nick_name` | String | Player nickname. |
-| `pronunciation` | String | Phonetic name pronunciation. |
-| `last_played_date` | String | Date of last MLB game played. |
-| `name_title` | String | Name title. |
-| `name_suffix` | String | Name suffix (e.g. Jr., Sr., III). |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#mlb_sport_players-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#mlb_sport_players-example}
-
-```python
-mlb_sport_players()
-```
-
-## mlb_sports
-
-GET /api/v1/sports — list known sports (MLB, MiLB, KBO, NPB, …).
-
-**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/sports`
-
-**Valid URL:** [https://statsapi.mlb.com/api/v1/sports](https://statsapi.mlb.com/api/v1/sports)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
-
-### Returns {#mlb_sports-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Id. |
-| `code` | String | Fielder detail type code. |
-| `link` | String | API link to the game feed. |
-| `name` | String | Display name. |
-| `abbreviation` | String | Short abbreviation. |
-| `sort_order` | Int64 | Display sort order for the sport. |
-| `active_status` | Boolean | Whether the sport/level is active. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#mlb_sports-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#mlb_sports-example}
-
-```python
-mlb_sports()
-```
-
-## mlb_leagues
-
-GET /api/v1/leagues — list leagues.
-
-**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/leagues`
-
-**Valid URL:** [https://statsapi.mlb.com/api/v1/leagues?sportId=1](https://statsapi.mlb.com/api/v1/leagues?sportId=1)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `leagueIds` | `league_ids` |  |  | `Y` | leagueIds query parameter. |
-
-### Returns {#mlb_leagues-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Numeric league id from the source API (PFF: 1 = NFL). |
-| `name` | String | League display name as the source lists it (PFF: 'Pro Football'). |
-| `link` | String | API link to the game feed. |
-| `abbreviation` | String | League abbreviation as the source lists it (e.g. NFL). |
-| `name_short` | String | Short form of the league name, such as American. |
-| `season_state` | String | A string describing the current phase of the league's season (e.g., 'inProgress', 'offseason', 'preseason'). |
-| `has_wild_card` | Boolean | Boolean flag indicating whether this league includes a wild card playoff format for postseason eligibility. |
-| `has_split_season` | Boolean | Boolean flag indicating whether this league divides its season into two halves with separate standings (as used historically in some minor leagues). |
-| `num_games` | Int64 | The total number of regular-season games scheduled per team in this league for the given season. |
-| `has_playoff_points` | Boolean | Boolean flag indicating whether this league uses a playoff points system to determine postseason seeding. |
-| `num_teams` | Int64 | Number of teams the player appeared for. |
-| `num_wildcard_teams` | Int64 | The number of wild card berths available for postseason entry in this league for the given season. |
-| `season` | String | Season year. |
-| `org_code` | String | The organizational code identifying the parent body (e.g., 'MLB') governing this league within the MLB Stats API hierarchy. |
-| `conferences_in_use` | Boolean | True when the league uses conferences to group its teams. |
-| `divisions_in_use` | Boolean | True when the league uses divisions to group its teams. |
-| `sort_order` | Int64 | Display sort order for the sport. |
-| `active` | Boolean | Whether the player is currently active. |
-| `season_date_info_season_id` | String | Season identifier for the date info block. |
-| `season_date_info_pre_season_start_date` | String | Preseason start date (YYYY-MM-DD). |
-| `season_date_info_pre_season_end_date` | String | Preseason end date (YYYY-MM-DD). |
-| `season_date_info_season_start_date` | String | Season start date (YYYY-MM-DD). |
-| `season_date_info_spring_start_date` | String | Spring training start date (YYYY-MM-DD). |
-| `season_date_info_spring_end_date` | String | Spring training end date (YYYY-MM-DD). |
-| `season_date_info_regular_season_start_date` | String | Regular season start date (YYYY-MM-DD). |
-| `season_date_info_last_date1st_half` | String | Last date of the first half (YYYY-MM-DD). |
-| `season_date_info_all_star_date` | String | All-Star Game date (YYYY-MM-DD). |
-| `season_date_info_first_date2nd_half` | String | First date of the second half (YYYY-MM-DD). |
-| `season_date_info_regular_season_end_date` | String | Regular season end date (YYYY-MM-DD). |
-| `season_date_info_post_season_start_date` | String | Postseason start date (YYYY-MM-DD). |
-| `season_date_info_post_season_end_date` | String | Postseason end date (YYYY-MM-DD). |
-| `season_date_info_season_end_date` | String | Season end date (YYYY-MM-DD). |
-| `season_date_info_offseason_start_date` | String | Offseason start date (YYYY-MM-DD). |
-| `season_date_info_off_season_end_date` | String | Offseason end date (YYYY-MM-DD). |
-| `season_date_info_season_level_gameday_type` | String | Season-level Gameday data type code. |
-| `season_date_info_game_level_gameday_type` | String | Game-level Gameday data type code. |
-| `season_date_info_qualifier_plate_appearances` | Float64 | Plate appearances per game needed to qualify. |
-| `season_date_info_qualifier_outs_pitched` | Float64 | Outs pitched per game needed to qualify. |
-| `sport_id` | Int64 | Sport MLBAM ID. |
-| `sport_link` | String | API link to the sport. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#mlb_leagues-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#mlb_leagues-example}
-
-```python
-mlb_leagues()
-```
-
-## mlb_season
-
-GET /api/v1/seasons/{seasonId} — single season detail.
-
-**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/seasons/{season_id}`
-
-**Valid URL:** [https://statsapi.mlb.com/api/v1/seasons/X?sportId=1](https://statsapi.mlb.com/api/v1/seasons/X?sportId=1)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season_id` | `season_id` |  | `Y` |  | season_id path parameter. |
-| `sportId` | `sport_id` |  |  | `Y` | sportId query parameter. |
-
-### Returns {#mlb_season-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `season_id` | String | stats.ncaa.org season identifier. |
-| `has_wildcard` | Boolean | Whether the season has a wild card round. |
-| `pre_season_start_date` | String | Pre-season start date. |
-| `pre_season_end_date` | String | Pre-season end date. |
-| `season_start_date` | String | Season start date. |
-| `spring_start_date` | String | Spring training start date. |
-| `spring_end_date` | String | Spring training end date. |
-| `regular_season_start_date` | String | Regular season start date. |
-| `last_date1st_half` | String | Last date of the first half. |
-| `all_star_date` | String | All-Star Game date. |
-| `first_date2nd_half` | String | First date of the second half. |
-| `regular_season_end_date` | String | Regular season end date. |
-| `post_season_start_date` | String | Post-season start date. |
-| `post_season_end_date` | String | Post-season end date. |
-| `season_end_date` | String | Season end date. |
-| `offseason_start_date` | String | Off-season start date. |
-| `off_season_end_date` | String | Off-season end date. |
-| `season_level_gameday_type` | String | Season-level Gameday data feed type. |
-| `game_level_gameday_type` | String | Game-level Gameday data feed type. |
-| `qualifier_plate_appearances` | Float64 | Plate appearances per team game to qualify. |
-| `qualifier_outs_pitched` | Float64 | Outs pitched per team game to qualify. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#mlb_season-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#mlb_season-example}
-
-```python
-mlb_season(season_id='X')
-```
-
-## mlb_venues
-
-GET /api/v1/venues — list venues.
-
-**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/venues`
-
-**Valid URL:** [https://statsapi.mlb.com/api/v1/venues](https://statsapi.mlb.com/api/v1/venues)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `sportIds` | `sport_ids` |  |  | `Y` | sportIds query parameter. |
-| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
-| `venueIds` | `venue_ids` |  |  | `Y` | Ids of the ballparks to keep. |
-
-### Returns {#mlb_venues-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Id. |
-| `name` | String | Display name. |
-| `link` | String | API link to the game feed. |
-| `active` | Boolean | Whether the player is currently active. |
-| `season` | String | Season year. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#mlb_venues-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#mlb_venues-example}
-
-```python
-mlb_venues()
-```
-
-## mlb_venue
-
-GET /api/v1/venues/{venueId} — single venue detail.
-
-**Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/venues/{venue_id}`
-
-**Valid URL:** [https://statsapi.mlb.com/api/v1/venues/15](https://statsapi.mlb.com/api/v1/venues/15)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `venue_id` | `venue_id` |  | `Y` |  | venue_id path parameter. |
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
-
-### Returns {#mlb_venue-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
-| `name` | String | Display name. |
-| `link` | String | API link to the game feed. |
-| `active` | Boolean | Whether the player is currently active. |
-| `season` | String | Season year. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#mlb_venue-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#mlb_venue-example}
-
-```python
-mlb_venue(venue_id=15)
 ```

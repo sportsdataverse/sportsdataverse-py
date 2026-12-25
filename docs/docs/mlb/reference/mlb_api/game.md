@@ -23,7 +23,77 @@ GET /api/v1/game/{gamePk}/contextMetrics — WP, leverage index, in-game context
 
 ### Returns {#mlb_game_context_metrics-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_game_context_metrics`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_pk` | Int64 | Unique game identifier. |
+| `game_guid` | String | Globally unique game identifier (GUID). |
+| `link` | String | API link to the game feed. |
+| `game_type` | String | Game type code (R, P, etc.). |
+| `season` | String | Season year. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `official_date` | String | Official game date (YYYY-MM-DD). |
+| `is_tie` | Boolean | Whether the game ended in a tie. |
+| `game_number` | Int64 | Game number within a doubleheader. |
+| `public_facing` | Boolean | Whether the game is public-facing. |
+| `double_header` | String | Doubleheader indicator ('N', 'S', 'Y'). |
+| `gameday_type` | String | Gameday data feed type. |
+| `tiebreaker` | String | Whether the game is a tiebreaker. |
+| `calendar_event_id` | String | Calendar event identifier. |
+| `season_display` | String | Display string for the season. |
+| `day_night` | String | Day or night game indicator. |
+| `scheduled_innings` | Int64 | Scheduled number of innings. |
+| `reverse_home_away_status` | Boolean | Whether home/away teams are reversed. |
+| `inning_break_length` | Int64 | Length of inning breaks in seconds. |
+| `games_in_series` | Int64 | Number of games in the series. |
+| `series_game_number` | Int64 | Game number within the series. |
+| `series_description` | String | Description of the series. |
+| `record_source` | String | Source of the schedule record. |
+| `if_necessary` | String | Whether the game is played only if necessary. |
+| `if_necessary_description` | String | Description of the if-necessary status. |
+| `game_id` | String | Unique ESPN game/event identifier. |
+| `away_win_probability` | Float64 | Away team win probability (percent). |
+| `home_win_probability` | Float64 | Home team win probability (percent). |
+| `status_abstract_game_state` | String | Abstract game state (e.g. 'Final'). |
+| `status_coded_game_state` | String | Coded game state. |
+| `status_detailed_state` | String | Detailed game state. |
+| `status_status_code` | String | Status code for the game. |
+| `status_start_time_tbd` | Boolean | Whether the start time is TBD. |
+| `status_abstract_game_code` | String | Abstract game state code. |
+| `teams_away_team_id` | Int64 | Away team MLBAM ID. |
+| `teams_away_team_name` | String | Away team name. |
+| `teams_away_team_link` | String | API link to the away team. |
+| `teams_away_league_record_wins` | Int64 | Away team league-record wins. |
+| `teams_away_league_record_losses` | Int64 | Away team league-record losses. |
+| `teams_away_league_record_ties` | Int64 | Away team league-record ties. |
+| `teams_away_league_record_pct` | String | Away team winning percentage. |
+| `teams_away_score` | Int64 | Away team score. |
+| `teams_away_is_winner` | Boolean | Whether the away team won. |
+| `teams_away_probable_pitcher_id` | Int64 | Away probable pitcher MLB ID. |
+| `teams_away_probable_pitcher_full_name` | String | Away probable pitcher name. |
+| `teams_away_probable_pitcher_link` | String | MLB Stats API relative away pitcher link. |
+| `teams_away_split_squad` | Boolean | Whether the away team is a split squad. |
+| `teams_away_series_number` | Int64 | Away team's series number. |
+| `teams_home_team_id` | Int64 | Home team MLBAM ID. |
+| `teams_home_team_name` | String | Home team name. |
+| `teams_home_team_link` | String | API link to the home team. |
+| `teams_home_league_record_wins` | Int64 | Home team league-record wins. |
+| `teams_home_league_record_losses` | Int64 | Home team league-record losses. |
+| `teams_home_league_record_ties` | Int64 | Home team league-record ties. |
+| `teams_home_league_record_pct` | String | Home team winning percentage. |
+| `teams_home_score` | Int64 | Home team score. |
+| `teams_home_is_winner` | Boolean | Whether the home team won. |
+| `teams_home_probable_pitcher_id` | Int64 | Home probable pitcher MLB ID. |
+| `teams_home_probable_pitcher_full_name` | String | Home probable pitcher name. |
+| `teams_home_probable_pitcher_link` | String | MLB Stats API relative home pitcher link. |
+| `teams_home_split_squad` | Boolean | Whether the home team is a split squad. |
+| `teams_home_series_number` | Int64 | Home team's series number. |
+| `venue_id` | Int64 | MLBAM venue ID. |
+| `venue_name` | String | Venue name. |
+| `venue_link` | String | API link to the venue. |
+| `content_link` | String | API link to the game content. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_game_context_metrics-raises}
@@ -54,7 +124,32 @@ GET /api/v1/game/{gamePk}/content — articles, highlights, editorial content.
 
 ### Returns {#mlb_game_content-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_game_content`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `epg_title` | String | Section of the broadcast guide the entry is from: MLBTV, Audio and the like. |
+| `call_letters` | String | Broadcaster call letters. |
+| `espn_auth_required` | Boolean | Whether ESPN authentication is required. |
+| `tbs_auth_required` | Boolean | Whether TBS authentication is required. |
+| `espn2_auth_required` | Boolean | Whether ESPN2 asks for a TV sign-in. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `content_id` | String | Content identifier. |
+| `fs1_auth_required` | Boolean | Whether FS1 asks for a TV sign-in. |
+| `media_id` | String | Media identifier. |
+| `media_feed_type` | String | Media feed type (HOME/AWAY/NATIONAL). |
+| `mlbn_auth_required` | Boolean | Whether MLB Network authentication is required. |
+| `fox_auth_required` | Boolean | Whether FOX authentication is required. |
+| `media_feed_sub_type` | String | Media feed sub-type code. |
+| `free_game` | Boolean | Whether the broadcast is a free game. |
+| `id` | Int64 | Id. |
+| `media_state` | String | Media state (e.g. MEDIA_ARCHIVE). |
+| `abc_auth_required` | Boolean | Whether ABC authentication is required. |
+| `rendition_name` | String | Media rendition name. |
+| `description` | String | Long-form description text. |
+| `language` | String | Broadcast language. |
+| `type` | String | Record type / category. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_game_content-raises}

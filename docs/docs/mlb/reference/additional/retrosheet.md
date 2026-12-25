@@ -452,7 +452,21 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per franchise and span of dates with the same code, league, division and name. | col_name | type | description | |:---|:---|:---| | franchise | Utf8 | Team code the club has today. | | team | Utf8 | Team code in Retrosheet's tables for games of that span. | | league | Utf8 | League the club played in (NA, NL, AA, AL). | | division | Utf8 | Division (E, C or W); null before 1969. | | location | Utf8 | City or area in the club's name. | | nickname | Utf8 | Nickname of the club. | | alternate_nickname | Utf8 | Another nickname in use at the time. | | start | Date | First game under that name. | | end | Date | Last game under that name; null for the current one. | | city | Utf8 | City of the home ballpark. | | state | Utf8 | State or province of the home ballpark. |
+One row per franchise and span of dates with the same code, league, division and name.
+
+| col_name | type | description |
+|---|---|---|
+| `franchise` | String | Team code the club has today. |
+| `team` | String | Team code in Retrosheet's tables for games of that span. |
+| `league` | String | League the club played in (NA, NL, AA, AL). |
+| `division` | String | Division (E, C or W); null before 1969. |
+| `location` | String | City or area in the club's name. |
+| `nickname` | String | Nickname of the club. |
+| `alternate_nickname` | String | Another nickname in use at the time. |
+| `start` | Date | First game under that name. |
+| `end` | Date | Last game under that name; null for the current one. |
+| `city` | String | City of the home ballpark. |
+| `state` | String | State or province of the home ballpark. |
 
 **Raises**
 

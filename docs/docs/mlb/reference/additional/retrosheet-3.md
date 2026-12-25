@@ -767,7 +767,23 @@ belongs to the PA it happened in, and a PA the inning ended on (a runner caught 
 
 **Returns**
 
-One row per PA, in game order within `game_id`. | col_name | type | description | |:---|:---|:---| | game_id | Utf8 | Retrosheet game id (BOS197510210). | | season | Int64 | Season of the game. | | inning | Int64 | Inning the PA was in. | | half | Utf8 | `top` or `bottom`: the team that bats first, or the one that bats last. | | at_bat_index | Int64 | The PA's place in the game, from 0. | | base_state | Utf8 | Bases taken before the PA (`1_3` is runners on first and third). | | outs_start | Int64 | Outs before the PA. | | runs_on_play | Int64 | Runs scored during the PA. | | runs_rest_of_inning | Int64 | Runs scored from the PA to the end of the half-inning. | | score_diff | Int64 | Score before the PA: the team that bats last, less the team that bats first. | | scheduled_innings | Int64 | Innings the game was scheduled for. | | batter | Utf8 | Retrosheet id of the last batter of the PA. | | pitcher | Utf8 | Retrosheet id of the last pitcher of the PA. |
+One row per PA, in game order within `game_id`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Retrosheet game id (BOS197510210). |
+| `season` | Int64 | Season of the game. |
+| `inning` | Int64 | Inning the PA was in. |
+| `half` | String | `top` or `bottom`: the team that bats first, or the one that bats last. |
+| `at_bat_index` | Int64 | The PA's place in the game, from 0. |
+| `base_state` | String | Bases taken before the PA (`1_3` is runners on first and third). |
+| `outs_start` | Int64 | Outs before the PA. |
+| `runs_on_play` | Int64 | Runs scored during the PA. |
+| `runs_rest_of_inning` | Int64 | Runs scored from the PA to the end of the half-inning. |
+| `score_diff` | Int64 | Score before the PA: the team that bats last, less the team that bats first. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for. |
+| `batter` | String | Retrosheet id of the last batter of the PA. |
+| `pitcher` | String | Retrosheet id of the last pitcher of the PA. |
 
 **Example**
 
@@ -789,8 +805,8 @@ Elo rating of both teams before and after every major-league game since 1871.
 
 Every regular-season and postseason game counts, Negro League games included. A rating never uses a later result:
 it is what the games before that one say. A club keeps its rating when it changes city, and goes a third of the way
-back to 1500 between one season it plays and the next. A win by more runs counts for more, and home-field advantage is set by the home teams'
-record in the ten seasons before. A forfeited game changes nobody's rating.
+back to 1500 between one season it plays and the next. A win by more runs counts for more, and home-field advantage
+is set by the home teams' record in the ten seasons before. A forfeited game changes nobody's rating.
 
 Ratings compare teams that share opponents. The American and National Leagues met only in the World Series before
 1997, and the Negro Leagues' games against them are exhibitions, which are left out: a 1550 there and a 1550 here
@@ -813,7 +829,25 @@ from this data.
 
 **Returns**
 
-One row per game, in the order played. A suspended game stands at the date it began. | col_name | type | description | |:---|:---|:---| | game_id | Utf8 | Retrosheet game id (home team, date, game of the day). | | season | Int64 | Season of the game. | | date | Date | Date of the game. | | game_type | Utf8 | Retrosheet's kind of game (regular, playoff, worldseries ...). | | home_team | Utf8 | Retrosheet code of the home team that season. | | away_team | Utf8 | Retrosheet code of the visitors that season. | | home_franchise | Utf8 | Code the home team's club has today, or its own code if it is gone. | | away_franchise | Utf8 | The same for the visitors. | | home_runs | Int64 | Runs of the home team. | | away_runs | Int64 | Runs of the visitors. | | home_elo_pre | Float64 | Rating of the home team before the game. | | away_elo_pre | Float64 | Rating of the visitors before the game. | | home_win_prob | Float64 | Chance of a home win those ratings and home-field advantage give. | | home_elo_post | Float64 | Rating of the home team after the game. | | away_elo_post | Float64 | Rating of the visitors after the game. |
+One row per game, in the order played. A suspended game stands at the date it began.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Retrosheet game id (home team, date, game of the day). |
+| `season` | Int64 | Season of the game. |
+| `date` | Date | Date of the game. |
+| `game_type` | String | Retrosheet's kind of game (regular, playoff, worldseries ...). |
+| `home_team` | String | Retrosheet code of the home team that season. |
+| `away_team` | String | Retrosheet code of the visitors that season. |
+| `home_franchise` | String | Code the home team's club has today, or its own code if it is gone. |
+| `away_franchise` | String | The same for the visitors. |
+| `home_runs` | Int64 | Runs of the home team. |
+| `away_runs` | Int64 | Runs of the visitors. |
+| `home_elo_pre` | Float64 | Rating of the home team before the game. |
+| `away_elo_pre` | Float64 | Rating of the visitors before the game. |
+| `home_win_prob` | Float64 | Chance of a home win those ratings and home-field advantage give. |
+| `home_elo_post` | Float64 | Rating of the home team after the game. |
+| `away_elo_post` | Float64 | Rating of the visitors after the game. |
 
 **Raises**
 
@@ -864,7 +898,30 @@ from this data.
 
 **Returns**
 
-One row per PA, in game order within `game_id`: the columns of `mlb_retrosheet_base_out_states`, and these. | col_name | type | description | |:---|:---|:---| | era | Utf8 | Era whose tables value the PA. | | re_start | Float64 | Run expectancy before the PA. | | re_end | Float64 | Run expectancy after it: 0 when it ends the half-inning. | | re24 | Float64 | `runs_on_play + re_end - re_start`. | | home_win_exp | Float64 | Chance, before the PA, that the team that bats last wins. | | delta_home_win_exp | Float64 | How much the PA changed it. A game's rows add up to its result less 0.5. | | bat_wpa | Float64 | The same change for the team at bat. |
+One row per PA, in game order within `game_id`: the columns of `mlb_retrosheet_base_out_states`, and these.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Retrosheet game id (BOS197510210). |
+| `season` | Int64 | Season of the game. |
+| `inning` | Int64 | Inning the PA was in. |
+| `half` | String | `top` or `bottom`: the team that bats first, or the one that bats last. |
+| `at_bat_index` | Int64 | The PA's place in the game, from 0. |
+| `base_state` | String | Bases taken before the PA (`1_3` is runners on first and third). |
+| `outs_start` | Int64 | Outs before the PA. |
+| `runs_on_play` | Int64 | Runs scored during the PA. |
+| `runs_rest_of_inning` | Int64 | Runs scored from the PA to the end of the half-inning. |
+| `score_diff` | Int64 | Score before the PA: the team that bats last, less the team that bats first. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for. |
+| `batter` | String | Retrosheet id of the last batter of the PA. |
+| `pitcher` | String | Retrosheet id of the last pitcher of the PA. |
+| `era` | String | Era whose tables value the PA. |
+| `re_start` | Float64 | Run expectancy before the PA. |
+| `re_end` | Float64 | Run expectancy after it: 0 when it ends the half-inning. |
+| `re24` | Float64 | `runs_on_play + re_end - re_start`. |
+| `home_win_exp` | Float64 | Chance, before the PA, that the team that bats last wins. |
+| `delta_home_win_exp` | Float64 | How much the PA changed it. A game's rows add up to its result less 0.5. |
+| `bat_wpa` | Float64 | The same change for the team at bat. |
 
 **Raises**
 
@@ -909,7 +966,17 @@ from this data.
 
 **Returns**
 
-One row per era, base state and number of outs seen. An era with no PAs has no rows. | col_name | type | description | |:---|:---|:---| | era | Utf8 | Name of the era. | | first_season | Int64 | First season of the era. | | last_season | Int64 | Last season of the era. | | base_state | Utf8 | Bases taken before the PA (`1_3` is runners on first and third). | | outs | Int64 | Outs before the PA. | | re | Float64 | Mean runs scored from there to the end of the half-inning. | | n | Int64 | PAs counted. |
+One row per era, base state and number of outs seen. An era with no PAs has no rows.
+
+| col_name | type | description |
+|---|---|---|
+| `era` | String | Name of the era. |
+| `first_season` | Int64 | First season of the era. |
+| `last_season` | Int64 | Last season of the era. |
+| `base_state` | String | Bases taken before the PA (`1_3` is runners on first and third). |
+| `outs` | Int64 | Outs before the PA. |
+| `re` | Float64 | Mean runs scored from there to the end of the half-inning. |
+| `n` | Int64 | Number of PAs counted. |
 
 **Raises**
 
@@ -956,7 +1023,18 @@ from this data.
 
 **Returns**
 
-One row per era and situation, for leads of up to 10 runs. | col_name | type | description | |:---|:---|:---| | era | Utf8 | Name of the era. | | inning | Int64 | Inning; one more than `scheduled_innings` stands for every extra inning. | | half | Utf8 | `top` or `bottom`. | | automatic_runner | Boolean | Extra innings only: whether each half opens with a runner on second (from 2020). | | base_state | Utf8 | Bases taken (`1_3` is runners on first and third). | | outs | Int64 | Outs. | | score_diff | Int64 | Score: the team that bats last, less the team that bats first. | | home_win_exp | Float64 | Chance that the team that bats last wins. |
+One row per era and situation, for leads of up to 10 runs.
+
+| col_name | type | description |
+|---|---|---|
+| `era` | String | Name of the era. |
+| `inning` | Int64 | Inning; one more than `scheduled_innings` stands for every extra inning. |
+| `half` | String | `top` or `bottom`. |
+| `automatic_runner` | Boolean | Extra innings only: whether each half opens with a runner on second (from 2020). |
+| `base_state` | String | Bases taken (`1_3` is runners on first and third). |
+| `outs` | Int64 | Outs in the half-inning. |
+| `score_diff` | Int64 | Score: the team that bats last, less the team that bats first. |
+| `home_win_exp` | Float64 | Chance that the team that bats last wins. |
 
 **Raises**
 
