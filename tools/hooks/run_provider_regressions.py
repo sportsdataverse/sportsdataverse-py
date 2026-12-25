@@ -20,6 +20,8 @@ NFL = tuple(
 FOOTBALL = ("tests/football/test_box_column_reads.py",)
 ARCHIVE = ("tests/scrape/test_scrape_persist_markers.py", "tests/scrape/test_espn_archive_writes.py")
 PWHL = ("tests/pwhl/test_pwhl_player_impact_real.py",)
+WBB_EXPORTS = ("tests/wbb/test_exports.py",)
+NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py",)
 TOOL_TESTS = {
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
@@ -71,7 +73,19 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     )
     if COMMON.intersection(paths) or shared:
-        return NCAA + NFL + FOOTBALL + BROADCAST + BASKETBALL + RUNTIME + ARCHIVE + PWHL + tuple(TOOL_TESTS.values())
+        return (
+            NCAA
+            + NFL
+            + FOOTBALL
+            + BROADCAST
+            + BASKETBALL
+            + RUNTIME
+            + ARCHIVE
+            + PWHL
+            + WBB_EXPORTS
+            + NHL_SCORING
+            + tuple(TOOL_TESTS.values())
+        )
     tests: tuple[str, ...] = ()
     if any(
         path.startswith(
@@ -135,7 +149,30 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += PWHL
-    return tests + tuple(test for tool, test in TOOL_TESTS.items() if tool in paths or test in paths)
+    if any(path in WBB_EXPORTS or path.startswith("sportsdataverse/wbb/") for path in paths):
+        tests += WBB_EXPORTS
+    if any(
+        path in NHL_SCORING or path.startswith(("sportsdataverse/nhl/", "tests/fixtures/nhl_player_impact/"))
+        for path in paths
+    ):
+        tests += NHL_SCORING
+    replay = any(
+        path == "tests/fixtures/replay_sources.json"
+        or (
+            path.endswith(".json")
+            and path.startswith(
+                tuple(
+                    f"tests/fixtures/{provider}/" for provider in ("kalshi", "polymarket", "openligadb", "thesportsdb")
+                )
+            )
+        )
+        for path in paths
+    )
+    return tests + tuple(
+        test
+        for tool, test in TOOL_TESTS.items()
+        if tool in paths or test in paths or (tool == "tools/pr_data_diff.py" and replay)
+    )
 
 
 def main() -> int:

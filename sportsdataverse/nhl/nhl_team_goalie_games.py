@@ -190,8 +190,8 @@ def _follow_shots(h: bool, on: dict[tuple[bool, int], np.ndarray], shots: list[t
         return back
     lists = np.array(list(charted.values()))
     edge: list[int] = (np.flatnonzero((lists[:, 1:] != lists[:, :-1]).any(0)) + 1).tolist()
-    for start, stop in zip([0, *edge], [*edge, lists.shape[1]]):
-        there = {i for i, here in zip(charted, lists[:, start]) if here}
+    for start, stop in zip([0, *edge], [*edge, lists.shape[1]], strict=True):
+        there = {i for i, here in zip(charted, lists[:, start], strict=True) if here}
         # a shot belongs to the second before it, as for the skaters
         by = [x for x in shots if start < x[0] <= stop]
         if not there or (len(there) == 1 and {i for _, i in by} <= there):
@@ -461,7 +461,7 @@ def _step(boxes: tuple[_Box, _Box], t: int, kind: int, what: Any, jailbreak: boo
             boxes[short].scored_on(t)
         return
     even = _lone_minors(what, boxes)
-    for box, side in zip(boxes, what if even else _uneven(*what)):
+    for box, side in zip(boxes, what if even else _uneven(*what), strict=True):
         for length, player in side:
             box.add(t, length, player, not even)
 
@@ -496,7 +496,7 @@ def _context_rows(
         since = np.full(c.on.shape, -1, dtype=np.int32)
         for r, start, stop in c.shifts:
             since[r, start:stop] = start
-        kind = np.array(["G" if k else pos.get(i, "F") for i, k in zip(c.players, c.goalie)])
+        kind = np.array(["G" if k else pos.get(i, "F") for i, k in zip(c.players, c.goalie, strict=True)])
         row = {i: r for r, i in enumerate(c.players)}
         for event, t, home, shooter, dropped in taken.get(g, []):
             if t is None:

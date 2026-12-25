@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from tools.nightly_status import audit_nightly
+from tools.nightly_status import audit_nightly, changed_failures
 
 
 def _capture():
@@ -13,6 +13,7 @@ def _capture():
 def test_scheduled_failure_and_shard_identity():
     run, jobs, reports, registry = _capture()
     result = audit_nightly(run, jobs, reports, registry)
+    assert not result["includes_wbb_export_repair"]
     assert not result["recovered"] and not result["coverage_passed"]
     assert result["uab"] == "survived"
     assert result["not_killed"] == {"cfb-fumble-teams-kicker": "survived"}
@@ -34,3 +35,38 @@ def test_duplicate_misassigned_and_unlabelled_evidence_is_rejected():
     assert len(result["problems"]) == 4
     assert len(result["missing_cases"]) == 3
     assert not result["recovered"]
+
+
+def test_selector_changes_do_not_rewrite_the_historical_result():
+    run, jobs, reports, registry = _capture()
+    result = audit_nightly(run, jobs, reports, registry)
+    assert changed_failures(result, registry, list(reversed(registry))) == {}
+    survivors = [row for row in registry if row["id"] in result["not_killed"]]
+    (survivor,) = survivors
+    other = [row for row in registry if row not in survivors]
+    key = survivor["id"]
+    assert changed_failures(result, registry, other) == {key: "removed"}
+    updated = dict(survivor, test=other[0]["test"])
+    assert changed_failures(result, registry, [*other, updated]) == {key: "changed"}
+    assert result["not_killed"] == {key: "survived"}
+
+
+def test_local_registry_failure_does_not_erase_historical_evidence(monkeypatch, tmp_path):
+    from tools import nightly_status
+
+    run, jobs, reports, registry = _capture()
+    result = audit_nightly(run, jobs, reports, registry)
+    original = dict(result)
+
+    def invalid_registry(revision):
+        assert revision == "HEAD"
+        path = tmp_path / "empty.yaml"
+        path.touch()
+        return nightly_status.load_registry(path)
+
+    monkeypatch.setattr(nightly_status, "registry_at", invalid_registry)
+    comparison = nightly_status.compare_current(result, registry)
+    assert comparison["changed_since_run"] is None
+    assert "non-empty list" in comparison["comparison_unavailable"]
+    assert result == original
+    assert nightly_status.compare_current(dict(result, not_killed={}), registry) == {"changed_since_run": {}}
