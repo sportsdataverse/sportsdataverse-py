@@ -126,6 +126,21 @@ def test_catcher_framing_keeps_abs_era_takes_on_their_own_row(pitches_2024, mixe
     assert split.group_by("catcher_id").agg(pl.col("takes").sum()).sort("catcher_id")["takes"].to_list() == (
         one_era.sort("catcher_id")["takes"].to_list()
     )
+    # each era is centered on its own takes
+    league = split.group_by("abs_era").agg(pl.col("framing_runs", "strikes_gained").sum())
+    assert league.height == 2
+    assert (league["framing_runs"].abs() < 1e-6).all() and (league["strikes_gained"].abs() < 1e-6).all()
+
+
+def test_catcher_framing_centers_an_era_with_no_regular_season_on_its_own_takes(mixed_eras):
+    frame = mixed_eras.with_columns(
+        pl.when(pl.col("game_year") >= ABS_SEASON).then(pl.lit("F")).otherwise(pl.lit("R")).alias("game_type")
+    )
+    with pytest.warns(UserWarning, match="pull the whole season"):
+        out = mlb_catcher_framing(frame, season_type="postseason")
+    assert out.height > 0 and out["abs_era"].all()
+    assert out["framing_runs"].is_not_null().all() and out["framing_runs"].abs().max() > 0.01
+    assert abs(out["framing_runs"].sum()) < 1e-6
 
 
 def test_velocity_is_standardized_within_pitcher_and_season():
