@@ -46,7 +46,8 @@ Definitions:
   ``fg3_unlocated``. A made three is one that scored 3. A miss is one when its text says "three point",
   else by ``points_attempted``, and without that value, or with 0 (older captures, and most NBA shots of
   2020-21 to 2023-24), by the location (24 feet or more in the text, 22 feet or more to the side, or 23.75
-  out), unless the text means a two (a "jumper" from under 25 feet, a layup, a dunk, a hook or a tip).
+  out), unless the text means a two (a "jumper" from under 25 feet, a plain "pullup jump
+  shot", a layup, a dunk, a hook or a tip).
   ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
   an assisted make is one whose text credits an assist. A missed heave (ESPN's "Heave Jump Shot")
   is left out of every shot count, as the official box leaves it out of FGA and 3PA; it still names

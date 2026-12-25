@@ -246,8 +246,10 @@ def says_two(text: pl.Expr) -> pl.Expr:
     """Whether ESPN's text means a two, for text that does not match :data:`SAYS_THREE`.
 
     ESPN writes a three as "three point jumper" or leaves the kind of shot open ("25-foot step back jumpshot"), so a
-    bare "jumper" is a two. Two wordings differ: a "jumper" from 25 feet or more (NBA 2012-13 to 2016-17: all 33 made
-    ones scored 3), and a "running pullup jump shot", which is mostly a three where a plain "pullup jump shot" is a two.
+    bare "jumper" is a two. Two wordings are left open: a "jumper" from 25 feet or more (NBA 2012-13 to 2016-17: all
+    33 made ones scored 3; before that the 12 made ones scored 2, and 19 misses are read wrong for it), and a "running
+    pullup jump shot", often a three (6,487 of 8,784 made in the NBA, 636 of 1,520 in the WNBA). A plain "pullup jump
+    shot" is a two.
     """
     far = text.str.contains(r"(?i)\b(?:2[5-9]|[3-9]\d)-foot")
     return (
