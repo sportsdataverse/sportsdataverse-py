@@ -11,7 +11,9 @@ each league (gates = observed, rounded down at the second decimal; never loosen 
 refit and re-derive it): team rates NBA 0.479 / 0.39 (opp_orb_pct), WNBA 0.489 / 0.33 (pace), MBB
 0.492 / 0.43 (opp_ft_rate), WBB 0.503 / 0.41 (opp_efg_pct); on/off NBA 0.544 / 0.50 (def_rtg_diff), WNBA
 0.436 / 0.26 (off_rtg_on), MBB 0.513 / 0.50, WBB 0.542 / 0.53. Per-game player box NBA 0.603 / 0.58
-(reb_pg), WNBA 0.588 / 0.55 (ast_pg), MBB 0.623 / 0.50 (pts_pg), WBB 0.607 / 0.49 (pts_pg). A gate fitted
+(reb_pg), WNBA 0.588 / 0.55 (ast_pg), MBB 0.623 / 0.50 (pts_pg), WBB 0.607 / 0.49 (pts_pg). Player
+season ranks NBA 0.518 / 0.45 (ft_pct), WNBA 0.538 / 0.40 (fg3m_per36), MBB 0.519 / 0.49 (usg_pct), WBB
+0.515 / 0.47 (blk_per36). A gate fitted
 on the train seasons is about half signal on seasons it never saw, the WNBA on/off gates less so; single rates
 scatter (the WNBA has 36 holdout teams).
 
@@ -41,6 +43,7 @@ from sportsdataverse._common.rate_gates import (
     LEVELS,
     ON_OFF_MIN_N,
     PLAYER_BOX_MIN_N,
+    PLAYER_RANK_MIN_N,
     TEAM_MIN_N,
     on_off_gates,
     player_box_gates,
@@ -54,7 +57,7 @@ fit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fit)
 
 GATES = _ROOT / "tests" / "fixtures" / "bb_rate_gates"
-FROZEN = {"team": TEAM_MIN_N, "on_off": ON_OFF_MIN_N, "player_box": PLAYER_BOX_MIN_N}
+FROZEN = {"team": TEAM_MIN_N, "on_off": ON_OFF_MIN_N, "player_box": PLAYER_BOX_MIN_N, "player_rank": PLAYER_RANK_MIN_N}
 #: (league, kind) -> (median, worst) holdout reliability at the frozen gate, observed, rounded down.
 HOLDOUT = {
     ("nba", "team"): (0.47, 0.39), ("wnba", "team"): (0.48, 0.33), ("mbb", "team"): (0.49, 0.43),
@@ -62,6 +65,8 @@ HOLDOUT = {
     ("mbb", "on_off"): (0.51, 0.50), ("wbb", "on_off"): (0.54, 0.53),
     ("nba", "player_box"): (0.60, 0.58), ("wnba", "player_box"): (0.58, 0.55), ("mbb", "player_box"): (0.62, 0.50),
     ("wbb", "player_box"): (0.60, 0.49),
+    ("nba", "player_rank"): (0.51, 0.45), ("wnba", "player_rank"): (0.53, 0.40),
+    ("mbb", "player_rank"): (0.51, 0.49), ("wbb", "player_rank"): (0.51, 0.47),
 }  # fmt: skip
 #: Ranked rates under a third signal on the holdout, kept ranked by the owner's decision (2026-11-09; no data or
 #: source defect found, rate_gates and docs/architecture/model-lineage.md). Value: the observed holdout r at the

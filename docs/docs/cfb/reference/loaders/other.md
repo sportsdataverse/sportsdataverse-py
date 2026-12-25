@@ -260,6 +260,11 @@ Release: [espn_cfb_play_participants](https://github.com/sportsdataverse/sportsd
 | `recoverer_player_ids` | String | List of the athlete ids of EVERY participant credited as the player who recovered the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. |
 | `fumbler_player_ids` | String | ESPN athlete ids of every player who fumbled on the play, as a list. |
 | `forced_by_player_ids` | String | List of the athlete ids of EVERY participant credited as the defender who forced the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. |
+| `blocker_player_name` | String | Display name of the player ESPN credits as the blocker -- the FIRST participant in that role on the play. ESPN almost never credits one: 2 plays in the whole 2026 file. |
+| `blocker_player_id` | Int64 | ESPN athlete id of the player ESPN credits as the blocker -- the FIRST participant in that role on the play. ESPN almost never credits one: 2 plays in the whole 2026 file. |
+| `blocker_position_id` | String | ESPN position id of the player ESPN credits as the blocker -- the FIRST participant in that role on the play, as listed in the game's participants. ESPN almost never credits one: 2 plays in the whole 2026 file. |
+| `blocker_player_names` | String | List of the display names of EVERY participant ESPN credits as the blocker on the play. ESPN almost never credits one: 2 plays in the whole 2026 file. |
+| `blocker_player_ids` | String | List of the athlete ids of EVERY participant ESPN credits as the blocker on the play. ESPN almost never credits one: 2 plays in the whole 2026 file. |
 | `kicker_position_id` | String | ESPN position id of the kicker -- the FIRST participant in that role on the play, as listed in the game's participants. |
 | `returner_position_id` | String | ESPN position id of the player returning the kick or punt -- the FIRST participant in that role on the play, as listed in the game's participants. |
 | `penalized_position_id` | String | ESPN position id of the penalized player -- the FIRST participant in that role on the play, as listed in the game's participants. |
@@ -324,6 +329,12 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `status_name` | String | Athlete status: "Active" or "Inactive". |
 | `status_type` | String | Athlete status in lower case: "active" or "inactive". |
 | `status_abbreviation` | String | Status label ESPN ships in the abbreviation slot; despite the name it holds the full word (e.g., "Active", "Inactive"). |
+| `position_id` | Int64 | ESPN position id. |
+| `position_name` | String | Position name (e.g. `Quarterback`). |
+| `position_display_name` | String | Human-readable position name. |
+| `position_abbreviation` | String | Position abbreviation (e.g. `QB`). |
+| `position_leaf` | Boolean | `TRUE` for a most-specific (leaf) position. |
+| `position_parent_href` | String | ESPN API URL of the broader position group above a leaf position; null for a grouping position. |
 | `hand_type` | String | Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); null for most players. |
 | `hand_abbreviation` | String | One-letter handedness abbreviation (e.g., "L", "R", "B"); null for most players. |
 | `hand_display_value` | String | Display label for the athlete's handedness (e.g., "Left", "Both"); null for most players. |

@@ -16,14 +16,16 @@ and that possession's offense (the source's own: ESPN through
   else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise. A
   held ball on the first row, at a team rebound's clock (a tie-up on the rebound) or with no hand-over, makes it
   ``after_jump_ball``; after a make, a turnover or a player's rebound it is a held ball within the possession
-  that hand-over began.
+  that hand-over began. An ESPN possession right after one of the same side (a game that lists no turnovers) has
+  no hand-over either: the turnover between them is not in the feed.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
   first-row rebound or held ball) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
   ``period_start``, since the rebound or held ball when the possession's first row is one).
-* ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout
-  (a dead ball means an inbound came first) is a live offensive rebound in the same possession, at most
-  :data:`PUTBACK_SECONDS` earlier.
+* ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball
+  or foul (a dead ball means an inbound came first; a foul at the shot's own clock is the shot's) is a player's live
+  offensive rebound in the same possession, at most :data:`PUTBACK_SECONDS` earlier. A team rebound is a ball out
+  of bounds.
 * ``is_and_one``: a made field goal with, at its clock, a foul by the other team, whose team shoots the next
   free throw, alone and regular, within :data:`FT_TRIP_GAP` seconds (no foul class needed, so ESPN MBB has
   it too), or listed that lone free throw just before the make at the same clock (0.4-0.7% of a season's
@@ -214,6 +216,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
     need += ["is_team_play", "is_jump_ball", "_lastreb_ord", "_lastreb_sec", "_lastpreb_ord"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
+    need += [c for c in ev.columns if c == "_unseen_to"]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
     first = first.with_columns(
@@ -223,6 +226,8 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     seen = ((pl.col("_last_ord") >= pl.col("_prev_start")) & (pl.col("_last_period") == pl.col("_period"))).fill_null(
         False
     )
+    if "_unseen_to" in ev.columns:  # ESPN's: a turnover the feed does not list came before the possession
+        seen &= ~pl.col("_unseen_to")
     rebound = _true("is_rebound")
     # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
@@ -308,9 +313,12 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     ).over(**_over())
     same = [last_make.struct.field(c) == pl.col(c) for c in ("_team", "_period", "_sec")]
     ev = ev.with_columns(pl.all_horizontal(same).fill_null(False).alias("_ft_after_make"))
-    live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound")
-    # a dead ball since the rebound (another rebound, a free throw, a timeout) means an inbound came first
-    dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout")
+    live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound") & ~_true("is_team_play")
+    # a dead ball since the rebound (another rebound, a free throw, a timeout, a held ball, a foul) means an inbound first
+    # (not a foul at the next shot's own clock: that is the foul on the shot, which some sources list first)
+    next_shot = pl.when(fga).then(pl.col("_sec")).backward_fill().over(**_over())
+    stopped = _true("is_foul") & (pl.col("_sec") != next_shot).fill_null(True)
+    dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout") | _true("is_jump_ball") | stopped
     kind = pl.when(live_oreb).then(pl.lit("oreb")).when(fga | dead).then(pl.lit("other"))
     prior = {
         c: pl.when(kind.is_not_null()).then(pl.col(c)).forward_fill().shift(1).over(**_over())
@@ -612,6 +620,16 @@ def espn_possession_context(
         *([pl.lit(pro).alias("_pro")] if pro is not None else []),
         *([pl.lit(shot_clock, dtype=pl.Float64).alias("_shot_clock")] if shot_clock is not None else []),
         *([pl.col("athlete_id_1").alias("_player")] if "athlete_id_1" in pbp.columns else []),
+    )
+    # two possessions of one side in a row: a turnover the feed does not list came between (_unseen_turnover), so the
+    # basket before it did not hand the ball over
+    runs = ev.group_by(_G, "_poss").agg(pl.col("_offense").first(), pl.col("_period").first())
+    again = [(pl.col(c) == pl.col(c).shift(1).over(_G, order_by="_poss")) for c in ("_offense", "_period")]
+    runs = runs.filter(pl.col("_poss").is_not_null()).select(
+        _G, "_poss", (again[0] & again[1]).fill_null(False).alias("_unseen_to")
+    )
+    ev = ev.join(runs, on=[_G, "_poss"], how="left", maintain_order="left").with_columns(
+        pl.col("_unseen_to").fill_null(False)
     )
     ev = infer_foul_class(ev)
     base = indexed.drop(_FOUL_FILLED).join(

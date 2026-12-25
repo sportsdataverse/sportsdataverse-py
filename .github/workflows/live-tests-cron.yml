@@ -113,6 +113,16 @@ jobs:
         run: |
           set -o pipefail
           uv run --frozen python tools/cfb_release_cards.py check --live | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Published release columns no loader lists (live)
+        # Reads parquet footers only (about a minute). Informational: a data repo adding a column is
+        # not a break, but until loader_schemas.yaml lists it the column has no Returns row and no
+        # description. Fix: generate.py --loader-schemas, then describe the new columns.
+        if: ${{ !cancelled() && !inputs.torvik_only }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/codegen/generate.py --audit-loader-columns 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run example notebooks (nbmake)
         # !cancelled(): run even when the live tests failed, so a drift week still gets the notebook signal.
         if: ${{ !cancelled() && !inputs.torvik_only }}

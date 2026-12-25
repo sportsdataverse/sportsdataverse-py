@@ -170,6 +170,8 @@ def load_nhl_pbp(seasons, return_as_pandas: bool = False):
         |away_goalie_id           |Int64   |
         |xg                       |Float64 |
         |game_date                |String  |
+        |home_win_prob            |Float64 |
+        |away_win_prob            |Float64 |
 
     Note:
         Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), a null ``xg`` and ``strength_state`` ``"1v0"`` or ``"0v1"`` (a few 2010 and 2020 rows read null or a skater count such as ``"5v5"``); an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. From season 2015 (2014-15) on, those goals leave ``home_score`` / ``away_score`` level (in every game since 2021, and in all but at most two a season from 2015 to 2020), and the goal the official final credits the shootout winner is on no row. Earlier, the deciding goal's row often adds that one goal instead: every game in 2011-2013, 120 of 183 in 2010 and 29 of 178 in 2014. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take a shootout game's final score from ``load_nhl_schedule()``.
@@ -908,6 +910,8 @@ def load_nhl_pbp_full(seasons, return_as_pandas: bool = False):
         |away_goalie_id           |Int64   |
         |xg                       |Float64 |
         |game_date                |String  |
+        |home_win_prob            |Float64 |
+        |away_win_prob            |Float64 |
 
     Note:
         Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), a null ``xg`` and ``strength_state`` ``"1v0"`` or ``"0v1"`` (a few 2010 and 2020 rows read null or a skater count such as ``"5v5"``); an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. From season 2015 (2014-15) on, those goals leave ``home_score`` / ``away_score`` level (in every game since 2021, and in all but at most two a season from 2015 to 2020), and the goal the official final credits the shootout winner is on no row. Earlier, the deciding goal's row often adds that one goal instead: every game in 2011-2013, 120 of 183 in 2010 and 29 of 178 in 2014. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take a shootout game's final score from ``load_nhl_schedule()``.
@@ -1050,6 +1054,9 @@ def load_nhl_pbp_lite(seasons, return_as_pandas: bool = False):
         |home_goalie_id           |Int32   |
         |away_goalie_id           |Int32   |
         |xg                       |Float64 |
+        |game_date                |String  |
+        |home_win_prob            |Float64 |
+        |away_win_prob            |Float64 |
 
     Note:
         Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), a null ``xg`` and ``strength_state`` ``"1v0"`` or ``"0v1"`` (a few 2010 and 2020 rows read null or a skater count such as ``"5v5"``); an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. From season 2015 (2014-15) on, those goals leave ``home_score`` / ``away_score`` level (in every game since 2021, and in all but at most two a season from 2015 to 2020), and the goal the official final credits the shootout winner is on no row. Earlier, the deciding goal's row often adds that one goal instead: every game in 2011-2013, 120 of 183 in 2010 and 29 of 178 in 2014. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take a shootout game's final score from ``load_nhl_schedule()``.
@@ -1355,6 +1362,7 @@ def load_nhl_rosters(seasons, return_as_pandas: bool = False):
         |sweater_number |Int32  |
         |season         |Int32  |
         |game_date      |String |
+        |shoots_catches |String |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.

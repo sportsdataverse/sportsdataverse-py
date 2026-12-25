@@ -1,11 +1,71 @@
 ---
-title: "NFL dataset loaders — Other: rosters–rushing"
-sidebar_label: "Other: rosters–rushing"
+title: "NFL dataset loaders — Other: ngs–rolling_windows"
+sidebar_label: "Other: ngs–rolling_windows"
 sidebar_position: 14
-description: "NFL dataset loaders — Other: rosters–rushing — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Other: ngs–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: rosters–rushing
+# NFL dataset loaders — Other: ngs–rolling_windows
+
+## load_nfl_ngs
+
+Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_ngs_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_ngs_passing/ngs_passing_{season}.parquet`
+### Returns {#load_nfl_ngs-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `week` | Int64 | Season week. |
+| `scope` | String | Aggregation scope of the row -- "season" for the season-to-date aggregate (always week 0) or "week" for a single week's statboard (week 0 is preseason week 0). |
+| `threshold` | Int64 | Minimum-attempts qualifying threshold NGS applied to the statboard the row came from (differs between weekly and season scopes). |
+| `games_played` | Int64 | Number of games the player appeared in over the row's scope (e.g., 3). |
+| `player_name` | String | Full name of player |
+| `position` | String | Primary position as reported by NFL.com |
+| `team_id` | String | NFL internal four-digit team id, as a string, of the team on this row (e.g., "0325"). |
+| `player_gsis_id` | String | Unique identifier of the player |
+| `player_display_name` | String | Full name of the player |
+| `player_short_name` | String | Short version of player's name |
+| `player_esb_id` | String | NFL Elias Sports Bureau (ESB) player id, a letter-digit key such as "MAH047439" shared across NFL data products. |
+| `player_position_group` | String | Roster position group the player is listed under (e.g. "QB", "WR", "RB"). |
+| `player_position` | String | Position of the player accordinng to NGS |
+| `player_jersey_number` | Int64 | Player's jersey number |
+| `player_current_team_id` | String | NFL internal four-digit team id, as a zero-padded string, of the player's current team (e.g., "1400"). |
+| `player_season` | Int64 | Season the embedded player record was resolved against; mirrors season. |
+| `player_gsis_it_id` | Int64 | Integer NFL GSIS "IT" player id used by the league's internal tracking systems; a second id alongside the string player_gsis_id. |
+| `player_smart_id` | String | NFL "smart id", a UUID-style player identifier shared across NFL data products. |
+| `player_first_name` | String | Player's first name |
+| `player_last_name` | String | Player's last name |
+| `player_football_name` | String | Name the player goes by on the field and in broadcasts (e.g. "Patrick"), which can differ from the legal first name. |
+| `player_ngs_position` | String | Position as classified by the Next Gen Stats tracking model, which can differ from the roster position. |
+| `player_ngs_position_group` | String | Position group the Next Gen Stats tracking model assigns the player to (e.g. "QB", "WR"). |
+| `player_uniform_number` | String | Jersey number as the zero-padded string NGS lists it (e.g. "07"). |
+| `player_status` | String | Roster status code of the player at capture time (e.g. "ACT" active, "RES" reserve, "CUT", "DEV" practice squad). |
+| `player_headshot` | String | URL template for the player's headshot image on the NFL static image host, with a literal "{formatInstructions}" placeholder to fill in with image transformation parameters before use. |
+| `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
+| `completions` | Int64 | The number of completed passes. |
+| `interceptions` | Int64 | The number of interceptions thrown. |
+| `completion_percentage` | Float64 | Percentage of completed passes |
+| `expected_completion_percentage` | Float64 | Using a passer's Completion Probability on every play, determine what a passer's completion percentage is expected to be. |
+| `completion_percentage_above_expectation` | Float64 | A passer's actual completion percentage compared to their Expected Completion Percentage. |
+| `pass_yards` | Int64 | Number of yards gained on pass plays |
+| `pass_touchdowns` | Int64 | Number of touchdowns scored on pass plays |
+| `passer_rating` | Float64 | Overall NFL passer rating |
+| `avg_time_to_throw` | Float64 | Average time elapsed from the time of snap to throw on every pass attempt for a passer (sacks excluded). |
+| `avg_intended_air_yards` | Float64 | Average air yards on all attempted passes |
+| `avg_completed_air_yards` | Float64 | Average air yards on completed passes |
+| `avg_air_yards_differential` | Float64 | Air Yards Differential is calculated by subtracting the passer's average Intended Air Yards from his average Completed Air Yards. This stat indicates if he is on average attempting deep passes than he on average completes. |
+| `avg_air_distance` | Float64 | A receiver's average depth of target |
+| `max_air_distance` | Float64 | A receiver's maximum depth of target |
+| `max_completed_air_distance` | Float64 | Air Distance is the amount of yards the ball has traveled on a pass, from the point of release to the point of reception (as the crow flies). Unlike Air Yards, Air Distance measures the actual distance the passer throws the ball. |
+| `avg_air_yards_to_sticks` | Float64 | Air Yards to the Sticks shows the amount of Air Yards ahead or behind the first down marker on all attempts for a passer. The metric indicates if the passer is attempting his passes past the 1st down marker, or if he is relying on his skill position players to make yards after catch. |
+| `aggressiveness` | Float64 | Aggressiveness tracks the amount of passing attempts a quarterback makes that are into tight coverage, where there is a defender within 1 yard or less of the receiver at the time of completion or incompletion. AGG is shown as a % of attempts into tight windows over all passing attempts. |
+| `player_season_type` | String | Season type (PRE, REG, POST) of the embedded player record; mirrors season_type. |
+| `player_week` | Int64 | Week of the embedded player record; mirrors week. |
+
+```python
+load_nfl_ngs(seasons=2024)
+```
 
 ## load_nfl_rosters
 
@@ -106,6 +166,11 @@ load_nfl_weekly_rosters(seasons=2024)
 ## load_nfl_depth_charts
 
 Release: [depth_charts](https://github.com/nflverse/nflverse-data/releases/tag/depth_charts) · asset `https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{season}.parquet`
+
+:::caution[Coverage]
+nflverse changed this file in 2025. The 2001 to 2024 files have one row per team, week and chart spot (club_code, week, depth_team); the files from 2025 on are daily ESPN charts (dt, team, pos_rank). Only gsis_id is in both.
+:::
+
 ### Returns {#load_nfl_depth_charts-returns}
 
 | col_name | type | description |
@@ -122,6 +187,20 @@ Release: [depth_charts](https://github.com/nflverse/nflverse-data/releases/tag/d
 | `pos_abb` | String | Player position abbreviation |
 | `pos_slot` | Int32 | A number assigned to each position in a formation |
 | `pos_rank` | Int32 | Player's rank on depth chart grouped by pos_slot |
+| `season` | Int32 | Season the depth chart belongs to. In the 2001 to 2024 files only. |
+| `club_code` | String | Team abbreviation; the newer files call it team. In the 2001 to 2024 files only. |
+| `week` | Int32 | Week of the season, playoffs included; null in the bye week before the Super Bowl (game_type SBBYE). In the 2001 to 2024 files only. |
+| `game_type` | String | Stage of the season: REG, WC, DIV, CON, SBBYE (the week before the Super Bowl) or SB. In the 2001 to 2024 files only. |
+| `depth_team` | String | Place on the depth chart as text: 1 is the starter, 2 the first backup. In the 2001 to 2024 files only. |
+| `last_name` | String | Player's last name. In the 2001 to 2024 files only. |
+| `first_name` | String | Player's legal first name (Christopher for Chris Lindstrom). In the 2001 to 2024 files only. |
+| `football_name` | String | First name the player goes by (Chris for Chris Lindstrom). In the 2001 to 2024 files only. |
+| `formation` | String | Unit the chart row is for: Offense, Defense or Special Teams. In the 2001 to 2024 files only. |
+| `jersey_number` | String | Player's jersey number, as text. In the 2001 to 2024 files only. |
+| `position` | String | Player's roster position (e.g. CB); depth_position is the spot on the chart. In the 2001 to 2024 files only. |
+| `elias_id` | String | Player's Elias Sports Bureau id (e.g. LIN451080). In the 2001 to 2024 files only. |
+| `depth_position` | String | Spot on the depth chart (e.g. RCB, RG or KR); blank on some rows. In the 2001 to 2024 files only. |
+| `full_name` | String | Player's full name. In the 2001 to 2024 files only. |
 
 ```python
 load_nfl_depth_charts(seasons=2024)
@@ -570,100 +649,4 @@ One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks
 
 ```python
 load_nfl_rolling_windows(seasons=2026)
-```
-
-## load_nfl_rushing
-
-Release: [nfl_rushing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_rushing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_rushing/rushing_{season}.parquet`
-
-:::caution[Coverage]
-One row per rusher per team per regular season (a player traded mid-season has a row for each team): carries, EPA, yards, yardage tiers, stuff rate, a one-score split and the spread of his per-game EPA, with a rank, percentile and position-group percentile for each leaderboard metric (nfl-data stage 06 over nfl_model_pbp). Carries are designed rushes on pass / run scrimmage plays that stood; a QB scramble is a dropback and is not here. Ranks and percentiles are among qualifiers, 6.25 carries per team game. Published 1999-2026; a season with no asset raises NoDataError.
-:::
-
-### Returns {#load_nfl_rushing-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | ESPN team id (Int64) of the team the player's plays were for, via nfl-data's vendored crosswalk; a player traded mid-season has one row per team. |
-| `pos_team` | String | nflverse abbreviation of that team from the vendored 32-team crosswalk (the current franchise: a relocated club's old seasons read LV, LAC, LA). |
-| `team_name` | String | Team name from the vendored crosswalk (captured 2026-09-09), today's name rather than the season's (e.g. 'Houston Texans'). |
-| `division` | String | Division of the team (e.g. 'AFC South') from the vendored crosswalk: today's alignment, not re-dated for 1999-2001. |
-| `conference` | String | 'AFC' or 'NFC' from the vendored crosswalk (today's alignment). |
-| `season` | Int64 | Season (START year, Int64), regular season only. |
-| `player_id` | String | nflverse gsis id of the rusher (String, e.g. '00-0039373'). |
-| `rusher_player_name` | String | nflfastR's short name of the rusher (e.g. 'A.Estime'), the first non-null on his carries for this team. |
-| `plays` | UInt32 | Carries: designed rushes (nflfastR rush_attempt, QB scrambles excluded since they count as dropbacks) on scrimmage plays that stood, for this team. |
-| `games` | UInt32 | Games in which the player had a carry for this team. |
-| `team_games` | UInt32 | Games in which the team had a carry in this table, i.e. its regular-season games played; the qualifier gate's denominator. |
-| `TEPA` | Float64 | Total EPA summed over the player's carries. |
-| `EPAplay` | Float64 | EPA per carry (TEPA / carries). |
-| `yards` | Float64 | Rushing yards on the player's carries (nflfastR rushing_yards, yards_gained where that is null). |
-| `success` | Float64 | Share (0-1) of the player's carries with EPA > 0. |
-| `rushing_td` | Float64 | Rushing touchdowns: carries that were rushing touchdowns (nflfastR rush_touchdown). |
-| `fumbles` | Float64 | Carries on which nflfastR's fumble flag is set (a fumble occurred on the play; the flag does not say who fumbled). |
-| `playsgame` | Float64 | Carries per game (plays / games). |
-| `EPAgame` | Float64 | EPA per game (TEPA / games, the games he had a carry in). |
-| `yardsplay` | Float64 | Rushing yards per carry (yards / plays). |
-| `yardsgame` | Float64 | Rushing yards per game (yards / games). |
-| `dispersion_games` | Int64 | Games with at least one carry by the player for this team: the sample behind the five dispersion columns (equal to games in this league). |
-| `EPAplay_sd` | Float64 | Population sd (ddof = 0) of the player's per-game EPA per carry (a game's EPA sum over his carries that game, divided by them) across dispersion_games; null under 3 games. |
-| `EPAplay_p10` | Float64 | Floor: 10th percentile of the player's per-game EPA per carry across dispersion_games, linear interpolation (R type 7); null under 3 games. |
-| `EPAplay_p90` | Float64 | Ceiling: 90th percentile of the player's per-game EPA per carry across dispersion_games, linear interpolation (R type 7); null under 3 games. |
-| `boom_rate` | Float64 | Share of dispersion_games in which his EPA per carry was more than one EPAplay_sd ABOVE his own unweighted per-game mean (not EPAplay); strict, so equal games are neither. Null under 3 games. |
-| `bust_rate` | Float64 | Share of dispersion_games in which his EPA per carry was more than one EPAplay_sd BELOW his own unweighted per-game mean (not EPAplay); strict. Null under 3 games. |
-| `line_yards_share` | Float64 | Share (0-1) of his carries that gained 4 or fewer yards, losses included (Football Outsiders' line cut-point); the three tier shares sum to 1. |
-| `second_level_share` | Float64 | Share (0-1) of his carries that gained 5-10 yards (Football Outsiders' second level). |
-| `open_field_share` | Float64 | Share (0-1) of his carries that gained 11 or more yards (Football Outsiders' open field). |
-| `stuff_rate` | Float64 | Share (0-1) of his carries for 0 or fewer yards; low is good. |
-| `EPAplay_one_score` | Float64 | EPA per carry with the score within 8 points at the snap (nflfastR score_differential, the offense's margin before the play); null with no such carry. |
-| `EPAplay_one_score_n` | Int64 | Carries behind EPAplay_one_score (score within 8 at the snap). |
-| `EPAplay_not_one_score` | Float64 | EPA per carry with the score margin over 8 points at the snap; null with no such carry. |
-| `EPAplay_not_one_score_n` | Int64 | Carries behind EPAplay_not_one_score; the two _n columns sum to plays. |
-| `TEPA_rank` | Float64 | Rank of total EPA among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `EPAgame_rank` | Float64 | Rank of EPA per game among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `EPAplay_rank` | Float64 | Rank of EPA per carry among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `success_rank` | Float64 | Rank of success rate among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `plays_rank` | Float64 | Rank of carries among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `yards_rank` | Float64 | Rank of rushing yards among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `rushing_td_rank` | Float64 | Rank of rushing touchdowns among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `fumbles_rank` | Float64 | Rank of fumbles (carries with a fumble) among this season's qualifiers (carries >= 6.25 x team_games), 1 = lowest (low is good), ties averaged; null for a non-qualifier or a null metric. |
-| `yardsplay_rank` | Float64 | Rank of yards per carry among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `yardsgame_rank` | Float64 | Rank of yards per game among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `boom_rate_rank` | Float64 | Rank of boom rate among this season's qualifiers (carries >= 6.25 x team_games), 1 = highest, ties averaged; null for a non-qualifier or a null metric. |
-| `stuff_rate_rank` | Float64 | Rank of stuff rate among this season's qualifiers (carries >= 6.25 x team_games), 1 = lowest (low is good), ties averaged; null for a non-qualifier or a null metric. |
-| `TEPA_pct` | Float64 | Percentile (0-100) of total EPA among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `EPAgame_pct` | Float64 | Percentile (0-100) of EPA per game among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `EPAplay_pct` | Float64 | Percentile (0-100) of EPA per carry among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `success_pct` | Float64 | Percentile (0-100) of success rate among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `plays_pct` | Float64 | Percentile (0-100) of carries among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `yards_pct` | Float64 | Percentile (0-100) of rushing yards among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `rushing_td_pct` | Float64 | Percentile (0-100) of rushing touchdowns among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `fumbles_pct` | Float64 | Percentile (0-100) of fumbles (carries with a fumble) among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = a lower value (low is good). Null for a non-qualifier. |
-| `yardsplay_pct` | Float64 | Percentile (0-100) of yards per carry among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `yardsgame_pct` | Float64 | Percentile (0-100) of yards per game among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `boom_rate_pct` | Float64 | Percentile (0-100) of boom rate among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = better. Null for a non-qualifier. |
-| `stuff_rate_pct` | Float64 | Percentile (0-100) of stuff rate among the qualifiers (carries >= 6.25 x team_games) that have it, Weibull 100 * (n + 1 - rank) / (n + 1); higher = a lower value (low is good). Null for a non-qualifier. |
-| `EPAplay_n` | Int64 | Sample size behind EPAplay: the player's carries (0 where EPAplay is null). |
-| `success_n` | Int64 | Sample size behind success: the player's carries (0 where success is null). |
-| `yardsplay_n` | Int64 | Sample size behind yardsplay: the player's carries (0 where yardsplay is null). |
-| `EPAgame_n` | Int64 | Sample size behind EPAgame: the games he had a carry in (0 where EPAgame is null). |
-| `yardsgame_n` | Int64 | Sample size behind yardsgame: the games he had a carry in (0 where yardsgame is null). |
-| `playsgame_n` | Int64 | Sample size behind playsgame: the games he had a carry in (0 where playsgame is null). |
-| `fbs_class` | String | Always 'NFL': the college tables' Power / Group classification column, kept so a filter shared with the college tables works. |
-| `position_group` | String | Position group from the season's nflverse roster (load_nfl_rosters position, joined on the gsis id): 'QB', 'RB' (RB and FB), 'WR', 'TE' or 'other'; null when the player has no roster row or is listed under two groups. |
-| `TEPA_pos_pct` | Float64 | Percentile (0-100) of total EPA among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `EPAgame_pos_pct` | Float64 | Percentile (0-100) of EPA per game among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `EPAplay_pos_pct` | Float64 | Percentile (0-100) of EPA per carry among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `success_pos_pct` | Float64 | Percentile (0-100) of success rate among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `plays_pos_pct` | Float64 | Percentile (0-100) of carries among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `yards_pos_pct` | Float64 | Percentile (0-100) of rushing yards among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `rushing_td_pos_pct` | Float64 | Percentile (0-100) of rushing touchdowns among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `fumbles_pos_pct` | Float64 | Percentile (0-100) of fumbles (carries with a fumble) among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = a lower value (low is good). Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `yardsplay_pos_pct` | Float64 | Percentile (0-100) of yards per carry among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `yardsgame_pos_pct` | Float64 | Percentile (0-100) of yards per game among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `boom_rate_pos_pct` | Float64 | Percentile (0-100) of boom rate among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = better. Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-| `stuff_rate_pos_pct` | Float64 | Percentile (0-100) of stuff rate among the qualifiers in the same position_group, from their _rank on the same Weibull formula; higher = a lower value (low is good). Null for a non-qualifier, a null position_group or a group with under 10 qualifiers. |
-
-```python
-load_nfl_rushing(seasons=2026)
 ```

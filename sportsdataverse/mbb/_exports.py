@@ -481,6 +481,7 @@ HANDWRITTEN = (
     "mbb_player_game_expected_box",
     "mbb_player_on_off",
     "mbb_player_season_box_rates",
+    "mbb_player_season_ranks",
     "mbb_player_shot_zones",
     "mbb_player_stats",
     "mbb_player_value_constants",

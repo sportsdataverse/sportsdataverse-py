@@ -1,7 +1,7 @@
 ---
 title: "WBB dataset loaders — Schedule"
 sidebar_label: "Schedule"
-sidebar_position: 3
+sidebar_position: 4
 description: "WBB dataset loaders — Schedule — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -87,6 +87,8 @@ Release: [espn_womens_college_basketball_schedules](https://github.com/sportsdat
 | `game_id` | Int32 | Unique game identifier. |
 | `season` | Int32 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 | `season_type` | Int32 | ESPN season phase: 2 for the regular season, 3 for the postseason. |
+| `home_logo_dark` | String | URL of the home team's logo image in the variant made for dark backgrounds. |
+| `away_logo_dark` | String | URL of the away team's logo image in the variant made for dark backgrounds. |
 | `status_type_alt_detail` | String | Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise. |
 | `tournament_id` | Int32 | ESPN tournament identifier. |
 | `groups_id` | Int32 | ESPN conference id for a conference game; null for other games. |

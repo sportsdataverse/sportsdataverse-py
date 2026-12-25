@@ -12,7 +12,9 @@ Definitions:
 * **Possession** -- counted, not estimated. A field-goal attempt, a free throw, a
   turnover or a rebound names the offense (a defensive rebound is the new offense's first play; a play before
   its period's first such play belongs to no possession), and a possession
-  runs until the next such play is the other team's or the period ends. On the test fixtures the
+  runs until the next such play is the other team's or the period ends (in a college game that lists no turnovers,
+  also until the side's own basket when it plays on at a later clock; such a possession's length then includes the
+  other side's unlisted one). On the test fixtures the
   count runs 0.95-1.01 of the box estimate (FGA - ORB + TOV + 0.44 FTA) in the pros and 0.99-1.05 in
   college, where 0.44 undercounts the one-and-one trips. A technical free throw neither starts nor
   ends a possession; its points land in ``non_possession_points`` when the shooting team was on
@@ -351,6 +353,45 @@ def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
     return (int(rows["_hs"][-1]), int(rows["_as"][-1])) if rows.height else (0, 0)
 
 
+#: field-goal attempts that make a game's plays enough to say its feed lists no turnovers
+_FULL_GAME_SHOTS = 70
+#: up to this many turnover rows with no text, or a timeout's ("Official TV Timeout."), are mistyped, not turnovers; a
+#: full game that lists them has more
+_MISTYPED_TURNOVERS = 5
+#: a free throw this soon after its team's make is the make's own (and-ones, and trips the clock ran in)
+_OWN_FREE_THROW_SECONDS = 8
+
+
+def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
+    """On the offense-naming plays: the team scored just before, so it lost a possession the feed does not show.
+
+    ESPN's college plays list no turnover through 2007-08 (and in part of 2008-09). When the other team turned the
+    ball over between two of a side's baskets nothing said so, and the two possessions read as one. In 151 men's
+    games of 2010-11, which list them, a turnover stood between a make and the same team's next shot on a later
+    clock 97 times in 100. False on every play of a game that lists a turnover, is too short to tell or is played in
+    quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
+    """
+    halves = (rows["_clk"].max() or 0) > 900
+    mistyped = pl.col("text").cast(pl.String).fill_null("").str.contains(r"(?i)^\s*(?:nan)?\s*$|timeout")
+    listed = rows.filter(pl.col("_tov") & ~mistyped).height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
+    if not halves or listed or rows["_fga"].sum() < _FULL_GAME_SHOTS:
+        return pl.lit(False)
+    scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
+    gone = pl.col("_clk").shift(1) - pl.col("_clk")
+    later = gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0)
+    # the same trip, its shots logged seconds apart: one shooter, and no foul between them
+    shooter = pl.col("text").cast(pl.String).str.extract(r"(?i)^(.*?)\s+(?:made|missed)\b")
+    trip = (
+        pl.col("_ft")
+        & pl.col("_ft").shift(1)
+        & shooter.eq_missing(shooter.shift(1))
+        & (pl.col("_fouls") == pl.col("_fouls").shift(1))
+    )
+    # a rebound listed as offensive is of a miss the feed has late or not at all, not of a new possession
+    own_miss = pl.col("_reb") & pl.col("text").cast(pl.String).str.contains("(?i)offensive rebound").fill_null(False)
+    return scored & later & ~trip & ~own_miss
+
+
 def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """:func:`_flags` plus the possession each play belongs to (``_poss``), its start (``_new``) and ``_oreb``.
 
@@ -365,13 +406,17 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
             (pl.col("_fga") | (pl.col("_ft") & ~pl.col("_tech")) | pl.col("_tov") | pl.col("_reb"))
             & pl.col("_team").is_in([home, away])
         ).alias("_off"),
+        pl.col("text").cast(pl.String).str.contains(r"(?i)\bfoul\b").fill_null(False).cum_sum().alias("_fouls"),
         # the most recent shot before the play, and the next shot after it, with its clock
         _shot_kind().forward_fill().shift(1).alias("_prev_shot"),
         _shot_kind().backward_fill().shift(-1).alias("_next_shot"),
         pl.when(_shot_kind().is_not_null()).then(clk).backward_fill().shift(-1).alias("_next_shot_clk"),
     )
     ev = rows.filter(pl.col("_off")).with_columns(
-        ((pl.col("_team") != pl.col("_team").shift(1)) | (per != per.shift(1))).fill_null(True).alias("_new")
+        (
+            ((pl.col("_team") != pl.col("_team").shift(1)) | (per != per.shift(1))).fill_null(True)
+            | _unseen_turnover(rows).fill_null(False)
+        ).alias("_new")
     )
     dead_ball = (
         (pl.col("_prev_shot") == "ft") & pl.col("_next_shot").is_in(["ft", "tech"]) & (pl.col("_next_shot_clk") == clk)
@@ -401,6 +446,9 @@ def _start_type() -> pl.Expr:
         .then(pl.lit("period_start"))
         .when(pl.col("_starts_on_reb"))
         .then(pl.lit("def_rebound"))
+        # the side's own possession before it: the turnover between them is not in the feed (_unseen_turnover)
+        .when(pl.col("offense") == pl.col("offense").shift(1))
+        .then(pl.lit("other"))
         .when(pl.col("_ends_made").shift(1))
         .then(pl.lit("made_shot"))
         .when(pl.col("_ends_live_tov").shift(1))

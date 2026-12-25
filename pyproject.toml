@@ -671,6 +671,7 @@ files = [
     "sportsdataverse/_common/coach_seasons.py",
     "sportsdataverse/_common/official_seasons.py",
     "sportsdataverse/_common/player_box_expected.py",
+    "sportsdataverse/_common/player_season_ranks.py",
     "sportsdataverse/_common/metrics.py",
     "sportsdataverse/_common/ratings.py",
     "sportsdataverse/errors.py",

@@ -129,6 +129,8 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |game_half                       |Int32                                                  |
         |lag_qtr                         |Int32                                                  |
         |lead_qtr                        |Int32                                                  |
+        |lag_game_half                   |String                                                 |
+        |lead_game_half                  |String                                                 |
         |lag_half                        |Int32                                                  |
         |lead_half                       |Int32                                                  |
         |start_quarter_seconds_remaining |Int32                                                  |
@@ -245,6 +247,7 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |two_for_one                     |String                                                 |
         |is_transition                   |Boolean                                                |
         |is_garbage_time                 |Boolean                                                |
+        |media_id                        |Int32                                                  |
         |possession_number               |Int64                                                  |
         |offense_team_id                 |Int32                                                  |
         |chance_number                   |Int64                                                  |
@@ -437,6 +440,17 @@ def load_wbb_player_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_color               |String                                                 |
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
 
     Note:
         From 2004 through 2013 ESPN's own feed lists starters only: five rows for almost every team-game, so bench players are missing and a team's players do not add up to its team box. minutes is null or 0 on every one of those rows. Full rosters start in 2014. Leave those seasons out of a player model, or treat them as starters only.
@@ -562,6 +576,8 @@ def load_wbb_schedule(seasons, return_as_pandas: bool = False):
         |game_id                   |Int32                                                  |
         |season                    |Int32                                                  |
         |season_type               |Int32                                                  |
+        |home_logo_dark            |String                                                 |
+        |away_logo_dark            |String                                                 |
         |status_type_alt_detail    |String                                                 |
         |tournament_id             |Int32                                                  |
         |groups_id                 |Int32                                                  |
@@ -657,6 +673,7 @@ def load_wbb_team_boxscore(seasons, return_as_pandas: bool = False):
         |field_goal_pct                    |Float64                                                |
         |field_goals_made                  |Int32                                                  |
         |field_goals_attempted             |Int32                                                  |
+        |flagrant_fouls                    |Int32                                                  |
         |fouls                             |Int32                                                  |
         |free_throw_pct                    |Float64                                                |
         |free_throws_made                  |Int32                                                  |
@@ -687,6 +704,35 @@ def load_wbb_team_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_logo                |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_poss                           |Int64                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_pts_unattributed               |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
+        |sc_fg3_pct                        |Float64                                                |
+        |sc_ft_pct                         |Float64                                                |
+        |sc_ppp                            |Float64                                                |
+        |opp_sc_poss                       |Int64                                                  |
+        |opp_sc_fga                        |Int64                                                  |
+        |opp_sc_fgm                        |Int64                                                  |
+        |opp_sc_fg3a                       |Int64                                                  |
+        |opp_sc_fg3m                       |Int64                                                  |
+        |opp_sc_fta                        |Int64                                                  |
+        |opp_sc_ftm                        |Int64                                                  |
+        |opp_sc_fg_pts                     |Int64                                                  |
+        |opp_sc_ft_pts                     |Int64                                                  |
+        |opp_sc_pts                        |Int64                                                  |
+        |opp_sc_ast                        |Int64                                                  |
+        |opp_sc_fg_pct                     |Float64                                                |
+        |opp_sc_ppp                        |Float64                                                |
         |lead_changes                      |String                                                 |
         |lead_percentage                   |String                                                 |
 
@@ -1161,6 +1207,7 @@ def load_wbb_player_season_stats(seasons, return_as_pandas: bool = False):
         |stat_description              |String  |
         |display_value                 |String  |
         |value                         |Float64 |
+        |stat_source                   |String  |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
@@ -1786,19 +1833,22 @@ def load_ncaa_wbb_rapm(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name  |type    |
-        |:---------|:-------|
-        |season    |Int32   |
-        |player_id |String  |
-        |person_id |String  |
-        |player    |String  |
-        |team      |String  |
-        |orapm     |Float64 |
-        |drapm     |Float64 |
-        |rapm_net  |Float64 |
-        |off_poss  |Int64   |
-        |def_poss  |Int64   |
-        |estimand  |String  |
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int32   |
+        |player_id   |String  |
+        |person_id   |String  |
+        |player      |String  |
+        |team        |String  |
+        |orapm       |Float64 |
+        |drapm       |Float64 |
+        |rapm_net    |Float64 |
+        |off_poss    |Int64   |
+        |def_poss    |Int64   |
+        |estimand    |String  |
+        |orapm_se    |Float64 |
+        |drapm_se    |Float64 |
+        |rapm_net_se |Float64 |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2011.
@@ -1843,98 +1893,161 @@ def load_ncaa_wbb_pbp(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name                |type    |
-        |:-----------------------|:-------|
-        |game_date               |String  |
-        |home                    |String  |
-        |away                    |String  |
-        |period                  |Int64   |
-        |clock                   |String  |
-        |game_time               |String  |
-        |game_seconds            |Int64   |
-        |home_score              |Int64   |
-        |away_score              |Int64   |
-        |event_team              |String  |
-        |event_description       |String  |
-        |player_1                |String  |
-        |player_2                |String  |
-        |event_type              |String  |
-        |event_result            |String  |
-        |shot_value              |Int64   |
-        |event_length            |Int64   |
-        |poss_num                |Int64   |
-        |poss_team               |String  |
-        |poss_length             |Int64   |
-        |is_transition           |Boolean |
-        |home_1                  |String  |
-        |home_2                  |String  |
-        |home_3                  |String  |
-        |home_4                  |String  |
-        |home_5                  |String  |
-        |away_1                  |String  |
-        |away_2                  |String  |
-        |away_3                  |String  |
-        |away_4                  |String  |
-        |away_5                  |String  |
-        |status                  |String  |
-        |is_garbage_time         |Boolean |
-        |sub_deviate             |Int64   |
-        |contest_id              |String  |
-        |home_ncaa_team_id       |String  |
-        |home_espn_team_id       |Int32   |
-        |away_ncaa_team_id       |String  |
-        |away_espn_team_id       |Int32   |
-        |event_team_ncaa_team_id |String  |
-        |event_team_espn_team_id |Int32   |
-        |poss_team_ncaa_team_id  |String  |
-        |poss_team_espn_team_id  |Int32   |
-        |player_1_id             |String  |
-        |player_1_clean_name     |String  |
-        |player_2_id             |String  |
-        |player_2_clean_name     |String  |
-        |home_1_player_id        |String  |
-        |home_1_clean_name       |String  |
-        |home_2_player_id        |String  |
-        |home_2_clean_name       |String  |
-        |home_3_player_id        |String  |
-        |home_3_clean_name       |String  |
-        |home_4_player_id        |String  |
-        |home_4_clean_name       |String  |
-        |home_5_player_id        |String  |
-        |home_5_clean_name       |String  |
-        |away_1_player_id        |String  |
-        |away_1_clean_name       |String  |
-        |away_2_player_id        |String  |
-        |away_2_clean_name       |String  |
-        |away_3_player_id        |String  |
-        |away_3_clean_name       |String  |
-        |away_4_player_id        |String  |
-        |away_4_clean_name       |String  |
-        |away_5_player_id        |String  |
-        |away_5_clean_name       |String  |
-        |espn_game_id            |Int32   |
-        |is_fastbreak            |Boolean |
-        |is_from_turnover        |Boolean |
-        |is_paint                |Boolean |
-        |is_second_chance        |Boolean |
-        |assist_player           |String  |
-        |ft_number               |Int64   |
-        |ft_attempts             |Int64   |
-        |foul_class              |String  |
-        |is_shooting_foul        |Boolean |
-        |is_looseball_foul       |Boolean |
-        |is_one_and_one          |Boolean |
-        |is_flagrant             |Boolean |
-        |foul_tech_class         |String  |
-        |ft_awarded              |Int64   |
-        |turnover_type           |String  |
-        |is_team_turnover        |Boolean |
-        |timeout_type            |String  |
-        |challenge_outcome       |String  |
-        |season                  |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |game_date                  |String  |
+        |home                       |String  |
+        |away                       |String  |
+        |period                     |Int64   |
+        |clock                      |String  |
+        |game_time                  |String  |
+        |game_seconds               |Int64   |
+        |home_score                 |Int64   |
+        |away_score                 |Int64   |
+        |event_team                 |String  |
+        |event_description          |String  |
+        |player_1                   |String  |
+        |player_2                   |String  |
+        |event_type                 |String  |
+        |event_result               |String  |
+        |shot_value                 |Int64   |
+        |event_length               |Int64   |
+        |poss_num                   |Int64   |
+        |poss_team                  |String  |
+        |poss_length                |Int64   |
+        |is_transition              |Boolean |
+        |home_1                     |String  |
+        |home_2                     |String  |
+        |home_3                     |String  |
+        |home_4                     |String  |
+        |home_5                     |String  |
+        |away_1                     |String  |
+        |away_2                     |String  |
+        |away_3                     |String  |
+        |away_4                     |String  |
+        |away_5                     |String  |
+        |status                     |String  |
+        |is_garbage_time            |Boolean |
+        |sub_deviate                |Int64   |
+        |points_in_paint            |Int64   |
+        |from_turnover              |Int64   |
+        |second_chance              |Int64   |
+        |fast_break                 |Int64   |
+        |in_penalty                 |Int8    |
+        |foul_subtype               |String  |
+        |foul_descriptor            |String  |
+        |turnover_subtype           |String  |
+        |free_throws_awarded        |Int64   |
+        |game_play_number           |Int64   |
+        |order_repair               |String  |
+        |home_running_score         |Int64   |
+        |away_running_score         |Int64   |
+        |score_source               |String  |
+        |home_score_rebuilt         |Int64   |
+        |away_score_rebuilt         |Int64   |
+        |score_rebuilt_flag         |Boolean |
+        |contest_id                 |String  |
+        |home_ncaa_team_id          |String  |
+        |home_espn_team_id          |Int32   |
+        |away_ncaa_team_id          |String  |
+        |away_espn_team_id          |Int32   |
+        |event_team_ncaa_team_id    |String  |
+        |event_team_espn_team_id    |Int32   |
+        |poss_team_ncaa_team_id     |String  |
+        |poss_team_espn_team_id     |Int32   |
+        |player_1_id                |String  |
+        |player_1_clean_name        |String  |
+        |player_2_id                |String  |
+        |player_2_clean_name        |String  |
+        |home_1_player_id           |String  |
+        |home_1_clean_name          |String  |
+        |home_2_player_id           |String  |
+        |home_2_clean_name          |String  |
+        |home_3_player_id           |String  |
+        |home_3_clean_name          |String  |
+        |home_4_player_id           |String  |
+        |home_4_clean_name          |String  |
+        |home_5_player_id           |String  |
+        |home_5_clean_name          |String  |
+        |away_1_player_id           |String  |
+        |away_1_clean_name          |String  |
+        |away_2_player_id           |String  |
+        |away_2_clean_name          |String  |
+        |away_3_player_id           |String  |
+        |away_3_clean_name          |String  |
+        |away_4_player_id           |String  |
+        |away_4_clean_name          |String  |
+        |away_5_player_id           |String  |
+        |away_5_clean_name          |String  |
+        |espn_game_id               |Int32   |
+        |is_field_goal              |Boolean |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int64   |
+        |ft_attempts                |Int64   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_one_and_one             |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |foul_tech_class            |String  |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int32   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |team_fouls_period          |Int32   |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |season                     |Int64   |
 
     Note:
-        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
+        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt. Older files being rebuilt one season at a time still lack the newer columns and name five of them is_fastbreak, is_from_turnover, is_paint, is_second_chance and ft_awarded instead of fast_break, from_turnover, points_in_paint, second_chance and free_throws_awarded.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.

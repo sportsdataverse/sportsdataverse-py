@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.cfb._yardage import ball_yards, penalty_typed_carry_or_pass
 from sportsdataverse.cfb.model_vars import penalty
 
 
@@ -249,7 +250,9 @@ def _down_and_disruption(plays: pl.DataFrame) -> pl.DataFrame:
         .then(True)
         .otherwise(False),
         TFL=pl.when(
-            (pl.col("type.text") != "Penalty").and_(pl.col("sp") == False).and_(pl.col("statYardage") < 0),
+            ((pl.col("type.text") != "Penalty") | penalty_typed_carry_or_pass())
+            .and_(pl.col("sp") == False)
+            .and_(ball_yards() < 0),
         )
         .then(True)
         .when(pl.col("sack_vec") == True)

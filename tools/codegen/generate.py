@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING, Any, Callable, Mapping
@@ -637,6 +639,16 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
     # The offline half of nhl_edge_season: the same rows from pages the caller already holds.
     "nhl/nhl_edge_season_rows": ("nhl_edge_season", frozenset()),
+    # ESPN's NFL and college play participants are one parser's frame (play_participants._pivot_wide); the roles
+    # only the NFL feed carries are described under espn_nfl_play_participants.
+    "nfl/espn_nfl_play_participants": ("espn_cfb_play_participants", frozenset()),
+    # The three on-court builders return one LINEUPS_SCHEMA frame.
+    "nba/players_on_court_from_rotation": ("players_on_court_from_pbp", frozenset()),
+    "nba/players_on_court_from_quarter_boxscores": ("players_on_court_from_pbp", frozenset()),
+    # A row filter over the lineups frame.
+    "wbb/ncaa_wbb_player_lineups": ("ncaa_wbb_lineups", frozenset()),
+    # soccer_open_events loads a dataset and passes it to soccer_events_to_frame.
+    "soccer/soccer_open_events": ("soccer_events_to_frame", frozenset()),
 }
 
 # A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.
@@ -1910,6 +1922,7 @@ _EMPTY_DTYPES = {
     "integer": "Int64",
     "Int64": "Int64",
     "Int32": "Int32",
+    "Int8": "Int8",
     "UInt32": "UInt32",
     "double": "Float64",
     "numeric": "Float64",
@@ -2476,14 +2489,40 @@ def _remote_parquet_schema(url: str) -> Mapping[str, pl.DataType]:
         return pl.read_parquet_schema(fh)
 
 
-def refresh_loader_schemas() -> int:
-    """Re-introspect every non-stub loader's release parquet footer and rewrite
-    tools/codegen/schemas/loader_schemas.yaml (network; reads metadata only)."""
+# nflverse changed the whole depth-chart file in 2025 and only ``gsis_id`` is in both layouts, so no
+# one season describes the loader: every recent season's columns are listed, the newest layout first.
+_TWO_LAYOUT_LOADERS = frozenset({"load_nfl_depth_charts"})
 
+
+def _footer_or_error(url: str) -> Mapping[str, pl.DataType] | Exception:
+    """``_remote_parquet_schema(url)``, with a failure returned so that the caller sorts a 404 from the rest."""
+    try:
+        return _remote_parquet_schema(url)
+    except Exception as e:  # noqa: BLE001 -- _introspect_loader_schemas reports it
+        return e
+
+
+def _introspect_loader_schemas() -> tuple[dict[str, list[dict[str, str]]], list[str], list[str]]:
+    """Read every non-stub loader's release parquet footers (network; metadata only).
+
+    Returns:
+        The columns each loader should declare, the loaders with no readable season, and the
+        footer reads that failed (anything but a 404).
+    """
     rel = _releases_cfg()
     prev = loader_schemas()  # a loader whose footers could not be read keeps its committed schema
     out: dict = {}
     failed, errors = [], []
+    # The list starts at next year: a winter season is named for the year it ends in.
+    recent = range(date.today().year + 1, 2021, -1)
+    urls = {
+        ld.fn: {s: spec.fill_season(f"{rel.bases[ld.base]}{ld.url}", s) for s in (*recent, ld.min_season or 2024)}
+        for ld in rel.loaders
+        if not ld.stub
+    }
+    distinct = list(dict.fromkeys(url for by_season in urls.values() for url in by_season.values()))
+    with ThreadPoolExecutor(max_workers=12) as pool:  # about 3,000 footers in a minute
+        footers = dict(zip(distinct, pool.map(_footer_or_error, distinct), strict=True))
     for ld in rel.loaders:
         if ld.stub:
             continue
@@ -2499,18 +2538,19 @@ def refresh_loader_schemas() -> int:
         # last resort; a season that is not published (404) is skipped. Any other failed
         # read (403, rate limit, 5xx, a dead connection) is unknown, not absent: the
         # loader keeps its committed schema and the run exits 1 (A-L11).
-        seasons = [2026, 2025, 2024, 2023, 2022, ld.min_season or 2024]
         got = None
-        for s in dict.fromkeys(seasons):
-            try:
-                sch = _remote_parquet_schema(spec.fill_season(f"{rel.bases[ld.base]}{ld.url}", s))
-            except FileNotFoundError:  # fsspec's HTTP 404: this season is not published
+        for s, url in urls[ld.fn].items():
+            sch = footers[url]
+            if isinstance(sch, FileNotFoundError):  # fsspec's HTTP 404: this season is not published
                 continue
-            except Exception as e:  # noqa: BLE001 -- any failed read is reported and the run exits 1
-                errors.append(f"{ld.fn} {s}: {type(e).__name__}: {e}")
+            if isinstance(sch, Exception):  # any other failed read is reported and the run exits 1
+                errors.append(f"{ld.fn} {s}: {type(sch).__name__}: {sch}")
                 got = None
                 break
-            if got is None or len(sch) > len(got):
+            if got is not None and ld.fn in _TWO_LAYOUT_LOADERS:
+                listed = {entry["name"] for entry in got}
+                got += [{"name": k, "type": str(v)} for k, v in sch.items() if k not in listed]
+            elif got is None or len(sch) > len(got):
                 got = [{"name": k, "type": str(v)} for k, v in sch.items()]
         # id_int64 columns are cast at the loader boundary AFTER read, so the
         # declared type is Int64 regardless of the parquet footer (enforced by
@@ -2545,6 +2585,13 @@ def refresh_loader_schemas() -> int:
                 out[ld.fn] = prev[ld.fn]
         else:
             out[ld.fn] = got
+    return out, failed, errors
+
+
+def refresh_loader_schemas() -> int:
+    """Re-introspect every non-stub loader's release parquet footer and rewrite
+    tools/codegen/schemas/loader_schemas.yaml (network; reads metadata only)."""
+    out, failed, errors = _introspect_loader_schemas()
     dest = ENDPOINTS.parent / "schemas" / "loader_schemas.yaml"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(yaml.safe_dump(out, sort_keys=True, width=120), encoding="utf-8", newline="\n")
@@ -2553,6 +2600,24 @@ def refresh_loader_schemas() -> int:
     for error in errors:
         print(f"  footer read failed: {error}", file=sys.stderr)
     return 1 if errors else 0
+
+
+def audit_loader_columns() -> int:
+    """Report published release columns that loader_schemas.yaml does not list (network; writes nothing).
+
+    An unlisted column still reaches the caller, but it has no Returns row and no description.
+    ``--loader-schemas`` adds it. Exits 1 on a gap or a failed footer read.
+    """
+    committed = {fn: {c["name"] for c in cols} for fn, cols in loader_schemas().items()}
+    live, _, errors = _introspect_loader_schemas()
+    gaps = {fn: [c["name"] for c in cols if c["name"] not in committed.get(fn, set())] for fn, cols in live.items()}
+    gaps = {fn: names for fn, names in gaps.items() if names}
+    for fn, names in gaps.items():
+        print(f"  {fn}: {len(names)} unlisted: {', '.join(names)}", file=sys.stderr)
+    for error in errors:
+        print(f"  footer read failed: {error}", file=sys.stderr)
+    print(f"loader columns: {sum(map(len, gaps.values()))} unlisted in {len(gaps)} of {len(live)} loaders")
+    return 1 if gaps or errors else 0
 
 
 def audit_releases() -> int:
@@ -5613,6 +5678,11 @@ def main(argv: list[str] | None = None) -> int:
         help="re-introspect release parquet footers -> schemas/loader_schemas.yaml (network)",
     )
     ap.add_argument(
+        "--audit-loader-columns",
+        action="store_true",
+        help="report published release columns that loader_schemas.yaml does not list (network; writes nothing)",
+    )
+    ap.add_argument(
         "--schemas",
         action="store_true",
         help="introspect parsers against captured fixtures -> per-league return schemas (offline)",
@@ -5646,6 +5716,8 @@ def main(argv: list[str] | None = None) -> int:
         return refresh_return_schemas()
     if args.loader_schemas:
         return refresh_loader_schemas()
+    if args.audit_loader_columns:
+        return audit_loader_columns()
     if args.audit_releases:
         return audit_releases()
     if args.docs:

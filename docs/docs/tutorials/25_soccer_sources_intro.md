@@ -26,7 +26,7 @@ pip install "sportsdataverse[all]" matplotlib
 | Expected goals for MLS, NWSL and USL teams | [`asa_teams_xgoals`](../soccer/reference/asa.md#asa_teams_xgoals) |
 | Player value and MLS salaries | [`asa_players_goals_added`](../soccer/reference/asa.md#asa_players_goals_added), [`asa_players_salaries`](../soccer/reference/asa.md#asa_players_salaries) |
 | Champions League tables and matches | [`uefa_standings`](../soccer/reference/uefa/other-3.md#uefa_standings), [`uefa_matches`](../soccer/reference/uefa/other-2.md#uefa_matches) |
-| Transfers and market values | [`load_soccer_transfermarkt_transfers`](../soccer/reference/additional.md#load_soccer_transfermarkt_transfers), [`load_soccer_transfermarkt_player_valuations`](../soccer/reference/additional.md#load_soccer_transfermarkt_player_valuations) |
+| Transfers and market values | [`load_soccer_transfermarkt_transfers`](../soccer/reference/additional/transfermarkt-dataset-cc0.md#load_soccer_transfermarkt_transfers), [`load_soccer_transfermarkt_player_valuations`](../soccer/reference/additional/transfermarkt-dataset-cc0.md#load_soccer_transfermarkt_player_valuations) |
 | Results and odds for European leagues | [`football_data_league_season`](../soccer/reference/football_data.md#football_data_league_season) |
 
 [American Soccer Analysis](https://www.americansocceranalysis.com) is ASA in the function names.
@@ -144,7 +144,7 @@ transfers.filter(pl.col("transfer_season") == "25/26").sort("transfer_fee", desc
 
 
 Liverpool made the three biggest signings of that summer. To line these clubs up with ESPN's, use
-[`soccer_espn_transfermarkt_team_crosswalk`](../soccer/reference/additional.md#soccer_espn_transfermarkt_team_crosswalk).
+[`soccer_espn_transfermarkt_team_crosswalk`](../soccer/reference/additional/transfermarkt-dataset-cc0.md#soccer_espn_transfermarkt_team_crosswalk).
 
 ## Results with odds
 

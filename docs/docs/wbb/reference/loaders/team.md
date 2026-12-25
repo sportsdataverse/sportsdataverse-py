@@ -1,7 +1,7 @@
 ---
 title: "WBB dataset loaders — Team"
 sidebar_label: "Team"
-sidebar_position: 4
+sidebar_position: 5
 description: "WBB dataset loaders — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -40,6 +40,7 @@ Release: [espn_womens_college_basketball_team_boxscores](https://github.com/spor
 | `field_goal_pct` | Float64 | Field goal percentage (0-1). |
 | `field_goals_made` | Int32 | Field goals made (2-pt + 3-pt). |
 | `field_goals_attempted` | Int32 | Field goal attempts (2-pt + 3-pt). |
+| `flagrant_fouls` | Int32 | Total flagrant fouls. |
 | `fouls` | Int32 | Personal fouls. |
 | `free_throw_pct` | Float64 | Free throw percentage (0-1). |
 | `free_throws_made` | Int32 | Free throws made. |
@@ -70,6 +71,35 @@ Release: [espn_womens_college_basketball_team_boxscores](https://github.com/spor
 | `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
 | `opponent_team_logo` | String | Opponent team logo URL. |
 | `opponent_team_score` | Int32 | Opponent team's score. |
+| `sc_poss` | Int64 | Possessions with an offensive rebound. |
+| `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out). |
+| `sc_fgm` | Int64 | Second-chance field goals made. |
+| `sc_fg3a` | Int64 | Second-chance three-point attempts. |
+| `sc_fg3m` | Int64 | Second-chance threes made. |
+| `sc_fta` | Int64 | Second-chance free-throw attempts (the offense's technical free throws in the window included). |
+| `sc_ftm` | Int64 | Second-chance free throws made. |
+| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m. |
+| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm. |
+| `sc_pts` | Int64 | Second-chance points from the running score: the rise of the offense's highest score so far on each play after its first offensive rebound, to the end of the possession. The game story's second_chance_points. |
+| `sc_ast` | Int64 | Assisted second-chance field goals: makes whose play text credits an assist and names the passer. |
+| `sc_pts_unattributed` | Int64 | sc_pts - sc_fg_pts - sc_ft_pts: 0 unless the feed's running score and its plays disagree (a stale or corrected score row). |
+| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt. |
+| `sc_fg3_pct` | Float64 | sc_fg3m / sc_fg3a; null without an attempt. |
+| `sc_ft_pct` | Float64 | sc_ftm / sc_fta; null without an attempt. |
+| `sc_ppp` | Float64 | Second-chance points per second-chance possession, sc_pts / sc_poss; null without one. |
+| `opp_sc_poss` | Int64 | The opponent's sc_poss. |
+| `opp_sc_fga` | Int64 | The opponent's sc_fga. |
+| `opp_sc_fgm` | Int64 | The opponent's sc_fgm. |
+| `opp_sc_fg3a` | Int64 | The opponent's sc_fg3a. |
+| `opp_sc_fg3m` | Int64 | The opponent's sc_fg3m. |
+| `opp_sc_fta` | Int64 | The opponent's sc_fta. |
+| `opp_sc_ftm` | Int64 | The opponent's sc_ftm. |
+| `opp_sc_fg_pts` | Int64 | The opponent's sc_fg_pts. |
+| `opp_sc_ft_pts` | Int64 | The opponent's sc_ft_pts. |
+| `opp_sc_pts` | Int64 | The opponent's sc_pts. |
+| `opp_sc_ast` | Int64 | The opponent's sc_ast. |
+| `opp_sc_fg_pct` | Float64 | The opponent's sc_fg_pct. |
+| `opp_sc_ppp` | Float64 | The opponent's sc_ppp. |
 | `lead_changes` | String | Times the lead changed hands in the game. |
 | `lead_percentage` | String | Share of game time the team held the lead, as reported in ESPN's team boxscore. |
 

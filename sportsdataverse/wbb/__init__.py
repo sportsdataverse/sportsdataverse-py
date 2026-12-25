@@ -555,7 +555,11 @@ from sportsdataverse.wbb.wbb_player_war import wbb_player_war
 from sportsdataverse.wbb.wbb_transfer_impact import wbb_transfer_impact, wbb_transfer_moves
 from sportsdataverse.wbb.wbb_coach_seasons import wbb_coach_careers, wbb_coach_seasons
 from sportsdataverse.wbb.wbb_official_seasons import wbb_official_seasons
-from sportsdataverse.wbb.wbb_player_box_expected import wbb_player_game_expected_box, wbb_player_season_box_rates
+from sportsdataverse.wbb.wbb_player_box_expected import (
+    wbb_player_game_expected_box,
+    wbb_player_season_box_rates,
+    wbb_player_season_ranks,
+)
 from sportsdataverse.wbb.wbb_team_roster import espn_wbb_team_roster
 from sportsdataverse.wbb.wbb_team_stats import espn_wbb_team_stats
 from sportsdataverse.wbb.wbb_teams import espn_wbb_teams
@@ -1144,6 +1148,7 @@ __all__ = [
     "wbb_player_game_expected_box",
     "wbb_player_on_off",
     "wbb_player_season_box_rates",
+    "wbb_player_season_ranks",
     "wbb_player_shot_zones",
     "wbb_player_stats",
     "wbb_player_value_constants",

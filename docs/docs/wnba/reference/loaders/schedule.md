@@ -88,6 +88,8 @@ type_abbreviation and type_id differ from the release for the 2001 and 2002 All-
 | `game_id` | Int32 | Unique game identifier. |
 | `season` | Int32 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
 | `season_type` | Int32 | ESPN season phase: 2 for the regular season, 3 for the postseason. |
+| `home_logo_dark` | String | URL of the home team's ESPN logo image in its dark version. |
+| `away_logo_dark` | String | URL of the away team's ESPN logo image in its dark version. |
 | `status_type_alt_detail` | String | Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise. |
 | `game_json` | Boolean | True when the wehoop-wnba-raw repository holds the processed (final) game JSON file for this game, the file game_json_url points to. |
 | `game_json_url` | String | URL of the game's processed JSON file in the wehoop-wnba-raw GitHub repository (a raw.githubusercontent.com link); null for games without one. |

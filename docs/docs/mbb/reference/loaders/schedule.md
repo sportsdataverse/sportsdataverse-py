@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — Schedule"
 sidebar_label: "Schedule"
-sidebar_position: 3
+sidebar_position: 4
 description: "MBB dataset loaders — Schedule — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -87,6 +87,8 @@ Release: [espn_mens_college_basketball_schedules](https://github.com/sportsdatav
 | `game_id` | Int32 | Unique game identifier. |
 | `season` | Int32 | Season year. |
 | `season_type` | Int32 | ESPN season phase: 2 for the regular season, 3 for the postseason. |
+| `home_logo_dark` | String | URL of the home team's logo image variant for dark backgrounds, hosted on ESPN's CDN. |
+| `away_logo_dark` | String | URL of the away team's logo image variant for dark backgrounds, hosted on ESPN's CDN. |
 | `away_non_div1_team` | Boolean | ESPN's non-Division I flag for the away team: True when the away team is not a Division I program (a lower-division or exhibition opponent, which also carries no away_conference_id); null, not False, for every Division I team. Sparse -- a handful of games per season. |
 | `status_type_alt_detail` | String | Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise. |
 | `tournament_id` | Int32 | ESPN tournament identifier. |

@@ -1,7 +1,7 @@
 ---
 title: "WBB dataset loaders — Player"
 sidebar_label: "Player"
-sidebar_position: 2
+sidebar_position: 3
 description: "WBB dataset loaders — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -74,6 +74,17 @@ From 2004 through 2013 ESPN's own feed lists starters only: five rows for almost
 | `opponent_team_color` | String | Opponent team primary color (hex). |
 | `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
 | `opponent_team_score` | Int32 | Opponent team's score. |
+| `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out). |
+| `sc_fgm` | Int64 | Second-chance field goals made. |
+| `sc_fg3a` | Int64 | Second-chance three-point attempts. |
+| `sc_fg3m` | Int64 | Second-chance threes made. |
+| `sc_fta` | Int64 | Second-chance free-throw attempts (the offense's technical free throws in the window included). |
+| `sc_ftm` | Int64 | Second-chance free throws made. |
+| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m. |
+| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm. |
+| `sc_pts` | Int64 | The player's second-chance points: sc_fg_pts + sc_ft_pts. |
+| `sc_ast` | Int64 | Second-chance field goals the player assisted (the make's play text names them as the passer). |
+| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt. |
 
 ```python
 load_wbb_player_boxscore(seasons=2024)
@@ -123,6 +134,7 @@ Release: [espn_womens_college_basketball_player_season_stats](https://github.com
 | `stat_description` | String | ESPN's prose definition of the statistic named in stat_name, for example The average assists per game for avgAssists; combined made-attempted stats carry both definitions joined by a hyphen. |
 | `display_value` | String | Display-formatted value. |
 | `value` | Float64 | Numeric or string value field. |
+| `stat_source` | String | Where the value came from: "espn" (ESPN's season statistics) or "player_box" (computed from the player box scores, for a statistic ESPN's feed leaves out). |
 
 ```python
 load_wbb_player_season_stats(seasons=2026)

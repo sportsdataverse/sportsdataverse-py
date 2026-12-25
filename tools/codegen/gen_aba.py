@@ -283,7 +283,8 @@ NOTES_TEXT = [
     "player ids are global; the calendar carries club names only. Club names are the club's CURRENT name on every "
     "season: join on team_id.",
     "Only finished games are served: an unplayed game, or one whose period scores, team totals or play-by-play do not "
-    "add up to the final score, raises AssetFetchError, as does a page for another game, season or league than "
+    "add up to the final score, raises AssetFetchError (when only the site's running score or only its made shots miss "
+    "the final score, the game is served and the play-by-play warns), as does a page for another game, season or league than "
     "asked. The three live-match helpers echo nothing about the game, so the runtime fetches the same game's match "
     "page first (one extra request) and checks the helper against it.",
     "Times: ``CET`` means Central European wall-clock time including summer time (the label never changes); ABA "
@@ -333,7 +334,15 @@ LOCAL: Dict[str, str] = {
     "('2021/22 - Texas Legends; 2024-27 - Partizan Mozzart Bet').",
 }
 LOCAL_BY: Dict[str, Dict[str, str]] = {
-    "box_players": {"jersey": "Jersey number worn in the game (the box lists players by jersey number)."},
+    "box_players": {
+        "jersey": "Jersey number worn in the game (the box lists players by jersey number).",
+        "pts_paint": "Points in the paint (Points from Paint). Null where the season has no such column (2008-09), on did-not-play rows "
+        "and on a row the site prints without it.",
+        "pts_second_chance": "Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09), on did-not-play rows "
+        "and on a row the site prints without it.",
+        "pts_fast_break": "Fast-break points (Points from FstBr). Null where the season has no such column (2008-09), on did-not-play rows "
+        "and on a row the site prints without it.",
+    },
     "shots": {
         "side": "Which team took the shot: home or away (the site's ekipa, a string '1' / '2').",
         "x": "Shot x as a PERCENTAGE (0-100) of the court LENGTH from the LEFT baseline of the site's 1000x535 px "
@@ -352,6 +361,13 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "row equals the final score.",
         "away_score": "Away cumulative score at the end of that minute (the site sends a numeric string). The last "
         "row equals the final score.",
+    },
+    "box_teams": {
+        "minutes": "Minutes played, 'mmm:ss' text: the five on court together, '200:00', '225:00' with one overtime. "
+        "The site's one-digit seconds of a double-overtime game ('250:1') are written '250:01'.",
+        "plus_minus": "The players' plus/minus summed and divided by 5, as the site prints it: the final margin, or a "
+        "decimal off it (-17.4 in a 20-point loss) where the site's player values do not add up. 0 on the 2008-09 "
+        "sample (not tracked then).",
     },
     "game": {
         "when": "Date-and-time line verbatim (English weekday, dd.mm.yyyy, hh:mm, time-zone label).",

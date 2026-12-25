@@ -389,7 +389,7 @@ LOCAL: Dict[str, str] = {
     "period_label": "Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1).",
     "score": "Points scored by the side in that period.",
     "action_number": "1-based position of the event in the feed, which is in game order (the wire's n is 0 on every row of some games).",
-    "clock_seconds_left": "Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5.",
+    "clock_seconds_left": "Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5. Null when the site gives more than the whole period; minutes_left and seconds_left keep what it gave.",
     "action": "English meaning of action_code (kbl_codes.ACTIONS), translated from the site's Korean label; null for an unknown code.",
     "action_ko": "The site's own Korean label of action_code (e.g. 2점슛성공 = two-point field goal made).",
     "points": "Points the event scored: 2 for a made two-point shot or dunk (201, 207), 3 for a made three (205), 1 for a made free throw (203); null otherwise.",
@@ -473,6 +473,10 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "part": "Category code: score points, rb rebounds, ast assists, stl steals, bs blocks.",
     },
     "shots": {
+        "team_code": "KBL team code (2-digit string, e.g. '50' = Changwon LG). The club that the box score has the "
+        "player in; the chart can file him under a former one. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` "
+        "in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' "
+        "today. D-League sides have their own codes (`teamCodeD`).",
         "x": "Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket.",
         "y": "Shot location y, pixels on the 726 x 412 full-court image (origin top-left, y down).",
         "basket": "Target basket: '1' the right-hand one (x > 363), '2' the left-hand one; teams switch baskets at half-time.",
@@ -671,6 +675,9 @@ NOTES = [
     "play-by-play) once; the answer is cached for the process.",
     "Older plays are not always complete: in 87 sampled games the running score missed the final score in 16, all "
     "from 2012-13 or earlier (14 of the 24 games from 1997-98 to 2005-06). Trust the box score for totals there.",
+    "Shot charts: a chart can file a player under his former club, which can also be the other club of the game. "
+    "kbl_shots, kbl_score_track and kbl_game_leaders therefore make one more request, for the box score, and give each "
+    "player its club. The raw payload keeps the chart's own code in tcodeChart where it differs.",
     "Coverage: box scores and play-by-play from the first season (1997); shot x/y from 2006-07 (an earlier game's shot "
     "chart is empty: a zero-row frame); advanced rates are filled from 1997-98 on (the vendor computes them from the box); "
     "screen assists and deflections are 0 before the recent seasons. fg is TWO-point field goals made (dunks included), "

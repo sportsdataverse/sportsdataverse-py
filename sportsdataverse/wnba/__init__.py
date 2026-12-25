@@ -65,6 +65,7 @@ from sportsdataverse.wnba.wnba_player_box import *
 from sportsdataverse.wnba.wnba_player_box_expected import (
     wnba_player_game_expected_box,
     wnba_player_season_box_rates,
+    wnba_player_season_ranks,
 )
 from sportsdataverse.wnba.wnba_player_core import *
 from sportsdataverse.wnba.wnba_player_factor_rapm import wnba_player_factor_rapm
