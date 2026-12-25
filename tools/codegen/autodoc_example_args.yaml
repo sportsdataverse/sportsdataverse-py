@@ -723,7 +723,7 @@ mlb:
   mlb_statcast_player: {player_id: 660271}
   advancement_opportunities: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 9 cols
   mlb_baserunning_value: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, sprint_speed: {$call: mlb.mlb_statcast_leaderboard_sprint_speed, args: {year: 2024}}}
-  mlb_catcher_blocking: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 35 rows x 4 cols
+  mlb_catcher_blocking: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, runners: {$call: mlb.load_mlb_runners, args: {seasons: 2024}}}  # 35 rows x 4 cols
   sb_attempts_from_pitches: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 2 rows x 5 cols
   sb_attempts_from_statsapi: {feeds: [[746856, {$call: mlb.mlb_pbp_live, args: {game_pk: 746856}}]], pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 4 rows x 10 cols
   mlb_catcher_throwing: {sb_attempts: {$call: mlb.sb_attempts_from_pitches, args: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}}}  # 2 rows x 4 cols
