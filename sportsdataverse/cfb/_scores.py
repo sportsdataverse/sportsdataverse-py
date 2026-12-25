@@ -368,7 +368,60 @@ def _credit_overtime_scores(df: pl.DataFrame, home: list, away: list) -> None:
         away[first:] = [a for _, a in rebuilt]
 
 
-def repaired_running_scores(
+_TOUCHDOWN = r"(?i)touchdown|\bTD\b"
+_TRY = r"(?i)extra point|two.?point|\b2.?p(?:oin)?t\b|conversion (?:attempt|good|failed)"
+_KICK_OR_SAFETY = r"(?i)field goal|\bFG\b|\bsafety\b"
+_NULLIFIED = r"(?i)no play|nullified|overturned"
+_NO_GOOD = r"(?i)\bmiss(?:ed)?\b|no good|\bfailed\b|blocked (?:field goal|FG)\b|\b(?:field goal|FG)\W+(?:is )?block"
+
+
+def _hold_back_early_points(df: pl.DataFrame, home: list, away: list) -> tuple[list, list]:
+    """Set a regulation play that already shows a later score back to the score it was run at.
+
+    ESPN stamps a play it files late with the score at filing time: 273210166 shows New Mexico State's
+    touchdown on the 23 plays before it. The boards of the plays that can score are followed from 0-0,
+    each one legal gain past the last. The first that is not ends the search: a touchdown that moves
+    nothing, or one point on a play that is no try, means the board runs late, not early. A play from a
+    drive after the scoring play's own is left alone too, because there the scoring play is what is out of place.
+    """
+    if not {"period.number", "drive.id"} <= set(df.columns):
+        return home, away
+    words = pl.concat_str("type.text", "text", separator=" ", ignore_nulls=True)
+    touchdown = words.str.contains(_TOUCHDOWN)
+    rows = df.select(
+        event=(pl.col("scoringPlay").fill_null(False) == True)
+        | (
+            (words.str.contains(_NULLIFIED) == False)
+            & (touchdown | (words.str.contains(f"{_TRY}|{_KICK_OR_SAFETY}") & (words.str.contains(_NO_GOOD) == False)))
+        ),
+        is_try=words.str.contains(_TRY) & (touchdown == False),
+        drive=pl.col("drive.id").cast(pl.Utf8).cast(pl.Int64, strict=False),
+        regulation=pl.col("period.number").fill_null(5) <= 4,
+    ).rows()
+    boards = list(zip(home, away, strict=True))
+    coming, last = [], (0, 0)
+    for board, (event, is_try, drive, _) in zip(boards, rows, strict=True):
+        if not event:
+            continue
+        if None in board or min(gain := (board[0] - last[0], board[1] - last[1])) != 0:
+            break
+        if max(gain) not in ((0, 1, 2) if is_try else (2, 3, 6, 7, 8)):
+            break
+        coming.append((board, drive))
+        last = board
+    out, last = [], (0, 0)
+    for board, (event, _, drive, regulation) in zip(boards, rows, strict=True):
+        if event and coming:
+            last = coming.pop(0)[0]
+        elif regulation and drive is not None:
+            scored_in = next((d for later, d in coming if later == board), None)
+            if scored_in is not None and drive <= scored_in:
+                board = last
+        out.append(board)
+    return [h for h, _ in out], [a for _, a in out]
+
+
+def _repaired_scores(
     play_df: pl.DataFrame, scoring_plays: list[dict[str, Any]] | None, game_id: int | str
 ) -> tuple[list, list]:
     """Return the (home, away) running-score lists, repaired against the header final.
@@ -421,3 +474,10 @@ def repaired_running_scores(
                 *finals,
             )
     return home, away
+
+
+def repaired_running_scores(
+    play_df: pl.DataFrame, scoring_plays: list[dict[str, Any]] | None, game_id: int | str
+) -> tuple[list, list]:
+    """Return the (home, away) running-score lists, repaired against the header final and free of early points."""
+    return _hold_back_early_points(play_df, *_repaired_scores(play_df, scoring_plays, game_id))
