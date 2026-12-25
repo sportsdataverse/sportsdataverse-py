@@ -13638,8 +13638,8 @@
   group: nhl-starting-goalies
   finding: ACC-0322
   file: sportsdataverse/nhl/nhl_starting_goalies.py
-  snippet: '            pool = [p for p in pool if team_of[p] == team]'
-  mutant: '            pool = list(pool)'
+  snippet: '        return [p for p in pool if self.team_of[p] == team]'
+  mutant: '        return pool'
   test: tests/nhl/test_nhl_starting_goalies.py::test_schema_and_chances
   expected: kill
   note: A traded goalie would stay a candidate of the team he left and take some of its chance.

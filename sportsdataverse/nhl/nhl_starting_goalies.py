@@ -3,7 +3,8 @@
 The candidates are the goalies the team dressed in its last 25 games of the season (plus, in its first five, the ones
 who started for it last season), less any who has since dressed for another team. A gradient-boosted choice model
 weighs them against each other, so a team's chances add up to one. What it reads is who started, who dressed, how the
-last start went, rest, and the schedule on both sides of the game. ``tools/models/nhl_prediction/fit_starting_goalies.py`` fits it.
+last start went, rest, and the schedule on both sides of the game.
+``tools/models/nhl_prediction/fit_starting_goalies.py`` fits it.
 
 Nothing about the game itself is read: not its lineup, and not a team's announcement. A confirmed starter beats this
 forecast; see :func:`~sportsdataverse.nhl.nhl_loaders.load_nhl_pregame_snapshots` for those.
@@ -181,6 +182,122 @@ def _share(starters: list[int], player_id: int) -> float:
     return sum(s == player_id for s in starters) / len(starters) if starters else 0.0
 
 
+class _Record:
+    """What is known of every goalie and team on the morning of a day."""
+
+    def __init__(self) -> None:
+        self.shots: defaultdict[int, float] = defaultdict(float)  # each goalie's, earlier ones counting for less
+        self.goals: defaultdict[int, float] = defaultdict(float)
+        self.team_of: dict[int, str] = {}  # the last team each goalie dressed for
+        self.history: defaultdict[str, list[_Played]] = defaultdict(list)  # the season's games, per team
+
+    def dressed(self, player_id: int, team: str, shots: float, goals: float) -> None:
+        self.team_of[player_id] = team
+        if shots:
+            self.shots[player_id] = self.shots[player_id] * _GAME_DECAY + shots
+            self.goals[player_id] = self.goals[player_id] * _GAME_DECAY + goals
+
+    def played(self, team: str, date: _dt.date, goalies: list[_Goalie]) -> None:
+        """Add a finished game."""
+        first = next((x for x in goalies if x["starter"]), None)
+        if first is None:
+            return
+        self.history[team].append(
+            {
+                "date": date,
+                "starter": first["player_id"],
+                "seconds": {x["player_id"]: x["seconds"] for x in goalies},
+                "pulled": first["seconds"] < 0.8 * sum(x["seconds"] for x in goalies),
+                "save_pct": (first["shots"] - first["goals"] + 30 * _SAVE_PCT_PRIOR) / (first["shots"] + 30),
+                "goals": first["goals"],
+                "win": any(x["win"] for x in goalies),
+            }
+        )
+        for x in goalies:
+            self.dressed(x["player_id"], team, x["shots"], x["goals"])
+
+    def candidates(self, team: str, regulars: list[int]) -> list[int]:
+        """The goalies who could start ``team``'s next game; ``regulars`` started somewhere last season."""
+        h = self.history[team]
+        pool = list(dict.fromkeys(p for q in reversed(h[-_POOL_GAMES:]) for p in q["seconds"]))
+        if len(h) < _EARLY_GAMES:
+            pool += [p for p in regulars if p not in pool]
+        return [p for p in pool if self.team_of[p] == team]
+
+    def win_pct(self, team: str) -> float:
+        """Share of the last 20 games won, with ten even games added."""
+        wins = [q["win"] for q in self.history[team][-20:]]
+        return (sum(wins) + 5) / (len(wins) + 10)
+
+    def goalie_inputs(self, p: int, team: str, date: _dt.date) -> dict[str, float]:
+        """The inputs that differ between a team's goalies, but for the past seasons' starts."""
+        h = self.history[team]
+        order = [q["starter"] for q in h]
+        own = [q for q in h if q["starter"] == p]
+        since = [(date - q["date"]).days for q in own]
+        weight = [_SHARE_DECAY**i for i in range(min(len(h), 40))]
+        recent = sum(w for w, s in zip(weight, reversed(order)) if s == p)
+        relieved = bool(h) and order[-1] != p and h[-1]["seconds"].get(p, 0) > 0
+        shots, goals = self.shots[p], self.goals[p]
+        return {
+            "last": order[-1:] == [p],
+            "last2": order[-2:-1] == [p],
+            "s3": _share(order[-3:], p),
+            "s10": _share(order[-10:], p),
+            "season_share": _share(order, p),
+            "recent_share": recent / sum(weight) if weight else 0.0,
+            "streak": min(next((i for i, s in enumerate(reversed(order)) if s != p), len(order)), 10),
+            "rest": min([_REST_CAP, *since[-1:]]),
+            "dressed_last": any(p in q["seconds"] for q in h[-1:]),
+            "dressed_share5": sum(p in q["seconds"] for q in h[-5:]) / max(len(h[-5:]), 1),
+            "dressed_games": sum(p in q["seconds"] for q in h),
+            "relief_last": relieved,
+            **_last_start(own),
+            "starts7": sum(s <= 7 for s in since),
+            "starts14": sum(s <= 14 for s in since),
+            "save_pct": (shots - goals + _SAVE_PCT_KAPPA * _SAVE_PCT_PRIOR) / (shots + _SAVE_PCT_KAPPA),
+            "shots_seen": shots,
+        }
+
+
+def _last_start(own: list[_Played]) -> dict[str, float]:
+    if not own:
+        return {"pulled": False, "last_save_pct": _SAVE_PCT_PRIOR, "last_win": 0.5, "last_goals_against": 3.0}
+    q = own[-1]
+    return {
+        "pulled": q["pulled"],
+        "last_save_pct": q["save_pct"],
+        "last_win": q["win"],
+        "last_goals_against": q["goals"],
+    }
+
+
+def _past_starts(before: pl.DataFrame) -> dict[tuple[int, int], tuple[int, float]]:
+    """Per past season and goalie: his starts, and those over the games a team played in it."""
+    starts = before.filter(pl.col("starter")).group_by("season", "player_id").len("n")
+    team_games = before.group_by("season").agg(
+        pl.struct("game_id", "team").n_unique().alias("g"), pl.col("team").n_unique().alias("t")
+    )
+    return {(yr, p): (n, n * t / g) for yr, p, n, g, t in starts.join(team_games, on="season").iter_rows()}
+
+
+def _by_side(now: pl.DataFrame) -> dict[tuple[int, str], list[_Goalie]]:
+    """The goalies each team dressed, per game."""
+    sides: defaultdict[tuple[int, str], list[_Goalie]] = defaultdict(list)
+    for r in now.iter_rows(named=True):
+        sides[r["game_id"], r["team"]].append(
+            {
+                "player_id": r["player_id"],
+                "starter": r["starter"],
+                "seconds": r["seconds"],
+                "shots": r["shots"],
+                "goals": r["goals"],
+                "win": r["win"],
+            }
+        )
+    return sides
+
+
 def starter_inputs(box: pl.DataFrame, schedule: pl.DataFrame, season: int, *, upcoming: bool = True) -> pl.DataFrame:
     """The model's inputs, one row per candidate goalie of every team-game of ``season``.
 
@@ -199,100 +316,42 @@ def starter_inputs(box: pl.DataFrame, schedule: pl.DataFrame, season: int, *, up
     before = rows.filter(pl.col("season") < season)
 
     names: dict[int, str] = dict(rows.select("player_id", "player_name").iter_rows())
-    shots: defaultdict[int, float] = defaultdict(float)
-    goals: defaultdict[int, float] = defaultdict(float)
-
-    def add_shots(player_id: int, faced: float, allowed: float) -> None:
-        if faced:
-            shots[player_id] = shots[player_id] * _GAME_DECAY + faced
-            goals[player_id] = goals[player_id] * _GAME_DECAY + allowed
-
-    team_of: dict[int, str] = {}  # the last team each goalie dressed for
-    for player_id, team, faced, allowed in before.select("player_id", "team", "shots", "goals").iter_rows():
-        add_shots(player_id, faced, allowed)
-        team_of[player_id] = team
-    # starts of a past season over the games a team played in it
-    starts = before.filter(pl.col("starter")).group_by("season", "player_id").len("n")
-    team_games = before.group_by("season").agg(
-        pl.struct("game_id", "team").n_unique().alias("g"), pl.col("team").n_unique().alias("t")
-    )
-    past = {(yr, p): (n, n * t / g) for yr, p, n, g, t in starts.join(team_games, on="season").iter_rows()}
-    regulars = [p for p in team_of if past.get((season - 1, p), (0, 0.0))[0] >= _MIN_PRIOR_STARTS]
-
-    days: defaultdict[str, set[_dt.date]] = defaultdict(set)
-    for team, date in calendar.select("team", "date").iter_rows():
-        days[team].add(date)
-
-    sides: dict[tuple[int, str], list[_Goalie]] = defaultdict(list)
-    for r in now.iter_rows(named=True):
-        sides[r["game_id"], r["team"]].append(
-            {
-                "player_id": r["player_id"],
-                "starter": r["starter"],
-                "seconds": r["seconds"],
-                "shots": r["shots"],
-                "goals": r["goals"],
-                "win": r["win"],
-            }
-        )
+    known = _Record()
+    for row in before.select("player_id", "team", "shots", "goals").iter_rows():
+        known.dressed(*row)
+    past = _past_starts(before)
+    regulars = [p for p in known.team_of if past.get((season - 1, p), (0, 0.0))[0] >= _MIN_PRIOR_STARTS]
+    days = set(calendar.select("team", "date").iter_rows())
+    sides = _by_side(now)
     slate = calendar.join(now.select("game_id").unique(), on="game_id", how="semi")
     if upcoming:
         slate = pl.concat([slate, _next_games(calendar, now)])
     slate = slate.sort("date", "game_id", "team")
 
-    history: defaultdict[str, list[_Played]] = defaultdict(list)
     out: list[dict[str, Any]] = []
     for _, day in slate.group_by("date", maintain_order=True):
         sides_today = day.rows(named=True)
         for g in sides_today:
-            team, date, h = g["team"], g["date"], history[g["team"]]
-            dressed = sides.get((g["game_id"], team), [])
-            started = next((x["player_id"] for x in dressed if x["starter"]), None)
-            pool = list(dict.fromkeys(p for q in reversed(h[-_POOL_GAMES:]) for p in q["seconds"]))
-            if len(h) < _EARLY_GAMES:
-                pool += [p for p in regulars if p not in pool]
-            pool = [p for p in pool if team_of[p] == team]
-            order = [q["starter"] for q in h]
-            wins, opp_wins = ([q["win"] for q in history[t][-20:]] for t in (team, g["opp_team"]))
-            weight = [_SHARE_DECAY**i for i in range(min(len(h), 40))]
-            around = [float(date + k * _ONE_DAY in days[team]) for k in (-1, 1, -2, 2)]
-            for p in pool:
-                own = [q for q in h if q["starter"] == p]
-                ls = own[-1] if own else None
-                recent = sum(w for w, s in zip(weight, reversed(order)) if s == p)
-                streak = next((i for i, s in enumerate(reversed(order)) if s != p), len(order))
-                since = [(date - q["date"]).days for q in own]
-                values = (
-                    bool(h) and order[-1] == p,
-                    len(h) > 1 and order[-2] == p,
-                    _share(order[-3:], p),
-                    _share(order[-10:], p),
-                    _share(order, p),
-                    recent / sum(weight) if weight else 0.0,
-                    past.get((season - 1, p), (0, 0.0))[1],
-                    past.get((season - 2, p), (0, 0.0))[1],
-                    min(streak, 10),
-                    min(since[-1], _REST_CAP) if since else _REST_CAP,
-                    bool(h) and p in h[-1]["seconds"],
-                    sum(p in q["seconds"] for q in h[-5:]) / max(len(h[-5:]), 1),
-                    sum(p in q["seconds"] for q in h),
-                    bool(h) and order[-1] != p and h[-1]["seconds"].get(p, 0) > 0,
-                    ls["pulled"] if ls else False,
-                    ls["save_pct"] if ls else _SAVE_PCT_PRIOR,
-                    ls["win"] if ls else 0.5,
-                    ls["goals"] if ls else 3.0,
-                    sum(s <= 7 for s in since),
-                    sum(s <= 14 for s in since),
-                    (shots[p] - goals[p] + _SAVE_PCT_KAPPA * _SAVE_PCT_PRIOR) / (shots[p] + _SAVE_PCT_KAPPA),
-                    shots[p],
-                    *around,
-                    min((date - h[-1]["date"]).days, 10) if h else 10,
-                    (sum(opp_wins) + 5) / (len(opp_wins) + 10),
-                    (sum(wins) + 5) / (len(wins) + 10),
-                    g["kind"] == 3,
-                    g["is_home"],
-                    len(h),
-                )
+            team, date, h = g["team"], g["date"], known.history[g["team"]]
+            started = next((x["player_id"] for x in sides.get((g["game_id"], team), []) if x["starter"]), None)
+            shared = {
+                "played_yesterday": (team, date - _ONE_DAY) in days,
+                "plays_tomorrow": (team, date + _ONE_DAY) in days,
+                "played_two_days_ago": (team, date - 2 * _ONE_DAY) in days,
+                "plays_in_two_days": (team, date + 2 * _ONE_DAY) in days,
+                "team_rest": min([10, *((date - q["date"]).days for q in h[-1:])]),
+                "opp_win_pct": known.win_pct(g["opp_team"]),
+                "team_win_pct": known.win_pct(team),
+                "playoffs": g["kind"] == 3,
+                "home": g["is_home"],
+                "team_games": len(h),
+            }
+            for p in known.candidates(team, regulars):
+                values = shared | known.goalie_inputs(p, team, date)
+                values |= {
+                    name: past.get((season - back, p), (0, 0.0))[1]
+                    for name, back in (("prev_share", 1), ("prev2_share", 2))
+                }
                 out.append(
                     {
                         "season": season,
@@ -304,29 +363,11 @@ def starter_inputs(box: pl.DataFrame, schedule: pl.DataFrame, season: int, *, up
                         "player_id": p,
                         "player_name": names.get(p),
                         "started": None if started is None else p == started,
-                        **{k: float(v) for k, v in zip(FEATURE_NAMES, values)},
+                        **{k: float(values[k]) for k in FEATURE_NAMES},
                     }
                 )
         for g in sides_today:  # only once the whole day is read
-            dressed = sides.get((g["game_id"], g["team"]), [])
-            first = next((x for x in dressed if x["starter"]), None)
-            if first is None:
-                continue
-            played = sum(x["seconds"] for x in dressed)
-            history[g["team"]].append(
-                {
-                    "date": g["date"],
-                    "starter": first["player_id"],
-                    "seconds": {x["player_id"]: x["seconds"] for x in dressed},
-                    "pulled": first["seconds"] < 0.8 * played,
-                    "save_pct": (first["shots"] - first["goals"] + 30 * _SAVE_PCT_PRIOR) / (first["shots"] + 30),
-                    "goals": first["goals"],
-                    "win": any(x["win"] for x in dressed),
-                }
-            )
-            for x in dressed:
-                add_shots(x["player_id"], x["shots"], x["goals"])
-                team_of[x["player_id"]] = g["team"]
+            known.played(g["team"], g["date"], sides.get((g["game_id"], g["team"]), []))
     schema = {k: v for k, v in _SCHEMA.items() if k != "start_prob"} | dict.fromkeys(FEATURE_NAMES, pl.Float64)
     return pl.DataFrame(out, schema=schema, orient="row")
 
@@ -435,10 +476,8 @@ def nhl_starting_goalies(
     seasons = [y for y in range(season - HISTORY_SEASONS, season + 1) if y >= FIRST_SEASON - 1]
     box = (load_goalie_boxscores or load_nhl_goalie_boxscores)(seasons)
     schedule = (load_schedule or load_nhl_schedule)([season])
-    if box.is_empty() or schedule.is_empty():
-        inputs = pl.DataFrame()
-    else:
-        inputs = starter_inputs(box, schedule, season)
+    empty = box.is_empty() or schedule.is_empty()
+    inputs = pl.DataFrame() if empty else starter_inputs(box, schedule, season)
     if inputs.is_empty():  # xgboost warns about an empty matrix
         out = pl.DataFrame(schema=_SCHEMA)
     else:

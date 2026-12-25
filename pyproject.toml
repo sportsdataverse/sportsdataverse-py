@@ -1271,6 +1271,7 @@ files = [
     "sportsdataverse/nhl/nhl_team_goalie_games.py",
     "sportsdataverse/nhl/nhl_shot_quality.py",
     "sportsdataverse/nhl/nhl_shot_value.py",
+    "sportsdataverse/nhl/nhl_starting_goalies.py",
     "sportsdataverse/nhl/nhl_arena.py",
     "sportsdataverse/nhl/nhl_gsax.py",
     "sportsdataverse/nhl/nhl_rapm.py",
