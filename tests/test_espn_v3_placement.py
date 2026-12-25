@@ -8,7 +8,8 @@ directory's README):
 * ``final/nba_final_400578800`` (NBA 2014-15): two misses a second apart whose v3 numbers cross, kept apart by the
   player pass;
 * ``final/nba_final_400578477`` (NBA 2014-15): under the 95% alignment gate, so R1 / R2;
-* ``final/nba_final_400579512`` (NBA 2014-15): keeps ESPN's posted scores, so the builder keeps array order;
+* ``final/nba_final_400579512`` (NBA 2014-15): is missing scoring plays and follows ESPN's scores, so the builder
+  keeps array order;
 * ``final/nba_final_400578575`` (NBA 2014-15): free throws 1 and 2 of 2 at one tick (OT 4:01) whose action numbers
   sit so that, under one free throw class, ESPN's 1 of 2 takes v3's 2 of 2 and the pair is placed backwards;
 * ``final/nba_final_400579380`` (NBA 2014-15): a placed game whose 4th 1:38 tick (a tip shot, then its own
@@ -134,7 +135,7 @@ def _ticks(df: pl.DataFrame) -> pl.DataFrame:
 
 
 # NBA 2014-15 (ESPN season 2015): a putback placed (400579399), a game the player pass keeps in array order
-# (400578800), a game below the 95% gate (400578477), a game that keeps ESPN's posted scores (400579512).
+# (400578800), a game below the 95% gate (400578477), a game that follows ESPN's scores (400579512).
 PUTBACK, PLAYER, BELOW_GATE, SCORES_KEPT = 400579399, 400578800, 400578477, 400579512
 NBA_2015 = (PUTBACK, PLAYER, BELOW_GATE, SCORES_KEPT)
 WNBA_2025, WNBA_2012 = 401736152, 400421428
@@ -373,10 +374,11 @@ def test_below_the_gate_falls_back_to_r1_r2(release):
     assert v3_id == ["0021400185"] and _v3("nba", 2015).filter(pl.col("game_id") == v3_id[0]).height > 400
 
 
-def test_posted_scores_game_stays_in_array_order(release):
+def test_patched_score_game_stays_in_array_order(release):
+    # its feed is missing scoring plays, so its score follows ESPN's per-play one, row by row
     release()
     out = _build("nba", SCORES_KEPT, v3_placement=True)
-    assert out["score_source"][0] == "espn"
+    assert out["score_source"][0] == "patched"
     assert out["game_play_number"].to_list() == list(range(1, out.height + 1))
     assert out["order_source"].unique().to_list() == [SOURCE_SCORES_KEPT]
     # placement would move rows in this game (that is why it is marked)

@@ -13131,6 +13131,47 @@
   expected: kill
   note: A page the origin 500s on halts the nightly capture as BAN-SUSPECT instead of counting one failed contest.
 
+# --- NCAA college baseball pbp: runners named by a uniform number, runs told twice (2026-12-25) ------
+- id: bb-number-after-colon-not-cut
+  group: bb-uniform-number-runners
+  finding: bb-uniform-number-runners
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '    r"|:\s+(?=\d{1,2}\s+(?:out at|advanced|scored|stole)\b)"'
+  mutant: '    r""'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"uniform_number_after_a_colon\""
+  expected: kill
+  note: "A numbered runner's base goes to the batter: 'Gellos,D singled (0-0): 48 advanced to second.' moves Gellos."
+
+- id: bb-present-number-scores-dropped
+  group: bb-uniform-number-runners
+  finding: bb-uniform-number-runners
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '({_NAME}|\d{{1,2}})\s+scores\b'
+  mutant: '({_NAME})\s+scores\b'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"uniform_number_scores\""
+  expected: kill
+  note: "'Henderson scores. 9 scores' counts one run on a present-tense page."
+
+- id: bb-restated-run-counted-twice
+  group: bb-uniform-number-runners
+  finding: bb-restated-runs
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '    _drop_restated_runs(out)'
+  mutant: '    pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"repeats_a_run\""
+  expected: kill
+  note: "'Tatom stole home on a delayed steal ...' after 'Tatom, J. stole home.' is a second run and a second steal."
+
+- id: bb-restated-run-ignores-the-score
+  group: bb-uniform-number-runners
+  finding: bb-restated-runs
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if moved[i - 1] == moved[i] or None in scores[i - 1] + scores[i]:'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"runners_of_one_name\""
+  expected: kill
+  note: "Two teammates with one surname who score back to back lose a run."
+
 # --- NCAA college baseball pbp: runner clauses in every page format (2026-11-26) -------------------
 - id: bb-runner-clauses-not-cut
   group: bb-runner-clauses
@@ -18692,3 +18733,44 @@
   test: tests/tools/test_fit_nhl_replacement_level.py::test_the_fit_scores_with_the_model_it_is_asked_for
   expected: kill
   note: A refit for v2 that scored with v1 would print v1 rates under the v2 name.
+
+# --- ACC-2026-0473: share of defensive possessions a player ends -----------------------------------
+- id: bb-ended-recovered-only
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: '(pl.col("is_rebound") & ~pl.col("is_offensive_rebound")).shift(-1)'
+  mutant: 'pl.col("is_rebound").shift(-1)'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_recovered_blocks_and_possessions_equal_a_plain_count
+  expected: kill
+  note: A block the offense rebounded would count as ending the possession.
+
+- id: bb-ended-charges-dropped
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: 'pl.sum_horizontal("steals", "blocks_recovered", "charges_drawn")'
+  mutant: 'pl.sum_horizontal("steals", "blocks_recovered")'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_nba_share_counts_charges
+  expected: kill
+  note: A charge drawn would not end a possession.
+
+- id: bb-ended-untracked-is-zero
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: 'pl.when("charges_counted").then(pl.col("charges_drawn").fill_null(0))'
+  mutant: 'pl.col("charges_drawn").fill_null(0)'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_wnba_share_leaves_charges_null
+  expected: kill
+  note: A season whose charges nobody published would read as zero charges.
+
+- id: bb-ended-counted-possessions
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: 'poss.filter(pl.col("count_as_possession"))'
+  mutant: 'poss'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_recovered_blocks_and_possessions_equal_a_plain_count
+  expected: kill
+  note: Rows the possession table marks as not possessions would dilute the share.
