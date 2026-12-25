@@ -930,6 +930,44 @@ def _pen_side(text, home=("TEX", "Texas", None, "Longhorns"), away=("TCU", "TCU"
     )
 
 
+def test_penalized_team_2004_nickname():
+    """2004 texts name the fouling team by its nickname only; they charged the offense every time."""
+    texas_tcu = [_pen_side(f"15 yard penalty on {n}.") for n in ("Longhorns", "Horned Frogs", "the Horned Frogs")]
+    assert texas_tcu == ["home", "away", "away"]
+
+
+@pytest.mark.parametrize(
+    ("nickname", "home", "away"),
+    [
+        # both teams are Tigers (LSU at Auburn, 2004)
+        ("Tigers", ("AUB", "Auburn", None, "Tigers"), ("LSU", "LSU", None, "Tigers")),
+        # neither: the Red Wolves were the Indians until 2008 (Arkansas State at Missouri, 2004)
+        ("Indians", ("MIZ", "Missouri", None, "Tigers"), ("ARST", "Arkansas State", None, "Red Wolves")),
+        # "Eagles" is part of a nickname here, not all of it (New Orleans Bowl, 2004)
+        ("Eagles", ("UNT", "North Texas", None, "Mean Green"), ("USM", "Southern Miss", None, "Golden Eagles")),
+        # no nickname on file
+        ("Sooners", ("OU", "Oklahoma", None, None), ("COLO", "Colorado", None, None)),
+    ],
+)
+def test_penalized_team_2004_nickname_of_both_or_neither(nickname, home, away):
+    assert _pen_side(f"5 yard penalty on {nickname}.", home=home, away=away) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Texas Tech penalty 30 yard personal foul accepted, no play.",
+        "INDIANA Penalty, offside defense (2 Yards) to the Ind 1",
+        "PENALTY SHSU False Start (Hagler,Ethan) 5 yards from SHSU43 to SHSU38. NO PLAY.",
+        "Michigan penalty 4 yard pass interference accepted, no play.",
+    ],
+)
+def test_the_2004_nickname_rule_does_not_read_later_texts(text):
+    from sportsdataverse.cfb.cfb_pbp import _PENALTY_ON_NICKNAME_RE
+
+    assert _PENALTY_ON_NICKNAME_RE.search(text) is None
+
+
 def test_penalty_side_uppercase_form_abbrev():
     assert _pen_side("pass incomplete, PENALTY TCU pass interference (Washington, A.) 10 yards") == "away"
 

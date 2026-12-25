@@ -1753,6 +1753,9 @@ _PENALTY_TOKEN_RES = [
     (re.compile(r"([A-Z(][\w.&'()-]*(?:\s+[A-Z(][\w.&'()-]*){0,2})\s+penalty\s+-?\d+\s+yard"), "suffix"),
 ]
 
+# 2004 names the team by its nickname alone, last in the text: "15 yard penalty on Sooners."
+_PENALTY_ON_NICKNAME_RE = re.compile(r"\byard penalty on (?:the )?([A-Z][\w &'-]*)\.?\s*$")
+
 _SQUASH_RE = re.compile(r"[^A-Z0-9]")
 
 
@@ -2724,10 +2727,18 @@ def _parse_penalty_team_side(row: _TextRow) -> _Side | None:
     instead of guessing wrong. Measured on the published 2025 season: 98.6%
     of penalty rows resolve, with rule-identity precision (False Start 99.0%
     offense, Roughing the Passer 99.3% defense, Defensive Offside 100%).
+
+    2004's texts carry a nickname and nothing else. It must equal exactly one team's: two Tigers, or a school that has
+    changed its nickname since ("Indians" for the Red Wolves), stay unresolved.
     """
     text = row["text"]
     if not text:
         return None
+    if m := _PENALTY_ON_NICKNAME_RE.search(text):
+        name = _squash_team(m.group(1))
+        home, away = (_squash_team(row[f"{side}TeamMascot"]) == name for side in ("home", "away"))
+        if home != away:
+            return "home" if home else "away"
     for rx, direction in _PENALTY_TOKEN_RES:
         for m in rx.finditer(text):
             words = m.group(1).split()
