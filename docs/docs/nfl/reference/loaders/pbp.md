@@ -356,11 +356,11 @@ Release: [pbp](https://github.com/nflverse/nflverse-data/releases/tag/pbp) · as
 | `aborted_play` | Float64 | Binary indicator if the play description indicates "Aborted". |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
 | `passer` | String | Name of the dropback player (scrambles included) including plays with penalties. |
-| `passer_jersey_number` | Int32 | Jersey number of the passer. |
+| `passer_jersey_number` | Int32 | Jersey number of the player who threw the pass. |
 | `rusher` | String | Name of the rusher (no scrambles) including plays with penalties. |
-| `rusher_jersey_number` | Int32 | Jersey number of the rusher. |
+| `rusher_jersey_number` | Int32 | Jersey number of the player who ran with the ball. |
 | `receiver` | String | Name of the receiver including plays with penalties. |
-| `receiver_jersey_number` | Int32 | Jersey number of the receiver. |
+| `receiver_jersey_number` | Int32 | Jersey number of the player the pass was thrown to. |
 | `pass` | Float64 | Binary indicator if the play was a pass play (sacks and scrambles included). |
 | `rush` | Float64 | Binary indicator if the play was a rushing play. |
 | `first_down` | Float64 | Binary indicator if the play ended in a first down. |

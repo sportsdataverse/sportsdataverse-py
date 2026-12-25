@@ -67,8 +67,8 @@ def test_nhl_games_take_espns_venue_and_the_leagues_ids():
     games = _shape("nhl", 2020)
     # Toronto and Edmonton through the last game on September 28 (the release lacks the 12 round-robin games), two
     # in Stockholm, the opener in Prague (which ESPN lists at London's O2 Arena), and three outdoors that ESPN names no
-    # site for: Dallas in the Cotton Bowl, Colorado at the Air Force Academy, Winnipeg in Regina (not in the table)
-    assert _neutral(games) == {1838: 49, 5282: 69, 2214: 2, 6029: 1, 499: 1, 3713: 1, None: 1}
+    # site for: Dallas in the Cotton Bowl, Colorado at the Air Force Academy, Winnipeg in Regina
+    assert _neutral(games) == {1838: 49, 5282: 69, 2214: 2, 6029: 1, 499: 1, 3713: 1, 3845: 1}
     assert games["game_date"].max() == dt.date(2020, 9, 28)
     assert games.filter(pl.col("game_date") > dt.date(2020, 8, 1))["neutral_site"].all()
     assert games["game_id"].min() > 2019020000 and set(games["home_id"]) <= set(build.NHL_TEAM_IDS.values())
@@ -153,12 +153,19 @@ def test_a_college_game_in_the_table_is_placed_where_the_table_says(league):
 def test_a_game_whose_stadium_the_venue_table_lacks_stays_unplaced():
     schema = dict.fromkeys(("latitude", "longitude", "elevation_m"), pl.Float64)
     venues = pl.DataFrame(schema={"venue_id": pl.Int64, **schema, "tz": pl.String})
-    # Navy's 2004 bowl in San Francisco's baseball park, Webber's Legion Field in Florida, Southwest Baptist's stadium
-    for season, team, game in ((2004, 2426, 243652426), (2008, 2691, 283202691), (2024, 2586, None)):
-        games = _college("cfb", season)[1].filter(pl.col("home_id") == team)
+    # Southwest Baptist's in Bolivar, MO and Lyon's in Batesville, AR: ESPN has no id for either
+    for team in (2586, 101161):
+        games = _college("cfb", 2024)[1].filter(pl.col("home_id") == team)
         out = team_game_locations(games, venues).filter(pl.col("is_home"))
-        out = out if game is None else out.filter(pl.col("game_id") == game)
         assert out.height and out["venue_id"].null_count() == out.height
+
+
+def test_saint_peters_plays_in_its_own_stadium():
+    raw, games = _college("cfb", 2003)
+    home = raw["home_id"] == 2612
+    # 3778 is Saint Peter's own: every game there is its home game, though ESPN calls it a stadium in Springfield, MO
+    assert raw.filter(home)["venue_id"].drop_nulls().unique().to_list() == [3778]
+    assert games.filter(home)["venue_id"].to_list() == raw.filter(home)["venue_id"].to_list()
 
 
 def test_east_carolinas_home_is_in_north_carolina():

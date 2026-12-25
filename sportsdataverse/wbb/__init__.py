@@ -6,6 +6,7 @@ to generated code. Handwritten modules expose only the names imported here.
 
 from __future__ import annotations
 
+from sportsdataverse.wbb.wbb_adjusted_breakdowns import wbb_adjusted_breakdowns
 from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
 from sportsdataverse.wbb.wbb_bracketology import project_bracket, wbb_bracketology
 from sportsdataverse.wbb.wbb_crosswalk import wbb_team_crosswalk, wbb_schedule_crosswalk, wbb_player_crosswalk
@@ -1062,6 +1063,7 @@ __all__ = [
     "v1_builders",
     "validate_box_score",
     "validate_lineup",
+    "wbb_adjusted_breakdowns",
     "wbb_adjustment_ledger",
     "wbb_archetypes",
     "wbb_box_bpm",

@@ -26,7 +26,7 @@ pip install "sportsdataverse[all]"
 | You want | Use |
 |---|---|
 | A season of box scores | [`load_nba_team_boxscore`](../nba/reference/loaders/team.md#load_nba_team_boxscore), [`load_nba_player_boxscore`](../nba/reference/loaders/player.md#load_nba_player_boxscore) |
-| A season of games, plays or shots | [`load_nba_schedule`](../nba/reference/loaders/other.md#load_nba_schedule), [`load_nba_pbp`](../nba/reference/loaders/other.md#load_nba_pbp), [`load_nba_shots`](../nba/reference/loaders/other.md#load_nba_shots) |
+| A season of games, plays or shots | [`load_nba_schedule`](../nba/reference/loaders/schedule.md#load_nba_schedule), [`load_nba_pbp`](../nba/reference/loaders/other.md#load_nba_pbp), [`load_nba_shots`](../nba/reference/loaders/other.md#load_nba_shots) |
 | Final standings | [`load_nba_standings`](../nba/reference/loaders/other.md#load_nba_standings) |
 | Scores, standings and injuries right now | [`espn_nba_scoreboard`](../nba/reference/site/other.md#espn_nba_scoreboard), [`espn_nba_standings`](../nba/reference/site/other.md#espn_nba_standings), [`espn_nba_injuries`](../nba/reference/site/other.md#espn_nba_injuries) |
 | One team | [`espn_nba_team_roster`](../nba/reference/site/team.md#espn_nba_team_roster), [`espn_nba_team_schedule`](../nba/reference/site/team.md#espn_nba_team_schedule) |
