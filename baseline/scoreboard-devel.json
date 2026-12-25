@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1291,
+      "value": 1299,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1236,
+      "value": 1244,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -421,7 +421,12 @@
       "sportsdataverse/_codegen_runtime.py",
       "sportsdataverse/_common/__init__.py",
       "sportsdataverse/_common/basketball_season_stats.py",
+      "sportsdataverse/_common/canon_adapt_espn_football.py",
       "sportsdataverse/_common/canon_adapt_retrosheet.py",
+      "sportsdataverse/_common/canon_record.py",
+      "sportsdataverse/_common/canon_render_espn_summary.py",
+      "sportsdataverse/_common/canon_schema.py",
+      "sportsdataverse/_common/canon_vocab.py",
       "sportsdataverse/_common/coach_seasons.py",
       "sportsdataverse/_common/espn_college_shots.py",
       "sportsdataverse/_common/espn_scoreboard.py",
@@ -1042,6 +1047,7 @@
       "sportsdataverse/mlb/mlb_pitch_sequencing.py",
       "sportsdataverse/mlb/mlb_pitching_constants.py",
       "sportsdataverse/mlb/mlb_player_stats.py",
+      "sportsdataverse/mlb/mlb_player_value.py",
       "sportsdataverse/mlb/mlb_prop_projection.py",
       "sportsdataverse/mlb/mlb_retrosheet.py",
       "sportsdataverse/mlb/mlb_retrosheet_elo.py",
@@ -1193,6 +1199,7 @@
       "sportsdataverse/nfl/cache.py",
       "sportsdataverse/nfl/cbs_pbp/__init__.py",
       "sportsdataverse/nfl/cbs_pbp/game_id.py",
+      "sportsdataverse/nfl/cbs_pbp/subplays.py",
       "sportsdataverse/nfl/cbs_pbp/to_espn_summary.py",
       "sportsdataverse/nfl/config.py",
       "sportsdataverse/nfl/datasets.py",
@@ -1430,6 +1437,7 @@
       "sportsdataverse/scrape/stats/refill.py",
       "sportsdataverse/scrape/stats/season_capture.py",
       "sportsdataverse/scrape/stats/session_transport.py",
+      "sportsdataverse/scrape/stats/staff_log.py",
       "sportsdataverse/soccer/__init__.py",
       "sportsdataverse/soccer/_frames.py",
       "sportsdataverse/soccer/asa_parsers.py",
@@ -1696,7 +1704,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,291 explicit mypy targets, including 1,236 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,299 explicit mypy targets, including 1,244 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

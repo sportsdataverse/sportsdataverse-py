@@ -449,6 +449,21 @@
         }
       ],
       "date_kind": "captured"
+    },
+    {
+      "provider": "kalshi",
+      "source": "tests/codegen/test_kalshi_series_scope.py",
+      "date": "2026-12-25",
+      "transformation": "Two complete series objects from the Sports list with include_product_metadata=true, in provider order",
+      "season": null,
+      "captures": [
+        {
+          "event": "series?category=Sports&include_product_metadata=true",
+          "file": "tests/fixtures/kalshi/series-with-metadata.json",
+          "sha256": "7b83fed000d2abcb3f5182b92b50d7182be50e47eb99528aca0dac507e2cf8b7"
+        }
+      ],
+      "date_kind": "captured"
     }
   ]
 }

@@ -22,6 +22,8 @@ Until 2026-12-15 the framing and throwing floors were 0.40 and 0.03: their
 "2024" leaderboard fixtures held partial 2026 data (see the fixtures README),
 which read 0.463 (n=44) and 0.073 (n=52) on the same pitches.
 
+Catcher blocking needs no live pull: ``test_mlb_catcher_defense_oracle.py`` gates it on the whole season.
+
 OAA lacks fielder start coordinates. Catcher throwing sees only ~401 of ~1773
 real SB/CS attempts: the ones narrated in the ``des`` text this feed exposes
 (``events`` carries none).

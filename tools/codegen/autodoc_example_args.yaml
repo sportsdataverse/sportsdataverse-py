@@ -726,12 +726,19 @@ mlb:
   mlb_statcast_player: {player_id: 660271}
   advancement_opportunities: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 9 cols
   mlb_baserunning_value: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, sprint_speed: {$call: mlb.mlb_statcast_leaderboard_sprint_speed, args: {year: 2024}}}
-  mlb_catcher_blocking: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 35 rows x 4 cols
+  mlb_catcher_blocking: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, runners: {$call: mlb.load_mlb_runners, args: {seasons: 2024}}}  # 35 rows x 4 cols
   sb_attempts_from_pitches: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 2 rows x 5 cols
   sb_attempts_from_statsapi: {feeds: [[746856, {$call: mlb.mlb_pbp_live, args: {game_pk: 746856}}]], pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 4 rows x 10 cols
   mlb_catcher_throwing: {sb_attempts: {$call: mlb.sb_attempts_from_pitches, args: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}}}  # 2 rows x 4 cols
   called_strike_prob_grid: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 1253 rows x 5 cols
   mlb_catcher_framing: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 35 rows x 4 cols
+  retrosheet_fielding_time: {fielding: {$call: mlb.load_mlb_retrosheet_fielding, args: {seasons: 1995}}, register: {$call: mlb.load_mlb_chadwick_register}, pbp: {$call: mlb.load_mlb_pbp, args: {seasons: 1995}}, schedule: {$call: mlb.load_mlb_schedule, args: {seasons: 1995}}}
+  # --- player value (mlb_player_value.py): 1995 needs no Statcast ---
+  mlb_event_run_values: {pbp: {$call: mlb.load_mlb_pbp, args: {seasons: 1995}}, runners: {$call: mlb.load_mlb_runners, args: {seasons: 1995}}, schedule: {$call: mlb.load_mlb_schedule, args: {seasons: [1993, 1994, 1995]}}}
+  mlb_park_run_factors: {schedule: {$call: mlb.load_mlb_schedule, args: {seasons: [1993, 1994, 1995]}}}
+  mlb_runs_per_win: {schedule: {$call: mlb.load_mlb_schedule, args: {seasons: [1993, 1994, 1995]}}}
+  mlb_player_value_parts: {pbp: {$call: mlb.load_mlb_pbp, args: {seasons: 1995}}, runners: {$call: mlb.load_mlb_runners, args: {seasons: 1995}}, schedule: {$call: mlb.load_mlb_schedule, args: {seasons: [1993, 1994, 1995]}}}
+  mlb_player_value: {parts: {$call: mlb.mlb_player_value_parts, args: {pbp: {$call: mlb.load_mlb_pbp, args: {seasons: 1995}}, runners: {$call: mlb.load_mlb_runners, args: {seasons: 1995}}, schedule: {$call: mlb.load_mlb_schedule, args: {seasons: [1993, 1994, 1995]}}}}, schedule: {$call: mlb.load_mlb_schedule, args: {seasons: [1993, 1994, 1995]}}}  # hand_authored: 1995 has the "_no_fielding" names
   bip_trajectory_features: {bip: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 4567 rows x 124 cols
   catch_prob_surface: {bip: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 946 rows x 6 cols
   as_of_split: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, cutoff_date: "2024-07-07"}  # 4567 rows x 119 cols

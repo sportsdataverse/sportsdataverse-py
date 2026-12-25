@@ -24,6 +24,8 @@ the raw integer (never a float) at capture time.
 | `statsapi_steals_2019_pitches.parquet` | Savant pitches of those plate appearances (stored in `baseballr-data`) | `game_date` is text, as stored |
 | `baserunning_plays_2024.parquet` | `load_mlb_statcast` (release `mlb_statcast`), 2024 regular season, cut 2026-12-22 by `tools/models/mlb_fielding/baserunning_baseline.py --write-fixtures` | 42,070 pitches: the last pitch of every plate appearance with a possible extra base, the pitch after it, and games 744810, 744878, 744882 and 744971 in full. Gives the same 25,968 opportunities as all 711,899 pitches of the season |
 | `steal_attempts_2024.parquet` | `load_mlb_runners` (release `mlb_runners`, StatsAPI's runner movements), 2024 regular season, cut 2026-12-22 by the same script | 4,406 steals and caught stealings, in the shape of `sb_attempts_from_statsapi` |
+| `blocking_pitches_2024.parquet` | `load_mlb_statcast` (release `mlb_statcast`), 2024 regular season, cut 2026-12-25 by `tools/models/mlb_fielding/score_catcher_blocking.py --write-fixtures` | 189,335 pitches: every one thrown with a runner on that wasn't hit, fouled off or a hit batter, and all pitches of a plate appearance with a wild pitch or passed ball. Gives the same blocking values as all 711,899 pitches of the season (heights stored as Float32) |
+| `loose_ball_runners_2024.parquet` | `load_mlb_runners` (release `mlb_runners`), the same games, cut by the same script | 2,176 runner movements on the 1,439 wild pitches and 239 passed balls of the season (both counts are the official totals), and one movement from each of the 1,249 games without either |
 | `lb_catcher_framing_2024.parquet` | `mlb_statcast_leaderboard_catcher_framing(type="catcher", year=2024)` | 58 rows; id column is `id`, NOT `player_id`; the framing-runs column is `rv_tot` (there is no `runs_extra_strikes` column in the real payload -- the plan's assumed column name was wrong) |
 | `lb_catcher_blocking_2024.parquet` | `mlb_statcast_leaderboard_catcher_blocking(year=2024)` | 66 rows; `catcher_blocking_runs` is the oracle target |
 | `lb_catcher_throwing_2024.parquet` | `mlb_statcast_leaderboard_catcher_throwing(year=2024)` | 66 rows; `catcher_stealing_runs` is the oracle target |
@@ -59,6 +61,12 @@ The baserunning and stolen-base models were rewritten the same day. On full-seas
 `baserunning_runs` against `runner_runs_xb` 0.187 -> **0.755** (n 180), `sb_run_value` against
 `runs_stolen_on_running_act` 0.007 -> **0.910** (n 384, from every attempt instead of the narrated ones).
 
+## 2026-12-25: blocking reads the play-by-play
+
+`mlb_catcher_blocking` found 105 of 2024's 1,678 wild pitches and passed balls, the ones the pitch text
+tells. With `runners` it finds all of them, and `blocking_runs` against `catcher_blocking_runs` went from
+0.152 to **0.935** (n 66). The other seasons Savant has, 2018 to 2026, give 0.89 to 0.94.
+
 ## Known deviations from a naive literal read of the design docs
 
 - **`events` does NOT carry `stolen_base_*`/`caught_stealing_*`/`wild_pitch`/
@@ -70,7 +78,7 @@ The baserunning and stolen-base models were rewritten the same day. On full-seas
   appearance the pitch belongs to -- not tagged as an `events` value of
   their own (e.g. `"Jake Meyers strikes out swinging. Jeremy Peña to 3rd.
   Jeremy Peña steals (8) 2nd base."`). `sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches`
-  and `sportsdataverse.mlb.mlb_catcher_defense._block_opportunities` detect
+  and `sportsdataverse.mlb.mlb_catcher_defense.mlb_catcher_blocking` without `runners` detect
   these via a `des` regex instead (falling back to `events` when `des` is
   absent, e.g. pre-Statcast-`des` feeds), reading the runner id off the
   pre-play occupancy column implied by the attempted base.
