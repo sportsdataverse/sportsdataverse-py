@@ -238,10 +238,23 @@ def _is_timeout(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     return tt.str.contains(r"time ?out") | (untyped & tx.str.contains(r"\btime ?-?out\b"))
 
 
-#: How ESPN words a two. It writes a three as "three point jumper" or leaves the kind of shot open ("25-foot step back
-#: jumpshot"), so a bare "jumper" is a two: of the made ones, 64 of 394,841 in the NBA, 5 of 66,718 in the WNBA and 10
-#: of 1,860,494 in college scored 3 (every ESPN season to December 2026). Read it only where the text has no "three point".
-TWO_WORDS = r"(?i)two point|\b(jumper|layup|dunk|hook|tip)\b"
+#: ESPN calling a field goal a three.
+SAYS_THREE = r"(?i)(?:three|\b3)[- ]point"
+
+
+def says_two(text: pl.Expr) -> pl.Expr:
+    """Whether ESPN's text means a two, for text that does not match :data:`SAYS_THREE`.
+
+    ESPN writes a three as "three point jumper" or leaves the kind of shot open ("25-foot step back jumpshot"), so a
+    bare "jumper" is a two. Two wordings differ: a "jumper" from 25 feet or more (NBA 2012-13 to 2016-17: all 33 made
+    ones scored 3), and a "running pullup jump shot", which is mostly a three where a plain "pullup jump shot" is a two.
+    """
+    far = text.str.contains(r"(?i)\b(?:2[5-9]|[3-9]\d)-foot")
+    return (
+        text.str.contains(r"(?i)\btwo[- ]point|\b(?:layup|dunk|hook|tip)\b")
+        | (text.str.contains(r"(?i)\bjumper\b") & ~far)
+        | (text.str.contains(r"(?i)\bpullup jump shot\b") & ~text.str.contains(r"(?i)\brunning pullup"))
+    )
 
 
 def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:

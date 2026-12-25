@@ -402,6 +402,12 @@ def test_a_basket_is_worth_what_it_scored_and_a_bare_jumper_is_a_two() -> None:
         ("Josh Hart misses 24-foot jumper", False, 0, 70.0, 230.0, False),
         ("Richard Hamilton misses 22-foot jumper", False, 0, -220.0, -20.0, False),
         ("Michael Porter Jr. misses 26-foot step back jumpshot", False, 0, -170.0, 200.0, True),
+        # a "pullup jump shot" is a two too (401070732); a jumper from 25 feet (400277991) is a three
+        ("De'Aaron Fox misses 24-foot pullup jump shot", False, 0, -100.0, 220.0, False),
+        ("Paul George  misses 25-foot jumper", False, 0, 80.0, 240.0, True),
+        # 400489103: a hyphen, and a number
+        ("Rudy Gay  misses 23-foot 3-point jumper", False, 0, -230.0, 10.0, True),
+        ("Trae Young misses 26-foot running pullup jump shot", False, 0, 80.0, 250.0, True),
     ]
     names = ["text", "scoring_play", "score_value", "x_legacy", "y_legacy", "want"]
     pbp = pl.DataFrame(rows, schema=names, orient="row")
@@ -410,7 +416,7 @@ def test_a_basket_is_worth_what_it_scored_and_a_bare_jumper_is_a_two() -> None:
         assert frame.select(gs._three(frame)).to_series().to_list() == pbp["want"].to_list()
     # without the score, a made basket is read as a miss is
     bare = pbp.drop("score_value")
-    assert bare.select(gs._three(bare)).to_series().to_list() == [False, False, True, False, False, False, True]
+    assert bare.select(gs._three(bare)).to_series().to_list() == [False] * 6 + [True, False, True, True, True]
 
 
 def test_a_frame_without_locations_still_reads_its_threes(monkeypatch: pytest.MonkeyPatch) -> None:

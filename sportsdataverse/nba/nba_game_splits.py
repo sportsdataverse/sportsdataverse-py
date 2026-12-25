@@ -43,10 +43,11 @@ Definitions:
 * **Shot zones** -- ``rim`` is a two under 4 feet (play coordinates), ``mid`` any other located two,
   ``corner3`` a three at or below 8.75 feet above the rim's line (``y_legacy`` 87.5) and
   ``above_break3`` any other located three; plays without a location count as ``fg2_unlocated`` /
-  ``fg3_unlocated``. A made three is one that scored 3; a miss is one by ``points_attempted``, and a
-  miss without that value, or with 0 (older captures, and most NBA shots of 2020-21 to 2023-24), reads the
-  text ("three point", or 24 feet or more) and the location (22 feet or more to the side, or 23.75 out),
-  unless the text names a two (a bare "jumper", a layup, a dunk, a hook or a tip). ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
+  ``fg3_unlocated``. A made three is one that scored 3. A miss is one when its text says "three point",
+  else by ``points_attempted``, and without that value, or with 0 (older captures, and most NBA shots of
+  2020-21 to 2023-24), by the location (24 feet or more in the text, 22 feet or more to the side, or 23.75
+  out), unless the text means a two (a "jumper" from under 25 feet, a layup, a dunk, a hook or a tip).
+  ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
   an assisted make is one whose text credits an assist. A missed heave (ESPN's "Heave Jump Shot")
   is left out of every shot count, as the official box leaves it out of FGA and 3PA; it still names
   the offense of its possession.
@@ -214,12 +215,10 @@ def _three(pbp: pl.DataFrame) -> pl.Expr:
     shots of 2020-21 to 2023-24, so it is read play by play, and a 0 is no value. A miss without it is a three when
     the text says "three point", or when the text does not say what the shot was ("misses 25-foot step back
     jumpshot", or nothing) and gives 24 feet or more, or the shot sits 22 feet or more to the side or 23.75 feet or
-    more out (past every league's arc) but under 70. A bare "jumper" is a two whatever its spot (``TWO_WORDS`` has
-    the counts), as some 2001-02 games have their shots placed wrong. The exception is small and stays wrong: of the
-    75 NBA makes of 2012-13 to 2015-16 that read "24-foot jumper" or longer, 42 scored 3, so some such misses were
-    threes.
+    more out (past every league's arc) but under 70. Text that means a two (``says_two``) settles it whatever the
+    spot, as some 2001-02 games have their shots placed wrong.
     """
-    from sportsdataverse._basketball_pbp_flags import TWO_WORDS
+    from sportsdataverse._basketball_pbp_flags import SAYS_THREE, says_two
 
     txt = pl.col("text").fill_null("")
     told = txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot")
@@ -227,11 +226,11 @@ def _three(pbp: pl.DataFrame) -> pl.Expr:
         x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
         # 70 feet out or more is a shot placed at the wrong basket (college layups sit 73 to 84 feet out)
         told |= (((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)) & (y < 700.0)).fill_null(False)
-    told &= ~txt.str.contains(TWO_WORDS)
+    told &= ~says_two(txt)
     if "points_attempted" in pbp.columns:
         value = pl.col("points_attempted").cast(pl.Float64, strict=False)
         told = pl.when(value.is_in([2.0, 3.0])).then(value == 3).otherwise(told)
-    three = txt.str.contains("(?i)three point") | told
+    three = txt.str.contains(SAYS_THREE) | told
     if {"scoring_play", "score_value"} <= set(pbp.columns):
         scored = pl.col("score_value").cast(pl.Float64, strict=False)
         three = pl.when((pl.col("scoring_play") == True) & scored.is_in([2.0, 3.0])).then(scored == 3).otherwise(three)

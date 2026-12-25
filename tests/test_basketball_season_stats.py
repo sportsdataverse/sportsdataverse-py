@@ -149,7 +149,9 @@ def test_a_missed_jumper_from_past_the_arc_is_a_three_only_when_the_text_leaves_
         [
             ("Kobe Bryant misses 25-foot step back jumpshot", 0, 25.0, True),
             ("Josh Hart misses 24-foot jumper", 0, 24.0, False),
-            ("Josh Hart misses 24-foot three point jumper", 0, 24.0, True),
+            ("Paul George  misses 25-foot jumper", 0, 25.0, True),
+            ("De'Aaron Fox misses 24-foot pullup jump shot", 0, 24.0, False),
+            ("Rudy Gay  misses 23-foot 3-point jumper", 0, 23.0, True),
             ("Josh Hart makes 24-foot jumper", 3, 24.0, True),
             ("Kobe Bryant makes 25-foot step back jumpshot", 2, 25.0, False),
         ],
