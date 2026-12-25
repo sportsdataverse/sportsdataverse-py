@@ -200,6 +200,10 @@ State, 2011, a second-overtime try filed twice under period 5; from `cfbfastR-cf
 read from its `main` branch 2026-12-20).
 `overtime_feed/` holds 12 trimmed captures (`<id>_trimmed.json.gz`), the overtime feed defects of
 `tests/cfb/test_cfb_overtime_feed.py`; its own README gives each one's source. They are not `summary_*` files either.
+`half_end_try/` holds 3 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
+`a745af5145`, trimmed 2026-12-25): 292830166 (2009), 302960167 (2010) and 312670135 (2011), whose first half ends on a try
+by the team that receives the second-half kickoff (`tests/cfb/test_cfb_half_end_try_wp.py`). They are not `summary_*` files
+either.
 `final_score/` holds 13 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
 `b598a0f3c0`, committed there 2026-07-29, trimmed 2026-12-12): the 2025 games whose play-by-play ended on a score that
 is not the final (`tests/cfb/test_cfb_final_score_gaps.py`, NM-0405). 401752730, 401752794, 401752863, 401756906,

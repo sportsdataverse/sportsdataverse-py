@@ -4451,7 +4451,7 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
     )
 
 
-def _overtime_period(columns: "list[str]") -> pl.Expr:
+def _overtime_period(columns: list[str]) -> pl.Expr:
     """The overtime period a play belongs to, for feeds that number every overtime 5 (401112081, 3OT; #505).
 
     Two possessions per period, each starting at the 25, so the overtime drives are paired; a split
@@ -7084,7 +7084,7 @@ def _kickoff_returner() -> pl.Expr:
 def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
-            punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+            punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
             .then(
                 pl.col("text")
                 .str.extract(r"(?i)(.+) yd return of blocked")
@@ -7578,7 +7578,7 @@ def _turnovers_and_kicks() -> dict[str, pl.Expr]:
     }
 
 
-class CFBPlayProcess(object):
+class CFBPlayProcess:
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``playbyplay`` / ``summary`` endpoints (or a local JSON dump)
@@ -10682,7 +10682,8 @@ class CFBPlayProcess(object):
         kick = (t.is_in(kickoff_vec) | (pl.col("penalty_assessed_on_kickoff") == True)).fill_null(False)
         kick_team = _next(start_team, ~kick)
         # The scorer's lead before the try, read off the kickoff row the try hands to: the
-        # receiver's margin there is -(lead + the try's points). Where ESPN counts the kick
+        # receiver's margin there is -(lead + the try's points), or lead + the try's points when
+        # the scorer itself receives (a try that ends the first half). Where ESPN counts the kick
         # on the touchdown row already, end.pos_score_diff sits a point high; the kickoff's
         # margin is the one the try's wp_after is restated from, so the board is built on it.
         _try_type = _next(t, dead)
@@ -10698,7 +10699,9 @@ class CFBPlayProcess(object):
         _kick_psd = _next(pl.col("pos_score_diff_start"), ~kick)
         lead = (
             pl.when(_realised.is_not_null() & _kick_psd.is_not_null())
-            .then(-_kick_psd.cast(pl.Float64) - _realised)
+            .then(
+                pl.when(kick_team == end_team).then(_kick_psd).otherwise(-_kick_psd).cast(pl.Float64) - _realised,
+            )
             .otherwise(
                 pl.when(start_team == end_team)
                 .then(pl.col("end.pos_score_diff"))

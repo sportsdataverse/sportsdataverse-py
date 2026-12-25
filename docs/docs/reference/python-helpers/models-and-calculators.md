@@ -322,14 +322,16 @@ A game counts when it passes the trainer's filters (fit_paper_index.py
 (the Pro Bowl dropped). The port adds two checks of its own: the game's last
 play is marked completed (`status_type_completed`), and both sides' eight
 inputs are computable and finite (where the trainer required a finite mean EPA).
-Final scores and the home/away ids are the last play's (by `game_play_number`).
+The home/away ids are the last play's (by `game_play_number`). So is the score,
+unless the frame has `FINAL_SCORE_COLUMNS`: those decide the winner then, as a
+feed can stop before the last score or number a play out of order.
 On the NFL seasons the fit read, this selects exactly the fit's games.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | released `espn_{cfb,nfl}_pbp` plays, any number of games and seasons; project to `PBP_COLUMNS` first (`load_cfb_pbp(s).select(PBP_COLUMNS)`). |
+| `pbp` | `DataFrame` |  | released `espn_{cfb,nfl}_pbp` plays, any number of games and seasons; project to `PBP_COLUMNS` first, plus `FINAL_SCORE_COLUMNS` for college (`load_cfb_pbp(s).select(*PBP_COLUMNS, *FINAL_SCORE_COLUMNS)`). |
 | `league` | `str` |  | `"cfb"` or `"nfl"`. |
 
 **Returns**
