@@ -1,0 +1,54 @@
+# Baseball's event vocabulary: one event per plate appearance, base-running play or substitution. Runner movements, pitches
+# and fielding credits are rows of their own tables.
+#
+# families.<family>.<type>: `subtypes`, `outcomes`, and the `roles` its participants may have ("any" = every role below).
+roles: [batter, pitcher, catcher, putout, assist, error]
+families:
+  # how a plate appearance ended
+  pa:
+    single: &play {subtypes: [], outcomes: [], roles: any}
+    double: *play
+    triple: *play
+    home_run: *play
+    walk: *play
+    intent_walk: *play
+    hit_by_pitch: *play
+    catcher_interf: *play
+    strikeout: {<<: *play, outcomes: [safe]}
+    strikeout_double_play: *play
+    sac_bunt: *play
+    sac_bunt_double_play: *play
+    sac_fly: *play
+    sac_fly_double_play: *play
+    field_error: *play
+    fielders_choice: *play
+    field_out: *play
+    force_out: *play
+    grounded_into_double_play: *play
+    double_play: *play
+    triple_play: *play
+  # a play during a plate appearance
+  baserunning:
+    stolen_base_2b: *play
+    stolen_base_3b: *play
+    stolen_base_home: *play
+    caught_stealing_2b: *play
+    caught_stealing_3b: *play
+    caught_stealing_home: *play
+    pickoff_1b: *play
+    pickoff_2b: *play
+    pickoff_3b: *play
+    pickoff_caught_stealing_2b: *play
+    pickoff_caught_stealing_3b: *play
+    pickoff_caught_stealing_home: *play
+    defensive_indiff: *play
+    wild_pitch: *play
+    passed_ball: *play
+    balk: *play
+    other_advance: *play
+    foul_error: *play
+  substitution:
+    game_advisory: {subtypes: [], outcomes: [], roles: []}
+  # what no rule can type yet; the source's own type stays in events.source_type_text
+  unknown:
+    unknown: *play
