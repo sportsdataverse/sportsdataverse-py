@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Season-capture fixtures](#season-capture-fixtures)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Season-capture fixtures
 
 `nba_2027_staff_captures.json` (2026-27, Sacramento, Washington and Miami): the raw `commonteamroster` answers that a
