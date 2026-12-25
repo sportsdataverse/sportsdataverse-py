@@ -13,7 +13,7 @@ datacenter IPs). :class:`SpacedSession` is for a provider that needs a longer wa
 set; ``GENIUS_PROXY`` and ``CBA_PROXY`` win for their own readers. The spacing is the same with or without a proxy.
 A failed or refused request is never sent again by another route: not directly, and not through a second proxy.
 The proxy URL can carry credentials, so a proxied request that fails raises an error of the same class without the
-transport's text, which can quote it. Two transports are not ``requests`` sessions and do not read
+transport's text, which can quote it, and ``urllib3``'s debug lines that name a proxy's host are dropped. Two transports are not ``requests`` sessions and do not read
 ``SDV_PY_PROXY``: the ``fiba_hub`` game pages and ``pleagueofficial.com`` (``plg``).
 
 **HTTP 403.** A 403 is a refusal. It is not retried (:data:`RETRY_STATUSES`): the fetch raises ``AssetFetchError`` at
@@ -40,7 +40,7 @@ import logging
 import os
 import threading
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Set
 from urllib.parse import urlsplit
 
 import requests
@@ -79,6 +79,30 @@ _lock = threading.Lock()
 _QUIET = logging.getLogger("sdv.basketball.proxied")
 _QUIET.addHandler(logging.NullHandler())
 _QUIET.propagate = False
+
+# For a plain-http URL urllib3 connects to the proxy itself and logs its host and port at DEBUG.
+_proxy_hosts: Set[str] = set()
+
+
+def _names_no_proxy(record: logging.LogRecord) -> bool:
+    """A log filter: False for a record with the host of a proxy this process used among its values."""
+    values = record.args if isinstance(record.args, tuple) else ()
+    return not any(str(value).strip("[]").lower() in _proxy_hosts for value in values)
+
+
+for _name in ("urllib3.connectionpool", "urllib3.connection"):
+    logging.getLogger(_name).addFilter(_names_no_proxy)
+
+
+def _remember_proxy_hosts(proxies: Dict[str, str]) -> None:
+    """Add the hosts of a ``proxies=`` mapping to the ones :func:`_names_no_proxy` keeps out of the log."""
+    for proxy in filter(None, proxies.values()):
+        try:
+            host = urlsplit(proxy if "://" in proxy else f"//{proxy}").hostname
+        except ValueError:  # malformed: requests refuses it before it connects
+            continue
+        if host:
+            _proxy_hosts.add(host)
 
 
 def _polite_wait(url: str, min_interval: float = MIN_INTERVAL) -> None:
@@ -126,6 +150,7 @@ class PoliteSession(requests.Session):
         if not proxies:
             return super().request(method, url, *args, **kwargs)
         kwargs["proxies"] = proxies
+        _remember_proxy_hosts(proxies)
         try:
             return super().request(method, url, *args, **kwargs)
         except requests.RequestException as exc:  # its text can quote the proxy's address and login

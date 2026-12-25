@@ -508,6 +508,10 @@ def test_every_aba_request_waits_two_seconds_retries_and_redirects_included(monk
     assert basketball_runtime.MIN_INTERVAL == 1.0  # the other leagues keep one second
 
 
+def test_the_shipped_aba_session_waits_two_seconds():
+    assert isinstance(R.SESSION, basketball_runtime.SpacedSession) and R.SESSION.interval == 2.0
+
+
 def test_the_league_argument_picks_the_host_and_lea(site):
     adapter = site(lambda req: (_ for _ in ()).throw(AssertionError("no fetch expected")))
     with pytest.raises(ValueError, match="league"):

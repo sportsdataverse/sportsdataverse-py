@@ -167,18 +167,26 @@ def test_a_failing_proxy_is_never_named_in_an_error_or_a_log(fault, get, proxy, 
         assert secret not in said, secret
 
 
-@pytest.mark.parametrize(
-    "get, sent", [(euroleague._get, 1), (lambda url: genius._fetch(url, None), 1), (rt._get, None)]
-)
-def test_a_403_through_the_proxy_stops_there(get, sent, proxy, monkeypatch):
+@pytest.mark.parametrize("address", ["http://localhost:{port}", f"http://{LOGIN}@LOCALHOST:{{port}}"])
+def test_a_working_proxy_is_not_named_in_the_debug_log(address, proxy, monkeypatch, caplog):
+    """For a plain-http URL urllib3 connects to the proxy itself and logs that host and port at DEBUG."""
+    caplog.set_level(logging.DEBUG)
+    p = proxy()
+    monkeypatch.setenv("SDV_PY_PROXY", address.format(port=p.port))
+    assert rt._get(URL) == {"ok": True} and len(p.seen) == 1
+    for secret in ("someuser", "s3cretpw", "localhost", str(p.port)):
+        assert secret not in caplog.text.lower(), secret
+
+
+@pytest.mark.parametrize("get", [rt._get, euroleague._get, lambda url: genius._fetch(url, None)])
+def test_a_403_through_the_proxy_stops_there(get, proxy, monkeypatch):
     p, other = proxy(status=403, body=b"<html>Access denied</html>"), proxy()
     monkeypatch.setenv("SDV_PY_PROXY", p.url)
     monkeypatch.setenv("CBA_PROXY", other.url)
     with pytest.raises(AssetFetchError, match="403"):
         get(URL)
     assert other.seen == []  # no second route; a direct try would have raised another error: the host never resolves
-    assert sent is None or len(p.seen) == sent
-    assert len({headers.get("User-Agent") for _, _, headers in p.seen}) == 1
+    assert len(p.seen) == 1  # and so one client identity
 
 
 @pytest.mark.parametrize("get", [rt._get, euroleague._get])
