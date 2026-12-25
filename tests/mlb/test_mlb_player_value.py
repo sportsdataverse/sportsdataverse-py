@@ -139,6 +139,18 @@ def test_the_same_inputs_in_another_order_give_the_same_parts(june_2024, parts_2
     assert both.select((pl.col("runs") - pl.col("runs_again")).abs().max()).item() < 1e-9
 
 
+def test_blocking_is_the_blocking_function(june_2024, parts_2024):
+    """Catcher for catcher what ``mlb_catcher_blocking`` says of the same games (55 catchers)."""
+    whole = mlb.mlb_catcher_blocking(june_2024["pitches"], june_2024["runners"]).select(
+        pl.col("catcher_id").cast(pl.Int64).alias("player_id"), "blocking_runs", "block_opps"
+    )
+    mine = parts_2024.filter(pl.col("part") == "blocking").group_by("player_id")
+    both = whole.join(mine.agg(pl.col("runs", "opportunities").sum()), on="player_id", how="full", coalesce=True)
+    assert both.height == whole.height == 55 and both.null_count().sum_horizontal().item() == 0
+    assert both.select((pl.col("runs") - pl.col("blocking_runs")).abs().max()).item() < 1e-9
+    assert (both["opportunities"] == both["block_opps"]).all()
+
+
 # ---- pitching ----
 
 
@@ -222,17 +234,17 @@ def test_replacement_is_everyone_outside_the_regulars(seasons):
     out = mlb.mlb_player_value(now, _read("schedule_2024"), earlier=earlier, by_team=False)
     by_hand = pl.col("plate_appearances") * -observed["batting"] + pl.col("batters_faced") * -observed["pitching"]
     assert out.select((pl.col("replacement_runs") - by_hand).abs().max()).item() < 1e-6
-    assert observed["batting"] * 600 == pytest.approx(-10.63, abs=0.02)
+    assert observed["batting"] * 600 == pytest.approx(-10.56, abs=0.02)
     assert observed["pitching"] * 800 == pytest.approx(-0.05, abs=0.02)
 
 
 def test_the_2024_leaders(seasons):
-    """Observed: Aaron Judge 10.2 wins, Shohei Ohtani 10.2, then Juan Soto 7.9; the league holds 335."""
+    """Observed: Aaron Judge 10.2 wins, Shohei Ohtani 10.1, then Juan Soto 7.8; the league holds 334."""
     now, earlier = seasons
     out = mlb.mlb_player_value(now, _read("schedule_2024"), earlier=earlier, by_team=False)
     assert out["player_id"].head(3).to_list() == [592450, 660271, 665742]
-    assert out["wins_above_replacement"].head(3).to_list() == pytest.approx([10.24, 10.15, 7.87], abs=0.02)
-    assert out["wins_above_replacement"].sum() == pytest.approx(335.5, abs=0.5)
+    assert out["wins_above_replacement"].head(3).to_list() == pytest.approx([10.24, 10.14, 7.84], abs=0.02)
+    assert out["wins_above_replacement"].sum() == pytest.approx(333.5, abs=0.5)
     assert out["runs_above_average"].sum() == pytest.approx(0.0, abs=1e-6)
     assert out.select(pl.struct("season", "player_id").is_duplicated().any()).item() is False
 

@@ -17,7 +17,7 @@ Real rows for `tests/mlb/test_mlb_player_value.py`, cut from published files on 
 | `schedule_2024.parquet`, `schedule_1995.parquet` | `load_mlb_schedule`, whole seasons 2022 to 2024 and 1993 to 1995, postponed games included | 8,811 and 5,943 |
 | `retrosheet_fielding_1995.parquet` | `load_mlb_retrosheet_fielding`, the 1995 days | 697 |
 | `register.parquet` | `load_mlb_chadwick_register` (ODC-By), the players in the file above | 469 |
-| `season_parts_2022_2024.parquet` | `mlb_player_value_parts` on the whole seasons, summed by player, club and part. 2024 has every part, 2022 and 2023 only `batting` and `pitching` (playing time for replacement level). `game_pk` is the player's last game | 10,983 |
+| `season_parts_2022_2024.parquet` | `mlb_player_value_parts` on the whole seasons, summed by player, club and part. 2024 has every part, 2022 and 2023 only `batting` and `pitching` (playing time for replacement level). `game_pk` is the player's last game | 10,982 |
 
 `season_parts_2022_2024.parquet` is our own output, so the tests that read it check only what is done with the sums
 (replacement level, wins, order), never the parts themselves.
