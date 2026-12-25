@@ -23,7 +23,7 @@ Release: [cfb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `fei_off` | Float64 | Drive-level offensive rating from a ridge fit on per-drive EPA, the Fremeau-style drive-efficiency counterpart to adj_off_epa; EPA per drive over the average offense, so the average team sits at 0 (releases built before the league-relative fix measure from a reference team instead). |
 | `fei_def` | Float64 | Drive-level defensive rating from the same per-drive ridge fit, on the same scale as fei_off; EPA per drive allowed over the average defense, so lower is better (releases built before the league-relative fix measure from a reference team instead). |
 | `fei_net` | Float64 | fei_off minus fei_def, the team's overall drive-efficiency rating; the average team sits at 0 (in releases built before the league-relative fix, a reference team does). |
-| `games` | Int64 | Number of games included in the ATS summary. |
+| `games` | Int64 | Number of games counted. |
 | `off_pace` | Float64 | Tempo measure: scrimmage plays (pass plus rush) per game, centering near 65 and used as the pace input to the totals model. |
 | `off_rank` | Int64 | Dense rank of adj_off_epa in descending order, so rank 1 is the season's most efficient offense. |
 | `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order, so rank 1 is the season's stingiest defense. |
@@ -110,11 +110,11 @@ Release: [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/
 | `team_id` | Int64 | ESPN team id. |
 | `team_id_247` | String | 247Sports' own team key for the recruit's committed or signed school; not interchangeable with the ESPN/CFBD team id. |
 | `team` | String | Team name. |
-| `recruit_id` | String | ESPN recruit id. |
+| `recruit_id` | String | 247Sports key of the recruit. |
 | `player_name` | String | Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr."). |
 | `stars` | Int64 | Recruit star rating on the 247Sports scale (2-5). |
-| `grade` | Float64 | ESPN recruit grade (0-100; `0` = not rated). |
-| `position` | String | Athlete position. |
+| `grade` | Float64 | 247Sports rating of the recruit, on a scale that tops out at 100; null when unrated. |
+| `position` | String | Position the recruit is listed at. |
 
 ```python
 load_cfb_recruits(seasons=2024)
@@ -295,9 +295,9 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `athlete_type` | String | Sport type ESPN assigns to the athlete record (e.g., "football"). |
 | `first_name` | String | Athlete first name. |
 | `last_name` | String | Athlete last name. |
-| `full_name` | String | Venue full name (e.g. `Tenney Stadium`). |
+| `full_name` | String | Athlete's full name as ESPN lists it on the game roster. |
 | `athlete_display_name` | String | Player display name. |
-| `short_name` | String | Ranking source short name (e.g. `AP Poll`). |
+| `short_name` | String | Athlete short name, such as "J. Williams". |
 | `weight` | Float64 | Listed weight (lbs). |
 | `display_weight` | String | Human-readable weight (e.g. `205 lbs`). |
 | `height` | Float64 | Listed height (inches). |
@@ -317,12 +317,12 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `flag_href` | String | URL of the birth-country flag image hosted on ESPN's CDN under teamlogos/countries. |
 | `flag_alt` | String | Alt text ESPN attaches to the birth-country flag image, which is the country's name spelled out. |
 | `flag_rel` | String | Stringified relationship list ESPN ships with the flag image; the only non-null value observed is a single country-flag entry. |
-| `experience_years` | Float64 | Years of experience. |
+| `experience_years` | Float64 | Class year of the athlete as a number, starting at 1 for a freshman. |
 | `experience_display_value` | String | Class-year label for the athlete's eligibility (e.g., "Senior", "Freshman"). |
 | `experience_abbreviation` | String | Abbreviated class year of the athlete (e.g., "SR", "FR"). |
-| `status_id` | String | ESPN commitment status id. |
-| `status_name` | String | Status-type key (e.g. `STATUS_FINAL`). |
-| `status_type` | String | Status type. |
+| `status_id` | String | ESPN athlete status id: 1 = active, 2 = inactive. |
+| `status_name` | String | Athlete status: "Active" or "Inactive". |
+| `status_type` | String | Athlete status in lower case: "active" or "inactive". |
 | `status_abbreviation` | String | Status label ESPN ships in the abbreviation slot; despite the name it holds the full word (e.g., "Active", "Inactive"). |
 | `hand_type` | String | Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); null for most players. |
 | `hand_abbreviation` | String | One-letter handedness abbreviation (e.g., "L", "R", "B"); null for most players. |
@@ -331,7 +331,7 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `jersey_right` | String | Secondary or alternate jersey number display string from ESPN's roster record, distinct from the primary jersey number. |
 | `valid` | Boolean | `TRUE` if the roster entry is flagged valid by ESPN. |
 | `did_not_play` | Boolean | `TRUE` if the athlete did not play. |
-| `display_name` | String | Human-readable metric name. |
+| `display_name` | String | Display name of the athlete. |
 | `athlete_href` | String | ESPN Core v2 API reference URL for the athlete's season record, ending in the athlete id. |
 | `position_href` | String | ESPN Core v2 API reference URL for the position resource ESPN lists the athlete at. |
 | `statistics_href` | String | ESPN Core v2 API reference URL for this athlete's stat line in this game, null for the roughly 71 percent of listed players who recorded no stats. |
@@ -341,16 +341,16 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `winner` | Boolean | `TRUE` if this team won the game. |
 | `team_guid` | String | ESPN globally unique identifier for the athlete's team, as a hyphenated UUID-style string. |
 | `team_uid` | String | ESPN universal identifier for the team, a tilde-delimited string encoding sport, league and team id (e.g., "s:20~l:23~t:48"). |
-| `team_slug` | String | Team slug for the stat row. |
+| `team_slug` | String | URL slug of the team, such as "army-black-knights". |
 | `team_location` | String | Team location / school name. |
 | `team_name` | String | Team nickname. |
 | `team_nickname` | String | Short name of the team, usually the school. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `team_display_name` | String | Full team display name. |
 | `team_short_display_name` | String | Short team display name. |
-| `team_color` | String | Primary team color. |
-| `team_alternate_color` | String | Alternate team color. |
-| `is_active` | Boolean | Whether the team is currently active. |
+| `team_color` | String | Primary team color as a hex code without the leading #. |
+| `team_alternate_color` | String | Alternate team color as a hex code without the leading #. |
+| `is_active` | Boolean | ESPN's active flag for the team. |
 | `is_all_star` | Boolean | Whether the team is an all-star team. |
 | `team_alternate_ids_sdr` | String | The team's Sportradar alternate identifier, which maps one-to-one with team_id. |
 | `logo_href` | String | URL of the default team logo. |
@@ -380,8 +380,8 @@ Release: [espn_cfb_linescores](https://github.com/sportsdataverse/sportsdatavers
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `period` | Int64 | Period (quarter) number. |
-| `value` | String | Metric value. |
+| `period` | Int64 | Period (quarter) number; 5 and up are overtime. |
+| `value` | String | Points the team scored in the period. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
 
@@ -400,7 +400,7 @@ Release: [espn_cfb_betting](https://github.com/sportsdataverse/sportsdataverse-d
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
 | `game_spread` | Float64 | Point spread for the game in points, signed from the home team's side, so a positive value means the home team is the underdog. |
-| `over_under` | Float64 | Pre-game over/under total from the selected provider. |
+| `over_under` | Float64 | Pregame over/under total. |
 | `home_favorite` | Boolean | `TRUE` if the home team is the favorite. |
 | `home_team_spread` | Float64 | Point spread for the game expressed from the home team's side, in points (e.g., -13.5). |
 | `game_spread_available` | Boolean | True when a point spread was available for the game from an odds source. |
@@ -508,7 +508,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN game identifier. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
+| `id` | Int64 | ESPN play id, unique to each play. |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
 | `sequenceNumber` | Int64 | ESPN's sequence number for the play, a large integer used to order plays within a game. |
 | `game_play_number` | Int64 | Sequential play number within the game (excludes timeouts/end markers). |
@@ -516,8 +516,8 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
 | `period` | Int64 | Period (quarter) number. |
-| `pos_team` | Int64 | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `def_pos_team` | Int64 | Team name on defense at the start of the play. |
+| `pos_team` | Int64 | ESPN team id of the team in possession at the start of the play. |
+| `def_pos_team` | Int64 | ESPN team id of the team on defense at the start of the play. |
 | `start.pos_team.name` | String | School name of the team with possession at the snap, taken from ESPN's team location field so it carries no mascot. |
 | `homeTeamId` | Int64 | ESPN team id of the home team, read off the game header and stamped on every play. |
 | `awayTeamId` | Int64 | ESPN team id of the away team, read off the game header and stamped on every play. |
