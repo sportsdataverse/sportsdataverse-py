@@ -92731,6 +92731,14 @@ shield_nfl_pbp:
   fg_wp_diff: Win probability from attempting a field goal minus that of the recommended option, 0 when a field goal is recommended
     and otherwise 0 or below.
   fourth_down_recommendation: 'Fourth-down choice with the highest estimated win probability: `go`, `punt` or `field_goal`.'
+  play_seq: Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq
+    is unique).
+  home: 1 when the possession team is the home team, else 0 (model feature).
+  two_point_return: Binary indicator (1/0) that the defense returned a failed conversion attempt for two points.
+  Diff_Time_Ratio: Win-probability model feature, score_differential divided by exp(-4 * elapsed_share), so a lead weighs
+    more as the game runs down.
+  go_boost: Percentage points of win probability gained by going for it over the better of kicking and punting, 100 * (go_wp
+    - max(fg_wp, punt_wp)); null on plays that are not fourth downs.
 split_pat_rows:
   id: ESPN play id; on a split try row, the touchdown's id + 1 (ESPN gives the try no id of its own).
   play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, ...) mapped from ESPN's
@@ -107222,6 +107230,27 @@ calculate_win_probability:
     up to and including the second (1 if so, otherwise 0).
   era2: Binary indicator for whether or not the season falls in the third model era, after the second era cutoff season and
     up to and including the third (1 if so, otherwise 0).
+players_on_court_from_pbp:
+  home_player_1: NBA Stats player id of the home team's first on-court player, with the ids sorted ascending; null when none
+    is known.
+  home_player_2: NBA Stats player id of the home team's second on-court player, with the ids sorted ascending; null when fewer
+    than two are known.
+  home_player_3: NBA Stats player id of the home team's third on-court player, with the ids sorted ascending; null when fewer
+    than three are known.
+  home_player_4: NBA Stats player id of the home team's fourth on-court player, with the ids sorted ascending; null when fewer
+    than four are known.
+  home_player_5: NBA Stats player id of the home team's fifth on-court player, with the ids sorted ascending; null when fewer
+    than five are known.
+  away_player_1: NBA Stats player id of the away team's first on-court player, with the ids sorted ascending; null when none
+    is known.
+  away_player_2: NBA Stats player id of the away team's second on-court player, with the ids sorted ascending; null when fewer
+    than two are known.
+  away_player_3: NBA Stats player id of the away team's third on-court player, with the ids sorted ascending; null when fewer
+    than three are known.
+  away_player_4: NBA Stats player id of the away team's fourth on-court player, with the ids sorted ascending; null when fewer
+    than four are known.
+  away_player_5: NBA Stats player id of the away team's fifth on-court player, with the ids sorted ascending; null when fewer
+    than five are known.
 calculate_xyac:
   home: Indicator that is 1 when the possession team is the home team (posteam equals home_team) and 0 otherwise.
   shield_play_type: Play type label from the NFL Shield feed, kept alongside the nflverse `play_type`.
@@ -107295,6 +107324,18 @@ calculate_xyac:
   punt_wp: Estimated win probability if the offense punts on fourth down, null on plays that are not fourth downs.
   fourth_down_recommendation: Recommended fourth-down decision from the nfl4th models, stored as text and null on plays that
     are not fourth downs.
+  play_seq: Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq
+    is unique).
+  receive_2h_ko: 1 on a first-half play when the possession team receives the second-half kickoff, else 0 (win-probability
+    model feature).
+  go_boost: Percentage points of win probability gained by going for it over the better of kicking and punting, 100 * (go_wp
+    - max(fg_wp, punt_wp)); null on plays that are not fourth downs.
+  go_wp_diff: Fourth downs only. go_wp minus the recommended option's win probability; 0 when going for it is recommended,
+    negative otherwise.
+  punt_wp_diff: Fourth downs only. punt_wp minus the recommended option's win probability; 0 when punting is recommended,
+    negative otherwise.
+  fg_wp_diff: Fourth downs only. fg_wp minus the recommended option's win probability; 0 when kicking is recommended, negative
+    otherwise.
 called_strike_prob_grid:
   p_strike: Laplace-smoothed empirical called-strike probability for the bin, computed as (called strikes + alpha) / (n + 2
     * alpha) with alpha defaulting to 1.0.
@@ -111140,6 +111181,33 @@ soccer_events_to_frame:
   player_id: Provider's identifier for the player who performed the event; empty for events without a player.
   team_id: Provider's identifier for the team that performed the event.
   timestamp: Time of the event measured from the start of its period, as provided by kloppy.
+  end_timestamp: 'When the event ended, on the same clock as timestamp: the time a pass was received or a carry stopped; null
+    for every other event.'
+  ball_state: Whether the ball was in play at the event, alive or dead; null when the provider does not say.
+  ball_owning_team: Provider's identifier for the team in possession at the event; null when the provider does not say.
+  result: Outcome of a pass, carry, take-on, duel, interception or shot, as kloppy names it, such as COMPLETE, INCOMPLETE,
+    OUT, WON, LOST, GOAL or SAVED; null for other events.
+  success: True when the outcome in result counts as a success (COMPLETE, WON, SUCCESS or GOAL) and False otherwise; null
+    when result is null.
+  end_coordinates_x: 'Where the event ended along the length of the pitch, in the units of coordinates_x: where a pass was
+    received, a carry stopped or a shot ended up; null for every other event.'
+  end_coordinates_y: 'Where the event ended across the width of the pitch, in the units of coordinates_y: where a pass was
+    received, a carry stopped or a shot ended up; null for every other event.'
+  receiver_player_id: Provider's identifier for the player who received the pass; null when no receiver is recorded and for
+    events that are not passes.
+  set_piece_type: 'Set piece the event was taken from: GOAL_KICK, FREE_KICK, THROW_IN, CORNER_KICK, PENALTY or KICK_OFF; null
+    in open play.'
+  body_part_type: Body part used, such as RIGHT_FOOT, LEFT_FOOT, HEAD or KEEPER_ARM; null when the provider does not give
+    one.
+  is_under_pressure: True when the provider marks the player as under pressure during the event; null when it does not say.
+  pass_type: Kind of pass, such as CROSS, LONG_BALL, HIGH_PASS, HEAD_PASS or THROUGH_BALL; null for an ordinary pass and for
+    events that are not passes. When a pass has several kinds, the last one listed is kept.
+  duel_type: 'Kind of duel: AERIAL, GROUND, LOOSE_BALL, TACKLE or SLIDING_TACKLE; null for events that are not duels. When
+    a duel has several kinds, the last one listed is kept.'
+  goalkeeper_type: 'What the goalkeeper did: SAVE, CLAIM, PUNCH, PICK_UP, SMOTHER, REFLEX or SAVE_ATTEMPT; null for events
+    that are not goalkeeper actions.'
+  is_counter_attack: True when the provider marks the event as part of a counter-attack; null when it does not say.
+  card_type: 'Card shown: FIRST_YELLOW, SECOND_YELLOW or RED; null when no card was shown.'
 soccer_open_events:
   coordinates_x: 'Pitch x (length-wise) location of the event, in the dataset''s coordinate system: provider units by default
     (e.g., StatsBomb''s 0-120 yards), or 0-1 when loaded with coordinates="kloppy".'
@@ -111524,6 +111592,111 @@ xfl_pbp:
   punt_wp: Possession team's estimated win probability if it punts on fourth down.
   go_boost: Win probability advantage of going for it on fourth down over the better kicking option, always null here.
   fourth_down_recommendation: Recommended fourth-down decision from the fourth-down model, always null here.
+  td_prob: Predicted probability of the possession team scoring a TD next. 'Next' in this context means the next score in
+    the same game half.
+  opp_td_prob: Predicted probability of the defense scoring a TD next. 'Next' in this context means the next score in the
+    same game half.
+  fg_prob: Predicted probability of the possession team scoring a FG next. 'Next' in this context means the next score in
+    the same game half.
+  opp_fg_prob: Predicted probability of the defense scoring a FG next. 'Next' in this context means the next score in the
+    same game half.
+  safety_prob: Predicted probability of the possession team scoring a safety next. 'Next' in this context means the next score
+    in the same game half.
+  opp_safety_prob: Predicted probability of the defense scoring a safety next. 'Next' in this context means the next score
+    in the same game half.
+  no_score_prob: Predicted probability of no score occurring for the rest of the half based on the expected points model.
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  air_epa: EPA from the air yards alone. For completions this represents the actual value provided through the air. For incompletions
+    this represents the hypothetical value that could've been added through the air if the pass was completed. Always null
+    here because no air yards are published for this league.
+  yac_epa: EPA from the yards after catch alone. For completions this represents the actual value provided after the catch.
+    For incompletions this represents the difference between the hypothetical air_epa and the play's raw observed EPA (how
+    much the incomplete pass cost the possession team). Always null here because no air yards are published for this league.
+  comp_air_epa: EPA from the air yards alone only for completions. Always null here because no air yards are published for
+    this league.
+  comp_yac_epa: EPA from the yards after catch alone only for completions. Always null here because no air yards are published
+    for this league.
+  total_home_comp_air_epa: Cumulative total completions air EPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_air_epa: Cumulative total completions air EPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_comp_yac_epa: Cumulative total completions yac EPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_yac_epa: Cumulative total completions yac EPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_raw_air_epa: Cumulative total raw air EPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_air_epa: Cumulative total raw air EPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_home_raw_yac_epa: Cumulative total raw yac EPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_yac_epa: Cumulative total raw yac EPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  posteam_spread: Point spread from the possession team's side. Always null here because no betting line is available.
+  elapsed_share: Share of regulation elapsed at the snap, (3600 - game_seconds_remaining) / 3600 clipped to [0, 1].
+  spread_time: Win-probability model feature, posteam_spread * exp(-4 * elapsed_share). Always 0 here because no betting line
+    is available.
+  Diff_Time_Ratio: Win-probability model feature, score_differential divided by exp(-4 * elapsed_share), so a lead weighs
+    more as the game runs down.
+  home_wp: Estimated win probability for the home team.
+  away_wp: Estimated win probability for the away team.
+  def_wp: Estimated win probability for the defense.
+  vegas_home_wpa: Win probability added (WPA) for the home team by the spread-adjusted model, run with a spread of 0 because
+    no betting line is available.
+  vegas_wpa: Win probability added (WPA) for the possession team by the spread-adjusted model, run with a spread of 0 because
+    no betting line is available.
+  air_wpa: WPA through the air (same logic as air_epa). Always null here because no air yards are published for this league.
+  yac_wpa: WPA from yards after the catch (same logic as yac_epa). Always null here because no air yards are published for
+    this league.
+  comp_air_wpa: The air_wpa for completions only. Always null here because no air yards are published for this league.
+  comp_yac_wpa: The yac_wpa for completions only. Always null here because no air yards are published for this league.
+  total_home_comp_air_wpa: Cumulative total completions air WPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_air_wpa: Cumulative total completions air WPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_comp_yac_wpa: Cumulative total completions yac WPA for the home team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_away_comp_yac_wpa: Cumulative total completions yac WPA for the away team in the game so far. Always null here because
+    no air yards are published for this league.
+  total_home_raw_air_wpa: Cumulative total raw air WPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_air_wpa: Cumulative total raw air WPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_home_raw_yac_wpa: Cumulative total raw yac WPA for the home team in the game so far. Always null here because no air
+    yards are published for this league.
+  total_away_raw_yac_wpa: Cumulative total raw yac WPA for the away team in the game so far. Always null here because no air
+    yards are published for this league.
+  xpass: Probability of dropback scaled from 0 to 1.
+  pass_oe: Dropback percent over expected on a given play scaled from 0 to 100.
+  xyac_epa: Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch
+    would be listed as zero EPA. Always null here because no air yards are published for this league.
+  xyac_mean_yardage: Average expected yards after the catch based on where the ball was caught. Always null here because no
+    air yards are published for this league.
+  xyac_median_yardage: Median expected yards after the catch based on where the ball was caught. Always null here because
+    no air yards are published for this league.
+  xyac_success: Probability play earns positive EPA (relative to where play started) based on where ball was caught. Always
+    null here because no air yards are published for this league.
+  xyac_fd: Probability play earns a first down based on where the ball was caught. Always null here because no air yards are
+    published for this league.
+  home_opening_kickoff: 1 if the home team received the opening kickoff. Always 0 here because the spring-football frame does
+    not record it.
+  wp_succeed: Fourth downs only. Possession team's win probability if going for it converts. Always null here because there
+    is no betting total to score fourth downs with.
+  wp_fail: Fourth downs only. Possession team's win probability if going for it fails to convert. Always null here because
+    there is no betting total to score fourth downs with.
+  fg_make_prob: Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model. Always
+    null here because there is no betting total to score fourth downs with.
+  make_fg_wp: Fourth downs only. Possession team's win probability if the field goal is good. Always null here because there
+    is no betting total to score fourth downs with.
+  miss_fg_wp: Fourth downs only. Possession team's win probability if the field goal is missed. Always null here because there
+    is no betting total to score fourth downs with.
+  go_wp_diff: Fourth downs only. go_wp minus the recommended option's win probability; 0 when going for it is recommended,
+    negative otherwise. Always null here because there is no betting total to score fourth downs with.
+  punt_wp_diff: Fourth downs only. punt_wp minus the recommended option's win probability; 0 when punting is recommended,
+    negative otherwise. Always null here because there is no betting total to score fourth downs with.
+  fg_wp_diff: Fourth downs only. fg_wp minus the recommended option's win probability; 0 when kicking is recommended, negative
+    otherwise. Always null here because there is no betting total to score fourth downs with.
 xpoints_baseline:
   is_three: Whether the zone counts as a three-point zone, true when the basic zone name contains "3" (e.g., "Above the Break
     3", "Left Corner 3").
@@ -117487,6 +117660,22 @@ espn_nfl_play_participants:
     more than one.
   assisted_by_player_ids: List of ESPN athlete ids for every player ESPN lists as an `assisted_by` participant on the play.
   tackler_player_ids: List of ESPN athlete ids for every player ESPN lists as a tackler on the play.
+  other_player_name: Display name of the play's first participant ESPN types ``other``; null when the play has none.
+  snapper_player_name: Display name of the play's first participant ESPN types ``snapper``; null when the play has none.
+  other_player_id: ESPN athlete id of the play's first participant ESPN types ``other``; null when the play has none.
+  snapper_player_id: ESPN athlete id of the play's first participant ESPN types ``snapper``; null when the play has none.
+  other_position_id: ESPN position id of the play's first participant ESPN types ``other`` (see sportsdataverse.football.positions);
+    null when none.
+  snapper_position_id: ESPN position id of the play's first participant ESPN types ``snapper`` (see sportsdataverse.football.positions);
+    null when none.
+  holder_position_id: ESPN position id of the play's first participant ESPN types ``holder`` (see sportsdataverse.football.positions);
+    null when none.
+  other_player_names: Display names of every participant ESPN types ``other`` on the play, in ESPN's order; [] when none.
+  snapper_player_names: Display names of every participant ESPN types ``snapper`` on the play, in ESPN's order; [] when none.
+  holder_player_names: Display names of every participant ESPN types ``holder`` on the play, in ESPN's order; [] when none.
+  other_player_ids: ESPN athlete ids of every participant ESPN types ``other`` on the play, in ESPN's order; [] when none.
+  snapper_player_ids: ESPN athlete ids of every participant ESPN types ``snapper`` on the play, in ESPN's order; [] when none.
+  holder_player_ids: ESPN athlete ids of every participant ESPN types ``holder`` on the play, in ESPN's order; [] when none.
 espn_wbb_teams:
   team_logos: List of ESPN logo images for the team, each entry a dict with fields including the image URL (`href`), `height`
     and `alt` text.
