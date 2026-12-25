@@ -163,6 +163,9 @@ def test_a_season_without_turnovers_is_rated_on_the_pace_prior(monkeypatch):
     monkeypatch.setattr(core, "_load_league_frames", lambda season, league: (pbp, sched, box))
     out = build_wbb_season_wp(2007)
     assert out.height == pbp.height and out.schema["wp_pace_prior"] == pl.Boolean
+    # the projection reads the box estimate, so these seasons keep the pace-prior anchor either way
+    monkeypatch.setattr(core, "mbb_pregame_projections", lambda *a, **k: pytest.fail("projection read"))
+    assert build_wbb_season_wp(2007, pregame="projection").equals(out)
     assert out["home_win_prob"].is_not_null().all() and out["home_win_prob"].is_finite().all()
     g = (
         out.group_by("game_id")
