@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_draft"
-sidebar_label: "Models and calculators: build_mbb–mbb_draft"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_bracket"
+sidebar_label: "Models and calculators: build_mbb–mbb_bracket"
 sidebar_position: 15
-description: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_draft — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_bracket — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_draft
+# Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_bracket
 
 ### build_mbb_season_wp {#build_mbb_season_wp}
 
@@ -1177,6 +1177,32 @@ Load a season's schedule and team box and build its `adjusted_breakdowns`.
 
 `adjusted_breakdowns`'s table with the display name `team` after `team_id` (null where the schedule has none).
 
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | String | ESPN team id (text). |
+| `team` | String | ESPN display name (null where the schedule has none). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
+
 **Example**
 
 ```python
@@ -1340,48 +1366,4 @@ No returns table is published for this function: no capture: it needs a bracket-
 ```python
 from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim
 odds = mbb_bracket_sim(field_64, ratings, n_sims=20000, seed=42)
-```
-
-### mbb_draft_projection {#mbb_draft_projection}
-
-`mbb_draft_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Draft probability, projected pick, and pro tier per player-season.
-
-`draft_prob` is the probability of being selected in the draft
-immediately following the college season; `projected_pick` is the
-expected overall pick conditional on being drafted (lower = better);
-`pro_tier` buckets the pick through the bundled tier edges.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact; womens = WNBA draft). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per qualifying player-season: `player_id:Utf8, player, season, team_id:Utf8, draft_prob, projected_pick, pro_tier`. Empty input returns the schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `player` | String | Player name. |
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `draft_prob` | Float64 | Modeled probability (0 to 1) that the player is selected in the draft immediately following this college season, from a logistic model on the player's season box-score profile. |
-| `projected_pick` | Float64 | Expected overall draft pick conditional on being drafted, floored at 1; lower is better. |
-| `pro_tier` | String | Projected professional tier label, assigned by bucketing projected_pick through the bundled model's tier edges. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_draft_projection
-board = mbb_draft_projection(2025)
-
-# Pipeline next step (one line)
-
-board.sort("draft_prob", descending=True).head(30)
 ```

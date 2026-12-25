@@ -1,10 +1,54 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_in–win_prob"
-sidebar_label: "Models and calculators: mbb_in–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split"
+sidebar_label: "Models and calculators: mbb_draft–talent_split"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_in–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_in–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split
+
+### mbb_draft_projection {#mbb_draft_projection}
+
+`mbb_draft_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Draft probability, projected pick, and pro tier per player-season.
+
+`draft_prob` is the probability of being selected in the draft
+immediately following the college season; `projected_pick` is the
+expected overall pick conditional on being drafted (lower = better);
+`pro_tier` buckets the pick through the bundled tier edges.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact; womens = WNBA draft). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per qualifying player-season: `player_id:Utf8, player, season, team_id:Utf8, draft_prob, projected_pick, pro_tier`. Empty input returns the schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | Unique player identifier. |
+| `player` | String | Player name. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `draft_prob` | Float64 | Modeled probability (0 to 1) that the player is selected in the draft immediately following this college season, from a logistic model on the player's season box-score profile. |
+| `projected_pick` | Float64 | Expected overall draft pick conditional on being drafted, floored at 1; lower is better. |
+| `pro_tier` | String | Projected professional tier label, assigned by bucketing projected_pick through the bundled model's tier edges. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_draft_projection
+board = mbb_draft_projection(2025)
+
+# Pipeline next step (one line)
+
+board.sort("draft_prob", descending=True).head(30)
+```
 
 ### mbb_in_game_win_prob {#mbb_in_game_win_prob}
 
@@ -1240,63 +1284,4 @@ Weighted MSE of the k-regressed first half predicting the raw second half.
 ```python
 from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
 talent_split_mse(scored, k=200.0)
-```
-
-### transfer_cohort {#transfer_cohort}
-
-`transfer_cohort(rosters: 'pl.DataFrame', *, max_gap: 'int' = 0) -> 'pl.DataFrame'`
-
-One row per transfer: same `player_id`, different `team_id` in
-
-consecutive seasons.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `rosters` | `DataFrame` |  | Frame with `player_id`, `team_id`, `season` (extra columns ignored; one row per player-season-team). |
-| `max_gap` | `int` | `0` | Seasons a player may be missing between the two teams. `0` (default) needs consecutive seasons; `1` also finds a transfer who sat out a year. The earlier team is always his latest season in the window, never one before it. |
-
-**Returns**
-
-`player_id: Utf8, from_team_id:Utf8, to_team_id:Utf8, from_season:Int64, to_season:Int64` -- a player transferring twice appears twice.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `from_team_id` | String | Unique identifier for from team. |
-| `to_team_id` | String | Unique identifier for to team. |
-| `from_season` | Int64 | Season the player was on the origin team (from_team_id), as an integer season label taken from the input roster frame. |
-| `to_season` | Int64 | Season the player appeared on the destination team (to_team_id); always exactly one more than from_season. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_box_bpm, transfer_cohort
-bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
-moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
-```
-
-### win_prob_from_margin {#win_prob_from_margin}
-
-`win_prob_from_margin(exp_margin: 'float', *, league: 'str' = 'mens') -> 'float'`
-
-Home win probability from an expected margin (normal-CDF closed form).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `exp_margin` | `float` |  | Expected home-minus-away margin in points. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the fitted margin sigma). |
-
-**Returns**
-
-Probability the home team wins, in `(0, 1)`.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_game_predict import win_prob_from_margin
-win_prob_from_margin(5.0)
 ```
