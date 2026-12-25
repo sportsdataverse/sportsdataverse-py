@@ -64,3 +64,30 @@ game and book references, spread, total, favorite, availability and
 quote period, then requires observation strictly before kickoff. The
 capture collector and schedule remain trust inputs. Without
 `--captures` the command only verifies release columns and labels.
+
+The 25 December 2026 replay against raw revision `a745af51451e` matched
+all 590 changed games. Of the 27 without scores, 22 lacked drives, three
+were postponed and two were canceled. Use
+`python -m tools.validation.cfb_opening_review REPLAY.jsonl`
+to see those IDs separately. Each other game contributes exactly its
+first paired play. The source names describe the newly selected line.
+These comparisons measure the effect of changing selection on the
+observed games, without controlling for differences between books.
+
+| Source | Quote | Games | Old Brier | Replay Brier |
+| --- | --- | ---: | ---: | ---: |
+| 5Dimes.eu | current | 1 | 0.261843 | 0.261843 |
+| Caesars Sportsbook | current | 12 | 0.095700 | 0.091055 |
+| DraftKings | close | 10 | 0.158229 | 0.163929 |
+| DraftKings | current | 285 | 0.073878 | 0.074653 |
+| ESPN BET | close | 114 | 0.170439 | 0.168272 |
+| Westgate | current | 98 | 0.054976 | 0.055061 |
+| Eligible controls | all | 520 | 0.093972 | 0.093940 |
+| No eligible book | absent | 43 | 0.057390 | 0.223798 |
+
+None of those 43 historical files had a dated receipt. Keep rollout on
+hold. For future games use the raw producer's pregame quote collector
+before kickoff and verify the full response as described above.
+The 25 December 06:54 UTC receipt for 401874417 matched its schedule,
+pre-kickoff timing and processor selection (DraftKings current, home
+−2.5, total 42.5). It contributes no evidence for the historical 43.
