@@ -55,6 +55,9 @@ ATTEMPTS = {
     ("nm0293/summary_401861968_trimmed.json.gz", 295): 45,
 }
 
+#: "Penalty" rows whose text says NO PLAY in those games
+WIPED = 100
+
 
 @functools.cache
 def _process(name: str) -> tuple[dict, pl.DataFrame, dict]:
@@ -105,13 +108,12 @@ def test_passes_and_rushes_add_up_to_the_scrimmage_plays(name):
 
 
 def test_a_penalty_that_wiped_the_snap_is_still_no_play():
+    """Picked by the text, not by the flags, so a wiped snap read as a run or a pass fails here."""
+    wiped = 0
     for name in sorted({v[0] for v in SNAPS.values()}):
         plays = _process(name)[1]
-        wiped = plays.filter(
-            (pl.col("type.text") == "Penalty")
-            & ~pl.col("id").cast(pl.Int64).is_in(list(SNAPS))
-            & (pl.col("rush") == False)  # noqa: E712
-            & (pl.col("pass") == False)  # noqa: E712
-        )
-        assert not wiped["scrimmage_play"].any()
-        assert not wiped["play"].any()
+        rows = plays.filter((pl.col("type.text") == "Penalty") & pl.col("text").str.contains("NO PLAY"))
+        wiped += rows.height
+        for flag in ("rush", "pass", "play", "scrimmage_play"):
+            assert not rows[flag].any(), (name, flag)
+    assert wiped == WIPED
