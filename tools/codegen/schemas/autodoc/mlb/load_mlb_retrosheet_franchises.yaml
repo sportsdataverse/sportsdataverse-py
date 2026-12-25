@@ -1,0 +1,36 @@
+schema: load_mlb_retrosheet_franchises
+kind: dataframe
+columns:
+- name: franchise
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: division
+  type: character
+  description: ''
+- name: location
+  type: character
+  description: ''
+- name: nickname
+  type: character
+  description: ''
+- name: alternate_nickname
+  type: character
+  description: ''
+- name: start
+  type: date
+  description: ''
+- name: end
+  type: date
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: state
+  type: character
+  description: ''
