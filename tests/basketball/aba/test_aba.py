@@ -208,6 +208,15 @@ def test_team_plus_minus_keeps_the_sites_decimal():
     assert teams.schema["plus_minus"] == pl.Float64 and box.schema["plus_minus"] == pl.Int64
 
 
+def test_team_plus_minus_of_zero_printed_as_a_rounding_remainder():
+    assert ">2.2204460492503E-16<" in _html("match_36_17_2.html")
+    rec = _cut_page(36, 17, 2)
+    teams, box = P.parse_aba_box_teams(rec), P.parse_aba_box_players(rec)
+    assert teams["points"].to_list() == [107, 106]
+    assert teams["plus_minus"].to_list() == [0.0, -1.0]
+    assert box.filter(pl.col("side") == "home")["plus_minus"].sum() == 0
+
+
 def test_a_player_row_without_the_advanced_columns_is_read_with_nulls():
     rec = _cut_page(4, 23, 2)
     away = P.parse_aba_box_players(rec).filter(pl.col("side") == "away")
