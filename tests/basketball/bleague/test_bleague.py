@@ -594,7 +594,8 @@ def test_an_event_that_was_not_held_is_no_data(monkeypatch):
     assert options.search(page)
     for wrong in (
         page.replace('name="event"', 'name="gone"'),
-        options.sub(r'\1<option value=""></option>\3', page),  # a blank list
+        # lists without event numbers
+        *(options.sub(rf'\1<option value="{value}"></option>\3', page) for value in ("", " ", "x")),
         page.replace('<option value="8"', '<option value="8" selected', 1),  # another event's page
         page[: page.index('<option value="8"')],  # cut before the playoffs
     ):

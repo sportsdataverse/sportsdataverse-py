@@ -33,6 +33,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
+from sportsdataverse.basketball.lba.lba_parsers import _round_number
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -205,7 +206,7 @@ def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]
             if route == _CALENDAR and params.get("d") is None and isinstance(rounds, list) and rounds:
                 if not _same(_values(body, "competition.id")[0], int(params["id"])):
                     raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
-                if not all(isinstance(day, dict) and day.get("event_serial") for day in rounds):
+                if not all(map(_round_number, rounds)):
                     raise AssetFetchError(f"{where}: a round of championship {params['id']} has no number")
                 return  # a finished championship without a current round: no games, but the list of its rounds
             raise NoDataError(f"{where}: the site answered no rows at {path!r}")

@@ -250,6 +250,12 @@ def parse_lba_championships(
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_championships")
 
 
+def _round_number(day: Any) -> Optional[int]:
+    """The number of a round in a calendar's ``filters.days``, or None when it has no valid one."""
+    text = str(_obj(day).get("event_serial"))
+    return (int(text) or None) if text.isdecimal() else None
+
+
 def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
     """``get-championships-calendar-by-id`` -> one row per game of one round.
 
@@ -273,8 +279,9 @@ def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
             parse_lba_calendar({"matches": [{"id": 25602, "championship_id": 602, "year": 2026}]})
     """
     body = _obj(raw)
-    days = [d.get("event_serial") for d in _list(_obj(body.get("filters")).get("days"))]
-    if days and not _list(body.get("matches")):
+    listed = _obj(body.get("filters")).get("days")
+    days = [_round_number(day) for day in listed] if isinstance(listed, list) else []
+    if days and all(days) and not _list(body.get("matches")):
         raise NoDataError(f"lba_calendar: no current round; pass round, one of {days}")
     referees, broadcasters = _by_id(body.get("referees")), _by_id(body.get("broadcasters"))
     rows = []

@@ -1154,7 +1154,7 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     # Such a page lists the season's events and selects none. A blank list, or a page cut in it, proves nothing.
     events = _options(root.find("select", name="event"))
     held = {o["value"] for o in events}
-    whole = held and all(held) and "</html>" in html
+    whole = held and all((value or "").isdecimal() for value in held) and "</html>" in html
     if whole and str(event) not in held and not any(o["selected"] for o in events):
         raise _NotParsed(f"division {tab} has no event {event} in {year}: its list has {sorted(held)}", empty=True)
     _check("selected event", _selected(root, "event"), str(event))

@@ -376,9 +376,13 @@ def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     transport(_response(body={**page, "filters": {"days": []}}))
     with pytest.raises(NoDataError, match="no rows"):
         _get(route, {"id": 596})
-    transport(_response(body={**page, "filters": {"days": [None]}}))
-    with pytest.raises(AssetFetchError, match="a round of championship 596 has no number"):
-        _get(route, {"id": 596})
+    # a round without a number: the runtime refuses it, and the parser alone has no rows
+    for day in (None, {}, *({"event_serial": n} for n in (None, "", "not-a-round", True, 0, -1, 1.5, [1], {"a": 1}))):
+        odd = {**page, "filters": {"days": [page["filters"]["days"][0], day]}}
+        transport(_response(body=odd))
+        with pytest.raises(AssetFetchError, match="a round of championship 596 has no number"):
+            _get(route, {"id": 596})
+        assert parse_lba_calendar(odd).height == 0
     transport(_response(body=page))
     with pytest.raises(AssetFetchError, match="not the calendar of championship 595"):
         _get(route, {"id": 595})
