@@ -1,0 +1,40 @@
+"""The #1946 repair and its actual base, head and landed revision."""
+
+import json
+
+import pytest
+
+from tools.merge_inputs import check_live, check_revision
+
+BASE = "7dc4e3c6cc748f89cb0be61d7b12e2e0840554d0"
+HEAD = "014e69a7b73f7f5d0d5855960367018619075573"
+MERGED = "62bc7df86db2efcbf50c61562db63eb7b58f2cea"
+
+
+def test_only_the_combined_checkout_can_use_the_reviewed_base():
+    pr = {"pull_request": {"number": 1946, "base": {"sha": BASE}, "head": {"sha": HEAD}}}
+    command = check_revision("pull_request", pr, MERGED, BASE, [BASE, HEAD])
+    assert command.endswith(f"--pr 1946 {BASE} {HEAD}")
+    for parents in ([BASE], [BASE, MERGED], [MERGED, HEAD]):
+        with pytest.raises(ValueError):
+            check_revision("pull_request", pr, MERGED, BASE, parents)
+
+
+def test_queue_uses_the_group_base_even_with_shallow_history():
+    event = {"merge_group": {"head_sha": MERGED, "base_sha": BASE}}
+    assert check_revision("merge_group", event, MERGED, BASE, []) is None
+    for revision, base in ((HEAD, BASE), (MERGED, HEAD)):
+        with pytest.raises(ValueError):
+            check_revision("merge_group", event, revision, base, [])
+
+
+def test_invalidates_after_either_tip_moves_or_the_pr_closes(monkeypatch):
+    observed = {"baseRefOid": BASE, "headRefOid": HEAD, "state": "OPEN"}
+    monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", lambda *a, **kw: json.dumps(observed))
+    check_live(1946, BASE, HEAD)
+    for key, value in (("baseRefOid", MERGED), ("headRefOid", MERGED), ("state", "MERGED")):
+        old = observed[key]
+        observed[key] = value
+        with pytest.raises(SystemExit, match="Recheck"):
+            check_live(1946, BASE, HEAD)
+        observed[key] = old

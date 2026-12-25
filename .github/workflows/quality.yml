@@ -126,6 +126,10 @@ jobs:
             *) echo "::error::Unknown quality event $GITHUB_EVENT_NAME"; exit 1 ;;
           esac
 
+          # A local rehearsal has no GitHub event. Bind the hosted result to both inputs.
+          if [[ -n "${GITHUB_EVENT_PATH:-}" ]]; then
+            python3 tools/merge_inputs.py --ci-base "$sha"
+          fi
           # Never fall back to a PR-controlled baseline when the base file is missing.
           git show "$sha:baseline/scoreboard-devel.json" > "$dest/scoreboard-devel.json"
           topic="${base#devel-}"
