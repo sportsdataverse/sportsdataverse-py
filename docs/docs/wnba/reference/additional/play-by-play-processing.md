@@ -109,7 +109,7 @@ The same rows in the new order (games in first-appearance order), `game_play_num
 | `points_attempted` | Int32 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
 | `short_description` | String | Shortened version of ESPN's play description text, without score context. |
 | `game_id` | Int32 | Unique game identifier. |
-| `season` | Int32 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int32 | Season, the calendar year it is played in. |
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -258,7 +258,7 @@ The same rows in the repaired order (games in first-appearance order) with three
 | `points_attempted` | Int64 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
 | `short_description` | String | Shortened version of ESPN's play description text, without score context. |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |

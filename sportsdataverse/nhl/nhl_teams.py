@@ -55,6 +55,6 @@ def espn_nhl_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataF
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
         .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams"
+    url = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams"
     params = {"limit": 1000}
     return _espn_teams.teams_frame(url, params, return_as_pandas, **kwargs)

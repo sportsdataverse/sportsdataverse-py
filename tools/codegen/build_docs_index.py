@@ -363,7 +363,7 @@ def python_columns(
                     rows.columns.append((name, fr.get("section"), c["name"], c.get("type"), _clean(desc)))
         elif name in loaders:
             for c in loader_schemas.get(name, []):
-                desc = G.column_description({"name": c["name"]}, league, "", name)
+                desc = G.column_description({"name": c["name"], "type": c.get("type")}, league, "", name)
                 rows.columns.append((name, None, c["name"], c.get("type"), _clean(desc)))
         else:
             scopes = (league, "global") if league else ("global", *_SUBPACKAGE_SCOPES)

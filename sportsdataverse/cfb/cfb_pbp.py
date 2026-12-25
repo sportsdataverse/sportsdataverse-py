@@ -7761,7 +7761,7 @@ class CFBPlayProcess:
         if summary is None:
             cache_buster = int(time.time() * 1000)
             # summary endpoint for pickcenter array
-            summary_url = f"http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={self.gameId}&{cache_buster}"
+            summary_url = f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={self.gameId}&{cache_buster}"
             summary = _download_json(download, summary_url, **kwargs)
         if self.raw == True:
             logger.debug(f"{self.gameId}: raw cfb_pbp data requested, returning keys: {summary.keys()}")

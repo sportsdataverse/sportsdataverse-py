@@ -135,7 +135,7 @@ The canonical shot frame (`CANONICAL_SHOT_SCHEMA`); empty input returns the zero
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `shooter_id` | String | Unique identifier for shooter. |
 | `shot_x` | Float64 | Horizontal shot location in feet relative to the basket, computed from ESPN's raw x coordinate minus the fitted basket origin and multiplied by the fitted feet-per-unit scale. |
@@ -588,7 +588,7 @@ The same rows in the repaired order (games in first-appearance order) with three
 | `points_attempted` | Int64 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
 | `short_description` | String | Shortened version of ESPN's play description text, without score context. |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -686,7 +686,7 @@ The canonical shot frame (`CANONICAL_SHOT_SCHEMA`); empty input returns the zero
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `shooter_id` | String | Unique identifier for shooter. |
 | `shot_x` | Float64 | Lateral offset of the shot from the basket, in feet, along the court's width axis; the NCAA shot-map y coordinate swapped into place at ingestion. |
