@@ -564,6 +564,70 @@ out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
 nba_pregame_projections(2025, league_id="10")
 ```
 
+### nba_projected_box {#nba_projected_box}
+
+`nba_projected_box(season: 'int', *, as_of: 'dt.date | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Projected minutes, chance of playing and box line for an NBA regular season, next games included.
+
+Loads the season's and last season's game logs and injury reports and the schedule from the
+SportsDataverse releases, then runs `project_box`. See the module docstring for the method and
+how it measured.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season, named by the year it ends (`2027` is 2026-27). The chance of playing was fitted on 2022 to 2024, so projections of those seasons look better than they are. |
+| `as_of` | `date \| None` | `None` | The first day of unplayed games to project. Defaults to today, US Eastern. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`PROJECTED_BOX_SCHEMA`, one row per player and game: ids and names, the injury report used, `play_prob`, `proj_min`, `proj_pts`, `proj_reb`, `proj_ast`, `proj_fg3m`, `proj_stl`, `proj_tov` (each if the player plays), `proj_team_pts` and the player's averages before the game. See `project_box`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_id` | String | stats.nba.com game id (10 digits). |
+| `game_date` | Date | Game date (US Eastern). |
+| `team_id` | Int64 | stats.nba.com id of the player's team: the team of their latest game, so a traded player stays with the old team until the first game for the new one. |
+| `opponent_team_id` | Int64 | stats.nba.com id of the opponent. |
+| `is_home` | Boolean | Whether the player's team is at home. |
+| `player_id` | Int64 | stats.nba.com player id. |
+| `player_name` | String | Player name, from the latest game log. |
+| `report_datetime` | Datetime | When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played. |
+| `report_submitted` | Boolean | False while the player's team had not submitted its own report for the game; a player listed Out for the team's last game then gets a fixed chance of playing. |
+| `injury_status` | String | Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed. |
+| `play_prob` | Float64 | Chance of playing, 0 to 1 (0 for a player listed Out), from the player's recent games played, listed status, rest and place in the rotation. |
+| `proj_min` | Float64 | Projected minutes if the player plays; a team's play_prob x proj_min adds up to 240. Null for a player listed Out. |
+| `proj_pts` | Float64 | Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out. |
+| `proj_reb` | Float64 | Projected rebounds if the player plays. Null for a player listed Out. |
+| `proj_ast` | Float64 | Projected assists if the player plays. Null for a player listed Out. |
+| `proj_fg3m` | Float64 | Projected threes made if the player plays. Null for a player listed Out. |
+| `proj_stl` | Float64 | Projected steals if the player plays. Null for a player listed Out. |
+| `proj_tov` | Float64 | Projected turnovers if the player plays. Null for a player listed Out. |
+| `proj_team_pts` | Float64 | The team's projected points: the sum of play_prob x proj_pts over its players. |
+| `games` | Int32 | Games played this season before this one. |
+| `avg_min` | Float64 | Minutes per game played this season before this one. |
+| `last5_min` | Float64 | Minutes per game over the player's last five games played. |
+| `avg_pts` | Float64 | Points per game played this season before this one. |
+| `avg_reb` | Float64 | Rebounds per game played this season before this one. |
+| `avg_ast` | Float64 | Assists per game played this season before this one. |
+| `avg_fg3m` | Float64 | Threes made per game played this season before this one. |
+| `avg_stl` | Float64 | Steals per game played this season before this one. |
+| `avg_tov` | Float64 | Turnovers per game played this season before this one. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import nba_projected_box
+
+box = nba_projected_box(2027)
+box.filter(pl.col("game_date") == pl.col("game_date").max()).sort("proj_pts", descending=True).head()
+```
+
 ### nba_rated_priors {#nba_rated_priors}
 
 `nba_rated_priors(season: 'int', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
