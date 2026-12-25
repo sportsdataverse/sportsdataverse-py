@@ -14,7 +14,7 @@ carry almost no opponent signal.
 Field goals are not EPA here. Each kicker's makes over expected per attempt (``fg_made - fg_make_prob``) is shrunk
 toward the season's league mean with a beta-binomial prior of strength ``kappa`` attempts; a team's value is the
 attempt-weighted mean of its kickers'. The play-by-play carries ``fg_make_prob`` on fourth down only, so an attempt on
-an earlier down (6 to 8% of them, mostly the last play of a half) is scored here with the bundled field-goal model that
+an earlier down (6 to 9% of them, mostly in the last seconds of a half) is scored here with the bundled field-goal model that
 fills the column. The league mean is not 0 (makes ran 2.6 points above the model in 2025), so read a value against the
 other teams of its season.
 
@@ -45,7 +45,7 @@ PHASES = ("punt", "kickoff", "punt_return", "kick_return")
 _K_PHASE: dict[str, float] = {
     "punt": 62.7,  # .408 -> .413; holdout .205 -> .299
     "kickoff": 155.4,  # .245 -> .279; holdout .341 -> .307
-    "punt_return": 216.7,  # .157 -> .193; holdout .198 -> .211
+    "punt_return": 216.7,  # .158 -> .193; holdout .197 -> .211
     "kick_return": 123.5,  # .260 -> .251; holdout .173 -> .195
 }
 # Beta-binomial prior strength (attempts) for FG makes over expected, same fitter and seasons. Year-over-year
