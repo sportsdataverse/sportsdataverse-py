@@ -30,7 +30,7 @@ All seasons were classified again from the play text on 2026-12-23. That was bef
 | `batter` | String | MLBAM player id of the batter. |
 | `play_type` | String | Play category the NCAA baseball parser classified from the play text: single, double, triple, home_run, strikeout, walk, hit_by_pitch, groundout, flyout, lineout, out, double_play, fielders_choice, reached_on_error, stolen_base, wild_pitch, passed_ball, runner_advance, substitution, other, or unknown when the clause could not be classified. |
 | `hit_trajectory` | String | Batted-ball trajectory: one of ground, line, fly, pop, foul. |
-| `fielded_position` | String | Fielder who starts the play as a short code (e.g. 'ss', 'cf'), or where the ball went when the text names no fielder (e.g. 'left field'); null when the batter reached on an error, whose fielder is in error_position. |
+| `fielded_position` | String | Fielder who starts the play as a short code (e.g. 'ss', 'cf'), or where the ball went when the text names no fielder (e.g. 'left field'); nearly always null when the batter reached on an error, whose fielder is in error_position. |
 | `is_hit` | Boolean | Whether the plate appearance resulted in a hit. |
 | `is_out` | Boolean | Whether the play recorded at least one out. |
 | `strikeout_type` | String | How the strikeout ended: 'swinging' or 'looking'. |

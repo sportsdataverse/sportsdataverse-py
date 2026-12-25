@@ -49603,7 +49603,8 @@ load_ncaa_baseball_pbp:
   count_strikes: Strike count when the plate appearance resolved.
   error_position: Fielding position credited with the error, as the feed labels it (e.g. 'ss', 'rf', 'c').
   fielded_position: Fielder who starts the play as a short code (e.g. 'ss', 'cf'), or where the ball went when the text names
-    no fielder (e.g. 'left field'); null when the batter reached on an error, whose fielder is in error_position.
+    no fielder (e.g. 'left field'); nearly always null when the batter reached on an error, whose fielder is in
+    error_position.
   game_key: NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables.
   hit_trajectory: 'Batted-ball trajectory: one of ground, line, fly, pop, foul.'
   is_double_play: Whether the play resulted in a double play.
@@ -105606,7 +105607,8 @@ decompose_college_baseball_plays:
     is described.
   fielded_position: Short code of the fielder who starts the play (the first of a chain such as "ss to 1b", or the one after
     "putout by"), or the field location the ball was hit to when the text names no fielder; on a hit, where the ball went,
-    not who made a later throw; never a base a runner reached. Null when the batter reached on an error, whose fielder is in
+    not who made a later throw; never a base a runner reached. Nearly always null when the batter reached on an error,
+    whose fielder is in
     ``error_position``.
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
