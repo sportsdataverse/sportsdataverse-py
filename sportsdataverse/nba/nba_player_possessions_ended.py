@@ -1,8 +1,8 @@
 """NBA / WNBA share of defensive possessions a player ends: ``nba_player_possessions_ended``.
 
 A defender ends a possession in three ways: a steal, a block the defense recovers, or a charge
-drawn. The share is those three over the possessions the player defended. It counts what was done,
-not an estimate of what it was worth; :func:`~sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm`'s
+drawn. The share is those three over the possessions the player defended. It is a count of what was
+done, not an estimate of what it was worth; :func:`~sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm`'s
 ``d_tov_rapm`` is the estimate, from every turnover the team forced with the player on the floor.
 
 Sources, all release files: ``nba_stats_pbp`` (steals, blocks, and the rebound after a block),
