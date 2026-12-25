@@ -10,7 +10,8 @@ cancels exactly the pop-time skill Savant credits. Expected CS is now the
 catcher-INDEPENDENT per-base league CS rate, so a catcher's caught-stealings
 above that baseline (driven by their arm) survive as signal. Full-season 2024
 Pearson: throwing **0.476** (n=66; gated in ``test_mlb_fielding_oracle_live.py``),
-blocking 0.157 (n=66, not gated).
+blocking **0.935** (n=66) with the play-by-play's runner movements, gated offline here on the whole season;
+it was 0.152 from the pitch text, which tells 105 of the season's 1,678 wild pitches and passed balls.
 
 **Known data limit (documented, not silently passed over):** SB/CS attempts
 in this feed are narrated only as a `des`-text clause on a *different* batter's
@@ -28,7 +29,13 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_blocking, mlb_catcher_throwing
+from sportsdataverse.mlb.mlb_catcher_defense import (
+    _block_opportunities,
+    _loose_pitches,
+    mlb_catcher_blocking,
+    mlb_catcher_throwing,
+)
+from sportsdataverse.mlb.mlb_run_values import pearson_corr
 from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_pitches
 from tests.conftest import skip_if_no_live
 from tools.models.mlb_fielding.capture_oracle import LEADERBOARDS, archived_share, check_season, stated_seasons
@@ -36,13 +43,70 @@ from tools.models.mlb_fielding.capture_oracle import LEADERBOARDS, archived_shar
 FIXTURE_DIR = "tests/fixtures/mlb_fielding"
 
 
-def test_blocking_pipeline_wires_on_real_capture():
+def _blocking_season() -> tuple[pl.DataFrame, pl.DataFrame]:
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/blocking_pitches_2024.parquet")
+    return pitches, pl.read_parquet(f"{FIXTURE_DIR}/loose_ball_runners_2024.parquet")
+
+
+def test_blocking_finds_every_wild_pitch_and_passed_ball_of_2024():
+    """The official totals (Lahman, 2024 regular season): 1,439 wild pitches and 239 passed balls."""
+    pitches, runners = _blocking_season()
+    keyed = pitches.with_columns((pl.col("at_bat_number") - 1).alias("at_bat_index"))
+    placed = {
+        event: _loose_pitches(keyed, runners.filter(pl.col("event_type") == event))
+        for event in ("wild_pitch", "passed_ball")
+    }
+    assert {event: rows.height for event, rows in placed.items()} == {"wild_pitch": 1439, "passed_ball": 239}
+
+    # Placed on the right pitch: none of them on one the batter hit, fouled off or was hit by.
+    on = keyed.join(pl.concat(placed.values()), on=["game_pk", "at_bat_index", "pitch_number"])
+    assert on.height == 1678
+    assert set(on["description"]) == {
+        "ball",
+        "blocked_ball",
+        "called_strike",
+        "swinging_strike",
+        "swinging_strike_blocked",
+    }
+
+
+def test_blocking_opportunities_are_the_pitches_a_catcher_had_to_stop():
+    pitches, runners = _blocking_season()
+    opps = _block_opportunities(pitches, runners, dirt_bin_width=0.2)
+    # Every one that got away, the third strikes with the bases empty included.
+    assert (opps["is_blocked"] == 0).sum() == 1678
+    assert opps.filter(pl.all_horizontal(pl.col("on_1b", "on_2b", "on_3b").is_null()))["is_blocked"].sum() == 0
+    # The file keeps the fouls and foul tips of those plate appearances; nobody had to stop them.
+    assert pitches.filter(pl.col("description") == "foul").height > 0
+    contact = pl.col("description").str.contains("foul|hit_by_pitch|hit_into_play")
+    assert opps.filter(contact).height == 0
+
+
+def test_blocking_agrees_with_savants_2024_board():
+    """Observed 2026-12-25: r 0.935 on all 66 catchers, mean gap -0.04 runs, chances r 0.9996."""
+    pitches, runners = _blocking_season()
+    sav = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_blocking_2024.parquet").with_columns(
+        pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("catcher_id")
+    )
+    mine = mlb_catcher_blocking(pitches, runners)
+    assert abs(mine["blocks_above_expected"].sum()) < 1e-6, "blocks above expected must sum to 0 over the league"
+
+    j = mine.join(sav.select("catcher_id", "catcher_blocking_runs", "pitches"), on="catcher_id")
+    assert j.height == sav.height == 66
+    r = pearson_corr(j["blocking_runs"].to_numpy(), j["catcher_blocking_runs"].to_numpy())
+    assert r >= 0.92, f"blocking corr {r:.3f} < 0.92 (observed 0.935; 0.152 from the pitch text)"
+    assert abs((j["blocking_runs"] - j["catcher_blocking_runs"]).mean()) <= 0.25
+    assert pearson_corr(j["block_opps"].to_numpy(), j["pitches"].to_numpy()) >= 0.999
+
+
+def test_blocking_from_the_pitch_text_wires_on_real_capture():
     pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
     sav = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_blocking_2024.parquet").with_columns(
         pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("catcher_id")
     )
 
-    mine = mlb_catcher_blocking(pitches)
+    with pytest.warns(UserWarning, match="without `runners`"):
+        mine = mlb_catcher_blocking(pitches)
     assert mine.schema["catcher_id"] == pl.Utf8
     assert mine.height > 0, "no block opportunities detected on a real month of pitches"
     assert sav.schema["catcher_id"] == mine.schema["catcher_id"]

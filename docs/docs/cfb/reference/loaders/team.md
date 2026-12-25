@@ -221,11 +221,11 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `totalPenaltiesYards` | String | Penalties and penalty yards as a hyphen-separated string, for example 7-64. |
 | `turnovers` | String | Turnovers total. |
 | `fumblesLost` | String | Number of fumbles the team lost to the opponent, carried as a string. |
-| `interceptions` | String | Passing interceptions. |
+| `interceptions` | String | Interceptions thrown by the team. |
 | `possessionTime` | String | Time of possession as mm:ss; the two teams' values add up to 60 minutes in a regulation game. |
 | `team_id` | Int64 | ESPN team id. |
 | `team_abbreviation` | String | Team abbreviation. |
-| `team_name` | String | Team nickname. |
+| `team_name` | String | Full team name, such as "Indiana Hoosiers". |
 | `home_away` | String | `home` or `away`. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |

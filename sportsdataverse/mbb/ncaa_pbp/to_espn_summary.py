@@ -23,7 +23,8 @@ one extra in 16 games). What ESPN does to that feed, and this projection repeats
   (``{espn_id}{row:05d}``), never ESPN's; :mod:`~sportsdataverse.basketball.sources.parity` pairs the two
   feeds' plays by alignment before comparing them.
 * **Scores.** stats.ncaa.org's score columns follow its page's team order, which is sometimes away first; a
-  game whose plays add up the other way round has them swapped back (WBB 401913054 in the corpus).
+  game whose baskets raise the other team's column has them swapped back (WBB 401913054 in the corpus), and one
+  whose plays do not tell is refused.
 * **Order.** ``ncaa_pbp`` carries no event index, the Data API returns a contest in storage blocks, and rows
   within one game second arrive in no reliable order, so rows are sorted on ``(period, game_seconds, running
   total)`` and then by kind in ESPN's usual order (shot, block, turnover, steal, foul, timeout, substitutions,
@@ -49,6 +50,7 @@ import math
 import os
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from itertools import pairwise
 from typing import Any
 
 #: ESPN college ``type.text`` -> ``type.id``, read off the BB-D16 corpus' ESPN captures (MBB and WBB share them).
@@ -238,23 +240,17 @@ def _made_points(row: Mapping[str, Any]) -> int:
 def _normalise(pbp: Sequence[Mapping[str, Any]]) -> tuple[list[dict], bool]:
     """Rows in game order with the score columns on the right sides; ``(rows, scores were swapped)``.
 
-    stats.ncaa.org's score columns follow the page's team order, which is not always home first: a game whose
-    plays add up to the score columns the other way round has them swapped back. Game order is a stable sort on
-    ``(period, game_seconds, running total)`` (a running total never falls), then :data:`_SECOND_RANK`, then the
-    free-throw number: within one second the published rows arrive in no reliable order.
+    stats.ncaa.org's score columns follow the page's team order, which is not always home first. :func:`_crossed`
+    reads the order off the baskets, and a page the other way round has its columns swapped back. A row or two of
+    such a page (its official final score) can already be home first: a row whose score would fall as it stands, and
+    not the other way round, is turned on its own. Game order is a stable sort on ``(period, game_seconds, running
+    total)`` (a running total never falls), then :data:`_SECOND_RANK`, then the free-throw number: within one second
+    the published rows arrive in no reliable order.
+
+    Raises:
+        ValueError: nothing in the plays tells which team the score columns belong to.
     """
     rows = [dict(r) for r in pbp]
-    pts = {"home": 0, "away": 0}
-    for r in rows:
-        side = _side(r)
-        if side:
-            pts[side] += _made_points(r)
-    last = max(rows, key=lambda r: (int(r.get("period") or 0), int(r.get("game_seconds") or 0), _total(r)))
-    fh, fa = int(last.get("home_score") or 0), int(last.get("away_score") or 0)
-    swapped = abs(pts["home"] - fa) + abs(pts["away"] - fh) < abs(pts["home"] - fh) + abs(pts["away"] - fa)
-    if swapped:
-        for r in rows:
-            r["home_score"], r["away_score"] = r.get("away_score"), r.get("home_score")
     rows.sort(
         key=lambda r: (
             int(r.get("period") or 0),
@@ -264,7 +260,52 @@ def _normalise(pbp: Sequence[Mapping[str, Any]]) -> tuple[list[dict], bool]:
             int(r.get("ft_number") or 0),
         )
     )
+    swapped = _crossed(rows)
+    if swapped:
+        home = away = 0
+        for r in rows:
+            h, a = int(r.get("away_score") or 0), int(r.get("home_score") or 0)
+            if (h < home or a < away) and a >= home and h >= away:
+                h, a = a, h
+            r["home_score"], r["away_score"] = home, away = h, a
     return rows, swapped
+
+
+def _crossed(rows: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether the score columns of ``rows`` (in game order) are away first.
+
+    Each basket votes: the column that rose is the scorer's or the other team's. Votes survive what the final score
+    does not: a level final, points missing from the plays, a page cut short, a last row in the official order. Only
+    without a majority are the plays' points compared with the last score.
+
+    Raises:
+        ValueError: neither the baskets nor the points settle it.
+    """
+    levels: dict[int, tuple[set[tuple[int, int]], set[str]]] = {0: ({(0, 0)}, set())}
+    pts = {"home": 0, "away": 0}
+    for r in rows:
+        scores, scorers = levels.setdefault(_total(r), (set(), set()))
+        scores.add((int(r.get("home_score") or 0), int(r.get("away_score") or 0)))
+        side, made = _side(r), _made_points(r)
+        if side and made:
+            scorers.add(side)
+            pts[side] += made
+    votes = 0
+    ordered = [levels[total] for total in sorted(levels)]
+    for (before, _), (after, scorers) in pairwise(ordered):
+        if len(before) != 1 or len(after) != 1 or len(scorers) != 1:
+            continue
+        (h0, a0), (h1, a1) = next(iter(before)), next(iter(after))
+        if (h1 > h0) != (a1 > a0):
+            votes += 1 if (h1 > h0) == ("home" in scorers) else -1
+    if votes:
+        return votes < 0
+    fh, fa = max(ordered[-1][0])
+    as_is = abs(pts["home"] - fh) + abs(pts["away"] - fa)
+    crossed = abs(pts["home"] - fa) + abs(pts["away"] - fh)
+    if as_is == crossed:
+        raise ValueError("the plays do not tell which team the score columns belong to")
+    return crossed < as_is
 
 
 def _total(row: Mapping[str, Any]) -> int:
@@ -623,7 +664,8 @@ def _ncaa_to_espn_summary(
         and the adapter's degradations (unmapped players, unlocated shots).
 
     Raises:
-        ValueError: No plays, a team without an ESPN id, or a team missing from ``teams``.
+        ValueError: No plays, a team without an ESPN id, a team missing from ``teams``, or plays that do not tell
+            which team the score columns belong to.
     """
     pbp = [r for r in bundle.get("pbp") or [] if isinstance(r, Mapping)]
     if not pbp:

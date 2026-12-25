@@ -59,6 +59,18 @@ from sportsdataverse.football.cbs_common import (
     _subplay_body,
     _type_object,
 )
+from sportsdataverse.nfl.cbs_pbp.subplays import (
+    _DEFENSIVE_TRY_RE,
+    _INTERCEPTION_SUBPLAYS,
+    _NO_PLAY_RE,
+    _SACKED_RE,
+    _espn_type_id,
+    _fouling_club,
+    _point_after,
+    _stat_yardage,
+    _subplays,
+    _told_types,
+)
 from sportsdataverse.nfl.shield_pbp.to_espn_summary import (
     ESPN_PLAY_TYPES,
     _ESPN_TEAMS,
@@ -193,9 +205,11 @@ _PAT_SUBPLAYS = frozenset({"PointAfterTouchdown", "MissedPointAfterTouchdown"})
 _TWO_POINT_TRY_RE = re.compile(r"(?i)^\s*(?:\([^)]*formation\)\s*)?TWO-POINT CONVERSION ATTEMPT\b")
 #: The first ruling on a try, up to the replay that overturned it, where the whole try is stated again (401326383).
 _OVERTURNED_TRY_RE = re.compile(
-    r"(?i)\bthe play was overturned\.\s*(?=TWO-POINT CONVERSION ATTEMPT\b.*\bATTEMPT (?:SUCCEEDS|FAILS))"
+    r"\b(?i:the play was overturned)\.\s*"
+    r"(?=(?i:TWO-POINT CONVERSION ATTEMPT\b.*\bATTEMPT (?:SUCCEEDS|FAILS))|[A-Z][\w.'\- ]* extra point is\b)"
 )
-_DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
+#: A kicked try, whatever CBS files it as: one the defense ran back is a ``Penalty`` row (4011280673713).
+_KICKED_TRY_RE = re.compile(r"^\s*[A-Z][\w.'\- ]* extra point is\b")
 
 #: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
 _MAX_PLAY_ID_DIGITS = 18
@@ -204,22 +218,22 @@ _MAX_PLAY_ID_DIGITS = 18
 #: id never equals the id ESPN gives a different play of the same game.
 _MADE_UP_PLAY_IDS_FROM = 100_000
 
-#: Subplay types that mean the pass was intercepted. CBS emits ``Interception`` on its own in
-#: 2019-2025 and ``InterceptionReturn`` from 2026; a game can carry either or both.
-_INTERCEPTION_SUBPLAYS = frozenset({"Interception", "InterceptionReturn"})
 #: Before this season an interception's row names the club that caught the ball.
 _PASSER_NAMED_FROM = 2022
 
 _TOUCHDOWN_RE = re.compile(r"(?i)\bTOUCHDOWN\b")
 _TURNOVER_OR_FLAG_RE = re.compile(r"(?i)\b(?:INTERCEPTED|FUMBLES?|PENALTY|MUFFS?|SAFETY)\b")
 _SAFETY_RE = re.compile(r"(?i)\bSAFETY\b")
-#: "... - No Play", and "enforced. No Play." in early 2021.
-_NO_PLAY_RE = re.compile(r"(?i)[-.]\s*No Play\b")
-#: GSIS writes every sack as "... sacked at XXX 20 for -7 yards". CBS types a sack as a plain
-#: ``IncompletePass`` subplay in 2019-2025 (15 rows across three sampled games), so the text is
-#: the only era-stable signal that the play was a sack -- and ESPN types it 7 / 80.
-_SACKED_RE = re.compile(r"(?i)\bsacked\b")
 _KICK_SPOT_RE = re.compile(r"\b(?:kicks|punts)\b[^.]*?\bfrom\s+([A-Z]{2,3})\s+\d{1,2}")
+
+
+_WIPED_OUT_RE = re.compile(r"\bPENALTY on\b(?:(?!extra point|TWO-POINT|SAFETY).)*\bNo Play\b\W*$", re.S)
+#: A strip sack run in, told without the club that ran it.
+_STRIP_TD_RE = re.compile(r"\bsacked\b.*\bFUMBLES \([^)]*\)\. \S+(?: \S+)? runs \d+ yards? for a touchdown", re.S)
+_END_ZONE_FOUL_RE = re.compile(
+    r"PENALTY on (?P<club>[A-Z]{2,3})\b(?:(?!PENALTY).)*\benforced in End Zone[ ,.-]*SAFETY\b(?!.*(?:No Play|REVERSED))",
+    re.S,
+)
 
 
 def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> Optional[str]:
@@ -235,7 +249,10 @@ def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> Opt
     if stated:
         return str(stated)
     if play.get("score_on_play") != "Yes":
-        return None
+        # intentional grounding in the end zone is a safety CBS doesn't mark as a score (4012201662897)
+        return "Safety" if _END_ZONE_FOUL_RE.search(text) else None
+    if _WIPED_OUT_RE.search(text):
+        return None  # marked a score though the flag took it back (401326388101280)
     first = types[0] if types else ""
     if first in _PAT_SUBPLAYS:
         return "PointAfterTouchdown"
@@ -307,6 +324,8 @@ def _kickoff_to_endzone(text: str, kicker_abbrs: frozenset) -> Optional[int]:
     per-game or per-era rule is wrong on the other half. The GSIS text states the spot
     unambiguously and in every era, so a kickoff reads it instead of guessing.
     """
+    if re.search(r"\bkicks\b[^.]*?\bfrom 50\b", text or ""):
+        return 50
     match = _KICKOFF_FROM_RE.search(text or "")
     if not match:
         return None
@@ -338,6 +357,55 @@ def _sack_to_endzone(text: str, offense_abbrs: frozenset) -> Optional[int]:
     to_endzone = (100 - ended) if match.group(1) in offense_abbrs else ended
     gained = 0 if match.group(3).lower() == "no gain" else int(match.group(3))
     return max(min(to_endzone + gained, 100), 0)
+
+
+#: Where a run or a catch ended and what it gained: "to CHI 34 for 2 yards".
+_TOLD_END_RE = re.compile(r"\b(?:to|at) (?:[A-Z]{2,3} )?(\d{1,2}) for (-?[1-9]\d*) yards?\b")
+
+
+def _with_start_spots(ordered: Sequence[Mapping[str, Any]]) -> Tuple[List[Mapping[str, Any]], bool]:
+    """The plays with the spot each was snapped from, and whether CBS stated where they ended instead.
+
+    A few 2018 games state the end: "M.Ryan pass short left to M.Sanu to PHI 10 for 10 yards" has
+    ``yards_to_endzone`` 10, and a 10-yard catch from there read as a touchdown. In such a game a
+    plain play starts its own gain back from where it ended, and any other play where the one before
+    it in the drive ended.
+    """
+    ended = started = 0
+    for play in ordered:
+        subplays, text = _subplays(play), str(play.get("description") or "")
+        told = _TOLD_END_RE.search(text)
+        spot = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
+        if told is None or spot is None or re.search(r"FUMBLES|PENALTY|REVERSED|[Ll]ateral|kicks|punts", text):
+            continue
+        at, gained = int(told[1]), int(told[2])
+        ended += spot in (at, 100 - at)
+        started += (spot - gained) in (at, 100 - at)
+    if ended < 10 or ended < 4 * started:
+        return list(ordered), False
+    plays: List[Mapping[str, Any]] = []
+    left_at: Dict[Tuple[str, str], int] = {}
+    for play in ordered:
+        subplays = _subplays(play)
+        body = _subplay_body(subplays[0]) if subplays else {}
+        spot = _int(body.get("yards_to_endzone"), None)
+        if spot is None:
+            plays.append(play)
+            continue
+        club = (str(play.get("drive_id") or ""), str(body.get("team_in_possession") or ""))
+        kind, start = str(subplays[0].get("type") or ""), left_at.get(club)
+        if kind in ("Rush", "CompletePass", "IncompletePass") and len(subplays) == 1:
+            start = max(min(spot + (_int(body.get("yards_on_play")) or 0), 99), 1)
+        left_at[club] = spot
+        if start is None:
+            plays.append(play)
+            continue
+        first = {
+            **subplays[0],
+            next(k for k, v in subplays[0].items() if v is body): {**body, "yards_to_endzone": start},
+        }
+        plays.append({**play, "subplays": {"subplay": [first, *subplays[1:]]}})
+    return plays, True
 
 
 def _choose_frame(candidate: int, expected: Optional[int]) -> int:
@@ -402,13 +470,25 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
     return team
 
 
-def _subplays(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
-    """The row's subplays; on a kickoff the kick, its return, a fumble, then a flag, which CBS can list in any order."""
-    listed = (play.get("subplays") or {}).get("subplay") or []
-    if not any(subplay.get("type") == "Kickoff" for subplay in listed):
-        return list(listed)
-    order = {"Kickoff": 0, "KickReturn": 1, "Penalty": 3}
-    return sorted(listed, key=lambda subplay: order.get(str(subplay.get("type")), 2))
+_SCRIMMAGE_SUBPLAYS = frozenset(
+    {"Rush", "CompletePass", "IncompletePass", "Sack", "Punt", "BlockedPunt", "BlockedPuntReturn"}
+    | {"FieldGoal", "MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"}
+    | _INTERCEPTION_SUBPLAYS
+)
+
+#: Rows that can sit between a touchdown and its try.
+_BETWEEN_TRY = _CLOCK_STOPPAGE | {"Penalty"}
+
+
+def _is_bare_try(play: Mapping[str, Any], types: Sequence[str]) -> bool:
+    """A two-point try CBS doesn't call one: a snap on no down, from the 2 ("C.Wentz incomplete. Intended for
+    A.Jeffery."). A few games of 2019-20 tell theirs like that."""
+    return (
+        bool(types)
+        and types[0] in ("Rush", "CompletePass", "IncompletePass", "Sack")
+        and str(play.get("down")) == "0"
+        and _int(play.get("yardline"), None) in (1, 2)
+    )
 
 
 def _drive_teams(
@@ -435,8 +515,8 @@ def _drive_teams(
     # a row with no club names club 0, which is never "the other one"
     clubs = sorted({str(p.get("team_in_possession") or "0") for p in plays} - {"0"})
     for play in plays:
-        subplays = _subplays(play)
-        types = [str(s.get("type") or "") for s in subplays]
+        text = _norm_text(play.get("description"), _TEXT_ABBR_FIXES)
+        types = list(_told_types([str(s.get("type") or "") for s in _subplays(play)], text))
         if str(play.get("drive_id") or "0") == "0":
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         # a kickoff that a flag wiped out is typed as the penalty alone
@@ -477,103 +557,6 @@ def _misfiled_snap(play: Mapping[str, Any], types: Sequence[str], text: str, dri
     if str(play.get("down")) not in {"1", "2", "3"} or _TURNOVER_OR_FLAG_RE.search(text):
         return None
     return stated
-
-
-def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed: bool, text: str) -> str:
-    """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
-
-    ESPN NFL types a punt/kickoff with a return as the kick itself (``Punt``, not ``Punt
-    Return``), and an interception arrives from CBS as ``IncompletePass`` + ``InterceptionReturn``.
-    A strip-sack touchdown is ESPN type 80 (``SFOP``), not a plain fumble return -- the
-    distinction is load-bearing: the scoring end state keys on it.
-    """
-    touchdown = score_type == "Touchdown"
-    first = types[0] if types else ""
-    upper = text.upper()
-    if "Safety" in types or score_type == "Safety":
-        return "20"
-    if first == "Penalty" or _NO_PLAY_RE.search(text):
-        # ESPN types a play wiped out by a flag as the penalty, whatever was snapped. The
-        # subplay list does not always carry the Penalty row, so the "- No Play" clause the
-        # GSIS text always writes is the test.
-        return "8"
-    if first == "Kickoff":
-        return "32" if touchdown else "53"
-    if first in ("Punt", "BlockedPunt", "BlockedPuntReturn"):
-        if "BLOCKED" in upper:
-            return "37" if touchdown else "17"
-        return "34" if touchdown else "52"
-    if first in ("FieldGoal", "MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"):
-        if "BLOCKED" in upper:
-            return "38" if touchdown else "18"
-        return "59" if first == "FieldGoal" else "60"
-    if _INTERCEPTION_SUBPLAYS.intersection(types):
-        return "36" if touchdown else "26"
-    sacked = first == "Sack" or bool(_SACKED_RE.search(text))
-    if "FumbleReturn" in types:
-        if sacked:
-            # ESPN types a strip sack 80 ("Sack Opp Fumble Recovery") only when the ball
-            # actually changed hands; a sack the offense recovered itself is a plain 9.
-            return "80" if (poss_changed or touchdown) else "9"
-        if touchdown:
-            if not poss_changed:
-                return "67" if first == "CompletePass" else "68"
-            return "39"
-        return "29" if poss_changed else "9"
-    if sacked:
-        return "80" if touchdown else "7"
-    if first == "IncompletePass":
-        return "3"
-    if first == "CompletePass":
-        return "67" if touchdown else "24"
-    if first == "Rush":
-        return "68" if touchdown else "5"
-    return "8"
-
-
-def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]], offense: Optional[str]) -> int:
-    """ESPN's ``statYardage`` for one CBS row.
-
-    ESPN books the **return** on a kick or a punt, zero on an incompletion that stayed an
-    incompletion, and a **signed** figure on a penalty-only row (CBS states an unsigned
-    magnitude plus ``team_penalized``). Everything else is the first subplay's own yardage.
-    The pick is not cosmetic: ``statYardage`` is the official yardage of a plain play and it
-    feeds the ``downs_turnover`` test and the ``qb_epa`` re-spot.
-    """
-    first = types[0] if types else ""
-    head = _int(_subplay_body(subplays[0]).get("yards_on_play")) if subplays else 0
-    if first in ("Kickoff", "Punt"):
-        if len(subplays) > 1 and "Return" in types[1]:
-            return _int(_subplay_body(subplays[1]).get("yards_on_play")) or 0
-        return 0
-    if first == "IncompletePass" and "InterceptionReturn" not in types:
-        return 0
-    if first == "Penalty":
-        body = _subplay_body(subplays[0])
-        return -(head or 0) if str(body.get("team_penalized")) == str(offense) else (head or 0)
-    return head or 0
-
-
-def _point_after(pat: Optional[Mapping[str, Any]], text: str) -> Tuple[int, Optional[Dict[str, Any]]]:
-    """``(points, ESPN pointAfterAttempt)`` for a folded CBS PAT row."""
-    if pat is None:
-        return 0, None
-    lower = _DEFENSIVE_TRY_RE.split(text)[0].lower()
-    good = "is good" in lower or "attempt succeeds" in lower
-    if "two-point" in lower or "two point" in lower:
-        return (2 if good else 0), {
-            "id": 62 if good else 63,
-            "text": "Two Point Conversion Good" if good else "Two Point Attempt Failed",
-            "abbreviation": "Two Point Conversion Good" if good else "Two Point Attempt Failed",
-            "value": 2 if good else 0,
-        }
-    blocked = "blocked" in lower
-    return (1 if good else 0), {
-        "id": 61 if good else 64,
-        "text": "Extra Point Good" if good else "Extra Point Missed",
-        "abbreviation": "Extra Point Good" if good else ("Extra Point Blocked" if blocked else "Extra Point Missed"),
-        "value": 1 if good else 0,
-    }
 
 
 def _competitor(side: str, order: int, espn_team_id: str, cbs_team_id: str, score: Mapping[str, Any]) -> Dict[str, Any]:
@@ -796,7 +779,8 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Ma
             }
             continue
         start = play["start"]
-        gain = 0 if play["type"]["text"] == "Pass Incompletion" else int(play["statYardage"] or 0)
+        ungained = play["type"]["text"] == "Pass Incompletion" or "Interception" in play["type"]["text"]
+        gain = 0 if ungained else int(play["statYardage"] or 0)
         to_endzone = max(min((start["yardsToEndzone"] or 0) - gain, 100), 0)
         first_down = gain >= (start["distance"] or 0)
         is_home = str(start["team"]["id"]) == str(home_id)
@@ -947,29 +931,48 @@ def _cbs_nfl_to_espn_summary(
     }
 
     ordered = sorted((p for p in plays if p.get("id") is not None), key=lambda p: _int(p.get("id")) or 0)
+    ordered, ends_stated = _with_start_spots(ordered)
+    if ends_stated:
+        notes.append("CBS states where each play ended, not where it started: starts worked out from the gains")
     renumbered = any(len(f"{event_id}{p['id']}") > _MAX_PLAY_ID_DIGITS for p in ordered)
-    if renumbered:
-        # weeks 1-5 of 2021 carry 13-digit ids, not GSIS play ids: number those plays in order instead,
-        # as far apart as GSIS does, so the timeout and period rows made below fit between them
+    counted = len(ordered) >= 20 and (_int(ordered[-1]["id"]) or 0) < 2 * len(ordered)
+    if renumbered or counted:
+        # weeks 1-5 of 2021 carry 13-digit ids and a few games of 2018-19 count 1, 2, 3, neither of them GSIS
+        # play ids: number those plays in order instead, as far apart as GSIS does, so the timeout and period
+        # rows made below, and a touchdown's try, fit between them
         ordered = [{**p, "id": _MADE_UP_PLAY_IDS_FROM + 20 * number} for number, p in enumerate(ordered, 1)]
         notes.append(
-            "CBS play ids are too long to be GSIS play ids: plays numbered in order from 100000, "
-            "so the ids match no other source's"
+            f"CBS play ids {'count 1, 2, 3' if counted else 'are too long to be GSIS play ids'}: plays numbered "
+            "in order from 100000, so the ids match no other source's"
         )
     receiver_framed = _receiver_framed(ordered)
     season = _int(idmap_row.get("season"), None)
 
+    #: The CBS team id each code a play's text can use names.
+    clubs = {code: cbs_id for cbs_id, team in espn_team_of.items() for code in _text_abbrs(team, abbrs.get(team, ""))}
+
     def club_of(code: str | None) -> str | None:
         """The CBS team id a play-text code names, else None."""
-        for cbs_id, team in espn_team_of.items():
-            if code and code in _text_abbrs(team, abbrs.get(team, "")):
-                return cbs_id
-        return None
+        return clubs.get(code or "")
 
     def kicker_of(text: str) -> str | None:
         """The club that took a kickoff: it kicks from its own side of the field."""
         kicked = _KICKOFF_FROM_RE.search(text)
         return club_of(kicked.group(1)) if kicked else None
+
+    def next_kicker(at: int, play: Mapping[str, Any]) -> str | None:
+        """The club that kicks off in the few rows after row *at*, in the same half: a half starts its own way."""
+        half = ((_int(play.get("quarter")) or 0) + 1) // 2
+        for later in ordered[at + 1 : at + 5]:
+            if ((_int(later.get("quarter")) or 0) + 1) // 2 != half:
+                return None
+            text = _norm_text(later.get("description"), _TEXT_ABBR_FIXES)
+            kicker = kicker_of(text)
+            if kicker:
+                return kicker
+            if set(_told_types([str(s.get("type")) for s in _subplays(later)], text)) & _SCRIMMAGE_SUBPLAYS:
+                return None  # a later score's kickoff says nothing about this one
+        return None
 
     def kicking_club(play: Mapping[str, Any]) -> str | None:
         """The club that kicked off and gave the ball away: not after an onside kick, or its own recovery."""
@@ -993,6 +996,8 @@ def _cbs_nfl_to_espn_summary(
     scoring_teams: Dict[str, str] = {}
     home_points = away_points = 0
     last_touchdown: Optional[int] = None
+    tried: Optional[int] = None  # the touchdown whose try was good
+    last_try = ("", 0)  # the last good try's words, and how many rows came before it
     last_yard_line: Optional[int] = None
     placeholders = 0
     #: Who had the ball after the last row and where (from the home goal line), for a row CBS files under no drive.
@@ -1001,31 +1006,59 @@ def _cbs_nfl_to_espn_summary(
     #: The drive and club of the last row, when CBS filed it in the other club's drive.
     misfiled: tuple[str, str] | None = None
 
-    for play in ordered:
+    for at, play in enumerate(ordered):
         subplays = _subplays(play)
         types = [str(s.get("type") or "") for s in subplays]
         text = _gsis_penalty_commas(_norm_text(play.get("description"), _TEXT_ABBR_FIXES))
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
         offense = _snapping_club(play, (home_cbs_id, away_cbs_id), season)
         score_type = _score_type(play, types, text)
-        if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text):
+        after_touchdown = last_touchdown is not None and not any(
+            later["type"]["text"].startswith("Kickoff") for later in emitted[last_touchdown + 1 :]
+        )
+        named_try = _TWO_POINT_TRY_RE.search(text) or _KICKED_TRY_RE.search(text)
+        if after_touchdown and _is_bare_try(play, types) and not named_try:
+            good = "conversion is good" in text.lower() or play.get("score_on_play") == "Yes"
+            text = f"TWO-POINT CONVERSION ATTEMPT. {text} ATTEMPT {'SUCCEEDS' if good else 'FAILS'}."
+        if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text) or _KICKED_TRY_RE.search(text):
             # ESPN folds the try into its touchdown: one row, one text, one score step. The
             # try is NOT always the row right before it -- a timeout or a penalty on the try
             # itself sits between them -- so anchor on the newest touchdown and carry the
             # post-try score onto every row in between; the scoreboard never steps back.
-            if last_touchdown is None:
-                notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
-                continue
-            target = emitted[last_touchdown]
             text = _OVERTURNED_TRY_RE.split(text)[-1]  # the ruling a replay took back is no part of the try
             points, after = _point_after(play, text)
             if _NO_PLAY_RE.search(text):
                 continue  # a penalty wiped the try out; its replay comes later, and only that one counts
+            since = emitted[last_touchdown + 1 :] if last_touchdown is not None else emitted
+            lost = last_touchdown is None or any(later["type"]["text"] not in _BETWEEN_TRY for later in since)
+            between = emitted[last_try[1] :]
+            scored_since = last_touchdown is not None and last_touchdown >= last_try[1]
+            if (
+                text == last_try[0]
+                and not scored_since
+                and all(
+                    row["type"]["text"] in _BETWEEN_TRY or row["type"]["text"].startswith("Kickoff") for row in between
+                )
+            ):
+                continue  # CBS told it twice (401030787)
+            if points:
+                last_try = (text, len(emitted))
+            if last_touchdown is None or lost or tried == last_touchdown:
+                # A touchdown gets one good try, so a good one after another snap is of a touchdown CBS lost or doesn't
+                # mark (401326412003026). The club that kicks off next scored it.
+                notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
+                if lost and points:
+                    scorer = next_kicker(at, play) or str(play.get("team_in_possession") or "")
+                    home_points += 6 + points if espn_team_of.get(scorer) == home_id else 0
+                    away_points += 6 + points if espn_team_of.get(scorer) == away_id else 0
+                continue
+            target = emitted[last_touchdown]
             target["text"] = f"{target['text'].rstrip('.')}. {text}".strip()
             if after is not None:
                 target["pointAfterAttempt"] = after
             returned = _DEFENSIVE_TRY_RE.split(text)[1:]
             answered = 2 if returned and "attempt succeeds" in returned[-1].lower() else 0
+            tried = last_touchdown if points or answered else tried
             home_scored = str(scoring_teams.get(target["id"], "")) == home_id
             home_points += points if home_scored else answered
             away_points += answered if home_scored else points
@@ -1034,8 +1067,9 @@ def _cbs_nfl_to_espn_summary(
             continue
 
         stale_goal = False
-        kickoff = bool(types) and types[0] == "Kickoff"
-        kick = bool(types) and types[0] in ("Kickoff", "Punt")
+        told_type = next(iter(_told_types(types, text)), "")  # some kicks of 2021-23 list only their return
+        kickoff = told_type == "Kickoff"
+        kick = told_type in ("Kickoff", "Punt")
         # a kickoff that a flag wiped out is typed as the penalty alone
         kicked_off = kickoff or set(types) == {"Penalty"}
         kicker = kicker_of(text) if kicked_off else None
@@ -1060,14 +1094,28 @@ def _cbs_nfl_to_espn_summary(
         # subplay states the penalized club -- which flipped the spot 100 yards on 20+ rows a
         # game and moved EP by up to 3.5 points on each.
         settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
+        if len(settled) > 1 and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
+            passer, picker = (str(_subplay_body(s).get("team_in_possession")) for s in (settled[0], settled[-1]))
+            if {passer, picker} == {home_cbs_id, away_cbs_id}:
+                offense = passer  # a drive id shared with the next drive names the picker's club (401326443003994)
         final_team = str(_subplay_body(settled[-1]).get("team_in_possession") or offense) if settled else offense
         if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
             final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # 2026 can still name the passer's club
-        recovered = _RECOVERED_BY_RE.findall(text) if kickoff and "FumbleReturn" in types else []
+        elif settled and settled[-1].get("type") == "PuntReturn" and not re.search(r"FUMBLES|MUFFS", text):
+            final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # 401547412001062 names the punter's club
+        loose = "FumbleReturn" in types or any(str(t).startswith("Blocked") for t in types)
+        recovered = _RECOVERED_BY_RE.findall(text.split("REVERSED")[-1]) if loose else []
         if recovered:
-            final_team = club_of(recovered[-1]) or final_team  # the row can name the club that fumbled the kick
+            # the row can name the club that fumbled: a strip sack run back for a score was the passer's touchdown
+            final_team = club_of(recovered[-1]) or final_team
+        elif not kick and final_team == offense and _STRIP_TD_RE.search(text):
+            final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # a sentence naming no club (401128042100340)
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
+        only_flag = told_type in ("Rush", "CompletePass") and set(types) == {"Penalty"}
+        # a flag taken back states where the play ended (401128079001968)
+        if to_endzone is not None and only_flag and not re.search(r"(?i)\bpenalty\b", text):
+            to_endzone += _stat_yardage(types, subplays, offense, text)
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
         expected = drive_spot.get(str(play.get("drive_id") or ""))
         if expected is not None and drive_owner and offense != drive_owner:
@@ -1115,13 +1163,29 @@ def _cbs_nfl_to_espn_summary(
             # unless the spot was just flipped out of CBS's frame, where the only sane
             # reading left is a fresh set of downs.
             distance = 10 if stale_goal else to_endzone
-        scored = play.get("score_on_play") == "Yes" and score_type in _SCORING
+        scored = score_type in _SCORING and (play.get("score_on_play") == "Yes" or bool(_END_ZONE_FOUL_RE.search(text)))
         type_id = _espn_type_id(types, score_type, possession_changed, text)
         credited: Optional[str] = espn_offense
         if scored:
             points, _scoring_type = _SCORING.get(str(score_type), (0, None))
+            if score_type == "Safety" and emitted and emitted[-1]["type"]["text"] == "Safety":
+                # one safety told twice, the second time as the league corrected it: that one stays, as in ESPN's
+                told_before = scoring_teams.pop(emitted.pop()["id"], None)
+                timeouts.pop()
+                drive_of.pop()
+                home_points -= points if told_before == home_id else 0
+                away_points -= points if told_before == away_id else 0
             if score_type == "Safety":
-                credited = away_id if is_home else home_id
+                # the club that fouled or was tackled in its own end zone gave it up, the punt returner's when he
+                # fumbled. A foul there settles it, whoever ended up with the ball (4018730812014).
+                # Else the free kick after it says who did: CBS can name the sacker's club (401772854004094).
+                free_kicker = next_kicker(at, play)
+                foul = _END_ZONE_FOUL_RE.search(text)
+                fouled = club_of(foul["club"]) if foul else None
+                tackled = espn_team_of.get(fouled or final_team) if fouled or recovered else espn_offense
+                if free_kicker and not fouled:
+                    tackled = espn_team_of.get(free_kicker)
+                credited = away_id if tackled == home_id else home_id
             elif score_type == "FieldGoal":
                 credited = espn_offense
             else:
@@ -1139,7 +1203,7 @@ def _cbs_nfl_to_espn_summary(
             "clock": {"displayValue": _clock(str(play.get("time_remaining") or "0:00"))},
             "scoringPlay": scored,
             "priority": False,
-            "statYardage": _stat_yardage(types, subplays, offense),
+            "statYardage": _stat_yardage(types, subplays, offense, text, _fouling_club(subplays, text, clubs)),
             "wallclock": play.get("real_clock"),
             "start": {
                 "down": _int(play.get("down")) or 0,
@@ -1156,16 +1220,18 @@ def _cbs_nfl_to_espn_summary(
         if scored and _SCORING.get(str(score_type), (0, None))[1] and credited is not None:
             row["scoringType"] = _SCORING[str(score_type)][1]
             scoring_teams[row["id"]] = credited
+        # an interception's return is the other club's gain
+        gained = 0 if "InterceptionReturn" in types else int(row["statYardage"] or 0)
         if to_endzone is not None and not kickoff and not kicker and str(play.get("drive_id") or "0") != "0":
-            spot = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
+            spot = max(min(to_endzone - gained, 100), 0)
             # the drive's spots are its owner's, and a misfiled snap is the other club's
             drive_spot[str(play.get("drive_id") or "")] = 100 - spot if drive_owner and offense != drive_owner else spot
-        gave_up = kicker or kick or _gave_the_ball_up(types, play.get("down"), distance, row["statYardage"])
+        gave_up = kicker or kick or _gave_the_ball_up(types, play.get("down"), distance, gained)
         last_club = final_team if final_team in espn_team_of and not scored and not gave_up else None
         if kick or possession_changed or gave_up:
             last_spot = None
         elif spot_stated and to_endzone is not None:
-            left_at = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
+            left_at = max(min(to_endzone - gained, 100), 0)
             last_spot = (100 - left_at) if is_home else left_at
         emitted.append(row)
         timeouts.append(
