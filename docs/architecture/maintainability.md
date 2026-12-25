@@ -48,7 +48,7 @@ The full gate includes 1,299 paths across the library and tooling.
 | `baseball` | 16 | 16 |
 | `basketball` | 126 | 126 |
 | `boxing` | 5 | 5 |
-| `cfb` | 99 | 99 |
+| `cfb` | 100 | 100 |
 | `cricket` | 7 | 7 |
 | `f1` | 3 | 3 |
 | `field_hockey` | 1 | 1 |
