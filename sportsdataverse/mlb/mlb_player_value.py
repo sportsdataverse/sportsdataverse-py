@@ -985,6 +985,46 @@ def retrosheet_fielding_time(
     return _out(out, return_as_pandas)
 
 
+def _fielding_and_pitching(
+    plays: pl.DataFrame,
+    runners: pl.DataFrame,
+    pitches: pl.DataFrame,
+    *,
+    values: pl.DataFrame,
+    chances: pl.DataFrame,
+    pitcher_games: pl.DataFrame,
+    expected_era: pl.DataFrame,
+    leverage: pl.DataFrame,
+    min_fit: int,
+) -> list[pl.DataFrame]:
+    """The parts that need the season's pitches: fielding, position and pitching."""
+    season = plays["season"][0]
+    pitches = pitches.filter(pl.col("game_type") == "R").with_columns(
+        pl.col("game_pk").cast(pl.Int64),
+        (pl.col("at_bat_number") - 1).cast(pl.Int64).alias("at_bat_index"),
+        pl.col("pitcher").alias("fielder_1"),
+    )
+    if pitches.is_empty():
+        raise ValueError("pitches hold no regular-season rows")
+    # Sorted because the fitted models stop at slightly different places when rows change order.
+    pitches = pitches.sort([*_PA, "pitch_number"])
+    last = pitches.unique(_PA, keep="last", maintain_order=True)
+    fielding = [
+        *_range_and_double_plays(plays, values, pitches, min_fit),
+        _arms(chances, last),
+        *_catching(plays, runners, pitches, last),
+    ]
+    pitching = _pitching(
+        pitcher_games,
+        pl.concat(fielding),
+        expected_era.filter(pl.col("season") == season),
+        _contact_by_game(plays, values, last),
+        plays,
+        leverage.filter(pl.col("season") == season) if "season" in leverage.columns else leverage,
+    )
+    return [*fielding, _position(_fielding_time(plays, last)), *pitching]
+
+
 def mlb_player_value_parts(
     pbp: pl.DataFrame,
     runners: pl.DataFrame,
@@ -1049,7 +1089,6 @@ def mlb_player_value_parts(
     seasons = plays["season"].unique().to_list()
     if len(seasons) != 1:
         raise ValueError(f"pbp must hold final regular-season games of one season in schedule, got {sorted(seasons)}")
-    season = seasons[0]
     runners = runners.join(plays.select("game_pk").unique(), on="game_pk", how="semi")
     parks = mlb_park_run_factors(schedule)
     assert isinstance(parks, pl.DataFrame)
@@ -1068,29 +1107,16 @@ def mlb_player_value_parts(
         parts.append(_part(pitcher_games, "player_id", "team_id", "pitching", runs="allowed", n=pl.col("bf").sum()))
     else:
         assert expected_era is not None and leverage is not None
-        pitches = pitches.filter(pl.col("game_type") == "R").with_columns(
-            pl.col("game_pk").cast(pl.Int64),
-            (pl.col("at_bat_number") - 1).cast(pl.Int64).alias("at_bat_index"),
-            pl.col("pitcher").alias("fielder_1"),
-        )
-        if pitches.is_empty():
-            raise ValueError("pitches hold no regular-season rows")
-        # Sorted because the fitted models stop at slightly different places when rows change order.
-        pitches = pitches.sort([*_PA, "pitch_number"])
-        last = pitches.unique(_PA, keep="last", maintain_order=True)
-        fielding = [
-            *_range_and_double_plays(plays, values, pitches, min_fit),
-            _arms(chances, last),
-            *_catching(plays, runners, pitches, last),
-        ]
-        parts += [*fielding, _position(_fielding_time(plays, last))]
-        parts += _pitching(
-            pitcher_games,
-            pl.concat(fielding),
-            expected_era.filter(pl.col("season") == season),
-            _contact_by_game(plays, values, last),
+        parts += _fielding_and_pitching(
             plays,
-            leverage.filter(pl.col("season") == season) if "season" in leverage.columns else leverage,
+            runners,
+            pitches,
+            values=values,
+            chances=chances,
+            pitcher_games=pitcher_games,
+            expected_era=expected_era,
+            leverage=leverage,
+            min_fit=min_fit,
         )
     out = pl.concat(parts).sort("game_pk", "team_id", "player_id", "part")
     return _out(out, return_as_pandas)
@@ -1131,6 +1157,61 @@ def _replacement(parts: pl.DataFrame, earlier: pl.DataFrame, in_total: Sequence[
             frames.append((season, part, sum(r[1] for r in pooled) / max(sum(r[2] for r in pooled), 1.0)))
     schema = {"season": pl.Int64, "part": pl.Utf8, "rate": pl.Float64}
     return pl.DataFrame(frames, schema=schema, orient="row")
+
+
+def _player_seasons(parts: pl.DataFrame, who: list[str], in_total: Sequence[str]) -> pl.DataFrame:
+    """One row per ``who``: playing time, each part, their total and half the width of its 80% range."""
+    counted = pl.col("part").is_in(in_total)
+    wide = parts.group_by(who).agg(
+        pl.col("game_pk").n_unique().cast(pl.Int64).alias("games"),
+        pl.col("opportunities").filter(pl.col("part") == "batting").sum().alias("plate_appearances"),
+        pl.col("opportunities").filter(pl.col("part") == "pitching").sum().alias("batters_faced"),
+        *[pl.col("runs").filter(pl.col("part") == p).sum().alias(p) for p in ALL_PARTS],
+        pl.col("runs").filter(counted).sum().alias("runs_above_average"),
+    )
+    spread = (
+        parts.group_by(*who, "game_pk")
+        .agg(pl.col("runs").filter(counted).sum())
+        .group_by(who)
+        .agg((pl.col("runs").std() * pl.len().sqrt() * _Z80).alias("half_range"))
+    )
+    return wide.join(spread, on=who)
+
+
+def _wins(seasons: pl.DataFrame, rate: pl.DataFrame, per_win: pl.DataFrame) -> pl.DataFrame:
+    """Add replacement runs, wins and the range in wins to :func:`_player_seasons`, most wins first."""
+    hitters, pitchers = (
+        rate.filter(pl.col("part") == p).select("season", pl.col("rate").alias(f"{p}_rate"))
+        for p in ("batting", "pitching")
+    )
+    wins = pl.col("runs_above_replacement") / pl.col("runs_per_win")
+    margin = pl.col("half_range") / pl.col("runs_per_win")
+    return (
+        seasons.join(hitters, on="season", how="left")
+        .join(pitchers, on="season", how="left")
+        .join(per_win.select("season", "runs_per_win"), on="season", how="left")
+        .with_columns(
+            (
+                -pl.col("plate_appearances") * pl.col("batting_rate")
+                - pl.col("batters_faced") * pl.col("pitching_rate")
+            ).alias("replacement_runs")
+        )
+        .with_columns((pl.col("runs_above_average") + pl.col("replacement_runs")).alias("runs_above_replacement"))
+        .with_columns(
+            wins.alias("wins_above_replacement"),
+            (wins - margin).alias("wins_low"),
+            (wins + margin).alias("wins_high"),
+        )
+        .drop("half_range", "batting_rate", "pitching_rate", "runs_per_win")
+        .sort(
+            "season",
+            "wins_above_replacement",
+            "runs_above_average",
+            "player_id",
+            descending=[False, True, True, False],
+            nulls_last=True,
+        )
+    )
 
 
 def mlb_player_value(
@@ -1218,56 +1299,10 @@ def mlb_player_value(
     if unknown := set(in_total) - set(ALL_PARTS):
         raise ValueError(f"unknown parts {sorted(unknown)}; choose from {list(ALL_PARTS)}")
     who = ["season", "team_id", "player_id"] if by_team else ["season", "player_id"]
-    counted = pl.col("part").is_in(in_total)
-    wide = parts.group_by(who).agg(
-        pl.col("game_pk").n_unique().cast(pl.Int64).alias("games"),
-        pl.col("opportunities").filter(pl.col("part") == "batting").sum().alias("plate_appearances"),
-        pl.col("opportunities").filter(pl.col("part") == "pitching").sum().alias("batters_faced"),
-        *[pl.col("runs").filter(pl.col("part") == p).sum().alias(p) for p in ALL_PARTS],
-        pl.col("runs").filter(counted).sum().alias("runs_above_average"),
-    )
-    spread = (
-        parts.group_by(*who, "game_pk")
-        .agg(pl.col("runs").filter(counted).sum())
-        .group_by(who)
-        .agg((pl.col("runs").std() * pl.len().sqrt() * _Z80).alias("half_range"))
-    )
     rate = _replacement(parts, parts.clear() if earlier is None else earlier, in_total)
-    hitters, pitchers = (
-        rate.filter(pl.col("part") == p).select("season", pl.col("rate").alias(f"{p}_rate"))
-        for p in ("batting", "pitching")
-    )
     per_win = mlb_runs_per_win(schedule)
     assert isinstance(per_win, pl.DataFrame)
-    wins = pl.col("runs_above_replacement") / pl.col("runs_per_win")
-    margin = pl.col("half_range") / pl.col("runs_per_win")
-    out = (
-        wide.join(spread, on=who)
-        .join(hitters, on="season", how="left")
-        .join(pitchers, on="season", how="left")
-        .join(per_win.select("season", "runs_per_win"), on="season", how="left")
-        .with_columns(
-            (
-                -pl.col("plate_appearances") * pl.col("batting_rate")
-                - pl.col("batters_faced") * pl.col("pitching_rate")
-            ).alias("replacement_runs")
-        )
-        .with_columns((pl.col("runs_above_average") + pl.col("replacement_runs")).alias("runs_above_replacement"))
-        .with_columns(
-            wins.alias("wins_above_replacement"),
-            (wins - margin).alias("wins_low"),
-            (wins + margin).alias("wins_high"),
-        )
-        .drop("half_range", "batting_rate", "pitching_rate", "runs_per_win")
-        .sort(
-            "season",
-            "wins_above_replacement",
-            "runs_above_average",
-            "player_id",
-            descending=[False, True, True, False],
-            nulls_last=True,
-        )
-    )
+    out = _wins(_player_seasons(parts, who, in_total), rate, per_win)
     if not fielding_seasons:
         renamed = ("runs_above_average", "runs_above_replacement", "wins_above_replacement", "wins_low", "wins_high")
         out = out.rename({c: f"{c}_no_fielding" for c in renamed})

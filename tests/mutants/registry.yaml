@@ -18850,8 +18850,8 @@
   group: mlb-framing
   finding: NM-0772
   file: sportsdataverse/mlb/mlb_catcher_framing.py
-  snippet: 'scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
-  mutant: 'scored = scored'
+  snippet: 'return _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'return scored'
   test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
   expected: kill
   note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
