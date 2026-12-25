@@ -600,4 +600,13 @@ def test_college_2007_plays_name_one_player_and_no_turnover() -> None:
     assert df.filter(pl.col("text").str.contains(r"(?i)assist|steal|block|turnover")).height == 0
     for role in ("assist", "steal", "block", "turnover"):
         assert df[f"{role}_player_id"].is_null().all()
-    assert set(_box_gaps(name)) >= {"assist", "steal", "block", "turnover"}
+    gaps = _box_gaps(name)
+    assert set(gaps) == set(BOX_KEYS)
+    # the feed and the box score credit three rebounds and fouls to other players
+    assert gaps["rebound"] == {"Eric Meister": (6, 5), "Greg McCarthy": (1, 2)}
+    assert gaps["foul"] == {
+        "Torey Thomas": (1, 2),
+        "Colin Cunningham": (2, 1),
+        "John Griffin III": (1, 0),
+        "Stephen Tyree": (1, 2),
+    }
