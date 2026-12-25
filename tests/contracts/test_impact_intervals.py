@@ -4,7 +4,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from tools.impact_intervals import FIX, assess, interval
+from tools.impact_intervals import FIX, assess, defensive_roles, interval
 
 
 def test_observed_correlations_preserve_the_24_frozen_decisions():
@@ -54,3 +54,34 @@ def test_defensive_support_is_measured_within_each_season():
         assert sample["players"].max() <= row["players"]
     assert seasons.filter(pl.col("players_needed") > 0).height > 0
     assert (seasons["lower"].is_null() == (seasons["players_needed"] > 0)).all()
+
+
+def test_defensive_roles_leave_every_player_and_year_in_its_own_sample():
+    pairs = pl.read_parquet(FIX / "defensive_pairs.parquet")
+    curves = pl.read_csv(FIX / "impact_refits.csv")
+    roles = defensive_roles(pairs, curves)
+    assert_frame_equal(roles, pl.read_csv(FIX / "defensive_roles.csv"), rel_tol=0, abs_tol=1e-8)
+    assert roles.height == 160 and pairs.height == 16032
+    assert (roles["lower"].is_null() == (roles["players_needed"] > 0)).all()
+    keys = ["league", "metric", "split", "season", "threshold"]
+    overall = roles.filter(role="all").sort(keys)
+    grouped = roles.filter(pl.col("role") != "all").group_by(keys).agg(pl.col("players").sum()).sort(keys)
+    assert_frame_equal(grouped, overall.select(*keys, "players"))
+    baseline = assess(pl.read_parquet(FIX / "impact_pairs.parquet"), curves, defensive_seasons=True)
+    assert_frame_equal(
+        overall.filter(~pl.col("partial")).select(*keys, "players"),
+        baseline.select(*keys, "players").sort(keys),
+    )
+    partial = overall.filter(partial=True)
+    assert set(partial["league"]) == {"nba"}
+    assert set(partial["season"]) == {2027}
+    assert sorted(partial["players"]) == [0, 0, 0, 0, 149, 167, 221, 237]
+
+
+def test_defensive_roles_reject_reuse_and_incomplete_periods():
+    pairs = pl.read_parquet(FIX / "defensive_pairs.parquet")
+    curves = pl.read_csv(FIX / "impact_refits.csv")
+    with pytest.raises(ValueError, match="unique players"):
+        defensive_roles(pl.concat([pairs, pairs.head(1)]), curves)
+    with pytest.raises(ValueError, match="defensive period"):
+        defensive_roles(pairs.filter((pl.col("season") != 2027) | (pl.col("split") != "seeded")), curves)
