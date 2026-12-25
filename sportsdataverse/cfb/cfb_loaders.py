@@ -1311,6 +1311,7 @@ def load_cfb_rosters(seasons, return_as_pandas: bool = False):
         |cfbd_home_latitude         |String  |
         |cfbd_home_longitude        |String  |
         |cfbd_home_county_fips      |String  |
+        |details_season             |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -2345,6 +2346,11 @@ def load_cfb_play_participants(seasons, return_as_pandas: bool = False):
         |recoverer_player_ids       |String |
         |fumbler_player_ids         |String |
         |forced_by_player_ids       |String |
+        |blocker_player_name        |String |
+        |blocker_player_id          |Int64  |
+        |blocker_position_id        |String |
+        |blocker_player_names       |String |
+        |blocker_player_ids         |String |
         |kicker_position_id         |String |
         |returner_position_id       |String |
         |penalized_position_id      |String |
@@ -2445,6 +2451,12 @@ def load_cfb_game_rosters(seasons, return_as_pandas: bool = False):
         |status_name                |String  |
         |status_type                |String  |
         |status_abbreviation        |String  |
+        |position_id                |Int64   |
+        |position_name              |String  |
+        |position_display_name      |String  |
+        |position_abbreviation      |String  |
+        |position_leaf              |Boolean |
+        |position_parent_href       |String  |
         |hand_type                  |String  |
         |hand_abbreviation          |String  |
         |hand_display_value         |String  |
@@ -2835,9 +2847,13 @@ def load_cfb_adv_team(seasons, return_as_pandas: bool = False):
         |EPA_explosive_rushing_rate         |Float64 |
         |EPA_non_explosive_rushing          |Float64 |
         |EPA_non_explosive_rushing_per_play |Float64 |
+        |rushing_attempts                   |Int64   |
+        |rushing_yards                      |Float64 |
         |passes                             |Int64   |
         |pass_yards                         |Float64 |
         |yards_per_pass                     |Float64 |
+        |sack_yards                         |Float64 |
+        |yards_per_dropback                 |Float64 |
         |passing_first_downs_created        |Int64   |
         |passing_first_downs_created_rate   |Float64 |
         |EPA_passing_overall                |Float64 |
@@ -3295,6 +3311,7 @@ def load_cfb_adv_drives(seasons, return_as_pandas: bool = False):
         |yards_per_drive               |Float64 |
         |drives                        |Int64   |
         |drive_total_gained_yards_rate |Float64 |
+        |avg_start_ep                  |Float64 |
         |game_id                       |Int64   |
         |season                        |Int64   |
         |week                          |Int64   |
@@ -5082,9 +5099,13 @@ def load_cfb_adv_team_gamelog(seasons, return_as_pandas: bool = False):
         |EPA_explosive_rushing_rate         |Float64 |
         |EPA_non_explosive_rushing          |Float64 |
         |EPA_non_explosive_rushing_per_play |Float64 |
+        |rushing_attempts                   |Int64   |
+        |rushing_yards                      |Float64 |
         |passes                             |Int64   |
         |pass_yards                         |Float64 |
         |yards_per_pass                     |Float64 |
+        |sack_yards                         |Float64 |
+        |yards_per_dropback                 |Float64 |
         |passing_first_downs_created        |Int64   |
         |passing_first_downs_created_rate   |Float64 |
         |EPA_passing_overall                |Float64 |
@@ -9704,65 +9725,82 @@ def load_ncaa_mfb_pbp(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name         |type    |
-        |:----------------|:-------|
-        |contest_id       |String  |
-        |drive_number     |Int64   |
-        |play_number      |Int64   |
-        |offense          |String  |
-        |drive_result     |String  |
-        |drive_scored     |Boolean |
-        |down             |Int64   |
-        |distance         |Int64   |
-        |yard_line        |String  |
-        |yard_line_side   |String  |
-        |yard_line_number |Int64   |
-        |play_type        |String  |
-        |clock            |String  |
-        |yards_gained     |Int64   |
-        |formation        |String  |
-        |passer           |String  |
-        |rusher           |String  |
-        |receiver         |String  |
-        |kicker           |String  |
-        |punter           |String  |
-        |returner         |String  |
-        |run_direction    |String  |
-        |qb_scramble      |Boolean |
-        |pass_complete    |Boolean |
-        |pass_depth       |String  |
-        |pass_direction   |String  |
-        |tackler_1        |String  |
-        |tackler_2        |String  |
-        |hurrier_1        |String  |
-        |hurrier_2        |String  |
-        |broken_up_by     |String  |
-        |forced_by        |String  |
-        |holder           |String  |
-        |long_snapper     |String  |
-        |kick_yards       |Int64   |
-        |return_yards     |Int64   |
-        |punt_yards       |Int64   |
-        |fg_distance      |Int64   |
-        |fg_made          |Boolean |
-        |is_first_down    |Boolean |
-        |is_touchdown     |Boolean |
-        |is_safety        |Boolean |
-        |is_fumble        |Boolean |
-        |is_turnover      |Boolean |
-        |turnover_type    |String  |
-        |out_of_bounds    |Boolean |
-        |no_play          |Boolean |
-        |fair_catch       |Boolean |
-        |penalty_flag     |Boolean |
-        |penalty_team     |String  |
-        |penalty_type     |String  |
-        |penalty_player   |String  |
-        |penalty_yards    |Int64   |
-        |end_yard_line    |String  |
-        |play_text        |String  |
-        |espn_game_id     |String  |
-        |season           |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |contest_id                 |String  |
+        |drive_number               |Int64   |
+        |play_number                |Int64   |
+        |offense                    |String  |
+        |drive_result               |String  |
+        |drive_scored               |Boolean |
+        |down                       |Int64   |
+        |distance                   |Int64   |
+        |yard_line                  |String  |
+        |yard_line_side             |String  |
+        |yard_line_number           |Int64   |
+        |play_type                  |String  |
+        |clock                      |String  |
+        |yards_gained               |Int64   |
+        |formation                  |String  |
+        |passer                     |String  |
+        |rusher                     |String  |
+        |receiver                   |String  |
+        |kicker                     |String  |
+        |punter                     |String  |
+        |returner                   |String  |
+        |run_direction              |String  |
+        |qb_scramble                |Boolean |
+        |pass_complete              |Boolean |
+        |pass_depth                 |String  |
+        |pass_direction             |String  |
+        |tackler_1                  |String  |
+        |tackler_2                  |String  |
+        |hurrier_1                  |String  |
+        |hurrier_2                  |String  |
+        |broken_up_by               |String  |
+        |forced_by                  |String  |
+        |holder                     |String  |
+        |long_snapper               |String  |
+        |air_yards                  |Int64   |
+        |pass_breakup               |Int8    |
+        |qb_hurry                   |Int8    |
+        |kickoff_onside             |Int8    |
+        |touchback                  |Int8    |
+        |muffed                     |Int8    |
+        |muffed_player_name         |String  |
+        |kick_blocked               |Int8    |
+        |kick_block_player_name     |String  |
+        |penalty_declined           |Int8    |
+        |penalty_offset             |Int8    |
+        |replay_or_challenge        |Int8    |
+        |replay_or_challenge_result |String  |
+        |timeout_team               |String  |
+        |qb_spike                   |Int8    |
+        |targeting                  |Int8    |
+        |lateral                    |Int8    |
+        |kick_yards                 |Int64   |
+        |return_yards               |Int64   |
+        |punt_yards                 |Int64   |
+        |fg_distance                |Int64   |
+        |fg_made                    |Boolean |
+        |is_first_down              |Boolean |
+        |is_touchdown               |Boolean |
+        |is_safety                  |Boolean |
+        |is_fumble                  |Boolean |
+        |is_turnover                |Boolean |
+        |turnover_type              |String  |
+        |out_of_bounds              |Boolean |
+        |no_play                    |Boolean |
+        |fair_catch                 |Boolean |
+        |penalty_flag               |Boolean |
+        |penalty_team               |String  |
+        |penalty_type               |String  |
+        |penalty_player             |String  |
+        |penalty_yards              |Int64   |
+        |end_yard_line              |String  |
+        |play_text                  |String  |
+        |espn_game_id               |String  |
+        |season                     |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2013.
@@ -9906,6 +9944,32 @@ def load_ncaa_mfb_pbp_cfbfastr(seasons, return_as_pandas: bool = False):
         |long_snapper_player_name     |String  |
         |formation                    |String  |
         |out_of_bounds                |Boolean |
+        |qb_scramble                  |Boolean |
+        |run_direction                |String  |
+        |pass_depth                   |String  |
+        |pass_direction               |String  |
+        |air_yards                    |Int64   |
+        |pass_breakup                 |Boolean |
+        |qb_hurry                     |Boolean |
+        |kickoff_onside               |Boolean |
+        |touchback                    |Boolean |
+        |kickoff_tb                   |Boolean |
+        |punt_tb                      |Boolean |
+        |kickoff_fair_catch           |Boolean |
+        |kickoff_oob                  |Boolean |
+        |punt_oob                     |Boolean |
+        |kickoff_downed               |Boolean |
+        |punt_downed                  |Boolean |
+        |muffed                       |Boolean |
+        |muffed_player_name           |String  |
+        |kick_blocked                 |Boolean |
+        |kick_block_player_name       |String  |
+        |replay_or_challenge          |Int64   |
+        |replay_or_challenge_result   |String  |
+        |timeout_team                 |String  |
+        |qb_spike                     |Boolean |
+        |targeting                    |Boolean |
+        |lateral                      |Boolean |
         |yds_rushed                   |Int64   |
         |yds_receiving                |Int64   |
         |yds_sacked                   |Int64   |
@@ -9929,6 +9993,18 @@ def load_ncaa_mfb_pbp_cfbfastr(seasons, return_as_pandas: bool = False):
         |play_after_turnover          |Boolean |
         |n_plays_in_game              |UInt32  |
         |espn_game_id                 |String  |
+        |ep_before                    |Float64 |
+        |ep_after                     |Float64 |
+        |EPA                          |Float64 |
+        |wp_before                    |Float64 |
+        |wp_after                     |Float64 |
+        |wpa                          |Float64 |
+        |def_wp_before                |Float64 |
+        |def_wp_after                 |Float64 |
+        |home_wp_before               |Float64 |
+        |away_wp_before               |Float64 |
+        |home_wp_after                |Float64 |
+        |away_wp_after                |Float64 |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2013.

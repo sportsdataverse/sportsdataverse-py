@@ -99,6 +99,7 @@ Release: [espn_cfb_rosters](https://github.com/sportsdataverse/sportsdataverse-d
 | `cfbd_home_latitude` | String | Latitude of the hometown as geocoded by CollegeFootballData, carried as a string exactly as published. Pair with cfbd_home_longitude to map recruiting footprints or compute distance from campus. |
 | `cfbd_home_longitude` | String | Longitude of the hometown as geocoded by CollegeFootballData, carried as a string exactly as published. Negative across the United States; pair with cfbd_home_latitude. |
 | `cfbd_home_county_fips` | String | Five-digit FIPS code of the hometown county from CollegeFootballData, the join key to United States census and county-level demographic tables. |
+| `details_season` | Int64 | Season of the ESPN athlete record that supplied the row's biographical details. In past seasons it can be later than season: 2004 rows run from 2004 to 2016. |
 
 ```python
 load_cfb_rosters(seasons=2024)

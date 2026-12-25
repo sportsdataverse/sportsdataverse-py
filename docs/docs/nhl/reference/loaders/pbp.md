@@ -113,6 +113,8 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `away_goalie_id` | Int64 | Player ID of the away goalie on the ice. |
 | `xg` | Float64 | Expected goals value for the shot event. |
 | `game_date` | String | Game date. |
+| `home_win_prob` | Float64 | Live probability (0 to 1) that the home team wins, as of this play, from the score and the regulation time left. Every game starts from the same home-ice value, about 0.54, not from the two teams' strength. It settles to 1 or 0 once no regulation clock is left and a side is ahead. Shootout rows are scored as tied, even-strength overtime. |
+| `away_win_prob` | Float64 | Live probability (0 to 1) that the away team wins, as of this play: 1 - home_win_prob. |
 
 ```python
 load_nhl_pbp(seasons=2024)
@@ -224,6 +226,8 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `away_goalie_id` | Int64 | Player ID of the away goalie on the ice. |
 | `xg` | Float64 | Expected goals value for the shot event. |
 | `game_date` | String | Game date. |
+| `home_win_prob` | Float64 | Live probability (0 to 1) that the home team wins, as of this play, from the score and the regulation time left. Every game starts from the same home-ice value, about 0.54, not from the two teams' strength. It settles to 1 or 0 once no regulation clock is left and a side is ahead. Shootout rows are scored as tied, even-strength overtime. |
+| `away_win_prob` | Float64 | Live probability (0 to 1) that the away team wins, as of this play: 1 - home_win_prob. |
 
 ```python
 load_nhl_pbp_full(seasons=2010)
@@ -334,6 +338,9 @@ Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; s
 | `home_goalie_id` | Int32 | Player ID of the home goalie on the ice. |
 | `away_goalie_id` | Int32 | Player ID of the away goalie on the ice. |
 | `xg` | Float64 | Expected goals value for the shot event. |
+| `game_date` | String | Game date. |
+| `home_win_prob` | Float64 | Live probability (0 to 1) that the home team wins, as of this play, from the score and the regulation time left. Every game starts from the same home-ice value, about 0.54, not from the two teams' strength. It settles to 1 or 0 once no regulation clock is left and a side is ahead. Shootout rows are scored as tied, even-strength overtime. |
+| `away_win_prob` | Float64 | Live probability (0 to 1) that the away team wins, as of this play: 1 - home_win_prob. |
 
 ```python
 load_nhl_pbp_lite(seasons=2010)

@@ -87,6 +87,8 @@ type_abbreviation and type_id differ from the release for the regular-season exh
 | `game_id` | Int32 | Unique game identifier. |
 | `season` | Int32 | Season year. |
 | `season_type` | Int32 | ESPN season phase: 2 for the regular season, 3 for the playoffs, 5 for the play-in. |
+| `home_logo_dark` | String | URL of the home team's logo variant for dark backgrounds. |
+| `away_logo_dark` | String | URL of the away team's logo variant for dark backgrounds. |
 | `venue_address_state` | String | Venue address state / region. |
 | `status_type_alt_detail` | String | Overtime label for a game that went past regulation ("OT", "2OT"); null otherwise. |
 | `game_json` | Boolean | True when the processed game file is available. |

@@ -1,7 +1,7 @@
 ---
 title: "WBB dataset loaders — Other"
 sidebar_label: "Other"
-sidebar_position: 5
+sidebar_position: 6
 description: "WBB dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -69,6 +69,8 @@ ESPN left some baskets and free throws out of its feed, so the plays can stop sh
 | `game_half` | Int32 | Half of the game |
 | `lag_qtr` | Int32 | A lag column on the quarter |
 | `lead_qtr` | Int32 | A lead column on the quarter |
+| `lag_game_half` | String | Half (game_half) of the previous play. |
+| `lead_game_half` | String | Half (game_half) of the next play. |
 | `lag_half` | Int32 | Half of the previous play. |
 | `lead_half` | Int32 | Half of the next play. |
 | `start_quarter_seconds_remaining` | Int32 | Quarter seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
@@ -185,6 +187,7 @@ ESPN left some baskets and free throws out of its feed, so the plays can stop sh
 | `two_for_one` | String | Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous possession's last row in the period; a period's first possession, its own first row) falls in (33, 46] seconds: went when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left, other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null here). |
 | `is_transition` | Boolean | On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within 8 seconds (pro) or 10 (college) of the previous possession's last play (a substitution, timeout, foul or technical free throw logged after it does not count), or of its last row when the possession opens on the defensive rebound; False otherwise; null on a row in no possession and in a 10-minute-quarters game whose league is not given (it fits both the WNBA and women's college). |
 | `is_garbage_time` | Boolean | On every row of the possession: True when some row of it, in regulation's last period, has a margin of 25 or more with 10:00 or less left, 20 with 5:00, or 15 with 2:00 (bigballR's bands), or comes in an overtime with a margin of 15 or more. ESPN names no on-floor players, so bigballR's starters clause is not applied. False otherwise; null on a row in no possession. |
+| `media_id` | Int32 | ESPN's id for a media item attached to the play; null on almost every play. |
 | `possession_number` | Int64 | The play's possession, 1-based within the game, Int64: a field-goal attempt, a free throw that is not a technical, a turnover or a rebound names the offense, and a possession runs until such a play is the other team's or the period ends. Null on a play before its period's first play that names an offense. |
 | `offense_team_id` | Int32 | ESPN team id of the possession's offense, Int32; null where possession_number is. |
 | `chance_number` | Int64 | 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null. |

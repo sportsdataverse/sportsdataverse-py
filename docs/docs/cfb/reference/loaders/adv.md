@@ -44,9 +44,13 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `EPA_explosive_rushing_rate` | Float64 | Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. |
 | `EPA_non_explosive_rushing` | Float64 | Total EPA on rush plays with explosive plays excluded. |
 | `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
+| `rushing_attempts` | Int64 | Team rushing attempts. |
+| `rushing_yards` | Float64 | Team rushing yards. |
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
 | `yards_per_pass` | Float64 | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number or 0. |
+| `yards_per_dropback` | Float64 | Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
 | `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
 | `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
@@ -290,6 +294,7 @@ Release: [espn_cfb_adv_drives](https://github.com/sportsdataverse/sportsdatavers
 | `yards_per_drive` | Float64 | Mean of ESPN's per-drive yardage over the team's drives, one row per drive. |
 | `drives` | Int64 | Number of distinct ESPN drive ids credited to the team: drives ESPN labels with the team on which it ran at least one scrimmage play. |
 | `drive_total_gained_yards_rate` | Float64 | Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. Null when no drive start is known. |
+| `avg_start_ep` | Float64 | Mean expected points of the offense's drive starts on sportsdataverse-py's college field-position curve (sportsdataverse.cfb.cfb_field_position.load_fp_curve), each drive valued at its first scrimmage snap; a drive with no scrimmage snap is left out. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
@@ -497,9 +502,13 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `EPA_explosive_rushing_rate` | Float64 | Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. |
 | `EPA_non_explosive_rushing` | Float64 | Total EPA on rush plays with explosive plays excluded. |
 | `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
+| `rushing_attempts` | Int64 | Team rushing attempts. |
+| `rushing_yards` | Float64 | Team rushing yards. |
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
 | `yards_per_pass` | Float64 | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number or 0. |
+| `yards_per_dropback` | Float64 | Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
 | `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
 | `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |

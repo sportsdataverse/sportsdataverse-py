@@ -220,103 +220,103 @@ Polars (or pandas) DataFrame, one row per play with at least one participant (a 
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Ten digit identifier for NFL game. |
-| `play_id` | Int64 | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
-| `kicker_player_name` | String | String name for the kicker on FG or kickoff. |
-| `returner_player_name` | String |  |
-| `assisted_by_player_name` | String |  |
-| `other_player_name` | String |  |
-| `passer_player_name` | String | String name for the player that attempted the pass. |
-| `receiver_player_name` | String | String name for the targeted receiver. |
-| `rusher_player_name` | String | String name for the player that attempted the run. |
-| `tackler_player_name` | String |  |
-| `pass_defender_player_name` | String |  |
-| `scorer_player_name` | String |  |
-| `pat_scorer_player_name` | String |  |
-| `penalized_player_name` | String |  |
-| `punter_player_name` | String | String name for the punter. |
-| `fumbler_player_name` | String |  |
-| `forced_by_player_name` | String |  |
-| `recoverer_player_name` | String |  |
-| `sacked_by_player_name` | String |  |
-| `snapper_player_name` | String |  |
+| `game_id` | Int64 | ESPN game (event) id. |
+| `play_id` | Int64 | ESPN play id, the join key to the play-by-play frame. |
+| `kicker_player_name` | String | Display name of the play's first participant ESPN types `kicker`; null when the play has none. |
+| `returner_player_name` | String | Display name of the play's first participant ESPN types `returner`; null when the play has none. |
+| `assisted_by_player_name` | String | Display name of the play's first participant ESPN types `assistedBy`; null when the play has none. |
+| `other_player_name` | String | Display name of the play's first participant ESPN types `other`; null when the play has none. |
+| `passer_player_name` | String | Display name of the play's first participant ESPN types `passer`; null when the play has none. |
+| `receiver_player_name` | String | Display name of the play's first participant ESPN types `receiver`; null when the play has none. |
+| `rusher_player_name` | String | Display name of the play's first participant ESPN types `rusher`; null when the play has none. |
+| `tackler_player_name` | String | Display name of the play's first participant ESPN types `tackler`; null when the play has none. |
+| `pass_defender_player_name` | String | Display name of the play's first participant ESPN types `passDefender`; null when the play has none. |
+| `scorer_player_name` | String | Display name of the play's first participant ESPN types `scorer`; null when the play has none. |
+| `pat_scorer_player_name` | String | Display name of the play's first participant ESPN types `patScorer`; null when the play has none. |
+| `penalized_player_name` | String | Display name of the play's first participant ESPN types `penalized`; null when the play has none. |
+| `punter_player_name` | String | Display name of the play's first participant ESPN types `punter`; null when the play has none. |
+| `fumbler_player_name` | String | Display name of the play's first participant ESPN types `fumbler`; null when the play has none. |
+| `forced_by_player_name` | String | Display name of the play's first participant ESPN types `forcedBy`; null when the play has none. |
+| `recoverer_player_name` | String | Display name of the play's first participant ESPN types `recoverer`; null when the play has none. |
+| `sacked_by_player_name` | String | Display name of the play's first participant ESPN types `sackedBy`; null when the play has none. |
+| `snapper_player_name` | String | Display name of the play's first participant ESPN types `snapper`; null when the play has none. |
 | `holder_player_name` | String | String name for the holder on the kick, the first one listed when ESPN's participants name more than one. |
-| `kicker_player_id` | String | Unique identifier for the kicker on FG or kickoff. |
-| `returner_player_id` | String |  |
-| `assisted_by_player_id` | String |  |
-| `other_player_id` | String |  |
-| `passer_player_id` | String | Unique identifier for the player that attempted the pass. |
-| `receiver_player_id` | String | Unique identifier for the receiver that was targeted on the pass. |
-| `rusher_player_id` | String | Unique identifier for the player that attempted the run. |
-| `tackler_player_id` | String |  |
-| `pass_defender_player_id` | String |  |
-| `scorer_player_id` | String |  |
-| `pat_scorer_player_id` | String |  |
-| `penalized_player_id` | String |  |
-| `punter_player_id` | String | Unique identifier for the punter. |
-| `fumbler_player_id` | String |  |
-| `forced_by_player_id` | String |  |
-| `recoverer_player_id` | String |  |
-| `sacked_by_player_id` | String |  |
-| `snapper_player_id` | String |  |
+| `kicker_player_id` | String | ESPN athlete id of the play's first participant ESPN types `kicker`; null when the play has none. |
+| `returner_player_id` | String | ESPN athlete id of the play's first participant ESPN types `returner`; null when the play has none. |
+| `assisted_by_player_id` | String | ESPN athlete id of the play's first participant ESPN types `assistedBy`; null when the play has none. |
+| `other_player_id` | String | ESPN athlete id of the play's first participant ESPN types `other`; null when the play has none. |
+| `passer_player_id` | String | ESPN athlete id of the play's first participant ESPN types `passer`; null when the play has none. |
+| `receiver_player_id` | String | ESPN athlete id of the play's first participant ESPN types `receiver`; null when the play has none. |
+| `rusher_player_id` | String | ESPN athlete id of the play's first participant ESPN types `rusher`; null when the play has none. |
+| `tackler_player_id` | String | ESPN athlete id of the play's first participant ESPN types `tackler`; null when the play has none. |
+| `pass_defender_player_id` | String | ESPN athlete id of the play's first participant ESPN types `passDefender`; null when the play has none. |
+| `scorer_player_id` | String | ESPN athlete id of the play's first participant ESPN types `scorer`; null when the play has none. |
+| `pat_scorer_player_id` | String | ESPN athlete id of the play's first participant ESPN types `patScorer`; null when the play has none. |
+| `penalized_player_id` | String | ESPN athlete id of the play's first participant ESPN types `penalized`; null when the play has none. |
+| `punter_player_id` | String | ESPN athlete id of the play's first participant ESPN types `punter`; null when the play has none. |
+| `fumbler_player_id` | String | ESPN athlete id of the play's first participant ESPN types `fumbler`; null when the play has none. |
+| `forced_by_player_id` | String | ESPN athlete id of the play's first participant ESPN types `forcedBy`; null when the play has none. |
+| `recoverer_player_id` | String | ESPN athlete id of the play's first participant ESPN types `recoverer`; null when the play has none. |
+| `sacked_by_player_id` | String | ESPN athlete id of the play's first participant ESPN types `sackedBy`; null when the play has none. |
+| `snapper_player_id` | String | ESPN athlete id of the play's first participant ESPN types `snapper`; null when the play has none. |
 | `holder_player_id` | String | Unique ESPN identifier for the holder on the kick, the first one listed when ESPN's participants name more than one. |
-| `kicker_position_id` | String |  |
-| `returner_position_id` | String |  |
-| `assisted_by_position_id` | String |  |
-| `other_position_id` | String |  |
-| `passer_position_id` | String |  |
-| `receiver_position_id` | String |  |
-| `rusher_position_id` | String |  |
-| `tackler_position_id` | String |  |
-| `pass_defender_position_id` | String |  |
-| `scorer_position_id` | String |  |
-| `pat_scorer_position_id` | String |  |
-| `penalized_position_id` | String |  |
-| `punter_position_id` | String |  |
-| `fumbler_position_id` | String |  |
-| `forced_by_position_id` | String |  |
-| `recoverer_position_id` | String |  |
-| `sacked_by_position_id` | String |  |
-| `snapper_position_id` | String |  |
-| `holder_position_id` | String |  |
-| `kicker_player_names` | List |  |
-| `returner_player_names` | List |  |
-| `assisted_by_player_names` | List |  |
-| `other_player_names` | List |  |
-| `passer_player_names` | List |  |
-| `receiver_player_names` | List |  |
-| `rusher_player_names` | List |  |
-| `tackler_player_names` | List |  |
-| `pass_defender_player_names` | List |  |
-| `scorer_player_names` | List |  |
-| `pat_scorer_player_names` | List |  |
-| `penalized_player_names` | List |  |
-| `punter_player_names` | List |  |
-| `fumbler_player_names` | List |  |
-| `forced_by_player_names` | List |  |
-| `recoverer_player_names` | List |  |
-| `sacked_by_player_names` | List |  |
-| `snapper_player_names` | List |  |
-| `holder_player_names` | List |  |
-| `kicker_player_ids` | List |  |
-| `returner_player_ids` | List |  |
+| `kicker_position_id` | String | ESPN position id of the play's first participant ESPN types `kicker` (see sportsdataverse.football.positions); null when none. |
+| `returner_position_id` | String | ESPN position id of the play's first participant ESPN types `returner` (see sportsdataverse.football.positions); null when none. |
+| `assisted_by_position_id` | String | ESPN position id of the play's first participant ESPN types `assistedBy` (see sportsdataverse.football.positions); null when none. |
+| `other_position_id` | String | ESPN position id of the play's first participant ESPN types `other` (see sportsdataverse.football.positions); null when none. |
+| `passer_position_id` | String | ESPN position id of the play's first participant ESPN types `passer` (see sportsdataverse.football.positions); null when none. |
+| `receiver_position_id` | String | ESPN position id of the play's first participant ESPN types `receiver` (see sportsdataverse.football.positions); null when none. |
+| `rusher_position_id` | String | ESPN position id of the play's first participant ESPN types `rusher` (see sportsdataverse.football.positions); null when none. |
+| `tackler_position_id` | String | ESPN position id of the play's first participant ESPN types `tackler` (see sportsdataverse.football.positions); null when none. |
+| `pass_defender_position_id` | String | ESPN position id of the play's first participant ESPN types `passDefender` (see sportsdataverse.football.positions); null when none. |
+| `scorer_position_id` | String | ESPN position id of the play's first participant ESPN types `scorer` (see sportsdataverse.football.positions); null when none. |
+| `pat_scorer_position_id` | String | ESPN position id of the play's first participant ESPN types `patScorer` (see sportsdataverse.football.positions); null when none. |
+| `penalized_position_id` | String | ESPN position id of the play's first participant ESPN types `penalized` (see sportsdataverse.football.positions); null when none. |
+| `punter_position_id` | String | ESPN position id of the play's first participant ESPN types `punter` (see sportsdataverse.football.positions); null when none. |
+| `fumbler_position_id` | String | ESPN position id of the play's first participant ESPN types `fumbler` (see sportsdataverse.football.positions); null when none. |
+| `forced_by_position_id` | String | ESPN position id of the play's first participant ESPN types `forcedBy` (see sportsdataverse.football.positions); null when none. |
+| `recoverer_position_id` | String | ESPN position id of the play's first participant ESPN types `recoverer` (see sportsdataverse.football.positions); null when none. |
+| `sacked_by_position_id` | String | ESPN position id of the play's first participant ESPN types `sackedBy` (see sportsdataverse.football.positions); null when none. |
+| `snapper_position_id` | String | ESPN position id of the play's first participant ESPN types `snapper` (see sportsdataverse.football.positions); null when none. |
+| `holder_position_id` | String | ESPN position id of the play's first participant ESPN types `holder` (see sportsdataverse.football.positions); null when none. |
+| `kicker_player_names` | List | Display names of every participant ESPN types `kicker` on the play, in ESPN's order; [] when none. |
+| `returner_player_names` | List | Display names of every participant ESPN types `returner` on the play, in ESPN's order; [] when none. |
+| `assisted_by_player_names` | List | Display names of every participant ESPN types `assistedBy` on the play, in ESPN's order; [] when none. |
+| `other_player_names` | List | Display names of every participant ESPN types `other` on the play, in ESPN's order; [] when none. |
+| `passer_player_names` | List | Display names of every participant ESPN types `passer` on the play, in ESPN's order; [] when none. |
+| `receiver_player_names` | List | Display names of every participant ESPN types `receiver` on the play, in ESPN's order; [] when none. |
+| `rusher_player_names` | List | Display names of every participant ESPN types `rusher` on the play, in ESPN's order; [] when none. |
+| `tackler_player_names` | List | Display names of every participant ESPN types `tackler` on the play, in ESPN's order; [] when none. |
+| `pass_defender_player_names` | List | Display names of every participant ESPN types `passDefender` on the play, in ESPN's order; [] when none. |
+| `scorer_player_names` | List | Display names of every participant ESPN types `scorer` on the play, in ESPN's order; [] when none. |
+| `pat_scorer_player_names` | List | Display names of every participant ESPN types `patScorer` on the play, in ESPN's order; [] when none. |
+| `penalized_player_names` | List | Display names of every participant ESPN types `penalized` on the play, in ESPN's order; [] when none. |
+| `punter_player_names` | List | Display names of every participant ESPN types `punter` on the play, in ESPN's order; [] when none. |
+| `fumbler_player_names` | List | Display names of every participant ESPN types `fumbler` on the play, in ESPN's order; [] when none. |
+| `forced_by_player_names` | List | Display names of every participant ESPN types `forcedBy` on the play, in ESPN's order; [] when none. |
+| `recoverer_player_names` | List | Display names of every participant ESPN types `recoverer` on the play, in ESPN's order; [] when none. |
+| `sacked_by_player_names` | List | Display names of every participant ESPN types `sackedBy` on the play, in ESPN's order; [] when none. |
+| `snapper_player_names` | List | Display names of every participant ESPN types `snapper` on the play, in ESPN's order; [] when none. |
+| `holder_player_names` | List | Display names of every participant ESPN types `holder` on the play, in ESPN's order; [] when none. |
+| `kicker_player_ids` | List | ESPN athlete ids of every participant ESPN types `kicker` on the play, in ESPN's order; [] when none. |
+| `returner_player_ids` | List | ESPN athlete ids of every participant ESPN types `returner` on the play, in ESPN's order; [] when none. |
 | `assisted_by_player_ids` | List | List of ESPN athlete ids for every player ESPN lists as an `assisted_by` participant on the play. |
-| `other_player_ids` | List |  |
-| `passer_player_ids` | List |  |
-| `receiver_player_ids` | List |  |
-| `rusher_player_ids` | List |  |
+| `other_player_ids` | List | ESPN athlete ids of every participant ESPN types `other` on the play, in ESPN's order; [] when none. |
+| `passer_player_ids` | List | ESPN athlete ids of every participant ESPN types `passer` on the play, in ESPN's order; [] when none. |
+| `receiver_player_ids` | List | ESPN athlete ids of every participant ESPN types `receiver` on the play, in ESPN's order; [] when none. |
+| `rusher_player_ids` | List | ESPN athlete ids of every participant ESPN types `rusher` on the play, in ESPN's order; [] when none. |
 | `tackler_player_ids` | List | List of ESPN athlete ids for every player ESPN lists as a tackler on the play. |
-| `pass_defender_player_ids` | List |  |
-| `scorer_player_ids` | List |  |
-| `pat_scorer_player_ids` | List |  |
-| `penalized_player_ids` | List |  |
-| `punter_player_ids` | List |  |
-| `fumbler_player_ids` | List |  |
-| `forced_by_player_ids` | List |  |
-| `recoverer_player_ids` | List |  |
-| `sacked_by_player_ids` | List |  |
-| `snapper_player_ids` | List |  |
-| `holder_player_ids` | List |  |
+| `pass_defender_player_ids` | List | ESPN athlete ids of every participant ESPN types `passDefender` on the play, in ESPN's order; [] when none. |
+| `scorer_player_ids` | List | ESPN athlete ids of every participant ESPN types `scorer` on the play, in ESPN's order; [] when none. |
+| `pat_scorer_player_ids` | List | ESPN athlete ids of every participant ESPN types `patScorer` on the play, in ESPN's order; [] when none. |
+| `penalized_player_ids` | List | ESPN athlete ids of every participant ESPN types `penalized` on the play, in ESPN's order; [] when none. |
+| `punter_player_ids` | List | ESPN athlete ids of every participant ESPN types `punter` on the play, in ESPN's order; [] when none. |
+| `fumbler_player_ids` | List | ESPN athlete ids of every participant ESPN types `fumbler` on the play, in ESPN's order; [] when none. |
+| `forced_by_player_ids` | List | ESPN athlete ids of every participant ESPN types `forcedBy` on the play, in ESPN's order; [] when none. |
+| `recoverer_player_ids` | List | ESPN athlete ids of every participant ESPN types `recoverer` on the play, in ESPN's order; [] when none. |
+| `sacked_by_player_ids` | List | ESPN athlete ids of every participant ESPN types `sackedBy` on the play, in ESPN's order; [] when none. |
+| `snapper_player_ids` | List | ESPN athlete ids of every participant ESPN types `snapper` on the play, in ESPN's order; [] when none. |
+| `holder_player_ids` | List | ESPN athlete ids of every participant ESPN types `holder` on the play, in ESPN's order; [] when none. |
 
 **Example**
 

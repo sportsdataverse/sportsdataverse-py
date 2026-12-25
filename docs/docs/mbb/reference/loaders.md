@@ -73,8 +73,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_mbb_metric_curves](loaders/ncaa.md#load_ncaa_mbb_metric_curves) | Release: ncaa_mbb_metric_curves · asset … |
 | [load_ncaa_mbb_shots](loaders/ncaa.md#load_ncaa_mbb_shots) | Release: ncaa_mbb_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_shots/ncaa_mbb_shots_{season}.parquet` |
 | [load_ncaa_mbb_rapm_within_team](loaders/ncaa.md#load_ncaa_mbb_rapm_within_team) | Release: ncaa_mbb_rapm_within_team · asset … |
-| [load_ncaa_mbb_rapm](loaders/ncaa.md#load_ncaa_mbb_rapm) | Release: ncaa_mbb_rapm · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm/ncaa_mbb_rapm_{season}.parquet` |
-| [load_mbb_ncaa_tournament_games](loaders/ncaa.md#load_mbb_ncaa_tournament_games) | Release: ncaa_tournament_games · asset … |
+| [load_ncaa_mbb_rapm](loaders/ncaa-2.md#load_ncaa_mbb_rapm) | Release: ncaa_mbb_rapm · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm/ncaa_mbb_rapm_{season}.parquet` |
+| [load_mbb_ncaa_tournament_games](loaders/ncaa-2.md#load_mbb_ncaa_tournament_games) | Release: ncaa_tournament_games · asset … |
 
 ## Player
 

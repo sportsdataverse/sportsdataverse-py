@@ -362,7 +362,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_coach_careers](additional/analytics-2.md#wbb_coach_careers) | Women's college head-coach careers over `seasons`. |
 | [wbb_coach_seasons](additional/analytics-2.md#wbb_coach_seasons) | Women's college head-coach seasons: W-L, ratings and four factors of each coach's team-seasons. |
 | [wbb_epv_lineup_games](additional/analytics-2.md#wbb_epv_lineup_games) | Per women's college five-woman unit and game: the EPV added with the unit on the floor. |
-| [wbb_epv_player_games](additional/analytics-2.md#wbb_epv_player_games) | Per women's college player and game: EPV added on her own actions and on-court EPV +/-. |
+| [wbb_epv_player_games](additional/analytics-3.md#wbb_epv_player_games) | Per women's college player and game: EPV added on her own actions and on-court EPV +/-. |
 | [wbb_epv_plays](additional/analytics-3.md#wbb_epv_plays) | EPV and EPV added on every women's college play-by-play event inside a possession. |
 | [wbb_epv_team_games](additional/analytics-3.md#wbb_epv_team_games) | Per women's college team and game: EPV added on offense and allowed on defense. |
 | [wbb_game_flow](additional/analytics-3.md#wbb_game_flow) | Women's college game flow per team and game: runs, droughts, kills, lead changes, time leading, game control. |
