@@ -192,6 +192,11 @@ the two disagree, so a `headers=` override for these hosts should leave
 | The Odds API (`odds/the_odds_api.py`, `toa_*` functions) | `api_key=` | `ODDS_API_KEY` |
 | HockeyTech (PWHL + 19 minor/junior leagues) | — | `SDV_<LEAGUE>_API_KEY` (e.g. `SDV_PWHL_API_KEY`) overrides that league's public default key for every view; wins even over the PBP-specific key override some leagues carry |
 | Fox Sports Bifrost | — | `SDV_PY_FOX_DATA_KEY`, `SDV_PY_FOX_FEED_KEY` — override the publicly-shipped default API keys baked into the Fox web app |
+| TheSportsDB (`thesportsdb_*`) | — | `THESPORTSDB_API_KEY`; unset, the site's free test key `123` is used, which cuts most lists short |
+| PFF Developer API (`pff_api_*`) | `api_key=` | `PFF_API_KEY` or `SDV_PY_PFF_API_KEY` |
+| PGA TOUR (`pgatour_*`) | — | `PGA_API_KEY`; unset, the public key is read from pgatour.com on first use |
+| Liga ACB (`acb_*`) | — | `ACB_API_KEY` overrides the public key of acb.com's own pages |
+| SportsDataverse Data API (id maps, NCAA contest bundle) | — | `SDV_DATA_API_KEY` |
 
 ## 8. Per-family config objects
 

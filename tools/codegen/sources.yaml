@@ -98,9 +98,11 @@ providers:
     featured: true
     home: https://api.nfl.com
     auth: WEB_DESKTOP bearer token
-    flat_apis: [nfl_api]
+    flat_apis: [nfl_api, nfl_ngs_trends]
     modules:
       - sportsdataverse.nfl.nfl_api_runtime
+      - sportsdataverse.nfl.nfl_ngs_trends_runtime
+      - sportsdataverse.nfl.nfl_ngs_trends_parsers
       - sportsdataverse.nfl.nfl_games
 
   nfl_pro:
