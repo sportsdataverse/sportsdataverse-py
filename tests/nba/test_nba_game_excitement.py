@@ -33,6 +33,8 @@ GAMES = [
     ("wbb", "summary_wbb.json"),
     ("wbb", "wbb_401364640.json.gz"),
 ]
+#: 250603003's rating before the game: ``nba_rated_priors(2005, league_id="10")``, read 2026-12-25.
+RATED_2005 = 0.7184208231830165
 MBB_2026 = ["mbb_401812161.json.gz", "mbb_401828345.json.gz", "mbb_401829457.json.gz", "mbb_401830342.json.gz"]
 
 
@@ -283,6 +285,24 @@ def test_season_schedule_sets_the_neutral_site(monkeypatch: pytest.MonkeyPatch) 
     want = gp.game_excitement(gp.score_win_prob(one, league="mbb", neutral_site=True), league="mbb")["gei"]
     assert with_sched == pytest.approx(want)
     assert with_sched != pytest.approx(without)
+
+
+def test_season_rated_prior_reaches_only_a_lineless_game(monkeypatch: pytest.MonkeyPatch) -> None:
+    # a 2005 WNBA game without a line starts from its rating, as its win-probability chart does
+    _, one, _, _ = _frames(monkeypatch, "wnba", "wnba_250603003.json.gz")
+    bare = gp.season_game_excitement(one, league="wnba")
+    scored = gp.score_win_prob(one, league="wnba", rated_home_prob=RATED_2005)
+    assert scored["prior_source"].unique().to_list() == ["rated"]
+    got = gp.season_game_excitement(one, league="wnba", rated_home_probs={250603003: RATED_2005})
+    assert got["gei"][0] == pytest.approx(gp.game_excitement(scored, league="wnba")["gei"])
+    assert got["gei"][0] != pytest.approx(bare["gei"][0])
+    # a game the mapping lacks, or gives as None, keeps the home-court start
+    for none in ({}, {250603003: None}):
+        assert gp.season_game_excitement(one, league="wnba", rated_home_probs=none).equals(bare)
+    # a game with a line keeps it whatever its rating
+    _, lined, _, _ = _frames(monkeypatch, "nba", "nba_400829116.json.gz")
+    assert gp.score_win_prob(lined)["prior_source"].unique().to_list() == ["spread"]
+    assert gp.season_game_excitement(lined, rated_home_probs={400829116: 0.05}).equals(gp.season_game_excitement(lined))
 
 
 def test_empty_and_bad_input(monkeypatch: pytest.MonkeyPatch) -> None:

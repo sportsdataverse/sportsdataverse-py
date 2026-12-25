@@ -188,6 +188,48 @@ def test_score_columns_listed_away_first_are_swapped_back() -> None:
     assert comps == espn == {"home": "69", "away": "84"}
 
 
+#: Contest id -> (home, away) last score with the columns on the right sides, and whether they are away first. The
+#: plays' point totals tie or point the wrong way in every one (``fixtures/ncaa_score_order/README.md``).
+SCORE_ORDER = {
+    "6438957": ((75, 76), False),
+    "1608341": ((63, 63), False),
+    "1716904": ((75, 62), True),
+    "1718192": ((63, 55), True),
+    "530657": ((74, 57), True),
+}
+
+
+@cache
+def _score_order_games() -> dict[str, list[dict]]:
+    return _json(CORPUS.parent / "ncaa_score_order" / "games.json.gz")
+
+
+@pytest.mark.parametrize("contest", SCORE_ORDER)
+def test_the_baskets_decide_which_team_the_score_columns_belong_to(contest: str) -> None:
+    final, away_first = SCORE_ORDER[contest]
+    rows, swapped = ncaa._normalise(_score_order_games()[contest])
+    assert swapped is away_first
+    assert (rows[-1]["home_score"], rows[-1]["away_score"]) == final
+    scores = [(r["home_score"], r["away_score"]) for r in rows]
+    assert [b for a, b in zip(scores, scores[1:]) if b[0] < a[0] or b[1] < a[1]] == []
+
+
+def test_a_level_score_with_no_basket_is_refused() -> None:
+    """1608341 stops at 63-63; without its baskets no row says which team a column belongs to."""
+    rows = [r for r in _score_order_games()["1608341"] if not ncaa._made_points(r)]
+    assert rows
+    with pytest.raises(ValueError, match="which team the score columns belong to"):
+        ncaa._normalise(rows)
+
+
+@pytest.mark.parametrize(("last", "away_first"), [((63, 55), False), ((55, 63), True)])
+def test_without_a_vote_the_points_are_compared_with_the_last_score(last: tuple[int, int], away_first: bool) -> None:
+    """1718192's baskets are 63 home points and 55 away; one score on every row leaves no basket to vote."""
+    home, away = last
+    rows = [{**r, "home_score": home, "away_score": away} for r in _score_order_games()["1718192"]]
+    assert ncaa._normalise(rows)[1] is away_first
+
+
 def test_a_player_the_roster_lacks_keeps_his_box_line() -> None:
     """MBB 401917515: a player with no stats.ncaa.org id is boxed under their name; their assists and
     turnovers stay theirs, not the team's."""

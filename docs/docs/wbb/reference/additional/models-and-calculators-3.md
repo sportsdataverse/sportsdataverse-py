@@ -197,7 +197,7 @@ One row per Division I team, best rating first -- see the mbb core for the full 
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends. |
 | `team_id` | String | ESPN team id (Utf8). |
-| `team` | String | Team short name. |
+| `team` | String | ESPN's name for the school, without the nickname, e.g. Duke. |
 | `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
 | `conference` | String | Conference short name; null for independents. |
 | `opening_date` | Date | Date of the season's first game. No result from it on is used. |

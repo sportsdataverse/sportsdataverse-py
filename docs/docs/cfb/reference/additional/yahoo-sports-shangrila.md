@@ -402,7 +402,7 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `receiving_touchdowns` | String | Touchdown receptions by the team over the season, stored as a numeric string. |
 | `games_punting` | String | Games counted for the team's punting stat group, stored as a numeric string. |
 | `total_offensive_yards` | String | Total offensive yards (passing plus rushing) the team gained over the season, stored as a numeric string (e.g., "6326"). |
-| `points` | String | Total points accumulated by the school in the poll's weighted voting. |
+| `points` | String | Total points the team scored over the season, stored as a numeric string. |
 | `rushing_yards_per_game_rank` | String | Yahoo's rank of the team among teams in rushing yards per game, stored as a numeric string; lower is better. |
 | `passing_yards_per_attempt` | String | Average passing yards the team gained per pass attempt, stored as a decimal string (e.g., "7.3"). |
 | `receptions_per_game` | String | Average passes caught by the team per game, stored as a decimal string. |

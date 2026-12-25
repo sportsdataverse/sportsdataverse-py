@@ -18,6 +18,7 @@ _NO_PLAY_RE = re.compile(r"(?i)[-.]\s*No Play\b")
 #: ``IncompletePass`` subplay in 2019-2025 (15 rows across three sampled games), so the text is
 #: the only era-stable signal that the play was a sack -- and ESPN types it 7 / 80.
 _SACKED_RE = re.compile(r"(?i)\bsacked\b")
+_KICKOFF_RE = re.compile(r"\bkicks (?:onside )?-?\d+ yards? from\b")
 
 
 def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
@@ -30,6 +31,9 @@ def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     listed = (play.get("subplays") or {}).get("subplay") or []
     if not _NO_PLAY_RE.search(str(play.get("description") or "")):
         listed = sorted(listed, key=lambda subplay: subplay.get("type") == "Penalty")
+    kinds = {s.get("type") for s in listed} - {"Penalty"}
+    if kinds == {"FumbleReturn"} and _KICKOFF_RE.search(str(play.get("description") or "")):
+        return [{"type": "Kickoff"}, *listed]  # two kickoffs list only the fumble that ended them (4013264643117)
     if not any(subplay.get("type") == "Kickoff" for subplay in listed):
         stripped = any(subplay.get("type") == "Sack" for subplay in listed)
         if not listed or not str(listed[0].get("type")).endswith("Return"):
@@ -45,7 +49,7 @@ def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
 
 #: What a sentence says was snapped, first match first, in CBS's own subplay names.
 _TOLD_TYPES: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
-    (re.compile(r"\bkicks (?:onside )?-?\d+ yards? from\b"), ("Kickoff",)),
+    (_KICKOFF_RE, ("Kickoff",)),
     (re.compile(r"\bpunts -?\d+ yards?\b"), ("Punt",)),
     (re.compile(r"\bfield goal is GOOD\b"), ("FieldGoal",)),
     (re.compile(r"\bfield goal is\b"), ("MissedFieldGoal",)),
@@ -136,7 +140,10 @@ _TOLD_RETURN_RE = re.compile(r"\b(?:kicks|punts) (?:onside )?-?\d+ yards?\b.*? f
 
 
 def _told_yardage(pattern: re.Pattern[str], text: str) -> int:
-    """The yards the standing part of *text* tells before any fumble, muff, lateral or penalty, else 0."""
+    """The yards the standing part of *text* tells before any fumble, muff, lateral or penalty, else 0.
+
+    A returner who muffs the catch and recovers it can still run it back (4017728822260)."""
+    text = re.sub(r"\bMUFFS catch\W+(?:touched at [A-Z\d -]+?\W+)?(?:and )?recovers\b", "", text)
     standing = [part for part in text.split("REVERSED") if part.strip(" .")][-1:] or [""]
     told = pattern.search(re.split(r"\b(?:FUMBLES|MUFFS|[Ll]ateral|PENALTY)\b", standing[0], maxsplit=1)[0])
     return int(told[1]) if told else 0

@@ -19072,3 +19072,33 @@
   test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
   expected: kill
   note: Bench regulars would count as replacements and shrink every hitter's total.
+
+- id: ncaa-score-order-votes
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if votes:\n        return votes < 0"
+  mutant: "    if False:\n        return votes < 0"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: Point totals alone tie or point the wrong way on real pages with plays missing or listed twice.
+
+- id: ncaa-score-order-last-row
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "if (h < home or a < away) and a >= home and h >= away:"
+  mutant: "if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: An away-first page whose last score is already home first would end with its final reversed.
+
+- id: ncaa-score-order-refuses
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if as_is == crossed:"
+  mutant: "    if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_a_level_score_with_no_basket_is_refused
+  expected: kill
+  note: A game whose plays do not tell the order would be served as if home first.

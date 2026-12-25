@@ -443,6 +443,66 @@ def test_html_entities_are_unescaped_at_load(nyg_no_2009):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("grammar", "text", "name"),
+    [
+        ("PUNT_RETURNER", "Punt by Todd Sauerbrun (CAR) returned 9 yards by Antwaan Randle El (PIT) to", "A.Randle El"),
+        ("PUNT_RETURNER", "Punt by Mark Royals (MIA) returned by Bradford Banta (DET) to the Miami 20.", "B.Banta"),
+        ("KICK_RETURNER", "Kickoff returned by Kyle Vanden Bosch (ARI) for 7 yards.", "K.Vanden Bosch"),
+        ("RECEIVER", "Marc Bulger (STL) pass complete to Joe Dean Davenport (IND) for 4 yards.", "J.Dean Davenport"),
+        ("RECEIVER", "Chris Redman (BAL) pass left side complete to Terry Jones Jr. (BAL) for 4 yards.", "T.Jones"),
+        ("PASSER", "Alex Van Pelt (BUF) pass incomplete.", "A.Van Pelt"),
+        ("INTERCEPTOR", "pass intercepted by Ricky Manning Jr. (CAR), returned for 4 yards.", "R.Manning"),
+        ("INTERCEPTOR", "middle pass intercepted by Clay Matthews at the AFC 31", "C.Matthews"),
+        (
+            "RECOVERER",
+            "fumble by A (B), recovered by Kimo von Oelhoffen (PIT), returned for no gain.",
+            "K.von Oelhoffen",
+        ),
+        ("RECOVERER", "fumbled, recovered by SEA Eric Berry at the SEA 20.", "E.Berry"),
+        ("RECOVERER", "Bears punt blocked, recovered by Terry Jackson.", "T.Jackson"),
+        ("RECOVERER", "fumbled, recovered by Ellis at the 20.", None),
+    ],
+)
+def test_a_tagged_name_keeps_its_whole_surname(grammar, text, name):
+    from sportsdataverse.nfl import nfl_pbp
+
+    pattern = getattr(nfl_pbp, f"_NFL_TAGGED_{grammar}_RE")
+    assert pl.DataFrame({"text": [text]}).select(nfl_pbp._abbreviated_name(pattern)).item() == name
+
+
+@pytest.mark.parametrize(
+    ("grammar", "text", "name"),
+    [
+        (
+            "PUNT",
+            "Jeremy Kapinos punt for 41 yards, returned by Lardarius Webb for 3 yards to the BALTIMORE 32.",
+            "L.Webb",
+        ),
+        (
+            "KICK",
+            "Lawrence Tynes kickoff for 62 yards returned by Joe Adams for 15 yards to the CAROLINA 18.",
+            "J.Adams",
+        ),
+        # midfield has no club ("to 50"); most of these are in the league's own wording
+        ("PUNT", "Sam Koch punt for 61 yards, returned by Ted Ginn Jr. for 31 yards to the 50 yard line.", "T.Ginn"),
+        (
+            "PUNT",
+            "K.Huber punts 45 yards to NE 27, Center-C.Harris. J.Edelman to 50 for 23 yards (A.Bee).",
+            "J.Edelman",
+        ),
+        ("KICK", "J.Tucker kicks 65 yards from BAL 35 to end zone. J.Cook to 50 for 52 yards (A.Bee).", "J.Cook"),
+    ],
+)
+def test_the_wording_names_its_returner(grammar, text, name):
+    """The league-style rewrite of ESPN's long wording has no landing spot and no snapper before him."""
+    from sportsdataverse.nfl import nfl_pbp
+    from sportsdataverse.nfl.vendor_wording import _league_wording
+
+    pattern = getattr(nfl_pbp, f"_NFL_{grammar}_RETURNER_RE")
+    assert pl.Series([_league_wording(text)]).str.extract(pattern, 1).item() == name
+
+
 def test_legacy_team_tagged_text_names_players(mia_den_2002):
     f = mia_den_2002
     assert (

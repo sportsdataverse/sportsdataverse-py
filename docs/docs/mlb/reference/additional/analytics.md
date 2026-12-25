@@ -419,47 +419,59 @@ judgement = mlb_baserunning_value(pitches, sprint_speed)
 
 ### mlb_catcher_blocking {#mlb_catcher_blocking}
 
-`mlb_catcher_blocking(pitches: "'pl.DataFrame'", *, dirt_bin_width: 'float' = 0.2, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_catcher_blocking(pitches: "'pl.DataFrame'", runners: "'Optional[pl.DataFrame]'" = None, *, dirt_bin_width: 'float' = 0.2, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
 
-Per-catcher blocking runs from a dirt-pitch block-probability model.
+Per-catcher blocking runs: wild pitches and passed balls against the number expected.
 
-A block opportunity is a pitch below the strike zone (`pz_norm < 0`)
-with a runner on base, or a pitch whose `des` narrates a wild
-pitch/passed ball (see module docstring for why `des`, not
-`events`). Expected block probability is the empirical block rate
-within the pitch's dirt-depth bin; `blocking_runs =
-blocks_above_expected * RUN_VALUES["wp_pb"]` (the documented fallback
-constant -- the narrating row's `delta_run_exp` bundles the primary
-batter outcome with the WP/PB and cannot isolate the latter's value).
+Pass `runners`, MLB's play-by-play runner movements, for a real answer: they hold every wild pitch and passed
+ball. An opportunity is then a pitch thrown with a runner on base that the batter didn't hit, foul off or get hit
+by, or a third strike that got away with the bases empty.
+
+Without `runners` the function can only read the pitch text (`des`), which tells fewer than 1 in 10 of them,
+and counts pitches below the zone with a runner on. Those values say little about a catcher (0.12 to 0.45 against
+Savant's season boards), so the function warns.
+
+Either way the expected block rate is the rate of all pitches in the same height bin, and `blocking_runs =
+blocks_above_expected * RUN_VALUES["wp_pb"]` (the documented fallback constant -- the narrating row's
+`delta_run_exp` bundles the primary batter outcome with the WP/PB and cannot isolate the latter's value).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Pitch-level frame with `plate_z`/`sz_top`/`sz_bot`, `fielder_2`, `des` (or `events` as a fallback), and (if present) `on_1b`/`on_2b`/`on_3b`. MiLB feeds (e.g. `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search_minors`) run through the same function -- there is no Savant blocking leaderboard oracle for MiLB. |
-| `dirt_bin_width` | `float` | `0.2` | Bin width for the below-zone depth bucket. Defaults to `0.2` (zone-normalized units). |
+| `pitches` | `DataFrame` |  | Pitch-level frame with `plate_z`/`sz_top`/`sz_bot`, `fielder_2`, `des` (or `events` as a fallback), and (if present) `on_1b`/`on_2b`/`on_3b`. MiLB feeds (e.g. `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search_minors`) run through the same function -- there is no Savant blocking leaderboard oracle for MiLB. With `runners` it also needs `game_pk`, `at_bat_number`, `pitch_number`, `description` and all three `on_*` columns. |
+| `runners` | `Optional[DataFrame]` | `None` | All runner movements of the same games, from `sportsdataverse.mlb.load_mlb_runners`: `game_pk`, `at_bat_index`, `runner_id`, `origin_base`, `event_type`. Don't filter it to the wild pitches: a game with no rows is left out, with a warning. |
+| `dirt_bin_width` | `float` | `0.2` | Bin width of the pitch-height bucket. Defaults to `0.2` (zone-normalized units). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-one row per catcher. | Column | Type | Description | |---|---|---| | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | block_opps | Int64 | Dirt-pitch block opportunities faced | | blocks_above_expected | Float64 | Sum of (blocked - expected block rate) | | blocking_runs | Float64 | blocks_above_expected x RUN_VALUES["wp_pb"] |
+one row per catcher. | Column | Type | Description | |---|---|---| | catcher_id | Utf8 | Catcher MLBAM id (Savant `fielder_2`) | | block_opps | Int64 | Pitches the catcher had to stop with a runner on | | blocks_above_expected | Float64 | Sum of (blocked - expected block rate) | | blocking_runs | Float64 | blocks_above_expected x RUN_VALUES["wp_pb"] |
 
 | col_name | type | description |
 |---|---|---|
 | `catcher_id` | String | MLBAM player id of the catcher, taken from the Statcast fielder_2 field and stored as a string. |
-| `block_opps` | Int64 | Count of block opportunities the catcher faced. An opportunity is a pitch below the strike zone with a runner on base, or a pitch whose description narrates a wild pitch or passed ball. |
+| `block_opps` | Int64 | Count of pitches the catcher had to stop. An opportunity is a pitch with a runner on base that was not hit, fouled off or a hit batter, plus every wild pitch and passed ball. Without `runners`, only pitches below the strike zone with a runner on base and those the pitch text calls a wild pitch or passed ball. |
 | `blocks_above_expected` | Float64 | Sum over the catcher's block opportunities of the blocked indicator (1 unless the pitch became a wild pitch or passed ball) minus the empirical block rate for that pitch's below-zone depth bin. |
 | `blocking_runs` | Float64 | Run value of the catcher's blocking: blocks above expected multiplied by the package's fixed run value for a wild pitch or passed ball. Positive values mean runs saved. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `runners` holds none of the games in `pitches`. |
 
 **Example**
 
 ```python
-from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_blocking
-blocking = mlb_catcher_blocking(pitches)
+import polars as pl
+from sportsdataverse.mlb import load_mlb_runners, load_mlb_statcast, mlb_catcher_blocking
+pitches = load_mlb_statcast(2024).filter(pl.col("game_type") == "R")
+blocking = mlb_catcher_blocking(pitches, load_mlb_runners(2024))
 
 # Pipeline next step (one line)
 
-blocking.filter(pl.col("block_opps") >= 50).sort("blocking_runs", descending=True)
+blocking.filter(pl.col("block_opps") >= 1000).sort("blocking_runs", descending=True)
 ```
 
 ### mlb_catcher_framing {#mlb_catcher_framing}
