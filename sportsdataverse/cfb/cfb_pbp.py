@@ -7314,6 +7314,236 @@ def _credit_laterals(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _sacks_and_interceptions() -> dict[str, pl.Expr]:
+    return {
+        # --- Sacks -----
+        "sack": pl.when(pl.col("type.text").is_in(["Sack"]))
+        .then(True)
+        .when(
+            (
+                pl.col("type.text").is_in(
+                    [
+                        "Fumble Recovery (Opponent)",
+                        "Fumble Recovery (Opponent) Touchdown",
+                        "Fumble Recovery (Own)",
+                        "Fumble Recovery (Own) Touchdown",
+                    ],
+                )
+            )
+            .and_(pl.col("pass") == True)
+            .and_(pl.col("text").str.contains("(?i)sacked")),
+        )
+        .then(True)
+        .when((pl.col("type.text").is_in(["Safety"])).and_(pl.col("text").str.contains("(?i)sacked")))
+        .then(True)
+        .otherwise(False),
+        # --- Interceptions ------
+        # A pick whose returner then fumbled, typed a fumble recovery, is an interception
+        # too, and not a completion below (2005 and 2025: 19 rows booked a completion)
+        "int": pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"])
+        | _fumble_recovery_pick(),  # also the pick fumbled back into the passer's own TD (401013365)
+        "int_td": pl.col("type.text").is_in(["Interception Return Touchdown"]),
+    }
+
+
+def _pass_attempts_and_targets() -> dict[str, pl.Expr]:
+    return {
+        # A grounded throw ESPN types "Sack" is a sack, not an attempt or a target, though the vendor text
+        # calls it "pass incomplete short middle ... Intentional Grounding" (401757284). ESPN's 2025-26 box
+        # leaves it out of the attempts in 119 of 130 team games and counts it in 5. nflfastR books an NFL
+        # grounding as an incomplete attempt; college scoring does not.
+        "pass_attempt": pl.when(
+            pl.col("type.text").is_in(
+                ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
+            )
+            & (pl.col("pass") == True),
+        )
+        .then(True)
+        .when(
+            (
+                pl.col("type.text").is_in(
+                    [
+                        "Fumble Recovery (Opponent)",
+                        "Fumble Recovery (Opponent) Touchdown",
+                        "Fumble Recovery (Own)",
+                        "Fumble Recovery (Own) Touchdown",
+                    ],
+                )
+            )
+            .and_(pl.col("pass") == True)
+            .and_(pl.col("text").str.contains("(?i)sacked") == False),
+        )
+        .then(True)
+        .when(
+            (pl.col("pass") == True)
+            .and_(pl.col("text").str.contains("(?i)sacked") == False)
+            .and_(pl.col("type.text") != "Sack")
+        )
+        .then(True)
+        .otherwise(False),
+        "target": pl.when(
+            pl.col("type.text").is_in(
+                ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
+            )
+            & (pl.col("pass") == True),
+        )
+        .then(True)
+        .when(
+            (
+                pl.col("type.text").is_in(
+                    [
+                        "Fumble Recovery (Opponent)",
+                        "Fumble Recovery (Opponent) Touchdown",
+                        "Fumble Recovery (Own)",
+                        "Fumble Recovery (Own) Touchdown",
+                    ],
+                )
+            )
+            .and_(pl.col("pass") == True)
+            .and_(pl.col("text").str.contains("(?i)sacked") == False),
+        )
+        .then(True)
+        .when(
+            (pl.col("pass") == True)
+            .and_(pl.col("text").str.contains("(?i)sacked") == False)
+            .and_(pl.col("type.text") != "Sack")
+        )
+        .then(True)
+        .otherwise(False),
+        "pass_breakup": pl.when(pl.col("text").str.contains("(?i)broken up by")).then(True).otherwise(False),
+    }
+
+
+def _touchdown_flags() -> dict[str, pl.Expr]:
+    return {
+        # --- Pass/Rush TDs ------
+        # ESPN keeps the "Passing Touchdown" / "Rushing Touchdown" label
+        # on a play it also says was wiped out, so gating `td_play`
+        # alone is not enough -- the label branch below would still fire.
+        # Measured on 2025: 15 `pass_td` and 15 `rush_td` on negated
+        # plays, every one of them reaching a player leaderboard, where
+        # `summarize_passer` sums `pass_td` straight into `passing_td`.
+        # A return touchdown is not the offense's: "Interception Return Touchdown"
+        # rows carry pass = True (a pass was thrown) and td_play = True (the text
+        # says touchdown), so the text branch below credited the passer with the
+        # touchdown -- 26 of 26 interception-return and 13 of 13 opponent-fumble-
+        # recovery touchdowns in the 2004-2026 sweep sample -- and summarize_passer
+        # summed them into passing_td. cfbfastR sets pass_td / rush_td from the
+        # "Passing Touchdown" / "Rushing Touchdown" labels alone; the text branch is
+        # kept for the generic labels of 2004-2013 ("Pass Completion" with "for a 44
+        # yard touchdown") but never for a return, fumble, kick or defensive type.
+        # ESPN's type alone does not catch every return TD: 2005-2007 pick-sixes
+        # are labeled "Passing Touchdown", so the text -- which says the ball was
+        # intercepted or lost and THEN scored -- gates ahead of the label (O3).
+        "pass_td": pl.when(_touchdown_negated())
+        .then(False)
+        .when(_espn_text.returned_for_touchdown("text"))
+        .then(False)
+        .when(pl.col("type.text").is_in(["Passing Touchdown"]))
+        .then(True)
+        .when(pl.col("type.text").str.contains(_NOT_OFFENSE_TD_TYPE_RE))
+        .then(False)
+        .when((pl.col("pass") == True).and_(pl.col("td_play") == True))
+        .then(True)
+        .otherwise(False),
+        "rush_td": pl.when(_touchdown_negated())
+        .then(False)
+        .when(_espn_text.returned_for_touchdown("text"))
+        .then(False)
+        .when(pl.col("type.text").is_in(["Rushing Touchdown"]))
+        .then(True)
+        .when(pl.col("type.text").str.contains(_NOT_OFFENSE_TD_TYPE_RE))
+        .then(False)
+        # a run ESPN typed "Penalty": its touchdown did not stand
+        .when(pl.col("type.text") == "Penalty")
+        .then(False)
+        .when((pl.col("rush") == True).and_(pl.col("td_play") == True))
+        .then(True)
+        .otherwise(False),
+    }
+
+
+def _play_directions_and_pressure() -> dict[str, pl.Expr]:
+    return {
+        # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
+        # Read from the phrase ESPN writes for a charted pass, "pass [complete|incomplete]
+        # short|deep left|middle|right" (football/espn_text.py PASS_DEPTH_RE /
+        # PASS_DIRECTION_RE); null when the phrase is absent (sacks, screens, and almost
+        # every play before 2025 Week 9, whose text omits it; the older "pass up the
+        # middle" and the 2004 feed's "pass incomplete to the left side." / "pass across
+        # the middle" still give a direction).
+        # Depth: ESPN's "short" | "deep" -- deep is 20+ air yards, short anything under
+        # Direction: "left" | "middle" | "right"
+        "pass_depth": pl.when(pl.col("pass") == True)
+        .then(pl.col("text").str.extract(_espn_text.PASS_DEPTH_RE, 1))
+        .otherwise(None),
+        "pass_direction": pl.when(pl.col("pass") == True)
+        .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
+        .otherwise(None),
+        # Rush direction from the rush clause's gap phrase ("rush left", "left end",
+        # "up the middle", 2003-04's "rushed right side"), not from a later clause
+        # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
+        "rush_direction": pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
+        # QB pressured into a hurried throw -- ESPN appends "QB hurried by
+        # #NN X.Name" to the play text. A whitespace-bounded flag (null text
+        # -> False) so it stays a clean boolean for downstream filters/models.
+        # It records hurried incompletions far more than pressures: on 2026 FBS
+        # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
+        # of sacks, and 236 of 1,517 FBS defense-games have none.
+        "qb_hurry": pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
+    }
+
+
+def _turnovers_and_kicks() -> dict[str, pl.Expr]:
+    return {
+        # --- Change of possession via turnover
+        "turnover_vec": pl.col("type.text").is_in(turnover_vec),
+        "offense_score_play": pl.col("type.text").is_in(offense_score_vec),
+        "defense_score_play": pl.col("type.text").is_in(defense_score_vec),
+        "downs_turnover": pl.when(
+            (pl.col("type.text").is_in(normalplay))
+            .and_(pl.col("statYardage") < pl.col("start.distance"))
+            .and_(pl.col("start.down") == 4)
+            .and_(pl.col("penalty_1st_conv") == False),
+        )
+        .then(True)
+        .otherwise(False),
+        # --- Touchdowns ----
+        "scoring_play": pl.col("type.text").is_in(scores_vec),
+        # Two text styles: "punt for 43 yards" (through 2024) and the 2025 vendor
+        # template's jersey style, "#43 M.Chiumento punt 43 yards to the OSU36".
+        # "punt for a loss of 12 yards" is a punt that ended 12 yards BEHIND the line of
+        # scrimmage, which ESPN's own field position confirms (7 of the 9 rows in a
+        # 2004-2026 sample that state no return: the next snap is exactly N yards behind
+        # the punt spot). cfbfastR reads the same clause unsigned (R/helper_pbp_add_yardage.R
+        # :235-240), so published +12 punts are a shared defect, reported for the R side.
+        "yds_punted": pl.coalesce(_punt_for_yards(), _espn_text.jersey_punt_yards()),
+        "yds_punt_gained": pl.when(pl.col("punt") == True).then(pl.col("statYardage")).otherwise(None),
+        # a kick a penalty wiped out (NO PLAY) is no attempt, as nflverse's field_goal_attempt
+        "fg_attempt": pl.when(
+            (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
+                pl.col("text").str.contains(r"(?i)Field Goal"),
+            )
+            & (_no_play_kick() == False),
+        )
+        .then(True)
+        .otherwise(False),
+        "fg_made": _fg_made() & (_no_play_kick() == False),
+        # "47 Yd Field Goal Good" (through 2024) or the jersey style's "field goal
+        # attempt from 26 yards GOOD" / "NO GOOD" / "BLOCKED" (2025).
+        "yds_fg": pl.coalesce(
+            pl.col("text")
+            .str.extract(
+                r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yards? Field",
+                0,
+            )
+            .str.extract(r"(\d+)")
+            .cast(pl.Int32),
+            _espn_text.jersey_fg_yards(),
+        ),
+    }
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -8832,33 +9062,7 @@ class CFBPlayProcess(object):
                 )
             )
             .with_columns(
-                # --- Sacks -----
-                sack=pl.when(pl.col("type.text").is_in(["Sack"]))
-                .then(True)
-                .when(
-                    (
-                        pl.col("type.text").is_in(
-                            [
-                                "Fumble Recovery (Opponent)",
-                                "Fumble Recovery (Opponent) Touchdown",
-                                "Fumble Recovery (Own)",
-                                "Fumble Recovery (Own) Touchdown",
-                            ],
-                        )
-                    )
-                    .and_(pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked")),
-                )
-                .then(True)
-                .when((pl.col("type.text").is_in(["Safety"])).and_(pl.col("text").str.contains("(?i)sacked")))
-                .then(True)
-                .otherwise(False),
-                # --- Interceptions ------
-                # A pick whose returner then fumbled, typed a fumble recovery, is an interception
-                # too, and not a completion below (2005 and 2025: 19 rows booked a completion)
-                int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"])
-                | _fumble_recovery_pick(),  # also the pick fumbled back into the passer's own TD (401013365)
-                int_td=pl.col("type.text").is_in(["Interception Return Touchdown"]),
+                **_sacks_and_interceptions(),
                 # --- Pass Completions, Attempts and Targets -------
                 # each type arm needs ``pass``: a run ``_type_espn_scored_rows`` retyped "Passing Touchdown"
                 # stays a rush, with no completion, attempt or target (NM-0293)
@@ -8902,184 +9106,10 @@ class CFBPlayProcess(object):
                 )
                 .then(True)
                 .otherwise(False),
-                # A grounded throw ESPN types "Sack" is a sack, not an attempt or a target, though the vendor text
-                # calls it "pass incomplete short middle ... Intentional Grounding" (401757284). ESPN's 2025-26 box
-                # leaves it out of the attempts in 119 of 130 team games and counts it in 5. nflfastR books an NFL
-                # grounding as an incomplete attempt; college scoring does not.
-                pass_attempt=pl.when(
-                    pl.col("type.text").is_in(
-                        ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
-                    )
-                    & (pl.col("pass") == True),
-                )
-                .then(True)
-                .when(
-                    (
-                        pl.col("type.text").is_in(
-                            [
-                                "Fumble Recovery (Opponent)",
-                                "Fumble Recovery (Opponent) Touchdown",
-                                "Fumble Recovery (Own)",
-                                "Fumble Recovery (Own) Touchdown",
-                            ],
-                        )
-                    )
-                    .and_(pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False),
-                )
-                .then(True)
-                .when(
-                    (pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
-                    .and_(pl.col("type.text") != "Sack")
-                )
-                .then(True)
-                .otherwise(False),
-                target=pl.when(
-                    pl.col("type.text").is_in(
-                        ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
-                    )
-                    & (pl.col("pass") == True),
-                )
-                .then(True)
-                .when(
-                    (
-                        pl.col("type.text").is_in(
-                            [
-                                "Fumble Recovery (Opponent)",
-                                "Fumble Recovery (Opponent) Touchdown",
-                                "Fumble Recovery (Own)",
-                                "Fumble Recovery (Own) Touchdown",
-                            ],
-                        )
-                    )
-                    .and_(pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False),
-                )
-                .then(True)
-                .when(
-                    (pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
-                    .and_(pl.col("type.text") != "Sack")
-                )
-                .then(True)
-                .otherwise(False),
-                pass_breakup=pl.when(pl.col("text").str.contains("(?i)broken up by")).then(True).otherwise(False),
-                # --- Pass/Rush TDs ------
-                # ESPN keeps the "Passing Touchdown" / "Rushing Touchdown" label
-                # on a play it also says was wiped out, so gating `td_play`
-                # alone is not enough -- the label branch below would still fire.
-                # Measured on 2025: 15 `pass_td` and 15 `rush_td` on negated
-                # plays, every one of them reaching a player leaderboard, where
-                # `summarize_passer` sums `pass_td` straight into `passing_td`.
-                # A return touchdown is not the offense's: "Interception Return Touchdown"
-                # rows carry pass = True (a pass was thrown) and td_play = True (the text
-                # says touchdown), so the text branch below credited the passer with the
-                # touchdown -- 26 of 26 interception-return and 13 of 13 opponent-fumble-
-                # recovery touchdowns in the 2004-2026 sweep sample -- and summarize_passer
-                # summed them into passing_td. cfbfastR sets pass_td / rush_td from the
-                # "Passing Touchdown" / "Rushing Touchdown" labels alone; the text branch is
-                # kept for the generic labels of 2004-2013 ("Pass Completion" with "for a 44
-                # yard touchdown") but never for a return, fumble, kick or defensive type.
-                # ESPN's type alone does not catch every return TD: 2005-2007 pick-sixes
-                # are labeled "Passing Touchdown", so the text -- which says the ball was
-                # intercepted or lost and THEN scored -- gates ahead of the label (O3).
-                pass_td=pl.when(_touchdown_negated())
-                .then(False)
-                .when(_espn_text.returned_for_touchdown("text"))
-                .then(False)
-                .when(pl.col("type.text").is_in(["Passing Touchdown"]))
-                .then(True)
-                .when(pl.col("type.text").str.contains(_NOT_OFFENSE_TD_TYPE_RE))
-                .then(False)
-                .when((pl.col("pass") == True).and_(pl.col("td_play") == True))
-                .then(True)
-                .otherwise(False),
-                rush_td=pl.when(_touchdown_negated())
-                .then(False)
-                .when(_espn_text.returned_for_touchdown("text"))
-                .then(False)
-                .when(pl.col("type.text").is_in(["Rushing Touchdown"]))
-                .then(True)
-                .when(pl.col("type.text").str.contains(_NOT_OFFENSE_TD_TYPE_RE))
-                .then(False)
-                # a run ESPN typed "Penalty": its touchdown did not stand
-                .when(pl.col("type.text") == "Penalty")
-                .then(False)
-                .when((pl.col("rush") == True).and_(pl.col("td_play") == True))
-                .then(True)
-                .otherwise(False),
-                # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
-                # Read from the phrase ESPN writes for a charted pass, "pass [complete|incomplete]
-                # short|deep left|middle|right" (football/espn_text.py PASS_DEPTH_RE /
-                # PASS_DIRECTION_RE); null when the phrase is absent (sacks, screens, and almost
-                # every play before 2025 Week 9, whose text omits it; the older "pass up the
-                # middle" and the 2004 feed's "pass incomplete to the left side." / "pass across
-                # the middle" still give a direction).
-                # Depth: ESPN's "short" | "deep" -- deep is 20+ air yards, short anything under
-                # Direction: "left" | "middle" | "right"
-                pass_depth=pl.when(pl.col("pass") == True)
-                .then(pl.col("text").str.extract(_espn_text.PASS_DEPTH_RE, 1))
-                .otherwise(None),
-                pass_direction=pl.when(pl.col("pass") == True)
-                .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
-                .otherwise(None),
-                # Rush direction from the rush clause's gap phrase ("rush left", "left end",
-                # "up the middle", 2003-04's "rushed right side"), not from a later clause
-                # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
-                rush_direction=pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
-                # QB pressured into a hurried throw -- ESPN appends "QB hurried by
-                # #NN X.Name" to the play text. A whitespace-bounded flag (null text
-                # -> False) so it stays a clean boolean for downstream filters/models.
-                # It records hurried incompletions far more than pressures: on 2026 FBS
-                # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
-                # of sacks, and 236 of 1,517 FBS defense-games have none.
-                qb_hurry=pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
-                # --- Change of possession via turnover
-                turnover_vec=pl.col("type.text").is_in(turnover_vec),
-                offense_score_play=pl.col("type.text").is_in(offense_score_vec),
-                defense_score_play=pl.col("type.text").is_in(defense_score_vec),
-                downs_turnover=pl.when(
-                    (pl.col("type.text").is_in(normalplay))
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") == 4)
-                    .and_(pl.col("penalty_1st_conv") == False),
-                )
-                .then(True)
-                .otherwise(False),
-                # --- Touchdowns ----
-                scoring_play=pl.col("type.text").is_in(scores_vec),
-                # Two text styles: "punt for 43 yards" (through 2024) and the 2025 vendor
-                # template's jersey style, "#43 M.Chiumento punt 43 yards to the OSU36".
-                # "punt for a loss of 12 yards" is a punt that ended 12 yards BEHIND the line of
-                # scrimmage, which ESPN's own field position confirms (7 of the 9 rows in a
-                # 2004-2026 sample that state no return: the next snap is exactly N yards behind
-                # the punt spot). cfbfastR reads the same clause unsigned (R/helper_pbp_add_yardage.R
-                # :235-240), so published +12 punts are a shared defect, reported for the R side.
-                yds_punted=pl.coalesce(_punt_for_yards(), _espn_text.jersey_punt_yards()),
-                yds_punt_gained=pl.when(pl.col("punt") == True).then(pl.col("statYardage")).otherwise(None),
-                # a kick a penalty wiped out (NO PLAY) is no attempt, as nflverse's field_goal_attempt
-                fg_attempt=pl.when(
-                    (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
-                        pl.col("text").str.contains(r"(?i)Field Goal"),
-                    )
-                    & (_no_play_kick() == False),
-                )
-                .then(True)
-                .otherwise(False),
-                fg_made=_fg_made() & (_no_play_kick() == False),
-                # "47 Yd Field Goal Good" (through 2024) or the jersey style's "field goal
-                # attempt from 26 yards GOOD" / "NO GOOD" / "BLOCKED" (2025).
-                yds_fg=pl.coalesce(
-                    pl.col("text")
-                    .str.extract(
-                        r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yards? Field",
-                        0,
-                    )
-                    .str.extract(r"(\d+)")
-                    .cast(pl.Int32),
-                    _espn_text.jersey_fg_yards(),
-                ),
+                **_pass_attempts_and_targets(),
+                **_touchdown_flags(),
+                **_play_directions_and_pressure(),
+                **_turnovers_and_kicks(),
             )
             # who hurried the throw: name + jersey from the text, the id later from the defense's roster
             .with_columns(_qb_hurrier_cols())
@@ -9090,7 +9120,15 @@ class CFBPlayProcess(object):
                 .alias("start.yardsToEndzone"),
             )
             .with_columns(_categories.fill_start_distance(kickoff_vec))
-            .with_columns(
+        )
+        play_df = self.__scrimmage_flags(play_df)
+        return self.__scoring_results(play_df)
+
+    @staticmethod
+    def __scrimmage_flags(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Derive scrimmage and possession after the repaired snap and turnover flags."""
+        return (
+            play_df.with_columns(
                 **_categories.units_and_special_teams(),
                 play=pl.when(pl.col("type.text").is_in(["Timeout", "End Period", "End of Half", "Penalty"]) == False)
                 .then(True)
@@ -9225,8 +9263,6 @@ class CFBPlayProcess(object):
                 **_categories.fumble_outcomes(),
             )
         )
-
-        return self.__scoring_results(play_df)
 
     @staticmethod
     def __scoring_results(play_df: pl.DataFrame) -> pl.DataFrame:
