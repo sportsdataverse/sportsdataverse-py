@@ -1122,8 +1122,9 @@ def _season_date(year: int, mon: int, day: int) -> str:
     return date(year if mon >= 7 else year + 1, mon, day).isoformat()
 
 
-#: The logo file of an All-Star weekend team (``a8.png``); a club's is two letters (``at.png``).
-_ALL_STAR_LOGO = re.compile(r"/logo/\d{4}/s/a\d+\.")
+#: The logo file of an All-Star weekend team (``a8.png``) or a team not known yet (``tbd.png``); a club's is two letters
+#: (``at.png``).
+_NO_CLUB_LOGO = re.compile(r"/logo/\d{4}/s/(a\d+|tbd)\.")
 
 
 def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
@@ -1150,6 +1151,12 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     root = _dom(html)
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, "year"), str(year))
+    # Such a page lists the season's events and selects none. A blank list, or a page cut in it, proves nothing.
+    events = _options(root.find("select", name="event"))
+    held = {o["value"] for o in events}
+    whole = held and all((value or "").isdecimal() for value in held) and "</html>" in html
+    if whole and str(event) not in held and not any(o["selected"] for o in events):
+        raise _NotParsed(f"division {tab} has no event {event} in {year}: its list has {sorted(held)}", empty=True)
     _check("selected event", _selected(root, "event"), str(event))
     _check("selected month", _selected(root, "mon"), f"{mon:02d}")
     current = set()
@@ -1185,16 +1192,22 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
         cards = {
             s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")
         }
-        logos = [n.find("img") if n is not None else None for n in cards.values()]
-        all_star = all(n is not None and _ALL_STAR_LOGO.search(n.attrs.get("src") or "") for n in logos)
+        names, kinds = {}, {}
         for side, span in cards.items():
-            name_node = span.find("span", cls="team-name") if span is not None else None
-            name = name_node.text() if name_node is not None else None
-            club = None if all_star else _club(name, by_name)  # _club would take 長崎 UNITED for the club 長崎
-            if club is None and not (all_star and name):
-                raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
+            logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
+            names[side] = name_node.text() if name_node is not None else None
+            kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
+            # both must say that a team is not known yet: a club whose logo is not there keeps its id
+            kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
+        no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
+        for side, name in names.items():
+            club = None if no_club else _club(name, by_name)  # _club would take 長崎 UNITED for the club 長崎
             score = li.find("span", cls=f"{side}-score")
-            teams[side] = (club, name, _i(score.text()) if score is not None else None)
+            points = _i(score.text()) if score is not None else None
+            unknown = kinds[side] == "tbd"
+            if club is None and not (name and (no_club or unknown) and not (unknown and points is not None)):
+                raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
+            teams[side] = (club, name, points)
         arena = li.find("div", cls="info-arena")
         spans = [s.text() for s in arena.findall("span")] if arena is not None else []
         if len(spans) < 2:
