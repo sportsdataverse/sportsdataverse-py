@@ -119,7 +119,7 @@ def _join_war_inputs(ev_rapm: pl.DataFrame, st: pl.DataFrame, fp: pl.DataFrame) 
         )
     out = out.join(st, on="player_id", how="full", coalesce=True)
     out = out.join(fp, on="player_id", how="full", coalesce=True)
-    out = out.with_columns(
+    return out.with_columns(
         pl.col("xg_rapm_off").fill_null(0.0),
         pl.col("xg_rapm_def").fill_null(0.0),
         pl.col("toi_minutes").fill_null(0.0),
@@ -128,7 +128,6 @@ def _join_war_inputs(ev_rapm: pl.DataFrame, st: pl.DataFrame, fp: pl.DataFrame) 
         pl.col("faceoffs_goals").fill_null(0.0),
         pl.col("pens_goals").fill_null(0.0),
     )
-    return out
 
 
 def nhl_skater_war(
