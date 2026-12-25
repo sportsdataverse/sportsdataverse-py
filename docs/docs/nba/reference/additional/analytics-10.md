@@ -194,6 +194,80 @@ prob_over(24.0, 22.5, "pts")
 prob_over(24.0, 22.5, "pts", recent_value=28.0, recent_weight=0.4)
 ```
 
+### project_box {#project_box}
+
+`project_box(logs: 'pl.DataFrame', prior_logs: 'pl.DataFrame', injury_report: 'pl.DataFrame', prior_injury_report: 'pl.DataFrame', *, season: 'int', schedule: 'pl.DataFrame | None' = None, as_of: 'dt.date | None' = None) -> 'pl.DataFrame'`
+
+Project the box line of every player and game from frames already in hand.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `logs` | `DataFrame` |  | The season's player game logs (`~sportsdataverse.nba.nba_loaders.load_nba_stats_player_game_logs`). |
+| `prior_logs` | `DataFrame` |  | Last season's. |
+| `injury_report` | `DataFrame` |  | The season's official injury reports (`~sportsdataverse.nba.nba_loaders.load_nba_stats_injury_report`). The last one before each tip-off counts; a game in no report has no rows. |
+| `prior_injury_report` | `DataFrame` |  | Last season's (it decides which games last season's league rates use). |
+| `season` | `int` |  | The season, named by the year it ends. |
+| `schedule` | `DataFrame \| None` | `None` | The season's schedule (`~sportsdataverse.nba.nba_loaders.load_nba_stats_schedules`), to add unplayed games. Only a game that is both teams' next one is projected. |
+| `as_of` | `date \| None` | `None` | The first day of unplayed games to project. Needed with `schedule`. |
+
+**Returns**
+
+`PROJECTED_BOX_SCHEMA`, one row per player and game. `play_prob` is the chance of playing; `proj_*` are what to expect if the player plays, null for a player listed Out. `proj_team_pts` is the team's sum of `play_prob * proj_pts`. `report_datetime` is the report used (US Eastern) and `report_submitted` is false while the team's own report was still missing from it. `tip_off` is the start time printed on that report (US Eastern). `injury_status` is null for a player not on the report. `avg_*` and `last5_min` are the player's averages before the game.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_id` | String | stats.nba.com game id (10 digits). |
+| `game_date` | Date | Game date (US Eastern). |
+| `team_id` | Int64 | stats.nba.com id of the player's team: the team of their latest game, so a traded player stays with the old team until the first game for the new one. |
+| `opponent_team_id` | Int64 | stats.nba.com id of the opponent. |
+| `is_home` | Boolean | Whether the player's team is at home. |
+| `tip_off` | Datetime | Start time printed on the injury report used (US Eastern). |
+| `player_id` | Int64 | stats.nba.com player id. |
+| `player_name` | String | Player name, from the latest game log. |
+| `report_datetime` | Datetime | When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played. |
+| `report_submitted` | Boolean | False while the player's team had not submitted its own report for the game; a player listed Out for the team's last game then gets a fixed chance of playing. |
+| `injury_status` | String | Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed. |
+| `play_prob` | Float64 | Chance of playing, 0 to 1 (0 for a player listed Out), from the player's recent games played, listed status, rest and place in the rotation. |
+| `proj_min` | Float64 | Projected minutes if the player plays; a team's play_prob x proj_min adds up to 240, or falls short when it has too few known players. Null for a player listed Out. |
+| `proj_pts` | Float64 | Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out. |
+| `proj_reb` | Float64 | Projected rebounds if the player plays. Null for a player listed Out. |
+| `proj_ast` | Float64 | Projected assists if the player plays. Null for a player listed Out. |
+| `proj_fg3m` | Float64 | Projected threes made if the player plays. Null for a player listed Out. |
+| `proj_stl` | Float64 | Projected steals if the player plays. Null for a player listed Out. |
+| `proj_tov` | Float64 | Projected turnovers if the player plays. Null for a player listed Out. |
+| `proj_team_pts` | Float64 | The team's projected points: the sum of play_prob x proj_pts over its players. |
+| `games` | Int32 | Games played this season before this one. |
+| `avg_min` | Float64 | Minutes per game played this season before this one. |
+| `last5_min` | Float64 | Minutes per game over the player's last five games played. |
+| `avg_pts` | Float64 | Points per game played this season before this one. |
+| `avg_reb` | Float64 | Rebounds per game played this season before this one. |
+| `avg_ast` | Float64 | Assists per game played this season before this one. |
+| `avg_fg3m` | Float64 | Threes made per game played this season before this one. |
+| `avg_stl` | Float64 | Steals per game played this season before this one. |
+| `avg_tov` | Float64 | Turnovers per game played this season before this one. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `schedule` is given without `as_of`. |
+
+**Example**
+
+```python
+import datetime as dt
+from sportsdataverse.nba import load_nba_stats_injury_report, load_nba_stats_player_game_logs
+from sportsdataverse.nba.nba_projected_box import project_box
+
+# these loaders name a season by its first year: 2026 is 2026-27
+logs, last = (load_nba_stats_player_game_logs([y]) for y in (2026, 2025))
+report, last_report = (load_nba_stats_injury_report([y]) for y in (2026, 2025))
+project_box(logs, last, report, last_report, season=2027).head()
+```
+
 ### project_player_line {#project_player_line}
 
 `project_player_line(rate_row: 'dict[str, Any]', exp_minutes: 'float', pace_factor: 'float' = 1.0) -> 'dict[str, float]'`
