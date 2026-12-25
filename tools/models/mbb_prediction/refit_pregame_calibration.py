@@ -16,7 +16,6 @@ projection was built. The statistics are :mod:`fit_pregame_calibration`'s. The s
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import subprocess
 import sys
@@ -49,7 +48,7 @@ def build(lg: str, target: str, season: int) -> None:
     if out.exists():
         return
     league = base.LEAGUES[lg]
-    constants.PRESEASON_PRIOR[league] = dataclasses.replace(constants.PRESEASON_PRIOR[league], target=target)
+    constants.PRESEASON_PRIOR[league] = constants.PRESEASON_PRIOR[league]._replace(target=target)
     base.build(lg, season).replace(out)
 
 
