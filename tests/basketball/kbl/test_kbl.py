@@ -443,14 +443,40 @@ def test_a_shooter_filed_under_a_third_club_gets_the_club_of_the_box_score(trans
     assert (rows["291889"]["tcode"], rows["291889"]["tcodeChart"]) == ("66", "50")
     assert [r for r in rows.values() if r["pcode"] != "291889"] == [r for r in chart["shootLog"] if r["tcode"] != "50"]
 
-    # nobody in the box score, or in both of its teams: still refused, and not as "no data"
+    # in both teams of the box score: still refused
     him = next(b for b in box if b["player"]["pcode"] == "291889")
-    twice = [*box, {**him, "player": {**him["player"], "tcode": "55"}}]
-    for rows in ([], twice):
-        rt.clear_cache()
-        transport({k: _resp(body=v) for k, v in (routes | {f"/match/{game}/player-stat": rows}).items()})
-        with pytest.raises(AssetFetchError, match="shot team '50'"):
-            rt._get(f"{API}/match/{game}/match-chart")
+    other = {**him, "player": {**him["player"], "tcode": "55"}, "records": {**him["records"], "score": 0}}
+    rt.clear_cache()
+    transport({k: _resp(body=v) for k, v in (routes | {f"/match/{game}/player-stat": [*box, other]}).items()})
+    with pytest.raises(AssetFetchError, match="shot team '50'"):
+        rt._get(f"{API}/match/{game}/match-chart")
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (lambda box: _resp(404), "no box score to tell the clubs"),
+        (lambda box: _resp(body=[]), "no box score to tell the clubs"),
+        (lambda box: _resp(body=[row for row in box if row["records"]["score"] < 10]), "player points"),
+        (lambda box: _resp(body=_load("full/match__gmkey__player-stat__S45G01N138.json")), "player team"),
+    ],
+)
+def test_a_chart_without_its_right_box_score_is_refused(transport, change, why):
+    """Every club in this chart is one of the game's, so nothing else would notice; and it is not "no data"."""
+    game = "S45G01N103"
+    header, box, chart = (
+        _load(f"full/match__gmkey__{part}{game}.json") for part in ("", "player-stat__", "match-chart__")
+    )
+    chart["shootLog"] = [row for row in chart["shootLog"] if row["tcode"] in ("60", "70")]
+    transport(
+        {
+            f"/match/{game}": _resp(body=header),
+            f"/match/{game}/match-chart": _resp(body=chart),
+            f"/match/{game}/player-stat": change(box),
+        }
+    )
+    with pytest.raises(AssetFetchError, match=why):
+        rt._get(f"{API}/match/{game}/match-chart")
 
 
 @pytest.mark.parametrize(

@@ -376,6 +376,9 @@ def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     transport(_response(body={**page, "filters": {"days": []}}))
     with pytest.raises(NoDataError, match="no rows"):
         _get(route, {"id": 596})
+    transport(_response(body={**page, "filters": {"days": [None]}}))
+    with pytest.raises(AssetFetchError, match="a round of championship 596 has no number"):
+        _get(route, {"id": 596})
     transport(_response(body=page))
     with pytest.raises(AssetFetchError, match="not the calendar of championship 595"):
         _get(route, {"id": 595})
