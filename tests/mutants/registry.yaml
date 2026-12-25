@@ -10984,6 +10984,26 @@
   expected: kill
   note: The offense's possessions would be credited to the defenders, under the offense's team id.
 
+- id: bb-sit-shots-other-end
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: '*[(pl.lit(None, dtype=pl.Float64) if is_off else pl.col(c)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  mutant: '*[(pl.col(c) if is_off else pl.lit(None, dtype=pl.Float64)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  test: tests/mbb/test_mbb_situational.py::test_shots_and_turnovers_are_the_team_box
+  expected: kill
+  note: A team's own shots would be its opponents' too.
+
+- id: bb-sit-shots-null-not-zero
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: 'pl.when((pl.col(c).count() > 0) | (pl.col(poss).sum() == 0)).then(pl.col(c).sum()).alias(c)'
+  mutant: 'pl.col(c).sum().alias(c)'
+  test: tests/nba/test_nba_situational.py::test_counts_a_source_lacks_are_null
+  expected: kill
+  note: A season without play-by-play would read as a team that never took a shot.
+
 - id: bb-sit-college-slots
   group: bb-situational
   finding: BB-D21
@@ -18950,8 +18970,8 @@
   group: mlb-framing
   finding: NM-0772
   file: sportsdataverse/mlb/mlb_catcher_framing.py
-  snippet: 'scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
-  mutant: 'scored = scored'
+  snippet: 'return _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'return scored'
   test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
   expected: kill
   note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
@@ -18965,6 +18985,66 @@
   test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
   expected: kill
   note: A postseason table would be centered on October's own catchers instead of the regular season.
+
+- id: mlb-value-swing-by-stint
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'swing = pl.when(outs.sum().over(stint) > 0).then(pl.col("contact") - even_contact).otherwise(0.0)'
+  mutant: 'swing = pl.col("contact") - even_contact'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A pitcher who got nobody out would carry contact runs no other game of his takes back.
+
+- id: mlb-value-traded-pitcher
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'even_contact = pl.col("contact").sum().over(stint) * outs / outs.sum().over(stint)'
+  mutant: 'even_contact = pl.col("contact").sum().over("season", "player_id") * outs / outs.sum().over("season", "player_id")'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A traded pitcher's contact would move runs from one of his clubs to the other.
+
+- id: mlb-value-pitches-sorted
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'pitches = pitches.sort([*_PA, "pitch_number"])'
+  mutant: 'pitches = pitches'
+  test: tests/mlb/test_mlb_player_value.py::test_the_same_inputs_in_another_order_give_the_same_parts
+  expected: kill
+  note: The fitted models would depend on the order the pitches were read in.
+
+- id: mlb-value-placed-runner-stays
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.select(*_PA, pl.coalesce("placed", *stayed))'
+  mutant: '.select(*_PA, "placed")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: An extra inning whose first batter leaves the runner on second would start with the bases empty.
+
+- id: mlb-value-placed-runner-advances
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.with_columns(pl.coalesce("on_2b", "placed"))'
+  mutant: '.with_columns("on_2b")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: That runner's chance to score on a single would be missing from baserunning and outfield arms.
+
+- id: mlb-value-replacement-regulars
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '_REGULARS = {"hitter": 13, "pitcher": 12}'
+  mutant: '_REGULARS = {"hitter": 9, "pitcher": 12}'
+  test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
+  expected: kill
+  note: Bench regulars would count as replacements and shrink every hitter's total.
 
 - id: cfb-ncaa-defense-kickoff-possession
   group: cfb-ncaa-defense

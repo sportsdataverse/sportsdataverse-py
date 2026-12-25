@@ -69,6 +69,29 @@ def _check_league(league: str) -> None:
         raise ValueError(f"league must be one of {list(_LEAGUES)}, got {league!r}")
 
 
+def _with_own_box(possessions: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
+    """Each possession's own box out of its play-by-play, in the row order given (the canonical columns appended).
+
+    Raises:
+        ValueError: If the play-by-play has none of the possessions; one that lacks some of them warns.
+    """
+    boxed = ncaa_possessions_canonical(possessions, pbp)
+    unboxed = boxed["tov"].null_count()
+    if unboxed == boxed.height:
+        raise ValueError(
+            "the play-by-play matches none of the possessions (another league, "
+            "season or build?): pass the pbp of the same contests"
+        )
+    if unboxed:
+        warnings.warn(
+            f"{unboxed} of {boxed.height} possessions have no play-by-play "
+            "rows (a pbp of another build or a missing season?); they are out of the four factors",
+            UserWarning,
+            stacklevel=3,
+        )
+    return boxed
+
+
 def ncaa_possession_rate_rows(
     possessions: pl.DataFrame, schedule: pl.DataFrame, *, league: str = "mens", pbp: pl.DataFrame | None = None
 ) -> pl.DataFrame:
@@ -115,21 +138,7 @@ def ncaa_possession_rate_rows(
         pl.col("game_id").cast(pl.Int64).alias("espn_game_id"), pl.col("neutral_site").cast(pl.Boolean)
     ).unique("espn_game_id")
     if pbp is not None:
-        # the possession's own box, in the possessions' row order (the canonical columns appended)
-        possessions = ncaa_possessions_canonical(possessions, pbp)
-        unboxed = possessions["tov"].null_count()
-        if unboxed == possessions.height:
-            raise ValueError(
-                "ncaa_possession_rate_rows: the play-by-play matches none of the possessions (another league, "
-                "season or build?): pass the pbp of the same contests"
-            )
-        if unboxed:
-            warnings.warn(
-                f"ncaa_possession_rate_rows: {unboxed} of {possessions.height} possessions have no play-by-play "
-                "rows (a pbp of another build or a missing season?); they are out of the four factors",
-                UserWarning,
-                stacklevel=2,
-            )
+        possessions = _with_own_box(possessions, pbp)
     poss = possessions.with_columns(pl.col("espn_game_id").cast(pl.Int64))
     assert poss.schema["espn_game_id"] == neutral.schema["espn_game_id"], "espn_game_id dtype differs"
     duration = pl.col("last_event_time").cast(pl.Float64).fill_null(0.0)
