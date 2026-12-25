@@ -89,6 +89,65 @@ def _carry_sort_scores(rows: list[dict[str, Any]]) -> None:
             r["_sort_score"] = min(shots, key=lambda t: t[0])[1]["_sort_score"]
 
 
+#: The most seconds between an assist and its basket when other rows separate them (few real pairs sit further apart).
+_ASSIST_WINDOW = 10
+
+
+def _merge_assists(rows: list[dict[str, Any]], *, fix_assists: bool) -> None:
+    """Fold each ``Assist`` row into the basket it set up, in place on the arranged rows.
+
+    bigballR (all_functions.R:353-362) gives an assist to the row before it, whatever that row is. In
+    up to 0.7% of a season's assists (most on 2009-10 to 2018-19 pages) that is the
+    other team's play, or not a made shot. With ``fix_assists`` an assist whose row before is not its
+    own team's basket goes to that team's nearest basket within ``_ASSIST_WINDOW`` seconds that has no
+    assister yet and was not made by the passer. With no such basket on the page it goes to the team's
+    nearest earlier row that is not a made shot, so the passer keeps the assist in the box score and no
+    basket is marked assisted by mistake; with no such row either, it is dropped.
+    """
+
+    def credit(target: dict[str, Any], assist: dict[str, Any]) -> None:
+        target["player_2"] = assist["player_1"]
+        target["event_description"] = f"{target['event_description']} - {assist['event_description']}"
+
+    def basket(row: dict[str, Any], assist: dict[str, Any]) -> bool:
+        made = row["event_type"] in _FG_TYPES and row["event_result"] == "made"
+        return made and (row["period"], row["event_team"]) == (assist["period"], assist["event_team"])
+
+    pairs = zip(rows, rows[1:], strict=False)
+    if not fix_assists:
+        for row, nxt in pairs:
+            if nxt["event_type"] == "Assist":
+                credit(row, nxt)
+        return
+    unplaced = []
+    for i, (row, nxt) in enumerate(pairs, start=1):
+        if nxt["event_type"] == "Assist":
+            if basket(row, nxt):
+                credit(row, nxt)
+            else:
+                unplaced.append(i)
+    for i in unplaced:
+        assist = rows[i]
+        near = [
+            (abs(r["game_seconds"] - assist["game_seconds"]), abs(j - i), j)
+            for j, r in enumerate(rows)
+            if basket(r, assist)
+            and r["player_2"] is None
+            and r["player_1"] != assist["player_1"]
+            and abs(r["game_seconds"] - assist["game_seconds"]) <= _ASSIST_WINDOW
+        ]
+        if near:
+            credit(rows[min(near)[2]], assist)
+            continue
+        for r in reversed(rows[:i]):
+            if r["period"] != assist["period"]:
+                break
+            own = r["event_team"] == assist["event_team"] and r["event_type"] not in (None, "Assist")
+            if own and r["player_2"] is None and r["event_result"] != "made":
+                credit(r, assist)
+                break
+
+
 def _is_missed_last_ft(row: dict[str, Any]) -> bool:
     """A missed free throw labeled as the last of its trip (k of k)."""
     m = _FT_OF_RE.search(row["event_description"] or "")
