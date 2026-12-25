@@ -115,7 +115,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`pwhl_player_stats`](reference/additional/hockeytech-leaguestat#pwhl_player_stats) | [`pwhl_player_stats`](https://fastRhockey.sportsdataverse.org/reference/pwhl_player_stats.html) |
 | [`pwhl_player_toi`](reference/additional/hockeytech-leaguestat#pwhl_player_toi) | [`pwhl_player_toi`](https://fastRhockey.sportsdataverse.org/reference/pwhl_player_toi.html) |
 | [`pwhl_playoff_bracket`](reference/additional/hockeytech-leaguestat#pwhl_playoff_bracket) | [`pwhl_playoff_bracket`](https://fastRhockey.sportsdataverse.org/reference/pwhl_playoff_bracket.html) |
-| [`pwhl_schedule`](reference/additional/hockeytech-leaguestat#pwhl_schedule) | [`pwhl_schedule`](https://fastRhockey.sportsdataverse.org/reference/pwhl_schedule.html) |
+| [`pwhl_schedule`](reference/additional/hockeytech-leaguestat-2#pwhl_schedule) | [`pwhl_schedule`](https://fastRhockey.sportsdataverse.org/reference/pwhl_schedule.html) |
 | [`pwhl_scorebar`](reference/additional/hockeytech-leaguestat-2#pwhl_scorebar) | [`pwhl_scorebar`](https://fastRhockey.sportsdataverse.org/reference/pwhl_scorebar.html) |
 | [`pwhl_season_id`](reference/additional/dates-and-seasons#pwhl_season_id) | [`pwhl_season_id`](https://fastRhockey.sportsdataverse.org/reference/pwhl_season_id.html) |
 | [`pwhl_standings`](reference/additional/hockeytech-leaguestat-2#pwhl_standings) | [`pwhl_standings`](https://fastRhockey.sportsdataverse.org/reference/pwhl_standings.html) |
