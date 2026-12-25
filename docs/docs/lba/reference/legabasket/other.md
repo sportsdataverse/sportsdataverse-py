@@ -72,7 +72,7 @@ Games of one round of a championship: teams, score, venue, referees and broadcas
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `id` | `championship_id` |  | `Y` |  | Championship id (championship_id in lba_championships): one season AND one phase. |
-| `d` | `round` |  |  | `Y` | Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round (the last played for a finished championship). |
+| `d` | `round` |  |  | `Y` | Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days. |
 
 ### Returns {#lba_calendar-returns}
 

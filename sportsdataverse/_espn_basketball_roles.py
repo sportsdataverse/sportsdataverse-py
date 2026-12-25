@@ -288,6 +288,24 @@ def _text_on_challenge() -> pl.Expr:
     return (beside & (pl.col("_kind") != "ft")).fill_null(False)
 
 
+def _shot_in_ft_words(order: list[pl.Expr] | None) -> pl.Expr:
+    """A row typed as a shot whose text says "made Free Throw." but whose score rose by 2.
+
+    College 2024-25 words some made jumpers so ("Jadis Jones made Free Throw.", typed JumpShot, 98 plays): the score
+    and the box score both count a field goal, so there the type decides. A free throw typed as a shot (rise 1 or 0,
+    or 3 where the row before had not yet posted its make) stays the text's. So do a numbered one ("makes free throw 1 of 1" on
+    the row of the basket before it: NBA 400579430, where ESPN shifted the texts) and a row that tells more than one
+    basket ("makes driving layup. Carroll makes free throw", "made 2 Free Throws."). ``order`` is the in-game play order (``_basketball_pbp_flags._row_order``), None for the
+    frame's own.
+    """
+    tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
+    typed_shot = tt.str.contains(r"(?i)shot|dunk|layup|jumper") & ~tt.str.contains(FREE_THROW)
+    told = (txt.str.count_matches(r"\b[Mm]a(?:kes|de)\b") == 1) & ~txt.str.contains(r"(?i)free throws|\d of \d")
+    total = pl.col("home_score").cast(pl.Int64, strict=False) + pl.col("away_score").cast(pl.Int64, strict=False)
+    rise = total - total.shift(1, fill_value=0).over("game_id", order_by=order)
+    return ((pl.col("_kind") == "ft") & typed_shot & told & (rise == 2)).fill_null(False)
+
+
 def with_flags(pbp: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, pl.Expr]]:
     """``pbp`` with each :func:`_flags` mask as a column ``_is_{name}``, and the masks as references to them.
 
@@ -296,6 +314,13 @@ def with_flags(pbp: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, pl.Expr]]:
     work = pbp.with_columns(text_kind(pbp.columns).alias("_kind"))
     if {"game_id", "type_text", "clock_display_value"} <= set(pbp.columns):
         work = work.with_columns(pl.when(~_text_on_challenge()).then(pl.col("_kind")).alias("_kind"))
+    if {"game_id", "type_text", "home_score", "away_score"} <= set(pbp.columns):
+        from sportsdataverse._basketball_pbp_flags import _row_order
+
+        work = work.with_columns(_shot_in_ft_words(_row_order(pbp)).alias("_ft_worded"))
+        work = work.with_columns(pl.when("_ft_worded").then(pl.lit("fga")).otherwise("_kind").alias("_kind"))
+    else:
+        work = work.with_columns(pl.lit(False).alias("_ft_worded"))
     masks = _flags(pbp.columns, pl.col("_kind"))
     work = work.with_columns(e.alias(f"_is_{k}") for k, e in masks.items())
     return work, {k: pl.col(f"_is_{k}") for k in masks}
@@ -343,8 +368,8 @@ def _first(e: pl.Expr) -> pl.Expr:
 
 
 def _last(key: pl.Expr) -> pl.Expr:
-    """A name key's last word."""
-    return key.str.extract(r"(\S+)$", 1)
+    """A name key's surname: its last word before a Jr., Sr. or numeral."""
+    return key.str.extract(r"(\S+)(?: (?:jr|sr|ii|iii|iv))?$", 1)
 
 
 def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
@@ -353,7 +378,9 @@ def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
     Reads the ``_key_{role}`` columns of :func:`add_roles`. A slot name matches a text name when the two are
     equal, or share the first name while the text's two first names differ ("Hamchetou Maiga" is the box
     score's "Hamchetou Maiga-Ba"). A slot that equals its own text name is never swapped: in "Michael Doleac
-    personal foul (Mike Sweetney draws the foul)" slot 2 is "Michael Sweetney".
+    personal foul (Mike Sweetney draws the foul)" slot 2 is "Michael Sweetney". Nor is one with its text name's
+    surname, when the text's two surnames differ and neither slot equals the other's text name: in "Kateryna Dike made
+    Layup. Assisted by Katie Novik." the slots are "Katie Dike" and "Kate Novik".
     """
 
     def is_(slot: pl.Expr, this: pl.Expr, other: pl.Expr) -> pl.Expr:
@@ -368,7 +395,9 @@ def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
         t1 = pl.when(mask).then(pl.col(f"_key_{one}")).otherwise(t1)
         t2 = pl.when(mask).then(pl.col(f"_key_{two}")).otherwise(t2)
     n1, n2 = _key(name1), _key(name2)
-    settled = ((n1 == t1) | (n2 == t2)).fill_null(False)
+    surname = (_last(t1) != _last(t2)) & ((_last(n1) == _last(t1)) | (_last(n2) == _last(t2)))
+    crossed = ((n1 == t2) | (n2 == t1)).fill_null(False)
+    settled = ((n1 == t1) | (n2 == t2)).fill_null(False) | (surname.fill_null(False) & ~crossed)
     return ~settled & ((is_(n1, t2, t1) & ~is_(n1, t1, t2)) | (is_(n2, t1, t2) & ~is_(n2, t2, t1)))
 
 
@@ -408,7 +437,7 @@ def _people(pbp: pl.DataFrame, masks: dict[str, pl.Expr]) -> list[str]:
     return sorted(
         n
         for n in names
-        if not n.startswith("team ")
+        if "team" not in n.split()
         and not any(t.startswith(n) or (" " in t and n.startswith(t + " ")) for t in teams if t)
     )
 
@@ -429,15 +458,16 @@ def _role_masks(f: dict[str, pl.Expr]) -> dict[str, pl.Expr]:
     }
 
 
-def shot_distance(columns: list[str]) -> pl.Expr:
+def shot_distance(columns: list[str], fga: pl.Expr | None = None) -> pl.Expr:
     """Field-goal distance in feet (Float64): the text's ``N-foot``, else ESPN's shot coordinates.
 
     The coordinate fallback is the distance from the hoop at ESPN's ``(25, 0)``, truncated to whole
     feet. ESPN's coordinates are whole feet, so it is good to about a foot: on the 3,871 field
     goals that carry both, it equals the text on 64% (NBA) to 75% (WNBA) and is within a foot on all.
-    Free throws, non-shots and unlocated shots are null.
+    Free throws, non-shots and unlocated shots are null. ``fga`` is the field-goal mask already computed, as
+    :func:`add_roles` passes it.
     """
-    f = _flags(columns)
+    fga = _flags(columns)["fga"] if fga is None else fga
     from_text = pl.col("text").fill_null("").str.extract(_FOOT, 1).cast(pl.Float64, strict=False)
     if "coordinate_x_raw" in columns and "coordinate_y_raw" in columns:
         x, y = pl.col("coordinate_x_raw").cast(pl.Float64), pl.col("coordinate_y_raw").cast(pl.Float64)
@@ -445,7 +475,7 @@ def shot_distance(columns: list[str]) -> pl.Expr:
         from_xy = pl.when((x > _COORD_FLOOR) & (y > _COORD_FLOOR)).then(dist)
     else:
         from_xy = pl.lit(None, dtype=pl.Float64)
-    return pl.when(f["fga"]).then(pl.coalesce(from_text, from_xy)).cast(pl.Float64).alias("shot_distance")
+    return pl.when(fga).then(pl.coalesce(from_text, from_xy)).cast(pl.Float64).alias("shot_distance")
 
 
 def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int, int] | None = None) -> pl.DataFrame:
@@ -517,6 +547,8 @@ def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int,
             # "Maiga-Ba", "Moe" / "Maurice Harkless"), unless the box score does not know the slot's player at all
             slot_key = pl.when(rid == slot1).then(_key(name1)).when(rid == slot2).then(_key(name2))
             same = (_first(slot_key) == _first(key)) | (_last(slot_key) == _last(key)) | slot_key.is_null()
+            # "Ockenden Leanne Steal.", the box score's "Leanne Ockenden"
+            same |= (_first(slot_key) == _last(key)) & (_last(slot_key) == _first(key))
             agrees = key.is_not_null() & same.fill_null(False)
             rid = (
                 pl.when(~f["retyped"])
@@ -529,7 +561,7 @@ def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int,
             said = pl.when(masks[role] & pl.col(f"_key_{role}").is_in(people)).then(pl.col(f"_said_{role}"))
             nm = pl.coalesce(nm, said)
         out.append(nm.alias(f"{role}_player_name"))
-    dist = shot_distance(cols)
+    dist = shot_distance(cols, f["fga"])
     if "shot_distance" in cols:
         # the NBA / WNBA live CDN path ships its own two-decimal shotDistance: it wins, ours fills the gaps
         dist = pl.coalesce(pl.col("shot_distance").cast(pl.Float64, strict=False), dist).alias("shot_distance")
