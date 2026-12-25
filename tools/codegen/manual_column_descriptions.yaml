@@ -87690,6 +87690,19 @@ wbb_epv_team_games:
   rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the team (a non-D1 team gets no row).
+nba_player_possessions_ended:
+  blocks: 'Shots the player blocked, from the play-by-play.'
+  blocks_recovered: 'Blocks followed by a rebound the offense did not get: the ones that ended the possession.'
+  charges_counted: 'True where charges drawn are published (2015-16 on, regular season and playoffs).'
+  charges_drawn: 'Charges drawn, from the hustle season totals; null where charges_counted is false.'
+  def_poss: 'Defensive possessions the player was on the floor for.'
+  player_id: 'stats.nba.com player id.'
+  poss_ended: 'Defensive possessions the player ended himself: steals + blocks_recovered + charges_drawn (left out where it is null).'
+  poss_ended_share: 'poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.76 (2021-22 to 2025-26, 1,167 pairs).'
+  poss_ended_share_pct: 'Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is.'
+  poss_ended_share_rank: 'Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (1,000 by default); null for the rest and in a season with too few qualified players.'
+  season: 'Season, named by the year it ends (2026 is 2025-26).'
+  steals: 'Steals, from the play-by-play.'
 nba_player_factor_rapm:
   d_drb_rapm: 'Defensive rebounding component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive =
     fewer opponent offensive rebounds.'
@@ -87861,6 +87874,19 @@ nba_player_factor_rapm:
     (NBA 2,683, WNBA 1,931; sportsdataverse.nba.nba_rapm.RAPM_PENALTY), the same in every season. Rows fit before November
     2026 carry RidgeCV''s per-season leave-one-out pick instead, on a scale that changed with it.'
   season: Season, named by the year it ends (the WNBA season is its calendar year).
+wnba_player_possessions_ended:
+  blocks: 'Shots the player blocked, from the play-by-play.'
+  blocks_recovered: 'Blocks followed by a rebound the offense did not get: the ones that ended the possession.'
+  charges_counted: 'Always false: charges drawn are not published for the WNBA.'
+  charges_drawn: 'Always null: charges drawn are not published for the WNBA.'
+  def_poss: 'Defensive possessions the player was on the floor for.'
+  player_id: 'stats.wnba.com player id.'
+  poss_ended: 'Defensive possessions the player ended himself: steals + blocks_recovered.'
+  poss_ended_share: 'poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.67 (2024 to 2026, 195 pairs).'
+  poss_ended_share_pct: 'Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is.'
+  poss_ended_share_rank: 'Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (500 by default); null for the rest and in a season with too few qualified players.'
+  season: 'Season, the calendar year.'
+  steals: 'Steals, from the play-by-play.'
 wnba_player_factor_rapm:
   d_drb_rapm: 'Defensive rebounding component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive =
     fewer opponent offensive rebounds.'

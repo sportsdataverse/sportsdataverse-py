@@ -337,6 +337,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_player_on_off](additional/analytics-5.md#nba_player_on_off) | Player on/off: each player's team with him on the floor and without him, per team-season. |
 | [nba_player_play_styles](additional/analytics-5.md#nba_player_play_styles) | Offensive and defensive play-style archetypes per player-season (BB-D20). |
 | [nba_player_positions](additional/analytics-5.md#nba_player_positions) | Fetch league-wide listed positions for a season as numeric 1-5. |
+| [nba_player_possessions_ended](additional/analytics-5.md#nba_player_possessions_ended) | The share of defensive possessions each player ended himself, per player-season. |
 | [nba_player_props](additional/analytics-5.md#nba_player_props) | Per-player expected prop lines + team pace projection for a matchup. |
 | [nba_player_season_box_rates](additional/analytics-5.md#nba_player_season_box_rates) | NBA per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
 | [nba_player_shot_zones](additional/analytics-5.md#nba_player_shot_zones) | Season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
