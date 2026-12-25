@@ -38,3 +38,13 @@ def test_invalidates_after_either_tip_moves_or_the_pr_closes(monkeypatch):
         with pytest.raises(SystemExit, match="Recheck"):
             check_live(1946, BASE, HEAD)
         observed[key] = old
+
+
+def test_merge_checkout_preserves_pinned_replay_sources():
+    """Validate the actual merged files even if neither PR touches the replay tool."""
+    from pathlib import Path
+    from tools.pr_data_diff import verify_replay_sources
+
+    root = Path(__file__).resolve().parents[2]
+    manifest = json.loads((root / "tests/fixtures/replay_sources.json").read_bytes())
+    verify_replay_sources(root, manifest)
