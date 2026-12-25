@@ -55,6 +55,10 @@ OT_PERIOD_SECONDS = 300
 RANGE_REGULATION_PERIODS = 4
 RANGE_PERIOD_SECONDS = 720
 
+#: First day (UTC) a stored WNBA period payload can carry the corrected windows (#1857). The raw
+#: repo last captured with the old ones on 2026-12-23 (Finals Game 7).
+WNBA_WINDOWS_CORRECTED = "2026-12-24"
+
 #: ``league_id -> ((from_season, periods, seconds_per_period), ...)`` newest era
 #: first. The first entry whose ``from_season`` the season reaches wins.
 _REGULATION_ERAS: dict[str, tuple[tuple[int, int, int], ...]] = {
@@ -128,6 +132,31 @@ def period_start_range(period: int, season: int, league_id: str) -> tuple[str, s
         opening = RANGE_REGULATION_PERIODS * RANGE_PERIOD_SECONDS + extra * OT_PERIOD_SECONDS
     start = opening * 10
     return str(start), str(start + WINDOW_WIDTH_TENTHS)
+
+
+def window_is_corrected(payload: dict, league_id: str) -> bool:
+    """Whether a period payload was asked for with the windows :func:`period_start_range` gives now.
+
+    Every WNBA capture before :data:`WNBA_WINDOWS_CORRECTED` asked for a window on the WNBA's own
+    clock and lists the players of another moment. The payload echoes the game but not the
+    window, so its ``meta.time`` is the only tell.
+
+    Args:
+        payload: One period's raw ``boxscoretraditionalv3`` payload.
+        league_id: ``"00"`` (NBA, always True) or ``"10"`` (WNBA).
+
+    Returns:
+        ``False`` for a WNBA payload that is older than the correction, or has no time.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.scrape.stats.periods import window_is_corrected
+            print(window_is_corrected({"meta": {"time": "2026-07-23T04:00:00.0Z"}}, "10"))  # False
+    """
+    if league_id != "10":
+        return True
+    return str(((payload or {}).get("meta") or {}).get("time") or "") >= WNBA_WINDOWS_CORRECTED
 
 
 def periods_in_game(pbp_payload: object) -> int:
