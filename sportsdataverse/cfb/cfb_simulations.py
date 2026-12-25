@@ -395,6 +395,41 @@ def _sample_margins(
     return res
 
 
+def _rating_error_settings(
+    rating_sd: float | dict[str, float] | str | None, margin_sd: float | dict[str, float] | None, rating_type: str
+) -> tuple[float | dict[str, float] | None, float | dict[str, float] | None]:
+    """``(rating_sd, margin_sd)`` with ``"fitted"`` replaced by the fitted values."""
+    if not isinstance(rating_sd, str):
+        return rating_sd, margin_sd
+    if rating_sd != "fitted" or rating_type != "adj_epa":
+        raise ValueError('rating_sd must be a number, buckets, or "fitted" with rating_type="adj_epa"')
+    return _ADJ_EPA_RATING_SD, _ADJ_EPA_GAME_SD if margin_sd is None else margin_sd
+
+
+def _games_expected_margin(games: pl.DataFrame, ratings: FrameLike, **settings: Any) -> tuple[np.ndarray, np.ndarray]:
+    """:func:`_ratings_expected_margin` for the rows of a games table."""
+    home = games.select(_team_id(games, "home_team"))["home_team"].to_list()
+    away = games.select(_team_id(games, "away_team"))["away_team"].to_list()
+    neutral = np.zeros(games.height)
+    if "neutral" in games.columns:
+        neutral = games["neutral"].cast(pl.Float64).fill_null(0.0).to_numpy()
+    return _ratings_expected_margin(home, away, neutral, ratings, **settings)
+
+
+def _shock_margins(games: pl.DataFrame, teams: pl.DataFrame) -> np.ndarray:
+    """Each game's home minus away rating error; a team without one counts as 0."""
+    shocks = teams.select("sim", _team_id(teams, "team"), "_rating_shock")
+    home, away = (
+        games.select("sim", _team_id(games, side).alias("team"))
+        .join(shocks, on=["sim", "team"], how="left", maintain_order="left")["_rating_shock"]
+        .fill_null(0.0)
+        .to_numpy()
+        for side in ("home_team", "away_team")
+    )
+    margins: np.ndarray = home - away
+    return margins
+
+
 def cfb_ratings_compute_results(
     teams: pl.DataFrame,
     games: pl.DataFrame,
@@ -417,10 +452,9 @@ def cfb_ratings_compute_results(
     a neutral site), rounded away from zero; a postseason draw of exactly 0 is re-decided by
     ``Phi(expected / margin_sd)`` with a 1-point margin. Ratings are fixed; ``teams`` passes through.
 
-    With ``rating_sd`` the ratings are uncertain instead: every team gets one draw of rating error per
-    simulated season, shared by all of its remaining games, so a team that is better than its rating is
-    better every week. Without it a season's win total is too narrow, most of all early on. On 2024-2025
-    (not used in the fit) the 80% range of remaining wins held 71% of teams without it and 82% with it.
+    With ``rating_sd`` every team gets one draw of rating error per simulated season, shared by all of its
+    remaining games. Without it win totals are too narrow, most of all early on: on 2024-2025 (not used in
+    the fit) the 80% range of remaining wins held 71% of teams without it and 82% with it.
 
     ``scale`` / ``margin_sd`` buckets use the smaller ``games`` of the two teams (unrated or null counts
     skipped), then the bucket with the largest lower bound at or below it (bottom bucket below all;
@@ -443,12 +477,10 @@ def cfb_ratings_compute_results(
             ``None`` uses the default for ``rating_type``.
         home_field: Home-field advantage in points for non-neutral games. ``None`` = default.
         margin_sd: Margin SD in points (at least 0): a number or buckets. ``None`` = default.
-        rating_sd: SD of a team's rating error in points of margin: a number or ``{"lo-hi": value}``
-            buckets of the team's own ``games`` (no count = lowest bucket). ``"fitted"`` (only for
-            ``rating_type="adj_epa"``) uses the values fitted on 2014-2023, and then ``margin_sd``
-            defaults to the game noise fitted with them (14.495). ``None`` (default) = no rating error.
-        rng: numpy Generator (seeded by :func:`cfb_simulations`). A fresh default generator is
-            created when omitted.
+        rating_sd: SD of a team's rating error in points: a number or ``{"lo-hi": value}`` buckets of its own
+            ``games`` (no count = lowest bucket). ``"fitted"`` (``"adj_epa"`` only) uses the 2014-2023 fit,
+            with its game noise (14.495) as the ``margin_sd`` default. ``None`` = no rating error.
+        rng: numpy Generator (seeded by :func:`cfb_simulations`); a fresh default one when omitted.
         **kwargs: Ignored (forward-compatibility for custom callers).
 
     Returns:
@@ -481,47 +513,29 @@ def cfb_ratings_compute_results(
         * `cfbseedR <https://cfbseedR.sportsdataverse.org>`_ -- ``cfbseedR_ratings_compute_results()``.
         * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- CFB data in R.
     """
-    if rng is None:
-        rng = np.random.default_rng()
-    g = games.with_columns(pl.col("result").cast(pl.Float64))
-    g = g.with_columns(pl.col("result").fill_nan(None))
+    rng = rng or np.random.default_rng()
+    g = games.with_columns(pl.col("result").cast(pl.Float64).fill_nan(None))
     idx = np.flatnonzero(((g["week"] == week_num) & g["result"].is_null()).to_numpy())
-    if isinstance(rating_sd, str):
-        if rating_sd != "fitted" or rating_type != "adj_epa":
-            raise ValueError('rating_sd must be a number, buckets, or "fitted" with rating_type="adj_epa"')
-        rating_sd = _ADJ_EPA_RATING_SD
-        margin_sd = _ADJ_EPA_GAME_SD if margin_sd is None else margin_sd
+    rating_sd, margin_sd = _rating_error_settings(rating_sd, margin_sd, rating_type)
     if idx.size == 0:
         return {"teams": teams, "games": games}
     if rating_sd is not None and "_rating_shock" not in teams.columns:
         teams = _rating_shocks(teams, ratings, rating_sd, rng)
     sub = g[idx]
-    neutral = (
-        sub["neutral"].cast(pl.Float64).fill_null(0.0).to_numpy() if "neutral" in sub.columns else np.zeros(idx.size)
-    )
-    expected, sd = _ratings_expected_margin(
-        sub.select(_team_id(sub, "home_team"))["home_team"].to_list(),
-        sub.select(_team_id(sub, "away_team"))["away_team"].to_list(),
-        neutral,
-        ratings,
-        rating_type=rating_type,
-        scale=scale,
-        home_field=home_field,
-        margin_sd=margin_sd,
-    )
+    settings = {"rating_type": rating_type, "scale": scale, "home_field": home_field, "margin_sd": margin_sd}
+    expected, sd = _games_expected_margin(sub, ratings, **settings)
     if rating_sd is not None:
-        shocks = teams.select("sim", _team_id(teams, "team"), "_rating_shock")
-        for side, sign in (("home_team", 1.0), ("away_team", -1.0)):
-            shock = sub.select("sim", _team_id(sub, side).alias("team")).join(
-                shocks, on=["sim", "team"], how="left", maintain_order="left"
-            )["_rating_shock"]
-            expected = expected + sign * shock.fill_null(0.0).to_numpy()
+        expected = expected + _shock_margins(sub, teams)
     postseason = sub["game_type"].fill_null("REG").to_numpy() != "REG"
-    res = _sample_margins(expected, sd, postseason, rng)
     filled = g["result"].to_numpy(allow_copy=True).astype(float, copy=True)
-    filled[idx] = res
-    games_out = g.with_columns(pl.Series("result", filled, dtype=pl.Float64).fill_nan(None))
-    return {"teams": teams, "games": games_out.select(games.columns)}
+    filled[idx] = _sample_margins(expected, sd, postseason, rng)
+    return {"teams": teams, "games": g.with_columns(pl.Series("result", filled, dtype=pl.Float64).fill_nan(None))}
+
+
+def _unplayed_weeks(games: pl.DataFrame, game_type: str) -> list[int]:
+    """The weeks with an unplayed game of ``game_type``, in order."""
+    unplayed = games.filter((pl.col("game_type") == game_type) & pl.col("result").is_null())
+    return [int(w) for w in unplayed["week"].unique().sort()]
 
 
 def _apply_compute_results(
@@ -921,15 +935,8 @@ def cfb_simulations(
     teams_all = sims_idx.join(t, how="cross")
 
     # Regular season week loop -------------------------------------------------
-    reg_weeks = (
-        games_all.filter((pl.col("game_type") == "REG") & pl.col("result").is_null())
-        .get_column("week")
-        .unique()
-        .sort()
-        .to_list()
-    )
-    for w in reg_weeks:
-        teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, int(w), rng)
+    for w in _unplayed_weeks(games_all, "REG"):
+        teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, w, rng)
 
     # Conference championships -------------------------------------------------
     if sim_include in ("CONF", "POST"):
@@ -939,15 +946,8 @@ def cfb_simulations(
         generated = _generate_conf_champ_games(interim, games_all, max_week + 1, season)
         if generated.height > 0:
             games_all = pl.concat([games_all, generated], how="diagonal")  # optional input columns -> null
-        cc_weeks = (
-            games_all.filter((pl.col("game_type") == "CONF_CHAMP") & pl.col("result").is_null())
-            .get_column("week")
-            .unique()
-            .sort()
-            .to_list()
-        )
-        for w in cc_weeks:
-            teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, int(w), rng)
+        for w in _unplayed_weeks(games_all, "CONF_CHAMP"):
+            teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, w, rng)
 
     # Final standings (before CFP games so playoff results don't pollute records)
     if callable(rankings) and sim_include == "POST":

@@ -163,10 +163,9 @@ game gets `Normal(scale * (rating_home - rating_away) + home_field, margin_sd)` 
 a neutral site), rounded away from zero; a postseason draw of exactly 0 is re-decided by
 `Phi(expected / margin_sd)` with a 1-point margin. Ratings are fixed; `teams` passes through.
 
-With `rating_sd` the ratings are uncertain instead: every team gets one draw of rating error per
-simulated season, shared by all of its remaining games, so a team that is better than its rating is
-better every week. Without it a season's win total is too narrow, most of all early on. On 2024-2025
-(not used in the fit) the 80% range of remaining wins held 71% of teams without it and 82% with it.
+With `rating_sd` every team gets one draw of rating error per simulated season, shared by all of its
+remaining games. Without it win totals are too narrow, most of all early on: on 2024-2025 (not used in
+the fit) the 80% range of remaining wins held 71% of teams without it and 82% with it.
 
 `scale` / `margin_sd` buckets use the smaller `games` of the two teams (unrated or null counts
 skipped), then the bucket with the largest lower bound at or below it (bottom bucket below all;
@@ -189,8 +188,8 @@ least-squares points rating); from about six games on the points rating is level
 | `scale` | `float \| dict[str, float] \| None` | `None` | Points of margin per rating unit: a number or `{"lo-hi": value}` buckets. `None` uses the default for `rating_type`. |
 | `home_field` | `float \| None` | `None` | Home-field advantage in points for non-neutral games. `None` = default. |
 | `margin_sd` | `float \| dict[str, float] \| None` | `None` | Margin SD in points (at least 0): a number or buckets. `None` = default. |
-| `rating_sd` | `float \| dict[str, float] \| str \| None` | `None` | SD of a team's rating error in points of margin: a number or `{"lo-hi": value}` buckets of the team's own `games` (no count = lowest bucket). `"fitted"` (only for `rating_type="adj_epa"`) uses the values fitted on 2014-2023, and then `margin_sd` defaults to the game noise fitted with them (14.495). `None` (default) = no rating error. |
-| `rng` | `Generator \| None` | `None` | numpy Generator (seeded by `cfb_simulations`). A fresh default generator is created when omitted. |
+| `rating_sd` | `float \| dict[str, float] \| str \| None` | `None` | SD of a team's rating error in points: a number or `{"lo-hi": value}` buckets of its own `games` (no count = lowest bucket). `"fitted"` (`"adj_epa"` only) uses the 2014-2023 fit, with its game noise (14.495) as the `margin_sd` default. `None` = no rating error. |
+| `rng` | `Generator \| None` | `None` | numpy Generator (seeded by `cfb_simulations`); a fresh default one when omitted. |
 
 **Returns**
 
