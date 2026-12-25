@@ -49,3 +49,24 @@ def test_selector_changes_do_not_rewrite_the_historical_result():
     updated = dict(survivor, test=other[0]["test"])
     assert changed_failures(result, registry, [*other, updated]) == {key: "changed"}
     assert result["not_killed"] == {key: "survived"}
+
+
+def test_local_registry_failure_does_not_erase_historical_evidence(monkeypatch, tmp_path):
+    from tools import nightly_status
+
+    run, jobs, reports, registry = _capture()
+    result = audit_nightly(run, jobs, reports, registry)
+    original = dict(result)
+
+    def invalid_registry(revision):
+        assert revision == "HEAD"
+        path = tmp_path / "empty.yaml"
+        path.touch()
+        return nightly_status.load_registry(path)
+
+    monkeypatch.setattr(nightly_status, "registry_at", invalid_registry)
+    comparison = nightly_status.compare_current(result, registry)
+    assert comparison["changed_since_run"] is None
+    assert "non-empty list" in comparison["comparison_unavailable"]
+    assert result == original
+    assert nightly_status.compare_current(dict(result, not_killed={}), registry) == {"changed_since_run": {}}

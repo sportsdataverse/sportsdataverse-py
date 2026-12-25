@@ -12,6 +12,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+import yaml
+
 from tools.main_checks import api
 from tools.run_mutants import load_registry
 from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages
@@ -119,6 +121,26 @@ def changed_failures(result, scheduled, current):
     }
 
 
+def compare_current(result, scheduled):
+    """Keep the historical decision available if the local comparison cannot run."""
+    if not result["not_killed"]:
+        return {"changed_since_run": {}}
+    try:
+        current = registry_at("HEAD")
+        return {"changed_since_run": changed_failures(result, scheduled, current)}
+    except (
+        OSError,
+        subprocess.CalledProcessError,
+        yaml.YAMLError,
+        ValueError,
+        TypeError,
+        AttributeError,
+        SystemExit,
+    ) as error:
+        # The registry loader uses SystemExit for schema errors.
+        return {"changed_since_run": None, "comparison_unavailable": str(error)}
+
+
 def main():
     run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
     audit = Audit()
@@ -126,7 +148,7 @@ def main():
     reports = evidence({run["id"]: run}, files, audit)
     scheduled = registry_at(run["head_sha"])
     result = audit_nightly(run, audit.jobs(run), reports, scheduled)
-    result["changed_since_run"] = changed_failures(result, scheduled, registry_at("HEAD"))
+    result.update(compare_current(result, scheduled))
     if audit.errors:
         result.update(recovered=False, unavailable=audit.errors)
     print(json.dumps(result, indent=2))
