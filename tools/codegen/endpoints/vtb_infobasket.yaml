@@ -28,7 +28,7 @@ docstring:
     empty list is NoDataError.'
   - 'Coverage: calendars and box scores from 2009-10; play-by-play and shot x/y from
     2022-23 and for some 2021-22 games (other games give an empty pbp frame; a play
-    the scorer cancelled is left out), officials in the line-ups from 2022-23. Shot
+    the scorer canceled is left out), officials in the line-ups from 2022-23. Shot
     x/y are decimeters from the basket center (orientation unverified). Counting statistics
     are null instead of 0 on the wire (the parsers fill 0), percentages and averages
     are comma-decimal strings (the parsers return floats), the paint statistics are
