@@ -90,7 +90,7 @@ _THROWING_SCHEMA = {
 }
 
 
-def _loose_pitches(pitches: "pl.DataFrame", runners: "pl.DataFrame") -> "pl.DataFrame":
+def _loose_pitches(pitches: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame:
     """The pitches a wild pitch or passed ball came on, one row each (``game_pk``, ``at_bat_index``, ``pitch_number``).
 
     A runner movement names its plate appearance but not its pitch. ``origin_base`` is the base the runner held
@@ -125,7 +125,7 @@ def _loose_pitches(pitches: "pl.DataFrame", runners: "pl.DataFrame") -> "pl.Data
     )
 
 
-def _opportunities_from_runners(pitches: "pl.DataFrame", runners: "pl.DataFrame") -> "pl.DataFrame":
+def _opportunities_from_runners(pitches: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame:
     """Every pitch that could get past the catcher with a runner on, plus every one that did."""
     df = pitches.with_columns(
         pl.col("game_pk").cast(pl.Int64),
@@ -152,7 +152,7 @@ def _opportunities_from_runners(pitches: "pl.DataFrame", runners: "pl.DataFrame"
     return df.filter((runner_on & thrown) | pl.col("is_loose"))
 
 
-def _opportunities_from_text(pitches: "pl.DataFrame") -> "pl.DataFrame":
+def _opportunities_from_text(pitches: pl.DataFrame) -> pl.DataFrame:
     """Pitches below the zone with a runner on, plus the few wild pitches and passed balls the pitch text tells."""
     on_base_cols = [c for c in ("on_1b", "on_2b", "on_3b") if c in pitches.columns]
     if "des" in pitches.columns:
@@ -173,8 +173,8 @@ def _opportunities_from_text(pitches: "pl.DataFrame") -> "pl.DataFrame":
 
 
 def _block_opportunities(
-    pitches: "pl.DataFrame", runners: "Optional[pl.DataFrame]" = None, *, dirt_bin_width: float
-) -> "pl.DataFrame":
+    pitches: pl.DataFrame, runners: pl.DataFrame | None = None, *, dirt_bin_width: float
+) -> pl.DataFrame:
     """The pitches a catcher had to stop, with ``is_blocked`` and the pitch's height bin."""
     df = pitches.with_columns(
         ((pl.col("plate_z") - pl.col("sz_bot")) / (pl.col("sz_top") - pl.col("sz_bot"))).alias("pz_norm")
@@ -183,6 +183,24 @@ def _block_opportunities(
     return opps.with_columns(
         (~pl.col("is_loose")).cast(pl.Int64).alias("is_blocked"),
         (pl.col("pz_norm") / dirt_bin_width).floor().cast(pl.Int64).alias("dirt_bin"),
+    )
+
+
+def _blocks_above_expected(opps: pl.DataFrame) -> pl.DataFrame:
+    """Per-catcher blocks against the block rate of all pitches in the same height bin, and their run value."""
+    rate = opps.group_by("dirt_bin").agg(pl.col("is_blocked").mean().alias("expected_block_prob"))
+    rv = RUN_VALUES["wp_pb"]
+    scored = (
+        opps.join(rate, on="dirt_bin", how="left")
+        .with_columns(pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"))
+        .with_columns((pl.col("is_blocked") - pl.col("expected_block_prob")).alias("block_gain"))
+    )
+    return (
+        scored.group_by("catcher_id")
+        .agg(pl.len().alias("block_opps"), pl.col("block_gain").sum().alias("blocks_above_expected"))
+        .with_columns((pl.col("blocks_above_expected") * rv).alias("blocking_runs"))
+        .sort("blocking_runs", descending=True)
+        .select("catcher_id", "block_opps", "blocks_above_expected", "blocking_runs")
     )
 
 
@@ -272,20 +290,7 @@ def mlb_catcher_blocking(
         out = pl.DataFrame(schema=_BLOCKING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    rate = opps.group_by("dirt_bin").agg(pl.col("is_blocked").mean().alias("expected_block_prob"))
-    rv = RUN_VALUES["wp_pb"]
-    scored = (
-        opps.join(rate, on="dirt_bin", how="left")
-        .with_columns(pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"))
-        .with_columns((pl.col("is_blocked") - pl.col("expected_block_prob")).alias("block_gain"))
-    )
-    out = (
-        scored.group_by("catcher_id")
-        .agg(pl.len().alias("block_opps"), pl.col("block_gain").sum().alias("blocks_above_expected"))
-        .with_columns((pl.col("blocks_above_expected") * rv).alias("blocking_runs"))
-        .sort("blocking_runs", descending=True)
-        .select("catcher_id", "block_opps", "blocks_above_expected", "blocking_runs")
-    )
+    out = _blocks_above_expected(opps)
     return out.to_pandas() if return_as_pandas else out
 
 
