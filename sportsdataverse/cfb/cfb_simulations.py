@@ -83,11 +83,12 @@ _COMMITTEE_WINS_ABOVE = 35.273
 _COMMITTEE_POWER = 35.606
 _COMMITTEE_BUBBLE_RANK = 12
 _POWER_CONFS = (*_P4_CONFS, "FBS Independents", "Independent", "Independents")
+_PAC12_LAST_POWER_SEASON = 2023  # ten of its twelve members left for 2024
 
 
 def _power_conferences(season: int | None) -> tuple[str, ...]:
     """The committee score's power conferences: the Pac-12 counts until most of it left after 2023."""
-    return (*_POWER_CONFS, "Pac-12") if season is not None and season <= 2023 else _POWER_CONFS
+    return (*_POWER_CONFS, "Pac-12") if season is not None and season <= _PAC12_LAST_POWER_SEASON else _POWER_CONFS
 
 
 def _round_out(expr: pl.Expr) -> pl.Expr:
