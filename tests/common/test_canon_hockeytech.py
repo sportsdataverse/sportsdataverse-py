@@ -11,11 +11,11 @@ from typing import Any
 import polars as pl
 import pytest
 
-from sportsdataverse._common import canon_adapt_hockeytech as adapter
-from sportsdataverse._common.canon_adapt_hockeytech import hockeytech_map, hockeytech_record
 from sportsdataverse._common.canon_record import GameRecord, concat_records, make_record, validate_record
 from sportsdataverse._common.canon_vocab import canonical_vocab, sources
 from sportsdataverse.hockeytech import LEAGUES, enrich_pbp
+from sportsdataverse.hockeytech import _canon_adapt as adapter
+from sportsdataverse.hockeytech._canon_adapt import hockeytech_map, hockeytech_record
 from sportsdataverse.hockeytech._parsers import parse_pbp, parse_shifts
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "hockeytech"

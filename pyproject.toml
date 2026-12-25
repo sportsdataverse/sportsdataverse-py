@@ -648,7 +648,7 @@ files = [
     "sportsdataverse/_common/canon_adapt_espn_football.py",
     "sportsdataverse/_common/rate_gates.py",
     "sportsdataverse/_common/canon_adapt_retrosheet.py",
-    "sportsdataverse/_common/canon_adapt_hockeytech.py",
+    "sportsdataverse/hockeytech/_canon_adapt.py",
     "sportsdataverse/_common/espn_college_shots.py",
     "sportsdataverse/_common/shot_rim.py",
     "sportsdataverse/_common/team_season_rates.py",

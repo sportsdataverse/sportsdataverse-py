@@ -42,7 +42,7 @@ The full gate includes 1,304 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
-| `_common` | 41 | 41 |
+| `_common` | 40 | 40 |
 | `analytics` | 8 | 8 |
 | `australian_football` | 5 | 5 |
 | `baseball` | 16 | 16 |
@@ -55,7 +55,7 @@ The full gate includes 1,304 paths across the library and tooling.
 | `football` | 42 | 42 |
 | `golf` | 12 | 12 |
 | `hockey` | 69 | 69 |
-| `hockeytech` | 9 | 9 |
+| `hockeytech` | 10 | 10 |
 | `lacrosse` | 5 | 5 |
 | `mbb` | 112 | 112 |
 | `mlb` | 53 | 53 |

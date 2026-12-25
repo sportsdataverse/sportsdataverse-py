@@ -1,6 +1,6 @@
 """HockeyTech's play-by-play and shifts as the tables of the shared play-by-play record.
 
-The map is data: ``data/canon/map_hockey_hockeytech.yaml`` says what each event, shot type and penalty is called in the
+The map is data: ``_common/data/canon/map_hockey_hockeytech.yaml`` says what each event, shot type and penalty is called in the
 record, and where each column goes or why it has no place. :func:`hockeytech_record` applies it to what
 ``{league}_pbp`` and ``{league}_game_shifts`` return, and to the published PWHL files. Pass its tables to
 :func:`sportsdataverse._common.canon_record.make_record` for a full hockey record. No other hockey source is mapped yet,
@@ -455,7 +455,7 @@ def hockeytech_record(pbp: pl.DataFrame, league: str, shifts: pl.DataFrame | Non
     Example:
         Quick start::
 
-            from sportsdataverse._common.canon_adapt_hockeytech import hockeytech_record
+            from sportsdataverse.hockeytech._canon_adapt import hockeytech_record
             from sportsdataverse._common.canon_record import make_record, validate_record
             from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
             tables = hockeytech_record(load_pwhl_pbp([2026]), "pwhl", load_pwhl_shifts([2026]))

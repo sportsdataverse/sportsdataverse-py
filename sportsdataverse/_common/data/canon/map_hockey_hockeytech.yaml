@@ -1,5 +1,5 @@
 # HockeyTech's plays and shifts in the shared play-by-play record.
-# Read by sportsdataverse/_common/canon_adapt_hockeytech.py, whose tests fail when a column is missing here.
+# Read by sportsdataverse/hockeytech/_canon_adapt.py, whose tests fail when a column is missing here.
 version: 1
 source: hockeytech
 sport: hockey
