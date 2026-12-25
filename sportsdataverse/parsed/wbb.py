@@ -618,6 +618,7 @@ from sportsdataverse.wbb import wbb_player_shot_zones as wbb_player_shot_zones  
 from sportsdataverse.wbb import wbb_player_war as wbb_player_war  # noqa: F401
 from sportsdataverse.wbb import wbb_player_wowy as wbb_player_wowy  # noqa: F401
 from sportsdataverse.wbb import wbb_predict_games as wbb_predict_games  # noqa: F401
+from sportsdataverse.wbb import wbb_preseason_outlook as wbb_preseason_outlook  # noqa: F401
 from sportsdataverse.wbb import wbb_schedule_crosswalk as wbb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.wbb import wbb_season_projections as wbb_season_projections  # noqa: F401
 from sportsdataverse.wbb import wbb_season_sim as wbb_season_sim  # noqa: F401
@@ -1238,6 +1239,7 @@ __all__ = [
     "wbb_player_war",
     "wbb_player_wowy",
     "wbb_predict_games",
+    "wbb_preseason_outlook",
     "wbb_schedule_crosswalk",
     "wbb_season_projections",
     "wbb_season_sim",

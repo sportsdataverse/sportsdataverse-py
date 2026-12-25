@@ -46787,6 +46787,26 @@ mbb_bracketology:
   team_id: ESPN team id (Utf8).
   wab: 'Wins above bubble: Division I wins minus a bubble-quality team''s expected wins against the same schedule and venues.'
   wins: Wins in played games, against every opponent (non-Division I included).
+mbb_preseason_outlook:
+  conf_games: 'Regular-season conference games on the schedule.'
+  conference: 'Conference short name; null for independents.'
+  conference_id: 'ESPN conference id, read off the schedule (Utf8).'
+  games: 'Regular-season games on the schedule, conference tournaments left out; a game called off is not one.'
+  opening_date: 'Date of the season''s first game. No result from it on is used.'
+  proj_conf_losses: 'Projected regular-season conference losses.'
+  proj_conf_wins: 'Projected regular-season conference wins: the mean over the simulated seasons.'
+  proj_losses: 'Projected regular-season losses: games - proj_wins.'
+  proj_wins: 'Projected regular-season wins: the mean over the simulated seasons.'
+  rating: 'Preseason rating: the final AdjEM (points per 100 possessions against an average team) that last season''s results point to. It does not know the roster.'
+  rating_hi: 'High end of the 80% range for the final rating.'
+  rating_lo: 'Low end of the 80% range for the final rating.'
+  rating_pct: 'Percentile of rating within Division I.'
+  rating_rank: 'Rank of rating within Division I, 1 is best.'
+  season: 'Season, named by the year it ends.'
+  team: 'ESPN''s name for the school, without the nickname, e.g. Duke.'
+  team_id: 'ESPN team id (Utf8).'
+  wins_hi: 'High end of the 80% range for regular-season wins.'
+  wins_lo: 'Low end of the 80% range for regular-season wins.'
 mbb_season_projections:
   as_of_date: 'The as-of date: only games strictly before it count as played. Null when every completed game is used.'
   at_large_prob: Share of sims with an at-large bid.
@@ -46937,6 +46957,26 @@ wbb_bracketology:
   team_id: ESPN team id (Utf8).
   wab: 'Wins above bubble: Division I wins minus a bubble-quality team''s expected wins against the same schedule and venues.'
   wins: Wins in played games, against every opponent (non-Division I included).
+wbb_preseason_outlook:
+  conf_games: 'Regular-season conference games on the schedule.'
+  conference: 'Conference short name; null for independents.'
+  conference_id: 'ESPN conference id, read off the schedule (Utf8).'
+  games: 'Regular-season games on the schedule, conference tournaments left out; a game called off is not one.'
+  opening_date: 'Date of the season''s first game. No result from it on is used.'
+  proj_conf_losses: 'Projected regular-season conference losses.'
+  proj_conf_wins: 'Projected regular-season conference wins: the mean over the simulated seasons.'
+  proj_losses: 'Projected regular-season losses: games - proj_wins.'
+  proj_wins: 'Projected regular-season wins: the mean over the simulated seasons.'
+  rating: 'Preseason rating: the final AdjEM (points per 100 possessions against an average team) that last season''s results point to. It does not know the roster.'
+  rating_hi: 'High end of the 80% range for the final rating.'
+  rating_lo: 'Low end of the 80% range for the final rating.'
+  rating_pct: 'Percentile of rating within Division I.'
+  rating_rank: 'Rank of rating within Division I, 1 is best.'
+  season: 'Season, named by the year it ends.'
+  team: 'ESPN''s name for the school, without the nickname, e.g. Duke.'
+  team_id: 'ESPN team id (Utf8).'
+  wins_hi: 'High end of the 80% range for regular-season wins.'
+  wins_lo: 'Low end of the 80% range for regular-season wins.'
 wbb_season_projections:
   as_of_date: 'The as-of date: only games strictly before it count as played. Null when every completed game is used.'
   at_large_prob: Share of sims with an at-large bid.

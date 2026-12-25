@@ -306,6 +306,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_bracket_sim](additional/models-and-calculators-3.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
 | [wbb_in_game_win_prob](additional/models-and-calculators-3.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
 | [wbb_predict_games](additional/models-and-calculators-3.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
+| [wbb_preseason_outlook](additional/models-and-calculators-3.md#wbb_preseason_outlook) | Every women's Division I team before its season: rating, projected wins, and an 80% range for both. |
 | [wbb_season_projections](additional/models-and-calculators-3.md#wbb_season_projections) | Women's daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
 | [wbb_season_sim](additional/models-and-calculators-3.md#wbb_season_sim) | Women's remaining-schedule Monte Carlo. |
 | [wbb_team_ratings](additional/models-and-calculators-3.md#wbb_team_ratings) | Women's opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo). |
