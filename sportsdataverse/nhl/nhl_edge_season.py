@@ -340,8 +340,23 @@ def _check(season: int | str, kind: str, game_type: int) -> tuple[int, str]:
     return year, text
 
 
-def _row(kind: str, entity_id: int, pages: Mapping[str, Mapping[str, Any] | None]) -> dict[str, Any] | None:
-    """One output row, or ``None`` when EDGE has no page at all for ``entity_id``."""
+def _is_stand_in(detail: Mapping[str, Any] | None, season: str, game_type: int) -> bool:
+    """True when the detail page is not for the season and game type asked for.
+
+    A detail page lists every season and game type EDGE has for its player or
+    team. For Utah's 2024-25 playoffs, which it missed, EDGE answers with the
+    regular season's page instead of a 404, and that list is what tells them apart.
+    """
+    listed = (detail or {}).get("seasonsWithEdgeStats")
+    if not listed:
+        return False
+    return not any(str(s.get("id")) == season and game_type in (s.get("gameTypes") or []) for s in listed)
+
+
+def _row(
+    kind: str, entity_id: int, pages: Mapping[str, Mapping[str, Any] | None], season: str, game_type: int
+) -> dict[str, Any] | None:
+    """One output row, or ``None`` when EDGE has nothing on ``entity_id`` for that season and game type."""
     wanted = EDGE_SEASON_PAGES[kind]
     missing = [p for p in wanted if p not in pages]
     if missing:
@@ -355,6 +370,8 @@ def _row(kind: str, entity_id: int, pages: Mapping[str, Mapping[str, Any] | None
     who = (detail or {}).get("team" if kind == "team" else "player") or {}
     if who.get("id") is not None and int(who["id"]) != entity_id:
         raise ValueError(f"{kind} {entity_id}: the {wanted[0]} page is for id {who['id']}")
+    if _is_stand_in(detail, season, game_type):
+        return None
     out: dict[str, Any] = {"team_id" if kind == "team" else "player_id": entity_id}
     if kind != "team":
         names = [(who.get(k) or {}).get("default") for k in ("firstName", "lastName")]
@@ -398,15 +415,17 @@ def nhl_edge_season_rows(
 
     No network access. Every id must carry every page in
     ``EDGE_SEASON_PAGES[kind]``; pass ``None`` for a page EDGE answered 404. An
-    id whose pages are all ``None`` (EDGE has nothing on the player) gives no row.
+    id whose pages are all ``None`` (EDGE has nothing on the player) gives no row,
+    nor does one whose detail page does not list the season and game type asked for:
+    EDGE answers some playoffs a team missed with its regular season.
 
     Args:
         pages: ``{id: {page: raw JSON or None}}``, with the player ids (or team
             ids for ``kind="team"``) as keys and the names in
             ``EDGE_SEASON_PAGES[kind]`` as pages. Only the detail page says whose
             it is, so keep the others filed under the id they were fetched for.
-        season: Season end year (``2024`` for 2023-24) or ``"20232024"``. EDGE
-            pages do not name their season, so this labels the rows.
+        season: Season end year (``2024`` for 2023-24) or ``"20232024"``: the
+            one the pages were fetched for. It labels the rows.
         kind: ``"skater"`` (default), ``"goalie"`` or ``"team"``.
         game_type: ``2`` for the regular season (default), ``3`` for the playoffs.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -433,8 +452,8 @@ def nhl_edge_season_rows(
 
     .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
-    year, _ = _check(season, kind, game_type)
-    rows = [row for i, p in pages.items() if (row := _row(kind, int(i), p)) is not None]
+    year, text = _check(season, kind, game_type)
+    rows = [row for i, p in pages.items() if (row := _row(kind, int(i), p, text, game_type)) is not None]
     out = pl.DataFrame([{"season": year, "game_type": game_type, **row} for row in rows], schema=_schema(kind))
     return out.to_pandas() if return_as_pandas else out
 
