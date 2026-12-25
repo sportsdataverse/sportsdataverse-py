@@ -449,6 +449,7 @@ from sportsdataverse.nba import nba_player_positions as nba_player_positions  # 
 from sportsdataverse.nba import nba_player_possessions_ended as nba_player_possessions_ended  # noqa: F401
 from sportsdataverse.nba import nba_player_props as nba_player_props  # noqa: F401
 from sportsdataverse.nba import nba_player_season_box_rates as nba_player_season_box_rates  # noqa: F401
+from sportsdataverse.nba import nba_player_season_ranks as nba_player_season_ranks  # noqa: F401
 from sportsdataverse.nba import nba_player_shot_zones as nba_player_shot_zones  # noqa: F401
 from sportsdataverse.nba import nba_player_stats_advanced_context as nba_player_stats_advanced_context  # noqa: F401
 from sportsdataverse.nba import nba_player_war as nba_player_war  # noqa: F401
@@ -1009,6 +1010,7 @@ __all__ = [
     "nba_player_possessions_ended",
     "nba_player_props",
     "nba_player_season_box_rates",
+    "nba_player_season_ranks",
     "nba_player_shot_zones",
     "nba_player_stats_advanced_context",
     "nba_player_war",

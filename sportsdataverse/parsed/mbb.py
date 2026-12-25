@@ -534,6 +534,7 @@ from sportsdataverse.mbb import mbb_player_crosswalk as mbb_player_crosswalk  # 
 from sportsdataverse.mbb import mbb_player_game_expected_box as mbb_player_game_expected_box  # noqa: F401
 from sportsdataverse.mbb import mbb_player_on_off as mbb_player_on_off  # noqa: F401
 from sportsdataverse.mbb import mbb_player_season_box_rates as mbb_player_season_box_rates  # noqa: F401
+from sportsdataverse.mbb import mbb_player_season_ranks as mbb_player_season_ranks  # noqa: F401
 from sportsdataverse.mbb import mbb_player_shot_zones as mbb_player_shot_zones  # noqa: F401
 from sportsdataverse.mbb import mbb_player_war as mbb_player_war  # noqa: F401
 from sportsdataverse.mbb import mbb_player_wowy as mbb_player_wowy  # noqa: F401
@@ -1254,6 +1255,7 @@ __all__ = [
     "mbb_player_game_expected_box",
     "mbb_player_on_off",
     "mbb_player_season_box_rates",
+    "mbb_player_season_ranks",
     "mbb_player_shot_zones",
     "mbb_player_war",
     "mbb_player_wowy",

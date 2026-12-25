@@ -27,6 +27,10 @@ in sportsdataverse-py #1126.
   ``reb_pg`` / ``ast_pg``, ``_n`` = games), fitted on the ESPN player box scores. A player's scoring,
   rebounding and passing role shows in one or two games (``M`` 0.6-1.3 games), so the gate is one
   game in the pros and one or two in college: nearly every player who played is ranked.
+* :data:`PLAYER_RANK_MIN_N` gates the other rates of ``{lg}_player_season_ranks``, on the same player
+  games: a per-game line in games (one to five), a per-36 rate and usage in minutes (23 to 260), a
+  shooting percentage in attempts (24 free throws, 55 to 82 shots; 120 to 210 for effective and
+  true shooting). ``fg3_pct`` has no finite gate in any league: a season holds too few threes.
 * :data:`ON_OFF_MIN_N` gates ``{lg}_player_on_off``. The on-court ratings clear it for most
   rotation players; an on/off difference rarely does, and in college no difference is ever ranked
   (its curve never comes near half signal), so most difference ranks are null.
@@ -45,6 +49,7 @@ __all__ = [
     "NCAA_LEVEL",
     "ON_OFF_MIN_N",
     "PLAYER_BOX_MIN_N",
+    "PLAYER_RANK_MIN_N",
     "TEAM_MIN_N",
     "on_off_gates",
     "player_box_gates",
@@ -145,6 +150,24 @@ PLAYER_BOX_MIN_N: dict[str, dict[str, float]] = {
     "mbb": {"pts_pg": 1, "reb_pg": 2, "ast_pg": 2},
     "wbb": {"pts_pg": 1, "reb_pg": 2, "ast_pg": 2},
 }
+
+#: Level -> season rate of ``{lg}_player_season_ranks`` -> the smallest ``<m>_n`` it is ranked on: games for a
+#: ``_pg`` rate, minutes for a ``_per36`` rate and usage, attempts for a shooting rate. The points, rebounds and
+#: assists rates have theirs in :data:`PLAYER_BOX_MIN_N` and ``player_box_expected.PER36_MIN_N``.
+PLAYER_RANK_MIN_N: dict[str, dict[str, float]] = {
+    "nba": {"min_pg": 1, "stl_pg": 5, "blk_pg": 3, "tov_pg": 2, "fg3m_pg": 2,
+           "stl_per36": 260, "blk_per36": 65, "tov_per36": 130, "fg3m_per36": 61,
+           "fg_pct": 63, "fg3_pct": math.inf, "ft_pct": 24, "efg_pct": 200, "ts_pct": 210, "usg_pct": 23},
+    "wnba": {"min_pg": 1, "stl_pg": 4, "blk_pg": 3, "tov_pg": 3, "fg3m_pg": 2,
+            "stl_per36": 260, "blk_per36": 73, "tov_per36": 240, "fg3m_per36": 54,
+            "fg_pct": 82, "fg3_pct": math.inf, "ft_pct": 29, "efg_pct": 190, "ts_pct": 200, "usg_pct": 31},
+    "mbb": {"min_pg": 1, "stl_pg": 4, "blk_pg": 3, "tov_pg": 3, "fg3m_pg": 2,
+           "stl_per36": 220, "blk_per36": 58, "tov_per36": 170, "fg3m_per36": 62,
+           "fg_pct": 55, "fg3_pct": math.inf, "ft_pct": 25, "efg_pct": 170, "ts_pct": 190, "usg_pct": 40},
+    "wbb": {"min_pg": 1, "stl_pg": 4, "blk_pg": 3, "tov_pg": 3, "fg3m_pg": 2,
+           "stl_per36": 170, "blk_per36": 58, "tov_per36": 150, "fg3m_per36": 59,
+           "fg_pct": 62, "fg3_pct": math.inf, "ft_pct": 27, "efg_pct": 120, "ts_pct": 120, "usg_pct": 35},
+}  # fmt: skip
 
 
 def _gates(table: Mapping[str, Mapping[str, float]], level: str | None, metrics: Iterable[str]) -> dict[str, float]:

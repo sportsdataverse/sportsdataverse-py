@@ -269,6 +269,7 @@ nba:
   nba_coach_careers: {seasons: 2026}
   nba_official_seasons: {seasons: 2026}
   nba_player_game_expected_box: {seasons: 2026}
+  nba_player_season_ranks: {seasons: 2026}
   nba_player_season_box_rates: {seasons: 2026}
   nba_game_flow: {seasons: 2026}
   nba_team_season_flow: {seasons: 2026}
@@ -418,6 +419,7 @@ wnba:
   wnba_coach_careers: {seasons: 2025}
   wnba_official_seasons: {seasons: 2025}
   wnba_player_game_expected_box: {seasons: 2025}
+  wnba_player_season_ranks: {seasons: 2026}
   wnba_player_season_box_rates: {seasons: 2025}
   wnba_game_flow: {seasons: 2025}
   wnba_epv_plays: {seasons: 2026}
@@ -512,6 +514,7 @@ mbb:
   mbb_team_shot_zones: {seasons: 2025}
   mbb_official_seasons: {seasons: 2026}
   mbb_player_game_expected_box: {seasons: 2026}
+  mbb_player_season_ranks: {seasons: 2026}
   mbb_player_season_box_rates: {seasons: 2026}
   mbb_player_war: {seasons: 2025}
   mbb_game_flow: {seasons: 2026}
@@ -629,6 +632,7 @@ wbb:
   wbb_team_shot_zones: {seasons: 2025}
   wbb_official_seasons: {seasons: 2026}
   wbb_player_game_expected_box: {seasons: 2026}
+  wbb_player_season_ranks: {seasons: 2026}
   wbb_player_season_box_rates: {seasons: 2026}
   wbb_player_war: {seasons: 2025}
   wbb_transfer_impact: {target_season: 2026}  # 363 rows x 9 cols

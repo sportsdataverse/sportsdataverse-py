@@ -1,10 +1,392 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: regress_shot–weighted_avg"
-sidebar_label: "Analytics: regress_shot–weighted_avg"
+title: "Men's college basketball — additional Python functions — Analytics: ncaa_situation–weighted_avg"
+sidebar_label: "Analytics: ncaa_situation–weighted_avg"
 sidebar_position: 25
-description: "Men's college basketball — additional Python functions — Analytics: regress_shot–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: ncaa_situation–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: regress_shot–weighted_avg
+# Men's college basketball — additional Python functions — Analytics: ncaa_situation–weighted_avg
+
+### ncaa_situation_rows {#ncaa_situation_rows}
+
+`ncaa_situation_rows(possessions: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str' = 'mens', pbp: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
+
+Map `ncaa_{mbb,wbb}_possessions` rows onto the situational-splits possession frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows. |
+| `schedule` | `DataFrame` |  | `load_mbb_schedule` / `load_wbb_schedule` rows (`game_id`, `neutral_site`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `pbp` | `DataFrame \| None` | `None` | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows of the same contests, for each possession's shots, free throws, turnovers and `is_second_chance`; null without it. |
+
+**Returns**
+
+One row per possession in `~sportsdataverse._common.situational_splits.situation_row_schema` (String player ids).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `game_id` | String | The stats.ncaa.org contest id. |
+| `period` | Int64 | Period of the possession; overtimes follow the last regulation period. |
+| `possession_number` | Int64 | Order of the possession in the game. |
+| `late` | Boolean | True in the 2nd half (men; women before 2016), the 4th quarter (women from 2016) or an overtime: the periods the clutch window can fall in. |
+| `start_clock` | Float64 | Seconds left in the period when the possession starts: its length plus the lengths of the later possessions in the period. |
+| `end_clock` | Float64 | Seconds left in the period when the possession ends. |
+| `offense_team_id` | Int64 | ESPN id of the team with the ball; null for a non-D1 team. |
+| `defense_team_id` | Int64 | ESPN id of the team on defense; null for a non-D1 team. |
+| `offense_is_home` | Boolean | True when the offense is the (nominal) home team; it signs the running score for the clutch margin. |
+| `neutral_site` | Boolean | True for an ESPN neutral-site game (False when ESPN does not carry the game); such a game is in neither the home nor the away split. |
+| `points` | Int64 | Points the offense scored on the possession. |
+| `fga` | Float64 | Always null: the NCAA possessions carry no fga counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `fgm` | Float64 | Always null: the NCAA possessions carry no fgm counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `fg3m` | Float64 | Always null: the NCAA possessions carry no fg3m counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `fta` | Float64 | Always null: the NCAA possessions carry no fta counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `ftm` | Float64 | Always null: the NCAA possessions carry no ftm counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `oreb` | Float64 | Always null: the NCAA possessions carry no oreb counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `dreb` | Float64 | Always null: the NCAA possessions carry no dreb counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `tov` | Float64 | Always null: the NCAA possessions carry no tov counts; the four factors come from the team box (ncaa_team_box_count_rows). |
+| `ff_poss` | Float64 | Always null: the turnover rate's denominator comes from the team box. |
+| `reg_periods` | Int64 | Regulation periods of the game: 4 quarters, or 2 halves. |
+| `is_transition` | Boolean | The possession is transition (BB-D7's flag for the pros, the release's own for college). |
+| `is_garbage_time` | Boolean | The possession is in garbage time (bigballR's rule; BB-D7 for the pros, the release's flag for college). |
+| `is_second_chance` | Boolean | The possession had an offensive rebound; null in college (the NCAA possessions carry no rebound counts). |
+| `off_1` | String | Offense player 1 on the floor as the possession starts. |
+| `off_2` | String | Offense player 2 on the floor as the possession starts. |
+| `off_3` | String | Offense player 3 on the floor as the possession starts. |
+| `off_4` | String | Offense player 4 on the floor as the possession starts. |
+| `off_5` | String | Offense player 5 on the floor as the possession starts. |
+| `def_1` | String | Defense player 1 on the floor as the possession starts. |
+| `def_2` | String | Defense player 2 on the floor as the possession starts. |
+| `def_3` | String | Defense player 3 on the floor as the possession starts. |
+| `def_4` | String | Defense player 4 on the floor as the possession starts. |
+| `def_5` | String | Defense player 5 on the floor as the possession starts. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`, or `pbp` has none of the possessions. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_loaders import load_mbb_schedule, load_ncaa_mbb_possessions
+from sportsdataverse.mbb.mbb_situational import ncaa_situation_rows
+rows = ncaa_situation_rows(load_ncaa_mbb_possessions(2025), load_mbb_schedule(2025))
+```
+
+### ncaa_stint_rows {#ncaa_stint_rows}
+
+`ncaa_stint_rows(pbp: 'pl.DataFrame', possessions: 'pl.DataFrame', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+
+Map the stats.ncaa.org pbp and possessions onto the stint-row frame.
+
+One row per event in game order, on the event's lineup: its clock, its points (a free throw's
+on the row of its own foul (the latest, or the one logged after it at the same clock reading; not an earlier period's once clock has run)) and the possessions that start at it. A possession starts
+at the first event of its `poss_num`; one whose `poss_team` is neither side is dropped.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows, in release (game) order, with `period`, `game_seconds` and `poss_num`. |
+| `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows (`contest_id`, `poss_num`, `poss_team`, `home`, `away`). |
+| `league` | `str` | `'mens'` | `"mens"` (20-minute halves) or `"womens"` (10-minute quarters from 2016, halves before); overtimes are 5 minutes. |
+
+**Returns**
+
+Rows in `sportsdataverse._common.game_stints.stint_row_schema` with String player ids: `period`, `clock` (seconds left in the period after the event), `order` (the event's row in the release) and `is_garbage_time` (the event's own flag).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the action. |
+| `game_id` | String | stats.ncaa.org contest id. |
+| `home_team_id` | Int64 | Home ESPN team id (null for a non-D1 team). |
+| `away_team_id` | Int64 | Away ESPN team id (null for a non-D1 team). |
+| `home_1` | String | Home player 1 on the floor. |
+| `home_2` | String | Home player 2 on the floor. |
+| `home_3` | String | Home player 3 on the floor. |
+| `home_4` | String | Home player 4 on the floor. |
+| `home_5` | String | Home player 5 on the floor. |
+| `away_1` | String | Away player 1 on the floor. |
+| `away_2` | String | Away player 2 on the floor. |
+| `away_3` | String | Away player 3 on the floor. |
+| `away_4` | String | Away player 4 on the floor. |
+| `away_5` | String | Away player 5 on the floor. |
+| `seconds` | Float64 | Game clock that ran into this action (from the previous action of the period). |
+| `home_pts` | Int64 | Points the home team scored on this action; a free throw's points sit on the row of its foul (`ft_foul_order`). |
+| `away_pts` | Int64 | Points the away team scored on this action; a free throw's points sit on the row of its foul (`ft_foul_order`). |
+| `home_poss` | Int64 | Possessions of the home team that start at this action. |
+| `away_poss` | Int64 | Possessions of the away team that start at this action. |
+| `period` | Int64 | Period of the action. |
+| `clock` | Float64 | Period clock (seconds left) after the event; 0 on the period's last event, which takes the period's tail. |
+| `order` | Int64 | The event's row in the pbp release (its place in the game). |
+| `is_garbage_time` | Boolean | Whether the event is in garbage time: the release's own is_garbage_time (bigballR's rule). |
+| `ft_foul_order` | Int64 | On a free throw whose points moved, the order of its foul's row: the game's latest foul, or the one logged after it at the same clock reading; an earlier period's foul only while no clock has run in the free throw's period. Null on every other row. game_stints puts the free throw's box counts on that row's stint when the shooter is on it. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp, load_ncaa_mbb_possessions
+from sportsdataverse.mbb.mbb_game_stints import ncaa_stint_rows
+rows = ncaa_stint_rows(load_ncaa_mbb_pbp(2025), load_ncaa_mbb_possessions(2025))
+```
+
+### ncaa_team_box_count_rows {#ncaa_team_box_count_rows}
+
+`ncaa_team_box_count_rows(team_box: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Map `ncaa_{mbb,wbb}_team_box` rows onto the four-factor count frame.
+
+Each row is one team's offense in one game: its FGA, FGM, 3PM, FTA, FTM, offensive rebounds and
+turnovers, the opponent's defensive rebounds (`d_drb`) and its own possessions (`o_poss`).
+`offense_is_home` is the box's own home designation (`team == home`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_box` | `DataFrame` |  | `load_ncaa_mbb_team_box` / `load_ncaa_wbb_team_box` rows. |
+
+**Returns**
+
+One row per (game, team) in `~sportsdataverse._common.team_season_rates.COUNT_ROWS_SCHEMA`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
+| `game_id` | String | The stats.ncaa.org contest id. |
+| `offense_team_id` | Int64 | ESPN id of the team whose offense the row counts; null for a non-D1 team. |
+| `defense_team_id` | Int64 | ESPN id of its opponent; null for a non-D1 team. |
+| `offense_is_home` | Boolean | True when the team is the game's (nominal) home team in the NCAA team box; a neutral-site game is in neither split. |
+| `fga` | Float64 | Field-goal attempts in the game. |
+| `fgm` | Float64 | Field goals made in the game. |
+| `fg3m` | Float64 | Three-pointers made in the game. |
+| `fta` | Float64 | Free-throw attempts in the game. |
+| `ftm` | Float64 | Free throws made in the game. |
+| `oreb` | Float64 | Offensive rebounds in the game. |
+| `dreb` | Float64 | The opponent's defensive rebounds in the game (the other half of the offensive-rebound chances). |
+| `tov` | Float64 | Turnovers in the game. |
+| `ff_poss` | Float64 | The team box's offensive possessions in the game, the turnover-rate denominator. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_team_box
+from sportsdataverse.mbb.mbb_team_season_rates import ncaa_team_box_count_rows
+counts = ncaa_team_box_count_rows(load_ncaa_mbb_team_box(2025))
+```
+
+### ncaa_team_coaches {#ncaa_team_coaches}
+
+`ncaa_team_coaches(root: 'str | Path', seasons: 'int | list[int]', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+
+Every team-season's head coach from a raw-repo tree of stats.ncaa.org roster pages.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `root` | `str \| Path` |  | The `ncaa-mbb-hoops-raw` / `ncaa-wbb-hoops-raw` checkout. |
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+
+**Returns**
+
+One row per page with a coach card, in `NCAA_COACHES_SCHEMA`; `team_id` is the ESPN team id from the season's `teams/json` crosswalk (null when it has none). A season with no crosswalk file is skipped with a warning.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
+| `ncaa_team_id` | Int64 | stats.ncaa.org team-season id (the roster page's file name, teams/{id}). |
+| `team_id` | Int64 | ESPN team id of the school, from the season's teams/json crosswalk; null when the crosswalk has none. |
+| `team` | String | School name as stats.ncaa.org's crosswalk gives it. |
+| `coach_id` | Int64 | NCAA person id of the head coach (stats.ncaa.org /people/{id}). |
+| `coach` | String | Head coach's name on the page's Coach card. |
+| `career_seasons` | Int64 | The coach's seasons as a head coach through this one, every school and division (the card's Seasons). |
+| `career_wins` | Int64 | The coach's career wins through this season (the card's Record; the NCAA drops vacated wins). |
+| `career_losses` | Int64 | The coach's career losses through this season (the card's Record). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+### ncaa_team_game_counts {#ncaa_team_game_counts}
+
+`ncaa_team_game_counts(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Each team's shots, free throws, rebounds and turnovers per game, whole and with garbage time split out.
+
+Sums the stats.ncaa.org events by the team that made them (`event_team_espn_team_id`): a
+field goal is a `shot_value` 2 or 3 event, a free throw a `shot_value` 1 event, made when
+`event_result` is `made`; `oreb` / `dreb` / `tov` count the `Offensive Rebound` /
+`Defensive Rebound` / `Turnover` events (team rebounds and team turnovers included,
+`Deadball Rebound` not). The `garbage` split is each event's own `is_garbage_time`
+(bigballR's flag, the one the possessions release carries); an event with no flag is in
+`all` only.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows. |
+
+**Returns**
+
+One row per `(season, game_id, team_id, family, split)`: family `all` (split `all`) and family `garbage` (`garbage_time`, `not_garbage_time`, a split with no event of the team has no row), with `game_id` the stats.ncaa.org contest id (Utf8), `team_id` the ESPN team id (Int64; an event of a team without one, a non-D1 side, is dropped) and the `COUNT_COLUMNS` (Int64). Within a game the two garbage rows add up to the `all` row when every event is flagged. An empty input returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season year (the year the season ends). |
+| `game_id` | String | The stats.ncaa.org contest id. |
+| `team_id` | Int64 | ESPN team id of the team that made the events; events of a side with no ESPN id (non-D1) are dropped. |
+| `family` | String | all (the whole game) or garbage. |
+| `split` | String | all, or garbage_time / not_garbage_time by each event's is_garbage_time. |
+| `fga` | Int64 | Field-goal attempts in the split: the team's shot_value 2 and 3 events in the ncaa pbp. |
+| `fgm` | Int64 | Made field goals in the split (event_result made). |
+| `fg3a` | Int64 | Three-point attempts in the split (shot_value 3). |
+| `fg3m` | Int64 | Made threes in the split. |
+| `fta` | Int64 | Free-throw attempts in the split (shot_value 1). |
+| `ftm` | Int64 | Made free throws in the split. |
+| `oreb` | Int64 | Offensive rebounds in the split (Offensive Rebound events, team rebounds included). |
+| `dreb` | Int64 | Defensive rebounds in the split (Defensive Rebound events, team rebounds included). |
+| `tov` | Int64 | Turnovers in the split (Turnover events, team turnovers included). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `pbp` is missing a column it reads. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+from sportsdataverse.mbb.mbb_situational import ncaa_team_game_counts
+ncaa_team_game_counts(load_ncaa_mbb_pbp(2026)).filter(split="not_garbage_time").head()
+```
+
+### order_lineup {#order_lineup}
+
+`order_lineup(player_codes_and_ids: 'list[dict[str, str]]', players_by_id: 'dict[str, dict[str, Any]]', team_season: 'str') -> 'list[dict[str, str]]'`
+
+Order a 5-man lineup `X1_X2_X3_X4_X5` into PG/SG/SF/PF/C slot order.
+
+Faithful port of `PositionUtils.orderLineup` (`PositionUtils.ts:696-761`).
+Greedily fits each player (in input order) to their best-scoring slot via
+`_fit_player` (dominated by `pos_class_to_score` on the
+player's `posClass`, tie-broken by their raw `posConfidences`),
+evicting and recursively re-fitting any player displaced along the way,
+then applies `apply_relative_positional_overrides` (keyed on
+`team_season`) as a final hand-tuned correction pass.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_codes_and_ids` | `list[dict[str, str]]` |  | The lineup membership, each a `{"code": ..., "id": ...}` dict. Order does not affect the final result (the slot-fitting algorithm is order-invariant by construction -- displaced players are always re-fit). |
+| `players_by_id` | `dict[str, dict[str, Any]]` |  | Per-player positional info keyed by `id`, each a `{"posConfidences": [pg, sg, sf, pf, c], "posClass": "..."}` dict (the tradPosList-ordered raw confidence scores plus the classifier's `ID_TO_POSITION`-keyed class label). |
+| `team_season` | `str` |  | Key into `RELATIVE_POSITION_FIXES` for the final override pass. |
+
+**Returns**
+
+A 5-element list of `{"code": ..., "id": ...}` dicts in PG/SG/SF/PF/C order.
+
+**Example**
+
+```python
+::
+
+from sportsdataverse.mbb.mbb_positions import order_lineup
+players_by_id = {
+    "Cowan, Anthony": {"posConfidences": [60, 40, 10, 0, 0], "posClass": "s-PG"},
+    "Ayala, Eric": {"posConfidences": [40, 60, 10, 0, 0], "posClass": "CG"},
+}
+order_lineup(
+    [{"code": "AnCowan", "id": "Cowan, Anthony"},
+     {"code": "ErAyala", "id": "Ayala, Eric"}],
+    players_by_id, "",
+)
+```
+
+### pos_class_to_score {#pos_class_to_score}
+
+`pos_class_to_score(pos_class: 'str') -> 'int'`
+
+Ordinal "positional weight" for a position class, PG=1000..C=8000.
+
+Faithful port of `PositionUtils.posClassToScore` (`PositionUtils.ts:629-654`,
+a literal `switch`). Unmapped classes default to `4000` (the TS
+default-case comment notes "won't happen").
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pos_class` | `str` |  | A position-class code (e.g. `"PG"`, `"WF"`, `"C"`). |
+
+**Returns**
+
+The class's ordinal score.
+
+**Example**
+
+```python
+::
+
+from sportsdataverse.mbb.mbb_positions import pos_class_to_score
+pos_class_to_score("WF")
+```
+
+### project_bracket {#project_bracket}
+
+`project_bracket(resume: 'pl.DataFrame', auto_bids: 'set[str]', *, league: 'str' = 'mens', field_size: 'int' = 68) -> 'pl.DataFrame'`
+
+Select and seed a tournament field from a per-team résumé frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w`: the frame `mbb_strength_of_schedule()` or `wbb_strength_of_schedule()` returns. With its `eligible` column, teams barred from the tournament are left out of the field. |
+| `auto_bids` | `set[str]` |  | `team_id` set of conference auto-bid teams (see `~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always in the field. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (kept for shim parity; the blend is league-agnostic). |
+| `field_size` | `int` | `68` | Tournament field size (68). |
+
+**Returns**
+
+One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; in a 68-team field the last four at-large teams and the four worst auto-bids share First Four slots, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true, or every scored team when there are fewer). A team that is not eligible, or whose résumé is still incomplete (no Division I game yet), is not scored: null numbers and no bid, last in its season.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
+| `team_id` | String | ESPN team id (Utf8). |
+| `resume_score` | Float64 | Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored teams. Null for a team that is not eligible or has no Division I game yet. |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
+| `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
+| `auto_bid` | Boolean | True for a scored team the caller listed in auto_bids. |
+| `at_large_rank` | Int64 | Order among scored teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and unscored teams. |
+| `bid` | Boolean | In the projected field. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_strength_of_schedule, project_bracket
+resume = mbb_strength_of_schedule([2025])
+field = project_bracket(resume, auto_bids={"2", "150"})
+
+:func:`mbb_bracketology` does both steps and works out the auto-bids itself.
+```
 
 ### regress_shot_quality {#regress_shot_quality}
 
