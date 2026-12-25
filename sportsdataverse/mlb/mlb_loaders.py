@@ -1194,6 +1194,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         |col_name       |type    |
         |:--------------|:-------|
         |catcher_id     |String  |
+        |abs_era        |Boolean |
         |takes          |UInt32  |
         |framing_runs   |Float64 |
         |strikes_gained |Float64 |

@@ -2665,6 +2665,7 @@ loaders:
   tag: depth_charts
   on_missing: raise
   min_season: 2001
+  notes: "nflverse changed this file in 2025. The 2001 to 2024 files have one row per team, week and chart spot (club_code, week, depth_team); the files from 2025 on are daily ESPN charts (dt, team, pos_rank). Only gsis_id is in both."
   example_args:
     seasons: 2024
 - fn: load_nfl_injuries
@@ -2863,7 +2864,7 @@ loaders:
   tag: ncaa_mbb_pbp
   id_int32: [espn_game_id, home_espn_team_id, away_espn_team_id, event_team_espn_team_id, poss_team_espn_team_id]
   min_season: 2010
-  notes: "stats.ncaa.org did not number free throws (\"1 of 2\") before 2018-19: none are numbered through 2018, about 31% in 2019 and 61% to 68% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt."
+  notes: "stats.ncaa.org did not number free throws (\"1 of 2\") before 2018-19: none are numbered through 2018, about 31% in 2019 and 61% to 68% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt. Older files being rebuilt one season at a time still lack the newer columns and name five of them is_fastbreak, is_from_turnover, is_paint, is_second_chance and ft_awarded instead of fast_break, from_turnover, points_in_paint, second_chance and free_throws_awarded."
   example_args:
     seasons: 2024
 - fn: load_ncaa_mbb_schedule
@@ -3072,7 +3073,7 @@ loaders:
   tag: ncaa_wbb_pbp
   id_int32: [espn_game_id, home_espn_team_id, away_espn_team_id, event_team_espn_team_id, poss_team_espn_team_id]
   min_season: 2010
-  notes: "stats.ncaa.org did not number free throws (\"1 of 2\") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt."
+  notes: "stats.ncaa.org did not number free throws (\"1 of 2\") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt. Older files being rebuilt one season at a time still lack the newer columns and name five of them is_fastbreak, is_from_turnover, is_paint, is_second_chance and ft_awarded instead of fast_break, from_turnover, points_in_paint, second_chance and free_throws_awarded."
   example_args:
     seasons: 2024
 - fn: load_ncaa_wbb_schedule

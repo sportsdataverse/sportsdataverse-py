@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Other: pbp–tracking_value"
 sidebar_label: "Other: pbp–tracking_value"
-sidebar_position: 8
+sidebar_position: 9
 description: "NBA dataset loaders — Other: pbp–tracking_value — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

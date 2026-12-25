@@ -1,11 +1,11 @@
 ---
-title: "WBB dataset loaders — NCAA (stats.ncaa.org)"
-sidebar_label: "NCAA (stats.ncaa.org)"
+title: "WBB dataset loaders — NCAA (stats.ncaa.org): wbb"
+sidebar_label: "NCAA (stats.ncaa.org): wbb"
 sidebar_position: 1
-description: "WBB dataset loaders — NCAA (stats.ncaa.org) — function reference in sdv-py, the SportsDataverse Python package."
+description: "WBB dataset loaders — NCAA (stats.ncaa.org): wbb — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# WBB dataset loaders — NCAA (stats.ncaa.org)
+# WBB dataset loaders — NCAA (stats.ncaa.org): wbb
 
 ## load_ncaa_wbb_rapm
 
@@ -25,6 +25,9 @@ Release: [ncaa_wbb_rapm](https://github.com/sportsdataverse/sportsdataverse-data
 | `off_poss` | Int64 | Offensive possessions the player was on court for; the regression weight behind orapm. |
 | `def_poss` | Int64 | Defensive possessions the player was on court for; the regression weight behind drapm. |
 | `estimand` | String | Fit-scope tag for the RAPM model that produced this row (observed value: 'league', a Division I-wide fit) -- one row per player-season, not per estimand. |
+| `orapm_se` | Float64 | Posterior standard error of orapm (per 100 possessions) from the ridge fit. |
+| `drapm_se` | Float64 | Posterior standard error of drapm (per 100 possessions) from the ridge fit. |
+| `rapm_net_se` | Float64 | Posterior standard error of rapm_net (per 100 possessions) from the ridge fit. |
 
 ```python
 load_ncaa_wbb_rapm(seasons=2024)
@@ -35,7 +38,7 @@ load_ncaa_wbb_rapm(seasons=2024)
 Release: [ncaa_wbb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_pbp/ncaa_wbb_pbp_{season}.parquet`
 
 :::caution[Coverage]
-stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt.
+stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt. Older files being rebuilt one season at a time still lack the newer columns and name five of them is_fastbreak, is_from_turnover, is_paint, is_second_chance and ft_awarded instead of fast_break, from_turnover, points_in_paint, second_chance and free_throws_awarded.
 :::
 
 ### Returns {#load_ncaa_wbb_pbp-returns}
@@ -76,6 +79,23 @@ stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are nu
 | `status` | String | Status label. |
 | `is_garbage_time` | Boolean | Flag marking events in garbage time under the score-margin and clock rule of the pbp builder. |
 | `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
+| `points_in_paint` | Int64 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
+| `from_turnover` | Int64 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
+| `second_chance` | Int64 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |
+| `fast_break` | Int64 | 1 when the description carries the fastbreak qualifier, else 0; null on a V1 page. The vendor's own tag, independent of is_transition, which bigballR derives from the possession's timing. |
+| `in_penalty` | Int8 | On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page. stats.ncaa.org prints no penalty token, so this is counted, not read. |
+| `foul_subtype` | String | The LiveStats foul type on a foul row, the lower-case token after "foul" (e.g., "personal", "offensive", "technical", "flagrant1"); null on every other row and on V1 pages. |
+| `foul_descriptor` | String | The LiveStats qualifiers after the foul type, lower-case and ';'-joined in vendor order (e.g., "shooting", "oneandone", "looseball", "flagrant1", "classa", "looseball;oneandone"), without the free-throw count (free_throws_awarded) and the "Technical" repeated on coach / bench / admin fouls; null when the foul carries none, on other rows and on V1 pages. |
+| `turnover_subtype` | String | The LiveStats turnover type on a turnover row, the lower-case token after "turnover" (e.g., "badpass", "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages. |
+| `free_throws_awarded` | Int64 | Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows. |
+| `game_play_number` | Int64 | Number of the row within its game, 1 for the first, in the published order. |
+| `order_repair` | String | Name of the order repair that moved the row: "oreb_after_missed_last_ft", an offensive rebound posted ahead of the missed last free throw it followed. Null on every other row. |
+| `home_running_score` | Int64 | Home score after the row: home_score_rebuilt when score_source is "rebuilt", otherwise the score stats.ncaa.org posts. |
+| `away_running_score` | Int64 | Away score after the row: away_score_rebuilt when score_source is "rebuilt", otherwise the score stats.ncaa.org posts. |
+| `score_source` | String | Which score the game's running score uses: "rebuilt" when the score summed from the made shots ends on the line score, otherwise "ncaa", the posted score. One value per game. |
+| `home_score_rebuilt` | Int64 | Home score after the row, summed from the made shots in the published order, so it never drops. It is not adjusted to the line score; score_source says whether it reaches it. Null in a game whose page parses no shot. |
+| `away_score_rebuilt` | Int64 | Away score after the row, summed from the made shots in the published order, so it never drops. It is not adjusted to the line score; score_source says whether it reaches it. Null in a game whose page parses no shot. |
+| `score_rebuilt_flag` | Boolean | True where the rebuilt home and away score differs from the posted one; null in a game whose page parses no shot. |
 | `contest_id` | String | Game identifier issued by stats.ncaa.org. |
 | `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
 | `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
@@ -110,24 +130,70 @@ stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are nu
 | `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
 | `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
 | `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
-| `is_fastbreak` | Boolean | Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text. |
-| `is_from_turnover` | Boolean | Flag marking an attempt generated off an opponent turnover. |
-| `is_paint` | Boolean | Flag marking the shot as attempted in the paint. |
-| `is_second_chance` | Boolean | Flag marking a second-chance attempt following an offensive rebound. |
-| `assist_player` | String | Name of the player credited with the assist on a made shot, when present. |
+| `is_field_goal` | Boolean | True on a field-goal attempt, made or missed; False otherwise. |
+| `is_made_shot` | Boolean | True on a made field goal (event_result 'made'). |
+| `is_missed_shot` | Boolean | True on a missed field goal (event_result 'missed'). |
+| `is_free_throw` | Boolean | True on a free-throw attempt. |
+| `is_rebound` | Boolean | True on a rebound row (offensive, defensive or deadball). |
+| `is_turnover` | Boolean | True on a turnover row. |
+| `is_foul` | Boolean | True on a committed foul; False on the 'Draw Foul' row of the player fouled and on a head coach's challenge of a foul call, which bigballR also types 'Commits Foul'. |
+| `is_substitution` | Boolean | True on an 'Enters Game' or 'Leaves Game' row. |
+| `is_jump_ball` | Boolean | True on a jump-ball row, including a block that ends in a held ball ('Team, jumpball blocktieup', typed 'Blocked Shot'). |
+| `is_timeout` | Boolean | True on a timeout row (V1 pages: '30 Second', 'Media', 'Team' timeouts). |
+| `is_steal` | Boolean | True on a steal row; the turnover it ends, when the page logs one, is flagged is_live_ball_turnover. |
+| `is_block` | Boolean | True on a block row, but not the held ball after a block; the shot it stops is flagged is_blocked. |
+| `shot_family` | String | Family of the field goal: jump_shot, layup, dunk, hook or tip (a tip-in layup; a tip-in dunk stays a dunk with is_tip); null off field goals. The same values as the ESPN play-by-play. |
+| `is_driving` | Boolean | True when the field goal is a driving layup (LiveStats shot token drivinglayup); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_pullup` | Boolean | True when the field goal is a pull-up jumper (LiveStats shot token pullupjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_step_back` | Boolean | True when the field goal is a step-back jumper (LiveStats shot token stepbackjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_floater` | Boolean | True when the field goal is a floater (LiveStats shot token floatingjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_turnaround` | Boolean | True when the field goal is a turnaround jumper (LiveStats shot token turnaroundjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_fadeaway` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no fadeaway token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_running` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no running-shot token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_cutting` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no cutting-shot token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_alley_oop` | Boolean | True when the field goal is an alley-oop (LiveStats shot token alleyoop); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_putback_type` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no putback token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_tip` | Boolean | True when the field goal is a tip-in (LiveStats shot token tipinlayup / tipindunk); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_bank` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no bank-shot token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_reverse` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no reverse-layup token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_finger_roll` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no finger-roll token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_assisted` | Boolean | True on a made field goal with an assister (player_2); False otherwise. |
+| `is_blocked` | Boolean | True on a missed field goal that was blocked: a LiveStats shot carries the blocked token; on a V1 page the block is the next shot-or-block row, the other team's, in the same period and within 24 seconds. |
 | `ft_number` | Int64 | Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.). |
 | `ft_attempts` | Int64 | Total free throws in the trip this attempt belongs to. |
+| `ft_kind` | String | Kind of free throw: 'technical' or 'flagrant' when a technical or flagrant foul shares its clock reading, else 'regular'; null off free throws and on a V1 page's regular free throws. |
 | `foul_class` | String | Parsed category of the foul event (e.g. personal, offensive). |
 | `is_shooting_foul` | Boolean | Flag marking the foul as a shooting foul. |
+| `is_offensive_foul` | Boolean | True on an offensive foul; False on other fouls and off fouls; null on a V1 page's fouls. |
 | `is_looseball_foul` | Boolean | Flag marking the foul as a loose-ball foul. |
+| `turnover_type_std` | String | Canonical turnover type (the ESPN values): bad_pass, lost_ball, offensive_foul, traveling, out_of_bounds, shot_clock, ten_seconds, five_seconds, three_seconds, offensive_goaltending, lane_violation, dribbling (NCAA only: the vendor does not split double dribble, discontinued dribble and palming) or unspecified (the vendor's other, or no token); null off turnovers and on a V1 page's turnovers, which name no type. |
+| `is_live_ball_turnover` | Boolean | True on a turnover the other team's steal ends: the next steal-or-turnover row is that steal (same period, within 24 seconds), or the previous one is that steal at most 3 seconds earlier (a V1 page sometimes logs the steal first) and no earlier turnover took it. A steal pairs with at most one turnover. |
 | `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
 | `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
+| `is_technical` | Boolean | True on a technical foul (player, coach, bench or administrative); False otherwise; null on a V1 page's fouls. |
+| `is_take_foul` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no take foul, so False on a LiveStats foul and off fouls; null on a V1 page's fouls. |
 | `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
-| `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
-| `turnover_type` | String | Parsed turnover subtype (e.g. lost ball, bad pass, travel). |
+| `possession_start_type` | String | How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss a player's rebound won, after_other_dead_ball when only a team rebound won it (out of bounds, an inbound); a technical or flagrant free throw hands nothing over, unless the other team's shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous possession began. A held ball opening the possession at a team rebound's clock (a tie-up on the rebound), or after no hand-over, is after_jump_ball. Null on a row in no possession, and on every row of an unsplit 2009-10 page. |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page. |
+| `seconds_into_possession` | Float64 | Period-clock seconds since the possession began: since the hand-over (the period's start for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the possession's first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first). Null on every row of an unsplit 2009-10 page. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_id` | Int32 | The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page. |
+| `is_end_period_heave` | Boolean | Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page. |
+| `team_fouls_period` | Int32 | On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on every row of an unsplit 2009-10 page. |
+| `is_foul_to_give` | Boolean | True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition take or a clear path, which give free throws and the ball at any count) that leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period. Null on every row of an unsplit 2009-10 page. |
+| `is_intentional_foul` | Boolean | True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials' intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
+| `violation_type` | String | ESPN descriptor kept for a shared column set: always null, stats.ncaa.org logs violations as turnovers (turnover_type_std). |
 | `timeout_type` | String | Type of timeout called (e.g. full, 30-second, media). |
 | `challenge_outcome` | String | Outcome of a coach's challenge or video-review event, when present. |
+| `is_ref_review` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org logs no referee-initiated review, so always False. |
+| `challenge_timeout_retained` | Boolean | False off challenges; null on a challenge, since stats.ncaa.org does not say whether the challenger kept its timeout. |
+| `is_offensive_rebound` | Boolean | True on an offensive rebound, including a deadball rebound whose LiveStats token says offensivedeadball; False on defensive rebounds and off rebounds; null on a V1 page's deadball rebounds, whose side is unrecorded. |
+| `is_deadball_rebound` | Boolean | True on a deadball rebound row. |
+| `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team (player_1 TEAM, or the LiveStats team token). |
 | `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 
 ```python
@@ -705,61 +771,4 @@ Release: [ncaa_wbb_shots](https://github.com/sportsdataverse/sportsdataverse-dat
 
 ```python
 load_ncaa_wbb_shots(seasons=2024)
-```
-
-## load_ncaa_wbb_rapm_within_team
-
-Release: [ncaa_wbb_rapm_within_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_rapm_within_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_rapm_within_team/ncaa_wbb_rapm_within_team_{season}.parquet`
-### Returns {#load_ncaa_wbb_rapm_within_team-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `player_code` | String | Short unique-within-team player code generated from the player's name (hoop-explorer convention). |
-| `rapm_off` | Float64 | Ridge-regressed offensive RAPM per 100 possessions, estimated relative to the player's own teammates. |
-| `rapm_def` | Float64 | Ridge-regressed defensive RAPM per 100 possessions relative to teammates; positive means good defense. |
-| `team_off_poss` | Float64 | Team offensive possessions underlying the within-team fit. |
-| `num_players` | Int64 | Number of players in the team's RAPM design matrix. |
-| `rapm_net` | Float64 | Net RAPM — the sum of the offensive and defensive components, per 100 possessions. |
-| `season` | Int32 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
-| `player_id` | String | Unique player identifier. |
-| `team_id` | String | Unique team identifier. |
-| `person_id` | String | Unique player identifier (V3 endpoints). |
-
-```python
-load_ncaa_wbb_rapm_within_team(seasons=2024)
-```
-
-## load_wbb_ncaa_tournament_games
-
-Release: [ncaa_tournament_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_tournament_games/wbb_ncaa_tournament_games.parquet`
-
-:::caution[Coverage]
-One season-less file: one row per NCAA tournament game from the first full round on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out. 1982 to 2026; 2020 was not played. The field grew from 32 teams (1982) to 40 (1986), 48 (1989) and 64 (1994), so earlier seasons hold fewer games: 31, 39 and 47 against 63. The 1983 opening round is left out too.
-:::
-
-### Returns {#load_wbb_ncaa_tournament_games-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the tournament (Int64), keyed by its END year (2026 for the 2025-26 season). |
-| `teams_left` | Int64 | Teams left when the game was played, which names the round (Int64): 64 first round, 32 second round, 16 regional semifinal, 8 regional final, 4 national semifinal, 2 championship. |
-| `winner_id` | Int64 | ESPN team id of the winner (Int64). |
-| `winner` | String | School name of the team that won the game, such as St. John's. |
-| `winner_seed` | Int64 | Winner's seed in its region, 1 to 16 (Int64). |
-| `loser_id` | Int64 | ESPN team id of the loser (Int64). |
-| `loser` | String | School name of the team that lost the game, such as Penn State. |
-| `loser_seed` | Int64 | Loser's seed in its region, 1 to 16 (Int64). |
-| `winner_score` | Int64 | Points the winner scored (Int64). |
-| `loser_score` | Int64 | Points the loser scored (Int64). |
-| `source` | String | Where the game came from: "ncaa" (1982-2005), "wiki" (Wikipedia, 2006-2023) or "espn" (2024 on). |
-| `region` | String | Name of the region that year; in some years regions carried the name of their host city. Null in the national semifinals and the championship. |
-| `region_order` | Int64 | Order of the region on the bracket, 1 to 4 (Int64): the winners of 1 and 2 meet in a national semifinal, as do those of 3 and 4. Null in the national semifinals and the championship. |
-| `bracket_slot` | Int64 | Place of the game within its round, counted down the bracket from 1 (Int64). The winner of slot n plays next in slot ceil(n / 2), so the column rebuilds the bracket. |
-| `overtimes` | Int64 | Overtime periods played (Int64); 0 for a game that ended in regulation. |
-| `no_contest` | Boolean | True for a game that was not played and advanced the winner; false on every row so far (Boolean). |
-| `game_id` | Int64 | ESPN game id (Int64), from 2003 on; null in earlier seasons. |
-
-```python
-load_wbb_ncaa_tournament_games()
 ```

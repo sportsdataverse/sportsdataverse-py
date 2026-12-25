@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Other: model_pbp–ngs"
-sidebar_label: "Other: model_pbp–ngs"
+title: "NFL dataset loaders — Other: model_pbp–percentiles"
+sidebar_label: "Other: model_pbp–percentiles"
 sidebar_position: 13
-description: "NFL dataset loaders — Other: model_pbp–ngs — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Other: model_pbp–percentiles — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: model_pbp–ngs
+# NFL dataset loaders — Other: model_pbp–percentiles
 
 ## load_nfl_model_pbp
 
@@ -505,6 +505,12 @@ Release: [nfl_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 | `def_rank` | Int64 | Team's rank (1-32) on adjusted defensive EPA as of this week. |
 | `net_rank` | Int64 | Team's rank (1-32) on adjusted net EPA as of this week. |
 | `net_z` | Float64 | Adjusted net rating expressed as a z-score across the league that week. |
+| `fei_off` | Float64 | Opponent-adjusted EPA per drive vs an average defense, neutral field (higher is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. Through the snapshot week. |
+| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive vs an average offense, neutral field (lower is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. Through the snapshot week. |
+| `fei_net` | Float64 | Opponent-adjusted net EPA per drive (fei_off minus fei_def). Through the snapshot week. |
+| `fei_off_rank` | Int64 | Dense rank on fei_off descending (best drive offense = 1). Through the snapshot week. |
+| `fei_def_rank` | Int64 | Dense rank on fei_def ascending (fewer EPA allowed per drive ranks better). Through the snapshot week. |
+| `fei_net_rank` | Int64 | Dense rank on fei_net descending (best drive net rating = 1). Through the snapshot week. |
 | `as_of_week` | Int32 | Week through which the rating was computed; the row is the team's standing at that point in the season. |
 
 ```python
@@ -551,64 +557,4 @@ Release: [nfl_percentiles](https://github.com/sportsdataverse/sportsdataverse-da
 
 ```python
 load_nfl_percentiles(seasons=2024)
-```
-
-## load_nfl_ngs
-
-Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_ngs_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_ngs_passing/ngs_passing_{season}.parquet`
-### Returns {#load_nfl_ngs-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
-| `week` | Int64 | Season week. |
-| `scope` | String | Aggregation scope of the row -- "season" for the season-to-date aggregate (always week 0) or "week" for a single week's statboard (week 0 is preseason week 0). |
-| `threshold` | Int64 | Minimum-attempts qualifying threshold NGS applied to the statboard the row came from (differs between weekly and season scopes). |
-| `games_played` | Int64 | Number of games the player appeared in over the row's scope (e.g., 3). |
-| `player_name` | String | Full name of player |
-| `position` | String | Primary position as reported by NFL.com |
-| `team_id` | String | NFL internal four-digit team id, as a string, of the team on this row (e.g., "0325"). |
-| `player_gsis_id` | String | Unique identifier of the player |
-| `player_display_name` | String | Full name of the player |
-| `player_short_name` | String | Short version of player's name |
-| `player_esb_id` | String | NFL Elias Sports Bureau (ESB) player id, a letter-digit key such as "MAH047439" shared across NFL data products. |
-| `player_position_group` | String | Roster position group the player is listed under (e.g. "QB", "WR", "RB"). |
-| `player_position` | String | Position of the player accordinng to NGS |
-| `player_jersey_number` | Int64 | Player's jersey number |
-| `player_current_team_id` | String | NFL internal four-digit team id, as a zero-padded string, of the player's current team (e.g., "1400"). |
-| `player_season` | Int64 | Season the embedded player record was resolved against; mirrors season. |
-| `player_gsis_it_id` | Int64 | Integer NFL GSIS "IT" player id used by the league's internal tracking systems; a second id alongside the string player_gsis_id. |
-| `player_smart_id` | String | NFL "smart id", a UUID-style player identifier shared across NFL data products. |
-| `player_first_name` | String | Player's first name |
-| `player_last_name` | String | Player's last name |
-| `player_football_name` | String | Name the player goes by on the field and in broadcasts (e.g. "Patrick"), which can differ from the legal first name. |
-| `player_ngs_position` | String | Position as classified by the Next Gen Stats tracking model, which can differ from the roster position. |
-| `player_ngs_position_group` | String | Position group the Next Gen Stats tracking model assigns the player to (e.g. "QB", "WR"). |
-| `player_uniform_number` | String | Jersey number as the zero-padded string NGS lists it (e.g. "07"). |
-| `player_status` | String | Roster status code of the player at capture time (e.g. "ACT" active, "RES" reserve, "CUT", "DEV" practice squad). |
-| `player_headshot` | String | URL template for the player's headshot image on the NFL static image host, with a literal "{formatInstructions}" placeholder to fill in with image transformation parameters before use. |
-| `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
-| `completions` | Int64 | The number of completed passes. |
-| `interceptions` | Int64 | The number of interceptions thrown. |
-| `completion_percentage` | Float64 | Percentage of completed passes |
-| `expected_completion_percentage` | Float64 | Using a passer's Completion Probability on every play, determine what a passer's completion percentage is expected to be. |
-| `completion_percentage_above_expectation` | Float64 | A passer's actual completion percentage compared to their Expected Completion Percentage. |
-| `pass_yards` | Int64 | Number of yards gained on pass plays |
-| `pass_touchdowns` | Int64 | Number of touchdowns scored on pass plays |
-| `passer_rating` | Float64 | Overall NFL passer rating |
-| `avg_time_to_throw` | Float64 | Average time elapsed from the time of snap to throw on every pass attempt for a passer (sacks excluded). |
-| `avg_intended_air_yards` | Float64 | Average air yards on all attempted passes |
-| `avg_completed_air_yards` | Float64 | Average air yards on completed passes |
-| `avg_air_yards_differential` | Float64 | Air Yards Differential is calculated by subtracting the passer's average Intended Air Yards from his average Completed Air Yards. This stat indicates if he is on average attempting deep passes than he on average completes. |
-| `avg_air_distance` | Float64 | A receiver's average depth of target |
-| `max_air_distance` | Float64 | A receiver's maximum depth of target |
-| `max_completed_air_distance` | Float64 | Air Distance is the amount of yards the ball has traveled on a pass, from the point of release to the point of reception (as the crow flies). Unlike Air Yards, Air Distance measures the actual distance the passer throws the ball. |
-| `avg_air_yards_to_sticks` | Float64 | Air Yards to the Sticks shows the amount of Air Yards ahead or behind the first down marker on all attempts for a passer. The metric indicates if the passer is attempting his passes past the 1st down marker, or if he is relying on his skill position players to make yards after catch. |
-| `aggressiveness` | Float64 | Aggressiveness tracks the amount of passing attempts a quarterback makes that are into tight coverage, where there is a defender within 1 yard or less of the receiver at the time of completion or incompletion. AGG is shown as a % of attempts into tight windows over all passing attempts. |
-| `player_season_type` | String | Season type (PRE, REG, POST) of the embedded player record; mirrors season_type. |
-| `player_week` | Int64 | Week of the embedded player record; mirrors week. |
-
-```python
-load_nfl_ngs(seasons=2024)
 ```
