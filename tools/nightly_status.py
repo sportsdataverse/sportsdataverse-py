@@ -14,7 +14,7 @@ from pathlib import Path
 
 from tools.main_checks import api
 from tools.run_mutants import load_registry
-from tools.weekly_checks import Audit, evidence, included, pages
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
@@ -78,8 +78,10 @@ def audit_nightly(run, jobs, reports, registry):
     failures = {k: status for k, status in outcomes.items() if status != "killed"}
     after_repair = included(REPAIR, sha)
     incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
+    includes_wbb = included(WBB_EXPORT_REPAIR, sha)
     recovered = (
         after_repair
+        and includes_wbb
         and run["conclusion"] == "success"
         and coverage_passed
         and seen == names.keys()
@@ -91,6 +93,7 @@ def audit_nightly(run, jobs, reports, registry):
         "attempt": attempt,
         "revision": sha,
         "includes_repair": after_repair,
+        "includes_wbb_export_repair": includes_wbb,
         "coverage_passed": coverage_passed,
         "missing_artifacts": sorted(names.keys() - seen),
         "unverified_jobs": incomplete,

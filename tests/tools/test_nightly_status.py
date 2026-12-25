@@ -13,6 +13,7 @@ def _capture():
 def test_scheduled_failure_and_shard_identity():
     run, jobs, reports, registry = _capture()
     result = audit_nightly(run, jobs, reports, registry)
+    assert not result["includes_wbb_export_repair"]
     assert not result["recovered"] and not result["coverage_passed"]
     assert result["uab"] == "survived"
     assert result["not_killed"] == {"cfb-fumble-teams-kicker": "survived"}
