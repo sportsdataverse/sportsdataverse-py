@@ -746,6 +746,7 @@ files = [
     "sportsdataverse/cfb/cfb_tiebreaker_rules.py",
     "sportsdataverse/cfb/cfb_transfer_impact.py",
     "sportsdataverse/cfb/cfb_yahoo_ext.py",
+    "sportsdataverse/cfb/cfb_yards_projection.py",
     "sportsdataverse/cfb/yahoo_pbp/participants.py",
     "sportsdataverse/cfb/model_vars.py",
     "sportsdataverse/nfl/config.py",
@@ -1418,6 +1419,7 @@ files = [
     "sdv_cli/library.py",
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
+    "tools/models/cfb_yards_projection/fit.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
     "tools/models/cbb_blended_rating/capture_fixtures.py",
     "tools/models/cbb_blended_rating/data.py",
