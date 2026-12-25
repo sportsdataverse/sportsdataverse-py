@@ -1432,6 +1432,7 @@
       "sportsdataverse/soccer/laliga/__init__.py",
       "sportsdataverse/soccer/ligamx/__init__.py",
       "sportsdataverse/soccer/ligue1/__init__.py",
+      "sportsdataverse/soccer/match_measures.py",
       "sportsdataverse/soccer/mls/__init__.py",
       "sportsdataverse/soccer/mls/mls_api_parsers.py",
       "sportsdataverse/soccer/mls/mls_api_runtime.py",
