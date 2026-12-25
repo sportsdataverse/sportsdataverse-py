@@ -24,7 +24,12 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb._scores import _hold_back_early_points, _scores_from_scoring_plays, _try_points
+from sportsdataverse.cfb._scores import (
+    _hold_back_early_points,
+    _quarter_starts,
+    _scores_from_scoring_plays,
+    _try_points,
+)
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _reorder_late_inserts
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
@@ -254,10 +259,7 @@ def test_the_plays_before_a_touchdown_do_not_show_its_points():
 
 
 def _held(
-    *rows: tuple,
-    season: int = 2007,
-    period: list | None = None,
-    drive: list | None = None,
+    *rows: tuple, season: int = 2007, period: list | None = None, drive: list | None = None, starts: dict | None = None
 ) -> list[tuple]:
     """The (home, away) boards after the rule, for rows of (home, away, text[, scoringPlay])."""
     df = pl.DataFrame(
@@ -271,12 +273,8 @@ def _held(
         },
         schema_overrides={"scoringPlay": pl.Boolean, "period.number": pl.Int64},
     )
-    return list(
-        zip(
-            *_hold_back_early_points(df, [r[0] for r in rows], [r[1] for r in rows]),
-            strict=True,
-        )
-    )
+    held = _hold_back_early_points(df, [r[0] for r in rows], [r[1] for r in rows], starts or {})
+    return list(zip(*held, strict=True))
 
 
 RUN = "Smith run for 3 yards"
@@ -379,6 +377,27 @@ def test_a_try_with_no_row_of_its_own_is_kept():
 def test_a_touchdown_filed_after_the_next_drive_keeps_its_points():
     rows = [(7, 0, KICKOFF), (7, 0, RUN), (7, 0, TD, True)]
     assert _held(*rows, drive=[2, 2, 1]) == [(7, 0)] * 3
+
+
+@pytest.mark.parametrize("board", [(7, 0), (0, 7)])
+def test_a_score_from_an_earlier_quarter_is_not_taken_back(board):
+    """252462426: a second-quarter field goal is filed again in the third, and the plays between keep it."""
+    rows = [(*board, RUN), (*board, TD, True)]
+    assert _held(*rows, period=[3, 3], starts={3: board})[0] == board
+    assert _held(*rows, period=[2, 3], starts={2: (0, 0), 3: board})[0] == (0, 0)
+
+
+def test_the_line_score_counts_only_when_it_adds_up_to_the_final():
+    def header(home: list, score: str) -> dict:
+        teams = [("home", home, score), ("away", ["0", "3", "0", "0", "6"], "9")]
+        teams = [{"homeAway": s, "score": f, "linescores": [{"displayValue": p} for p in q]} for s, q, f in teams]
+        return {"competitions": [{"competitors": teams}]}
+
+    assert _quarter_starts(header(["7", "0", "3", "0"], "10")) == {1: (0, 0), 2: (7, 0), 3: (7, 3), 4: (10, 3)}
+    assert _quarter_starts(header(["7", "0", "3", "0"], "17")) == {}
+    assert _quarter_starts(header(["7", "0", "3"], "10")) == {}
+    assert _quarter_starts(header(["7", "0", "3", "-"], "10")) == {}
+    assert _quarter_starts({}) == _quarter_starts(None) == {}
 
 
 def test_the_rule_stops_where_the_scores_stop_adding_up():
