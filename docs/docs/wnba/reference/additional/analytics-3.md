@@ -24,7 +24,7 @@ WNBA four-factor RAPM split (league_id='10'). See sportsdataverse.nba.nba_player
 
 **Returns**
 
-One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / `d_rapm`, the ten components (the four factors and the remainder, each way; per 100 possessions, higher is better), `<m>_rank` / `<m>_pct` within the season among players with at least `min_poss` possessions, `<m>_se` (clustered by game), `<m>_n`, and the `pts_per_fga` and `ridge_alpha` of the fit. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
+One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / `d_rapm`, the ten factor components (the four factors and the remainder, each way), the six transition ones (all per 100 possessions, higher is better), `<m>_rank` / `<m>_pct` within the season among players with at least `min_poss` possessions, `<m>_se` (clustered by game), `<m>_n`, and the `pts_per_fga`, `pts_per_trans_poss`, `pts_per_nontrans_poss` and `ridge_alpha` of the fit. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -40,11 +40,17 @@ One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / 
 | `o_orb_rapm` | Float64 | Offensive rebounding component of o_rapm: the ridge fit to +pts_per_fga per offensive rebound, per 100 offensive possessions. |
 | `o_ftr_rapm` | Float64 | Offensive free-throw component of o_rapm, on possessions with a free-throw attempt: the ridge fit to free-throw points less pts_per_fga per chance that ended in neither a shot nor a turnover (FT rate and FT%), per 100 offensive possessions. |
 | `o_other_rapm` | Float64 | Offensive remainder of o_rapm (bookkeeping, not a skill): the ridge fit to what the four factors leave of points - pts_per_fga, i.e. -pts_per_fga per chance with no shot, turnover or free throw (a period running out) and +pts_per_fga per shot or turnover beyond the recorded chances (an unrecorded offensive rebound); non-zero on about 1% of possessions. |
+| `o_trans_freq_rapm` | Float64 | How often, the first of three transition parts of o_rapm: the ridge fit to pts_per_trans_poss on a possession in transition and pts_per_nontrans_poss on any other, whatever it scored, per 100 offensive possessions. Positive = the team gets out in transition more often with the player on. In transition = the possessions table's is_transition: it started from a live ball and had a field-goal attempt within 8 seconds, so a fast turnover or fast free throws count with the rest. Null for a season without that flag. |
+| `o_trans_pts_rapm` | Float64 | Scoring in transition, the second of three transition parts of o_rapm: the ridge fit to points less pts_per_trans_poss on possessions in transition, 0 on the others, per 100 offensive possessions. It hardly repeats from season to season: read it as what happened, not as a skill. Null for a season without the is_transition flag. |
+| `o_nontrans_pts_rapm` | Float64 | Scoring the rest of the time, the third of three transition parts of o_rapm: the ridge fit to points less pts_per_nontrans_poss on possessions not in transition, 0 on the others, per 100 offensive possessions. The three add up to o_rapm, a second split of the same total as the four factors, so never add a part of one split to a part of the other. Null for a season without the is_transition flag. |
 | `d_efg_rapm` | Float64 | Defensive shooting (opponent eFG) component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive = the opponent shoots worse. |
 | `d_tov_rapm` | Float64 | Defensive turnover component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive = forces more turnovers. |
 | `d_drb_rapm` | Float64 | Defensive rebounding component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive = fewer opponent offensive rebounds. |
 | `d_ftr_rapm` | Float64 | Defensive free-throw component of d_rapm, per 100 possessions, sign-flipped so higher is better: positive = fewer opponent free-throw points. |
 | `d_other_rapm` | Float64 | Defensive remainder of d_rapm (bookkeeping, not a skill), per 100 possessions, sign-flipped so higher is better: the opponent's o_other part. |
+| `d_trans_freq_rapm` | Float64 | How often, the first of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better: positive = opponents get out in transition less often with the player on. Null for a season without the is_transition flag. |
+| `d_trans_pts_rapm` | Float64 | Opponent scoring in transition, the second of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better. It hardly repeats from season to season: read it as what happened, not as a skill. Null for a season without the is_transition flag. |
+| `d_nontrans_pts_rapm` | Float64 | Opponent scoring the rest of the time, the third of three transition parts of d_rapm, per 100 defensive possessions, sign-flipped so higher is better. The three add up to d_rapm, a second split of the same total as the four factors. Null for a season without the is_transition flag. |
 | `rapm_rank` | Float64 | Rank of rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers. Year over year (2024 to 2025, 92 players over 1,000 possessions) rapm repeats at Spearman 0.374, so single-season ranks are noisy. |
 | `rapm_pct` | Float64 | Percentile of rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2024 to 2025, 92 players over 1,000 possessions) rapm repeats at Spearman 0.374, so single-season ranks are noisy. |
 | `o_rapm_rank` | Float64 | Rank of o_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers. Year over year (2024 to 2025, 92 players over 1,000 possessions) o_rapm repeats at Spearman 0.352, so single-season ranks are noisy. |
@@ -61,6 +67,12 @@ One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / 
 | `o_ftr_rapm_pct` | Float64 | Percentile of o_ftr_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2024 to 2025, 92 players over 1,000 possessions) o_ftr_rapm repeats at Spearman 0.391, so single-season ranks are noisy. |
 | `o_other_rapm_rank` | Float64 | Rank of o_other_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers. Year over year (2024 to 2025, 92 players over 1,000 possessions) o_other_rapm repeats at Spearman 0.157, so single-season ranks are noisy. |
 | `o_other_rapm_pct` | Float64 | Percentile of o_other_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2024 to 2025, 92 players over 1,000 possessions) o_other_rapm repeats at Spearman 0.157, so single-season ranks are noisy. |
+| `o_trans_freq_rapm_rank` | Float64 | Rank of o_trans_freq_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_freq_rapm repeats at Spearman 0.309 on average, so single-season ranks are noisy. |
+| `o_trans_freq_rapm_pct` | Float64 | Percentile of o_trans_freq_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_freq_rapm repeats at Spearman 0.309 on average, so single-season ranks are noisy. |
+| `o_trans_pts_rapm_rank` | Float64 | Rank of o_trans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_pts_rapm repeats at Spearman 0.154 on average, so single-season ranks are noisy. |
+| `o_trans_pts_rapm_pct` | Float64 | Percentile of o_trans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_trans_pts_rapm repeats at Spearman 0.154 on average, so single-season ranks are noisy. |
+| `o_nontrans_pts_rapm_rank` | Float64 | Rank of o_nontrans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_nontrans_pts_rapm repeats at Spearman 0.279 on average, so single-season ranks are noisy. |
+| `o_nontrans_pts_rapm_pct` | Float64 | Percentile of o_nontrans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) o_nontrans_pts_rapm repeats at Spearman 0.279 on average, so single-season ranks are noisy. |
 | `d_efg_rapm_rank` | Float64 | Rank of d_efg_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers. Year over year (2024 to 2025, 92 players over 1,000 possessions) d_efg_rapm repeats at Spearman 0.128, so single-season ranks are noisy. |
 | `d_efg_rapm_pct` | Float64 | Percentile of d_efg_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2024 to 2025, 92 players over 1,000 possessions) d_efg_rapm repeats at Spearman 0.128, so single-season ranks are noisy. |
 | `d_tov_rapm_rank` | Float64 | Rank of d_tov_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers. Year over year (2024 to 2025, 92 players over 1,000 possessions) d_tov_rapm repeats at Spearman 0.337, so single-season ranks are noisy. |
@@ -71,6 +83,12 @@ One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / 
 | `d_ftr_rapm_pct` | Float64 | Percentile of d_ftr_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2024 to 2025, 92 players over 1,000 possessions) d_ftr_rapm repeats at Spearman 0.306, so single-season ranks are noisy. |
 | `d_other_rapm_rank` | Float64 | Rank of d_other_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers. Year over year (2024 to 2025, 92 players over 1,000 possessions) d_other_rapm repeats at Spearman 0.343, so single-season ranks are noisy. |
 | `d_other_rapm_pct` | Float64 | Percentile of d_other_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2024 to 2025, 92 players over 1,000 possessions) d_other_rapm repeats at Spearman 0.343, so single-season ranks are noisy. |
+| `d_trans_freq_rapm_rank` | Float64 | Rank of d_trans_freq_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_freq_rapm repeats at Spearman 0.254 on average, so single-season ranks are noisy. |
+| `d_trans_freq_rapm_pct` | Float64 | Percentile of d_trans_freq_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_freq_rapm repeats at Spearman 0.254 on average, so single-season ranks are noisy. |
+| `d_trans_pts_rapm_rank` | Float64 | Rank of d_trans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_pts_rapm repeats at Spearman 0.031 on average, so single-season ranks are noisy. |
+| `d_trans_pts_rapm_pct` | Float64 | Percentile of d_trans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_trans_pts_rapm repeats at Spearman 0.031 on average, so single-season ranks are noisy. |
+| `d_nontrans_pts_rapm_rank` | Float64 | Rank of d_nontrans_pts_rapm within the season, league-wide (1 = best, highest first, ties averaged), among players with at least min_poss possessions (off_poss + def_poss, default 200); null below 10 qualifiers and for a season without the is_transition flag. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_nontrans_pts_rapm repeats at Spearman 0.216 on average, so single-season ranks are noisy. |
+| `d_nontrans_pts_rapm_pct` | Float64 | Percentile of d_nontrans_pts_rapm among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. Year over year (2017 to 2026, 747 pairs of seasons over 1,000 possessions) d_nontrans_pts_rapm repeats at Spearman 0.216 on average, so single-season ranks are noisy. |
 | `rapm_se` | Float64 | Standard error of rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `o_rapm_se` | Float64 | Standard error of o_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `d_rapm_se` | Float64 | Standard error of d_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
@@ -79,11 +97,17 @@ One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / 
 | `o_orb_rapm_se` | Float64 | Standard error of o_orb_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `o_ftr_rapm_se` | Float64 | Standard error of o_ftr_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `o_other_rapm_se` | Float64 | Standard error of o_other_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
+| `o_trans_freq_rapm_se` | Float64 | Standard error of o_trans_freq_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
+| `o_trans_pts_rapm_se` | Float64 | Standard error of o_trans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
+| `o_nontrans_pts_rapm_se` | Float64 | Standard error of o_nontrans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `d_efg_rapm_se` | Float64 | Standard error of d_efg_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `d_tov_rapm_se` | Float64 | Standard error of d_tov_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `d_drb_rapm_se` | Float64 | Standard error of d_drb_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `d_ftr_rapm_se` | Float64 | Standard error of d_ftr_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `d_other_rapm_se` | Float64 | Standard error of d_other_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
+| `d_trans_freq_rapm_se` | Float64 | Standard error of d_trans_freq_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
+| `d_trans_pts_rapm_se` | Float64 | Standard error of d_trans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
+| `d_nontrans_pts_rapm_se` | Float64 | Standard error of d_nontrans_pts_rapm, clustered by game (the ridge sandwich): sampling noise around the shrunk estimate, not the shrinkage bias. |
 | `rapm_n` | Int64 | Sample size of rapm: off_poss + def_poss. |
 | `o_rapm_n` | Int64 | Sample size of o_rapm: off_poss. |
 | `d_rapm_n` | Int64 | Sample size of d_rapm: def_poss. |
@@ -92,12 +116,20 @@ One row per `(season, player_id)`: `off_poss` / `def_poss`, `rapm` / `o_rapm` / 
 | `o_orb_rapm_n` | Int64 | Sample size of o_orb_rapm: off_poss. |
 | `o_ftr_rapm_n` | Int64 | Sample size of o_ftr_rapm: off_poss. |
 | `o_other_rapm_n` | Int64 | Sample size of o_other_rapm: off_poss. |
+| `o_trans_freq_rapm_n` | Int64 | Sample size of o_trans_freq_rapm: off_poss. |
+| `o_trans_pts_rapm_n` | Int64 | Sample size of o_trans_pts_rapm: off_poss. |
+| `o_nontrans_pts_rapm_n` | Int64 | Sample size of o_nontrans_pts_rapm: off_poss. |
 | `d_efg_rapm_n` | Int64 | Sample size of d_efg_rapm: def_poss. |
 | `d_tov_rapm_n` | Int64 | Sample size of d_tov_rapm: def_poss. |
 | `d_drb_rapm_n` | Int64 | Sample size of d_drb_rapm: def_poss. |
 | `d_ftr_rapm_n` | Int64 | Sample size of d_ftr_rapm: def_poss. |
 | `d_other_rapm_n` | Int64 | Sample size of d_other_rapm: def_poss. |
+| `d_trans_freq_rapm_n` | Int64 | Sample size of d_trans_freq_rapm: def_poss. |
+| `d_trans_pts_rapm_n` | Int64 | Sample size of d_trans_pts_rapm: def_poss. |
+| `d_nontrans_pts_rapm_n` | Int64 | Sample size of d_nontrans_pts_rapm: def_poss. |
 | `pts_per_fga` | Float64 | The season's points per field-goal attempt, the value of one shot used in the split (pts_per_fga per turnover, offensive rebound and free-throw chance). |
+| `pts_per_trans_poss` | Float64 | The season's points per possession in transition, the value of one transition possession used in the transition split. Null for a season without the is_transition flag. |
+| `pts_per_nontrans_poss` | Float64 | The season's points per possession not in transition, the value of one such possession used in the transition split. Null for a season without the is_transition flag. |
 | `ridge_alpha` | Float64 | The ridge penalty of the fit, shared by every component so they add up: plain RAPM's fixed league value (NBA 2,683, WNBA 1,931; sportsdataverse.nba.nba_rapm.RAPM_PENALTY), the same in every season. Rows fit before November 2026 carry RidgeCV's per-season leave-one-out pick instead, on a scale that changed with it. |
 
 ### wnba_player_game_expected_box {#wnba_player_game_expected_box}
@@ -452,62 +484,3 @@ One row per `(season, team_id, player_id)` (stats.nba.com ids, Int64) with `play
 | `above_break_3_fg_pct_pct` | Float64 | Percentile of above_break_3_fg_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
 | `above_break_3_freq_pct` | Float64 | Percentile of above_break_3_freq within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
 | `above_break_3_ast_pct_pct` | Float64 | Percentile of above_break_3_ast_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
-
-### wnba_player_war {#wnba_player_war}
-
-`wnba_player_war(seasons: 'int | list[int]', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-WNBA WAR and VORP per player-season from our BPM, RAPM and BOBAN (league_id='10'). See sportsdataverse.nba.nba_player_war.nba_player_war.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  |  |
-| `league_id` | `str` | `'10'` |  |
-| `return_as_pandas` | `bool` | `False` |  |
-
-**Returns**
-
-One row per `(season, player_id)` (stats.nba.com ids, Int64): `player_name`, `team_id` (the team he played most possessions for), `teams` (how many he played for), `min`, `poss` (on-court possessions, offensive plus defensive over 2), `rating` and `rating_bpm` / `rating_rapm` / `rating_boban` (anchored, per 100), `vorp`, `war` with `war_lo` / `war_hi` (a nominal 90% interval from a bootstrap over each team-season's games: the sampling uncertainty of the team side and the playing time; it leaves out the uncertainty in the rating itself) and `war_bpm` / `war_rapm` / `war_boban` (the source spread), with `_rank` (1 = most), `_pct` and `_n` (possessions) for `vorp` and `war` among every player of the season. Sorted by season and `war`. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26; the WNBA season is its calendar year). |
-| `player_id` | Int64 | stats.nba.com player id. |
-| `player_name` | String | Player name, from the player impact release. |
-| `team_id` | Int64 | stats.nba.com team id of the team they played the most possessions for. |
-| `teams` | Int64 | How many teams they played for in the regular season. |
-| `team_ids` | String | Every team they played for that season, comma-separated, most possessions first (the first is team_id); roster_tiers puts them on each. |
-| `min` | Float64 | Regular-season minutes (the player impact release's). |
-| `poss` | Float64 | On-court possessions, offensive plus defensive over 2, counted from the stats.nba.com possessions (every possession row, BB-D3's convention). The minutes basis of vorp and war. |
-| `rating` | Float64 | Points per 100 possessions above a league-average player: the mean of rating_bpm, rating_rapm and rating_boban. |
-| `rating_bpm` | Float64 | Our BPM per 100, team-anchored and centered: the release's bpm with its team constant repaired (minute-weighted team mean = net rating / 5, BPM 2.0's), minus the player's team mean, plus the team's net rating / 5, centered so the league's possession-weighted mean is 0. |
-| `rating_rapm` | Float64 | Our prior-informed RAPM (adj_rapm) per 100, team-anchored and centered like rating_bpm. Only the net adj_rapm is read: the o_adj_rapm / d_adj_rapm split carries a +11 / -11 offset. |
-| `rating_boban` | Float64 | Our BOBAN (boban_filtered_skill) per 100, team-anchored and centered like rating_bpm. |
-| `vorp` | Float64 | Value over replacement player: (rating - R) * poss / the season's possessions per team, R the league's replacement level (REPLACEMENT_LEVEL; NBA -1.98, WNBA -3.18 per 100). On that scale a season of possessions at R + 1 is a VORP of 1. |
-| `war` | Float64 | Wins above replacement: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; NBA 31.56, WNBA 31.31). 0 at replacement level; a season's war adds up to the league's wins minus a team of replacement players' (.189 NBA 2024-25, .104 WNBA 2025). |
-| `war_lo` | Float64 | Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its own): each team-season's games resampled with replacement (a game's player possessions, team possessions and margin move together), then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level are held fixed, so this is the sampling uncertainty of the team side and the playing time and leaves out the uncertainty in the rating itself. The war_bpm / war_rapm / war_boban spread shows how far the sources disagree. Tested for WAR from adjusted RAPM alone, one of the three ratings war averages: with the rating refitted on each half of 2025 and 2026 (its prior on half of the season before), the gap between a player's two halves fell inside its 90% range for 50-52% of NBA and 69% of WNBA regulars (poss of at least 775 / 400 in each half), against 86-91% and 91-99% with the rating held fixed. The coverage of the published three-rating war is not known. |
-| `war_hi` | Float64 | High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself. |
-| `war_bpm` | Float64 | war from rating_bpm alone. Every source shares the league's replacement level, so war_bpm, war_rapm and war_boban add up to the same league total. |
-| `war_rapm` | Float64 | war from rating_rapm alone. |
-| `war_boban` | Float64 | war from rating_boban alone. BOBAN shrinks low-minute players toward average, so the replacement pool carries more war_boban than war_bpm (the replacement level is a box-score level). |
-| `vorp_rank` | Float64 | Rank of vorp within the season among every player (1 = most; ties average); null under 10 players. |
-| `war_rank` | Float64 | Rank of war within the season among every player (1 = most; ties average); null under 10 players. |
-| `vorp_pct` | Float64 | Percentile of vorp within the season: 100 * (n + 1 - rank) / (n + 1), n the players ranked; null when the rank is null. |
-| `war_pct` | Float64 | Percentile of war within the season: 100 * (n + 1 - rank) / (n + 1), n the players ranked; null when the rank is null. |
-| `vorp_n` | Int64 | Sample size of vorp: on-court possessions, rounded. |
-| `war_n` | Int64 | Sample size of war: on-court possessions, rounded. |
-| `war_tier` | String | Depth-ladder tier by WAR percentile within the season's tier cohort, the players with on-court possessions of at least a tenth of the season's possessions per team (TIER_MIN_POSS_SHARE): Star (95 or more), Starter (80 to under 95), Rotation (50 to under 80), Bench (20 to under 50), Fringe (under 20), about the top 5%, then 15%, 30%, 30% and 20%, to within a player at each floor. The percentile is 100 * (n + 1 - rank) / (n + 1) among the cohort, not war_pct. Null under the possession floor (a call-up who barely played) and in a season whose cohort is under ten players. |
-| `pts_pg` | Float64 | Points per game they played (minutes over 0), from the regular-season stats game logs. |
-| `reb_pg` | Float64 | Rebounds per game they played (minutes over 0), from the regular-season stats game logs. |
-| `ast_pg` | Float64 | Assists per game they played (minutes over 0), from the regular-season stats game logs. |
-| `pts_pg_rank` | Float64 | Rank of pts_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
-| `reb_pg_rank` | Float64 | Rank of reb_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
-| `ast_pg_rank` | Float64 | Rank of ast_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
-| `pts_pg_pct` | Float64 | Percentile of pts_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
-| `reb_pg_pct` | Float64 | Percentile of reb_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
-| `ast_pg_pct` | Float64 | Percentile of ast_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
-| `pts_pg_n` | Int64 | Games behind pts_pg: the games they played (0 with no box line). |
-| `reb_pg_n` | Int64 | Games behind reb_pg: the games they played (0 with no box line). |
-| `ast_pg_n` | Int64 | Games behind ast_pg: the games they played (0 with no box line). |

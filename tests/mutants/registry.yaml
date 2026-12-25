@@ -11762,6 +11762,46 @@
   expected: kill
   note: Value moved between parts (rebounds charged to turnovers) keeps every sum; only the per-possession parts show it.
 
+- id: bb-frapm-trans-values
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'in_trans, rest = by_kind[True], by_kind[False]'
+  mutant: 'rest, in_trans = by_kind[True], by_kind[False]'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_part_on_real_possessions
+  expected: kill
+  note: A transition possession worth the other kind's points still adds up to the total.
+
+- id: bb-frapm-trans-partial-flag
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'flagged = FLAG in possessions.columns and possessions[FLAG].null_count() == 0'
+  mutant: 'flagged = FLAG in possessions.columns'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_transition_parts_are_null_without_a_usable_flag
+  expected: kill
+  note: A season with an unknown possession would be split on a guess.
+
+- id: bb-frapm-trans-mixed-seasons
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'pl.concat(fits, how="diagonal_relaxed")'
+  mutant: 'pl.concat(fits, how="vertical_relaxed")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_a_season_without_the_flag_does_not_cost_the_others_theirs
+  expected: kill
+  note: Seasons with and without the flag carry their columns in a different order.
+
+- id: bb-frapm-trans-order
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'TRANSITION_PARTS = ("trans_freq", "trans_pts", "nontrans_pts")'
+  mutant: 'TRANSITION_PARTS = ("trans_freq", "nontrans_pts", "trans_pts")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_component_is_its_own_ridge
+  expected: kill
+  note: Swapped labels keep every sum.
+
 - id: bb-frapm-zero-match-warning
   group: bb-factor-rapm
   finding: BB-D10
