@@ -25,9 +25,9 @@ from typing import (
 import numpy as np
 import polars as pl
 import requests
-from requests.adapters import HTTPAdapter
 
 from sportsdataverse._deprecation import warn_deprecated
+from sportsdataverse._proxy_connect import ProxyHostAdapter
 from sportsdataverse.errors import NoDataError, _is_data_body, _may_be_json, _redact_secrets, no_espn_data
 
 
@@ -138,7 +138,7 @@ def _redact_exception(exc: BaseException) -> None:
 # ``session=``.
 _SHARED_SESSION = requests.Session()
 for _scheme in ("https://", "http://"):
-    _SHARED_SESSION.mount(_scheme, HTTPAdapter(pool_connections=16, pool_maxsize=32))
+    _SHARED_SESSION.mount(_scheme, ProxyHostAdapter(pool_connections=16, pool_maxsize=32))
 
 
 # Hard ceiling (seconds) on an honored ``Retry-After``. RFC 7231 lets a server

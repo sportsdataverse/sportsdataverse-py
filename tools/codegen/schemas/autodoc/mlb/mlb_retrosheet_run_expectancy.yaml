@@ -1,0 +1,24 @@
+schema: mlb_retrosheet_run_expectancy
+kind: dataframe
+columns:
+- name: era
+  type: character
+  description: ''
+- name: first_season
+  type: integer
+  description: ''
+- name: last_season
+  type: integer
+  description: ''
+- name: base_state
+  type: character
+  description: ''
+- name: outs
+  type: integer
+  description: ''
+- name: re
+  type: double
+  description: ''
+- name: n
+  type: integer
+  description: ''

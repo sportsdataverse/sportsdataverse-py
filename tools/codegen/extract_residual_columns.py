@@ -112,7 +112,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # parser). Their names and types are real; ESPN publishes no field dictionary to describe
     # them from. Each is CAPPED at its measured count: lower a cap as columns are authored.
     "athlete_overview.yaml": 1,
-    "conferences.yaml": 3,
+    "conferences.yaml": 2,
     "venue.yaml": 1,
     # Same 2026-10-07 sweep, second pass: the two power-index tables whose links had pointed at no
     # schema since 0.0.67 (the rest of that pass was authored 2026-12-12). fpi.yaml was captured
@@ -122,7 +122,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # Fox Sports and KenPom tables from the same capture sweep. KenPom's column names are
     # hoopR's kp_* @return vocabulary in snake case, so it is the source to author them from.
     "native/fox_api": 42,
-    "native/kenpom": 30,
+    "native/kenpom": 27,
     "native/nflpro": 24,  # the un-authorable NGS fields only (2026-10-07); was None
     "native/nba_stats": 23,
     "native/wnba_stats": 16,
@@ -143,7 +143,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/ahl": 2,
     "autodoc/ajhl": 1,
     "autodoc/cchl": 1,
-    "autodoc/cfb": 345,
+    "autodoc/cfb": 338,
     "autodoc/chl": 2,
     "autodoc/global": 65,
     "autodoc/gojhl": 1,
@@ -167,13 +167,13 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/college_baseball": 3,
     "autodoc/mch": 5,
     "autodoc/soccer": 32,
-    "loader_schemas": 29,
+    "loader_schemas": 17,
     "native/cbs_napi": 12,
-    "native/mls_api": 4,
+    "native/mls_api": 1,
     "native/nhl_api_web": 1,  # was 6: right_rail / club_stats(_season) built 2026-10-07 (dict -> frames)
     "native/nhl_records": 1,
     "native/nhl_stats_rest": 1,
-    "native/nwsl_api": 5,
+    "native/nwsl_api": 4,
     "native/sports247_site_pages": 12,
     "summary": 3,
     # wave-2 intake families, same situation: the specs are capture-derived and these providers

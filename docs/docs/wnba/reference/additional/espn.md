@@ -349,10 +349,10 @@ One row per play, columns (in order) and dtypes as the release (`load_wnba_pbp`)
 
 | col_name | type | description |
 |---|---|---|
-| `game_play_number` | Int32 | Game play number |
+| `game_play_number` | Int32 | ESPN's play number within the game, starting at 1. Some plays are numbered out of step with the score. Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is there, else by game_play_number. |
 | `id` | Int64 | Unique play identification number |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequence_number` | Int32 | Sequence number representing a shot-possession (V3 PBP). |
+| `sequence_number` | Int32 | ESPN's sequence number for the play. Don't sort by it: in most games some plays would move out of time order. Season files carry the corrected order in order_index; without that column, use game_play_number. |
 | `type_id` | Int32 | Type identifier (numeric). |
 | `type_text` | String | Play type text, passed through verbatim from ESPN. ESPN labels the free-throw play type "MadeFreeThrow" for made AND missed free throws; filter makes vs. misses with scoring_play, not type_text. |
 | `text` | String | Text description of the play / record. |
@@ -366,7 +366,7 @@ One row per play, columns (in order) and dtypes as the release (`load_wnba_pbp`)
 | `team_id` | Int32 | Unique team identifier. |
 | `athlete_id_1` | Int32 | Primary athlete identifier (e.g. shooter). |
 | `athlete_id_2` | Int32 | Secondary athlete identifier (e.g. assister / fouler). |
-| `athlete_id_3` | Int32 | Athlete id 3. |
+| `athlete_id_3` | Int32 | ESPN athlete id of the third player named on the play; usually null. |
 | `wallclock` | String | Wallclock. |
 | `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
 | `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
@@ -378,12 +378,12 @@ One row per play, columns (in order) and dtypes as the release (`load_wnba_pbp`)
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
-| `home_team_mascot` | String | Home team mascot. |
+| `home_team_mascot` | String | Nickname of the home team, for example "Blue Devils". |
 | `home_team_abbrev` | String | Home team three-letter abbreviation. |
 | `home_team_name_alt` | String | Alternate versions of the home team abbreviation |
 | `away_team_id` | Int32 | Unique identifier for the away team. |
 | `away_team_name` | String | Away team name. |
-| `away_team_mascot` | String | Away team mascot. |
+| `away_team_mascot` | String | Nickname of the away team, for example "Tar Heels". |
 | `away_team_abbrev` | String | Away team three-letter abbreviation. |
 | `away_team_name_alt` | String | Alternate versions of the away team abbreviation |
 | `game_spread` | Float64 | The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line. |
@@ -400,8 +400,8 @@ One row per play, columns (in order) and dtypes as the release (`load_wnba_pbp`)
 | `game_half` | Int32 | Half of the game |
 | `lag_qtr` | Int32 | A lag column on the quarter |
 | `lead_qtr` | Int32 | A lead column on the quarter |
-| `lag_half` | Int32 | A lag column on the half |
-| `lead_half` | Int32 | A lead column on the half |
+| `lag_half` | Int32 | Half of the previous play. |
+| `lead_half` | Int32 | Half of the next play. |
 | `start_quarter_seconds_remaining` | Float64 | Quarter seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
 | `start_half_seconds_remaining` | Float64 | Game half seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
 | `start_game_seconds_remaining` | Float64 | Game seconds remaining at the start of the play (''') |
@@ -542,187 +542,4 @@ list(game.keys())  # ['gameId', 'plays', 'winprobability', ...]
 
 raw = espn_wnba_pbp(game_id=401620238, raw=True)
 sorted(raw.keys())[:5]  # raw ESPN summary keys, no flattening
-```
-
-### espn_wnba_player_stats {#espn_wnba_player_stats}
-
-`espn_wnba_player_stats(athlete_id: 'int', season: 'int', *, season_type: 'str' = 'regular', total: 'bool' = False, raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
-
-Pull a WNBA athlete's ESPN **season** stat line.
-
-See `sportsdataverse.wbb.espn_wbb_player_stats` for full
-documentation of the wide return shape, the `{category}_{stat}`
-stat columns, the athlete / team metadata blocks, and the
-`season_type` / `total` parameters.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `athlete_id` | `int` |  | ESPN WNBA athlete identifier (e.g. `3149391` for A'ja Wilson). |
-| `season` | `int` |  | Season year, used in the core-v2 path. |
-| `season_type` | `str` | `'regular'` | `"regular"` (type 2) or `"postseason"` (type 3). |
-| `total` | `bool` | `False` | Forward-compat totals passthrough. |
-| `raw` | `bool` | `False` | If True, returns the raw core-v2 statistics JSON dict. |
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame; else polars. |
-
-**Returns**
-
-A single-row wide DataFrame (polars by default). When `raw=True` returns the raw statistics JSON `dict`. See `sportsdataverse.wbb.espn_wbb_player_stats` for the column layout.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
-| `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `total` | Boolean | Total. |
-| `athlete_id` | Int64 | Unique athlete identifier (ESPN). |
-| `athlete_uid` | String | ESPN athlete UID (universal identifier). |
-| `athlete_guid` | String | ESPN athlete GUID. |
-| `athlete_type` | String | Athlete type / class. |
-| `first_name` | String | Player's first name. |
-| `last_name` | String | Player's last name. |
-| `full_name` | String | Player's full name. |
-| `display_name` | String | Display name. |
-| `short_name` | String | Short display name. |
-| `weight` | Float64 | Player weight in pounds. |
-| `display_weight` | String | Player weight in display format (e.g. '180 lbs'). |
-| `height` | Float64 | Player height (string e.g. '6-2' or inches). |
-| `display_height` | String | Player height in display format (e.g. '6-2'). |
-| `age` | Int64 | Player age (in years). |
-| `date_of_birth` | String | Date of birth (YYYY-MM-DD). |
-| `jersey` | String | Jersey number worn by the player. |
-| `slug` | String | URL-safe identifier. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
-| `position_id` | Int64 | Unique position identifier. |
-| `position_name` | String | Listed roster position ('Guard', 'Forward', 'Center'). |
-| `position_display_name` | String | Position display name. |
-| `position_abbreviation` | String | Position abbreviation ('G' / 'F' / 'C'). |
-| `college_name` | String | College name. |
-| `status_id` | Int64 | Status identifier. |
-| `status_name` | String | Status label. |
-| `defensive_blocks` | Float64 | Short for blocked shot, number of times when a defensive player legally deflects a field goal attempt from an offensive player. |
-| `defensive_defensive_rebounds` | Float64 | The number of times when the defense obtains the possession of the ball after a missed shot by the offense. |
-| `defensive_steals` | Float64 | The number of times a defensive player forced a turnover by intercepting or deflecting a pass or a dribble of an offensive player. |
-| `defensive_avg_defensive_rebounds` | Float64 | The average defensive rebounds per game. |
-| `defensive_avg_blocks` | Float64 | The average blocks per game. |
-| `defensive_avg_steals` | Float64 | The average steals per game. |
-| `defensive_avg48_defensive_rebounds` | Float64 | Player's defensive rebounds per 48 minutes of play, drawn from the defensive statistical category. |
-| `defensive_avg48_blocks` | Float64 | Player's blocked shots per 48 minutes of play, drawn from the defensive statistical category. |
-| `defensive_avg48_steals` | Float64 | Player's steals per 48 minutes of play, drawn from the defensive statistical category. |
-| `general_disqualifications` | Float64 | The number of times a player reached the foul limit. |
-| `general_flagrant_fouls` | Float64 | The number of fouls that the officials thought were unnecessary or excessive. |
-| `general_fouls` | Float64 | The number of times a player had illegal contact with the opponent. |
-| `general_ejections` | Float64 | The number of times a player or coach is removed from the game as a result of a serious offense. |
-| `general_technical_fouls` | Float64 | The number of times an player or coach was called for a technical foul (unsportsmanlike conduct or violations). |
-| `general_rebounds` | Float64 | The total number of rebounds (offensive and defensive). |
-| `general_vorp` | Float64 | Value Over Replacement Player. |
-| `general_minutes` | Float64 | The total number of minutes played. |
-| `general_avg_minutes` | Float64 | The average number of minutes per game. |
-| `general_fantasy_rating` | Float64 | The Fantasy Rating of a player. |
-| `general_nba_rating` | Float64 | General nba rating. |
-| `general_plus_minus` | Float64 | A player's estimated on-court impact on team performance measured in point differential per 100 possessions. |
-| `general_avg_rebounds` | Float64 | The average rebounds per game. |
-| `general_avg_fouls` | Float64 | The average fouls committed per game. |
-| `general_avg_flagrant_fouls` | Float64 | The average number of flagrant fouls per game. |
-| `general_avg_technical_fouls` | Float64 | The average number of technical fouls per game. |
-| `general_avg_ejections` | Float64 | The average ejections per game. |
-| `general_avg_disqualifications` | Float64 | The average number of disqualifications per game. |
-| `general_assist_turnover_ratio` | Float64 | The average number of assists a player or team records per turnover. |
-| `general_steal_foul_ratio` | Float64 | The average number of steals a player or team records per foul committed. |
-| `general_block_foul_ratio` | Float64 | The average number of blocks a player or record per foul committed. |
-| `general_avg_team_rebounds` | Float64 | The average number of rebounds for a team per game. |
-| `general_total_rebounds` | Float64 | The total number of rebounds for a team or player. |
-| `general_total_technical_fouls` | Float64 | The total number of technical fouls for a team or player. |
-| `general_team_assist_turnover_ratio` | Float64 | The number of assists per turnover for a team. |
-| `general_steal_turnover_ratio` | Float64 | The number of steals per turnover. |
-| `general_avg48_rebounds` | Float64 | Player's total rebounds (offensive plus defensive) per 48 minutes of play, drawn from the general statistical category. |
-| `general_avg48_fouls` | Float64 | Player's personal fouls per 48 minutes of play, drawn from the general statistical category. |
-| `general_avg48_flagrant_fouls` | Float64 | Player's flagrant fouls per 48 minutes of play, drawn from the general statistical category. |
-| `general_avg48_technical_fouls` | Float64 | Player's technical fouls per 48 minutes of play, drawn from the general statistical category. |
-| `general_avg48_ejections` | Float64 | Player's ejections per 48 minutes of play, drawn from the general statistical category. |
-| `general_avg48_disqualifications` | Float64 | Player's disqualifications (fouling out) per 48 minutes of play, drawn from the general statistical category. |
-| `general_games_played` | Float64 | Games Played. |
-| `general_games_started` | Float64 | The number of games started by an athlete. |
-| `general_double_double` | Float64 | The number of times double digit values were accumulated in 2 of the following categories: points, rebounds, assists, steals, and blocked shots. |
-| `general_triple_double` | Float64 | The number of times double digit values were accumulated in 3 of the following categories: points, rebounds, assists, steals, and blocked shots. |
-| `offensive_assists` | Float64 | The number of times a player who passes the ball to a teammate in a way that leads to a score by field goal, meaning that he or she was "assisting" in the basket. There is some judgment involved in deciding whether a passer should be credited with an assist. |
-| `offensive_field_goals` | Float64 | Field Goal makes and attempts. |
-| `offensive_field_goals_attempted` | Float64 | The number of times a 2pt field goal was attempted. |
-| `offensive_field_goals_made` | Float64 | The number of times a 2pt field goal was made. |
-| `offensive_field_goal_pct` | Float64 | The ratio of field goals made to field goals attempted: FGM / FGA. |
-| `offensive_free_throws` | Float64 | Free Throw makes and attempts. |
-| `offensive_free_throw_pct` | Float64 | The ratio of free throws made to free throws attempted: FTM / FTA. |
-| `offensive_free_throws_attempted` | Float64 | The number of times a free throw was attempted. |
-| `offensive_free_throws_made` | Float64 | The number of times a free throw was made. |
-| `offensive_offensive_rebounds` | Float64 | The number of times when the offense obtains the possession of the ball after a missed shot. |
-| `offensive_points` | Float64 | The number of points scored. |
-| `offensive_turnovers` | Float64 | The number of times a player loses possession to the other team. |
-| `offensive_three_point_pct` | Float64 | The ratio of 3pt field goals made to 3pt field goals attempted: 3PM / 3PA. |
-| `offensive_three_point_field_goals_attempted` | Float64 | The number of times a 3pt field goal was attempted. |
-| `offensive_three_point_field_goals_made` | Float64 | The number of times a 3pt field goal was made. |
-| `offensive_total_turnovers` | Float64 | The number of turnovers plus team turnovers for the team. |
-| `offensive_points_in_paint` | Float64 | The amount of points scored in the area known as "the Paint"(the rectangle between the foul line and the baseline). |
-| `offensive_brick_index` | Float64 | How many points a player costs his team with his shooting compared with the league average on a per-40-minute basis. ((52.8 - TS%) x (FGA + (FTA x 0.44))) / (Min/40) . |
-| `offensive_avg_field_goals_made` | Float64 | The average field goals made per game. |
-| `offensive_avg_field_goals_attempted` | Float64 | The average field goals attempted per game. |
-| `offensive_avg_three_point_field_goals_made` | Float64 | The average three point field goals made per game. |
-| `offensive_avg_three_point_field_goals_attempted` | Float64 | The average three point field goals attempted per game. |
-| `offensive_avg_free_throws_made` | Float64 | The average free throw shots made per game. |
-| `offensive_avg_free_throws_attempted` | Float64 | The average free throw shots attempted per game. |
-| `offensive_avg_points` | Float64 | The average number of points scored per game. |
-| `offensive_avg_offensive_rebounds` | Float64 | The average offensive rebounds per game. |
-| `offensive_avg_assists` | Float64 | The average assists per game. |
-| `offensive_avg_turnovers` | Float64 | The average turnovers committed per game. |
-| `offensive_offensive_rebound_pct` | Float64 | The percentage of the number of times they obtain the possession of the ball after a missed shot. |
-| `offensive_estimated_possessions` | Float64 | An estimation of the number of possessions for a team or player. |
-| `offensive_avg_estimated_possessions` | Float64 | The average number of estimated possessions per game for a team or player. |
-| `offensive_points_per_estimated_possessions` | Float64 | The number of points per estimated possession for a team or player. |
-| `offensive_avg_team_turnovers` | Float64 | The average number of turnovers for a team per game. |
-| `offensive_avg_total_turnovers` | Float64 | The average number of total turnovers for a team per game. |
-| `offensive_three_point_field_goal_pct` | Float64 | The ratio of 3pt field goals made to 3pt field goals attempted: 3PM / 3PA. |
-| `offensive_two_point_field_goals_made` | Float64 | The number of 2-point field goals made for a team or player. |
-| `offensive_two_point_field_goals_attempted` | Float64 | The number of 2-point field goals attempted for a team or player. |
-| `offensive_avg_two_point_field_goals_made` | Float64 | The number of 2-point field goals made per game for a team or player. |
-| `offensive_avg_two_point_field_goals_attempted` | Float64 | The number of 2-point field goals attempted per game for a team or player. |
-| `offensive_two_point_field_goal_pct` | Float64 | The percentage of 2-points fields goals made by a team or player. |
-| `offensive_shooting_efficiency` | Float64 | The efficiency with which a team or player shoots the basketball. |
-| `offensive_scoring_efficiency` | Float64 | The efficiency with which a team or player scores the basketball. |
-| `offensive_avg48_field_goals_made` | Float64 | Player's field goals made per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_field_goals_attempted` | Float64 | Player's field goal attempts per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_three_point_field_goals_made` | Float64 | Player's three-point field goals made per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_three_point_field_goals_attempted` | Float64 | Player's three-point field goal attempts per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_free_throws_made` | Float64 | Player's free throws made per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_free_throws_attempted` | Float64 | Player's free throw attempts per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_points` | Float64 | Player's points scored per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_offensive_rebounds` | Float64 | Player's offensive rebounds per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_assists` | Float64 | Player's assists per 48 minutes of play, drawn from the offensive statistical category. |
-| `offensive_avg48_turnovers` | Float64 | Player's turnovers per 48 minutes of play, drawn from the offensive statistical category. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
-| `team_guid` | String | ESPN team GUID. |
-| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
-| `team_location` | String | Team city or location string. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_display_name` | String | Full team display name. |
-| `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |
-| `team_color` | String | Team primary color (hex without leading '#'). |
-| `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
-| `team_is_active` | Boolean | TRUE if the team is currently active. |
-| `team_logo_href` | String |  |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `season_type` is not `"regular"`/`"postseason"`. |
-| `sportsdataverse.errors.NoDataError` | ESPN returned 404. |
-| `sportsdataverse.errors.AssetFetchError` | The statistics, athlete or team fetch failed (403, 429, 5xx, a dead connection); only a 404 on the athlete or team node leaves those columns null. |
-
-**Example**
-
-```python
-from sportsdataverse.wnba import espn_wnba_player_stats
-df = espn_wnba_player_stats(athlete_id=3149391, season=2024)
-df.select(["full_name", "team_display_name", "offensive_points"])
 ```

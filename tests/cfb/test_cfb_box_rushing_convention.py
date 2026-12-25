@@ -11,6 +11,8 @@ Fixtures (``fixtures/box_convention/``, the trimmed form of ``fixtures/README.md
 * 401856864 Utah @ Arizona -- Noah Fifita's 8 designed carries plus 4 sacks are ESPN's 12 for -16.
 * 401856884 Florida @ Kentucky -- Aaron Philo's sack (-11) is in his 15 / 102; three kneels.
 * 401856889 Alabama @ Vanderbilt -- Vanderbilt's 6 sacks of Jared Curtis.
+
+``fixtures/summary_401762858.json`` (Buffalo @ Central Michigan, 2025) holds a run ESPN typed "Penalty".
 """
 
 from __future__ import annotations
@@ -113,3 +115,24 @@ def test_epa_columns_stay_on_designed_rushes(game):
     lines = {(int(r["pos_team"]), r["rusher_player_name"]): r for r in box["rush"]}
     for tid, name, epa in by_rusher.iter_rows():
         assert lines[(int(tid), name)]["EPA"] == pytest.approx(epa, abs=0.06)
+
+
+def test_a_run_typed_penalty_is_the_rushers_and_no_team_rush():
+    """T. Davis's holding-shortened run (401762858478) is his carry; ``scrimmage_plays`` never held it, so
+    Central Michigan's ``rushes`` can't either: passes + rushes came to one play too many (NM-0469)."""
+    summary = json.loads((FIX.parent / "summary_401762858.json").read_text(encoding="utf-8"))
+    proc = CFBPlayProcess(gameId=401762858, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    box = proc.run_processing_pipeline()["advBoxScore"]
+    plays = proc.plays_frame.filter(pl.col("rush") == True)
+    run = plays.filter(pl.col("id").cast(pl.Int64) == 401762858478).row(0, named=True)
+    assert (run["type.text"], run["scrimmage_play"]) == ("Penalty", False)
+
+    for team in box["team"]:
+        assert team["passes"] + team["rushes"] <= team["scrimmage_plays"], team["pos_team"]
+        snaps = plays.filter((pl.col("pos_team") == team["pos_team"]) & (pl.col("scrimmage_play") == True))
+        assert team["rushes"] == snaps.height
+        assert team["EPA_rushing_overall"] == pytest.approx(snaps["EPA"].sum(), abs=0.01)
+    carries = plays.filter(pl.col("rusher_player_name") == run["rusher_player_name"])
+    line = next(r for r in box["rush"] if r["rusher_player_name"] == run["rusher_player_name"])
+    assert line["Car"] == carries.height
