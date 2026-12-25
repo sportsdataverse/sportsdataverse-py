@@ -414,6 +414,22 @@ def test_a_moved_club_is_credited_with_its_recovery():
     assert play["recovery_team"] == play["start.pos_team.id"]
 
 
+def test_a_forced_fumble_in_the_long_wording_stays_forced():
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"][1:-1]]
+    row = next(p for p in plays if p["type"]["text"] == "Rush" and not p.get("scoringPlay"))
+    row["text"] = (
+        "LeSean McCoy rush over right tackle for 5 yards, fumbled, forced by Champ Bailey, recovered by AFC Champ "
+        "Bailey at the AFC 15, tackled by Tony Gonzalez."
+    )
+    proc = NFLPlayProcess(gameId=401772921)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
+    assert play["forced_fumble"] is True
+    assert play["text"] == row["text"]
+
+
 def test_a_completion_espn_gives_no_yards_or_spot_is_no_touchdown():
     """ESPN files 3209200290119 as an interception, 0 yards from a spot 0 yards out, on a 12-yard completion."""
     summary = json.loads(gzip.decompress(GAME.read_bytes()))
@@ -429,6 +445,7 @@ def test_a_completion_espn_gives_no_yards_or_spot_is_no_touchdown():
     proc.espn_nfl_pbp(summary=summary)
     proc.run_processing_pipeline()
     play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
+    assert (play["pass_depth"], play["pass_direction"], play["pass_length"]) == ("short", "right", "short")
     assert (play["type.text"], play["pass_td"], play["int"], play["completion"]) == (
         "Pass Completion",
         False,
