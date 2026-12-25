@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Other: pbp–shot_value"
-sidebar_label: "Other: pbp–shot_value"
-sidebar_position: 7
-description: "NBA dataset loaders — Other: pbp–shot_value — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA dataset loaders — Other: pbp–tracking_value"
+sidebar_label: "Other: pbp–tracking_value"
+sidebar_position: 8
+description: "NBA dataset loaders — Other: pbp–tracking_value — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Other: pbp–shot_value
+# NBA dataset loaders — Other: pbp–tracking_value
 
 ## load_nba_pbp
 
@@ -19,10 +19,10 @@ ESPN sends made free throws with score_value 0 in every season from 2013 to 2019
 
 | col_name | type | description |
 |---|---|---|
-| `game_play_number` | Int32 | Sequential play number within the game. |
+| `game_play_number` | Int32 | ESPN's play number within the game, starting at 1. Some plays are numbered out of step with the score. Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is there, else by game_play_number. |
 | `id` | Int64 | Id. |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequence_number` | Int32 | Sequence number representing a shot-possession (V3 PBP). |
+| `sequence_number` | Int32 | ESPN's sequence number for the play. Don't sort by it: in most games some plays would move out of time order. Season files carry the corrected order in order_index; without that column, use game_play_number. |
 | `type_id` | Int32 | Type identifier (numeric). |
 | `type_text` | String | Display text for the type field. |
 | `text` | String | Text description of the play / record. |
@@ -36,7 +36,7 @@ ESPN sends made free throws with score_value 0 in every season from 2013 to 2019
 | `team_id` | Int32 | Unique team identifier. |
 | `athlete_id_1` | Int32 | Primary athlete identifier (e.g. shooter). |
 | `athlete_id_2` | Int32 | Secondary athlete identifier (e.g. assister / fouler). |
-| `athlete_id_3` | Int32 | Athlete id 3. |
+| `athlete_id_3` | Int32 | ESPN athlete id of the third player named on the play; usually null. |
 | `wallclock` | String | Wallclock. |
 | `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
 | `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
@@ -48,12 +48,12 @@ ESPN sends made free throws with score_value 0 in every season from 2013 to 2019
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
-| `home_team_mascot` | String | Home team mascot. |
+| `home_team_mascot` | String | Nickname of the home team, for example "Blue Devils". |
 | `home_team_abbrev` | String | Home team three-letter abbreviation. |
 | `home_team_name_alt` | String | Alternate home team name. |
 | `away_team_id` | Int32 | Unique identifier for the away team. |
 | `away_team_name` | String | Away team name. |
-| `away_team_mascot` | String | Away team mascot. |
+| `away_team_mascot` | String | Nickname of the away team, for example "Tar Heels". |
 | `away_team_abbrev` | String | Away team three-letter abbreviation. |
 | `away_team_name_alt` | String | Alternate away team name. |
 | `game_spread` | Float64 | The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line. |
@@ -70,8 +70,8 @@ ESPN sends made free throws with score_value 0 in every season from 2013 to 2019
 | `game_half` | Int32 | Half of the game (1 or 2). |
 | `lag_qtr` | Int32 | Quarter lag (the previous-play's quarter). |
 | `lead_qtr` | Int32 | Quarter lead (the next-play's quarter). |
-| `lag_half` | Int32 | A lag column on the half |
-| `lead_half` | Int32 | A lead column on the half |
+| `lag_half` | Int32 | Half of the previous play. |
+| `lead_half` | Int32 | Half of the next play. |
 | `start_quarter_seconds_remaining` | Float64 | Seconds remaining in the period at the start of the play. |
 | `start_half_seconds_remaining` | Float64 | Seconds remaining in the half at the start of the play. |
 | `start_game_seconds_remaining` | Float64 | Seconds remaining in the game at the start of the play. |
@@ -239,100 +239,6 @@ The 1st to 99th percentile of a season's NBA team-games (regular season and play
 load_nba_percentiles(seasons=2026)
 ```
 
-## load_nba_schedule
-
-Release: [espn_nba_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_schedules) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_schedules/nba_schedule_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/schedules.md)
-
-:::caution[Coverage]
-type_abbreviation and type_id differ from the release for the regular-season exhibitions ESPN files as STD (the 2013-2017 and 2019 All-Star games and the 2018-2020 Rising Stars): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
-:::
-
-### Returns {#load_nba_schedule-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int32 | Id. |
-| `uid` | String | ESPN UID string. |
-| `date` | String | Date in YYYY-MM-DD format. |
-| `attendance` | Float64 | Reported attendance. |
-| `time_valid` | Boolean | Time valid. |
-| `neutral_site` | Boolean | Neutral site. |
-| `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean | ESPN's flag for whether play-by-play data is available for the game. |
-| `recent` | Boolean | Recent. |
-| `start_date` | String | Start date (YYYY-MM-DD). |
-| `broadcast` | String | Broadcast information string. |
-| `highlights` | String | Stringified list of ESPN highlight-video entries for the game (each with ad bundle, title, links and similar metadata); "[]" when the game has no highlights. |
-| `notes_type` | String | Notes type. |
-| `notes_headline` | String | Notes headline. |
-| `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
-| `broadcast_name` | String | Broadcast name. |
-| `type_id` | Int32 | Type identifier (numeric). |
-| `type_abbreviation` | String | Type abbreviation. |
-| `venue_id` | Int32 | Unique venue identifier. |
-| `venue_full_name` | String | Venue full name. |
-| `venue_address_city` | String | Venue address city. |
-| `venue_indoor` | Boolean | TRUE if the venue is indoors. |
-| `status_clock` | Float64 | Status clock. |
-| `status_display_clock` | String | Status display clock. |
-| `status_period` | Float64 | Status period. |
-| `status_type_id` | Int32 | ESPN's numeric game-status code, passed through unchanged. ESPN publishes no reference for these codes, so read status_type_name rather than hard-coding numbers. |
-| `status_type_name` | String | ESPN's game-status enum (STATUS_FINAL, STATUS_SCHEDULED, STATUS_POSTPONED, STATUS_CANCELED, ...), passed through unchanged. ESPN does not document the full set, and no value certifies an ordinary final as distinct from a forfeit or an awarded result. |
-| `status_type_state` | String | ESPN's coarse game state, passed through unchanged: pre, in or post. post covers every game that is over, whatever the reason. |
-| `status_type_completed` | Boolean | ESPN's completed flag, passed through unchanged: true once ESPN considers the game over. It does not separate an ordinary final from a forfeited, protested, replayed or awarded result; ESPN documents no such distinction. |
-| `status_type_description` | String | ESPN's display text for the game status (for example "Final" or "Postponed"), passed through unchanged. |
-| `status_type_detail` | String | ESPN's longer status text, passed through unchanged; an overtime final reads like "Final/OT". |
-| `status_type_short_detail` | String | ESPN's short status text for scoreboards, passed through unchanged. |
-| `format_regulation_periods` | Float64 | Format regulation periods. |
-| `home_id` | Int32 | Unique identifier for home. |
-| `home_uid` | String | Home team's uid. |
-| `home_location` | String | Home team's location. |
-| `home_name` | String | Home name. |
-| `home_abbreviation` | String | Home team's abbreviation. |
-| `home_display_name` | String | Home display name. |
-| `home_short_display_name` | String | Home short display name. |
-| `home_color` | String | Color code (hex) for home. |
-| `home_alternate_color` | String | Color code (hex) for home alternate. |
-| `home_is_active` | Boolean | Home team's is active. |
-| `home_venue_id` | Int32 | Unique identifier for home venue. |
-| `home_logo` | String | Home team logo URL. |
-| `home_score` | Int32 | Home team's points as ESPN reports them: once the game is final, the full-game total including every overtime period. ESPN corrects a score in place, so this is the value ESPN showed when the release was last built. Not a final score until status_type_completed is true. |
-| `home_winner` | Boolean | Home team's winner. |
-| `home_linescores` | String | Period-by-period points for the home team, stringified from ESPN's linescores array. |
-| `home_records` | String | Home team's records at game time (overall, home, away), stringified from ESPN. |
-| `away_id` | Int32 | Unique identifier for away. |
-| `away_uid` | String | Away team's uid. |
-| `away_location` | String | Away team's location. |
-| `away_name` | String | Away name. |
-| `away_abbreviation` | String | Away team's abbreviation. |
-| `away_display_name` | String | Away display name. |
-| `away_short_display_name` | String | Away short display name. |
-| `away_color` | String | Color code (hex) for away. |
-| `away_alternate_color` | String | Color code (hex) for away alternate. |
-| `away_is_active` | Boolean | Away team's is active. |
-| `away_venue_id` | Int32 | Unique identifier for away venue. |
-| `away_logo` | String | Away team logo URL. |
-| `away_score` | Int32 | Away team's points as ESPN reports them: once the game is final, the full-game total including every overtime period. ESPN corrects a score in place, so this is the value ESPN showed when the release was last built. Not a final score until status_type_completed is true. |
-| `away_winner` | Boolean | Away team's winner. |
-| `away_linescores` | String | Period-by-period points for the away team, stringified from ESPN's linescores array. |
-| `away_records` | String | Away team's records at game time (overall, home, away), stringified from ESPN. |
-| `game_id` | Int32 | Unique game identifier. |
-| `season` | Int32 | Season year. |
-| `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `venue_address_state` | String | Venue address state / region. |
-| `status_type_alt_detail` | String | Status type alt detail. |
-| `game_json` | Boolean |  |
-| `game_json_url` | String | URL of the game's processed JSON file in the sportsdataverse hoopR-nba raw data repository on GitHub. |
-| `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
-| `game_date` | Date | Game date (YYYY-MM-DD). |
-| `PBP` | Boolean |  |
-| `team_box` | Boolean | Team box. |
-| `player_box` | Boolean | Player box. |
-
-```python
-load_nba_schedule(seasons=2024)
-```
-
 ## load_nba_game_rosters
 
 Release: [espn_nba_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_game_rosters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_game_rosters/game_rosters_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/game_rosters.md)
@@ -462,10 +368,10 @@ Release: [espn_nba_draft](https://github.com/sportsdataverse/sportsdataverse-dat
 | col_name | type | description |
 |---|---|---|
 | `season` | Int32 | Season year. |
-| `round` | Int32 | Tournament / playoff round. |
+| `round` | Int32 | Draft round the pick was made in, starting at 1. |
 | `round_display_name` | String | ESPN's display label for the draft round a pick belongs to, read from the round object's displayName; the NBA payload supplies no round metadata, so this is null for every released season 2003 through 2025. |
 | `pick` | Int32 | Pick number within the round. |
-| `overall_pick` | Int32 | Overall pick. |
+| `overall_pick` | Int32 | Pick number counted across all rounds. |
 | `pick_traded` | String | ESPN's traded flag for the pick, carried through as a string rather than a boolean; every released NBA row reads FALSE, so it does not currently identify traded picks. |
 | `pick_notes` | String | Free-text note ESPN can attach to a pick, read from the pick's notes or note field; the NBA draft payload never populates it, so it is null across all released seasons. |
 | `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
@@ -481,9 +387,9 @@ Release: [espn_nba_draft](https://github.com/sportsdataverse/sportsdataverse-dat
 | `athlete_position_abbreviation` | String | Athlete position abbreviation (G / F / C). |
 | `athlete_position_name` | String | Athlete position ('Guard', 'Forward', 'Center'). |
 | `athlete_headshot_href` | String | Athlete headshot image URL. |
-| `college_id` | Int32 | Unique identifier for college. |
-| `college_name` | String | College / pre-draft team. |
-| `college_short_name` | String |  |
+| `college_id` | Int32 | ESPN id of the player's college; null when ESPN lists none. |
+| `college_name` | String | Name of the player's college; null when ESPN lists none. |
+| `college_short_name` | String | Short name of the player's college; null when ESPN lists none. |
 | `college_abbreviation` | String | Abbreviation of the drafted player's college taken from the pick's nested college block; the ESPN NBA draft feed omits that block entirely, so this and the other college columns are null throughout. |
 | `team_id` | Int32 | Unique team identifier. |
 | `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
@@ -584,39 +490,6 @@ ESPN team depth charts, snapshotted daily: one row per (as_of_date, team, positi
 load_nba_depth_charts(seasons=2027)
 ```
 
-## load_nba_schedule_crosswalk
-
-Release: [nba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_crosswalk/nba_schedule_crosswalk_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/schedule_crosswalk.md)
-
-:::caution[Coverage]
-nba_game_id stays String, the zero-padded NBA Stats game id (0022300001); the nba_*_team_id bridge ids are Int64, as NBA Stats ships team_id.
-:::
-
-### Returns {#load_nba_schedule_crosswalk-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | Season year. |
-| `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `game_date` | Date | Game date (YYYY-MM-DD). |
-| `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
-| `away_espn_team_id` | Int32 | ESPN away team id (NA for bart-only rows). |
-| `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
-| `nba_game_id` | String | NBA Stats 10-character game id matched to the ESPN game in the crosswalk. |
-| `nba_game_code` | String | NBA game code (date and matchup string) from the NBA Stats API. |
-| `nba_home_team_id` | Int64 | NBA Stats team id of the home team. |
-| `nba_away_team_id` | Int64 | NBA Stats team id of the away team. |
-| `fox_game_id` | String | Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game. |
-| `fox_home_team_id` | String | Fox Sports team id of the side Fox calls home in fox_game_id, filled with fox=True; at a neutral site it can be the reverse of home_espn_team_id. Null when fox_game_id is. |
-| `fox_away_team_id` | String | Fox Sports team id of the side Fox calls away in fox_game_id, filled with fox=True; at a neutral site it can be the reverse of away_espn_team_id. Null when fox_game_id is. |
-| `yahoo_game_id` | String | Yahoo Sports game id, nba.g.<YYYYMMDD US-Eastern date><home ESPN team id, 2 digits> (Yahoo's NBA team ids equal ESPN's), from the 2014 season on; null for earlier seasons. |
-| `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |
-| `match_confidence` | Float64 | Jaro-Winkler score or 1 for exact (NA if none). |
-
-```python
-load_nba_schedule_crosswalk(seasons=2026)
-```
-
 ## load_nba_current_impact
 
 Release: [nba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_current_impact/nba_current_impact_{season}.parquet`
@@ -676,4 +549,107 @@ One row per shooter per season: makes and points above the shot-make model's exp
 
 ```python
 load_nba_shot_value(seasons=2026)
+```
+
+## load_nba_shot_xfg
+
+Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet`
+
+:::caution[Coverage]
+One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_shot_xfg-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | NBA stats game id (10-character string, e.g. 0022500001). |
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). |
+| `season_type_id` | String | Third digit of the game id: '2' regular season, '4' playoffs, '5' play-in, '6' NBA Cup final. |
+| `period` | Int64 | Period of the shot (5 and up are overtimes). |
+| `clock` | String | Game clock remaining in the period at the shot, ISO 8601 duration (e.g. PT11M36.00S). |
+| `team_id` | Int64 | NBA stats id of the shooting team. |
+| `person_id` | Int64 | NBA stats person id of the shooter (load_nba_shot_value calls it player_id). |
+| `shot_value` | Int64 | Points the shot is worth if made (2 or 3). |
+| `shot_distance` | Int64 | Shot distance in feet as the play-by-play records it (whole feet). The model does not read it; it uses the distance from x_legacy / y_legacy. |
+| `x_legacy` | Int64 | Shot location, tenths of a foot left or right of the hoop. |
+| `y_legacy` | Int64 | Shot location, tenths of a foot from the hoop toward half court. |
+| `action_type` | String | Play-by-play action (Made Shot or Missed Shot). |
+| `sub_type` | String | Play-by-play shot type (e.g. Jump Shot, Driving Layup Shot), written by the scorer after the play. |
+| `shot_result` | String | Made or Missed. |
+| `xfg_booster` | Float64 | Raw make chance (0-1) from the bundled shot-make booster (location, value and shot type; trained on the 2022-23 to 2024-25 regular seasons), before recentering. |
+| `xfg` | Float64 | Make chance (0-1): xfg_booster after one logit shift per season so the regular-season mean equals that season's observed regular-season make rate. Every season type gets the same shift. |
+| `xpoints` | Float64 | Expected points of the attempt: xfg x shot_value. |
+
+```python
+load_nba_shot_xfg(seasons=2026)
+```
+
+## load_nba_tracking_value
+
+Release: [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_tracking_value/nba_tracking_value_{season}.parquet`
+
+:::caution[Coverage]
+One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_tracking_value-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season totals. |
+| `player_id` | Int64 | NBA stats person id. |
+| `team_id` | Int64 | NBA stats team id on the player's leaguedashptstats row. |
+| `player_name` | String | Player name as stats.nba's tracking tables give it. |
+| `position_bucket` | String | Role bucket (guard, wing or big) from the season's stats.nba player positions; every baseline below is computed within it. |
+| `gp` | Int64 | Regular-season games played (stats.nba tracking tables). |
+| `min` | Float64 | Minutes played (season total); the per-36 columns divide by it. |
+| `reb` | Float64 | Rebounds (null when the Rebounding tracking table does not list the player, as for every reb_* and *reb_oe column). |
+| `reb_chances` | Float64 | Rebound chances, stats.nba tracking. |
+| `reb_baseline_rate` | Float64 | Rebounds per chance in the player's bucket this season (bucket rebounds / bucket chances). |
+| `reb_expected` | Float64 | reb_chances x reb_baseline_rate. |
+| `reb_oe` | Float64 | Rebounds over expected: reb - reb_expected. Positive = converts more chances than their bucket; sums to 0 within a bucket. |
+| `reb_oe_per_36` | Float64 | reb_oe per 36 minutes played. |
+| `oreb_oe` | Float64 | Offensive rebounds over expected, the same construction on offensive chances. |
+| `dreb_oe` | Float64 | Defensive rebounds over expected, the same construction on defensive chances. |
+| `ast` | Float64 | Regular-season assists, season total (stats.nba Passing tracking measure). |
+| `passes` | Float64 | Passes made, stats.nba tracking. |
+| `ast_baseline_rate` | Float64 | Assists per pass in the player's bucket this season. |
+| `ast_expected` | Float64 | passes x ast_baseline_rate. |
+| `ast_oe` | Float64 | Assists over expected: ast - ast_expected. Positive = more assists per pass than their bucket. |
+| `ast_oe_per_36` | Float64 | ast_oe per 36 minutes played. |
+| `ast_pts_created` | Float64 | Points created by the player's assists, as stats.nba's Passing table reports it. |
+| `drives` | Float64 | Drives, stats.nba tracking. |
+| `drive_pts` | Float64 | Points the player scored on their drives. |
+| `drive_baseline_rate` | Float64 | Points per drive in the player's bucket this season. |
+| `drive_expected` | Float64 | drives x drive_baseline_rate. |
+| `drive_pts_oe` | Float64 | Drive points over expected: drive_pts - drive_expected. Positive = more points per drive than their bucket. |
+| `drive_pts_oe_per_36` | Float64 | drive_pts_oe per 36 minutes played. |
+| `drive_fta` | Float64 | Free-throw attempts drawn on drives. |
+| `rim_pressure` | Float64 | Z-score of drive_fta / drives within the bucket (foul drawing on drives). Null when drives is 0. |
+| `drive_ast` | Float64 | Assists on drives. |
+| `drive_tov` | Float64 | Turnovers on drives. |
+| `cs_fga` | Float64 | Catch-and-shoot field-goal attempts. |
+| `cs_pts` | Float64 | Points on catch-and-shoot attempts. |
+| `cs_pts_oe` | Float64 | Catch-and-shoot points over expected: cs_pts - cs_fga x the bucket's points per catch-and-shoot attempt. |
+| `pu_fga` | Float64 | Pull-up field-goal attempts. |
+| `pu_pts` | Float64 | Points on pull-up attempts. |
+| `pu_pts_oe` | Float64 | Pull-up points over expected: pu_pts - pu_fga x the bucket's points per pull-up attempt. |
+| `shot_diet_delta` | Float64 | cs_pts_oe / cs_fga minus pu_pts_oe / pu_fga, points per attempt. Positive = their edge comes from catch-and-shoot, negative = off the dribble. Null when either attempt count is 0. |
+| `touches` | Float64 | Touches, stats.nba tracking. |
+| `touch_pts` | Float64 | Points scored (stats.nba Possessions table). |
+| `touch_baseline_rate` | Float64 | Points per touch in the player's bucket this season. |
+| `touch_expected` | Float64 | touches x touch_baseline_rate. |
+| `pts_per_touch_oe` | Float64 | Points over expected from touches: touch_pts - touch_expected, a season total in points (not a per-touch rate, despite the name). |
+| `time_of_poss` | Float64 | Time of possession, minutes (stats.nba Possessions table, season total). |
+| `time_of_poss_eff` | Float64 | Z-score of touch_pts / time_of_poss within the bucket: scoring per unit of time on the ball. |
+| `d_fga` | Float64 | Opponent field-goal attempts at the rim defended by the player (stats.nba Defense table). |
+| `d_fgm` | Float64 | Opponent field goals made at the rim on those attempts. |
+| `d_fg_pct` | Float64 | Opponent FG% at the rim on those attempts, a fraction (stats.nba's value). |
+| `normal_fg_pct` | Float64 | The bucket's rim FG% allowed this season, a fraction (bucket d_fgm / bucket d_fga): the expected rate. |
+| `rim_protect_pts_saved` | Float64 | Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their bucket's rate. |
+| `rim_protect_pts_saved_per_36` | Float64 | rim_protect_pts_saved per 36 minutes played. |
+
+```python
+load_nba_tracking_value(seasons=2026)
 ```
