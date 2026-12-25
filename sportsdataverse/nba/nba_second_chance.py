@@ -160,6 +160,25 @@ def _assisted(rows: pl.DataFrame) -> pl.Expr:
     return credit & pl.col("athlete_id_2").is_not_null() if "athlete_id_2" in rows.columns else credit
 
 
+def _told_points() -> pl.Expr:
+    """The points a row's text tells: 3, 2 or 1 a basket, all of them where one row holds several.
+
+    About 16 rows in 98 seasons do ("X made Layup.  X made Free Throw.", "X made 2 Free Throws."), and ESPN types
+    most of them as one free throw.
+    """
+    made = r"(?i)\b(?:made|makes)\b"
+    n = {
+        k: pl.col("text").fill_null("").str.count_matches(made + v).cast(pl.Int64)
+        for k, v in {
+            "all": "",
+            "ft": r"(?: \w+)* free throw\b",
+            "ft3": r" (?:3|three) free throws",
+            "three": r"[^.]*? three[- ]point",
+        }.items()
+    }
+    return 2 * n["all"] - n["ft"] + n["ft3"] + n["three"]
+
+
 def _window(rows: pl.DataFrame) -> pl.DataFrame:
     """:func:`_split_events` rows of one or many games (each in play order) with their second-chance tags.
 
@@ -189,8 +208,10 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     return tagged.with_columns(
         pl.when(made & shot)
         .then(2 + pl.col("_three").cast(pl.Int64))
+        # a free throw, and whatever else its row tells: never more than the offense's own score rose, so neither the
+        # other team's basket on the row nor a score that catches up there adds a point
         .when(made & (pl.col("_ftc") == True))
-        .then(1)
+        .then(pl.min_horizontal(_told_points(), "_own_rise").clip(lower_bound=1) if "text" in tagged.columns else 1)
         .otherwise(0)
         .cast(pl.Int64)
         .alias("_pts")

@@ -455,3 +455,41 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     assert left["sc_fg3a"].to_list() == left["sc_fg3m"].to_list() == want["sc_fg3m"].to_list()
     assert left["sc_fg3m"].sum() > 0
     assert team_second_chance_box(no_spot.drop("score_value"), league="nba")["sc_fg3a"].sum() == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "home", "points"),
+    [
+        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 3], 3),
+        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 2], 2),
+        ("Mitchell Young made 2 Free Throws.", [0, 0, 0, 0], 1),  # a stale score: the one free throw it was read as
+        ("Briana Day made Free Throw.", [0, 0, 0, 3], 1),  # one basket on the row stays one, whatever the score does
+        ("Briana Day makes technical free throw", [0, 0, 0, 3], 1),
+        ("Sean Mosley made three Free Throws.", [0, 0, 0, 3], 3),
+        ("Briana Day made Three Point Jumper.  Briana Day made Free Throw.", [0, 0, 0, 4], 4),
+        ("Briana Day made Layup.  Briana Day missed Free Throw.", [0, 0, 0, 2], 2),
+        ("Briana Day made Layup.  Ann Lee made Free Throw.", [0, 0, 0, 3], 3),  # two players of one team
+        ("Opp One made Layup.  Briana Day made Free Throw.", [0, 0, 0, 1], 1),  # the other team's basket is not theirs
+        ("Briana Day made Layup.  Briana Day made Free Throw.", [0, 0, 0, 7], 3),  # a score catching up on this row
+        (None, [0, 0, 0, 3], 1),
+    ],
+)
+def test_a_row_of_several_baskets_counts_them_all(text: str | None, home: list[int], points: int) -> None:
+    pbp = pl.DataFrame(
+        {
+            "game_id": [1] * 4,
+            "game_play_number": [1, 2, 3, 4],
+            "period_number": [1] * 4,
+            "start_quarter_seconds_remaining": [500, 490, 488, 480],
+            "team_id": [7, 7, 7, 7],
+            "type_text": ["JumpShot", "Offensive Rebound", "PersonalFoul", "MadeFreeThrow"],
+            "text": ["A missed Jumper.", "A Offensive Rebound.", "Foul on B.", text],
+            "shooting_play": [True, False, False, True],
+            "scoring_play": [False, False, False, True],
+            "home_score": home,
+            "away_score": [0] * 4,
+            "home_team_id": [7] * 4,
+            "away_team_id": [8] * 4,
+        }
+    )
+    assert second_chance_plays(pbp)["sc_play_pts"].to_list() == [0, 0, 0, points]
