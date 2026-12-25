@@ -1,0 +1,866 @@
+{
+ "gamePk": 413948,
+ "gameData": {
+  "game": {
+   "pk": 413948,
+   "type": "R",
+   "doubleHeader": "N",
+   "id": "2015/04/28/houmlb-sdnmlb-1",
+   "gamedayType": "P",
+   "tiebreaker": "N",
+   "gameNumber": 1,
+   "calendarEventID": "14-413948-2015-04-28",
+   "season": "2015",
+   "seasonDisplay": "2015"
+  },
+  "datetime": {
+   "dateTime": "2015-04-29T02:10:00Z",
+   "originalDate": "2015-04-28",
+   "officialDate": "2015-04-28",
+   "dayNight": "night",
+   "time": "7:10",
+   "ampm": "PM"
+  },
+  "status": {
+   "abstractGameState": "Final",
+   "codedGameState": "F",
+   "detailedState": "Final",
+   "statusCode": "F",
+   "startTimeTBD": false,
+   "abstractGameCode": "F"
+  },
+  "venue": {
+   "id": 2680,
+   "name": "Petco Park"
+  },
+  "weather": {
+   "condition": "Clear",
+   "temp": "70",
+   "wind": "13 mph, L To R"
+  },
+  "probablePitchers": {
+   "away": {
+    "id": 433584,
+    "fullName": "Roberto Hernandez",
+    "link": "/api/v1/people/433584"
+   },
+   "home": {
+    "id": 475115,
+    "fullName": "Tyson Ross",
+    "link": "/api/v1/people/475115"
+   }
+  },
+  "officialScorer": {
+   "id": 431092,
+   "fullName": "Bill Zavestoski",
+   "link": "/api/v1/people/431092"
+  },
+  "teams": {
+   "away": {
+    "id": 117,
+    "name": "Houston Astros",
+    "league": {
+     "id": 103,
+     "name": "American League",
+     "link": "/api/v1/league/103"
+    }
+   },
+   "home": {
+    "id": 135,
+    "name": "San Diego Padres",
+    "league": {
+     "id": 104,
+     "name": "National League",
+     "link": "/api/v1/league/104"
+    }
+   }
+  }
+ },
+ "liveData": {
+  "boxscore": {
+   "officials": [
+    {
+     "official": {
+      "id": 427424,
+      "fullName": "Jim Reynolds",
+      "link": "/api/v1/people/427424"
+     },
+     "officialType": "Home Plate"
+    },
+    {
+     "official": {
+      "id": 489954,
+      "fullName": "Clint Fagan",
+      "link": "/api/v1/people/489954"
+     },
+     "officialType": "First Base"
+    },
+    {
+     "official": {
+      "id": 484499,
+      "fullName": "Manny Gonzalez",
+      "link": "/api/v1/people/484499"
+     },
+     "officialType": "Second Base"
+    },
+    {
+     "official": {
+      "id": 427454,
+      "fullName": "Paul Schrieber",
+      "link": "/api/v1/people/427454"
+     },
+     "officialType": "Third Base"
+    }
+   ],
+   "info": [
+    {
+     "label": "WP",
+     "value": "Ross, T; Despaigne, O 2."
+    },
+    {
+     "label": "HBP",
+     "value": "Valbuena 2 (by Ross, T, by Despaigne, O)."
+    },
+    {
+     "label": "Pitches-strikes",
+     "value": "Hernandez, R 94-65; Sipp 27-13; Harris 22-17; Ross, T 89-55; Despaigne, O 34-21; Quackenbush 25-17; Mazzoni 37-24."
+    },
+    {
+     "label": "Groundouts-flyouts",
+     "value": "Hernandez, R 7-3; Sipp 2-0; Harris 2-0; Ross, T 4-2; Despaigne, O 0-1; Quackenbush 2-0; Mazzoni 1-1."
+    },
+    {
+     "label": "Batters faced",
+     "value": "Hernandez, R 25; Sipp 5; Harris 6; Ross, T 23; Despaigne, O 11; Quackenbush 7; Mazzoni 9."
+    },
+    {
+     "label": "Inherited runners-scored",
+     "value": "Quackenbush 2-0."
+    },
+    {
+     "label": "Umpires",
+     "value": "HP: Jim Reynolds. 1B: Clint Fagan. 2B: Manny Gonzalez. 3B: Paul Schrieber. "
+    },
+    {
+     "label": "Weather",
+     "value": "70 degrees, Clear."
+    },
+    {
+     "label": "Wind",
+     "value": "13 mph, L To R."
+    },
+    {
+     "label": "First pitch",
+     "value": "7:11 PM."
+    },
+    {
+     "label": "T",
+     "value": "3:17."
+    },
+    {
+     "label": "Att",
+     "value": "22,796."
+    },
+    {
+     "label": "Venue",
+     "value": "Petco Park."
+    },
+    {
+     "label": "April 28, 2015"
+    }
+   ],
+   "teams": {
+    "away": {
+     "players": {
+      "ID474892": {
+       "person": {
+        "id": 474892,
+        "fullName": "Chris Carter",
+        "link": "/api/v1/people/474892"
+       },
+       "position": {
+        "code": "3",
+        "name": "First Base",
+        "type": "Infielder",
+        "abbreviation": "1B"
+       },
+       "battingOrder": "700"
+      },
+      "ID594828": {
+       "person": {
+        "id": 594828,
+        "fullName": "Evan Gattis",
+        "link": "/api/v1/people/594828"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "400"
+      },
+      "ID474233": {
+       "person": {
+        "id": 474233,
+        "fullName": "Hank Conger",
+        "link": "/api/v1/people/474233"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       }
+      },
+      "ID465679": {
+       "person": {
+        "id": 465679,
+        "fullName": "Samuel Deduno",
+        "link": "/api/v1/people/465679"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID444857": {
+       "person": {
+        "id": 444857,
+        "fullName": "Scott Feldman",
+        "link": "/api/v1/people/444857"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID501789": {
+       "person": {
+        "id": 501789,
+        "fullName": "Will Harris",
+        "link": "/api/v1/people/501789"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "501"
+      },
+      "ID543521": {
+       "person": {
+        "id": 543521,
+        "fullName": "Collin McHugh",
+        "link": "/api/v1/people/543521"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID543321": {
+       "person": {
+        "id": 543321,
+        "fullName": "L.J. Hoes",
+        "link": "/api/v1/people/543321"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "702"
+      },
+      "ID430589": {
+       "person": {
+        "id": 430589,
+        "fullName": "Chad Qualls",
+        "link": "/api/v1/people/430589"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID472528": {
+       "person": {
+        "id": 472528,
+        "fullName": "Luis Valbuena",
+        "link": "/api/v1/people/472528"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       },
+       "battingOrder": "200"
+      },
+      "ID514888": {
+       "person": {
+        "id": 514888,
+        "fullName": "Jose Altuve",
+        "link": "/api/v1/people/514888"
+       },
+       "position": {
+        "code": "4",
+        "name": "Second Base",
+        "type": "Infielder",
+        "abbreviation": "2B"
+       },
+       "battingOrder": "100"
+      },
+      "ID450212": {
+       "person": {
+        "id": 450212,
+        "fullName": "Pat Neshek",
+        "link": "/api/v1/people/450212"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID543807": {
+       "person": {
+        "id": 543807,
+        "fullName": "George Springer",
+        "link": "/api/v1/people/543807"
+       },
+       "position": {
+        "code": "9",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "RF"
+       },
+       "battingOrder": "300"
+      },
+      "ID458675": {
+       "person": {
+        "id": 458675,
+        "fullName": "Colby Rasmus",
+        "link": "/api/v1/people/458675"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "500"
+      },
+      "ID451661": {
+       "person": {
+        "id": 451661,
+        "fullName": "Josh Fields",
+        "link": "/api/v1/people/451661"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID488771": {
+       "person": {
+        "id": 488771,
+        "fullName": "Jason Castro",
+        "link": "/api/v1/people/488771"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       },
+       "battingOrder": "800"
+      },
+      "ID448609": {
+       "person": {
+        "id": 448609,
+        "fullName": "Tony Sipp",
+        "link": "/api/v1/people/448609"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "701"
+      },
+      "ID503556": {
+       "person": {
+        "id": 503556,
+        "fullName": "Marwin Gonzalez",
+        "link": "/api/v1/people/503556"
+       },
+       "position": {
+        "code": "3",
+        "name": "First Base",
+        "type": "Infielder",
+        "abbreviation": "1B"
+       },
+       "battingOrder": "600"
+      },
+      "ID572971": {
+       "person": {
+        "id": 572971,
+        "fullName": "Dallas Keuchel",
+        "link": "/api/v1/people/572971"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID542340": {
+       "person": {
+        "id": 542340,
+        "fullName": "Jonathan Villar",
+        "link": "/api/v1/people/542340"
+       },
+       "position": {
+        "code": "6",
+        "name": "Shortstop",
+        "type": "Infielder",
+        "abbreviation": "SS"
+       },
+       "battingOrder": "901"
+      },
+      "ID545350": {
+       "person": {
+        "id": 545350,
+        "fullName": "Jake Marisnick",
+        "link": "/api/v1/people/545350"
+       },
+       "position": {
+        "code": "8",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "CF"
+       },
+       "battingOrder": "401"
+      },
+      "ID491159": {
+       "person": {
+        "id": 491159,
+        "fullName": "Joe Thatcher",
+        "link": "/api/v1/people/491159"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID543257": {
+       "person": {
+        "id": 543257,
+        "fullName": "Robbie Grossman",
+        "link": "/api/v1/people/543257"
+       },
+       "position": {
+        "code": "9",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "RF"
+       },
+       "battingOrder": "301"
+      },
+      "ID433584": {
+       "person": {
+        "id": 433584,
+        "fullName": "Roberto Hernandez",
+        "link": "/api/v1/people/433584"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "900"
+      },
+      "ID502381": {
+       "person": {
+        "id": 502381,
+        "fullName": "Luke Gregerson",
+        "link": "/api/v1/people/502381"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      }
+     }
+    },
+    "home": {
+     "players": {
+      "ID453178": {
+       "person": {
+        "id": 453178,
+        "fullName": "Ian Kennedy",
+        "link": "/api/v1/people/453178"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID500208": {
+       "person": {
+        "id": 500208,
+        "fullName": "Yangervis Solarte",
+        "link": "/api/v1/people/500208"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       },
+       "battingOrder": "200"
+      },
+      "ID519025": {
+       "person": {
+        "id": 519025,
+        "fullName": "Will Middlebrooks",
+        "link": "/api/v1/people/519025"
+       },
+       "position": {
+        "code": "5",
+        "name": "Third Base",
+        "type": "Infielder",
+        "abbreviation": "3B"
+       },
+       "battingOrder": "700"
+      },
+      "ID461314": {
+       "person": {
+        "id": 461314,
+        "fullName": "Matt Kemp",
+        "link": "/api/v1/people/461314"
+       },
+       "position": {
+        "code": "9",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "RF"
+       },
+       "battingOrder": "300"
+      },
+      "ID448306": {
+       "person": {
+        "id": 448306,
+        "fullName": "James Shields",
+        "link": "/api/v1/people/448306"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID461416": {
+       "person": {
+        "id": 461416,
+        "fullName": "Will Venable",
+        "link": "/api/v1/people/461416"
+       },
+       "position": {
+        "code": "11",
+        "name": "Pinch Hitter",
+        "type": "Hitter",
+        "abbreviation": "PH"
+       },
+       "battingOrder": "901"
+      },
+      "ID425549": {
+       "person": {
+        "id": 425549,
+        "fullName": "Clint Barmes",
+        "link": "/api/v1/people/425549"
+       },
+       "position": {
+        "code": "6",
+        "name": "Shortstop",
+        "type": "Infielder",
+        "abbreviation": "SS"
+       },
+       "battingOrder": "401"
+      },
+      "ID276542": {
+       "person": {
+        "id": 276542,
+        "fullName": "Joaquín Benoit",
+        "link": "/api/v1/people/276542"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID519083": {
+       "person": {
+        "id": 519083,
+        "fullName": "Derek Norris",
+        "link": "/api/v1/people/519083"
+       },
+       "position": {
+        "code": "2",
+        "name": "Catcher",
+        "type": "Catcher",
+        "abbreviation": "C"
+       },
+       "battingOrder": "500"
+      },
+      "ID445612": {
+       "person": {
+        "id": 445612,
+        "fullName": "Dale Thayer",
+        "link": "/api/v1/people/445612"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID408242": {
+       "person": {
+        "id": 408242,
+        "fullName": "Wil Nieves",
+        "link": "/api/v1/people/408242"
+       },
+       "position": {
+        "code": "3",
+        "name": "First Base",
+        "type": "Infielder",
+        "abbreviation": "1B"
+       },
+       "battingOrder": "702"
+      },
+      "ID457708": {
+       "person": {
+        "id": 457708,
+        "fullName": "Justin Upton",
+        "link": "/api/v1/people/457708"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "400"
+      },
+      "ID453344": {
+       "person": {
+        "id": 453344,
+        "fullName": "Brandon Morrow",
+        "link": "/api/v1/people/453344"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID543506": {
+       "person": {
+        "id": 543506,
+        "fullName": "Brandon Maurer",
+        "link": "/api/v1/people/543506"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID506560": {
+       "person": {
+        "id": 506560,
+        "fullName": "Alexi Amarista",
+        "link": "/api/v1/people/506560"
+       },
+       "position": {
+        "code": "7",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "LF"
+       },
+       "battingOrder": "800"
+      },
+      "ID543508": {
+       "person": {
+        "id": 543508,
+        "fullName": "Cory Mazzoni",
+        "link": "/api/v1/people/543508"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "601"
+      },
+      "ID475115": {
+       "person": {
+        "id": 475115,
+        "fullName": "Tyson Ross",
+        "link": "/api/v1/people/475115"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "900"
+      },
+      "ID488768": {
+       "person": {
+        "id": 488768,
+        "fullName": "Andrew Cashner",
+        "link": "/api/v1/people/488768"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID571976": {
+       "person": {
+        "id": 571976,
+        "fullName": "Wil Myers",
+        "link": "/api/v1/people/571976"
+       },
+       "position": {
+        "code": "8",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "CF"
+       },
+       "battingOrder": "100"
+      },
+      "ID534812": {
+       "person": {
+        "id": 534812,
+        "fullName": "Kevin Quackenbush",
+        "link": "/api/v1/people/534812"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "701"
+      },
+      "ID628333": {
+       "person": {
+        "id": 628333,
+        "fullName": "Odrisamer Despaigne",
+        "link": "/api/v1/people/628333"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       },
+       "battingOrder": "902"
+      },
+      "ID475174": {
+       "person": {
+        "id": 475174,
+        "fullName": "Yonder Alonso",
+        "link": "/api/v1/people/475174"
+       },
+       "position": {
+        "code": "3",
+        "name": "First Base",
+        "type": "Infielder",
+        "abbreviation": "1B"
+       },
+       "battingOrder": "600"
+      },
+      "ID518886": {
+       "person": {
+        "id": 518886,
+        "fullName": "Craig Kimbrel",
+        "link": "/api/v1/people/518886"
+       },
+       "position": {
+        "code": "1",
+        "name": "Pitcher",
+        "type": "Pitcher",
+        "abbreviation": "P"
+       }
+      },
+      "ID605486": {
+       "person": {
+        "id": 605486,
+        "fullName": "Cory Spangenberg",
+        "link": "/api/v1/people/605486"
+       },
+       "position": {
+        "code": "9",
+        "name": "Outfielder",
+        "type": "Outfielder",
+        "abbreviation": "RF"
+       },
+       "battingOrder": "301"
+      },
+      "ID576397": {
+       "person": {
+        "id": 576397,
+        "fullName": "Jedd Gyorko",
+        "link": "/api/v1/people/576397"
+       },
+       "position": {
+        "code": "4",
+        "name": "Second Base",
+        "type": "Infielder",
+        "abbreviation": "2B"
+       },
+       "battingOrder": "903"
+      }
+     }
+    }
+   }
+  }
+ }
+}

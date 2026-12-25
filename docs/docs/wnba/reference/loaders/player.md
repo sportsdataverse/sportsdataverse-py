@@ -45,7 +45,7 @@ Release: [espn_wnba_player_boxscores](https://github.com/sportsdataverse/sportsd
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
 | `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `reason` | String | Reason. |
+| `reason` | String | ESPN's reason a player did not play, for example "COACH'S DECISION". |
 | `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_short_name` | String | Athlete short display name. |

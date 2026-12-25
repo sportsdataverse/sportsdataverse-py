@@ -157,9 +157,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [predict_from_card](additional/models-and-calculators-6.md#predict_from_card) | Score `df` with `booster`, validated and ordered by the model's card. |
 | [predict_margin](additional/models-and-calculators-6.md#predict_margin) | Expected home scoring margin from the two net ratings. |
 | [predict_total](additional/models-and-calculators-6.md#predict_total) | Expected combined point total from the four efficiency ratings + tempo. |
+| [project_cfb_yards](additional/models-and-calculators-6.md#project_cfb_yards) | Project passing, rushing and receiving yards for each team and its main players. |
 | [slope_for_games](additional/models-and-calculators-6.md#slope_for_games) | Points per unit of rating differential, given how many games back it. |
-| [special_teams_ratings](additional/models-and-calculators-6.md#special_teams_ratings) | One row per team: a per-unit special-teams EPA composite. |
-| [win_prob_from_margin](additional/models-and-calculators-6.md#win_prob_from_margin) | Home win probability from an expected margin via the Gaussian CDF. |
+| [special_teams_ratings](additional/models-and-calculators-7.md#special_teams_ratings) | One row per team: a per-unit special-teams EPA composite. |
+| [win_prob_from_margin](additional/models-and-calculators-7.md#win_prob_from_margin) | Home win probability from an expected margin via the Gaussian CDF. |
 
 ## Analytics
 

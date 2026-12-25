@@ -1,0 +1,344 @@
+# Retrosheet's plays and games in the shared play-by-play record.
+# Read by sportsdataverse/_common/canon_adapt_retrosheet.py, whose tests fail when a Retrosheet column is missing here.
+#
+# The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties may
+# contact Retrosheet at "www.retrosheet.org".
+version: 1
+source: retrosheet
+sport: baseball
+league: mlb
+
+# Retrosheet's games table. "table.column" is where a value goes. "none" is a value with no place in the record, and
+# why. A key is "retrosheet:" and Retrosheet's own id.
+games:
+  gid: games.game_key
+  visteam: games.away_team_key
+  hometeam: games.home_team_key
+  site: games.venue_key
+  date: games.game_date
+  number: games.doubleheader_game
+  starttime: games.start_time_local
+  daynight: games.day_night
+  innings: games.scheduled_innings
+  tiebreaker: games.extra_inning_rule
+  usedh: games.designated_hitter
+  htbf: games.home_bats_first
+  timeofgame: games.duration_minutes
+  attendance: games.attendance
+  fieldcond: games.field_condition
+  precip: games.precipitation
+  sky: games.sky
+  temp: games.temperature_f
+  winddir: games.wind_direction
+  windspeed: games.wind_mph
+  oscorer: game_officials.official_key
+  forfeit: games.decided_by
+  suspend: games.resumed_date
+  umphome: game_officials.official_key
+  ump1b: game_officials.official_key
+  ump2b: game_officials.official_key
+  ump3b: game_officials.official_key
+  umplf: game_officials.official_key
+  umprf: game_officials.official_key
+  wp: game_decisions.player_key
+  lp: game_decisions.player_key
+  save: game_decisions.player_key
+  gametype: games.season_type
+  vruns: games.away_final
+  hruns: games.home_final
+  wteam: "none: the winner follows from the final score, or from decided_by for a forfeit"
+  lteam: "none: as wteam"
+  line: "none: says which parts of the account survive; games.has_box_official covers box"
+  batteries: "none: as line"
+  lineups: "none: as line"
+  box: games.has_box_official
+  pbp: baseball_plays.account
+  season: games.season
+
+# Retrosheet's plays table.
+plays:
+  gid: events.game_key
+  pn: events.source_event_id
+  event: events.source_type_text
+  inning: events.period
+  top_bot: events.half
+  vis_home: events.team_key
+  site: "none: games.venue_key"
+  batteam: events.team_key
+  pitteam: event_participants.team_key
+  score_v: events.away_score_before
+  score_h: events.home_score_before
+  batter: event_participants.player_key
+  pitcher: event_participants.player_key
+  lp: baseball_plays.batting_order_slot
+  bat_f: event_participants.position
+  bathand: baseball_plays.bat_side
+  pithand: baseball_plays.pitch_hand
+  balls: baseball_plays.balls
+  strikes: baseball_plays.strikes
+  count: "none: balls and strikes as one text"
+  pitches: baseball_pitches.code
+  nump: "none: the number of baseball_pitches rows with is_pitch"
+  pa: baseball_plays.is_pa
+  ab: baseball_plays.is_ab
+  single: events.event_type
+  double: events.event_type
+  triple: events.event_type
+  hr: events.event_type
+  sh: events.event_type
+  sf: events.event_type
+  hbp: events.event_type
+  walk: events.event_type
+  iw: events.event_type
+  k: events.event_type
+  xi: events.event_type
+  roe: events.event_type
+  fc: events.event_type
+  othout: events.event_type
+  noout: "none: never 1 in a published season"
+  oth: "none: 1 where othout is"
+  bip: baseball_plays.in_play
+  bunt: baseball_plays.bunt
+  ground: baseball_plays.trajectory
+  fly: baseball_plays.trajectory
+  line: baseball_plays.trajectory
+  gdp: events.event_type
+  othdp: events.event_type
+  tp: events.event_type
+  fle: events.event_type
+  wp: events.event_type
+  pb: events.event_type
+  bk: events.event_type
+  oa: events.event_type
+  di: events.event_type
+  k_safe: events.outcome
+  sb2: baseball_runner_movements.movement_reason
+  sb3: baseball_runner_movements.movement_reason
+  sbh: baseball_runner_movements.movement_reason
+  cs2: baseball_runner_movements.movement_reason
+  cs3: baseball_runner_movements.movement_reason
+  csh: baseball_runner_movements.movement_reason
+  pko1: baseball_runner_movements.movement_reason
+  pko2: baseball_runner_movements.movement_reason
+  pko3: baseball_runner_movements.movement_reason
+  e1: event_participants.role
+  e2: event_participants.role
+  e3: event_participants.role
+  e4: event_participants.role
+  e5: event_participants.role
+  e6: event_participants.role
+  e7: event_participants.role
+  e8: event_participants.role
+  e9: event_participants.role
+  outs_pre: baseball_plays.outs_before
+  outs_post: baseball_plays.outs_after
+  br1_pre: baseball_plays.b1_before
+  br2_pre: baseball_plays.b2_before
+  br3_pre: baseball_plays.b3_before
+  br1_post: baseball_plays.b1_after
+  br2_post: baseball_plays.b2_after
+  br3_post: baseball_plays.b3_after
+  lob_id1: "none: b1_before of the third out, when that runner has no movement"
+  lob_id2: "none: as lob_id1"
+  lob_id3: "none: as lob_id1"
+  pr1_pre: baseball_runner_movements.responsible_pitcher_key
+  pr2_pre: baseball_runner_movements.responsible_pitcher_key
+  pr3_pre: baseball_runner_movements.responsible_pitcher_key
+  pr1_post: "none: the responsible pitcher of that runner's next movement"
+  pr2_post: "none: as pr1_post"
+  pr3_post: "none: as pr1_post"
+  run_b: baseball_runner_movements.end_base
+  run1: baseball_runner_movements.end_base
+  run2: baseball_runner_movements.end_base
+  run3: baseball_runner_movements.end_base
+  prun_b: baseball_runner_movements.responsible_pitcher_key
+  prun1: baseball_runner_movements.responsible_pitcher_key
+  prun2: baseball_runner_movements.responsible_pitcher_key
+  prun3: baseball_runner_movements.responsible_pitcher_key
+  ur_b: baseball_runner_movements.earned
+  ur1: baseball_runner_movements.earned
+  ur2: baseball_runner_movements.earned
+  ur3: baseball_runner_movements.earned
+  rbi_b: baseball_runner_movements.rbi
+  rbi1: baseball_runner_movements.rbi
+  rbi2: baseball_runner_movements.rbi
+  rbi3: baseball_runner_movements.rbi
+  runs: events.points
+  rbi: baseball_plays.rbi
+  er: "none: the number of movements with earned, less team_unearned_runs"
+  tur: baseball_plays.team_unearned_runs
+  sb2_id: "none: the runner of the movement with that reason"
+  sb3_id: "none: as sb2_id"
+  sbh_id: "none: as sb2_id"
+  cs2_id: "none: as sb2_id"
+  cs3_id: "none: as sb2_id"
+  csh_id: "none: as sb2_id"
+  l1: baseball_lineup_stints.player_key
+  l2: baseball_lineup_stints.player_key
+  l3: baseball_lineup_stints.player_key
+  l4: baseball_lineup_stints.player_key
+  l5: baseball_lineup_stints.player_key
+  l6: baseball_lineup_stints.player_key
+  l7: baseball_lineup_stints.player_key
+  l8: baseball_lineup_stints.player_key
+  l9: baseball_lineup_stints.player_key
+  lf1: baseball_lineup_stints.position
+  lf2: baseball_lineup_stints.position
+  lf3: baseball_lineup_stints.position
+  lf4: baseball_lineup_stints.position
+  lf5: baseball_lineup_stints.position
+  lf6: baseball_lineup_stints.position
+  lf7: baseball_lineup_stints.position
+  lf8: baseball_lineup_stints.position
+  lf9: baseball_lineup_stints.position
+  f2: baseball_lineup_stints.player_key
+  f3: baseball_lineup_stints.player_key
+  f4: baseball_lineup_stints.player_key
+  f5: baseball_lineup_stints.player_key
+  f6: baseball_lineup_stints.player_key
+  f7: baseball_lineup_stints.player_key
+  f8: baseball_lineup_stints.player_key
+  f9: baseball_lineup_stints.player_key
+  po0: event_participants.role
+  po1: event_participants.role
+  po2: event_participants.role
+  po3: event_participants.role
+  po4: event_participants.role
+  po5: event_participants.role
+  po6: event_participants.role
+  po7: event_participants.role
+  po8: event_participants.role
+  po9: event_participants.role
+  a1: event_participants.role
+  a2: event_participants.role
+  a3: event_participants.role
+  a4: event_participants.role
+  a5: event_participants.role
+  a6: event_participants.role
+  a7: event_participants.role
+  a8: event_participants.role
+  a9: event_participants.role
+  fseq: baseball_plays.fielding_sequence
+  batout1: "none: read from fielding_sequence"
+  batout2: "none: read from fielding_sequence"
+  batout3: "none: read from fielding_sequence"
+  brout_b: "none: read from the event text"
+  brout1: "none: read from the event text"
+  brout2: "none: read from the event text"
+  brout3: "none: read from the event text"
+  firstf: baseball_plays.fielded_by
+  loc: baseball_plays.hit_location
+  hittype: baseball_plays.trajectory
+  dpopp: "none: a runner on first with fewer than two outs, and a ball in play"
+  pivot: "none: read from fielding_sequence"
+  umphome: "none: game_officials, except in the few games an umpire was replaced"
+  ump1b: "none: as umphome"
+  ump2b: "none: as umphome"
+  ump3b: "none: as umphome"
+  umplf: "none: as umphome"
+  umprf: "none: as umphome"
+  date: "none: games.game_date"
+  gametype: "none: games.season_type"
+  pbp: baseball_plays.account
+  season: "none: games.season"
+
+season_types:
+  regular: regular
+  playoff: regular        # a tiebreaker for the pennant, which counts in the regular season
+  championship: postseason
+  worldseries: postseason
+  lcs: postseason
+  divisionseries: postseason
+  wildcard: postseason
+  allstar: allstar
+  exhibition: exhibition  # not in the spec's list yet
+
+# The first rule whose columns are all at least 1 gives the event its type. The names are MLB's own (statsapi
+# eventType), so both sources of a game since 1988 read the same. "text" is a pattern the event text must match too.
+event_rules:
+  - {when: [pa, tp], family: pa, type: triple_play}
+  - {when: [pa, hr], family: pa, type: home_run}
+  - {when: [pa, triple], family: pa, type: triple}
+  - {when: [pa, double], family: pa, type: double}
+  - {when: [pa, single], family: pa, type: single}
+  - {when: [pa, iw], family: pa, type: intent_walk}
+  - {when: [pa, walk], family: pa, type: walk}
+  - {when: [pa, hbp], family: pa, type: hit_by_pitch}
+  - {when: [pa, xi], family: pa, type: catcher_interf}
+  - {when: [pa, k, othdp], family: pa, type: strikeout_double_play}
+  - {when: [pa, k, k_safe], family: pa, type: strikeout, outcome: safe}
+  - {when: [pa, k], family: pa, type: strikeout}
+  - {when: [pa, sh, othdp], family: pa, type: sac_bunt_double_play}
+  - {when: [pa, sh], family: pa, type: sac_bunt}
+  - {when: [pa, sf, othdp], family: pa, type: sac_fly_double_play}
+  - {when: [pa, sf], family: pa, type: sac_fly}
+  - {when: [pa, roe], family: pa, type: field_error}
+  - {when: [pa, gdp], family: pa, type: grounded_into_double_play}
+  - {when: [pa, othdp], family: pa, type: double_play}
+  - {when: [pa, fc], family: pa, type: fielders_choice}
+  - {when: [pa, othout], text: "/FO", family: pa, type: force_out}
+  - {when: [pa, othout], family: pa, type: field_out}
+  - {when: [csh], text: "^POCSH", family: baserunning, type: pickoff_caught_stealing_home}
+  - {when: [cs3], text: "^POCS3", family: baserunning, type: pickoff_caught_stealing_3b}
+  - {when: [cs2], text: "^POCS2", family: baserunning, type: pickoff_caught_stealing_2b}
+  - {when: [csh], family: baserunning, type: caught_stealing_home}
+  - {when: [cs3], family: baserunning, type: caught_stealing_3b}
+  - {when: [cs2], family: baserunning, type: caught_stealing_2b}
+  - {when: [sbh], family: baserunning, type: stolen_base_home}
+  - {when: [sb3], family: baserunning, type: stolen_base_3b}
+  - {when: [sb2], family: baserunning, type: stolen_base_2b}
+  - {when: [pko3], family: baserunning, type: pickoff_3b}
+  - {when: [pko2], family: baserunning, type: pickoff_2b}
+  - {when: [pko1], family: baserunning, type: pickoff_1b}
+  - {when: [di], family: baserunning, type: defensive_indiff}
+  - {when: [wp], family: baserunning, type: wild_pitch}
+  - {when: [pb], family: baserunning, type: passed_ball}
+  - {when: [bk], family: baserunning, type: balk}
+  - {when: [oa], family: baserunning, type: other_advance}
+  - {when: [fle], family: baserunning, type: foul_error}
+  - {when: [], text: "^NP$", family: substitution, type: game_advisory}
+
+# Why a runner moved, by the play's column and the base the runner stood on. Any other move is "play".
+steal_reasons:
+  1: {sb2: stolen_base_2b, cs2: caught_stealing_2b, pko1: pickoff_1b}
+  2: {sb3: stolen_base_3b, cs3: caught_stealing_3b, pko2: pickoff_2b}
+  3: {sbh: stolen_base_home, csh: caught_stealing_home, pko3: pickoff_3b}
+
+trajectories:
+  G: ground_ball
+  F: fly_ball
+  L: line_drive
+  P: popup
+  BG: ground_ball
+  BP: popup
+  BL: line_drive
+
+# Retrosheet's pitch string, character by character. "+", "*" and ">" describe the next character.
+pitches:
+  B: {result: ball}
+  C: {result: called_strike}
+  F: {result: foul}
+  H: {result: hit_by_pitch}
+  I: {result: intent_ball}
+  K: {result: strike_unknown}
+  L: {result: foul_bunt}
+  M: {result: missed_bunt}
+  O: {result: foul_tip_bunt}
+  P: {result: pitchout}
+  Q: {result: swinging_strike_pitchout}
+  R: {result: foul_pitchout}
+  S: {result: swinging_strike}
+  T: {result: foul_tip}
+  U: {result: unknown}
+  V: {result: automatic_ball, is_pitch: false}
+  A: {result: automatic_strike, is_pitch: false}
+  X: {result: in_play}
+  Y: {result: in_play_pitchout}
+  "1": {result: pickoff_attempt_1b, is_pitch: false}
+  "2": {result: pickoff_attempt_2b, is_pitch: false}
+  "3": {result: pickoff_attempt_3b, is_pitch: false}
+  N: {result: no_pitch, is_pitch: false}
+modifiers:
+  "+": pickoff_by_catcher
+  "*": blocked
+  ">": runner_going

@@ -587,6 +587,7 @@ from sportsdataverse.wbb import update_config as update_config  # noqa: F401
 from sportsdataverse.wbb import using_roster_pos as using_roster_pos  # noqa: F401
 from sportsdataverse.wbb import validate_box_score as validate_box_score  # noqa: F401
 from sportsdataverse.wbb import validate_lineup as validate_lineup  # noqa: F401
+from sportsdataverse.wbb import wbb_adjusted_breakdowns as wbb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.wbb import wbb_adjustment_ledger as wbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.wbb import wbb_bracket_sim as wbb_bracket_sim  # noqa: F401
 from sportsdataverse.wbb import wbb_bracketology as wbb_bracketology  # noqa: F401
@@ -1206,6 +1207,7 @@ __all__ = [
     "using_roster_pos",
     "validate_box_score",
     "validate_lineup",
+    "wbb_adjusted_breakdowns",
     "wbb_adjustment_ledger",
     "wbb_bracket_sim",
     "wbb_bracketology",

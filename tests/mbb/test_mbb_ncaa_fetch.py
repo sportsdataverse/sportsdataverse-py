@@ -825,7 +825,9 @@ def test_rotation_logs_the_transport_error_without_credentials(
 ) -> None:
     def transport(url: str, proxies: dict, headers: dict) -> "tuple[int, str]":
         if proxies.get("http") == _POOL[0]:
-            raise RuntimeError("net::ERR_TUNNEL_CONNECTION_FAILED via http://u:secret@10.0.0.1:1")
+            raise RuntimeError(
+                "net::ERR_TUNNEL_CONNECTION_FAILED via http://u:secret@10.0.0.1:1/?key=secret response: secret"
+            )
         return (200, _CLEAN)
 
     cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0)
