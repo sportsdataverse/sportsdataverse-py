@@ -91,7 +91,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `stat_3` | String | Third value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
 | `stat_4` | String | Fourth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
 | `stat_5` | String | Fifth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
-| `category` | String | CFBD stats category name (e.g. passing, rushing, defensive). |
+| `category` | String | ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are null. |
 | `athlete_id` | Int64 | ESPN athlete id. |
 | `athlete_name` | String | Full name of the player. |
 | `jersey` | String | Jersey number. |
@@ -113,7 +113,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `passesDefended` | String | Passes the player broke up or defended (ESPN box score). |
 | `hurries` | String | Quarterback hurries credited to the player (ESPN box score). |
 | `defensiveTouchdowns` | String | Touchdowns the player scored on defense (ESPN box score). |
-| `interceptions` | String | Passing interceptions. |
+| `interceptions` | String | Interceptions thrown on `passing` rows, and interceptions made on `interceptions` rows. |
 | `interceptionYards` | String | Yards returned on interceptions. |
 | `interceptionTouchdowns` | String | Touchdowns scored on interception returns. |
 | `kickReturns` | String | Number of kickoff returns by the player (ESPN box score). |

@@ -13,7 +13,10 @@ carry almost no opponent signal.
 
 Field goals are not EPA here. Each kicker's makes over expected per attempt (``fg_made - fg_make_prob``) is shrunk
 toward the season's league mean with a beta-binomial prior of strength ``kappa`` attempts; a team's value is the
-attempt-weighted mean of its kickers'.
+attempt-weighted mean of its kickers'. The play-by-play carries ``fg_make_prob`` on fourth down only, so an attempt on
+an earlier down (6 to 9% of them, mostly in the last seconds of a half) is scored here with the bundled field-goal model that
+fills the column. The league mean is not 0 (makes ran 2.6 points above the model in 2025), so read a value against the
+other teams of its season.
 
 ``k`` per phase (split-half signal-to-noise, ratio of sums) and ``kappa`` (beta-binomial moments) were fitted on
 2014-2023 FBS-vs-FBS games by ``tools/fit_cfb_special_teams_phase.py``; see the model-lineage page.
@@ -21,6 +24,7 @@ attempt-weighted mean of its kickers'.
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
@@ -39,15 +43,16 @@ PHASES = ("punt", "kickoff", "punt_return", "kick_return")
 # (Spearman-Brown) raw -> shrunk, 2014-2023 mean, then the 2024-2025 holdout. Kick returns are the one phase whose
 # shrunk value is less reliable than its raw value on the train seasons (driven by 2020).
 _K_PHASE: dict[str, float] = {
-    "punt": 63.1,  # .406 -> .412; holdout .215 -> .306
-    "kickoff": 160.2,  # .240 -> .278; holdout .333 -> .301
-    "punt_return": 215.6,  # .156 -> .192; holdout .188 -> .199
-    "kick_return": 119.5,  # .267 -> .259; holdout .162 -> .188
+    "punt": 62.7,  # .408 -> .413; holdout .205 -> .299
+    "kickoff": 155.4,  # .245 -> .279; holdout .341 -> .307
+    "punt_return": 216.7,  # .158 -> .193; holdout .197 -> .211
+    "kick_return": 123.5,  # .260 -> .251; holdout .173 -> .195
 }
 # Beta-binomial prior strength (attempts) for FG makes over expected, same fitter and seasons. Year-over-year
-# correlation of the kicker value: .052 on 2014-2023 pairs (raw .100), .381 on the pairs ending in 2024-2025 (raw
-# .046); most of that swing is the season league mean, and with it removed it is .157 / .158 (raw .102 / .041).
-_FG_KAPPA = 118.6
+# correlation of the kicker value: .129 on 2014-2023 pairs (raw .103), .232 on the pairs ending in 2024-2025 (raw
+# .059); with the season league mean removed it is .165 / .160 (raw .105 / .054). Every attempt is rated: one tried
+# before fourth down is scored by the bundled model (see _fill_make_prob).
+_FG_KAPPA = 99.1
 
 _REQUIRED = (
     "game_id",
@@ -64,6 +69,9 @@ _REQUIRED = (
     "period",
     _GARBAGE_MARGIN_COL,
 )
+
+# What the bundled field-goal model reads; needed only when an attempt has no fg_make_prob.
+_FG_SPOT, _FG_SEASON = "start.yardsToEndzone", "season"
 
 # phase -> (row flag, team column, sign on EPA): the sign puts the value on that team's side.
 _PHASE_ROWS = {
@@ -92,6 +100,37 @@ def _frame(plays: pl.DataFrame | pd.DataFrame) -> pl.DataFrame:
         def_pos_team_id=_id("def_pos_team_id", df),
         fg_kicker_player_id=_id("fg_kicker_player_id", df),
     )
+
+
+def _fill_make_prob(df: pl.DataFrame) -> pl.DataFrame:
+    """``df`` with ``fg_make_prob`` filled on the field goals the play-by-play leaves unscored (downs 1 to 3).
+
+    The bundled model reads the spot and the season, the same inputs as on fourth down. Without those columns or the
+    model the attempts stay null and unrated, with a warning; one with no usable spot stays unrated too.
+    """
+    from sportsdataverse.cfb.cfb_fourth_down import _fg_make_prob
+
+    unscored = (pl.col("fg_attempt") == True) & pl.col("fg_make_prob").is_null()
+    todo = df.with_row_index("_i").filter(unscored)
+    if todo.is_empty():
+        return df
+    why = [c for c in (_FG_SPOT, _FG_SEASON) if c not in df.columns]
+    if not why:
+        todo = todo.select(
+            "_i", yards_to_goal=pl.col(_FG_SPOT).cast(pl.Float64), season=pl.col(_FG_SEASON).cast(pl.Float64)
+        ).filter(pl.col("yards_to_goal").is_between(1, 99) & pl.col("season").is_finite())
+        if todo.is_empty():
+            return df
+        made = pl.Series(_fg_make_prob(todo.drop("_i").to_pandas())).fill_nan(None)
+        if made.null_count() == 0:
+            return df.with_columns(fg_make_prob=df["fg_make_prob"].cast(pl.Float64).scatter(todo["_i"], made))
+        why = ["the bundled field-goal model"]
+    warnings.warn(
+        f"cfb_special_teams_phase: {todo.height} field goals without fg_make_prob (tried before fourth down) stay "
+        f"unrated; missing: {', '.join(why)}",
+        stacklevel=3,
+    )
+    return df
 
 
 def _kept(df: pl.DataFrame) -> pl.DataFrame:
@@ -178,7 +217,9 @@ def cfb_special_teams_phase(
         plays: A cfbfastR-schema play-by-play frame (polars or pandas), one season, every play type (the punt,
             kickoff and FG rows are selected here) with ``game_id``, ``pos_team``, ``pos_team_id``,
             ``def_pos_team_id``, ``EPA``, ``punt``, ``kickoff_play``, ``fg_attempt``, ``fg_made``,
-            ``fg_make_prob``, ``fg_kicker_player_id``, ``period`` and ``pos_score_diff_start``.
+            ``fg_make_prob``, ``fg_kicker_player_id``, ``period`` and ``pos_score_diff_start``. With ``season`` and
+            ``start.yardsToEndzone`` the field goals tried before fourth down, which have no ``fg_make_prob``, are
+            rated too; without them they are left out, with a warning.
         return_as_pandas: Return a pandas ``DataFrame`` instead of polars.
 
     Returns:
@@ -205,7 +246,7 @@ def cfb_special_teams_phase(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    out = _special_teams_table(_frame(plays), _K_PHASE, _FG_KAPPA)
+    out = _special_teams_table(_fill_make_prob(_frame(plays)), _K_PHASE, _FG_KAPPA)
     return out.to_pandas() if return_as_pandas else out
 
 

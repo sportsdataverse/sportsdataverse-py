@@ -24,6 +24,7 @@ so rebinding would be wasteful. Timeouts / blocks are NOT retried here: they sta
 single-shot and rotate, preserving the fast-on-faults contract.
 """
 
+import logging
 import itertools
 import os
 import threading
@@ -69,8 +70,8 @@ class SessionTransport:
         if old is not None:
             try:
                 old.close()
-            except Exception:  # noqa: BLE001 - a close failure must not stall the sweep
-                pass
+            except Exception as exc:  # noqa: BLE001 - a close failure must not stall the sweep
+                logging.getLogger(__name__).debug("Could not close previous session (%s)", type(exc).__name__)
         st.proxy = self.rr.next()
         st.sess = creq.Session(impersonate="chrome")  # one JA3 handshake, then reuse
         if st.proxy:

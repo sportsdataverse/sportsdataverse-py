@@ -85,6 +85,7 @@ function tutorialRedirects() {
 // deep link still lands on the function: validate_game left the package-helpers Validation page for its subpackage's.
 const MOVED_PAGES: Record<string, string> = {
   'docs/reference/python-helpers/validation': '/docs/reference/subpackages/validation',
+  'docs/nfl/reference/loaders/other-3': '/docs/nfl/reference/loaders/other-2',
 };
 
 function movedPageRedirects() {
