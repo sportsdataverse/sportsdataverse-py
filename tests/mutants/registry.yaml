@@ -2147,6 +2147,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -2158,6 +2159,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -15891,10 +15893,11 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: '        & pl.col("down").is_null()'
   mutant: '        & pl.lit(True)'
-  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_snap_before_a_kickoff_in_the_same_quarter_is_not_lead_ko
   expected: kill
   note: >-
-    On ESPN pbp the half's last snap comes right before the third quarter's kickoff; it is not a kickoff.
+    A snap right before a kickoff is not a kickoff. The quarter guard covers the half's last snap, so this one
+    needs a snap in the kickoff's own quarter.
 - id: nfl-try-scenario-flips-receive-2h-ko
   group: nfl-try-kickoff-wp
   finding: nfl-try-kickoff-wp
@@ -16539,8 +16542,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'return marked & ~scored.fill_null(False) &'
-  mutant: 'return marked &'
+  snippet: 'return (marked & ~scored.fill_null(False) &'
+  mutant: 'return (marked &'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
