@@ -255,7 +255,7 @@ One row per `(season, player_id)`, ranked players first: `def_poss`, the `steals
 | `blocks_recovered` | Int64 | Blocks followed by a rebound the offense did not get: the ones that ended the possession. |
 | `charges_drawn` | Int64 | Always null: charges drawn are not published for the WNBA. |
 | `charges_counted` | Boolean | Always false: charges drawn are not published for the WNBA. |
-| `poss_ended` | Int64 | Defensive possessions the player ended himself: steals + blocks_recovered. |
+| `poss_ended` | Int64 | Defensive possessions the player ended: steals + blocks_recovered. |
 | `poss_ended_share` | Float64 | poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.67 (2024 to 2026, 195 pairs). |
 | `poss_ended_share_rank` | Float64 | Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (500 by default); null for the rest and in a season with too few qualified players. |
 | `poss_ended_share_pct` | Float64 | Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. |

@@ -417,9 +417,9 @@ pos = nba_player_positions("2023-24", fetch=stub)
 
 `nba_player_possessions_ended(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season', min_poss: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-The share of defensive possessions each player ended himself, per player-season.
+The share of defensive possessions each player ended, per player-season.
 
-A steal, a block his team recovered, or a charge he drew, over the possessions he defended. The
+A steal, a block the defense recovered, or a charge drawn, over the possessions the player defended. The
 module's text has the limits: charges are counted in the NBA from 2015-16 only.
 
 **Parameters**
@@ -446,7 +446,7 @@ One row per `(season, player_id)`, ranked players first: `def_poss`, the `steals
 | `blocks_recovered` | Int64 | Blocks followed by a rebound the offense did not get: the ones that ended the possession. |
 | `charges_drawn` | Int64 | Charges drawn, from the hustle season totals; null where charges_counted is false. |
 | `charges_counted` | Boolean | True where charges drawn are published (2015-16 on, regular season and playoffs). |
-| `poss_ended` | Int64 | Defensive possessions the player ended himself: steals + blocks_recovered + charges_drawn (left out where it is null). |
+| `poss_ended` | Int64 | Defensive possessions the player ended: steals + blocks_recovered + charges_drawn (left out where it is null). |
 | `poss_ended_share` | Float64 | poss_ended / def_poss, 0 to 1. Season to season it repeats at r 0.76 (2021-22 to 2025-26, 1,167 pairs). |
 | `poss_ended_share_rank` | Float64 | Rank of poss_ended_share within the season, league-wide (1 = highest, ties averaged), among players with at least min_poss defensive possessions (1,000 by default); null for the rest and in a season with too few qualified players. |
 | `poss_ended_share_pct` | Float64 | Percentile of poss_ended_share among the same qualified players: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null where the rank is. |

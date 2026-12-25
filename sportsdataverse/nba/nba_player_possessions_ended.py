@@ -1,9 +1,9 @@
 """NBA / WNBA share of defensive possessions a player ends: ``nba_player_possessions_ended``.
 
-A defender ends a possession himself in three ways: a steal, a block his team recovers, or a charge
-he draws. The share is those three over the possessions he defended. It is a count of what he did,
-not an estimate of what he was worth; :func:`~sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm`'s
-``d_tov_rapm`` is the estimate, from every turnover his team forced while he was on the floor.
+A defender ends a possession in three ways: a steal, a block the defense recovers, or a charge
+drawn. The share is those three over the possessions the player defended. It counts what was done,
+not an estimate of what it was worth; :func:`~sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm`'s
+``d_tov_rapm`` is the estimate, from every turnover the team forced with the player on the floor.
 
 Sources, all release files: ``nba_stats_pbp`` (steals, blocks, and the rebound after a block),
 ``nba_stats_possessions`` (who defended each possession), ``nba_stats_schedules`` (the season type)
@@ -157,9 +157,9 @@ def nba_player_possessions_ended(
     min_poss: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """The share of defensive possessions each player ended himself, per player-season.
+    """The share of defensive possessions each player ended, per player-season.
 
-    A steal, a block his team recovered, or a charge he drew, over the possessions he defended. The
+    A steal, a block the defense recovered, or a charge drawn, over the possessions the player defended. The
     module's text has the limits: charges are counted in the NBA from 2015-16 only.
 
     Args:
