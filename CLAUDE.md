@@ -834,8 +834,9 @@ from sportsdataverse.hockey.bchl import bchl_pbp   # per-league module
   `hockey/`), so its `__init__.py` is never hand-edited. A home is a short provider-family name, not
   always a league: `genius` and `atrium` serve many competitions, `scb` serves BBL and DBBL, `bnxt` is the
   Sportpress family, `dbl` the Sportality one, `plg` the P. LEAGUE+ pair. Requests are spaced at least 1 s
-  through `basketball/basketball_runtime.py` (a throttled `SESSION`, plus an optional proxy read from a named
-  environment variable, `GENIUS_PROXY` / `CBA_PROXY`, never logged); the season is the END year at the
+  through `basketball/basketball_runtime.py` (a throttled `SESSION`; `SpacedSession` for a provider that needs
+  longer: ABA 2 s, EuroLeague 4 s). A `PoliteSession` uses the proxy in `SDV_PY_PROXY` when it is set, and
+  `GENIUS_PROXY` / `CBA_PROXY` win for their readers; a proxy URL is never logged; the season is the END year at the
   public API and each runtime maps it to the provider's key.
 
 ### MBB / WBB / CFB / college baseball — stats.ncaa.org families (0.0.72+)

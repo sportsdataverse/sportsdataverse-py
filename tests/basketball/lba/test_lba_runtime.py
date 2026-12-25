@@ -38,7 +38,7 @@ class Transport:
         self.answers = list(answers)
         self.calls: List[Dict[str, Any]] = []
 
-    def __call__(self, session, method, url, *args, **kwargs):
+    def __call__(self, method, url, *args, **kwargs):
         self.calls.append({"url": url, "params": dict(kwargs.get("params") or {})})
         answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
         if isinstance(answer, Exception):
