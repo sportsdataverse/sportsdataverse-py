@@ -14,7 +14,11 @@ import zipfile
 
 from tools.main_checks import api, timestamp
 from tools.torvik_status import scheduled_result
-from tools.weekly_checks import Audit, included, pages
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages
+
+
+# A partial notebook collection can be green even when a tutorial disappeared.
+MIN_NOTEBOOKS = 32
 
 
 def notebook_summary(blob: bytes) -> dict:
@@ -31,7 +35,7 @@ def notebook_summary(blob: bytes) -> dict:
     if not result:
         raise ValueError("missing final notebook pytest summary")
     counts = {label: int(n) for n, label in (item.split() for item in result[1].split(", "))}
-    clean = set(counts) <= {"passed", "warning", "warnings"} and counts.get("passed", 0) > 0
+    clean = set(counts) <= {"passed", "warning", "warnings"} and counts.get("passed", 0) >= MIN_NOTEBOOKS
     return {"counts": counts, "seconds": float(result[2]), "passed": clean}
 
 
@@ -73,8 +77,10 @@ def live_report(run, jobs, notebook):
     if len(matching) == 1 and matching[0]["completed_at"] and matching[0]["started_at"]:
         elapsed = (timestamp(matching[0]["completed_at"]) - timestamp(matching[0]["started_at"])).total_seconds()
     repaired = included("77495af7d3b6", run["head_sha"])
+    includes_wbb = included(WBB_EXPORT_REPAIR, run["head_sha"])
     passed = (
         repaired
+        and includes_wbb
         and result["suite"] == "success"
         and result["torvik"] == "passed"
         and live == "success"
@@ -82,7 +88,15 @@ def live_report(run, jobs, notebook):
         and len(matching) == 1
         and matching[0]["conclusion"] == "success"
     )
-    return dict(result, includes_repair=repaired, live=live, notebook=notebook, job_seconds=elapsed, recovered=passed)
+    return dict(
+        result,
+        includes_repair=repaired,
+        includes_wbb_export_repair=includes_wbb,
+        live=live,
+        notebook=notebook,
+        job_seconds=elapsed,
+        recovered=passed,
+    )
 
 
 def main():

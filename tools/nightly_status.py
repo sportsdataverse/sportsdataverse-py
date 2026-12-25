@@ -12,9 +12,11 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+import yaml
+
 from tools.main_checks import api
 from tools.run_mutants import load_registry
-from tools.weekly_checks import Audit, evidence, included, pages
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
@@ -76,10 +78,14 @@ def audit_nightly(run, jobs, reports, registry):
         and any(s["name"].startswith("coverage delta (") and s["conclusion"] == "success" for s in coverage[0]["steps"])
     )
     failures = {k: status for k, status in outcomes.items() if status != "killed"}
+    # A selector can change after the scheduled run. Keep its historical
+    # outcome, but do not assign that result to a different local test.
     after_repair = included(REPAIR, sha)
     incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
+    includes_wbb = included(WBB_EXPORT_REPAIR, sha)
     recovered = (
         after_repair
+        and includes_wbb
         and run["conclusion"] == "success"
         and coverage_passed
         and seen == names.keys()
@@ -91,6 +97,7 @@ def audit_nightly(run, jobs, reports, registry):
         "attempt": attempt,
         "revision": sha,
         "includes_repair": after_repair,
+        "includes_wbb_export_repair": includes_wbb,
         "coverage_passed": coverage_passed,
         "missing_artifacts": sorted(names.keys() - seen),
         "unverified_jobs": incomplete,
@@ -103,12 +110,45 @@ def audit_nightly(run, jobs, reports, registry):
     }
 
 
+def changed_failures(result, scheduled, current):
+    """Report survivors whose definition differs from the one under review."""
+    at_run = _manifest(scheduled)
+    at_head = _manifest(current)
+    return {
+        key: "removed" if key not in at_head else "changed"
+        for key in sorted(result["not_killed"])
+        if key in at_run and (key not in at_head or at_run[key][1] != at_head[key][1])
+    }
+
+
+def compare_current(result, scheduled):
+    """Keep the historical decision available if the local comparison cannot run."""
+    if not result["not_killed"]:
+        return {"changed_since_run": {}}
+    try:
+        current = registry_at("HEAD")
+        return {"changed_since_run": changed_failures(result, scheduled, current)}
+    except (
+        OSError,
+        subprocess.CalledProcessError,
+        yaml.YAMLError,
+        ValueError,
+        TypeError,
+        AttributeError,
+        SystemExit,
+    ) as error:
+        # The registry loader uses SystemExit for schema errors.
+        return {"changed_since_run": None, "comparison_unavailable": str(error)}
+
+
 def main():
     run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
     audit = Audit()
     files = pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
     reports = evidence({run["id"]: run}, files, audit)
-    result = audit_nightly(run, audit.jobs(run), reports, registry_at(run["head_sha"]))
+    scheduled = registry_at(run["head_sha"])
+    result = audit_nightly(run, audit.jobs(run), reports, scheduled)
+    result.update(compare_current(result, scheduled))
     if audit.errors:
         result.update(recovered=False, unavailable=audit.errors)
     print(json.dumps(result, indent=2))
