@@ -711,7 +711,7 @@ how it measured.
 | `report_submitted` | Boolean | False while the player's team had not submitted its own report for the game; a player listed Out for the team's last game then gets a fixed chance of playing. |
 | `injury_status` | String | Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed. |
 | `play_prob` | Float64 | Chance of playing, 0 to 1 (0 for a player listed Out), from the player's recent games played, listed status, rest and place in the rotation. |
-| `proj_min` | Float64 | Projected minutes if the player plays; a team's play_prob x proj_min adds up to 240. Null for a player listed Out. |
+| `proj_min` | Float64 | Projected minutes if the player plays; a team's play_prob x proj_min adds up to 240, or falls short when it has too few known players. Null for a player listed Out. |
 | `proj_pts` | Float64 | Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out. |
 | `proj_reb` | Float64 | Projected rebounds if the player plays. Null for a player listed Out. |
 | `proj_ast` | Float64 | Projected assists if the player plays. Null for a player listed Out. |

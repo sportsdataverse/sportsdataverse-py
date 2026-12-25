@@ -295,6 +295,87 @@ class _Team:
     allowed: float = 0.0
 
 
+@dataclass
+class _Season:
+    """The season so far, walked day by day: :meth:`emit` reads it, :meth:`record` adds a game's result."""
+
+    prior: dict[int, tuple[float, ...]]
+    reports: _Reports
+    players: dict[int, _Player] = field(default_factory=lambda: defaultdict(_Player))
+    teams: dict[int, _Team] = field(default_factory=lambda: defaultdict(_Team))
+    rows: list[dict[str, Any]] = field(default_factory=list)
+
+    def emit(self, day: dt.date, gid: str, team: int, opp: int, home: bool, box: dict[int, tuple[Any, ...]]) -> None:
+        """One row per player of ``team`` for this game (``box`` is empty for a game not played yet)."""
+        reports, t = self.reports, self.teams[team]
+        if t.games < _MIN_TEAM_GAMES or gid not in reports.time:
+            return
+        game = {
+            "game_id": gid,
+            "game_date": day,
+            "team_id": team,
+            "opponent_team_id": opp,
+            "is_home": home,
+            "tip_off": reports.tip_off[gid],
+            "report_datetime": reports.time[gid],
+            "report_submitted": (gid, team) not in reports.not_submitted,
+            "team_scored": t.scored / t.games,
+            "opp_allowed": self.teams[opp].allowed / max(self.teams[opp].games, 1),
+        }
+        for pid, p in self.players.items():
+            if p.team == team:
+                actual = _actual(box.get(pid), team)
+                status = reports.status.get((gid, pid))
+                last = self.prior.get(pid, (0.0,) * (_LINE + 1))
+                ids = {"player_id": pid, "player_name": p.name, "injury_status": status}
+                self.rows.append({**game, **ids, **actual, **_so_far(p, day, last)})
+
+    def record(
+        self, gid: str, day: dt.date, box: dict[int, tuple[Any, ...]], totals: tuple[tuple[int, Any, Any], ...]
+    ) -> None:
+        """A finished game: who played, was out or sat, both teams' points and every player's line."""
+        for team, scored, allowed in totals:
+            for pid, p in self.players.items():
+                if p.team == team:
+                    out = self.reports.status.get((gid, pid)) == "Out"
+                    p.flags.append(1 if _played(box.get(pid)) else None if out else 0)
+            t = self.teams[team]
+            t.games, t.scored, t.allowed = t.games + 1, t.scored + scored, t.allowed + allowed
+        for pid, (team, minutes, *line, name) in box.items():
+            if _played(box[pid]):
+                self.players[pid].add_game(day, team, name, float(minutes), np.array(line, dtype=float))
+
+
+def _played(line: tuple[Any, ...] | None) -> bool:
+    """A box line (team, minutes, ...) with minutes."""
+    return line is not None and (line[1] or 0) > 0
+
+
+def _actual(line: tuple[Any, ...] | None, team: int) -> dict[str, float | None]:
+    """The player's own numbers in this game, null when they did not play it for ``team``."""
+    names = ["actual_min", *[f"actual_{s}" for s in _STATS]]
+    if line is None or line[0] != team or not _played(line):
+        return dict.fromkeys(names)
+    return dict(zip(names, map(float, line[1 : 2 + _LINE]), strict=True))
+
+
+def _so_far(p: _Player, day: dt.date, last: tuple[float, ...]) -> dict[str, Any]:
+    """The player's season before this game, and last season's totals."""
+    return {
+        "games": p.games,
+        "avg_min": p.minutes / p.games,
+        "last5_min": float(np.mean(p.recent)),
+        **{f"avg_{s}": float(p.line[i]) / p.games for i, s in enumerate(_STATS)},
+        **{f"m{h:g}": float(v) for h, v in zip(_HALF_LIVES, p.w_min / p.weight, strict=True)},
+        **{f"M{h:g}": float(v) for h, v in zip(_HALF_LIVES, p.w_min, strict=True)},
+        **{f"{s}_{_RATES[s][0]}": float(p.w_line[_HALF_LIVES.index(_RATES[s][0]), i]) for i, s in enumerate(_STATS)},
+        "prior_min": last[0],
+        **{f"prior_{s}": last[1 + i] for i, s in enumerate(_STATS)},
+        **p.run(),
+        "days_off": (day - p.last).days,
+    }
+
+
 def _player_games(
     logs: pl.DataFrame,
     prior: dict[int, tuple[float, ...]],
@@ -302,55 +383,7 @@ def _player_games(
     upcoming: list[tuple[dt.date, str, int, int]],
 ) -> pl.DataFrame:
     """One row per player and team game after the team's third, from earlier days only."""
-    players: dict[int, _Player] = defaultdict(_Player)
-    teams: dict[int, _Team] = defaultdict(_Team)
-    rows: list[dict[str, Any]] = []
-
-    def emit(day: dt.date, gid: str, team: int, opp: int, home: bool, box: dict[int, tuple[Any, ...]] | None) -> None:
-        t, o = teams[team], teams[opp]
-        if t.games < _MIN_TEAM_GAMES or gid not in reports.time:
-            return
-        for pid, p in players.items():
-            if p.team != team:
-                continue
-            last = prior.get(pid, (0.0,) * (_LINE + 1))
-            b = (box or {}).get(pid)
-            on = b is not None and b[0] == team and (b[1] or 0) > 0
-            rows.append(
-                {
-                    "game_id": gid,
-                    "game_date": day,
-                    "team_id": team,
-                    "opponent_team_id": opp,
-                    "is_home": home,
-                    "tip_off": reports.tip_off[gid],
-                    "player_id": pid,
-                    "player_name": p.name,
-                    "report_datetime": reports.time[gid],
-                    "report_submitted": (gid, team) not in reports.not_submitted,
-                    "injury_status": reports.status.get((gid, pid)),
-                    "actual_min": float(b[1]) if on and b is not None else None,
-                    **{f"actual_{s}": float(b[2 + i]) if on and b is not None else None for i, s in enumerate(_STATS)},
-                    "games": p.games,
-                    "avg_min": p.minutes / p.games,
-                    "last5_min": float(np.mean(p.recent)),
-                    **{f"avg_{s}": float(p.line[i]) / p.games for i, s in enumerate(_STATS)},
-                    **{f"m{h:g}": float(v) for h, v in zip(_HALF_LIVES, p.w_min / p.weight, strict=True)},
-                    **{f"M{h:g}": float(v) for h, v in zip(_HALF_LIVES, p.w_min, strict=True)},
-                    **{
-                        f"{s}_{h}": float(p.w_line[_HALF_LIVES.index(h), i])
-                        for i, s in enumerate(_STATS)
-                        for h in (_RATES[s][0],)
-                    },
-                    "prior_min": last[0],
-                    **{f"prior_{s}": last[1 + i] for i, s in enumerate(_STATS)},
-                    **p.run(),
-                    "days_off": (day - p.last).days,
-                    "team_scored": t.scored / t.games,
-                    "opp_allowed": o.allowed / max(o.games, 1),
-                }
-            )
-
+    season = _Season(prior, reports)
     cols = ["player_id", "team_id", "min", *_STATS, "player_name"]
     for (day,), day_logs in logs.group_by("day", maintain_order=True):
         assert isinstance(day, dt.date)
@@ -361,26 +394,16 @@ def _player_games(
             if sides.height != 2:
                 continue
             (a, a_match, a_pts), (b, b_match, b_pts) = sides.iter_rows()
-            emit(day, str(gid), a, b, "vs" in a_match, box)
-            emit(day, str(gid), b, a, "vs" in b_match, box)
-            updates.append((str(gid), box, ((a, a_pts, b_pts), (b, b_pts, a_pts))))
+            season.emit(day, str(gid), a, b, "vs" in a_match, box)
+            season.emit(day, str(gid), b, a, "vs" in b_match, box)
+            updates.append((str(gid), day, box, ((a, a_pts, b_pts), (b, b_pts, a_pts))))
         # the day's results only count from the next day on
-        for gid_, box, totals in updates:
-            for team, scored, allowed in totals:
-                for pid, p in players.items():
-                    if p.team == team:
-                        played = pid in box and (box[pid][1] or 0) > 0
-                        out = reports.status.get((gid_, pid)) == "Out"
-                        p.flags.append(1 if played else None if out else 0)
-                t = teams[team]
-                t.games, t.scored, t.allowed = t.games + 1, t.scored + scored, t.allowed + allowed
-            for pid, (team, minutes, *line, name) in box.items():
-                if (minutes or 0) > 0:
-                    players[pid].add_game(day, team, name, float(minutes), np.array(line, dtype=float))
+        for update in updates:
+            season.record(*update)
     for day, gid, home, away in upcoming:
-        emit(day, gid, home, away, True, None)
-        emit(day, gid, away, home, False, None)
-    return pl.DataFrame(rows, infer_schema_length=None)
+        season.emit(day, gid, home, away, True, {})
+        season.emit(day, gid, away, home, False, {})
+    return pl.DataFrame(season.rows, infer_schema_length=None)
 
 
 def _totals(logs: pl.DataFrame) -> dict[int, tuple[float, ...]]:
@@ -466,6 +489,7 @@ def _minutes(d: pl.DataFrame, p: _Array, g: _Array) -> _Array:
     base = np.clip(0.6 * _col(d, "m1.5") + 0.4 * _col(d, "m12"), 0.5, _CAP - 0.5)
     z = np.log(base / (_CAP - base))
     n = int(g.max()) + 1
+    # wider bounds reach 240 in no more games (2021-22 on), and give a one-minute player the cap
     lo, hi = np.full(n, -4.0), np.full(n, 4.0)
     for _ in range(25):
         mid = (lo + hi) / 2
