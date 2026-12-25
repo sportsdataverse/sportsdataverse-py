@@ -125,7 +125,7 @@ def test_the_box_reconciles_with_the_plays(name):
 def test_drive_scripting_yards_are_the_balls(name):
     """Its yards leave out the foul after the play, as the team totals do."""
     _summary, plays, box = _process(name)
-    stood = plays.filter((pl.col("scrimmage_play") == True) & (pl.col("penalty_no_play") == False))  # noqa: E712
+    stood = plays.filter((pl.col("scrimmage_play") == True) & (pl.col("penalty_no_play") == False))
     for tid in {int(r["pos_team"]) for r in box["drive_scripting"]}:
         yards = sum(r["yards"] for r in box["drive_scripting"] if int(r["pos_team"]) == tid)
         assert yards == stood.filter(pl.col("pos_team") == tid).select(ball_yards().sum()).item(), tid

@@ -193,7 +193,7 @@ _CFB_OWN_FIRST_DOWN_NEEDS = (
 def _cfb_own_first_down() -> pl.Expr:
     """CFB ``_own_first_down``: ``first_down_created`` less the runs and passes typed ``Penalty`` whose foul gave it."""
     typed = (c("type.text") == "Penalty").fill_null(False)
-    accepted = (c("penalty_declined") == False) & (c("penalty_offset") == False)  # noqa: E712
+    accepted = (c("penalty_declined") == False) & (c("penalty_offset") == False)
     return (_t("first_down_created") & ~(typed & _t("penalty_1st_conv") & accepted.fill_null(False))).sum()
 
 
