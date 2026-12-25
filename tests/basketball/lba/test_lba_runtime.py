@@ -11,6 +11,7 @@ import pytest
 import requests
 
 from sportsdataverse.basketball import basketball_runtime as bb
+from sportsdataverse.basketball import lba
 from sportsdataverse.basketball.lba import lba_runtime as rt
 from sportsdataverse.basketball.lba.lba_parsers import parse_lba_calendar
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -360,6 +361,43 @@ def test_the_full_fixtures_pass_their_own_checks(transport):
         assert _get(route, params), route
 
 
+STAGES = {5: "Quarti", 6: "Semifinali", 7: "Finale"}
+
+
+def test_a_stage_of_the_playoffs_has_its_games_only(transport):
+    page = _load("full/calendar__529__ph5__cut.json")
+    transport(_response(body=page))
+    df = lba.lba_calendar(championship_id=529, stage=5)
+    assert df.height == 17 and df["day_name"].str.starts_with("Quarti").all()
+    first = {**page, "matches": [m for m in page["matches"] if m["day_serial"] == 1]}
+    transport(_response(body=first))
+    assert lba.lba_calendar(championship_id=529, round=1, stage=5).height == 4
+    for stage in (7, 1):  # the site answers with another stage, or it has no such stage
+        transport(_response(body=page))
+        with pytest.raises(AssetFetchError, match=f"asked for stage {stage} of .*Quarti di Finale"):
+            lba.lba_calendar(championship_id=529, stage=stage)
+    transport(_response(body={**page, "matches": []}))
+    with pytest.raises(NoDataError, match="no rows"):  # not "no current round"
+        lba.lba_calendar(championship_id=529, stage=7)
+
+
+def test_a_round_that_several_stages_have_needs_its_stage(transport):
+    """The 2023-24 playoffs: "round 1" answers with the semifinals, as if that were all."""
+    page = _load("full/calendar__529__d1__cut.json")
+    assert [m["day_name"] for m in page["matches"]] == ["Semifinali - Gara  1"] * 2
+    transport(_response(body=page))
+    with pytest.raises(AssetFetchError, match=r"several stages have a round 1; pass stage too, one of \{5: 'Quarti'"):
+        lba.lba_calendar(championship_id=529, round=1)
+
+
+def test_finished_playoffs_name_their_rounds_and_stages(transport):
+    page = {**_load("full/calendar__529__ph5__cut.json"), "matches": None}
+    transport(_response(body=page))
+    with pytest.raises(NoDataError) as said:
+        lba.lba_calendar(championship_id=529)
+    assert str(said.value).endswith(f"pass round, one of [1, 2, 3, 4, 5], or stage, one of {STAGES}")
+
+
 def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     """Asked without a round it has no games; that must not read as a championship without any."""
     page, route = _load("full/calendar__596.json"), "/championships/get-championships-calendar-by-id"
@@ -367,7 +405,7 @@ def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     transport(_response(body=page))
     body = _get(route, {"id": 596})
     assert [d["event_serial"] for d in body["filters"]["days"]] == list(range(1, 31))
-    with pytest.raises(NoDataError, match="pass round, one of"):
+    with pytest.raises(NoDataError, match=r"pass round, one of \[1, .*30\]$"):  # its two halves are no stages
         parse_lba_calendar(body)
     # a round without games, and a championship without rounds, are still nothing; another championship is wrong
     transport(_response(body=page))

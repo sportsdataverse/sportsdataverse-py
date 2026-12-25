@@ -33,7 +33,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.lba.lba_parsers import _round_number
+from sportsdataverse.basketball.lba.lba_parsers import _round_number, _stages
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -198,12 +198,15 @@ def _is_empty(value: Any) -> bool:
 def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
     """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
     where = _rt._where(url)
+    if route == _CALENDAR:
+        _stage(where, params, body)
     path = ROWS.get(route)
     if path is not None:
         (got,) = _values(body, path)
         if got is _MISSING or _is_empty(got):
             rounds = _values(body, "filters.days")[0]
-            if route == _CALENDAR and params.get("d") is None and isinstance(rounds, list) and rounds:
+            asked = params.get("d") is not None or params.get("ph_id") is not None
+            if route == _CALENDAR and not asked and isinstance(rounds, list) and rounds:
                 if not _same(_values(body, "competition.id")[0], int(params["id"])):
                     raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
                 if not all(map(_round_number, rounds)):
@@ -242,6 +245,24 @@ def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]
         count = pg.get("count") if isinstance(pg, dict) else None
         if type(count) is not int or count > len(rows):
             raise AssetFetchError(f"{where}: truncated page ({len(rows)} rows of {count!r}); pass a larger page size")
+
+
+def _stage(where: str, params: Mapping[str, Any], body: Mapping[str, Any]) -> None:
+    """The games of a stage of the playoffs are its own; and a round that several stages have needs its stage."""
+    stages = _stages(body)
+    if params.get("ph_id") is not None:
+        name = stages.get(int(params["ph_id"]))
+        got = {m.get("day_name") if isinstance(m, dict) else None for m in body.get("matches") or []}
+        if any(name is None or not str(day).startswith(name) for day in got):
+            raise AssetFetchError(
+                f"{where}: asked for stage {params['ph_id']} of {stages}, the body has {sorted(map(str, got))}"
+            )
+    elif params.get("d") is not None:
+        days = [_round_number(day) for day in _values(body, "filters.days")[0] or []] if stages else []
+        if days.count(int(params["d"])) > 1:  # the site answers with one of them
+            raise AssetFetchError(
+                f"{where}: several stages have a round {params['d']}; pass stage too, one of {stages}"
+            )
 
 
 def _round(where: str, body: Mapping[str, Any], day: int) -> None:
