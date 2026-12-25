@@ -677,7 +677,7 @@ wbb_situational_player(2026).filter(split="clutch").sort("net_rtg_n", descending
 
 `wbb_situational_team(seasons: 'int | list[int]', *, top_n: 'int' = 25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Women's college team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type.
+Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance.
 
 Delegates to `sportsdataverse.mbb.mbb_situational.mbb_situational_team` with `league="womens"`.
 
@@ -697,8 +697,8 @@ One row per `(season, team_id, family, split)` with the columns of `sportsdatave
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
 | `team_id` | Int64 | ESPN team id of the team (Int64). |
-| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance flag, so no chance family); within a family the splits add up to the all row. |
-| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court. |
+| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play); within a family the splits add up to the all row. |
+| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
 | `games` | Int64 | Games with at least one possession in the split (does not add up across a family). |
 | `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
 | `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
@@ -713,6 +713,20 @@ One row per `(season, team_id, family, split)` with the columns of `sportsdatave
 | `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
 | `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
 | `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
+| `fga` | Int64 | Field-goal attempts on the split's offensive possessions; null without play-by-play. |
+| `fgm` | Int64 | Made field goals on the split's offensive possessions; null without play-by-play. |
+| `fg3a` | Int64 | Three-point attempts on the split's offensive possessions; null without play-by-play. |
+| `fg3m` | Int64 | Made threes on the split's offensive possessions; null without play-by-play. |
+| `fta` | Int64 | Free-throw attempts on the split's offensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `ftm` | Int64 | Made free throws on the split's offensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `tov` | Int64 | Turnovers on the split's offensive possessions; null without play-by-play. |
+| `opp_fga` | Int64 | Opponent field-goal attempts on the split's defensive possessions; null without play-by-play. |
+| `opp_fgm` | Int64 | Opponent made field goals on the split's defensive possessions; null without play-by-play. |
+| `opp_fg3a` | Int64 | Opponent three-point attempts on the split's defensive possessions; null without play-by-play. |
+| `opp_fg3m` | Int64 | Opponent made threes on the split's defensive possessions; null without play-by-play. |
+| `opp_fta` | Int64 | Opponent free-throw attempts on the split's defensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `opp_ftm` | Int64 | Opponent made free throws on the split's defensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `opp_tov` | Int64 | Opponent turnovers on the split's defensive possessions; null without play-by-play. |
 
 **Example**
 
@@ -747,8 +761,8 @@ One row per `(season, team_id, game_id, family, split)` with the columns of `spo
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
 | `team_id` | Int64 | ESPN team id of the team (Int64). |
 | `game_id` | String | stats.ncaa.org contest id. |
-| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance flag, so no chance family); within a family the splits add up to the all row. |
-| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court. |
+| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play); within a family the splits add up to the all row. |
+| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
 | `games` | Int64 | 1: the row is one game (summed over a team-season's rows it is the season row's games). |
 | `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
 | `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |

@@ -19,10 +19,10 @@ ESPN left some baskets and free throws out of its feed, so the plays can stop sh
 
 | col_name | type | description |
 |---|---|---|
-| `game_play_number` | Int32 | Game play number |
+| `game_play_number` | Int32 | ESPN's play number within the game, starting at 1. Some plays are numbered out of step with the score. Season files carry the corrected order in order_index and in their row order: sort by order_index when the column is there, else by game_play_number. |
 | `id` | Int64 | Unique play identification number |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequence_number` | Int32 | Sequence number representing a shot-possession (V3 PBP). |
+| `sequence_number` | Int32 | ESPN's sequence number for the play. Don't sort by it: in most games some plays would move out of time order. Season files carry the corrected order in order_index; without that column, use game_play_number. |
 | `type_id` | Int32 | Type identifier (numeric). |
 | `type_text` | String | Play type text, passed through verbatim from ESPN. ESPN labels the free-throw play type "MadeFreeThrow" for made AND missed free throws; filter makes vs. misses with scoring_play, not type_text. |
 | `text` | String | Text description of the play / record. |
@@ -47,12 +47,12 @@ ESPN left some baskets and free throws out of its feed, so the plays can stop sh
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
-| `home_team_mascot` | String | Home team mascot. |
+| `home_team_mascot` | String | Nickname of the home team, for example "Blue Devils". |
 | `home_team_abbrev` | String | Home team three-letter abbreviation. |
 | `home_team_name_alt` | String | Alternate versions of the home team abbreviation |
 | `away_team_id` | Int32 | Unique identifier for the away team. |
 | `away_team_name` | String | Away team name. |
-| `away_team_mascot` | String | Away team mascot. |
+| `away_team_mascot` | String | Nickname of the away team, for example "Tar Heels". |
 | `away_team_abbrev` | String | Away team three-letter abbreviation. |
 | `away_team_name_alt` | String | Alternate versions of the away team abbreviation |
 | `game_spread` | Float64 | The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line. |
@@ -69,8 +69,8 @@ ESPN left some baskets and free throws out of its feed, so the plays can stop sh
 | `game_half` | Int32 | Half of the game |
 | `lag_qtr` | Int32 | A lag column on the quarter |
 | `lead_qtr` | Int32 | A lead column on the quarter |
-| `lag_half` | Int32 | A lag column on the half |
-| `lead_half` | Int32 | A lead column on the half |
+| `lag_half` | Int32 | Half of the previous play. |
+| `lead_half` | Int32 | Half of the next play. |
 | `start_quarter_seconds_remaining` | Int32 | Quarter seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
 | `start_half_seconds_remaining` | Int32 | Game half seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
 | `start_game_seconds_remaining` | Int32 | Game seconds remaining at the start of the play (''') |
@@ -255,14 +255,14 @@ Opponent-adjusted team ratings for women's college basketball, one row per (seas
 |---|---|---|
 | `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 | `team_id` | String | Unique team identifier. |
-| `adj_o` | Float64 | Adj o. |
-| `adj_d` | Float64 | Adj d. |
-| `adj_em` | Float64 | Adj em. |
+| `adj_o` | Float64 | Points scored per 100 possessions, adjusted for opponent. |
+| `adj_d` | Float64 | Points allowed per 100 possessions, adjusted for opponent. Lower is better. |
+| `adj_em` | Float64 | Adjusted efficiency margin: adj_o - adj_d. |
 | `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high. |
-| `raw_o` | Float64 | Raw o. |
-| `raw_d` | Float64 | Raw d. |
+| `raw_o` | Float64 | Points scored per 100 possessions before any opponent adjustment. |
+| `raw_d` | Float64 | Points allowed per 100 possessions before any opponent adjustment. |
 | `games` | Int64 | Games played. |
-| `rank` | Int64 | Rank. |
+| `rank` | Int64 | Rank by adjusted efficiency margin; 1 is best. |
 | `adj_em_z` | Float64 | Within-season z-score of adj_em, computed as adj_em minus the season mean divided by the season standard deviation over every team in the frame, so it is mean 0 and standard deviation 1 per season. |
 | `adj_o_blend` | Float64 | Adjusted offensive efficiency with the season sim's preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season's regressed rating as if it had played prior_games extra games at it. |
 | `adj_d_blend` | Float64 | Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better). |
@@ -334,13 +334,13 @@ Release: [espn_womens_college_basketball_game_rosters](https://github.com/sports
 | `athlete_first_name` | String | Player's given name as listed on the game roster entry. It is null in every row of the 2026 release, so use athlete_display_name instead. |
 | `athlete_last_name` | String | Player's family name as listed on the game roster entry. It is null in every row of the 2026 release, so use athlete_display_name instead. |
 | `athlete_jersey` | String | Athlete jersey number. |
-| `athlete_position` | String | Athlete position. |
+| `athlete_position` | String | Listed position of the player. |
 | `athlete_headshot` | String | URL of the player's ESPN headshot image on a.espncdn.com, whose filename is the athlete_id; null when ESPN publishes no headshot for that player. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
 | `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
 | `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | Reason. |
+| `reason` | String | ESPN's reason a player did not play, for example "COACH'S DECISION". |
 
 ```python
 load_wbb_game_rosters(seasons=2026)

@@ -108,6 +108,7 @@ def nba_situation_rows(
     flagged = add_possession_flags(poss.drop(*POSSESSION_FLAGS_SCHEMA, strict=False), events)
     extras = flagged.select(
         *_KEY,
+        "fg3a",
         _regulation_periods().alias("reg_periods"),
         "is_transition",
         "is_garbage_time",
@@ -185,7 +186,9 @@ def nba_situational_team(
     Returns:
         One row per ``(season, team_id, family, split)``: ``games``, ``minutes`` / ``seconds``,
         ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``, ``plus_minus``, ``off_rtg`` / ``def_rtg`` /
-        ``net_rtg`` (per 100 possessions) and their ``_n``. Ids are the stats.nba.com ids (Int64).
+        ``net_rtg`` (per 100 possessions) and their ``_n``, and the possessions' ``fga``, ``fgm``,
+        ``fg3a``, ``fg3m``, ``fta``, ``ftm`` and ``tov`` with the opponents' as ``opp_fga`` and so on.
+        Ids are the stats.nba.com ids (Int64).
         Empty input returns that schema with zero rows.
 
     Raises:
@@ -194,9 +197,18 @@ def nba_situational_team(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nba.nba_situational import nba_situational_team
             splits = nba_situational_team(2026)
             splits.filter(split="clutch").sort("net_rtg", descending=True).head()
+
+        Shooting and turnovers in transition::
+
+            splits.filter(split="transition").select(
+                "team_id",
+                efg_pct=(pl.col("fgm") + pl.col("fg3m") / 2) / pl.col("fga"),
+                tov_pct=pl.col("tov") / pl.col("poss"),
+            )
     """
     _check_args(league_id, season_type)
     n = _top_n(top_n, league_id)

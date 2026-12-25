@@ -32,7 +32,7 @@ The extras are only for the shot chart.
 | Rosters and drafts, by season | [`load_wnba_rosters`](../wnba/reference/loaders/other.md#load_wnba_rosters), [`load_wnba_stats_draft`](../wnba/reference/loaders/stats.md#load_wnba_stats_draft) |
 | Scores, standings and injuries right now | [`espn_wnba_scoreboard`](../wnba/reference/site/other.md#espn_wnba_scoreboard), [`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings), [`espn_wnba_injuries`](../wnba/reference/site/other.md#espn_wnba_injuries) |
 | One game | [`espn_wnba_pbp`](../wnba/reference/additional/espn.md#espn_wnba_pbp), [`espn_wnba_summary`](../wnba/reference/site/other.md#espn_wnba_summary), [`espn_wnba_game_officials`](../wnba/reference/additional/espn.md#espn_wnba_game_officials) |
-| One team or player | [`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster), [`espn_wnba_player_stats`](../wnba/reference/additional/espn.md#espn_wnba_player_stats) |
+| One team or player | [`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster), [`espn_wnba_player_stats`](../wnba/reference/additional/espn-2.md#espn_wnba_player_stats) |
 
 The `load_*` functions download finished files, so they are fast and cover whole seasons. The `espn_*` functions ask ESPN when
 you call them.

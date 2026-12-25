@@ -21,7 +21,7 @@ Release: [espn_cfb_passing](https://github.com/sportsdataverse/sportsdataverse-d
 | `season` | Int64 | Season (4-digit year). |
 | `player_id` | Int64 | ESPN player id from the roster entry. |
 | `passer_player_name` | String | Display name of the passer -- the FIRST participant in that role on the play. |
-| `plays` | UInt32 | Total qualifying passing plays included in the WEPA calculation. |
+| `plays` | UInt32 | Passing plays counted in the season totals. |
 | `games` | UInt32 | Number of games included in the ATS summary. |
 | `team_games` | UInt32 | Games the team played, used as the per-game denominator. |
 | `TEPA` | Float64 | Total EPA summed over every play. |
@@ -31,7 +31,7 @@ Release: [espn_cfb_passing](https://github.com/sportsdataverse/sportsdataverse-d
 | `comp` | Float64 | Completed passes. |
 | `att` | Float64 | Pass attempts thrown. |
 | `comppct` | Float64 | Completion percentage. |
-| `passing_td` | Float64 | Passing touchdowns thrown. |
+| `passing_td` | Float64 | Passing touchdowns. |
 | `playsgame` | Float64 | Plays per game. |
 | `EPAgame` | Float64 | EPA generated per game. |
 | `yardsplay` | Float64 | Yards per play. |
@@ -181,7 +181,7 @@ Release: [espn_cfb_receiving](https://github.com/sportsdataverse/sportsdataverse
 | `success` | Float64 | Success rate over the receiver's targets. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
 | `comp` | UInt32 | Completed passes. |
 | `targets` | UInt32 | Attributed targets: passes ESPN charts to this receiver. An incompletion that names no receiver counts for nobody, so this undercounts real targets: 22-24% of incompletions name no receiver in 2014-2020, 42-77% in 2021-2024 and under 10% from 2025. |
-| `passing_td` | Float64 | Passing touchdowns thrown. |
+| `passing_td` | Float64 | Receiving touchdowns, as credited on the team's passes. |
 | `fumbles` | Float64 | Count of the receiver's targeted pass plays across the season whose play text mentions a fumble by either team. |
 | `playsgame` | Float64 | Plays per game. |
 | `EPAgame` | Float64 | EPA generated per game. |
@@ -261,7 +261,7 @@ Release: [espn_cfb_rushing](https://github.com/sportsdataverse/sportsdataverse-d
 | `season` | Int64 | Season (4-digit year). |
 | `player_id` | Int64 | ESPN player id from the roster entry. |
 | `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. |
-| `plays` | UInt32 | Total qualifying passing plays included in the WEPA calculation. |
+| `plays` | UInt32 | Rushing plays counted in the season totals. |
 | `games` | UInt32 | Number of games included in the ATS summary. |
 | `team_games` | UInt32 | Games the team played, used as the per-game denominator. |
 | `TEPA` | Float64 | Total EPA summed over every play. |
