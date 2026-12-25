@@ -1,0 +1,231 @@
+api: wpbl
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call reads the feed behind the league''s own schedule, standings and box score pages,
+    which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process
+    are spaced at least a second apart; a retry after a server error follows the package''s usual backoff.
+    No key.'
+  - '``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and
+    ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that
+    has not been played has a line score without runs, and no rows in the other five.'
+  - The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own
+    text ids, not ESPN's, and a team or player has a second id in the playoffs.
+  - Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored``
+    counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the feed has no such season, team, player or game, or nobody on that
+    leaderboard.'
+  - 'ValueError: an argument the feed rejected (HTTP 400 or 422), such as a statistic it keeps no leaders of.'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server error,
+    or an answer that is not JSON.'
+  see_also:
+  - name: Women's Pro Baseball League
+    note: schedule, standings and statistics
+    url: https://www.womensprobaseballleague.com/
+  - name: load_mlb_retrosheet_wpbl
+    note: 'Retrosheet''s edition of the 2026 season as a release: games, box scores and plays with Retrosheet''s
+      ids'
+    url: https://py.sportsdataverse.org/docs/mlb/
+endpoints:
+- example_args: {}
+  parser: parse_wpbl_seasons
+  path: /v1/seasons
+  returns_schema: native/wpbl/seasons
+  short: seasons
+  summary: The league's seasons, each one's playoffs on a row of their own.
+- example_args:
+    season_id: c9sgab9f9yx00z75
+  extra_params:
+  - description: Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are
+      a season of their own.
+    name: season_id
+    query_key: season_id
+    type: str
+  parser: parse_wpbl_schedule
+  path: /v1/games
+  returns_schema: native/wpbl/schedule
+  short: schedule
+  summary: 'The games: start time, teams, score and status, for one season or all of them.'
+- example_args:
+    season_id: c9sgab9f9yx00z75
+  parser: parse_wpbl_standings
+  path: /v1/seasons/{season_id}/standings
+  path_params:
+  - description: Season id from ``wpbl_seasons()``. The playoffs are a season of their own.
+    name: season_id
+    type: str
+  returns_schema: native/wpbl/standings
+  short: standings
+  summary: 'A season''s table: record, runs for and against, home and away splits and streak.'
+- example_args:
+    season_id: c9sgab9f9yx00z75
+    stat: era
+  extra_params:
+  - default: home_runs
+    description: 'Statistic to rank by: ``home_runs``, ``runs``, ``hits``, ``rbi``, ``stolen_bases``, ``era``,
+      ``strikeouts`` (by pitchers), ``wins``, ``saves``, ``fielding_percentage`` or ``errors``.'
+    name: stat
+    query_key: stat
+    type: str
+  - default: 25
+    description: Most players to return.
+    name: limit
+    query_key: limit
+    type: int
+  parser: parse_wpbl_leaders
+  path: /v1/seasons/{season_id}/leaders
+  path_params:
+  - description: Season id from ``wpbl_seasons()``. The playoffs are a season of their own.
+    name: season_id
+    type: str
+  returns_schema: native/wpbl/leaders
+  short: leaders
+  summary: A season's leaderboard for one statistic.
+- example_args:
+    season_id: c9sgab9f9yx00z75
+  extra_params:
+  - description: Season id from ``wpbl_seasons()``; omitted, every season. The playoffs are
+      a season of their own.
+    name: season_id
+    query_key: season_id
+    type: str
+  parser: parse_wpbl_teams
+  path: /v1/teams
+  returns_schema: native/wpbl/teams
+  short: teams
+  summary: A season's teams, with their ids and logos.
+- example_args:
+    team_id: 9f08or2mffx81409
+  parser: parse_wpbl_roster
+  path: /v1/teams/{team_id}/players
+  path_params:
+  - description: Team id from ``wpbl_teams()``. A team has another id in the playoffs.
+    name: team_id
+    type: str
+  returns_schema: native/wpbl/roster
+  short: roster
+  summary: 'A team''s players: position, uniform, and batting and throwing hand.'
+- example_args:
+    player_id: ow19tkcctx9fd643
+  parser: parse_wpbl_player
+  path: /v1/players/{player_id}
+  path_params:
+  - description: Player id from ``wpbl_roster()``. A player has another id in the playoffs.
+    name: player_id
+    type: str
+  returns_schema: native/wpbl/player
+  short: player
+  summary: 'One player: team, position, uniform, and batting and throwing hand.'
+- example_args:
+    player_id: ow19tkcctx9fd643
+    season_id: c9sgab9f9yx00z75
+  extra_params:
+  - description: Season id from ``wpbl_seasons()``. The playoffs are a season of their own.
+    name: season_id
+    query_key: season_id
+    type: str
+    required: true
+  parser: parse_wpbl_player_stats
+  path: /v1/players/{player_id}/stats
+  path_params:
+  - description: Player id from ``wpbl_roster()``. A player has another id in the playoffs.
+    name: player_id
+    type: str
+  returns_schema: native/wpbl/player_stats
+  short: player_stats
+  summary: 'A player''s season totals: batting, pitching and fielding in one row.'
+- example_args:
+    team_id: 9f08or2mffx81409
+    season_id: c9sgab9f9yx00z75
+  extra_params:
+  - description: Season id from ``wpbl_seasons()``. The playoffs are a season of their own.
+    name: season_id
+    query_key: season_id
+    type: str
+    required: true
+  parser: parse_wpbl_team_stats
+  path: /v1/teams/{team_id}/stats
+  path_params:
+  - description: Team id from ``wpbl_teams()``. A team has another id in the playoffs.
+    name: team_id
+    type: str
+  returns_schema: native/wpbl/team_stats
+  short: team_stats
+  summary: 'A team''s record and season totals: batting, pitching and fielding in one row.'
+- example_args:
+    game_id: 8alsgvzc90ypwphl
+  parser: parse_wpbl_line_score
+  path: /v1/games/{game_id}/boxscore
+  path_params:
+  - description: Game id from ``wpbl_schedule()``.
+    name: game_id
+    type: str
+  returns_schema: native/wpbl/line_score
+  short: line_score
+  summary: 'A game''s line score: runs by inning, and runs, hits, errors and runners left on base.'
+- example_args:
+    game_id: 8alsgvzc90ypwphl
+  parser: parse_wpbl_batting
+  path: /v1/games/{game_id}/boxscore
+  path_params:
+  - description: Game id from ``wpbl_schedule()``.
+    name: game_id
+    type: str
+  returns_schema: native/wpbl/batting
+  short: batting
+  summary: A game's batting lines, one row per player who had a place in the order.
+- example_args:
+    game_id: 8alsgvzc90ypwphl
+  parser: parse_wpbl_pitching
+  path: /v1/games/{game_id}/boxscore
+  path_params:
+  - description: Game id from ``wpbl_schedule()``.
+    name: game_id
+    type: str
+  returns_schema: native/wpbl/pitching
+  short: pitching
+  summary: A game's pitching lines, one row per pitcher.
+- example_args:
+    game_id: 8alsgvzc90ypwphl
+  parser: parse_wpbl_fielding
+  path: /v1/games/{game_id}/boxscore
+  path_params:
+  - description: Game id from ``wpbl_schedule()``.
+    name: game_id
+    type: str
+  returns_schema: native/wpbl/fielding
+  short: fielding
+  summary: A game's fielding lines, one row per player who played.
+- example_args:
+    game_id: 8alsgvzc90ypwphl
+  parser: parse_wpbl_play_by_play
+  path: /v1/games/{game_id}/boxscore
+  path_params:
+  - description: Game id from ``wpbl_schedule()``.
+    name: game_id
+    type: str
+  returns_schema: native/wpbl/play_by_play
+  short: play_by_play
+  summary: 'A game''s plays in order: situation, batter, pitcher, result, runs and pitch sequence.'
+- example_args:
+    game_id: 8alsgvzc90ypwphl
+  parser: parse_wpbl_pitches
+  path: /v1/games/{game_id}/boxscore
+  path_params:
+  - description: Game id from ``wpbl_schedule()``.
+    name: game_id
+    type: str
+  returns_schema: native/wpbl/pitches
+  short: pitches
+  summary: A game's pitches in order, with the count each was thrown at.
+getter_module: sportsdataverse.baseball.wpbl.wpbl_runtime
+host: https://stats.womensprobaseballleague.com
+module: wpbl
+name_pattern: wpbl_{short}
+parser_module: baseball.wpbl.wpbl_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: wpbl_

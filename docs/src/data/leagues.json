@@ -435,6 +435,10 @@
           "prefix": "college_softball",
           "label": "College softball",
           "group": "College baseball & softball"
+        },
+        {
+          "prefix": "wpbl",
+          "label": "Women's Pro Baseball League"
         }
       ]
     },

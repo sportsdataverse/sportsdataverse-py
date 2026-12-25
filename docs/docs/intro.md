@@ -151,15 +151,16 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Hockey (Europe) | [KHL](khl/) | `sportsdataverse.hockey.khl` | KHL (site REST + webcaster API) (25): KHL site REST (www.khl.ru/rest) 14, KHL webcaster mobile API (khl.api.webcaster.pro) 9, Hand-written wrappers 2 |
 | Hockey (Europe) | [VHL](vhl/) | `sportsdataverse.hockey.vhl` | VHL (14): (vhlru.ru server-rendered pages, parsed) 13, Hand-written wrappers 1 |
 | Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (127), sportsdataverse-data releases (75), MLB Stats API (80), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (6), Retrosheet (23), Fox Sports API (23) |
+| Baseball | [Women's Pro Baseball League](wpbl/) | `sportsdataverse.baseball.wpbl` | Women's Pro Baseball League stats feed (15) |
 | Baseball (College baseball & softball) | [College baseball](college_baseball/) | `sportsdataverse.baseball.college_baseball` | ESPN (125), stats.ncaa.org (3) |
 | Baseball (College baseball & softball) | [College softball](college_softball/) | `sportsdataverse.baseball.college_softball` | ESPN (122): site API (v2) 24, web API (v3) 6, core API (v2) 88, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 3 |
-| Soccer | [Soccer (all)](soccer/) | `sportsdataverse.soccer` | ESPN (114), sportsdataverse-data releases (8), American Soccer Analysis (16), FotMob (14), UEFA (7), FIFA (9), Football-Data.co.uk (3), OpenLigaDB (11), kloppy open event data (8), reep football id register (1), Transfermarkt dataset (CC0) (7) |
+| Soccer | [Soccer (all)](soccer/) | `sportsdataverse.soccer` | ESPN (114), sportsdataverse-data releases (8), American Soccer Analysis (16), FotMob (14), UEFA (7), FIFA (9), Football-Data.co.uk (3), OpenLigaDB (11), kloppy open event data (12), reep football id register (1), Transfermarkt dataset (CC0) (7) |
 | Soccer (Leagues) | [EPL](epl/) | `sportsdataverse.soccer.epl` | ESPN (115): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 1 |
 | Soccer (Leagues) | [LaLiga](laliga/) | `sportsdataverse.soccer.laliga` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [Bundesliga](bundesliga/) | `sportsdataverse.soccer.bundesliga` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [Serie A](seriea/) | `sportsdataverse.soccer.seriea` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [Ligue 1](ligue1/) | `sportsdataverse.soccer.ligue1` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
-| Soccer (Leagues) | [MLS](mls/) | `sportsdataverse.soccer.mls` | ESPN (114), MLS official web API (12) |
+| Soccer (Leagues) | [MLS](mls/) | `sportsdataverse.soccer.mls` | ESPN (114), MLS official web API (13) |
 | Soccer (Leagues) | [Liga MX](ligamx/) | `sportsdataverse.soccer.ligamx` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [UEFA Champions League](ucl/) | `sportsdataverse.soccer.ucl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 1 |
 | Soccer (Leagues) | [UEFA Europa League](uel/) | `sportsdataverse.soccer.uel` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |

@@ -6,7 +6,7 @@ Idempotent: same spec + same captures -> byte-identical output. Modeled on
 
 Emits:
 
-* ``tools/codegen/endpoints/mls_api.yaml`` -- one endpoint per GET route (12).
+* ``tools/codegen/endpoints/mls_api.yaml`` -- one endpoint per GET route (13).
   The family host is ``stats-api``; the ``sportapi`` and ``dapi`` routes carry an
   endpoint-level ``host`` override (the same mechanism ``on3.yaml`` uses for its
   ``/rdb/v2`` op) so ``host + path`` is the real URL for all three.
@@ -47,6 +47,7 @@ from sportsdataverse.soccer.mls.mls_api_parsers import (
     parse_mls_api,
     parse_mls_entity,
     parse_mls_match,
+    parse_mls_match_events,
     parse_mls_standings,
 )
 
@@ -54,13 +55,13 @@ STATS_API = "https://stats-api.mlssoccer.com"
 SPORT_API = "https://sportapi.mlssoccer.com"
 DAPI = "https://dapi.mlssoccer.com"
 
-# Live captures (2026-12-22) committed here, newer than the reference checkout's: MLS has added columns since.
+# Live captures committed here (2026-12-22, match_events 2026-12-25), newer or fuller than the reference checkout's.
 FIXTURES = ROOT / "tests/fixtures/mls_api"
-_LIVE = ("content_season", "sportapi_matches_by_sportec_ids")
+_LIVE = ("content_season", "match_events", "sportapi_matches_by_sportec_ids")
 
 _TOKEN = re.compile(r"\{([^}]+)\}")
 
-# Curated per-route metadata. Twelve routes across three hosts with no shared
+# Curated per-route metadata. Thirteen routes across three hosts with no shared
 # naming convention -- a slug algorithm would only produce worse names than this
 # table (``matches_seasons_season_id`` for the season schedule, say).
 #   path -> (short, host override, parser, capture file)
@@ -85,6 +86,12 @@ _ROUTES: Dict[str, tuple] = {
         "statsapi_matches_by_season.json",
     ),
     "/matches/{matchId}": ("match", None, "parse_mls_match", "statsapi_match_single.json"),
+    "/matches/{matchId}/key_events": (
+        "match_events",
+        None,
+        "parse_mls_match_events",
+        "statsapi_match_key_events.json",
+    ),
     "/clubs/{clubId}": ("club", None, "parse_mls_entity", "statsapi_club_single.json"),
     "/api/matches/{matchId}": (
         "sportapi_match",
@@ -123,6 +130,7 @@ _PARSERS = {
     "parse_mls_api": parse_mls_api,
     "parse_mls_entity": parse_mls_entity,
     "parse_mls_match": parse_mls_match,
+    "parse_mls_match_events": parse_mls_match_events,
     "parse_mls_standings": parse_mls_standings,
 }
 
@@ -140,6 +148,9 @@ _QUERY_NAMES = {
 # Wire keys that need a runtime coercion before they hit the query string.
 _QUERY_TRANSFORMS = {"is_live": "bool_str"}
 
+# Defaults of query parameters, by endpoint: the feed's own page size cuts a match's events short.
+_QUERY_DEFAULTS: dict[str, dict[str, Any]] = {"match_events": {"per_page": 1000}}
+
 _PYTYPE = {"integer": "int", "boolean": "bool", "string": "str"}
 
 # Live-verified example ids from the committed captures.
@@ -150,6 +161,44 @@ _EXAMPLE: Dict[str, Any] = {
     "club_id": "MLS-CLU-000001",
     "ids": "MLS-MAT-0009H8",
     "slug": "mls-regular-season-2026",
+}
+
+# Endpoints whose example is another match, club or season than ``_EXAMPLE``'s (that match ended 0-0).
+_EXAMPLE_BY_SHORT: dict[str, dict[str, Any]] = {"match_events": {"match_id": "MLS-MAT-0009HM"}}
+
+_SEE_ALSO = [
+    {
+        "name": "MLS",
+        "url": "https://www.mlssoccer.com/",
+        "note": "the public site these hosts render",
+    },
+    {
+        "name": "American Soccer Analysis",
+        "url": "https://www.americansocceranalysis.com/",
+        "note": "advanced MLS xG / g+ metrics (``asa_*`` wrappers)",
+    },
+]
+
+# An endpoint's own docstring block, read instead of the family's.
+_DOCSTRINGS: dict[str, dict[str, Any]] = {
+    "match_events": {
+        "example_import": True,
+        "raises": [
+            "sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown match id).",
+        ],
+        "notes": [
+            "Terms: the MLS terms of service (https://www.mlssoccer.com/legal/terms-of-service) allow personal, "
+            "noncommercial use and forbid scraping or harvesting to build a database. Call this for the matches "
+            "you look at; do not loop it over seasons, republish its rows as a dataset or use it in a "
+            "commercial product.",
+            "Direction: ``x`` / ``y`` of ``shots`` turn every shot to one goal, ``x`` 0 to 105 meters toward it and "
+            "``y`` 0 to 68 with the attacking team's left at the high end. ``position_x`` / ``position_y`` are the "
+            "feed's own values, where the teams swap ends at half-time.",
+            "Own goals are ``own_goals`` rows of ``events``, not shots, and ``team_id`` is the team that conceded. "
+            "A team's shot count can be one or two off the club totals MLS shows.",
+            "``xg`` has only been seen for the MLS regular season. MLS NEXT Pro matches carry locations without it.",
+        ],
+    },
 }
 
 # Text for columns neither the spec nor ``mls-returns.md`` describes. Consulted last.
@@ -188,6 +237,16 @@ _EXTRA: Dict[str, str] = {
     "away_abbreviation": "Away club abbreviation, e.g. TOR.",
 }
 
+# The columns that ``mls_match_events``' two event tables share.
+_EVENT_TEXT: dict[str, str] = {
+    "event_id": "Id of the event in the feed.",
+    "game_section": "Period: firstHalf, secondHalf, penalty (the shootout), half or afterMatch.",
+    "minute": "Match minute; 45 or 90 in stoppage time. Null in the shootout.",
+    "stoppage_minute": "Minute of stoppage time, 2 for 45+2; null outside it.",
+    "event_time": "Time of day of the event (UTC).",
+    "result": "Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise.",
+}
+
 # Columns whose name means something else in one table of a payload, read before the maps above.
 _BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
     "match": {
@@ -204,6 +263,72 @@ _BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
             "total_time_second_half_extra": "Stoppage time of the second half.",
             "total_time_penalty": "Elapsed time of the penalty shootout.",
             "playing_time_penalty": "Playing time of the penalty shootout.",
+        },
+    },
+    "match_events": {
+        "match_info": {
+            "result": "Score, home first, e.g. 3:2; a shootout's kicks are added to it.",
+            "home_team_goals": "Goals of the home team, with its shootout kicks when there was one.",
+            "away_team_goals": "Goals of the away team, with its shootout kicks when there was one.",
+            "game_section": "JSON list of the periods, each with its score, kick-off and final whistle.",
+            "minute_of_play": "Last minute played, e.g. 90+9.",
+            "match_status": "State of the match, e.g. finalWhistle.",
+            "data_status": "State of the data, e.g. postmatch.",
+            "game_title": "Home and away team names, joined by a colon.",
+            "kick_off": "Actual kick-off time (UTC).",
+            "planned_kick_off": "Scheduled kick-off time (UTC).",
+            "creation_date": "When the feed last wrote this record (UTC).",
+            "match_day": "Match day number within the season.",
+            "match_day_id": "Sportec id of the match day (MLS-DAY-...).",
+        },
+        "shots": {
+            **_EVENT_TEXT,
+            "side": "home or away: the shooting team.",
+            "team_id": "Sportec id of the shooting team (MLS-CLU-...).",
+            "team_name": "Name of the shooting team.",
+            "player_id": "Sportec id of the shooter (MLS-OBJ-...).",
+            "player_name": "Name of the shooter.",
+            "assist_player_id": "Sportec id of the player who set up the shot; the shot need not score.",
+            "assist_player_name": "Name of the player who set up the shot; the shot need not score.",
+            "second_assist_player_id": "Sportec id of the player who passed to the assister.",
+            "second_assist_player_name": "Name of the player who passed to the assister.",
+            "assist_type": "How the shot was set up: direct, indirect, freekick or others.",
+            "shot_type": "Part of the body: leftLeg, rightLeg, head or noHeader.",
+            "origin": "What the shot came from: Other (open play), FreeKick or Penalty.",
+            "chance_evaluation": "Quality of the chance: none, chance or sitter.",
+            "shot_result": "SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork or OtherShot.",
+            "is_goal": "Whether the shot scored.",
+            "is_penalty": "Whether the shot was a penalty kick, shootout kicks included.",
+            "is_shootout": "Whether the shot was a kick of the penalty shootout, which no goal total counts.",
+            "xg": "Expected goals of the shot, from the feed; null outside the MLS regular season.",
+            "x": "Meters toward the goal the team attacks: 0 is its own goal line, 105 the opponent's.",
+            "y": "Meters across the pitch, 0 to 68; higher is the attacking team's left, 34 the middle.",
+            "distance_to_goal": "Distance to the goal in meters, as the feed gives it; it can differ from x and y by a "
+            "few meters.",
+            "inside_box": "Whether the shot was taken inside the penalty area.",
+            "goal_mouth_y": "Meters from the middle of the goal where the ball crossed the goal line, positive "
+            "to the shooter's right; null when it never got there.",
+            "goal_mouth_z": "Height in meters where the ball crossed the goal line; null when it never got there.",
+            "woodwork_location": "Part of the frame the ball hit: leftPost, rightPost or crossBar.",
+            "shot_speed": "Speed of the shot as the feed gives it, about 70 to 130 (it reads as km/h); mostly null.",
+            "position_x": "The feed's own x in meters, 0 to 105, on the pitch as it lies.",
+            "position_y": "The feed's own y in meters, 0 to 68, on the pitch as it lies.",
+        },
+        "events": {
+            **_EVENT_TEXT,
+            "event_type": "Kind of event, e.g. shot_at_goals, fouls, cards. penalties_not_successful repeats a miss "
+            "already listed under penalties.",
+            "sub_type": "The feed's finer kind, e.g. goals on a shot that scored.",
+            "side": "home or away: the event's team.",
+            "team_id": "Sportec id of the event's team: the fouling team of a foul, the conceding one of an own goal.",
+            "team_name": "Name of the event's team.",
+            "player_id": "Sportec id of the main person: shooter, fouler, booked player or coach, player coming on.",
+            "player_name": "Name of the main person: shooter, fouler, booked player or coach, player coming on.",
+            "other_player_id": "Sportec id of the second person: assister, fouled player, player going off.",
+            "other_player_name": "Name of the second person: assister, fouled player, player going off.",
+            "card_color": "Color of a card: yellow, red or yellowRed (a second yellow).",
+            "foul_type": "Kind of foul: foul, handBall, lackOfSportsmanship or other.",
+            "corner_side": "Side of the pitch a corner was taken from: left or right.",
         },
     },
     "standings": {
@@ -237,15 +362,20 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     }
     if host:
         entry["host"] = host
+    if short in _DOCSTRINGS:
+        entry["docstring"] = {**_DOCSTRINGS[short], "see_also": [dict(link) for link in _SEE_ALSO]}
     if pps:
         entry["path_params"] = pps
-        example = {p["name"]: _EXAMPLE[p["name"]] for p in pps if p["name"] in _EXAMPLE}
+        known = {**_EXAMPLE, **_EXAMPLE_BY_SHORT.get(short, {})}
+        example = {p["name"]: known[p["name"]] for p in pps if p["name"] in known}
         if example:
             entry["example_args"] = example
     qps = _query_params(op, path_names={p["name"] for p in pps}, on_clash="prefix", names=_QUERY_NAMES, pytypes=_PYTYPE)
     for qp in qps:
         if qp["name"] in _QUERY_TRANSFORMS:
             qp["transform"] = _QUERY_TRANSFORMS[qp["name"]]
+        if qp["name"] in _QUERY_DEFAULTS.get(short, {}):
+            qp["default"] = _QUERY_DEFAULTS[short][qp["name"]]
     if qps:
         entry["extra_params"] = qps
     return entry
@@ -278,20 +408,11 @@ def main() -> None:
             "example_import": True,
             "raises": [
                 "sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 "
-                "(unknown id, or an unplayed match on ``/matches/{matchId}``).",
+                "(unknown id, or an unplayed match on ``/matches/{matchId}``). On the season-addressable stats-api "
+                "endpoints (``season_matches``, ``standings``, ``competition_seasons``) a season before 2024 has no "
+                "addressable id -- the stats-api serves 2024+ only.",
             ],
-            "see_also": [
-                {
-                    "name": "MLS",
-                    "url": "https://www.mlssoccer.com/",
-                    "note": "the public site these hosts render",
-                },
-                {
-                    "name": "American Soccer Analysis",
-                    "url": "https://www.americansocceranalysis.com/",
-                    "note": "advanced MLS xG / g+ metrics (``asa_*`` wrappers)",
-                },
-            ],
+            "see_also": _SEE_ALSO,
         },
         "runtime_imports": ["_get", "bool_str"],
         "endpoints": [_endpoint_entry(p, op) for p, op in ops],
