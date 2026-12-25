@@ -1240,6 +1240,31 @@ def test_wpbl_schedule_reads_every_page(monkeypatch):
         {"season_id": "s", "limit": "200", "offset": "200"},
     ]
     assert raw["_request"] == {"season_id": "s", "limit": "200"}
+    fake = _answer(monkeypatch, {"games": whole[:200], "count": 200}, {"games": [], "count": 0})
+    _runtime("wpbl")._get(f"{_WPBL}/games", {"offset": 100})
+    assert [c[1]["offset"] for c in fake.calls] == ["100", "300"], "a caller's start carries into the next page"
+
+
+def test_wpbl_every_home_run_is_a_scoring_play():
+    """The feed leaves the batter out of a home run, so it marks a solo one as a play without a run."""
+    raw = _load("wpbl", "play_by_play")
+    solo = [p["sequence"] for p in raw["boxscore"]["plays"] if p["event_type"] == "home_run" and not p["runs_scored"]]
+    plays = _frame("wpbl", "play_by_play")
+    assert solo and plays.filter(pl.col("play").is_in(solo)).select("runs_scored", "is_scoring_play").rows() == [
+        (1, True)
+    ] * len(solo)
+    assert plays.filter("is_scoring_play")["runs_scored"].min() == 1
+    assert plays.filter(~pl.col("is_scoring_play"))["runs_scored"].max() == 0
+
+
+def test_wpbl_plays_survive_a_list_where_an_id_belongs():
+    raw = _load("wpbl", "play_by_play")
+    team = raw["boxscore"]["teams"][0]
+    team["id"], team["players"][0]["id"], team["players"][1]["name"] = ["x"], ["y"], ["z"]
+    raw["boxscore"]["plays"][0].update(team_id=["x"], batter_name=["z"])
+    parse = importlib.import_module("sportsdataverse.baseball.wpbl.wpbl_parsers").parse_wpbl_play_by_play
+    with pytest.warns(SchemaDriftWarning, match="batting_team_id"):
+        assert parse(raw).height == _frame("wpbl", "play_by_play").height
 
 
 def test_wpbl_an_empty_list_is_no_data_and_one_object_is_not(monkeypatch):

@@ -9,13 +9,13 @@ toc_max_heading_level: 2
 
 `sportsdataverse.baseball.wpbl` — 15 endpoints.
 
-> **Note:** Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+> **Note:** Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
 
 > **Note:** `wpbl_line_score`, `wpbl_batting`, `wpbl_pitching`, `wpbl_fielding`, `wpbl_play_by_play` and `wpbl_pitches` read the same answer: with `return_parsed=False` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
 
 > **Note:** The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
 
-> **Note:** Games are seven innings, and the feed's earned run average is per seven innings. A home run's `runs_scored` counts the batter, whom the feed leaves out.
+> **Note:** Games are seven innings, and the feed's earned run average is per seven innings. A home run's `runs_scored` counts the batter, whom the feed leaves out, and is always an `is_scoring_play`.
 
 **See also** (this API family):
 

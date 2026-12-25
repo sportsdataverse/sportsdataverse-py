@@ -539,6 +539,11 @@ def _runs(play: Row) -> Any:
     return runs + (play.get("event_type") == "home_run") if isinstance(runs, int) else None
 
 
+def _scored(play: Row) -> Any:
+    runs = _runs(play)
+    return play.get("is_scoring_play") if runs is None else runs > 0
+
+
 PLAY_BY_PLAY = {
     "game_id": ("_game_id", STR),
     "play": ("sequence", INT),
@@ -556,7 +561,7 @@ PLAY_BY_PLAY = {
     "pitcher": ("pitcher_name", STR),
     "event_type": (_event, STR),
     "is_hit": BOOL,
-    "is_scoring_play": BOOL,
+    "is_scoring_play": (_scored, BOOL),
     "runs_scored": (_runs, INT),
     "balls": INT,
     "strikes": INT,
@@ -580,22 +585,22 @@ PITCH = {
 
 def _plays(raw: Any) -> Iterator[Row]:
     """The plays, with the ids of the two players they name; a name two players of the game share gets none."""
-    teams: dict[Any, Any] = {}
-    ids: dict[Any, set[str]] = {}
+    teams: dict[str, Any] = {}
+    ids: dict[str, set[str]] = {}
     for team in _teams(raw):
-        teams[team.get("id")] = team.get("name")
+        teams[str(team.get("id"))] = team.get("name")
         for player in nodes(team, "players"):
-            if player.get("id"):
-                ids.setdefault(player.get("name"), set()).add(player["id"])
+            if player.get("id") and player.get("name"):
+                ids.setdefault(str(player["name"]), set()).add(str(player["id"]))
     known = {name: next(iter(found)) for name, found in ids.items() if len(found) == 1}
     game_id = at(raw, "boxscore.game_id") or request_of(raw).get("game_id")
     for play in nodes(raw, "boxscore.plays"):
         yield {
             **play,
             "_game_id": game_id,
-            "_team": teams.get(play.get("team_id")),
-            "_batter_id": known.get(play.get("batter_name")),
-            "_pitcher_id": known.get(play.get("pitcher_name")),
+            "_team": teams.get(str(play.get("team_id"))),
+            "_batter_id": known.get(str(play.get("batter_name"))),
+            "_pitcher_id": known.get(str(play.get("pitcher_name"))),
         }
 
 

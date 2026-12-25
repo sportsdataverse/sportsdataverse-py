@@ -87,10 +87,10 @@ def wpbl_seasons(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -145,10 +145,10 @@ def wpbl_schedule(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -205,10 +205,10 @@ def wpbl_standings(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -267,10 +267,10 @@ def wpbl_leaders(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -328,10 +328,10 @@ def wpbl_teams(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -388,10 +388,10 @@ def wpbl_roster(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -446,10 +446,10 @@ def wpbl_player(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -506,10 +506,10 @@ def wpbl_player_stats(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -568,10 +568,10 @@ def wpbl_team_stats(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -628,10 +628,10 @@ def wpbl_line_score(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -686,10 +686,10 @@ def wpbl_batting(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -744,10 +744,10 @@ def wpbl_pitching(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -802,10 +802,10 @@ def wpbl_fielding(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -860,10 +860,10 @@ def wpbl_play_by_play(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -918,10 +918,10 @@ def wpbl_pitches(
         .. _load_mlb_retrosheet_wpbl: https://py.sportsdataverse.org/docs/mlb/
 
     Notes:
-        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
+        * Runtime only: each call reads the feed behind the league's own schedule, standings and box score pages, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Calls from one process are spaced at least a second apart; a retry after a server error follows the package's usual backoff. No key.
         * ``wpbl_line_score``, ``wpbl_batting``, ``wpbl_pitching``, ``wpbl_fielding``, ``wpbl_play_by_play`` and ``wpbl_pitches`` read the same answer: with ``return_parsed=False`` one call gives all of it. A game that has not been played has a line score without runs, and no rows in the other five.
         * The feed has the league from its first season, 2026. Season, team, player and game ids are the feed's own text ids, not ESPN's, and a team or player has a second id in the playoffs.
-        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out.
+        * Games are seven innings, and the feed's earned run average is per seven innings. A home run's ``runs_scored`` counts the batter, whom the feed leaves out, and is always an ``is_scoring_play``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}

@@ -43,13 +43,14 @@ def _all_games(url: str, query: dict[str, Any], **kwargs: Any) -> dict[str, Any]
     """The games list to its end."""
     body = FEED.get(url, query, **kwargs)
     games = body.get("games")
+    start = int(query.get("offset") or 0)
     page = 1
     while isinstance(games, list) and len(games) == page * PAGE_SIZE:
         page += 1
         if page > MAX_PAGES:
             raise ValueError(f"{url} has more than {len(games)} games for these arguments: name a season_id")
         with later_page(url, page):
-            more = FEED.get(url, {**query, "offset": len(games)}, **kwargs).get("games")
+            more = FEED.get(url, {**query, "offset": start + len(games)}, **kwargs).get("games")
         if not isinstance(more, list):
             raise AssetFetchError(f"{url} answered page {page} without its list")
         games.extend(more)
