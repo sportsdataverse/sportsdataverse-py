@@ -8626,6 +8626,7 @@ class CFBPlayProcess:
         """
         home, away = self._repaired_running_scores(play_df)
         _scores._credit_bundled_conversion(play_df, home, away)
+        _scores._credit_overtime_scores(play_df, home, away)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),

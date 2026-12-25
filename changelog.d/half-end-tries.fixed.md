@@ -7,3 +7,5 @@
 - **CFB plays and series:** a period marker or possession note ESPN typed a run, pass or punt ("End of OT",
   "OKST ball on OKST 25.") is dropped like every other marker. A new series also starts where the ball changes hands
   inside one ESPN drive id, so a touchdown drive no longer ends "First down". (#1957)
+- **CFB overtime scores through 2013:** a touchdown, kick or field goal ESPN's board booked early or late moves the
+  score on its own row, when the plays add up to the final; 56 of 320 overtime games change. (#1957)
