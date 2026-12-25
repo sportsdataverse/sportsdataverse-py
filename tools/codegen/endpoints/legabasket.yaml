@@ -19,6 +19,10 @@ docstring:
     phase (Regular Season and Play Off differ).
   - 'Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays
     carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.'
+  - 'Box scores: the site can list a player who changed clubs for both when they meet.
+    lba_box_score and lba_team_box_score keep him for the club whose points or minutes
+    add up only with him, and raise AssetFetchError when neither proves it. The raw
+    payload of lba_game is as sent.'
   - Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court
     percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the
     period scores were not recorded (0 means missing).

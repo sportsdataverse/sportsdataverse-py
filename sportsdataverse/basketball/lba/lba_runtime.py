@@ -23,17 +23,20 @@ Measured against the live site (2026-10-12):
   shot routes: a partial box score is not a smaller box score. The game header (``lba_game``) is exempt.
 * **A truncated page** (``pagination.count`` above the rows returned, on the two list routes that ask for a whole
   season) is ``AssetFetchError``.
+* **A player who changed clubs can be listed for both** when they meet, with one stat line. The box score route keeps
+  him for the club whose points (or, if he scored none, minutes) add up only with him; else ``AssetFetchError``.
 * **Error envelopes** (a JSON object that only says ``error`` / ``message`` / ``status``) are ``AssetFetchError``.
 """
 
 from __future__ import annotations
 
+from itertools import product
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.lba.lba_parsers import _round_number
+from sportsdataverse.basketball.lba.lba_parsers import _int, _list, _obj, _round_number
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -187,6 +190,7 @@ def _error(url: str, body: Any) -> None:
 
 
 _CALENDAR = "/championships/get-championships-calendar-by-id"
+_SCORES = "/championships/get-championships-matches-scores-by-id"
 
 
 def _is_empty(value: Any) -> bool:
@@ -257,6 +261,38 @@ def _round(where: str, body: Mapping[str, Any], day: int) -> None:
         raise AssetFetchError(f"{where}: games played {played} are past round {day}")
 
 
+def _one_club(where: str, body: Mapping[str, Any]) -> None:
+    """Drop, in place, the second copy of a player whom a box score lists for both clubs (he moved during the season).
+
+    The final scores prove where he played: each club's player points must add up to its own. Where that leaves a choice
+    (he scored nothing), the minutes must add up to the team totals. No proof is an ``AssetFetchError``.
+    """
+    match, scores = _obj(body.get("match")), _obj(body.get("scores"))
+    sides = [_obj(scores.get(wire)) for wire in ("ht", "vt")]
+    rows = [_list(side.get("rows")) for side in sides]
+    home, visitor = ({r["player_id"]: r for r in side if _int(r.get("player_id")) is not None} for side in rows)
+    both = sorted(home.keys() & visitor.keys())
+    if not both:
+        return
+    finals = [match.get("home_final_score"), match.get("visitor_final_score")]
+    minutes = [_obj(side.get("totals")).get("min") for side in sides]
+    # one choice: the side (0 home, 1 visitor) of each of these players. Whole rosters on both sides are no transfers.
+    choices = [dict(zip(both, at)) for at in product((0, 1), repeat=len(both))] if len(both) <= 5 else []
+    for stat, want in (("pun", finals), ("min", minutes)):
+        choices = [
+            at
+            for at in choices
+            if want
+            == [sum(_int(r.get(stat)) or 0 for r in rows[n] if at.get(r.get("player_id"), n) == n) for n in (0, 1)]
+        ]
+        if len(choices) == 1:
+            for n, side in enumerate(sides):
+                side["rows"] = [r for r in rows[n] if choices[0].get(r.get("player_id"), n) == n]
+            return
+    names = ", ".join(f"{home[p].get('player_surname')} ({p})" for p in both)
+    raise AssetFetchError(f"{where}: listed for both clubs, and the box score does not prove which: {names}")
+
+
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a legabasket.it route as JSON, refuse the empty / partial / out-of-scope answers, stamp the season.
 
@@ -276,8 +312,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         ValueError: the season is not an END year, or the host answered 400 / 422.
         AssetFetchError: any other non-2xx (a 500 at once, unretried: unknown id or outage), a connection
             failure after retries, an empty / non-JSON / error-shaped 200, a game that is not final on a stat
-            route, a truncated page, or a body for another season, championship, game, team, player, round or
-            category than the one asked for.
+            route, a box score that lists a player for both clubs without proof of his, a truncated page, or a body
+            for another season, championship, game, team, player, round or category than the one asked for.
     """
     wire = {k: v for k, v in (params or {}).items() if v is not None}
     sent = _to_start(wire)
@@ -286,6 +322,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     body = _bb._get(url, wire, **kwargs)
     _error(url, body)
     _check(url, _route(url), wire, body)
+    if _route(url) == _SCORES:
+        _one_club(_rt._where(url), body)
     if sent:
         body[REQUEST_KEY] = sent
     return body

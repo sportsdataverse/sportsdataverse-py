@@ -12,7 +12,7 @@ import requests
 
 from sportsdataverse.basketball import basketball_runtime as bb
 from sportsdataverse.basketball.lba import lba_runtime as rt
-from sportsdataverse.basketball.lba.lba_parsers import parse_lba_calendar
+from sportsdataverse.basketball.lba.lba_parsers import parse_lba_box_score, parse_lba_calendar
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 FIX = Path(__file__).resolve().parents[2] / "fixtures" / "legabasket"
@@ -386,3 +386,65 @@ def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     transport(_response(body=page))
     with pytest.raises(AssetFetchError, match="not the calendar of championship 595"):
         _get(route, {"id": 595})
+
+
+def _box(game: int) -> Any:
+    return _load(f"full/scores__{game}__cut.json")
+
+
+def _read_box(transport, box: Any) -> Any:
+    transport(_response(body=box))
+    return _get("/championships/get-championships-matches-scores-by-id", {"id": box["match"]["id"], "info": "true"})
+
+
+def _rows_of(box: Any, player: int) -> List[Dict[str, Any]]:
+    return [r for wire in ("ht", "vt") for r in box["scores"][wire]["rows"] if r["player_id"] == player]
+
+
+# (game, a player whom the site lists for both clubs, the club that the play-by-play has him in)
+MOVED = [(24681, 7455, "home"), (24683, 7008, "home"), (24725, 1875, "visitor")]
+
+
+@pytest.mark.parametrize(("game", "player", "side"), MOVED)
+def test_a_player_listed_for_both_clubs_is_kept_where_his_points_count(transport, game, player, side):
+    box = _box(game)
+    assert len(_rows_of(box, player)) == 2
+    before = parse_lba_box_score(box).height
+    df = parse_lba_box_score(_read_box(transport, box))
+    assert df.filter(player_id=player)["side"].to_list() == [side] and df.height == before - 1
+    points = {s: df.filter(side=s)["pun"].sum() for s in ("home", "visitor")}
+    assert points == {s: box["match"][f"{s}_final_score"] for s in points}
+
+
+def test_minutes_prove_the_club_of_a_player_without_points(transport):
+    box = _box(24681)
+    box["match"]["home_final_score"] -= 13
+    for row in _rows_of(box, 7455):
+        row["pun"] = 0
+    assert parse_lba_box_score(_read_box(transport, box)).filter(player_id=7455)["side"].to_list() == ["home"]
+
+
+def test_two_players_listed_for_both_clubs(transport):
+    box = _box(24681)
+    other = max((r for r in box["scores"]["vt"]["rows"] if r["player_id"] != 7455), key=lambda r: r["pun"])
+    box["scores"]["ht"]["rows"].append({**other})
+    df = parse_lba_box_score(_read_box(transport, box))
+    assert df.filter(player_id=7455)["side"].to_list() == ["home"]
+    assert df.filter(player_id=other["player_id"])["side"].to_list() == ["visitor"]
+
+
+@pytest.mark.parametrize("why", ["he did not play", "the points fit neither club", "six players are too many"])
+def test_a_player_whose_club_is_not_proven_refuses_the_game(transport, why):
+    box = _box(24681)
+    if why == "he did not play":
+        box["match"]["home_final_score"] -= 13
+        box["scores"]["ht"]["totals"]["min"] -= _rows_of(box, 7455)[0]["min"]
+        for row in _rows_of(box, 7455):
+            row.update(pun=0, min=0)
+    elif why == "six players are too many":
+        rest = [r for r in box["scores"]["ht"]["rows"] if r["player_id"] != 7455]
+        box["scores"]["vt"]["rows"] += sorted(rest, key=lambda r: -r["pun"])[:5]
+    else:
+        box["match"]["home_final_score"] += 1
+    with pytest.raises(AssetFetchError, match=r"does not prove which: .*DREZNJAK \(7455\)"):
+        _read_box(transport, box)
