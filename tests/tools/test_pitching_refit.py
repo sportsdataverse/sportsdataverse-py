@@ -1,5 +1,6 @@
 """Exercise local out-of-season fits and model-card evidence on real Statcast captures."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -54,10 +55,31 @@ def test_season_split(seasons, model, tmp_path):
     summary = evaluate.pitchers(scored, model)
     assert summary["n"].sum() == sample.height
     assert evaluate.movement(summary)["pitchers"] == sample["pitcher"].n_unique()
-    # Removing held-out games must not change the fitted model or centering.
+    # Fingerprints cover the exact training sequence used by the booster.
+    ordered = refit.complete(seasons[2023], booster.feature_names).sort(refit.KEY)
+    evidence = card["ordered_inputs_sha256"][2023]
+    for name, cols, dtype in (
+        ("events", refit.KEY, "<i8"),
+        ("features", booster.feature_names, "<f4"),
+        ("target", ["run_value"], "<f4"),
+    ):
+        matrix = ordered.select(cols).to_numpy().astype(dtype)
+        assert evidence[name] == hashlib.sha256(matrix.tobytes(order="C")).hexdigest()
+    # Reordering training rows and removing held-out games must not change
+    # model bytes or centering. Only the held-out input hashes should change.
     alt = tmp_path / "subset"
     alt.mkdir()
-    subset = refit.fit(model, {**seasons, 2024: seasons[2024].head(1000)}, [2023], [2024], alt)
+    subset = refit.fit(model, {2024: seasons[2024].head(1000), 2023: seasons[2023].reverse()}, [2023], [2024], alt)
+    (alt / f"{model}.card.json").write_text(json.dumps(subset))
+    with pytest.raises(ValueError, match="differing 2024 events"):
+        refit.verify_repeat(model, tmp_path, alt)
+    repeat = tmp_path / "repeat"
+    repeat.mkdir()
+    replica = refit.fit(model, {year: frame.reverse() for year, frame in seasons.items()}, [2023], [2024], repeat)
+    (repeat / f"{model}.card.json").write_text(json.dumps(replica))
+    refit.verify_repeat(model, tmp_path, repeat)
+    assert subset["ordered_inputs_sha256"][2023] == evidence
+    assert subset["ordered_inputs_sha256"][2024] != card["ordered_inputs_sha256"][2024]
     assert subset["sha256"] == card["sha256"]
     assert subset["training_prediction_mean"] == card["training_prediction_mean"]
     assert subset["holdout_metrics"] != card["holdout_metrics"]
@@ -69,6 +91,9 @@ def test_wrong_season_and_duplicate_rejected(seasons, tmp_path):
         refit.prepare(raw, 2023)
     with pytest.raises(ValueError, match="duplicate"):
         refit.prepare(pl.concat([raw, raw.head(1)]), 2024)
+    repeated = pl.concat([seasons[2023], seasons[2023].head(1)])
+    with pytest.raises(ValueError, match="duplicate prepared"):
+        refit.fit("mlb_stuff_plus", {**seasons, 2023: repeated}, [2023], [2024], tmp_path)
     with pytest.raises(ValueError, match="chronological"):
         refit.fit("mlb_stuff_plus", seasons, [2023, 2024], [2024], tmp_path)
 
