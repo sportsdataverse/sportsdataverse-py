@@ -207,8 +207,8 @@ def _weight(kind: str) -> pl.Expr:
     """Score and venue weight of one shot at 5v5 with both goalies in; 1.0 everywhere else."""
     w = SCORE_VENUE_WEIGHTS[kind]
     lead = pl.col("_home_lead").clip(-3, 3)
-    home = lead.replace_strict(dict(zip(range(-3, 4), w["home"])), return_dtype=pl.Float64)
-    away = lead.replace_strict(dict(zip(range(-3, 4), w["away"])), return_dtype=pl.Float64)
+    home = lead.replace_strict(dict(zip(range(-3, 4), w["home"], strict=True)), return_dtype=pl.Float64)
+    away = lead.replace_strict(dict(zip(range(-3, 4), w["away"], strict=True)), return_dtype=pl.Float64)
     return pl.when("_five").then(pl.when("is_home").then(home).otherwise(away)).otherwise(1.0)
 
 

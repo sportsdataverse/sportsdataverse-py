@@ -401,121 +401,84 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
     return "unknown", x
 
 
-def _decompose(desc: str, present: bool = False) -> "dict":
-    """Turn one raw pbp ``description`` into the structured field dict."""
-    out: dict = {
-        "batter": None,
-        "play_type": "unknown",
-        "hit_trajectory": None,
-        "fielded_position": None,
-        "is_hit": False,
-        "is_out": False,
-        "strikeout_type": None,
-        "is_sacrifice": False,
-        "sac_type": None,
-        "is_double_play": False,
-        "rbi": 0,
-        "count_balls": None,
-        "count_strikes": None,
-        "pitch_sequence": None,
-        "error_position": None,
-        "unearned": False,
-        "runs_scored": 0,
-        "scoring_runners": [],
-        "runners_advanced": [],
-        "outs_on_play": 0,
-        "is_scoring_play": False,
-    }
+def _normalize_description(desc: str) -> str:
+    """Separate names from the verbs that start a runner or batter action."""
     # "A. Williams Failed pickoff attempt", "Trey Gossett Scored": the capital made it part of the name
-    text = re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
-    text = _NAME_WORD_RE.sub(r"\g<n>", text)
-    clauses = _clauses(text)
-    if not clauses:
-        return out
+    return re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
+
+
+def _fielding_details(out: dict, clauses: list[str], rest: str) -> None:
+    # fielded position: the fielder who starts the play, else the "to <phrase>"
+    joined = "; ".join(clauses)  # not desc: in "error by ss3a Rives advanced" the separator sticks to the position
+    fielder = _ALONE_RE.search(rest) or _CHAIN_RE.search(rest) or _POS_RE.search(rest) or _LOC_RE.search(rest)
+    if out["is_hit"] or out["play_type"] == "reached_on_error":
+        # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
+        hit = re.split(r",\s*(?:out|advanced|reached|scored|stole|grounded out)\b", rest)[0]
+        fielder = _ALONE_RE.search(hit) or _CHAIN_RE.search(hit) or _POS_RE.search(hit) or _LOC_RE.search(hit)
+        if not fielder and out["is_hit"]:
+            fielder = re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
+    if not fielder and out["play_type"] == "fielders_choice":  # "...; Copeland out at second ss to 2b"
+        fielder = _CHAIN_RE.search(joined) or _ALONE_RE.search(joined)
+    if fielder:
+        out["fielded_position"] = next(g for g in fielder.groups() if g).strip()
+    # error
+    em = _ERROR_POS_RE.search(joined)
+    if em:
+        out["error_position"] = _POSITION_BY_NUMBER.get(em.group(2) or "", em.group(1))
+
+
+def _batter_details(out: dict, desc: str, clauses: list[str], rest: str, lead_runner: bool) -> None:
+    """Read the count, contact and fielders before counting any runner outs."""
     primary = clauses[0]
     plow = primary.lower()
-    lead_runner = bool(_ADVANCED_RE.match(primary))
-    if (
-        _SUB_FULL_RE.match(primary)
-        or _SUB_TEXT_RE.search(plow)  # incl. present-tense pages: "Lineup changed: Fluet in at pitcher"
-    ):
-        # roster move (defensive change / pitching change / pinch hitter-runner);
-        # no batter/count/RBI to lift -- keep the raw description.
-        out["play_type"] = "substitution"
-    else:
-        m = _BY_VERB_RE.match(_to_past(primary) if present else primary) or _LEADNAME_RE.match(primary)
-        batter, rest = (m.group(1), m.group(2)) if m else (None, primary)
-        out["batter"] = batter
-        ptype, extra = _classify(rest, present)
-        if ptype == "runner_advance" and len(clauses) > 1:
-            # run-on pages put the cause after the LAST runner ("... advanced to third on a wild pitch.")
-            cause, more = _classify(text[len(batter or "") :].lstrip(" ,"), present)
-            if not more.get("is_out"):  # an out in there belongs to a later runner, counted in the loop below
-                ptype, extra = cause, more
-        if _COMMENT_RE.search(plow) or (ptype == "unknown" and len(clauses) == 1 and _NOT_A_PLAY_RE.search(plow)):
-            out.update(play_type="other", batter=None)
-            return out
-        out["play_type"] = ptype
-        out.update(extra)
-        out["is_double_play"] = "double play" in rest.lower()
+    cm = _COUNT_RE.search(desc)
+    if cm:
+        out["count_balls"] = int(cm.group(1))
+        out["count_strikes"] = int(cm.group(2))
+        out["pitch_sequence"] = cm.group(3)
+    # RBI
+    rm = _RBI_RE.search(primary)
+    if rm:
+        out["rbi"] = int(rm.group(1)) if rm.group(1) else 1
+    # sacrifice: a ball in the air is a fly unless the page says bunt; anything else is a bunt
+    sm = _SAC_RE.search(rest)
+    if sm:
+        out["is_sacrifice"] = True
+        in_air = sm.group(1) == "SF" or re.search(
+            r"\bfl(?:y|ied)\b|\blined\b|\bpopped\b|\bfouled\b|\bby [lcr]f\b", rest
+        )
+        out["sac_type"] = "fly" if in_air and "bunt" not in plow else "bunt"
+    _fielding_details(out, clauses, rest)
+    if "unearned" in desc.lower():
+        out["unearned"] = True
 
-        # count + pitch sequence (anywhere in the row)
-        cm = _COUNT_RE.search(desc)
-        if cm:
-            out["count_balls"] = int(cm.group(1))
-            out["count_strikes"] = int(cm.group(2))
-            out["pitch_sequence"] = cm.group(3)
-        # RBI
-        rm = _RBI_RE.search(primary)
-        if rm:
-            out["rbi"] = int(rm.group(1)) if rm.group(1) else 1
-        # sacrifice: a ball in the air is a fly unless the page says bunt; anything else is a bunt
-        sm = _SAC_RE.search(rest)
-        if sm:
-            out["is_sacrifice"] = True
-            in_air = sm.group(1) == "SF" or re.search(
-                r"\bfl(?:y|ied)\b|\blined\b|\bpopped\b|\bfouled\b|\bby [lcr]f\b", rest
-            )
-            out["sac_type"] = "fly" if in_air and "bunt" not in plow else "bunt"
-        # fielded position: the fielder who starts the play, else the "to <phrase>"
-        joined = "; ".join(clauses)  # not desc: in "error by ss3a Rives advanced" the separator sticks to the position
-        fielder = _ALONE_RE.search(rest) or _CHAIN_RE.search(rest) or _POS_RE.search(rest) or _LOC_RE.search(rest)
-        if out["is_hit"] or out["play_type"] == "reached_on_error":
-            # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
-            hit = re.split(r",\s*(?:out|advanced|reached|scored|stole|grounded out)\b", rest)[0]
-            fielder = _ALONE_RE.search(hit) or _CHAIN_RE.search(hit) or _POS_RE.search(hit) or _LOC_RE.search(hit)
-            if not fielder and out["is_hit"]:
-                fielder = re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
-        if not fielder and out["play_type"] == "fielders_choice":  # "...; Copeland out at second ss to 2b"
-            fielder = _CHAIN_RE.search(joined) or _ALONE_RE.search(joined)
-        if fielder:
-            out["fielded_position"] = next(g for g in fielder.groups() if g).strip()
-        # error
-        em = _ERROR_POS_RE.search(joined)
-        if em:
-            out["error_position"] = _POSITION_BY_NUMBER.get(em.group(2) or "", em.group(1))
-        if "unearned" in desc.lower():
-            out["unearned"] = True
+    # the batter's out counts as 1; on a double play the SECOND out arrives as
+    # a separate "<runner> out on the play" clause counted in the loop below.
+    # A batter who reaches and is then thrown out ("singled to center field, out at second cf to ss") is one too;
+    # "out at first ss to 2b, reached on a fielders choice" is not, the out is the runner's clause.
+    if out["is_out"] or (not lead_runner and re.search(r",.*\bout (?:at|on)\b", rest.lower())):
+        out["outs_on_play"] += 1
 
-        # the batter's out counts as 1; on a double play the SECOND out arrives as
-        # a separate "<runner> out on the play" clause counted in the loop below.
-        # A batter who reaches and is then thrown out ("singled to center field, out at second cf to ss") is one too;
-        # "out at first ss to 2b, reached on a fielders choice" is not, the out is the runner's clause.
-        if out["is_out"] or (not lead_runner and re.search(r",.*\bout (?:at|on)\b", rest.lower())):
-            out["outs_on_play"] += 1
 
-        # every base gained beyond the play itself, the batter's own included ("singled, advanced to second on the throw")
-        for c in clauses:
-            who = _BY_VERB_RE.match(c) or _LEADNAME_RE.match(c)
-            name = batter if c is primary else who and who.group(1)
-            lost = {_BASES.get(b, b) for b in re.findall(r"\bout at (\w+)", c)}
-            for g in _MOVE_RE.finditer(_to_past(c) if present else c) if name else ():
-                base = _BASES.get(g.group(1) or g.group(2), g.group(1) or g.group(2))
-                # home is a run or an out, and a base he is put out at ("advanced to second, out at second rf to ss",
-                # "out at third, stole third") is not gained
-                if base != "home" and base not in lost:
-                    out["runners_advanced"].append(f"{name}->{base}")
+def _record_advances(out: dict, clauses: list[str], present: bool) -> None:
+    """Record bases reached safely, in clause order."""
+    primary = clauses[0]
+    batter = out["batter"]
+    # every base gained beyond the play itself, the batter's own included ("singled, advanced to second on the throw")
+    for c in clauses:
+        who = _BY_VERB_RE.match(c) or _LEADNAME_RE.match(c)
+        name = batter if c is primary else who and who.group(1)
+        lost = {_BASES.get(b, b) for b in re.findall(r"\bout at (\w+)", c)}
+        for g in _MOVE_RE.finditer(_to_past(c) if present else c) if name else ():
+            base = _BASES.get(g.group(1) or g.group(2), g.group(1) or g.group(2))
+            # home is a run or an out, and a base he is put out at ("advanced to second, out at second rf to ss",
+            # "out at third, stole third") is not gained
+            if base != "home" and base not in lost:
+                out["runners_advanced"].append(f"{name}->{base}")
 
+
+def _runner_outcomes(out: dict, clauses: list[str], lead_runner: bool) -> list[tuple[int, str]]:
+    """Count explicit runs and outs, retaining unresolved names in scoring order."""
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too
     no_verb = []  # runners named without a verb, and where each belongs among the scorers
     put_out = None  # the first runner caught stealing or picked off after someone else's advance
@@ -569,6 +532,13 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         out["play_type"], out["batter"] = put_out
         out["is_out"] = True
     # a row that opens with its runner scoring ("Mihos, D. scored on a wild pitch.") is a run too.
+    return no_verb
+
+
+def _finish_scoring(
+    out: dict, desc: str, primary: str, present: bool, lead_runner: bool, no_verb: list[tuple[int, str]]
+) -> None:
+    """Reconcile batter runs and bare names only after explicit scoring is known."""
     if (ps := _SCORED_RE.match(primary)) and out["play_type"] != "home_run":
         out["runs_scored"] += 1
         out["scoring_runners"].append(ps.group(1))
@@ -608,13 +578,78 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         out["runs_scored"] += 1
         out["scoring_runners"].append(out["batter"])
     # "hit into double play ss to 2b to 1b" with no clause for the runner is still two outs
+
+
+def _decompose(desc: str, present: bool = False) -> "dict":
+    """Turn one raw pbp ``description`` into the structured field dict."""
+    out: dict = {
+        "batter": None,
+        "play_type": "unknown",
+        "hit_trajectory": None,
+        "fielded_position": None,
+        "is_hit": False,
+        "is_out": False,
+        "strikeout_type": None,
+        "is_sacrifice": False,
+        "sac_type": None,
+        "is_double_play": False,
+        "rbi": 0,
+        "count_balls": None,
+        "count_strikes": None,
+        "pitch_sequence": None,
+        "error_position": None,
+        "unearned": False,
+        "runs_scored": 0,
+        "scoring_runners": [],
+        "runners_advanced": [],
+        "outs_on_play": 0,
+        "is_scoring_play": False,
+    }
+    text = _normalize_description(desc)
+    text = _NAME_WORD_RE.sub(r"\g<n>", text)
+    clauses = _clauses(text)
+    if not clauses:
+        return out
+    primary = clauses[0]
+    plow = primary.lower()
+    lead_runner = bool(_ADVANCED_RE.match(primary))
+    if (
+        _SUB_FULL_RE.match(primary)
+        or _SUB_TEXT_RE.search(plow)  # incl. present-tense pages: "Lineup changed: Fluet in at pitcher"
+    ):
+        # roster move (defensive change / pitching change / pinch hitter-runner);
+        # no batter/count/RBI to lift -- keep the raw description.
+        out["play_type"] = "substitution"
+    else:
+        m = _BY_VERB_RE.match(_to_past(primary) if present else primary) or _LEADNAME_RE.match(primary)
+        batter, rest = (m.group(1), m.group(2)) if m else (None, primary)
+        out["batter"] = batter
+        ptype, extra = _classify(rest, present)
+        if ptype == "runner_advance" and len(clauses) > 1:
+            # run-on pages put the cause after the LAST runner ("... advanced to third on a wild pitch.")
+            cause, more = _classify(text[len(batter or "") :].lstrip(" ,"), present)
+            if not more.get("is_out"):  # an out in there belongs to a later runner, counted in the loop below
+                ptype, extra = cause, more
+        if _COMMENT_RE.search(plow) or (ptype == "unknown" and len(clauses) == 1 and _NOT_A_PLAY_RE.search(plow)):
+            out.update(play_type="other", batter=None)
+            return out
+        out["play_type"] = ptype
+        out.update(extra)
+        out["is_double_play"] = "double play" in rest.lower()
+
+        # count + pitch sequence (anywhere in the row)
+        _batter_details(out, desc, clauses, rest, lead_runner)
+        _record_advances(out, clauses, present)
+
+    no_verb = _runner_outcomes(out, clauses, lead_runner)
+    _finish_scoring(out, desc, primary, present, lead_runner, no_verb)
     if out["is_double_play"] or "into triple play" in plow:
         out["outs_on_play"] = max(out["outs_on_play"], 2 if out["is_double_play"] else 3)
     out["is_scoring_play"] = out["runs_scored"] > 0
     return out
 
 
-PBP_SCHEMA: "dict[str, pl.DataType]" = {
+PBP_SCHEMA: "dict[str, type[pl.DataType] | pl.DataType]" = {
     "contest_id": pl.Utf8,
     "inning": pl.Int64,
     "inning_top_bot": pl.Utf8,
