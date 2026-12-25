@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._common.canon_adapt_retrosheet import retrosheet_map, retrosheet_record
+from sportsdataverse._common.canon_vocab import canonical_vocab
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "mlb_retrosheet" / "parsed"
 SERIES, SEVEN = "retrosheet:BOS197510210", "retrosheet:CHN202105042"
@@ -137,6 +138,36 @@ def test_a_steal_of_home_and_the_automatic_runner(record):
     first = of_game.agg(pl.col("event_key").first())["event_key"].to_list()
     bases = record["baseball_plays"].filter(pl.col("event_key").is_in(first))
     assert len(first) == 2 and bases["b2_before"].null_count() == 0
+
+
+def test_half_innings_give_the_line_score(record):
+    """The sixth game of the 1975 World Series, as every newspaper printed it."""
+    halves = record["possessions"].filter(pl.col("game_key") == SERIES)
+    line = {team[0]: rows["points"].to_list() for team, rows in halves.group_by("team_key", maintain_order=True)}
+    assert line == {
+        "retrosheet:CIN": [0, 0, 0, 0, 3, 0, 2, 1, 0, 0, 0, 0],
+        "retrosheet:BOS": [3, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1],
+    }
+    assert halves["possession_seq"].to_list() == list(range(1, 25))
+    assert halves["start_period"].to_list() == halves["end_period"].to_list() == [n // 2 + 1 for n in range(24)]
+    assert halves["end_type"].to_list() == ["three_outs"] * 23 + ["end_of_game"]
+    assert (halves["team_key"] != halves["opp_team_key"]).all()
+
+
+def test_half_innings_hold_every_event_once(record):
+    events, halves = record["events"], record["possessions"]
+    assert halves["possession_key"].is_unique().all() and halves["n_events"].sum() == events.height
+    assert set(halves["end_type"]) == set(canonical_vocab("baseball")["possession_ends"])
+    spans = events.group_by("possession_key").agg(
+        first=pl.col("event_key").sort_by("event_seq").first(),
+        final=pl.col("event_key").sort_by("event_seq").last(),
+        runs=pl.col("points").sum(),
+    )
+    both = halves.join(spans, on="possession_key", how="full")
+    assert both.height == halves.height
+    assert both["start_event_key"].equals(both["first"].alias("start_event_key"))
+    assert both["end_event_key"].equals(both["final"].alias("end_event_key"))
+    assert both["points"].to_list() == both["runs"].to_list()
 
 
 def test_lineup_stints_cover_the_game_without_a_gap(record):

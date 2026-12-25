@@ -24,6 +24,7 @@ _KEY = "retrosheet:"
 _BASES = (1, 2, 3)
 _POSITIONS = range(1, 10)
 _HOME_PLATE = 4
+_OUTS = 3
 _EVENT = ["game_key", "event_key"]
 
 
@@ -108,9 +109,16 @@ def _event_type(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _half() -> pl.Expr:
+    return pl.when(pl.col("top_bot") == 1).then(pl.lit("bottom")).otherwise(pl.lit("top"))
+
+
+def _half_inning_key() -> pl.Expr:
+    return pl.concat_str("game_key", pl.col("inning"), _half(), separator=":")
+
+
 def _events(plays: pl.DataFrame) -> pl.DataFrame:
     at_home = pl.col("vis_home") == 1
-    half = pl.when(pl.col("top_bot") == 1).then(pl.lit("bottom")).otherwise(pl.lit("top"))
     return plays.select(
         "game_key",
         "event_key",
@@ -119,8 +127,8 @@ def _events(plays: pl.DataFrame) -> pl.DataFrame:
         source_event_id=pl.col("pn").cast(pl.Utf8),
         source_type_text="event",
         period="inning",
-        half=half,
-        possession_key=pl.concat_str("game_key", pl.col("inning"), half, separator=":"),
+        half=_half(),
+        possession_key=_half_inning_key(),
         team_key=_key("batteam"),
         offense_team_key=_key("batteam"),
         event_family="event_family",
@@ -133,6 +141,29 @@ def _events(plays: pl.DataFrame) -> pl.DataFrame:
         home_score_after=pl.col("score_h") + pl.when(at_home).then("runs").otherwise(0),
         away_score_after=pl.col("score_v") + pl.when(at_home).then(0).otherwise("runs"),
     )
+
+
+def _possessions(plays: pl.DataFrame) -> pl.DataFrame:
+    """One row per half inning, the batting team's turn. It ends on three outs or, short of them, with the game."""
+    halves = plays.group_by("game_key", possession_key=_half_inning_key(), maintain_order=True).agg(
+        team_key=_key("batteam").first(),
+        opp_team_key=_key("pitteam").first(),
+        start_event_key=pl.col("event_key").first(),
+        end_event_key=pl.col("event_key").last(),
+        start_period=pl.col("inning").first(),
+        end_period=pl.col("inning").first(),
+        outs=pl.col("outs_post").last(),
+        points=pl.col("runs").sum(),
+        n_events=pl.len(),
+    )
+    number = pl.int_range(1, pl.len() + 1).over("game_key")
+    last = number == pl.len().over("game_key")
+    return halves.with_columns(
+        possession_seq=number,
+        end_type=pl.when(pl.col("outs") == _OUTS).then(pl.lit("three_outs")).when(last).then(pl.lit("end_of_game")),
+        method=pl.lit("structured"),
+        definition=pl.lit("half_inning"),
+    ).drop("outs")
 
 
 def _baseball_plays(plays: pl.DataFrame) -> pl.DataFrame:
@@ -356,9 +387,9 @@ def retrosheet_record(plays: pl.DataFrame, games: pl.DataFrame) -> dict[str, pl.
 
     Returns:
         dict[str, pl.DataFrame]: ``games``, ``game_officials``, ``game_decisions``, ``events`` (one row per plate
-        appearance, base-running play or substitution), ``baseball_plays`` (the bases, outs, count and ball in play of
-        each event), ``event_participants``, ``baseball_runner_movements``, ``baseball_pitches`` and
-        ``baseball_lineup_stints``. Every id is text that starts with ``retrosheet:``.
+        appearance, base-running play or substitution), ``possessions`` (one row per half inning), ``baseball_plays``
+        (the bases, outs, count and ball in play of each event), ``event_participants``, ``baseball_runner_movements``,
+        ``baseball_pitches`` and ``baseball_lineup_stints``. Every id is text that starts with ``retrosheet:``.
 
     Example:
         Quick start::
@@ -377,6 +408,7 @@ def retrosheet_record(plays: pl.DataFrame, games: pl.DataFrame) -> dict[str, pl.
         "game_officials": _long(games, {**umpires, "oscorer": "official_scorer"}, "official_key"),
         "game_decisions": _long(games, {"wp": "win", "lp": "loss", "save": "save"}, "player_key"),
         "events": _events(plays),
+        "possessions": _possessions(plays),
         "baseball_plays": _baseball_plays(plays),
         "event_participants": _participants(plays),
         "baseball_runner_movements": _movements(plays),
