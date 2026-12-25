@@ -4588,7 +4588,10 @@ class NFLPlayProcess(object):
                 | pl.col("_untyped_safety"),
                 # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
                 fumble_vec=_standing_ruling(pl.col("text")).str.contains("(?i)fumble"),
-                forced_fumble=pl.when(pl.col("text").str.contains("(?i)forced by")).then(True).otherwise(False),
+                # ESPN's own words: the league-style rewrite of its long wording drops "forced by"
+                forced_fumble=pl.col("_espn_text" if "_espn_text" in play_df.columns else "text")
+                .str.contains("(?i)forced by")
+                .fill_null(False),
                 # --- Kicks----
                 kickoff_play=pl.col("type.text").is_in(kickoff_vec),
             )
