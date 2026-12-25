@@ -837,7 +837,8 @@ _NO_CHAMPION: dict[str, frozenset[int]] = {
 
 def _has_no_champion(season_of: Callable[[int], int | None], sims: Sequence[int]) -> pl.Expr:
     """Rows whose conference crowns no champion that season (needs ``sim`` and ``conference``)."""
-    out = pl.lit(False)
+    # start from a column, not pl.lit(False): polars can't filter a large frame by a bare literal expression
+    out = pl.col("sim").is_null()
     for conf, seasons in _NO_CHAMPION.items():
         hit = [sim for sim in sims if season_of(sim) in seasons]
         if hit:
@@ -1108,6 +1109,8 @@ def _seed_field(
         )
         if r.filter(pl.col("team").is_not_null()).select(on).is_duplicated().any():  # would duplicate standings rows
             raise ValueError("`rankings` contains duplicate team rows")
+        if "sim" in on and st.select("sim").unique().join(r, on="sim", how="anti").height:
+            raise ValueError("`rankings` has a `sim` column but no rows for some sims; drop it to share one ranking")
         st = st.join(r, on=on, how="left")
     else:
         st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias("rank"))
@@ -1211,7 +1214,8 @@ def cfb_playoff_seeds(
             ``"FBS"`` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible.
         rankings: Optional frame with columns ``team`` and ``rank`` (1 = best). Unranked teams order after
             ranked ones by the fallback. With a ``sim`` column each simulation is seeded from its own
-            rows (:func:`sportsdataverse.cfb.cfb_committee_rankings` returns that shape).
+            rows (:func:`sportsdataverse.cfb.cfb_committee_rankings` returns that shape), so every
+            simulation needs some; leave the column out to use one ranking for all of them.
         playoff_seeds: Field size (default 12). Automatic qualifiers are capped at this size.
         season: Season whose selection rule applies (default ``None`` = the current, 2026 rule).
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -1221,7 +1225,8 @@ def cfb_playoff_seeds(
         field, including every non-FBS row), sorted by sim and seed.
 
     Raises:
-        ValueError: If ``rankings`` has duplicate team rows.
+        ValueError: If ``rankings`` has duplicate team rows, or a ``sim`` column with no rows for some
+            simulation.
 
     Example:
         Quick start::

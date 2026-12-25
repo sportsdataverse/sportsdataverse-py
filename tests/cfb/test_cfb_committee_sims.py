@@ -75,6 +75,43 @@ def test_committee_order_matches_the_real_one(season: int, top12: int, spearman:
     assert spearmanr(real["rank"], real["committee_rank"])[0] == pytest.approx(spearman, abs=5e-4)
 
 
+@pytest.mark.parametrize("season", [2024, 2025])
+def test_an_fbs_only_team_table_gives_the_same_order(season: int) -> None:
+    """FCS opponents keep the rating they were given when ``teams`` lists only the FBS field."""
+    games, teams, ratings = _season(season)
+    one = pl.lit(1, pl.Int64).alias("sim")
+    g, t = games.drop("season").with_columns(one), teams.drop("committee_rank").with_columns(one)
+    st = cfb_standings(g, t, season=season)
+    fbs = t.filter(pl.col("division") == "FBS")
+    assert fbs.height < t.height
+    everyone = cfb_committee_rankings(st, g, t, ratings=ratings)
+    assert cfb_committee_rankings(st, g, fbs, ratings=ratings).equals(everyone)
+
+
+def test_numeric_team_ids_rank_like_names() -> None:
+    """Integer ids in every frame join, and give the scores the names give."""
+    games, teams, ratings = _season(2025)
+    one = pl.lit(1, pl.Int64).alias("sim")
+    g, t = games.drop("season").with_columns(one), teams.drop("committee_rank").with_columns(one)
+    ids = {name: 1000 + i for i, name in enumerate(teams["team"])}
+
+    def num(df: pl.DataFrame, *cols: str) -> pl.DataFrame:
+        return df.with_columns(pl.col(c).replace_strict(ids, return_dtype=pl.Int64) for c in cols)
+
+    named = cfb_committee_rankings(cfb_standings(g, t, season=2025), g, t, ratings=ratings)
+    g_id, t_id, r_id = num(g, "home_team", "away_team"), num(t, "team"), num(ratings, "team")
+    st_id = num(cfb_standings(g, t, season=2025), "team")
+    numbered = cfb_committee_rankings(st_id, g_id, t_id, ratings=r_id)
+    assert numbered["score"].to_list() == pytest.approx(named["score"].to_list())
+    assert numbered["team"].to_list() == [str(ids[x]) for x in named["team"]]
+
+    blank = g_id.with_columns(pl.when(pl.col("week") < 14).then(pl.col("result").cast(pl.Float64)).alias("result"))
+    out = cfb_ratings_compute_results(
+        t_id, blank, 14, ratings=r_id, rating_type="adj_epa", rating_sd="fitted", rng=np.random.default_rng(1)
+    )
+    assert out["games"].filter(pl.col("week") == 14)["result"].null_count() == 0
+
+
 def test_rating_error_widens_win_totals_and_lasts_all_season() -> None:
     """2025 from week 4: a team's win total spreads more, and one draw per team serves every week."""
     games, teams, ratings = _season(2025)
@@ -135,6 +172,38 @@ def test_each_simulation_is_seeded_from_its_own_season() -> None:
     assert seeds["team"].to_list() == top["team"].to_list()  # straight seeding from 2025 on
 
 
+def test_the_bracket_is_seeded_from_the_standings_the_function_saw() -> None:
+    """Random ties are not broken a second time between the rankings function and the seeding."""
+    games, teams, ratings = _season(2025)
+    seen: dict[str, pl.DataFrame] = {}
+
+    def order(standings: pl.DataFrame, g: pl.DataFrame, t: pl.DataFrame) -> pl.DataFrame:
+        seen["standings"] = standings
+        return cfb_committee_rankings(standings, g, t, ratings=ratings)
+
+    cr = functools.partial(cfb_ratings_compute_results, ratings=ratings, rating_type="adj_epa")
+    out = cfb_simulations(
+        _blank_from(games, 10),
+        teams,
+        simulations=30,
+        seed=4,
+        compute_results=cr,
+        rankings=order,
+        tiebreaker_depth="RANDOM",
+    )
+    assert out["standings"].drop("seed").equals(seen["standings"])
+
+
+def test_a_season_with_no_exempt_conference_simulates_at_full_size() -> None:
+    """Outside 2024 and 2025 every conference has a champion; the 2025 schedule relabelled 2026 must still run."""
+    games, teams, ratings = _season(2025)
+    games = _blank_from(games, 13).with_columns(pl.lit(2026, pl.Int64).alias("season"))
+    cr = functools.partial(cfb_ratings_compute_results, ratings=ratings, rating_type="adj_epa")
+    out = cfb_simulations(games, teams, simulations=500, seed=6, compute_results=cr, sim_include="CONF")
+    pac = out["standings"].filter(pl.col("conference") == "Pac-12")
+    assert pac["conf_champ"].sum() == 500
+
+
 def test_playoff_seeds_use_each_simulations_own_rows() -> None:
     """Two copies of 2025 with opposite rankings get opposite top seeds; a repeated (sim, team) is refused."""
     games, teams, ratings = _season(2025)
@@ -151,6 +220,10 @@ def test_playoff_seeds_use_each_simulations_own_rows() -> None:
     assert first[2] != first[1]
     with pytest.raises(ValueError, match="duplicate"):
         cfb_playoff_seeds(st, season=2025, rankings=pl.concat([ranks, ranks]))
+    with pytest.raises(ValueError, match="no rows for some sims"):
+        cfb_playoff_seeds(st, season=2025, rankings=ranks)
+    shared = cfb_playoff_seeds(st, season=2025, rankings=ranks.drop("sim")).filter(pl.col("seed") == 1)
+    assert shared["team"].n_unique() == 1
 
 
 @pytest.mark.parametrize("season", [2024, 2025])

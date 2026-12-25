@@ -610,7 +610,7 @@ Rank every simulated season's teams the way the CFP committee does.
 Without a ranking `cfb_playoff_seeds` orders teams by win percentage, which seeds an unbeaten
 team from a small conference above a power-conference champion with one loss. This scores each team, in
 points, on three things: how strong it is (its rating, plus the rating error drawn for that season, if
-any), how many more games it won than the 12th-best team would have against the same schedule, and
+any), how many more games it won than the 12th-strongest team would have against the same schedule, and
 whether it plays in a power conference. The weights are a pairwise logistic fit to the committee's final
 rankings of 2014-2023 (2020 left out).
 
@@ -625,7 +625,7 @@ real one (win percentage 0.57 and 0.61).
 | `standings` | `FrameLike` |  | One row per (`sim`, `team`) with `conference` (output of `cfb_standings`). An optional `division` column leaves out teams that are not FBS. |
 | `games` | `FrameLike` |  | The simulated games (engine schema); only rows with a `result` count. |
 | `teams` | `FrameLike` |  | Per-sim team table (`sim`, `team`, optionally `_rating_shock`). |
-| `ratings` | `FrameLike` |  | `team`, `rating` and optionally `games`, as for `cfb_ratings_compute_results`. A team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own. |
+| `ratings` | `FrameLike` |  | `team`, `rating` and optionally `games`, as for `cfb_ratings_compute_results`. A team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own, whether or not `teams` lists them. |
 | `rating_type` | `str` | `'adj_epa'` | `"adj_epa"` (default, the scale of the fit), `"points"` or `"raw_epa"`. |
 | `scale` | `float \| dict[str, float] \| None` | `None` | Points of margin per rating unit; `None` uses the default for `rating_type`. |
 | `home_field` | `float \| None` | `None` | Home-field advantage in points; `None` uses the default for `rating_type`. |
@@ -633,15 +633,15 @@ real one (win percentage 0.57 and 0.61).
 
 **Returns**
 
-`sim`, `team`, `rank` (1 = best), `score` (points) and `wins_above` (wins above the 12th-best team), sorted by sim and rank.
+`sim`, `team`, `rank` (1 = best), `score` (points) and `wins_above` (wins above the 12th-strongest team by rating), sorted by sim and rank.
 
 | col_name | type | description |
 |---|---|---|
-| `sim` | Int64 | Simulation identifier the ranking belongs to (1..n simulated seasons). |
+| `sim` | Int64 | Simulation identifier the ranking belongs to, as given in standings. |
 | `team` | String | Team name as given in teams. |
 | `rank` | Int64 | Place in the simulated committee order (1 = best) within the simulation. |
-| `score` | Float64 | Committee score in points - team strength plus weighted wins above the 12th-best team plus a power-conference step. |
-| `wins_above` | Float64 | Wins above what the simulation's 12th-best team would be expected to have against the same schedule. |
+| `score` | Float64 | Committee score in points - team strength plus weighted wins above the 12th-strongest team plus a step for power-conference teams, independents and teams with no conference. |
+| `wins_above` | Float64 | Wins above what the simulation's 12th-strongest team (by rating) would be expected to have against the same schedule. |
 
 **Raises**
 

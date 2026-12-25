@@ -60,6 +60,7 @@ from sportsdataverse.cfb.cfb_standings import (
     _team_id,
     _to_polars,
     _validate_teams,
+    cfb_playoff_seeds,
     cfb_standings,
 )
 
@@ -76,7 +77,7 @@ RankingsFn = Callable[[pl.DataFrame, pl.DataFrame, pl.DataFrame], FrameLike]
 _ADJ_EPA_RATING_SD: dict[str, float] = {"0-3": 9.713, "4-5": 7.383, "6-7": 6.742, "8-20": 6.262}
 _ADJ_EPA_GAME_SD = 14.495
 
-# The committee's order as a score in points: strength + wins above a 12th-best team on the same schedule
+# The committee's order as a score in points: strength + wins above the 12th-strongest team on the same schedule
 # + a power-conference step. Same script, a pairwise logistic fit to the final committee rankings.
 _COMMITTEE_WINS_ABOVE = 35.273
 _COMMITTEE_POWER = 35.606
@@ -509,9 +510,10 @@ def cfb_ratings_compute_results(
         margin_sd=margin_sd,
     )
     if rating_sd is not None:
+        shocks = teams.select("sim", _team_id(teams, "team"), "_rating_shock")
         for side, sign in (("home_team", 1.0), ("away_team", -1.0)):
-            shock = sub.select("sim", pl.col(side).alias("team")).join(
-                teams.select("sim", "team", "_rating_shock"), on=["sim", "team"], how="left", maintain_order="left"
+            shock = sub.select("sim", _team_id(sub, side).alias("team")).join(
+                shocks, on=["sim", "team"], how="left", maintain_order="left"
             )["_rating_shock"]
             expected = expected + sign * shock.fill_null(0.0).to_numpy()
     postseason = sub["game_type"].fill_null("REG").to_numpy() != "REG"
@@ -539,7 +541,10 @@ def _strength_points(
     rating_type: str,
     scale: float | dict[str, float] | None,
 ) -> pl.DataFrame:
-    """(sim, team, _pts): each team's rating in points of margin, plus its rating error when one was drawn."""
+    """(sim, team, _pts): every rated team's points of margin in each sim, plus its rating error when one was drawn.
+
+    Rated teams missing from ``teams`` (an FBS-only table's FCS opponents) are kept: they are still opponents.
+    """
     r = _to_polars(ratings)
     n_games = (
         r["games"].cast(pl.Float64).fill_null(float("nan")).to_numpy()
@@ -549,8 +554,13 @@ def _strength_points(
     s = _bucket_values(_ratings_defaults(rating_type)["scale"] if scale is None else scale, n_games, "scale")
     pts = r.select(_team_id(r, "team")).with_columns(pl.Series("_pts", r["rating"].cast(pl.Float64).to_numpy() * s))
     shock = pl.col("_rating_shock") if "_rating_shock" in teams.columns else pl.lit(0.0)
-    return teams.join(pts, on="team", how="left").select(
-        "sim", "team", (pl.col("_pts").fill_null(0.0) + shock).alias("_pts")
+    drawn = teams.select("sim", _team_id(teams, "team"), shock.alias("_shock"))
+    return (
+        drawn.select("sim")
+        .unique()
+        .join(pts, how="cross")
+        .join(drawn, on=["sim", "team"], how="full", coalesce=True)
+        .select("sim", "team", (pl.col("_pts").fill_null(0.0) + pl.col("_shock").fill_null(0.0)).alias("_pts"))
     )
 
 
@@ -570,7 +580,7 @@ def cfb_committee_rankings(
     Without a ranking :func:`cfb_playoff_seeds` orders teams by win percentage, which seeds an unbeaten
     team from a small conference above a power-conference champion with one loss. This scores each team, in
     points, on three things: how strong it is (its rating, plus the rating error drawn for that season, if
-    any), how many more games it won than the 12th-best team would have against the same schedule, and
+    any), how many more games it won than the 12th-strongest team would have against the same schedule, and
     whether it plays in a power conference. The weights are a pairwise logistic fit to the committee's final
     rankings of 2014-2023 (2020 left out).
 
@@ -584,7 +594,8 @@ def cfb_committee_rankings(
         games: The simulated games (engine schema); only rows with a ``result`` count.
         teams: Per-sim team table (``sim``, ``team``, optionally ``_rating_shock``).
         ratings: ``team``, ``rating`` and optionally ``games``, as for :func:`cfb_ratings_compute_results`. A
-            team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own.
+            team missing from it counts as 0 (average), so give non-FBS opponents a rating of their own,
+            whether or not ``teams`` lists them.
         rating_type: ``"adj_epa"`` (default, the scale of the fit), ``"points"`` or ``"raw_epa"``.
         scale: Points of margin per rating unit; ``None`` uses the default for ``rating_type``.
         home_field: Home-field advantage in points; ``None`` uses the default for ``rating_type``.
@@ -592,7 +603,7 @@ def cfb_committee_rankings(
 
     Returns:
         ``sim``, ``team``, ``rank`` (1 = best), ``score`` (points) and ``wins_above`` (wins above the
-        12th-best team), sorted by sim and rank.
+        12th-strongest team by rating), sorted by sim and rank.
 
     Raises:
         ValueError: On an unknown ``rating_type`` or malformed ``scale``.
@@ -617,6 +628,8 @@ def cfb_committee_rankings(
     defaults = _ratings_defaults(rating_type)
     hfa = float(defaults["home_field"] if home_field is None else home_field)
     st, g, t = _to_polars(standings), _to_polars(games), _to_polars(teams)
+    st = st.with_columns(_team_id(st, "team"))
+    g = g.with_columns(_team_id(g, "home_team"), _team_id(g, "away_team"))
     strength = _strength_points(t, ratings, rating_type, scale)
     field = st.select("sim", "team", "conference", *(["division"] if "division" in st.columns else []))
     if "division" in field.columns:
@@ -932,17 +945,21 @@ def cfb_simulations(
             teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, int(w), rng)
 
     # Final standings (before CFP games so playoff results don't pollute records)
-    if callable(rankings):
-        rankings = (
-            rankings(cfb_standings(games_all, t, **st_kwargs), games_all, teams_all) if sim_include == "POST" else None
+    if callable(rankings) and sim_include == "POST":
+        # seed the very standings the function saw: a second pass could break a random tie the other way
+        final = cfb_standings(games_all, t, **st_kwargs)
+        order = rankings(final, games_all, teams_all)
+        standings = cfb_playoff_seeds(final, order, playoff_seeds, season=season).sort(
+            ["sim", "conference", "conf_rank", "team"], nulls_last=True
         )
-    standings = cfb_standings(
-        games_all,
-        t,
-        playoff_seeds=playoff_seeds if sim_include == "POST" else None,
-        rankings=rankings,
-        **st_kwargs,
-    )
+    else:
+        standings = cfb_standings(
+            games_all,
+            t,
+            playoff_seeds=playoff_seeds if sim_include == "POST" else None,
+            rankings=None if callable(rankings) else rankings,
+            **st_kwargs,
+        )
     assert isinstance(standings, pl.DataFrame)
 
     # CFP bracket ---------------------------------------------------------------
