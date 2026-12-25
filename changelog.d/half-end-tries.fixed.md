@@ -1,4 +1,4 @@
-- **CFB win probability:** a try that ends the first half keeps the scorer's lead when the scorer also
+- **CFB and NFL win probability:** a try that ends the first half keeps the scorer's lead when the scorer also
   receives the second-half kickoff; a made kick there moved win probability by up to 97 points. (#1957)
 - **Paper Index:** `paper_index_games` takes a college game's winner from its final score (`FINAL_SCORE_COLUMNS`),
   not the last play's, which can stop short of it. (#1957)
