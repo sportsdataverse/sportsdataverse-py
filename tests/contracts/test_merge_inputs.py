@@ -20,6 +20,31 @@ def test_only_the_combined_checkout_can_use_the_reviewed_base():
             check_revision("pull_request", pr, MERGED, BASE, parents)
 
 
+def test_stale_pr_base_requires_a_matching_target_ref(monkeypatch):
+    # Actions run 51748126898 and the parents of its actual merge checkout.
+    recorded = "7e937aecfbf780707270202d714f793eb4b7a279"
+    base = "774ee019caaea085f0a69af2496cd42564bc703e"
+    head = "8a5fb76b515f6dbaded8f2a1a4570eee032862e0"
+    checkout = "91e95fe14eb65f0086320315752ddb1bea77f55b"
+    branch = "codex/sdv23-142"
+    pr = {"number": 1977, "base": {"sha": recorded, "ref": branch}, "head": {"sha": head}}
+    event = {"pull_request": pr}
+    tip = base
+
+    def target(args, **kwargs):
+        assert args[-2:] == ["origin", f"refs/heads/{branch}"]
+        return f"{tip}\trefs/heads/{branch}\n"
+
+    monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", target)
+    command = check_revision("pull_request", event, checkout, base, [base, head])
+    assert command.endswith(f"--pr 1977 {base} {head}")
+    with pytest.raises(ValueError):
+        check_revision("pull_request", event, checkout, base, [base, recorded])
+    tip = "5cde91a8eed9d8df45fe094f61a19497bbc07562"
+    with pytest.raises(ValueError, match="matches neither"):
+        check_revision("pull_request", event, checkout, base, [base, head])
+
+
 def test_queue_uses_the_group_base_even_with_shallow_history():
     event = {"merge_group": {"head_sha": MERGED, "base_sha": BASE}}
     assert check_revision("merge_group", event, MERGED, BASE, []) is None

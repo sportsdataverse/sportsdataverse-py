@@ -15,13 +15,33 @@ from pathlib import Path
 import subprocess
 
 
+def _target_tip(branch):
+    """Read the public base ref without credentials when the event records an older merge base."""
+    ref = f"refs/heads/{branch}"
+    result = subprocess.check_output(
+        ["git", "ls-remote", "--exit-code", "--refs", "origin", ref], text=True, timeout=45
+    )
+    (row,) = result.splitlines()
+    oid, name = row.split("\t")
+    if name != ref:
+        raise ValueError("unexpected target ref")
+    return oid
+
+
 def check_revision(event, payload, checkout, base, parents):
     """Reject a head-only checkout, the wrong parents or the wrong queue ref."""
     if event == "pull_request":
         pr = payload["pull_request"]
         head = pr["head"]["sha"]
-        if base != pr["base"]["sha"] or parents != [base, head]:
-            raise ValueError("checkout does not combine the event's PR base and head")
+        if parents != [base, head]:
+            raise ValueError("checkout does not combine the tested base and the event's PR head")
+        # In run 51748126898 the PR recorded 7e937aec, but GitHub merged
+        # the same head into 774ee019. Require a live match in that case.
+        recorded = pr["base"]["sha"]
+        if base != recorded:
+            branch = pr["base"]["ref"]
+            if _target_tip(branch) != base:
+                raise ValueError(f"tested base {base} matches neither the event {recorded} nor {branch}")
         return f"python tools/merge_inputs.py --pr {int(pr['number'])} {base} {head}"
     if event == "merge_group":
         group = payload["merge_group"]
