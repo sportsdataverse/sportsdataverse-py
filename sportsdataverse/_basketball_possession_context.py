@@ -22,9 +22,10 @@ and that possession's offense (the source's own: ESPN through
   first-row rebound or held ball) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
   ``period_start``, since the rebound or held ball when the possession's first row is one).
-* ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout
-  (a dead ball means an inbound came first) is a live offensive rebound in the same possession, at most
-  :data:`PUTBACK_SECONDS` earlier.
+* ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw, timeout, held ball
+  or foul (a dead ball means an inbound came first; a foul at the shot's own clock is the shot's) is a player's live
+  offensive rebound in the same possession, at most :data:`PUTBACK_SECONDS` earlier. A team rebound is a ball out
+  of bounds.
 * ``is_and_one``: a made field goal with, at its clock, a foul by the other team, whose team shoots the next
   free throw, alone and regular, within :data:`FT_TRIP_GAP` seconds (no foul class needed, so ESPN MBB has
   it too), or listed that lone free throw just before the make at the same clock (0.4-0.7% of a season's
@@ -312,9 +313,12 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     ).over(**_over())
     same = [last_make.struct.field(c) == pl.col(c) for c in ("_team", "_period", "_sec")]
     ev = ev.with_columns(pl.all_horizontal(same).fill_null(False).alias("_ft_after_make"))
-    live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound")
-    # a dead ball since the rebound (another rebound, a free throw, a timeout) means an inbound came first
-    dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout")
+    live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound") & ~_true("is_team_play")
+    # a dead ball since the rebound (another rebound, a free throw, a timeout, a held ball, a foul) means an inbound first
+    # (not a foul at the next shot's own clock: that is the foul on the shot, which some sources list first)
+    next_shot = pl.when(fga).then(pl.col("_sec")).backward_fill().over(**_over())
+    stopped = _true("is_foul") & (pl.col("_sec") != next_shot).fill_null(True)
+    dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout") | _true("is_jump_ball") | stopped
     kind = pl.when(live_oreb).then(pl.lit("oreb")).when(fga | dead).then(pl.lit("other"))
     prior = {
         c: pl.when(kind.is_not_null()).then(pl.col(c)).forward_fill().shift(1).over(**_over())

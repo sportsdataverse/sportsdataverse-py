@@ -1,10 +1,135 @@
 ---
-title: "Women's college basketball — additional Python functions — ESPN: wbb_standings–scoreboard_event"
-sidebar_label: "ESPN: wbb_standings–scoreboard_event"
+title: "Women's college basketball — additional Python functions — ESPN: wbb_schedule–scoreboard_event"
+sidebar_label: "ESPN: wbb_schedule–scoreboard_event"
 sidebar_position: 2
-description: "Women's college basketball — additional Python functions — ESPN: wbb_standings–scoreboard_event — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — ESPN: wbb_schedule–scoreboard_event — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — ESPN: wbb_standings–scoreboard_event
+# Women's college basketball — additional Python functions — ESPN: wbb_schedule–scoreboard_event
+
+### espn_wbb_schedule {#espn_wbb_schedule}
+
+`espn_wbb_schedule(dates: 'int | str | None' = None, groups: 'int | str | None' = 50, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
+
+espn_wbb_schedule - look up the women's college basketball schedule for a given season
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `dates` | `int` | `None` | Used to define different seasons. 2001 is the earliest available season. |
+| `groups` | `int` | `50` | Used to define different divisions. 50 is Division I, 51 is Division II/Division III. |
+| `season_type` | `int` | `None` | 2 for regular season, 3 for post-season, 4 for off-season. |
+| `limit` | `int` | `500` | number of records to return, default: 500. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+Polars dataframe containing schedule dates for the requested season. A day with no games returns a zero-row frame carrying the documented columns.
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Unique play identification number |
+| `uid` | String | ESPN UID string. |
+| `date` | String | Date in YYYY-MM-DD format. |
+| `attendance` | Int64 | Reported attendance. |
+| `time_valid` | Boolean | Time valid. |
+| `neutral_site` | Boolean | Neutral site. |
+| `conference_competition` | Boolean | Conference competition. |
+| `play_by_play_available` | Boolean | Whether ESPN has play-by-play data available for the game. |
+| `recent` | Boolean | Recent. |
+| `tournament_id` | Int64 | ESPN tournament identifier. |
+| `start_date` | String | Start date (YYYY-MM-DD). |
+| `broadcast` | String | Broadcast information string. |
+| `highlights` | List | List of ESPN highlight records for the game, each with fields such as `id`, `cerebroId` and `source`; an empty list when there are none. |
+| `notes_type` | String | Notes type. |
+| `notes_headline` | String | Notes headline. |
+| `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
+| `broadcast_name` | String | Broadcast name. |
+| `type_id` | Int64 | Type identifier (numeric). |
+| `type_abbreviation` | String | Play type abbreviation |
+| `venue_id` | Int64 | Unique venue identifier. |
+| `venue_full_name` | String | Venue full name. |
+| `venue_address_city` | String | Venue address city. |
+| `venue_address_state` | String | Venue address state / region. |
+| `venue_indoor` | Boolean | TRUE if the venue is indoors. |
+| `status_clock` | Float64 | Status clock. |
+| `status_display_clock` | String | Status display clock. |
+| `status_period` | Int64 | Status period. |
+| `status_type_id` | Int64 | Unique identifier for status type. |
+| `status_type_name` | String | Status type name. |
+| `status_type_state` | String | Status type state. |
+| `status_type_completed` | Boolean | Status type completed. |
+| `status_type_description` | String | Status type description. |
+| `status_type_detail` | String | Status type detail. |
+| `status_type_short_detail` | String | Status type short detail. |
+| `format_regulation_periods` | Int64 | Format regulation periods. |
+| `home_id` | Int64 | Unique identifier for home. |
+| `home_uid` | String | Home team's uid. |
+| `home_location` | String | Home team's location. |
+| `home_name` | String | Home name. |
+| `home_abbreviation` | String | Home team's abbreviation. |
+| `home_display_name` | String | Home display name. |
+| `home_short_display_name` | String | Home short display name. |
+| `home_color` | String | Color code (hex) for home. |
+| `home_alternate_color` | String | Color code (hex) for home alternate. |
+| `home_is_active` | Boolean | Home team's is active. |
+| `home_venue_id` | Int64 | Unique identifier for home venue. |
+| `home_logo` | String | Home team logo URL. |
+| `home_conference_id` | Int64 | Unique identifier for home conference. |
+| `home_score` | String | Home team score at the time of the play. |
+| `home_winner` | Boolean | Home team's winner. |
+| `home_current_rank` | Int64 | Current AP/coaches poll ranking of the home team at the time of the game. |
+| `home_linescores` | List | Points scored by the home team in each period or half of the game. |
+| `home_records` | List | Win-loss record string for the home team at the time of the game. |
+| `away_id` | Int64 | Unique identifier for away. |
+| `away_uid` | String | Away team's uid. |
+| `away_location` | String | Away team's location. |
+| `away_name` | String | Away name. |
+| `away_abbreviation` | String | Away team's abbreviation. |
+| `away_display_name` | String | Away display name. |
+| `away_short_display_name` | String | Away short display name. |
+| `away_color` | String | Color code (hex) for away. |
+| `away_alternate_color` | String | Color code (hex) for away alternate. |
+| `away_is_active` | Boolean | Away team's is active. |
+| `away_venue_id` | Int64 | Unique identifier for away venue. |
+| `away_logo` | String | Away team logo URL. |
+| `away_conference_id` | Int64 | Unique identifier for away conference. |
+| `away_score` | String | Away team score at the time of the play. |
+| `away_winner` | Boolean | Away team's winner. |
+| `away_current_rank` | Int64 | Current AP/coaches poll ranking of the away team at the time of the game. |
+| `away_linescores` | List | Points scored by the away team in each period or half of the game. |
+| `away_records` | List | Win-loss record string for the away team at the time of the game. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
+| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
+| `home_logo_dark` | String | URL of the home team's logo image in the variant made for dark backgrounds. |
+| `away_logo_dark` | String | URL of the away team's logo image in the variant made for dark backgrounds. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import espn_wbb_schedule
+day = espn_wbb_schedule(dates=20240407)
+print(day.shape)
+
+# Season-level pull (2024 season). ``dates=2024`` is not a season sweep: ESPN answers a year with its first scoreboard page (early January only), so read the released schedule
+
+from sportsdataverse.wbb import load_wbb_schedule
+season = load_wbb_schedule([2024])
+print(season.shape)
+
+# Filter to a specific team (UConn ``team_id=2509``)
+
+import polars as pl
+uconn = season.filter(
+    (pl.col("home_id") == 2509) | (pl.col("away_id") == 2509)
+)
+
+# Pandas round-trip
+
+day_pd = espn_wbb_schedule(dates=20240407, return_as_pandas=True)
+day_pd.head()
+```
 
 ### espn_wbb_standings {#espn_wbb_standings}
 

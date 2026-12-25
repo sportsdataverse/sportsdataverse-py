@@ -145,7 +145,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [observed_pairs](additional/stats-ncaa-org-4.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
 | [phase1_shot_event_enrichment](additional/stats-ncaa-org-4.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
 | [playwright_transport](additional/stats-ncaa-org-4.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
-| [possession_deciles](additional/stats-ncaa-org-4.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
+| [possession_deciles](additional/stats-ncaa-org-5.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
 | [remove_diacritics](additional/stats-ncaa-org-5.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
 | [remove_html_encoding](additional/stats-ncaa-org-5.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
 | [reorder_and_reverse](additional/stats-ncaa-org-5.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
