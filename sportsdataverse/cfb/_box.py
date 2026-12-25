@@ -129,7 +129,7 @@ def _penalty_tables(play_df: pl.DataFrame, accepted: pl.Expr) -> tuple[pl.DataFr
     return team_pen_box, team_penalized_box
 
 
-def _scrimmage_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+def _scrimmage_tables(play_df: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     team_scrimmage_box = (
         _group_totals(
             play_df,
@@ -186,7 +186,8 @@ def _scrimmage_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame
         _group_totals(
             play_df,
             ["pos_team"],
-            where=ran,
+            # not the rusher box's filter, which also takes a run ESPN typed "Penalty": that is no scrimmage play
+            where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
             fill=_fill_missing,
             rushes=pl.col("rush").sum(),
             rush_yards=pl.col("yds_rushed").sum(),
@@ -207,7 +208,7 @@ def _scrimmage_tables(play_df: pl.DataFrame, ran: pl.Expr) -> tuple[pl.DataFrame
     return team_scrimmage_box, team_scrimmage_box_pass, team_scrimmage_box_rush
 
 
-def team_table(play_df: pl.DataFrame, rush_count_box: pl.DataFrame, ran: pl.Expr, accepted: pl.Expr) -> pl.DataFrame:
+def team_table(play_df: pl.DataFrame, rush_count_box: pl.DataFrame, accepted: pl.Expr) -> pl.DataFrame:
     """Join per-team aggregates in the public column order."""
     team_base_box = (
         _group_totals(
@@ -224,7 +225,7 @@ def team_table(play_df: pl.DataFrame, rush_count_box: pl.DataFrame, ran: pl.Expr
         .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
     )
     team_pen_box, team_penalized_box = _penalty_tables(play_df, accepted)
-    team_scrimmage_box, team_scrimmage_box_pass, team_scrimmage_box_rush = _scrimmage_tables(play_df, ran)
+    team_scrimmage_box, team_scrimmage_box_pass, team_scrimmage_box_rush = _scrimmage_tables(play_df)
     team_sp_box = (
         _group_totals(
             play_df,

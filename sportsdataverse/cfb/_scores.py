@@ -8,6 +8,8 @@ from typing import Any, NamedTuple
 
 import polars as pl
 
+from sportsdataverse.cfb.model_vars import CFB_ESPN_TRY_ON_TD_ROW_FROM
+
 logger = logging.getLogger("sdv.cfb_pbp")
 
 
@@ -307,6 +309,63 @@ def _credit_bundled_conversion(df: pl.DataFrame, home: list, away: list) -> None
                 and all(x == opponent for x in other[i : j + 1])
             ):
                 scores[i:j] = [scores[j]] * (j - i)
+
+
+_OVERTIME_TRY = re.compile(r"(?i)\bextra point\b|\btwo[- ]point\b")
+
+
+def _overtime_row_points(kind: str, text: str, scored: bool | None) -> int | None:
+    """Points an overtime row states for its offense when tries are their own rows; None when it cannot be told."""
+    if re.search(r"(?i)\btwo[- ]point\b", text):
+        return 2 if scored else 0
+    if kind in ("Extra Point Good", "Extra Point Missed"):
+        return 1 if scored else 0
+    if not scored:
+        return 0
+    if kind == "Field Goal Good":
+        return 3
+    offense = kind in ("Rush", "Pass Completion", "Pass Reception", "Rushing Touchdown", "Passing Touchdown")
+    if offense and re.search(r"(?i)\btouchdown\b", text) and not re.search(r"(?i)\b(?:fumble|intercept|return)", text):
+        return 6
+    return None
+
+
+def _credit_overtime_scores(df: pl.DataFrame, home: list, away: list) -> None:
+    """Put each overtime score on its own row, through 2013, when the plays account for the final exactly.
+
+    ESPN's overtime board ran early or late in those seasons, so a made kick could move nothing or seven points:
+    313230070 shows Utah State's try at 42-35 before and after the kick, and 322590096 shows Kentucky's seven on
+    the touchdown. The board is replaced only when regulation ended tied and the plays' own points (six, three, and
+    one or two for a try after its own touchdown) carry that tie to both header totals. Otherwise the feed stands:
+    333200077 files Northwestern's kick and field goal before the touchdown, and its board is right row by row.
+    """
+    overtime = df["period.number"].fill_null(0) >= 5
+    if not overtime.any() or (df["season"].max() or CFB_ESPN_TRY_ON_TD_ROW_FROM) >= CFB_ESPN_TRY_ON_TD_ROW_FROM:
+        return
+    first = overtime.arg_max() or 0
+    if first == 0 or home[first - 1] is None or home[first - 1] != away[first - 1]:
+        return
+    board = [home[first - 1], away[first - 1]]
+    rebuilt = []
+    awaiting_try = None  # the team whose touchdown has had no try yet
+    rows = df[first:].select("type.text", "text", "scoringPlay", "start.pos_team.id", "homeTeamId", "awayTeamId")
+    for kind, text, scored, team, home_id, away_id in rows.iter_rows():
+        points = _overtime_row_points(kind or "", text or "", scored)
+        if points is None or (points and team not in (home_id, away_id)):
+            return
+        is_try = bool(_OVERTIME_TRY.search(f"{kind} {text}"))
+        if is_try and team != awaiting_try:
+            points = 0  # a repeated copy filed ahead of its touchdown (312742426); a real one leaves the total short
+        elif points and not is_try and awaiting_try is not None:
+            return
+        if is_try or points:
+            awaiting_try = team if points == 6 else None
+        if points:
+            board[0 if team == home_id else 1] += points
+        rebuilt.append(tuple(board))
+    if tuple(board) == (df["homeFinalScore"].max(), df["awayFinalScore"].max()):
+        home[first:] = [h for h, _ in rebuilt]
+        away[first:] = [a for _, a in rebuilt]
 
 
 def repaired_running_scores(
