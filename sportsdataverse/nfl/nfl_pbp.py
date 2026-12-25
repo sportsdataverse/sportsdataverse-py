@@ -5272,7 +5272,7 @@ class NFLPlayProcess:
             )
             .with_columns(
                 # -- Fix generic pass plays ----
-                # Replay turned 70 incompletions into catches and two catches into incompletions, 2005-13: the ruling
+                # Replay turned 69 incompletions into catches and two catches into incompletions, 2005-13: the ruling
                 # that stands says which it was (2811130170131, 3110020063094)
                 ##-- first one looks for complete pass
                 pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass complete")))
