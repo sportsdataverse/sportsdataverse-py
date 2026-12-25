@@ -9,8 +9,12 @@ real payload; the old tests only fed it ``None``.
 
 from __future__ import annotations
 
+import pandas as pd
+import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
+from sportsdataverse.hockeytech._parsers import parse_player_game_log
 from sportsdataverse.pwhl import pwhl_api
 from tests.conftest import load_fixture
 
@@ -33,6 +37,28 @@ def test_playoff_bracket_one_row_per_series(monkeypatch):
     assert df.height == 3  # 2 semifinals + the final
     for col in ("round", "round_name", "series_letter", "team1", "team2", "team1_wins", "team2_wins", "winner"):
         assert col in df.columns
+
+
+@pytest.mark.parametrize(
+    ("player", "stem"),
+    [(27, "pwhl_player_gamebygame_27_5"), (12, "pwhl_player_gamebygame")],
+)
+def test_game_log_parser_and_reader_agree_in_both_backends(monkeypatch, player, stem):
+    _serve(monkeypatch, stem)
+    payload = load_fixture("hockeytech", stem)
+    events = payload["SiteKit"]["Player"]["games"]
+    frame = pwhl_api.pwhl_player_game_log(player)
+    pandas = pwhl_api.pwhl_player_game_log(player, return_as_pandas=True)
+    assert isinstance(frame, pl.DataFrame)
+    assert isinstance(pandas, pd.DataFrame)
+    assert_frame_equal(frame, parse_player_game_log(payload, False))
+    pd.testing.assert_frame_equal(pandas, parse_player_game_log(payload, True))
+    assert frame.height == len(events)
+    assert frame.columns == list(pandas.columns)
+    if events:
+        assert frame["id"].to_list() == [int(game["id"]) for game in events]
+        assert frame["date_played"].to_list() == [game["date_played"] for game in events]
+    assert_frame_equal(frame, pl.from_pandas(pandas), check_dtypes=False)
 
 
 def test_player_game_log_one_row_per_game(monkeypatch):

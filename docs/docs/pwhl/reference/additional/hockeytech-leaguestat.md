@@ -1,10 +1,10 @@
 ---
-title: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule"
-sidebar_label: "HockeyTech / LeagueStat: arena_adjusted–schedule"
+title: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–playoff_bracket"
+sidebar_label: "HockeyTech / LeagueStat: arena_adjusted–playoff_bracket"
 sidebar_position: 2
-description: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule — function reference in sdv-py, the SportsDataverse Python package."
+description: "PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–playoff_bracket — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–schedule
+# PWHL — additional Python functions — HockeyTech / LeagueStat: arena_adjusted–playoff_bracket
 
 ### pwhl_arena_adjusted_shots {#pwhl_arena_adjusted_shots}
 
@@ -836,7 +836,7 @@ box["goalies"].filter(pl.col("time_on_ice").is_not_null())
 
 ### pwhl_player_game_log {#pwhl_player_game_log}
 
-`pwhl_player_game_log(player_id: 'int', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_player_game_log(player_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL player game-by-game log.
 
@@ -850,6 +850,48 @@ PWHL player game-by-game log.
 **Returns**
 
 One row per game played: `id` (the game id), `date_played`, `home_team_code` / `visiting_team_code` and names, `player_team`, `goals`, `assists`, `points`, `plus_minus`, `shots`, `hits`, `penalty_minutes`, `ice_time_minutes_seconds`, faceoff, power-play, short-handed and shootout counts. Counts arrive as strings except `points` and the percentages (Int64). A pandas DataFrame when `return_as_pandas` is True; a zero-row frame for a player with no games.
+
+| col_name | type | description |
+|---|---|---|
+| `g_month` | String | Month the game was played. |
+| `id` | Int64 | Unique player identifier. |
+| `home_team` | String | Home team name. |
+| `visiting_team` | String | Visiting team identifier. |
+| `date_played` | String | Date the game was played. |
+| `home` | String | Whether the player's team was home. |
+| `shots` | String | Shots on goal. |
+| `goalie` | String | Whether the player was the goalie. |
+| `home_team_code` | String | Home team abbreviation. |
+| `home_team_name` | String | Home team name. |
+| `home_division` | String | Home team division. |
+| `visiting_team_code` | String | Visiting team abbreviation. |
+| `visiting_team_name` | String | Visiting team name. |
+| `visiting_division` | String | Visiting team division. |
+| `goals` | String | Goals scored. |
+| `ice_time_minutes_seconds` | String | Ice time in minutes and seconds. |
+| `hits` | String | Hits. |
+| `shots_blocked_by_player` | String | Shots blocked by the player. |
+| `plusminus` | String |  |
+| `assists` | String | Assists. |
+| `shootout_goals` | String | Shootout goals. |
+| `shootout_attempts` | String | Shootout attempts. |
+| `shootout_goals_win` | String |  |
+| `shootout_shots` | String | Shootout shots faced. |
+| `penalty_minutes` | String | Penalty minutes. |
+| `shooting_percentage` | String | Shooting percentage. |
+| `shootout_shots_percentage` | Int64 | Shootout save percentage. |
+| `points` | Int64 | Total points (goals + assists). |
+| `player_team` | String | The player's team. |
+| `plus_minus` | String | Plus/minus rating. |
+| `power_play_goals` | String | Power-play goals. |
+| `short_handed_goals` | String | Short-handed goals. |
+| `empty_net_goals` | String | Empty-net goals. |
+| `insurange_goals` | String |  |
+| `game_winning_goals` | String | Game-winning goals. |
+| `first_goals_scored` | String |  |
+| `game_tieing_goals` | String | Game-tying goals. |
+| `faceoffs_taken` | String | Faceoffs taken in the season. |
+| `faceoffs_won` | String | Faceoffs won in the season. |
 
 **Raises**
 
@@ -1147,57 +1189,4 @@ df = pwhl_playoff_bracket(season=2025)
 # Next step
 
 print(df.shape)
-```
-
-### pwhl_schedule {#pwhl_schedule}
-
-`pwhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
-
-PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_schedule`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_team_id` / `home_score`, `away_team` / `away_team_id` / `away_score`, `venue`, `season_id` and `game_type`; the `*_id` columns are Int64, the rest String. Only the requested season's games: a regular season, its playoffs and its preseason are separate season ids, so pass `season_id` (from `pwhl_season_id()`) for the playoffs. A pandas DataFrame when `return_as_pandas` is True.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | Unique game identifier. |
-| `game_date` | String | Game date. |
-| `game_status` | String | Game status text. |
-| `home_team` | String | Home team name. |
-| `home_team_id` | Int64 | Home team identifier. |
-| `home_score` | String | Home team final score. |
-| `away_team` | String | Away team name. |
-| `away_team_id` | Int64 | Away team identifier. |
-| `away_score` | String | Away team final score. |
-| `venue` | String | Venue where the game was played. |
-| `season_id` | Int64 | Season identifier. |
-| `game_type` | String | Game type the row belongs to. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The feed answered 404, or, with no season given, the seasons feed lists no regular season. |
-| `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
-| `ValueError` | No season matches `season`. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import pwhl_schedule
-df = pwhl_schedule(season=2025)
-
-# Next step
-
-import polars as pl
-df.filter(pl.col("game_status") == "Final").head()
 ```

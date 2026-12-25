@@ -822,7 +822,7 @@ pwhl:
   pwhl_game_info: {game_id: 164}
   pwhl_player_info: {player_id: 12}
   pwhl_player_box: {game_id: 164}  # dict of frames -> hand_authored (skaters 38 x 22, goalies 4 x 21)
-  # pwhl_player_game_log: upstream parse error (non-dict items)
+  pwhl_player_game_log: {player_id: 12}
   # pwhl_streaks: returns 0-row frame (off-season)
   # pwhl_transactions: upstream parse error (non-dict items)
   # pwhl_playoff_bracket: upstream parse error (non-dict items)

@@ -1,4 +1,6 @@
-"""Event-order repairs for ``parse_ncaa_bb_game_pbp(..., order_repairs=True)``.
+"""Game clocks and event-order repairs for NCAA basketball play-by-play.
+
+Normalize the displayed clock and elapsed time before applying optional order repairs.
 
 The basketball pbp event-order policy's stats.ncaa.org rules, kept apart from the bigballR
 port they adjust: a carried sort score for rows the page posts without one, the named
@@ -14,6 +16,34 @@ from typing import Any, Callable
 import polars as pl
 
 from .mbb_ncaa_event_lineups import _SUB_TYPES
+
+
+def _time_in_seconds(clock: str) -> int | None:
+    """all_functions.R:157-166 — ``MM:SS`` → seconds; ``End`` rows → 0."""
+    parts = clock.split(":")
+    if "End" in parts[0]:
+        return 0
+    if len(parts[0]) == 2:
+        try:
+            return int(parts[0]) * 60 + int(parts[1])
+        except (IndexError, ValueError):
+            return None
+    return None
+
+
+def _mmss(total: int) -> str:
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def _play_time(value: str | None, period: int, model: tuple[int, int, int]) -> tuple[str, int]:
+    """Convert time remaining to elapsed game seconds for either halves or quarters."""
+    n_reg, reg_len, ot_len = model
+    value = value or ""
+    clock = f"0{value}"[:5] if value[1:2] == ":" else value[:5]  # some 2009-10 pages write "9:07"
+    remaining = _time_in_seconds(clock)
+    end = reg_len * min(period, n_reg) + ot_len * max(0, period - n_reg)
+    return clock, 0 if remaining is None else end - remaining
+
 
 #: The columns ``order_repairs=True`` appends to the contract frame.
 _ORDER_COLUMNS: dict[str, type[pl.DataType]] = {
@@ -93,6 +123,16 @@ def _carry_sort_scores(rows: list[dict[str, Any]]) -> None:
 _ASSIST_WINDOW = 10
 
 
+def _credit_assist(target: dict[str, Any], assist: dict[str, Any]) -> None:
+    target["player_2"] = assist["player_1"]
+    target["event_description"] = f"{target['event_description']} - {assist['event_description']}"
+
+
+def _own_basket(row: dict[str, Any], assist: dict[str, Any]) -> bool:
+    made = row["event_type"] in _FG_TYPES and row["event_result"] == "made"
+    return made and (row["period"], row["event_team"]) == (assist["period"], assist["event_team"])
+
+
 def _merge_assists(rows: list[dict[str, Any]], *, fix_assists: bool) -> None:
     """Fold each ``Assist`` row into the basket it set up, in place on the arranged rows.
 
@@ -105,25 +145,12 @@ def _merge_assists(rows: list[dict[str, Any]], *, fix_assists: bool) -> None:
     basket is marked assisted by mistake; with no such row either, it is dropped.
     """
 
-    def credit(target: dict[str, Any], assist: dict[str, Any]) -> None:
-        target["player_2"] = assist["player_1"]
-        target["event_description"] = f"{target['event_description']} - {assist['event_description']}"
-
-    def basket(row: dict[str, Any], assist: dict[str, Any]) -> bool:
-        made = row["event_type"] in _FG_TYPES and row["event_result"] == "made"
-        return made and (row["period"], row["event_team"]) == (assist["period"], assist["event_team"])
-
     pairs = zip(rows, rows[1:], strict=False)
-    if not fix_assists:
-        for row, nxt in pairs:
-            if nxt["event_type"] == "Assist":
-                credit(row, nxt)
-        return
     unplaced = []
     for i, (row, nxt) in enumerate(pairs, start=1):
         if nxt["event_type"] == "Assist":
-            if basket(row, nxt):
-                credit(row, nxt)
+            if not fix_assists or _own_basket(row, nxt):
+                _credit_assist(row, nxt)
             else:
                 unplaced.append(i)
     for i in unplaced:
@@ -131,20 +158,20 @@ def _merge_assists(rows: list[dict[str, Any]], *, fix_assists: bool) -> None:
         near = [
             (abs(r["game_seconds"] - assist["game_seconds"]), abs(j - i), j)
             for j, r in enumerate(rows)
-            if basket(r, assist)
+            if _own_basket(r, assist)
             and r["player_2"] is None
             and r["player_1"] != assist["player_1"]
             and abs(r["game_seconds"] - assist["game_seconds"]) <= _ASSIST_WINDOW
         ]
         if near:
-            credit(rows[min(near)[2]], assist)
+            _credit_assist(rows[min(near)[2]], assist)
             continue
         for r in reversed(rows[:i]):
             if r["period"] != assist["period"]:
                 break
             own = r["event_team"] == assist["event_team"] and r["event_type"] not in (None, "Assist")
             if own and r["player_2"] is None and r["event_result"] != "made":
-                credit(r, assist)
+                _credit_assist(r, assist)
                 break
 
 

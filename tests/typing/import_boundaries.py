@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     import sportsdataverse as sdv
     from sportsdataverse import mlb, nba, nfl
     from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
+    from sportsdataverse.hockeytech._parsers import parse_player_game_log
     from sportsdataverse.mbb.torvik_timemachine import _read_bundle
     from sportsdataverse.nba.nba_bpm import nba_bpm
     from sportsdataverse.nfl.nfl_field_position import load_nfl_fp_curve
@@ -46,6 +47,15 @@ if TYPE_CHECKING:
         assert_type(join_espn_kalshi(frame, frame, "nba", return_as_pandas=True), pd.DataFrame)
         assert_type(join_espn_polymarket(frame, frame, "nba"), pl.DataFrame)
         assert_type(join_espn_polymarket(frame, frame, "nba", return_as_pandas=True), pd.DataFrame)
+
+    def check_hockey_tables(payload: object, flag: bool) -> None:
+        assert_type(parse_player_game_log(payload), pl.DataFrame)
+        assert_type(parse_player_game_log(payload, return_as_pandas=True), pd.DataFrame)
+        assert_type(parse_player_game_log(payload, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_player_game_log(27), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_player_game_log(27, False), pl.DataFrame)
+        assert_type(sdv.pwhl_player_game_log(27, True), pd.DataFrame)
+        assert_type(sdv.pwhl.pwhl_player_game_log(27, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
 
     def check_league_imports(flag: bool) -> None:
         assert_type(nba.load_nba_stats_leaguedash("player", 2025), pl.DataFrame)
