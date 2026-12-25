@@ -1,10 +1,101 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: transfer_cohort–win_prob"
-sidebar_label: "Models and calculators: transfer_cohort–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: slow_regression–win_prob"
+sidebar_label: "Models and calculators: slow_regression–win_prob"
 sidebar_position: 17
-description: "Men's college basketball — additional Python functions — Models and calculators: transfer_cohort–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: slow_regression–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: transfer_cohort–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: slow_regression–win_prob
+
+### slow_regression {#slow_regression}
+
+`slow_regression(player_weight_matrix: 'NDArray[np.float64]', ridge_lambda: 'float', ctx: 'RapmPlayerContext') -> 'NDArray[np.float64]'`
+
+Build the Tikhonov (ridge) regression solver matrix.
+
+Faithful port of the private `RapmUtils.slowRegression`
+(`RapmUtils.ts:756-769`): `(XᵀX + ridge_lambda·I)⁻¹Xᵀ`, where `X`
+is `player_weight_matrix` (one row per lineup, one column per player --
+see `calc_player_weights`). See the section banner above for why
+this is a plain matrix inverse (`numpy.linalg.inv`), not an SVD.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_weight_matrix` | `NDArray[float64]` |  | The off/def design matrix, shape `(num_lineups, ctx["num_players"])`. |
+| `ridge_lambda` | `float` |  | The Tikhonov regularization strength. |
+| `ctx` | `RapmPlayerContext` |  | A `RapmPlayerContext` -- only `ctx["num_players"]` is read (sizes the identity matrix). |
+
+**Returns**
+
+The `(num_players, num_lineups)` solver matrix; apply it to a target vector via `calculate_rapm`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `numpy.linalg.LinAlgError` | If `XᵀX + ridge_lambda·I` is singular -- not reachable with `ridge_lambda > 0` (which always makes the matrix positive-definite), but possible with `ridge_lambda <= 0` on a rank-deficient `X`. |
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse.mbb.mbb_rapm import slow_regression, calculate_rapm
+
+x = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+solver = slow_regression(x, 1.0, ctx)  # ctx["num_players"] == 2
+rapm = calculate_rapm(solver, [1.0, 2.0, 3.0])
+```
+
+### spearman_corr {#spearman_corr}
+
+`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
+
+Spearman rank correlation between two arrays.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `ndarray` |  | First array of values. |
+| `b` | `ndarray` |  | Second array of values (same length as `a`). |
+
+**Returns**
+
+The Spearman rank correlation coefficient.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse._common.metrics import spearman_corr
+spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
+```
+
+### talent_split_mse {#talent_split_mse}
+
+`talent_split_mse(scored: 'pl.DataFrame', *, k: 'float', seed: 'int' = 0) -> 'float'`
+
+Weighted MSE of the k-regressed first half predicting the raw second half.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `scored` | `DataFrame` |  | `mbb_shot_quality` output. |
+| `k` | `float` |  | Shrinkage pseudo-shots to evaluate. |
+| `seed` | `int` | `0` | Split seed. |
+
+**Returns**
+
+`sum(n_h2 * (oe_h1 * n_h1/(n_h1+k) - oe_h2)^2) / sum(n_h2)`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
+talent_split_mse(scored, k=200.0)
+```
 
 ### transfer_cohort {#transfer_cohort}
 

@@ -28,6 +28,14 @@ else:
 WBB_EXPORT_REPAIR = "ab7d6cb96f5c"
 
 
+def wbb_export_status(jobs):
+    """Require a distinct export assertion, even when a provider failed first."""
+    if len(jobs) != 1:
+        return None
+    steps = [step["conclusion"] for step in jobs[0]["steps"] if step["name"] == "Verify WBB export surface"]
+    return steps[0] if len(steps) == 1 else None
+
+
 def fetch(path):
     return subprocess.check_output(
         ["gh", "api", "repos/{owner}/{repo}/actions/" + path], stderr=subprocess.PIPE, timeout=45
