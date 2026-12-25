@@ -69,4 +69,23 @@ def test_local_registry_failure_does_not_erase_historical_evidence(monkeypatch, 
     assert comparison["changed_since_run"] is None
     assert "non-empty list" in comparison["comparison_unavailable"]
     assert result == original
-    assert nightly_status.compare_current(dict(result, not_killed={}), registry) == {"changed_since_run": {}}
+    assert nightly_status.compare_current(dict(result, not_killed={}), registry)["changed_since_run"] is None
+
+
+def test_follow_up_comparison_retains_scheduled_definitions(monkeypatch):
+    from tools import nightly_status
+
+    run, jobs, reports, registry = _capture()
+    result = audit_nightly(run, jobs, reports, registry)
+    assert result["scheduled_cases"] == result["matched_cases"] == len(registry)
+    assert set(result["follow_up"]) == set(nightly_status.FOLLOW_UP)
+    monkeypatch.setattr(nightly_status, "registry_at", lambda revision: list(reversed(registry)))
+    expected = {row["id"] for row in registry}.intersection(nightly_status.FOLLOW_UP)
+    comparison = nightly_status.compare_current(result, registry)["same_follow_up_definitions"]
+    assert {key for key, unchanged in comparison.items() if unchanged} == expected
+    monkeypatch.setattr(
+        nightly_status, "registry_at", lambda revision: [row for row in registry if row["id"] not in expected]
+    )
+    assert not any(nightly_status.compare_current(result, registry)["same_follow_up_definitions"].values())
+
+    assert nightly_status.compare_current({"not_killed": {}}, registry) == {"changed_since_run": {}}

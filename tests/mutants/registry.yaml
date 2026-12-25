@@ -11010,6 +11010,26 @@
   expected: kill
   note: A season without play-by-play would read as a team that never took a shot.
 
+- id: bb-preseason-shared-miss
+  group: bb-situational
+  finding: ACC-2026-0316
+  file: sportsdataverse/mbb/mbb_preseason.py
+  snippet: 'miss = rng.standard_normal((b, n)) * sd'
+  mutant: 'miss = rng.standard_normal((b, n)) * 0.0'
+  test: tests/mbb/test_mbb_preseason.py::test_against_the_season_that_followed
+  expected: kill
+  note: Each game would miss by itself, so a season's wins would bunch and the 80% range hold too few teams.
+
+- id: bb-preseason-line
+  group: bb-situational
+  finding: ACC-2026-0316
+  file: sportsdataverse/mbb/mbb_preseason.py
+  snippet: 'em = fit.intercept + fit.slope * prior'
+  mutant: 'em = fit.intercept + prior'
+  test: tests/mbb/test_mbb_preseason.py::test_against_the_season_that_followed
+  expected: kill
+  note: The women's prior is shrunk to blend with games; read by itself it puts the best teams far too low.
+
 - id: bb-sit-college-slots
   group: bb-situational
   finding: BB-D21
