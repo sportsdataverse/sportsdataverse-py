@@ -10,11 +10,12 @@ Read before using the total:
 
 * **It has not passed its own test.** The pass rule was written before the build. Through 2023 the
   parts were fitted, and a club's returning players then had to predict 2024 to 2026 wins better
-  than last season's run difference. They missed by 8.91 wins a club, the run difference by 8.77.
+  than last season's run difference. They missed by 8.92 wins a club, the run difference by 8.77.
   ``tools/models/mlb_player_value/pass_rule.json`` has every number.
-* **Six parts are left out of the total** by the same rule, because dropping each one did not make
-  that prediction worse: extra bases taken, double plays, throwing, blocking, position and leverage
-  (:data:`PARTS_LEFT_OUT`). They are still returned as columns.
+* **Five parts are left out of the total** by the same rule, because dropping each one did not make
+  that prediction worse: extra bases taken, double plays, throwing, position and leverage
+  (:data:`PARTS_LEFT_OUT`). They are still returned as columns. Blocking is in by a hair: dropping it
+  costs 0.001 wins a club, so a refit could turn it out again.
 * **A pitcher's club share holds the team check together.** Next-season prediction chose expected
   runs over runs allowed, so what a staff allowed beyond them, after the fielding we can measure, is
   shared by batters faced. Clubs' pitching and fielding runs then equal their runs allowed by
@@ -28,7 +29,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Optional, Union
 
-import numpy as np
 import polars as pl
 
 from sportsdataverse.mlb.mlb_baserunning import (
@@ -36,6 +36,7 @@ from sportsdataverse.mlb.mlb_baserunning import (
     _expected_for_an_average_runner,
     advancement_opportunities,
 )
+from sportsdataverse.mlb.mlb_catcher_defense import _block_opportunities, _score_blocks
 from sportsdataverse.mlb.mlb_catcher_framing import _score_takes
 from sportsdataverse.mlb.mlb_fielding_oaa import _score_balls_in_play
 from sportsdataverse.mlb.mlb_run_expectancy import mlb_run_expectancy_matrix, pbp_base_out_states
@@ -58,7 +59,7 @@ __all__ = [
 #: Runs per 5,400 plate appearances in the field (about a full season) by position, 0 the designated
 #: hitter: the same players' fielding runs at two positions within three seasons, 2015 to 2023.
 #: Standard errors from resampling players are 0.3 to 0.8, and 2.2 at catcher.
-POSITION_RUNS = {0: -3.3, 2: 2.6, 3: -3.0, 4: -1.1, 5: -0.6, 6: 3.1, 7: -1.8, 8: 4.3, 9: -0.3}
+POSITION_RUNS = {0: -3.3, 2: 2.7, 3: -3.0, 4: -1.1, 5: -0.6, 6: 3.1, 7: -1.9, 8: 4.3, 9: -0.3}
 #: Games of an average park added to each park's three seasons; best next-season error of 0 to 400.
 PARK_PRIOR_GAMES = 80.0
 #: ``win% = rs^z / (rs^z + ra^z)`` with ``z = runs per game ^ RUN_EXPONENT``, club seasons 1988 to 2023.
@@ -82,7 +83,7 @@ HITTER_PARTS = (
 PITCHER_PARTS = ("pitching", "leverage")
 ALL_PARTS = HITTER_PARTS + PITCHER_PARTS
 #: Parts that failed the pass rule: shown, not added.
-PARTS_LEFT_OUT = ("extra_bases", "double_plays", "throwing", "blocking", "position", "leverage")
+PARTS_LEFT_OUT = ("extra_bases", "double_plays", "throwing", "position", "leverage")
 _TOTAL = tuple(p for p in ALL_PARTS if p not in PARTS_LEFT_OUT)
 _NO_FIELDING = ("batting", "steals", "extra_bases", "position", "pitching")
 
@@ -113,8 +114,8 @@ _FIELDERS = {
 #: Who turns the double play when each infielder fields the ball.
 _PIVOT = {1: 6, 2: 6, 3: 6, 4: 6, 5: 4, 6: 4}
 _DOUBLE_PLAY_PRIOR = 20
-#: Edges of pitch height under the zone, in zone heights, for the blocking expectation.
-_DEPTH_EDGES = [-1.5, -1.0, -0.75, -0.5, -0.25, 0.0, 0.25]
+#: Pitch-height bins of the blocking expectation, in zone heights: mlb_catcher_blocking's default.
+_BLOCKING_BIN_WIDTH = 0.2
 _STATSAPI_NAMES = {
     "game_pk": "game_id",
     "inning": "about_inning",
@@ -682,39 +683,15 @@ def _catching(
             ).alias("v")
         )
     )
-    # Statcast's play text names about one wild pitch or passed ball in twenty, so they are counted from the runners.
-    depth = (pl.col("plate_z") - pl.col("sz_bot")) / (pl.col("sz_top") - pl.col("sz_bot"))
-    bins = [f"depth_{i}" for i in range(len(_DEPTH_EDGES) + 1)]
-    faced = (
-        pitches.filter(pl.any_horizontal(pl.col("on_1b", "on_2b", "on_3b").is_not_null()))
-        .select(*_PA, depth.alias("depth"))
-        .drop_nulls()
-        .with_columns(pl.sum_horizontal(pl.col("depth") > edge for edge in _DEPTH_EDGES).alias("bin"))
-        .group_by(_PA)
-        .agg((pl.col("bin") == i).sum().cast(pl.Float64).alias(name) for i, name in enumerate(bins))
+    # The per-pitch step of mlb_catcher_blocking, so the season's sums are that function's.
+    stopped = _score_blocks(
+        _block_opportunities(pitches.join(club, on=_PA, how="semi"), runners, dirt_bin_width=_BLOCKING_BIN_WIDTH)
     )
-    loose = (
-        runners.filter(pl.col("event_type").is_in(["wild_pitch", "passed_ball"]))
-        .group_by(*_PA, "runner_id")
-        .len("loose")
-        .group_by(_PA)
-        .agg(pl.col("loose").max())
-    )
-    blocks = (
-        faced.join(behind, on=_PA)
-        .join(loose, on=_PA, how="left")
-        .with_columns(pl.col("loose").fill_null(0).cast(pl.Float64))
-        .sort(_PA)
-    )
-    seen, got_by = blocks.select(bins).to_numpy(), blocks["loose"].to_numpy()
-    rate = np.clip(np.linalg.lstsq(seen, got_by, rcond=None)[0], 0.0, 1.0)
-    blocks = blocks.with_columns(pl.Series("v", (seen @ rate - got_by) * RUN_VALUES["wp_pb"])).with_columns(
-        pl.col("v") - pl.col("v").mean()
-    )
+    blocks = stopped.join(club, on=_PA).with_columns((pl.col("block_gain") * RUN_VALUES["wp_pb"]).alias("v"))
     return [
         _part(framed, "catcher_id", "field_team_id", "framing"),
         _part(thrown, "catcher", "field_team_id", "throwing"),
-        _part(blocks, "catcher", "field_team_id", "blocking"),
+        _part(blocks, "catcher_id", "field_team_id", "blocking"),
     ]
 
 
