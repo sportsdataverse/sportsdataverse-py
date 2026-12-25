@@ -458,6 +458,7 @@ from sportsdataverse.mbb import load_mbb_game_rosters as load_mbb_game_rosters  
 from sportsdataverse.mbb import load_mbb_group_aliases as load_mbb_group_aliases  # noqa: F401
 from sportsdataverse.mbb import load_mbb_group_seasons as load_mbb_group_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_groups as load_mbb_groups  # noqa: F401
+from sportsdataverse.mbb import load_mbb_ncaa_tournament_games as load_mbb_ncaa_tournament_games  # noqa: F401
 from sportsdataverse.mbb import load_mbb_officials as load_mbb_officials  # noqa: F401
 from sportsdataverse.mbb import load_mbb_pbp as load_mbb_pbp  # noqa: F401
 from sportsdataverse.mbb import load_mbb_percentiles as load_mbb_percentiles  # noqa: F401
@@ -1174,6 +1175,7 @@ __all__ = [
     "load_mbb_group_aliases",
     "load_mbb_group_seasons",
     "load_mbb_groups",
+    "load_mbb_ncaa_tournament_games",
     "load_mbb_officials",
     "load_mbb_pbp",
     "load_mbb_percentiles",

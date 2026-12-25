@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows"
-sidebar_label: "Other: adjusted_breakdowns–rolling_windows"
-sidebar_position: 20
-description: "CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
+title: "CFB dataset loaders — Other: adjusted_breakdowns–paper_index"
+sidebar_label: "Other: adjusted_breakdowns–paper_index"
+sidebar_position: 21
+description: "CFB dataset loaders — Other: adjusted_breakdowns–paper_index — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows
+# CFB dataset loaders — Other: adjusted_breakdowns–paper_index
 
 ## load_cfb_adjusted_breakdowns
 
@@ -468,4 +468,38 @@ One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks
 
 ```python
 load_cfb_rolling_windows(seasons=2026)
+```
+
+## load_cfb_paper_index_games
+
+Release: [cfb_paper_index_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_paper_index_games) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_paper_index_games/cfb_paper_index_games_{season}.parquet`
+
+:::caution[Coverage]
+One row per (game, team), two per game: the Paper Index (the win share each team's play deserved) and the eight margins it is fitted on, built from load_espn_cfb_pbp plays. Games need at least 20 scrimmage snaps on both sides. Shares are fitted on who won, so read them as a description of a finished game, not as a forecast; paper_index_span says which seasons the fit saw. Published 2004-2026.
+:::
+
+### Returns {#load_cfb_paper_index_games-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id, typed as the released pbp's game_id (Int64 in espn_cfb_pbp and espn_nfl_pbp). |
+| `team_id` | Int64 | ESPN id of the team the row describes, typed as the released pbp's pos_team_id (Int64 in espn_cfb_pbp and espn_nfl_pbp). |
+| `season` | Int64 | Season of the game, as the pbp keys it (CFB and NFL starting year). |
+| `season_type` | Int64 | ESPN season type of the game (seasonType): 2 regular season, 3 postseason. |
+| `week` | Int64 | ESPN week number of the game within its season type. |
+| `won` | Boolean | Whether the team outscored its opponent (final score from the game's last play). |
+| `paper_share` | Float64 | The team's Paper Index share in [0, 1]: its deserved-win probability from the eight margins through the league's fitted intercept-free logistic. |
+| `opp_share` | Float64 | The opponent's Paper Index share; paper_share + opp_share = 1. |
+| `success_margin` | Float64 | Team EPA success rate minus the opponent's, over scrimmage snaps. |
+| `explosive_margin` | Float64 | Team explosive-play rate (EPA_explosive) minus the opponent's, over scrimmage snaps. |
+| `explosive_epa_margin` | Float64 | Team explosiveness (mean EPA per successful snap) minus the opponent's. |
+| `opp_conversion_margin` | Float64 | Team scoring-opportunity conversion (share of opportunity drives that scored; 0.5 with no opportunities) minus the opponent's. |
+| `pts_per_opp_margin` | Float64 | Team points per scoring opportunity minus the opponent's (NFL counts made field goals; no opportunities takes the league's train-season average). |
+| `field_position_margin` | Float64 | Expected points of the team's average drive start on the league's bundled EP-by-yardline curve minus the opponent's. |
+| `havoc_margin` | Float64 | Havoc rate the team's defense created (havoc allowed on opponent snaps) minus the havoc rate its offense allowed. |
+| `turnovers_margin` | Float64 | Turnovers the opponent's offense committed minus the team's. |
+| `paper_index_span` | String | How the season relates to the fit: "train" (2016-2023), "holdout" (2024-2025) or "out_of_span". |
+
+```python
+load_cfb_paper_index_games(seasons=2025)
 ```

@@ -116,6 +116,9 @@ __all__ = [
     "load_cfb_adv_st_team",
     "load_cfb_adv_tackles",
     "load_cfb_adv_team_usage",
+    "load_cfb_paper_index_games",
+    "load_cfb_matchup_features",
+    "load_cfb_matchup_line",
 ]
 
 
@@ -12109,5 +12112,488 @@ def load_cfb_adv_team_usage(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_team_usage")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_paper_index_games(seasons, return_as_pandas: bool = False):
+    """Load cfb_paper_index_games (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_paper_index_games
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type    |
+        |:---------------------|:-------|
+        |game_id               |Int64   |
+        |team_id               |Int64   |
+        |season                |Int64   |
+        |season_type           |Int64   |
+        |week                  |Int64   |
+        |won                   |Boolean |
+        |paper_share           |Float64 |
+        |opp_share             |Float64 |
+        |success_margin        |Float64 |
+        |explosive_margin      |Float64 |
+        |explosive_epa_margin  |Float64 |
+        |opp_conversion_margin |Float64 |
+        |pts_per_opp_margin    |Float64 |
+        |field_position_margin |Float64 |
+        |havoc_margin          |Float64 |
+        |turnovers_margin      |Float64 |
+        |paper_index_span      |String  |
+
+    Note:
+        One row per (game, team), two per game: the Paper Index (the win share each team's play deserved) and the eight margins it is fitted on, built from load_espn_cfb_pbp plays. Games need at least 20 scrimmage snaps on both sides. Shares are fitted on who won, so read them as a description of a finished game, not as a forecast; paper_index_span says which seasons the fit saw. Published 2004-2026.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_paper_index_games(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_paper_index_games/cfb_paper_index_games_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_paper_index_games: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_paper_index_games")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_matchup_features(seasons, return_as_pandas: bool = False):
+    """Load cfb_matchup_features (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_features
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                |type    |
+        |:-----------------------|:-------|
+        |season                  |Int64   |
+        |week                    |Int64   |
+        |season_type             |String  |
+        |game_id                 |Int64   |
+        |start_date              |String  |
+        |team_id                 |Int64   |
+        |team                    |String  |
+        |off_plays_per_game      |Float64 |
+        |off_3d_per_game         |Float64 |
+        |off_epa                 |Float64 |
+        |off_pass_epa            |Float64 |
+        |off_rush_epa            |Float64 |
+        |off_rroe                |Float64 |
+        |off_1st_down_rush_rate  |Float64 |
+        |off_scoring_opp_rate_oe |Float64 |
+        |off_pts_per_scoring_opp |Float64 |
+        |off_starting_fp         |Float64 |
+        |off_wepa                |Float64 |
+        |off_success_rate        |Float64 |
+        |off_early_success_rate  |Float64 |
+        |off_late_success_rate   |Float64 |
+        |off_pass_success_rate   |Float64 |
+        |off_rush_success_rate   |Float64 |
+        |off_3rd_down_pct        |Float64 |
+        |def_plays_per_game      |Float64 |
+        |def_3d_per_game         |Float64 |
+        |def_epa                 |Float64 |
+        |def_pass_epa            |Float64 |
+        |def_rush_epa            |Float64 |
+        |def_rroe                |Float64 |
+        |def_1st_down_rush_rate  |Float64 |
+        |def_scoring_opp_rate_oe |Float64 |
+        |def_pts_per_scoring_opp |Float64 |
+        |def_starting_fp         |Float64 |
+        |def_wepa                |Float64 |
+        |def_success_rate        |Float64 |
+        |def_early_success_rate  |Float64 |
+        |def_late_success_rate   |Float64 |
+        |def_pass_success_rate   |Float64 |
+        |def_rush_success_rate   |Float64 |
+        |def_3rd_down_pct        |Float64 |
+        |off_sec_per_play_mean   |Float64 |
+        |off_sec_per_play_median |Float64 |
+        |def_sec_per_play_mean   |Float64 |
+        |def_sec_per_play_median |Float64 |
+
+    Note:
+        One row per (game, FBS team): what the team had done before kickoff. Every value is computed from the team's plays in games dated strictly before this one, on offense (off_) and against its opponents (def_), so the frame can feed a pregame model without look-ahead; a team's first game of the season is null. The EPA columns are SportsDataverse's own, on one model for every season; files published before December 25, 2026 held CollegeFootballData's ppa on another scale, so refit what was trained on them. Published 2014-2026.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_matchup_features(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_matchup_features/cfb_matchup_features_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_matchup_features: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_matchup_features")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_matchup_line(seasons, return_as_pandas: bool = False):
+    """Load cfb_matchup_line (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_line
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                          |type    |
+        |:---------------------------------|:-------|
+        |game_id                           |Int64   |
+        |season                            |Int64   |
+        |week                              |Int64   |
+        |season_type                       |String  |
+        |start_date                        |Date    |
+        |venue_id                          |Int64   |
+        |neutral_site                      |Boolean |
+        |conference_game                   |Boolean |
+        |notes                             |String  |
+        |home_team_id                      |Int64   |
+        |home_team                         |String  |
+        |away_team_id                      |Int64   |
+        |away_team                         |String  |
+        |home_conference                   |String  |
+        |away_conference                   |String  |
+        |home_division                     |String  |
+        |away_division                     |String  |
+        |home_pregame_elo                  |Float64 |
+        |away_pregame_elo                  |Float64 |
+        |home_points                       |Int64   |
+        |away_points                       |Int64   |
+        |home_mov                          |Int64   |
+        |home_join_name                    |String  |
+        |home_team_talent_weighted         |Float64 |
+        |home_talent                       |Float64 |
+        |home_off_rtprod                   |Float64 |
+        |home_def_rtprod                   |Float64 |
+        |home_ovr_rtprod                   |Float64 |
+        |home_head_coach                   |String  |
+        |home_hc_tenure                    |Int64   |
+        |home_oc_cont                      |Int64   |
+        |home_dc_cont                      |Int64   |
+        |home_athlete_id                   |Int64   |
+        |home_qb_name                      |String  |
+        |home_returning_qb                 |Int64   |
+        |home_qb_starter_years             |Int64   |
+        |home_qb_games                     |Int64   |
+        |away_join_name                    |String  |
+        |away_team_talent_weighted         |Float64 |
+        |away_talent                       |Float64 |
+        |away_off_rtprod                   |Float64 |
+        |away_def_rtprod                   |Float64 |
+        |away_ovr_rtprod                   |Float64 |
+        |away_head_coach                   |String  |
+        |away_hc_tenure                    |Int64   |
+        |away_oc_cont                      |Int64   |
+        |away_dc_cont                      |Int64   |
+        |away_athlete_id                   |Int64   |
+        |away_qb_name                      |String  |
+        |away_returning_qb                 |Int64   |
+        |away_qb_starter_years             |Int64   |
+        |away_qb_games                     |Int64   |
+        |home_off_plays_per_game           |Float64 |
+        |home_off_3d_per_game              |Float64 |
+        |home_off_epa                      |Float64 |
+        |home_off_pass_epa                 |Float64 |
+        |home_off_rush_epa                 |Float64 |
+        |home_off_rroe                     |Float64 |
+        |home_off_1st_down_rush_rate       |Float64 |
+        |home_off_scoring_opp_rate_oe      |Float64 |
+        |home_off_pts_per_scoring_opp      |Float64 |
+        |home_off_starting_fp              |Float64 |
+        |home_off_wepa                     |Float64 |
+        |home_off_success_rate             |Float64 |
+        |home_off_early_success_rate       |Float64 |
+        |home_off_late_success_rate        |Float64 |
+        |home_off_pass_success_rate        |Float64 |
+        |home_off_rush_success_rate        |Float64 |
+        |home_off_3rd_down_pct             |Float64 |
+        |home_def_plays_per_game           |Float64 |
+        |home_def_3d_per_game              |Float64 |
+        |home_def_epa                      |Float64 |
+        |home_def_pass_epa                 |Float64 |
+        |home_def_rush_epa                 |Float64 |
+        |home_def_rroe                     |Float64 |
+        |home_def_1st_down_rush_rate       |Float64 |
+        |home_def_scoring_opp_rate_oe      |Float64 |
+        |home_def_pts_per_scoring_opp      |Float64 |
+        |home_def_starting_fp              |Float64 |
+        |home_def_wepa                     |Float64 |
+        |home_def_success_rate             |Float64 |
+        |home_def_early_success_rate       |Float64 |
+        |home_def_late_success_rate        |Float64 |
+        |home_def_pass_success_rate        |Float64 |
+        |home_def_rush_success_rate        |Float64 |
+        |home_def_3rd_down_pct             |Float64 |
+        |away_off_plays_per_game           |Float64 |
+        |away_off_3d_per_game              |Float64 |
+        |away_off_epa                      |Float64 |
+        |away_off_pass_epa                 |Float64 |
+        |away_off_rush_epa                 |Float64 |
+        |away_off_rroe                     |Float64 |
+        |away_off_1st_down_rush_rate       |Float64 |
+        |away_off_scoring_opp_rate_oe      |Float64 |
+        |away_off_pts_per_scoring_opp      |Float64 |
+        |away_off_starting_fp              |Float64 |
+        |away_off_wepa                     |Float64 |
+        |away_off_success_rate             |Float64 |
+        |away_off_early_success_rate       |Float64 |
+        |away_off_late_success_rate        |Float64 |
+        |away_off_pass_success_rate        |Float64 |
+        |away_off_rush_success_rate        |Float64 |
+        |away_off_3rd_down_pct             |Float64 |
+        |away_def_plays_per_game           |Float64 |
+        |away_def_3d_per_game              |Float64 |
+        |away_def_epa                      |Float64 |
+        |away_def_pass_epa                 |Float64 |
+        |away_def_rush_epa                 |Float64 |
+        |away_def_rroe                     |Float64 |
+        |away_def_1st_down_rush_rate       |Float64 |
+        |away_def_scoring_opp_rate_oe      |Float64 |
+        |away_def_pts_per_scoring_opp      |Float64 |
+        |away_def_starting_fp              |Float64 |
+        |away_def_wepa                     |Float64 |
+        |away_def_success_rate             |Float64 |
+        |away_def_early_success_rate       |Float64 |
+        |away_def_late_success_rate        |Float64 |
+        |away_def_pass_success_rate        |Float64 |
+        |away_def_rush_success_rate        |Float64 |
+        |away_def_3rd_down_pct             |Float64 |
+        |prev_home_off_plays_per_game      |Float64 |
+        |prev_home_off_3d_per_game         |Float64 |
+        |prev_home_off_epa                 |Float64 |
+        |prev_home_off_pass_epa            |Float64 |
+        |prev_home_off_rush_epa            |Float64 |
+        |prev_home_off_rroe                |Float64 |
+        |prev_home_off_1st_down_rush_rate  |Float64 |
+        |prev_home_off_scoring_opp_rate_oe |Float64 |
+        |prev_home_off_pts_per_scoring_opp |Float64 |
+        |prev_home_off_starting_fp         |Float64 |
+        |prev_home_off_wepa                |Float64 |
+        |prev_home_off_success_rate        |Float64 |
+        |prev_home_off_early_success_rate  |Float64 |
+        |prev_home_off_late_success_rate   |Float64 |
+        |prev_home_off_pass_success_rate   |Float64 |
+        |prev_home_off_rush_success_rate   |Float64 |
+        |prev_home_off_3rd_down_pct        |Float64 |
+        |prev_home_def_plays_per_game      |Float64 |
+        |prev_home_def_3d_per_game         |Float64 |
+        |prev_home_def_epa                 |Float64 |
+        |prev_home_def_pass_epa            |Float64 |
+        |prev_home_def_rush_epa            |Float64 |
+        |prev_home_def_rroe                |Float64 |
+        |prev_home_def_1st_down_rush_rate  |Float64 |
+        |prev_home_def_scoring_opp_rate_oe |Float64 |
+        |prev_home_def_pts_per_scoring_opp |Float64 |
+        |prev_home_def_starting_fp         |Float64 |
+        |prev_home_def_wepa                |Float64 |
+        |prev_home_def_success_rate        |Float64 |
+        |prev_home_def_early_success_rate  |Float64 |
+        |prev_home_def_late_success_rate   |Float64 |
+        |prev_home_def_pass_success_rate   |Float64 |
+        |prev_home_def_rush_success_rate   |Float64 |
+        |prev_home_def_3rd_down_pct        |Float64 |
+        |prev_away_off_plays_per_game      |Float64 |
+        |prev_away_off_3d_per_game         |Float64 |
+        |prev_away_off_epa                 |Float64 |
+        |prev_away_off_pass_epa            |Float64 |
+        |prev_away_off_rush_epa            |Float64 |
+        |prev_away_off_rroe                |Float64 |
+        |prev_away_off_1st_down_rush_rate  |Float64 |
+        |prev_away_off_scoring_opp_rate_oe |Float64 |
+        |prev_away_off_pts_per_scoring_opp |Float64 |
+        |prev_away_off_starting_fp         |Float64 |
+        |prev_away_off_wepa                |Float64 |
+        |prev_away_off_success_rate        |Float64 |
+        |prev_away_off_early_success_rate  |Float64 |
+        |prev_away_off_late_success_rate   |Float64 |
+        |prev_away_off_pass_success_rate   |Float64 |
+        |prev_away_off_rush_success_rate   |Float64 |
+        |prev_away_off_3rd_down_pct        |Float64 |
+        |prev_away_def_plays_per_game      |Float64 |
+        |prev_away_def_3d_per_game         |Float64 |
+        |prev_away_def_epa                 |Float64 |
+        |prev_away_def_pass_epa            |Float64 |
+        |prev_away_def_rush_epa            |Float64 |
+        |prev_away_def_rroe                |Float64 |
+        |prev_away_def_1st_down_rush_rate  |Float64 |
+        |prev_away_def_scoring_opp_rate_oe |Float64 |
+        |prev_away_def_pts_per_scoring_opp |Float64 |
+        |prev_away_def_starting_fp         |Float64 |
+        |prev_away_def_wepa                |Float64 |
+        |prev_away_def_success_rate        |Float64 |
+        |prev_away_def_early_success_rate  |Float64 |
+        |prev_away_def_late_success_rate   |Float64 |
+        |prev_away_def_pass_success_rate   |Float64 |
+        |prev_away_def_rush_success_rate   |Float64 |
+        |prev_away_def_3rd_down_pct        |Float64 |
+        |home_off_sec_per_play_mean        |Float64 |
+        |home_off_sec_per_play_median      |Float64 |
+        |home_def_sec_per_play_mean        |Float64 |
+        |home_def_sec_per_play_median      |Float64 |
+        |away_off_sec_per_play_mean        |Float64 |
+        |away_off_sec_per_play_median      |Float64 |
+        |away_def_sec_per_play_mean        |Float64 |
+        |away_def_sec_per_play_median      |Float64 |
+        |spread_open                       |Float64 |
+        |spread                            |Float64 |
+        |over_under                        |Float64 |
+        |over_under_open                   |Float64 |
+        |temperature                       |Float64 |
+        |dew_point                         |Float64 |
+        |humidity                          |Float64 |
+        |precipitation                     |Float64 |
+        |snowfall                          |Int64   |
+        |wind_direction                    |Int64   |
+        |wind_speed                        |Float64 |
+        |pressure                          |Float64 |
+        |weather_condition_code            |Int64   |
+        |weather_condition                 |String  |
+        |prev_season                       |Int64   |
+        |home_mascot                       |String  |
+        |home_abbreviation                 |String  |
+        |home_alt_name1                    |String  |
+        |home_alt_name2                    |String  |
+        |home_alt_name3                    |String  |
+        |home_classification               |String  |
+        |home_color                        |String  |
+        |home_alt_color                    |String  |
+        |home_logo                         |String  |
+        |home_logo_2                       |String  |
+        |home_twitter                      |String  |
+        |home_venue_id                     |Int64   |
+        |home_venue_name                   |String  |
+        |home_city                         |String  |
+        |home_state                        |String  |
+        |home_zip                          |String  |
+        |home_country_code                 |String  |
+        |home_timezone                     |String  |
+        |home_latitude                     |Float64 |
+        |home_longitude                    |Float64 |
+        |home_elevation                    |Float64 |
+        |home_capacity                     |Int64   |
+        |home_year_constructed             |Int64   |
+        |home_grass                        |Boolean |
+        |home_dome                         |Boolean |
+        |away_mascot                       |String  |
+        |away_abbreviation                 |String  |
+        |away_alt_name1                    |String  |
+        |away_alt_name2                    |String  |
+        |away_alt_name3                    |String  |
+        |away_classification               |String  |
+        |away_color                        |String  |
+        |away_alt_color                    |String  |
+        |away_logo                         |String  |
+        |away_logo_2                       |String  |
+        |away_twitter                      |String  |
+        |away_venue_id                     |Int64   |
+        |away_venue_name                   |String  |
+        |away_city                         |String  |
+        |away_state                        |String  |
+        |away_zip                          |String  |
+        |away_country_code                 |String  |
+        |away_timezone                     |String  |
+        |away_latitude                     |Float64 |
+        |away_longitude                    |Float64 |
+        |away_elevation                    |Float64 |
+        |away_capacity                     |Int64   |
+        |away_year_constructed             |Int64   |
+        |away_grass                        |Boolean |
+        |away_dome                         |Boolean |
+        |home_opp_elo_roll_avg             |Float64 |
+        |home_opp_elo_roll_median          |Float64 |
+        |home_opp_elo_roll_sum             |Float64 |
+        |away_opp_elo_roll_avg             |Float64 |
+        |away_opp_elo_roll_median          |Float64 |
+        |away_opp_elo_roll_sum             |Float64 |
+        |game_type                         |String  |
+
+    Note:
+        One row per game between two FBS teams, wide: both teams' form before the game (the load_cfb_matchup_features blocks), last season's full-season figures (prev_), coaches, talent and returning production, pace, betting lines, weather, venue and opponent Elo. Bowl games are left out, College Football Playoff games kept. Two cautions for a pregame model: the quarterback columns name the season's actual main quarterback, known only afterwards, and team and venue details are the current ones for each school. The EPA columns are SportsDataverse's own, on one model for every season; files published before December 25, 2026 held CollegeFootballData's ppa on another scale. Published 2015-2026.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_cfb_matchup_line(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_matchup_line/cfb_matchup_line_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_matchup_line: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_matchup_line")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
