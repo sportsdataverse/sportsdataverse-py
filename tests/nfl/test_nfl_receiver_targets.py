@@ -90,14 +90,14 @@ def test_names_are_name_shaped(name):
 # --- the receiver on older text forms and around an interception (nfl-raw captures) ---------
 
 
-def test_spelled_out_receivers_pass_the_name_gate():
-    """2012 "pass complete to Eric Decker for 13 yards": a held game in full names gets the league's short ones."""
+def test_spelled_out_receivers_take_the_short_names():
+    """2012 "pass complete to Eric Decker for 13 yards": a game ESPN wrote in full names."""
     plays, _box = _process(320909007)
     caught = plays.filter(pl.col("completion") == True)  # noqa: E712
     names = set(caught["receiver_player_name"].drop_nulls())
     # "Brandon Stokley" used to come out as "Brandonokley"
     assert {"E.Decker", "D.Thomas", "A.Brown", "B.Stokley"} <= names
-    assert not [n for n in names if "." not in n]
+    assert all(name[1] == "." for name in names)
     # only the three "DEN. Ben Roethlisberger pass complete Isaac Redman" fragments lose their receiver
     assert caught["receiver_player_name"].null_count() == 3
 
