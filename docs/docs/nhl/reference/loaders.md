@@ -52,6 +52,19 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_whockey_group_aliases` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
 | `load_ncaa_whockey_team_group_seasons` | [ncaa_whockey_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_whockey_groups) | — |
 | `load_nhl_futures` | [espn_nhl_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_futures) | — |
+| `load_nhl_edge_skater_season` | [nhl_edge_skater_season](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_skater_season) | — |
+| `load_nhl_edge_goalie_season` | [nhl_edge_goalie_season](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_goalie_season) | — |
+| `load_nhl_edge_team_season` | [nhl_edge_team_season](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_team_season) | — |
+| `load_nhl_edge_skating_value` | [nhl_edge_skating_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_edge_skating_value) | — |
+
+## Edge
+
+| Function | Summary |
+|---|---|
+| [load_nhl_edge_skater_season](loaders/edge.md#load_nhl_edge_skater_season) | Release: nhl_edge_skater_season · asset … |
+| [load_nhl_edge_goalie_season](loaders/edge.md#load_nhl_edge_goalie_season) | Release: nhl_edge_goalie_season · asset … |
+| [load_nhl_edge_team_season](loaders/edge.md#load_nhl_edge_team_season) | Release: nhl_edge_team_season · asset … |
+| [load_nhl_edge_skating_value](loaders/edge.md#load_nhl_edge_skating_value) | Release: nhl_edge_skating_value · asset … |
 
 ## NCAA (stats.ncaa.org)
 

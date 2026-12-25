@@ -1946,11 +1946,14 @@ def _play_text(text: pl.Expr) -> pl.Expr:
     """The words that say what the play was and gained: the ruling that stands, or all of them where it is not restated.
 
     ESPN cuts some long texts off ("... and the play was REVERSED. L.Bl", "... REVERSED. (Shotgun)"), so a restatement
-    counts only when it tells a play and ends as a sentence does.
+    counts only when it tells a play and ends as a sentence does. A pass's result is told before either ("pass
+    incomplete d", 3210280064601; "for 6 yards (C.Culliver). Pass 6, YAC 0", 3211250183275).
     """
     ruling = _standing_ruling(text).str.strip_chars()
     told = r"(?i)\bfor (?:no gain|-?\d+ y)|incomplete|intercepted|fumbles|sacked|spiked|punts|kicks|field goal|no play"
-    return pl.when(ruling.str.contains(told) & ruling.str.contains(r"[.)]$")).then(ruling).otherwise(text.fill_null(""))
+    whole = ruling.str.contains(told) & ruling.str.contains(r"[.)]$")
+    threw = ruling.str.contains(r"\bpass (?:incomplete\b|.* to .*\bfor (?:no gain|-?\d+ yards?)\b)")
+    return pl.when(whole | threw).then(ruling).otherwise(text.fill_null(""))
 
 
 def _from_the_throw(text: pl.Expr) -> pl.Expr:
@@ -2995,6 +2998,41 @@ def _end_clock_and_timeouts(plays: pl.DataFrame, opening_kicker: int | None) -> 
         .then(pl.lit(100) - pl.col("start.yardLine"))
         .otherwise(pl.col("start.yardLine"))
         .alias("start.yard"),
+    )
+
+
+def _fill_midfield_spot(plays: pl.DataFrame) -> pl.DataFrame:
+    """Give a snap at the 50 its spot where ESPN sent 0 for it (2005).
+
+    Midfield is on neither team's side, so ESPN leaves out the text naming one ("CHI 44"). In 2005 it also sent 0 for
+    ``yardLine`` and ``yardsToEndzone``, on some 30 snaps in 20 games. Read as it stands, 0 is
+    the goal line for the away offense and, turned round, 100 for the home one, and an incompletion there cost 7.5
+    points of EPA (2509180262475). A snap at any other spot names its side.
+
+    A play from such a snap that gained nothing ends at the 50 too. Any other end at 0 is a score or a period's end.
+    """
+    if "start.possessionText" not in plays.columns:  # another feed adapted to this shape
+        return plays
+    at_midfield = (
+        pl.col("start.down").is_between(1, 4)
+        & (pl.col("start.distance") > 0)
+        & (pl.col("start.yardsToEndzone") == 0)
+        & (pl.col("start.yardLine") == 0)
+        & pl.col("start.possessionText").is_null()
+    ).fill_null(False)
+    stayed = (
+        at_midfield
+        & (pl.col("statYardage") == 0)
+        & pl.col("end.down").is_between(1, 4)
+        & (pl.col("end.yardsToEndzone") == 0)
+        & (pl.col("end.yardLine") == 0)
+        & ~pl.col("type.text").is_in(punt_vec)
+        & ~pl.col("scoringPlay").fill_null(False)
+    ).fill_null(False)
+    return plays.with_columns(
+        pl.when(there).then(50).otherwise(pl.col(f"{side}.{spot}")).alias(f"{side}.{spot}")
+        for side, there in (("start", at_midfield), ("end", stayed))
+        for spot in ("yardLine", "yardsToEndzone")
     )
 
 
@@ -4228,6 +4266,7 @@ class NFLPlayProcess:
         plays = _deduplicate_drive_plays(plays)
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], plays)
 
+        plays = _fill_midfield_spot(plays)
         plays = _resolve_possession(plays, init)
         opening_kicker = _opening_kicker(plays)
         plays = _timeout_counts(plays, init, pbp_txt["timeouts"])
@@ -5070,6 +5109,7 @@ class NFLPlayProcess:
             * Fix play types
         """
         # --------------------------------------------------
+        ruling = _play_text(pl.col("text"))
         untold_pick = pl.col("type.text").is_in(["Pass Interception", "Interception Return"]) & ~pl.col(
             "text"
         ).str.contains(r"(?i)intercept|two-point")
@@ -5180,18 +5220,7 @@ class NFLPlayProcess:
                 .alias("type.text"),
             )
             .with_columns(
-                # ESPN uses zero for a missing snap spot (2509180262475).
-                # A zero-yard incompletion there cannot be a touchdown.
                 pl.when(
-                    (pl.col("type.text") == "Pass")
-                    & (pl.col("start.yardsToEndzone") == 0)
-                    & (pl.col("statYardage") == 0)
-                    & ~pl.col("scoringPlay")
-                    & ~pl.col("td_play")
-                    & pl.col("text").str.contains("(?i)pass incomplete")
-                )
-                .then(pl.lit("Pass Incompletion"))
-                .when(
                     (pl.col("pass") == True)
                     .and_(pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Pass"]))
                     .and_(pl.col("statYardage") == pl.col("start.yardsToEndzone"))
@@ -5243,15 +5272,17 @@ class NFLPlayProcess:
             )
             .with_columns(
                 # -- Fix generic pass plays ----
+                # Replay turned 69 incompletions into catches and two catches into incompletions, 2005-13: the ruling
+                # that stands says which it was (2811130170131, 3110020063094)
                 ##-- first one looks for complete pass
-                pl.when((pl.col("type.text") == "Pass").and_(pl.col("text").str.contains("(?i)pass complete")))
+                pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass complete")))
                 .then(pl.lit("Pass Completion"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
             .with_columns(
                 ##-- second one looks for incomplete pass
-                pl.when((pl.col("type.text") == "Pass").and_(pl.col("text").str.contains("(?i)pass incomplete")))
+                pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass incomplete")))
                 .then(pl.lit("Pass Incompletion"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
@@ -5767,8 +5798,8 @@ class NFLPlayProcess:
                 .then(True)
                 .when(
                     (pl.col("type.text") == "Pass")
-                    .and_(pl.col("text").str.contains(_NFL_PASS_TYPE_COMPLETE_RE))
-                    .and_(pl.col("text").str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False),
+                    .and_(ruling.str.contains(_NFL_PASS_TYPE_COMPLETE_RE))
+                    .and_(ruling.str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False),
                 )
                 .then(True)
                 .otherwise(False),
@@ -6195,8 +6226,9 @@ class NFLPlayProcess:
             .then(_catch_text.str.extract(r"(?i)for (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True).and_(
-                    # a failed two-point pass written after the touchdown is not this throw
-                    pl.col("text")
+                    # a failed two-point pass written after the touchdown is not this throw, and one replay made a
+                    # catch gained its yards (2912060290837, 40)
+                    _play_text(pl.col("text"))
                     .str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*$", "")
                     .str.contains(r"(?i)incomplete|(?i) sacked|(?i)intercepted|(?i)pass defensed"),
                 ),

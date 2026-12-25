@@ -1,0 +1,35 @@
+# Hockey's event vocabulary: one event per shot, faceoff, hit, penalty, goalie change or timeout.
+#
+# families.<family>.<type>: `subtypes`, `outcomes`, and the `roles` its participants may have.
+#
+# A goal is the shot that scored, never a second event. A blocked shot belongs to the shooter's team, with the blocker as
+# a participant. A penalty belongs to the team that is penalized and a faceoff to the team that won it.
+roles: [shooter, assist, goalie, blocker, faceoff_winner, faceoff_loser, hitter, hittee, penalty_on, served_by, goalie_in, goalie_out]
+families:
+  shot:
+    # a shot with no subtype: the scorer picked no kind
+    shot:
+      subtypes: [wrist, snap, slap, backhand, tip]
+      outcomes: [goal, saved, blocked]
+      roles: [shooter, assist, goalie, blocker]
+    # no_goal: saved or wide, which the feed does not tell apart
+    penalty_shot: {subtypes: [], outcomes: [goal, no_goal], roles: [shooter, goalie]}
+    shootout_attempt: {subtypes: [], outcomes: [goal, no_goal], roles: [shooter, goalie]}
+  faceoff:
+    faceoff: {subtypes: [], outcomes: [], roles: [faceoff_winner, faceoff_loser]}
+  physical:
+    hit: {subtypes: [], outcomes: [], roles: [hitter, hittee]}
+  penalty:
+    penalty:
+      subtypes: [minor, double_minor, major, misconduct, game_misconduct, match, penalty_shot]
+      outcomes: []
+      roles: [penalty_on, served_by]
+  personnel:
+    goalie_change: {subtypes: [], outcomes: [], roles: [goalie_in, goalie_out]}
+  stoppage:
+    timeout: {subtypes: [], outcomes: [], roles: []}
+  # what no rule can type yet; the source's own type stays in events.source_type_text
+  unknown:
+    unknown: {subtypes: [], outcomes: [], roles: any}
+# Hockey has no possession in its sources, so the possessions table stays empty.
+possession_ends: []

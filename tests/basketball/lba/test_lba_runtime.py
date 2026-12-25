@@ -13,7 +13,7 @@ import requests
 from sportsdataverse.basketball import basketball_runtime as bb
 from sportsdataverse.basketball import lba
 from sportsdataverse.basketball.lba import lba_runtime as rt
-from sportsdataverse.basketball.lba.lba_parsers import parse_lba_calendar
+from sportsdataverse.basketball.lba.lba_parsers import parse_lba_box_score, parse_lba_calendar
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 FIX = Path(__file__).resolve().parents[2] / "fixtures" / "legabasket"
@@ -424,3 +424,146 @@ def test_a_finished_regular_season_lists_its_rounds_and_no_games(transport):
     transport(_response(body=page))
     with pytest.raises(AssetFetchError, match="not the calendar of championship 595"):
         _get(route, {"id": 595})
+
+
+def _box(game: int) -> Any:
+    return _load(f"full/scores__{game}__cut.json")
+
+
+def _rows_of(box: Any, player: int) -> List[Dict[str, Any]]:
+    return [r for wire in ("ht", "vt") for r in box["scores"][wire]["rows"] if r["player_id"] == player]
+
+
+def _sums(df: Any, stat: str) -> Dict[str, int]:
+    return {side: df.filter(side=side)[stat].sum() for side in ("home", "visitor")}
+
+
+# (game, a player whom the site lists for both clubs, the club that the play-by-play has him in)
+MOVED = [(24681, 7455, "home"), (24683, 7008, "home"), (24725, 1875, "visitor")]
+
+
+@pytest.mark.parametrize(("game", "player", "side"), MOVED)
+def test_a_player_listed_for_both_clubs_is_kept_where_his_points_count(transport, game, player, side):
+    box = _box(game)
+    assert len(_rows_of(box, player)) == 2
+    transport(_response(body=box))
+    df = lba.lba_box_score(game_id=game)
+    listed = sum(len(box["scores"][wire]["rows"]) for wire in ("ht", "vt"))
+    assert df.filter(player_id=player)["side"].to_list() == [side] and df.height == listed - 1
+    assert _sums(df, "pun") == {s: box["match"][f"{s}_final_score"] for s in ("home", "visitor")}
+    assert _sums(df, "min") == {s: box["scores"][w]["totals"]["min"] for s, w in (("home", "ht"), ("visitor", "vt"))}
+    assert parse_lba_box_score(box).equals(df)
+
+
+def _scoreless(box: Any) -> List[Dict[str, Any]]:
+    """Take the 13 points of the player listed twice away; his two lines."""
+    box["match"]["home_final_score"] -= 13
+    rows = _rows_of(box, 7455)
+    for row in rows:
+        row["pun"] = 0
+    return rows
+
+
+def test_minutes_prove_the_club_of_a_player_without_points():
+    box = _box(24681)
+    _scoreless(box)
+    assert parse_lba_box_score(box).filter(player_id=7455)["side"].to_list() == ["home"]
+
+
+def test_a_player_who_did_not_play_is_dropped_from_both_clubs():
+    """Nothing can prove his club, and no total misses him. The other players keep their places."""
+    box = _box(24681)
+    box["scores"]["ht"]["totals"]["min"] -= _rows_of(box, 7455)[0]["min"]
+    listed = sum(len(box["scores"][wire]["rows"]) for wire in ("ht", "vt"))
+    for row in _scoreless(box):
+        row.update(min=0, player_num=9)
+    df = parse_lba_box_score(box)
+    assert df.height == listed - 2 and df["player_id"].is_unique().all() and 7455 not in df["player_id"]
+    assert _sums(df, "pun") == {s: box["match"][f"{s}_final_score"] for s in ("home", "visitor")}
+    del box["match"]["home_final_score"]  # nothing has to be proven for him
+    assert parse_lba_box_score(box).equals(df)
+
+
+def test_two_players_listed_for_both_clubs():
+    box = _box(24681)
+    other = max((r for r in box["scores"]["vt"]["rows"] if r["player_id"] != 7455), key=lambda r: r["pun"])
+    box["scores"]["ht"]["rows"].append({**other})
+    df = parse_lba_box_score(box)
+    assert df.filter(player_id=7455)["side"].to_list() == ["home"]
+    assert df.filter(player_id=other["player_id"])["side"].to_list() == ["visitor"]
+
+
+def _more(box: Any, count: int) -> None:
+    """List ``count`` more home players for the visitors too."""
+    rest = [r for r in box["scores"]["ht"]["rows"] if r["player_id"] != 7455 and r["min"]]
+    box["scores"]["vt"]["rows"] += [{**r} for r in sorted(rest, key=lambda r: -r["pun"])[:count]]
+
+
+def test_five_players_listed_for_both_clubs_are_still_sorted_out():
+    box = _box(24681)
+    _more(box, 4)
+    df = parse_lba_box_score(box)
+    assert df["player_id"].is_unique().all() and _sums(df, "pun")["home"] == box["match"]["home_final_score"]
+
+
+def _change(box: Any, why: str) -> None:
+    match, home, visitor = box["match"], box["scores"]["ht"], box["scores"]["vt"]
+    if why == "the points do not add up for the home club":
+        match["home_final_score"] += 1
+    elif why == "nor for the visitors":
+        match["visitor_final_score"] += 1
+    elif why == "no final score":
+        match["home_final_score"] = None
+    elif why == "the minutes say that he played for the visitors":
+        minutes = _rows_of(box, 7455)[0]["min"]
+        home["totals"]["min"] -= minutes
+        visitor["totals"]["min"] += minutes
+    elif why == "no points and no total of the minutes":
+        _scoreless(box)
+        home["totals"]["min"] = None
+        del visitor["totals"]
+    elif why == "a foul, but no minutes":
+        home["totals"]["min"] -= _rows_of(box, 7455)[0]["min"]
+        for row in _scoreless(box):
+            row.update(min=0, falli_c=1)
+    else:
+        _more(box, 5)
+
+
+@pytest.mark.parametrize(
+    "why",
+    [
+        "the points do not add up for the home club",
+        "nor for the visitors",
+        "no final score",
+        "the minutes say that he played for the visitors",
+        "no points and no total of the minutes",
+        "a foul, but no minutes",
+        "six players are too many",
+    ],
+)
+def test_a_player_whose_club_is_not_proven_refuses_the_players_only(transport, why):
+    box = _box(24681)
+    _change(box, why)
+    transport(_response(body=box))
+    with pytest.raises(AssetFetchError, match=r"game 24681: listed for both clubs.*DREZNJAK \(7455\)"):
+        lba.lba_box_score(game_id=24681)
+    transport(_response(body=box))
+    assert lba.lba_team_box_score(game_id=24681).height  # it lists no players
+
+
+def test_points_are_enough_where_the_site_has_no_total_of_the_minutes():
+    box = _box(24681)
+    for wire in ("ht", "vt"):
+        box["scores"][wire]["totals"] = None
+    assert parse_lba_box_score(box).filter(player_id=7455)["side"].to_list() == ["home"]
+
+
+def test_a_box_score_that_lists_nobody_twice_is_not_checked():
+    """Neither a wrong score nor lines without an id stop it."""
+    box = _box(24681)
+    box["scores"]["vt"]["rows"] = [r for r in box["scores"]["vt"]["rows"] if r["player_id"] != 7455]
+    box["match"]["home_final_score"] = 1
+    for wire in ("ht", "vt"):
+        box["scores"][wire]["rows"][0]["player_id"] = None
+    assert parse_lba_box_score(box).height == sum(len(box["scores"][wire]["rows"]) for wire in ("ht", "vt"))

@@ -17,6 +17,8 @@ toc_max_heading_level: 2
 
 > **Note:** Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
 
+> **Note:** Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
+
 > **Note:** Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
 
 **See also** (this API family):

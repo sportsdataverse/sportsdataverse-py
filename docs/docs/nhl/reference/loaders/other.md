@@ -1,7 +1,7 @@
 ---
 title: "NHL dataset loaders — Other: player_boxscore–team_group"
 sidebar_label: "Other: player_boxscore–team_group"
-sidebar_position: 3
+sidebar_position: 4
 description: "NHL dataset loaders — Other: player_boxscore–team_group — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
