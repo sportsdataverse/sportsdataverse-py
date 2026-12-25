@@ -21,6 +21,7 @@ FOOTBALL = ("tests/football/test_box_column_reads.py",)
 ARCHIVE = ("tests/scrape/test_scrape_persist_markers.py", "tests/scrape/test_espn_archive_writes.py")
 PWHL = ("tests/pwhl/test_pwhl_player_impact_real.py",)
 WBB_EXPORTS = ("tests/wbb/test_exports.py",)
+FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
 NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py",)
 TOOL_TESTS = {
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
@@ -84,6 +85,7 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
             + PWHL
             + WBB_EXPORTS
             + NHL_SCORING
+            + FEED_REPLAY
             + tuple(TOOL_TESTS.values())
         )
     tests: tuple[str, ...] = ()
@@ -156,6 +158,21 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += NHL_SCORING
+    if any(
+        path in FEED_REPLAY
+        or path in {"sportsdataverse/_league_feeds.py", "tests/test_league_feeds.py", "tests/soccer/test_mls_api.py"}
+        or path.startswith(
+            (
+                "sportsdataverse/baseball/wpbl/",
+                "sportsdataverse/soccer/mls/",
+                "tests/fixtures/wpbl/",
+                "tests/fixtures/mls_api/",
+            )
+        )
+        or (path.startswith("tools/codegen/") and ("wpbl" in path or "mls_api" in path))
+        for path in paths
+    ):
+        tests += FEED_REPLAY
     replay = any(
         path == "tests/fixtures/replay_sources.json"
         or (
