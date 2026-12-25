@@ -37,6 +37,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [nhl_scoreboard](additional/nhl-web-api.md#nhl_scoreboard) | In-game scoreboard payload (renamed from `nhl_web_scoreboard`). |
 
+## NHL EDGE
+
+| Function | Summary |
+|---|---|
+| [nhl_edge_season](additional/nhl-edge.md#nhl_edge_season) | Fetch an NHL EDGE season as one wide row per skater, goalie or team. |
+| [nhl_edge_season_ids](additional/nhl-edge.md#nhl_edge_season_ids) | List the skaters, goalies or teams of a season, by NHL id. |
+| [nhl_edge_season_rows](additional/nhl-edge.md#nhl_edge_season_rows) | Turn NHL EDGE pages already fetched into one wide row per skater, goalie or team. |
+
 ## NHL Records
 
 | Function | Summary |

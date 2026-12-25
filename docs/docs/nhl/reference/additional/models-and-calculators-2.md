@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater"
 sidebar_label: "Models and calculators: nhl_shot–nhl_skater"
-sidebar_position: 8
+sidebar_position: 9
 description: "NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater

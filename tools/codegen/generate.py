@@ -632,6 +632,8 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     # ESPN sends a subset of the MLB stat columns).
     "college_baseball/espn_college_baseball_team_box": ("espn_mlb_team_box", frozenset()),
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
+    # The offline half of nhl_edge_season: the same rows from pages the caller already holds.
+    "nhl/nhl_edge_season_rows": ("nhl_edge_season", frozenset()),
 }
 
 # A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.

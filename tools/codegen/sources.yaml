@@ -548,6 +548,7 @@ providers:
     flat_apis: [nhl_edge]
     modules:
       - sportsdataverse.nhl.nhl_edge_parsers
+      - sportsdataverse.nhl.nhl_edge_season
 
   nhl_stats_rest:
     label: NHL Stats REST
