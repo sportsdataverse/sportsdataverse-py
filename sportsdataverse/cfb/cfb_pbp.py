@@ -1243,6 +1243,13 @@ def _warn_period_steps_back(play_df: pl.DataFrame, game_id: str | int) -> None:
         )
 
 
+def _note_only() -> pl.Expr:
+    """A period marker or possession note that ESPN typed a run, pass, sack or punt (24 rows, 2004-2025)."""
+    return (
+        pl.col("text").cast(pl.String).str.contains(_NOTE_ONLY_RE) & pl.col("type.text").str.contains(_NOTE_TYPES_RE)
+    ).fill_null(False)
+
+
 def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     """Repair ``homeScore`` / ``awayScore`` before the end markers are dropped and any margin is derived."""
     # An "End of Game" / "End of OT" marker is dropped after this, but it is often the only row
@@ -1251,7 +1258,7 @@ def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     # 38-38 against a 43-41 marker). Carry a marker's higher score back onto the play before
     # it, so the game still ends at its final; a lower score on a marker is a glitch and is
     # ignored.
-    marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period")
+    marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period") | _note_only()
     play_df = play_df.with_columns(
         *[
             pl.when(marker.shift(-1).fill_null(False) & (pl.col(c).shift(-1) > pl.col(c)))
@@ -2054,6 +2061,12 @@ _SPOT_RE = r"at (.+)$"
 #: "... pass complete to Diondre Overton for 8 yds for a TD", "... for a 11 yard touchdown".
 # ESPN period markers and 2011-13 possession notes it sometimes types as a run or a pass
 _SNAP_NOTE_RE = r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)"
+# a period marker or possession note and nothing else, on a row typed a snap: "End of 4th Quarter" (Rush),
+# "OKST ball on OKST 25." (Passing Touchdown), "Start of 2nd quarter, BYU ball on BYU28." (Punt). A kickoff or
+# field goal keeps its row, the only record of that kick; a play whose text opens with the marker keeps its row too
+_BALL_ON = r"\S+ ball on \S+ ?\d{1,2}"
+_NOTE_ONLY_RE = rf"(?i)^\s*(?:{_BALL_ON}|(?:end|start) of (?:the )?(?:\S+ )?(?:quarter|half|game|ot|overtime)(?:, {_BALL_ON})?)\.?\s*$"
+_NOTE_TYPES_RE = r"(?i)^(?:rush|pass|sack|punt)"
 _TD_GAIN_RE = r"(?i)\b(\d{1,3}) Yd (?:Run|Rush|pass)\b|\bfor (?:a )?(\d{1,3})[ -](?:yards?|yds?|yd)\b"
 
 
@@ -2185,8 +2198,7 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         return play_df
     text = pl.col("text").cast(pl.String).fill_null("")
     # period markers and 2011-13 possession notes ESPN typed a run or a pass ("End of OT", "WFrst ball
-    # on Syrac 25.") are no snap and get no down or spot. They keep the flag: the series logic leans on
-    # a note to split two possessions ESPN filed under one drive id (323290201)
+    # on Syrac 25.") are no snap and get no down or spot; __add_downs_data drops the rows that say nothing else
     scrimmage = (pl.col("rush").eq(True) | pl.col("pass").eq(True)).fill_null(False)
     scrimmage = scrimmage & ~text.str.contains(_SNAP_NOTE_RE)
     down_bad = scrimmage & ~pl.col("start.down").is_between(1, 4).fill_null(True)
@@ -8172,6 +8184,7 @@ class CFBPlayProcess:
         play_df = _reconcile_play_scores(play_df)
         play_df = play_df.filter(
             pl.col("type.text").str.contains("(?i)end of|(?i)coin toss|(?i)end period|(?i)wins toss") == False,
+            ~_note_only(),
         )
         _warn_period_steps_back(play_df, self.gameId)
         play_df = _restore_confirmed_first_downs(play_df)
