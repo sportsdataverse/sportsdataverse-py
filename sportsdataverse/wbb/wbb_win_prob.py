@@ -29,14 +29,20 @@ __all__ = ["build_wbb_season_wp"]
 
 
 @overload
-def build_wbb_season_wp(season: int, *, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+def build_wbb_season_wp(
+    season: int, *, pregame: Literal["weekly", "projection"] = "weekly", return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
 
 
 @overload
-def build_wbb_season_wp(season: int, *, return_as_pandas: Literal[True]) -> "pd.DataFrame": ...
+def build_wbb_season_wp(
+    season: int, *, pregame: Literal["weekly", "projection"] = "weekly", return_as_pandas: Literal[True]
+) -> "pd.DataFrame": ...
 
 
-def build_wbb_season_wp(season: int, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def build_wbb_season_wp(
+    season: int, *, pregame: Literal["weekly", "projection"] = "weekly", return_as_pandas: bool = False
+) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """A WBB season's play-by-play with win-probability columns joined in.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_win_prob.build_mbb_season_wp`
@@ -45,6 +51,9 @@ def build_wbb_season_wp(season: int, *, return_as_pandas: bool = False) -> Union
     Args:
         season: Season year (e.g. ``2024``); bounded by ``load_wbb_pbp`` release
             availability.
+        pregame: The pregame anchor: ``"weekly"`` (default, what the releases carry) or
+            ``"projection"``, the prior-blended ``rated_home_prob``. Seasons through 2008 use
+            ``"weekly"`` either way. See the mbb core.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -60,5 +69,5 @@ def build_wbb_season_wp(season: int, *, return_as_pandas: bool = False) -> Union
             wp = build_wbb_season_wp(2024)
     """
     if return_as_pandas:
-        return build_mbb_season_wp(season, league="womens", return_as_pandas=True)
-    return build_mbb_season_wp(season, league="womens")
+        return build_mbb_season_wp(season, league="womens", pregame=pregame, return_as_pandas=True)
+    return build_mbb_season_wp(season, league="womens", pregame=pregame)
