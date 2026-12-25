@@ -378,32 +378,14 @@ _NO_GOOD = r"(?i)\bmiss(?:ed)?\b|no good|\bfailed\b|blocked (?:field goal|FG)\b|
 _GAINS = {"touchdown": (6, 7, 8), "try": (0, 1, 2), "field goal": (3,), "safety": (2,), "score": (2, 3, 6, 7, 8)}
 
 
-def _quarter_starts(header: dict[str, Any] | None) -> dict[int, tuple[int, int]]:
-    """The (home, away) score each quarter started at, from the header's line score; empty when it is not whole."""
-    points = {}
-    for team in ((header or {}).get("competitions") or [{}])[0].get("competitors") or []:
-        quarters = [str(q.get("displayValue")) for q in team.get("linescores") or []]
-        if len(quarters) < 4 or not all(q.isdigit() for q in quarters):
-            return {}
-        if sum(map(int, quarters)) != int(team.get("score") or -1):
-            return {}
-        points[team.get("homeAway")] = [int(q) for q in quarters]
-    if set(points) != {"home", "away"}:
-        return {}
-    return {q: (sum(points["home"][: q - 1]), sum(points["away"][: q - 1])) for q in range(1, 5)}
-
-
-def _hold_back_early_points(
-    df: pl.DataFrame, home: list, away: list, starts: dict[int, tuple[int, int]]
-) -> tuple[list, list]:
+def _hold_back_early_points(df: pl.DataFrame, home: list, away: list) -> tuple[list, list]:
     """Through 2013, take a later score's points off the regulation plays before it.
 
     ESPN's older boards often show a score too soon: 273210166 has New Mexico State's touchdown on the 23 plays
     before it. The scoring plays are followed from 0-0 for as long as each adds what its kind of score can; from the
     first that does not, the feed stands. A play that shows a coming scoring play's board gets the last score before
-    it, unless that is less than the quarter started at (``starts``) or its drive is later than the scoring
-    play's: then the scoring play is what is out of place. 252462426 files a field goal of the second quarter
-    again in the third.
+    it, unless the scoring play is what is out of place: its drive is earlier, or the play is a kickoff or a try
+    of the same drive.
     """
     if not {"period.number", "drive.id"} <= set(df.columns):
         return home, away
@@ -427,7 +409,8 @@ def _hold_back_early_points(
         .when(words.str.contains(_NULLIFIED) == False)
         .then(kind),
         pl.col("drive.id").cast(pl.Utf8).cast(pl.Int64, strict=False).alias("drive"),
-        "period.number",
+        words.str.contains(f"{_TRY}|kickoff").fill_null(False).alias("after_score"),
+        (pl.col("period.number").fill_null(5) <= 4).alias("regulation"),
     ).rows()
     boards = list(zip(home, away, strict=True))
 
@@ -438,7 +421,7 @@ def _hold_back_early_points(
         return max(moved)
 
     coming, last, before = [], (0, 0), None
-    for board, (scored, drive, _) in zip(boards, rows, strict=True):
+    for board, (scored, drive, *_) in zip(boards, rows, strict=True):
         if scored:
             if gain(board, last) not in _GAINS[scored]:
                 break
@@ -447,16 +430,14 @@ def _hold_back_early_points(
         elif before == "touchdown" and gain(board, last) in (1, 2):  # its try has no row of its own
             last = board
     out, last, before = [], (0, 0), None
-    for board, (scored, drive, period) in zip(boards, rows, strict=True):
+    for board, (scored, drive, after_score, regulation) in zip(boards, rows, strict=True):
         if scored and coming:
             last, before = coming.pop(0)[0], scored
         elif (scored_in := next((d for later, d in coming if later == board), None)) is None:
             if before == "touchdown" and gain(board, last) in (1, 2):
                 last = board
-        elif period in (1, 2, 3, 4) and drive is not None and drive <= scored_in:
-            start = starts.get(period, (0, 0))
-            if last[0] >= start[0] and last[1] >= start[1]:
-                board = last
+        elif regulation and drive is not None and drive + after_score <= scored_in:
+            board = last
         out.append(board)
     return [h for h, _ in out], [a for _, a in out]
 
@@ -517,11 +498,7 @@ def _repaired_scores(
 
 
 def repaired_running_scores(
-    play_df: pl.DataFrame,
-    scoring_plays: list[dict[str, Any]] | None,
-    game_id: int | str,
-    header: dict[str, Any] | None = None,
+    play_df: pl.DataFrame, scoring_plays: list[dict[str, Any]] | None, game_id: int | str
 ) -> tuple[list, list]:
     """Return the (home, away) running-score lists, repaired against the header final and free of early points."""
-    home, away = _repaired_scores(play_df, scoring_plays, game_id)
-    return _hold_back_early_points(play_df, home, away, _quarter_starts(header))
+    return _hold_back_early_points(play_df, *_repaired_scores(play_df, scoring_plays, game_id))

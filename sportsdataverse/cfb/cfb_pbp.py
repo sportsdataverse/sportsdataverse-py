@@ -8616,8 +8616,7 @@ class CFBPlayProcess:
         return play_df
 
     def _repaired_running_scores(self, play_df: pl.DataFrame) -> tuple[list, list]:
-        game = self.json or {}
-        return _scores.repaired_running_scores(play_df, game.get("scoringPlays"), self.gameId, game.get("header"))
+        return _scores.repaired_running_scores(play_df, (self.json or {}).get("scoringPlays"), self.gameId)
 
     def __add_team_score_variables(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """

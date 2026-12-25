@@ -24,12 +24,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb._scores import (
-    _hold_back_early_points,
-    _quarter_starts,
-    _scores_from_scoring_plays,
-    _try_points,
-)
+from sportsdataverse.cfb._scores import _hold_back_early_points, _scores_from_scoring_plays, _try_points
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _reorder_late_inserts
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
@@ -259,22 +254,29 @@ def test_the_plays_before_a_touchdown_do_not_show_its_points():
 
 
 def _held(
-    *rows: tuple, season: int = 2007, period: list | None = None, drive: list | None = None, starts: dict | None = None
+    *rows: tuple,
+    season: int = 2007,
+    period: list | None = None,
+    drive: list | None = None,
 ) -> list[tuple]:
     """The (home, away) boards after the rule, for rows of (home, away, text[, scoringPlay])."""
     df = pl.DataFrame(
         {
             "season": [season] * len(rows),
-            "type.text": [""] * len(rows),
+            "type.text": [None] * len(rows),
             "text": [r[2] for r in rows],
             "scoringPlay": [r[3] if len(r) > 3 else False for r in rows],
             "period.number": period or [1] * len(rows),
             "drive.id": [str(d) for d in drive or [1] * len(rows)],
         },
-        schema_overrides={"scoringPlay": pl.Boolean, "period.number": pl.Int64},
+        schema_overrides={"type.text": pl.Utf8, "scoringPlay": pl.Boolean, "period.number": pl.Int64},
     )
-    held = _hold_back_early_points(df, [r[0] for r in rows], [r[1] for r in rows], starts or {})
-    return list(zip(*held, strict=True))
+    return list(
+        zip(
+            *_hold_back_early_points(df, [r[0] for r in rows], [r[1] for r in rows]),
+            strict=True,
+        )
+    )
 
 
 RUN = "Smith run for 3 yards"
@@ -306,6 +308,7 @@ def test_only_an_early_later_score_is_held_back():
         (TD, False, (6, 7, 8)),
         (TD + ", Mississippi St penalty declined", False, (6, 7, 8)),
         (TD + " (Lee Kick failed)", False, (6, 7, 8)),
+        ("Smith 3 yd run TD", False, (6, 7, 8)),
         ("Lee 40 yard field goal GOOD, Mississippi St penalty declined", False, (3,)),
         ("Smith tackled in the end zone for a SAFETY", False, (2,)),
         ("Smith run for 3 yards", True, (2, 3, 6, 7, 8)),
@@ -325,9 +328,10 @@ def test_a_score_counts_only_when_it_adds_what_its_kind_can(text, flagged, point
         "Lee 40 yard field goal NO GOOD",
         "Lee 40 yd FG BLOCKED",
         "Blocked Field Goal, recovered by State",
-        "Lee extra point failed",
+        "Lee 40 yard field goal failed",
         "Smith 40 yard field goal, penalty holding, no play",
         "Smith run for a TOUCHDOWN, nullified by penalty",
+        "Smith run for a TOUCHDOWN, overturned on review",
         "3rd down conversion",
     ],
 )
@@ -379,25 +383,25 @@ def test_a_touchdown_filed_after_the_next_drive_keeps_its_points():
     assert _held(*rows, drive=[2, 2, 1]) == [(7, 0)] * 3
 
 
-@pytest.mark.parametrize("board", [(7, 0), (0, 7)])
-def test_a_score_from_an_earlier_quarter_is_not_taken_back(board):
-    """252462426: a second-quarter field goal is filed again in the third, and the plays between keep it."""
-    rows = [(*board, RUN), (*board, TD, True)]
-    assert _held(*rows, period=[3, 3], starts={3: board})[0] == board
-    assert _held(*rows, period=[2, 3], starts={2: (0, 0), 3: board})[0] == (0, 0)
+@pytest.mark.parametrize("text", [KICKOFF, "Lee extra point MISSED", "Smith two-point pass attempt failed"])
+def test_a_kickoff_or_try_filed_just_before_its_own_score_keeps_the_points(text):
+    """282642348 files the kickoff after a touchdown before it, in the touchdown's drive."""
+    assert _held((7, 0, text), (7, 0, TD, True))[0] == (7, 0)
+    assert _held((7, 0, text), (7, 0, TD, True), drive=[1, 2])[0] == (0, 0)
 
 
-def test_the_line_score_counts_only_when_it_adds_up_to_the_final():
-    def header(home: list, score: str) -> dict:
-        teams = [("home", home, score), ("away", ["0", "3", "0", "0", "6"], "9")]
-        teams = [{"homeAway": s, "score": f, "linescores": [{"displayValue": p} for p in q]} for s, q, f in teams]
-        return {"competitions": [{"competitors": teams}]}
+def test_missing_values_leave_the_feed_alone():
+    early = [(7, 0, RUN), (7, 0, TD, True)]
+    assert _held(*early, season=None)[0] == (7, 0)
+    assert _held(*early, drive=[None, 1])[0] == (7, 0)
+    assert _held((7, 0, RUN), (None, 0, TD, True), (7, 0, TD, True))[0] == (7, 0)
+    assert _held((7, 0, RUN), (7, 0, None, None), (7, 0, TD, True))[1] == (0, 0)
 
-    assert _quarter_starts(header(["7", "0", "3", "0"], "10")) == {1: (0, 0), 2: (7, 0), 3: (7, 3), 4: (10, 3)}
-    assert _quarter_starts(header(["7", "0", "3", "0"], "17")) == {}
-    assert _quarter_starts(header(["7", "0", "3"], "10")) == {}
-    assert _quarter_starts(header(["7", "0", "3", "-"], "10")) == {}
-    assert _quarter_starts({}) == _quarter_starts(None) == {}
+
+def test_only_a_touchdown_has_a_try():
+    # 3-0, then a stray 5-0: the next touchdown's early points go back to the field goal
+    rows = [(3, 0, "Lee 40 yard field goal GOOD", True), (5, 0, RUN), (10, 0, RUN), (10, 0, TD, True)]
+    assert _held(*rows)[2] == (3, 0)
 
 
 def test_the_rule_stops_where_the_scores_stop_adding_up():
@@ -408,5 +412,12 @@ def test_the_rule_stops_where_the_scores_stop_adding_up():
 
 @pytest.mark.parametrize("after_try", [6, 7, 8])
 def test_a_try_adds_nothing_one_or_two(after_try):
-    rows = [(6, 0, TD, True), (after_try, 0, TRY, True), (after_try + 6, 0, RUN), (after_try + 6, 0, TD, True)]
-    assert _held(*rows)[2] == (after_try, 0)
+    for text in (
+        TRY,
+        "Smith two-point rush good",
+        "Smith 2pt pass good",
+        "Two-Point Conversion good",
+        "conversion attempt",
+    ):
+        rows = [(6, 0, TD, True), (after_try, 0, text), (after_try + 6, 0, RUN), (after_try + 6, 0, TD, True)]
+        assert _held(*rows)[1:3] == [(after_try, 0)] * 2
