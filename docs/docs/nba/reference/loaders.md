@@ -81,6 +81,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_stats_shot_quality` | [nba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_shot_quality) | — |
 | `load_nba_stats_team_strength` | [nba_stats_team_strength](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_strength) | — |
 | `load_nba_stats_zone_defense` | [nba_stats_zone_defense](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_zone_defense) | — |
+| `load_nba_odds` | [yahoo_nba_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nba_odds) | — |
+| `load_nba_stats_gravity` | [nba_stats_gravity](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_gravity) | — |
+| `load_nba_stats_leverage` | [nba_stats_leverage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_leverage) | — |
 
 ## Play
 
@@ -146,6 +149,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_stats_shot_quality](loaders/stats-3.md#load_nba_stats_shot_quality) | Release: nba_stats_shot_quality · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_shot_quality/shot_quality_{season …` |
 | [load_nba_stats_team_strength](loaders/stats-3.md#load_nba_stats_team_strength) | Release: nba_stats_team_strength · asset … |
 | [load_nba_stats_zone_defense](loaders/stats-3.md#load_nba_stats_zone_defense) | Release: nba_stats_zone_defense · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_zone_defense/zone_defense_{season …` |
+| [load_nba_stats_gravity](loaders/stats-3.md#load_nba_stats_gravity) | Release: nba_stats_gravity · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_gravity/gravity_{season + 1}.parquet` |
+| [load_nba_stats_leverage](loaders/stats-3.md#load_nba_stats_leverage) | Release: nba_stats_leverage · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_leverage/leverage_{season + 1}.parquet` |
 
 ## Team
 
@@ -179,3 +184,4 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_groups](loaders/other-2.md#load_nba_groups) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_groups.parquet` |
 | [load_nba_group_seasons](loaders/other-2.md#load_nba_group_seasons) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_seasons.parquet` |
 | [load_nba_group_aliases](loaders/other-2.md#load_nba_group_aliases) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_aliases.parquet` |
+| [load_nba_odds](loaders/other-2.md#load_nba_odds) | Release: yahoo_nba_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nba_odds/odds_{season + 1}.parquet` |

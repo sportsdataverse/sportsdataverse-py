@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Play-by-play: pbp"
 sidebar_label: "Play-by-play: pbp"
-sidebar_position: 6
+sidebar_position: 7
 description: "CFB dataset loaders — Play-by-play: pbp — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

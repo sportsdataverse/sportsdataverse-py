@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Other: rosters–receiving"
-sidebar_label: "Other: rosters–receiving"
+title: "NFL dataset loaders — Other: rosters–rolling_windows"
+sidebar_label: "Other: rosters–rolling_windows"
 sidebar_position: 12
-description: "NFL dataset loaders — Other: rosters–receiving — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Other: rosters–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: rosters–receiving
+# NFL dataset loaders — Other: rosters–rolling_windows
 
 ## load_nfl_rosters
 
@@ -568,4 +568,41 @@ One row per receiver per team per regular season (a player traded mid-season has
 
 ```python
 load_nfl_receiving(seasons=2026)
+```
+
+## load_nfl_rolling_windows
+
+Release: [nfl_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_rolling_windows) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_rolling_windows/rolling_windows_{season}.parquet`
+
+:::caution[Coverage]
+One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks / targets / carries or a team's last-N plays, EPA per play and success rate against the previous N, the season start and the career baseline, from sdv-py's rolling_windows over every espn_nfl_pbp season 2002..season (nfl-data espn stage 64), scrimmage plays on downs 1-4 with an EPA, regular season + postseason, Pro Bowl excluded. Published 2002-2026, each computed through the season's last game in the pbp (as_of_date); a season with no asset raises NoDataError. team_id (an ESPN team id, published as String) is cast to Int64; entity_id (ESPN athlete or team id) stays String, as rolling_windows emits it.
+:::
+
+### Returns {#load_nfl_rolling_windows-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) the rows run through; only entities with an event in this season appear. |
+| `entity_type` | String | 'player' (dropback, target and carry windows) or 'team' (play windows). |
+| `entity_id` | String | ESPN athlete id on player rows, ESPN team id on team rows; String, as published and as rolling_windows emits it. |
+| `entity_name` | String | Name on the entity's latest event: the player's name as the ESPN pbp carries it (e.g. 'Josh Allen') or the team's display name (e.g. 'Atlanta Falcons'). |
+| `team_id` | Int64 | ESPN team id of the offense on the entity's latest event, so a traded player carries his current team (published as String, cast to Int64); equals entity_id on team rows. |
+| `metric` | String | Value the window averages: 'epa' (EPA per event) or 'success_rate' (share of events that are an EPA success, the pbp's EPA_success flag). |
+| `window_unit` | String | Event the window counts: 'dropback' (the pbp's pass flag, sacks included), 'target', 'carry' (the pbp's rush flag) or 'play' (every counted offensive play of a team). |
+| `window_n` | Int64 | Window size in window_unit events: dropback 50 / 100 / 300, target 30 / 60, carry 50 / 100, play 150 / 300 (sdv-py rolling_windows.WINDOWS). |
+| `cur` | Float64 | Mean of the entity's last window_n events through the season (over fewer when the history is shorter; see n). |
+| `prev` | Float64 | Mean of the window_n events immediately before cur's window; null unless a full window of earlier history (back to 2002) exists. |
+| `season_start` | Float64 | Mean of the window_n events immediately before the season began, the entity's form entering it (no event of this season); null unless that full window exists. |
+| `career_baseline` | Float64 | Mean of every event before cur's window back to 2002, this season's earlier events included; null unless at least window_n such events exist. |
+| `delta_prev` | Float64 | cur minus prev, rounded to 12 decimals; null when prev is. |
+| `delta_season` | Float64 | cur minus season_start, rounded to 12 decimals; null when season_start is. |
+| `delta_career` | Float64 | cur minus career_baseline, rounded to 12 decimals; null when career_baseline is. |
+| `delta_prev_rank` | Int64 | Rank of delta_prev among qualified rows with a prev that share entity_type, window_unit, window_n and metric (1 = biggest riser, ties share the lowest rank); null otherwise. |
+| `n` | Int64 | Events in cur's window: window_n, or fewer when the entity's history is shorter. |
+| `qualified` | Boolean | True when n equals window_n (the window is full); filter on it before building a hottest list. |
+| `last_event_date` | Date | Date of the entity's latest event: its game's kickoff day in US/Eastern (from nfl-raw's ESPN crosswalk). |
+| `as_of_date` | Date | Date of the season's latest event (US/Eastern kickoff day), the cutoff every row is computed through; one value per asset. |
+
+```python
+load_nfl_rolling_windows(seasons=2026)
 ```

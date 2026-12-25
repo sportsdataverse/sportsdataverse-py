@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Stats: game–zone"
-sidebar_label: "Stats: game–zone"
+title: "NBA dataset loaders — Stats: game–leverage"
+sidebar_label: "Stats: game–leverage"
 sidebar_position: 6
-description: "NBA dataset loaders — Stats: game–zone — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Stats: game–leverage — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Stats: game–zone
+# NBA dataset loaders — Stats: game–leverage
 
 ## load_nba_stats_game_report_moments
 
@@ -461,4 +461,90 @@ One row per team per season type per type (defense = the team playing zone, offe
 
 ```python
 load_nba_stats_zone_defense(seasons=2026)
+```
+
+## load_nba_stats_gravity
+
+Release: [nba_stats_gravity](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_gravity) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_gravity/gravity_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per qualified player per season type from stats.nba.com's gravityleaders endpoint: how much defensive attention the player draws on and off the ball, on the perimeter and inside. Built by hoopR-nba-stats-data. The endpoint filters to qualified players server-side (55 games and 8.4 minutes a game for the full 2025-26 season, 234 players), so a missing player was below the bar. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26); nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).
+:::
+
+### Returns {#load_nba_stats_gravity-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is the START year, so seasons=2026 returns season 2027 (Int64). |
+| `season_type` | String | Season type of the capture as the raw store's slug: regular-season or playoffs. |
+| `player_id` | Int64 | stats.nba.com person id of the player (Int64); joins player_id / person_id in the other nba_stats_* loaders. |
+| `first_name` | String | Player's first name, as the nba.com feed spells it. |
+| `last_name` | String | Player's last name, as the nba.com feed spells it. |
+| `jersey_num` | String | Player's jersey number. |
+| `team_id` | Int64 | stats.nba.com team id of the player's team (Int64, e.g. 1610612737 = Atlanta Hawks). |
+| `team_abbreviation` | String | Three-letter abbreviation of the player's team ("ATL"). |
+| `team_name` | String | Nickname of the player's team. |
+| `team_city` | String | City or region of the player's team. |
+| `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
+| `gravity_score` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward them; can be negative). Unpublished formula. |
+| `avg_gravity_score` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure; its weighting is not published. |
+| `on_ball_perimeter_frames` | Int64 | Tracking frames with the player with the ball on the perimeter. |
+| `on_ball_perimeter_gravity_score` | Float64 | Gravity score on the frames with the player with the ball on the perimeter. |
+| `avg_on_ball_perimeter_gravity_score` | Float64 | Averaged gravity score on the frames with the player with the ball on the perimeter (as `avg_gravity_score`). |
+| `off_ball_perimeter_frames` | Int64 | Tracking frames with the player off the ball on the perimeter. |
+| `off_ball_perimeter_gravity_score` | Float64 | Gravity score on the frames with the player off the ball on the perimeter. |
+| `avg_off_ball_perimeter_gravity_score` | Float64 | Averaged gravity score on the frames with the player off the ball on the perimeter (as `avg_gravity_score`). |
+| `on_ball_interior_frames` | Int64 | Tracking frames with the player with the ball in the interior. |
+| `on_ball_interior_gravity_score` | Float64 | Gravity score on the frames with the player with the ball in the interior. |
+| `avg_on_ball_interior_gravity_score` | Float64 | Averaged gravity score on the frames with the player with the ball in the interior (as `avg_gravity_score`). |
+| `off_ball_interior_frames` | Int64 | Tracking frames with the player off the ball in the interior. |
+| `off_ball_interior_gravity_score` | Float64 | Gravity score on the frames with the player off the ball in the interior. |
+| `avg_off_ball_interior_gravity_score` | Float64 | Averaged gravity score on the frames with the player off the ball in the interior (as `avg_gravity_score`). |
+| `games_played` | Int64 | Games played in the season type (Int64). |
+| `minutes` | Float64 | Minutes per game, as decimal minutes (e.g. `33.3`), not MM:SS. |
+| `pts` | Float64 | Points per game. |
+| `reb` | Float64 | Rebounds per game. |
+| `ast` | Float64 | Assists per game. |
+
+```python
+load_nba_stats_gravity(seasons=2026)
+```
+
+## load_nba_stats_leverage
+
+Release: [nba_stats_leverage](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_leverage) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_leverage/leverage_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per qualified player per season type from stats.nba.com's leverageleaders endpoint: modeled offensive and defensive impact with its shooting, turnover, rebounding, creation and on-ball defense parts. Built by hoopR-nba-stats-data. The endpoint filters to qualified players server-side (57 games and 8.5 minutes a game for the full 2025-26 season), so a missing player was below the bar. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26); nba.com serves no earlier season, and a season with no asset is skipped. The WNBA has no such table. Ids are returned as published (no casts).
+:::
+
+### Returns {#load_nba_stats_leverage-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is the START year, so seasons=2026 returns season 2027 (Int64). |
+| `season_type` | String | Season type of the capture as the raw store's slug: regular-season or playoffs. |
+| `player_id` | Int64 | stats.nba.com person id of the player (Int64); joins player_id / person_id in the other nba_stats_* loaders. |
+| `first_name` | String | Player's first name, as the nba.com feed spells it. |
+| `last_name` | String | Player's last name, as the nba.com feed spells it. |
+| `team_id` | Int64 | stats.nba.com team id of the player's team (Int64, e.g. 1610612737 = Atlanta Hawks). |
+| `team_abbreviation` | String | Three-letter abbreviation of the player's team ("ATL"). |
+| `team_name` | String | Nickname of the player's team. |
+| `team_city` | String | City or region of the player's team. |
+| `offense` | Float64 | Offensive leverage: nba.com's modeled offensive impact (unpublished formula). Not the sum of the four offensive components. |
+| `defense` | Float64 | Defensive leverage: nba.com's modeled defensive impact (unpublished formula). |
+| `full` | Float64 | Full leverage: offense + defense (to rounding, within 0.0004). |
+| `shooting` | Float64 | Shooting component of offensive leverage. |
+| `turnovers` | Float64 | Turnover component of offensive leverage; zero or negative, because turnovers cost value. |
+| `rebounds` | Float64 | Rebounding component of leverage; positive. |
+| `creation` | Float64 | Shot-creation component of offensive leverage. |
+| `on_ball_def` | Float64 | On-ball defense component of defensive leverage. |
+| `games_played` | Int64 | Games played in the season type (Int64). |
+| `minutes` | Float64 | Minutes per game, as decimal minutes (e.g. `33.3`), not MM:SS. |
+| `pts` | Float64 | Points per game. |
+| `reb` | Float64 | Rebounds per game. |
+| `ast` | Float64 | Assists per game. |
+
+```python
+load_nba_stats_leverage(seasons=2026)
 ```

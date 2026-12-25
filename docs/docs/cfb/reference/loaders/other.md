@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Other: ratings–model_pbp"
 sidebar_label: "Other: ratings–model_pbp"
-sidebar_position: 18
+sidebar_position: 19
 description: "CFB dataset loaders — Other: ratings–model_pbp — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

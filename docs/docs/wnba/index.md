@@ -10,7 +10,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 129 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 51 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 52 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 116 | none (curl_cffi chrome TLS impersonation) |
 | [WNBA Official Injury Report](#wnba-official-injury-report) | `www.wnba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
@@ -32,7 +32,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 46 |
+| [sportsdataverse-data releases](reference/loaders) | 47 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 5 |
 
 ## WNBA Stats API {#wnba-stats-api}
