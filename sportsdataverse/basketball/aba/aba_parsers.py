@@ -430,8 +430,12 @@ def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
         for (_, key, kind), cell in zip(cols, cells[1:]):
             if key == "minutes" and (m := re.fullmatch(r"(\d{1,3}):(\d)", cell.text())):
                 row[key] = f"{m.group(1)}:0{m.group(2)}"  # double overtime: '250:1' is 250 minutes 1 second
-            else:  # +/- is the players' sum divided by 5: '-17.4' when they do not add up
-                row[key] = _stat(cell, "f" if key == "plus_minus" else kind, "team compare")
+            elif key == "plus_minus":
+                # the players' sum divided by 5: '-17.4' when they do not add up, '2.2204460492503E-16' for some zeros
+                tiny = re.fullmatch(r"[+-]?\d(?:\.\d+)?E-\d+", cell.text())
+                row[key] = (round(float(tiny.group()), 1) or 0.0) if tiny else _stat(cell, "f", "team compare")
+            else:
+                row[key] = _stat(cell, kind, "team compare")
         out.append(row)
     _need(len(out) == 2, f"team compare: {len(out)} rows")
     return out

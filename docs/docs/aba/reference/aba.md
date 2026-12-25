@@ -260,7 +260,7 @@ Team totals of one finished game: the Team Compare table, home then away.
 | `pts_paint` | Int64 | Points in the paint (Points from Paint). Null where the season has no such column (2008-09) and on did-not-play rows. |
 | `pts_second_chance` | Int64 | Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09) and on did-not-play rows. |
 | `pts_fast_break` | Int64 | Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play rows. |
-| `plus_minus` | Float64 | The players' plus/minus summed and divided by 5, as the site prints it: the final margin, or a decimal off it (-17.4 in a 20-point loss) where the site's player values do not add up. 0 on the 2008-09 sample (not tracked then). |
+| `plus_minus` | Float64 | The players' plus/minus summed and divided by 5, as the site prints it (a tiny value in scientific notation is read as 0.0): the final margin, or a decimal off it (-17.4 in a 20-point loss) where the site's player values do not add up. 0 on the 2008-09 sample (not tracked then). |
 | `valuation` | Int64 | Valuation (Val, 'rank Value'): the efficiency rating (PIR-style index) the site ranks players by. |
 
 **`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).

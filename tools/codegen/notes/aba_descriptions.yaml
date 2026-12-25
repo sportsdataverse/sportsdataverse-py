@@ -98,8 +98,9 @@ aba_box_teams:
     ''225:00'' with one overtime. The site''s one-digit seconds of a double-overtime
     game (''250:1'') are written ''250:01''.'
   plus_minus: 'The players'' plus/minus summed and divided by 5, as the site prints
-    it: the final margin, or a decimal off it (-17.4 in a 20-point loss) where the
-    site''s player values do not add up. 0 on the 2008-09 sample (not tracked then).'
+    it (a tiny value in scientific notation is read as 0.0): the final margin, or
+    a decimal off it (-17.4 in a 20-point loss) where the site''s player values do
+    not add up. 0 on the 2008-09 sample (not tracked then).'
   points: Points scored (overall Pts).
   pts_fast_break: Fast-break points (Points from FstBr). Null where the season has
     no such column (2008-09) and on did-not-play rows.
