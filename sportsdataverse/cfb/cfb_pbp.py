@@ -290,14 +290,17 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
       "fumbled by Old Dominion at TU 10", "fumbled by Miami (FL) at") stays null, and so does a player
       named there without a jersey, who cannot be told from the placeholder.
     * the carrier is not read past a lateral, a hand-on chain ("A rush for 20 yards, B for 11 yards,
-      fumbled" is B's, which ``legacy`` keeps) or a 2011 "reviewed and overturned" note.
+      fumbled" is B's, which ``legacy`` keeps).
+    * a 2009-16 review note is not the play ("Ruling on field of a fumble was reviewed and overturned"): with
+      no fumble left ahead of it, nobody fumbled. A fumble told ahead of the note stood ("fumbled, ... Play
+      reviewed and overturned (runner originally ruled down by contact)").
     * "for a SAFETY TEAM fumbled", "for a TD Ladevin Fair fumbled": the score tag is no part of the name.
     * stats.ncaa's replay text keeps the overturned call after the ruling ("... CALL OVERTURNED.
       (Original Play: ... fumbled by #0 C.Bell ...)", 2023's "(OVERTURNED PLAY: ...)"): only the
       ruling is read, and the legacy fallback is off, so an overturned fumble names nobody.
     """
     review = _REVIEW_TAIL_RE
-    ruling = text.str.replace(review, "")
+    ruling = text.str.replace(review, "").str.replace(_REVIEW_NOTE_RE, "")
     before = (
         r"(?i)(?:for a (?-i:SAFETY|TD)\s+)?(?:#\d+\s+)?(" + _FUMBLER_NAME + r")\s+(?-i:fumbled?|FUMBLED?)(\s+by\b)?"
     )
@@ -337,13 +340,13 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
                 pl.when(
                     (ruling.str.contains(summary) == False)  # noqa: E712
                     & (text.str.contains(review) == False)  # noqa: E712
+                    & ruling.str.contains(r"(?i)fumble")
                     & named.is_null()
                 ).then(
                     pl.coalesce(
-                        # a lateral hands the ball on, and a 2011 "reviewed and overturned" note voids the fumble: no carrier
-                        # and neither does a hand-on chain ("A rush for 20 yards, B for 11 yards, fumbled": B's)
+                        # a lateral hands the ball on: no carrier, and none past a hand-on chain ("A rush for 20 yards, B for 11 yards, fumbled": B's)
                         pl.when(
-                            (ruling.str.contains(r"(?i)\blateral|\boverturned") == False)  # noqa: E712
+                            (ruling.str.contains(r"(?i)\blateral") == False)  # noqa: E712
                             & (
                                 head.str.contains(r",\s*" + _FUMBLER_NAME + r"\s+for\s+(?:-?\d|no gain|a loss)")
                                 == False
@@ -6118,6 +6121,9 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
     "Punt" values the next snap for the receivers.
 
+    ESPN also types some field goals and punts "Kickoff" (24 released rows in 2007-26, 18 of them blocked or returned
+    misses of 2025-26, such as 401866418785 in overtime): they took a kickoff's teams and expected points.
+
     ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
     3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
     latest) the end stays at the start.
@@ -6127,6 +6133,7 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     flagged = _penalty_typed_snap()
     declined = flagged & ruling.str.contains(r"(?i)\bdeclined\b") & ~ruling.str.contains(r"\d yards? from \w")
     kick = ty.is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble"]) | flagged
+    not_kickoff = ty.str.contains(r"^Kickoff") & ~ruling.str.contains(r"(?i)kick ?off")
     kicker_re = r"(?i)\b(?:running into|roughing) (?:the )?kicker\b"
     # that foul declined, not another one on the play
     kicker_fouled = ruling.str.contains(kicker_re) & ~ruling.str.contains(kicker_re + r"(?: \([^)]*\))? *declined\b")
@@ -6140,6 +6147,14 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         pl.when(kick & _says(r" kickoff -?\d+ yards?\b"))
         .then(pl.lit("Kickoff"))
         .when(kick & ruling.str.contains(_VENDOR_PUNT_RE) & ~kicker_fouled)
+        .then(pl.lit("Punt"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bfield goal\b.*\bblocked\b"))
+        .then(pl.lit("Blocked Field Goal"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bfield goal\b.*\b(?:no good|missed)\b"))
+        .then(pl.lit("Field Goal Missed"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bfield goal\b.*\bgood\b"))
+        .then(pl.lit("Field Goal Good"))
+        .when(not_kickoff & ruling.str.contains(r"(?i)\bpunt\b"))
         .then(pl.lit("Punt"))
         .when(flagged & _says(r" sacked for\b"))
         .then(pl.lit("Sack"))

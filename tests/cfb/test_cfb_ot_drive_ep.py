@@ -18,7 +18,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _ot_drive_ep_on, _penalty_typed_try
+from sportsdataverse.cfb.cfb_pbp import (
+    CFBPlayProcess,
+    _ot_drive_ep_on,
+    _penalty_typed_try,
+    _resolve_vendor_snap_types,
+)
 from sportsdataverse.cfb.cfb_wp_overtime import _drive_probs, ot_drive_ep, ot_drive_rows
 
 FIX = Path(__file__).parent / "fixtures"
@@ -231,3 +236,41 @@ def test_overtime_penalty_counterfactual_takes_the_drive_model():
     assert row["EP_penalty_cf"] == pytest.approx(EP_25, abs=0.001)
     assert row["EPA_penalty_direct"] == pytest.approx(row["EP_end"] - row["EP_penalty_cf"], abs=1e-6)
     assert abs(row["EPA_penalty_direct"]) < 1
+
+
+def test_a_blocked_field_goal_espn_types_kickoff_is_valued_as_the_snap_it_was():
+    # 401866418785: a kickoff's teams and expected points gave the block +4.29 EPA
+    row = _row("summary_401866418_trimmed.json.gz", "#47 W.Hryszko field goal attempt from 42 yards")
+    assert row["type.text"] == "Blocked Field Goal"
+    assert row["start.pos_team.id"] == 195  # Ohio, the kicking team
+    assert row["EP_start"] == pytest.approx(_drive(row), abs=1e-6)
+    assert row["EPA"] < -2
+
+
+@pytest.mark.parametrize(
+    ("text", "was", "now"),
+    [
+        # 292832633110, 401856783430, 401864520414, 273330097212
+        ("Daniel Lincoln 30 yard field goal GOOD.", "Kickoff", "Field Goal Good"),
+        (
+            "(00:04) #48 S.Harrington field goal attempt from 63 yards NO GOOD (H: #49 W.Karoll), clock 00:00 "
+            "#12 J.Legree return 34 yards to the OSU34",
+            "Kickoff",
+            "Field Goal Missed",
+        ),
+        (
+            "(00:03) #84 J.McFadden field goal attempt from 57 yards NO GOOD, clock 00:00 #18 J.Williams return "
+            "100 yards to the NEV00 TOUCHDOWN",
+            "Kickoff Return Touchdown",
+            "Field Goal Missed",
+        ),
+        ("Corey Goettsche punt for 37 yards.", "Kickoff", "Punt"),
+        ("Joe Smith kickoff for 60 yards after the field goal was good.", "Kickoff", "Kickoff"),
+        ("Joe Smith 30 yard field goal MISSED.", "Penalty", "Penalty"),
+    ],
+)
+def test_a_kick_from_scrimmage_typed_kickoff_takes_its_texts_type(text, was, now):
+    keys = ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+    ends = {f"{side}.{key}": [1] for side in ("start", "end") for key in keys}
+    frame = pl.DataFrame({"type.text": [was], "text": [text], "period.number": [2], "half": [1], **ends})
+    assert _resolve_vendor_snap_types(frame)["type.text"].to_list() == [now]
