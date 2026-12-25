@@ -17,7 +17,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 419 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 420 | — |
 
 ## ESPN {#espn}
 
@@ -170,6 +170,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_in_game_win_prob`](reference/additional/models-and-calculators-3#mbb_in_game_win_prob)
 - [`mbb_predict_games`](reference/additional/models-and-calculators-3#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-3#mbb_pregame_projections)
+- [`mbb_preseason_outlook`](reference/additional/models-and-calculators-3#mbb_preseason_outlook)
 - [`mbb_recruiting_projection`](reference/additional/models-and-calculators-3#mbb_recruiting_projection)
 - [`mbb_season_projections`](reference/additional/models-and-calculators-3#mbb_season_projections)
 - [`mbb_season_sim`](reference/additional/models-and-calculators-3#mbb_season_sim)
@@ -192,9 +193,9 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`save_artifact`](reference/additional/models-and-calculators-3#save_artifact)
 - [`score_to_tuple`](reference/additional/models-and-calculators-3#score_to_tuple)
 - [`simulate_game`](reference/additional/models-and-calculators-3#simulate_game)
-- [`slow_regression`](reference/additional/models-and-calculators-3#slow_regression)
-- [`spearman_corr`](reference/additional/models-and-calculators-3#spearman_corr)
-- [`talent_split_mse`](reference/additional/models-and-calculators-3#talent_split_mse)
+- [`slow_regression`](reference/additional/models-and-calculators-4#slow_regression)
+- [`spearman_corr`](reference/additional/models-and-calculators-4#spearman_corr)
+- [`talent_split_mse`](reference/additional/models-and-calculators-4#talent_split_mse)
 - [`transfer_cohort`](reference/additional/models-and-calculators-4#transfer_cohort)
 - [`win_prob_from_margin`](reference/additional/models-and-calculators-4#win_prob_from_margin)
 

@@ -116,7 +116,7 @@ A DataFrame with one row per `team_id`, columns in this order: `season` (Int64 -
 | `fei_off` | Float64 | Drive-based offensive FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
 | `fei_def` | Float64 | Drive-based defensive FEI rating, reflecting drive EPA allowed; lower is better, and it is 0.0 when the team has no FEI rating. |
 | `fei_net` | Float64 | Net drive-based FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
-| `games` | Int64 | Number of games included in the ATS summary. |
+| `games` | Int64 | Number of games the team played in the plays the ratings were fit on. |
 | `off_pace` | Float64 | Offensive tempo, measured as scrimmage plays per game; this is the pace input the totals model uses. |
 | `off_rank` | Int64 | Dense rank of adj_off_epa among the rated teams, with 1 the highest offensive rating. |
 | `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order, so 1 is the team allowing the least EPA. |
@@ -404,7 +404,7 @@ beta-binomial prior and combined per team by attempts. No opponent adjustment. I
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas), one season, every play type (the punt, kickoff and FG rows are selected here) with `game_id`, `pos_team`, `pos_team_id`, `def_pos_team_id`, `EPA`, `punt`, `kickoff_play`, `fg_attempt`, `fg_made`, `fg_make_prob`, `fg_kicker_player_id`, `period` and `pos_score_diff_start`. |
+| `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas), one season, every play type (the punt, kickoff and FG rows are selected here) with `game_id`, `pos_team`, `pos_team_id`, `def_pos_team_id`, `EPA`, `punt`, `kickoff_play`, `fg_attempt`, `fg_made`, `fg_make_prob`, `fg_kicker_player_id`, `period` and `pos_score_diff_start`. With `season` and `start.yardsToEndzone` the field goals tried before fourth down, which have no `fg_make_prob`, are rated too; without them they are left out, with a warning. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -418,29 +418,29 @@ One row per team on either side of a kept punt or kickoff or with a rated FG att
 | `games` | Int64 | Games the team appears in within the input plays (the per-game denominator). |
 | `punt_n` | Int64 | Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none. |
 | `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time. |
-| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 63.1). |
+| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 62.7). |
 | `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `punt_rank` | Float64 | Rank of punt_epa_shrunk (highest = 1, ties averaged). |
 | `kickoff_n` | Int64 | Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none. |
 | `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time. |
-| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 160.2). |
+| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 155.4). |
 | `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk (highest = 1, ties averaged). |
 | `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null when none. |
 | `punt_return_epa_raw` | Float64 | Raw value: the returning team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time. |
-| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 215.6). |
+| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 216.7). |
 | `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk (highest = 1, ties averaged). |
 | `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null when none. |
 | `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time. |
-| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 119.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on 2014-2023 (.259 vs .267), so it is published labeled as noisier. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 123.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on 2014-2023 (.251 vs .260), so it is published labeled as noisier. |
 | `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
 | `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
 | `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
 | `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id. |
 | `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
-| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team's kickers by attempts. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 99.1 attempts (n / (n + 99.1)), averaged over the team's kickers by attempts. |
 | `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
 
 **Raises**

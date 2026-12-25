@@ -12,7 +12,7 @@ from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess
 
 @pytest.mark.parametrize(
     ("league", "game_id", "rate"),
-    [("cfb", 401754598, 0.28125), ("nfl", 401872922, 0.25925925925925924)],
+    [("cfb", 401754598, 0.28125), ("nfl", 401872922, 0.2962962962962963)],
 )
 @pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
 def test_box_inputs_and_precision(league, game_id, rate):

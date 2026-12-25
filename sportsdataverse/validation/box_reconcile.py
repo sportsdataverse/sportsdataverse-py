@@ -193,6 +193,13 @@ def _nfl_first_downs() -> pl.Expr:
     return _t("first_down_created").sum() + (_first_down_by_yards(nfl=True) & _t("penalty_1st_conv")).sum()
 
 
+def _nfl_forced() -> pl.Expr:
+    """NFL ``fumbles``: the ones the defense forced, not the offense off a returner."""
+    # a published frame holds club names in ``def_pos_team``
+    same = c("forced_fumble_team").cast(pl.Int64, strict=False) == c("def_pos_team").cast(pl.Int64, strict=False)
+    return (_t("forced_fumble") & same.fill_null(False)).sum()
+
+
 def _first_down_part(name: str, nfl: bool) -> Callable[[], pl.Expr]:
     return lambda: _first_down_counts(nfl)[name]
 
@@ -285,7 +292,6 @@ _TEAM_CHECKS: tuple[_Check, ...] = (
     _ck("defensive", "def_pos_team", "TFL", "scrimmage", _sum("TFL"), "TFL"),
     _ck("defensive", "def_pos_team", "havoc_total", "scrimmage", _sum("havoc"), "havoc"),
     _ck("defensive", "def_pos_team", "def_int", "scrimmage", _sum("int"), "int"),
-    _ck("defensive", "def_pos_team", "fumbles", "scrimmage", _sum("forced_fumble"), "forced_fumble"),
     _ck("defensive", "def_pos_team", "num_pass_plays", "pass", _sum("pass"), "pass"),
     _ck("defensive", "def_pos_team", "sacks", "pass", _sum("sack_vec"), "sack_vec"),
     _ck("defensive", "def_pos_team", "pass_breakups", "pass", _sum("pass_breakup"), "pass_breakup"),
@@ -316,6 +322,7 @@ _PLAYER_CHECKS: tuple[tuple[str, str, str, Callable[[], pl.Expr], tuple[str, ...
 #: The box-score rushing count, which differs by league.
 _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
     "nfl": (
+        _ck("defensive", "def_pos_team", "fumbles", "scrimmage", _nfl_forced, "forced_fumble", "forced_fumble_team"),
         _ck("team", "pos_team", "rushing_attempts", "rush_count_nfl", _rows(), "rush"),
         _ck("team", "pos_team", "rushing_yards", "rush_count_nfl", _sum("yds_rushed"), "yds_rushed"),
         # team_scrimmage_box_pass: gross passing yards less the sack yards
@@ -337,6 +344,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
         *_first_down_checks(nfl=True),
     ),
     "cfb": (
+        _ck("defensive", "def_pos_team", "fumbles", "scrimmage", _sum("forced_fumble"), "forced_fumble"),
         _ck("team", "pos_team", "rushing_attempts", "rush_count_cfb", _rows()),
         _ck(
             "team",

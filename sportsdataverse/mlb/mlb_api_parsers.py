@@ -655,7 +655,7 @@ def parse_mlb_api_runners(
         |game_pk                |Int64   |MLB game id.                                             |
         |at_bat_index           |Int64   |Zero-based plate appearance number in the game.          |
         |runner_id              |Int64   |MLBAM id of the runner.                                  |
-        |origin_base            |String  |Base held when the plate appearance began; null: batter. |
+        |origin_base            |String  |Base held before the pitch or play; null for the batter. |
         |start_base             |String  |Base this movement started from; null for the batter.    |
         |end_base               |String  |Base reached (`score` for home); null when put out.      |
         |out_base               |String  |Base where the runner was put out.                       |

@@ -101,7 +101,7 @@ A polars DataFrame (pandas when `return_as_pandas=True`) with columns `person_ke
 | `espn_athlete_id` | Int64 | ESPN athlete id of the player. Null when ESPN's team roster does not list the player or ESPN was not among the selected providers. |
 | `fox_athlete_id` | String | Fox athlete id of the player, stored as text. Null when Fox's team roster does not list the player or Fox was not among the selected providers. |
 | `yahoo_athlete_id` | String | Yahoo player id taken from the playerId of Yahoo's active team roster. Null when Yahoo is not selected (it is opt-in), when no Yahoo team matched, or when no Yahoo player attached to this row. |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `name` | String | Player's name as the matched rosters list it. |
 | `espn_jersey` | String | Jersey number ESPN lists for the player, stored as text. Null when ESPN does not list the player. |
 | `fox_jersey` | String | Jersey number Fox lists for the player, stored as text. Null when Fox does not list the player. |
 | `espn_position` | String | Position ESPN lists for the player, as the position abbreviation, falling back to the position name. Null when ESPN does not list the player. |

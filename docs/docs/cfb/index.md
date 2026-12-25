@@ -134,7 +134,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 - [`add_play_type_canonical`](reference/additional/analytics#add_play_type_canonical)
 - [`calculate_cfb_player_stats`](reference/additional/analytics#calculate_cfb_player_stats)
-- [`calculate_cfb_team_stats`](reference/additional/analytics#calculate_cfb_team_stats)
+- [`calculate_cfb_team_stats`](reference/additional/analytics-2#calculate_cfb_team_stats)
 - [`canonical_play_type_expr`](reference/additional/analytics-2#canonical_play_type_expr)
 - [`cfb_adjusted_tempo`](reference/additional/analytics-2#cfb_adjusted_tempo)
 - [`cfb_advanced_stats`](reference/additional/highlights#cfb_advanced_stats)
@@ -151,8 +151,8 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_transfer_moves`](reference/additional/analytics-2#cfb_transfer_moves)
 - [`create_drive_summary`](reference/additional/analytics-2#create_drive_summary)
 - [`create_situational_stats`](reference/additional/analytics-2#create_situational_stats)
-- [`dominance_ratings`](reference/additional/analytics-2#dominance_ratings)
-- [`make_ratings_compute_results`](reference/additional/analytics-2#make_ratings_compute_results)
+- [`dominance_ratings`](reference/additional/analytics-3#dominance_ratings)
+- [`make_ratings_compute_results`](reference/additional/analytics-3#make_ratings_compute_results)
 - [`play_type_family_expr`](reference/additional/analytics-3#play_type_family_expr)
 - [`rating_intervals`](reference/additional/analytics-3#rating_intervals)
 

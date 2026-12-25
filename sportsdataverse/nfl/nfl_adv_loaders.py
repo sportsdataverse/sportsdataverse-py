@@ -38,6 +38,7 @@ __all__ = [
     "load_nfl_adv_turnover",
     "load_nfl_drives",
     "load_nfl_espn_depth_charts",
+    "load_nfl_espn_pbp",
     "load_nfl_player_box",
 ]
 
@@ -1304,6 +1305,73 @@ def load_nfl_drives(
               the release and its assets
     """
     return _load_nfl_tag_release("drives", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_espn_pbp(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_espn_pbp(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_espn_pbp(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_espn_pbp(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load ESPN NFL play-by-play (``espn_nfl_pbp`` release).
+
+    One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProcess reads it: ESPN's own
+    columns, the parsed play (players, yards, flags, penalties), EPA, WPA, fourth-down and QBR columns,
+    nflverse_game_id and the schedule's lines and weather. Built by sportsdataverse/nfl-data. Published
+    2002-2026 (season = START year); the 2026 asset also carries preseason games (season_type 1). ESPN lists
+    most 2005-2008 games without play text, so those rows read the NFL's own text (text_source nfl_gsis). ESPN's
+    2002-04 text names no receiver on an incompletion and no kicker on a kickoff, and a few games of 2002-07
+    stop in the first quarter. load_nfl_pbp reads nflverse's play-by-play. A season with no asset raises
+    NoDataError; seasons=True leaves out a current season not published yet.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2024 = the
+            2024-25 season), 2002 through the current season. Each season is one release asset of 15-20 MB. ``None``
+            loads the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2002.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_espn_pbp
+            df = load_nfl_espn_pbp(seasons=[2025])
+            print(df.shape)
+
+        Passing yards by passer::
+
+            import polars as pl
+            df.filter(pl.col("completion")).group_by("passer_player_name").agg(pl.col("yds_receiving").sum())
+
+    See Also:
+        * ``load_nfl_pbp`` -- nflverse's play-by-play
+        * ``load_nfl_drives`` -- the drives of the same games
+        * `espn_nfl_pbp <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_pbp>`_ --
+          the release and its assets
+    """
+    return _load_nfl_tag_release("espn_pbp", seasons, return_as_pandas)
 
 
 @overload
