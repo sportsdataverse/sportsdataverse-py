@@ -11,6 +11,7 @@ from sportsdataverse.cfb.cfb_loaders_extra import *
 from sportsdataverse.cfb.cfb_pbp import *
 from sportsdataverse.cfb.cfb_ncaa_pbp import *
 from sportsdataverse.cfb.cfb_ncaa_box import *
+from sportsdataverse.cfb.cfb_ncaa_defense import *
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import *
 from sportsdataverse.cfb.cfb_ncaa_ep_wp import *
 from sportsdataverse.cfb.cfb_clean import *
@@ -43,6 +44,7 @@ from sportsdataverse.cfb.cfb_recruiting_projection import *
 from sportsdataverse.cfb.cfb_resume import *
 from sportsdataverse.cfb.cfb_returning_production import *
 from sportsdataverse.cfb.cfb_transfer_impact import *
+from sportsdataverse.cfb.cfb_yards_projection import *
 from sportsdataverse.cfb.cfb_roster_talent import *
 from sportsdataverse.cfb.cfb_season_odds import *
 from sportsdataverse.cfb.cfb_schedule import *

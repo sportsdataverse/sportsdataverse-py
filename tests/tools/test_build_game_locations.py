@@ -10,6 +10,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.venues import team_game_locations
 from sportsdataverse.venues.venues_loaders import FIRST_SEASONS, LOCATIONS_SCHEMA
 from tools import build_game_locations as build
@@ -40,7 +41,7 @@ def _neutral(games: pl.DataFrame) -> dict[int | None, int]:
 
 def test_every_league_has_a_first_season_and_a_source():
     assert build.LEAGUES.keys() == FIRST_SEASONS.keys()
-    assert all(lg.schedule or lg.scoreboard for lg in build.LEAGUES.values())
+    assert all(lg.schedule or lg.scoreboard or lg.hockeytech for lg in build.LEAGUES.values())
 
 
 def test_the_nba_bubble_is_neutral_and_the_all_star_games_are_dropped():
@@ -212,7 +213,7 @@ def test_a_team_gets_its_home_from_the_nearest_season_that_names_it():
 
 
 def test_build_refuses_a_season_the_venue_table_does_not_cover():
-    parks = build.mlb_venues()
+    parks = build.own_venues("mlb")
     out = build.build("mlb", 2019, _Vendored(), parks)
     assert out is not None and dict(out.schema) == LOCATIONS_SCHEMA
     assert out["dist_from_home_km"].null_count() == 0
@@ -223,12 +224,113 @@ def test_build_refuses_a_season_the_venue_table_does_not_cover():
         build.build("mlb", 2019, _Vendored(), parks.filter(pl.col("latitude") > 41))
 
 
-def test_every_mlb_park_is_placed_once():
-    parks = build.mlb_venues()
-    assert parks["venue_id"].is_unique().all()
-    assert parks.select("latitude", "longitude", "elevation_m", "tz").null_count().sum_horizontal().item() == 0
+@pytest.mark.parametrize("league", build.OWN_VENUES)
+def test_every_venue_of_a_leagues_own_table_is_placed_once(league):
+    table = build.own_venues(league)
+    assert table["venue_id"].is_unique().all()
+    assert table.select("latitude", "longitude", "elevation_m", "tz").null_count().sum_horizontal().item() == 0
+
+
+def test_coors_field_is_among_the_highest_parks():
+    parks = build.own_venues("mlb")
     high = parks.sort("elevation_m", descending=True)["venue_name"].head(2).to_list()
     assert "Coors Field" in high
+
+
+def _pwhl_feed() -> dict[str, dict[str, dict]]:
+    return json.loads(gzip.decompress((FIXTURES / "pwhl_schedule_feed.json.gz").read_bytes()))
+
+
+class _HockeyTech:
+    """The league's feed as captured, with the seasons view cut to what the build reads."""
+
+    IDS = {1: (2024, 2), 3: (2024, 3), 5: (2025, 2), 6: (2025, 3), 8: (2026, 2), 9: (2026, 3), 11: (2027, 2)}
+
+    def __init__(self, seasons: pl.DataFrame) -> None:
+        self.seasons, self.asked = seasons, []
+
+    def __call__(self, league: str, feed: str, view: str, params: dict) -> dict:
+        assert (league, feed) == ("pwhl", "modulekit")
+        if view == "seasons":
+            return {"SiteKit": {"Seasons": self.seasons}}
+        self.asked.append(params["season_id"])
+        season, season_type = self.IDS[params["season_id"]]
+        return _pwhl_feed()[str(season)][str(season_type)]
+
+
+@pytest.fixture
+def pwhl(monkeypatch) -> tuple[build.Schedules, _HockeyTech]:
+    seasons = json.loads(gzip.decompress((FIXTURES / "pwhl_seasons_feed.json.gz").read_bytes()))["SiteKit"]["Seasons"]
+    feed = _HockeyTech(seasons)
+    monkeypatch.setattr(build, "hockeytech_api", feed)
+    return build.Schedules(), feed
+
+
+def test_the_pwhl_build_reads_the_regular_season_and_the_playoffs(pwhl):
+    schedules, feed = pwhl
+    games = schedules.get("pwhl", 2026)
+    assert games is not None and sorted(feed.asked) == [8, 9]  # not 7, the preseason
+    assert games.group_by("season_type").len().sort("season_type").rows() == [(2, 120), (3, 13)]
+    assert schedules.get("pwhl", 2028) is None and schedules.get("pwhl", 2023) is None
+
+
+@pytest.mark.parametrize(("season", "stops"), [(2024, 2), (2025, 9), (2026, 16), (2027, 24)])
+def test_the_pwhl_takeover_tour_is_neutral(pwhl, season, stops):
+    """The league's own count of neutral-site games in each season."""
+    games = pwhl[0].get("pwhl", season)
+    assert games is not None and games["neutral_site"].sum() == stops
+    # Toronto and Seattle in Hamilton, 56 km from Toronto's rink; the Hamilton club that plays there now is at home
+    hamilton = games.filter(pl.col("venue_id") == 35)
+    assert hamilton["neutral_site"].to_list() == ([True] if season == 2026 else [False] * hamilton.height)
+
+
+def test_every_pwhl_game_is_placed(pwhl):
+    rinks = build.own_venues("pwhl")
+    for season in (2024, 2025, 2026, 2027):
+        out = build.build("pwhl", season, pwhl[0], rinks)
+        assert out is not None and dict(out.schema) == LOCATIONS_SCHEMA
+        assert out.select("dist_from_home_km", "start_utc").null_count().row(0) == (0, 0)
+        at_home = out.filter(pl.col("is_home"), ~pl.col("neutral_site"))
+        assert at_home["dist_from_home_km"].max() < build.PWHL_NEUTRAL_KM
+    # two April 2027 games have no announced rink yet: they count as home games
+    assert out.filter(pl.col("venue_source") == "home_venue")["game_id"].unique().sort().to_list() == [523, 524]
+    # the New York club opened 2024 in Bridgeport and Elmont; Elmont's rink held the most of its games
+    first = build.build("pwhl", 2024, pwhl[0], rinks)
+    assert first is not None and set(first.filter(pl.col("team_id") == 4)["home_venue_id"]) == {6}
+
+
+def test_a_new_pwhl_rink_stops_the_build(pwhl, monkeypatch):
+    rinks = build.own_venues("pwhl").filter(pl.col("venue_id") != 50)  # one tour stop, Saskatoon
+    monkeypatch.setattr(build, "own_venues", lambda league: rinks)
+    with pytest.raises(ValueError, match=r"add HockeyTech venues \[50\] to pwhl_venues.csv"):
+        pwhl[0].get("pwhl", 2027)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [{}, {"SiteKit": {"Seasons": []}}, NoDataError("HTTP 404"), AssetFetchError("fetch failed")],
+    ids=["refused", "no seasons", "404", "failed"],
+)
+def test_a_feed_failure_costs_only_its_own_file(pwhl, monkeypatch, tmp_path, capsys, answer):
+    """The job ends red, and the files built before and after it still go out."""
+
+    def feed(league, name, view, params):
+        nonlocal season
+        season += view == "seasons"  # asked once a season
+        if season != 2026:
+            return pwhl[1](league, name, view, params)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    season, sent = 2024, []
+    monkeypatch.setattr(build, "hockeytech_api", feed)
+    monkeypatch.setattr(build, "load_espn_venues", lambda: build.own_venues("mlb"))
+    monkeypatch.setattr(build, "upload", sent.extend)
+    args = ["--league", "pwhl", "--season", "2025", "2026", "2027", "--upload"]
+    assert build.main(["--out", str(tmp_path), *args]) == 1
+    assert [f.name for f in sent] == [f"pwhl_game_locations_{y}.parquet" for y in (2025, 2027)]
+    assert "::error::pwhl 2026" in capsys.readouterr().out
 
 
 def test_only_a_changed_file_is_uploaded(tmp_path):
@@ -249,6 +351,8 @@ def test_only_a_changed_file_is_uploaded(tmp_path):
         ("nfl", dt.date(2027, 2, 7), 2026),
         ("cfb", dt.date(2026, 8, 1), 2026),
         ("mlb", dt.date(2027, 2, 28), 2026),
+        ("pwhl", dt.date(2026, 10, 31), 2026),
+        ("pwhl", dt.date(2026, 11, 1), 2027),
     ],
 )
 def test_the_current_season_turns_over_in_the_first_month(league, today, season):

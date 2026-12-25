@@ -52,7 +52,7 @@ def espn_nfl_schedule(
 
     params = {"week": week, "dates": dates, "seasontype": season_type, "limit": limit}
 
-    url = "http://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+    url = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
     events_txt = _download_json(download, url, params=params, **kwargs)
     return _schedule_frame(
         events_txt.get("events"), scoreboard_event_parsing, "nfl", week=True, return_as_pandas=return_as_pandas
@@ -151,7 +151,7 @@ def espn_nfl_calendar(
     if ondays:
         full_schedule = __ondays_nfl_calendar(season, **kwargs)
     else:
-        url = "http://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+        url = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
         params = {"dates": season}
         txt = _download_json(download, url, params=params, **kwargs)
         txt = txt.get("leagues")[0].get("calendar")
@@ -185,7 +185,7 @@ def __ondays_nfl_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     result = pl.DataFrame(txt, schema=["dates"])
     result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
     result = result.with_columns(
-        url="http://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=" + pl.col("dateURL"),
+        url="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=" + pl.col("dateURL"),
     )
 
     return result

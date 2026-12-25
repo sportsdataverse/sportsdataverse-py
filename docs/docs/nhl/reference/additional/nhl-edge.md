@@ -310,14 +310,16 @@ Turn NHL EDGE pages already fetched into one wide row per skater, goalie or team
 
 No network access. Every id must carry every page in
 `EDGE_SEASON_PAGES[kind]`; pass `None` for a page EDGE answered 404. An
-id whose pages are all `None` (EDGE has nothing on the player) gives no row.
+id whose pages are all `None` (EDGE has nothing on the player) gives no row,
+nor does one whose detail page does not list the season and game type asked for:
+EDGE answers some playoffs a team missed with its regular season.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pages` | `Mapping[int, Mapping[str, Mapping[str, Any] \| None]]` |  | `{id: {page: raw JSON or None}}`, with the player ids (or team ids for `kind="team"`) as keys and the names in `EDGE_SEASON_PAGES[kind]` as pages. Only the detail page says whose it is, so keep the others filed under the id they were fetched for. |
-| `season` | `int \| str` |  | Season end year (`2024` for 2023-24) or `"20232024"`. EDGE pages do not name their season, so this labels the rows. |
+| `season` | `int \| str` |  | Season end year (`2024` for 2023-24) or `"20232024"`: the one the pages were fetched for. It labels the rows. |
 | `kind` | `EdgeKind` | `'skater'` | `"skater"` (default), `"goalie"` or `"team"`. |
 | `game_type` | `int` | `2` | `2` for the regular season (default), `3` for the playoffs. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |

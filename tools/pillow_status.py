@@ -101,12 +101,50 @@ def patch_wheels(version):
     return wheel_matrix(release)
 
 
+def locked_wheel_gaps(resolutions, lookup=patch_wheels):
+    """Match each supported Python and platform to exactly one usable lock lane.
+
+    PyPI's first patched release can drop an older interpreter. Check the
+    actual lock too, including backports and platform-dependent resolutions.
+    """
+    from packaging.markers import Marker
+
+    versions = {row["version"] for row in resolutions}
+    matrices = {version: lookup(version) for version in sorted(versions)}
+    gaps = {}
+    for minor in range(10, 16):
+        python = f"3.{minor}"
+        for target, platform in (("linux_x86_64", "linux"), ("windows_x86_64", "win32")):
+            environment = {
+                "python_full_version": python + ".0",
+                "python_version": python,
+                "sys_platform": platform,
+                "platform_machine": "AMD64" if platform == "win32" else "x86_64",
+                "platform_system": "Windows" if platform == "win32" else "Linux",
+                "os_name": "nt" if platform == "win32" else "posix",
+                "implementation_name": "cpython",
+                "platform_python_implementation": "CPython",
+            }
+            matches = [
+                row["version"]
+                for row in resolutions
+                if not row["markers"] or any(Marker(expr).evaluate(environment) for expr in row["markers"])
+            ]
+            lane = f"{python}/{target}"
+            if len(matches) != 1:
+                gaps[lane] = "ambiguous resolution" if matches else "missing resolution"
+            elif not matrices[matches[0]].get(python, {}).get(target):
+                gaps[lane] = f"missing wheel for {matches[0]}"
+    return gaps
+
+
 if __name__ == "__main__":
     with Path(__file__).resolve().parents[1].joinpath("uv.lock").open("rb") as stream:
         lock = tomllib.load(stream)
     report = resolution_report(api("dependabot/alerts/161"), lock["package"])
+    report["locked_wheel_gaps"] = locked_wheel_gaps(report["resolutions"])
     if report["first_patch"]:
         report["first_patch_wheels"] = patch_wheels(report["first_patch"])
         report["missing_first_patch_wheels"] = missing_wheels(report["first_patch_wheels"])
     print(json.dumps(report, indent=2))
-    raise SystemExit(0 if report["alert_fixed_and_lock_clear"] else 1)
+    raise SystemExit(0 if report["alert_fixed_and_lock_clear"] and not report["locked_wheel_gaps"] else 1)

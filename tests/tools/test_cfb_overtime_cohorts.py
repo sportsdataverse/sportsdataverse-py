@@ -5,7 +5,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.validation.cfb_overtime_cohorts import compare, opening_snaps
+from tools.validation.cfb_overtime_cohorts import compare, opening_snaps, release_delta
 
 FIXTURE = Path(__file__).parents[1] / "cfb/fixtures/wp_overtime"
 
@@ -46,3 +46,24 @@ def test_excluded_2022_start_was_already_trailing():
     assert (row["game_id"], row["period"]) == (401404065, 5)
     assert (row["first_second_snap"], row["opening_margin"]) == (168, -7)
     assert (row["game_play_number"], row["margin_at_old_number"]) == (173, -13)
+
+
+def test_only_previously_unseen_games_expand_the_holdout():
+    plays = pl.read_parquet(FIXTURE / "overtime_2026.parquet")
+    fixed = release_delta(plays, plays.reverse())
+    assert fixed["new_games"] == fixed["new_starts"] == []
+    assert fixed["new_calibration"]["all"] == {"starts": 0, "games": 0}
+    observed = opening_snaps(plays)
+    game = observed["game_id"][0]
+    earlier = plays.filter(pl.col("game_id") != game)
+    update = release_delta(earlier, plays)
+    assert update["new_games"] == [game]
+    (opening,) = update["new_starts"]
+    assert opening["game_id"] == game and opening["period"] == 5
+    assert opening["ot_second"] and opening["pos_score_diff_start"] == 0
+    assert opening["start.yardsToEndzone"] == 25
+    assert update["new_calibration"]["all"]["gap_ci95"] is None
+    assert update["complete_calibration"] == fixed["complete_calibration"]
+    for truncated in (earlier, plays.slice(1)):
+        with pytest.raises(ValueError, match="missing or revised"):
+            release_delta(plays, truncated)

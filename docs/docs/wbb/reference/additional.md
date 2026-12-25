@@ -306,6 +306,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_bracket_sim](additional/models-and-calculators-3.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
 | [wbb_in_game_win_prob](additional/models-and-calculators-3.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
 | [wbb_predict_games](additional/models-and-calculators-3.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
+| [wbb_preseason_outlook](additional/models-and-calculators-3.md#wbb_preseason_outlook) | Every women's Division I team before its season: rating, projected wins, and an 80% range for both. |
 | [wbb_season_projections](additional/models-and-calculators-3.md#wbb_season_projections) | Women's daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
 | [wbb_season_sim](additional/models-and-calculators-3.md#wbb_season_sim) | Women's remaining-schedule Monte Carlo. |
 | [wbb_team_ratings](additional/models-and-calculators-3.md#wbb_team_ratings) | Women's opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo). |
@@ -383,7 +384,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_player_wowy](additional/analytics-4.md#wbb_player_wowy) | Women's college WOWY pairs: a team's season with two teammates together, apart and both off. |
 | [wbb_situational_lineup](additional/analytics-4.md#wbb_situational_lineup) | Women's college five-man unit splits by situation. |
 | [wbb_situational_player](additional/analytics-4.md#wbb_situational_player) | Women's college player on-floor splits by situation. |
-| [wbb_situational_team](additional/analytics-4.md#wbb_situational_team) | Women's college team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type. |
+| [wbb_situational_team](additional/analytics-4.md#wbb_situational_team) | Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance. |
 | [wbb_situational_team_games](additional/analytics-4.md#wbb_situational_team_games) | Women's college team splits by situation, one game at a time. |
 | [wbb_strength_of_schedule](additional/analytics-5.md#wbb_strength_of_schedule) | Women's daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate. |
 | [wbb_team_game_four_factors](additional/analytics-5.md#wbb_team_game_four_factors) | Women's college per team and game: the four factors in points against the season's league average. |

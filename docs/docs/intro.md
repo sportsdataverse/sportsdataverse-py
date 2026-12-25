@@ -68,8 +68,8 @@ Parser-backed wrappers return a polars DataFrame by default; see
 <!-- BEGIN generated: leagues-and-sources -->
 | Sport | League | Module | Data sources |
 |---|---|---|---|
-| Football | [College football](cfb/) | `sportsdataverse.cfb` | ESPN (134), sportsdataverse-data releases (103), stats.ncaa.org (2), On3 Recruit Database (82), 247Sports Recruit Database (47), Yahoo Sports Shangrila (7), Fox Sports API (29) |
-| Football | [NFL](nfl/) | `sportsdataverse.nfl` | ESPN (127), NFL.com Shield API (35), NFL Pro (32), Sleeper fantasy API (15), PFF Developer API (68), PFF Premium Stats (LEGACY) (46), nflverse data releases (50), sportsdataverse-data releases (65), Fox Sports API (25) |
+| Football | [College football](cfb/) | `sportsdataverse.cfb` | ESPN (134), sportsdataverse-data releases (103), stats.ncaa.org (3), On3 Recruit Database (82), 247Sports Recruit Database (47), Yahoo Sports Shangrila (7), Fox Sports API (29) |
+| Football | [NFL](nfl/) | `sportsdataverse.nfl` | ESPN (127), NFL.com Shield API (35), NFL Pro (32), Sleeper fantasy API (15), PFF Developer API (68), PFF Premium Stats (LEGACY) (46), nflverse data releases (50), sportsdataverse-data releases (66), Fox Sports API (25) |
 | Football (Spring & Canadian) | [UFL](ufl/) | `sportsdataverse.football.ufl` | ESPN (116): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 1, Hand-written wrappers 1 |
 | Football (Spring & Canadian) | [XFL](xfl/) | `sportsdataverse.football.xfl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Football (Spring & Canadian) | [CFL](cfl/) | `sportsdataverse.football.cfl` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |

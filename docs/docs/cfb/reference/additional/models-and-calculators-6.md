@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob"
-sidebar_label: "Models and calculators: normalize_pbp–win_prob"
+title: "College football — additional Python functions — Models and calculators: normalize_pbp–slope_for"
+sidebar_label: "Models and calculators: normalize_pbp–slope_for"
 sidebar_position: 14
-description: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: normalize_pbp–slope_for — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: normalize_pbp–win_prob
+# College football — additional Python functions — Models and calculators: normalize_pbp–slope_for
 
 ### normalize_pbp_columns {#normalize_pbp_columns}
 
@@ -38,9 +38,9 @@ nothing the caller passed in is removed.
 | `def_pos_team` | String | Name of the team on defense at the start of the play. |
 | `pos_team_score` | Int64 | Score for the team in possession at the start of the play. |
 | `def_pos_team_score` | Int64 | Score for the defensive team at the start of the play. |
-| `half` | Int64 | Half indicator (1 or 2). |
+| `half` | Int64 | Half of the game: 1 or 2. Overtime counts as 2. |
 | `period` | Int64 | Period (quarter) number. |
-| `down` | Int64 | Down of the play (1-4). |
+| `down` | Int64 | Down of the play, 1 to 4; 0 or -1 on plays without a down, such as kickoffs. |
 | `distance` | Int64 | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
 | `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
 | `wpa` | Float64 | Win probability added on the play for the team in possession, from the SportsDataverse model. |
@@ -94,7 +94,7 @@ nothing the caller passed in is removed.
 | `punter_player_name` | String | Name of the player who punted. |
 | `yds_punted` | Int64 | Yards the ball traveled on the punt. |
 | `yds_punt_return` | Int64 | Yards gained on the punt return. |
-| `yds_punt_gained` | Int64 | Net yards gained on the punt (punt distance minus return). |
+| `yds_punt_gained` | Int64 | ESPN's yardage for the punt play (its `statYardage`). When the punt is returned this is the return yardage, so it is not the net punting distance. |
 | `punt_block_player_name` | String | Name of the player credited with blocking the punt. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt. |
 | `fg_kicker_player_name` | String | Name of the field goal kicker. |
@@ -113,7 +113,7 @@ nothing the caller passed in is removed.
 | `target` | Boolean | Binary flag for a targeted receiver on the play. |
 | `sack` | Boolean | Binary flag for a sack (duplicate of sack_vec for downstream use). |
 | `int` | Boolean | Binary flag for an interception. |
-| `int_td` | Boolean | Binary flag for an interception returned for a touchdown. |
+| `int_td` | Boolean | True when the play had both an interception and a touchdown. |
 | `turnover_vec` | Boolean | Binary flag for any play classified as a turnover. |
 | `kickoff_play` | Boolean | Binary flag for a kickoff play. |
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
@@ -146,7 +146,7 @@ nothing the caller passed in is removed.
 | `lead_wp_before2` | Float64 | Value of wp_before 2 plays ahead, used for sequence-aware derivations. |
 | `lead_wp_before` | Float64 | Value of wp_before on the next play, used for sequence-aware derivations. |
 | `lead_pos_team2` | Int64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
+| `id` | Int64 | ESPN play id, unique to each play. |
 | `sequenceNumber` | Int64 | ESPN sequence number of the play, which is separate from `game_play_number` and can differ from it. |
 | `text` | String | Full play description. |
 | `awayScore` | Int64 | Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
@@ -356,15 +356,15 @@ nothing the caller passed in is removed.
 | `is_st_turnover` | Boolean | Whether the giveaway happened on a special-teams play (kick or punt snap, or a return). |
 | `is_blocked_punt_turnover` | Boolean | Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
 | `is_blocked_fg_turnover` | Boolean | Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
-| `sack_team` | Int64 | Team id credited with the sack (the defense). |
-| `interception_team` | Int64 | Team id credited with the interception (the defense). |
-| `pass_breakup_team` | Int64 | Team id credited with the pass breakup (the defense). |
-| `forced_fumble_team` | Int64 | Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team on returns). |
+| `sack_team` | Int64 | ESPN team id of the defense, the side a sack is credited to. Filled on every play, not only sacks; filter on `sack`. |
+| `interception_team` | Int64 | ESPN team id of the defense, the side an interception is credited to. Filled on every play; filter on `int`. |
+| `pass_breakup_team` | Int64 | ESPN team id of the defense, the side a pass breakup is credited to. Filled on every play, not only breakups. |
+| `forced_fumble_team` | Int64 | ESPN team id of the side that would be credited with forcing a fumble. Filled on every play; filter on `fumble_vec`. |
 | `fumble_recovery_team` | Int64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
-| `punt_return_team` | Int64 | Team id of the punt-returning side. |
-| `kick_return_team` | Int64 | Team id of the kick-returning side. |
-| `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
-| `punt_team` | Int64 | Team id punting the ball (the kicking team). |
+| `punt_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `punt`. |
+| `kick_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `kickoff_play`. |
+| `fg_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. |
+| `punt_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays; filter on `punt`. |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
 | `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
@@ -485,7 +485,7 @@ nothing the caller passed in is removed.
 | `drive_offense_yards` | Int64 | Offensive yards gained on the drive. |
 | `drive_total_yards` | Int64 | Total yards gained on the drive. |
 | `qbr_epa` | Float64 | EPA variant used as an input to the QBR calculation. |
-| `weight` | Float64 | Listed weight (lbs). |
+| `weight` | Float64 | Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. |
 | `non_fumble_sack` | Boolean | True when the play was a sack that did not produce a fumble. |
 | `sack_epa` | Float64 | EPA credited to the play when it is a sack. |
 | `pass_epa` | Float64 | EPA credited to the play when it is a pass. |
@@ -643,6 +643,84 @@ from sportsdataverse.cfb.cfb_game_predict import predict_total
 predict_total(0.20, -0.05, 0.10, 0.02, game_pace=66.0)
 ```
 
+### project_cfb_yards {#project_cfb_yards}
+
+`project_cfb_yards(season: 'int', week: 'int | None' = None, *, schedule: 'pl.DataFrame | None' = None, player_box: 'pl.DataFrame | None' = None, ratings_weekly: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
+
+Project passing, rushing and receiving yards for each team and its main players.
+
+Covers regular-season games between two FBS teams once both have three games with a full box score.
+A game is projected from earlier games and the ratings through the week before, whether or not it has
+been played, so a past week returns what this method would have said then. A week whose ratings are not
+out yet returns no rows.
+
+A player is projected when he had a line in one of his team's last two games and has at least 25% of
+its passes, or 10% of its carries or catches, this season. His range holds if he plays: no injury news
+is used, and about one projected player in six ends up without a line. Touchdowns are not projected.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to project. |
+| `week` | `int \| None` | `None` | Only this week's games; every week of the season when omitted. |
+| `schedule` | `DataFrame \| None` | `None` | Use this schedule instead of `load_cfb_schedule`. |
+| `player_box` | `DataFrame \| None` | `None` | Use these box scores instead of `load_cfb_player_box`. |
+| `ratings_weekly` | `DataFrame \| None` | `None` | Use these ratings instead of `load_cfb_ratings_weekly`. |
+| `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
+
+**Returns**
+
+`{"teams": ..., "players": ...}`. The projected players of a team add up to less than its number; the rest belongs to teammates who are not listed. `teams` has one row per team, game and stat (`passing_yards`, `rushing_yards`); `players` one row per player, game and stat (those two and `receiving_yards`). Both hold the average before the game, the projection and the ends of its 80% range, which for a player assume he plays.
+
+`teams`:
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season. |
+| `week` | Int64 | Week of the game. |
+| `game_id` | Int64 | ESPN game id. |
+| `team_id` | Int64 | ESPN team id. |
+| `opponent_id` | Int64 | ESPN team id of the opponent. |
+| `stat` | String | `passing_yards` or `rushing_yards`. |
+| `season_average` | Float64 | The team's yards per game before this one. |
+| `projection` | Float64 | Projected yards. |
+| `low` | Int64 | Low end of the 80% range. |
+| `high` | Int64 | High end of the 80% range. |
+
+`players`:
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season. |
+| `week` | Int64 | Week of the game. |
+| `game_id` | Int64 | ESPN game id. |
+| `team_id` | Int64 | ESPN team id. |
+| `opponent_id` | Int64 | ESPN team id of the opponent. |
+| `athlete_id` | Int64 | ESPN athlete id. |
+| `athlete_name` | String | Player name. |
+| `stat` | String | `passing_yards`, `rushing_yards` or `receiving_yards`. |
+| `games` | Int64 | Games with a line in this stat before this one. |
+| `season_average` | Float64 | His yards per team game before this one, games he missed included. |
+| `projection` | Float64 | Projected yards. |
+| `low_if_plays` | Int64 | Low end of the 80% range if he plays. |
+| `high_if_plays` | Int64 | High end of the 80% range if he plays. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import project_cfb_yards
+yards = project_cfb_yards(2026, week=10)
+yards["players"].filter(stat="rushing_yards").sort("projection", descending=True).head()
+
+# What a team's listed players leave over
+
+import polars as pl
+team = yards["teams"].filter(stat="rushing_yards")
+listed = yards["players"].filter(stat="rushing_yards").group_by("game_id", "team_id")
+team.join(listed.agg(pl.col("projection").sum().alias("listed")), on=["game_id", "team_id"])
+```
+
 ### slope_for_games {#slope_for_games}
 
 `slope_for_games(games_played: 'float | None', *, era: 'str' = 'modern') -> 'float'`
@@ -685,87 +763,4 @@ slope_for_games(11)     # late season -- near the full slope
 # Unknown game count falls back to the flat scale
 
 slope_for_games(None)
-```
-
-### special_teams_ratings {#special_teams_ratings}
-
-`special_teams_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
-
-One row per team: a per-unit special-teams EPA composite.
-
-Special teams was empirically found NOT to obey the offense-minus-defense
-symmetry `efficiency_ratings` / `fei_ratings` rely on, and not
-to benefit from opponent adjustment, when validated against the 2023 SP+
-special-teams oracle (`tests/fixtures/cfb_prediction/sp_plus_2023.parquet`
-`sp_special`):
-
-* The executing `pos_team` owns the EPA on a kickoff / punt / field
-  goal. The `def_pos_team` "coverage" side reflects the opposing
-  returner's skill, not the coverage team's, and is not recoverable from
-  EPA -- adding any coverage unit *lowers* SP+ agreement (0.77 -> 0.58),
-  so coverage/defense units are excluded entirely (see the module's
-  special-teams unit patterns).
-* The opponent-adjustment ridge (`cfb_adjusted_epa._fit_opponent_ridge`)
-  *hurts* agreement (0.72 vs 0.77) -- special teams is only weakly
-  opponent-dependent, so this function does not fit a ridge at all.
-* Splitting the offense-side plays into per-phase units (field goal, punt,
-  kick return) is what helps. Each unit's per-team mean EPA/play is
-  centered on that unit's league-wide per-play mean and the three
-  centered deviations are summed -- true EPA units. This centered form
-  reached Spearman 0.865 against SP+ special teams, beating both the
-  originally-shipped z-scored composite (0.768 -- dimensionless, std
-  ~1.7, range +-5 under an `_epa` column name; replaced 2026-07-28)
-  and a single-unit offense-minus-intercept ridge fit (0.703).
-
-`adj_st_epa` is therefore the sum, over the three special-teams units
-(field goal, punt, kick return), of each unit's per-team mean EPA/play
-above the unit's league average. A team with no plays in a given unit
-contributes 0 for that unit (not a penalty). `config` is accepted for
-signature parity with
-`efficiency_ratings` / `fei_ratings` but is unused -- there is
-no ridge (and therefore no `ridge_lambda`) in this recipe.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame` |  | A cfbfastR-schema play-by-play frame carrying `game_id`, `pos_team_id`, `EPA`, and `play_type`. Not pre-filtered to special-teams plays -- this function does that filtering itself. |
-| `config` | `RatingsConfig \| None` | `None` | Unused (kept for signature parity across the three rating functions). See the note above. |
-
-**Returns**
-
-A `polars.DataFrame` with one row per `team_id` appearing anywhere in `plays`: `team_id` (Utf8), `adj_st_epa` (Float64, the sum of per-unit executing-team mean EPA/play above each unit's league average). Teams with no special-teams plays get `adj_st_epa == 0.0`. Zero-row (correctly-typed) when `plays` has no special-teams plays.
-
-No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_ratings import special_teams_ratings
-st = special_teams_ratings(pbp)
-st.sort("adj_st_epa", descending=True).head()
-```
-
-### win_prob_from_margin {#win_prob_from_margin}
-
-`win_prob_from_margin(exp_margin: 'float', *, era: 'str' = 'modern') -> 'float'`
-
-Home win probability from an expected margin via the Gaussian CDF.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `exp_margin` | `float` |  | Expected home margin in points (e.g. from `predict_margin`). |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS` supplying `margin_sd`. |
-
-**Returns**
-
-`Phi(exp_margin / margin_sd)` -- the probability the home team wins under a `Normal(exp_margin, margin_sd**2)` margin model. `0.5` at a zero expected margin.
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_game_predict import win_prob_from_margin
-win_prob_from_margin(7.0)
 ```

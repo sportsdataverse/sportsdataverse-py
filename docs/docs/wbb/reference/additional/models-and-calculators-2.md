@@ -76,7 +76,7 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
 | `athlete_id_2` | Int64 | Secondary athlete identifier (e.g. assister / fouler). |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -998,7 +998,7 @@ One row per (player_id, season): ids as `Utf8` plus the 17 rate / per-100 featur
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | Unique player identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `min` | Float64 | Minutes played. |
 | `usage` | Float64 | Usage rate. |
@@ -1142,7 +1142,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `team_id` | String | Unique team identifier. |
 | `opp_team_id` | String | Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game in the team box score. |
@@ -1495,6 +1495,37 @@ Delegates to `sportsdataverse.mbb.mbb_adjusted_breakdowns.mbb_adjusted_breakdown
 **Returns**
 
 One row per (season, team) rated: `season`, `team_id`, `team`, then `<rate>_<side>_raw`, `_adj`, `_shrunk` (the display value), `_n` and `_rank` for `efg` and `orb` on both sides (`off` = the team's own, `def` = what it allowed) and `three_share` allowed.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | String | ESPN team id (text). |
+| `team` | String | ESPN display name (null where the schedule has none). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_off_raw` | Float64 | Mean offensive rebound percentage per game, in percent, before any adjustment. |
+| `orb_off_adj` | Float64 | Opponent-adjusted offensive rebound percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_off_shrunk` | Float64 | The display value: orb_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_off_n` | Int64 | Rated games behind the orb_off columns. |
+| `orb_off_rank` | Int64 | Rank on orb_off_shrunk within the season, highest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
 
 **Example**
 

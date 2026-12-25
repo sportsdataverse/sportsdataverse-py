@@ -26,7 +26,7 @@ Polars dataframe containing calendar dates for the requested season.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `datetime` | String | The calendar day as ESPN sends it, an ISO 8601 UTC timestamp string (e.g. 2024-11-04T08:00Z). |
 | `date` | String | Date in YYYY-MM-DD format. |
 | `year` | String | 4-digit year. |

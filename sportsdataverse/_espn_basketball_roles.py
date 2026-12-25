@@ -264,12 +264,38 @@ def _flags(columns: list[str], kind: pl.Expr | None = None) -> dict[str, pl.Expr
     }
 
 
+def _text_on_challenge() -> pl.Expr:
+    """A free throw typed "n of m" whose own text sits on a coach's challenge or review row beside it.
+
+    NBA 401197813 types a row "Free Throw - 1 of 2" that reads "Team Lebron offensive team rebound", and its
+    text, "Anthony Davis misses free throw 1 of 2", is on the challenge row before it. A challenge is no play, so the
+    free throw would be lost: there the type decides (team, player and score are the free throw's too). Only
+    this case: where ESPN swaps the texts of two plays (NBA 2013-15, WNBA 2012), the posted score moves with
+    the text, and the text goes on deciding.
+    """
+
+    def trip(e: pl.Expr) -> pl.Expr:
+        return pl.concat_str(e.str.extract_groups(r"(?i)free throw\D*(\d) of (\d)").struct.unnest(), separator="/")
+
+    tt = pl.col("type_text")
+    quoted = pl.when(tt.str.contains(r"(?i)challenge|review")).then(trip(pl.col("text")))
+    beside = pl.any_horizontal(
+        (pl.col("game_id") == pl.col("game_id").shift(i))
+        & (pl.col("clock_display_value") == pl.col("clock_display_value").shift(i))
+        & (quoted.shift(i) == trip(tt))
+        for i in (-1, 1)
+    )
+    return (beside & (pl.col("_kind") != "ft")).fill_null(False)
+
+
 def with_flags(pbp: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, pl.Expr]]:
     """``pbp`` with each :func:`_flags` mask as a column ``_is_{name}``, and the masks as references to them.
 
     The rules read a mask many times over; as nested expressions they were run again each time (60 times slower).
     """
     work = pbp.with_columns(text_kind(pbp.columns).alias("_kind"))
+    if {"game_id", "type_text", "clock_display_value"} <= set(pbp.columns):
+        work = work.with_columns(pl.when(~_text_on_challenge()).then(pl.col("_kind")).alias("_kind"))
     masks = _flags(pbp.columns, pl.col("_kind"))
     work = work.with_columns(e.alias(f"_is_{k}") for k, e in masks.items())
     return work, {k: pl.col(f"_is_{k}") for k in masks}

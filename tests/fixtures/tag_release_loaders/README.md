@@ -33,6 +33,8 @@ schedules and box scores with the producer's own call,
 The men's and women's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026
 for all, the NBA included) were downloaded on 2026-12-22.
 
+The `espn_nfl_pbp` file (season 2026) was downloaded on 2026-12-24.
+
 The files of the 18 tags added for ACC-2026-0286 (`cfb_matchup_*`, `*_paper_index_games`, `espn_nfl_{adv_team,coaches,
 futures,team_box}`, `espn_nhl_futures`, `*_stats_{gravity,leverage}`, `yahoo_*`, `ncaa_tournament_games`,
 `ncaa_softball_groups`) were downloaded on 2026-12-24. `espn_nhl_futures/futures_2027.parquet` is the 2026-27 season, the
@@ -43,7 +45,7 @@ The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
-| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_player_box`, `espn_nfl_team_box` | nfl-data |
+| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_pbp`, `espn_nfl_player_box`, `espn_nfl_team_box` | nfl-data |
 | `espn_nfl_depthcharts`, `espn_mlb_depthcharts` | cfbfastR-cfb-data (`python/espn_depthcharts_daily_snapshot.py`) |
 | `espn_{nfl,nba,wnba,mbb}_team_power_index` | cfbfastR-cfb-data (`python/daily_snapshots.py espn_team_power_index`) |
 | `espn_{nfl,nhl}_futures`, `espn_nfl_coaches`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |

@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: add_play–calculate_cfb"
 sidebar_label: "Analytics: add_play–calculate_cfb"
-sidebar_position: 15
+sidebar_position: 16
 description: "College football — additional Python functions — Analytics: add_play–calculate_cfb — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: add_play–calculate_cfb
@@ -35,9 +35,9 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `def_pos_team` | String | Name of the team on defense at the start of the play. |
 | `pos_team_score` | Int64 | Score for the team in possession at the start of the play. |
 | `def_pos_team_score` | Int64 | Score for the defensive team at the start of the play. |
-| `half` | Int64 | Half indicator (1 or 2). |
+| `half` | Int64 | Half of the game: 1 or 2. Overtime counts as 2. |
 | `period` | Int64 | Period (quarter) number. |
-| `down` | Int64 | Down of the play (1-4). |
+| `down` | Int64 | Down of the play, 1 to 4; 0 or -1 on plays without a down, such as kickoffs. |
 | `distance` | Int64 | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
 | `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
 | `wpa` | Float64 | Win probability added on the play for the team in possession, from the SportsDataverse model. |
@@ -91,7 +91,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `punter_player_name` | String | Name of the player who punted. |
 | `yds_punted` | Int64 | Yards the ball traveled on the punt. |
 | `yds_punt_return` | Int64 | Yards gained on the punt return. |
-| `yds_punt_gained` | Int64 | Net yards gained on the punt (punt distance minus return). |
+| `yds_punt_gained` | Int64 | ESPN's yardage for the punt play (its `statYardage`). When the punt is returned this is the return yardage, so it is not the net punting distance. |
 | `punt_block_player_name` | String | Name of the player credited with blocking the punt. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt. |
 | `fg_kicker_player_name` | String | Name of the field goal kicker. |
@@ -110,7 +110,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `target` | Boolean | Binary flag for a targeted receiver on the play. |
 | `sack` | Boolean | Binary flag for a sack (duplicate of sack_vec for downstream use). |
 | `int` | Boolean | Binary flag for an interception. |
-| `int_td` | Boolean | Binary flag for an interception returned for a touchdown. |
+| `int_td` | Boolean | True when the play had both an interception and a touchdown. |
 | `turnover_vec` | Boolean | Binary flag for any play classified as a turnover. |
 | `kickoff_play` | Boolean | Binary flag for a kickoff play. |
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
@@ -143,7 +143,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `lead_wp_before2` | Float64 | Value of wp_before 2 plays ahead, used for sequence-aware derivations. |
 | `lead_wp_before` | Float64 | Value of wp_before on the next play, used for sequence-aware derivations. |
 | `lead_pos_team2` | Int64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
+| `id` | Int64 | ESPN play id, unique to each play. |
 | `sequenceNumber` | Int64 | ESPN sequence number for the play within its game. |
 | `text` | String | Full play description. |
 | `awayScore` | Int64 | Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
@@ -353,15 +353,15 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `is_st_turnover` | Boolean | Whether the giveaway happened on a special-teams play (kick or punt snap, or a return). |
 | `is_blocked_punt_turnover` | Boolean | Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
 | `is_blocked_fg_turnover` | Boolean | Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
-| `sack_team` | Int64 | Team id credited with the sack (the defense). |
-| `interception_team` | Int64 | Team id credited with the interception (the defense). |
-| `pass_breakup_team` | Int64 | Team id credited with the pass breakup (the defense). |
-| `forced_fumble_team` | Int64 | Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team on returns). |
+| `sack_team` | Int64 | ESPN team id of the defense, the side a sack is credited to. Filled on every play, not only sacks; filter on `sack`. |
+| `interception_team` | Int64 | ESPN team id of the defense, the side an interception is credited to. Filled on every play; filter on `int`. |
+| `pass_breakup_team` | Int64 | ESPN team id of the defense, the side a pass breakup is credited to. Filled on every play, not only breakups. |
+| `forced_fumble_team` | Int64 | ESPN team id of the side that would be credited with forcing a fumble. Filled on every play; filter on `fumble_vec`. |
 | `fumble_recovery_team` | Int64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
-| `punt_return_team` | Int64 | Team id of the punt-returning side. |
-| `kick_return_team` | Int64 | Team id of the kick-returning side. |
-| `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
-| `punt_team` | Int64 | Team id punting the ball (the kicking team). |
+| `punt_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `punt`. |
+| `kick_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `kickoff_play`. |
+| `fg_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. |
+| `punt_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays; filter on `punt`. |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
 | `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
@@ -482,7 +482,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `drive_offense_yards` | Int64 | Offensive yards gained on the drive. |
 | `drive_total_yards` | Int64 | Total yards gained on the drive. |
 | `qbr_epa` | Float64 | EPA variant used as an input to the QBR calculation. |
-| `weight` | Float64 | Listed weight (lbs). |
+| `weight` | Float64 | Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. |
 | `non_fumble_sack` | Boolean | True when the play was a sack that did not produce a fumble. |
 | `sack_epa` | Float64 | EPA credited to the play when it is a sack. |
 | `pass_epa` | Float64 | EPA credited to the play when it is a pass. |
@@ -626,103 +626,4 @@ logs = calculate_cfb_player_stats(load_cfb_pbp([2023]), summary_level="game", se
 # Passers with 200 attempts (one line)
 
 stats.filter(pl.col("attempts") >= 200).sort("passer_rating", descending=True).head()
-```
-
-### calculate_cfb_team_stats {#calculate_cfb_team_stats}
-
-`calculate_cfb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Add up each college football team's offense, and what its defense allowed, from play-by-play.
-
-Only runs and dropbacks count; kicks, punts and returns are left out. `total_yards` is passing plus rushing
-with sack losses taken off, as in a box score.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.cfb.load_cfb_pbp`, or from `sportsdataverse.cfb.load_cfb_pbp_r` cleaned by `sportsdataverse.cfb.clean_cfb_pbp`. Any subset of plays works. |
-| `summary_level` | `str` | `'season'` | `"season"` for one row per team and season, or `"game"` for one per game. |
-| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. 2020's spring games count in the first two too, and all-star games in none. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
-
-**Returns**
-
-One row per team, best offense by EPA first. The offense's columns have plain names and the defense's end in `_allowed`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the plays are from. |
-| `team_id` | Int64 | ESPN's team id. Null for a frame without team ids, such as load_cfb_pbp_r. |
-| `team` | String | Team name, as the play-by-play has it. |
-| `games` | Int64 | Games with at least one run or dropback by either side. |
-| `plays` | Int64 | Runs and dropbacks on offense. |
-| `epa` | Float64 | Expected points added over all runs and dropbacks. |
-| `success_rate` | Float64 | Share of plays with a positive EPA, as a 0-1 fraction. |
-| `completions` | Int64 | Passes completed. |
-| `attempts` | Int64 | Pass attempts: completions, incompletions and interceptions, not sacks. |
-| `passing_yards` | Float64 | Yards gained on completed passes. |
-| `passing_tds` | Int64 | Passing touchdowns. |
-| `interceptions` | Int64 | Interceptions thrown. |
-| `sacks` | Int64 | Times the team's passers were sacked. |
-| `sack_yards` | Float64 | Yards lost to sacks, as a negative number. |
-| `passing_first_downs` | Int64 | Completions that gained the distance needed or scored. |
-| `passing_epa` | Float64 | Expected points added over all attempts and sacks. |
-| `carries` | Int64 | Rushing attempts. Sacks are not carries here; a college box score counts them as rushes. |
-| `rushing_yards` | Float64 | Yards gained on carries, sacks left out. |
-| `rushing_tds` | Int64 | Rushing touchdowns. |
-| `rushing_first_downs` | Int64 | Carries that gained the distance needed or scored. |
-| `rushing_epa` | Float64 | Expected points added over all carries. |
-| `total_yards` | Float64 | Passing plus rushing yards, less the yards lost to sacks. |
-| `yards_per_attempt` | Float64 | Passing yards per attempt. |
-| `yards_per_carry` | Float64 | Rushing yards per carry, sacks left out. |
-| `epa_per_play` | Float64 | EPA per run or dropback. |
-| `epa_per_dropback` | Float64 | Passing EPA per attempt or sack. |
-| `epa_per_carry` | Float64 | Rushing EPA per carry. |
-| `plays_allowed` | Int64 | The same total for opponents against this defense: runs and dropbacks on offense. |
-| `epa_allowed` | Float64 | The same total for opponents against this defense: expected points added over all runs and dropbacks. |
-| `success_rate_allowed` | Float64 | The same total for opponents against this defense: share of plays with a positive EPA, as a 0-1 fraction. |
-| `completions_allowed` | Int64 | The same total for opponents against this defense: passes completed. |
-| `attempts_allowed` | Int64 | The same total for opponents against this defense: pass attempts: completions, incompletions and interceptions, not sacks. |
-| `passing_yards_allowed` | Float64 | The same total for opponents against this defense: yards gained on completed passes. |
-| `passing_tds_allowed` | Int64 | The same total for opponents against this defense: passing touchdowns. |
-| `interceptions_allowed` | Int64 | Interceptions made by this defense (thrown by opponents). |
-| `sacks_allowed` | Int64 | Sacks made by this defense (the opponents' sacks taken). |
-| `sack_yards_allowed` | Float64 | The same total for opponents against this defense: yards lost to sacks, as a negative number. |
-| `passing_first_downs_allowed` | Int64 | The same total for opponents against this defense: completions that gained the distance needed or scored. |
-| `passing_epa_allowed` | Float64 | The same total for opponents against this defense: expected points added over all attempts and sacks. |
-| `carries_allowed` | Int64 | The same total for opponents against this defense: rushing attempts. Sacks are not carries here; a college box score counts them as rushes. |
-| `rushing_yards_allowed` | Float64 | The same total for opponents against this defense: yards gained on carries, sacks left out. |
-| `rushing_tds_allowed` | Int64 | The same total for opponents against this defense: rushing touchdowns. |
-| `rushing_first_downs_allowed` | Int64 | The same total for opponents against this defense: carries that gained the distance needed or scored. |
-| `rushing_epa_allowed` | Float64 | The same total for opponents against this defense: expected points added over all carries. |
-| `total_yards_allowed` | Float64 | The same total for opponents against this defense: passing plus rushing yards, less the yards lost to sacks. |
-| `yards_per_attempt_allowed` | Float64 | The same total for opponents against this defense: passing yards per attempt. |
-| `yards_per_carry_allowed` | Float64 | The same total for opponents against this defense: rushing yards per carry, sacks left out. |
-| `epa_per_play_allowed` | Float64 | The same total for opponents against this defense: EPA per run or dropback. |
-| `epa_per_dropback_allowed` | Float64 | The same total for opponents against this defense: passing EPA per attempt or sack. |
-| `epa_per_carry_allowed` | Float64 | The same total for opponents against this defense: rushing EPA per carry. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb import calculate_cfb_team_stats, load_cfb_pbp
-teams = calculate_cfb_team_stats(load_cfb_pbp([2023]))
-print(teams.select("team", "epa_per_play", "epa_per_play_allowed").head())
-
-# Third downs only
-
-pbp = load_cfb_pbp([2023])
-calculate_cfb_team_stats(pbp.filter(pl.col("start.down") == 3))
-
-# Best defenses (one line)
-
-teams.filter(pl.col("games") >= 10).sort("epa_per_play_allowed").head()
 ```

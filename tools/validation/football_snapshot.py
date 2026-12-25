@@ -2,6 +2,10 @@
 
 python -m tools.validation.football_snapshot ROOT > before.json
 python -m tools.validation.football_snapshot ROOT --before before.json > comparison.json
+
+For CFB-only replacements, add --college-only --college-original ORIGINAL_ROOT.
+The comparison lists added, removed and changed play keys by field and rule.
+Scoring dates are counted separately because every row can be restamped.
 """
 
 from __future__ import annotations
@@ -10,6 +14,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+
+import polars as pl
 
 from tools.validation.football_drift import RELEASES, replay
 
@@ -82,12 +88,90 @@ def compare(before: dict, after: dict) -> list[dict]:
     return changes
 
 
+def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
+    """Report every changed CFB play and rule key, including rows beyond the sample."""
+    from tools.validation.checks.definitional import RULES
+
+    keys = ["game_id", "id"]
+    if before.schema != after.schema:
+        raise ValueError("Inspect CFB schema changes before comparing plays")
+    for frame in (before, after):
+        if frame["season"].unique().to_list() != [season]:
+            raise ValueError(f"Wrong or missing CFB season {season}")
+        if frame.select(keys).is_duplicated().any() or frame.drop_nulls(keys).height != frame.height:
+            raise ValueError("Missing or duplicate CFB play key")
+
+    def differences(a: pl.DataFrame, b: pl.DataFrame) -> list[dict]:
+        return a.select(keys).join(b.select(keys), on=keys, how="anti").sort(keys).to_dicts()
+
+    def shared(a: pl.DataFrame, b: pl.DataFrame) -> pl.DataFrame:
+        return a.join(b.select(keys), on=keys, how="semi").sort(keys)
+
+    old, new = shared(before, after), shared(after, before)
+    changes = {}
+    dates = 0
+    for column in old.columns:
+        changed = old[column].ne_missing(new[column])
+        if column == "scored_date":
+            dates = int(changed.sum())
+        elif changed.any():
+            changes[column] = old.select(keys).filter(changed).to_dicts()
+
+    rules = {}
+    for rule in RULES["cfb_model_pbp"]:
+        if not all(c in before.columns for c in rule.columns):
+            continue
+        left = before.filter(rule.violation)
+        right = after.filter(rule.violation)
+        if left.height or right.height:
+            rules[rule.name] = {
+                "severity": rule.severity.value,
+                "added": differences(right, left),
+                "removed": differences(left, right),
+                "retained": shared(left, right).height,
+            }
+    return {
+        "season": season,
+        "added": differences(after, before),
+        "removed": differences(before, after),
+        "shared": old.height,
+        "scored_date_changes": dates,
+        "changed_fields": changes,
+        "rules": rules,
+    }
+
+
+def _college_details(changes: list[dict], original: Path, replacement: Path) -> None:
+    """Attach play comparisons only where both files match their snapshot digests."""
+    tag = RELEASES["cfb_model_pbp"][0]
+    for change in changes:
+        if not change["before"] or not change["after"]:
+            continue
+        asset = Path(change["asset"])
+        name = asset.name
+        old, new = original / tag / name, replacement / tag / name
+        # Hash the bytes we actually decode, so a concurrent replacement cannot
+        # silently change the evidence after either manifest was checked.
+        frames = []
+        for path, digest in ((old, change["before"]), (new, change["after"])):
+            raw = path.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError(f"CFB snapshot mismatch for {path}")
+            frames.append(pl.read_parquet(raw))
+        change["plays"] = _college_plays(*frames, season=int(asset.stem[-4:]))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--before", type=Path, help="saved snapshot from the same validator")
     parser.add_argument("--college-only", action="store_true", help="Limit replay and comparison to college releases")
+    parser.add_argument(
+        "--college-original", type=Path, help="Original college release root for exact play differences"
+    )
     args = parser.parse_args()
+    if args.college_original and not (args.college_only and args.before):
+        parser.error("--college-original requires --before and --college-only")
     current = snapshot(args.root, college_only=args.college_only)
     result = {"assets": current}
     if args.college_only:
@@ -100,6 +184,8 @@ def main() -> None:
         if args.college_only:
             assets = {key: value for key, value in assets.items() if key.startswith("cfb_model_pbp/")}
         result["changes"] = compare(assets, current)
+        if args.college_original:
+            _college_details(result["changes"], args.college_original, args.root)
     print(json.dumps(result, default=str, allow_nan=False, indent=2))
 
 

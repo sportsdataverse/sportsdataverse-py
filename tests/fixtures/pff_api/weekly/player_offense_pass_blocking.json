@@ -1,0 +1,104 @@
+{
+  "pass_blocking": {
+    "subject": {
+      "eligible": "offense",
+      "grade_keys": [
+        "pass_block"
+      ],
+      "league_id": 1,
+      "player_id": 10855,
+      "roster": "offense",
+      "season": 2022,
+      "secondary": false,
+      "week": [
+        "1"
+      ]
+    },
+    "week_totals": [
+      {
+        "declined_penalties": 0,
+        "franchise_id": 7,
+        "grades_pass_block": 76.5,
+        "hits_allowed": 0,
+        "hurries_allowed": 0,
+        "league_id": 1,
+        "non_spike_pass_block": 65,
+        "non_spike_pass_block_percentage": 100,
+        "non_spike_passing": 65,
+        "pass_block_percent": 100,
+        "pbe": 100,
+        "penalties": 0,
+        "player_game_count": 1,
+        "pressures_allowed": 0,
+        "sacks_allowed": 0,
+        "season": 2022,
+        "season_id": 2022,
+        "snap_counts_pass_block": 71,
+        "snap_counts_pass_play": 71,
+        "team_name": "CIN",
+        "true_pass_set_hits_allowed": 0,
+        "true_pass_set_hurries_allowed": 0,
+        "true_pass_set_non_spike_pass_block": 39,
+        "true_pass_set_non_spike_pass_block_percentage": 100,
+        "true_pass_set_non_spike_passing": 39,
+        "true_pass_set_pass_block_percent": 100,
+        "true_pass_set_pbe": 100,
+        "true_pass_set_pressures_allowed": 0,
+        "true_pass_set_sacks_allowed": 0,
+        "true_pass_set_snap_counts_pass_block": 44,
+        "true_pass_set_snap_counts_pass_play": 44
+      }
+    ],
+    "weeks": [
+      {
+        "true_pass_set_non_spike_pass_block_percentage": 100,
+        "game": {
+          "away_franchise_id": 25,
+          "away_team_name": "PIT",
+          "game_id": 23108,
+          "home_franchise_id": 7,
+          "home_team_name": "CIN",
+          "player_franchise_id": 7,
+          "position": "C",
+          "status": "S",
+          "week": 1
+        },
+        "true_pass_set_pressures_allowed": 0,
+        "grades_pass_block": 76.5,
+        "true_pass_set_pass_block_percent": 100,
+        "game_id": 23108,
+        "pbe": 100,
+        "non_spike_pass_block_percentage": 100,
+        "week": 1,
+        "status": "S",
+        "jersey_number": "64",
+        "true_pass_set_non_spike_passing": 39,
+        "hits_allowed": 0,
+        "true_pass_set_non_spike_pass_block": 39,
+        "away_team_name": "PIT",
+        "hurries_allowed": 0,
+        "true_pass_set_hurries_allowed": 0,
+        "player_franchise_id": 7,
+        "true_pass_set_snap_counts_pass_play": 44,
+        "true_pass_set_hits_allowed": 0,
+        "pressures_allowed": 0,
+        "true_pass_set_pbe": 100,
+        "snap_counts_pass_play": 71,
+        "penalties": 0,
+        "sacks_allowed": 0,
+        "declined_penalties": 0,
+        "position": "C",
+        "away_franchise_id": 25,
+        "non_spike_pass_block": 65,
+        "true_pass_set_snap_counts_pass_block": 44,
+        "true_pass_set_sacks_allowed": 0,
+        "snap_counts_pass_block": 71,
+        "pass_block_percent": 100,
+        "home_franchise_id": 7,
+        "home_team_name": "CIN",
+        "non_spike_passing": 65,
+        "player_id": 10855
+      }
+    ]
+  }
+}

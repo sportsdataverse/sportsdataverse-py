@@ -23,11 +23,13 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse.mbb.mbb_preseason import mbb_preseason_outlook
 from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim, mbb_season_projections, mbb_season_sim
 
 __all__ = [
     "simulate_game",
     "wbb_bracket_sim",
+    "wbb_preseason_outlook",
     "wbb_season_projections",
     "wbb_season_sim",
 ]
@@ -173,3 +175,28 @@ def wbb_season_projections(
     return mbb_season_projections(
         season, as_of_date=as_of_date, n_sims=n_sims, seed=seed, league="womens", ineligible=ineligible
     )
+
+
+def wbb_preseason_outlook(
+    season: int, *, n_sims: int = 10000, seed: int = 0, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """Every women's Division I team before its season: rating, projected wins, and an 80% range for both.
+
+    Delegates to :func:`sportsdataverse.mbb.mbb_preseason.mbb_preseason_outlook` with ``league="womens"``.
+
+    Args:
+        season: Season to look ahead to, named by the year it ends (e.g. ``2027``).
+        n_sims: Simulated seasons.
+        seed: RNG seed (deterministic output).
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        One row per Division I team, best rating first -- see the mbb core for the full contract.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wbb import wbb_preseason_outlook
+            wbb_preseason_outlook(2027).head(25)
+    """
+    return mbb_preseason_outlook(season, league="womens", n_sims=n_sims, seed=seed, return_as_pandas=return_as_pandas)

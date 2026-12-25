@@ -12,12 +12,12 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 103 | none |
-| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 2 | none (Terms gate + rate rotation) |
+| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 3 | none (Terms gate + rate rotation) |
 | [On3 Recruit Database](#on3-recruit-database) | `api.on3.com` | 82 | API key (ON3_API_KEY) |
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 7 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 29 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 125 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 127 | — |
 
 ## ESPN {#espn}
 
@@ -42,7 +42,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 2 |
+| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 3 |
 
 ## On3 Recruit Database {#on3-recruit-database}
 
@@ -125,15 +125,16 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`predict_from_card`](reference/additional/models-and-calculators-6#predict_from_card)
 - [`predict_margin`](reference/additional/models-and-calculators-6#predict_margin)
 - [`predict_total`](reference/additional/models-and-calculators-6#predict_total)
+- [`project_cfb_yards`](reference/additional/models-and-calculators-6#project_cfb_yards)
 - [`slope_for_games`](reference/additional/models-and-calculators-6#slope_for_games)
-- [`special_teams_ratings`](reference/additional/models-and-calculators-6#special_teams_ratings)
-- [`win_prob_from_margin`](reference/additional/models-and-calculators-6#win_prob_from_margin)
+- [`special_teams_ratings`](reference/additional/models-and-calculators-7#special_teams_ratings)
+- [`win_prob_from_margin`](reference/additional/models-and-calculators-7#win_prob_from_margin)
 
 ### Analytics {#analytics}
 
 - [`add_play_type_canonical`](reference/additional/analytics#add_play_type_canonical)
 - [`calculate_cfb_player_stats`](reference/additional/analytics#calculate_cfb_player_stats)
-- [`calculate_cfb_team_stats`](reference/additional/analytics#calculate_cfb_team_stats)
+- [`calculate_cfb_team_stats`](reference/additional/analytics-2#calculate_cfb_team_stats)
 - [`canonical_play_type_expr`](reference/additional/analytics-2#canonical_play_type_expr)
 - [`cfb_adjusted_tempo`](reference/additional/analytics-2#cfb_adjusted_tempo)
 - [`cfb_advanced_stats`](reference/additional/highlights#cfb_advanced_stats)
@@ -150,8 +151,8 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_transfer_moves`](reference/additional/analytics-2#cfb_transfer_moves)
 - [`create_drive_summary`](reference/additional/analytics-2#create_drive_summary)
 - [`create_situational_stats`](reference/additional/analytics-2#create_situational_stats)
-- [`dominance_ratings`](reference/additional/analytics-2#dominance_ratings)
-- [`make_ratings_compute_results`](reference/additional/analytics-2#make_ratings_compute_results)
+- [`dominance_ratings`](reference/additional/analytics-3#dominance_ratings)
+- [`make_ratings_compute_results`](reference/additional/analytics-3#make_ratings_compute_results)
 - [`play_type_family_expr`](reference/additional/analytics-3#play_type_family_expr)
 - [`rating_intervals`](reference/additional/analytics-3#rating_intervals)
 

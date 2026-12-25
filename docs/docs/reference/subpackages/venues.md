@@ -6,7 +6,7 @@ sidebar_position: 50
 ---
 # Venues, travel and weather
 
-Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock against home, its rest, and its travel since the previous game. `load_game_locations` loads that for every season of eight leagues. The weather fetchers return observed weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.
+Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock against home, its rest, and its travel since the previous game. `load_game_locations` loads that for every season of nine leagues. The weather fetchers return observed weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.
 
 ## sportsdataverse-data releases
 
@@ -77,22 +77,22 @@ One row per team and game, regular season and postseason: what
 `~sportsdataverse.venues.team_game_locations` returns for the league's whole schedule, with no schedule to
 load first. The season being played is rebuilt daily and includes the games still to come.
 
-Ids are those of the league's schedule: ESPN's, except the NHL's own game and team ids and MLB's own game, team and
-venue ids. Every other `venue_id` is a row of `load_espn_venues`. Three things to know:
+Ids are those of the league's schedule: ESPN's, except the NHL's own game and team ids and MLB's and the PWHL's own
+game, team and venue ids. Every other `venue_id` is a row of `load_espn_venues`. Three things to know:
 
 * ESPN's older schedules name few venues. A game without one is placed at the host's home
   (`venue_source == "home_venue"`), and a team whose season names too few gets its home from its nearest season
   that does (`home_venue_source == "override"`).
-* `neutral_site` also covers the 2020 NBA, WNBA and NHL bubbles, MLB games in neither club's park, and a few
-  outdoor NHL games whose stadium ESPN does not name, which have no distance.
+* `neutral_site` also covers the 2020 NBA, WNBA and NHL bubbles, MLB games in neither club's park, the PWHL's
+  Takeover Tour, and a few outdoor NHL games whose stadium ESPN does not name, which have no distance.
 * NFL games abroad before 2014 are not marked neutral, but the site and the distance are right.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `str` |  | `"nba"`, `"wnba"`, `"mbb"`, `"wbb"`, `"cfb"`, `"nfl"`, `"nhl"` or `"mlb"`. |
-| `seasons` | `int \| list[int]` |  | One season or several, numbered as the league's schedule numbers them (2025 is the NBA's 2024-25 and the NFL's 2025-26). The first is 2001 for `"cfb"` and `"mlb"`, 2002 for `"nba"`, `"wnba"` and `"mbb"`, 2006 for `"nfl"`, 2011 for `"nhl"` and 2012 for `"wbb"`. |
+| `league` | `str` |  | `"nba"`, `"wnba"`, `"mbb"`, `"wbb"`, `"cfb"`, `"nfl"`, `"nhl"`, `"mlb"` or `"pwhl"`. |
+| `seasons` | `int \| list[int]` |  | One season or several, numbered as the league's schedule numbers them (2025 is the NBA's 2024-25 and the NFL's 2025-26). The first is 2001 for `"cfb"` and `"mlb"`, 2002 for `"nba"`, `"wnba"` and `"mbb"`, 2006 for `"nfl"`, 2011 for `"nhl"`, 2012 for `"wbb"` and 2024 for `"pwhl"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -101,16 +101,16 @@ One row per `game_id` and `team_id`. A season that is not published is skipped w
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | Game id, as the league's schedule gives it (ESPN's, or the NHL's or MLB's own). |
-| `season` | Int64 | Season, as the league's schedule numbers it (ending year for the NBA, NHL and college basketball). |
+| `game_id` | Int64 | Game id, as the league's schedule gives it (ESPN's, or the NHL's, MLB's or PWHL's own). |
+| `season` | Int64 | Season, as the league's schedule numbers it (ending year for the NBA, NHL, PWHL and college basketball). |
 | `season_type` | Int64 | Season type (2 regular season, 3 postseason). |
 | `game_date` | Date | Date of the game. |
 | `start_utc` | Datetime | Scheduled start in UTC; null when the schedule has no date. |
-| `team_id` | Int64 | Id of the team the row describes (ESPN's, or the NHL's or MLB's own). |
+| `team_id` | Int64 | Id of the team the row describes (ESPN's, or the NHL's, MLB's or PWHL's own). |
 | `opponent_id` | Int64 | The opponent's id, from the same source as team_id. |
 | `is_home` | Boolean | Whether the team is listed as the home team. |
-| `neutral_site` | Boolean | Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games. |
-| `venue_id` | Int64 | Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id); null when unknown. |
+| `neutral_site` | Boolean | Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games, and the PWHL's Takeover Tour. |
+| `venue_id` | Int64 | Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id; for the PWHL, HockeyTech's); null when unknown. |
 | `venue_source` | String | "schedule", or "home_venue" when the schedule named no venue. |
 | `home_venue_id` | Int64 | Venue id of the team's home that season. |
 | `home_venue_source` | String | "schedule" (the team's most-used venue), "override" (from its nearest season that names venues) or "listed" (the building ESPN lists for the team today). |
@@ -127,7 +127,7 @@ One row per `game_id` and `team_id`. A season that is not published is skipped w
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If the league is not one of the eight. |
+| `ValueError` | If the league is not one of the nine. |
 | `SeasonNotFoundError` | If a season is before the league's first. |
 
 **Example**

@@ -425,6 +425,7 @@ from sportsdataverse.nhl import nhl_skater_rapm as nhl_skater_rapm  # noqa: F401
 from sportsdataverse.nhl import nhl_skater_totals as nhl_skater_totals  # noqa: F401
 from sportsdataverse.nhl import nhl_skater_war as nhl_skater_war  # noqa: F401
 from sportsdataverse.nhl import nhl_special_teams_value as nhl_special_teams_value  # noqa: F401
+from sportsdataverse.nhl import nhl_starting_goalies as nhl_starting_goalies  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_component_season as nhl_stats_rest_component_season  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_config as nhl_stats_rest_config  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_content_module as nhl_stats_rest_content_module  # noqa: F401
@@ -858,6 +859,7 @@ __all__ = [
     "nhl_special_teams_value",
     "nhl_standings",
     "nhl_standings_season",
+    "nhl_starting_goalies",
     "nhl_stats_rest_component_season",
     "nhl_stats_rest_config",
     "nhl_stats_rest_content_module",

@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1286,
+      "value": 1299,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1233,
+      "value": 1244,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -421,7 +421,12 @@
       "sportsdataverse/_codegen_runtime.py",
       "sportsdataverse/_common/__init__.py",
       "sportsdataverse/_common/basketball_season_stats.py",
+      "sportsdataverse/_common/canon_adapt_espn_football.py",
       "sportsdataverse/_common/canon_adapt_retrosheet.py",
+      "sportsdataverse/_common/canon_record.py",
+      "sportsdataverse/_common/canon_render_espn_summary.py",
+      "sportsdataverse/_common/canon_schema.py",
+      "sportsdataverse/_common/canon_vocab.py",
       "sportsdataverse/_common/coach_seasons.py",
       "sportsdataverse/_common/espn_college_shots.py",
       "sportsdataverse/_common/espn_scoreboard.py",
@@ -685,6 +690,7 @@
       "sportsdataverse/cfb/cfb_ncaa_box.py",
       "sportsdataverse/cfb/cfb_ncaa_cfbfastr.py",
       "sportsdataverse/cfb/cfb_ncaa_cfbfastr_extras.py",
+      "sportsdataverse/cfb/cfb_ncaa_defense.py",
       "sportsdataverse/cfb/cfb_ncaa_ep_wp.py",
       "sportsdataverse/cfb/cfb_ncaa_pbp.py",
       "sportsdataverse/cfb/cfb_ncaa_text_flags.py",
@@ -720,6 +726,7 @@
       "sportsdataverse/cfb/cfb_two_point.py",
       "sportsdataverse/cfb/cfb_wp_overtime.py",
       "sportsdataverse/cfb/cfb_yahoo_ext.py",
+      "sportsdataverse/cfb/cfb_yards_projection.py",
       "sportsdataverse/cfb/fox_pbp/__init__.py",
       "sportsdataverse/cfb/fox_pbp/to_espn_summary.py",
       "sportsdataverse/cfb/model_calculators.py",
@@ -975,6 +982,7 @@
       "sportsdataverse/mbb/mbb_positions.py",
       "sportsdataverse/mbb/mbb_prediction_constants.py",
       "sportsdataverse/mbb/mbb_pregame_projection.py",
+      "sportsdataverse/mbb/mbb_preseason.py",
       "sportsdataverse/mbb/mbb_rapm.py",
       "sportsdataverse/mbb/mbb_rating_sources.py",
       "sportsdataverse/mbb/mbb_ratings.py",
@@ -1041,6 +1049,7 @@
       "sportsdataverse/mlb/mlb_pitch_sequencing.py",
       "sportsdataverse/mlb/mlb_pitching_constants.py",
       "sportsdataverse/mlb/mlb_player_stats.py",
+      "sportsdataverse/mlb/mlb_player_value.py",
       "sportsdataverse/mlb/mlb_prop_projection.py",
       "sportsdataverse/mlb/mlb_retrosheet.py",
       "sportsdataverse/mlb/mlb_retrosheet_elo.py",
@@ -1191,6 +1200,7 @@
       "sportsdataverse/nfl/cache.py",
       "sportsdataverse/nfl/cbs_pbp/__init__.py",
       "sportsdataverse/nfl/cbs_pbp/game_id.py",
+      "sportsdataverse/nfl/cbs_pbp/subplays.py",
       "sportsdataverse/nfl/cbs_pbp/to_espn_summary.py",
       "sportsdataverse/nfl/config.py",
       "sportsdataverse/nfl/datasets.py",
@@ -1317,6 +1327,7 @@
       "sportsdataverse/nhl/nhl_shot_quality.py",
       "sportsdataverse/nhl/nhl_shot_value.py",
       "sportsdataverse/nhl/nhl_special_teams.py",
+      "sportsdataverse/nhl/nhl_starting_goalies.py",
       "sportsdataverse/nhl/nhl_stats_rest_parsers.py",
       "sportsdataverse/nhl/nhl_team_goalie_games.py",
       "sportsdataverse/nhl/nhl_team_ratings.py",
@@ -1427,6 +1438,7 @@
       "sportsdataverse/scrape/stats/refill.py",
       "sportsdataverse/scrape/stats/season_capture.py",
       "sportsdataverse/scrape/stats/session_transport.py",
+      "sportsdataverse/scrape/stats/staff_log.py",
       "sportsdataverse/soccer/__init__.py",
       "sportsdataverse/soccer/_frames.py",
       "sportsdataverse/soccer/asa_parsers.py",
@@ -1672,8 +1684,10 @@
       "tools/models/cbb_blended_rating/model.py",
       "tools/models/cbb_blended_rating/run.py",
       "tools/models/cbb_blended_rating/score.py",
+      "tools/models/cfb_yards_projection/fit.py",
       "tools/models/mbb_prediction/fit_pregame_calibration.py",
       "tools/pr_data_diff.py",
+      "tools/pr_preflight.py",
       "tools/preview_worktrees.py",
       "tools/quality_scoreboard.py",
       "tools/validation/cfb_ratings_conformal.py",
@@ -1691,7 +1705,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,286 explicit mypy targets, including 1,233 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,299 explicit mypy targets, including 1,244 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

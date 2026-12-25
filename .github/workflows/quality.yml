@@ -66,6 +66,8 @@ jobs:
     outputs:
       ncaa: ${{ steps.providers.outputs.ncaa }}
     runs-on: ubuntu-latest
+    # Each check runs even when an earlier one failed, so one run lists everything there is to fix.
+    # tools/pr_preflight.py runs these same steps before a push.
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,25 +77,31 @@ jobs:
           # the guard tests and the touched mutation rows run PR-controlled code; no token for them
           persist-credentials: false
       - name: changelog.d fragment house style (3 lines, `- **Area:**` lead, trailing `(#PR)`)
-        # Stdlib only and first, so a fragment off the style fails in seconds.
+        # Stdlib only and first, so a fragment off the style shows in seconds.
         run: python3 tools/hooks/sync_docs_changelog.py --check
       - name: Install uv
+        if: ${{ !cancelled() }}
         uses: astral-sh/setup-uv@v8.1.0
         with:
           version: "latest"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
       - name: Set up Python
+        if: ${{ !cancelled() }}
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups (fails if uv.lock is stale)
+        if: ${{ !cancelled() }}
+        id: sync
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
       - name: Check the proposed inventory before measuring the scoreboard
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # Exercise the root inventory after loading CFB and NFL provider subpackages.
         run: >-
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
           tests/mbb/test_exports.py
       - name: Read the scoreboard from the tested base commit
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         env:
           BASE_REF: ${{ github.base_ref }}
           QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
@@ -137,29 +145,32 @@ jobs:
           echo "Scoreboard $gate from $base at $sha for $head" | tee -a "$GITHUB_STEP_SUMMARY"
           BASE_REF="$base" BASE_SHA="$sha" bash "$GITHUB_WORKSPACE/tools/upstream_baseline.sh" scoreboard-devel.json "$dest/upstream-gate.json"
       - name: quality scoreboard (no metric may get worse than the base branch's baseline)
+        if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' }}
         run: |
           set -o pipefail
           extra=()
           if [ -f /tmp/baseline/upstream-gate.json ]; then extra=(--baseline /tmp/baseline/upstream-gate.json); fi
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json --protected-inventory /tmp/baseline/scoreboard-devel.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: warn when this pull request loosens baseline/scoreboard-devel.json
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' && github.event_name == 'pull_request' }}
         run: |
           set -o pipefail
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/scoreboard-devel.json --current baseline/scoreboard-devel.json \
             || echo "::warning file=baseline/scoreboard-devel.json::This PR loosens the quality baseline. Reviewers: check the diff of baseline/scoreboard-devel.json."
       - name: guard tests (private references, season literals, changelog style, notebooks)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # The same command as the guard-tests-prepush hook. These turned main red after merges while the
         # offline suite that holds them ran on main only.
         run: uv run --frozen python tools/hooks/run_guards.py
       - name: Report changed-file quality alongside the global gate
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: |
           set -o pipefail
           uv run --frozen python tools/changed_quality.py "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen python tools/run_mutants.py --dry-run
       - name: mutation rows this change touches (source, test or registry row edited)
         # Capped by rows and by time (rows on a hot file such as nfl_pbp.py run whole-game oracles, ~30-110 s
@@ -167,7 +178,7 @@ jobs:
         # The ref: a queue entry's base_sha (HEAD^1 under the squash or merge method; under rebase it is
         # outside the depth-2 fetch, so this fails loudly rather than selecting from the last commit alone),
         # else HEAD^1, the base side of the PR merge commit.
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         timeout-minutes: 20
         env:
           PYTHONUNBUFFERED: "1"
@@ -183,21 +194,27 @@ jobs:
           path: mutation-results.json
           retention-days: 14
       - name: ruff lint
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen ruff check --no-fix sportsdataverse/ tests/ tools/
       - name: ruff format check
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen ruff format --check sportsdataverse/ tests/ tools/
       - name: Verify lint left the submitted files unchanged
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: git diff --exit-code HEAD -- sportsdataverse tests tools
       - name: mypy (typed-module gate)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
       - name: Follow provider and loader imports without skipping their return types
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen --with pandas-stubs==3.1.2.261202 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
       - name: Verify both frame backends on captured releases
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen pytest tests/release/test_tag_release_loaders.py -q -k test_return_as_pandas
       - name: Enable root binding diagnostics on public API changes
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: |
@@ -209,15 +226,16 @@ jobs:
             echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
           fi
       - name: validation harness contract tests
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen pytest tests/contracts/ tests/test_py39_annotations.py -q
       - name: Affected NCAA, NFL and scoreboard regressions on Linux
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         id: providers
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: uv run --frozen python tools/hooks/run_provider_regressions.py --base "$BASE"
       - name: CFB play, scoring and overtime regressions
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: uv run --frozen python tools/hooks/run_cfb_regressions.py "$BASE"
@@ -323,6 +341,9 @@ jobs:
           path: |
             coverage.json
             scoreboard-ci.json
+      - name: Verify WBB export surface
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
 
   coverage-badge:
     # Publishes the two coverage numbers of the nightly main run as shields.io endpoint JSON on

@@ -15,18 +15,18 @@ Release: [espn_cfb_passing](https://github.com/sportsdataverse/sportsdataverse-d
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `division` | String | Division in the conference for the team. |
+| `pos_team` | String | Name of the team the row describes. |
+| `division` | String | Division of the team, such as "fbs". |
 | `conference` | String | Conference of the team. |
 | `season` | Int64 | Season (4-digit year). |
-| `player_id` | Int64 | ESPN player id from the roster entry. |
+| `player_id` | Int64 | ESPN athlete id of the player; negative when the plays are filed to the team. |
 | `passer_player_name` | String | Display name of the passer -- the FIRST participant in that role on the play. |
 | `plays` | UInt32 | Passing plays counted in the season totals. |
-| `games` | UInt32 | Number of games included in the ATS summary. |
+| `games` | UInt32 | Number of games counted. |
 | `team_games` | UInt32 | Games the team played, used as the per-game denominator. |
 | `TEPA` | Float64 | Total EPA summed over every play. |
 | `EPAplay` | Float64 | EPA generated per play. |
-| `yards` | Float64 | Total yards gained on the drive. |
+| `yards` | Float64 | Total passing yards for the season. |
 | `success` | Float64 | Success rate over the passer's dropbacks (completions, incompletions, sacks and interceptions), like EPAplay. A sack keeps its own success value; an interception is never a success. |
 | `comp` | Float64 | Completed passes. |
 | `att` | Float64 | Pass attempts thrown. |
@@ -166,22 +166,22 @@ Release: [espn_cfb_receiving](https://github.com/sportsdataverse/sportsdataverse
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `division` | String | Division in the conference for the team. |
+| `pos_team` | String | Name of the team the row describes. |
+| `division` | String | Division of the team, such as "fbs". |
 | `conference` | String | Conference of the team. |
 | `season` | Int64 | Season (4-digit year). |
-| `player_id` | Int64 | ESPN player id from the roster entry. |
+| `player_id` | Int64 | ESPN athlete id of the player; negative when the plays are filed to the team. |
 | `receiver_player_name` | String | Display name of the targeted receiver -- the FIRST participant in that role on the play. |
 | `plays` | UInt32 | Attributed targets: pass plays naming the receiver as the target or the catcher. |
-| `games` | UInt32 | Number of games included in the ATS summary. |
+| `games` | UInt32 | Number of games counted. |
 | `team_games` | UInt32 | Games the team played, used as the per-game denominator. |
 | `TEPA` | Float64 | Total EPA summed over every play. |
 | `EPAplay` | Float64 | EPA per target. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
-| `yards` | Int64 | Total yards gained on the drive. |
+| `yards` | Int64 | Total receiving yards for the season. |
 | `success` | Float64 | Success rate over the receiver's targets. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
 | `comp` | UInt32 | Completed passes. |
 | `targets` | UInt32 | Attributed targets: passes ESPN charts to this receiver. An incompletion that names no receiver counts for nobody, so this undercounts real targets: 22-24% of incompletions name no receiver in 2014-2020, 42-77% in 2021-2024 and under 10% from 2025. |
-| `passing_td` | Float64 | Receiving touchdowns, as credited on the team's passes. |
+| `passing_td` | Float64 | Receiving touchdowns. |
 | `fumbles` | Float64 | Count of the receiver's targeted pass plays across the season whose play text mentions a fumble by either team. |
 | `playsgame` | Float64 | Plays per game. |
 | `EPAgame` | Float64 | EPA generated per game. |
@@ -255,18 +255,18 @@ Release: [espn_cfb_rushing](https://github.com/sportsdataverse/sportsdataverse-d
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `division` | String | Division in the conference for the team. |
+| `pos_team` | String | Name of the team the row describes. |
+| `division` | String | Division of the team, such as "fbs". |
 | `conference` | String | Conference of the team. |
 | `season` | Int64 | Season (4-digit year). |
-| `player_id` | Int64 | ESPN player id from the roster entry. |
+| `player_id` | Int64 | ESPN athlete id of the player; negative when the plays are filed to the team. |
 | `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. |
 | `plays` | UInt32 | Rushing plays counted in the season totals. |
-| `games` | UInt32 | Number of games included in the ATS summary. |
+| `games` | UInt32 | Number of games counted. |
 | `team_games` | UInt32 | Games the team played, used as the per-game denominator. |
 | `TEPA` | Float64 | Total EPA summed over every play. |
 | `EPAplay` | Float64 | EPA generated per play. |
-| `yards` | Int64 | Total yards gained on the drive. |
+| `yards` | Int64 | Total rushing yards for the season. |
 | `success` | Float64 | Success rate across the team plays. |
 | `rushing_td` | Float64 | Rushing touchdowns. |
 | `fumbles` | Float64 | Count of the ball carrier's rush attempts across the season whose play text mentions a fumble by either team. |
@@ -353,7 +353,7 @@ Release: [cfb_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 | `fei_off` | Float64 | Drive-level offensive rating at the snapshot week, from a ridge fit on per-drive EPA. |
 | `fei_def` | Float64 | Drive-level defensive rating at the snapshot week, from the same per-drive ridge fit and on the same scale as fei_off. |
 | `fei_net` | Float64 | fei_off minus fei_def at the snapshot week, the team's overall drive-efficiency rating. |
-| `games` | Int64 | Number of games included in the ATS summary. |
+| `games` | Int64 | Number of games counted, through the week of the row. |
 | `off_pace` | Float64 | Scrimmage plays per game through the snapshot week, the tempo input consumed by the totals model. |
 | `off_rank` | Int64 | Dense rank of adj_off_epa in descending order within the snapshot week, so rank 1 is the most efficient offense at that point. |
 | `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order within the snapshot week, so rank 1 is the stingiest defense at that point. |

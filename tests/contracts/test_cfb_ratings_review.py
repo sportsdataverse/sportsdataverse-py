@@ -46,3 +46,13 @@ def test_stale_and_mixed_evidence_is_rejected():
         review(**{**args, "frame": frame.with_columns(week=pl.col("week") + 1)})
     with pytest.raises(ValueError, match="holdout"):
         review(**{**args, "candidate": {**args["candidate"], "holdout_seasons": [2024]}})
+
+
+def test_sorted_fit_digest_cannot_hide_reordered_holdouts():
+    args = _inputs()
+    args["independent"] = args["independent"].reverse()
+    with pytest.raises(ValueError, match="holdout order"):
+        review(**args)
+    args["frame"] = args["frame"].reverse()
+    with pytest.raises(ValueError, match="holdout order"):
+        review(**args)

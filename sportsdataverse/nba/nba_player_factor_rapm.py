@@ -27,7 +27,7 @@ import warnings
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._common.factor_rapm import COUNTS, factor_rapm
+from sportsdataverse._common.factor_rapm import COUNTS, FLAG, factor_rapm
 from sportsdataverse.nba.nba_game_impact import _check_league
 from sportsdataverse.nba.nba_lineup_seasons import _MIN_POSS, _SEASON_TYPES
 
@@ -47,16 +47,18 @@ def nba_factor_rapm_rows(possessions: pl.DataFrame, schedule: pl.DataFrame, seas
         season_type: The schedule ``season_type`` to keep.
 
     Returns:
-        ``game_id``, ``season``, ``off_player_1..5``, ``def_player_1..5`` (Int64) and the counts, one row
-        per possession. Warns (``UserWarning``) when possessions are given but none is in such a game.
+        ``game_id``, ``season``, ``off_player_1..5``, ``def_player_1..5`` (Int64), the counts and
+        ``is_transition`` (null when ``possessions`` has no such column), one row per possession. Warns
+        (``UserWarning``) when possessions are given but none is in such a game.
     """
     cols = ["season", *_SLOTS, *COUNTS]
     if possessions.height == 0 or schedule.height == 0:
-        return pl.DataFrame(schema={"game_id": pl.Utf8(), **{c: pl.Int64() for c in cols}})
+        return pl.DataFrame(schema={"game_id": pl.Utf8(), **{c: pl.Int64() for c in cols}, FLAG: pl.Boolean()})
     games = schedule.filter(pl.col("season_type") == season_type).select(pl.col("game_id").cast(pl.Utf8)).unique()
     poss = possessions.with_columns(pl.col("game_id").cast(pl.Utf8))
     assert poss.schema["game_id"] == games.schema["game_id"], "game_id dtypes differ between possessions and schedule"
-    out = poss.join(games, on="game_id", how="semi").select("game_id", pl.col(cols).cast(pl.Int64))
+    flag = pl.col(FLAG) if FLAG in poss.columns else pl.lit(None, pl.Boolean).alias(FLAG)
+    out = poss.join(games, on="game_id", how="semi").select("game_id", pl.col(cols).cast(pl.Int64), flag)
     if out.height == 0:
         warnings.warn(
             f"nba_factor_rapm_rows: none of {poss.height} possessions is in a {season_type!r} game of the schedule",
@@ -87,11 +89,12 @@ def nba_player_factor_rapm(
     min_poss: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """Player RAPM split into Dean Oliver's four factors, offense and defense, per player-season.
+    """Player RAPM split into Dean Oliver's four factors and by transition, offense and defense, per player-season.
 
     The definitions are in :mod:`sportsdataverse._common.factor_rapm`: ``o_efg_rapm + o_tov_rapm +
     o_orb_rapm + o_ftr_rapm + o_other_rapm`` is ``o_rapm`` and the five ``d_*`` components add up to
-    ``d_rapm``, each season fit on its own.
+    ``d_rapm``, each season fit on its own. ``o_trans_freq_rapm + o_trans_pts_rapm + o_nontrans_pts_rapm`` is
+    ``o_rapm`` again, split by transition instead (the same on defense): how often, how well then, how well otherwise.
 
     Args:
         seasons: A season or list of seasons, named by the year it ends (``2026`` is 2025-26).
@@ -104,10 +107,10 @@ def nba_player_factor_rapm(
 
     Returns:
         One row per ``(season, player_id)``: ``off_poss`` / ``def_poss``, ``rapm`` / ``o_rapm`` /
-        ``d_rapm``, the ten components (the four factors and the remainder, each way; per 100
-        possessions, higher is better), ``<m>_rank`` / ``<m>_pct`` within the season among players
+        ``d_rapm``, the ten factor components (the four factors and the remainder, each way), the six
+        transition ones (all per 100 possessions, higher is better), ``<m>_rank`` / ``<m>_pct`` within the season among players
         with at least ``min_poss`` possessions, ``<m>_se`` (clustered by game), ``<m>_n``, and the
-        ``pts_per_fga`` and ``ridge_alpha`` of the fit. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
+        ``pts_per_fga``, ``pts_per_trans_poss``, ``pts_per_nontrans_poss`` and ``ridge_alpha`` of the fit. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
 
     Raises:
         ValueError: If ``league_id`` is not ``"00"`` or ``"10"`` or ``season_type`` is not one

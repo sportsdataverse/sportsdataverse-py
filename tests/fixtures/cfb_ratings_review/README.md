@@ -49,3 +49,16 @@ lacked the engine ID. The staged 2025 weekly inputs differed for 249 of 607
 held-out games, by at most 1.11 × 10⁻¹⁶ (rounded). Reproduce the exact inputs
 or independently review a new fit before replacing the frozen evidence.
 Do not stamp the legacy data or use this rehearsal to authorize a backfill.
+
+Recheck the public files alone with
+`python -m tools.validation.cfb_ratings_stage PUBLIC`. This returns nonzero
+on a missing label, mixed engines, missing assets or changed holdout inputs.
+It fingerprints the exact bytes decoded for each asset and checks the
+original order of all 607 paired 2025 game IDs in both consumer snapshots.
+The fit digest alone sorts by game ID and cannot detect a permutation.
+
+On 25 December 2026 all six public files still lacked engine IDs.
+The independent as-of join of the public weekly 2025 panel changed at
+least one input in 549 of 607 games. The largest absolute change was
+7.77 × 10⁻¹⁶ (rounded). Neither a near match nor a matching team roster
+establishes provenance. Keep publication blocked.

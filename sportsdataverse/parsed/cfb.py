@@ -374,6 +374,7 @@ from sportsdataverse.cfb import cfb_game_story as cfb_game_story  # noqa: F401
 from sportsdataverse.cfb import cfb_games_from_schedule as cfb_games_from_schedule  # noqa: F401
 from sportsdataverse.cfb import cfb_hierarchical_ratings as cfb_hierarchical_ratings  # noqa: F401
 from sportsdataverse.cfb import cfb_kickoff_out_of_bounds_spot_expr as cfb_kickoff_out_of_bounds_spot_expr  # noqa: F401
+from sportsdataverse.cfb import cfb_ncaa_player_defense as cfb_ncaa_player_defense  # noqa: F401
 from sportsdataverse.cfb import cfb_odds_events_crosswalk as cfb_odds_events_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_player_havoc as cfb_player_havoc  # noqa: F401
 from sportsdataverse.cfb import cfb_player_war as cfb_player_war  # noqa: F401
@@ -567,6 +568,7 @@ from sportsdataverse.cfb import play_type_family_expr as play_type_family_expr  
 from sportsdataverse.cfb import predict_from_card as predict_from_card  # noqa: F401
 from sportsdataverse.cfb import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.cfb import predict_total as predict_total  # noqa: F401
+from sportsdataverse.cfb import project_cfb_yards as project_cfb_yards  # noqa: F401
 from sportsdataverse.cfb import rating_intervals as rating_intervals  # noqa: F401
 from sportsdataverse.cfb import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
 from sportsdataverse.cfb import slope_for_games as slope_for_games  # noqa: F401
@@ -610,6 +612,7 @@ __all__ = [
     "cfb_games_from_schedule",
     "cfb_hierarchical_ratings",
     "cfb_kickoff_out_of_bounds_spot_expr",
+    "cfb_ncaa_player_defense",
     "cfb_odds_events_crosswalk",
     "cfb_player_havoc",
     "cfb_player_war",
@@ -1022,6 +1025,7 @@ __all__ = [
     "predict_from_card",
     "predict_margin",
     "predict_total",
+    "project_cfb_yards",
     "rating_intervals",
     "scoreboard_event_parsing",
     "slope_for_games",
