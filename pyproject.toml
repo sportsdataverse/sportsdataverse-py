@@ -488,6 +488,7 @@ files = [
     "tools/build_lahman.py",
     "tools/build_retrosheet.py",
     "tools/maintainer_inventory.py",
+    "tools/pr_preflight.py",
     "tools/benchmark_import.py",
     "tools/hooks/run_cfb_regressions.py",
     "tools/hooks/run_provider_regressions.py",
