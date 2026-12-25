@@ -82,7 +82,7 @@ def test_an_outdoor_nhl_game_is_neutral():
     assert set(outdoors.select("game_date", "home_id", "venue_id").iter_rows()) == {
         (dt.date(2016, 1, 1), 6, 3738),
         (dt.date(2016, 2, 21), 30, 3953),
-        (dt.date(2016, 2, 27), 21, None),
+        (dt.date(2016, 2, 27), 21, 4259),
     }
 
 

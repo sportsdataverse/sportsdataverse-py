@@ -235,11 +235,12 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
         # listed in Edmonton's Rogers Place, which opened in September 2016
         **dict.fromkeys((2015020140, 2015020160, 2015021139, 2015021140, 2015021158)),
-        # outdoors, with no site on ESPN; it has no id in this table for Denver's Coors Field (2016)
+        # outdoors, with no site on ESPN
         2010020566: 3752,  # Pittsburgh's football stadium
         2010020890: 1009,  # McMahon Stadium, Calgary
         2015020565: 3738,  # Foxborough
         2015020884: 3953,  # the University of Minnesota's stadium
+        2015020927: 4259,  # Coors Field, Denver
         2019020168: 3845,  # Mosaic Stadium, Regina
         2019020626: 499,  # the Cotton Bowl
         2019020902: 3713,  # the Air Force Academy
