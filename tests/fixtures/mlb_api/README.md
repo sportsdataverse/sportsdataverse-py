@@ -69,6 +69,19 @@ sportsdataverse-data releases `mlb_runners` and `mlb_pitches` hold for the same 
 second, separately built reading of those games. The pitches of 745282 are not here because MLB re-measured
 some spin rates between that capture and the release.
 
+### Play-by-play of the majors and the minors
+
+`feed_half_innings_<game_pk>.json` are real live feeds (`/v1.1/game/<game_pk>/feed/live`), captured 2026-12-25 and cut to
+the game, its two teams and whole half-innings; hot and cold zones are left out. `baseballr_half_innings.parquet` is what
+baseballr's `mlb_pbp(add_base_state = TRUE)` returned for the same plays that day, as text, without links and URL names.
+
+| Game | Level | Why |
+|---|---|---|
+| `816933` | Triple-A, 2026 | tracked pitches, challenged balls and strikes |
+| `587429` | Triple-A, 2019 | a reviewed play |
+| `578943` | Class A Short Season, 2019 | a runner placed on second in the tenth, then replaced |
+| `137101` | MLB, 1955 | no pitches recorded |
+
 To refresh, re-capture with the same URLs and overwrite the files
 (stem-matched). The parser tests are payload-agnostic so newer captures
 will keep working as long as the schema doesn't change.

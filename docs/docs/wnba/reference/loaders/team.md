@@ -30,7 +30,7 @@ Release: [espn_wnba_team_boxscores](https://github.com/sportsdataverse/sportsdat
 | `team_color` | String | Team primary color (hex without leading '#'). |
 | `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
 | `team_logo` | String | Team logo image URL. |
-| `team_home_away` | String | Team home away. |
+| `team_home_away` | String | Whether the row's team was "home" or "away". |
 | `team_score` | Int32 | Team's score / final score. |
 | `team_winner` | Boolean | TRUE if the team won this game. |
 | `assists` | Int32 | Total assists. |
@@ -46,7 +46,7 @@ Release: [espn_wnba_team_boxscores](https://github.com/sportsdataverse/sportsdat
 | `free_throws_made` | Int32 | Free throws made. |
 | `free_throws_attempted` | Int32 | Free throw attempts. |
 | `largest_lead` | String | Largest lead during the game. |
-| `lead_changes` | String | Lead changes. |
+| `lead_changes` | String | Times the lead changed hands in the game. |
 | `lead_percentage` | String | Share of game time the team spent in the lead, as reported by ESPN. |
 | `offensive_rebounds` | Int32 | Offensive rebounds. |
 | `points_in_paint` | String | Points scored in the paint. |
@@ -56,19 +56,19 @@ Release: [espn_wnba_team_boxscores](https://github.com/sportsdataverse/sportsdat
 | `three_point_field_goal_pct` | Float64 | Three-point field goal percentage (0-1). |
 | `three_point_field_goals_made` | Int32 | Three-point field goals made. |
 | `three_point_field_goals_attempted` | Int32 | Three-point field goal attempts. |
-| `total_rebounds` | Int32 | Total rebounds. |
+| `total_rebounds` | Int32 | Offensive plus defensive rebounds. |
 | `total_technical_fouls` | Int32 | Total technical fouls (player + team). |
 | `total_turnovers` | Int32 | Total turnovers (player + team). |
-| `turnover_points` | String | Turnover points. |
+| `turnover_points` | String | Points scored off the opponent's turnovers. |
 | `turnovers` | Int32 | Total turnovers. |
 | `opponent_team_id` | Int32 | Unique identifier for the opponent team. |
-| `opponent_team_uid` | String | Opponent team uid. |
-| `opponent_team_slug` | String | Opponent team slug. |
+| `opponent_team_uid` | String | ESPN universal id string of the opponent. |
+| `opponent_team_slug` | String | URL slug of the opponent. |
 | `opponent_team_location` | String | Opponent team city / location. |
 | `opponent_team_name` | String | Opponent team display name. |
 | `opponent_team_abbreviation` | String | Opponent team abbreviation. |
 | `opponent_team_display_name` | String | Opponent team full display name. |
-| `opponent_team_short_display_name` | String | Opponent team short display name. |
+| `opponent_team_short_display_name` | String | Short name of the opponent. |
 | `opponent_team_color` | String | Opponent team primary color (hex). |
 | `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
 | `opponent_team_logo` | String | Opponent team logo URL. |

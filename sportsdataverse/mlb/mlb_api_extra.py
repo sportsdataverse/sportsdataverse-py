@@ -71,7 +71,7 @@ def mlb_schedule(
     team_id: Optional[int] = None,
     opponent_id: Optional[int] = None,
     season: Optional[Union[int, str]] = None,
-    sport_id: int = 1,
+    sport_id: int | str | None = 1,
     game_type: Optional[str] = None,
     league_id: Optional[Union[int, str]] = None,
     hydrate: Optional[str] = None,
@@ -80,7 +80,9 @@ def mlb_schedule(
 ) -> Dict:
     """GET /api/v1/schedule — schedule of games for a date, range, team, or season.
 
-    Response: ``dates[].games[]``.
+    Response: ``dates[].games[]``. ``sport_id`` is the level, or several separated by commas: 1 is MLB, 11 Triple-A,
+    12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. ``game_type="F,D,L,W,C"`` gives a level's own postseason.
+    :func:`mlb_game_pks` gives a day's games as a table.
 
     Returns:
         dict: The StatsAPI JSON body, unparsed: ``copyright``, the ``totalItems`` / ``totalGames`` /
@@ -429,13 +431,25 @@ def mlb_stats(
     limit: int = 50,
     offset: int = 0,
     fields: Optional[str] = None,
+    position: str | None = None,
+    sort_stat: str | None = None,
+    order: str | None = None,
+    sit_codes: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/stats — generic stats query.
 
     ``stats`` selects the slice (``season``, ``career``, ``yearByYear``, …) and
     ``group`` selects the stat group (``hitting``, ``pitching``, ``fielding``).
-    Filters: ``season``, ``team_id``, ``league_id``, ``game_type``, ``player_pool``.
+    Filters: ``season``, ``team_id``, ``league_id``, ``game_type``, ``player_pool``, ``position`` (``SS``).
+    ``sport_id`` is the level: 1 is MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie.
+
+    ``sort_stat`` orders the players by a stat (``homeRuns``), highest first, or lowest with ``order="asc"``. MLB
+    ignores ``sit_codes`` (``vl`` is against left-handers) unless ``stats`` is ``statSplits``, and ``start_date`` and
+    ``end_date`` (``YYYY-MM-DD``) unless it is ``byDateRange``. Only qualified players come back unless ``player_pool``
+    is ``ALL`` or the answer is sorted.
 
     Returns:
         dict: The StatsAPI JSON body for this endpoint, unparsed (no committed capture
@@ -461,6 +475,12 @@ def mlb_stats(
             "limit": limit,
             "offset": offset,
             "fields": fields,
+            "position": position,
+            "sortStat": sort_stat,
+            "order": order,
+            "sitCodes": sit_codes,
+            "startDate": start_date,
+            "endDate": end_date,
         },
         **kwargs,
     )
@@ -474,9 +494,20 @@ def mlb_stats_leaders(
     league_id: Optional[Union[int, str]] = None,
     sport_id: int = 1,
     limit: int = 10,
+    player_pool: str | None = None,
+    position: str | None = None,
+    stat_type: str | None = None,
+    sit_codes: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> Dict:
     """GET /api/v1/stats/leaders — top-N leaders for a stat category.
+
+    ``sport_id`` is the level: 1 is MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. ``player_pool``
+    is ``qualified``, ``all`` or ``rookies``, and ``position`` keeps one position (``SS``). MLB ignores ``sit_codes``
+    (``vl`` is against left-handers) unless ``stat_type`` is ``statSplits``, and ``start_date`` and ``end_date``
+    (``YYYY-MM-DD``) unless it is ``byDateRange``.
 
     Returns:
         dict: The StatsAPI JSON body for this endpoint, unparsed (no committed capture
@@ -498,6 +529,12 @@ def mlb_stats_leaders(
             "leagueId": _csv(league_id),
             "sportId": sport_id,
             "limit": limit,
+            "playerPool": player_pool,
+            "position": position,
+            "statType": stat_type,
+            "sitCodes": sit_codes,
+            "startDate": start_date,
+            "endDate": end_date,
         },
         **kwargs,
     )

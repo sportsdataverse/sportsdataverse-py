@@ -17,7 +17,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 417 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 419 | — |
 
 ## ESPN {#espn}
 
@@ -124,6 +124,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`adjust_efficiency`](reference/additional/models-and-calculators#adjust_efficiency)
 - [`adjust_off_rating_stats`](reference/additional/models-and-calculators#adjust_off_rating_stats)
 - [`adjust_tempo`](reference/additional/models-and-calculators#adjust_tempo)
+- [`adjusted_breakdowns`](reference/additional/models-and-calculators#adjusted_breakdowns)
 - [`adjustment_ledger`](reference/additional/models-and-calculators#adjustment_ledger)
 - [`aggregate_player_seasons`](reference/additional/models-and-calculators#aggregate_player_seasons)
 - [`apply_weak_priors`](reference/additional/models-and-calculators#apply_weak_priors)
@@ -161,10 +162,11 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`logistic_fit`](reference/additional/models-and-calculators-2#logistic_fit)
 - [`mae`](reference/additional/models-and-calculators-2#mae)
 - [`main_schedule_group`](reference/additional/models-and-calculators-2#main_schedule_group)
+- [`mbb_adjusted_breakdowns`](reference/additional/models-and-calculators-2#mbb_adjusted_breakdowns)
 - [`mbb_adjustment_ledger`](reference/additional/models-and-calculators-2#mbb_adjustment_ledger)
 - [`mbb_box_bpm`](reference/additional/models-and-calculators-2#mbb_box_bpm)
 - [`mbb_bracket_sim`](reference/additional/models-and-calculators-2#mbb_bracket_sim)
-- [`mbb_draft_projection`](reference/additional/models-and-calculators-2#mbb_draft_projection)
+- [`mbb_draft_projection`](reference/additional/models-and-calculators-3#mbb_draft_projection)
 - [`mbb_in_game_win_prob`](reference/additional/models-and-calculators-3#mbb_in_game_win_prob)
 - [`mbb_predict_games`](reference/additional/models-and-calculators-3#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-3#mbb_pregame_projections)
@@ -193,8 +195,8 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`slow_regression`](reference/additional/models-and-calculators-3#slow_regression)
 - [`spearman_corr`](reference/additional/models-and-calculators-3#spearman_corr)
 - [`talent_split_mse`](reference/additional/models-and-calculators-3#talent_split_mse)
-- [`transfer_cohort`](reference/additional/models-and-calculators-3#transfer_cohort)
-- [`win_prob_from_margin`](reference/additional/models-and-calculators-3#win_prob_from_margin)
+- [`transfer_cohort`](reference/additional/models-and-calculators-4#transfer_cohort)
+- [`win_prob_from_margin`](reference/additional/models-and-calculators-4#win_prob_from_margin)
 
 ### Analytics {#analytics}
 
