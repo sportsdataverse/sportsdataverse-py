@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Callable as _Callable
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional, Protocol, overload
 
 import pandas as pd
 import polars as pl
@@ -863,9 +862,22 @@ def parse_game_summary(payload: Any, game_id: Any = None) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+class _FlatSiteKitParser(Protocol):
+    """A single-table SiteKit parser, with the backend selected by its caller."""
+
+    @overload
+    def __call__(self, payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+    @overload
+    def __call__(self, payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+    @overload
+    def __call__(self, payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def _flat_sitekit_parser(
     key: str, name: str, rename: Optional[Dict[str, str]] = None, records: Optional[str] = None
-) -> _Callable[..., pl.DataFrame | pd.DataFrame]:
+) -> _FlatSiteKitParser:
     """Factory that creates a flat SiteKit extractor for the given ``key``.
 
     The returned parser reads ``SiteKit.<key>`` -- a list of dicts, or, for views that wrap
