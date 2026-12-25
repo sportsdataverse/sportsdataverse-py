@@ -1,0 +1,49 @@
+venue_id,venue_name,latitude,longitude,elevation_m,tz,geo_source,elev_source
+1,TD Place,45.3988,-75.685,66.0,America/Toronto,wikidata,terrain_tiles
+2,Mattamy Athletic Centre,43.66222,-79.38028,99.0,America/Toronto,wikidata,terrain_tiles
+3,Tsongas Center,42.6502,-71.3132,24.0,America/New_York,wikidata,usgs_epqs
+4,Total Mortgage Arena,41.1732,-73.187,3.4,America/New_York,wikidata,usgs_epqs
+5,Xcel Energy Center,44.94472,-93.10111,239.8,America/Chicago,wikidata,usgs_epqs
+6,UBS Arena,40.71209,-73.72716,21.9,America/New_York,wikidata,usgs_epqs
+7,Verdun Auditorium,45.4625,-73.56167,16.0,America/Toronto,wikidata,terrain_tiles
+8,Place Bell,45.5558,-73.7218,31.0,America/Toronto,wikidata,terrain_tiles
+9,Little Caesars Arena,42.3412,-83.0549,186.2,America/Detroit,wikidata,usgs_epqs
+11,PPG Paints Arena,40.4394,-79.9892,243.2,America/New_York,wikidata,usgs_epqs
+13,Scotiabank Arena,43.64333,-79.37917,80.0,America/Toronto,wikidata,terrain_tiles
+14,3M Arena at Mariucci,44.97806,-93.22806,254.4,America/Chicago,wikidata,usgs_epqs
+15,Bell Centre,45.49611,-73.56944,28.0,America/Toronto,wikidata,terrain_tiles
+16,Prudential Center,40.73361,-74.17111,9.7,America/New_York,wikidata,usgs_epqs
+17,Coca-Cola Coliseum,43.63583,-79.415,87.0,America/Toronto,wikidata,terrain_tiles
+19,Videotron Centre,46.829,-71.248,12.0,America/Toronto,wikidata,terrain_tiles
+20,Canadian Tire Centre,45.29694,-75.92722,98.0,America/Toronto,wikidata,terrain_tiles
+21,Climate Pledge Arena,47.62222,-122.35417,37.5,America/Los_Angeles,wikidata,usgs_epqs
+22,Rogers Arena,49.27778,-123.10889,8.0,America/Vancouver,wikidata,terrain_tiles
+23,Ball Arena,39.74861,-105.0075,1582.3,America/Denver,wikidata,usgs_epqs
+24,KeyBank Center,42.875,-78.87639,177.0,America/New_York,wikidata,usgs_epqs
+25,Lenovo Center,35.80333,-78.72194,131.6,America/New_York,wikidata,usgs_epqs
+26,Enterprise Center,38.62667,-90.2025,143.9,America/Chicago,wikidata,usgs_epqs
+27,Rogers Place,53.54694,-113.49778,662.0,America/Edmonton,wikidata,terrain_tiles
+28,Agganis Arena,42.35222,-71.11773,12.9,America/New_York,curated_venue,usgs_epqs
+29,Grand Casino Arena,44.94472,-93.10111,239.8,America/Chicago,wikidata,usgs_epqs
+30,Pacific Coliseum,49.28583,-123.04278,33.0,America/Vancouver,wikidata,terrain_tiles
+32,Scotiabank Centre,44.64833,-63.57667,36.0,America/Halifax,wikidata,terrain_tiles
+33,Allstate Arena,42.0053,-87.8878,196.4,America/Chicago,wikidata,usgs_epqs
+34,American Airlines Center,32.79056,-96.81028,129.8,America/Chicago,wikidata,usgs_epqs
+35,TD Coliseum,43.25917,-79.8725,98.0,America/Toronto,wikidata,terrain_tiles
+36,Capital One Arena,38.89806,-77.02083,13.7,America/New_York,wikidata,usgs_epqs
+37,Canada Life Centre,49.89278,-97.14361,226.0,America/Winnipeg,wikidata,terrain_tiles
+38,Scotiabank Saddledome,51.0375,-114.05194,1042.0,America/Edmonton,wikidata,terrain_tiles
+39,TD Garden,42.3663,-71.0622,2.4,America/New_York,curated_venue,usgs_epqs
+40,Madison Square Garden,40.7505,-73.99345,10.6,America/New_York,wikidata,usgs_epqs
+45,SAP Center,37.33278,-121.90111,26.5,America/Los_Angeles,wikidata,usgs_epqs
+46,T-Mobile Arena,36.10292,-115.17836,650.4,America/Los_Angeles,wikidata,usgs_epqs
+47,Lee's Family Forum,36.01924,-115.0814,674.9,America/Los_Angeles,wikidata,usgs_epqs
+48,United Center,41.88056,-87.67417,181.4,America/Chicago,wikidata,usgs_epqs
+49,Bridgestone Arena,36.15917,-86.77861,137.3,America/Chicago,wikidata,usgs_epqs
+50,SaskTel Centre,52.18898,-106.6794,494.0,America/Regina,wikidata,terrain_tiles
+51,Benchmark International Arena,27.9428,-82.4519,4.6,America/New_York,curated_venue,usgs_epqs
+52,Xfinity Mobile Arena,39.9011,-75.1719,7.2,America/New_York,curated_venue,usgs_epqs
+53,Crypto.com Arena,34.04306,-118.26722,73.3,America/Los_Angeles,wikidata,usgs_epqs
+54,Nationwide Arena,39.96928,-83.00611,225.0,America/New_York,wikidata,usgs_epqs
+55,PeoplesBank Arena,41.7683,-72.6769,15.7,America/New_York,wikidata,usgs_epqs
+56,Amerant Bank Arena,26.15833,-80.32556,6.1,America/New_York,wikidata,usgs_epqs
