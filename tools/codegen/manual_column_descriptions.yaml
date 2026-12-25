@@ -57407,9 +57407,10 @@ mlb_catcher_framing:
   abs_era: The pitch is from 2026 on -- Savant location at the middle of the plate against the ABS zone, and the call was challengeable (rules/mlb.yaml#mlb-2026-abs-challenge-system); excluded from the fit, scored and reported on its own row.
   catcher_id: MLBAM player id of the catcher, taken from Savant's fielder_2 and stored as a string.
   framing_runs: 'Framing runs above expected, summed over shadow-zone takes only: for each take, (1 if called strike else 0,
-    minus the modeled called-strike probability) times the count''s strike run value. Positive means runs saved for the defense.'
+    minus the modeled called-strike probability) times the count''s strike run value. Centered: the regular season''s league mean per take is subtracted, so a regular
+    season adds up to zero. Positive means runs saved for the defense.'
   strikes_gained: Extra called strikes above expected over shadow-zone takes, summed as (1 if called strike else 0, minus the
-    modeled called-strike probability) without any run-value weighting.
+    modeled called-strike probability) without any run-value weighting, centered on the regular season's league mean per take.
   takes: Count of all called-strike and ball takes the catcher handled in that era for the chosen season type, including takes
     outside the shadow zone; a workload measure.
 mlb_command_plus:

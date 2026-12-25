@@ -18835,3 +18835,23 @@
   test: tests/nba/test_nba_player_possessions_ended.py::test_recovered_blocks_and_possessions_equal_a_plain_count
   expected: kill
   note: Rows the possession table marks as not possessions would dilute the share.
+
+- id: mlb-framing-centered
+  group: mlb-framing
+  finding: NM-0772
+  file: sportsdataverse/mlb/mlb_catcher_framing.py
+  snippet: 'scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'scored = scored'
+  test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
+  expected: kill
+  note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
+
+- id: mlb-framing-postseason-reference
+  group: mlb-framing
+  finding: NM-0772
+  file: sportsdataverse/mlb/mlb_catcher_framing.py
+  snippet: 'reference = scored if season_type == "regular" else _score(fit_takes)'
+  mutant: 'reference = scored'
+  test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
+  expected: kill
+  note: A postseason table would be centered on October's own catchers instead of the regular season.
