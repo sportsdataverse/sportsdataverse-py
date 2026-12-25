@@ -1,0 +1,46 @@
+{
+  "asset": "model_pbp_2015.parquet",
+  "sha256": "85ca1da558cd8bbb82393c1e708d0f419f088755ca84e8f4fd25a77c6303ef22",
+  "rows": [
+    {
+      "season": 2015,
+      "game_id": 400795589,
+      "id": 400795589101894202,
+      "pass": true,
+      "passer_player_name": null,
+      "text": "Esayah Obad0 pass complete to Malik Golson for no gain to the DelSt 41"
+    },
+    {
+      "season": 2015,
+      "game_id": 400795589,
+      "id": 400795589101894203,
+      "pass": true,
+      "passer_player_name": null,
+      "text": "Esayah Obad0 pass incomplete to Nate Ortiz"
+    },
+    {
+      "season": 2015,
+      "game_id": 400795589,
+      "id": 400795589101894204,
+      "pass": true,
+      "passer_player_name": null,
+      "text": "Esayah Obad0 pass incomplete to Malik Golson"
+    },
+    {
+      "season": 2015,
+      "game_id": 400795589,
+      "id": 400795589101928206,
+      "pass": true,
+      "passer_player_name": null,
+      "text": "Esayah Obad0 pass intercepted Wesley Scott return for no gain to the DelSt 32"
+    },
+    {
+      "season": 2015,
+      "game_id": 400795589,
+      "id": 400795589101955202,
+      "pass": true,
+      "passer_player_name": null,
+      "text": "Esayah Obad0 pass incomplete to Malik Golson, broken up by Tyrin Holloway"
+    }
+  ]
+}
