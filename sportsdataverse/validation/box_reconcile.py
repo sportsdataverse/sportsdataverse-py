@@ -28,8 +28,9 @@ are absent from the shared checks. The league-specific ones are checked per leag
 (:data:`_LEAGUE_TEAM_CHECKS` / :data:`_LEAGUE_PLAYER_CHECKS`): NFL's ``off_yards`` /
 ``total_yards`` and ``pass_yards_net``, and the box-score rushing count -- the rusher
 lines and ``rushing_attempts`` / ``rushing_yards`` count kneel-downs in both, and CFB's
-follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush), and
-``first_downs`` with its passing / rushing / penalty parts.
+follow the NCAA convention (a sack is the passer's rush, a kneel-down a TEAM rush),
+``first_downs`` with its passing / rushing / penalty parts, and the passing and rushing
+``first_downs_created``, where CFB leaves out what its penalty count already holds.
 
 **Fail closed.** A team the frame has rows for but the box has no row for is a
 violation, not a skip -- the #553 review's finding 4 (a failed id join read as
@@ -180,6 +181,22 @@ def _cfb_box_rush_yds() -> pl.Expr:
     )
 
 
+_CFB_OWN_FIRST_DOWN_NEEDS = (
+    "first_down_created",
+    "type.text",
+    "penalty_1st_conv",
+    "penalty_declined",
+    "penalty_offset",
+)
+
+
+def _cfb_own_first_down() -> pl.Expr:
+    """CFB ``_own_first_down``: ``first_down_created`` less the runs and passes typed ``Penalty`` whose foul gave it."""
+    typed = (c("type.text") == "Penalty").fill_null(False)
+    accepted = (c("penalty_declined") == False) & (c("penalty_offset") == False)  # noqa: E712
+    return (_t("first_down_created") & ~(typed & _t("penalty_1st_conv") & accepted.fill_null(False))).sum()
+
+
 _FIRST_DOWN_COLUMNS = ("first_downs", "passing_first_downs", "rushing_first_downs", "penalty_first_downs")
 
 
@@ -249,26 +266,10 @@ _TEAM_CHECKS: tuple[_Check, ...] = (
     _ck("team", "pos_team", "passes", "pass", _sum("pass"), "pass"),
     _ck("team", "pos_team", "pass_yards", "pass", _sum("yds_receiving"), "yds_receiving"),
     _ck("team", "pos_team", "EPA_passing_overall", "pass", _sum("EPA"), "EPA"),
-    _ck(
-        "team",
-        "pos_team",
-        "passing_first_downs_created",
-        "pass",
-        _sum("first_down_created"),
-        "first_down_created",
-    ),
     # team_scrimmage_box_rush
     _ck("team", "pos_team", "rushes", "rush_box", _sum("rush"), "rush"),
     _ck("team", "pos_team", "rush_yards", "rush_box", _sum("yds_rushed"), "yds_rushed"),
     _ck("team", "pos_team", "EPA_rushing_overall", "rush_box", _sum("EPA"), "EPA"),
-    _ck(
-        "team",
-        "pos_team",
-        "rushing_first_downs_created",
-        "rush_box",
-        _sum("first_down_created"),
-        "first_down_created",
-    ),
     # team_pen_box
     _ck("team", "pos_team", "total_pen_yards", "penalty", _sum("statYardage"), "statYardage"),
     _ck("team", "pos_team", "EPA_penalty", "penalty", _sum("EPA_penalty"), "EPA_penalty"),
@@ -341,6 +342,18 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
         # team_scrimmage_box / team_base_box: an interception's statYardage (the return) is zeroed
         _ck("team", "pos_team", "off_yards", "scrimmage", _nfl_yards_less_int_returns, "int", "statYardage"),
         _ck("team", "pos_team", "total_yards", "all", _nfl_yards_less_int_returns, "int", "statYardage"),
+        # team_scrimmage_box_pass / team_scrimmage_box_rush
+        _ck(
+            "team", "pos_team", "passing_first_downs_created", "pass", _sum("first_down_created"), "first_down_created"
+        ),
+        _ck(
+            "team",
+            "pos_team",
+            "rushing_first_downs_created",
+            "rush_box",
+            _sum("first_down_created"),
+            "first_down_created",
+        ),
         *_first_down_checks(nfl=True),
     ),
     "cfb": (
@@ -356,6 +369,16 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
             "yds_rushed",
             "statYardage",
             "fumble_vec",
+        ),
+        # team_scrimmage_box_pass / team_scrimmage_box_rush: a first down the foul gave is the penalty count's
+        _ck("team", "pos_team", "passing_first_downs_created", "pass", _cfb_own_first_down, *_CFB_OWN_FIRST_DOWN_NEEDS),
+        _ck(
+            "team",
+            "pos_team",
+            "rushing_first_downs_created",
+            "rush_box",
+            _cfb_own_first_down,
+            *_CFB_OWN_FIRST_DOWN_NEEDS,
         ),
         *_first_down_checks(nfl=False),
     ),

@@ -21,6 +21,7 @@ import pytest
 
 from sportsdataverse.cfb._yardage import ball_yards
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.validation.box_reconcile import evaluate_box
 
 pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
 
@@ -109,6 +110,25 @@ def test_a_first_down_the_foul_gave_counts_once(name, tid):
     got = tuple(team[f"{kind}_first_downs_created"] for kind in ("rushing", "passing", "penalty"))
     assert got == FIRST_DOWNS[name, tid]
     assert sum(got) == int({s["name"]: s["displayValue"] for s in espn["statistics"]}["firstDowns"])
+
+
+@pytest.mark.parametrize("name", sorted({v[0] for v in SNAPS.values()} | {n for n, _ in FIRST_DOWNS}))
+def test_the_box_reconciles_with_the_plays(name):
+    """The per-game check (``validate=True``) restates the box's own rules, so it has to know this one too."""
+    _summary, plays, box = _process(name)
+    totals = next(r for r in evaluate_box(plays, box, "cfb") if r.rule == "box.team_totals_match_plays")
+    assert totals.n_checked > 100
+    assert totals.n_violations == 0, totals.samples
+
+
+@pytest.mark.parametrize("name", sorted({v[0] for v in SNAPS.values()}))
+def test_drive_scripting_yards_are_the_balls(name):
+    """Its yards leave out the foul after the play, as the team totals do."""
+    _summary, plays, box = _process(name)
+    stood = plays.filter((pl.col("scrimmage_play") == True) & (pl.col("penalty_no_play") == False))  # noqa: E712
+    for tid in {int(r["pos_team"]) for r in box["drive_scripting"]}:
+        yards = sum(r["yards"] for r in box["drive_scripting"] if int(r["pos_team"]) == tid)
+        assert yards == stood.filter(pl.col("pos_team") == tid).select(ball_yards().sum()).item(), tid
 
 
 @pytest.mark.parametrize("name", sorted({v[0] for v in SNAPS.values()}))

@@ -10678,7 +10678,8 @@ class CFBPlayProcess:
         try:
             box.update(
                 _create_usage_box(
-                    play_df,
+                    # the scripts' yards are the ball's, as the team totals' are, not net of a foul after the play
+                    play_df.with_columns(statYardage=_yardage.ball_yards()),
                     getattr(self, "participants", None),
                     league="cfb",
                     rosters=getattr(self, "game_roster", None),
