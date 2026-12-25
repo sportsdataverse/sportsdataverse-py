@@ -39569,8 +39569,8 @@ tbf_leaders_minutes:
   team_name: 'Team name as registered for that season, uppercase with Turkish letters (sponsor name: ''PİZZABULLS BORDO BANDIRMA'').'
   team_process_id: 'Team-season id (takimKodu, sent as a string; key space: TBF team registrations; despite the name NOT the
     club id).'
-  value: 'The ranked statistic: the season total for kind total, the per-game average for kind average (the API names the
-    field grup and sends it as a string).'
+  value: 'Minutes played, as decimal minutes: the season total for kind total, the per-game average for kind average (the
+    API names the field grup and sends a clock: ''01:51:58'' is 111.97).'
 tbf_leaders_points:
   category: 'Statistic of the wrapper: points, assists, blocks, rebounds, steals, minutes, threes, turnovers or efficiency.'
   competition: 'TBF league the row belongs to: bsl, tbl or kbsl (the request''s competition, or the league prefix the API

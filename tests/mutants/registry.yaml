@@ -18396,6 +18396,36 @@
   expected: kill
   note: >-
     A file with each WPA on its own plate appearance would be moved back one.
+- id: mlb-game-story-keeps-postponed-row
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '.sort(pl.any_horizontal(pl.col("home_score", "away_score").is_null()), maintain_order=True)'
+  mutant: '.sort("season", maintain_order=True)'
+  test: tests/common/test_game_story_more.py -k postponed_listing
+  expected: kill
+  note: >-
+    A game first listed as postponed would keep that row's empty score and drop out of the story.
+- id: mlb-game-story-runner-only-past-the-9th
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '& (pl.col("inning") > pl.col("regulation_periods"))'
+  mutant: '& (pl.col("inning") > _REGULATION)'
+  test: tests/common/test_game_story_more.py -k seven_inning_game
+  expected: kill
+  note: >-
+    The runner placed on 2nd in the 8th of a 7-inning game would be missed.
+- id: mlb-game-story-single-seven-inning-games
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: 'short = pl.col("game_pk").cast(pl.Int64).is_in(_SHORT_SINGLE_GAMES)'
+  mutant: 'short = pl.lit(False)'
+  test: tests/common/test_game_story_more.py -k regulation_innings
+  expected: kill
+  note: >-
+    Four 7-inning games that the schedule lists as single games would count as 9.
 - id: bb-sacrifice-tag-needs-comma
   group: bb-play-types
   finding: bb-play-types
