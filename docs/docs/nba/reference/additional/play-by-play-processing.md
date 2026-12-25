@@ -236,8 +236,8 @@ its tick, and every operation is grouped by `game_id`. Each game is first put ba
 placed frame returned to array order), gets its `home_score` / `away_score` summed again inside
 each tick from the score entering it (the tick's lowest score before a row's points, whatever order the
 rows came in); `end_*_seconds_remaining` and the `lag_` / `lead_` period
-columns keep their array-order sequence by position inside the tick. A game that keeps ESPN's posted
-scores keeps its score columns (they can dip where a basket moves): the builders
+columns keep their array-order sequence by position inside the tick. A game whose
+ESPN scores are kept or patched keeps its score columns (they can dip where a basket moves): the builders
 (`helper_<lg>_play_by_play(..., v3_placement=True)`) leave such a game in array order.
 
 **Parameters**
@@ -318,7 +318,7 @@ The same rows in the new order (games in first-appearance order), `game_play_num
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
-| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders place or repair only a 'rebuilt' game. |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). The play-by-play builders place or repair only a 'rebuilt' game. |
 | `order_index` | Int64 | 0-based position of the play in the placed order within its game (Int64); game_play_number keeps ESPN's array position. |
 | `order_repair` | String | The R1 / R2 repair that moved this row, in a game left to R1 / R2 or in a tick of a v3-placed game where no row aligned to v3: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row no named repair moved, including every row v3 placement ordered. |
 | `order_source` | String | Per game: "v3_placement" when its rows were ordered inside each ESPN clock tick by the aligned stats.nba.com / stats.wnba.com v3 actions; otherwise the R1 / R2 result, "espn_array+R1/R2" when a repair moved any row, else "espn_array". The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN's posted scores although a move applies. |
@@ -385,9 +385,10 @@ by `game_id`. A game whose `score_source` is `"rebuilt"` and whose rows moved (a
 or the frame came in another order than the array order) gets its `home_score` / `away_score` summed
 again inside each tick in the repaired order (the builders' rule, crediting `home_team_id` /
 `away_team_id`), from the score entering the tick: the tick's lowest score less that row's points, so
-the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
-(`score_source` `"espn"`, or no `score_source`) keeps its score columns: a moved basket carries the
-score ESPN posted after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
+the result does not depend on the order the rows came in, and the rebuilt score never dips. A game
+whose ESPN scores are kept or patched (`score_source` `"espn"` or `"patched"`, or no
+`score_source`) keeps its score columns: a moved basket carries the score of the row it was posted
+on, after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
 order_repairs=True)` builders repair only rebuilt games; pass `games=` to do the same.
 
 **Parameters**
@@ -466,7 +467,7 @@ The same rows in the repaired order (games in first-appearance order) with three
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
-| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a 'rebuilt' game. |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). The play-by-play builders repair only a 'rebuilt' game. |
 | `order_index` | Int64 | 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position. |
 | `order_repair` | String | The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move. |
 | `order_source` | String | Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN's array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN's posted scores although a repair applies. |

@@ -438,6 +438,7 @@ from sportsdataverse.nba import nba_player_impact_league_averages as nba_player_
 from sportsdataverse.nba import nba_player_on_off as nba_player_on_off  # noqa: F401
 from sportsdataverse.nba import nba_player_play_styles as nba_player_play_styles  # noqa: F401
 from sportsdataverse.nba import nba_player_positions as nba_player_positions  # noqa: F401
+from sportsdataverse.nba import nba_player_possessions_ended as nba_player_possessions_ended  # noqa: F401
 from sportsdataverse.nba import nba_player_props as nba_player_props  # noqa: F401
 from sportsdataverse.nba import nba_player_season_box_rates as nba_player_season_box_rates  # noqa: F401
 from sportsdataverse.nba import nba_player_shot_zones as nba_player_shot_zones  # noqa: F401
@@ -987,6 +988,7 @@ __all__ = [
     "nba_player_on_off",
     "nba_player_play_styles",
     "nba_player_positions",
+    "nba_player_possessions_ended",
     "nba_player_props",
     "nba_player_season_box_rates",
     "nba_player_shot_zones",
