@@ -27,12 +27,16 @@ directory's README):
   rebound the two feeds credit to different players, which must not map him to the other player's person;
 * ``final/nba_final_401307787`` (NBA 2020-21): a Coach's Challenge (4th 0:09.4) that v3 types before two free
   throws, placed before them only when the v3 posted score is read;
+* ``final/nba_final_{401160736,401160773,401161038,401161325,401161610,401197813,401242802}`` (NBA 2019-20): coach's
+  challenge requests, four that v3 files where they belong and three it files too late;
+* ``final/nba_final_401585658`` (NBA 2023-24): a request v3 files where it belongs, with a ``"(replaycenter)"`` row
+  before the foul it is about;
 * ``final/nba_final_400828881`` (NBA 2015-16, v3 0021500994): an offensive rebound (2nd 10:37) that v3 lists
   before its own miss, placed after the miss only when the v3 ``team_id`` is read (``reb_after_its_miss``);
-* ``v3/nba_play_by_play_{2015,2016,2017,2021,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the
+* ``v3/nba_play_by_play_{2015,2016,2017,2020,2021,2024,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the
   ``nba_stats_pbp`` / ``wnba_stats_pbp`` release rows of those games, as published (``order_index`` included, which predates the
   named v3 repairs, so placement must recompute the order);
-* ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String).
+* ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String or Int32).
 
 The builders read both through the release loaders. ``release`` serves these files in place of the download
 (``_read_release_parquet``), so nothing here touches the network: an asset with no file is absent (the loader
@@ -956,6 +960,64 @@ def test_a_challenge_request_is_the_timeout_v3_files_and_its_ruling_a_replay():
     types = ["Challenge", "Coach's Challenge (Overturned)", "Ref-Initiated Review (Stands)", "Full Timeout"]
     df = pl.DataFrame({"type_text": types})
     assert df.select(placement._espn_class(df))[:, 0].to_list() == ["timeout", "replay", "replay", "timeout"]
+
+
+# NBA 2019-20 coach's challenge requests: (game, request, row before, row after, (away, home) at the request), the
+# neighbors by play id. v3 has the first four where they belong, and ESPN's array misplaces them. It files the last
+# three after their ruling (401160736) or after the free throws the overturned call gave (the other two).
+CHALLENGE_REQUESTS = [
+    (401161325, 671, 660, 663, (111, 104)),  # before the free throws at 4th 0:34.7; ESPN lists it after them
+    (401160773, 601, 585, 589, (103, 108)),  # the same, 4th 1:16
+    (401161610, 449, 452, 450, (82, 78)),  # after the basket and the foul it contests; ESPN lists it before
+    (401197813, 809, 788, 781, (152, 152)),  # before its ruling; ESPN lists it 17 rows later, at 154-153
+    (401160736, 363, 358, 364, (62, 57)),  # v3 lists the ruling, the basket, the foul, then the request
+    (401161038, 500, 571, 516, (89, 80)),  # v3 lists both free throws, then the request
+    (401242802, 476, 473, 492, (89, 87)),  # the same
+    (401585658, 442, 440, 443, (60, 73)),  # v3 has it right; its "(replaycenter)" row, before the foul, is no ruling
+]
+
+
+@pytest.mark.parametrize(("game_id", "request_", "before", "after", "score"), CHALLENGE_REQUESTS)
+def test_a_challenge_request_comes_before_its_ruling_and_the_free_throws(
+    release, game_id, request_, before, after, score
+):
+    release()
+    out = _build("nba", game_id, v3_placement=True)
+    assert out["order_source"].unique().to_list() == [SOURCE_V3]
+    plays = [int(str(i).removeprefix(str(game_id))) for i in out["id"].to_list()]
+    at = plays.index(request_)
+    assert out["type_text"][at] == "Challenge"
+    assert out["v3_action_number"][at] == request_
+    assert (plays[at - 1], plays[at + 1]) == (before, after)
+    assert out.select("away_score", "home_score").row(at) == score
+
+
+@pytest.mark.parametrize(
+    ("types", "ranks", "expected"),
+    [
+        (["Challenge", "Coach's Challenge (Overturned)", "Free Throw - 1 of 2"], [13, 14, 12], [12, 14, 12]),
+        # none of these is a row the request has to come before
+        (["Challenge", "Coach's Challenge (Overturned)", "Free Throw - Technical"], [13, 14, 12], [13, 14, 12]),
+        (
+            ["Challenge", "Coach's Challenge (Overturned)", "Coach's Challenge (replaycenter)"],
+            [13, 14, 12],
+            [13, 14, 12],
+        ),
+        (["Challenge", "Coach's Challenge (replaycenter)"], [13, 12], [13, 12]),
+        # its own ruling is the next one, aligned or not; a later ruling belongs to another request
+        (
+            ["Challenge", "Coach's Challenge (Stands)", "Challenge", "Coach's Challenge (Overturned)"],
+            [3, 4, 2, 1],
+            [3, 4, 1, 1],
+        ),
+        (["Challenge", "Coach's Challenge (Stands)", "Coach's Challenge (Overturned)"], [3, None, 1], [3, None, 1]),
+        (["Challenge", "Coach's Challenge (Stands)"], [None, 1], [None, 1]),
+    ],
+)
+def test_a_challenge_request_moves_only_for_its_ruling_and_the_free_throws(types, ranks, expected) -> None:
+    df = pl.DataFrame({"type_text": types, "__v3_rank": ranks, "__pos": range(len(types))})
+    df = df.with_columns(pl.lit(1).alias(placement._GAME), pl.lit(1).alias("__tick"))
+    assert placement._requests_first(df)["__v3_rank"].to_list() == expected
 
 
 def test_a_clear_path_free_throw_is_a_free_throw_in_every_reader() -> None:

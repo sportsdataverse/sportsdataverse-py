@@ -311,6 +311,15 @@ from sportsdataverse.analytics.chain_maps import (
     nhl_chain_steps,
 )
 
+# Fantasy luck and playoff odds for a head-to-head points league on ESPN or Sleeper: top-level
+# sportsdataverse.fantasy_luck is the FUNCTION; import the rest from sportsdataverse.analytics.fantasy_luck.
+from sportsdataverse.analytics.fantasy_luck import (
+    espn_fantasy_season,
+    fantasy_luck,
+    fantasy_playoff_odds,
+    sleeper_fantasy_season,
+)
+
 # Paper Index deserved-win shares + season luck (CFBE-5d): ported from Game on Paper.
 from sportsdataverse.analytics.paper_index import deserved_wins, paper_index_game, paper_index_games
 

@@ -41,6 +41,7 @@ from sportsdataverse.nba.nba_current_impact import (
     current_impact_prior,
     nba_current_impact,
 )
+from sportsdataverse.nba.nba_stat_memory import StatMemory
 
 #: Possessions of box-rate padding toward league average (:func:`~sportsdataverse.nba.nba_box_prior.box_prior_features`
 #: ``pad_poss``). The NBA's 1,000 is "a quarter season of a rotation player": a quarter of the half of a
@@ -80,6 +81,37 @@ WNBA_CURRENT_IMPACT_PARAMS = CurrentImpactParams(
     noise_var_fallback=WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK,
 )
 
+#: Each box stat's memory on WNBA seasons, for :func:`~sportsdataverse.nba.nba_stat_memory.stat_line`: the same fit
+#: as the NBA's (``tools/fit_stat_memory.py --league wnba``) on WNBA regular seasons 2007-2013. Each stat is in the
+#: form that forecast 2011-2013 better after being tuned on 2007-2010, and beat a tuned 365-day window in all three
+#: of those seasons. No season after 2013 was read. Not used by the published rating.
+WNBA_STAT_MEMORY: dict[str, StatMemory] = {
+    "pts": StatMemory("kalman", 129.8, drift=2.119e-07, season=0.001341, team=0.001108),
+    "fga": StatMemory("kalman", 108.5, drift=4.787e-06, season=0.000922, team=0.001936),
+    "fg3a": StatMemory("kalman", 30.33, drift=8.453e-06, season=1.74e-07, team=0.0009432),
+    "fta": StatMemory("kalman", 239.8, drift=1.233e-06, season=0.0006769, team=8.363e-08),
+    "ast": StatMemory("kalman", 91.05, drift=1.797e-06, season=0.0001477, team=0.000498),
+    "oreb": StatMemory("decay", 109.5, half_life=1466, season=0.5776, team=1),
+    "tov": StatMemory("decay", 319.1, half_life=543.6, season=0.8369, team=0.6162),
+    "dreb": StatMemory("kalman", 149.2, drift=9.193e-07, season=7.654e-05, team=0.0004917),
+    "stl": StatMemory("decay", 421.1, half_life=510.4, season=0.9792, team=1),
+    "blk": StatMemory("kalman", 133.7, drift=1.182e-06, season=3.53e-07, team=1.043e-17),
+    "pf": StatMemory("decay", 130.3, half_life=869.1, season=0.6558, team=1),
+    "fg3_pct": StatMemory("kalman", 157.6, drift=4.352e-20, season=5.234e-20, team=7.237e-14),
+    "mpg": StatMemory("decay", 0.5238, half_life=75.02, season=0.9972, team=0.2388),
+}
+
+#: The rating filter's shock and drift SDs when its prior is built on :data:`WNBA_STAT_MEMORY` lines, fitted on
+#: 2007-2013 as ``tools/fit_current_impact.py`` fits the published ones. Not used by the published rating, and not
+#: scored on any season after 2013.
+WNBA_STAT_MEMORY_PARAMS: CurrentImpactParams = CurrentImpactParams(
+    entry_sd=1.5818981656162834,
+    season_sd=0.513058324378779,
+    team_sd=0.031206789519128444,
+    drift_sd=0.005624849257601564,
+    noise_var_fallback=WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK,
+)
+
 __all__ = [
     "WNBA_BOX_PRIOR_PAD_POSS",
     "WNBA_CURRENT_IMPACT_DRIFT_SD",
@@ -88,6 +120,8 @@ __all__ = [
     "WNBA_CURRENT_IMPACT_PARAMS",
     "WNBA_CURRENT_IMPACT_SEASON_SD",
     "WNBA_CURRENT_IMPACT_TEAM_SD",
+    "WNBA_STAT_MEMORY",
+    "WNBA_STAT_MEMORY_PARAMS",
     "wnba_current_impact",
     "wnba_current_impact_prior",
 ]
@@ -102,6 +136,7 @@ def wnba_current_impact_prior(
     as_of: dt.date | str,
     *,
     window_days: int = CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
+    line: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The WNBA box prior v2 as of a date, from the box lines of the window before it.
@@ -118,6 +153,9 @@ def wnba_current_impact_prior(
             by ``tools/fit_box_prior_v2.py --league wnba`` on other seasons only).
         as_of: The date the prior is for.
         window_days: Days of box lines to score.
+        line: The players' filtered box line as of ``as_of``
+            (:func:`~sportsdataverse.nba.nba_stat_memory.stat_line` at :data:`WNBA_STAT_MEMORY`), used instead of
+            the window's rates. ``model`` must be trained on features built from such lines.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -150,6 +188,7 @@ def wnba_current_impact_prior(
         as_of,
         window_days=window_days,
         pad_poss=WNBA_BOX_PRIOR_PAD_POSS,
+        line=line,
         return_as_pandas=return_as_pandas,
     )
 

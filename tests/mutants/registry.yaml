@@ -8396,6 +8396,67 @@
   expected: kill
   note: The skating value keeps the EDGE capture's text player ids, so it joins no NHL frame.
 
+# --- NHL EDGE season tables (ACC-2026-0262)
+- id: nhl-edge-season-missing-page-raises
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if missing:'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "incomplete_or_mismatched"
+  expected: kill
+  note: "A page the caller never fetched reads as null instead of raising."
+
+- id: nhl-edge-season-wrong-id-raises
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if who.get("id") is not None and int(who["id"]) != entity_id:'
+  mutant: '    if who.get("id") is None:'
+  test: tests/nhl/test_nhl_edge_season.py -k "incomplete_or_mismatched"
+  expected: kill
+  note: "One player's page is stored under another's id."
+
+- id: nhl-edge-season-only-404-is-null
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    except NoDataError:'
+  mutant: '    except Exception:'
+  test: tests/nhl/test_nhl_edge_season.py -k "failed_request_raises"
+  expected: kill
+  note: "A refused request (429, 5xx) becomes a null row instead of an error."
+
+- id: nhl-edge-season-ids-skip-preseason
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '        if game["gameType"] == 2  # the preseason has European clubs'
+  mutant: '        if game["gameType"] == 1  # the preseason has European clubs'
+  test: tests/nhl/test_nhl_edge_season.py -k "ids_list_every_player_once"
+  expected: kill
+  note: "The season's clubs come from the wrong games."
+
+- id: nhl-edge-season-list-cell-matches-row
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: 'all(r.get(k) == v for k, v in cell.row.items())'
+  mutant: 'True'
+  test: tests/nhl/test_nhl_edge_season.py -k "right_strength_and_position"
+  expected: kill
+  note: "A by-strength or by-position value is read from the first list entry whatever it is."
+
+- id: nhl-edge-season-first-season-guard
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if year < _FIRST_SEASON:'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "arguments_edge_has_nothing_for"
+  expected: kill
+  note: "A season before tracking began sends thousands of requests that all answer 404."
+
 - id: cfb-drive-columns-every-documented-drive-key
   group: dtype-contract-5-1
   finding: C-L5
@@ -11977,7 +12038,7 @@
 - id: cfb-standings-descent-common-opponents-big12
   group: cfb-standings
   finding: '#1140'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '{"kind": "record_vs_common_desc", "mode": "next_highest", "grouped_ties": True, "common_only": True},'
   mutant: '{"kind": "record_vs_common_desc", "mode": "next_highest", "grouped_ties": True},'
   test: tests/cfb/test_cfb_standings.py::TestCommonOpponentDescent::test_2026_big12_descent_skips_opponents_not_all_tied_teams_played
@@ -11990,7 +12051,7 @@
 - id: cfb-standings-mac-2025-epoch
   group: cfb-standings
   finding: '#1145'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '    "MAC": [_epoch(_P5_TEMPLATE), _epoch(_MAC_2025, 2025)],'
   mutant: '    "MAC": [_epoch(_P5_TEMPLATE)],'
   test: tests/cfb/test_cfb_standings.py::TestRegistry2026Parity::test_matches_cfbseedr_standings
@@ -12001,7 +12062,7 @@
 - id: cfb-standings-mac-2025-order-of-finish
   group: cfb-standings
   finding: '#1145'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: "    {\"kind\": \"analytics_rating\"},\n    {\"kind\": \"record_vs_common_desc\", \"mode\": \"order_of_finish\", \"grouped_ties\": True, \"common_only\": True},\n"
   mutant: "    {\"kind\": \"analytics_rating\"},\n"
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs::test_2023_mac_order_of_finish_under_both_epochs
@@ -12012,7 +12073,7 @@
 - id: cfb-standings-cusa-2025-epoch
   group: cfb-standings
   finding: '#1146'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '    "Conference USA": [_epoch(_CUSA_2024), _epoch(_CUSA_2025, 2025)],'
   mutant: '    "Conference USA": [_epoch(_CUSA_2024)],'
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs
@@ -12023,7 +12084,7 @@
 - id: cfb-standings-cusa-2025-descent
   group: cfb-standings
   finding: '#1146'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: "    {\"kind\": \"record_vs_common\"},\n    {\"kind\": \"record_vs_common_desc\", \"mode\": \"order_of_finish\", \"grouped_ties\": True, \"common_only\": True},\n    {\"kind\": \"analytics_rating\"},\n"
   mutant: "    {\"kind\": \"record_vs_common\"},\n    {\"kind\": \"analytics_rating\"},\n"
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs::test_2026_cusa_win_pct_then_descent
@@ -18774,3 +18835,23 @@
   test: tests/nba/test_nba_player_possessions_ended.py::test_recovered_blocks_and_possessions_equal_a_plain_count
   expected: kill
   note: Rows the possession table marks as not possessions would dilute the share.
+
+- id: mlb-framing-centered
+  group: mlb-framing
+  finding: NM-0772
+  file: sportsdataverse/mlb/mlb_catcher_framing.py
+  snippet: 'scored = _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'scored = scored'
+  test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
+  expected: kill
+  note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
+
+- id: mlb-framing-postseason-reference
+  group: mlb-framing
+  finding: NM-0772
+  file: sportsdataverse/mlb/mlb_catcher_framing.py
+  snippet: 'reference = scored if season_type == "regular" else _score(fit_takes)'
+  mutant: 'reference = scored'
+  test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
+  expected: kill
+  note: A postseason table would be centered on October's own catchers instead of the regular season.
