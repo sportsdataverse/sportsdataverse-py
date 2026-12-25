@@ -1,9 +1,8 @@
 """Retrosheet's games and plays as the tables of the shared play-by-play record.
 
 The map is data: ``data/canon/map_baseball_retrosheet.yaml`` says where each of Retrosheet's 184 play columns and 43 game
-columns goes, or why it has no place. :func:`retrosheet_record` applies it. The shared core (``canon_schema``) is not
-built yet, so the tables here carry the columns the plan gives them, and the baseball tables are this module's
-proposal for it.
+columns goes, or why it has no place. :func:`retrosheet_record` applies it. The shared core is not
+built yet, so the columns here, the baseball tables' above all, are a proposal for it and can still change.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties may
 contact Retrosheet at "www.retrosheet.org".
