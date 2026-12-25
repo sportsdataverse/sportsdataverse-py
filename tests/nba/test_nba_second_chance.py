@@ -436,7 +436,12 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     assert pbp["points_attempted"].null_count() == pbp.height
     threes = _split_events(_with_coordinates(pbp)).filter(pl.col("_three") == True)["game_play_number"].to_list()
     assert 385 in threes
-    text = pl.col("text").str.replace(r"(?i)three point ", "").str.replace(r"\d+-foot ", "")
+    # ESPN's own wording for a three it does not name; a bare "jumper" is a two
+    text = (
+        pl.col("text")
+        .str.replace(r"(?i)three point (jumper|shot)?", "step back jumpshot")
+        .str.replace(r"\d+-foot ", "")
+    )
     bare = pbp.with_columns(text.alias("text"))
     want = team_second_chance_box(pbp, league="nba").select("team_id", "sc_fg3a", "sc_fg3m", "sc_pts")
     assert want["sc_fg3a"].sum() > 0
@@ -445,4 +450,8 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     ref = _reference_walk(bare, 4)
     assert {t: c["sc_fg3a"] for t, c in ref.items()} == dict(got.select("team_id", "sc_fg3a").iter_rows())
     no_spot = bare.drop("coordinate_x_raw", "coordinate_y_raw")
-    assert team_second_chance_box(no_spot, league="nba")["sc_fg3a"].sum() == 0
+    # without a spot only the made threes are left (they scored 3), and without the score none is
+    left = team_second_chance_box(no_spot, league="nba")
+    assert left["sc_fg3a"].to_list() == left["sc_fg3m"].to_list() == want["sc_fg3m"].to_list()
+    assert left["sc_fg3m"].sum() > 0
+    assert team_second_chance_box(no_spot.drop("score_value"), league="nba")["sc_fg3a"].sum() == 0

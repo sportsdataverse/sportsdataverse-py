@@ -238,12 +238,33 @@ def _is_timeout(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     return tt.str.contains(r"time ?out") | (untyped & tx.str.contains(r"\btime ?-?out\b"))
 
 
+#: ESPN calling a field goal a three.
+SAYS_THREE = r"(?i)(?:three|\b3)[- ]point"
+
+
+def says_two(text: pl.Expr) -> pl.Expr:
+    """Whether ESPN's text means a two, for text that does not match :data:`SAYS_THREE`.
+
+    ESPN writes a three as "three point jumper" or leaves the kind of shot open ("25-foot step back jumpshot"), so a
+    bare "jumper" is a two. Two wordings are left open: a "jumper" from 25 feet or more (NBA 2012-13 to 2016-17: all
+    33 made ones scored 3; before that the 12 made ones scored 2, and 19 misses are read wrong for it), and a "running
+    pullup jump shot", often a three (6,487 of 8,784 made in the NBA, 636 of 1,520 in the WNBA). A plain "pullup jump
+    shot" is a two.
+    """
+    far = text.str.contains(r"(?i)\b(?:2[5-9]|[3-9]\d)-foot")
+    return (
+        text.str.contains(r"(?i)\btwo[- ]point|\b(?:layup|dunk|hook|tip)\b")
+        | (text.str.contains(r"(?i)\bjumper\b") & ~far)
+        | (text.str.contains(r"(?i)\bpullup jump shot\b") & ~text.str.contains(r"(?i)\brunning pullup"))
+    )
+
+
 def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     """2 or 3 on a field goal: the text, else ``type_text``, ``points_attempted``, a make's ``score_value``, or the shot.
 
     ESPN's ``score_value`` is 0 on an NBA or WNBA miss, and ``points_attempted`` starts in 2020-21. A missed
     layup, dunk, hook or tip is a 2 (of 1.3M NBA makes so described, 4 were threes). Any other miss whose text
-    gives no value stays null: 27,065 made NBA threes read only "24-foot jumper". The G League's type "Two Point Shot"
+    gives no value stays null: 27,065 made NBA threes read only, say, "24-foot step back jumpshot". The G League's type "Two Point Shot"
     is a catch-all that also covers threes, so it settles nothing.
     """
 
