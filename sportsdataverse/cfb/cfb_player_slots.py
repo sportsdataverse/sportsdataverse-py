@@ -31,6 +31,7 @@ from typing import Optional
 
 import polars as pl
 
+from sportsdataverse.cfb._yardage import ball_yards
 from sportsdataverse.football.play_participants import _LATERAL_RE
 from sportsdataverse.football.player_slots import _player_slots, _role_count, _role_id, _role_lists
 
@@ -66,7 +67,7 @@ def _flag(c: str, df: pl.DataFrame) -> pl.Expr:
 
 def _run_loss(df: pl.DataFrame) -> pl.Expr:
     """A rush or reception that lost yards: its tacklers made a tackle for loss."""
-    loss = (pl.col("statYardage") < 0).fill_null(False) if "statYardage" in df.columns else pl.lit(False)
+    loss = (ball_yards(df.columns) < 0).fill_null(False) if "statYardage" in df.columns else pl.lit(False)
     return (_flag("rush", df) | _flag("completion", df)) & loss
 
 
