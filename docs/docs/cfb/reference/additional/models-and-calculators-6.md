@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob"
-sidebar_label: "Models and calculators: normalize_pbp–win_prob"
+title: "College football — additional Python functions — Models and calculators: normalize_pbp–slope_for"
+sidebar_label: "Models and calculators: normalize_pbp–slope_for"
 sidebar_position: 14
-description: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: normalize_pbp–slope_for — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: normalize_pbp–win_prob
+# College football — additional Python functions — Models and calculators: normalize_pbp–slope_for
 
 ### normalize_pbp_columns {#normalize_pbp_columns}
 
@@ -643,6 +643,84 @@ from sportsdataverse.cfb.cfb_game_predict import predict_total
 predict_total(0.20, -0.05, 0.10, 0.02, game_pace=66.0)
 ```
 
+### project_cfb_yards {#project_cfb_yards}
+
+`project_cfb_yards(season: 'int', week: 'int | None' = None, *, schedule: 'pl.DataFrame | None' = None, player_box: 'pl.DataFrame | None' = None, ratings_weekly: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
+
+Project passing, rushing and receiving yards for each team and its main players.
+
+Covers regular-season games between two FBS teams once both have three games with a full box score.
+A game is projected from earlier games and the ratings through the week before, whether or not it has
+been played, so a past week returns what this method would have said then. A week whose ratings are not
+out yet returns no rows.
+
+A player is projected when he had a line in one of his team's last two games and has at least 25% of
+its passes, or 10% of its carries or catches, this season. His range holds if he plays: no injury news
+is used, and about one projected player in six ends up without a line. Touchdowns are not projected.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to project. |
+| `week` | `int \| None` | `None` | Only this week's games; every week of the season when omitted. |
+| `schedule` | `DataFrame \| None` | `None` | Use this schedule instead of `load_cfb_schedule`. |
+| `player_box` | `DataFrame \| None` | `None` | Use these box scores instead of `load_cfb_player_box`. |
+| `ratings_weekly` | `DataFrame \| None` | `None` | Use these ratings instead of `load_cfb_ratings_weekly`. |
+| `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
+
+**Returns**
+
+`{"teams": ..., "players": ...}`. The projected players of a team add up to less than its number; the rest belongs to teammates who are not listed. `teams` has one row per team, game and stat (`passing_yards`, `rushing_yards`); `players` one row per player, game and stat (those two and `receiving_yards`). Both hold the average before the game, the projection and the ends of its 80% range, which for a player assume he plays.
+
+`teams`:
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season. |
+| `week` | Int64 | Week of the game. |
+| `game_id` | Int64 | ESPN game id. |
+| `team_id` | Int64 | ESPN team id. |
+| `opponent_id` | Int64 | ESPN team id of the opponent. |
+| `stat` | String | `passing_yards` or `rushing_yards`. |
+| `season_average` | Float64 | The team's yards per game before this one. |
+| `projection` | Float64 | Projected yards. |
+| `low` | Int64 | Low end of the 80% range. |
+| `high` | Int64 | High end of the 80% range. |
+
+`players`:
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season. |
+| `week` | Int64 | Week of the game. |
+| `game_id` | Int64 | ESPN game id. |
+| `team_id` | Int64 | ESPN team id. |
+| `opponent_id` | Int64 | ESPN team id of the opponent. |
+| `athlete_id` | Int64 | ESPN athlete id. |
+| `athlete_name` | String | Player name. |
+| `stat` | String | `passing_yards`, `rushing_yards` or `receiving_yards`. |
+| `games` | Int64 | Games with a line in this stat before this one. |
+| `season_average` | Float64 | His yards per team game before this one, games he missed included. |
+| `projection` | Float64 | Projected yards. |
+| `low_if_plays` | Int64 | Low end of the 80% range if he plays. |
+| `high_if_plays` | Int64 | High end of the 80% range if he plays. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import project_cfb_yards
+yards = project_cfb_yards(2026, week=10)
+yards["players"].filter(stat="rushing_yards").sort("projection", descending=True).head()
+
+# What a team's listed players leave over
+
+import polars as pl
+team = yards["teams"].filter(stat="rushing_yards")
+listed = yards["players"].filter(stat="rushing_yards").group_by("game_id", "team_id")
+team.join(listed.agg(pl.col("projection").sum().alias("listed")), on=["game_id", "team_id"])
+```
+
 ### slope_for_games {#slope_for_games}
 
 `slope_for_games(games_played: 'float | None', *, era: 'str' = 'modern') -> 'float'`
@@ -685,87 +763,4 @@ slope_for_games(11)     # late season -- near the full slope
 # Unknown game count falls back to the flat scale
 
 slope_for_games(None)
-```
-
-### special_teams_ratings {#special_teams_ratings}
-
-`special_teams_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
-
-One row per team: a per-unit special-teams EPA composite.
-
-Special teams was empirically found NOT to obey the offense-minus-defense
-symmetry `efficiency_ratings` / `fei_ratings` rely on, and not
-to benefit from opponent adjustment, when validated against the 2023 SP+
-special-teams oracle (`tests/fixtures/cfb_prediction/sp_plus_2023.parquet`
-`sp_special`):
-
-* The executing `pos_team` owns the EPA on a kickoff / punt / field
-  goal. The `def_pos_team` "coverage" side reflects the opposing
-  returner's skill, not the coverage team's, and is not recoverable from
-  EPA -- adding any coverage unit *lowers* SP+ agreement (0.77 -> 0.58),
-  so coverage/defense units are excluded entirely (see the module's
-  special-teams unit patterns).
-* The opponent-adjustment ridge (`cfb_adjusted_epa._fit_opponent_ridge`)
-  *hurts* agreement (0.72 vs 0.77) -- special teams is only weakly
-  opponent-dependent, so this function does not fit a ridge at all.
-* Splitting the offense-side plays into per-phase units (field goal, punt,
-  kick return) is what helps. Each unit's per-team mean EPA/play is
-  centered on that unit's league-wide per-play mean and the three
-  centered deviations are summed -- true EPA units. This centered form
-  reached Spearman 0.865 against SP+ special teams, beating both the
-  originally-shipped z-scored composite (0.768 -- dimensionless, std
-  ~1.7, range +-5 under an `_epa` column name; replaced 2026-07-28)
-  and a single-unit offense-minus-intercept ridge fit (0.703).
-
-`adj_st_epa` is therefore the sum, over the three special-teams units
-(field goal, punt, kick return), of each unit's per-team mean EPA/play
-above the unit's league average. A team with no plays in a given unit
-contributes 0 for that unit (not a penalty). `config` is accepted for
-signature parity with
-`efficiency_ratings` / `fei_ratings` but is unused -- there is
-no ridge (and therefore no `ridge_lambda`) in this recipe.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame` |  | A cfbfastR-schema play-by-play frame carrying `game_id`, `pos_team_id`, `EPA`, and `play_type`. Not pre-filtered to special-teams plays -- this function does that filtering itself. |
-| `config` | `RatingsConfig \| None` | `None` | Unused (kept for signature parity across the three rating functions). See the note above. |
-
-**Returns**
-
-A `polars.DataFrame` with one row per `team_id` appearing anywhere in `plays`: `team_id` (Utf8), `adj_st_epa` (Float64, the sum of per-unit executing-team mean EPA/play above each unit's league average). Teams with no special-teams plays get `adj_st_epa == 0.0`. Zero-row (correctly-typed) when `plays` has no special-teams plays.
-
-No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_ratings import special_teams_ratings
-st = special_teams_ratings(pbp)
-st.sort("adj_st_epa", descending=True).head()
-```
-
-### win_prob_from_margin {#win_prob_from_margin}
-
-`win_prob_from_margin(exp_margin: 'float', *, era: 'str' = 'modern') -> 'float'`
-
-Home win probability from an expected margin via the Gaussian CDF.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `exp_margin` | `float` |  | Expected home margin in points (e.g. from `predict_margin`). |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS` supplying `margin_sd`. |
-
-**Returns**
-
-`Phi(exp_margin / margin_sd)` -- the probability the home team wins under a `Normal(exp_margin, margin_sd**2)` margin model. `0.5` at a zero expected margin.
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_game_predict import win_prob_from_margin
-win_prob_from_margin(7.0)
 ```
