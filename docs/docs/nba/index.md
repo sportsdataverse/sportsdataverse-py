@@ -20,7 +20,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 320 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 321 | — |
 
 ## ESPN {#espn}
 
@@ -261,6 +261,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_player_on_off`](reference/additional/analytics-5#nba_player_on_off)
 - [`nba_player_play_styles`](reference/additional/analytics-5#nba_player_play_styles)
 - [`nba_player_positions`](reference/additional/analytics-5#nba_player_positions)
+- [`nba_player_possessions_ended`](reference/additional/analytics-5#nba_player_possessions_ended)
 - [`nba_player_props`](reference/additional/analytics-5#nba_player_props)
 - [`nba_player_season_box_rates`](reference/additional/analytics-5#nba_player_season_box_rates)
 - [`nba_player_shot_zones`](reference/additional/analytics-5#nba_player_shot_zones)
