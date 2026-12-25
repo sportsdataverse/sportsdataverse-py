@@ -24,6 +24,13 @@ raw captures. They live apart because `tests/basketball/test_sources.py` runs ev
 `v3/` holds stats.nba.com / stats.wnba.com v3 play-by-play rows and schedule crosswalk rows cut from the
 release assets they are named after, for the v3-placement finals; the tests serve them in place of the download.
 
+`eras/` holds one game for each of 19 league seasons no other summary here covers, 2004 to 2024, for
+`tests/test_espn_basketball_roles.py`: the player labeled on every play is counted against the box score. Each is
+the Site v2 summary of a mid-season game (January to February, July in the WNBA) captured on 2026-12-25 and cut to
+`header`, `boxscore`, `plays`, `pickcenter`, `gameInfo` and `format`; the parsed frame is the same with and without
+the cut. The first listed game of the day with more than 150 plays was taken. In `nba_401267363` (2021) one play
+names two different assisters.
+
 | File | Source | Why |
 |---|---|---|
 | `mbb_401856600.json.gz` | hoopR-mbb-raw, 2026 national championship CONN @ MICH | one pickcenter provider (DraftKings MICH -6.5); a RegularTimeOut |
