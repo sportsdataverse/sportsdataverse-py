@@ -23,5 +23,9 @@ Unmodified (line endings normalized to LF) `https://stats.ncaa.org/contests/<id>
 | `pbp_1350175.html` | WBB 2010 | 2026-08-14 | The same layout on a WBB halves-era dip game, copied from the `ncaa-wbb-hoops-raw` fetch cache; rebuilds to the line score (75-65). |
 | `pbp_5809546.html` | MBB 2025 | 2026-08-01 | A page on which no row parses an event type (every `event_type` empty), so no shot: the rebuilt score and its flag are null and the running score carries the posted 84-69. |
 | `pbp_854919.html` | MBB 2011 | 2026-08-05 | An uppercase `LAST,FIRST` V1 page (`CLARK,CAMERON made Two Point Jumper`): its parse is pinned to the output before the mixed-case 2009-10 split (`tests/mbb/test_mbb_ncaa_pbp_names.py`). |
+| `pbp_1114662.html` | MBB 2010 | 2026-08-05 | A page that writes shots as `2PTR` and `PUTBACK` and clocks under ten minutes as `9:07`: the shots scored nothing and those plays sorted to the start of the period. Rebuilds to the line score (73-62). |
+| `pbp_1120072.html` | MBB 2010 | 2026-08-05 | The UNC Asheville player spelled `D,J. Cunnigham`, whose events were not read (95-97 against a 114-97 line score), and two assists that follow the other team's row. |
+| `pbp_1343453.html` | WBB 2010 | 2026-08-14 | An overtime game (75-71) whose line score has no overtime column, so its third play table was not read. |
 
-Used by `tests/mbb/test_mbb_ncaa_order_repairs.py` and `tests/mbb/test_mbb_ncaa_pbp_names.py`.
+Used by `tests/mbb/test_mbb_ncaa_order_repairs.py`, `tests/mbb/test_mbb_ncaa_pbp_names.py` and
+`tests/mbb/test_mbb_ncaa_pbp_2010.py`.
