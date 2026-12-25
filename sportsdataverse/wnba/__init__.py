@@ -69,6 +69,7 @@ from sportsdataverse.wnba.wnba_player_box_expected import (
 from sportsdataverse.wnba.wnba_player_core import *
 from sportsdataverse.wnba.wnba_player_factor_rapm import wnba_player_factor_rapm
 from sportsdataverse.wnba.wnba_player_on_off import wnba_player_on_off, wnba_player_wowy
+from sportsdataverse.wnba.wnba_player_possessions_ended import wnba_player_possessions_ended
 from sportsdataverse.wnba.wnba_player_props import wnba_player_props
 from sportsdataverse.wnba.wnba_player_stats import *
 from sportsdataverse.wnba.wnba_player_war import wnba_player_war
