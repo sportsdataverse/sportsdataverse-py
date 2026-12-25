@@ -3312,7 +3312,7 @@ def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
 def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
-            punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
+            punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
             .then(
                 pl.col("text")
                 .str.extract(r"(?i)(.+) yd return of blocked")
@@ -3817,7 +3817,7 @@ def _nfl_team_penalized_box(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-class NFLPlayProcess:
+class NFLPlayProcess(object):
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``summary`` endpoint (or a local JSON dump) and pipes the
@@ -7646,7 +7646,7 @@ class NFLPlayProcess:
             EPA_pass=pl.when(pl.col("pass") == True).then(pl.col("EPA")).otherwise(None),
             EPA_explosive=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4))
             .then(True)
-            .when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
+            .when(((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)))
             .then(True)
             .otherwise(False),
         ).with_columns(
@@ -8318,11 +8318,9 @@ class NFLPlayProcess:
             _n2_type=_nxt(_nxt(_t)),
             _n2=_nxt(_nxt(pl.col("_i"))),
             _n2_psd=_nxt(_nxt(pl.col("pos_score_diff_start"))),
-            _scorer_receives=(_nxt(_nxt(pl.col("start.pos_team.id"))) == pl.col("end.pos_team.id")).fill_null(False),
         )
         # The scorer's lead before the try, read off the kickoff row the try hands to: the
-        # receiver's margin there is -(lead + the try's points), or lead + the try's points when the
-        # scorer itself receives (a try that ends the first half). Some feeds count the kick on
+        # receiver's margin there is -(lead + the try's points). Some feeds count the kick on
         # the touchdown row already, so end.pos_score_diff there can sit a point high; the
         # kickoff's margin is the one the try's wp_after is restated from.
         _realised = (
@@ -8336,13 +8334,7 @@ class NFLPlayProcess:
         )
         _bt = _bt.with_columns(
             _lead=pl.when(_realised.is_not_null() & pl.col("_n2_psd").is_not_null())
-            .then(
-                pl.when(pl.col("_scorer_receives"))
-                .then(pl.col("_n2_psd"))
-                .otherwise(-pl.col("_n2_psd"))
-                .cast(pl.Float64)
-                - _realised
-            )
+            .then(-pl.col("_n2_psd").cast(pl.Float64) - _realised)
             .otherwise(
                 pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
                 .then(pl.col("end.pos_score_diff"))
@@ -8362,16 +8354,15 @@ class NFLPlayProcess:
                 (pl.col("scoringPlay") == True) | _is_td  # noqa: E712
             )
         ).fill_null(False)
-        _rows = _bt.filter(_before_try).select("_i", "_n1_type", "_n2", "_lead", "_scorer_receives")
+        _rows = _bt.filter(_before_try).select("_i", "_n1_type", "_n2", "_lead")
         if _rows.height:
             _kick = play_df[_rows["_n2"].to_list()]
             _two = _rows["_n1_type"].is_in(["Two-Point Conversion Good", "Two-Point Conversion Missed"]).to_numpy()
             _lead_arr = _rows["_lead"].cast(pl.Float64).to_numpy()
-            _receives = _rows["_scorer_receives"].to_numpy()
 
             def _board_at(k: float) -> np.ndarray:
-                # the receiver's touchback view with the scorer's lead plus k on the board, for the scorer
-                view = _kick.with_columns(pl.Series("_o_sd", np.where(_receives, 1.0, -1.0) * (_lead_arr + k)))
+                # the receiver's touchback view with the scorer's lead plus k on the board
+                view = _kick.with_columns((-(pl.Series(_lead_arr) + k)).cast(pl.Float64).alias("_o_sd"))
                 X = _espn_wp_features(
                     view,
                     receive_ko_col="start.pos_team_receives_2H_kickoff",
@@ -8386,8 +8377,7 @@ class NFLPlayProcess:
                     pos_timeouts_col="start.posTeamTimeouts",
                     def_timeouts_col="start.defPosTeamTimeouts",
                 )
-                receiver = _wp_model.predict(DMatrix(X, feature_names=WP_SPREAD_FEATURES))
-                return np.where(_receives, receiver, 1 - receiver)
+                return 1 - _wp_model.predict(DMatrix(X, feature_names=WP_SPREAD_FEATURES))
 
             w0, w1, w2 = _board_at(0.0), _board_at(1.0), _board_at(2.0)
             board = np.where(_two, 0.46 * w2 + 0.54 * w0, 0.92 * w1 + 0.08 * w0).astype(WP_end.dtype)
