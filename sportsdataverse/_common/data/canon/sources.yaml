@@ -1,0 +1,13 @@
+# The sources a play-by-play record can hold. `bit` is the source's place in events.source_mask: never reuse or move one.
+# `sports`: the sports the source has plays for. `ids`: whose ids the source uses for games, teams and players.
+espn:         {bit: 0, sports: [football, basketball, hockey, baseball], ids: espn}
+shield:       {bit: 1, sports: [football], ids: nfl}
+nflverse:     {bit: 2, sports: [football], ids: nflverse}
+cbs:          {bit: 3, sports: [football], ids: cbs}
+yahoo:        {bit: 4, sports: [football], ids: yahoo}
+fox:          {bit: 5, sports: [football], ids: fox}
+cfbd:         {bit: 6, sports: [football], ids: espn}
+ncaa:         {bit: 7, sports: [football, basketball], ids: ncaa}
+nba_live:     {bit: 8, sports: [basketball], ids: nba}
+nba_stats_v3: {bit: 9, sports: [basketball], ids: nba}
+pbpstats:     {bit: 10, sports: [basketball], ids: nba}
