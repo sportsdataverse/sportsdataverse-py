@@ -338,6 +338,17 @@ def test_seasons_before_a_leagues_first_are_refused(tmp_path):
     assert build.main(["--out", str(tmp_path), "--league", "nfl", "--season", "2005"]) == 1
 
 
+def test_a_schedule_that_answers_404_fails_its_season_and_the_others_are_still_written(monkeypatch, tmp_path):
+    def built(league: str, *_: object, **__: object) -> pl.DataFrame:
+        if league == "mlb":
+            raise NoDataError("HTTP 404")
+        return pl.DataFrame({"game_id": [1]})
+
+    monkeypatch.setattr(build, "build", built)
+    assert build.main(["--out", str(tmp_path), "--league", "mlb", "nfl", "--season", "2023"]) == 1
+    assert [f.name for f in tmp_path.iterdir()] == ["nfl_game_weather_2023.parquet"]
+
+
 def test_a_partial_season_cannot_be_uploaded(tmp_path):
     with pytest.raises(SystemExit):
         build.main(["--out", str(tmp_path), "--season", "2023", "--limit", "5", "--upload"])
@@ -443,6 +454,14 @@ def test_an_mlb_season_is_held_to_mlbs_own_temperatures(mlb_2023):
     assert build.agreement(seen.with_columns(temp_c=pl.lit(12.0)), build.mlb_games(2023)) == (1, 0.0)
 
 
+def test_an_mlb_season_with_no_temperature_to_compare_is_refused(mlb_2023, denver, monkeypatch):
+    # Denver's football game has ESPN's id, which MLB's schedule does not know
+    monkeypatch.setattr(build, "outdoor_games", lambda *_: _games("nfl", 2023))
+    monkeypatch.setattr(build, "times_of", lambda *_: None)
+    with pytest.raises(ValueError, match="none of the 1 games"):
+        build.build("mlb", 2023)
+
+
 # --- NHL: the official report's local times ------------------------------------------------------
 
 
@@ -496,6 +515,21 @@ def test_an_nhl_game_without_a_report_takes_the_usual_times_and_an_outage_stops_
     monkeypatch.setattr(wx, "download", refused)
     with pytest.raises(AssetFetchError):
         build.nhl_times(games)
+
+
+def test_an_nhl_report_cut_short_gives_no_times_and_a_page_without_any_stops_the_build(monkeypatch):
+    games = pl.read_parquet(HERE / "nhl_games.parquet").filter(pl.col("game_id") == 2013020610)
+    lines = _reports()["2013020610"].splitlines(keepends=True)
+
+    def answered(page: str) -> pl.DataFrame:
+        monkeypatch.setattr(wx, "download", lambda **_: SimpleNamespace(status_code=200, text=page))
+        return build.nhl_times(games)
+
+    assert answered("".join(lines)).height == 1
+    assert answered("".join(lines[:6])).height == 1  # as the third period ends
+    assert answered("".join(lines[:7])).is_empty()  # overtime has begun and nothing says when it ended
+    with pytest.raises(AssetFetchError, match="gives no period times"):
+        answered("<html><body>Service unavailable</body></html>")
 
 
 def test_an_nhl_game_under_an_opened_roof_is_outdoors(monkeypatch):

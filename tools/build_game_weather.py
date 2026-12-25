@@ -324,7 +324,10 @@ def nhl_times(games: pl.DataFrame) -> pl.DataFrame:
         except NoDataError:
             continue
         periods = nhl_periods(report, start)
-        if len(periods) >= 6:  # three periods; a report cut short does not say when the game ended
+        if not periods:  # an error page, or a report written another way: neither says the game has no report
+            raise AssetFetchError(f"{url} answered with a page that gives no period times")
+        # three periods, each with its end; a report cut short does not say when the game ended
+        if len(periods) >= 6 and len(periods) % 2 == 0:
             rows.append((game_id, periods[0], periods[2], periods[-1], periods[-1]))
     return pl.DataFrame(
         rows, schema={"game_id": pl.Int64} | {s: _UTC for s in (*SLICES_OF["nhl"], "last")}, orient="row"
@@ -734,6 +737,10 @@ def build(
         games_checked, close = agreement(out, sched)
         start = SLICES_OF[league][0]
         print(f"  {close:.1%} of {games_checked} {start} temperatures within 5 °F of {theirs}", flush=True)
+        if league == "mlb" and not games_checked:  # MLB gives one for every game, so the ids did not match
+            raise ValueError(
+                f"none of the {out['game_id'].n_unique()} games has a temperature of MLB's to compare with"
+            )
         if disagrees(games_checked, close):
             raise ValueError(
                 f"only {close:.1%} of {games_checked} {start} temperatures are within 5 °F of {theirs},"
@@ -769,7 +776,11 @@ def main(argv: list[str] | None = None) -> int:
                 gone = dropped(df, name) if args.upload and not args.allow_drops else []
                 if gone:
                     raise ValueError(f"{len(gone)} published games are missing, such as {gone[:5]}; see --allow-drops")
-            except (AssetFetchError, ValueError) as exc:  # the other files are still written; the run ends red
+            except (
+                AssetFetchError,
+                NoDataError,
+                ValueError,
+            ) as exc:  # the other files are still written; the run ends red
                 print(f"::error::{league} {season}: {exc}", flush=True)
                 failed += 1
                 continue
