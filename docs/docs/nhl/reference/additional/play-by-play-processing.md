@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Play-by-play processing"
 sidebar_label: "Play-by-play processing"
-sidebar_position: 6
+sidebar_position: 7
 description: "NHL — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Play-by-play processing

@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting"
 sidebar_label: "Models and calculators: ImpactConfig–nhl_shooting"
-sidebar_position: 7
+sidebar_position: 8
 description: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting

@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Models and calculators: prepare_xg–weighted_ridge"
 sidebar_label: "Models and calculators: prepare_xg–weighted_ridge"
-sidebar_position: 10
+sidebar_position: 11
 description: "NHL — additional Python functions — Models and calculators: prepare_xg–weighted_ridge — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Models and calculators: prepare_xg–weighted_ridge

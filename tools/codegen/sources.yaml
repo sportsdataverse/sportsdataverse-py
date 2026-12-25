@@ -548,6 +548,7 @@ providers:
     flat_apis: [nhl_edge]
     modules:
       - sportsdataverse.nhl.nhl_edge_parsers
+      - sportsdataverse.nhl.nhl_edge_season
 
   nhl_stats_rest:
     label: NHL Stats REST
@@ -785,6 +786,15 @@ providers:
       - sportsdataverse.tennis.wta_runtime
       - sportsdataverse.tennis.wta_parsers
 
+  wpbl:
+    label: Women's Pro Baseball League stats feed
+    home: https://www.womensprobaseballleague.com
+    auth: none (undocumented feed behind womensprobaseballleague.com)
+    flat_apis: [wpbl]
+    modules:
+      - sportsdataverse.baseball.wpbl.wpbl_runtime
+      - sportsdataverse.baseball.wpbl.wpbl_parsers
+
   unrivaled:
     label: Unrivaled page data
     home: https://www.unrivaled.basketball
@@ -929,6 +939,7 @@ providers:
       - sportsdataverse.soccer.soccer_events
       - sportsdataverse.soccer.spadl
       - sportsdataverse.soccer.xthreat
+      - sportsdataverse.soccer.match_measures
 
   reep:
     label: reep football id register
@@ -1251,6 +1262,7 @@ categories:
       - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
       - sportsdataverse.analytics.chain_maps
+      - sportsdataverse.analytics.fantasy_luck
       - sportsdataverse.football.drive_points
       - sportsdataverse.venues.locations
       - sportsdataverse.football.tendencies

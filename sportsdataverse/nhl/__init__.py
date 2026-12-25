@@ -111,6 +111,7 @@ from sportsdataverse.nhl.nhl_player_props import (
     nhl_goalie_saves,
     nhl_player_props,
 )
+from sportsdataverse.nhl.nhl_edge_season import nhl_edge_season, nhl_edge_season_ids, nhl_edge_season_rows
 from sportsdataverse.nhl.nhl_edge_value import nhl_edge_skating_value
 from sportsdataverse.nhl.nhl_expected_assists import nhl_expected_assists
 from sportsdataverse.nhl.nhl_faceoff_value import nhl_faceoff_value
