@@ -58,3 +58,6 @@ columns:
 - name: notes
   type: character
   description: ''
+- name: nfl_stadium_id
+  type: character
+  description: ''

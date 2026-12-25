@@ -57,6 +57,7 @@ VENUES_SCHEMA: dict[str, pl.DataType] = {
     "n_games": pl.Int32(),
     "n_neutral_games": pl.Int32(),
     "notes": pl.String(),
+    "nfl_stadium_id": pl.String(),
 }
 
 #: Output columns of :func:`team_game_locations`.
@@ -92,7 +93,8 @@ def load_espn_venues(*, return_as_pandas: bool = False) -> pl.DataFrame | pd.Dat
     basketball. ESPN uses one ``venue_id`` across its sports, so an arena two leagues share is one row, and
     ``leagues`` lists both. ``geo_source`` says how a venue was placed: the building's own coordinates, or the center
     of its city, which can be several km away (18 km for the Smoothie King Center in New Orleans). The two seasons
-    and the two game counts cover every league in ``leagues`` together.
+    and the two game counts cover every league in ``leagues`` together. ``nfl_stadium_id`` joins the table to nflverse's
+    schedules and play-by-play.
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.

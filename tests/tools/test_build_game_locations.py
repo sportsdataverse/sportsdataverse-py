@@ -35,6 +35,11 @@ class _Vendored(build.Schedules):
         return _shape(league, season) if (FIXTURES / f"{league}_schedule_{season}.parquet").exists() else None
 
 
+class _Scoreboards(build.Schedules):
+    def _read(self, league: str, season: int) -> pl.DataFrame | None:
+        return _shape(league, season) if (FIXTURES / f"{league}_scoreboard_{season}.json.gz").exists() else None
+
+
 def _neutral(games: pl.DataFrame) -> dict[int | None, int]:
     return dict(games.filter(pl.col("neutral_site"))["venue_id"].value_counts().iter_rows())
 
@@ -149,6 +154,21 @@ def test_a_college_game_in_the_table_is_placed_where_the_table_says(league):
         built |= dict(_college(league, season)[1].select("game_id", "venue_id").iter_rows())
     assert {g: built[g] for g in ids} == build.PLAYED_AT[league]
     assert not [g for g in ids if listed[g] == build.PLAYED_AT[league][g]]  # each one is still wrong on ESPN
+
+
+@pytest.mark.parametrize("season", [2006, 2007])
+def test_the_colts_play_at_the_rca_dome_until_2008(season):
+    dome, lucas_oil, colts = 3888, 3812, 11
+    schedules = _Scoreboards()
+    games, after = schedules.get("nfl", season), schedules.get("nfl", 2008)
+    # the first season that names their games is the first in the new stadium
+    assert set(after.filter(pl.col("home_id") == colts)["venue_id"]) == {lucas_oil}
+    homes = build.carried_homes("nfl", season, schedules)
+    assert dict(homes.select("team_id", "venue_id").iter_rows())[colts] == dome
+    venues = pl.read_parquet(FIXTURES.parent / "venues_locations" / "espn_venues.parquet")
+    out = team_game_locations(games, venues, home_venues=homes).filter(pl.col("team_id") == colts)
+    assert set(out.filter(pl.col("is_home"))["venue_id"]) == {dome}
+    assert set(out["home_venue_id"]) == {dome}
 
 
 def test_a_game_whose_stadium_the_venue_table_lacks_stays_unplaced():

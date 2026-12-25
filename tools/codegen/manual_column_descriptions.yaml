@@ -47944,6 +47944,7 @@ load_espn_venues:
   n_games: Games of those leagues there, scheduled ones included.
   n_neutral_games: How many of n_games were at a neutral site.
   notes: Null unless a curated placement needs an explanation.
+  nfl_stadium_id: nflverse's code for the stadium ("DEN00"), its stadium_id; null for a venue it has no code for. Two venues can share one, as ESPN has two ids for some stadiums.
 load_game_locations:
   game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's, MLB's or PWHL's own).
   season: Season, as the league's schedule numbers it (ending year for the NBA, NHL, PWHL and college basketball).
