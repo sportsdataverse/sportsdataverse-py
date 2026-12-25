@@ -405,8 +405,27 @@ def _normalize_description(desc: str) -> str:
     """Separate names from the verbs that start a runner or batter action."""
     # "A. Williams Failed pickoff attempt", "Trey Gossett Scored": the capital made it part of the name
     text = re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
-    text = _NAME_WORD_RE.sub(r"\g<n>", text)
     return text
+
+
+def _fielding_details(out: dict, clauses: list[str], rest: str) -> None:
+    # fielded position: the fielder who starts the play, else the "to <phrase>"
+    joined = "; ".join(clauses)  # not desc: in "error by ss3a Rives advanced" the separator sticks to the position
+    fielder = _ALONE_RE.search(rest) or _CHAIN_RE.search(rest) or _POS_RE.search(rest) or _LOC_RE.search(rest)
+    if out["is_hit"] or out["play_type"] == "reached_on_error":
+        # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
+        hit = re.split(r",\s*(?:out|advanced|reached|scored|stole|grounded out)\b", rest)[0]
+        fielder = _ALONE_RE.search(hit) or _CHAIN_RE.search(hit) or _POS_RE.search(hit) or _LOC_RE.search(hit)
+        if not fielder and out["is_hit"]:
+            fielder = re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
+    if not fielder and out["play_type"] == "fielders_choice":  # "...; Copeland out at second ss to 2b"
+        fielder = _CHAIN_RE.search(joined) or _ALONE_RE.search(joined)
+    if fielder:
+        out["fielded_position"] = next(g for g in fielder.groups() if g).strip()
+    # error
+    em = _ERROR_POS_RE.search(joined)
+    if em:
+        out["error_position"] = _POSITION_BY_NUMBER.get(em.group(2) or "", em.group(1))
 
 
 def _batter_details(out: dict, desc: str, clauses: list[str], rest: str, lead_runner: bool) -> None:
@@ -430,23 +449,7 @@ def _batter_details(out: dict, desc: str, clauses: list[str], rest: str, lead_ru
             r"\bfl(?:y|ied)\b|\blined\b|\bpopped\b|\bfouled\b|\bby [lcr]f\b", rest
         )
         out["sac_type"] = "fly" if in_air and "bunt" not in plow else "bunt"
-    # fielded position: the fielder who starts the play, else the "to <phrase>"
-    joined = "; ".join(clauses)  # not desc: in "error by ss3a Rives advanced" the separator sticks to the position
-    fielder = _ALONE_RE.search(rest) or _CHAIN_RE.search(rest) or _POS_RE.search(rest) or _LOC_RE.search(rest)
-    if out["is_hit"] or out["play_type"] == "reached_on_error":
-        # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
-        hit = re.split(r",\s*(?:out|advanced|reached|scored|stole|grounded out)\b", rest)[0]
-        fielder = _ALONE_RE.search(hit) or _CHAIN_RE.search(hit) or _POS_RE.search(hit) or _LOC_RE.search(hit)
-        if not fielder and out["is_hit"]:
-            fielder = re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
-    if not fielder and out["play_type"] == "fielders_choice":  # "...; Copeland out at second ss to 2b"
-        fielder = _CHAIN_RE.search(joined) or _ALONE_RE.search(joined)
-    if fielder:
-        out["fielded_position"] = next(g for g in fielder.groups() if g).strip()
-    # error
-    em = _ERROR_POS_RE.search(joined)
-    if em:
-        out["error_position"] = _POSITION_BY_NUMBER.get(em.group(2) or "", em.group(1))
+    _fielding_details(out, clauses, rest)
     if "unearned" in desc.lower():
         out["unearned"] = True
 
@@ -604,6 +607,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         "is_scoring_play": False,
     }
     text = _normalize_description(desc)
+    text = _NAME_WORD_RE.sub(r"\g<n>", text)
     clauses = _clauses(text)
     if not clauses:
         return out
