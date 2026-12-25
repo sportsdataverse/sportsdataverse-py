@@ -160,7 +160,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Soccer (Leagues) | [Bundesliga](bundesliga/) | `sportsdataverse.soccer.bundesliga` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [Serie A](seriea/) | `sportsdataverse.soccer.seriea` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [Ligue 1](ligue1/) | `sportsdataverse.soccer.ligue1` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
-| Soccer (Leagues) | [MLS](mls/) | `sportsdataverse.soccer.mls` | ESPN (114), MLS official web API (12) |
+| Soccer (Leagues) | [MLS](mls/) | `sportsdataverse.soccer.mls` | ESPN (114), MLS official web API (13) |
 | Soccer (Leagues) | [Liga MX](ligamx/) | `sportsdataverse.soccer.ligamx` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [UEFA Champions League](ucl/) | `sportsdataverse.soccer.ucl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 1 |
 | Soccer (Leagues) | [UEFA Europa League](uel/) | `sportsdataverse.soccer.uel` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |
