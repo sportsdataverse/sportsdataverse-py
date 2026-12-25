@@ -238,12 +238,18 @@ def _is_timeout(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     return tt.str.contains(r"time ?out") | (untyped & tx.str.contains(r"\btime ?-?out\b"))
 
 
+#: How ESPN words a two. It writes a three as "three point jumper" or leaves the kind of shot open ("25-foot step back
+#: jumpshot"), so a bare "jumper" is a two: of the made ones, 64 of 394,841 in the NBA, 5 of 66,718 in the WNBA and 10
+#: of 1,860,494 in college scored 3 (every ESPN season to December 2026). Read it only where the text has no "three point".
+TWO_WORDS = r"(?i)two point|\b(jumper|layup|dunk|hook|tip)\b"
+
+
 def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     """2 or 3 on a field goal: the text, else ``type_text``, ``points_attempted``, a make's ``score_value``, or the shot.
 
     ESPN's ``score_value`` is 0 on an NBA or WNBA miss, and ``points_attempted`` starts in 2020-21. A missed
     layup, dunk, hook or tip is a 2 (of 1.3M NBA makes so described, 4 were threes). Any other miss whose text
-    gives no value stays null: 27,065 made NBA threes read only "24-foot jumper". The G League's type "Two Point Shot"
+    gives no value stays null: 27,065 made NBA threes read only, say, "24-foot step back jumpshot". The G League's type "Two Point Shot"
     is a catch-all that also covers threes, so it settles nothing.
     """
 

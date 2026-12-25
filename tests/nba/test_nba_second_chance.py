@@ -450,4 +450,8 @@ def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
     ref = _reference_walk(bare, 4)
     assert {t: c["sc_fg3a"] for t, c in ref.items()} == dict(got.select("team_id", "sc_fg3a").iter_rows())
     no_spot = bare.drop("coordinate_x_raw", "coordinate_y_raw")
-    assert team_second_chance_box(no_spot, league="nba")["sc_fg3a"].sum() == 0
+    # without a spot only the made threes are left (they scored 3), and without the score none is
+    left = team_second_chance_box(no_spot, league="nba")
+    assert left["sc_fg3a"].to_list() == left["sc_fg3m"].to_list() == want["sc_fg3m"].to_list()
+    assert left["sc_fg3m"].sum() > 0
+    assert team_second_chance_box(no_spot.drop("score_value"), league="nba")["sc_fg3a"].sum() == 0

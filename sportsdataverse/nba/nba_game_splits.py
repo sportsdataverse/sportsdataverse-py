@@ -207,27 +207,27 @@ def _shot_kind() -> pl.Expr:
     )
 
 
-#: How ESPN words a shot it does not call a three. It writes "three point jumper", so a bare "jumper" is a two.
-_TWO_WORDS = r"(?i)two point|\b(jumper|layup|dunk|hook|tip)\b"
-
-
 def _three(pbp: pl.DataFrame) -> pl.Expr:
-    """A three: what a made basket scored, else ``points_attempted``, else the text and the location.
+    """A three: what a made basket scored, else "three point" in the text, ``points_attempted``, or the location.
 
     A made basket with a ``score_value`` of 2 or 3 is that. ESPN left ``points_attempted`` null (some 0) on most NBA
     shots of 2020-21 to 2023-24, so it is read play by play, and a 0 is no value. A miss without it is a three when
     the text says "three point", or when the text does not say what the shot was ("misses 25-foot step back
     jumpshot", or nothing) and gives 24 feet or more, or the shot sits 22 feet or more to the side or 23.75 feet or
-    more out (past every league's arc) but under 70. A bare "jumper" is a two whatever its spot: NBA files through
-    2011-12 name every three, and some 2001-02 games have their shots placed wrong.
+    more out (past every league's arc) but under 70. A bare "jumper" is a two whatever its spot (``TWO_WORDS`` has
+    the counts), as some 2001-02 games have their shots placed wrong. The exception is small and stays wrong: of the
+    75 NBA makes of 2012-13 to 2015-16 that read "24-foot jumper" or longer, 42 scored 3, so some such misses were
+    threes.
     """
+    from sportsdataverse._basketball_pbp_flags import TWO_WORDS
+
     txt = pl.col("text").fill_null("")
     told = txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot")
     if {"x_legacy", "y_legacy"} <= set(pbp.columns):
         x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
         # 70 feet out or more is a shot placed at the wrong basket (college layups sit 73 to 84 feet out)
         told |= (((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)) & (y < 700.0)).fill_null(False)
-    told &= ~txt.str.contains(_TWO_WORDS)
+    told &= ~txt.str.contains(TWO_WORDS)
     if "points_attempted" in pbp.columns:
         value = pl.col("points_attempted").cast(pl.Float64, strict=False)
         told = pl.when(value.is_in([2.0, 3.0])).then(value == 3).otherwise(told)
