@@ -278,6 +278,9 @@ one request each) for the NCAA box-score rushing convention (`tests/cfb/test_cfb
 `stuff_end_states/` holds one trimmed capture with its own README, 401856886 (Auburn @ Mississippi State, 2026-11-14),
 for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor_fixes.py`); not a `summary_*` file either.
 
+`final_score/273210166_trimmed.json.gz` (Utah State at New Mexico State, 2007; same form and source, trimmed 2026-12-25)
+shows a touchdown's score on the 23 plays before it.
+
 ## Captures
 
 | game id | season | game | last period | form | file | first committed |

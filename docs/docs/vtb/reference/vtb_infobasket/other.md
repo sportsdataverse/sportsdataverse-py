@@ -310,7 +310,7 @@ vtb_infobasket_box_score(game_id=921391)
 
 ## vtb_infobasket_pbp
 
-Play-by-play of a finished game with shot x/y (2022-23 onwards; earlier games have no plays).
+Play-by-play of a finished game with shot x/y (2022-23 onwards and some 2021-22 games; other games have no plays).
 
 **Endpoint URL:** `GET https://org.infobasket.su/Widget/GetOnline/{game_id}`
 
@@ -336,9 +336,9 @@ Play-by-play of a finished game with shot x/y (2022-23 onwards; earlier games ha
 | `play_sort_order` | Int64 | Order among plays sharing the same play_second. |
 | `play_flag` | Int64 | Play flag; 0 in every sample (meaning unverified). |
 | `start_id` | Int64 | Line-up slot id within this game's line-up (0 = the placeholder row); not a person id. |
-| `team_number` | Int64 | Side (1 or 2) of the line-up slot the play belongs to; null for a play with no player. |
-| `team_id` | Int64 | Infobasket TeamID of the team the play belongs to; null for a play with no player. |
-| `person_id` | Int64 | Infobasket PersonID of the player of the line-up slot; null for a play with no player. |
+| `team_number` | Int64 | Side (1 or 2) of the line-up slot the play belongs to; null for a play of neither team. |
+| `team_id` | Int64 | Infobasket TeamID of the team the play belongs to (coach and bench fouls included); null for a play of neither team. |
+| `person_id` | Int64 | Infobasket PersonID of the player of the line-up slot; null for a play with no player, a coach or bench foul included. |
 | `play_zone` | Int64 | Court zone code of a shot: 1-3 count as paint in the site's widget, 3-pointers sit in zones 7-12; the full map is unverified. |
 | `play_x` | Int64 | Shot x in decimeters across the court, -75..75, origin at the basket center (orientation from the renderer, unverified). |
 | `play_y` | Int64 | Shot y in decimeters from the basket toward midcourt (about -16 baseline, 124 midcourt). |

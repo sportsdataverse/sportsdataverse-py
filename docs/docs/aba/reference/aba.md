@@ -9,11 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.basketball.aba` — 12 endpoints.
 
-> **Note:** Unofficial use of a public source: these wrappers read the leagues' own PHP sites (www.aba-liga.com, druga.aba-liga.com), keyless, with no bot wall; payloads are not redistributed as release assets. www.aba-liga.com/robots.txt is the single line `User-agent: *` (nothing disallowed, no Crawl-delay) and druga has no robots.txt; no terms page was found. The runtime waits at least 1 s per host before every request.
+> **Note:** Unofficial use of a public source: these wrappers read the leagues' own PHP sites (www.aba-liga.com, druga.aba-liga.com), keyless, with no bot wall; payloads are not redistributed as release assets. No terms page was found. Both hosts' robots.txt ask for 2 s between requests (Crawl-delay: 2), and the runtime waits that long before every request to a host. They also disallow /live-match/rezultati-1718/, the folder aba_shots, aba_score_flow and aba_score_difference read (robots.txt read 2026-12-25).
 
 > **Note:** Coverage: box scores from 2001-02; play-by-play, the starter and on-court markers, the shot chart and the minute-by-minute score from 2017-18 (earlier games answer an empty pbp and NoDataError for the helpers). A game is keyed by (game_no, season, league_id): game_no restarts at 1 for every season and league. Team and player ids are global; the calendar carries club names only. Club names are the club's CURRENT name on every season: join on team_id.
 
-> **Note:** Only finished games are served: an unplayed game, or one whose period scores, team totals or play-by-play do not add up to the final score, raises AssetFetchError, as does a page for another game, season or league than asked. The three live-match helpers echo nothing about the game, so the runtime fetches the same game's match page first (one extra request) and checks the helper against it.
+> **Note:** Only finished games are served: an unplayed game, or one whose period scores, team totals or play-by-play do not add up to the final score, raises AssetFetchError (when only the site's running score or only its made shots miss the final score, the game is served and the play-by-play warns), as does a page for another game, season or league than asked. The three live-match helpers echo nothing about the game, so the runtime fetches the same game's match page first (one extra request) and checks the helper against it.
 
 > **Note:** Times: `CET` means Central European wall-clock time including summer time (the label never changes); ABA League 2 prints `Local time`. Officials appear by name only; the player bio (birth date and place, nationality) is the public player profile.
 
@@ -186,9 +186,9 @@ Player box score of one finished game (2001-02 on): minutes, points, shooting sp
 | `blocks_against` | Int64 | Own shots blocked by an opponent (Blck Ag, 'against'). Null on did-not-play rows (played = false). |
 | `fouls` | Int64 | Fouls committed (Foul Cm). Null on did-not-play rows (played = false). |
 | `fouls_drawn` | Int64 | Fouls drawn / received (Foul Rv). Null on did-not-play rows (played = false). |
-| `pts_paint` | Int64 | Points in the paint (Points from Paint). Null where the season has no such column (2008-09) and on did-not-play rows. |
-| `pts_second_chance` | Int64 | Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09) and on did-not-play rows. |
-| `pts_fast_break` | Int64 | Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play rows. |
+| `pts_paint` | Int64 | Points in the paint (Points from Paint). Null where the season has no such column (2008-09), on did-not-play rows and on a row the site prints without it. |
+| `pts_second_chance` | Int64 | Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09), on did-not-play rows and on a row the site prints without it. |
+| `pts_fast_break` | Int64 | Fast-break points (Points from FstBr). Null where the season has no such column (2008-09), on did-not-play rows and on a row the site prints without it. |
 | `plus_minus` | Int64 | Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Null on did-not-play rows (played = false). |
 | `valuation` | Int64 | Valuation (Val, 'rank Value'): the efficiency rating (PIR-style index) the site ranks players by. Null on did-not-play rows (played = false). |
 
@@ -235,7 +235,7 @@ Team totals of one finished game: the Team Compare table, home then away.
 | `side` | String | 'home' or 'away' (the home team is listed first everywhere on the site). |
 | `team_id` | Int64 | ABA club id (global: the same id in every season and in both leagues, e.g. Partizan = 22 in 2008-09 and 2025-26). Joins every frame that carries it; the calendar has club names only. |
 | `team_name` | String | Club name as the site prints it now (see game.home_team). |
-| `minutes` | String | Minutes played, 'mm:ss' text. Team rows sum the five on court: '200:00', '225:00' with one overtime. |
+| `minutes` | String | Minutes played, 'mmm:ss' text: the five on court together, '200:00', '225:00' with one overtime. The site's one-digit seconds of a double-overtime game ('250:1') are written '250:01'. |
 | `points` | Int64 | Points scored (overall Pts). |
 | `fg_pct` | Float64 | Field-goal percentage over 2- and 3-point attempts, 0-100 with one decimal (FG2 + FG3 made / attempted); 0 when no attempt. Header 'overall %'. |
 | `fg2_made` | Int64 | 2-point field goals made (FG2 M). |
@@ -260,7 +260,7 @@ Team totals of one finished game: the Team Compare table, home then away.
 | `pts_paint` | Int64 | Points in the paint (Points from Paint). Null where the season has no such column (2008-09) and on did-not-play rows. |
 | `pts_second_chance` | Int64 | Second-chance points (Points from 2ndCh). Null where the season has no such column (2008-09) and on did-not-play rows. |
 | `pts_fast_break` | Int64 | Fast-break points (Points from FstBr). Null where the season has no such column (2008-09) and on did-not-play rows. |
-| `plus_minus` | Int64 | Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Team rows: the final margin (0 on the 2008-09 sample). |
+| `plus_minus` | Float64 | The players' plus/minus summed and divided by 5, as the site prints it: the final margin, or a decimal off it (-17.4 in a 20-point loss) where the site's player values do not add up. 0 on the 2008-09 sample (not tracked then). |
 | `valuation` | Int64 | Valuation (Val, 'rank Value'): the efficiency rating (PIR-style index) the site ranks players by. |
 
 **`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).

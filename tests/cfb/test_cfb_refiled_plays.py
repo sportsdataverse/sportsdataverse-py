@@ -25,7 +25,7 @@ Real repeats, which the rule must leave alone:
 * ``400869703`` -- two touchback drives 25 seconds apart open with the same incompletion.
 
 One copy each, named where it is tested: ``401628416``, ``312742426``, ``323150249``,
-``263080052``, ``292550142``, ``401309542``.
+``263080052``, ``292550142``, ``401309542``, ``282432426``.
 """
 
 from __future__ import annotations
@@ -757,6 +757,26 @@ def test_a_refiled_drive_takes_its_kickoffs_with_it():
     plays = _plays_in(401636866)
     assert doubled(plays) >= 3
     assert doubled(drop_refiled_plays(plays)) == 0
+
+
+def test_an_opening_drive_filed_again_under_its_own_id_stays_at_the_start():
+    """Navy-Towson 2008: Towson's opening drive is filed again after Navy's second touchdown, still as drive 1.
+
+    Towson had the ball first and Navy received the second-half kickoff, so Navy kicked off.
+    """
+    plays = drop_refiled_plays(_plays_in(282432426))
+    opening = plays.filter(pl.col("drive.id").cast(pl.Utf8) == plays["drive.id"].cast(pl.Utf8).min())
+    assert plays["text"][0].startswith("Matt Castor rush for no gain to the Tows 20")
+    assert plays.filter(pl.col("text") == plays["text"][0]).height == 1
+    assert opening.filter((pl.col("homeScore") > 0) | (pl.col("awayScore") > 0)).height == 0
+    assert _parsed(282432426)["firstHalfKickoffTeamId"].cast(pl.Utf8).unique().to_list() == ["2426"]
+
+
+@pytest.mark.parametrize("game_id", [282502393, 401387250])
+def test_a_worse_copy_at_the_start_of_the_game_goes(game_id):
+    """282502393 opens on a copy whose plays all end where they began; 401387250 on a stray row at 0:00."""
+    plays = _plays_in(game_id)
+    assert plays["id"][0] not in drop_refiled_plays(plays)["id"].to_list()
 
 
 def test_a_frame_without_the_columns_passes_through():

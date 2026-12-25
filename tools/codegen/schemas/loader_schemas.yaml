@@ -91,6 +91,8 @@ load_cfb_adv_drives:
   type: Int64
 - name: drive_total_gained_yards_rate
   type: Float64
+- name: avg_start_ep
+  type: Float64
 - name: game_id
   type: Int64
 - name: season
@@ -489,11 +491,19 @@ load_cfb_adv_team:
   type: Float64
 - name: EPA_non_explosive_rushing_per_play
   type: Float64
+- name: rushing_attempts
+  type: Int64
+- name: rushing_yards
+  type: Float64
 - name: passes
   type: Int64
 - name: pass_yards
   type: Float64
 - name: yards_per_pass
+  type: Float64
+- name: sack_yards
+  type: Float64
+- name: yards_per_dropback
   type: Float64
 - name: passing_first_downs_created
   type: Int64
@@ -684,11 +694,19 @@ load_cfb_adv_team_gamelog:
   type: Float64
 - name: EPA_non_explosive_rushing_per_play
   type: Float64
+- name: rushing_attempts
+  type: Int64
+- name: rushing_yards
+  type: Float64
 - name: passes
   type: Int64
 - name: pass_yards
   type: Float64
 - name: yards_per_pass
+  type: Float64
+- name: sack_yards
+  type: Float64
+- name: yards_per_dropback
   type: Float64
 - name: passing_first_downs_created
   type: Int64
@@ -3487,6 +3505,18 @@ load_cfb_game_rosters:
   type: String
 - name: status_abbreviation
   type: String
+- name: position_id
+  type: Int64
+- name: position_name
+  type: String
+- name: position_display_name
+  type: String
+- name: position_abbreviation
+  type: String
+- name: position_leaf
+  type: Boolean
+- name: position_parent_href
+  type: String
 - name: hand_type
   type: String
 - name: hand_abbreviation
@@ -6145,6 +6175,16 @@ load_cfb_play_participants:
   type: String
 - name: forced_by_player_ids
   type: String
+- name: blocker_player_name
+  type: String
+- name: blocker_player_id
+  type: Int64
+- name: blocker_position_id
+  type: String
+- name: blocker_player_names
+  type: String
+- name: blocker_player_ids
+  type: String
 - name: kicker_position_id
   type: String
 - name: returner_position_id
@@ -6936,6 +6976,8 @@ load_cfb_rosters:
   type: String
 - name: cfbd_home_county_fips
   type: String
+- name: details_season
+  type: Int64
 load_cfb_rosters_cfbd:
 - name: athlete_id
   type: String
@@ -13392,6 +13434,8 @@ load_mbb_pbp:
   type: Boolean
 - name: is_team_play
   type: Boolean
+- name: shot_value
+  type: Int32
 - name: possession_start_type
   type: String
 - name: is_ato
@@ -13629,6 +13673,28 @@ load_mbb_player_boxscore:
   type: Int32
 - name: active
   type: Boolean
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
 load_mbb_player_core:
 - name: season
   type: Int32
@@ -13772,6 +13838,8 @@ load_mbb_player_season_stats:
   type: String
 - name: value
   type: Float64
+- name: stat_source
+  type: String
 load_mbb_player_value:
 - name: player_id
   type: String
@@ -14087,6 +14155,10 @@ load_mbb_schedule:
   type: Int32
 - name: season_type
   type: Int32
+- name: home_logo_dark
+  type: String
+- name: away_logo_dark
+  type: String
 - name: away_non_div1_team
   type: Boolean
 - name: status_type_alt_detail
@@ -14439,6 +14511,64 @@ load_mbb_team_boxscore:
   type: String
 - name: lead_percentage
   type: String
+- name: sc_poss
+  type: Int64
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_pts_unattributed
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
+- name: sc_fg3_pct
+  type: Float64
+- name: sc_ft_pct
+  type: Float64
+- name: sc_ppp
+  type: Float64
+- name: opp_sc_poss
+  type: Int64
+- name: opp_sc_fga
+  type: Int64
+- name: opp_sc_fgm
+  type: Int64
+- name: opp_sc_fg3a
+  type: Int64
+- name: opp_sc_fg3m
+  type: Int64
+- name: opp_sc_fta
+  type: Int64
+- name: opp_sc_ftm
+  type: Int64
+- name: opp_sc_fg_pts
+  type: Int64
+- name: opp_sc_ft_pts
+  type: Int64
+- name: opp_sc_pts
+  type: Int64
+- name: opp_sc_ast
+  type: Int64
+- name: opp_sc_fg_pct
+  type: Float64
+- name: opp_sc_ppp
+  type: Float64
 load_mbb_team_crosswalk:
 - name: season
   type: Int32
@@ -14469,6 +14599,18 @@ load_mbb_team_crosswalk:
 - name: kp_team
   type: String
 - name: kp_conf
+  type: String
+- name: ncaa_team
+  type: String
+- name: espn_pbp_name
+  type: String
+- name: warren_nolan_team
+  type: String
+- name: team_247
+  type: String
+- name: sref_slug
+  type: String
+- name: sref_team
   type: String
 - name: yahoo_team_id
   type: String
@@ -14633,6 +14775,8 @@ load_mlb_batter_projection:
 load_mlb_catcher_framing:
 - name: catcher_id
   type: String
+- name: abs_era
+  type: Boolean
 - name: takes
   type: UInt32
 - name: framing_runs
@@ -16099,6 +16243,28 @@ load_nba_player_boxscore:
   type: String
 - name: opponent_team_score
   type: Int32
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
 load_nba_player_core:
 - name: season
   type: Int32
@@ -16373,6 +16539,18 @@ load_nba_player_impact:
 - name: boban_projected_rating_pct
   type: Float64
 - name: boban_projected_sd_pct
+  type: Float64
+- name: o_box_prior
+  type: Float64
+- name: d_box_prior
+  type: Float64
+- name: box_prior
+  type: Float64
+- name: o_reml_rapm
+  type: Float64
+- name: d_reml_rapm
+  type: Float64
+- name: reml_rapm
   type: Float64
 load_nba_best_stretches:
 - name: n_seasons
@@ -17252,6 +17430,10 @@ load_nba_schedule:
   type: Int32
 - name: season_type
   type: Int32
+- name: home_logo_dark
+  type: String
+- name: away_logo_dark
+  type: String
 - name: venue_address_state
   type: String
 - name: status_type_alt_detail
@@ -17828,6 +18010,26 @@ load_nba_stats_lineups:
   type: Int64
 - name: plus_minus_rank
   type: Int64
+- name: fta_rate
+  type: Float64
+- name: opp_efg_pct
+  type: Float64
+- name: opp_fta_rate
+  type: Float64
+- name: opp_tov_pct
+  type: Float64
+- name: opp_oreb_pct
+  type: Float64
+- name: fta_rate_rank
+  type: Int64
+- name: opp_efg_pct_rank
+  type: Int64
+- name: opp_fta_rate_rank
+  type: Int64
+- name: opp_tov_pct_rank
+  type: Int64
+- name: opp_oreb_pct_rank
+  type: Int64
 - name: pts_off_tov
   type: Float64
 - name: pts_2nd_chance
@@ -18150,6 +18352,104 @@ load_nba_stats_pbp:
   type: Boolean
 - name: is_period
   type: Boolean
+- name: order_repair
+  type: String
+- name: is_steal
+  type: Boolean
+- name: is_block
+  type: Boolean
+- name: shot_family
+  type: String
+- name: is_driving
+  type: Boolean
+- name: is_pullup
+  type: Boolean
+- name: is_step_back
+  type: Boolean
+- name: is_floater
+  type: Boolean
+- name: is_turnaround
+  type: Boolean
+- name: is_fadeaway
+  type: Boolean
+- name: is_running
+  type: Boolean
+- name: is_cutting
+  type: Boolean
+- name: is_alley_oop
+  type: Boolean
+- name: is_putback_type
+  type: Boolean
+- name: is_tip
+  type: Boolean
+- name: is_bank
+  type: Boolean
+- name: is_reverse
+  type: Boolean
+- name: is_finger_roll
+  type: Boolean
+- name: is_assisted
+  type: Boolean
+- name: is_blocked
+  type: Boolean
+- name: ft_number
+  type: Int32
+- name: ft_attempts
+  type: Int32
+- name: ft_kind
+  type: String
+- name: foul_class
+  type: String
+- name: is_shooting_foul
+  type: Boolean
+- name: is_offensive_foul
+  type: Boolean
+- name: is_flagrant
+  type: Boolean
+- name: is_technical
+  type: Boolean
+- name: is_take_foul
+  type: Boolean
+- name: is_looseball_foul
+  type: Boolean
+- name: turnover_type_std
+  type: String
+- name: is_live_ball_turnover
+  type: Boolean
+- name: is_team_turnover
+  type: Boolean
+- name: violation_type
+  type: String
+- name: timeout_type
+  type: String
+- name: challenge_outcome
+  type: String
+- name: is_ref_review
+  type: Boolean
+- name: challenge_timeout_retained
+  type: Boolean
+- name: is_offensive_rebound
+  type: Boolean
+- name: is_deadball_rebound
+  type: Boolean
+- name: is_team_play
+  type: Boolean
+- name: player_fouls
+  type: Int32
+- name: team_fouls_period
+  type: Int32
+- name: in_penalty
+  type: Boolean
+- name: official_name
+  type: String
+- name: assist_player_name
+  type: String
+- name: timeouts_remaining_full
+  type: Int32
+- name: timeouts_remaining_short
+  type: Int32
+- name: jump_ball_recoverer_name
+  type: String
 - name: possession_number
   type: Int64
 - name: off_player_1
@@ -18172,6 +18472,28 @@ load_nba_stats_pbp:
   type: Int64
 - name: def_player_5
   type: Int64
+- name: possession_start_type
+  type: String
+- name: is_ato
+  type: Boolean
+- name: seconds_into_possession
+  type: Float64
+- name: is_putback
+  type: Boolean
+- name: is_and_one
+  type: Boolean
+- name: ft_trip_id
+  type: Int64
+- name: ft_trip_kind
+  type: String
+- name: is_end_period_heave
+  type: Boolean
+- name: is_clutch
+  type: Boolean
+- name: is_foul_to_give
+  type: Boolean
+- name: is_intentional_foul
+  type: Boolean
 - name: season
   type: Int64
 load_nba_stats_pbp_v3:
@@ -18249,6 +18571,104 @@ load_nba_stats_pbp_v3:
   type: Boolean
 - name: is_period
   type: Boolean
+- name: order_repair
+  type: String
+- name: is_steal
+  type: Boolean
+- name: is_block
+  type: Boolean
+- name: shot_family
+  type: String
+- name: is_driving
+  type: Boolean
+- name: is_pullup
+  type: Boolean
+- name: is_step_back
+  type: Boolean
+- name: is_floater
+  type: Boolean
+- name: is_turnaround
+  type: Boolean
+- name: is_fadeaway
+  type: Boolean
+- name: is_running
+  type: Boolean
+- name: is_cutting
+  type: Boolean
+- name: is_alley_oop
+  type: Boolean
+- name: is_putback_type
+  type: Boolean
+- name: is_tip
+  type: Boolean
+- name: is_bank
+  type: Boolean
+- name: is_reverse
+  type: Boolean
+- name: is_finger_roll
+  type: Boolean
+- name: is_assisted
+  type: Boolean
+- name: is_blocked
+  type: Boolean
+- name: ft_number
+  type: Int32
+- name: ft_attempts
+  type: Int32
+- name: ft_kind
+  type: String
+- name: foul_class
+  type: String
+- name: is_shooting_foul
+  type: Boolean
+- name: is_offensive_foul
+  type: Boolean
+- name: is_flagrant
+  type: Boolean
+- name: is_technical
+  type: Boolean
+- name: is_take_foul
+  type: Boolean
+- name: is_looseball_foul
+  type: Boolean
+- name: turnover_type_std
+  type: String
+- name: is_live_ball_turnover
+  type: Boolean
+- name: is_team_turnover
+  type: Boolean
+- name: violation_type
+  type: String
+- name: timeout_type
+  type: String
+- name: challenge_outcome
+  type: String
+- name: is_ref_review
+  type: Boolean
+- name: challenge_timeout_retained
+  type: Boolean
+- name: is_offensive_rebound
+  type: Boolean
+- name: is_deadball_rebound
+  type: Boolean
+- name: is_team_play
+  type: Boolean
+- name: player_fouls
+  type: Int32
+- name: team_fouls_period
+  type: Int32
+- name: in_penalty
+  type: Boolean
+- name: official_name
+  type: String
+- name: assist_player_name
+  type: String
+- name: timeouts_remaining_full
+  type: Int32
+- name: timeouts_remaining_short
+  type: Int32
+- name: jump_ball_recoverer_name
+  type: String
 - name: possession_number
   type: Int64
 - name: off_player_1
@@ -18271,6 +18691,28 @@ load_nba_stats_pbp_v3:
   type: Int64
 - name: def_player_5
   type: Int64
+- name: possession_start_type
+  type: String
+- name: is_ato
+  type: Boolean
+- name: seconds_into_possession
+  type: Float64
+- name: is_putback
+  type: Boolean
+- name: is_and_one
+  type: Boolean
+- name: ft_trip_id
+  type: Int64
+- name: ft_trip_kind
+  type: String
+- name: is_end_period_heave
+  type: Boolean
+- name: is_clutch
+  type: Boolean
+- name: is_foul_to_give
+  type: Boolean
+- name: is_intentional_foul
+  type: Boolean
 - name: season
   type: Int64
 load_nba_stats_player_boxscores:
@@ -18628,6 +19070,8 @@ load_nba_stats_player_season_stats:
   type: Int64
 - name: wnba_fantasy_pts
   type: Float64
+- name: fp_high_score
+  type: Float64
 - name: fg3m_rank
   type: Int64
 - name: fg3a_rank
@@ -18671,6 +19115,8 @@ load_nba_stats_player_season_stats:
 - name: td3_rank
   type: Int64
 - name: wnba_fantasy_pts_rank
+  type: Int64
+- name: fp_high_score_rank
   type: Int64
 - name: pct_dreb
   type: Float64
@@ -18909,6 +19355,28 @@ load_nba_stats_possessions:
   type: String
 - name: season
   type: Int64
+- name: seconds_to_first_shot
+  type: Float64
+- name: is_transition
+  type: Boolean
+- name: is_garbage_time
+  type: Boolean
+- name: change_clock
+  type: Float64
+- name: first_shot_clock
+  type: Float64
+- name: two_for_one
+  type: String
+- name: extra_possession
+  type: Boolean
+- name: sequence_points
+  type: Int64
+- name: sequence_points_allowed
+  type: Int64
+- name: sequence_net
+  type: Int64
+- name: margin_at_change
+  type: Int64
 load_nba_stats_possessions_v3:
 - name: game_id
   type: String
@@ -18979,6 +19447,28 @@ load_nba_stats_possessions_v3:
 - name: lineup_source
   type: String
 - name: season
+  type: Int64
+- name: seconds_to_first_shot
+  type: Float64
+- name: is_transition
+  type: Boolean
+- name: is_garbage_time
+  type: Boolean
+- name: change_clock
+  type: Float64
+- name: first_shot_clock
+  type: Float64
+- name: two_for_one
+  type: String
+- name: extra_possession
+  type: Boolean
+- name: sequence_points
+  type: Int64
+- name: sequence_points_allowed
+  type: Int64
+- name: sequence_net
+  type: Int64
+- name: margin_at_change
   type: Int64
 load_nba_stats_rolling_windows:
 - name: season
@@ -19642,6 +20132,26 @@ load_nba_stats_team_season_stats:
   type: Int64
 - name: opp_pts_paint_rank
   type: Int64
+- name: fta_rate
+  type: Float64
+- name: opp_efg_pct
+  type: Float64
+- name: opp_fta_rate
+  type: Float64
+- name: opp_tov_pct
+  type: Float64
+- name: opp_oreb_pct
+  type: Float64
+- name: fta_rate_rank
+  type: Int64
+- name: opp_efg_pct_rank
+  type: Int64
+- name: opp_fta_rate_rank
+  type: Int64
+- name: opp_tov_pct_rank
+  type: Int64
+- name: opp_oreb_pct_rank
+  type: Int64
 - name: pts_off_tov
   type: Float64
 - name: pts_2nd_chance
@@ -19942,6 +20452,64 @@ load_nba_team_boxscore:
   type: String
 - name: lead_percentage
   type: String
+- name: sc_poss
+  type: Int64
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_pts_unattributed
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
+- name: sc_fg3_pct
+  type: Float64
+- name: sc_ft_pct
+  type: Float64
+- name: sc_ppp
+  type: Float64
+- name: opp_sc_poss
+  type: Int64
+- name: opp_sc_fga
+  type: Int64
+- name: opp_sc_fgm
+  type: Int64
+- name: opp_sc_fg3a
+  type: Int64
+- name: opp_sc_fg3m
+  type: Int64
+- name: opp_sc_fta
+  type: Int64
+- name: opp_sc_ftm
+  type: Int64
+- name: opp_sc_fg_pts
+  type: Int64
+- name: opp_sc_ft_pts
+  type: Int64
+- name: opp_sc_pts
+  type: Int64
+- name: opp_sc_ast
+  type: Int64
+- name: opp_sc_fg_pct
+  type: Float64
+- name: opp_sc_ppp
+  type: Float64
 load_nba_team_crosswalk:
 - name: season
   type: Int32
@@ -20895,6 +21463,40 @@ load_ncaa_mbb_pbp:
   type: Boolean
 - name: sub_deviate
   type: Int64
+- name: points_in_paint
+  type: Int64
+- name: from_turnover
+  type: Int64
+- name: second_chance
+  type: Int64
+- name: fast_break
+  type: Int64
+- name: in_penalty
+  type: Int8
+- name: foul_subtype
+  type: String
+- name: foul_descriptor
+  type: String
+- name: turnover_subtype
+  type: String
+- name: free_throws_awarded
+  type: Int64
+- name: game_play_number
+  type: Int64
+- name: order_repair
+  type: String
+- name: home_running_score
+  type: Int64
+- name: away_running_score
+  type: Int64
+- name: score_source
+  type: String
+- name: home_score_rebuilt
+  type: Int64
+- name: away_score_rebuilt
+  type: Int64
+- name: score_rebuilt_flag
+  type: Boolean
 - name: contest_id
   type: String
 - name: home_ncaa_team_id
@@ -20963,42 +21565,134 @@ load_ncaa_mbb_pbp:
   type: String
 - name: espn_game_id
   type: Int32
-- name: is_fastbreak
+- name: is_field_goal
   type: Boolean
-- name: is_from_turnover
+- name: is_made_shot
   type: Boolean
-- name: is_paint
+- name: is_missed_shot
   type: Boolean
-- name: is_second_chance
+- name: is_free_throw
   type: Boolean
-- name: assist_player
+- name: is_rebound
+  type: Boolean
+- name: is_turnover
+  type: Boolean
+- name: is_foul
+  type: Boolean
+- name: is_substitution
+  type: Boolean
+- name: is_jump_ball
+  type: Boolean
+- name: is_timeout
+  type: Boolean
+- name: is_steal
+  type: Boolean
+- name: is_block
+  type: Boolean
+- name: shot_family
   type: String
+- name: is_driving
+  type: Boolean
+- name: is_pullup
+  type: Boolean
+- name: is_step_back
+  type: Boolean
+- name: is_floater
+  type: Boolean
+- name: is_turnaround
+  type: Boolean
+- name: is_fadeaway
+  type: Boolean
+- name: is_running
+  type: Boolean
+- name: is_cutting
+  type: Boolean
+- name: is_alley_oop
+  type: Boolean
+- name: is_putback_type
+  type: Boolean
+- name: is_tip
+  type: Boolean
+- name: is_bank
+  type: Boolean
+- name: is_reverse
+  type: Boolean
+- name: is_finger_roll
+  type: Boolean
+- name: is_assisted
+  type: Boolean
+- name: is_blocked
+  type: Boolean
 - name: ft_number
   type: Int64
 - name: ft_attempts
   type: Int64
+- name: ft_kind
+  type: String
 - name: foul_class
   type: String
 - name: is_shooting_foul
   type: Boolean
+- name: is_offensive_foul
+  type: Boolean
 - name: is_looseball_foul
+  type: Boolean
+- name: turnover_type_std
+  type: String
+- name: is_live_ball_turnover
   type: Boolean
 - name: is_one_and_one
   type: Boolean
 - name: is_flagrant
   type: Boolean
+- name: is_technical
+  type: Boolean
+- name: is_take_foul
+  type: Boolean
 - name: foul_tech_class
   type: String
-- name: ft_awarded
-  type: Int64
-- name: turnover_type
+- name: possession_start_type
   type: String
+- name: is_ato
+  type: Boolean
+- name: seconds_into_possession
+  type: Float64
+- name: is_putback
+  type: Boolean
+- name: is_and_one
+  type: Boolean
+- name: ft_trip_id
+  type: Int32
+- name: ft_trip_kind
+  type: String
+- name: is_end_period_heave
+  type: Boolean
+- name: is_clutch
+  type: Boolean
+- name: team_fouls_period
+  type: Int32
+- name: is_foul_to_give
+  type: Boolean
+- name: is_intentional_foul
+  type: Boolean
 - name: is_team_turnover
   type: Boolean
+- name: violation_type
+  type: String
 - name: timeout_type
   type: String
 - name: challenge_outcome
   type: String
+- name: is_ref_review
+  type: Boolean
+- name: challenge_timeout_retained
+  type: Boolean
+- name: is_offensive_rebound
+  type: Boolean
+- name: is_deadball_rebound
+  type: Boolean
+- name: is_team_play
+  type: Boolean
 - name: season
   type: Int64
 load_ncaa_mbb_player_box:
@@ -21388,6 +22082,12 @@ load_ncaa_mbb_rapm:
   type: Int64
 - name: estimand
   type: String
+- name: orapm_se
+  type: Float64
+- name: drapm_se
+  type: Float64
+- name: rapm_net_se
+  type: Float64
 load_ncaa_mbb_rapm_within_team:
 - name: team
   type: String
@@ -21817,6 +22517,40 @@ load_ncaa_mfb_pbp:
   type: String
 - name: long_snapper
   type: String
+- name: air_yards
+  type: Int64
+- name: pass_breakup
+  type: Int8
+- name: qb_hurry
+  type: Int8
+- name: kickoff_onside
+  type: Int8
+- name: touchback
+  type: Int8
+- name: muffed
+  type: Int8
+- name: muffed_player_name
+  type: String
+- name: kick_blocked
+  type: Int8
+- name: kick_block_player_name
+  type: String
+- name: penalty_declined
+  type: Int8
+- name: penalty_offset
+  type: Int8
+- name: replay_or_challenge
+  type: Int8
+- name: replay_or_challenge_result
+  type: String
+- name: timeout_team
+  type: String
+- name: qb_spike
+  type: Int8
+- name: targeting
+  type: Int8
+- name: lateral
+  type: Int8
 - name: kick_yards
   type: Int64
 - name: return_yards
@@ -22058,6 +22792,58 @@ load_ncaa_mfb_pbp_cfbfastr:
   type: String
 - name: out_of_bounds
   type: Boolean
+- name: qb_scramble
+  type: Boolean
+- name: run_direction
+  type: String
+- name: pass_depth
+  type: String
+- name: pass_direction
+  type: String
+- name: air_yards
+  type: Int64
+- name: pass_breakup
+  type: Boolean
+- name: qb_hurry
+  type: Boolean
+- name: kickoff_onside
+  type: Boolean
+- name: touchback
+  type: Boolean
+- name: kickoff_tb
+  type: Boolean
+- name: punt_tb
+  type: Boolean
+- name: kickoff_fair_catch
+  type: Boolean
+- name: kickoff_oob
+  type: Boolean
+- name: punt_oob
+  type: Boolean
+- name: kickoff_downed
+  type: Boolean
+- name: punt_downed
+  type: Boolean
+- name: muffed
+  type: Boolean
+- name: muffed_player_name
+  type: String
+- name: kick_blocked
+  type: Boolean
+- name: kick_block_player_name
+  type: String
+- name: replay_or_challenge
+  type: Int64
+- name: replay_or_challenge_result
+  type: String
+- name: timeout_team
+  type: String
+- name: qb_spike
+  type: Boolean
+- name: targeting
+  type: Boolean
+- name: lateral
+  type: Boolean
 - name: yds_rushed
   type: Int64
 - name: yds_receiving
@@ -22104,6 +22890,30 @@ load_ncaa_mfb_pbp_cfbfastr:
   type: UInt32
 - name: espn_game_id
   type: String
+- name: ep_before
+  type: Float64
+- name: ep_after
+  type: Float64
+- name: EPA
+  type: Float64
+- name: wp_before
+  type: Float64
+- name: wp_after
+  type: Float64
+- name: wpa
+  type: Float64
+- name: def_wp_before
+  type: Float64
+- name: def_wp_after
+  type: Float64
+- name: home_wp_before
+  type: Float64
+- name: away_wp_before
+  type: Float64
+- name: home_wp_after
+  type: Float64
+- name: away_wp_after
+  type: Float64
 load_ncaa_mfb_player_stats:
 - name: contest_id
   type: String
@@ -22619,6 +23429,40 @@ load_ncaa_wbb_pbp:
   type: Boolean
 - name: sub_deviate
   type: Int64
+- name: points_in_paint
+  type: Int64
+- name: from_turnover
+  type: Int64
+- name: second_chance
+  type: Int64
+- name: fast_break
+  type: Int64
+- name: in_penalty
+  type: Int8
+- name: foul_subtype
+  type: String
+- name: foul_descriptor
+  type: String
+- name: turnover_subtype
+  type: String
+- name: free_throws_awarded
+  type: Int64
+- name: game_play_number
+  type: Int64
+- name: order_repair
+  type: String
+- name: home_running_score
+  type: Int64
+- name: away_running_score
+  type: Int64
+- name: score_source
+  type: String
+- name: home_score_rebuilt
+  type: Int64
+- name: away_score_rebuilt
+  type: Int64
+- name: score_rebuilt_flag
+  type: Boolean
 - name: contest_id
   type: String
 - name: home_ncaa_team_id
@@ -22687,42 +23531,134 @@ load_ncaa_wbb_pbp:
   type: String
 - name: espn_game_id
   type: Int32
-- name: is_fastbreak
+- name: is_field_goal
   type: Boolean
-- name: is_from_turnover
+- name: is_made_shot
   type: Boolean
-- name: is_paint
+- name: is_missed_shot
   type: Boolean
-- name: is_second_chance
+- name: is_free_throw
   type: Boolean
-- name: assist_player
+- name: is_rebound
+  type: Boolean
+- name: is_turnover
+  type: Boolean
+- name: is_foul
+  type: Boolean
+- name: is_substitution
+  type: Boolean
+- name: is_jump_ball
+  type: Boolean
+- name: is_timeout
+  type: Boolean
+- name: is_steal
+  type: Boolean
+- name: is_block
+  type: Boolean
+- name: shot_family
   type: String
+- name: is_driving
+  type: Boolean
+- name: is_pullup
+  type: Boolean
+- name: is_step_back
+  type: Boolean
+- name: is_floater
+  type: Boolean
+- name: is_turnaround
+  type: Boolean
+- name: is_fadeaway
+  type: Boolean
+- name: is_running
+  type: Boolean
+- name: is_cutting
+  type: Boolean
+- name: is_alley_oop
+  type: Boolean
+- name: is_putback_type
+  type: Boolean
+- name: is_tip
+  type: Boolean
+- name: is_bank
+  type: Boolean
+- name: is_reverse
+  type: Boolean
+- name: is_finger_roll
+  type: Boolean
+- name: is_assisted
+  type: Boolean
+- name: is_blocked
+  type: Boolean
 - name: ft_number
   type: Int64
 - name: ft_attempts
   type: Int64
+- name: ft_kind
+  type: String
 - name: foul_class
   type: String
 - name: is_shooting_foul
   type: Boolean
+- name: is_offensive_foul
+  type: Boolean
 - name: is_looseball_foul
+  type: Boolean
+- name: turnover_type_std
+  type: String
+- name: is_live_ball_turnover
   type: Boolean
 - name: is_one_and_one
   type: Boolean
 - name: is_flagrant
   type: Boolean
+- name: is_technical
+  type: Boolean
+- name: is_take_foul
+  type: Boolean
 - name: foul_tech_class
   type: String
-- name: ft_awarded
-  type: Int64
-- name: turnover_type
+- name: possession_start_type
   type: String
+- name: is_ato
+  type: Boolean
+- name: seconds_into_possession
+  type: Float64
+- name: is_putback
+  type: Boolean
+- name: is_and_one
+  type: Boolean
+- name: ft_trip_id
+  type: Int32
+- name: ft_trip_kind
+  type: String
+- name: is_end_period_heave
+  type: Boolean
+- name: is_clutch
+  type: Boolean
+- name: team_fouls_period
+  type: Int32
+- name: is_foul_to_give
+  type: Boolean
+- name: is_intentional_foul
+  type: Boolean
 - name: is_team_turnover
   type: Boolean
+- name: violation_type
+  type: String
 - name: timeout_type
   type: String
 - name: challenge_outcome
   type: String
+- name: is_ref_review
+  type: Boolean
+- name: challenge_timeout_retained
+  type: Boolean
+- name: is_offensive_rebound
+  type: Boolean
+- name: is_deadball_rebound
+  type: Boolean
+- name: is_team_play
+  type: Boolean
 - name: season
   type: Int64
 load_ncaa_wbb_player_box:
@@ -23112,6 +24048,12 @@ load_ncaa_wbb_rapm:
   type: Int64
 - name: estimand
   type: String
+- name: orapm_se
+  type: Float64
+- name: drapm_se
+  type: Float64
+- name: rapm_net_se
+  type: Float64
 load_ncaa_wbb_rapm_within_team:
 - name: team
   type: String
@@ -25752,6 +26694,34 @@ load_nfl_depth_charts:
   type: Int32
 - name: pos_rank
   type: Int32
+- name: season
+  type: Int32
+- name: club_code
+  type: String
+- name: week
+  type: Int32
+- name: game_type
+  type: String
+- name: depth_team
+  type: String
+- name: last_name
+  type: String
+- name: first_name
+  type: String
+- name: football_name
+  type: String
+- name: formation
+  type: String
+- name: jersey_number
+  type: String
+- name: position
+  type: String
+- name: elias_id
+  type: String
+- name: depth_position
+  type: String
+- name: full_name
+  type: String
 load_nfl_ftn_charting:
 - name: ftn_game_id
   type: Int32
@@ -27824,6 +28794,18 @@ load_nfl_ratings_weekly:
   type: Int64
 - name: net_z
   type: Float64
+- name: fei_off
+  type: Float64
+- name: fei_def
+  type: Float64
+- name: fei_net
+  type: Float64
+- name: fei_off_rank
+  type: Int64
+- name: fei_def_rank
+  type: Int64
+- name: fei_net_rank
+  type: Int64
 - name: as_of_week
   type: Int32
 load_nfl_rosters:
@@ -29312,6 +30294,10 @@ load_nfl_usage_players:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: Float64
+- name: air_yards_targets
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -29331,6 +30317,10 @@ load_nfl_usage_players:
 - name: team_first_downs
   type: Int64
 - name: team_touches
+  type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
   type: Int64
 - name: games
   type: UInt32
@@ -29354,11 +30344,17 @@ load_nfl_usage_players:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: Float64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 load_nfl_usage_position_group_tackles:
 - name: season
@@ -29432,6 +30428,10 @@ load_nfl_usage_position_groups:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: Float64
+- name: air_yards_targets
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -29451,6 +30451,10 @@ load_nfl_usage_position_groups:
 - name: team_first_downs
   type: Int64
 - name: team_touches
+  type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
   type: Int64
 - name: games
   type: UInt32
@@ -29474,11 +30478,17 @@ load_nfl_usage_position_groups:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: Float64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 load_nfl_usage_st_blocks:
 - name: season
@@ -29779,6 +30789,8 @@ load_nfl_usage_teams:
   type: Int64
 - name: completions
   type: Int64
+- name: touches
+  type: Int64
 - name: first_downs
   type: Int64
 - name: touchdowns
@@ -29807,6 +30819,8 @@ load_nfl_usage_teams:
   type: Int64
 - name: rz_rushes
   type: Int64
+- name: rz_touches
+  type: Int64
 - name: rz_trips
   type: Int64
 - name: rz_points
@@ -29822,6 +30836,8 @@ load_nfl_usage_teams:
 - name: so_targets
   type: Int64
 - name: so_rushes
+  type: Int64
+- name: so_touches
   type: Int64
 - name: so_trips
   type: Int64
@@ -30330,6 +31346,10 @@ load_nhl_pbp:
   type: Float64
 - name: game_date
   type: String
+- name: home_win_prob
+  type: Float64
+- name: away_win_prob
+  type: Float64
 load_nhl_pbp_full:
 - name: event_type
   type: String
@@ -30519,6 +31539,10 @@ load_nhl_pbp_full:
   type: Float64
 - name: game_date
   type: String
+- name: home_win_prob
+  type: Float64
+- name: away_win_prob
+  type: Float64
 load_nhl_pbp_lite:
 - name: event_type
   type: String
@@ -30705,6 +31729,12 @@ load_nhl_pbp_lite:
 - name: away_goalie_id
   type: Int32
 - name: xg
+  type: Float64
+- name: game_date
+  type: String
+- name: home_win_prob
+  type: Float64
+- name: away_win_prob
   type: Float64
 load_nhl_penalties:
 - name: timeInPeriod
@@ -31006,6 +32036,8 @@ load_nhl_rosters:
 - name: season
   type: Int32
 - name: game_date
+  type: String
+- name: shoots_catches
   type: String
 load_nhl_schedule:
 - name: game_id
@@ -32359,6 +33391,12 @@ load_pwhl_pbp:
   type: String
 - name: strength_state_valid
   type: Boolean
+- name: goalie_out_id
+  type: Int64
+- name: goalie_out_first
+  type: String
+- name: goalie_out_last
+  type: String
 load_pwhl_penalty_summary:
 - name: game_id
   type: Int64
@@ -33051,6 +34089,10 @@ load_wbb_pbp:
   type: Int32
 - name: lead_qtr
   type: Int32
+- name: lag_game_half
+  type: String
+- name: lead_game_half
+  type: String
 - name: lag_half
   type: Int32
 - name: lead_half
@@ -33283,6 +34325,8 @@ load_wbb_pbp:
   type: Boolean
 - name: is_garbage_time
   type: Boolean
+- name: media_id
+  type: Int32
 - name: possession_number
   type: Int64
 - name: offense_team_id
@@ -33488,6 +34532,28 @@ load_wbb_player_boxscore:
   type: String
 - name: opponent_team_score
   type: Int32
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
 load_wbb_player_core:
 - name: season
   type: Int32
@@ -33631,6 +34697,8 @@ load_wbb_player_season_stats:
   type: String
 - name: value
   type: Float64
+- name: stat_source
+  type: String
 load_wbb_player_value:
 - name: player_id
   type: String
@@ -33946,6 +35014,10 @@ load_wbb_schedule:
   type: Int32
 - name: season_type
   type: Int32
+- name: home_logo_dark
+  type: String
+- name: away_logo_dark
+  type: String
 - name: status_type_alt_detail
   type: String
 - name: tournament_id
@@ -34246,6 +35318,8 @@ load_wbb_team_boxscore:
   type: Int32
 - name: field_goals_attempted
   type: Int32
+- name: flagrant_fouls
+  type: Int32
 - name: fouls
   type: Int32
 - name: free_throw_pct
@@ -34306,6 +35380,64 @@ load_wbb_team_boxscore:
   type: String
 - name: opponent_team_score
   type: Int32
+- name: sc_poss
+  type: Int64
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_pts_unattributed
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
+- name: sc_fg3_pct
+  type: Float64
+- name: sc_ft_pct
+  type: Float64
+- name: sc_ppp
+  type: Float64
+- name: opp_sc_poss
+  type: Int64
+- name: opp_sc_fga
+  type: Int64
+- name: opp_sc_fgm
+  type: Int64
+- name: opp_sc_fg3a
+  type: Int64
+- name: opp_sc_fg3m
+  type: Int64
+- name: opp_sc_fta
+  type: Int64
+- name: opp_sc_ftm
+  type: Int64
+- name: opp_sc_fg_pts
+  type: Int64
+- name: opp_sc_ft_pts
+  type: Int64
+- name: opp_sc_pts
+  type: Int64
+- name: opp_sc_ast
+  type: Int64
+- name: opp_sc_fg_pct
+  type: Float64
+- name: opp_sc_ppp
+  type: Float64
 - name: lead_changes
   type: String
 - name: lead_percentage
@@ -35131,6 +36263,28 @@ load_wnba_player_boxscore:
   type: String
 - name: opponent_team_score
   type: Int32
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
 load_wnba_player_core:
 - name: season
   type: Int32
@@ -35405,6 +36559,18 @@ load_wnba_player_impact:
 - name: boban_projected_rating_pct
   type: Float64
 - name: boban_projected_sd_pct
+  type: Float64
+- name: o_box_prior
+  type: Float64
+- name: d_box_prior
+  type: Float64
+- name: box_prior
+  type: Float64
+- name: o_reml_rapm
+  type: Float64
+- name: d_reml_rapm
+  type: Float64
+- name: reml_rapm
   type: Float64
 load_wnba_current_impact:
 - name: player_id
@@ -35749,6 +36915,10 @@ load_wnba_schedule:
   type: Int32
 - name: season_type
   type: Int32
+- name: home_logo_dark
+  type: String
+- name: away_logo_dark
+  type: String
 - name: status_type_alt_detail
   type: String
 - name: game_json
@@ -36109,6 +37279,126 @@ load_wnba_stats_pbp:
   type: Boolean
 - name: is_period
   type: Boolean
+- name: order_repair
+  type: String
+- name: is_steal
+  type: Boolean
+- name: is_block
+  type: Boolean
+- name: shot_family
+  type: String
+- name: is_driving
+  type: Boolean
+- name: is_pullup
+  type: Boolean
+- name: is_step_back
+  type: Boolean
+- name: is_floater
+  type: Boolean
+- name: is_turnaround
+  type: Boolean
+- name: is_fadeaway
+  type: Boolean
+- name: is_running
+  type: Boolean
+- name: is_cutting
+  type: Boolean
+- name: is_alley_oop
+  type: Boolean
+- name: is_putback_type
+  type: Boolean
+- name: is_tip
+  type: Boolean
+- name: is_bank
+  type: Boolean
+- name: is_reverse
+  type: Boolean
+- name: is_finger_roll
+  type: Boolean
+- name: is_assisted
+  type: Boolean
+- name: is_blocked
+  type: Boolean
+- name: ft_number
+  type: Int32
+- name: ft_attempts
+  type: Int32
+- name: ft_kind
+  type: String
+- name: foul_class
+  type: String
+- name: is_shooting_foul
+  type: Boolean
+- name: is_offensive_foul
+  type: Boolean
+- name: is_flagrant
+  type: Boolean
+- name: is_technical
+  type: Boolean
+- name: is_take_foul
+  type: Boolean
+- name: is_looseball_foul
+  type: Boolean
+- name: turnover_type_std
+  type: String
+- name: is_live_ball_turnover
+  type: Boolean
+- name: is_team_turnover
+  type: Boolean
+- name: violation_type
+  type: String
+- name: timeout_type
+  type: String
+- name: challenge_outcome
+  type: String
+- name: is_ref_review
+  type: Boolean
+- name: challenge_timeout_retained
+  type: Boolean
+- name: is_offensive_rebound
+  type: Boolean
+- name: is_deadball_rebound
+  type: Boolean
+- name: is_team_play
+  type: Boolean
+- name: player_fouls
+  type: Int32
+- name: team_fouls_period
+  type: Int32
+- name: in_penalty
+  type: Boolean
+- name: official_name
+  type: String
+- name: assist_player_name
+  type: String
+- name: timeouts_remaining_full
+  type: Int32
+- name: timeouts_remaining_short
+  type: Int32
+- name: jump_ball_recoverer_name
+  type: String
+- name: possession_start_type
+  type: String
+- name: is_ato
+  type: Boolean
+- name: seconds_into_possession
+  type: Float64
+- name: is_putback
+  type: Boolean
+- name: is_and_one
+  type: Boolean
+- name: ft_trip_id
+  type: Int64
+- name: ft_trip_kind
+  type: String
+- name: is_end_period_heave
+  type: Boolean
+- name: is_clutch
+  type: Boolean
+- name: is_foul_to_give
+  type: Boolean
+- name: is_intentional_foul
+  type: Boolean
 - name: season
   type: Int64
 load_wnba_stats_player_boxscores:
@@ -36319,6 +37609,28 @@ load_wnba_stats_possessions:
 - name: def_player_5
   type: Int64
 - name: season
+  type: Int64
+- name: seconds_to_first_shot
+  type: Float64
+- name: is_transition
+  type: Boolean
+- name: is_garbage_time
+  type: Boolean
+- name: change_clock
+  type: Float64
+- name: first_shot_clock
+  type: Float64
+- name: two_for_one
+  type: String
+- name: extra_possession
+  type: Boolean
+- name: sequence_points
+  type: Int64
+- name: sequence_points_allowed
+  type: Int64
+- name: sequence_net
+  type: Int64
+- name: margin_at_change
   type: Int64
 load_wnba_stats_rolling_windows:
 - name: season
@@ -36820,6 +38132,64 @@ load_wnba_team_boxscore:
   type: String
 - name: opponent_team_score
   type: Int32
+- name: sc_poss
+  type: Int64
+- name: sc_fga
+  type: Int64
+- name: sc_fgm
+  type: Int64
+- name: sc_fg3a
+  type: Int64
+- name: sc_fg3m
+  type: Int64
+- name: sc_fta
+  type: Int64
+- name: sc_ftm
+  type: Int64
+- name: sc_fg_pts
+  type: Int64
+- name: sc_ft_pts
+  type: Int64
+- name: sc_pts
+  type: Int64
+- name: sc_ast
+  type: Int64
+- name: sc_pts_unattributed
+  type: Int64
+- name: sc_fg_pct
+  type: Float64
+- name: sc_fg3_pct
+  type: Float64
+- name: sc_ft_pct
+  type: Float64
+- name: sc_ppp
+  type: Float64
+- name: opp_sc_poss
+  type: Int64
+- name: opp_sc_fga
+  type: Int64
+- name: opp_sc_fgm
+  type: Int64
+- name: opp_sc_fg3a
+  type: Int64
+- name: opp_sc_fg3m
+  type: Int64
+- name: opp_sc_fta
+  type: Int64
+- name: opp_sc_ftm
+  type: Int64
+- name: opp_sc_fg_pts
+  type: Int64
+- name: opp_sc_ft_pts
+  type: Int64
+- name: opp_sc_pts
+  type: Int64
+- name: opp_sc_ast
+  type: Int64
+- name: opp_sc_fg_pct
+  type: Float64
+- name: opp_sc_ppp
+  type: Float64
 load_wnba_team_crosswalk:
 - name: season
   type: Int32

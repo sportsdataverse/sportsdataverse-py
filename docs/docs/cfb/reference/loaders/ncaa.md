@@ -48,6 +48,23 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `forced_by` | String | Name of the defender the text says forced the fumble ("forced by Last,First"), as the page prints it. |
 | `holder` | String | Name of the holder on a kick try or field goal, from the text's "(H: Last,First, LS: ...)" note. |
 | `long_snapper` | String | Name of the long snapper on a kick try or field goal, from the text's "(H: ..., LS: Last,First)" note. |
+| `air_yards` | Int64 | Yards from the line of scrimmage to the spot of the catch, or to the spot an incomplete pass was thrown to; negative behind the line. Null when the play text names no spot, or writes it in the wrong team's code. Null in a game built before the column was added, which so far is nearly all of them. |
+| `pass_breakup` | Int8 | 1 when the play text says a defender broke up the pass ("broken up by"), else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording. |
+| `qb_hurry` | Int8 | 1 when the play text says the quarterback was hurried ("QB hurried by"), else 0. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kickoff_onside` | Int8 | 1 when the kickoff was an onside kick, else 0. |
+| `touchback` | Int8 | 1 when the play text calls a touchback, else 0. End-zone interceptions and fumbles count as well as kicks. Null in a game built before the column was added, which so far is nearly all of them. |
+| `muffed` | Int8 | 1 when the play text says a kick was muffed, else 0. Null in a game built before the column was added, which so far is nearly all of them. |
+| `muffed_player_name` | String | Name of the player the play text says muffed the kick; null on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kick_blocked` | Int8 | 1 when the play text says a punt, field goal or try was blocked, else 0. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kick_block_player_name` | String | Name of the player the play text credits with blocking the kick; null when none is named and on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `penalty_declined` | Int8 | 1 when the play text says a penalty was declined, else 0. |
+| `penalty_offset` | Int8 | 1 when the play text says penalties offset, else 0. |
+| `replay_or_challenge` | Int8 | 1 when the play text mentions a replay review or a coach's challenge, else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording. |
+| `replay_or_challenge_result` | String | Outcome of the review or challenge as the play text gives it, such as "upheld" or "reversed"; null on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `timeout_team` | String | Team the play text charges the timeout to, without its ranking; null on an official's timeout and on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `qb_spike` | Int8 | 1 when the quarterback spiked the ball to stop the clock, else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording. |
+| `targeting` | Int8 | 1 when the ruling on the play includes a targeting foul, else 0; a review that only checks for targeting does not count. Null in a game built before the column was added, which so far is nearly all of them. |
+| `lateral` | Int8 | 1 when the play text describes a lateral, else 0. Null in a game built before the column was added, which so far is nearly all of them. |
 | `kick_yards` | Int64 | Yards traveled on a kickoff. |
 | `return_yards` | Int64 | Return yards on a kickoff or punt, parsed from the play text's "return N yards"; null on all other plays (interception and fumble returns are not captured) and on kicks with no return. |
 | `punt_yards` | Int64 | Gross yards traveled on a punt, before any return. |
@@ -180,6 +197,32 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `long_snapper_player_name` | String | Long snapper on a kick try or field goal, from the text's "(H: ..., LS: ...)" note, as "First Last". |
 | `formation` | String | The page's own formation label at the start of the play text ('Shotgun', 'No Huddle-Shotgun', 'Wildcat', 'Pistol', ...); null when the text names none. |
 | `out_of_bounds` | Boolean | Whether the play text says the ball carrier went out of bounds. |
+| `qb_scramble` | Boolean | True when the play was a quarterback scramble, False on other runs; null on a play that was never a run. |
+| `run_direction` | String | Direction of the run: "left", "middle" or "right"; null when the play text omits it. |
+| `pass_depth` | String | Depth of the pass as the play text gives it, "short" or "deep"; null when the text omits it. |
+| `pass_direction` | String | Side of the field the pass was thrown to, "left", "middle" or "right"; null when the play text omits it. |
+| `air_yards` | Int64 | Yards from the line of scrimmage to the spot of the catch, or to the spot an incomplete pass was thrown to; negative behind the line. Null when the play text names no spot, or writes it in the wrong team's code. Null in a game built before the column was added, which so far is nearly all of them. |
+| `pass_breakup` | Boolean | True when the play text says a defender broke up the pass ("broken up by"), else False. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording. |
+| `qb_hurry` | Boolean | True when the play text says the quarterback was hurried ("QB hurried by"), else False. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kickoff_onside` | Boolean | True when the kickoff was an onside kick, else False. |
+| `touchback` | Boolean | True when the play text calls a touchback, else False. End-zone interceptions and fumbles count as well as kicks. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kickoff_tb` | Boolean | True on a kickoff ruled a touchback, and from 2018 on a kickoff caught by fair catch inside the 25, which the rules spot like a touchback; False on other rows. Null in a game built before the column was added, which so far is nearly all of them. |
+| `punt_tb` | Boolean | True on a punt ruled a touchback; False on other rows. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kickoff_fair_catch` | Boolean | True when the kickoff was caught by fair catch; False on other rows. Null on the rows that only sum up an overtime drive. |
+| `kickoff_oob` | Boolean | True when the text says the kickoff itself went out of bounds, not its returner; False on other rows. Null on the rows that only sum up an overtime drive. |
+| `punt_oob` | Boolean | True when the text says the punt itself went out of bounds, not its returner; False on other rows. Null on the rows that only sum up an overtime drive. |
+| `kickoff_downed` | Boolean | True when the text says the kickoff was downed; False when it states another outcome and on other rows; null on a kickoff with no stated outcome. |
+| `punt_downed` | Boolean | True when the text says the punt was downed, which pages stopped saying about 2022; False when it states another outcome and on other rows; null on a punt with no stated outcome, which can be a downed one. |
+| `muffed` | Boolean | True when the play text says a kick was muffed, else False. Null in a game built before the column was added, which so far is nearly all of them. |
+| `muffed_player_name` | String | Name of the player the play text says muffed the kick; null on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kick_blocked` | Boolean | True when the play text says a punt, field goal or try was blocked, else False. Null in a game built before the column was added, which so far is nearly all of them. |
+| `kick_block_player_name` | String | Name of the player the play text credits with blocking the kick; null when none is named and on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `replay_or_challenge` | Int64 | 1 when the play text mentions a replay review or a coach's challenge, else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording. |
+| `replay_or_challenge_result` | String | Outcome of the review or challenge as the play text gives it, such as "upheld" or "reversed"; null on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `timeout_team` | String | Team the play text charges the timeout to, without its ranking; null on an official's timeout and on other plays. Null in a game built before the column was added, which so far is nearly all of them. |
+| `qb_spike` | Boolean | True when the quarterback spiked the ball to stop the clock, else False. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording. |
+| `targeting` | Boolean | True when the ruling on the play includes a targeting foul, else False; a review that only checks for targeting does not count. Null in a game built before the column was added, which so far is nearly all of them. |
+| `lateral` | Boolean | True when the play text describes a lateral, else False. Null in a game built before the column was added, which so far is nearly all of them. |
 | `yds_rushed` | Int64 | Yards gained on the rush, negative when the play lost yardage. |
 | `yds_receiving` | Int64 | Receiving yards gained on the play, negative when the catch lost yardage. |
 | `yds_sacked` | Int64 | Yards lost on the sack, given as a positive number. |
@@ -203,6 +246,18 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `play_after_turnover` | Boolean | True when the play comes right after a turnover. |
 | `n_plays_in_game` | UInt32 | Total number of plays in the game this row belongs to, repeated on every row for convenience. |
 | `espn_game_id` | String | ESPN game id matched to the NCAA contest; null when no match was found. |
+| `ep_before` | Float64 | Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92). An overtime snap outside a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and yards to goal (4.67 at 1st and 10 from the 25), as the ESPN path does. |
+| `ep_after` | Float64 | Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null on an unresolved transition (no later live play yet in a game not over), so a made field goal still carries 3. |
+| `EPA` | Float64 | ep_after - ep_before; 0 on a timeout, period marker or other dead ball; null where ep_after is. |
+| `wp_before` | Float64 | Offense win probability at the snap from wp_naive (no spread); timeouts counted from the page's "Timeout <team>" rows, starting at 3 per team per half and 1 per overtime window, each named timeout charging its team once (an adjacent repeat counts once, never below 0); a try holds the expected board at the ensuing kickoff. |
+| `wp_after` | Float64 | Offense win probability after the play (the next live snap's WP from this offense's view); 1 or 0 (0.5 on a tie) once the game is over and no live play follows; an overtime try in a game not over carries the overtime rules' value; null on any other unresolved transition (no later live play yet in a game not over). |
+| `wpa` | Float64 | wp_after - wp_before; 0 on a timeout, period marker or other dead ball; null where wp_after is. |
+| `def_wp_before` | Float64 | Defense win probability at the snap (1 - wp_before). |
+| `def_wp_after` | Float64 | Defense win probability after the play (1 - wp_after). |
+| `home_wp_before` | Float64 | Home team win probability at the snap. |
+| `away_wp_before` | Float64 | Away team win probability at the snap. |
+| `home_wp_after` | Float64 | Home team win probability after the play. |
+| `away_wp_after` | Float64 | Away team win probability after the play. |
 
 ```python
 load_ncaa_mfb_pbp_cfbfastr(seasons=2024)

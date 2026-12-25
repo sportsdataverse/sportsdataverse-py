@@ -4668,8 +4668,8 @@
   group: codegen-runtime
   finding: A-L11
   file: tools/codegen/generate.py
-  snippet: "            except FileNotFoundError:  # fsspec's HTTP 404: this season is not published"
-  mutant: "            except Exception:  # fsspec's HTTP 404: this season is not published"
+  snippet: "            if isinstance(sch, FileNotFoundError):  # fsspec's HTTP 404: this season is not published"
+  mutant: "            if isinstance(sch, Exception):  # fsspec's HTTP 404: this season is not published"
   test: tests/codegen/test_generate.py -k failed_read_is_not_an_absent_season
   expected: kill
   note: a 403 on a footer read as an unpublished season and rebuilt the schema from an older one

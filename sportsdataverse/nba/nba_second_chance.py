@@ -10,6 +10,10 @@ and a possession runs until such a play is the other team's or the period ends. 
 a rebound by the team on offense, team rebounds included, but not the dead-ball one between two free throws
 of a trip, one after a technical free throw or one with no time left.
 
+A game played in halves whose plays list no turnover at all (ESPN's college feeds through 2007-08, and part of
+2008-09) also ends a possession on the side's own basket when its next play comes on a later clock: the other team
+had the ball and lost it, which the feed does not say.
+
 * **Second-chance window** -- every play of a possession strictly after its first offensive rebound, to the
   end of the possession (the rebound row itself is not in it). ``is_second_chance_play`` marks the window;
   a defensive foul or substitution in it is marked but counts nothing.
@@ -26,6 +30,8 @@ of a trip, one after a technical free throw or one with no time left.
   add nothing, and a score the side never gets back to counts nowhere; a stretch the feed wrote with the
   sides swapped is put back first. ``sc_pts_unattributed = sc_pts - sc_fg_pts - sc_ft_pts`` is the gap, 0
   unless the feed's score and its plays disagree.
+* **Several baskets on one row** -- a play's ``sc_play_pts`` counts each basket a free throw's row tells, while the
+  made counts (and ``sc_fg_pts`` / ``sc_ft_pts``) count the row once: there the plays add up to the team's ``sc_pts``.
 
 Rows without a ``game_id`` (null, NaN or blank) belong to no game: every function here drops them from each
 input with a UserWarning counting them per input, as the game story does.
@@ -160,14 +166,37 @@ def _assisted(rows: pl.DataFrame) -> pl.Expr:
     return credit & pl.col("athlete_id_2").is_not_null() if "athlete_id_2" in rows.columns else credit
 
 
+def _told_points() -> pl.Expr:
+    """The points a free throw's row tells: 1, and 3, 2 or 1 for each other basket on it.
+
+    About 16 rows in 98 seasons hold several ("X made Layup.  X made Free Throw.", "X made 2 Free Throws."), and
+    ESPN types most of them as one free throw. A text that names no free throw ("Maya Moore makes ") tells just 1.
+    """
+    text = pl.col("text").cast(pl.String).fill_null("")
+    made, throw = r"(?i)\b(?:made|makes)\b", r"(?:\s+[\w-]+)*[\s-]+free[\s-]+throws?\b"
+    n = {
+        k: text.str.count_matches(made + v).cast(pl.Int64)
+        for k, v in {
+            "all": "",
+            "ft": throw,
+            "two": r"\s+(?:2|two)\b" + throw,  # "made 2 Free Throws", "makes 2 of 2 free throws"
+            "three": r"\s+(?:3|three)\b" + throw,
+            "fg3": r"[^.]*? three[- ]point",
+        }.items()
+    }
+    told = 2 * n["all"] - n["ft"] + n["two"] + 2 * n["three"] + n["fg3"]
+    return pl.when(text.str.contains(r"(?i)free[\s-]+throw")).then(told).otherwise(1)
+
+
 def _window(rows: pl.DataFrame) -> pl.DataFrame:
     """:func:`_split_events` rows of one or many games (each in play order) with their second-chance tags.
 
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
-    offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
-    ``_own_rise`` (the rise of the offense's kept score: ``_split_events``' ``_dh`` / ``_da``, counted per
-    game). Every tag but ``_pts`` is null where the row belongs to no possession.
+    offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot: a free
+    throw's row also counts the offense's other baskets on it) and ``_own_rise`` / ``_opp_rise`` (the rise of the
+    offense's and of the other team's kept score: ``_split_events``' ``_dh`` / ``_da``, counted per game). Every
+    tag but ``_pts`` is null where the row belongs to no possession.
     """
     poss = ["game_id", "_poss"]
     offense = rows.filter(pl.col("_new") == True).select(*poss, pl.col("_team").alias("_offense"))
@@ -177,6 +206,7 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
         pl.when(in_poss).then(1 + oreb.cum_sum().over(poss) - oreb).alias("_chance"),
         pl.when(in_poss).then(pl.col("_oreb").any().over(poss)).alias("_scp"),
         pl.when(pl.col("_offense") == pl.col("_home")).then(pl.col("_dh")).otherwise(pl.col("_da")).alias("_own_rise"),
+        pl.when(pl.col("_offense") == pl.col("_home")).then(pl.col("_da")).otherwise(pl.col("_dh")).alias("_opp_rise"),
     )
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
     tagged = tagged.with_columns(
@@ -189,8 +219,10 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     return tagged.with_columns(
         pl.when(made & shot)
         .then(2 + pl.col("_three").cast(pl.Int64))
+        # a free throw, and whatever else its row tells, less what the other team scored on it; never more than the
+        # offense's own score rose, so a score that catches up there adds no point
         .when(made & (pl.col("_ftc") == True))
-        .then(1)
+        .then(pl.min_horizontal(_told_points() - pl.col("_opp_rise"), "_own_rise").clip(lower_bound=1))
         .otherwise(0)
         .cast(pl.Int64)
         .alias("_pts")
@@ -396,7 +428,7 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
         |chance_number               |Int64   |1 + the possession's offensive rebounds before this play.    |
         |is_second_chance_possession |Boolean |The possession has an offensive rebound.                     |
         |is_second_chance_play       |Boolean |The play is after the possession's first offensive rebound (``chance_number >= 2``). |
-        |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
+        |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1; a free throw's row also counts the offense's other baskets on it: at least 1, less what the other team's score rose there, at most what its own rose), else 0. |
 
     Raises:
         ValueError: If the league is unknown.

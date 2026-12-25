@@ -72,7 +72,7 @@ Games of one round of a championship: teams, score, venue, referees and broadcas
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `id` | `championship_id` |  | `Y` |  | Championship id (championship_id in lba_championships): one season AND one phase. |
-| `d` | `round` |  |  | `Y` | Round number (day_serial, 1, 2, ...). Omitted = the current round (the last played for a finished championship). |
+| `d` | `round` |  |  | `Y` | Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days. |
 
 ### Returns {#lba_calendar-returns}
 
@@ -86,7 +86,7 @@ Games of one round of a championship: teams, score, venue, referees and broadcas
 | `championship_id` | Int64 | Championship id (season + phase) of the game. |
 | `championships_day_id` | Int64 | Round id (`championships_day_id` key space: one round of one championship; joins `filters.days[].id` and standings `championships_day_id`; not the `d` param). |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. |
-| `number` | Int64 | Round number of the game, equal to `day_serial` (the `d` echo the capture checks). |
+| `number` | Int64 | Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5). |
 | `match_datetime` | String | Tip-off, ISO-8601 with the Italian offset (1995-96: midnight, no time kept). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |
@@ -160,7 +160,7 @@ Game header: teams, venue, quarter scores, coaches, referees and broadcasters.
 | `competition_name` | String | Championship full name, e.g. `Regular Season 2026/27`. |
 | `championships_day_id` | Int64 | Round id (`championships_day_id` key space: one round of one championship; joins `filters.days[].id` and standings `championships_day_id`; not the `d` param). |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. |
-| `number` | Int64 | Round number of the game, equal to `day_serial` (the `d` echo the capture checks). |
+| `number` | Int64 | Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5). |
 | `match_datetime` | String | Tip-off, ISO-8601 with the Italian offset (1995-96: midnight, no time kept). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |

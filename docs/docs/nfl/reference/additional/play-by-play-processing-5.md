@@ -40,12 +40,12 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `week` | Int64 | Season week. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
 | `play_id` | Int64 | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
-| `play_seq` | Float64 |  |
+| `play_seq` | Float64 | Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq is unique). |
 | `posteam` | String | String abbreviation for the team with possession. |
 | `defteam` | String | String abbreviation for the team on defense. |
 | `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
 | `away_team` | String | String abbreviation for the away team. |
-| `home` | Int64 |  |
+| `home` | Int64 | 1 when the possession team is the home team, else 0 (model feature). |
 | `qtr` | Int64 | Quarter of the game (5 is overtime). |
 | `game_half` | String | String indicating which half the play is in, either Half1, Half2, or Overtime. |
 | `down` | Int64 | The down for the given play. |
@@ -117,7 +117,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `two_point_pass_safety` | Int64 | Binary indicator for if a two point conversion attempt by pass resulted in a safety. |
 | `two_point_pass_reception_good` | Int64 | Binary indicator for if the feed credited a successful reception on a two point conversion pass attempt. |
 | `two_point_pass_reception_failed` | Int64 | Binary indicator for if the feed recorded a failed reception on a two point conversion pass attempt. |
-| `two_point_return` | Int64 |  |
+| `two_point_return` | Int64 | Binary indicator (1/0) that the defense returned a failed conversion attempt for two points. |
 | `def_tackles_for_loss` | Int64 | Number of tackles for loss (TFL) for this player |
 | `def_tackles_for_loss_yards` | Int64 | Yards lost from TFLs involving this player |
 | `td_ids_touchdown` | Int64 | Count of touchdown stat ids credited on the play, used to total defensive touchdowns. |
@@ -307,7 +307,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `posteam_spread` | Float64 | Point spread from the posteam's side: the game spread when the home team has possession, and its negative otherwise. |
 | `elapsed_share` | Float64 | Share of the 3,600 seconds of regulation that has elapsed, from 0 at kickoff to 1 when no game time remains. |
 | `spread_time` | Float64 | Point spread decayed by time played, equal to the spread times exp(-4 * `elapsed_share`), so it shrinks toward 0 as the game goes on. |
-| `Diff_Time_Ratio` | Float64 |  |
+| `Diff_Time_Ratio` | Float64 | Win-probability model feature, score_differential divided by exp(-4 * elapsed_share), so a lead weighs more as the game runs down. |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
 | `home_wp` | Float64 | Estimated win probability for the home team. |
@@ -363,7 +363,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `miss_fg_wp` | Float64 | Estimated win probability if a field goal is attempted and missed, with the opponent taking over at the spot. |
 | `fg_wp` | Float64 | Estimated win probability from attempting a field goal, combining the made and missed outcomes using the make probability. |
 | `punt_wp` | Float64 | Estimated win probability from punting, from the punting team's perspective, based on a distribution of punt landing spots. |
-| `go_boost` | Float64 |  |
+| `go_boost` | Float64 | Percentage points of win probability gained by going for it over the better of kicking and punting, 100 * (go_wp - max(fg_wp, punt_wp)); null on plays that are not fourth downs. |
 | `go_wp_diff` | Float64 | Win probability from going for it minus that of the recommended option, 0 when going for it is recommended and otherwise 0 or below. |
 | `punt_wp_diff` | Float64 | Win probability from punting minus that of the recommended option, 0 when punting is recommended and otherwise 0 or below. |
 | `fg_wp_diff` | Float64 | Win probability from attempting a field goal minus that of the recommended option, 0 when a field goal is recommended and otherwise 0 or below. |

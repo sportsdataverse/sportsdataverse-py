@@ -21,6 +21,8 @@ the maintainers' private reference checkout.
 | `html/game_detail_1.html` | a bare page around the captured `game_detail.json` record as `_contexts_s3id.data` (the real page is 0.9 MB) |
 | `html/schedule_2025_1004.html.gz`, `html/standings_2025_b1.html.gz` | the REAL pages `schedule/?tab=1&year=2025&event=2&mon=10&day=04` and `standings/?year=2025&tab=1`, gzipped |
 | `html/schedule_2020_0410.html.gz`, `html/schedule_2020_1010.html.gz` | the REAL pages of 2021-04-10 (a day of canceled games) and 2020-10-10 (the older short club names), saved 2026-12-23 |
+| `html/schedule_2025_0116.html.gz`, `html/schedule_2026_1226.html.gz` | the REAL pages of 2026-01-16 (All-Star weekend: teams that are not in the club select) and 2026-12-26 (upcoming games, each with a nested list of ticket links), saved 2026-12-25 |
+| `html/schedule_2026_0115.html.gz`, `html/schedule_2025_b2_event11.html.gz` | the REAL pages of 2027-01-15 (an All-Star team against one not known yet) and of B2's event 11 in 2025-26 (not held: the event list lacks it), saved 2026-12-25 |
 | `spec_paths.json` | the spec's routes, written by `tools/codegen/gen_bleague.py` (CI has no private reference checkout) |
 
 ## Live parser captures (2026-12-23)

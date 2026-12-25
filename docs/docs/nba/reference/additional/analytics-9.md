@@ -751,16 +751,16 @@ Pure function (no network). A gamerotation-free alternative to
 | `game_id` | String | Unique game identifier. |
 | `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `home_player_1` | Int64 |  |
-| `home_player_2` | Int64 |  |
-| `home_player_3` | Int64 |  |
-| `home_player_4` | Int64 |  |
-| `home_player_5` | Int64 |  |
-| `away_player_1` | Int64 |  |
-| `away_player_2` | Int64 |  |
-| `away_player_3` | Int64 |  |
-| `away_player_4` | Int64 |  |
-| `away_player_5` | Int64 |  |
+| `home_player_1` | Int64 | NBA Stats player id of the home team's first on-court player, with the ids sorted ascending; null when none is known. |
+| `home_player_2` | Int64 | NBA Stats player id of the home team's second on-court player, with the ids sorted ascending; null when fewer than two are known. |
+| `home_player_3` | Int64 | NBA Stats player id of the home team's third on-court player, with the ids sorted ascending; null when fewer than three are known. |
+| `home_player_4` | Int64 | NBA Stats player id of the home team's fourth on-court player, with the ids sorted ascending; null when fewer than four are known. |
+| `home_player_5` | Int64 | NBA Stats player id of the home team's fifth on-court player, with the ids sorted ascending; null when fewer than five are known. |
+| `away_player_1` | Int64 | NBA Stats player id of the away team's first on-court player, with the ids sorted ascending; null when none is known. |
+| `away_player_2` | Int64 | NBA Stats player id of the away team's second on-court player, with the ids sorted ascending; null when fewer than two are known. |
+| `away_player_3` | Int64 | NBA Stats player id of the away team's third on-court player, with the ids sorted ascending; null when fewer than three are known. |
+| `away_player_4` | Int64 | NBA Stats player id of the away team's fourth on-court player, with the ids sorted ascending; null when fewer than four are known. |
+| `away_player_5` | Int64 | NBA Stats player id of the away team's fifth on-court player, with the ids sorted ascending; null when fewer than five are known. |
 
 **Example**
 

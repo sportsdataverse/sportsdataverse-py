@@ -46,6 +46,7 @@ number in the other).
 from __future__ import annotations
 
 import re
+import warnings
 from datetime import date
 from html.parser import HTMLParser
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
@@ -354,6 +355,9 @@ def _stat(cell: _Node, kind: str, what: str) -> Any:
 def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) -> List[Dict[str, Any]]:
     what = f"{side} box"
     cols = _box_header(table, what)
+    # The site leaves the AdvStats trio out of the row of a player it has none for, under the full header (seen on
+    # ABA League 2 2023-24 game 4). _check_short_rows refuses a row that lost other cells.
+    short = [c for c in cols if c[0] not in _ADV]
     tbody = table.find("tbody")
     _need(tbody is not None, f"{what}: no tbody")
     assert tbody is not None
@@ -361,8 +365,11 @@ def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) ->
     for tr in tbody.kids("tr"):
         cells = _cells(tr)
         # a did-not-play row is the minutes cell '00:00' plus one empty cell spanning the other stat columns
-        dnp = len(cells) == 4 and cells[3].attrs.get("colspan") == str(len(cols) - 1) and not cells[3].text()
-        _need(dnp or len(cells) == 2 + len(cols), f"{what}: row width {len(cells)} != {2 + len(cols)}")
+        spans = (str(len(cols) - 1), str(len(short) - 1))
+        dnp = len(cells) == 4 and cells[3].attrs.get("colspan") in spans and not cells[3].text()
+        _need(
+            dnp or len(cells) in (2 + len(cols), 2 + len(short)), f"{what}: row width {len(cells)} != {2 + len(cols)}"
+        )
         a = cells[1].find("a")
         _need(a is not None, f"{what}: no player link")
         assert a is not None
@@ -383,12 +390,29 @@ def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) ->
             "on_court_at_end": cells[1].find("strong") is not None,
             "played": not dnp,
         }
-        for i, (_, key, kind) in enumerate(cols):
-            row[key] = _stat(cells[2 + i], kind, what) if not dnp or i == 0 else None
+        row.update({key: None for _, key, _ in cols})
+        shown = cols[:1] if dnp else cols if len(cells) == 2 + len(cols) else short
+        for (_, key, kind), cell in zip(shown, cells[2 : 2 + len(shown)], strict=True):
+            row[key] = _stat(cell, kind, what)
         _need(not dnp or row["minutes"] == "00:00", f"{what}: did-not-play row with minutes {row['minutes']!r}")
         out.append(row)
     _need(out, f"{what}: no player rows")
     return out
+
+
+def _check_short_rows(players: list[dict[str, Any]], teams: list[dict[str, Any]]) -> None:
+    """A played row three cells short is read as missing the AdvStats trio. Had it lost other cells, its values would
+    sit in the wrong columns, so every count of that side must add up to the team row (it always does on a whole box)."""
+    adv = {key for label, key, _ in _BOX if label in _ADV}
+    for team in teams:
+        side = [p for p in players if p["side"] == team["side"]]
+        if not any(p["played"] and p.get("pts_paint", 0) is None for p in side):
+            continue
+        for _, key, kind in _BOX:
+            if kind == "i" and key not in adv:
+                total = sum(p[key] or 0 for p in side)
+                want = round(team[key] * 5) if key == "plus_minus" else team[key]
+                _need(total == want, f"{team['side']} box: a row is short and {key} adds up to {total}, not {want}")
 
 
 def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
@@ -404,7 +428,10 @@ def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
         assert ids is not None and a is not None
         row: Dict[str, Any] = {"side": side, "team_id": ids[0], "team_name": a.text()}
         for (_, key, kind), cell in zip(cols, cells[1:]):
-            row[key] = _stat(cell, kind, "team compare")
+            if key == "minutes" and (m := re.fullmatch(r"(\d{1,3}):(\d)", cell.text())):
+                row[key] = f"{m.group(1)}:0{m.group(2)}"  # double overtime: '250:1' is 250 minutes 1 second
+            else:  # +/- is the players' sum divided by 5: '-17.4' when they do not add up
+                row[key] = _stat(cell, "f" if key == "plus_minus" else kind, "team compare")
         out.append(row)
     _need(len(out) == 2, f"team compare: {len(out)} rows")
     return out
@@ -528,6 +555,19 @@ def _pbp(root: _Node, home_id: int, away_id: int) -> List[Dict[str, Any]]:
     for i, ev in enumerate(out, 1):
         ev["seq"] = i
     return out
+
+
+def _made_points(pbp: list[dict[str, Any]]) -> tuple[int, int]:
+    """The points of the made shots and free throws in the play-by-play, (home, away)."""
+    points = {"made free throw": 1, "made 2 points": 2, "made 3 points": 3}
+    home, away = (sum(points.get(str(e.get("action")), 0) for e in pbp if e.get("side") == s) for s in ("home", "away"))
+    return home, away
+
+
+def _last_score(pbp: list[dict[str, Any]]) -> tuple[Any, Any]:
+    """The running score printed on the last scoring play, (home, away)."""
+    scored = [(e["home_score"], e.get("away_score")) for e in pbp if e.get("home_score") is not None]
+    return scored[-1] if scored else (None, None)
 
 
 # --------------------------------------------------------------------------------- match record
@@ -668,19 +708,28 @@ def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
         [t["points"] for t in tteams] == [game["home_score"], game["away_score"]],
         "team totals differ from the final score",
     )
+    _check_short_rows(players, tteams)
     for flag in ("starter", "on_court_at_end"):  # '*' and bold only exist with play-by-play data (2017-18 on)
         if not any(p[flag] for p in players):
             for p in players:
                 p[flag] = None
     pbp = _pbp(root, game["home_team_id"], game["away_team_id"])
     if pbp:
-        _need(any(e["text"] == "game finished" for e in pbp), "play-by-play without 'game finished': not final")
-        scored = [e for e in pbp if e["home_score"] is not None]
+        final = (game["home_score"], game["away_score"])
+        # a page can lack the 'game finished' line: the end of the fourth quarter or an overtime ends an untied game
+        ended = re.fullmatch(r"end of (4\. quarter|OT\d+)", pbp[-1]["text"] or "") and final[0] != final[1]
         _need(
-            scored and (scored[-1]["home_score"], scored[-1]["away_score"]) == (game["home_score"], game["away_score"]),
-            "last play-by-play score differs from the final score",
+            ended or any(e["text"] == "game finished" for e in pbp),
+            "play-by-play without 'game finished': not final",
         )
-        _need(max(e["period"] for e in pbp) == 4 + (len(periods) - 4), "play-by-play periods differ from the quarters")
+        # The site's running score can slip or a row can sit out of order while every play is there: the made shots
+        # then still add up to the final score. parse_aba_pbp warns about it.
+        _need(
+            final in (_last_score(pbp), _made_points(pbp)),
+            "neither the last play-by-play score nor the made shots match the final score",
+        )
+        # one tab (#q5) holds every overtime
+        _need(max(e["period"] for e in pbp) == min(len(periods), 5), "play-by-play periods differ from the quarters")
     return {"game": game, "periods": periods, "players": players, "teams": tteams, "pbp": pbp}
 
 
@@ -1279,7 +1328,7 @@ _BOX_PLAYER_SPEC: Spec = {
     "played": B,
     **_STAT_SPEC,
 }
-_BOX_TEAM_SPEC: Spec = {**_CTX_SPEC, "side": S, "team_id": INT, "team_name": S, **_STAT_SPEC}
+_BOX_TEAM_SPEC: Spec = {**_CTX_SPEC, "side": S, "team_id": INT, "team_name": S, **_STAT_SPEC, "plus_minus": F}
 
 
 def parse_aba_box_players(
@@ -1296,7 +1345,7 @@ def parse_aba_box_players(
         One row per player listed, in page order. ``played`` is false on a did-not-play row (minutes ``00:00``, every
         stat null). ``starter`` and ``on_court_at_end`` exist from 2017-18 and are null for the whole game before.
         The advanced ``pts_paint`` / ``pts_second_chance`` / ``pts_fast_break`` trio is null where the season has
-        none (2008-09). ``plus_minus`` is 0 on every row of the 2008-09 sample (not tracked then). Percentages are
+        none (2008-09), or for a player whose row the site prints without it. ``plus_minus`` is 0 on every row of the 2008-09 sample (not tracked then). Percentages are
         0-100. Join on ``player_id`` (global), not on the printed name. Zero rows for an empty or malformed input.
 
     Raises:
@@ -1326,7 +1375,8 @@ def parse_aba_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Op
     Returns:
         Two rows, home then away. ``minutes`` is the five on court summed (``200:00``, ``225:00`` with one
         overtime); ``points`` equals the final score; ``reb_tot`` equals the players' sum (team rebounds are not
-        added). Zero rows for an empty or malformed input.
+        added). ``plus_minus`` is the players' sum divided by 5: the final margin, or a decimal off it where the
+        site's player values do not add up. Zero rows for an empty or malformed input.
 
     Raises:
         This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
@@ -1380,7 +1430,8 @@ def parse_aba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         ``text`` is the English event; ``action`` is the text without its parenthesized ``qualifier`` (shot type,
         rebound side, ``n of m`` free throw, foul or turnover type). Team-only rows print just the qualifier, so
         ``action`` is null there. Empty before 2017-18 (the page has no play-by-play tab). Zero rows for an empty or
-        malformed input.
+        malformed input. Plays and scores are the site's own: a ``UserWarning`` says when the last running score, or
+        the points of the made shots, differ from the final score (a play missing, unlabeled or out of order).
 
     Raises:
         This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
@@ -1394,7 +1445,18 @@ def parse_aba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
             plays = parse_aba_pbp(raw)
     """
     ctx = _match_ctx(raw)
-    rows = [{**ctx, **e, "seconds_left": _seconds(e.get("clock"))} for e in _lists(raw, "pbp")]
+    pbp = _lists(raw, "pbp")
+    if pbp:
+        game = _record(raw, "game") or {}
+        final = (game.get("home_score"), game.get("away_score"))
+        last, made = _last_score(pbp), _made_points(pbp)
+        if not final == last == made:
+            warnings.warn(
+                f"ABA {ctx.get('league')} {ctx.get('season')} game {ctx.get('game_no')}: the site's play-by-play does "
+                f"not match the final score {final}: last running score {last}, made shots add up to {made}",
+                stacklevel=2,
+            )
+    rows = [{**ctx, **e, "seconds_left": _seconds(e.get("clock"))} for e in pbp]
     return _frame(rows, _PBP_SPEC, columns, return_as_pandas)
 
 

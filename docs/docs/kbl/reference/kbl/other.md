@@ -275,7 +275,7 @@ Play-by-play (the site's text cast) of a final game, one row per event, from 199
 | `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `minutes_left` | Int64 | Minutes remaining in the period (10-minute quarters, 5-minute overtimes). |
 | `seconds_left` | Int64 | Seconds part of the time remaining (0-59). |
-| `clock_seconds_left` | Int64 | Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5. |
+| `clock_seconds_left` | Int64 | Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5. Null when the site gives more than the whole period; minutes_left and seconds_left keep what it gave. |
 | `team_code` | String | Team code of the acting team (the KBL team code, as `tcodeH`/`tcodeA`); '' (or ' ' in 1997-98) on game events such as period start/end. |
 | `player_name` | String | Player name in Korean; absent on team and game events. |
 | `player_name_en` | String | Player name in English / romanized; absent on team and game events. |
@@ -330,7 +330,7 @@ Shot chart of a final game (2006-07 on): every charted shot with x/y pixels on t
 | `pcode` | String | KBL player code (six-digit string) of the shooter. |
 | `player_name` | String | Shooter's name in Korean. |
 | `player_name_en` | String | Shooter's name in English / romanized. |
-| `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
+| `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). The club that the box score has the player in; the chart can file him under a former one. Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `period` | Int64 | Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart). |
 | `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `x` | Int64 | Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket. |

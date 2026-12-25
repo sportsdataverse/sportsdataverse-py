@@ -1,11 +1,275 @@
 ---
-title: "NBA dataset loaders — Stats: player–dunk"
-sidebar_label: "Stats: player–dunk"
+title: "NBA dataset loaders — Stats: pbp–standings"
+sidebar_label: "Stats: pbp–standings"
 sidebar_position: 5
-description: "NBA dataset loaders — Stats: player–dunk — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Stats: pbp–standings — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Stats: player–dunk
+# NBA dataset loaders — Stats: pbp–standings
+
+## load_nba_stats_pbp_v3
+
+Release: [nba_stats_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_pbp/nba_play_by_play_{season + 1}.parquet`
+### Returns {#load_nba_stats_pbp_v3-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `order_index` | Int64 | Stable within-game ordering index for events after pbpstats-style reordering of the raw feed. |
+| `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
+| `clock` | String | Game clock value. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_tricode` | String | Three-letter team code (e.g. 'LAS' / 'NYL'). |
+| `person_id` | Int64 | Unique player identifier (V3 endpoints). |
+| `player_name` | String | Player name. |
+| `player_name_i` | String | Player name i. |
+| `x_legacy` | Int64 | V2-format X coordinate (preserved for V3-to-V2 compatibility). |
+| `y_legacy` | Int64 | V2-format Y coordinate (preserved for V3-to-V2 compatibility). |
+| `shot_distance` | Int64 | Shot distance from the basket, in feet. |
+| `shot_result` | String | Shot result ('Made' / 'Missed'). |
+| `is_field_goal` | Int64 | 1 if the action was a field goal; 0 otherwise. |
+| `score_home` | String | Score home. |
+| `score_away` | String | Score away. |
+| `points_total` | Int64 | Running total of points scored. |
+| `location` | String | Location. |
+| `description` | String | Long-form description text. |
+| `action_type` | String | Action type label (e.g. 'Made Shot', 'Substitution'). |
+| `sub_type` | String | Action sub-type label. |
+| `video_available` | Int64 | Video available. |
+| `shot_value` | Int64 | Point value of the shot (2 or 3). |
+| `action_id` | Int64 | Unique action identifier within a game (V3 PBP). |
+| `game_id` | String | Unique game identifier. |
+| `seconds_remaining` | Float64 | Seconds remaining in the period. |
+| `event_type` | String | Event / play type code (V2 PBP). |
+| `is_made_shot` | Boolean | Whether the event is a made field goal. |
+| `is_missed_shot` | Boolean | Whether the event is a missed field goal. |
+| `is_free_throw` | Boolean | Whether the event is a free throw attempt. |
+| `is_rebound` | Boolean | Whether the event is a rebound. |
+| `is_turnover` | Boolean | Whether the event is a turnover. |
+| `is_foul` | Boolean | Whether the event is a foul. |
+| `is_substitution` | Boolean | Whether the event is a substitution. |
+| `is_jump_ball` | Boolean | Whether the event is a jump ball. |
+| `is_timeout` | Boolean | Whether the event is a timeout. |
+| `is_period` | Boolean | Whether the event is a period start or end marker. |
+| `order_repair` | String | The event-order repair that moved this row, when one did: sub_before_last_ft, putback_reb_before_make, reb_after_its_miss, replay_at_typed_position, period_row_at_typed_position, ft_in_typed_order, ft_in_trip_order or own_sub_after_own_events; null on a row left in its period, clock and action_id order. |
+| `is_steal` | Boolean | True on a v3 steal row (an empty action_type, X STEAL (n STL)); the turnover just before it is is_live_ball_turnover. False otherwise. |
+| `is_block` | Boolean | True on a v3 block row (an empty action_type, X BLOCK (n BLK)); the miss just before it is is_blocked. False otherwise. |
+| `shot_family` | String | Family of the field-goal attempt from sub_type, first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; the ESPN vocabulary. Null off field goals. |
+| `is_driving` | Boolean | True when the field-goal attempt's sub_type says driving (Driving Layup Shot); False otherwise, and off field goals. |
+| `is_pullup` | Boolean | True when the field-goal attempt's sub_type says pull-up (Pullup Jump Shot); False otherwise, and off field goals. |
+| `is_step_back` | Boolean | True when the field-goal attempt's sub_type says step-back (Step Back Jump Shot); False otherwise, and off field goals. |
+| `is_floater` | Boolean | True when the field-goal attempt's sub_type says floater (Floating Jump Shot); False otherwise, and off field goals. |
+| `is_turnaround` | Boolean | True when the field-goal attempt's sub_type says turnaround (Turnaround Jump Shot); False otherwise, and off field goals. |
+| `is_fadeaway` | Boolean | True when the field-goal attempt's sub_type says fadeaway (Fade Away Jump Shot); False otherwise, and off field goals. |
+| `is_running` | Boolean | True when the field-goal attempt's sub_type says running (Running Layup Shot); False otherwise, and off field goals. |
+| `is_cutting` | Boolean | True when the field-goal attempt's sub_type says cutting (Cutting Dunk Shot); False otherwise, and off field goals. |
+| `is_alley_oop` | Boolean | True when the field-goal attempt's sub_type says alley-oop (Alley Oop Dunk Shot); False otherwise, and off field goals. |
+| `is_putback_type` | Boolean | True when the field-goal attempt's sub_type says putback (Putback Layup Shot; the shot's type, not is_putback's timing); False otherwise, and off field goals. |
+| `is_tip` | Boolean | True when the field-goal attempt's sub_type says tip (tip, tip-in, tipped) (Tip Dunk Shot); False otherwise, and off field goals. |
+| `is_bank` | Boolean | True when the field-goal attempt's sub_type says bank (Driving Floating Bank Jump Shot); False otherwise, and off field goals. |
+| `is_reverse` | Boolean | True when the field-goal attempt's sub_type says reverse (Reverse Layup Shot); False otherwise, and off field goals. |
+| `is_finger_roll` | Boolean | True when the field-goal attempt's sub_type says finger roll (Finger Roll Layup Shot); False otherwise, and off field goals. |
+| `is_assisted` | Boolean | True on a made field goal whose description credits an assist ((X n AST)); False otherwise. |
+| `is_blocked` | Boolean | True on a missed field goal whose next row in the event order is a block row; False otherwise. |
+| `ft_number` | Int32 | Which free throw of the trip this attempt is (the 1 of Free Throw 1 of 2; 1 on the G League's one-shot Free Throw 2PT); null on technical and other free throws without an n of m, and off free throws. |
+| `ft_attempts` | Int32 | Free throws in the trip (the 2 of Free Throw 1 of 2; 1 on the G League's one-shot Free Throw 2PT); null where ft_number is. |
+| `ft_kind` | String | Kind of free throw from sub_type: technical, flagrant or regular; null off free throws and on a free throw with no sub_type. |
+| `foul_class` | String | Foul class from sub_type, first match wins, the ESPN and NCAA vocabulary: double_technical, defensive_three_seconds, flagrant_2, flagrant_1, transition_take, take, shooting_block, blocking, technical, shooting, charge, offensive, loose_ball, away_from_play, clear_path, double_personal, inbound or personal. Null on non-foul rows and on a foul whose sub_type is blank or names no class. |
+| `is_shooting_foul` | Boolean | True on a shooting foul (foul_class shooting or shooting_block); False otherwise, a foul with no class included. |
+| `is_offensive_foul` | Boolean | True on an offensive foul or charge; False otherwise, a foul with no class included. |
+| `is_flagrant` | Boolean | True on a flagrant 1 or 2 foul; False otherwise, a foul with no class included. |
+| `is_technical` | Boolean | True on a technical foul (technical, double technical or defensive three seconds); False otherwise, a foul with no class included. |
+| `is_take_foul` | Boolean | True on a take or transition-take foul; False otherwise, a foul with no class included. |
+| `is_looseball_foul` | Boolean | True on a loose-ball foul; False otherwise, a foul with no class included. |
+| `turnover_type_std` | String | Canonical turnover type from sub_type, the ESPN vocabulary (bad_pass, lost_ball, traveling, shot_clock, offensive_foul, also for a bare Foul, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout, offensive_goaltending or out_of_bounds); unspecified when it names none; null off turnovers. |
+| `is_live_ball_turnover` | Boolean | True on a turnover whose next row in the event order is a steal row; False otherwise. |
+| `is_team_turnover` | Boolean | True on a turnover charged to the team: a person_id set and either equal to team_id or with team_id 0 (the team's id is in person_id); False otherwise. |
+| `violation_type` | String | Violation kind on a Violation row from sub_type: kicked_ball, delay_of_game, defensive_goaltending, lane, double_lane or jump_ball; null on other rows and on a kind not mapped. |
+| `timeout_type` | String | Timeout kind: full (Regular), short, official (Official and Official TV) or challenge. Null on other rows and on a kind not mapped (the WNBA's Reset, blank). |
+| `challenge_outcome` | String | Ruling of an Instant Replay row from sub_type: overturned (Overturn, the G League's Changed), stands or supported; null off replay rows and on one that names no ruling. |
+| `is_ref_review` | Boolean | True on an Instant Replay row that is not a coach's challenge (the referees' own review); False otherwise. |
+| `challenge_timeout_retained` | Boolean | False except on a coach's challenge, where it is null: v3 does not say whether the challenger kept its timeout. |
+| `is_offensive_rebound` | Boolean | True on a rebound by the team of the last missed shot or free throw in the event order, team rebounds included; False otherwise. Independent of is_deadball_rebound: the dead-ball board after a shooter's non-final miss is their team's, so offensive too. |
+| `is_deadball_rebound` | Boolean | True on a rebound after a missed free throw that is not the trip's last (its ft_number below ft_attempts); False otherwise. |
+| `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team: a person_id set and either equal to team_id or with team_id 0; False otherwise. |
+| `player_fouls` | Int32 | On a foul row, the fouler's personal fouls so far, this one included, from the description's (P4.T3) (the 4); null on other rows and on a foul whose description carries no counter. |
+| `team_fouls_period` | Int32 | On a foul row, the fouling team's fouls in the period from the description's (P4.T3) (the 3); null on other rows, on a foul in the penalty ((P2.PN), no count) and on one that ships (P2) only. |
+| `in_penalty` | Boolean | On a foul row with a team counter, True when it reads PN ((P2.PN): the fouling team is in the penalty) and False when it reads a count ((P4.T3)); null on other rows and on a foul with no team counter ((P2) only, or none). |
+| `official_name` | String | Name of the official stats.nba.com lists on the row, first initial and last name (e.g. J.Goble), read from the end of the description; null when none is named. |
+| `assist_player_name` | String | On a made field goal, the assister's name from the description's (Miller 3 AST); null elsewhere and on an unassisted make. |
+| `timeouts_remaining_full` | Int32 | On a timeout row, the team's full timeouts left from the description's (Full 6 Short 0) / (Reg.5 Short 0) (the 6 / 5); null elsewhere and when the description carries no counter. |
+| `timeouts_remaining_short` | Int32 | On a timeout row, the team's short timeouts left from the description's (Full 6 Short 0) (the 0); null elsewhere and when the description carries no counter. |
+| `jump_ball_recoverer_name` | String | On a jump-ball row, the player who gained the tip, from the description's Tip to X; null elsewhere and when none is named. |
+| `possession_number` | Int64 | Possession number. |
+| `off_player_1` | Int64 | NBA Stats player id of offensive on-court player 1 of 5 during the event. |
+| `off_player_2` | Int64 | NBA Stats player id of offensive on-court player 2 of 5 during the event. |
+| `off_player_3` | Int64 | NBA Stats player id of offensive on-court player 3 of 5 during the event. |
+| `off_player_4` | Int64 | NBA Stats player id of offensive on-court player 4 of 5 during the event. |
+| `off_player_5` | Int64 | NBA Stats player id of offensive on-court player 5 of 5 during the event. |
+| `def_player_1` | Int64 | NBA Stats player id of defensive on-court player 1 of 5 during the event. |
+| `def_player_2` | Int64 | NBA Stats player id of defensive on-court player 2 of 5 during the event. |
+| `def_player_3` | Int64 | NBA Stats player id of defensive on-court player 3 of 5 during the event. |
+| `def_player_4` | Int64 | NBA Stats player id of defensive on-court player 4 of 5 during the event. |
+| `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 during the event. |
+| `possession_start_type` | String | How the row's possession began: period_start for a period's first possession; otherwise the last hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss that a player rebounded; after_other_dead_ball when a team rebound won the miss (out of bounds, an inbound) or no hand-over came. A held ball that opens the possession on a team rebound, or with no hand-over, makes it after_jump_ball. Null on a row outside every possession (period rows and the opening jump ball). |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover; False otherwise. Null on a row outside every possession (period rows and the opening jump ball). |
+| `seconds_into_possession` | Float64 | Game-clock seconds since the possession began: since the hand-over, the start of the period for period_start, or the rebound or held ball when the possession's first row is one; never negative. Null on a row outside every possession (period rows and the opening jump ball). |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not dead-ball) offensive rebound in the same possession at most 3 seconds earlier; False otherwise. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team then shoots the next free throw alone and regular (1 of 1) within 5 seconds, or listed that lone free throw just before the make at the same clock; False when that free throw is a technical or flagrant one, and on other rows. |
+| `ft_trip_id` | Int64 | On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row: one team's free throws, each within 5 seconds of the last, split by kind and length, so a technical taken inside a trip is its own trip. Null off free throws. |
+| `ft_trip_kind` | String | The trip's kind, on its free-throw rows: technical or flagrant (the free throw says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null off free throws and when no foul tells the kind. |
+| `is_end_period_heave` | Boolean | True on a field-goal attempt with 4 seconds or less left in the period that is typed a heave or comes from 40 feet or more; False on other attempts and off field goals; null on an attempt with no period clock. |
+| `is_clutch` | Boolean | True in the last 5:00 of the fourth quarter or of an overtime, with the score within 5 points before the play; False otherwise. |
+| `is_foul_to_give` | Boolean | True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition take or clear-path foul) that leaves the fouling team short of the penalty, with 24 seconds or less left in the period; False otherwise. Null on a row with no clock. |
+| `is_intentional_foul` | Boolean | True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of the fourth quarter or of an overtime: the foul to stop the clock, not a call by the officials. False otherwise. Null on a row with no clock. |
+| `season` | Int64 | Season year. |
+
+```python
+load_nba_stats_pbp_v3(seasons=2025)
+```
+
+## load_nba_stats_player_boxscores
+
+Release: [nba_stats_player_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_player_boxscores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_{season + 1}.parquet`
+
+:::caution[Coverage]
+Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games.
+:::
+
+### Returns {#load_nba_stats_player_boxscores-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | Int64 | Unique team identifier. |
+| `team_city` | String | City/market of the team ("Indiana"); pair with `team_name` for the full club name. |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_tricode` | String | Three-letter team code (e.g. 'LAS' / 'NYL'). |
+| `team_slug` | String | URL slug of the team ("pacers"). |
+| `side` | String | Side label (e.g. 'home', 'away', or 'overUnder'). |
+| `person_id` | Int64 | Unique player identifier (V3 endpoints). |
+| `first_name` | String | Player's first name. |
+| `family_name` | String | Player's family / last name. |
+| `name_i` | String | Initialed name (e.g. 'A. Wilson'). |
+| `player_slug` | String | URL-safe player identifier. |
+| `position` | String | Listed roster position (G, F, C, etc.). |
+| `comment` | String | Player status / inactive reason (e.g. 'DNP - Coach's Decision', 'Inactive'). |
+| `jersey_num` | String | Jersey number worn by the player. |
+| `minutes` | String | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
+| `field_goals_made` | Int64 | Field goals made (2-pt + 3-pt). |
+| `field_goals_attempted` | Int64 | Field goal attempts (2-pt + 3-pt). |
+| `field_goals_percentage` | Float64 | Field goal percentage (0-1 decimal). |
+| `three_pointers_made` | Int64 | Three-point field goals made. |
+| `three_pointers_attempted` | Int64 | Three-point field goal attempts. |
+| `three_pointers_percentage` | Float64 | Three-point field goal percentage (0-1 decimal). |
+| `free_throws_made` | Int64 | Free throws made. |
+| `free_throws_attempted` | Int64 | Free throw attempts. |
+| `free_throws_percentage` | Float64 | Free throw percentage (0-1 decimal). |
+| `rebounds_offensive` | Int64 | Offensive rebounds. |
+| `rebounds_defensive` | Int64 | Defensive rebounds. |
+| `rebounds_total` | Int64 | Total rebounds. |
+| `assists` | Int64 | Total assists. |
+| `steals` | Int64 | Total steals. |
+| `blocks` | Int64 | Total blocks. |
+| `turnovers` | Int64 | Total turnovers. |
+| `fouls_personal` | Int64 | Personal fouls. |
+| `points` | Int64 | Points scored. |
+| `plus_minus_points` | Float64 | Plus/minus point differential while on court. |
+| `game_id` | String | Unique game identifier. |
+| `season` | Int32 | Season year. |
+| `season_type_id` | String | Season-type digit: the 3rd character of game_id (and the leading digit of season_id). 1 = preseason, 2 = regular season, 3 = All-Star, 4 = playoffs, 5 = play-in, 6 = NBA Cup final, 9 = international. |
+
+```python
+load_nba_stats_player_boxscores(seasons=2025)
+```
+
+## load_nba_stats_player_game_logs
+
+Release: [nba_stats_player_game_logs](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_player_game_logs) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_game_logs/player_game_logs_{season + 1}.parquet`
+### Returns {#load_nba_stats_player_game_logs-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season_id` | String | stats.nba.com composite season id: season-type digit + start year ('22023' = 2023-24 regular season). |
+| `player_id` | Int64 | stats.nba.com person id of the player. |
+| `player_name` | String | Player display name, e.g. 'LeBron James'. |
+| `team_id` | Int64 | stats.nba.com id of the player's team. |
+| `team_abbreviation` | String | Three-letter team abbreviation. |
+| `team_name` | String | Team name as stats.nba.com ships it (nickname or full name, by season). |
+| `game_id` | String | stats.nba.com game id (10-digit string, leading zeros kept). |
+| `game_date` | String | Game date, 'YYYY-MM-DD'. |
+| `matchup` | String | Matchup from the team's side: 'BOS vs. NYK' at home, 'BOS @ NYK' away. |
+| `wl` | String | Game result for the player's team: 'W' or 'L'. |
+| `min` | Int64 | Minutes played. |
+| `fgm` | Int64 | Field goals made. |
+| `fga` | Int64 | Field goals attempted. |
+| `fg_pct` | Float64 | Field-goal percentage (0-1). |
+| `fg3m` | Int64 | Three-point field goals made. |
+| `fg3a` | Int64 | Three-point field goals attempted. |
+| `fg3_pct` | Float64 | Three-point percentage (0-1). |
+| `ftm` | Int64 | Free throws made. |
+| `fta` | Int64 | Free throws attempted. |
+| `ft_pct` | Float64 | Free-throw percentage (0-1). |
+| `oreb` | Int64 | Offensive rebounds collected. |
+| `dreb` | Int64 | Defensive rebounds collected. |
+| `reb` | Int64 | Total rebounds collected. |
+| `ast` | Int64 | Assists credited. |
+| `stl` | Int64 | Steals recorded. |
+| `blk` | Int64 | Total shots blocked. |
+| `tov` | Int64 | Turnovers committed. |
+| `pf` | Int64 | Personal fouls committed. |
+| `pts` | Int64 | Total points scored. |
+| `plus_minus` | Int64 | Team point differential while the player was on court. |
+| `fantasy_pts` | Float64 | Fantasy points (stats.nba.com scoring). |
+| `video_available` | Int64 | 1 when stats.nba.com has video for the game, else 0. |
+| `season` | Int32 | Season as its 4-digit END year (2025 = 2024-25), the published asset's stamp. |
+| `season_type` | String | Portion of the season: 'regular-season' or 'playoffs'. |
+
+```python
+load_nba_stats_player_game_logs(seasons=2025)
+```
+
+## load_nba_stats_team_game_logs
+
+Release: [nba_stats_team_game_logs](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_game_logs) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_game_logs/team_game_logs_{season + 1}.parquet`
+### Returns {#load_nba_stats_team_game_logs-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season_id` | String | stats.nba.com composite season id: season-type digit + start year ('22023' = 2023-24 regular season). |
+| `team_id` | Int64 | stats.nba.com team id. |
+| `team_abbreviation` | String | Three-letter team abbreviation. |
+| `team_name` | String | Team name as stats.nba.com ships it (nickname or full name, by season). |
+| `game_id` | String | stats.nba.com game id (10-digit string, leading zeros kept). |
+| `game_date` | String | Game date, 'YYYY-MM-DD'. |
+| `matchup` | String | Matchup from the team's side: 'BOS vs. NYK' at home, 'BOS @ NYK' away. |
+| `wl` | String | Game result for the team: 'W' or 'L'. |
+| `min` | Int64 | Minutes played. |
+| `fgm` | Int64 | Field goals made. |
+| `fga` | Int64 | Field goals attempted. |
+| `fg_pct` | Float64 | Field-goal percentage (0-1). |
+| `fg3m` | Int64 | Three-point field goals made. |
+| `fg3a` | Int64 | Three-point field goals attempted. |
+| `fg3_pct` | Float64 | Three-point percentage (0-1). |
+| `ftm` | Int64 | Free throws made. |
+| `fta` | Int64 | Free throws attempted. |
+| `ft_pct` | Float64 | Free-throw percentage (0-1). |
+| `oreb` | Int64 | Offensive rebounds collected. |
+| `dreb` | Int64 | Defensive rebounds collected. |
+| `reb` | Int64 | Total rebounds collected. |
+| `ast` | Int64 | Assists credited. |
+| `stl` | Int64 | Steals recorded. |
+| `blk` | Int64 | Total shots blocked. |
+| `tov` | Int64 | Turnovers committed. |
+| `pf` | Int64 | Personal fouls committed. |
+| `pts` | Int64 | Total points scored. |
+| `plus_minus` | Int64 | Plus-minus point differential. |
+| `video_available` | Int64 | 1 when stats.nba.com has video for the game, else 0. |
+| `season` | Int32 | Season as its 4-digit END year (2025 = 2024-25), the published asset's stamp. |
+| `season_type` | String | Portion of the season: 'regular-season' or 'playoffs'. |
+
+```python
+load_nba_stats_team_game_logs(seasons=2025)
+```
 
 ## load_nba_stats_player_season_stats
 
@@ -119,6 +383,7 @@ Release: [nba_stats_player_season_stats](https://github.com/sportsdataverse/spor
 | `dd2` | Int64 | Double-doubles recorded over the split. |
 | `td3` | Int64 | Triple-doubles recorded over the split. |
 | `wnba_fantasy_pts` | Float64 | Fantasy points under the WNBA's fantasy scoring formula. |
+| `fp_high_score` | Float64 | A second fantasy point total for the row, not a single-game high. On the totals rows it equals points + rebounds + 2 * assists + 3 * steals + 3 * blocks, with no charge for turnovers; nba_fantasy_pts weighs rebounds at 1.2, assists at 1.5 and turnovers at -1. Filled on measure_type "base" rows only, from the 2026-27 file on. |
 | `fg3m_rank` | Int64 | League rank of the row's three-point field goals made for the season and split. |
 | `fg3a_rank` | Int64 | League rank of the row's three-point field goals attempted for the season and split. |
 | `fg3_pct_rank` | Int64 | League rank of the row's three-point field goal percentage for the season and split. |
@@ -141,6 +406,7 @@ Release: [nba_stats_player_season_stats](https://github.com/sportsdataverse/spor
 | `dd2_rank` | Int64 | League rank of the row's double-doubles for the season and split. |
 | `td3_rank` | Int64 | League rank of the row's triple-doubles for the season and split. |
 | `wnba_fantasy_pts_rank` | Int64 | League rank of the row's WNBA fantasy points (league scoring formula) for the season and split. |
+| `fp_high_score_rank` | Int64 | League rank of the row's fp_high_score; 1 is the highest. Filled on measure_type "base" rows only, from the 2026-27 file on. |
 | `pct_dreb` | Float64 | Share of the team's defensive rebounds accounted for by the player while on the floor, as a decimal. |
 | `pct_stl` | Float64 | Share of the team's steals accounted for by the player while on the floor, as a decimal. |
 | `pct_blk` | Float64 | Share of the team's blocked shots accounted for by the player while on the floor, as a decimal. |
@@ -271,6 +537,17 @@ Release: [nba_stats_possessions](https://github.com/sportsdataverse/sportsdatave
 | `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 for the possession. |
 | `lineup_source` | String | Provenance of the on-court lineup identification for the row (how the five-man units were resolved). |
 | `season` | Int64 | Season year. |
+| `seconds_to_first_shot` | Float64 | Seconds from the change of possession (change_clock) to the possession's first field-goal attempt; null when it has none. |
+| `is_transition` | Boolean | True when the possession starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. |
+| `is_garbage_time` | Boolean | True from the possession where the game goes out of reach to its end: a lead of 25 or more with 10:00 or less left in regulation, 20 with 5:00, or 15 with 2:00 or in overtime, and at most 3 of the 10 starters on the floor. |
+| `change_clock` | Float64 | Seconds left in the period at the change of possession (the previous possession's last event; a period's first possession uses its own first event), the moment seconds_to_first_shot counts from. Set on every possession. |
+| `first_shot_clock` | Float64 | Seconds left in the period at the possession's first field-goal attempt (change_clock minus seconds_to_first_shot); null when it has no field-goal attempt. |
+| `two_for_one` | String | The 2-for-1 choice, null outside the window, a change_clock above 33 and up to 46 seconds. went when the first shot leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left (the opponent can hold for the last shot), other otherwise (an early turnover or foul trip, or an end between 24 and 27). |
+| `extra_possession` | Boolean | In the two_for_one window, whether the offense has the ball again after the defense has had it, in the same period, on a possession whose change clock is above 0 (a last-second heave counts; keeping the ball does not); null outside it. |
+| `sequence_points` | Int64 | In the two_for_one window, the offense's points on this possession and its later ones in the period; null outside it. |
+| `sequence_points_allowed` | Int64 | In the two_for_one window, the defense's points on its possessions after this one in the period; null outside it. |
+| `sequence_net` | Int64 | sequence_points minus sequence_points_allowed; null outside the window. |
+| `margin_at_change` | Int64 | The offense's score minus the defense's at the change of possession, from the play-by-play running score. Set on every possession, except null for a game whose home side the score cannot tell. |
 
 ```python
 load_nba_stats_possessions_v3(seasons=2025)
@@ -488,314 +765,4 @@ Release: [nba_stats_standings](https://github.com/sportsdataverse/sportsdatavers
 
 ```python
 load_nba_stats_standings(seasons=2025)
-```
-
-## load_nba_stats_team_boxscores
-
-Release: [nba_stats_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_boxscores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_{season + 1}.parquet`
-
-:::caution[Coverage]
-Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games. The 2012-13 file has two blank rows with team_id 0 for game 0021201214, which was canceled and never played.
-:::
-
-### Returns {#load_nba_stats_team_boxscores-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | Unique team identifier. |
-| `team_city` | String | City/market of the team ("Indiana"); pair with `team_name` for the full club name. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `team_tricode` | String | Three-letter team code (e.g. 'LAS' / 'NYL'). |
-| `team_slug` | String | URL slug of the team ("pacers"). |
-| `side` | String | Side label (e.g. 'home', 'away', or 'overUnder'). |
-| `minutes` | String | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
-| `field_goals_made` | Int64 | Field goals made (2-pt + 3-pt). |
-| `field_goals_attempted` | Int64 | Field goal attempts (2-pt + 3-pt). |
-| `field_goals_percentage` | Float64 | Field goal percentage (0-1 decimal). |
-| `three_pointers_made` | Int64 | Three-point field goals made. |
-| `three_pointers_attempted` | Int64 | Three-point field goal attempts. |
-| `three_pointers_percentage` | Float64 | Three-point field goal percentage (0-1 decimal). |
-| `free_throws_made` | Int64 | Free throws made. |
-| `free_throws_attempted` | Int64 | Free throw attempts. |
-| `free_throws_percentage` | Float64 | Free throw percentage (0-1 decimal). |
-| `rebounds_offensive` | Int64 | Offensive rebounds. |
-| `rebounds_defensive` | Int64 | Defensive rebounds. |
-| `rebounds_total` | Int64 | Total rebounds. |
-| `assists` | Int64 | Total assists. |
-| `steals` | Int64 | Total steals. |
-| `blocks` | Int64 | Total blocks. |
-| `turnovers` | Int64 | Total turnovers. |
-| `fouls_personal` | Int64 | Personal fouls. |
-| `points` | Int64 | Points scored. |
-| `plus_minus_points` | Float64 | Plus/minus point differential while on court. |
-| `game_id` | String | Unique game identifier. |
-| `season` | Int32 | Season year. |
-| `season_type_id` | String | Season-type digit: the 3rd character of game_id (and the leading digit of season_id). 1 = preseason, 2 = regular season, 3 = All-Star, 4 = playoffs, 5 = play-in, 6 = NBA Cup final, 9 = international. |
-
-```python
-load_nba_stats_team_boxscores(seasons=2025)
-```
-
-## load_nba_stats_team_season_stats
-
-Release: [nba_stats_team_season_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_season_stats) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_season_stats/team_season_stats_{season + 1}.parquet`
-### Returns {#load_nba_stats_team_season_stats-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | Int64 | Unique team identifier. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `gp` | Int64 | Games played. |
-| `w` | Int64 | Wins. |
-| `l` | Int64 | Losses. |
-| `w_pct` | Float64 | Wins percentage (0-1 decimal). |
-| `min` | Float64 | Minutes played. |
-| `e_off_rating` | Float64 | Estimated offensive rating (NBA Stats estimated-metrics family) over the split. |
-| `off_rating` | Float64 | Offensive rating (points scored per 100 possessions) over the split. |
-| `e_def_rating` | Float64 | Estimated defensive rating (NBA Stats estimated-metrics family) over the split. |
-| `def_rating` | Float64 | Defensive rating (points allowed per 100 possessions) over the split. |
-| `e_net_rating` | Float64 | Estimated net rating (NBA Stats estimated-metrics family) over the split. |
-| `net_rating` | Float64 | Net rating (off rating - def rating). |
-| `ast_pct` | Float64 | Assist percentage. |
-| `ast_to` | Float64 | Assist-to-turnover ratio over the split. |
-| `ast_ratio` | Float64 | Assist ratio (assists per 100 possessions used) over the split. |
-| `oreb_pct` | Float64 | Offensive rebound percentage over the split, as a decimal. |
-| `dreb_pct` | Float64 | Defensive rebound percentage over the split, as a decimal. |
-| `reb_pct` | Float64 | Total rebound percentage over the split, as a decimal. |
-| `tm_tov_pct` | Float64 | Team turnover percentage (turnovers per 100 possessions) over the split, as a decimal. |
-| `efg_pct` | Float64 | Effective field goal percentage over the split, as a decimal. |
-| `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `e_pace` | Float64 | Estimated pace (NBA Stats estimated-metrics family) over the split. |
-| `pace` | Float64 | Possessions per 48 minutes. |
-| `pace_per40` | Float64 | Pace per40. |
-| `poss` | Int64 | Poss. |
-| `pie` | Float64 | Player Impact Estimate (0-1). |
-| `gp_rank` | Int64 | League rank of the row's games played for the season and split. |
-| `w_rank` | Int64 | League rank of the row's wins for the season and split. |
-| `l_rank` | Int64 | League rank of the row's losses for the season and split. |
-| `w_pct_rank` | Int64 | League rank of the row's win percentage for the season and split. |
-| `min_rank` | Int64 | League rank of the row's minutes played for the season and split. |
-| `off_rating_rank` | Int64 | League rank of the row's offensive rating (points scored per 100 possessions) for the season and split. |
-| `def_rating_rank` | Int64 | League rank of the row's defensive rating (points allowed per 100 possessions) for the season and split. |
-| `net_rating_rank` | Int64 | League rank of the row's net rating (offensive minus defensive rating) for the season and split. |
-| `ast_pct_rank` | Int64 | League rank of the row's assist percentage (share of teammate field goals assisted while on the floor) for the season and split. |
-| `ast_to_rank` | Int64 | League rank of the row's assist-to-turnover ratio for the season and split. |
-| `ast_ratio_rank` | Int64 | League rank of the row's assist ratio (assists per 100 possessions used) for the season and split. |
-| `oreb_pct_rank` | Int64 | League rank of the row's offensive rebound percentage for the season and split. |
-| `dreb_pct_rank` | Int64 | League rank of the row's defensive rebound percentage for the season and split. |
-| `reb_pct_rank` | Int64 | League rank of the row's total rebound percentage for the season and split. |
-| `tm_tov_pct_rank` | Int64 | League rank of the row's team turnover percentage (turnovers per 100 possessions) for the season and split. |
-| `efg_pct_rank` | Int64 | League rank of the row's effective field goal percentage for the season and split. |
-| `ts_pct_rank` | Int64 | League rank of the row's true shooting percentage for the season and split. |
-| `pace_rank` | Int64 | League rank of the row's pace (possessions per 48 minutes) for the season and split. |
-| `pie_rank` | Int64 | League rank of the row's Player Impact Estimate (PIE, the NBA Stats catch-all impact metric) for the season and split. |
-| `season` | Int32 | Season year. |
-| `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `measure_type` | String | NBA Stats measure type the row was pulled from (e.g. Base, Advanced, Misc, Scoring, Opponent, Usage, Defense). |
-| `per_mode` | String | NBA Stats per-mode of the row values (e.g. Totals, PerGame, Per100Possessions). |
-| `fgm` | Float64 | Field goals made. |
-| `fga` | Float64 | Field goal attempts. |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `fg3m` | Float64 | Three-point field goals made. |
-| `fg3a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
-| `ftm` | Float64 | Free throws made. |
-| `fta` | Float64 | Free throw attempts. |
-| `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `oreb` | Float64 | Offensive rebounds. |
-| `dreb` | Float64 | Defensive rebounds. |
-| `reb` | Float64 | Rebounds per game. |
-| `ast` | Float64 | Assists. |
-| `tov` | Float64 | Turnovers. |
-| `stl` | Float64 | Steals. |
-| `blk` | Float64 | Blocks. |
-| `blka` | Float64 | Shot attempts blocked by opponents (blocks against). |
-| `pf` | Float64 | Personal fouls. |
-| `pfd` | Float64 | Personal fouls drawn. |
-| `pts` | Float64 | Points scored. |
-| `plus_minus` | Float64 | Plus/minus point differential while on court. |
-| `fgm_rank` | Int64 | League rank of the row's field goals made for the season and split. |
-| `fga_rank` | Int64 | League rank of the row's field goals attempted for the season and split. |
-| `fg_pct_rank` | Int64 | League rank of the row's field goal percentage for the season and split. |
-| `fg3m_rank` | Int64 | League rank of the row's three-point field goals made for the season and split. |
-| `fg3a_rank` | Int64 | League rank of the row's three-point field goals attempted for the season and split. |
-| `fg3_pct_rank` | Int64 | League rank of the row's three-point field goal percentage for the season and split. |
-| `ftm_rank` | Int64 | League rank of the row's free throws made for the season and split. |
-| `fta_rank` | Int64 | League rank of the row's free throws attempted for the season and split. |
-| `ft_pct_rank` | Int64 | League rank of the row's free throw percentage for the season and split. |
-| `oreb_rank` | Int64 | League rank of the row's offensive rebounds for the season and split. |
-| `dreb_rank` | Int64 | League rank of the row's defensive rebounds for the season and split. |
-| `reb_rank` | Int64 | League rank of the row's total rebounds for the season and split. |
-| `ast_rank` | Int64 | League rank of the row's assists for the season and split. |
-| `tov_rank` | Int64 | League rank of the row's turnovers for the season and split. |
-| `stl_rank` | Int64 | League rank of the row's steals for the season and split. |
-| `blk_rank` | Int64 | League rank of the row's blocked shots for the season and split. |
-| `blka_rank` | Int64 | League rank of the row's shot attempts blocked by opponents (blocks against) for the season and split. |
-| `pf_rank` | Int64 | League rank of the row's personal fouls committed for the season and split. |
-| `pfd_rank` | Int64 | League rank of the row's personal fouls drawn for the season and split. |
-| `pts_rank` | Int64 | League rank of the row's points scored for the season and split. |
-| `plus_minus_rank` | Int64 | League rank of the row's plus-minus point differential while on the floor for the season and split. |
-| `opp_pts_off_tov` | Float64 | Opponent points scored off opponent turnovers allowed over the split. |
-| `opp_pts_2nd_chance` | Float64 | Opponent second-chance points allowed over the split. |
-| `opp_pts_fb` | Float64 | Opponent fast-break points allowed over the split. |
-| `opp_pts_paint` | Float64 | Opponent points in the paint allowed over the split. |
-| `opp_pts_off_tov_rank` | Int64 | League rank of the row's opponent points scored off opponent turnovers for the season and split. |
-| `opp_pts_2nd_chance_rank` | Int64 | League rank of the row's opponent second-chance points for the season and split. |
-| `opp_pts_fb_rank` | Int64 | League rank of the row's opponent fast-break points for the season and split. |
-| `opp_pts_paint_rank` | Int64 | League rank of the row's opponent points in the paint for the season and split. |
-| `pts_off_tov` | Float64 | Points scored off opponent turnovers over the split. |
-| `pts_2nd_chance` | Float64 | Second-chance points over the split. |
-| `pts_fb` | Float64 | Fast-break points over the split. |
-| `pts_paint` | Float64 | Points in the paint over the split. |
-| `pts_off_tov_rank` | Int64 | League rank of the row's points scored off opponent turnovers for the season and split. |
-| `pts_2nd_chance_rank` | Int64 | League rank of the row's second-chance points for the season and split. |
-| `pts_fb_rank` | Int64 | League rank of the row's fast-break points for the season and split. |
-| `pts_paint_rank` | Int64 | League rank of the row's points in the paint for the season and split. |
-| `opp_fgm` | Float64 | Opponent field goals made allowed over the split. |
-| `opp_fga` | Float64 | Opponent field goals attempted allowed over the split. |
-| `opp_fg_pct` | Float64 | Opponent field goal percentage allowed over the split. |
-| `opp_fg3m` | Float64 | Opponent three-point field goals made allowed over the split. |
-| `opp_fg3a` | Float64 | Opponent three-point field goals attempted allowed over the split. |
-| `opp_fg3_pct` | Float64 | Opponent three-point field goal percentage allowed over the split. |
-| `opp_ftm` | Float64 | Opponent free throws made allowed over the split. |
-| `opp_fta` | Float64 | Opponent free throws attempted allowed over the split. |
-| `opp_ft_pct` | Float64 | Opponent free throw percentage allowed over the split. |
-| `opp_oreb` | Float64 | Opponent offensive rebounds allowed over the split. |
-| `opp_dreb` | Float64 | Opponent defensive rebounds allowed over the split. |
-| `opp_reb` | Float64 | Opponent total rebounds allowed over the split. |
-| `opp_ast` | Float64 | Opponent assists allowed over the split. |
-| `opp_tov` | Float64 | Opponent turnovers allowed over the split. |
-| `opp_stl` | Float64 | Opponent steals allowed over the split. |
-| `opp_blk` | Float64 | Opponent blocked shots allowed over the split. |
-| `opp_blka` | Float64 | Opponent shot attempts blocked by opponents (blocks against) allowed over the split. |
-| `opp_pf` | Float64 | Opponent personal fouls committed allowed over the split. |
-| `opp_pfd` | Float64 | Opponent personal fouls drawn allowed over the split. |
-| `opp_pts` | Float64 | Opponent points. |
-| `opp_fgm_rank` | Int64 | League rank of the row's opponent field goals made for the season and split. |
-| `opp_fga_rank` | Int64 | League rank of the row's opponent field goals attempted for the season and split. |
-| `opp_fg_pct_rank` | Int64 | League rank of the row's opponent field goal percentage for the season and split. |
-| `opp_fg3m_rank` | Int64 | League rank of the row's opponent three-point field goals made for the season and split. |
-| `opp_fg3a_rank` | Int64 | League rank of the row's opponent three-point field goals attempted for the season and split. |
-| `opp_fg3_pct_rank` | Int64 | League rank of the row's opponent three-point field goal percentage for the season and split. |
-| `opp_ftm_rank` | Int64 | League rank of the row's opponent free throws made for the season and split. |
-| `opp_fta_rank` | Int64 | League rank of the row's opponent free throws attempted for the season and split. |
-| `opp_ft_pct_rank` | Int64 | League rank of the row's opponent free throw percentage for the season and split. |
-| `opp_oreb_rank` | Int64 | League rank of the row's opponent offensive rebounds for the season and split. |
-| `opp_dreb_rank` | Int64 | League rank of the row's opponent defensive rebounds for the season and split. |
-| `opp_reb_rank` | Int64 | League rank of the row's opponent total rebounds for the season and split. |
-| `opp_ast_rank` | Int64 | League rank of the row's opponent assists for the season and split. |
-| `opp_tov_rank` | Int64 | League rank of the row's opponent turnovers for the season and split. |
-| `opp_stl_rank` | Int64 | League rank of the row's opponent steals for the season and split. |
-| `opp_blk_rank` | Int64 | League rank of the row's opponent blocked shots for the season and split. |
-| `opp_blka_rank` | Int64 | League rank of the row's opponent shot attempts blocked by opponents (blocks against) for the season and split. |
-| `opp_pf_rank` | Int64 | League rank of the row's opponent personal fouls committed for the season and split. |
-| `opp_pfd_rank` | Int64 | League rank of the row's opponent personal fouls drawn for the season and split. |
-| `opp_pts_rank` | Int64 | League rank of the row's opponent points scored for the season and split. |
-| `pct_fga_2pt` | Float64 | Share of field goal attempts taken as two-pointers, as a decimal. |
-| `pct_fga_3pt` | Float64 | Share of field goal attempts taken as three-pointers, as a decimal. |
-| `pct_pts_2pt` | Float64 | Share of points scored on two-point field goals, as a decimal. |
-| `pct_pts_2pt_mr` | Float64 | Share of points scored on mid-range two-pointers, as a decimal. |
-| `pct_pts_3pt` | Float64 | Share of points scored on three-pointers, as a decimal. |
-| `pct_pts_fb` | Float64 | Share of points scored on fast breaks, as a decimal. |
-| `pct_pts_ft` | Float64 | Share of points scored at the free throw line, as a decimal. |
-| `pct_pts_off_tov` | Float64 | Share of points scored off opponent turnovers, as a decimal. |
-| `pct_pts_paint` | Float64 | Share of points scored in the paint, as a decimal. |
-| `pct_ast_2pm` | Float64 | Percentage of made two-pointers that were assisted, as a decimal. |
-| `pct_uast_2pm` | Float64 | Percentage of made two-pointers that were unassisted, as a decimal. |
-| `pct_ast_3pm` | Float64 | Percentage of made three-pointers that were assisted, as a decimal. |
-| `pct_uast_3pm` | Float64 | Percentage of made three-pointers that were unassisted, as a decimal. |
-| `pct_ast_fgm` | Float64 | Percentage of made field goals that were assisted, as a decimal. |
-| `pct_uast_fgm` | Float64 | Percentage of made field goals that were unassisted, as a decimal. |
-| `pct_fga_2pt_rank` | Int64 | League rank of the row's share of field goal attempts taken as two-pointers for the season and split. |
-| `pct_fga_3pt_rank` | Int64 | League rank of the row's share of field goal attempts taken as three-pointers for the season and split. |
-| `pct_pts_2pt_rank` | Int64 | League rank of the row's share of points scored on two-point field goals for the season and split. |
-| `pct_pts_2pt_mr_rank` | Int64 | League rank of the row's share of points scored on mid-range two-pointers for the season and split. |
-| `pct_pts_3pt_rank` | Int64 | League rank of the row's share of points scored on three-pointers for the season and split. |
-| `pct_pts_fb_rank` | Int64 | League rank of the row's share of points scored on fast breaks for the season and split. |
-| `pct_pts_ft_rank` | Int64 | League rank of the row's share of points scored at the free throw line for the season and split. |
-| `pct_pts_off_tov_rank` | Int64 | League rank of the row's share of points scored off opponent turnovers for the season and split. |
-| `pct_pts_paint_rank` | Int64 | League rank of the row's share of points scored in the paint for the season and split. |
-| `pct_ast_2pm_rank` | Int64 | League rank of the row's percentage of made two-pointers that were assisted for the season and split. |
-| `pct_uast_2pm_rank` | Int64 | League rank of the row's percentage of made two-pointers that were unassisted for the season and split. |
-| `pct_ast_3pm_rank` | Int64 | League rank of the row's percentage of made three-pointers that were assisted for the season and split. |
-| `pct_uast_3pm_rank` | Int64 | League rank of the row's percentage of made three-pointers that were unassisted for the season and split. |
-| `pct_ast_fgm_rank` | Int64 | League rank of the row's percentage of made field goals that were assisted for the season and split. |
-| `pct_uast_fgm_rank` | Int64 | League rank of the row's percentage of made field goals that were unassisted for the season and split. |
-
-```python
-load_nba_stats_team_season_stats(seasons=2025)
-```
-
-## load_nba_stats_dunk_scores
-
-Release: [nba_stats_dunk_scores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_dunk_scores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_dunk_scores/dunk_scores_{season + 1}.parquet`
-
-:::caution[Coverage]
-One row per dunk that stats.nba.com's dunkscoreleaders endpoint (nba.com Inside the Game) lists, every dunk rather than a leaderboard, built by hoopR-nba-stats-data stage 26 with columns renamed to snake_case. Assets exist for END years 2025-2027, so seasons 2024-2026 (2024-25 through 2026-27); nba.com serves no earlier season, and a season with no asset is skipped. event_num is not a unique key: in 2026-27, 21 (game_id, event_num) pairs carry two different dunks by the same player, and one dunk appears twice as identical rows. Ids are returned as published (no casts).
-:::
-
-### Returns {#load_nba_stats_dunk_scores-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is the START year, so seasons=2026 returns season 2027 (Int64). |
-| `season_type` | String | Season type of the capture as the raw store's slug: regular-season or playoffs (playin / ist if ever captured); the 2026-27 asset holds regular-season rows only so far. |
-| `game_id` | String | stats.nba.com game id as the zero-padded 10-character String ("0022600001"); its third character is the season type (2 = regular season). |
-| `game_date` | Date | Game date (calendar date, US Eastern), parsed from nba.com's M/D/YYYY string to a Date. |
-| `matchup` | String | Game matchup as "AWAY @ HOME" ("ORL @ CLE"), the same string on both teams' dunks; one 2026-27 game (0022600189) reads "DEN vs. IND" instead. |
-| `period` | Int64 | Period of the dunk (1-4; 5 and up are overtimes). |
-| `game_clock_time` | String | Game clock (time left in the period) at the dunk: "M:SS", or "SS.s" inside the last minute ("30.4"). |
-| `event_num` | Int64 | stats.nba.com play-by-play event number of the dunk within the game. Not unique: 21 (game_id, event_num) pairs in 2026-27 carry two different dunks by the same player. |
-| `player_id` | Int64 | stats.nba.com person id of the dunker (Int64); joins player_id / person_id in the other nba_stats_* loaders. |
-| `player_name` | String | Dunker's display name ("P.J. Washington"); first_name + " " + last_name on every 2026-27 row. |
-| `first_name` | String | Dunker's first name as nba.com ships it. |
-| `last_name` | String | Dunker's last name as nba.com ships it. |
-| `team_id` | Int64 | stats.nba.com team id of the dunker's team (Int64, e.g. 1610612737 = Atlanta Hawks). |
-| `team_name` | String | Nickname of the dunker's team ("Hawks"). |
-| `team_city` | String | City or region of the dunker's team ("Atlanta", "LA"). |
-| `team_abbreviation` | String | Three-letter abbreviation of the dunker's team ("ATL"). |
-| `dunk_score` | Float64 | nba.com's dunk score (unpublished formula), built from the jump, power, style and defensive-contest subscores; not capped at 100 (11.9-120.1 in 2026-27). |
-| `jump_subscore` | Float64 | Jump component of dunk_score, on nba.com's 0-100 scale (4.8-92.7 in 2026-27). |
-| `power_subscore` | Float64 | Power component of dunk_score, on nba.com's 0-100 scale (4.4-99.9 in 2026-27). |
-| `style_subscore` | Float64 | Style component of dunk_score, on nba.com's 0-100 scale (20.3-94.4 in 2026-27). |
-| `defensive_contest_subscore` | Float64 | Defensive-contest component of dunk_score, 0-100; 0 on 1,404 of 3,226 2026-27 dunks (no contest). |
-| `max_ball_height` | Float64 | nba.com's maxBallHeight, passed through: highest point the ball reached on the dunk; unit not published (10.3-11.9 in 2026-27, consistent with feet above a 10-ft rim). |
-| `ball_speed_through_rim` | Float64 | nba.com's ballSpeedThroughRim, passed through: speed of the ball through the rim; unit not published (2.4-39.3 in 2026-27). |
-| `player_vertical` | Float64 | nba.com's playerVertical, passed through: the dunker's vertical leap; unit not published (9.5-41.5 in 2026-27, consistent with inches). |
-| `hang_time` | Float64 | nba.com's hangTime, passed through: time the dunker was in the air (0.18-0.70 in 2026-27, consistent with seconds). |
-| `takeoff_distance` | Float64 | nba.com's takeoffDistance, passed through: the dunker's distance from the basket at takeoff; unit not published (0.3-10.4 in 2026-27, consistent with feet). |
-| `reverse_dunk` | Boolean | True when nba.com flags the dunk as a reverse (33 of 3,226 in 2026-27). |
-| `dunk360` | Boolean | True when nba.com flags a 360 dunk; false on every 2026-27 row. |
-| `through_the_legs` | Boolean | True when nba.com flags a through-the-legs dunk; false on every 2026-27 row. |
-| `alley_oop` | Boolean | True when the dunk finished an alley-oop pass; passer_id is set on exactly these rows. |
-| `tip_in` | Boolean | True when the dunk put back a missed shot; shooter_id is set on exactly these rows. |
-| `self_oop` | Boolean | True when the dunker threw the lob to himself; false on every 2026-27 row. |
-| `player_rotation` | Float64 | nba.com's playerRotation, passed through: the dunker's body rotation in the air, in degrees per sdv-py's dunkscoreleaders docs (1.1-169.2 in 2026-27). |
-| `player_lateral_speed` | Float64 | nba.com's playerLateralSpeed, passed through: the dunker's sideways speed; unit not published (0.09-11.4 in 2026-27). |
-| `ball_distance_traveled` | Float64 | nba.com's ballDistanceTraveled, passed through: distance the ball moved during the dunk motion; unit not published (0-6.7 in 2026-27). |
-| `ball_reach_back` | Float64 | nba.com's ballReachBack, passed through: how far the dunker drew the ball back; unit not published (0-2.8; 0 on 2,320 of 3,226 2026-27 dunks). |
-| `total_ball_acceleration` | Float64 | nba.com's totalBallAcceleration, passed through: the ball's acceleration through the dunk; unit not published (0-2.3 in 2026-27). |
-| `dunking_hand` | String | Hand that dunked: left, right or both. |
-| `jumping_foot` | String | Takeoff foot: left, right or both. |
-| `pass_length` | Float64 | nba.com's passLength, passed through: length of the alley-oop pass (0-55.5 in 2026-27, consistent with feet); 0 on every dunk without a passer. |
-| `catching_hand` | String | Hand that caught the pass or tip: left, right or both on alley-oop and tip-in dunks; an empty string on every other dunk. |
-| `catch_distance` | Float64 | nba.com's catchDistance, passed through: the dunker's distance at the catch (0-6.2 in 2026-27, consistent with feet); 0 unless alley_oop or tip_in. |
-| `lateral_catch_distance` | Float64 | nba.com's lateralCatchDistance, passed through: the sideways part of catch_distance (never larger than it); 0 unless alley_oop or tip_in. |
-| `passer_id` | Int64 | stats.nba.com person id of the alley-oop passer (Int64); null on every other dunk (nba.com's 0 is published as null). |
-| `passer_name` | String | Alley-oop passer's display name; null when passer_id is null. |
-| `passer_first_name` | String | Alley-oop passer's first name; null when passer_id is null. |
-| `passer_last_name` | String | Alley-oop passer's last name; null when passer_id is null. |
-| `pass_release_point` | String | Where the alley-oop pass left the passer's hand, as one "x,y,z" string ("354.306,-119.176,100.444"); unit not published; an empty string (not null) when there is no passer. |
-| `shooter_id` | Int64 | stats.nba.com person id of the player whose missed shot the dunk tipped in (Int64); null unless tip_in (nba.com's 0 is published as null). |
-| `shooter_name` | String | Display name of the player whose miss was tipped in; null when shooter_id is null. |
-| `shooter_first_name` | String | First name of the player whose miss was tipped in; null when shooter_id is null. |
-| `shooter_last_name` | String | Last name of the player whose miss was tipped in; null when shooter_id is null. |
-| `shot_release_point` | String | Where the tipped shot left the shooter's hand, as one "x,y,z" string; unit not published; an empty string (not null) unless tip_in. |
-| `shot_length` | Float64 | nba.com's shotLength, passed through: distance of the missed shot that was tipped in (up to 30.8 in 2026-27, consistent with feet); 0 unless tip_in. |
-| `defensive_contest_level` | Float64 | nba.com's defensiveContestLevel, passed through: how hard the dunk was contested (0-91.6 in 2026-27); it tracks defensive_contest_subscore closely (correlation 0.995). |
-| `possible_attempted_charge` | Boolean | True when nba.com flags that a defender may have tried to draw a charge (2 of 3,226 in 2026-27). |
-| `video_available` | Boolean | True when nba.com has a video clip of the dunk (3,218 of 3,226 in 2026-27). |
-
-```python
-load_nba_stats_dunk_scores(seasons=2026)
 ```

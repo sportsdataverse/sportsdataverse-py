@@ -77,24 +77,24 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 12 |
+| [Hand-written wrappers](reference/additional/kloppy-open-event-data) | 12 |
 
 ## reep football id register {#reep-football-id-register}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 1 |
+| [Hand-written wrappers](reference/additional/reep-football-id-register) | 1 |
 
 ## Transfermarkt dataset (CC0) {#transfermarkt-dataset-cc0}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 7 |
+| [Hand-written wrappers](reference/additional/transfermarkt-dataset-cc0) | 7 |
 ## Tools and helpers
 
 ### Analytics {#analytics}
 
-- [`soccer_game_story`](reference/additional#soccer_game_story)
+- [`soccer_game_story`](reference/additional/analytics#soccer_game_story)
 
 
 ## See also

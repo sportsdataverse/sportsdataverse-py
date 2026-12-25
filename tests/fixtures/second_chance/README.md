@@ -49,5 +49,10 @@ Lakers' second quarter ends on an offensive rebound (254), and Austin Reaves' te
 third quarter's first play that names an offense (257) belongs to no possession. Its test compares the module
 with `reference_count.py`'s walk.
 
+`wbb_260402633_pbp.parquet` (LSU at Tennessee, February 9, 2006; cut 2026-12-25 from the wehoop release) lists no
+turnover, like every college game through 2007-08. Counted by eye from its 31 rebounds of a side's own miss: LSU 9
+second-chance points on 3 free throws, Tennessee 20 on 1. ESPN calls a side's team rebound of its own miss
+"Defensive" there ("Tennessee Defensive Rebound", 142); it is an offensive rebound all the same.
+
 `reference_count.py` reads a free throw by its play type and ends a possession with its period since the
 second-chance fix of 2026-11-30 (hoopR#290's review); re-run on the nine games it writes the same `hand_counts.yaml`.

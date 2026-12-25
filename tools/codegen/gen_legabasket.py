@@ -122,8 +122,9 @@ ENDPOINTS: Dict[str, Entry] = {
                 _q(
                     "round",
                     "d",
-                    "Round number (day_serial, 1, 2, ...). Omitted = the current round (the last played for a "
-                    "finished championship).",
+                    "Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, "
+                    "4001 = finals game 1 in the playoffs). Omitted = the current round. A finished "
+                    "regular season has none (NoDataError); return_parsed=False then still lists its rounds in filters.days.",
                     typ="int",
                 ),
             ],
@@ -409,10 +410,12 @@ _TEAM_NAME_BITS = {
     "v_team_name": "Visitor team name (the sponsor name of that season).",
     "plant_name": "Name of the arena where the game is played.",
 }
+_ROUND = "Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5)."
+
 ROUTE: Dict[str, Dict[str, str]] = {
     "championships": {"cserie_name": "Name of the championship series, e.g. Serie A."},
-    "calendar": dict(_TEAM_NAME_BITS),
-    "game": {**_TEAM_NAME_BITS, "spectators": "Attendance: spectators at the game."},
+    "calendar": {**_TEAM_NAME_BITS, "number": _ROUND},
+    "game": {**_TEAM_NAME_BITS, "number": _ROUND, "spectators": "Attendance: spectators at the game."},
     "box_score": {
         "team_id": _CTX_TEAM,
         "player_num": "Jersey number the player wore in the game.",
