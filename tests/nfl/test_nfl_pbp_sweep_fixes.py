@@ -443,6 +443,66 @@ def test_html_entities_are_unescaped_at_load(nyg_no_2009):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("grammar", "text", "name"),
+    [
+        ("PUNT_RETURNER", "Punt by Todd Sauerbrun (CAR) returned 9 yards by Antwaan Randle El (PIT) to", "A.Randle El"),
+        ("PUNT_RETURNER", "Punt by Mark Royals (MIA) returned by Bradford Banta (DET) to the Miami 20.", "B.Banta"),
+        ("KICK_RETURNER", "Kickoff returned by Kyle Vanden Bosch (ARI) for 7 yards.", "K.Vanden Bosch"),
+        ("RECEIVER", "Marc Bulger (STL) pass complete to Joe Dean Davenport (IND) for 4 yards.", "J.Dean Davenport"),
+        ("RECEIVER", "Chris Redman (BAL) pass left side complete to Terry Jones Jr. (BAL) for 4 yards.", "T.Jones"),
+        ("PASSER", "Alex Van Pelt (BUF) pass incomplete.", "A.Van Pelt"),
+        ("INTERCEPTOR", "pass intercepted by Ricky Manning Jr. (CAR), returned for 4 yards.", "R.Manning"),
+        ("INTERCEPTOR", "middle pass intercepted by Clay Matthews at the AFC 31", "C.Matthews"),
+        (
+            "RECOVERER",
+            "fumble by A (B), recovered by Kimo von Oelhoffen (PIT), returned for no gain.",
+            "K.von Oelhoffen",
+        ),
+        ("RECOVERER", "fumbled, recovered by SEA Eric Berry at the SEA 20.", "E.Berry"),
+        ("RECOVERER", "Bears punt blocked, recovered by Terry Jackson.", "T.Jackson"),
+        ("RECOVERER", "fumbled, recovered by Ellis at the 20.", None),
+    ],
+)
+def test_a_tagged_name_keeps_its_whole_surname(grammar, text, name):
+    from sportsdataverse.nfl import nfl_pbp
+
+    pattern = getattr(nfl_pbp, f"_NFL_TAGGED_{grammar}_RE")
+    assert pl.DataFrame({"text": [text]}).select(nfl_pbp._abbreviated_name(pattern)).item() == name
+
+
+@pytest.mark.parametrize(
+    ("grammar", "text", "name"),
+    [
+        (
+            "PUNT",
+            "Jeremy Kapinos punt for 41 yards, returned by Lardarius Webb for 3 yards to the BALTIMORE 32.",
+            "L.Webb",
+        ),
+        (
+            "KICK",
+            "Lawrence Tynes kickoff for 62 yards returned by Joe Adams for 15 yards to the CAROLINA 18.",
+            "J.Adams",
+        ),
+        # midfield has no club ("to 50"); most of these are in the league's own wording
+        ("PUNT", "Sam Koch punt for 61 yards, returned by Ted Ginn Jr. for 31 yards to the 50 yard line.", "T.Ginn"),
+        (
+            "PUNT",
+            "K.Huber punts 45 yards to NE 27, Center-C.Harris. J.Edelman to 50 for 23 yards (A.Bee).",
+            "J.Edelman",
+        ),
+        ("KICK", "J.Tucker kicks 65 yards from BAL 35 to end zone. J.Cook to 50 for 52 yards (A.Bee).", "J.Cook"),
+    ],
+)
+def test_the_wording_names_its_returner(grammar, text, name):
+    """The league-style rewrite of ESPN's long wording has no landing spot and no snapper before him."""
+    from sportsdataverse.nfl import nfl_pbp
+    from sportsdataverse.nfl.vendor_wording import _league_wording
+
+    pattern = getattr(nfl_pbp, f"_NFL_{grammar}_RETURNER_RE")
+    assert pl.Series([_league_wording(text)]).str.extract(pattern, 1).item() == name
+
+
 def test_legacy_team_tagged_text_names_players(mia_den_2002):
     f = mia_den_2002
     assert (
@@ -1131,3 +1191,63 @@ def test_the_2002_feed_wording_charts_a_pass_direction(mia_den_2002):
         rows = passes.filter(pl.col("text").str.contains(phrase, literal=True))
         assert rows.height > 0, phrase
         assert rows["pass_direction"].to_list() == [direction] * rows.height, phrase
+
+
+@pytest.mark.parametrize(
+    ("text", "by", "stands", "wiped", "forced"),
+    [
+        ("D.Henry left end to TEN 30 for 4 yards (T.Watt). FUMBLES (T.Watt), recovered by PIT.", "T.Watt", 1, 0, True),
+        (
+            "LeSean McCoy rush for 5 yards, fumbled, forced by Champ Bailey, recovered by AFC.",
+            "Champ Bailey",
+            1,
+            0,
+            True,
+        ),
+        # a name the short-name reader can't read still names him
+        ("C.Benson up the middle for 2 yards. FUMBLES (Chris Long), recovered by CHI.", None, 1, 0, True),
+        ("J.Allen FUMBLES (Aborted) at BUF 20, and recovers at BUF 18.", None, 1, 0, False),
+        ("J.Allen FUMBLES (Aborted) at BUF 20. K.Allen to BUF 25. FUMBLES (T.Watt).", "T.Watt", 1, 0, True),
+        ("M.Vick to ATL 20 for 3 yards. FUMBLES (Team), recovered by ATL.", None, 1, 0, False),
+        ("D.Henry to TEN 30 for 4 yards. FUMBLES, recovered by TEN-D.Henry at TEN 31.", None, 1, 0, False),
+        # only ESPN's player list has him
+        ("Budda Baker 36 Yd Fumble Return (Phil Dawson Kick)", "Chandler Jones", 1, 0, True),
+        # the replay took the fumble away
+        (
+            "J.Avant to PHI 20 (S.Springs). FUMBLES (S.Springs). Philadelphia challenged the fumble ruling, and the play "
+            "was REVERSED. J.Avant to PHI 19 (S.Springs).",
+            "S.Springs",
+            0,
+            0,
+            False,
+        ),
+        ("D.Culpepper sacked (B.Robinson). FUMBLES (B.Robinson). PENALTY on CIN - No Play.", "B.Robinson", 1, 1, False),
+        # the forcer's name comes from before the reversal; the fumble that stands was nobody's doing
+        (
+            "J.Allen to BUF 30. FUMBLES (D.Flannigan-Fowles). The Replay Official reviewed the play, and the play was "
+            "REVERSED. J.Allen to BUF 31. FUMBLES, recovered by BUF.",
+            "D.Flannigan-Fowles",
+            1,
+            0,
+            False,
+        ),
+        (None, None, None, None, False),
+    ],
+)
+def test_a_fumble_is_forced_when_somebody_is_named_and_the_play_counts(text, by, stands, wiped, forced):
+    from sportsdataverse.nfl.nfl_pbp import _add_forced_fumbles
+
+    frame = pl.DataFrame(
+        {"text": [text] * 3, "fumble_forced_player_name": [by] * 3, "fumble_vec": [stands] * 3, "wiped": [wiped] * 3},
+        schema={"text": pl.String, "fumble_forced_player_name": pl.String, "fumble_vec": pl.Int64, "wiped": pl.Int64},
+    ).with_columns(
+        pl.col("fumble_vec").cast(pl.Boolean),
+        penalty_no_play=pl.col("wiped").cast(pl.Boolean),
+        havoc=False,
+        def_pos_team=pl.lit(1),
+        forced_fumble_team=pl.Series([1, 2, 1]),  # the second one by the offense, as when a punt's coverage does it
+        kickoff_play=pl.Series([False, False, True]),
+    )
+    out = _add_forced_fumbles(frame)
+    assert out["forced_fumble"].to_list() == [forced] * 3
+    assert out["havoc"].to_list() == [forced, False, False]
