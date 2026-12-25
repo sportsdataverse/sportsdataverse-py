@@ -1,0 +1,15 @@
+{
+ "params": {
+  "entry_sd": 1.5818981656162834,
+  "season_sd": 0.513058324378779,
+  "team_sd": 0.031206789519128444,
+  "drift_sd": 0.005624849257601564
+ },
+ "mse": 1.243971445653408,
+ "nfev": 80,
+ "message": "Maximum number of function evaluations has been exceeded.",
+ "fit_seasons": [
+  2007,
+  2013
+ ]
+}
