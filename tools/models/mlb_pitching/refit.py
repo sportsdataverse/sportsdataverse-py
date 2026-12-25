@@ -201,12 +201,21 @@ def verify_repeat(name: str, first: Path, second: Path) -> None:
             raise ValueError(f"{name}: differing {key} despite identical fit inputs")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("downloads", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--verify-against", type=Path, help="First fit directory to compare before evaluation")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.verify_against is not None:
+        if args.verify_against.resolve() == args.output.resolve():
+            parser.error("Two separate fit directories are required")
+        if not args.verify_against.is_dir():
+            parser.error("The first fit directory must already exist")
+        for model in FEATURES:
+            for suffix in (".ubj", ".card.json"):
+                if not (args.verify_against / (model + suffix)).is_file():
+                    parser.error(f"Incomplete first fit for {model}")
     partition = json.loads(PARTITION.read_bytes())
     expected = {str(y): "training" if y <= 2024 else "holdout" for y in range(2015, 2027)}
     if {year: r["split"] for year, r in partition.items()} != expected:

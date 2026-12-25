@@ -120,3 +120,16 @@ def test_savant_pitcher_value_opposes_batting_delta():
     assert observed["arsenals"] == 42
     assert observed["batting_rho"] < -0.99
     assert observed["event_means"]["strikeout"] < 0 < observed["event_means"]["home_run"]
+
+
+def test_repeat_requires_distinct_existing_inputs_before_any_writes(tmp_path, capsys):
+    output = tmp_path / "new_fit"
+    for alias in (output, tmp_path / "other" / ".." / output.name):
+        with pytest.raises(SystemExit, match="2"):
+            refit.main([str(DATA), str(output), "--verify-against", str(alias)])
+        assert "separate fit directories" in capsys.readouterr().err
+        assert not output.exists()
+    with pytest.raises(SystemExit, match="2"):
+        refit.main([str(DATA), str(output), "--verify-against", str(tmp_path)])
+    assert "Incomplete first fit" in capsys.readouterr().err
+    assert not output.exists()
