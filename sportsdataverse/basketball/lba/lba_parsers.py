@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import json
 import re
+from itertools import product
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
 import pandas as pd
@@ -47,7 +48,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64
 from sportsdataverse.basketball.lba.lba_dtypes import DTYPES
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.errors import NoDataError
+from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__ = [
     "parse_lba_box_score",
@@ -340,6 +341,44 @@ def _side_rows(raw: Any) -> Iterable[Tuple[str, str, Optional[int], Mapping[str,
         yield wire, side, _int(match.get(team_key)), _obj(_obj(body.get("scores")).get(wire)), ctx
 
 
+def _played(row: Mapping[str, Any]) -> bool:
+    """Whether a player's line has any number besides his ids and his shirt number."""
+    return any(v and k != "player_num" and not _ID_COL.search(k) for k, v in row.items() if type(v) in (int, float))
+
+
+def _one_club(raw: Any) -> List[List[Mapping[str, Any]]]:
+    """The home and the visiting players, each of them once: the site can list one who changed clubs for both.
+
+    The box score proves his club: only with him there do the points of each club's players add up to its final score,
+    and their minutes to its total (where the body has one). One who did not play is dropped from both clubs.
+    """
+    body = _obj(raw)
+    match, scores = _obj(body.get("match")), _obj(body.get("scores"))
+    blocks = [_obj(scores.get(wire)) for wire, _side, _team in _SIDES]
+    rows = [_list(block.get("rows")) for block in blocks]
+    home, visitor = ({_int(r.get("player_id")): r for r in side} for side in rows)
+    both = [p for p in home if p is not None and p in visitor]
+    idle = {p for p in both if not _played(home[p]) and not _played(visitor[p])}
+    rows = [[r for r in side if _int(r.get("player_id")) not in idle] for side in rows]
+    unsure = [p for p in both if p not in idle]
+    if not unsure:
+        return rows
+    wanted = [("pun", _int(match.get(f"{side}_final_score")), n) for n, (_wire, side, _team) in enumerate(_SIDES)]
+    totals = [_int(_obj(block.get("totals")).get("min")) for block in blocks]
+    wanted += [("min", total, n) for n, total in enumerate(totals) if total is not None]
+    proven = []
+    # Every way to give these players a side (0 home, 1 visitor). More than five are two rosters mixed up, no transfers.
+    for at in product((0, 1), repeat=len(unsure)) if len(unsure) <= 5 else ():
+        club: Dict[Optional[int], int] = dict(zip(unsure, at))
+        split = [[r for r in side if club.get(_int(r.get("player_id")), n) == n] for n, side in enumerate(rows)]
+        if all(sum(_int(r.get(stat)) or 0 for r in split[n]) == total for stat, total, n in wanted):
+            proven.append(split)
+    if len(proven) == 1:
+        return proven[0]
+    names = ", ".join(f"{home[p].get('player_surname')} ({p})" for p in unsure)
+    raise AssetFetchError(f"game {match.get('id')}: listed for both clubs, and nothing proves which was his: {names}")
+
+
 def parse_lba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
     """The box score of a game -> one row per player, home team first.
 
@@ -354,10 +393,11 @@ def parse_lba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Op
         ``player_id`` and the Italian-named stat columns (``pun`` points, ``t2_r`` / ``t2_t`` two-pointers made /
         attempted, ``t3_*``, ``tl_*`` free throws, ``rimbalzi_*`` rebounds, ``ass`` assists, ``val_lega`` the
         league rating). ``sf`` (starter flag) is a string as sent. ``plus_minus`` is empty in some eras. Zero rows
-        for an empty or malformed body.
+        for an empty or malformed body. The site can list a player who changed clubs for both when they meet: he is
+        kept for the club whose points and minutes add up only with him, or dropped if he did not play.
 
     Raises:
-        This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.
+        AssetFetchError: the body lists a player who played for both clubs, and does not prove which was his.
 
     Example:
         Quick start::
@@ -366,8 +406,8 @@ def parse_lba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Op
             parse_lba_box_score({"match": {"id": 25602}, "scores": {"ht": {"rows": [{"player_id": 969, "pun": 15}]}}})
     """
     rows = []
-    for _wire, side, team_id, block, ctx in _side_rows(raw):
-        for p in _list(block.get("rows")):
+    for (_wire, side, team_id, _block, ctx), players in zip(_side_rows(raw), _one_club(raw)):
+        for p in players:
             rows.append({**ctx, "side": side, "team_id": team_id, **_flat(p)})
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_box_score")
 
