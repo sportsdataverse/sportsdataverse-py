@@ -5500,7 +5500,7 @@
   "mlb_pitch_era": "analytics",
   "mlb_pitch_tunneling": "analytics",
   "mlb_player_value": "analytics",
-  "mlb_player_value_parts": "analytics",
+  "mlb_player_value_parts": "analytics-2",
   "mlb_playerid_lookup": "chadwick-baseball-bureau-register",
   "mlb_playerid_reverse_lookup": "chadwick-baseball-bureau-register",
   "mlb_prop_strikeouts": "models-and-calculators",

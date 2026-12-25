@@ -629,7 +629,7 @@ one row per season and ending. | Column | Type | Description | |---|---|---| | s
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season. |
+| `season` | Int64 | Season the row covers. |
 | `event_type` | String | How the plate appearance ended. |
 | `n` | Int64 | Plate appearances that ended this way and count toward the average. Under 25, the value is shared with the other rare endings. |
 | `run_value` | Float64 | Average runs added. |
@@ -897,8 +897,8 @@ one row per season and park used that season. | Column | Type | Description | |-
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season. |
-| `venue_id` | Int64 | MLB venue id. |
+| `season` | Int64 | Season the row covers. |
+| `venue_id` | Int64 | MLB id of the ballpark. |
 | `games` | Int64 | Games in the window. |
 | `park_factor` | Float64 | Runs against an average park, 1 is average. |
 
@@ -1020,19 +1020,19 @@ one row per season, club and player, most wins first. Without fielding the total
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season. |
+| `season` | Int64 | Season the row covers. |
 | `team_id` | Int64 | MLB club id (only with `by_team`). |
-| `player_id` | Int64 | MLB player id. |
+| `player_id` | Int64 | MLB id of the player. |
 | `games` | Int64 | Games with any part. |
 | `plate_appearances` | Float64 | Plate appearances, none for a pitcher at bat. |
-| `batters_faced` | Float64 | Batters faced. |
+| `batters_faced` | Float64 | Batters the pitcher faced. |
 | `batting` | Float64 | Batting runs, park adjusted. |
-| `steals` | Float64 | Steal runs. |
+| `steals` | Float64 | Runs from stolen bases and times caught. |
 | `extra_bases` | Float64 | Runs from bases taken on hits and outs. |
 | `range` | Float64 | Range runs, from outs above average. |
 | `double_plays` | Float64 | Double-play runs. |
 | `arm` | Float64 | Outfield arm runs. |
-| `framing` | Float64 | Framing runs. |
+| `framing` | Float64 | Catcher framing runs. |
 | `throwing` | Float64 | Catcher throwing runs. |
 | `blocking` | Float64 | Catcher blocking runs. |
 | `position` | Float64 | Runs for the positions played. |
@@ -1040,8 +1040,8 @@ one row per season, club and player, most wins first. Without fielding the total
 | `leverage` | Float64 | Runs for the leverage a reliever entered in. |
 | `runs_above_average` | Float64 | Sum of the parts in the total. |
 | `replacement_runs` | Float64 | Runs a replacement would have cost in the same playing time. |
-| `runs_above_replacement` | Float64 | The two together. |
-| `wins_above_replacement` | Float64 | Those runs over the season's runs per win. |
+| `runs_above_replacement` | Float64 | Runs above average plus the replacement runs. |
+| `wins_above_replacement` | Float64 | Runs above replacement over the season's runs per win. |
 | `wins_low` | Float64 | Low end of the 80% range, null with one game. |
 | `wins_high` | Float64 | High end of the 80% range, null with one game. |
 | `runs_above_average_no_fielding` | Float64 | `runs_above_average` for seasons before 2015, which have no fielding part. |
@@ -1068,56 +1068,4 @@ seasons = [
 ]
 # Replacement level is measured on the three seasons together.
 value = mlb.mlb_player_value(seasons[2], schedule, earlier=pl.concat(seasons[:2]))
-```
-
-### mlb_player_value_parts {#mlb_player_value_parts}
-
-`mlb_player_value_parts(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, pitches: 'Optional[pl.DataFrame]' = None, expected_era: 'Optional[pl.DataFrame]' = None, leverage: 'Optional[pl.DataFrame]' = None, fielding_time: 'Optional[pl.DataFrame]' = None, min_fit: 'int' = 50, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-One season's value parts, in runs against the league average, by player and game.
-
-With `pitches` (2015 on) every part is measured. Without them there is no fielding, and
-pitchers get runs allowed only, park adjusted.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | One season of `load_mlb_pbp`. |
-| `runners` | `DataFrame` |  | The same season of `load_mlb_runners`, in its own order: a runner's moves within a plate appearance have no number, so their row order is the order they happened. |
-| `schedule` | `DataFrame` |  | `load_mlb_schedule` for the season, and the two before it for park factors. |
-| `pitches` | `Optional[DataFrame]` | `None` | The season's pitches (`load_mlb_statcast`). Needs `expected_era` and `leverage`. |
-| `expected_era` | `Optional[DataFrame]` | `None` | The season's `load_mlb_xera`. |
-| `leverage` | `Optional[DataFrame]` | `None` | The season's `load_mlb_leverage_index`. |
-| `fielding_time` | `Optional[DataFrame]` | `None` | Output of `retrosheet_fielding_time`, for `position` without `pitches`. |
-| `min_fit` | `int` | `50` | Fewest balls in play the range model is fitted on, as in `mlb_fielding_oaa`. |
-| `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-one row per game, player, club and part. | Column | Type | Description | |---|---|---| | season | Int64 | Season | | game_pk | Int64 | MLB game id | | player_id | Int64 | MLB player id | | team_id | Int64 | MLB club id | | part | Utf8 | Part name | | runs | Float64 | Runs above average; each part adds to zero over the season | | opportunities | Float64 | Plate appearances for `batting` (none for a pitcher at bat), batters faced for `pitching`, chances otherwise |
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season. |
-| `game_pk` | Int64 | MLB game id. |
-| `player_id` | Int64 | MLB player id. |
-| `team_id` | Int64 | MLB club id. |
-| `part` | String | Part name. |
-| `runs` | Float64 | Runs above average; each part adds to zero over the season. |
-| `opportunities` | Float64 | Plate appearances for `batting` (none for a pitcher at bat), batters faced for `pitching`, chances otherwise. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `pbp` has no final regular-season game in `schedule` or more than one season, or `pitches` come without `expected_era` and `leverage`. |
-
-**Example**
-
-```python
-from sportsdataverse import mlb
-parts = mlb.mlb_player_value_parts(
-    mlb.load_mlb_pbp([1995]), mlb.load_mlb_runners([1995]), mlb.load_mlb_schedule([1993, 1994, 1995])
-)
 ```

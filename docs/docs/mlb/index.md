@@ -122,7 +122,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`mlb_pitch_era`](reference/additional/analytics#mlb_pitch_era)
 - [`mlb_pitch_tunneling`](reference/additional/analytics#mlb_pitch_tunneling)
 - [`mlb_player_value`](reference/additional/analytics#mlb_player_value)
-- [`mlb_player_value_parts`](reference/additional/analytics#mlb_player_value_parts)
+- [`mlb_player_value_parts`](reference/additional/analytics-2#mlb_player_value_parts)
 - [`mlb_runs_per_win`](reference/additional/analytics-2#mlb_runs_per_win)
 - [`mlb_sequence_run_value`](reference/additional/analytics-2#mlb_sequence_run_value)
 - [`mlb_stolen_base_value`](reference/additional/analytics-2#mlb_stolen_base_value)

@@ -1319,11 +1319,11 @@ result_rows:
   value: The metric's value for this model, season and slice.
   n: Games scored (ties and null probabilities dropped).
 retrosheet_fielding_time:
-  game_pk: MLB game id.
-  player_id: MLB player id.
+  game_pk: MLB game id (`gamePk`).
+  player_id: MLB id of the player.
   position: Scorer's position number, 2 to 9.
-  season: Season.
-  team_id: MLB club id.
+  season: Season the row covers.
+  team_id: MLB id of the club.
   time: Plate appearances in the field, at 38 for each 27 outs.
 ridge_margin_vintages:
   season: Season of the vintage.
@@ -3984,7 +3984,7 @@ mlb_event_run_values:
   event_type: How the plate appearance ended.
   n: Plate appearances that ended this way and count toward the average. Under 25, the value is shared with the other rare endings.
   run_value: Average runs added.
-  season: Season.
+  season: Season the row covers.
 mlb_inning_chain_steps:
   game_id: "Game the row belongs to, as text."
   unit: "Number of the half-inning, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
@@ -57459,8 +57459,8 @@ mlb_markov_run_expectancy:
 mlb_park_run_factors:
   games: Games in the window.
   park_factor: Runs against an average park, 1 is average.
-  season: Season.
-  venue_id: MLB venue id.
+  season: Season the row covers.
+  venue_id: MLB id of the ballpark.
 mlb_pitch_classify:
   pitch_type: Savant-reported pitch-type abbreviation.
   pitch_type_reclass: Reclassified pitch-type label from the per-pitcher GMM clustering (may differ from pitch_type).
@@ -57485,42 +57485,42 @@ mlb_pitch_tunneling:
   tunnel_ratio: plate_dist / max(release_dist, eps) -- higher means better tunneling (similar release, different result).
 mlb_player_value:
   arm: Outfield arm runs.
-  batters_faced: Batters faced.
+  batters_faced: Batters the pitcher faced.
   batting: Batting runs, park adjusted.
   blocking: Catcher blocking runs.
   double_plays: Double-play runs.
   extra_bases: Runs from bases taken on hits and outs.
-  framing: Framing runs.
+  framing: Catcher framing runs.
   games: Games with any part.
   leverage: Runs for the leverage a reliever entered in.
   pitching: Runs prevented.
   plate_appearances: Plate appearances, none for a pitcher at bat.
-  player_id: MLB player id.
+  player_id: MLB id of the player.
   position: Runs for the positions played.
   range: Range runs, from outs above average.
   replacement_runs: Runs a replacement would have cost in the same playing time.
   runs_above_average: Sum of the parts in the total.
   runs_above_average_no_fielding: "`runs_above_average` for seasons before 2015, which have no fielding part."
-  runs_above_replacement: The two together.
+  runs_above_replacement: Runs above average plus the replacement runs.
   runs_above_replacement_no_fielding: "`runs_above_replacement` for seasons before 2015, which have no fielding part."
-  season: Season.
-  steals: Steal runs.
+  season: Season the row covers.
+  steals: Runs from stolen bases and times caught.
   team_id: MLB club id (only with ``by_team``).
   throwing: Catcher throwing runs.
-  wins_above_replacement: Those runs over the season's runs per win.
+  wins_above_replacement: Runs above replacement over the season's runs per win.
   wins_above_replacement_no_fielding: "`wins_above_replacement` for seasons before 2015, which have no fielding part."
   wins_high: High end of the 80% range, null with one game.
   wins_high_no_fielding: "`wins_high` for seasons before 2015, which have no fielding part."
   wins_low: Low end of the 80% range, null with one game.
   wins_low_no_fielding: "`wins_low` for seasons before 2015, which have no fielding part."
 mlb_player_value_parts:
-  game_pk: MLB game id.
+  game_pk: MLB game id (`gamePk`).
   opportunities: Plate appearances for ``batting`` (none for a pitcher at bat), batters faced for ``pitching``, chances otherwise.
-  part: Part name.
-  player_id: MLB player id.
+  part: Part of the value the row holds, such as `batting`.
+  player_id: MLB id of the player.
   runs: Runs above average; each part adds to zero over the season.
-  season: Season.
-  team_id: MLB club id.
+  season: Season the row covers.
+  team_id: MLB id of the club.
 mlb_props:
   away_team_id: Away team identifier.
   exp_runs_away: Expected away-team runs (log5-style rate blend).
@@ -57545,7 +57545,7 @@ mlb_run_expectancy_matrix:
 mlb_runs_per_win:
   runs_per_game: Both clubs' runs per game.
   runs_per_win: Runs that buy one win for an average club.
-  season: Season.
+  season: Season the row covers.
 mlb_sequence_run_value:
   mean_run_value: Mean run value of the current pitch, grouped by the ordered (prev_pitch_type, pitch_type) pair.
   n: Number of pitches observed for this ordered pair.

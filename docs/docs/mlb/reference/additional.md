@@ -183,7 +183,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_pitch_era](additional/analytics.md#mlb_pitch_era) | Combined xERA + SIERA-like estimator (model ③). |
 | [mlb_pitch_tunneling](additional/analytics.md#mlb_pitch_tunneling) | Per-pitch release/plate distance from the previous pitch + tunnel ratio. |
 | [mlb_player_value](additional/analytics.md#mlb_player_value) | Runs above average, runs and wins above replacement, and an 80% range, by player and season. |
-| [mlb_player_value_parts](additional/analytics.md#mlb_player_value_parts) | One season's value parts, in runs against the league average, by player and game. |
+| [mlb_player_value_parts](additional/analytics-2.md#mlb_player_value_parts) | One season's value parts, in runs against the league average, by player and game. |
 | [mlb_runs_per_win](additional/analytics-2.md#mlb_runs_per_win) | Runs that buy one win at each season's scoring level. |
 | [mlb_sequence_run_value](additional/analytics-2.md#mlb_sequence_run_value) | Mean run value grouped by the ordered `(prev_pitch_type, pitch_type)` sequence. |
 | [mlb_stolen_base_value](additional/analytics-2.md#mlb_stolen_base_value) | Per-runner stolen-base run value, from what each attempt came to. |
