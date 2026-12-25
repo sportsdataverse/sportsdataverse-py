@@ -475,8 +475,11 @@ from sportsdataverse.cfb import load_cfb_groups as load_cfb_groups  # noqa: F401
 from sportsdataverse.cfb import load_cfb_injuries as load_cfb_injuries  # noqa: F401
 from sportsdataverse.cfb import load_cfb_league_averages as load_cfb_league_averages  # noqa: F401
 from sportsdataverse.cfb import load_cfb_linescores as load_cfb_linescores  # noqa: F401
+from sportsdataverse.cfb import load_cfb_matchup_features as load_cfb_matchup_features  # noqa: F401
+from sportsdataverse.cfb import load_cfb_matchup_line as load_cfb_matchup_line  # noqa: F401
 from sportsdataverse.cfb import load_cfb_metric_curves as load_cfb_metric_curves  # noqa: F401
 from sportsdataverse.cfb import load_cfb_model_pbp as load_cfb_model_pbp  # noqa: F401
+from sportsdataverse.cfb import load_cfb_paper_index_games as load_cfb_paper_index_games  # noqa: F401
 from sportsdataverse.cfb import load_cfb_passing as load_cfb_passing  # noqa: F401
 from sportsdataverse.cfb import load_cfb_pbp as load_cfb_pbp  # noqa: F401
 from sportsdataverse.cfb import load_cfb_pbp_r as load_cfb_pbp_r  # noqa: F401
@@ -844,8 +847,11 @@ __all__ = [
     "load_cfb_injuries",
     "load_cfb_league_averages",
     "load_cfb_linescores",
+    "load_cfb_matchup_features",
+    "load_cfb_matchup_line",
     "load_cfb_metric_curves",
     "load_cfb_model_pbp",
+    "load_cfb_paper_index_games",
     "load_cfb_passing",
     "load_cfb_pbp",
     "load_cfb_pbp_r",
