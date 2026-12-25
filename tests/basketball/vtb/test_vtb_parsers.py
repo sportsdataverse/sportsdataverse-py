@@ -173,11 +173,11 @@ def _trimmed_plays() -> Any:
     return raw, pbp, PARSERS["vtb_infobasket_team_box_score"](raw)
 
 
-def test_pbp_leaves_out_the_plays_the_scorer_cancelled():
+def test_pbp_leaves_out_the_plays_the_scorer_canceled():
     raw, pbp, team = _trimmed_plays()
-    cancelled = {p["PlayID"] for p in raw["OnlinePlays"] if p["SysStatus"] == 0}
-    assert cancelled == {647, 648}  # a layup of team 15 (final score 89, 91 with it) and its shot-type child
-    assert not cancelled & set(pbp["play_id"].to_list()) and pbp.height == len(raw["OnlinePlays"]) - 2
+    canceled = {p["PlayID"] for p in raw["OnlinePlays"] if p["SysStatus"] == 0}
+    assert canceled == {647, 648}  # a layup of team 15 (final score 89, 91 with it) and its shot-type child
+    assert not canceled & set(pbp["play_id"].to_list()) and pbp.height == len(raw["OnlinePlays"]) - 2
     points = pbp.filter(pl.col("play_type_id").is_in([1, 2, 3])).group_by("team_id").agg(pl.col("play_type_id").sum())
     assert dict(points.iter_rows()) == dict(team.select("team_id", "score").iter_rows()) == {15: 89, 1391: 79}
     bare = PARSERS["vtb_infobasket_pbp"]({"OnlinePlays": [{"PlayID": 1, "PlayTypeID": 2}]})

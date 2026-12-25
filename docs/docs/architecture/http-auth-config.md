@@ -88,7 +88,7 @@ passed on every call, or a source-specific env var.
 | KenPom | `proxy=` | `SDV_PY_KENPOM_PROXY` | **Yes** |
 | Her Hoop Stats | `proxy=` | `SDV_PY_HERHOOPSTATS_PROXY` | **Yes** |
 | RealGM | `proxy=` | `SDV_PY_REALGM_PROXY` | **Yes** |
-| International basketball families (`sportsdataverse.basketball.*`) | — | `GENIUS_PROXY` (Genius), `CBA_PROXY` (CBA) | **Yes**, except the FIBA game pages and pleagueofficial.com |
+| International basketball families (`sportsdataverse.basketball.*`) | `proxy=` on some, see below | `GENIUS_PROXY` (Genius), `CBA_PROXY` (CBA) | **Yes**, except the FIBA game pages and pleagueofficial.com |
 | Basketball-Reference | `proxy=` | — | No — pass `proxy=` explicitly every call |
 | stats.nba.com / stats.wnba.com | `proxy_url=` (note the different name) | — | No |
 | stats.ncaa.org (`ncaa_mbb_*`/`ncaa_wbb_*`/`cfb_ncaa_*`/college baseball) | via `update_config(proxy_url=...)` | `SDV_PY_NCAA_PROXY_URL`, plus a managed rotating pool via `SDV_PY_PROXYBONANZA_KEY`/`SDV_PY_PROXYBONANZA_PKG` | No |
@@ -98,6 +98,21 @@ passed on every call, or a source-specific env var.
 KenPom, Her Hoop Stats, RealGM and the international basketball families are the
 only sources where setting one env var (`SDV_PY_PROXY`) covers calls with no
 per-call kwarg needed.
+
+**International basketball without the proxy.** If `SDV_PY_PROXY` is set for
+another source, these leagues use it too. Three ways to avoid that:
+
+- Set the other source's own variable (`SDV_PY_KENPOM_PROXY`,
+  `SDV_PY_HERHOOPSTATS_PROXY`, `SDV_PY_REALGM_PROXY`) and leave `SDV_PY_PROXY`
+  unset. This works for every league.
+- Pass `proxy={}` on the call: an empty mapping means "no proxy", while `None`
+  means "read the variable". The Atrium, EASL, EuroLeague/EuroCup, KBL, KZS,
+  LBA, NBL, Unrivaled, VTB and WJBL wrappers take it. DBL, FIBA and SCB take it
+  too, but a lookup they make first (DBL's current round, FIBA's and SCB's key
+  page, a FIBA game's competition) still uses the proxy. TBF ignores it, and the
+  other leagues raise a `TypeError` for it. (On the shared `requests` session
+  itself the argument is `proxies={}`.)
+- Set `CBA_DIRECT=1` for the CBA. It wins over `CBA_PROXY` and `SDV_PY_PROXY`.
 
 ## 3. Username/password, session-cookie auth (KenPom, Her Hoop Stats)
 

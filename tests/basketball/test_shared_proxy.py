@@ -22,6 +22,7 @@ from sportsdataverse.basketball.euroleague import euroleague_runtime as euroleag
 from sportsdataverse.basketball.genius import genius_runtime as genius
 from sportsdataverse.basketball.lba import lba_runtime as lba
 from sportsdataverse.basketball.tbf import tbf_runtime as tbf
+from sportsdataverse.basketball.wjbl import wjbl_runtime as wjbl
 from sportsdataverse.errors import AssetFetchError
 
 URL = "http://league.invalid/api/games"
@@ -39,7 +40,7 @@ SESSIONS = {
 class StandInProxy:
     """A local HTTP proxy that answers every request itself and records it."""
 
-    def __init__(self, status: int = 200, body: bytes = b'{"ok": true}') -> None:
+    def __init__(self, status: int = 200, body: bytes = b'{"ok": true}', headers: tuple = ()) -> None:
         self.seen: list = []
         proxy = self
 
@@ -48,6 +49,8 @@ class StandInProxy:
                 proxy.seen.append((self.command, self.path, dict(self.headers)))
                 self.send_response(status)
                 self.send_header("Content-Length", str(len(body)))
+                for header in headers:
+                    self.send_header(*header)
                 self.end_headers()
                 self.wfile.write(body)
 
@@ -127,6 +130,40 @@ def test_genius_proxy_and_cba_proxy_win_over_the_shared_one(proxy, monkeypatch):
         assert (len(shared.seen), len(own.seen)) == (1, 1), env
 
 
+@pytest.mark.parametrize("name", sorted(SESSIONS))
+def test_an_empty_mapping_goes_direct(name, proxy, monkeypatch):
+    p = proxy()
+    monkeypatch.setenv("SDV_PY_PROXY", p.url)
+    with pytest.raises(requests.ConnectionError):  # the host never resolves, so only the proxy could have answered
+        SESSIONS[name].get(URL, timeout=10, proxies={})
+    assert p.seen == []
+
+
+def test_an_empty_proxy_on_a_wrapper_goes_direct(proxy, monkeypatch):
+    p = proxy()
+    monkeypatch.setenv("SDV_PY_PROXY", p.url)
+    for get in (rt._get, euroleague._get):
+        with pytest.raises(AssetFetchError, match="ConnectionError"):
+            get(URL, proxy={}, num_retries=0)
+    monkeypatch.setattr(wjbl, "BASE", "http://wjbl.invalid")
+    monkeypatch.setattr(wjbl, "_route", lambda url: "standings")
+    with pytest.raises(AssetFetchError, match="ConnectionError"):
+        wjbl._get(URL, {"season": 2026}, proxy={})  # its league lookup comes first, and takes the same way
+    assert p.seen == []
+
+
+def test_cba_direct_uses_neither_proxy_variable(proxy, monkeypatch):
+    shared, own = proxy(), proxy()
+    monkeypatch.setenv("SDV_PY_PROXY", shared.url)
+    monkeypatch.setenv("CBA_PROXY", own.url)
+    monkeypatch.setenv("CBA_DIRECT", "1")
+    monkeypatch.setattr(cba, "API", "http://cba.invalid")
+    monkeypatch.setattr(cba, "decrypt_body", lambda text, key: {})
+    with pytest.raises(AssetFetchError, match=f"after {cba.ATTEMPTS} attempts"):  # with the full retries
+        cba._fetch("x", {})
+    assert (shared.seen, own.seen) == ([], [])
+
+
 def _everything_said(exc: BaseException, caplog: pytest.LogCaptureFixture) -> str:
     """The error's text, its traceback with every cause and context, and all log lines."""
     said, seen = [caplog.text, "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))], set()
@@ -167,15 +204,29 @@ def test_a_failing_proxy_is_never_named_in_an_error_or_a_log(fault, get, proxy, 
         assert secret not in said, secret
 
 
-@pytest.mark.parametrize("address", ["http://localhost:{port}", f"http://{LOGIN}@LOCALHOST:{{port}}"])
-def test_a_working_proxy_is_not_named_in_the_debug_log(address, proxy, monkeypatch, caplog):
-    """For a plain-http URL urllib3 connects to the proxy itself and logs that host and port at DEBUG."""
+@pytest.mark.parametrize("get", [lambda url: rt._get(url, num_retries=2), lambda url: rt.SESSION.get(url, timeout=10)])
+def test_a_login_outside_latin_1_is_not_in_the_error(get, proxy, monkeypatch, caplog):
+    """``requests`` encodes the login as Latin-1, and the UnicodeEncodeError it raises holds the whole password."""
+    caplog.set_level(logging.DEBUG)
+    waits: list = []
+    monkeypatch.setattr(rt, "_polite_wait", waits.append)
+    monkeypatch.setenv("SDV_PY_PROXY", "http://someuser:s3cretpw\u0142@127.0.0.1:1")
+    with pytest.raises((AssetFetchError, requests.RequestException)) as err:
+        get(URL)
+    said = _everything_said(err.value, caplog)
+    assert "UnicodeEncodeError" in said and len(waits) == 1  # the login cannot get better: no retry
+    for secret in ("s3cretpw", "\u0142", "\\u0142"):
+        assert secret not in said, secret
+
+
+def test_a_working_proxys_login_is_not_in_the_debug_log(proxy, monkeypatch, caplog):
     caplog.set_level(logging.DEBUG)
     p = proxy()
-    monkeypatch.setenv("SDV_PY_PROXY", address.format(port=p.port))
+    monkeypatch.setenv("SDV_PY_PROXY", p.url)
     assert rt._get(URL) == {"ok": True} and len(p.seen) == 1
-    for secret in ("someuser", "s3cretpw", "localhost", str(p.port)):
-        assert secret not in caplog.text.lower(), secret
+    assert URL in caplog.text or "/api/games" in caplog.text  # urllib3's own lines are kept
+    for secret in ("someuser", "s3cretpw", p.seen[0][2]["Proxy-Authorization"].split()[1]):
+        assert secret not in caplog.text, secret
 
 
 @pytest.mark.parametrize("get", [rt._get, euroleague._get, lambda url: genius._fetch(url, None)])
@@ -189,10 +240,39 @@ def test_a_403_through_the_proxy_stops_there(get, proxy, monkeypatch):
     assert len(p.seen) == 1  # and so one client identity
 
 
-@pytest.mark.parametrize("get", [rt._get, euroleague._get])
-def test_a_bot_check_page_through_the_proxy_is_an_error_after_one_request(get, proxy, monkeypatch):
-    p = proxy(body=b"<!DOCTYPE html><title>Just a moment...</title>")
+BOT_CHECK = {
+    "page": {"body": b"<!DOCTYPE html><title>Just a moment...</title>"},
+    "header": {"body": b"", "headers": (("cf-mitigated", "challenge"),)},
+}
+
+
+def _cba(url: str) -> object:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(cba, "API", "http://cba.invalid")
+        return cba._fetch("x", {})
+
+
+@pytest.mark.parametrize("status", [200, 403, 429, 503])
+@pytest.mark.parametrize("sign", sorted(BOT_CHECK))
+@pytest.mark.parametrize(
+    "get",
+    [rt._get, euroleague._get, aba._fetch, lambda url: genius._fetch(url, None), _cba],
+    ids=["shared", "euroleague", "aba", "genius", "cba"],
+)
+def test_a_bot_check_is_an_error_after_one_request(get, sign, status, proxy, monkeypatch):
+    p = proxy(status=status, **BOT_CHECK[sign])
     monkeypatch.setenv("SDV_PY_PROXY", p.url)
-    with pytest.raises(AssetFetchError):
+    with pytest.raises(AssetFetchError, match=f"HTTP {status} with a bot-check page"):
         get(URL)
     assert len(p.seen) == 1
+
+
+@pytest.mark.parametrize("get", [rt._get, euroleague._get, aba._fetch])
+def test_an_ordinary_429_is_still_retried(get, proxy, monkeypatch):
+    p = proxy(status=429, body=b"<title>Too many requests</title>")
+    monkeypatch.setenv("SDV_PY_PROXY", p.url)
+    try:
+        get(URL)  # ABA's getter returns the last response; the others raise
+    except AssetFetchError:
+        pass
+    assert len(p.seen) > 1

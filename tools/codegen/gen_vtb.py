@@ -1148,7 +1148,7 @@ INFOBASKET_NOTES = [
     "season than the one asked for is AssetFetchError too, as is a game that is not final (box score, plays and header "
     "need GameStatus 1) and a partial GetTeamStats page. An empty list is NoDataError.",
     "Coverage: calendars and box scores from 2009-10; play-by-play and shot x/y from 2022-23 and for some 2021-22 games "
-    "(other games give an empty pbp frame; a play the scorer cancelled is left out), officials in the line-ups from 2022-23. Shot x/y are decimeters from the basket center "
+    "(other games give an empty pbp frame; a play the scorer canceled is left out), officials in the line-ups from 2022-23. Shot x/y are decimeters from the basket center "
     "(orientation unverified). Counting statistics are null instead of 0 on the wire (the parsers fill 0), percentages "
     "and averages are comma-decimal strings (the parsers return floats), the paint statistics are broken and dropped, "
     "and dates come in three encodings (the parsers return ISO strings; .NET instants as Moscow time with its +03:00 "

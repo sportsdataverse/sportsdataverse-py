@@ -655,7 +655,7 @@ def parse_vtb_infobasket_pbp(
         columns: documented columns (see the module docstring); defaults to the returns schema.
 
     Returns:
-        One row per play the scorer kept (a play the host marks cancelled, ``SysStatus`` 0, is left out): ``game_id``,
+        One row per play the scorer kept (a play the host marks canceled, ``SysStatus`` 0, is left out): ``game_id``,
         ``play_id``, ``parent_play_id`` (a made shot has children for the shot type, the
         assist and the possession change; a miss has the rebound; a foul has the free throws awarded), ``play_type_id`` with
         its widget label ``play_type``, ``play_period``, ``play_second`` (tenths of a second ELAPSED in the period; 6000 =
@@ -680,7 +680,7 @@ def parse_vtb_infobasket_pbp(
     slots = {s.get("StartID"): s for s in F.rows(body.get("OnlineStarts")) if s.get("StartID")}
     data = []
     for p in F.rows(body.get("OnlinePlays")):
-        if p.get("SysStatus") == 0:  # cancelled by the scorer: not in the box score or the final score
+        if p.get("SysStatus") == 0:  # canceled by the scorer: not in the box score or the final score
             continue
         slot = slots.get(p.get("StartID"), {})
         tn = slot.get("TeamNumber") if slot.get("StartType") in (0, 1, 3) else None  # team, player, coach
