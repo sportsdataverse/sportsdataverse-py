@@ -38,3 +38,15 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
     result = collect([run], audit, tmp_path)
     assert "unverified" in result["runs"][0]
     assert all(not row["reports"] and not row["review_eligible"] for row in result["sources"].values())
+
+    assert result["unverified_runs"] == [50892489224]
+    assert result["verified_reports"] == 0 and not result["all_artifacts_verified"]
+    assert all(row["weeks_short"] == 4 for row in result["sources"].values())
+
+
+def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
+    result = collect([], Audit(), tmp_path)
+    assert not result["all_artifacts_verified"]
+    assert result["verified_reports"] == 0
+    assert result["unverified_runs"] == []
+    assert all(row["weeks_short"] == 4 for row in result["sources"].values())

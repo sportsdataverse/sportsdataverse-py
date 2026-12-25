@@ -70,6 +70,7 @@ def collect(runs, audit, directory: Path):
             if not path.exists():
                 path.write_bytes(content)
             paths.append(path)
+            entry["date"] = day.isoformat()
             entry["sha256"] = hashlib.sha256(content).hexdigest()
         except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
             entry["unverified"] = str(exc)
@@ -79,7 +80,16 @@ def collect(runs, audit, directory: Path):
     full = len(entries) == len(paths) == 4 and not audit.errors
     for row in result.values():
         row["review_eligible"] = row["review_eligible"] and full
-    return {"runs": entries, "unavailable": audit.errors, "sources": result}
+        row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
+    # Historical observations remain useful even when the latest artifact is absent.
+    return {
+        "runs": entries,
+        "unavailable": audit.errors,
+        "sources": result,
+        "verified_reports": len(paths),
+        "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
+        "all_artifacts_verified": full,
+    }
 
 
 def main():
