@@ -404,8 +404,7 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
 def _normalize_description(desc: str) -> str:
     """Separate names from the verbs that start a runner or batter action."""
     # "A. Williams Failed pickoff attempt", "Trey Gossett Scored": the capital made it part of the name
-    text = re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
-    return text
+    return re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
 
 
 def _fielding_details(out: dict, clauses: list[str], rest: str) -> None:
