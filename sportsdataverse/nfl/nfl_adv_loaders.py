@@ -34,7 +34,6 @@ __all__ = [
     "load_nfl_adv_st_returners",
     "load_nfl_adv_st_team",
     "load_nfl_adv_tackles",
-    "load_nfl_adv_team",
     "load_nfl_adv_team_usage",
     "load_nfl_adv_turnover",
     "load_nfl_drives",
@@ -1427,60 +1426,3 @@ def load_nfl_espn_depth_charts(
               the release and its assets
     """
     return _load_nfl_tag_release("espn_depth_charts", seasons, return_as_pandas)
-
-
-@overload
-def load_nfl_adv_team(
-    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
-) -> pl.DataFrame: ...
-
-
-@overload
-def load_nfl_adv_team(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
-
-
-@overload
-def load_nfl_adv_team(
-    seasons: int | list[int] | bool | None, return_as_pandas: bool
-) -> pl.DataFrame | _pd.DataFrame: ...
-
-
-@cached_loader
-def load_nfl_adv_team(
-    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
-) -> pl.DataFrame | _pd.DataFrame:
-    """Load the ESPN NFL advanced box score's team section (``espn_nfl_adv_team`` release).
-
-    One row per (game, offense): the team section of the advanced box score, with success, explosiveness, EPA,
-    scoring opportunities, havoc allowed, penalties and turnovers, computed from ESPN's plays. The NFL twin of
-    load_cfb_adv_team. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays
-    from the NFL's GSIS feed). The 2026 file holds preseason games as well, so filter on season_type.
-
-    Args:
-        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
-            the 2026-27 season), 2002 through the current season. Each season is one release asset. ``None`` loads
-            the current season, ``True`` every published season, and ``[]`` an empty frame (no request).
-        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
-            returns a polars dataframe.
-
-    Returns:
-        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
-            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
-
-    Raises:
-        SeasonNotFoundError: If a requested season is before 2002.
-        NoDataError: If a requested season has no published asset.
-
-    Example:
-        Quick start::
-
-            from sportsdataverse.nfl import load_nfl_adv_team
-            df = load_nfl_adv_team(seasons=[2026])
-            print(df.shape)
-
-        See Also:
-            * ``load_cfb_adv_team`` -- the CFB twin
-            * `espn_nfl_adv_team <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_team>`_ --
-              the release and its assets
-    """
-    return _load_nfl_tag_release("adv_team", seasons, return_as_pandas)
