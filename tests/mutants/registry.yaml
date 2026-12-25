@@ -13694,6 +13694,36 @@
   expected: kill
   note: A slate re-run after puck drop would feed each game's own saves into its projection.
 
+- id: nhl-starting-goalies-moved-goalie
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        return [p for p in pool if self.team_of[p] == team]'
+  mutant: '        return pool'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_schema_and_chances
+  expected: kill
+  note: A traded goalie would stay a candidate of the team he left and take some of its chance.
+
+- id: nhl-starting-goalies-next-game-only
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        .unique("team", keep="first", maintain_order=True)'
+  mutant: '        .unique("team", keep="last", maintain_order=True)'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_next_game_of_every_team
+  expected: kill
+  note: A team would get its last scheduled game instead of its next one.
+
+- id: nhl-starting-goalies-day-before
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        for g in sides_today:  # only once the whole day is read'
+  mutant: '        for g in [*sides_today, *sides_today]:  # only once the whole day is read'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_inputs_of_a_captured_team
+  expected: kill
+  note: Each game would count twice in the shares that feed the model.
+
 - id: bb-factor-points-defense-sign
   group: bb-factor-points
   finding: bb-d42-factor-points

@@ -1298,6 +1298,7 @@ categories:
       - sportsdataverse.nba.nba_player_props
       - sportsdataverse.nfl.nfl_player_props
       - sportsdataverse.nhl.nhl_player_props
+      - sportsdataverse.nhl.nhl_starting_goalies
       - sportsdataverse.pwhl.pwhl_player_props
       - sportsdataverse.nba.nba_availability
       - sportsdataverse.nfl.nfl_availability
