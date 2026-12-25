@@ -1,1 +1,2 @@
-- **CFB:** Separate college drift checks and trace betting and overtime discrepancies. (#1940)
+- **CFB:** Group play flags and trace release, betting and overtime discrepancies. (#1940)
+- **Tests:** Apply multiline mutations on Windows and check possession across CFB timeouts. (#1940)
