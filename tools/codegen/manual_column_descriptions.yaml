@@ -87023,6 +87023,20 @@ wbb_player_wowy:
   season: Season, named by the year it ends (2025 is 2024-25).
   team_id: ESPN team id; a non-D1 team has none and gets no rows.
 nba_situational_team:
+  fga: 'Field-goal attempts on the split''s offensive possessions.'
+  fgm: 'Made field goals on the split''s offensive possessions.'
+  fg3a: 'Three-point attempts on the split''s offensive possessions.'
+  fg3m: 'Made threes on the split''s offensive possessions.'
+  fta: 'Free-throw attempts on the split''s offensive possessions (a technical''s belong to no possession).'
+  ftm: 'Made free throws on the split''s offensive possessions (a technical''s belong to no possession).'
+  tov: 'Turnovers on the split''s offensive possessions.'
+  opp_fga: 'Opponent field-goal attempts on the split''s defensive possessions.'
+  opp_fgm: 'Opponent made field goals on the split''s defensive possessions.'
+  opp_fg3a: 'Opponent three-point attempts on the split''s defensive possessions.'
+  opp_fg3m: 'Opponent made threes on the split''s defensive possessions.'
+  opp_fta: 'Opponent free-throw attempts on the split''s defensive possessions (a technical''s belong to no possession).'
+  opp_ftm: 'Opponent made free throws on the split''s defensive possessions (a technical''s belong to no possession).'
+  opp_tov: 'Opponent turnovers on the split''s defensive possessions.'
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: opp_poss.'
   family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance; within a family
@@ -87115,6 +87129,20 @@ nba_situational_lineup:
     / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance.'
   team_id: stats.nba.com team id.
 wnba_situational_team:
+  fga: 'Field-goal attempts on the split''s offensive possessions.'
+  fgm: 'Made field goals on the split''s offensive possessions.'
+  fg3a: 'Three-point attempts on the split''s offensive possessions.'
+  fg3m: 'Made threes on the split''s offensive possessions.'
+  fta: 'Free-throw attempts on the split''s offensive possessions (a technical''s belong to no possession).'
+  ftm: 'Made free throws on the split''s offensive possessions (a technical''s belong to no possession).'
+  tov: 'Turnovers on the split''s offensive possessions.'
+  opp_fga: 'Opponent field-goal attempts on the split''s defensive possessions.'
+  opp_fgm: 'Opponent made field goals on the split''s defensive possessions.'
+  opp_fg3a: 'Opponent three-point attempts on the split''s defensive possessions.'
+  opp_fg3m: 'Opponent made threes on the split''s defensive possessions.'
+  opp_fta: 'Opponent free-throw attempts on the split''s defensive possessions (a technical''s belong to no possession).'
+  opp_ftm: 'Opponent made free throws on the split''s defensive possessions (a technical''s belong to no possession).'
+  opp_tov: 'Opponent turnovers on the split''s defensive possessions.'
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: opp_poss.'
   family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance; within a family
@@ -87207,10 +87235,24 @@ wnba_situational_lineup:
     / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance.'
   team_id: stats.nba.com team id.
 mbb_situational_team:
+  fga: 'Field-goal attempts on the split''s offensive possessions; null without play-by-play.'
+  fgm: 'Made field goals on the split''s offensive possessions; null without play-by-play.'
+  fg3a: 'Three-point attempts on the split''s offensive possessions; null without play-by-play.'
+  fg3m: 'Made threes on the split''s offensive possessions; null without play-by-play.'
+  fta: 'Free-throw attempts on the split''s offensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  ftm: 'Made free throws on the split''s offensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  tov: 'Turnovers on the split''s offensive possessions; null without play-by-play.'
+  opp_fga: 'Opponent field-goal attempts on the split''s defensive possessions; null without play-by-play.'
+  opp_fgm: 'Opponent made field goals on the split''s defensive possessions; null without play-by-play.'
+  opp_fg3a: 'Opponent three-point attempts on the split''s defensive possessions; null without play-by-play.'
+  opp_fg3m: 'Opponent made threes on the split''s defensive possessions; null without play-by-play.'
+  opp_fta: 'Opponent free-throw attempts on the split''s defensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  opp_ftm: 'Opponent made free throws on the split''s defensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  opp_tov: 'Opponent turnovers on the split''s defensive possessions; null without play-by-play.'
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: opp_poss.'
-  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance
-    flag, so no chance family); within a family the splits add up to the all row.'
+  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play);
+    within a family the splits add up to the all row.'
   games: Games with at least one possession in the split (does not add up across a family).
   minutes: Game-clock minutes of the split's possessions (seconds / 60).
   net_rtg: 'Net rating: off_rtg - def_rtg; null when either is null.'
@@ -87225,7 +87267,7 @@ mbb_situational_team:
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   seconds: 'Game-clock seconds of the split''s possessions: each possession''s start clock minus its end clock.'
   split: 'The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time;
-    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court.'
+    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance.'
   team_id: ESPN team id of the team (Int64).
 mbb_situational_team_games:
   fga: 'Field-goal attempts in the split: the team''s shot_value 2 and 3 events in the ncaa pbp; null on the families other than all and garbage.'
@@ -87239,8 +87281,8 @@ mbb_situational_team_games:
   tov: 'Turnovers in the split (Turnover events, team turnovers included); null on the families other than all and garbage.'
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: opp_poss.'
-  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance
-    flag, so no chance family); within a family the splits add up to the all row.'
+  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play);
+    within a family the splits add up to the all row.'
   game_id: stats.ncaa.org contest id.
   games: '1: the row is one game (summed over a team-season''s rows it is the season row''s games).'
   minutes: Game-clock minutes of the split's possessions (seconds / 60).
@@ -87256,7 +87298,7 @@ mbb_situational_team_games:
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   seconds: 'Game-clock seconds of the split''s possessions: each possession''s start clock minus its end clock.'
   split: 'The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time;
-    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court.'
+    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance.'
   team_id: ESPN team id of the team (Int64).
 mbb_situational_player:
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
@@ -87309,10 +87351,24 @@ mbb_situational_lineup:
     leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court.'
   team_id: ESPN team id of the team (Int64).
 wbb_situational_team:
+  fga: 'Field-goal attempts on the split''s offensive possessions; null without play-by-play.'
+  fgm: 'Made field goals on the split''s offensive possessions; null without play-by-play.'
+  fg3a: 'Three-point attempts on the split''s offensive possessions; null without play-by-play.'
+  fg3m: 'Made threes on the split''s offensive possessions; null without play-by-play.'
+  fta: 'Free-throw attempts on the split''s offensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  ftm: 'Made free throws on the split''s offensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  tov: 'Turnovers on the split''s offensive possessions; null without play-by-play.'
+  opp_fga: 'Opponent field-goal attempts on the split''s defensive possessions; null without play-by-play.'
+  opp_fgm: 'Opponent made field goals on the split''s defensive possessions; null without play-by-play.'
+  opp_fg3a: 'Opponent three-point attempts on the split''s defensive possessions; null without play-by-play.'
+  opp_fg3m: 'Opponent made threes on the split''s defensive possessions; null without play-by-play.'
+  opp_fta: 'Opponent free-throw attempts on the split''s defensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  opp_ftm: 'Opponent made free throws on the split''s defensive possessions (a technical''s belong to no possession); null without play-by-play.'
+  opp_tov: 'Opponent turnovers on the split''s defensive possessions; null without play-by-play.'
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: opp_poss.'
-  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance
-    flag, so no chance family); within a family the splits add up to the all row.'
+  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play);
+    within a family the splits add up to the all row.'
   games: Games with at least one possession in the split (does not add up across a family).
   minutes: Game-clock minutes of the split's possessions (seconds / 60).
   net_rtg: 'Net rating: off_rtg - def_rtg; null when either is null.'
@@ -87327,7 +87383,7 @@ wbb_situational_team:
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   seconds: 'Game-clock seconds of the split''s possessions: each possession''s start clock minus its end clock.'
   split: 'The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time;
-    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court.'
+    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance.'
   team_id: ESPN team id of the team (Int64).
 wbb_situational_team_games:
   fga: 'Field-goal attempts in the split: the team''s shot_value 2 and 3 events in the ncaa pbp; null on the families other than all and garbage.'
@@ -87341,8 +87397,8 @@ wbb_situational_team_games:
   tov: 'Turnovers in the split (Turnover events, team turnovers included); null on the families other than all and garbage.'
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: opp_poss.'
-  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance
-    flag, so no chance family); within a family the splits add up to the all row.'
+  family: 'The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play);
+    within a family the splits add up to the all row.'
   game_id: stats.ncaa.org contest id.
   games: '1: the row is one game (summed over a team-season''s rows it is the season row''s games).'
   minutes: Game-clock minutes of the split's possessions (seconds / 60).
@@ -87358,7 +87414,7 @@ wbb_situational_team_games:
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   seconds: 'Game-clock seconds of the split''s possessions: each possession''s start clock minus its end clock.'
   split: 'The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time;
-    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court.'
+    leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance.'
   team_id: ESPN team id of the team (Int64).
 wbb_situational_player:
   def_rtg: 'Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions.'
@@ -93965,6 +94021,17 @@ nhl_goalie_saves:
   saves_lo: Lower end of the central interval, the (1 - coverage) / 2 quantile of the predicted saves.
   saves_hi: Upper end of the central interval, the (1 + coverage) / 2 quantile of the predicted saves.
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
+nhl_starting_goalies:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Chance that this goalie starts, from what was known before the game; a team's candidates add up to 1.
+  started: True when he started, false when another goalie did, null when the game has not been played.
 nhl_team_ratings_history:
   season: Season's end year (2024 for 2023-24).
   as_of_date: Date the snapshot is for; the ratings use only that season's regular-season games strictly before it.

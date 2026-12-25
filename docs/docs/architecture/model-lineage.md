@@ -146,11 +146,12 @@ about 1.3 false failures per refit. The gate keeps its absolute-value form (|cal
 compared paired); the owner chose "as is" over a signed paired difference. Both cards carry it
 (`holdout_gate.preregistered_confirmation`), and the card test pins it.
 
-### Hockey (`sportsdataverse/hockeytech/models/`, 1)
+### Hockey (`sportsdataverse/hockeytech/models/`, 1, and `sportsdataverse/nhl/models/nhl_starting_goalie.ubj`)
 
 | artifact | fitting script | bundled in |
 |---|---|---|
 | `sportsdataverse/hockeytech/models/hockeytech_xg.ubj` | sdv-py `tools/fit_hockeytech_xg.py` (AHL, OHL, QMJHL and ECHL shots on goal; gate: train 2024-25, test 2025-26, better than distance and angle by over two standard errors in every league; the shipped booster is fitted on both seasons) | this repo |
+| `sportsdataverse/nhl/models/nhl_starting_goalie.ubj` | sdv-py `tools/models/nhl_prediction/fit_starting_goalies.py` (who starts in goal, from the `nhl_goalie_boxscores` and `nhl_schedules` releases; gate: train 2010-11 to 2023-24, test 2024-25 to December 2026, better than the share of the last ten starts by over two standard errors in log loss and in the likeliest goalie; the shipped booster is fitted through 2025-26) | this repo |
 
 The NHL expected goals boosters are not bundled: `nhl_xg` reads them from the `nhl_xg_models` release.
 

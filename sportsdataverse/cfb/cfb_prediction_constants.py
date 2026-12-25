@@ -75,6 +75,9 @@ class PredictConfig:
             See :func:`cfb_game_predict.slope_for_games`.
         margin_sd: Standard deviation of the margin residuals, used to convert a
             predicted margin into a win probability via the Gaussian CDF (fitted).
+        reference_margin_sd: The same width for looking back: ``cfb_resume``'s fixed
+            reference teams against an opponent rated on at least
+            :data:`REFERENCE_SD_MIN_GAMES` games. Never for a pregame forecast.
         net_points_scale: Points per unit of net adjusted-EPA/play differential --
             the fitted slope mapping ``home_adj_net - away_adj_net`` to points.
         total_intercept: Fitted baseline point total (intercept of the totals fit).
@@ -139,8 +142,17 @@ class PredictConfig:
             "8-20": 49.6115,
         }
     )
+    #: Margin width for a fixed reference team, looking back. ``margin_sd`` also holds
+    #: the error in both teams' pregame ratings; a reference team is fixed by
+    #: definition and its opponent is rated on a season of games, so its games are
+    #: narrower. ``None`` keeps ``margin_sd``.
+    reference_margin_sd: float | None = None
     # Provenance of the fitted margin coefficients, not the installed engine.
     ratings_engine: str | None = None
+
+
+#: Games behind an opponent's rating from which ``reference_margin_sd`` applies: the fit saw no team with fewer.
+REFERENCE_SD_MIN_GAMES = 8
 
 
 CFB_CONSTANTS: dict[str, PredictConfig] = {
@@ -205,6 +217,14 @@ CFB_CONSTANTS: dict[str, PredictConfig] = {
         hfa_epa=0.01848,  # retained for back-compat; the fit uses hfa_points
         hfa_points=2.7625,
         margin_sd=17.0386,
+        # Fit on FBS-vs-FBS regular-season games of 2018, 2019 and 2021-2023 (n=3,586, both teams with 8+ other games)
+        # with ratings that leave the game out (`loo_net_adj_epa`, cfb_team_adjustment_ledger):
+        # var(margin) = noise^2 + slope^2 * (se_home^2 + se_away^2), noise 14.51, slope 52.84, mean se 0.0803.
+        # This is noise plus ONE team's rating error (the opponent's): 15.11 [14.73, 15.55] over 200 game bootstraps.
+        # Held out on 2024-2025 (n=1,491) against one flat width fit on the same seasons (15.93): normal log score
+        # -0.0111 [-0.0138, -0.0085], win log loss -0.0011 [-0.0024, +0.0003]. Rank agreement of wins_above_bubble
+        # with ESPN's strength of record: 0.9772 -> 0.9791 (2024), 0.9815 -> 0.9826 (2025).
+        reference_margin_sd=15.11,
         net_points_scale=40.3653,
         # TOTALS ARE UNTOUCHED BY THIS REFIT, deliberately. `predict_total`
         # parameterizes as `intercept + scale*sum4 + pace_scale*game_pace`
