@@ -6100,8 +6100,8 @@
   group: pwhl-impact-routing
   finding: supp-001
   file: sportsdataverse/pwhl/pwhl_player_props.py
-  snippet: '        load_skater_boxscores=_pwhl_props_box,'
-  mutant: '        load_skater_boxscores=None,'
+  snippet: '    kwargs.setdefault("load_skater_boxscores", _pwhl_props_box)'
+  mutant: '    kwargs.setdefault("load_skater_boxscores", None)'
   test: tests/pwhl/test_pwhl_prediction_model_shims.py::test_pwhl_player_props_routing_reads_pwhl_loaders_only
   expected: kill
   note: the PWHL shim must bind its own box loader.
