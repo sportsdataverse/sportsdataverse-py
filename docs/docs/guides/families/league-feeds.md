@@ -32,6 +32,7 @@ the most time.
 | Volleyball | `sportsdataverse.volleyball` | `espn_volleyball_*` | `fivb_*`: national teams and beach volleyball | [Volleyball, netball and NCAA](../../tutorials/39_volleyball_netball_ncaa_intro.md) |
 | Netball | `sportsdataverse.providers.champion_data` | none | `champion_data_*`: fixtures, player statistics, score flow | [Volleyball, netball and NCAA](../../tutorials/39_volleyball_netball_ncaa_intro.md) |
 | NCAA sports | `sportsdataverse.providers.ncaa_gql` | see each sport | `ncaa_gql_*`: the scoreboards on ncaa.com | [Volleyball, netball and NCAA](../../tutorials/39_volleyball_netball_ncaa_intro.md) |
+| Women's baseball | `sportsdataverse.baseball.wpbl` | none | `wpbl_*`: schedule, box scores, every play and pitch | none yet |
 | 3-on-3 basketball | `sportsdataverse.basketball.unrivaled` | none | `unrivaled_*`: schedule, box scores, plays | [Unrivaled](../../tutorials/40_unrivaled_intro.md) |
 
 None of them needs a key. The [Data sources table](../../intro.md#supported-leagues-and-data-sources)
@@ -91,6 +92,7 @@ A season is a calendar year in most of these sports. The exceptions:
 | `ncaa_gql_scoreboard`, `ncaa_gql_schedule_dates` | The year the school year **starts** in: spring 2027 sports are `2026`. `ncaa_gql_championship` takes `year` instead, the year the title is played for |
 | `dpworld_*` | No argument: you get the current season, which is named for the year it **ends** in |
 | `unrivaled_*` | The year it is played in: `2026` is January to March 2026 |
+| `wpbl_*` | An id, one for the regular season and one for the playoffs: `wpbl_seasons()`. `wpbl_schedule()` and `wpbl_teams()` cover every season without one |
 | `motogp_*`, `afl_*`, `champion_data_*` | An id, not a year. Look it up with `motogp_seasons()`, `afl_seasons()` or `champion_data_competitions()` |
 
 ## Traps
