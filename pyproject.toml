@@ -1404,6 +1404,13 @@ files = [
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
+    "tools/models/cbb_blended_rating/capture_fixtures.py",
+    "tools/models/cbb_blended_rating/data.py",
+    "tools/models/cbb_blended_rating/fit.py",
+    "tools/models/cbb_blended_rating/identity.py",
+    "tools/models/cbb_blended_rating/model.py",
+    "tools/models/cbb_blended_rating/run.py",
+    "tools/models/cbb_blended_rating/score.py",
     # venue weather (ACC-2026-0121)
     "sportsdataverse/venues/__init__.py",
     "sportsdataverse/venues/_era5.py",

@@ -1,0 +1,243 @@
+"""Blended college player rating (register row ACC-2026-0497): coverage, fit, rehearse, score.
+
+The plan, the seasons and the pass rule were written down before anything was fitted (2026-12-25). Seasons are
+ending years. This builds and tests a rating; it publishes nothing.
+
+* ``coverage`` -- share of Division I games with complete lineups. A season needs 90%.
+* ``fit``      -- choose the settings and fit the constants on 2012 to 2022. Refuses any later season.
+* ``rehearse`` -- the whole pass rule on fitted seasons only: fit on 2013 to 2017, score 2018, 2019, 2020 and 2022.
+  A dry run of the code. It decides nothing.
+* ``score``    -- the one look at 2023 to 2026. It needs constants that are committed, unchanged since, and fitted
+  on final inputs, and it refuses to run twice.
+
+``--final-inputs`` says the files under ``--root`` were downloaded after the stats.ncaa.org rebuild finished
+(NM-0311). Without it a fit is marked as a rehearsal, and ``score`` will not take it.
+
+Usage::
+
+    uv run python -m tools.models.cbb_blended_rating.run coverage --root DIR --seasons 2012 2013
+    uv run python -m tools.models.cbb_blended_rating.run fit --root DIR --out constants.json [--final-inputs]
+    uv run python -m tools.models.cbb_blended_rating.run rehearse --root DIR --out rehearsal.json
+    uv run python -m tools.models.cbb_blended_rating.run score --root DIR --constants constants.json --out result.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from dataclasses import asdict, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import polars as pl
+
+from tools.models.cbb_blended_rating import fit, model, score
+from tools.models.cbb_blended_rating.data import DATASETS, Season, load_seasons
+from tools.models.cbb_blended_rating.model import Constants, Rating
+
+HISTORY = list(range(2012, 2023))
+HELD_OUT = [2023, 2024, 2025, 2026]
+REHEARSAL_FIT, REHEARSAL_SCORE = [2013, 2014, 2015, 2016, 2017], [2018, 2019, 2020, 2022]
+MIN_COVERAGE = 0.90
+NAME_CHANGES = Path(__file__).resolve().parents[3] / "tests/fixtures/ncaa_rapm"
+
+
+def name_changes(league: str) -> pl.DataFrame:
+    return pl.read_parquet(NAME_CHANGES / f"ncaa_{'wbb' if league == 'womens' else 'mbb'}_name_changes.parquet")
+
+
+def refuse_held_out(seasons: "list[int]") -> None:
+    """Fitting may not see a held-out season, or anything after it."""
+    late = [s for s in seasons if s >= min(HELD_OUT)]
+    if late:
+        raise SystemExit(f"seasons {late} are held out: only `score` may open them, once")
+
+
+def fingerprint(root: Path, seasons: "list[int]") -> "dict[str, str]":
+    """Short sha256 of every input file, so a later run can show it read the same bytes."""
+    names = [f"{d}_{s}.parquet" for s in seasons for d in DATASETS]
+    return {n: hashlib.sha256((root / n).read_bytes()).hexdigest()[:16] for n in names}
+
+
+def frozen_constants(path: Path) -> "tuple[Constants, dict[str, str]]":
+    """Constants fit to score with: final inputs, committed, and untouched since the commit."""
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if not saved["final_inputs"]:
+        raise SystemExit("these constants are a rehearsal: refit with --final-inputs after the rebuild")
+
+    def git(*args: str) -> str:
+        done = subprocess.run(["git", "-C", str(path.resolve().parent), *args], capture_output=True, text=True)
+        return done.stdout.strip() if done.returncode == 0 else ""
+
+    if not git("ls-files", path.name) or git("status", "--porcelain", "--", path.name):
+        raise SystemExit("commit the constants, unchanged, before the held-out look")
+    return Constants(**saved["constants"]), saved["inputs"]
+
+
+def evaluate(
+    seasons: "dict[int, Season]", k: Constants, targets: "list[int]", *, ranges: bool = True
+) -> "dict[str, Any]":
+    """Every point of the pass rule on ``targets``. ``seasons`` also holds the years before them."""
+    looks, finals = fit.walk(seasons, k, k.starting, targets)
+
+    def past(year: int) -> "list[Season]":
+        return [seasons[y] for y in (year - 1, year - 2) if y in seasons]
+
+    other = "P2" if k.starting == "P1" else "P1"
+    raters = {
+        "blend": lambda y, v: model.blend(v.seen, v.features, v.team, k.starting, k),
+        "blend_other_start": lambda y, v: model.blend(v.seen, v.features, v.team, other, k),
+        "box_only": lambda y, v: model.prior_only(v.features, "box", k, v.intercept, v.hca),
+        "on_court_only": lambda y, v: model.on_court_only(v.seen, past(y), v.team),
+        "team_only": lambda y, v: model.team_only(v.features, v.intercept, v.hca),
+        "starting_values_only": lambda y, v: model.prior_only(v.features, k.starting, k, v.intercept, v.hca),
+    }
+    rated: "dict[str, dict[int, Rating]]" = {n: {y: r(y, v) for y, v in looks.items()} for n, r in raters.items()}
+    games = {
+        n: pl.concat(
+            [score.game_errors(looks[y].later, r).with_columns(pl.lit(y).alias("season")) for y, r in by.items()]
+        )
+        for n, by in rated.items()
+    }
+    out: "dict[str, Any]" = {
+        "seasons": targets,
+        "starting_values": k.starting,
+        "recruiting": "not used: grades cover the 2025 and 2026 classes only",
+        "error": {
+            n: {
+                "per_possession": float(g["sse"].sum()) / float(g["poss"].sum()),
+                "game_margin_mae": g["game_error"].abs().mean(),
+            }
+            for n, g in games.items()
+        },
+        "against": {n: score.beats(games["blend"], games[n]) for n in games if n != "blend"},
+    }
+
+    # Point 4: season-end ratings against the next season's on-court rating, fitted on that season alone.
+    ahead = {}
+    for year in targets:
+        whole = looks[year].whole
+        if year + 1 not in seasons or whole is None:
+            continue
+        after = seasons[year + 1]
+        target = model.on_court_only(after, [], model.team_rating(after.stints, k)[0])
+        groups = model.player_features(after, model.team_rating(after.stints, k)[0], [finals[year]], k)
+        ends = {
+            "blend": finals[year],
+            "box_only": model.prior_only(whole.features, "box", k, whole.intercept, whole.hca),
+            "on_court_only": model.on_court_only(whole.seen, past(year), whole.team),
+        }
+        ahead[year] = {n: score.next_season(r, target, groups) for n, r in ends.items()}
+    out["next_season"] = ahead
+    mean = {n: float(np.mean([a[n]["all"] for a in ahead.values()])) for n in ("blend", "box_only", "on_court_only")}
+    out["next_season_mean"] = mean
+
+    # Point 5: does the 80% range hold the season's final rating?
+    if ranges:
+        held = {}
+        for year, v in looks.items():
+            early = model.blend(v.seen, v.features, v.team, k.starting, k, compute_se=True)
+            miss = fit.range_misses(early, finals[year])
+            held[year] = {"players": len(miss), "held": float((miss <= fit.Z80 * k.range_scale).mean())}
+            held[year]["scale_for_80"] = fit.range_scale(miss)
+        total = sum(h["players"] for h in held.values())
+        out["range_80"] = {"by_season": held, "held": sum(h["held"] * h["players"] for h in held.values()) / total}
+    out["team_sum"] = {y: score.team_sums(finals[y], seasons[y].stints) for y in targets}
+    out["by_group"] = {
+        n: {y: score.by_group(looks[y].later, rated[n][y], looks[y].features) for y in targets}
+        for n in ("blend", "box_only", "on_court_only")
+    }
+    checks = {
+        "3 beats box only": out["against"]["box_only"]["pass"],
+        "3 beats on-court only": out["against"]["on_court_only"]["pass"],
+        "4 next season": mean["blend"] > max(mean["box_only"], mean["on_court_only"]),
+        "6 team sum": all(t["within_1"] >= 0.90 for t in out["team_sum"].values()),
+    }
+    if ranges:
+        checks["5 error bars"] = 0.75 <= out["range_80"]["held"] <= 0.85
+    out["checks"] = checks
+    out["pass"] = ranges and all(checks.values())
+    return out
+
+
+def fitted(
+    seasons: "dict[int, Season]", targets: "list[int]", *, ranges: bool = True
+) -> "tuple[Constants, dict[str, object]]":
+    """Moments, settings, coefficients and the range factor from ``targets``. Nothing later is touched.
+
+    A season without enough complete lineups is not a target. It still serves as the next season's past.
+    """
+    targets = [y for y in targets if seasons[y].coverage["rated"] >= MIN_COVERAGE]
+    upto = {y: s for y, s in seasons.items() if y <= max(targets)}
+    start = Constants(model.box_moments([s for y, s in upto.items() if y in targets]))
+    k, tried = fit.tune(upto, start, targets)
+    if ranges:
+        looks, finals = fit.walk(upto, k, k.starting, targets)
+        misses = [
+            fit.range_misses(model.blend(v.seen, v.features, v.team, k.starting, k, compute_se=True), finals[y])
+            for y, v in looks.items()
+        ]
+        k = replace(k, range_scale=fit.range_scale(np.concatenate(misses)))
+    return k, tried
+
+
+def _write(path: Path, payload: "dict[str, Any]") -> None:
+    path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {path}")
+
+
+def main(argv: "list[str] | None" = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("step", choices=("coverage", "fit", "rehearse", "score"))
+    ap.add_argument("--root", type=Path, required=True, help="folder of release files; missing ones are downloaded")
+    ap.add_argument("--league", choices=("mens", "womens"), default="mens")
+    ap.add_argument("--seasons", type=int, nargs="+", default=HISTORY, help="coverage only")
+    ap.add_argument("--constants", type=Path)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--final-inputs", action="store_true")
+    ap.add_argument("--no-ranges", action="store_true", help="rehearse only: skip the error bars (minutes, 2 GB)")
+    a = ap.parse_args(argv)
+    changes = name_changes(a.league)
+    if a.step != "coverage" and a.out is None:
+        ap.error("--out is required")
+
+    if a.step == "coverage":
+        if not a.final_inputs:
+            refuse_held_out(a.seasons)
+        for year, s in load_seasons(a.seasons, a.root, league=a.league, name_changes=changes).items():
+            c = s.coverage
+            verdict = "counts" if c["rated"] >= MIN_COVERAGE else "does not count"
+            print(f"{year} {verdict}: complete {c['complete']:.3f}, and all players linked {c['rated']:.3f}")
+        return 0
+    if a.step == "fit":
+        seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
+        k, tried = fitted(seasons, fit.FIT_TARGETS)
+        inputs = fingerprint(a.root, HISTORY)
+        _write(a.out, {"final_inputs": a.final_inputs, "constants": asdict(k), "tried": tried, "inputs": inputs})
+        return 0
+    if a.step == "rehearse":
+        seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
+        k, tried = fitted(seasons, REHEARSAL_FIT, ranges=not a.no_ranges)
+        report = evaluate(seasons, k, REHEARSAL_SCORE, ranges=not a.no_ranges)
+        _write(a.out, {"rehearsal": True, "settings": {**asdict(k), "moments": None}, "tried": tried, **report})
+        return 0
+    if a.constants is None:
+        ap.error("score needs --constants")
+    if a.out.exists():
+        raise SystemExit(f"{a.out} exists: the held-out seasons are looked at once")
+    k, inputs = frozen_constants(a.constants)
+    seasons = load_seasons(HISTORY + HELD_OUT, a.root, league=a.league, name_changes=changes)
+    if fingerprint(a.root, HISTORY) != inputs:
+        raise SystemExit("the 2012 to 2022 files are not the ones the constants were fitted on")
+    short = [y for y in HELD_OUT if seasons[y].coverage["rated"] < MIN_COVERAGE]
+    targets = [y for y in HELD_OUT if y not in short]
+    _write(a.out, {"rehearsal": False, "left_out_for_coverage": short, **evaluate(seasons, k, targets)})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
