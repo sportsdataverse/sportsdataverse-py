@@ -53,26 +53,26 @@ Release: [phf_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 | `home_location` | String | Home team city. |
 | `home_nickname` | String | Nickname of the home team. |
 | `home_abbreviation` | String | Home team abbreviation. |
-| `home_score_total` | Int32 | Home team's cumulative score after the play. |
+| `home_score_total` | Int32 | Home team's final score, repeated on every play of the game; `home_goals` holds the running score. |
 | `away_team` | String | Away team name. |
 | `away_location` | String | Away team city. |
 | `away_nickname` | String | Nickname of the away team. |
 | `away_abbreviation` | String | Away team abbreviation. |
-| `away_score_total` | Int32 | Away team's cumulative score after the play. |
+| `away_score_total` | Int32 | Away team's final score, repeated on every play of the game; `away_goals` holds the running score. |
 | `away_goalie` | String | Name of the away goalie on the ice. |
 | `away_goalie_jersey` | String | Jersey number of the away goaltender on the ice. |
-| `goalie_change` | String | True when the play records a goaltender change. |
+| `goalie_change` | String | Goaltender change on the play: "Starting", "Pulled" or "Returned"; null on other plays. |
 | `penalty` | Int32 | Indicator equal to 1 when the play is a penalty and 0 otherwise. |
 | `on_ice_situation` | String | Strength situation on the ice for the play (e.g. even strength, power play). |
-| `score` | String | Final score string. |
+| `score` | String | Score after the play with the leading team's abbreviation, for example "2 - 1 MET". |
 | `minute_start` | Int32 | Minute mark of the period when the event started. |
 | `second_start` | Int32 | Second mark of the period when the event started. |
 | `clock` | String | Game clock time remaining (MM:SS). |
-| `leader` | String | Team leading the game at this point in the play sequence. |
-| `away_goals` | String | Away goals in the period. |
-| `home_goals` | String | Home goals in the period. |
+| `leader` | String | Abbreviation of the team in the lead after the play; "T" when the score is tied. |
+| `away_goals` | String | Goals the away team has at this point in the game, as text. |
+| `home_goals` | String | Goals the home team has at this point in the game, as text. |
 | `sec_from_start` | Int32 | Seconds elapsed since the start of the game. |
-| `power_play_seconds` | Int32 | Elapsed seconds of the power play at this play. |
+| `power_play_seconds` | Int32 | Length in seconds of the penalty called on the play (for example 120 for a minor); 0 on other plays. |
 | `time_elapsed` | String | Game-clock time elapsed in the period at the play, as an "MM:SS" string (e.g., "00:27"). |
 | `time_remaining` | String | Game-clock time remaining in the period at the play, as an "MM:SS" string (e.g., "19:33"). |
 | `player_name_1` | String | Name of the player in slot 1 of the play's participant list. |
@@ -87,9 +87,9 @@ Release: [phf_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 | `goalie_involved` | String | Name of the goaltender involved in the play. |
 | `penalty_type` | String | Infraction called on a penalty play (e.g., "Hooking", "Tripping"); null on plays that are not penalties. |
 | `penalty_level` | String | Severity classification of the penalty (e.g. minor, major). |
-| `penalty_length` | String | Penalty length in minutes. |
-| `start_power_play` | Int32 | True on the play where a power play begins. |
-| `end_power_play` | Int32 | True on the play where a power play ends. |
+| `penalty_length` | String | Length of the penalty as text, for example "2 mins". |
+| `start_power_play` | Int32 | Seconds from the start of the game to the latest penalty called; null before the first one. |
+| `end_power_play` | Int32 | Seconds from the start of the game to the end of the latest penalty (`start_power_play` plus the penalty's length); null before the first one. |
 | `player_name_3` | String | Name of the player in slot 3 of the play's participant list. |
 | `player_jersey_3` | String | Jersey number of the player in slot 3 of the play's participant list. |
 | `scoring_team_abbrev` | String | Abbreviation of the team credited with the goal. |
@@ -141,23 +141,23 @@ Release: [phf_player_boxscores](https://github.com/sportsdataverse/sportsdataver
 | `points` | Int32 | Total points (goals + assists). |
 | `penalty_minutes` | Int32 | Penalty minutes. |
 | `plus_minus` | Int32 | Plus/minus rating. |
-| `shots_on_goal` | Int32 | Shots on goal. |
+| `shots_on_goal` | Int32 | Shots that were saved or scored. |
 | `blocks` | Int32 | Blocks credited to the skater in the game (the box score's skater-table "Blk" column, separate from shots_blocked); null on goalie rows, which come from the goalie table. |
 | `giveaways` | Int32 | Giveaways. |
 | `takeaways` | Int32 | Takeaways. |
 | `faceoffs_won_lost` | String | Faceoffs won and lost, as the league's combined won-lost string. |
 | `faceoffs_win_pct` | Float64 | Share of the player's faceoffs won. |
 | `powerplay_goals` | Int32 | Goals the player scored on the power play. |
-| `shorthanded_goals` | Int32 | Shorthanded goals. |
+| `shorthanded_goals` | Int32 | Goals the player scored while the team was shorthanded. |
 | `shots` | Int32 | Shots on goal. |
 | `shots_blocked` | Int32 | Shots the player blocked. |
-| `faceoffs_won` | Int32 | Faceoffs won in the season. |
-| `faceoffs_lost` | Int32 | Faceoffs lost in the season. |
+| `faceoffs_won` | Int32 | Faceoffs the player won in the game. |
+| `faceoffs_lost` | Int32 | Faceoffs the player lost in the game. |
 | `team` | String | Team name. |
 | `skaters_href` | String | Relative link to the league's skater table for this game. |
 | `player_id` | String | Unique player identifier. |
 | `game_id` | Int32 | Unique game identifier. |
-| `minutes_played` | String | Minutes played. |
+| `minutes_played` | String | Time the goalie played as minutes and seconds, for example "58:40"; null for skaters. |
 | `shots_against` | Int32 | Shots faced. |
 | `goals_against` | Int32 | Goals against. |
 | `saves` | Int32 | Saves made. |
@@ -176,13 +176,13 @@ Release: [phf_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 
 | col_name | type | description |
 |---|---|---|
-| `type` | String | Competitor type (e.g. "team"). |
+| `type` | String | Kind of record the league lists; "game" for every row. |
 | `id` | String | Unique player identifier. |
-| `league_id` | Int32 | League identifier of the team. |
-| `season_id` | Int32 | Season identifier. |
-| `tournament_id` | Boolean | ESPN tournament id parsed from the `$ref` URL. |
+| `league_id` | Int32 | The league's own id in its schedule feed. |
+| `season_id` | Int32 | The league's own id for the season; use `season` for the year. |
+| `tournament_id` | Boolean | The league's id for a tournament; null when the game belongs to none. |
 | `game_id` | Int32 | Unique game identifier. |
-| `number` | Int32 | Week number as returned by the API. |
+| `number` | Int32 | The league's number for the game within the season. |
 | `datetime` | Datetime(time_unit='us', time_zone='UTC') | Scheduled start of the game as a timestamp. |
 | `datetime_tz` | Datetime(time_unit='us', time_zone='UTC') | Scheduled start of the game including its time-zone offset. |
 | `time_zone` | String | Time zone in which the game is played. |
@@ -210,13 +210,13 @@ Release: [phf_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `away_team_logo_url_100` | String | URL of the away team's logo at the 100px rendition. |
 | `away_team_logo_url_200` | String | URL of the away team's logo at the 200px rendition. |
 | `home_division_id` | Int32 | League identifier for the home team's division. |
-| `home_division` | String | Home team division. |
+| `home_division` | String | Division of the home team as the league labels it. |
 | `away_division_id` | Int32 | League identifier for the away team's division. |
 | `away_division` | String | Name of the away team's division as the league's schedule feed labels it; in the 2023 release every game reads "PHF", the league name. |
 | `home_score` | Int32 | Home team final score. |
 | `away_score` | Int32 | Away team final score. |
-| `home_shots` | Int32 | Home team shots in the period. |
-| `away_shots` | Int32 | Away team shots in the period. |
+| `home_shots` | Int32 | Shots by the home team in the game. |
+| `away_shots` | Int32 | Shots by the away team in the game. |
 | `home_penalty_minutes` | Int32 | Penalty minutes assessed to the home team. |
 | `away_penalty_minutes` | Int32 | Penalty minutes assessed to the away team. |
 | `home_roster_count` | Int32 | Number of players dressed for the home team. |
@@ -226,11 +226,11 @@ Release: [phf_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `facility_address` | String | Street address of the hosting facility. |
 | `rink_id` | Boolean | League identifier for the rink. |
 | `rink` | Boolean | Name of the rink within the facility. |
-| `game_type` | String | Game type the row belongs to. |
-| `notes` | String | Notes flag for the pick. |
-| `status` | String | Status string (e.g. captain markers). |
+| `game_type` | String | Season phase: Exhibition, Regular Season or Playoffs. |
+| `notes` | String | The league's note on the game, for example "Championship Game"; empty when there is none. |
+| `status` | String | Status of the game, "Final" once it is over. |
 | `overtime` | Boolean | True when the game went to overtime. |
-| `shootout` | Boolean | Whether shootout data is available. |
+| `shootout` | Boolean | True when the game went to a shootout. |
 | `allow_players` | Boolean | League flag for whether player-level detail is published for the game. |
 | `tickets_url` | String | Link to purchase tickets for the game. |
 | `watch_live_url` | String | Link to the live broadcast of the game. |
@@ -261,7 +261,7 @@ Release: [phf_team_boxscores](https://github.com/sportsdataverse/sportsdataverse
 | `winner` | Boolean | Whether this competitor won the game. |
 | `total_scoring` | Int32 | Goals the team scored in the game. |
 | `successful_power_play` | Float64 | Number of power plays on which the team scored. |
-| `power_play_opportunities` | Float64 | Power play opportunities. |
+| `power_play_opportunities` | Float64 | Power plays the team had in the game. |
 | `power_play_percent` | Float64 | Share of the team's power plays that produced a goal. |
 | `penalty_minutes` | Float64 | Penalty minutes. |
 | `faceoff_percent` | Float64 | Faceoff win percentage. |
@@ -390,7 +390,7 @@ Release: [pwhl_goalie_boxscores](https://github.com/sportsdataverse/sportsdatave
 | `game_id` | Int64 | Unique game identifier. |
 | `league` | String | League code. |
 | `toi` | String | Time on ice. |
-| `time_on_ice` | Float64 | Time on ice in seconds. |
+| `time_on_ice` | Float64 | Time on ice in minutes, as a decimal. |
 | `saves` | Int64 | Saves made. |
 | `goals_against` | Int64 | Goals against. |
 | `shots_against` | Int64 | Shots faced. |
@@ -398,10 +398,10 @@ Release: [pwhl_goalie_boxscores](https://github.com/sportsdataverse/sportsdatave
 | `assists` | Int64 | Assists. |
 | `points` | Int64 | Total points (goals + assists). |
 | `penalty_minutes` | Int64 | Penalty minutes. |
-| `faceoff_attempts` | Int64 | Faceoff attempts. |
-| `faceoff_wins` | Int64 | Faceoff wins. |
-| `faceoff_losses` | Int64 | Faceoff losses. |
-| `faceoff_pct` | Null | Faceoff win percentage. |
+| `faceoff_attempts` | Int64 | Faceoffs taken. |
+| `faceoff_wins` | Int64 | Faceoffs credited to the goalie as won in the game, normally 0. |
+| `faceoff_losses` | Int64 | Faceoffs credited to the goalie as lost in the game, normally 0. |
+| `faceoff_pct` | Null | Share of faceoffs won (0-1); null without a faceoff. |
 | `starting` | Int64 | Whether the player started the game. |
 
 ```python
@@ -438,8 +438,8 @@ Release: [pwhl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/rele
 | `team_id` | String | Unique team identifier. |
 | `period_of_game` | String | Period in which the event occurred. |
 | `time_of_period` | String | Elapsed time within the period (MM:SS). |
-| `x_coord` | Float64 | Transformed x-coordinate of the event (feet scale). |
-| `y_coord` | Float64 | Transformed y-coordinate of the event (feet scale). |
+| `x_coord` | Float64 | Horizontal rink coordinate in feet, -100 to 100, center ice at 0. |
+| `y_coord` | Float64 | Vertical rink coordinate in feet, -42.5 to 42.5, center ice at 0. |
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name_first` | String | Primary player first name. |
 | `player_name_last` | String | Primary player last name. |
@@ -448,7 +448,7 @@ Release: [pwhl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/rele
 | `goalie_id` | Int64 | Goalie identifier on the play. |
 | `goalie_first` | String | Goalie first name. |
 | `goalie_last` | String | Goalie last name. |
-| `home_win` | String | Whether the home player won the faceoff. |
+| `home_win` | String | "1" when the home player won the faceoff, "0" when not; null on other events. |
 | `player_team_id` | String | Unique team identifier of the primary player. |
 | `event_type` | String | Standardized event type code. |
 | `shot_quality` | String | Shot quality descriptor. |
@@ -514,10 +514,10 @@ Release: [pwhl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/rele
 | `home_team_id` | String | Home team identifier. |
 | `away_team` | String | Away team name. |
 | `away_team_id` | String | Away team identifier. |
-| `x_coord_original` | Int64 | Original raw x-coordinate from the feed. |
-| `y_coord_original` | Int64 | Original raw y-coordinate from the feed. |
-| `x_coord_neutral` | Int64 | Neutral-zone-centered x-coordinate. |
-| `y_coord_neutral` | Int64 | Neutral-zone-centered y-coordinate. |
+| `x_coord_original` | Int64 | Horizontal coordinate in the feed's own units, 0 to 600. |
+| `y_coord_original` | Int64 | Vertical coordinate in the feed's own units, 0 to 300, measured from the top. |
+| `x_coord_neutral` | Int64 | Horizontal coordinate in the feed's own units, moved so center ice is 0. |
+| `y_coord_neutral` | Int64 | Vertical coordinate in the feed's own units, moved so center ice is 0. |
 | `x_coord_fixed` | Float64 | Fixed-orientation x-coordinate. |
 | `y_coord_fixed` | Float64 | Fixed-orientation y-coordinate. |
 | `x_coord_right` | Float64 | Right-orientation x-coordinate. |
@@ -558,8 +558,8 @@ Release: [pwhl_xg_pbp](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `period_of_game` | String | Period in which the event occurred. |
 | `sec_from_start` | Int32 | Seconds elapsed since the start of the game. |
 | `clock` | String | Game clock time remaining (MM:SS). |
-| `x_coord` | Float64 | Transformed x-coordinate of the event (feet scale). |
-| `y_coord` | Float64 | Transformed y-coordinate of the event (feet scale). |
+| `x_coord` | Float64 | Horizontal rink coordinate in feet, -100 to 100, center ice at 0. |
+| `y_coord` | Float64 | Vertical rink coordinate in feet, -42.5 to 42.5, center ice at 0. |
 | `shot_distance` | Float64 | Distance of the shot from the net. |
 | `shot_angle` | Float64 | Angle of the shot relative to the net. |
 | `event_type` | String | Standardized event type code. |
@@ -622,19 +622,19 @@ Release: [pwhl_player_boxscores](https://github.com/sportsdataverse/sportsdatave
 | `game_id` | Int64 | Unique game identifier. |
 | `league` | String | League code. |
 | `toi` | String | Time on ice. |
-| `time_on_ice` | Float64 | Time on ice in seconds. |
+| `time_on_ice` | Float64 | Time on ice in minutes, as a decimal. |
 | `goals` | Int64 | Goals scored. |
 | `assists` | Int64 | Assists. |
 | `points` | Int64 | Total points (goals + assists). |
 | `shots` | Int64 | Shots on goal. |
 | `hits` | Int64 | Hits. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the player. |
 | `penalty_minutes` | Int64 | Penalty minutes. |
 | `plus_minus` | Int64 | Plus/minus rating. |
-| `faceoff_attempts` | Int64 | Faceoff attempts. |
-| `faceoff_wins` | Int64 | Faceoff wins. |
-| `faceoff_losses` | Int64 | Faceoff losses. |
-| `faceoff_pct` | Float64 | Faceoff win percentage. |
+| `faceoff_attempts` | Int64 | Faceoffs taken. |
+| `faceoff_wins` | Int64 | Faceoffs the player won in the game. |
+| `faceoff_losses` | Int64 | Faceoffs the player lost in the game. |
+| `faceoff_pct` | Float64 | Share of faceoffs won (0-1); null without a faceoff. |
 | `starting` | Int64 | Whether the player started the game. |
 | `player_type` | String | Player type (skater or goalie). |
 | `saves` | Int64 | Saves made. |
@@ -660,7 +660,7 @@ Release: [pwhl_rosters](https://github.com/sportsdataverse/sportsdataverse-data/
 | `player_id` | Int64 | Unique player identifier. |
 | `first_name` | String | Player first name. |
 | `last_name` | String | Player last name. |
-| `jersey_number` | Int64 | Jersey number. |
+| `jersey_number` | Int64 | Number the player wears. |
 | `position` | String | Player position. |
 | `birth_date` | String | Player birth date. |
 | `season` | Int32 | Season year (echoed from arg). |
@@ -688,7 +688,7 @@ Release: [pwhl_schedules](https://github.com/sportsdataverse/sportsdataverse-dat
 | `away_score` | String | Away team final score. |
 | `winner` | String | Whether this competitor won the game. |
 | `venue` | String | Venue where the game was played. |
-| `venue_url` | String | URL for the venue. |
+| `venue_url` | String | Web address of the arena. |
 | `game_type` | String | Game type the row belongs to. |
 | `game_json` | Boolean | Whether processed game JSON is available. |
 | `game_json_url` | String | URL to the processed game JSON. |
@@ -704,7 +704,7 @@ Release: [pwhl_schedules](https://github.com/sportsdataverse/sportsdataverse-dat
 | `three_stars` | Boolean | CONSTANT true: marks that the source game record carried a three-stars block. |
 | `officials` | Boolean | Whether officials data is available. |
 | `shots_by_period` | Boolean | Whether shots-by-period data is available. |
-| `shootout` | Boolean | Whether shootout data is available. |
+| `shootout` | Boolean | True when shootout data is available for the game. |
 
 ```python
 load_pwhl_schedules(seasons=2024)
@@ -729,7 +729,7 @@ Release: [pwhl_scoring_summary](https://github.com/sportsdataverse/sportsdataver
 | `scorer_id` | Int64 | Identifier of the goal scorer. |
 | `scorer_first` | String | Scorer first name. |
 | `scorer_last` | String | Scorer last name. |
-| `scorer_position` | String | Scorer position. |
+| `scorer_position` | String | Playing position of the goal scorer. |
 | `assist_1_id` | Int64 | Primary assist player identifier. |
 | `assist_1_first` | String | Primary assist first name. |
 | `assist_1_last` | String | Primary assist last name. |
@@ -805,19 +805,19 @@ Release: [pwhl_skater_boxscores](https://github.com/sportsdataverse/sportsdatave
 | `game_id` | Int64 | Unique game identifier. |
 | `league` | String | League code. |
 | `toi` | String | Time on ice. |
-| `time_on_ice` | Float64 | Time on ice in seconds. |
+| `time_on_ice` | Float64 | Time on ice in minutes, as a decimal. |
 | `goals` | Int64 | Goals scored. |
 | `assists` | Int64 | Assists. |
 | `points` | Int64 | Total points (goals + assists). |
 | `shots` | Int64 | Shots on goal. |
 | `hits` | Int64 | Hits. |
-| `blocked_shots` | Int64 | Blocked shots. |
+| `blocked_shots` | Int64 | Opponents' shot attempts blocked by the player. |
 | `penalty_minutes` | Int64 | Penalty minutes. |
 | `plus_minus` | Int64 | Plus/minus rating. |
-| `faceoff_attempts` | Int64 | Faceoff attempts. |
-| `faceoff_wins` | Int64 | Faceoff wins. |
-| `faceoff_losses` | Int64 | Faceoff losses. |
-| `faceoff_pct` | Float64 | Faceoff win percentage. |
+| `faceoff_attempts` | Int64 | Faceoffs taken. |
+| `faceoff_wins` | Int64 | Faceoffs the player won in the game. |
+| `faceoff_losses` | Int64 | Faceoffs the player lost in the game. |
+| `faceoff_pct` | Float64 | Share of faceoffs won (0-1); null without a faceoff. |
 | `starting` | Int64 | Whether the player started the game. |
 
 ```python
@@ -841,13 +841,13 @@ Release: [pwhl_team_boxscores](https://github.com/sportsdataverse/sportsdatavers
 | `hits` | Int64 | Hits. |
 | `pp_goals` | Int64 | Power-play goals. |
 | `pp_opportunities` | Int64 | Power-play opportunities. |
-| `goal_count` | Int64 | Total goals recorded. |
-| `assist_count` | Int64 | Total assists recorded. |
+| `goal_count` | Int64 | Goals scored by the team. |
+| `assist_count` | Int64 | Assists credited to the team. |
 | `penalty_minutes` | Int64 | Penalty minutes. |
-| `infraction_count` | Int64 | Number of infractions. |
-| `faceoff_attempts` | Int64 | Faceoff attempts. |
-| `faceoff_wins` | Int64 | Faceoff wins. |
-| `faceoff_win_pct` | Float64 | Faceoff win percentage. |
+| `infraction_count` | Int64 | Penalties called on the team. |
+| `faceoff_attempts` | Int64 | Faceoffs taken. |
+| `faceoff_wins` | Int64 | Faceoffs the team won in the game. |
+| `faceoff_win_pct` | Float64 | Percentage of faceoffs won, on a 0-100 scale. |
 | `season_wins` | Int64 | Season wins entering/after the game. |
 | `season_losses` | Int64 | Season losses entering/after the game. |
 | `season_ot_wins` | Int64 | Season overtime wins. |

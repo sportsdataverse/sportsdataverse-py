@@ -15,9 +15,9 @@ Release: [cfb_team_info](https://github.com/sportsdataverse/sportsdataverse-data
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `school` | String | Team name. |
-| `mascot` | String | Team mascot. |
-| `abbreviation` | String | Metric abbreviation. |
+| `school` | String | School name, such as Alabama or Air Force. |
+| `mascot` | String | Team nickname, for example "Crimson Tide". |
+| `abbreviation` | String | Team abbreviation, for example "ALA". |
 | `alt_name1` | String | Team alternate name 1 (as it appears in `play_text`). |
 | `alt_name2` | String | Team alternate name 2 (as it appears in `play_text`). |
 | `alt_name3` | String | Team alternate name 3 (as it appears in `play_text`). |
@@ -25,7 +25,7 @@ Release: [cfb_team_info](https://github.com/sportsdataverse/sportsdataverse-data
 | `division` | String | Division in the conference for the team. |
 | `classification` | String | Conference classification (fbs, fcs, ii, iii). |
 | `color` | String | Primary team color (hex, no `#`). |
-| `alt_color` | String | Team color (alternate). |
+| `alt_color` | String | Secondary team color as a hex string. |
 | `logo` | String | URL of the team's primary logo image hosted on the College Football Data CDN; null for some teams with no logo listed. |
 | `logo_2` | String | URL of the team's alternate dark-background 500-pixel logo on ESPN's CDN, null for programs with no dark variant. |
 | `logos_3` | String | URL of the team's logo variant in slot 3 of ESPN's team-info logo list; null when the team publishes fewer variants. |

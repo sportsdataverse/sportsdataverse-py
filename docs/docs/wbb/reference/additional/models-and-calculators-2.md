@@ -36,7 +36,7 @@ Oliver's PUE ("Player Usage Efficiency") formulation, SoS-adjusted via
 
 ### build_wbb_season_wp {#build_wbb_season_wp}
 
-`build_wbb_season_wp(season: 'int', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`build_wbb_season_wp(season: 'int', *, pregame: "Literal['weekly', 'projection']" = 'weekly', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 A WBB season's play-by-play with win-probability columns joined in.
 
@@ -48,6 +48,7 @@ with `league="womens"` (WBB loaders + women's constants).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `int` |  | Season year (e.g. `2024`); bounded by `load_wbb_pbp` release availability. |
+| `pregame` | `Literal['weekly', 'projection']` | `'weekly'` | The pregame anchor: `"weekly"` (default, what the releases carry) or `"projection"`, the prior-blended `rated_home_prob`. Seasons through 2008 use `"weekly"` either way. See the mbb core. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -120,7 +121,7 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `athlete_name_2` | String | Full name of the secondary athlete on the play, such as an assister, matching `athlete_id_2`; null when no second athlete is recorded. |
 | `athlete_name_3` | String |  |
 | `media_id` | Int64 | Where did you come from |
-| `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. It comes from leakage-free weekly as-of team ratings turned into an expected margin and passed through a normal CDF. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
+| `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
 | `home_win_prob` | Float64 | In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the possession. |
 
 **Example**

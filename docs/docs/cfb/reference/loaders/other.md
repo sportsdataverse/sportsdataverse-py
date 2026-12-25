@@ -153,21 +153,21 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 
 | col_name | type | description |
 |---|---|---|
-| `drive_id` | String | CFBD drive identifier the play belongs to. |
+| `drive_id` | String | ESPN drive id, unique within the season. |
 | `team_id` | Int64 | ESPN team id. |
 | `result` | String | Drive result code (e.g. `PUNT`, `TD`). |
 | `display_result` | String | Drive-result label (e.g. `Punt`, `Touchdown`). |
 | `short_display_result` | String | Short drive-result label. |
-| `description` | String | ESPN's description of the stat. |
+| `description` | String | Summary of the drive, for example "8 plays, 75 yards, 3:28". |
 | `yards` | Int64 | Total yards gained on the drive. |
 | `offensive_plays` | Int64 | Number of offensive plays on the drive. |
 | `is_score` | Boolean | `TRUE` if the drive resulted in a score. |
 | `start_period` | Int64 | Period (quarter) in which the drive starts. |
-| `start_yard_line` | Int64 | Yard line at the start of the play. |
+| `start_yard_line` | Int64 | Yard line where the drive started, measured from the home team's goal line (0-100). |
 | `start_clock` | String | Game clock display value at the start of the drive. |
 | `start_text` | String | Field-position text at the start of the drive. |
 | `end_period` | Int64 | Period (quarter) in which the drive ends. |
-| `end_yard_line` | Int64 | Yard line at the end of the play. |
+| `end_yard_line` | Int64 | Yard line where the drive ended, measured from the home team's goal line (0-100). |
 | `end_clock` | String | Game clock display value at the end of the drive. |
 | `time_elapsed` | String | Elapsed game time for the drive (`MM:SS`). |
 | `n_plays` | Int64 | Number of entries in ESPN's raw plays array for the drive, which is generally at least offensive_plays because it also counts penalties and other non-offensive snaps. |
@@ -302,7 +302,7 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `display_weight` | String | Human-readable weight (e.g. `205 lbs`). |
 | `height` | Float64 | Listed height (inches). |
 | `display_height` | String | Human-readable height (e.g. `6' 1"`). |
-| `slug` | String | URL slug for the team. |
+| `slug` | String | URL slug of the player. |
 | `jersey` | String | Jersey number. |
 | `linked` | Boolean | Boolean flag ESPN carries on the athlete record; true on every row of the 2024 file. |
 | `active` | Boolean | `TRUE` if the player was active for the game. |
@@ -336,7 +336,7 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `position_href` | String | ESPN Core v2 API reference URL for the position resource ESPN lists the athlete at. |
 | `statistics_href` | String | ESPN Core v2 API reference URL for this athlete's stat line in this game, null for the roughly 71 percent of listed players who recorded no stats. |
 | `team_id` | Int64 | ESPN team id. |
-| `order` | Int64 | Team order within the competition (0 = first). |
+| `order` | Int64 | ESPN's order of the two teams in the game, 0 or 1. |
 | `home_away` | String | `home` or `away`. |
 | `winner` | Boolean | `TRUE` if this team won the game. |
 | `team_guid` | String | ESPN globally unique identifier for the athlete's team, as a hyphenated UUID-style string. |
@@ -344,7 +344,7 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `team_slug` | String | Team slug for the stat row. |
 | `team_location` | String | Team location / school name. |
 | `team_name` | String | Team nickname. |
-| `team_nickname` | String | Team nickname label. |
+| `team_nickname` | String | Short name of the team, usually the school. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `team_display_name` | String | Full team display name. |
 | `team_short_display_name` | String | Short team display name. |
@@ -362,11 +362,11 @@ Release: [espn_cfb_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `middle_name` | String | Athlete's middle name or initial (e.g., "J."); null for nearly all rows. |
 | `age` | Float64 | Athlete's age in years as listed by ESPN; null for most rows. |
 | `date_of_birth` | String | Player date of birth (if published). |
-| `draft_display_text` | String |  |
-| `draft_round` | Float64 |  |
-| `draft_year` | Float64 |  |
-| `draft_selection` | Float64 |  |
-| `nickname` | String | Team nickname / location label. |
+| `draft_display_text` | String | ESPN's summary of the player's NFL draft pick, for example "Year 2021 Round 6 Pick 203"; null when there is none. |
+| `draft_round` | Float64 | NFL draft round; null for nearly every row. |
+| `draft_year` | Float64 | NFL draft year; null for nearly every row. |
+| `draft_selection` | Float64 | Overall NFL draft pick number; null for nearly every row. |
+| `nickname` | String | Short name of the team, usually the school. |
 
 ```python
 load_cfb_game_rosters(seasons=2024)

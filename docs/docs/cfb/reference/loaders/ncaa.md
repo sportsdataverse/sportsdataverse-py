@@ -273,7 +273,7 @@ Release: [ncaa_mfb_rosters](https://github.com/sportsdataverse/sportsdataverse-d
 | `team_id` | String | ESPN team id. |
 | `team_name` | String | Team nickname. |
 | `player_id` | String | ESPN player id from the roster entry. |
-| `player_name` | String |  |
+| `player_name` | String | Name of the player as listed on the roster. |
 | `jersey` | String | Jersey number. |
 | `statcrew_jersey` | String | Jersey number as recorded in the NCAA StatCrew roster feed; can differ from the number a player actually wears on a given game day. |
 | `player_class` | String | Player's academic/eligibility class (e.g. 'FR', 'SO', 'JR', 'SR', 'GR'). |

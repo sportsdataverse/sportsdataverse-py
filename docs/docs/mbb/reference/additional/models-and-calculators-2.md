@@ -8,12 +8,13 @@ description: "Men's college basketball — additional Python functions — Model
 
 ### build_mbb_season_wp {#build_mbb_season_wp}
 
-`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', pregame: "Literal['weekly', 'projection']" = 'weekly', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 A season's play-by-play with win-probability columns joined in.
 
 Loads the season's play-by-play, schedule, and team boxscores, builds a
-leakage-free weekly as-of pregame anchor per game, scores every play through
+leakage-free pregame anchor per game (weekly as-of ratings, or the day-by-day
+projections with `pregame="projection"`), scores every play through
 the bundled in-game win-probability artifact, and returns the full
 `load_mbb_pbp` frame with `pregame_home_prob` + `home_win_prob`
 appended -- the enrich-in-place shape that overwrites the season's
@@ -25,6 +26,7 @@ appended -- the enrich-in-place shape that overwrites the season's
 |---|---|---|---|
 | `season` | `int` |  | Season year (e.g. `2024`); bounded by `load_mbb_pbp` release availability (`>= 2002`). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the loaders + constants). |
+| `pregame` | `Literal['weekly', 'projection']` | `'weekly'` | The pregame anchor. `"weekly"` (default) is the one the play-by-play releases carry: ratings on this season's games before the game's week. It is over-confident early (2023-2026 calibration slope with a team under five games: 0.27 men, 0.38 women; 1 is calibrated). `"projection"` is `~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`' `rated_home_prob`, which blends in a preseason prior and rates day by day; it loads the previous season too. A women's season through 2008, whose box has no turnovers, uses `"weekly"` either way. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -92,8 +94,14 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `athlete_name_2` | String | Name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
 | `athlete_name_3` | String |  |
 | `media_id` | String | Media identifier (video / image). |
-| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
 | `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `pregame` is not `"weekly"` or `"projection"`. |
 
 **Example**
 
@@ -101,6 +109,10 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 from sportsdataverse.mbb import build_mbb_season_wp
 wp = build_mbb_season_wp(2024)
 wp.select("game_id", "game_play_number", "home_win_prob").head()
+
+# Anchored on the prior-blended projection
+
+wp = build_mbb_season_wp(2024, pregame="projection")
 ```
 
 ### build_net_points {#build_net_points}

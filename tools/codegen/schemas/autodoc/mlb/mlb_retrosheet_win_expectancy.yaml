@@ -1,0 +1,27 @@
+schema: mlb_retrosheet_win_expectancy
+kind: dataframe
+columns:
+- name: era
+  type: character
+  description: ''
+- name: inning
+  type: integer
+  description: ''
+- name: half
+  type: character
+  description: ''
+- name: automatic_runner
+  type: logical
+  description: ''
+- name: base_state
+  type: character
+  description: ''
+- name: outs
+  type: integer
+  description: ''
+- name: score_diff
+  type: integer
+  description: ''
+- name: home_win_exp
+  type: double
+  description: ''
