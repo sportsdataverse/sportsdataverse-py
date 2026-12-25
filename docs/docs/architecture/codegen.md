@@ -77,7 +77,7 @@ are hand-authored and preserved.
   family slug, and `docs/src/clientModules/anchorForward.ts` forwards a stale deep
   link at runtime.
 - **League registry.** `render_leagues_json()` writes `docs/src/data/leagues.json`
-  — 121 leagues across six sports — which `docs/sidebars.ts` imports directly, as do
+  — 122 leagues across six sports — which `docs/sidebars.ts` imports directly, as do
   the home page's league grid and the per-league search contexts in
   `docusaurus.config.ts`. A league may carry a `group` (from `generate._LEAGUE_GROUPS`,
   built from the home lists): `sportItems()` in `sidebars.ts` lists a sport's ungrouped
