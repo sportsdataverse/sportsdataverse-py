@@ -1639,6 +1639,16 @@
   expected: kill
   note: the ledger gate's own mutation; the row-level parity now runs offline
 
+- id: soccer-press-zone-shifted
+  group: spadl-offline
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/match_measures.py
+  snippet: '    pressed = _is(*DEFENSIVE_ACTIONS) & (pl.col("start_x") >= FIELD_LENGTH - PRESS_ZONE)'
+  mutant: '    pressed = _is(*DEFENSIVE_ACTIONS) & (pl.col("start_x") >= PRESS_ZONE)'
+  test: tests/soccer/test_soccer_match_measures.py -k "raw_events"
+  expected: kill
+  note: PPDA counts the defending side's own frame, so the zone is the mirror of the passing side's
+
 - id: xgb-threads-unclamped
   group: untested-modules
   finding: supp-013
