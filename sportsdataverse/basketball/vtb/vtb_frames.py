@@ -100,6 +100,15 @@ def int_or_none(value: Any) -> Optional[int]:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+#: What the feed's two entries of one player, listed under two shirt numbers, may disagree on.
+LISTING = ("PlayerNumber", "DisplayNumber", "PosID")
+
+
+def same_player(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    """Whether two box-score entries of a player agree on everything but the shirt number and the position."""
+    return all(a.get(k) == b.get(k) for k in {*a, *b}.difference(LISTING))
+
+
 def request(raw: Any) -> Mapping[str, Any]:
     """The request the runtime stamped under ``_request`` ({} for a bare body)."""
     return obj(obj(raw).get(REQUEST_KEY))

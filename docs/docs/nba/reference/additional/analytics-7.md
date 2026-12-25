@@ -1,10 +1,182 @@
 ---
-title: "NBA — additional Python functions — Analytics: nba_raw–nba_team"
-sidebar_label: "Analytics: nba_raw–nba_team"
+title: "NBA — additional Python functions — Analytics: nba_projected–nba_team"
+sidebar_label: "Analytics: nba_projected–nba_team"
 sidebar_position: 26
-description: "NBA — additional Python functions — Analytics: nba_raw–nba_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: nba_projected–nba_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: nba_raw–nba_team
+# NBA — additional Python functions — Analytics: nba_projected–nba_team
+
+### nba_projected_box {#nba_projected_box}
+
+`nba_projected_box(season: 'int', *, as_of: 'dt.date | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Projected minutes, chance of playing and box line for an NBA regular season, next games included.
+
+Loads the season's and last season's game logs and injury reports and the schedule from the
+SportsDataverse releases, then runs `project_box`. See the module docstring for the method and
+how it measured.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season, named by the year it ends (`2027` is 2026-27). The chance of playing was fitted on 2022 to 2024, so projections of those seasons look better than they are. |
+| `as_of` | `date \| None` | `None` | The first day of unplayed games to project. Defaults to today, US Eastern. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`PROJECTED_BOX_SCHEMA`, one row per player and game: ids and names, the injury report used, `play_prob`, `proj_min`, `proj_pts`, `proj_reb`, `proj_ast`, `proj_fg3m`, `proj_stl`, `proj_tov` (each if the player plays), `proj_team_pts` and the player's averages before the game. See `project_box`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_id` | String | stats.nba.com game id (10 digits). |
+| `game_date` | Date | Game date (US Eastern). |
+| `team_id` | Int64 | stats.nba.com id of the player's team: the team of their latest game, so a traded player stays with the old team until the first game for the new one. |
+| `opponent_team_id` | Int64 | stats.nba.com id of the opponent. |
+| `is_home` | Boolean | Whether the player's team is at home. |
+| `tip_off` | Datetime | Start time printed on the injury report used (US Eastern). |
+| `player_id` | Int64 | stats.nba.com player id. |
+| `player_name` | String | Player name, from the latest game log. |
+| `report_datetime` | Datetime | When the injury report used was issued (US Eastern): the last one before tip-off, or the latest so far for a game not yet played. |
+| `report_submitted` | Boolean | False while the player's team had not submitted its own report for the game; a player listed Out for the team's last game then gets a fixed chance of playing. |
+| `injury_status` | String | Status on the injury report: Available, Probable, Questionable, Doubtful or Out. Null for a player not listed. |
+| `play_prob` | Float64 | Chance of playing, 0 to 1 (0 for a player listed Out), from the player's recent games played, listed status, rest and place in the rotation. |
+| `proj_min` | Float64 | Projected minutes if the player plays; a team's play_prob x proj_min adds up to 240, or falls short when it has too few known players. Null for a player listed Out. |
+| `proj_pts` | Float64 | Projected points if the player plays, scaled part of the way (square root) to the team projection. Null for a player listed Out. |
+| `proj_reb` | Float64 | Projected rebounds if the player plays. Null for a player listed Out. |
+| `proj_ast` | Float64 | Projected assists if the player plays. Null for a player listed Out. |
+| `proj_fg3m` | Float64 | Projected threes made if the player plays. Null for a player listed Out. |
+| `proj_stl` | Float64 | Projected steals if the player plays. Null for a player listed Out. |
+| `proj_tov` | Float64 | Projected turnovers if the player plays. Null for a player listed Out. |
+| `proj_team_pts` | Float64 | The team's projected points: the sum of play_prob x proj_pts over its players. |
+| `games` | Int32 | Games played this season before this one. |
+| `avg_min` | Float64 | Minutes per game played this season before this one. |
+| `last5_min` | Float64 | Minutes per game over the player's last five games played. |
+| `avg_pts` | Float64 | Points per game played this season before this one. |
+| `avg_reb` | Float64 | Rebounds per game played this season before this one. |
+| `avg_ast` | Float64 | Assists per game played this season before this one. |
+| `avg_fg3m` | Float64 | Threes made per game played this season before this one. |
+| `avg_stl` | Float64 | Steals per game played this season before this one. |
+| `avg_tov` | Float64 | Turnovers per game played this season before this one. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import nba_projected_box
+
+box = nba_projected_box(2027)
+box.filter(pl.col("game_date") == pl.col("game_date").max()).sort("proj_pts", descending=True).head()
+```
+
+### nba_rated_priors {#nba_rated_priors}
+
+`nba_rated_priors(season: 'int', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Rated pregame home win probability for every ESPN game of a season, as of each game's date.
+
+The in-game win-probability prior when a game has no betting line
+(`~sportsdataverse.nba.nba_game_page.home_prior`'s `rated_home_prob`); see the module
+docstring for the model and the as-of boundary.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season, named by the year it ends (`2026` is 2025-26); the WNBA season is its calendar year. |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per game of the season in the ESPN schedule release (scheduled games included; a row the release labels with another season is dropped): `season`, `game_id`, `game_date`, `home_team_id`, `away_team_id` (ESPN ids, Int32, as in the pbp release), `neutral_site`, `stats_game_id`, the two teams' adjusted net ratings before the game (`home_adj_net_rtg`, `away_adj_net_rtg`, per 100), the home term `hfa` (per 100, applied to both offenses), `exp_home_margin` (points) and `rated_home_prob`. The last six are null for a game with no stats.nba.com match (All-Star games and the WNBA Commissioner's Cup final).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `game_id` | Int32 | ESPN game id (Int32, as in the pbp release). |
+| `game_date` | Date | Game date (ESPN schedule); the ratings use the games dated strictly before it. |
+| `home_team_id` | Int64 | ESPN home team id. |
+| `away_team_id` | Int64 | ESPN away team id. |
+| `neutral_site` | Boolean | ESPN's neutral-site flag; a neutral game gets no home term. |
+| `stats_game_id` | String | The stats.nba.com / stats.wnba.com game id matched on date and team names; null for a game with no match (All-Star games). |
+| `home_adj_net_rtg` | Float64 | Home team's adjusted net rating before the game, points per 100 over an average opponent on a neutral court (the season sim's as-of possession ridge, shrunk toward last season's regressed rating). |
+| `away_adj_net_rtg` | Float64 | Away team's adjusted net rating before the game, points per 100, on the same basis. |
+| `hfa` | Float64 | The as-of ridge's home term, points per 100 for the home offense over a neutral court (applied to both offenses). |
+| `exp_home_margin` | Float64 | Expected home margin in points: (home_adj_net_rtg - away_adj_net_rtg + 2 * hfa) * possessions per game / 100, without the home term at a neutral site. |
+| `rated_home_prob` | Float64 | Rated pregame home win probability: Phi(exp_home_margin / margin_sd) with the season sim's probit scale. Pass it to score_win_prob / game_page_tables as rated_home_prob to make it the prior of a game with no line; without it that game gets home-court advantage (0.5 at a neutral site). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_rated_prior import nba_rated_priors
+priors = nba_rated_priors(2026)
+priors.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
+
+# WNBA
+
+nba_rated_priors(2025, league_id="10")
+```
+
+### nba_ratings_panel {#nba_ratings_panel}
+
+`nba_ratings_panel(model: 'AnyModel', possessions: 'pl.DataFrame', dates: 'Optional[Sequence[datetime.date]]' = None, *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Player-ratings-through-date long panel: one row per (player_id, date).
+
+Refit-per-checkpoint (v1; no warm-start incrementality) — each date's row
+calls `ratings_as_of` independently, so the panel is leakage-free by
+construction: a possession dated after a given checkpoint can never affect
+that checkpoint's row, no matter what other dates are also being computed
+or what future rows exist in `possessions`. Cost is a full refit per
+checkpoint date; for a season's sparse RAPM-family design this is seconds
+per date, not minutes — acceptable for a nightly/daily cadence but not for
+live in-game updating (out of scope; see spec non-goals).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `model` | `AnyModel` |  | A harness model conforming to `nba_model_validation.AnyModel`. |
+| `possessions` | `DataFrame` |  | A possession+lineup frame with a `game_date` (`pl.Date`) column (as emitted by `compile_nba_season`). |
+| `dates` | `Optional[Sequence[date]]` | `None` | Checkpoint dates to compute. `None` (default) uses every distinct `game_date` present in `possessions`, sorted ascending — a rating for every game day, matching what EPM/LEBRON publish nightly. Duplicates are deduped; input order does not matter (the output is always sorted by date). |
+| `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
+
+**Returns**
+
+Long frame with `RATINGS_PANEL_SCHEMA` columns (`player_id`, `date`, `o_rating`, `d_rating`, `rating`). Zero-row (that schema) when `possessions` is empty or no date yields any players.
+
+No returns table is published for this function: no capture: its possessions input needs a game_date column, and neither nba_possessions nor the released possessions carry one.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `possessions` (non-empty) lacks a `game_date` column. |
+
+**Example**
+
+```python
+import datetime
+from sportsdataverse.nba.nba_model_validation import RidgeRapmModel
+from sportsdataverse.nba.nba_ratings_panel import nba_ratings_panel
+
+checkpoints = [datetime.date(2023, 11, 1), datetime.date(2023, 12, 1)]
+panel = nba_ratings_panel(RidgeRapmModel(), season_poss, dates=checkpoints)
+print(panel.filter(pl.col("player_id") == 201939).sort("date"))
+
+# Every game day, no explicit grid
+
+panel = nba_ratings_panel(RidgeRapmModel(), season_poss)
+```
 
 ### nba_raw_store_season_frame {#nba_raw_store_season_frame}
 
@@ -845,119 +1017,4 @@ No returns table is published for this function: no capture: it reads stats.nba.
 from sportsdataverse.nba.nba_clutch import nba_team_clutch
 skill = nba_team_clutch(2024)
 skill.sort("clutch_skill_shrunk", descending=True).head()
-```
-
-### nba_team_game_four_factors {#nba_team_game_four_factors}
-
-`nba_team_game_four_factors(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per team and game: the four factors in points against the season's league-average offense.
-
-`pts_vs_exp` (points less a league-average offense on the same counted possessions) split
-exactly into `shooting_pts`, `turnover_pts`, `rebounding_pts`, `free_throw_pts` and
-`residual_pts`, the possession count's distance from the box estimate beyond the league's.
-The prices and the residual's formula are in
-`sportsdataverse._common.team_season_rates.team_game_four_factors`; every league value is
-the season's (the same possessions as `nba_team_season_rates`) and is on each row.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`, matched to the schedule's `season_type`. The league values are that season type's. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, game_id)`. `team_id` is the stats.nba.com team id (Int64), `game_id` the stats.nba.com game id. `poss` / `pts` are the team's counted possessions and points, `exp_pts` is `lg_ppp * poss` and `pts_vs_exp` the difference; the five `*_pts` columns add up to it (they are null when a league value they use has a zero denominator). `lg_ppp`, `lg_efg_pct`, `lg_tov_pct`, `lg_orb_pct`, `lg_ft_rate`, `lg_ft_pct` and `chance_pts` are the season's league values the factors are priced with. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
-| `team_id` | Int64 | stats.nba.com team id (the 10-digit franchise id). |
-| `game_id` | String | stats.nba.com game id. |
-| `poss` | Int64 | The team's offensive possessions in the game, counted from possession rows. |
-| `pts` | Int64 | Points scored on the team's offensive possessions in the game. |
-| `exp_pts` | Float64 | Points a league-average offense scores on the team's counted possessions, lg_ppp x poss. |
-| `pts_vs_exp` | Float64 | Points above (+) or below (-) a league-average offense on the same possessions, pts - exp_pts. The four *_pts factors and residual_pts add up to it exactly; they are null (and do not) when a league value they use has a zero denominator or the game has no counts. |
-| `shooting_pts` | Float64 | Points from shooting: 2 x (eFG% - lg_efg_pct) x FGA, the same shots above a league-average shooter, plus chance_pts x lg_orb_pct x the rebound chances above the league's per FGA: the misses a league-average offense gets back. |
-| `turnover_pts` | Float64 | Points from turnovers: (lg_tov_pct x poss - TOV) x chance_pts, the turnovers saved, each a chance. |
-| `rebounding_pts` | Float64 | Points from offensive rebounding: (OREB - lg_orb_pct x (OREB + opponent DREB)) x chance_pts, the extra offensive rebounds on the team's own rebound chances, each a new chance. |
-| `free_throw_pts` | Float64 | Points from free throws: (FTA - lg_ft_rate x FGA) x (lg_ft_pct - 0.44 x chance_pts), the extra free throws at a league-average make less the share of a chance each uses, plus FTM - lg_ft_pct x FTA, the makes above league FT%. |
-| `residual_pts` | Float64 | The remainder, exactly chance_pts x (box_poss - poss - FGA x the league's box_poss - poss per FGA), box_poss = FGA - OREB + TOV + 0.44 FTA: the counted possessions' distance from the box estimate beyond the league's. Sums to zero over the league. |
-| `lg_ppp` | Float64 | League points per counted possession in the season, over the priced team-games (those with all their counts). |
-| `lg_efg_pct` | Float64 | League effective field-goal percentage in the season, (FGM + 0.5 3PM) / FGA over the priced team-games (those with all their counts). |
-| `lg_tov_pct` | Float64 | League turnovers per counted possession in the season, over the priced team-games (those with all their counts). |
-| `lg_orb_pct` | Float64 | League offensive-rebound percentage in the season, OREB / (OREB + opponent DREB) over the priced team-games (those with all their counts). |
-| `lg_ft_rate` | Float64 | League free-throw rate in the season, FTA / FGA over the priced team-games (those with all their counts). |
-| `lg_ft_pct` | Float64 | League free-throw percentage in the season, FTM / FTA over the priced team-games (those with all their counts). |
-| `chance_pts` | Float64 | Points a chance is worth, lg_ppp / (1 - lg_tov_pct): a possession that does not end in a turnover. The price of a turnover saved and of an extra offensive rebound. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`, or `season_type` is not one of the four above. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_team_season_rates import nba_team_game_four_factors
-books = nba_team_game_four_factors(2026)
-books.filter(team_id=1610612738).select("game_id", "pts_vs_exp", "shooting_pts")
-```
-
-### nba_team_game_possessions {#nba_team_game_possessions}
-
-`nba_team_game_possessions(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str | list[str]' = 'regular-season', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per team and game: the possession counts behind `nba_team_season_rates`.
-
-The season table's `poss` / `opp_poss` / `pts` / `opp_pts` one game at a time, from the
-same possessions, so a team-season's rows of a split add up to its season row exactly (their
-count is `games`). Rate any set of games the same way: sum the rows, then divide once
-(`off_rtg = 100 * pts / poss`; pace `48 * 60 * (poss + opp_poss) / 2 / seconds`, 40 in the
-WNBA). The definitions are in `sportsdataverse._common.team_season_rates`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `season_type` | `str \| list[str]` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`, matched to the schedule's `season_type`, or a list of them (`["regular-season", "playoffs"]`: the season and its postseason, the play-in left out), read from one load of the releases. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, game_id, split)`: a game has an `all` row, a `home` or `away` row (neither at a neutral site) and, when it has clutch possessions, `close` and `clutch` rows. `team_id` is the stats.nba.com team id (Int64), `game_id` the stats.nba.com game id. `poss` / `opp_poss` are the team's offensive / defensive possessions, `pts` / `opp_pts` their points and `seconds` the game clock they used. `season_type` is the game's schedule type, so a list's rows of one type add up to that type's `nba_team_season_rates` row. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
-| `team_id` | Int64 | stats.nba.com team id (the 10-digit franchise id). |
-| `game_id` | String | stats.nba.com game id. The game this row's possessions are from. |
-| `split` | String | The season table's split this game is in: all (every game); home or away (neither at a neutral site); close and clutch when the game has clutch possessions. A team-season's rows of a split add up to its nba_team_season_rates row. |
-| `poss` | Int64 | Offensive possessions in the split, counted from possession rows. |
-| `opp_poss` | Int64 | Defensive possessions in the split (the opponents' offensive possessions). |
-| `pts` | Int64 | Points scored on the team's offensive possessions in the split. Counted from each possession's made shots and free throws. |
-| `opp_pts` | Int64 | Points allowed on the team's defensive possessions in the split. |
-| `seconds` | Float64 | Game-clock seconds the team's possessions in the split used; pace over a set of games is regulation minutes x 60 x (poss + opp_poss) / 2 / summed seconds. |
-| `season_type` | String | The game's stats.nba.com schedule type (regular-season, playoffs, preseason or play-in), the type the call asked for. Asked for a list, each type's rows add up to that type's season rates. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`, or `season_type` is not one of the four above (or names none, as an empty list). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_team_season_rates import nba_team_game_possessions
-games = nba_team_game_possessions(2026).filter(split="all")
-games.group_by("team_id").agg(pl.col("pts").sum() * 100 / pl.col("poss").sum())
 ```

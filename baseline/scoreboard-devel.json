@@ -444,6 +444,7 @@
       "sportsdataverse/_common/play_style.py",
       "sportsdataverse/_common/player_box_expected.py",
       "sportsdataverse/_common/player_on_off.py",
+      "sportsdataverse/_common/player_season_ranks.py",
       "sportsdataverse/_common/player_war.py",
       "sportsdataverse/_common/playoff_series.py",
       "sportsdataverse/_common/possessions.py",

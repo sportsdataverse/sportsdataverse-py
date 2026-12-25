@@ -62,7 +62,7 @@ DataFrame with the original columns plus the five nflfastR xYAC columns (`Float6
 | `week` | Int64 | Season week. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
 | `play_id` | Int64 | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
-| `play_seq` | Float64 |  |
+| `play_seq` | Float64 | Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq is unique). |
 | `posteam` | String | String abbreviation for the team with possession. |
 | `defteam` | String | String abbreviation for the team on defense. |
 | `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
@@ -321,7 +321,7 @@ DataFrame with the original columns plus the five nflfastR xYAC columns (`Float6
 | `total_away_raw_air_epa` | Float64 | Cumulative total raw air EPA for the away team in the game so far. |
 | `total_home_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the home team in the game so far. |
 | `total_away_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the away team in the game so far. |
-| `receive_2h_ko` | Int64 |  |
+| `receive_2h_ko` | Int64 | 1 on a first-half play when the possession team receives the second-half kickoff, else 0 (win-probability model feature). |
 | `posteam_spread` | Float64 | Point spread from the possession team's side, equal to the game's spread when `posteam` is the home team and its negative otherwise. |
 | `elapsed_share` | Float64 | Share of the 3,600 seconds of regulation already played, from 0 at kickoff to 1 at the end of regulation. |
 | `spread_time` | Float64 | Time-decayed point spread for the possession team, computed as `posteam_spread` times exp(-4 * `elapsed_share`), and 0 when no spread is available. |
@@ -376,10 +376,10 @@ DataFrame with the original columns plus the five nflfastR xYAC columns (`Float6
 | `miss_fg_wp` | Float64 | Estimated win probability if the offense attempts a field goal on fourth down and misses it, null on plays that are not fourth downs. |
 | `fg_wp` | Float64 | Estimated win probability if the offense attempts a field goal on fourth down, null on plays that are not fourth downs. |
 | `punt_wp` | Float64 | Estimated win probability if the offense punts on fourth down, null on plays that are not fourth downs. |
-| `go_boost` | Float64 |  |
-| `go_wp_diff` | Float64 |  |
-| `punt_wp_diff` | Float64 |  |
-| `fg_wp_diff` | Float64 |  |
+| `go_boost` | Float64 | Percentage points of win probability gained by going for it over the better of kicking and punting, 100 * (go_wp - max(fg_wp, punt_wp)); null on plays that are not fourth downs. |
+| `go_wp_diff` | Float64 | Fourth downs only. go_wp minus the recommended option's win probability; 0 when going for it is recommended, negative otherwise. |
+| `punt_wp_diff` | Float64 | Fourth downs only. punt_wp minus the recommended option's win probability; 0 when punting is recommended, negative otherwise. |
+| `fg_wp_diff` | Float64 | Fourth downs only. fg_wp minus the recommended option's win probability; 0 when kicking is recommended, negative otherwise. |
 | `fourth_down_recommendation` | String | Recommended fourth-down decision from the nfl4th models, stored as text and null on plays that are not fourth downs. |
 | `xyac_epa` | Float64 | Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch would be listed as zero EPA. |
 | `xyac_mean_yardage` | Float64 | Average expected yards after the catch based on where the ball was caught. |

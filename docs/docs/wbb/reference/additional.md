@@ -362,7 +362,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_coach_careers](additional/analytics-2.md#wbb_coach_careers) | Women's college head-coach careers over `seasons`. |
 | [wbb_coach_seasons](additional/analytics-2.md#wbb_coach_seasons) | Women's college head-coach seasons: W-L, ratings and four factors of each coach's team-seasons. |
 | [wbb_epv_lineup_games](additional/analytics-2.md#wbb_epv_lineup_games) | Per women's college five-woman unit and game: the EPV added with the unit on the floor. |
-| [wbb_epv_player_games](additional/analytics-2.md#wbb_epv_player_games) | Per women's college player and game: EPV added on her own actions and on-court EPV +/-. |
+| [wbb_epv_player_games](additional/analytics-3.md#wbb_epv_player_games) | Per women's college player and game: EPV added on her own actions and on-court EPV +/-. |
 | [wbb_epv_plays](additional/analytics-3.md#wbb_epv_plays) | EPV and EPV added on every women's college play-by-play event inside a possession. |
 | [wbb_epv_team_games](additional/analytics-3.md#wbb_epv_team_games) | Per women's college team and game: EPV added on offense and allowed on defense. |
 | [wbb_game_flow](additional/analytics-3.md#wbb_game_flow) | Women's college game flow per team and game: runs, droughts, kills, lead changes, time leading, game control. |
@@ -379,13 +379,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_player_game_expected_box](additional/analytics-4.md#wbb_player_game_expected_box) | Women's college points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [wbb_player_on_off](additional/analytics-4.md#wbb_player_on_off) | Women's college player on/off: each player's team with her on the floor and without her. |
 | [wbb_player_season_box_rates](additional/analytics-4.md#wbb_player_season_box_rates) | Women's college per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
+| [wbb_player_season_ranks](additional/analytics-4.md#wbb_player_season_ranks) | Women's college basketball player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum. |
 | [wbb_player_shot_zones](additional/analytics-4.md#wbb_player_shot_zones) | Women's college season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
 | [wbb_player_war](additional/analytics-4.md#wbb_player_war) | Women's college WAR and VORP per player-season, from our box BPM. |
 | [wbb_player_wowy](additional/analytics-4.md#wbb_player_wowy) | Women's college WOWY pairs: a team's season with two teammates together, apart and both off. |
 | [wbb_situational_lineup](additional/analytics-4.md#wbb_situational_lineup) | Women's college five-man unit splits by situation. |
 | [wbb_situational_player](additional/analytics-4.md#wbb_situational_player) | Women's college player on-floor splits by situation. |
-| [wbb_situational_team](additional/analytics-4.md#wbb_situational_team) | Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance. |
-| [wbb_situational_team_games](additional/analytics-4.md#wbb_situational_team_games) | Women's college team splits by situation, one game at a time. |
+| [wbb_situational_team](additional/analytics-5.md#wbb_situational_team) | Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance. |
+| [wbb_situational_team_games](additional/analytics-5.md#wbb_situational_team_games) | Women's college team splits by situation, one game at a time. |
 | [wbb_strength_of_schedule](additional/analytics-5.md#wbb_strength_of_schedule) | Women's daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate. |
 | [wbb_team_game_four_factors](additional/analytics-5.md#wbb_team_game_four_factors) | Women's college per team and game: the four factors in points against the season's league average. |
 | [wbb_team_game_possessions](additional/analytics-5.md#wbb_team_game_possessions) | Women's college per team and game: the possession counts behind `wbb_team_season_rates`. |

@@ -184,6 +184,49 @@ def test_pbp_leaves_out_the_plays_the_scorer_canceled():
     assert bare.height == 1  # a play without the mark stays
 
 
+def test_pbp_play_after_the_end_of_its_period_has_no_time():
+    raw = body("vtb_infobasket", "trimmed/online_773747.json.gz", {"game_id": 773747})
+    pbp = PARSERS["vtb_infobasket_pbp"](raw)
+    late = [p["PlayID"] for p in raw["OnlinePlays"] if p["PlaySecond"] > 6000]
+    assert late == [202, 203, 204, 205, 206, 207, 208]  # 10:01 into a 10-minute quarter
+    got = dict(pbp.select("play_id", "play_second").iter_rows())
+    # a miss, its children and the clock's start have no time; the two "clock stopped" rows keep the feed's reading
+    assert [got[i] for i in late] == [6010, None, None, None, None, None, 6010]
+    rest = {p["PlayID"]: p["PlaySecond"] for p in raw["OnlinePlays"] if p["PlayID"] not in late}
+    assert {i: got[i] for i in rest} == rest and rest[210] == 6000  # the last second itself is fine
+    assert pbp["play_id"].to_list() == [p["PlayID"] for p in raw["OnlinePlays"]]  # no play is dropped or moved
+
+
+def test_pbp_overtime_ends_after_its_own_length():
+    rows = ((3000, 2), (3010, 2), (3010, 0), (3010, 69), (3010, 70))  # the header, a correction and a clock stop stay
+    plays = [{"PlayID": i, "PlayPeriod": 5, "PlaySecond": s, "PlayTypeID": t} for i, (s, t) in enumerate(rows)]
+    pbp = PARSERS["vtb_infobasket_pbp"]({"OnlinePeriods": [{"Period": 5, "Seconds": 300}], "OnlinePlays": plays})
+    assert pbp["play_second"].to_list() == [3000, None, 3010, 3010, 3010]
+
+
+def test_ids_and_periods_of_a_wrong_type_do_not_raise():
+    players = [{"PersonID": [1], "Points": 2}, {"PersonID": [1], "Points": 2}]
+    box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
+    assert box["points"].to_list() == [2, 2]  # without a usable id nothing is joined
+    plays = [{"PlayID": 1, "PlayPeriod": [1], "PlaySecond": 6010, "PlayTypeID": 2}]
+    pbp = PARSERS["vtb_infobasket_pbp"]({"OnlinePeriods": [{"Period": [1], "Seconds": 600}], "OnlinePlays": plays})
+    assert pbp["play_second"].to_list() == [6010]
+
+
+def test_box_score_player_listed_under_two_numbers_is_one_row():
+    raw = body("vtb_infobasket", "trimmed/online_647293.json.gz", {"game_id": 647293})
+    twice = [p for t in raw["GameTeams"] for p in t["Players"] if p["PersonID"] == 43443]
+    assert [(p["DisplayNumber"], p["PosID"]) for p in twice] == [("0", 1), ("12", 3)]
+    box = PARSERS["vtb_infobasket_box_score"](raw)
+    assert box.height == sum(len(t["Players"]) for t in raw["GameTeams"]) - 1 == box["person_id"].n_unique()
+    row = box.filter(pl.col("person_id") == 43443).row(0, named=True)
+    assert (
+        row["player_number"] is row["display_number"] is row["pos_id"] is None
+    )  # the page does not say which is right
+    assert (row["last_name_en"], row["seconds"], row["points"]) == ("Fedorov", 0, 0)
+    assert box.filter(pl.col("person_id") != 43443)["display_number"].null_count() == 0
+
+
 def test_pbp_gives_coach_and_bench_fouls_their_team():
     _, pbp, team = _trimmed_plays()
     fouls = pbp.filter(pl.col("play_type").str.starts_with("Foul"))

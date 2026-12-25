@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Other: pbp–shot_xfg"
 sidebar_label: "Other: pbp–shot_xfg"
-sidebar_position: 8
+sidebar_position: 9
 description: "NBA dataset loaders — Other: pbp–shot_xfg — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

@@ -99,7 +99,7 @@ YARDS = [
     (
         401762512,
         "(08:53) #3 C.Hellums rush left for 4 yards gain to the Tulsa37",
-        {"type.text": "Penalty", "rush": True, "yds_rushed": 4, "scrimmage_play": False},
+        {"type.text": "Penalty", "rush": True, "yds_rushed": 4, "scrimmage_play": True},
     ),
 ]
 
@@ -150,7 +150,7 @@ VENDOR = [
     (
         401866447,
         "(12:43) Shotgun #6 K.Luster pass incomplete short right to #1",
-        {"type.text": "Penalty", "pass_attempt": True, "scrimmage_play": False},
+        {"type.text": "Penalty", "pass_attempt": True, "scrimmage_play": True},
     ),
     (401628424, "Conner Weigman pass intercepted by Tayden Barnes", {"type.text": "Interception Return", "int": True}),
 ]

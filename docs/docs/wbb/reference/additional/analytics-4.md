@@ -338,6 +338,132 @@ rates = wbb_player_season_box_rates(2026)
 rates.sort("pts_per36_rank").select("athlete_id", "minutes", "pts_per36", "pts_per36_pct").head()
 ```
 
+### wbb_player_season_ranks {#wbb_player_season_ranks}
+
+`wbb_player_season_ranks(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college basketball player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum.
+
+One row per player over every game, postseason included,
+from ESPN's player box. A player is `qualified` with a quarter of the 40 minutes a game of a
+full team-season to date (`min_minutes`: 320 minutes in 2025-26). Only
+qualified players are ranked, and each rate also needs its own sample: the games, minutes or attempts at
+which it is half signal on odd / even games. `fg3_pct` never reaches that within a season, so it
+is given without a rank.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (2026 is 2025-26). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, athlete_id)` (the ESPN id): `team_id` (the last game's team), `games`, `minutes`, `min_minutes`, `qualified`, then per game (`_pg`) minutes, points, rebounds, assists, steals, blocks, turnovers and threes made, the same per 36 minutes (`_per36`), `fg_pct` / `fg3_pct` / `ft_pct` / `efg_pct` / `ts_pct` as fractions and `usg_pct` in percent, each with `_n` (its games, minutes or attempts), `_rank` (1 is best; fewest for turnovers) and `_pct`. A season without a release returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `athlete_id` | Int64 | ESPN athlete id of the player, the join key to the player box score. |
+| `team_id` | Int64 | ESPN team id of the player's last game of the season (a traded player has one row). |
+| `games` | Int64 | Games played (the pros' regular season, every college game). |
+| `minutes` | Float64 | Minutes played in those games. |
+| `min_minutes` | Float64 | Minutes a player needs to be ranked: 0.25 x the minutes of a game without overtime (48 NBA, 40 elsewhere) x the typical team's games so far. |
+| `qualified` | Boolean | True when minutes reach min_minutes; no other player has a rank. |
+| `min_pg` | Float64 | Minutes per game played. |
+| `min_pg_n` | Int64 | Games behind min_pg. |
+| `min_pg_rank` | Float64 | Rank of min_pg in the league-season (1 best, average ties) among qualified players whose min_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `min_pg_pct` | Float64 | Percentile of min_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `pts_pg` | Float64 | Points per game played. |
+| `pts_pg_n` | Int64 | Games behind pts_pg. |
+| `pts_pg_rank` | Float64 | Rank of pts_pg in the league-season (1 best, average ties) among qualified players whose pts_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `pts_pg_pct` | Float64 | Percentile of pts_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `reb_pg` | Float64 | Rebounds per game played. |
+| `reb_pg_n` | Int64 | Games behind reb_pg. |
+| `reb_pg_rank` | Float64 | Rank of reb_pg in the league-season (1 best, average ties) among qualified players whose reb_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `reb_pg_pct` | Float64 | Percentile of reb_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `ast_pg` | Float64 | Assists per game played. |
+| `ast_pg_n` | Int64 | Games behind ast_pg. |
+| `ast_pg_rank` | Float64 | Rank of ast_pg in the league-season (1 best, average ties) among qualified players whose ast_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ast_pg_pct` | Float64 | Percentile of ast_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `stl_pg` | Float64 | Steals per game played. |
+| `stl_pg_n` | Int64 | Games behind stl_pg. |
+| `stl_pg_rank` | Float64 | Rank of stl_pg in the league-season (1 best, average ties) among qualified players whose stl_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `stl_pg_pct` | Float64 | Percentile of stl_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `blk_pg` | Float64 | Blocks per game played. |
+| `blk_pg_n` | Int64 | Games behind blk_pg. |
+| `blk_pg_rank` | Float64 | Rank of blk_pg in the league-season (1 best, average ties) among qualified players whose blk_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `blk_pg_pct` | Float64 | Percentile of blk_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `tov_pg` | Float64 | Turnovers per game played. |
+| `tov_pg_n` | Int64 | Games behind tov_pg. |
+| `tov_pg_rank` | Float64 | Rank of tov_pg in the league-season (fewest first, average ties) among qualified players whose tov_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `tov_pg_pct` | Float64 | Percentile of tov_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg3m_pg` | Float64 | Three-pointers made per game played. |
+| `fg3m_pg_n` | Int64 | Games behind fg3m_pg. |
+| `fg3m_pg_rank` | Float64 | Rank of fg3m_pg in the league-season (1 best, average ties) among qualified players whose fg3m_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `fg3m_pg_pct` | Float64 | Percentile of fg3m_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `pts_per36` | Float64 | Points per 36 minutes. |
+| `pts_per36_n` | Int64 | Minutes behind pts_per36. |
+| `pts_per36_rank` | Float64 | Rank of pts_per36 in the league-season (1 best, average ties) among qualified players whose pts_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `pts_per36_pct` | Float64 | Percentile of pts_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `reb_per36` | Float64 | Rebounds per 36 minutes. |
+| `reb_per36_n` | Int64 | Minutes behind reb_per36. |
+| `reb_per36_rank` | Float64 | Rank of reb_per36 in the league-season (1 best, average ties) among qualified players whose reb_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `reb_per36_pct` | Float64 | Percentile of reb_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `ast_per36` | Float64 | Assists per 36 minutes. |
+| `ast_per36_n` | Int64 | Minutes behind ast_per36. |
+| `ast_per36_rank` | Float64 | Rank of ast_per36 in the league-season (1 best, average ties) among qualified players whose ast_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ast_per36_pct` | Float64 | Percentile of ast_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `stl_per36` | Float64 | Steals per 36 minutes. |
+| `stl_per36_n` | Int64 | Minutes behind stl_per36. |
+| `stl_per36_rank` | Float64 | Rank of stl_per36 in the league-season (1 best, average ties) among qualified players whose stl_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `stl_per36_pct` | Float64 | Percentile of stl_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `blk_per36` | Float64 | Blocks per 36 minutes. |
+| `blk_per36_n` | Int64 | Minutes behind blk_per36. |
+| `blk_per36_rank` | Float64 | Rank of blk_per36 in the league-season (1 best, average ties) among qualified players whose blk_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `blk_per36_pct` | Float64 | Percentile of blk_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `tov_per36` | Float64 | Turnovers per 36 minutes. |
+| `tov_per36_n` | Int64 | Minutes behind tov_per36. |
+| `tov_per36_rank` | Float64 | Rank of tov_per36 in the league-season (fewest first, average ties) among qualified players whose tov_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `tov_per36_pct` | Float64 | Percentile of tov_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg3m_per36` | Float64 | Three-pointers made per 36 minutes. |
+| `fg3m_per36_n` | Int64 | Minutes behind fg3m_per36. |
+| `fg3m_per36_rank` | Float64 | Rank of fg3m_per36 in the league-season (1 best, average ties) among qualified players whose fg3m_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `fg3m_per36_pct` | Float64 | Percentile of fg3m_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg_pct` | Float64 | Field goal percentage as a fraction: FGM / FGA. |
+| `fg_pct_n` | Int64 | Field goal attempts behind fg_pct. |
+| `fg_pct_rank` | Float64 | Rank of fg_pct in the league-season (1 best, average ties) among qualified players whose fg_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `fg_pct_pct` | Float64 | Percentile of fg_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg3_pct` | Float64 | Three-point percentage as a fraction: 3PM / 3PA. |
+| `fg3_pct_n` | Int64 | Three-point attempts behind fg3_pct. |
+| `fg3_pct_rank` | Float64 | Always null: three-point percentage is mostly noise over one season, so it is not ranked. |
+| `fg3_pct_pct` | Float64 | Always null, as fg3_pct_rank. |
+| `ft_pct` | Float64 | Free throw percentage as a fraction: FTM / FTA. |
+| `ft_pct_n` | Int64 | Free throw attempts behind ft_pct. |
+| `ft_pct_rank` | Float64 | Rank of ft_pct in the league-season (1 best, average ties) among qualified players whose ft_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ft_pct_pct` | Float64 | Percentile of ft_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `efg_pct` | Float64 | Effective field goal percentage as a fraction: (FGM + 0.5 x 3PM) / FGA. |
+| `efg_pct_n` | Int64 | Field goal attempts behind efg_pct. |
+| `efg_pct_rank` | Float64 | Rank of efg_pct in the league-season (1 best, average ties) among qualified players whose efg_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `efg_pct_pct` | Float64 | Percentile of efg_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `ts_pct` | Float64 | True shooting percentage as a fraction: points / (2 x (FGA + 0.44 x FTA)). |
+| `ts_pct_n` | Int64 | True shooting attempts (FGA + 0.44 x FTA) behind ts_pct. |
+| `ts_pct_rank` | Float64 | Rank of ts_pct in the league-season (1 best, average ties) among qualified players whose ts_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ts_pct_pct` | Float64 | Percentile of ts_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `usg_pct` | Float64 | Season usage in percent: 100 x sum(uses) / sum(minutes x team uses / (team minutes / 5)), uses = FGA + 0.44 FTA + TOV. |
+| `usg_pct_n` | Int64 | Minutes of the games with a usage behind usg_pct. |
+| `usg_pct_rank` | Float64 | Rank of usg_pct in the league-season (1 best, average ties) among qualified players whose usg_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `usg_pct_pct` | Float64 | Percentile of usg_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_player_box_expected import wbb_player_season_ranks
+ranks = wbb_player_season_ranks(2026)
+ranks.sort("pts_pg_rank").select("athlete_id", "games", "pts_pg", "pts_pg_rank").head(10)
+```
+
 ### wbb_player_shot_zones {#wbb_player_shot_zones}
 
 `wbb_player_shot_zones(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -671,125 +797,4 @@ One row per `(season, team_id, player_id, family, split)` with the columns of `s
 ```python
 from sportsdataverse.wbb import wbb_situational_player
 wbb_situational_player(2026).filter(split="clutch").sort("net_rtg_n", descending=True).head()
-```
-
-### wbb_situational_team {#wbb_situational_team}
-
-`wbb_situational_team(seasons: 'int | list[int]', *, top_n: 'int' = 25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance.
-
-Delegates to `sportsdataverse.mbb.mbb_situational.mbb_situational_team` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
-| `top_n` | `int` | `25` | How many of the season's best teams by the published `adj_em` are `vs_top`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, family, split)` with the columns of `sportsdataverse.nba.nba_situational.nba_situational_team`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `team_id` | Int64 | ESPN team id of the team (Int64). |
-| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play); within a family the splits add up to the all row. |
-| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
-| `games` | Int64 | Games with at least one possession in the split (does not add up across a family). |
-| `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
-| `poss` | Int64 | Offensive possessions in the split. |
-| `opp_poss` | Int64 | Defensive possessions in the split. |
-| `pts` | Int64 | Points scored on the offensive possessions. |
-| `opp_pts` | Int64 | Points allowed on the defensive possessions. |
-| `plus_minus` | Int64 | Plus-minus over the split: pts - opp_pts. |
-| `off_rtg` | Float64 | Offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-| `fga` | Int64 | Field-goal attempts on the split's offensive possessions; null without play-by-play. |
-| `fgm` | Int64 | Made field goals on the split's offensive possessions; null without play-by-play. |
-| `fg3a` | Int64 | Three-point attempts on the split's offensive possessions; null without play-by-play. |
-| `fg3m` | Int64 | Made threes on the split's offensive possessions; null without play-by-play. |
-| `fta` | Int64 | Free-throw attempts on the split's offensive possessions (a technical's belong to no possession); null without play-by-play. |
-| `ftm` | Int64 | Made free throws on the split's offensive possessions (a technical's belong to no possession); null without play-by-play. |
-| `tov` | Int64 | Turnovers on the split's offensive possessions; null without play-by-play. |
-| `opp_fga` | Int64 | Opponent field-goal attempts on the split's defensive possessions; null without play-by-play. |
-| `opp_fgm` | Int64 | Opponent made field goals on the split's defensive possessions; null without play-by-play. |
-| `opp_fg3a` | Int64 | Opponent three-point attempts on the split's defensive possessions; null without play-by-play. |
-| `opp_fg3m` | Int64 | Opponent made threes on the split's defensive possessions; null without play-by-play. |
-| `opp_fta` | Int64 | Opponent free-throw attempts on the split's defensive possessions (a technical's belong to no possession); null without play-by-play. |
-| `opp_ftm` | Int64 | Opponent made free throws on the split's defensive possessions (a technical's belong to no possession); null without play-by-play. |
-| `opp_tov` | Int64 | Opponent turnovers on the split's defensive possessions; null without play-by-play. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_situational_team
-wbb_situational_team(2026).filter(split="clutch").sort("net_rtg", descending=True).head()
-```
-
-### wbb_situational_team_games {#wbb_situational_team_games}
-
-`wbb_situational_team_games(seasons: 'int | list[int]', *, top_n: 'int' = 25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college team splits by situation, one game at a time.
-
-Delegates to `sportsdataverse.mbb.mbb_situational.mbb_situational_team_games` with
-`league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
-| `top_n` | `int` | `25` | How many of the season's best teams by the published `adj_em` are `vs_top`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, game_id, family, split)` with the columns of `sportsdataverse.mbb.mbb_situational.mbb_situational_team_games`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `team_id` | Int64 | ESPN team id of the team (Int64). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play); within a family the splits add up to the all row. |
-| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
-| `games` | Int64 | 1: the row is one game (summed over a team-season's rows it is the season row's games). |
-| `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
-| `poss` | Int64 | Offensive possessions in the split. |
-| `opp_poss` | Int64 | Defensive possessions in the split. |
-| `pts` | Int64 | Points scored on the offensive possessions. |
-| `opp_pts` | Int64 | Points allowed on the defensive possessions. |
-| `plus_minus` | Int64 | Plus-minus over the split: pts - opp_pts. |
-| `off_rtg` | Float64 | Offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-| `fga` | Int64 | Field-goal attempts in the split: the team's shot_value 2 and 3 events in the ncaa pbp; null on the families other than all and garbage. |
-| `fgm` | Int64 | Made field goals in the split (event_result made); null on the families other than all and garbage. |
-| `fg3a` | Int64 | Three-point attempts in the split (shot_value 3); null on the families other than all and garbage. |
-| `fg3m` | Int64 | Made threes in the split; null on the families other than all and garbage. |
-| `fta` | Int64 | Free-throw attempts in the split (shot_value 1); null on the families other than all and garbage. |
-| `ftm` | Int64 | Made free throws in the split; null on the families other than all and garbage. |
-| `oreb` | Int64 | Offensive rebounds in the split (Offensive Rebound events, team rebounds included); null on the families other than all and garbage. |
-| `dreb` | Int64 | Defensive rebounds in the split (Defensive Rebound events, team rebounds included); null on the families other than all and garbage. |
-| `tov` | Int64 | Turnovers in the split (Turnover events, team turnovers included); null on the families other than all and garbage. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_situational_team_games
-wbb_situational_team_games(2026).filter(split="clutch").head()
 ```

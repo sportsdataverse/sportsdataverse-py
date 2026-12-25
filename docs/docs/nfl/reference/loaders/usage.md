@@ -44,6 +44,8 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the player that scored an offensive touchdown. |
+| `air_yards` | Float64 | Air yards of the player's targets, summed. Null on every NFL row: the play-by-play carries air yards on completions only. |
+| `air_yards_targets` | Int64 | The player's targets that carry air yards, the denominator of adot. Null on every NFL row: the play-by-play carries air yards on completions only. |
 | `so_rushes` | Int64 | Rushes by the player snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_targets` | Int64 | Targets of the player snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in scoring-opportunity territory. |
@@ -54,6 +56,8 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `team_targets` | Int64 | The team's targets over the same games, counting every standing scrimmage target whether or not a receiver was attributed -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The team's rushes plus completions over the same games -- the denominator of touch_share. |
+| `team_rz_touches` | Int64 | The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. |
+| `team_rz_targets` | Int64 | The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |
 | `fd_td_rate` | Float64 | fd_or_td / opportunities: the share of opportunities that produced a first down or an offensive touchdown; null with no opportunities. |
 | `explosive_rate` | Float64 | explosive_plays / opportunities; null with no opportunities. |
@@ -65,9 +69,12 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null on every NFL row: the play-by-play carries air yards on completions only. |
 | `target_share` | Float64 | targets / team_targets: the player's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the player's share of the team's touches. |
+| `rz_touch_share` | Float64 | rz_touches / team_rz_touches: the player's share of the team's red-zone touches; null with no team red-zone touches. |
+| `rz_target_share` | Float64 | rz_targets / team_rz_targets: the player's share of the team's red-zone targets; null with no team red-zone targets. |
 
 ```python
 load_nfl_usage_players(seasons=2024)
@@ -108,6 +115,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the position group that scored an offensive touchdown. |
+| `air_yards` | Float64 | Air yards of the position group's targets, summed. Null on every NFL row: the play-by-play carries air yards on completions only. |
+| `air_yards_targets` | Int64 | The position group's targets that carry air yards, the denominator of adot. Null on every NFL row: the play-by-play carries air yards on completions only. |
 | `so_rushes` | Int64 | Rushes by the position group snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_targets` | Int64 | Targets of the position group snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in scoring-opportunity territory. |
@@ -118,6 +127,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `team_targets` | Int64 | The team's targets over the same games, counting every standing scrimmage target whether or not a receiver was attributed -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The team's rushes plus completions over the same games -- the denominator of touch_share. |
+| `team_rz_touches` | Int64 | The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. |
+| `team_rz_targets` | Int64 | The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |
 | `fd_td_rate` | Float64 | fd_or_td / opportunities: the share of opportunities that produced a first down or an offensive touchdown; null with no opportunities. |
 | `explosive_rate` | Float64 | explosive_plays / opportunities; null with no opportunities. |
@@ -129,9 +140,12 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null on every NFL row: the play-by-play carries air yards on completions only. |
 | `target_share` | Float64 | targets / team_targets: the position group's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the position group's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the position group's share of the team's touches. |
+| `rz_touch_share` | Float64 | rz_touches / team_rz_touches: the position group's share of the team's red-zone touches; null with no team red-zone touches. |
+| `rz_target_share` | Float64 | rz_targets / team_rz_targets: the position group's share of the team's red-zone targets; null with no team red-zone targets. |
 
 ```python
 load_nfl_usage_position_groups(seasons=2024)
@@ -216,6 +230,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `rushes` | Int64 | Rushing plays among the standing scrimmage plays. |
 | `targets` | Int64 | Pass plays with a targeted receiver (the target flag). |
 | `completions` | Int64 | Completed passes among the standing scrimmage plays. |
+| `touches` | Int64 | Rushes plus completions among the standing scrimmage plays -- the team's total over the season's games; a player's team_touches is the same total over the player's games with an attributed rush or target. |
 | `first_downs` | Int64 | Scrimmage plays that created a first down (first_down_created); every touchdown run or catch is one. |
 | `touchdowns` | Int64 | Scrimmage plays that scored an offensive touchdown. |
 | `explosive_plays` | Int64 | Scrimmage plays flagged EPA_explosive on the play-by-play. |
@@ -230,6 +245,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `rz_touchdowns` | Int64 | Red-zone plays that scored an offensive touchdown. |
 | `rz_targets` | Int64 | Red-zone pass plays with a targeted receiver. |
 | `rz_rushes` | Int64 | Red-zone rushing plays. |
+| `rz_touches` | Int64 | Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the team's total over the season's games; a player's team_rz_touches is the same total over the player's games with an attributed rush or target. |
 | `rz_trips` | Int64 | Drives with at least one red-zone play. |
 | `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the red zone. |
 | `so_plays` | Int64 | Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
@@ -238,6 +254,7 @@ Published 2002-2026. A season with no asset raises NoDataError.
 | `so_touchdowns` | Int64 | Scoring-opportunity plays that scored an offensive touchdown. |
 | `so_targets` | Int64 | Scoring-opportunity pass plays with a targeted receiver. |
 | `so_rushes` | Int64 | Scoring-opportunity rushing plays. |
+| `so_touches` | Int64 | Scoring-opportunity rushes plus completions (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_trips` | Int64 | Drives with at least one play snapped in scoring-opportunity territory (the opponent's 40). |
 | `so_points` | Float64 | Drive points (touchdown 7, field goal 3, the offense''s own, scored from the drive''s plays as football.drive_points does) summed over the drives that reached the opponent's 40. |
 | `games` | UInt32 | Per-game rows summed into this season row -- the games in which this key appeared in the section -- so it counts games with activity, not games played. |

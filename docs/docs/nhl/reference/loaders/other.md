@@ -449,6 +449,7 @@ Release: [nhl_rosters](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `sweater_number` | Int32 | Jersey number. |
 | `season` | Int32 | Season year (echoed from arg). |
 | `game_date` | String | Game date. |
+| `shoots_catches` | String | Handedness (shoots/catches). |
 
 ```python
 load_nhl_rosters(seasons=2010)

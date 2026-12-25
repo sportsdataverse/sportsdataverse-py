@@ -1199,6 +1199,7 @@ categories:
       - sportsdataverse._common.coach_seasons
       - sportsdataverse._common.official_seasons
       - sportsdataverse._common.player_box_expected
+      - sportsdataverse._common.player_season_ranks
       - sportsdataverse._common.metrics
       - sportsdataverse._common.ratings
       - sportsdataverse.cfb.model_calculators
