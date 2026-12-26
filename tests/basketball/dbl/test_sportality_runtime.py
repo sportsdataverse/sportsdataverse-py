@@ -274,6 +274,17 @@ def test_table_of_teams_outside_the_ssgt_is_refused(served):
         rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2027})  # a different ssgt, other team set
 
 
+def test_the_blank_team_of_a_player_without_a_club_is_no_foreign_team(served):
+    """The site lists a player it gives no club under team "0": the table still belongs to the ssgt asked for."""
+    routes, _, _ = served
+    body = copy.deepcopy(_full("statistics-v2__stats-info__teams_summary__qzw34da6jg.json"))
+    body[0]["teams"]["0"] = {"type": "team", "id": 0, "uuid": 0, "teamNames": {"code": 0}, "teamMedia": ""}
+    routes["/statistics-v2/stats-info/teams_summary"] = _Resp(body)
+    assert "0" in rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2026})[0]["teams"]
+    with pytest.raises(AssetFetchError, match="not teams of the ssgt"):
+        rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2027})
+
+
 def test_player_crosswalk_is_one_stats_info_call(served):
     routes, calls, _ = served
     routes["/statistics-v2/stats-info/players_summary"] = _Resp(
