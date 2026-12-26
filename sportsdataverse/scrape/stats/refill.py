@@ -15,8 +15,8 @@ deletes them and refetches exactly those ``(endpoint, season, variant)`` tuples.
 
 Safety
 ------
-* Only files whose size is <= 2 bytes are touched. That is exactly ``{}`` /
-  ``[]``. It is NOT "small": a valid 201-byte envelope whose entity list is
+* Only files holding <= 2 bytes (once decompressed, for a ``.json.gz``) are
+  touched. That is exactly ``{}`` / ``[]``. It is NOT "small": a valid 201-byte envelope whose entity list is
   legitimately empty must survive.
 * The deleted files are tracked in git in the owning repo, so
   ``git checkout -- <store>/`` restores them if a run goes wrong.
@@ -40,6 +40,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional
 
+from ... import raw_source
 from .league_config import LeagueConfig
 from .periods import STORE_YEAR_OFFSET
 from .proxy import ProxyHealth, RoundRobin, load_proxies
@@ -48,6 +49,8 @@ from .session_transport import SessionTransport
 
 #: A payload this small cannot hold an envelope; anything larger is real.
 CONTENTLESS_MAX_BYTES = 2
+#: A ``.json.gz`` above this is not opened to look: gzip adds about 20 bytes, plus the stored file name.
+_GZ_LOOK_MAX_BYTES = 512
 
 
 def _log(msg: str) -> None:
@@ -59,21 +62,31 @@ def store_root(cfg: LeagueConfig, default_root: Path) -> Path:
     return Path(os.environ.get(cfg.store_env) or default_root)
 
 
+def _is_contentless_file(fp: Path) -> bool:
+    """Whether the capture at ``fp`` holds nothing. A file that cannot be read is not judged."""
+    try:
+        size = fp.stat().st_size
+        if fp.suffix != ".gz":
+            return size <= CONTENTLESS_MAX_BYTES
+        return (
+            size <= _GZ_LOOK_MAX_BYTES and len(raw_source.decompress(fp.read_bytes()).strip()) <= CONTENTLESS_MAX_BYTES
+        )
+    except (OSError, ValueError):
+        return False
+
+
 def find_empty(root: Path) -> "dict[int, set[tuple[str, Optional[str]]]]":
     """``season -> {(endpoint, variant)}`` for every contentless payload on disk."""
     out: dict[int, set[tuple[str, Optional[str]]]] = defaultdict(set)
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if not d.startswith(".")]
         for fn in filenames:
-            if not fn.endswith(".json"):
+            if not fn.endswith((".json", ".json.gz")):
                 continue
             fp = Path(dirpath) / fn
-            try:
-                if fp.stat().st_size > CONTENTLESS_MAX_BYTES:
-                    continue
-            except OSError:
+            if not _is_contentless_file(fp):
                 continue
-            rel = fp.relative_to(root).parts
+            rel = fp.with_name(fn.removesuffix(".gz")).relative_to(root).parts
             # <endpoint>/<season>/<variant>.json  or  <endpoint>/<season>.json
             if len(rel) == 3:
                 endpoint, season, variant = rel[0], rel[1], rel[2][: -len(".json")]
@@ -179,12 +192,14 @@ def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root:
                 _log(f"{season} {endpoint}[{variant}]: FAILED {exc}")
                 failed += 1
                 continue
-            # Delete only now, with a replacement in hand.
-            path.unlink(missing_ok=True)
+            # Overwritten only now, with a replacement in hand; deleted when it is empty again.
             if write_payload(path, payload):
                 refilled += 1
                 _log(f"{season} {endpoint}[{variant}]: refilled")
             else:
+                stored = raw_source.stored_path(path)
+                if stored is not None:
+                    stored.unlink()
                 still_empty += 1
                 _log(f"{season} {endpoint}[{variant}]: STILL EMPTY (left absent for retry)")
 

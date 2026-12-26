@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 from types import SimpleNamespace
 
@@ -172,3 +173,39 @@ def test_rosters_enumerate_from_disk_when_team_stats_refresh_fails(tmp_path, mon
     module = SimpleNamespace(wnba_stats_commonteamroster=None)
     assert sc.capture_season(2026, tmp_path, fetch, module, "wnba_stats", "10", refresh=True) == (2, 0, 1)
     assert sorted(rosters) == ["1611661313", "1611661319"]
+
+
+def _compress(path):
+    """Replace the plain capture at ``path`` with its ``.json.gz``, as a compressed raw repo holds it."""
+    packed = path.with_name(path.name + ".gz")
+    packed.write_bytes(gzip.compress(path.read_bytes()))
+    path.unlink()
+    return packed
+
+
+def test_a_compressed_capture_is_already_captured(tmp_path, plan):
+    """Resume skips a ``.json.gz``: seen as missing, every season of a compressed repo is downloaded again."""
+    _run(tmp_path, _gamelog("1"), refresh=False)
+    path = sc.payload_path(tmp_path, "leaguegamelog", 2026, "regular-season")
+    packed = _compress(path)
+
+    assert _run(tmp_path, _gamelog("1", "2"), refresh=False) == (0, 1, 0)
+    assert not path.exists()
+    assert sc.game_ids_from_gamelog(json.loads(gzip.decompress(packed.read_bytes()))) == ["0000000001"]
+
+
+def test_a_refresh_rewrites_the_compressed_capture(tmp_path, plan):
+    """The new answer lands in the ``.json.gz`` readers take first, and an empty one leaves it alone."""
+    _run(tmp_path, _gamelog("1"), refresh=False)
+    path = sc.payload_path(tmp_path, "leaguegamelog", 2026, "regular-season")
+    packed = _compress(path)
+
+    assert _run(tmp_path, _gamelog("1", "2"), refresh=True) == (1, 0, 0)
+    assert not path.exists()
+    assert sc.game_ids_from_gamelog(json.loads(gzip.decompress(packed.read_bytes()))) == ["0000000001", "0000000002"]
+
+    before = packed.read_bytes()
+    assert _run(tmp_path, _gamelog(), refresh=True) == (0, 1, 0)
+    assert packed.read_bytes() == before
+    assert _run(tmp_path, _gamelog("1", "2"), refresh=True) == (1, 0, 0)
+    assert packed.read_bytes() == before, "the same payload is the same bytes, so a daily run commits nothing"

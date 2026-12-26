@@ -7,6 +7,9 @@ read-through cache, which keys on ``game_id``. Season-level endpoints are keyed 
     {endpoint}/{season}/{variant}.json     (parameterized)
     {endpoint}/{season}.json               (no variants)
 
+Either name may be committed as ``.json.gz`` instead: it counts as captured, it is
+read, and a refresh writes back to it.
+
 Which endpoints, and which parameter matrix each one gets, comes from
 :mod:`endpoints` -- derived from the endpoints' own signatures rather than a
 hand-maintained list, so a new upstream endpoint is captured without an edit here.
@@ -22,6 +25,7 @@ so there is nothing to gain from parallelizing them.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
@@ -30,6 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ... import raw_source
 from .endpoints import discover, season_variants, slug
 from .periods import STORE_YEAR_OFFSET
 from .staff_log import STAFF_LOG_ENDPOINT, update_staff_log
@@ -57,10 +62,10 @@ def is_contentless(payload: Any) -> bool:
     still returns the full envelope with ``rowSet: []``. A bare ``{}`` therefore
     means the getter could not parse a response -- a failed fetch, not "no data".
 
-    That distinction is load-bearing because resume is ``path.exists()``, i.e.
-    presence rather than content. One empty write is permanent: every later
-    sweep counts the file present, never refetches, and reports the season
-    complete, so a backfill no-ops. 3,347 files in hoopR-nba-stats-raw and
+    That distinction is load-bearing because resume is presence
+    (:func:`~sportsdataverse.raw_source.stored_path`), not content. One empty write
+    is permanent: every later sweep counts the file present, never refetches, and
+    reports the season complete, so a backfill no-ops. 3,347 files in hoopR-nba-stats-raw and
     3,872 in wehoop-wnba-stats-raw reached that state before this guard.
 
     Deliberately narrow -- ``{"resultSets": []}`` and a v3 payload whose entity
@@ -74,14 +79,19 @@ def write_payload(path: Path, payload: Any) -> bool:
     contentless.
 
     Atomic so a killed sweep never leaves half a file; guarded so a failed fetch
-    never becomes a permanent gap.
+    never becomes a permanent gap. A capture already stored as ``.json.gz`` is
+    rewritten there: a plain file beside it would never be read.
     """
     if is_contentless(payload):
         return False
+    path = raw_source.stored_path(path) or path
+    data = json.dumps(payload).encode("utf-8")
+    if path.suffix == ".gz":
+        data = gzip.compress(data, mtime=0)  # no timestamp: the same payload is the same bytes
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.partial")
     try:
-        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        tmp.write_bytes(data)
         os.replace(tmp, path)
     except BaseException:
         tmp.unlink(missing_ok=True)
@@ -165,9 +175,12 @@ _EMPTY_REFRESH_PAUSE_S = 2.0
 
 
 def _read_payload(path: Path) -> Any:
-    """The persisted payload at ``path``, or None when it is missing or unreadable."""
+    """The persisted payload at ``path`` (or ``path.gz``), or None when it is missing or unreadable."""
+    stored = raw_source.stored_path(path)
+    if stored is None:
+        return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(raw_source.decompress(stored.read_bytes()).decode("utf-8"))
     except (OSError, ValueError):  # ValueError covers JSONDecodeError and UnicodeDecodeError
         return None
 
@@ -203,7 +216,7 @@ def _log_staff(path: Path, before: Any, after: Any, date: str) -> None:
     rewritten only when the staff changed.
     """
     log = _read_payload(path)
-    if log is None and path.exists():
+    if log is None and raw_source.stored_path(path) is not None:
         raise ValueError(f"{path} is unreadable, left as it is")
     new = update_staff_log(log if log is not None else update_staff_log(None, before, date), after, date)
     if new is not None and new is not log:
@@ -274,7 +287,7 @@ def capture_season(
     def _capture(path: Path, endpoint: str, kwargs: dict[str, Any], label: str) -> Any:
         """Fetch and persist one payload. Returns it when written, else None."""
         nonlocal written, skipped, failed
-        existed = path.exists()
+        existed = raw_source.stored_path(path) is not None
         if existed and not refresh:
             skipped += 1
             return None
