@@ -526,7 +526,32 @@ not projected.
 
 **Returns**
 
-One row per skater, most projected points first. |col_name |type |description | |:---------------------|:-------|:------------------------------------------------------------------------| |season |Int64 |Season projected, as the year it ends in. | |player_id |Int64 |NHL player id. | |player_name |String |Player name. | |team_abbrev |String |Team of his latest game, which may not be next season's. | |position_group |String |F for forwards, D for defensemen. | |last_season |Int64 |Latest season he played in. | |prior_toi |Float64 |Hours of ice time in the three seasons read: how much record there is. | |games |Float64 |Games projected, with the chance that he does not play counted in. | |toi_per_game |Float64 |Minutes of ice time a game. | |toi |Float64 |Hours of ice time in the season. | |goals |Float64 |Goals projected for the season. | |assists |Float64 |Assists projected for the season. | |points |Float64 |Goals plus assists. | |shots_on_goal |Float64 |Shots on goal projected for the season. | |hits |Float64 |Hits projected for the season. | |blocked_shots |Float64 |Blocked shots projected for the season. | |goals_per_60 |Float64 |Goals per 60 minutes of his ice time. | |assists_per_60 |Float64 |Assists per 60 minutes of his ice time. | |points_per_60 |Float64 |Points per 60 minutes of his ice time. | |shots_on_goal_per_60 |Float64 |Shots on goal per 60 minutes of his ice time. | |hits_per_60 |Float64 |Hits per 60 minutes of his ice time. | |blocked_shots_per_60 |Float64 |Blocked shots per 60 minutes of his ice time. |
+One row per skater, most projected points first.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season projected, as the year it ends in (2027 for 2026-27). |
+| `player_id` | Int64 | NHL player id, the same one the boxscores use. |
+| `player_name` | String | The skater's name as the boxscores print it (e.g. "C. McDavid"). |
+| `team_abbrev` | String | Team of his latest game in the three seasons read, which may not be his team in the projected season. |
+| `position_group` | String | F for forwards, D for defensemen, from his latest season. |
+| `last_season` | Int64 | Latest season he played in, as the year it ends in. |
+| `prior_toi` | Float64 | Hours of ice time in the three seasons read, which is how much record the projection rests on. |
+| `games` | Float64 | Games projected for the season, with the chance that he does not play counted in. |
+| `toi_per_game` | Float64 | Minutes of ice time projected for each game he plays. |
+| `toi` | Float64 | Hours of ice time projected for the season, games x toi_per_game / 60. |
+| `goals` | Float64 | Goals projected for the season. |
+| `assists` | Float64 | Assists projected for the season. |
+| `points` | Float64 | Points projected for the season, goals plus assists. |
+| `shots_on_goal` | Float64 | Shots on goal projected for the season. |
+| `hits` | Float64 | Hits projected for the season. |
+| `blocked_shots` | Float64 | Blocked shots projected for the season. |
+| `goals_per_60` | Float64 | Goals projected per 60 minutes of his ice time. |
+| `assists_per_60` | Float64 | Assists projected per 60 minutes of his ice time. |
+| `points_per_60` | Float64 | Points projected per 60 minutes of his ice time. |
+| `shots_on_goal_per_60` | Float64 | Shots on goal projected per 60 minutes of his ice time. |
+| `hits_per_60` | Float64 | Hits projected per 60 minutes of his ice time. |
+| `blocked_shots_per_60` | Float64 | Blocked shots projected per 60 minutes of his ice time. |
 
 **Raises**
 

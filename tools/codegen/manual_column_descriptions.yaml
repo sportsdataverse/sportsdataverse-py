@@ -96431,7 +96431,7 @@ nhl_goalie_saves:
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
 nhl_player_projection:
   season: Season projected, as the year it ends in (2027 for 2026-27).
-  player_id: NHL player id.
+  player_id: NHL player id, the same one the boxscores use.
   player_name: The skater's name as the boxscores print it (e.g. "C. McDavid").
   team_abbrev: Team of his latest game in the three seasons read, which may not be his team in the projected season.
   position_group: F for forwards, D for defensemen, from his latest season.
