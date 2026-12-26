@@ -74,3 +74,22 @@ Regular season only. None of these seasons has been used to score an injury or c
 Tenths are of the test rows, ordered by predicted chance; a tenth made up of tied chances is merged with the next. Two
 hundred resamples, seed 20261226. Test seasons are scored once. If a fault in the code is found afterwards, the rerun is
 reported as a rerun, with both numbers.
+
+## Changes made after looking at the fitting seasons only, before any test season was scored
+
+Same day. The first runs read the fitting seasons alone and turned up two faults in the plan.
+
+1. **B, load.** As planned, the minutes include the game just played. A player hurt in that game leaves early, so his
+   short night predicts the absence it caused, and the fitted sign was negative: fewer minutes, more injuries. That
+   is the injury itself, not workload. The question is now answered by a second pair of models, measured **before the
+   game in which he may get hurt**: average minutes over up to ten games before it (15 or more), minutes and games in
+   the 7 days before it, those minutes against his usual week over the 28 days before those, and whether his team
+   played the day before. History is taken before that game too. The outcome is unchanged: an absence of three games
+   or more that starts right after the game. The pair as first planned is scored and reported beside it, but does not
+   answer the question.
+2. **D, roster status.** 106 team weeks of 2019 (weeks 1 to 4 and 6) and 15 others up to 2025 list nobody as inactive,
+   which can't be right, so players ruled out count as active there. Team weeks without a single inactive player are
+   left out.
+
+Also settled then: rows with no known next game are dropped; the five-game forecast needs five more team games
+that season with the player still on the team; a missing birth date gets its own flag.
