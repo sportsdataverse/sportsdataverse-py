@@ -10,6 +10,7 @@
   - [Providers and producers](#providers-and-producers)
   - [Not covered](#not-covered)
   - [Rebuild](#rebuild)
+    - [Historical WNBA support](#historical-wnba-support)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -152,3 +153,16 @@ still have only 5–13 eligible players each. Of the 32 WNBA backcourt
 and frontcourt rows across all defensive measures, just 14 supported
 intervals. Retain the 30-player minimum and all published eligibility
 rules.
+
+### Historical WNBA support
+
+Run `python -m tools.impact_intervals --data SDV_ROOT --releases DOWNLOADS --out DIRECTORY --wnba-history`
+with the raw revision and possession files pinned in `wnba_history_sources.json`.
+Use 2021 (192 games) for warm-up. The 2022 and 2023 seasons (216 and
+240 games) yield 2,488 anonymous defensive pairs in
+`wnba_history_pairs.parquet`. Replay the 64 rows of
+`wnba_history_roles.csv` with the same player minimum and split rules.
+Even before splitting by role, the eight defensive RAPM and adjusted
+RAPM samples contain at most ten eligible players apiece. None supports
+an interval. These earlier development seasons cannot be pooled with
+the holdouts or used to justify changing the published thresholds.
