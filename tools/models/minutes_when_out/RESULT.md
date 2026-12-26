@@ -1,6 +1,6 @@
 # Who gets the minutes when a player is out? The result
 
-Scored once on December 26, 2026, with the rule in `PLAN.md`. Numbers: `result.json`. Nothing here ships.
+Scored on December 26, 2026, with the rule in `PLAN.md`, and once more after two corrections (below). Numbers: `result.json`. Nothing here ships.
 
 ## Answer: likeness helps, but too little. Share the minutes by the room each teammate has
 
