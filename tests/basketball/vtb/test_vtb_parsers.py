@@ -461,3 +461,26 @@ def test_a_season_name_sent_in_both_languages_is_its_english_text():
     assert vtb.parse_vtb_league_seasons(raw).equals(want)
     raw["data"][0]["seasonName"].pop("en")
     assert vtb.parse_vtb_league_seasons(raw)["season_name"][0] == "\u0421\u0435\u0437\u043e\u043d"
+
+
+@pytest.mark.parametrize("nobody", ["", 0, "0", False, None])
+def test_a_slot_whose_person_id_means_nobody_has_no_player(nobody):
+    raw, *_ = _trimmed_plays()
+    want = PARSERS["vtb_infobasket_pbp"](raw)
+    person = want["person_id"].drop_nulls()[0]
+    lost = {s["StartID"] for s in raw["OnlineStarts"] if s["PersonID"] == person}
+    for s in raw["OnlineStarts"]:
+        s["PersonID"] = nobody if s["PersonID"] == person else s["PersonID"]
+    got = PARSERS["vtb_infobasket_pbp"](raw)
+    assert got.schema == want.schema
+    assert got["person_id"].to_list() == [None if s in lost else p for s, p in zip(want["start_id"], want["person_id"])]
+
+
+def test_a_game_log_finds_the_team_by_a_readable_number_only():
+    raw = body("vtb_infobasket", "full/player_game_log_423011_50714.json.gz", {"person_id": 423011, "team_id": 2650})
+    want = PARSERS["vtb_infobasket_player_game_log"](raw)["team_id"].to_list()
+    first, second = raw["GameStats"][:2]
+    first["TeamNumber"] = None
+    first["Game"]["GameTeams"].append({**first["Game"]["GameTeams"][0], "GameTeamNumber": "?"})
+    second["TeamNumber"] = f"{second['TeamNumber']}.0"
+    assert PARSERS["vtb_infobasket_player_game_log"](raw)["team_id"].to_list() == [None, *want[1:]]

@@ -716,6 +716,17 @@ def test_a_competition_function_without_an_id_asks_for_the_liga(site, short):
     assert got.height > 0 and adapter.api()[-1].url.endswith("competitionIds=1")
 
 
+def test_a_competition_id_sent_as_text_still_answers_the_competition_asked_for(site):
+    body = _cap("matchdata__Menu__competition-data")
+    site(_serve(lambda u: body))
+    want = acb_pkg.acb_competition_current()["competition_id"]
+    body["competitions"][0]["id"] = str(body["competitions"][0]["id"])
+    assert acb_pkg.acb_competition_current()["competition_id"].equals(want)
+    body["competitions"][0]["id"] = "2"
+    with pytest.raises(AssetFetchError, match="lack the asked"):
+        acb_pkg.acb_competition_current()
+
+
 def test_the_key_comes_from_the_environment_and_is_never_in_an_error(site, monkeypatch):
     adapter = site(_serve(lambda u: b"", status=401, headers=JSON))
     monkeypatch.setenv(R.KEY_ENV, "env-key-0123456789abcdef")

@@ -422,9 +422,11 @@ def _validate(path: str, body: Any, q: Dict[str, Any], where: str) -> None:
             if isinstance(r, dict) and term not in names:
                 raise AssetFetchError(f"{where}: out of scope: a player row does not match the search term")
     elif path == "/matchdata/Menu/competition-data" and q.get("competitionIds") is not None:
-        ids: set = {
-            int(c["id"]) for c in body.get("competitions") or [] if isinstance(c, dict) and isinstance(c.get("id"), int)
-        }
+        ids: set = set()
+        for c in body.get("competitions") or []:
+            sent = c.get("id") if isinstance(c, dict) else None
+            if not isinstance(sent, bool) and re.fullmatch(r"\s*[0-9]+\s*", str(sent)):
+                ids.add(int(str(sent)))
         wanted = set(q["competitionIds"])
         if not wanted <= ids:
             raise AssetFetchError(f"{where}: out of scope: competitions {sorted(ids)} lack the asked {sorted(wanted)}")
