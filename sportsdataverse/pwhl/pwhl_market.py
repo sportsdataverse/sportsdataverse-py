@@ -88,7 +88,7 @@ def pwhl_in_game_win_prob(pbp: Any, pregame_home_prob: float, *, league: str = "
     score and time alone, a tie), with a calibration slope of 1.00 (95% interval 0.74 to 1.34).
 
     Args:
-        pbp: one game's plays from ``pwhl_pbp`` or ``load_pwhl_pbp``, or a frame shaped like
+        pbp: a polars frame of one game's plays from ``pwhl_pbp`` or ``load_pwhl_pbp``, or one shaped like
             ``load_nhl_pbp_full``.
         pregame_home_prob: the pregame home win probability anchor, such as :func:`pwhl_predict_games` gives.
         league: league key (defaults to ``"pwhl"``).

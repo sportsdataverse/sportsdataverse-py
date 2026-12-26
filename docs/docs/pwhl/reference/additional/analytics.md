@@ -180,7 +180,7 @@ score and time alone, a tie), with a calibration slope of 1.00 (95% interval 0.7
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | one game's plays from `pwhl_pbp` or `load_pwhl_pbp`, or a frame shaped like `load_nhl_pbp_full`. |
+| `pbp` | `Any` |  | a polars frame of one game's plays from `pwhl_pbp` or `load_pwhl_pbp`, or one shaped like `load_nhl_pbp_full`. |
 | `pregame_home_prob` | `float` |  | the pregame home win probability anchor, such as `pwhl_predict_games` gives. |
 | `league` | `str` | `'pwhl'` | league key (defaults to `"pwhl"`). |
 

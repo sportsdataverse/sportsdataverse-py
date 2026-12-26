@@ -205,6 +205,9 @@ def pwhl_game_state(pbp: pl.DataFrame) -> pl.DataFrame:
     goals, where they would give the goal away. A shootout row carries the score after overtime, and the shootout is
     never decided here.
 
+    In a game so far, the rows of the latest second can still change (a second goalie or penalty of that second is on the
+    next row), and a playoff overtime reads as 3 on 3 instead of 5 on 5 until a play passes 5:00.
+
     Args:
         pbp: a ``load_pwhl_pbp``-shaped frame of whole games, or of a game so far, in feed order.
 
