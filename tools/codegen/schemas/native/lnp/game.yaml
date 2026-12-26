@@ -1,0 +1,42 @@
+columns:
+- description: ''
+  name: season
+  type: integer
+- description: ''
+  name: competition
+  type: character
+- description: ''
+  name: game_id
+  type: character
+- description: ''
+  name: game_date
+  type: date
+- description: ''
+  name: tipoff_local
+  type: datetime
+- description: ''
+  name: home_team_id
+  type: integer
+- description: ''
+  name: home_team
+  type: character
+- description: ''
+  name: away_team_id
+  type: integer
+- description: ''
+  name: away_team
+  type: character
+- description: ''
+  name: home_score
+  type: integer
+- description: ''
+  name: away_score
+  type: integer
+- description: ''
+  name: overtimes
+  type: integer
+- description: ''
+  name: periods_match_final
+  type: logical
+kind: dataframe
+schema: lnp_game

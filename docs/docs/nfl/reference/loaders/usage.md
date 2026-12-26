@@ -44,8 +44,8 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the player that scored an offensive touchdown. |
-| `air_yards` | Float64 | Air yards of the player's targets, summed. Null on every NFL row: the play-by-play carries air yards on completions only. |
-| `air_yards_targets` | Int64 | The player's targets that carry air yards, the denominator of adot. Null on every NFL row: the play-by-play carries air yards on completions only. |
+| `air_yards` | Float64 | Air yards summed over the player's targets, incompletions and interceptions included: the numerator of adot. Null when any of the player's games for that team that season lacks the NFL's charting, before 2006, and in files built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build. |
+| `air_yards_targets` | Int64 | The player's targets that carry air yards, the denominator of adot. Null when any of the player's games for that team that season lacks the NFL's charting, before 2006, and in files built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build. |
 | `so_rushes` | Int64 | Rushes by the player snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_targets` | Int64 | Targets of the player snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in scoring-opportunity territory. |
@@ -69,7 +69,7 @@ Published 2002-2026. position_group is null before 2014, when the feed starts ca
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
-| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null on every NFL row: the play-by-play carries air yards on completions only. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null when any of the player's games for that team that season lacks the NFL's charting, before 2006, and in files built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build. |
 | `target_share` | Float64 | targets / team_targets: the player's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the player's share of the team's touches. |
@@ -115,8 +115,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the position group that scored an offensive touchdown. |
-| `air_yards` | Float64 | Air yards of the position group's targets, summed. Null on every NFL row: the play-by-play carries air yards on completions only. |
-| `air_yards_targets` | Int64 | The position group's targets that carry air yards, the denominator of adot. Null on every NFL row: the play-by-play carries air yards on completions only. |
+| `air_yards` | Float64 | Air yards summed over the position group's targets, incompletions and interceptions included: the numerator of adot. Null when any of the group's games for that team that season lacks the NFL's charting, before 2006, and in files built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build. |
+| `air_yards_targets` | Int64 | The position group's targets that carry air yards, the denominator of adot. Null when any of the group's games for that team that season lacks the NFL's charting, before 2006, and in files built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build. |
 | `so_rushes` | Int64 | Rushes by the position group snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 | `so_targets` | Int64 | Targets of the position group snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in scoring-opportunity territory. |
@@ -140,7 +140,7 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
-| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null on every NFL row: the play-by-play carries air yards on completions only. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null when any of the group's games for that team that season lacks the NFL's charting, before 2006, and in files built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build. |
 | `target_share` | Float64 | targets / team_targets: the position group's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the position group's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the position group's share of the team's touches. |

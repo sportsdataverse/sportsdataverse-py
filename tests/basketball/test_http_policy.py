@@ -24,6 +24,7 @@ NO_500 = {
     "cebl": "cebl.cebl_runtime",
     "easl": "easl.easl_runtime",
     "genius": "genius.genius_runtime",
+    "hunbasket": "hunbasket.hunbasket_runtime",
     "ibba": "ibba.ibba_runtime",
     "ibba_segev": "ibba.ibba_segev_runtime",
     "kbl": "kbl.kbl_runtime",
@@ -40,6 +41,7 @@ WITH_500 = {
     "bnxt": "bnxt.bnxt_runtime",
     "feb": "feb.feb_runtime",
     "lkl": "lkl.lkl_runtime",
+    "proa": "proa.proa_runtime",
     "tpbl": "tpbl.tpbl_runtime",
 }
 
@@ -81,7 +83,7 @@ def test_a_403_is_not_retried_by_the_families_on_the_shared_getter():
 def test_the_policy_is_written_down_where_the_families_are_listed():
     doc = bb.__doc__ or ""
     assert "HTTP 500 policy" in doc
-    for stem in ("cba", "cebl", "genius", "ibba", "kbl", "tbf", "plg", "dbl", "aba", "acb", "feb", "lkl"):
+    for stem in ("cba", "cebl", "genius", "ibba", "kbl", "tbf", "plg", "dbl", "aba", "acb", "feb", "lkl", "proa"):
         assert f"``{stem}``" in doc, stem
 
 

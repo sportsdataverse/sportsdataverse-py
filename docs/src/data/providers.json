@@ -1,5 +1,5 @@
 {
-  "total": 111,
+  "total": 118,
   "sports": [
     {
       "label": "Football",
@@ -157,6 +157,11 @@
           "href": "https://www.bleague.jp"
         },
         {
+          "key": "kls",
+          "label": "Ko\u0161arka\u0161ka liga Srbije (Serbia)",
+          "href": "https://kss-live.com"
+        },
+        {
           "key": "kzs",
           "label": "KZS (Basketball Federation of Slovenia)",
           "href": "https://api.kzs.si"
@@ -177,9 +182,39 @@
           "href": "https://www.cebl.ca"
         },
         {
+          "key": "plk",
+          "label": "PLK (Polish Basketball League)",
+          "href": "https://plk.pl"
+        },
+        {
+          "key": "cibacopa",
+          "label": "CIBACOPA (Mexico, Pacific coast)",
+          "href": "https://cibacopa.mx"
+        },
+        {
+          "key": "proa",
+          "label": "BARMER 2. Basketball Bundesliga ProA (Germany)",
+          "href": "https://www.2basketballbundesliga.de"
+        },
+        {
+          "key": "lnp",
+          "label": "LNP (Italy, Serie A2)",
+          "href": "https://www.legapallacanestro.com"
+        },
+        {
+          "key": "laliganacional",
+          "label": "Liga Nacional and Liga Femenina (Argentina)",
+          "href": "https://www.laliganacional.com.ar"
+        },
+        {
           "key": "aba_liga",
           "label": "ABA League",
           "href": "https://www.aba-liga.com"
+        },
+        {
+          "key": "hunbasket",
+          "label": "Hunbasket",
+          "href": "https://hunbasket.hu"
         },
         {
           "key": "easl",

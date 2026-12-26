@@ -314,12 +314,12 @@ joined later can resolve with his previous club.
 
 **Returns**
 
-polars.DataFrame | pandas.DataFrame: one row per `espn_athlete_id` (Utf8, unique). `player_id` (Int64) joins `load_soccer_transfermarkt_players().player_id` and `load_soccer_transfermarkt_player_valuations()`; it is null, with `match_method == "unmatched"`, when no rule resolved the athlete.
+polars.DataFrame | pandas.DataFrame: one row per `espn_athlete_id` (Int64, unique). `player_id` (Int64) joins `load_soccer_transfermarkt_players().player_id` and `load_soccer_transfermarkt_player_valuations()`; it is null, with `match_method == "unmatched"`, when no rule resolved the athlete.
 
 | col_name | type | description |
 |---|---|---|
-| `espn_athlete_id` | String | ESPN soccer athlete id, digits as text (Utf8, as the ESPN soccer roster frames carry it); unique in the table. |
-| `espn_team_id` | String | ESPN team whose roster listed the athlete on 2026-11-27 (Utf8). |
+| `espn_athlete_id` | Int64 | ESPN soccer athlete id (Int64, as the ESPN soccer roster frames carry it); unique in the table. |
+| `espn_team_id` | Int64 | ESPN team whose roster listed the athlete on 2026-11-27 (Int64). |
 | `espn_league` | String | ESPN league slug of that team (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, mex.1). |
 | `espn_date_of_birth` | Date | Birth date ESPN gives for the athlete; null when ESPN gives none (the athlete is then unmatched). |
 | `player_id` | Int64 | Transfermarkt player id (Int64); joins player_id of load_soccer_transfermarkt_players and load_soccer_transfermarkt_player_valuations. Null when unmatched; never on two athletes. |
@@ -370,11 +370,11 @@ ends in July 2026 and covers first tiers only.
 
 **Returns**
 
-polars.DataFrame | pandas.DataFrame: one row per `espn_team_id` (Utf8, unique; joins the ESPN soccer frames' team ids). `club_id` is Int64, null when no Transfermarkt id is known, and never on two ESPN teams.
+polars.DataFrame | pandas.DataFrame: one row per `espn_team_id` (Int64, unique; joins the ESPN soccer frames' team ids). `club_id` is Int64, null when no Transfermarkt id is known, and never on two ESPN teams.
 
 | col_name | type | description |
 |---|---|---|
-| `espn_team_id` | String | ESPN soccer team id, digits as text (Utf8, as the ESPN soccer frames carry team ids); unique. |
+| `espn_team_id` | Int64 | ESPN soccer team id (Int64, as the ESPN soccer frames carry team ids); unique. |
 | `espn_league` | String | ESPN league slug the team was listed under when the ESPN <-> reep crosswalk was built. |
 | `espn_display_name` | String | ESPN display name of the team at that build. |
 | `club_id` | Int64 | Transfermarkt club id (Int64); joins club_id of load_soccer_transfermarkt_clubs and current_club_id of load_soccer_transfermarkt_players. Null when no Transfermarkt id is known; never on two ESPN teams. |

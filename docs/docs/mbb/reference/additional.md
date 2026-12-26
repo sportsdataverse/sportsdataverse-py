@@ -127,6 +127,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [jsoup_text](additional/stats-ncaa-org-2.md#jsoup_text) | JSoup `Element.text()`: all descendant text, whitespace-collapsed. |
 | [lineup_stats_bucket](additional/stats-ncaa-org-2.md#lineup_stats_bucket) | Assemble one lineup's full 254-field `{value}` bucket. |
 | [lineup_stats_buckets](additional/stats-ncaa-org-2.md#lineup_stats_buckets) | Group events by lineup, fold each group's stats, and mint one bucket per lineup. |
+| [link_floor_names](additional/stats-ncaa-org-2.md#link_floor_names) | The `(team, player_key) -> player_id` crosswalk of one season, with names spelled two ways linked. |
 | [load_proxybonanza_pool](additional/stats-ncaa-org-2.md#load_proxybonanza_pool) | Resolve a ProxyBonanza package into a list of `http://login:pass@ip:port` URLs. |
 | [matching_player](additional/stats-ncaa-org-2.md#matching_player) | Whether the player in `pbp_event` matches `shot`'s shooter |
 | [misspellings](additional/stats-ncaa-org-2.md#misspellings) | Team-scoped misspelling map, falling back to the generic map |

@@ -1,0 +1,197 @@
+laliganacional_box_players:
+  assists: Assists.
+  blocks: Shots blocked.
+  defensive_rebounds: Defensive rebounds.
+  efficiency: The site's efficiency rating (valoración).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_starter: Whether the player was in the starting five.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  minutes: Minutes played, seconds as a fraction; five players' minutes added up for
+    a team.
+  offensive_rebounds: Offensive rebounds.
+  player_id: The site's player id.
+  player_name: Player's name, last name first.
+  plus_minus: Point difference while the player was on the court.
+  points: Points scored.
+  rebounds: Total rebounds.
+  season: Season END year (2027 = 2026-27).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals.
+  team: Team name.
+  team_id: The site's id of the team in this season.
+  turnovers: Turnovers.
+laliganacional_box_teams:
+  assists: Assists.
+  blocks: Shots blocked.
+  defensive_rebounds: Defensive rebounds.
+  efficiency: The site's efficiency rating (valoración).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  minutes: Minutes played, seconds as a fraction; five players' minutes added up for
+    a team.
+  offensive_rebounds: Offensive rebounds.
+  points: Points scored.
+  rebounds: Total rebounds.
+  season: Season END year (2027 = 2026-27).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals.
+  team: Team name.
+  team_id: The site's id of the team in this season.
+  turnovers: Turnovers.
+laliganacional_game:
+  away_club_id: The site's id of the away club; away_team_id is its team of this season.
+  away_coach: Head coach of the away team, last name first.
+  away_score: Points of the away team.
+  away_team: Away team name.
+  away_team_id: The site's id of the away team in this season.
+  game_date: Local (Argentine) calendar date of the game.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  home_club_id: The site's id of the home club; home_team_id is its team of this season.
+  home_coach: Head coach of the home team, last name first.
+  home_score: Points of the home team.
+  home_team: Home team name.
+  home_team_id: The site's id of the home team in this season.
+  league: 'The league: laliga (men) or lfb (women).'
+  season: Season END year (2027 = 2026-27).
+  tipoff_local: Scheduled start in Argentine local time, without a time zone; null
+    while the site shows 00:00.
+  venue: Arena name.
+laliganacional_groups:
+  group: Group name in Spanish, e.g. CONFERENCIA NORTE.
+  group_id: The site's id of the group.
+  phase_id: The site's id of the phase.
+laliganacional_pbp:
+  action_number: The scoring software's number of the action; unique in a game, with
+    gaps.
+  away_score: Away score after a basket; null on other rows.
+  clock: Time left in the period as MM:SS; null on the rows that start or end a period
+    or the game.
+  coach_id: The site's id of the coach a bench foul is called on; null on every other
+    row.
+  event_index: Position of the play in the game, from 1, oldest first.
+  event_type: 'The site''s Spanish code: CANASTA-2P (two-pointer made), TIRO2-FALLADO
+    (missed), ASISTENCIA (assist), REBOTE-DEFENSIVO (defensive rebound), PERDIDA (turnover),
+    FALTA-COMETIDA (foul) and others. The site''s list has one to three fouls fewer
+    than its box score in the games checked.'
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  home_score: Home score after a basket; null on other rows.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes; null on the rows
+    that start the game.'
+  player_id: The site's player id; null on team rows and on fouls of the bench.
+  player_name: Player's name, last name first.
+  points: 'Points the play scored: 0 for a miss, null on rows that are no attempt.'
+  season: Season END year (2027 = 2026-27).
+  seconds_remaining: Seconds left in the period; null where clock is.
+  shot_made: Whether the attempt went in; null on rows that are no attempt.
+  shot_value: 'Points the attempt is worth: 1, 2 or 3; null on rows that are no attempt.'
+  team: Team name.
+  team_id: The site's id of the team in this season.
+  wall_clock: Local time of day as HH:MM:SS; only on the rows that start or end a
+    period or the game.
+laliganacional_periods:
+  away_score: Points the away team scored in the period.
+  away_team_id: The site's id of the away team in this season.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  home_score: Points the home team scored in the period.
+  home_team_id: The site's id of the home team in this season.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  season: Season END year (2027 = 2026-27).
+laliganacional_phases:
+  league: 'The league: laliga (men) or lfb (women).'
+  phase: Phase name in Spanish, e.g. APERTURA | SERIE REGULAR.
+  phase_id: The site's id of the phase.
+laliganacional_roster:
+  club_id: The site's id of the club; team_id is its team of this season.
+  league: 'The league: laliga (men) or lfb (women).'
+  player_id: The site's player id.
+  player_name: Player's name, last name first.
+  team_id: The site's id of the team in this season.
+laliganacional_schedule:
+  away_club_id: The site's id of the away club; away_team_id is its team of this season.
+  away_score: Points of the away team; null until the game has a score, and like home_score
+    otherwise.
+  away_team: Away team name.
+  away_team_id: The site's id of the away team in this season.
+  game_date: Local (Argentine) calendar date of the game.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the tables of
+    a game. Null for a game without a date.
+  game_token: The site's token for the game page, to pass as game_token; a new one
+    on every request, so no key.
+  home_club_id: The site's id of the home club; home_team_id is its team of this season.
+  home_score: Points of the home team; null until the game has a score. The list has
+    no status, so this may be a running score while a game is played.
+  home_team: Home team name.
+  home_team_id: The site's id of the home team in this season.
+  league: 'The league: laliga (men) or lfb (women).'
+  season: Season END year (2027 = 2026-27).
+  tipoff_local: Scheduled start in Argentine local time, without a time zone; null
+    while the site shows 00:00.
+  tv_channels: Broadcasters, joined with a semicolon; null when none is listed.
+laliganacional_shots:
+  action_number: The action's number, the join to laliganacional_pbp; null when the
+    site's plays and shots differ.
+  clock: Time left in the period as MM:SS; null when the site's plays and shots differ.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  player_id: The site's player id.
+  player_name: Player's name, last name first; null when the site's plays and shots
+    differ.
+  season: Season END year (2027 = 2026-27).
+  seconds_remaining: Seconds left in the period; null when the site's plays and shots
+    differ.
+  shot_index: Position of the attempt in the game, from 1, oldest first.
+  shot_made: Whether the attempt went in.
+  shot_value: Points the attempt is worth, 2 or 3.
+  team: Team name.
+  team_id: The site's id of the team in this season.
+  x_percent: Position along the court's length in percent of the site's chart; the
+    home team shoots at the left basket and the away team at the right one, all game.
+  y_percent: Position across the court's width in percent of the site's chart, from
+    the top.
+  zone: The site's code of the court zone, e.g. Z2-IZ (IZ = left, DE = right).
+laliganacional_standings:
+  club_id: The site's id of the club; team_id is its team of this season.
+  games: Games played.
+  group_id: The site's id of the group.
+  league: 'The league: laliga (men) or lfb (women).'
+  losses: Games lost.
+  phase_id: The site's id of the phase.
+  points: 'Table points: two for a win, one for a loss.'
+  points_against: Points allowed.
+  points_for: Points scored.
+  position: Place in the table.
+  team: Team name.
+  team_id: The site's id of the team in this season.
+  win_percentage: Share of games won, in percent.
+  wins: Games won.

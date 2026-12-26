@@ -76,7 +76,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball | [NBA](nba/) | `sportsdataverse.nba` | ESPN (128), sportsdataverse-data releases (102), NBA Stats API (143), NBA.com Inside the Game (3), NBA Official Injury Report (3), Yahoo Sports Shangrila (1), Fox Sports API (26), Basketball-Reference (9), RealGM (18), Public model datasets (7) |
 | Basketball | [WNBA](wnba/) | `sportsdataverse.wnba` | ESPN (129), sportsdataverse-data releases (64), WNBA Stats API (116), WNBA Official Injury Report (3), Yahoo Sports Shangrila (1), Fox Sports API (26) |
 | Basketball | [NBA G League](nbagl/) | `sportsdataverse.nbagl` | ESPN (114), G League Stats API (94) |
-| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (49), stats.ncaa.org (139), KenPom (32), Bart Torvik T-Rank (6), Yahoo Sports Shangrila (1), Fox Sports API (27) |
+| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (49), stats.ncaa.org (140), KenPom (32), Bart Torvik T-Rank (6), Yahoo Sports Shangrila (1), Fox Sports API (27) |
 | Basketball | [Women's college basketball](wbb/) | `sportsdataverse.wbb` | ESPN (134), sportsdataverse-data releases (47), stats.ncaa.org (114), Bart Torvik Women's T-Rank (1), Yahoo Sports Shangrila (1), Fox Sports API (27), Her Hoop Stats (5) |
 | Basketball | [Unrivaled (3-on-3)](unrivaled/) | `sportsdataverse.basketball.unrivaled` | Unrivaled page data (9) |
 | Basketball (International (ESPN)) | [NBL](nbl/) | `sportsdataverse.basketball.nbl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
@@ -103,11 +103,18 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (International leagues) | [VTB](vtb/) | `sportsdataverse.basketball.vtb` | VTB United League (38): Infobasket (Russia) 35, API (api.vtb-league.com) 3 |
 | Basketball (International leagues) | [KBL](kbl/) | `sportsdataverse.basketball.kbl` | KBL (Korea) (22) |
 | Basketball (International leagues) | [B.LEAGUE](bleague/) | `sportsdataverse.basketball.bleague` | B.LEAGUE (Japan) (14) |
+| Basketball (International leagues) | [KLS (Serbia)](kls/) | `sportsdataverse.basketball.kls` | Košarkaška liga Srbije (Serbia) (10) |
 | Basketball (International leagues) | [KZS](kzs/) | `sportsdataverse.basketball.kzs` | KZS (Basketball Federation of Slovenia) (23) |
 | Basketball (International leagues) | [LKL](lkl/) | `sportsdataverse.basketball.lkl` | LKL (Lithuania) (14) |
 | Basketball (International leagues) | [TBF](tbf/) | `sportsdataverse.basketball.tbf` | TBF app API (BSL, TBL, KBSL) (32) |
 | Basketball (International leagues) | [CEBL](cebl/) | `sportsdataverse.basketball.cebl` | CEBL stats API (12) |
 | Basketball (International leagues) | [ABA League](aba/) | `sportsdataverse.basketball.aba` | ABA League (12) |
+| Basketball (International leagues) | [CIBACOPA](cibacopa/) | `sportsdataverse.basketball.cibacopa` | CIBACOPA (Mexico, Pacific coast) (4) |
+| Basketball (International leagues) | [Polish Basketball League](plk/) | `sportsdataverse.basketball.plk` | PLK (Polish Basketball League) (8) |
+| Basketball (International leagues) | [Hungarian NB I/A](hunbasket/) | `sportsdataverse.basketball.hunbasket` | Hunbasket (12) |
+| Basketball (International leagues) | [ProA (Germany)](proa/) | `sportsdataverse.basketball.proa` | BARMER 2. Basketball Bundesliga ProA (Germany) (12) |
+| Basketball (International leagues) | [Italian Serie A2 (LNP)](lnp/) | `sportsdataverse.basketball.lnp` | LNP (Italy, Serie A2) (10) |
+| Basketball (International leagues) | [Liga Nacional (Argentina)](laliganacional/) | `sportsdataverse.basketball.laliganacional` | Liga Nacional and Liga Femenina (Argentina) (11) |
 | Basketball (International leagues) | [EASL](easl/) | `sportsdataverse.basketball.easl` | EASL (third-party sync server over Sportradar DataCore) (18) |
 | Basketball (International leagues) | [BNXT League](bnxt/) | `sportsdataverse.basketball.bnxt` | BNXT League (Sportpress) (28) |
 | Basketball (International leagues) | [TPBL](tpbl/) | `sportsdataverse.basketball.tpbl` | TPBL (Taiwan) (16) |

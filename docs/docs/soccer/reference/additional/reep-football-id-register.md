@@ -26,11 +26,11 @@ One row per ESPN team in the leagues the table covers: `eng.1`, `eng.2`, `esp.1`
 
 **Returns**
 
-polars.DataFrame | pandas.DataFrame: one row per `espn_team_id` (unique). Every column is text (Utf8): `espn_team_id` joins `espn_soccer_teams_site().team_id` and the ESPN soccer scoreboard and summary team ids as it is. The reep columns are null when no reep row is that club (`match_method == "unmatched"`).
+polars.DataFrame | pandas.DataFrame: one row per `espn_team_id` (Int64, unique), which joins `espn_soccer_teams_site().team_id` and the ESPN soccer scoreboard and summary team ids as it is. Every other column is text (Utf8). The reep columns are null when no reep row is that club (`match_method == "unmatched"`).
 
 | col_name | type | description |
 |---|---|---|
-| `espn_team_id` | String | ESPN soccer team id, digits as text (Utf8, the dtype of team_id in espn_soccer_teams_site and the ESPN soccer scoreboard and summary frames); unique in the table. |
+| `espn_team_id` | Int64 | ESPN soccer team id (Int64, the dtype of team_id in espn_soccer_teams_site and the ESPN soccer scoreboard and summary frames); unique in the table. |
 | `espn_league` | String | ESPN league slug the team was listed under when the table was built (eng.1, eng.2, esp.1, ger.1, ita.1, fra.1, usa.1, mex.1). |
 | `espn_display_name` | String | ESPN display name of the team at build time (e.g. 'Manchester United'). |
 | `espn_abbreviation` | String | ESPN team abbreviation at build time (e.g. 'MAN' for Manchester United). |

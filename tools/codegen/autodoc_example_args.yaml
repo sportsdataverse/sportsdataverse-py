@@ -577,6 +577,7 @@ mbb:
   build_person_keys: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}
   observed_pairs: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}}
   expand_xwalk_aliases: {xwalk: {$call: mbb.build_player_xwalk, args: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}}, observed: {$call: mbb.observed_pairs, args: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}}}}
+  link_floor_names: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}, team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}
   resolve_possessions: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}, xwalk: {$call: mbb.build_player_xwalk, args: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}}}
   aggregate_stints: {resolved: {$call: mbb.resolve_possessions, args: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}, xwalk: {$call: mbb.build_player_xwalk, args: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}}}}}
   stint_exposure: {stints: {$call: mbb.aggregate_stints, args: {resolved: {$call: mbb.resolve_possessions, args: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}, xwalk: {$call: mbb.build_player_xwalk, args: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}}}}}}}

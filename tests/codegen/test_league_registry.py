@@ -99,7 +99,7 @@ def test_basketball_homes_nest_under_basketball_and_register_every_stem():
 
     homes = dict(generate.FLAT_APIS)
     stems = [s for s, h in homes.items() if h in generate._BASKETBALL_HOMES]
-    assert len(stems) == 28 and set(homes[s] for s in stems) == set(generate._BASKETBALL_HOMES)
+    assert len(stems) == 35 and set(homes[s] for s in stems) == set(generate._BASKETBALL_HOMES)
     for stem in stems:
         dest = generate._flat_dest(homes[stem], stem).relative_to(generate.ROOT)
         assert dest.parts[:3] == ("sportsdataverse", "basketball", homes[stem]), dest

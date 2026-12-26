@@ -1,0 +1,464 @@
+"""ProA (BARMER 2. Basketball Bundesliga) wrappers over real saved answers, no network.
+
+``site`` stands in for the three hosts at ``download``, so the runtime's own requests, checks and parsers all run.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import warnings
+from datetime import date
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Dict, List
+
+import polars as pl
+import pytest
+
+from sportsdataverse.basketball import proa
+from sportsdataverse.basketball.proa import proa_parsers as P
+from sportsdataverse.basketball.proa import proa_runtime as R
+from sportsdataverse.errors import AssetFetchError, NoDataError
+
+FIXTURES = Path(__file__).parents[2] / "fixtures" / "proa"
+#: game id -> (season, league, home score, away score, periods)
+GAMES = {
+    90000: (2025, "BBL-Pokal", 79, 77, 4),
+    101089: (2015, "ProA", 73, 71, 4),
+    102766: (2017, "ProA", 125, 130, 6),
+    105891: (2020, "ProA", 131, 125, 6),
+    107444: (2021, "ProA", 93, 93, 4),
+    2003393: (2026, "ProA", 110, 109, 6),
+    2005820: (2027, "ProA", 91, 87, 4),
+}
+GAME_WRAPPERS = ("game", "periods", "box_players", "box_teams", "pbp", "shots")
+FROM_SHOTS = pl.col("ft_made") + 2 * pl.col("fg2_made") + 3 * pl.col("fg3_made")
+
+
+def _text(name: str) -> str:
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+class Site:
+    """The league's three hosts; ``pages`` holds the answers a test changes, ``sent`` every request."""
+
+    def __init__(self) -> None:
+        self.sent: List[Dict[str, Any]] = []
+        self.pages: Dict[str, Any] = {}
+
+    def answer(self, url: str, params: Any, data: Any) -> Any:
+        path = url.split(".de", 1)[1]
+        last = path.strip("/").split("/")[-1]
+        if path == "/socket.io/" and data is None and "sid" in params:
+            return self.pages.get("history", None) or _text(f"history_{params['game']}.txt")
+        if path in self.pages:
+            return self.pages[path]
+        if path == "/socket.io/":
+            return "ok" if data else '0{"sid":"abc","upgrades":["websocket"],"pingInterval":25000}'
+        if path.startswith("/init/"):
+            return _text(f"init_{last}.json")
+        if path.startswith("/lt/info/"):
+            return _text(f"info_{last}.json")
+        season = int(data["season"][-4:])
+        names = {"spielplan": f"schedule_{season}", "tabelle-proa": f"standings_{season}"}
+        kind = "player" if "spieler" in path else "team"
+        return _text(f"{names.get(last, f'{kind}_{last}_{season}')}.html")
+
+    def download(self, url: str, params: Any = None, data: Any = None, **kwargs: Any) -> Any:
+        self.sent.append({"url": url, "params": dict(params or {}), "data": data, **kwargs})
+        body = self.answer(url, params, data)
+        status, text = (body, "") if isinstance(body, int) else (200, body)
+        return SimpleNamespace(status_code=status, url=url, content=text.encode("utf-8"), headers={})
+
+
+@pytest.fixture
+def site(monkeypatch: pytest.MonkeyPatch) -> Site:
+    fake = Site()
+    monkeypatch.setattr(R, "download", fake.download)
+    return fake
+
+
+def _raw(game_id: int) -> Dict[str, Any]:
+    return {
+        "game_id": game_id,
+        "init": json.loads(_text(f"init_{game_id}.json")),
+        "info": json.loads(_text(f"info_{game_id}.json")),
+        "history": P.packets(_text(f"history_{game_id}.txt"), game_id),
+    }
+
+
+# --------------------------------------------------------------------------------------------- the games
+@pytest.mark.parametrize("game_id", sorted(GAMES))
+def test_the_points_of_the_plays_are_the_box_score(game_id):
+    raw = _raw(game_id)
+    plays, players, teams = P.parse_proa_pbp(raw), P.parse_proa_box_players(raw), P.parse_proa_box_teams(raw)
+    game = P.parse_proa_game(raw).row(0, named=True)
+    assert teams["points"].to_list() == [game["home_score"], game["away_score"]]
+    for frame in (plays.filter(pl.col("side").is_not_null()), players):
+        assert dict(frame.group_by("team_id").agg(pl.col("points").sum()).rows()) == dict(
+            teams.select("team_id", "points").rows()
+        )
+    scored = plays.filter(pl.col("points") > 0)
+    assert scored["player_id"].null_count() == 0
+    by_player = dict(scored.group_by("player_id").agg(pl.col("points").sum()).rows())
+    assert by_player == {p: n for p, n in players.select("player_id", "points").rows() if n}
+
+
+@pytest.mark.parametrize("game_id", sorted(GAMES))
+def test_the_plays_give_the_other_box_columns_too(game_id):
+    raw = _raw(game_id)
+    plays = P.parse_proa_pbp(raw).filter(pl.col("player_id").is_not_null())
+    event = pl.col("event")
+    counted = plays.group_by("player_id").agg(
+        fg3_made=(event == "three_made").sum(),
+        fg2_att=event.is_in(["two_made", "two_missed"]).sum(),
+        ft_att=event.is_in(["free_throw_made", "free_throw_missed"]).sum(),
+        steals=(event == "steal").sum(),
+        blocks=(event == "block").sum(),
+        turnovers=((event == "turnover") | ((event == "foul") & pl.col("qualifier").eq_missing("offensive"))).sum(),
+        fouls=(event == "foul").sum(),
+        reb_tot=event.is_in(["rebound_defensive", "rebound_offensive"]).sum(),
+    )
+    columns = [c for c in counted.columns if c != "player_id"]
+    box = P.parse_proa_box_players(raw).select("player_id", *columns)
+    both = box.join(counted, on="player_id", how="left", suffix="_plays").fill_null(0)
+    for c in columns:
+        assert both[c].to_list() == both[f"{c}_plays"].to_list(), c
+
+
+@pytest.mark.parametrize("game_id", sorted(GAMES))
+def test_game_header(game_id):
+    row = P.parse_proa_game(_raw(game_id)).row(0, named=True)
+    assert (row["season"], row["league"], row["home_score"], row["away_score"], row["periods"]) == GAMES[game_id]
+    assert row["home_team_id"] and row["away_team_id"] and row["home_coach"] and row["date"]
+
+
+def test_the_newest_game_has_venue_and_officials():
+    row = P.parse_proa_game(_raw(2005820)).row(0, named=True)
+    assert (row["home_team"], row["away_team"]) == ("GIESSEN 46ers", "Artland Dragons")
+    assert (row["date"], row["round"]) == (date(2026, 9, 25), "Hauptrunde")
+    assert row["venue"] and row["city"] and row["capacity"] and len(row["officials"].split("; ")) >= 3
+    old = P.parse_proa_game(_raw(101089)).row(0, named=True)
+    assert old["venue"] is None and old["officials"] is None
+
+
+def test_the_sites_own_period_error_is_a_warning_and_is_kept():
+    with pytest.warns(UserWarning, match=r"period scores add up to \(110, 107\), its team box score to \(110, 109\)"):
+        periods = P.parse_proa_periods(_raw(2003393))
+    assert periods.height == 6 and periods["away_points"].sum() == 107
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for game_id in set(GAMES) - {2003393}:
+            P.parse_proa_periods(_raw(game_id))
+
+
+def test_the_sites_own_running_score_is_kept():
+    """Game 105891: three scoring plays carry a running score that is not the sum of the points so far."""
+    wrong = {}
+    for game_id in GAMES:
+        plays = P.parse_proa_pbp(_raw(game_id)).with_columns(
+            home=pl.when(pl.col("side") == "home").then("points").otherwise(0).cum_sum(),
+            away=pl.when(pl.col("side") == "away").then("points").otherwise(0).cum_sum(),
+        )
+        off = (pl.col("home") != pl.col("home_score")) | (pl.col("away") != pl.col("away_score"))
+        wrong[game_id] = plays.filter(off & (pl.col("points") > 0)).height
+    assert {g: n for g, n in wrong.items() if n} == {105891: 3}
+
+
+def test_clock_and_period_marks():
+    plays = P.parse_proa_pbp(_raw(102766))
+    starts = plays.filter(pl.col("event") == "period_start").group_by("period").agg(pl.col("seconds_left").max())
+    assert dict(starts.rows()) == {1: 600, 2: 600, 3: 600, 4: 600, 5: 300, 6: 300}
+    assert plays["event"].to_list().count("game_end") == 1
+    assert plays["seq"].to_list() == list(range(1, plays.height + 1))
+    row = plays.filter(pl.col("event") == "substitution").row(0, named=True)
+    assert row["player_id"] and row["related_player_id"] and row["points"] == 0
+
+
+def test_player_seconds_that_do_not_fill_the_game_are_a_warning():
+    raw = _raw(2005820)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for game_id in GAMES:
+            P.parse_proa_box_players(_raw(game_id))
+    next(x for x in raw["history"] if x[0] == 4)[24] += 5  # as in game 108932
+    with pytest.warns(UserWarning, match="seconds add up to .*12005.*, not to 12000 a team"):
+        P.parse_proa_box_players(raw)
+
+
+def test_the_box_score_eras():
+    old, new = P.parse_proa_box_players(_raw(101089)), P.parse_proa_box_players(_raw(2005820))
+    assert old["reb_def"].null_count() == old.height and old["reb_tot"].sum() > 0
+    assert (new["reb_def"] + new["reb_off"]).to_list() == new["reb_tot"].to_list()
+    by_team = new.group_by("team_id").agg(pl.col("seconds").sum(), pl.col("starter").sum())
+    assert by_team["seconds"].to_list() == [12000, 12000] and by_team["starter"].to_list() == [5, 5]
+
+
+@pytest.mark.parametrize("game_id", sorted(GAMES))
+def test_shots_lie_where_their_value_says(game_id):
+    width = 470 if game_id == 102766 else 280
+    raw = _raw(game_id)
+    shots, box = P.parse_proa_shots(raw), P.parse_proa_box_teams(raw)
+    assert shots.height == box["fg_att"].sum() and shots["made"].sum() == box["fg_made"].sum()
+    assert shots["canvas_width"].unique().to_list() == [width] and shots["x"].null_count() == 0
+    scale = 15 / width
+    far = shots.with_columns(m=((pl.col("x") * scale - 7.5) ** 2 + (pl.col("y") * scale - 1.575) ** 2).sqrt())
+    threes, twos = (far.filter(pl.col("shot_value") == n)["m"] for n in (3, 2))
+    assert (threes > 6.3).mean() > 0.95 and (twos < 7.2).mean() > 0.95
+    blocked = shots.filter("blocked")
+    # 2003393: the site marks no shot as blocked for one of the five blocks (period 2, 04:37)
+    unmarked = 1 if game_id == 2003393 else 0
+    assert blocked["made"].sum() == 0 and blocked.height == box["blocks"].sum() - unmarked
+
+
+# --------------------------------------------------------------------------------------------- the pages
+#: season -> stage -> (games listed, games with an id)
+SCHEDULES = {
+    2015: {"regular": (240, 240), "playoffs": (24, 24)},
+    2020: {"regular": (272, 232)},  # stopped in March 2020
+    2021: {"regular": (203, 203), "playoffs": (23, 23)},
+    2024: {"regular": (306, 306), "playoffs": (27, 27), "cup": (23, 23)},
+    2027: {"regular": (306, 135), "cup": (16, 9)},
+}
+
+
+@pytest.mark.parametrize("season", sorted(SCHEDULES))
+def test_schedule(site, season):
+    games = proa.proa_schedule(season=season)
+    got = games.group_by("stage").agg(pl.len(), pl.col("game_id").count().alias("ids"))
+    assert {s: (n, ids) for s, n, ids in got.rows()} == SCHEDULES[season]
+    assert games["season"].unique().to_list() == [season]
+    assert games["game_id"].drop_nulls().is_unique().all()
+    assert site.sent[0]["data"] == {"season": f"{season - 1}/{season}"}
+
+
+@pytest.mark.parametrize("game_id", [101089, 105891, 107444, 2005820])
+def test_schedule_and_game_agree(site, game_id):
+    game = P.parse_proa_game(_raw(game_id)).row(0, named=True)
+    listed = proa.proa_schedule(season=game["season"]).filter(pl.col("game_id") == game_id).row(0, named=True)
+    for c in ("home_team_id", "away_team_id", "home_score", "away_score", "date"):
+        assert listed[c] == game[c], c
+
+
+def test_standings(site):
+    now = proa.proa_standings(season=2027)
+    assert now.height == 18 and now["rank"].to_list() == list(range(1, 19))
+    assert (now["points_for"] - now["points_against"]).to_list() == now["point_diff"].to_list()
+    assert now["points_for"].sum() == now["points_against"].sum()
+    old = proa.proa_standings(season=2021)
+    assert set(old["table"]) == {"Hauptrunde", "PlayOffs Gruppe 1", "PlayOffs Gruppe 2", "PlayOffs Finale"}
+    assert old.filter(pl.col("table") == "Hauptrunde").height == 15
+
+
+def test_team_page(site):
+    roster = proa.proa_roster(team_id=421, season=2027)
+    carter = roster.filter(pl.col("player_id") == 2004461).row(0, named=True)
+    assert (carter["last_name"], carter["birth_date"], carter["height_cm"]) == ("Carter", date(1992, 5, 7), 193)
+    assert set(roster["role"]) == {"player", "staff"} and roster["player_id"].is_unique().all()
+    totals = proa.proa_team_players(team_id=421, season=2027)
+    assert totals.height == 13 and totals.filter(pl.col("points") != FROM_SHOTS).height == 0
+    assert totals["round"].unique().to_list() == ["Hauptrunde"]
+    old = proa.proa_team_players(team_id=421, season=2015)
+    assert old["reb_def"].null_count() == old.height and old["reb_tot"].null_count() == 0
+
+
+def test_the_saved_rosters_hold_no_full_birth_date_of_a_minor(site):
+    for season in (2015, 2027):
+        born = proa.proa_roster(team_id=421, season=season)["birth_date"]
+        assert {(d.month, d.day) for d in born if d > date(2008, 12, 26)} <= {(1, 1)}
+
+
+@pytest.mark.parametrize("blank", ["00000000", "19000000", "19920500"])
+def test_a_placeholder_date_is_null(site, blank):
+    site.pages["/teams/kader/421/"] = _text("team_421_2027.html").replace("19920507", blank)
+    roster = proa.proa_roster(team_id=421, season=2027)
+    assert roster.filter(pl.col("player_id") == 2004461)["birth_date"].to_list() == [None]
+    site.pages["/spielplan/"] = _text("schedule_2027.html").replace("25.09.2026", "00.00.0000")
+    assert proa.proa_schedule(season=2027)["date"].null_count() > 0
+
+
+def test_awarded_and_unplayed_games_can_be_missing(site):
+    """2020-21: 15 teams, 210 pairings, 203 listed; the standings count 204 games and give every team 30."""
+    table = proa.proa_standings(season=2021).filter(pl.col("table") == "Hauptrunde")
+    listed = proa.proa_schedule(season=2021).filter(pl.col("stage") == "regular")
+    assert (listed.height, table["wins"].sum(), table["losses"].sum()) == (203, 204, 204)
+    assert table["games"].unique().to_list() == [30]
+
+
+def test_no_contact_details_are_read_or_saved(site):
+    raw = json.dumps(proa.proa_roster(team_id=421, season=2027, return_parsed=False), ensure_ascii=False)
+    for text in (raw, _text("team_421_2027.html"), _text("team_421_2015.html")):
+        assert "@" not in text and "Tel:" not in text and "Fax:" not in text
+
+
+def test_player_page(site):
+    profile = proa.proa_player(player_id=57676, season=2026).row(0, named=True)
+    assert (profile["last_name"], profile["birth_date"], profile["height_cm"]) == ("Benzing", date(1989, 1, 25), 210)
+    assert len(profile["career"].split("; ")) == 9
+    log = proa.proa_player_games(player_id=57676, season=2026)
+    assert dict(log.group_by("round_code").len().rows()) == {None: 1, "HR": 34, "PO": 8}
+    assert log.filter(pl.col("points") != FROM_SHOTS).height == 0
+
+
+# --------------------------------------------------------------------------------------------- the runtime
+def test_one_game_is_six_requests(site):
+    raw = proa.proa_pbp(game_id=2005820, return_parsed=False)
+    socket = f"{R.LIVE}/socket.io/"
+    urls = [s["url"] for s in site.sent]
+    assert urls == [f"{R.LIVE}/init/2005820", f"{R.API}/lt/info/2005820", *[socket] * 4]
+    assert [s["data"] for s in site.sent[2:]] == [None, b"40", b'42["history","2005820"]', None]
+    assert all(s["session"] is R.SESSION for s in site.sent) and R.SESSION.interval == 2.0
+    assert P.parse_proa_pbp(raw).equals(proa.proa_pbp(game_id=2005820))
+
+
+@pytest.mark.parametrize("short", GAME_WRAPPERS)
+def test_game_wrappers(site, short):
+    frame = getattr(proa, f"proa_{short}")(game_id="2005820")
+    assert frame.schema == pl.Schema(P.SPECS[short]) and frame["game_id"].unique().to_list() == [2005820]
+    pandas = getattr(proa, f"proa_{short}")(game_id=2005820, return_as_pandas=True)
+    assert list(pandas.columns) == frame.columns and len(pandas) == frame.height
+
+
+@pytest.mark.parametrize("short", sorted(P.SPECS))
+@pytest.mark.parametrize("raw", [{}, None, [], "x", {"init": None}])
+def test_a_malformed_record_is_a_typed_empty_frame(short, raw):
+    parse = getattr(P, f"parse_proa_{short}")
+    assert parse(raw).schema == pl.Schema(P.SPECS[short]) and parse(raw).height == 0
+    assert parse(raw, columns=["not_there"]).columns[-1] == "not_there"
+    assert list(parse(raw, return_as_pandas=True).columns) == list(P.SPECS[short])
+
+
+def _drop(raw: Dict[str, Any], gone: Any) -> None:
+    raw["history"] = [r for r in raw["history"] if not gone(r)]
+
+
+@pytest.mark.parametrize(
+    "change, match",
+    [
+        (lambda r: _drop(r, lambda x: x[0] == 3 and x[4] == 2), "not finished"),
+        (lambda r: _drop(r, lambda x: x[0] == 2 and x[2] == 1), "no box score"),
+        (lambda r: _drop(r, lambda x: x[0] == 4), "no box score"),
+        (lambda r: _drop(r, lambda x: x[0] == 0), "last score None"),
+        (lambda r: [x for x in r["history"] if x[0] == 0][-1].__setitem__(4, 90), r"last score \(90, 87\) is not"),
+        (lambda r: r["info"].__setitem__("date", "31.02.2026"), "impossible date"),
+        (lambda r: r["history"].append(next(x for x in r["history"] if x[0] == 1)), "play ids that come twice"),
+        (lambda r: r["history"].append(next(x for x in r["history"] if x[0] == 4)), "player ids that come twice"),
+        (lambda r: r["history"].append(next(x for x in r["history"] if x[0] == 2)), "a team's twice"),
+        (lambda r: _drop(r, lambda x: True), "no live data"),
+        (lambda r: r["history"].insert(5, [5, 77]), "unknown history row"),
+        (lambda r: r["history"].insert(5, [1, 2, 3]), "unknown history row"),
+        (lambda r: next(x for x in r["history"] if x[0] == 1).__setitem__(9, 99), "unknown play"),
+        (lambda r: r["info"].__setitem__("season", "2025/2026"), "no single season"),
+        (lambda r: r["init"]["teamB"].__setitem__("id", "421"), "no two teams"),
+        (lambda r: r["init"].__setitem__("player", {}), "not in the game's own list"),
+    ],
+)
+def test_a_game_that_is_not_whole_is_refused(change, match):
+    P.check_game(_raw(2005820))
+    raw = copy.deepcopy(_raw(2005820))
+    change(raw)
+    with pytest.raises(P._NotParsed, match=match) as err:
+        P.check_game(raw)
+    assert err.value.empty == (match == "no live data")
+
+
+@pytest.mark.parametrize(
+    "path, body, error, match",
+    [
+        ("/init/2005820", 404, NoDataError, "404"),
+        ("/init/2005820", 403, AssetFetchError, "403"),
+        ("/init/2005820", "<html>", AssetFetchError, "not JSON"),
+        ("/socket.io/", 400, AssetFetchError, "not the history asked for"),
+        ("/socket.io/", "<html>", AssetFetchError, "no socket.io handshake"),
+        ("history", "\x1e".join(['42["2005820",[20]]'] * 7), NoDataError, "no live data"),
+        ("history", '42["2005820",[20]]', AssetFetchError, "no end marks after 3 reads"),
+        ("history", '42["90000",[20]]', AssetFetchError, "not of game 2005820"),
+        ("history", "41", AssetFetchError, "unknown socket.io packet"),
+    ],
+)
+def test_failed_game_answers(site, path, body, error, match):
+    site.pages[path] = body
+    with pytest.raises(error, match=match):
+        proa.proa_game(game_id=2005820)
+
+
+def test_a_page_for_something_else_is_refused(site):
+    site.pages["/spielplan/"] = _text("schedule_2027.html")
+    with pytest.raises(AssetFetchError, match="not 2023/2024"):
+        proa.proa_schedule(season=2024)
+    with pytest.raises(NoDataError, match="no season 2029/2030"):
+        proa.proa_schedule(season=2030)
+    site.pages["/spielplan/"] = "<html></html>"
+    with pytest.raises(AssetFetchError, match="no season selector"):
+        proa.proa_schedule(season=2027)
+    site.pages["/teams/kader/999/"] = _text("team_421_2027.html")
+    with pytest.raises(AssetFetchError, match="not the page of team 999"):
+        proa.proa_roster(team_id=999, season=2027)
+    site.pages["/teams/kader/spieler/1/"] = _text("player_57676_2026.html")
+    with pytest.raises(AssetFetchError, match="not the page of player 1"):
+        proa.proa_player(player_id=1, season=2026)
+
+
+@pytest.mark.parametrize(
+    "kind, old, new, match",
+    [
+        ("schedule", "Spieltag 1<", "Relegation 1<", "unknown kind of round"),
+        ("schedule", "Ergebnis", "Resultat", "without"),
+        ("schedule", "--:--", "tba", "unknown result"),
+        ("standings", "DIFF.", "Quote", "unknown standings columns"),
+    ],
+)
+def test_layout_drift_is_refused(kind, old, new, match):
+    page = _text(f"{kind}_2027.html")
+    assert old in page
+    with pytest.raises(P._NotParsed, match=match):
+        P.record_for(kind, page.replace(old, new), season=2027)
+
+
+def test_an_unknown_player_has_no_data(site):
+    page = _text("player_57676_2026.html")
+    site.pages["/teams/kader/spieler/1/"] = page.replace("Vorname:", "").replace("/57676", "/")
+    with pytest.raises(NoDataError, match="no player"):
+        proa.proa_player(player_id=1, season=2026)
+
+
+@pytest.mark.parametrize(
+    "path, name, old, new, call",
+    [
+        ("/spielplan/", "schedule_2027", "25.09.2026", "31.02.2026", lambda: proa.proa_schedule(season=2027)),
+        ("/teams/kader/421/", "team_421_2027", "19920507", "19920231", lambda: proa.proa_roster(421, 2027)),
+    ],
+)
+def test_an_impossible_date_is_refused(site, path, name, old, new, call):
+    page = _text(f"{name}.html")
+    assert old in page
+    site.pages[path] = page.replace(old, new)
+    with pytest.raises(AssetFetchError, match="impossible date"):
+        call()
+
+
+@pytest.mark.parametrize("game_id", sorted(set(GAMES) - {105891}))  # there the box score has one more for each team
+def test_the_passers_are_the_box_score_assists(game_id):
+    """The site also credits a pass on a made free throw."""
+    raw = _raw(game_id)
+    passed = P.parse_proa_pbp(raw).filter((pl.col("points") > 0) & pl.col("related_player_id").is_not_null())
+    teams = P.parse_proa_box_teams(raw)
+    assert dict(passed.group_by("team_id").len().rows()) == dict(teams.select("team_id", "assists").rows())
+
+
+def test_bad_arguments(site):
+    for bad in ("abc", True, 1.5, -3):
+        with pytest.raises(ValueError, match="must be an integer"):
+            R._get(f"{R.SITE}/spielplan/", data={"season": bad})
+    with pytest.raises(NoDataError, match="first season is 2014-15"):
+        proa.proa_schedule(season=2014)
+    with pytest.raises(TypeError, match="unsupported argument"):
+        R._get(f"{R.SITE}/spielplan/", data={"season": 2027, "round": "ALL"})
+    with pytest.raises(ValueError, match="not a ProA route"):
+        R._get(f"{R.SITE}/news/")
+    assert site.sent == []
+
+
+def test_requests_name_the_client():
+    assert R.SESSION.headers["User-Agent"] == "sportsdataverse-py"

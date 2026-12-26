@@ -1,0 +1,238 @@
+lnp_box_players:
+  assists: Assists credited.
+  blocks: Shots blocked.
+  blocks_received: Own shots blocked by the opponent.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  defensive_rebounds: Defensive rebounds.
+  fouls: Personal fouls committed.
+  fouls_drawn: Fouls drawn.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_starter: Whether the player was in the starting five.
+  jersey_number: Shirt number as text (0 and 00 differ); null in old games.
+  minutes: Minutes played, rounded by the site to whole minutes; the players' sum
+    on a team row.
+  offensive_efficiency: 'The site''s OER: points per possession used.'
+  offensive_rebounds: Offensive rebounds.
+  opponent: Name of the opponent.
+  opponent_id: The site's team id of the opponent; null when an old page carries none.
+  player_id: The site's player id (A and digits), stable across seasons and clubs;
+    null when the page gives none.
+  player_name: Player name as the page prints it.
+  points: Points scored.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; null when
+    an old page carries none.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  valuation: The league's valuation (index rating).
+lnp_box_teams:
+  assists: Assists credited.
+  blocks: Shots blocked.
+  blocks_received: Own shots blocked by the opponent.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  defensive_rebounds: Defensive rebounds.
+  fouls: Personal fouls committed.
+  fouls_drawn: Fouls drawn.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  minutes: Minutes played, rounded by the site to whole minutes; the players' sum
+    on a team row.
+  offensive_efficiency: 'The site''s OER: points per possession used.'
+  offensive_rebounds: Offensive rebounds.
+  opponent: Name of the opponent.
+  opponent_id: The site's team id of the opponent; null when an old page carries none.
+  points: Points scored.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; null when
+    an old page carries none.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  valuation: The league's valuation (index rating).
+lnp_game:
+  away_score: Final points of the away team; null until the game is finished.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  game_date: Local (Italian) calendar date of the game.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  home_score: Final points of the home team; null until the game is finished.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  overtimes: Number of overtimes played.
+  periods_match_final: Whether the points by period add up to the final score; null
+    without a period line.
+  season: Season END year (2026 = 2025-26).
+  tipoff_local: Scheduled start in Italian local time, without a time zone; null when
+    the site has no time.
+lnp_pbp:
+  away_score: Away team's running score after the event.
+  clock: Time left in the period as MM:SS; null in 2012-13, when plays carry no time.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  event_index: Position of the event in the game, from 1.
+  event_text: The site's Italian text of the event.
+  event_type: 'Kind of event: shot, free_throw, offensive_rebound, defensive_rebound,
+    assist, turnover, steal, block, block_received (own shot blocked; through 2019-20
+    that shot has no missed-shot row of its own), block_or_received (2012-13, when
+    the site does not tell the two apart), foul, technical_foul, foul_drawn, substitution_in,
+    timeout, period_end, unlabeled (the site prints a blank row) or other. The site
+    records no player going out.'
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  home_score: Home team's running score after the event.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_reordered: Whether the page's rows were out of game order, so they were put back
+    in order by the clock and the running score was counted again from the plays.
+  opponent: Name of the opponent.
+  opponent_id: The site's team id of the opponent; null when an old page carries none.
+  period: 'Period number, read from the game clock: 1 to 4 for quarters, 5 on for
+    overtimes.'
+  player_id: The site's player id; null on team events, in 2012-13, and where the
+    site links a player to a placeholder instead of an id (player_name is kept).
+  player_name: Player name as the plays print it, last name first; null on team events.
+  points: Points the event scored; 0 when none.
+  season: Season END year (2026 = 2025-26).
+  seconds_elapsed: Seconds played in the game so far, the clock the site prints; null
+    in 2012-13.
+  seconds_remaining: Seconds left in the period; null in 2012-13.
+  shot_made: Whether the shot or free throw went in; null on other events.
+  shot_value: Points the shot or free throw is worth; null on other events.
+  shot_zone: 'Where the site''s wording puts a field goal: area, outside_area, three
+    or dunk.'
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; null when
+    an old page carries none.
+lnp_periods:
+  away_score: Points the away team scored in the period.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  home_score: Points the home team scored in the period.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  season: Season END year (2026 = 2025-26).
+lnp_player:
+  birth_date: Player's date of birth, as the league publishes it.
+  height_cm: Player's height in centimeters.
+  jersey_number: Shirt number as text (0 and 00 differ); null in old games.
+  nationality: Player's nationality as the site writes it.
+  player_id: The site's player id (A and digits), stable across seasons and clubs;
+    null when the page gives none.
+  player_name: Player name as the page prints it.
+  position: Playing position in Italian.
+  team: Name of the player's current club.
+  team_id: The site's team id of the player's current club.
+  weight_kg: Player's weight in kilograms.
+lnp_player_seasons:
+  assists: Assists credited.
+  blocks: Shots blocked.
+  blocks_received: Own shots blocked by the opponent.
+  competition: The site's competition code; cups and Serie B are listed too.
+  competition_name: The site's Italian name of the competition.
+  defensive_rebounds: Defensive rebounds.
+  fouls: Personal fouls committed.
+  fouls_drawn: Fouls drawn.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  games: Games played.
+  minutes: Minutes played over the season.
+  offensive_rebounds: Offensive rebounds.
+  player_id: The site's player id (A and digits), stable across seasons and clubs.
+  points: Points scored.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  valuation: The league's valuation (index rating).
+lnp_roster:
+  birth_date: Player's date of birth, as the league publishes it.
+  height_cm: Player's height in centimeters.
+  jersey_number: Shirt number as text (0 and 00 differ); null in old games.
+  nationality: Player's nationality as the site writes it.
+  player_id: The site's player id (A and digits), stable across seasons and clubs;
+    null when the page gives none.
+  player_name: Player name as the page prints it.
+  position: Playing position in Italian.
+  season: Season END year (2026 = 2025-26).
+  team: Team name.
+  team_id: The site's team id.
+  weight_kg: Player's weight in kilograms.
+lnp_schedule:
+  arena: Arena name; null when the site has none.
+  away_score: Final points of the away team; null until the game is finished.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  game_date: Local (Italian) calendar date of the game.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  group: Group of a second phase, e.g. GIALLO or SALVEZZA.
+  home_score: Final points of the home team; null until the game is finished.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  is_finished: Whether the game has been played.
+  round: Round as the site numbers or names it; all where the archive lists a competition
+    in one table.
+  round_name: The site's Italian name of the round; null in regular rounds from 2016-17
+    on.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage of the season: regular, second_phase, clock_round, play_in, playoff
+    or playout.'
+  tipoff_local: Scheduled start in Italian local time, without a time zone; null when
+    the site has no time.
+lnp_standings:
+  away_losses: Away games lost.
+  away_wins: Away games won.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  games: Games played.
+  home_losses: Home games lost.
+  home_wins: Home games won.
+  last_five: Record over the last five games as wins-losses.
+  losses: Games lost.
+  points: Standings points, any penalty included.
+  points_against: Points allowed over the season.
+  points_for: Points scored over the season.
+  position: Place in the table.
+  season: Season END year (2026 = 2025-26).
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id; null for a table that only the archive has.
+  win_percentage: Share of games won, 0 to 100.
+  wins: Games won.
