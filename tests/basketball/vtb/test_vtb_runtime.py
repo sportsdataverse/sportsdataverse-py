@@ -484,15 +484,24 @@ def test_team_stats_over_two_pages_come_as_one_table(transport):
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 1})
 
 
-@pytest.mark.parametrize("later", [204, 400, 404, "empty"])
-def test_a_missing_later_page_is_unknown_not_no_data(transport, later):
+@pytest.mark.parametrize(
+    ("later", "error", "problem"),
+    [
+        (204, AssetFetchError, "page 1 of 2"),
+        (404, AssetFetchError, "page 1 of 2"),
+        ("empty", AssetFetchError, "page 1 of 2"),
+        (400, ValueError, ""),
+        (422, ValueError, ""),
+    ],
+)
+def test_a_missing_later_page_is_unknown_not_no_data(transport, later, error, problem):
     whole = raw("vtb_infobasket", "full/team_stats_50714.json.gz")
     first = {**whole, "Pages": 2, "Stats": whole["Stats"][:7]}
     second = _response(body={**first, "Page": 1, "Stats": []})
     if later != "empty":
         second.status_code, second._content = later, b""
     transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=first), second]})
-    with pytest.raises(AssetFetchError, match="page 1 of 2"):
+    with pytest.raises(error, match=problem):
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
 
 

@@ -410,7 +410,7 @@ def _all_pages(url: str, wire: Mapping[str, Any], body: Any, **kwargs: Any) -> A
     for n in range(1, pages):
         try:  # page 0 held clubs, so nothing on a later page is a part missing, not "no data"
             more = _fetch(url, {**wire, "page": n}, **kwargs)
-        except (NoDataError, ValueError) as exc:
+        except NoDataError as exc:
             raise AssetFetchError(f"{url}: page {n} of {pages} is missing: {exc}") from exc
         if not (isinstance(more, dict) and _same(more.get("Page"), n) and _same(more.get("Count"), body.get("Count"))):
             raise AssetFetchError(f"{url}: asked for page {n} of {pages}, the body is another page or another table")
