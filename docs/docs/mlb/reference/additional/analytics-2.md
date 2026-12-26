@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Analytics: mlb_player–x_era"
 sidebar_label: "Analytics: mlb_player–x_era"
-sidebar_position: 13
+sidebar_position: 14
 description: "MLB — additional Python functions — Analytics: mlb_player–x_era — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Analytics: mlb_player–x_era
