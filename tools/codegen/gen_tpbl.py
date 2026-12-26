@@ -597,7 +597,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "roster_status": "Roster registration status as an upper-case enum: 'OFFICIAL' in the 2026-27 preseason game; "
         "null in the 2024-25 and 2025-26 box scores (an era difference in the feed).",
         "is_starting": "True when the player was in the starting five.",
-        "entered": "True when the player has a stat line (he entered the game; a few such players have 0 seconds on "
+        "entered": "True when the player has a stat line (they entered the game; a few such players have 0 seconds on "
         "court); false for a registered player who did not play, whose stats are all null.",
     },
     "box_player_periods": {
@@ -657,7 +657,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "player": "Player name (Traditional Chinese, or a transliteration for foreign players).",
         "division_id": DIVISION_ID.replace(" Not the GoHoops", " The division asked for. Not the GoHoops"),
         "gohoops_roster_id": ROSTER_ID.replace(
-            "The key of the box score players: join", "His roster in the division: join"
+            "The key of the box score players: join", "Their roster in the division: join"
         ),
         "team_id": TEAM_ID + " The team the player played for in that game.",
         "team": "Name of the team the player played for in that game. " + TEAM_NAME,
