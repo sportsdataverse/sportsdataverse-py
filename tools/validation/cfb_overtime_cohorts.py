@@ -93,12 +93,23 @@ def _strata(frame: pl.DataFrame) -> dict:
     return {name: summarize(frame.filter(mask)) for name, mask in strata.items()}
 
 
+def _check_independence(holdout: pl.DataFrame, *calibration: pl.DataFrame) -> None:
+    """Use game IDs alone so a changed year cannot hide a reused game."""
+    seen = set(holdout["game_id"])
+    for earlier in calibration:
+        overlap = seen.intersection(earlier["game_id"])
+        if overlap:
+            raise ValueError(f"Holdout overlaps calibration games: {sorted(overlap)}")
+
+
 def compare(folder: Path) -> dict:
     """Reconcile identical game, period and possession-order keys across vintages."""
     old = pl.read_csv(folder / "opening_626.csv")
     plays = pl.read_parquet(folder / "overtime_2022_2025.parquet")
     new = opening_snaps(plays)
-    later = opening_snaps(pl.read_parquet(folder / "overtime_2026.parquet"))
+    holdout = pl.read_parquet(folder / "overtime_2026.parquet")
+    _check_independence(holdout, plays, old)
+    later = opening_snaps(holdout)
     missing = old.join(new, on=_KEYS, how="anti").select(_SNAP)
     second = (
         plays.filter(pl.col("ot_second"))
@@ -157,6 +168,7 @@ def release_delta(frozen: pl.DataFrame, current: pl.DataFrame) -> dict:
         "eligible_snaps": current.height,
         "games": current["game_id"].n_unique(),
         "new_games": sorted(games["game_id"].unique()),
+        "new_games_without_tied_starts": sorted(set(games["game_id"]).difference(additions["game_id"])),
         "new_starts": additions.select(
             *_SNAP,
             "start.pos_team.id",
@@ -183,6 +195,11 @@ def check_release(folder: Path, root: Path) -> dict:
         pl.col("start.yardsToEndzone").is_between(1, 99),
         pl.col("start.distance").is_between(1, 99),
     ).select(frozen.columns)
+    _check_independence(
+        current,
+        pl.read_parquet(folder / "overtime_2022_2025.parquet", columns=["game_id"]),
+        pl.read_csv(folder / "opening_626.csv", columns=["game_id"]),
+    )
     return release_delta(frozen, current)
 
 

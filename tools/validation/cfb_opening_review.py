@@ -90,4 +90,13 @@ def review(path: Path) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path)
-    print(json.dumps(review(parser.parse_args().replay), indent=2, allow_nan=False))
+    parser.add_argument("--captures", type=Path, help="Audit trusted pregame receipts for games missing a book")
+    args = parser.parse_args()
+    report = review(args.replay)
+    if args.captures:
+        from tools.validation.cfb_betting_release import receipt_candidates
+
+        report["receipt_audit"] = receipt_candidates(report["needs_dated_quotes"], args.captures)
+    print(json.dumps(report, indent=2, allow_nan=False))
+    if any(entry["status"] != "candidate" for entry in report.get("receipt_audit", [])):
+        raise SystemExit(1)

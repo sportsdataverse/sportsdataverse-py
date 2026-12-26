@@ -65,8 +65,8 @@ quote period, then requires observation strictly before kickoff. The
 capture collector and schedule remain trust inputs. Without
 `--captures` the command only verifies release columns and labels.
 
-The 25 December 2026 replay against raw revision `a745af51451e` matched
-all 590 changed games. Of the 27 without scores, 22 lacked drives, three
+On 26 December 2026 UTC, the line selections at raw revision
+`79d8134d4581` matched the frozen replay for all 590 changed games. Of the 27 without scores, 22 lacked drives, three
 were postponed and two were canceled. Use
 `python -m tools.validation.cfb_opening_review REPLAY.jsonl`
 to see those IDs separately. Each other game contributes exactly its
@@ -84,6 +84,12 @@ observed games, without controlling for differences between books.
 | Westgate | current | 98 | 0.054976 | 0.055061 |
 | Eligible controls | all | 520 | 0.093972 | 0.093940 |
 | No eligible book | absent | 43 | 0.057390 | 0.223798 |
+
+Use `python -m tools.validation.cfb_opening_review REPLAY.jsonl --captures DATED`
+to audit the 43 missing prices. The command lists missing and invalid
+receipts and exits nonzero if any remain. A dated candidate still needs
+independent schedule verification and a separate replay. This audit
+leaves the original 590 games and their scores unchanged.
 
 None of those 43 historical files had a dated receipt. Keep rollout on
 hold. For future games use the raw producer's pregame quote collector
