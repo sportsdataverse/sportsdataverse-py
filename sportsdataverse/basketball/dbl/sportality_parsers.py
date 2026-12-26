@@ -772,7 +772,8 @@ def parse_sportality_stats_info(
     ``games_games`` carries ``info_game_id`` (the Genius match id), ``info_home_team_id`` and
     ``info_away_team_id`` and splits ``GameScore`` into ``home_score`` / ``away_score`` /
     ``decided_in``. The placeholder cells ``Rank`` (``standings_standings`` excepted), ``Player``
-    and ``Team`` are dropped. Birth dates are dropped.
+    and ``Team`` are dropped. Birth dates are dropped. A player without a club has null
+    ``info_team_*`` columns. A row the site repeats cell for cell comes once.
 
     Args:
         raw (Any): the decoded JSON body (a one-item list).
@@ -822,7 +823,8 @@ def parse_sportality_stats_info(
         )
         row.update(_flatten(cells))
         row.update(_flatten(info, "info"))
-        rows.append(row)
+        if body.get("type") == "athlete_single" or row not in rows:  # the site repeats some players, cell for cell
+            rows.append(row)
     return _finish(_frame(rows, stats), columns, return_as_pandas)
 
 

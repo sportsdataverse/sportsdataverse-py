@@ -461,8 +461,12 @@ def _check_stats_info(where: str, url: str, raw: Any, ssgt: Optional[str]) -> No
     entry = _by_ssgt(ssgt)
     if entry is not None and group != "games":
         teams = {str(t.get("uuid")) for t in _dict(rec.get("teams")).values() if isinstance(t, dict)}
-        teams.discard("0")  # the blank team of a player the site gives no club
-        if not teams or not teams <= entry["teams"]:
+        if group == "players":
+            teams.discard("0")  # the blank team of a player the site gives no club
+        if not teams:
+            _refuse(where, "the table names no team, so nothing shows that it is of the ssgt asked for")
+        # A subset is all a table can show: another season or stage with the same clubs would pass too.
+        if not teams <= entry["teams"]:
             _refuse(where, f"the teams {sorted(teams - entry['teams'])[:3]} are not teams of the ssgt asked for")
 
 
