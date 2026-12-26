@@ -4,7 +4,7 @@ Idempotent: same spec + same fixtures -> byte-identical output. Modeled on ``gen
 the shared plumbing in ``gen_soccer_common.py``). Reads the frozen spec and ``tpbl-returns.md`` from the
 maintainers' private reference checkout (``$SDV_REFS_REPO``) and emits:
 
-* ``tools/codegen/endpoints/tpbl.yaml`` -- 16 wrappers over the spec's 11 routes. One route can feed several frames
+* ``tools/codegen/endpoints/tpbl.yaml`` -- 17 wrappers over the spec's 12 routes. One route can feed several frames
   (``/games/{id}`` feeds ``game`` and ``referees``; ``/games/{id}/stats`` feeds the four ``box_*`` frames; the
   standings feed ``standings`` and ``standings_against``), each with its own parser; :data:`ENDPOINTS` is the source
   of truth. The three season routes take ``season`` (END year), which ``tpbl_runtime`` maps to the API's own
@@ -57,8 +57,9 @@ UNOFFICIAL = (
 )
 COVERAGE = (
     "Coverage: three seasons so far (2024-25 = season 2025, to 2026-27 = season 2027, whose regular season starts "
-    "2026-10-17). There is NO play-by-play route (none of the site's 131 JavaScript chunks calls one); the two shot "
-    "lists carry court coordinates only, with no shooter, game, quarter or time. Game wrappers serve FINISHED games "
+    "2026-10-17). The play-by-play (tpbl_pbp) has every shot with its shooter and time, and the place of every "
+    "field goal; the two shot lists carry court coordinates only, with no shooter, game, quarter or time. Game "
+    "wrappers serve FINISHED games "
     "only (an unfinished game raises AssetFetchError). Names (teams with their sponsor, venues, players, referees) "
     "are Traditional Chinese; the description of each code column translates it."
 )
@@ -71,7 +72,9 @@ IDS = (
 )
 CHECKS = (
     "Scope checks: the box-score wrappers fetch the game detail first (one extra request) and refuse a stats body "
-    "whose teams, final scores, quarter count or player points disagree with it; the season game list, roster and "
+    "whose teams, final scores, quarter count or player points disagree with it; tpbl_pbp does the same with plays "
+    "of another day, other teams or other quarters, that do not cover a quarter, or whose points do not add up to "
+    "the running and the final score; the season game list, roster and "
     "player game log are checked against the object asked for. The two shot lists name no team, player or division "
     "in the body, so they cannot be scoped. tpbl_games(verify=True) additionally checks every division's completed "
     "games against its standings (falling back to the team-filtered lists for a division whose standings answer "
@@ -122,6 +125,10 @@ def _box() -> Dict[str, Any]:
         away_team_id=game["away_team"]["id"],
         periods=game["round"],
     )
+
+
+def _pbp() -> Dict[str, Any]:
+    return _stamped("game_broadcasts_6", game_id=6, home_team_id=4, away_team_id=8, periods=4)
 
 
 def _season_req() -> Dict[str, Any]:
@@ -275,6 +282,15 @@ ENDPOINTS: Dict[str, Entry] = {
         _box,
         ((_STATS[0], "home_team.teams.rounds.{round}."),),
         "Per-quarter team lines of both teams: points scored and conceded in the quarter, running totals and stats.",
+        _path("game_id"),
+    ),
+    "pbp": (
+        "/games/{game_id}/broadcasts",
+        "/games/{game_id}/broadcasts",
+        P.parse_tpbl_pbp,
+        _pbp,
+        (("/games/{game_id}/broadcasts", "rounds.[].events.[]."),),
+        "Play-by-play of one finished game: shots with their place, fouls, rebounds, turnovers and substitutions.",
         _path("game_id"),
     ),
     "roster": (
@@ -592,6 +608,45 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "null in the 2024-25 and 2025-26 box scores (an era difference in the feed).",
         "is_starting": "True when the player was in the starting five of the game.",
         "entered": "Always true here: only quarters in which the player was on court are rows.",
+    },
+    "pbp": {
+        "game_id": GAME_ID.replace(
+            "The box score echoes no game id, so a box frame parsed", "The plays echo no game id, so a frame parsed"
+        ),
+        "play_num": "Number of the play in the feed's own order, from 1. The key of a row, with game_id.",
+        "seconds_left": "Seconds left in the quarter (720 at its start, 300 in overtime), with decimals. Plays "
+        "are entered late now and then, so it can go up from one row to the next; null on a few rows.",
+        "event_type": "Kind of play as a PascalCase enum: TwoPointer, ThreePointer, FreeThrow, Rebound, Assist, Steal, "
+        "Block, Turnover, RosterFoul (a player's foul), BenchFoul, CrewFoul (the coach or the bench), Timeout, Rotation (a "
+        "substitution).",
+        "event_outcome": "Detail of the play: Made, Missed or AndOne (made with a foul) for a shot, Offensive or "
+        "Defensive for a rebound, Entering or Leaving for a substitution, the kind of a foul, turnover or timeout; "
+        "null for assists, steals and blocks.",
+        "shot_type": "Kind of field goal as a PascalCase enum (JumpShot, Layup, DrivingLayup, Dunk, ...); null for "
+        "free throws and for plays that are no shot.",
+        "is_made": "True when the shot or free throw went in; null for a play that is no shot.",
+        "points": "Points the play made: 0 for a miss, null for a play that is no shot.",
+        "side": "Side of the team that made the play: home or away.",
+        "player": "Player name (Traditional Chinese, or a transliteration for foreign players); null for a play of the "
+        "team, such as a team rebound, a timeout or a coach's foul.",
+        "gohoops_roster_id": ROSTER_ID.replace(
+            "The key of the box score players: join tpbl_box_players to tpbl_roster on it",
+            "Joins tpbl_box_players and tpbl_roster; null for a play of the team",
+        ),
+        "home_score": "Home team score after the play (the API sends the score before it).",
+        "away_score": "Away team score after the play (the API sends the score before it).",
+        "point_x": SHOT_XY.format(
+            axis="0-28000 along the court length (a 28 m court)",
+            note="Same frame as the team shot list; null for free throws and for plays that are no shot.",
+        ),
+        "point_y": SHOT_XY.format(
+            axis="0-15000 across the court (a 15 m court)",
+            note="The direction of y is unverified. Null for free throws and for plays that are no shot.",
+        ),
+        "offense_basket": "Basket the team attacked: 0 = the hoop at x = 1575, 1 = the hoop at x = 26425; null for "
+        "most free throws and for plays that are no shot.",
+        "event_order": "Time stamp of the entry in milliseconds since 1970, the feed's own order field. Not a key: "
+        "plays can share one, and a play that was entered late has a later one than the plays around it.",
     },
     "box_teams": {
         "team": TEAM_NAME,

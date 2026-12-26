@@ -1,7 +1,7 @@
 """Parsers for the generated ``tpbl`` wrappers (TPBL, Taiwan's Taipei Professional Basketball League).
 
-The source is the Laravel JSON API behind tpbl.basketball (``https://api.tpbl.basketball/api``): 11 keyless GET
-routes, no play-by-play. Each public ``parse_tpbl_*`` takes what the wrapper returns with ``return_parsed=False``
+The source is the Laravel JSON API behind tpbl.basketball (``https://api.tpbl.basketball/api``): 12 keyless GET
+routes. Each public ``parse_tpbl_*`` takes what the wrapper returns with ``return_parsed=False``
 (the JSON body, a list wrapped as ``{"data": [...]}``, with the request stamped under ``_request`` by
 ``tpbl_runtime``) or a bare body, and follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and dtypes, never an
@@ -53,6 +53,7 @@ __all__ = [
     "parse_tpbl_divisions",
     "parse_tpbl_game",
     "parse_tpbl_games",
+    "parse_tpbl_pbp",
     "parse_tpbl_player_games",
     "parse_tpbl_player_shots",
     "parse_tpbl_referees",
@@ -561,6 +562,32 @@ _ROSTER_SPEC: Spec = {
 _SHOT: Spec = {"rounds": S, "is_made": B, "point_x": N, "point_y": N, "offense_basket": N}
 _TEAM_SHOTS_SPEC: Spec = {"division_id": N, "team_id": N, **_SHOT}
 _PLAYER_SHOTS_SPEC: Spec = {"division_id": N, "player_id": N, **{k: v for k, v in _SHOT.items() if k != "rounds"}}
+_PBP_SPEC: Spec = {
+    "game_id": N,
+    "play_num": N,
+    "period": N,
+    "seconds_left": F,
+    "event_type": S,
+    "event_outcome": S,
+    "shot_type": S,
+    "is_made": B,
+    "points": N,
+    "side": S,
+    "team_id": N,
+    "gohoops_squad_id": N,
+    "team": S,
+    "player_id": N,
+    "gohoops_person_id": N,
+    "gohoops_roster_id": N,
+    "player": S,
+    "number": S,
+    "home_score": N,
+    "away_score": N,
+    "point_x": N,
+    "point_y": N,
+    "offense_basket": N,
+    "event_order": N,
+}
 _PLAYER_GAMES_SPEC: Spec = {
     "player_id": N,
     "gohoops_person_id": N,
@@ -598,6 +625,7 @@ SPECS: Dict[str, Spec] = {
     "box_player_periods": _BOX_PLAYER_PERIODS_SPEC,
     "box_teams": _BOX_TEAMS_SPEC,
     "box_team_periods": _BOX_TEAM_PERIODS_SPEC,
+    "pbp": _PBP_SPEC,
     "roster": _ROSTER_SPEC,
     "team_shots": _TEAM_SHOTS_SPEC,
     "player_shots": _PLAYER_SHOTS_SPEC,
@@ -666,6 +694,10 @@ def _dict(v: Any) -> Dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
+def _dicts(v: Any) -> List[Dict[str, Any]]:
+    return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
+
+
 def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
@@ -691,7 +723,7 @@ def _body(raw: Any) -> Tuple[Any, Dict[str, Any]]:
 
 def _list(raw: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     body, req = _body(raw)
-    return ([r for r in body if isinstance(r, dict)] if isinstance(body, list) else []), req
+    return _dicts(body), req
 
 
 def _season_ctx(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -1223,6 +1255,94 @@ def parse_tpbl_box_team_periods(
 
 
 # ----------------------------------------------------------------------------- division and player routes
+_WORTH = {"FreeThrow": 1, "TwoPointer": 2, "ThreePointer": 3}
+
+
+def _play_points(event: Dict[str, Any]) -> Optional[int]:
+    """The points a play made: 0 for a miss, ``None`` when it is no shot. ``AndOne`` is a made shot with a foul."""
+    worth = _WORTH.get(str(event.get("event_type")))
+    return None if worth is None else worth if event.get("event_outcome") in ("Made", "AndOne") else 0
+
+
+def _shot_key(shot: Dict[str, Any], period: Any, made: Any) -> str:
+    """What names a shot in both lists of the plays. Two free throws of one trip can share all of it."""
+    return repr((shot.get("order"), period, shot.get("event_type"), _at(shot, "player", "id"), made))
+
+
+@_data_only
+def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+    """Play-by-play of one finished game (``/games/{game_id}/broadcasts``).
+
+    Args:
+        raw: the body ``tpbl_pbp(..., return_parsed=False)`` returns (with ``_request`` stamped).
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as nulls when missing).
+
+    Returns:
+        One row per play, in the order of the feed, substitutions included (``event_type`` ``Rotation``, one row for
+        each player who enters or leaves). ``is_made`` and ``points`` are null for a play that is no shot;
+        ``event_outcome`` ``AndOne`` is a made shot with a foul. ``home_score`` and ``away_score`` are the score after
+        the play (the API sends the one before it). ``point_x`` and ``point_y`` are the shot's place in millimeters, as
+        in ``tpbl_team_shots``, null for free throws. ``seconds_left`` counts down in the quarter; the scorer enters
+        plays late now and then, so it can go up from one row to the next. ``player`` is null for a team's play (a team
+        rebound, a timeout). ``game_id`` is null on a bare body. A body without plays gives a zero-row frame.
+        Bad input is a typed zero-row frame.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.tpbl import tpbl_pbp
+
+            plays = tpbl_pbp(game_id=6)
+    """
+    body, req = _body(raw)
+    events = [(q, e) for q in _dicts(_at(body, "rounds")) for e in _dicts(q.get("events"))]
+    # the second list has the places; a shot that was entered late can stand elsewhere in it
+    spots: Dict[str, List[Dict[str, Any]]] = {}
+    for s in _dicts(_at(body, "score_events")):
+        spots.setdefault(_shot_key(s, s.get("round"), s.get("is_made")), []).append(s)
+    rows = []
+    for i, (quarter, e) in enumerate(events):
+        team, player = _dict(e.get("team")), _dict(e.get("player"))
+        team_id, points, left = _i(team.get("id")), _play_points(e), _f(e.get("event_quarter_time"))
+        same = [] if points is None else spots.get(_shot_key(e, quarter.get("round"), points > 0), [])
+        spot = same.pop(0) if same and e.get("event_type") != "FreeThrow" else {}
+        before = {s: _dict(_at(e, "current_points", f"{s}_team")) for s in _SIDES}
+        side = next((s for s in _SIDES if team_id is not None and _i(before[s].get("id")) == team_id), None)
+        score = {s: _i(before[s].get("points")) for s in _SIDES}
+        if side and points and score[side] is not None:
+            score[side] += points
+        rows.append(
+            {
+                "game_id": _i(req.get("game_id")),
+                "play_num": i + 1,
+                "period": _i(quarter.get("round")),
+                "seconds_left": None if left is None else left / 1000,
+                "event_type": _s(e.get("event_type")),
+                "event_outcome": _s(e.get("event_outcome")),
+                "shot_type": _s(e.get("shoot_action")),
+                "is_made": None if points is None else points > 0,
+                "points": points,
+                "side": side,
+                "team_id": team_id,
+                "gohoops_squad_id": _i(team.get("gohoops_squad_id")),
+                "team": _s(team.get("name")),
+                "player_id": _i(player.get("id")),
+                "gohoops_person_id": _i(player.get("gohoops_id")),
+                "gohoops_roster_id": _i(player.get("gohoops_roster_id")),
+                "player": _s(player.get("name")),
+                "number": _s(player.get("number")),
+                "home_score": score["home"],
+                "away_score": score["away"],
+                "point_x": _i(spot.get("event_point_X")),
+                "point_y": _i(spot.get("event_point_Y")),
+                "offense_basket": _i(e.get("offense_basket")),
+                "event_order": _i(e.get("order")),
+            }
+        )
+    return _frame(rows, _PBP_SPEC, columns, return_as_pandas)
+
+
 @_data_only
 def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
     """The roster of one team in one division (``/divisions/{division_id}/teams/{team_id}/players``).

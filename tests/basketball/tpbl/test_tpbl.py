@@ -139,6 +139,81 @@ def test_box_score_adds_up():
     assert box["home_team"]["id"] == teams["team_id"][0]
 
 
+def test_the_plays_add_up_to_the_box_score():
+    plays, players = _frame("pbp"), _frame("box_players")
+    assert plays["play_num"].to_list() == list(range(1, 631)) and plays["game_id"].unique().to_list() == [6]
+    assert plays.select(pl.last("home_score", "away_score")).row(0) == (111, 108)
+    running = plays.select(
+        (pl.col("points").fill_null(0) * (pl.col("side") == side)).cum_sum().alias(f"{side}_score")
+        for side in ("home", "away")
+    )
+    assert running.equals(plays.select(pl.col("home_score", "away_score")), null_equal=False)
+    # every player's shots, by the box score's own key
+    kind = pl.col("event_type")
+    shots = plays.group_by("gohoops_roster_id").agg(
+        score=pl.col("points").sum(),
+        field_goals_made=pl.col("is_made").filter(kind != "FreeThrow").sum(),
+        field_goals_attempted=pl.col("is_made").filter(kind != "FreeThrow").count(),
+        free_throws_attempted=pl.col("is_made").filter(kind == "FreeThrow").count(),
+    )
+    both = players.filter("entered").join(shots, on="gohoops_roster_id", how="left", suffix="_plays")
+    for stat in ("score", "field_goals_made", "field_goals_attempted", "free_throws_attempted"):
+        assert both[stat].to_list() == both[f"{stat}_plays"].fill_null(0).to_list(), stat
+    # a place for every field goal and for nothing else
+    field = plays["is_made"].is_not_null() & (plays["event_type"] != "FreeThrow")
+    assert plays["point_x"].is_not_null().to_list() == field.to_list()
+    assert plays.select(low=pl.min("seconds_left"), high=pl.max("seconds_left")).row(0) == (0.0, 720.0)
+    # twos inside the line and threes behind it, from the hoop the team attacked
+    hoop = pl.when(pl.col("offense_basket") == 0).then(1575).otherwise(26425)
+    meters = plays.filter(field).select(
+        "event_type", m=((pl.col("point_x") - hoop) ** 2 + (pl.col("point_y") - 7500) ** 2).sqrt() / 1000
+    )
+    assert meters.filter(pl.col("event_type") == "TwoPointer")["m"].max() < 6.7
+    assert meters.filter(pl.col("event_type") == "ThreePointer")["m"].min() >= 6.6
+    # the same person under every id, by name and shirt number too
+    who = ["player_id", "gohoops_person_id", "gohoops_squad_id", "player", "number"]
+    named = plays.filter(pl.col("player_id").is_not_null()).select("gohoops_roster_id", *who).unique()
+    same = named.join(players.select("gohoops_roster_id", *who), on="gohoops_roster_id", how="left", suffix="_box")
+    assert named["gohoops_roster_id"].is_unique().all() and named.height >= 20
+    for col in who:
+        assert same[col].to_list() == same[f"{col}_box"].to_list(), col
+
+
+def test_known_plays():
+    plays = _frame("pbp")
+    assert plays.row(10, named=True) == {
+        "game_id": 6,
+        "play_num": 11,
+        "period": 1,
+        "seconds_left": 699.926,
+        "event_type": "TwoPointer",
+        "event_outcome": "Made",
+        "shot_type": "TurnaroundJumpShot",
+        "is_made": True,
+        "points": 2,
+        "side": "away",
+        "team_id": 8,
+        "gohoops_squad_id": 8215,
+        "team": "臺北台新戰神",
+        "player_id": 15,
+        "gohoops_person_id": 70401,
+        "gohoops_roster_id": 126046,
+        "player": "牧倫斯",
+        "number": "5",
+        "home_score": 0,
+        "away_score": 2,
+        "point_x": 2320,
+        "point_y": 3450,
+        "offense_basket": 0,
+        "event_order": 1728725746070,
+    }
+    shot = ("event_type", "event_outcome", "side", "is_made", "points", "home_score", "away_score")
+    assert plays[11].select(shot).row(0) == ("ThreePointer", "Missed", "home", False, 0, 0, 2)
+    assert plays[16].select(shot).row(0)[:5] == ("ThreePointer", "Missed", "away", False, 0)
+    entering = plays[0].select("event_type", "event_outcome", "is_made", "points", "point_x").row(0)
+    assert entering == ("Rotation", "Entering", None, None, None)
+
+
 def test_box_score_joins_the_roster_on_the_roster_id_with_matching_dtypes():
     box, roster = _frame("box_players"), _frame("roster")
     assert box.schema["gohoops_roster_id"] == roster.schema["gohoops_roster_id"] == pl.Int64
@@ -325,11 +400,11 @@ def _yaml() -> Dict[str, Any]:
 
 def test_yaml_lists_every_spec_route():
     spec_paths = set(json.loads((FIXTURES / "spec_paths.json").read_text(encoding="utf-8")))
-    assert len(spec_paths) == 11
+    assert len(spec_paths) == 12
     assert spec_paths == {e[0] for e in gen_tpbl.ENDPOINTS.values()}
     doc = _yaml()
     assert {(e["short"], e["path"]) for e in doc["endpoints"]} == {(s, e[1]) for s, e in gen_tpbl.ENDPOINTS.items()}
-    assert len(doc["endpoints"]) == 16 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
+    assert len(doc["endpoints"]) == 17 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
     assert doc["host"] == "https://api.tpbl.basketball/api" and not any("host" in e for e in doc["endpoints"])
     assert doc["getter_module"] == "sportsdataverse.basketball.tpbl.tpbl_runtime"
 
@@ -360,7 +435,7 @@ def test_yaml_carries_the_unofficial_and_coverage_notes():
         "robots.txt",
         "not redistributed",
         "FINISHED",
-        "NO play-by-play",
+        "tpbl_pbp",
         "Traditional Chinese",
         "gohoops_roster_id",
         "verify=True",
@@ -407,7 +482,7 @@ def test_every_public_parser_has_a_documented_example_and_helpers_are_private():
         assert not any(ln.strip().startswith("None:") for ln in doc.splitlines()), name  # a parser raises nothing
         assert ">>>" not in doc
     assert set(P.__all__) <= set(tpbl_pkg.__all__)
-    assert len(P.__all__) == 16 and len(wrappers.__all__) == 16
+    assert len(P.__all__) == 17 and len(wrappers.__all__) == 17
     assert all(n.startswith("tpbl_") for n in wrappers.__all__)
 
 
