@@ -69,7 +69,9 @@ In the NBA ``spm`` and ``bpm`` have a higher squared error than the rival. In th
 cross 0 and each is better in 9 of 14 seasons, one short. Both go with the real margin better than the rival does in
 both leagues (NBA r 0.308 and 0.340 against 0.292), and both have the wrong spread: ``spm`` far too narrow (slope 3.0
 NBA, 2.6 WNBA) and ``bpm`` far too wide (0.58, 0.61). Nothing pulls ``bpm`` in for players with few minutes: it
-reaches -93 in 1999. Among the ratings that pass, ``reml_rapm``
+reaches -93 in 1999. Three of the NBA passes are narrow:
+the intervals of ``rapm``, ``boban_projected_rating`` and ``reml_rapm`` end at -0.44, -0.38 and -0.10 squared points, and
+the first two cross 0 when only 2007 to 2013 are read. Among the ratings that pass, ``reml_rapm``
 has the lowest log loss on the 2007 to 2013 games in both leagues (0.603 and 0.634); gaps between passing ratings were
 not tested. The rival knows season T alone, while ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and
 ``reml_rapm`` carry earlier seasons too, so part of their lead may be the extra seasons.
