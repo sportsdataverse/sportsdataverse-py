@@ -284,6 +284,7 @@ NHL_TEAM_FULLNAME_TO_ABBR: dict[str, str] = {
     "Minnesota Wild": "MIN",
     "Montreal Canadiens": "MTL",
     "Montréal Canadiens": "MTL",
+    "Canadiens Montreal": "MTL",  # 82 games of 2009-10
     "Nashville Predators": "NSH",
     "New Jersey Devils": "NJD",
     "New York Islanders": "NYI",
