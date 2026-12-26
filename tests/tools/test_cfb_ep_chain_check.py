@@ -1,4 +1,4 @@
-"""The expected points chain check on one real game, Michigan 34, Washington 13 (January 8, 2024)."""
+"""The expected points chain check on real games, mostly Michigan 34, Washington 13 (January 8, 2024)."""
 
 from pathlib import Path
 
@@ -10,13 +10,15 @@ from tools.models.cfb_ep_chain_check.check import (
     NO_SCORE,
     POINTS,
     model_chances,
+    not_a_down,
     plays_and_moves,
     read_season,
     solve_chain,
     state_index,
 )
 
-GAME = Path(__file__).parents[1] / "fixtures/cfb_ep_chain_check/game_401551789.parquet"
+GAMES = Path(__file__).parents[1] / "fixtures/cfb_ep_chain_check"
+GAME = GAMES / "game_401551789.parquet"
 
 
 @pytest.fixture(scope="module")
@@ -87,3 +89,24 @@ def test_situations_are_told_apart():
     assert base == state_index(one, np.array([10]), np.array([71]), np.array([901]))
     for down, distance, yards, seconds in ((2, 10, 75, 1200), (1, 11, 75, 1200), (1, 10, 81, 1200), (1, 10, 75, 900)):
         assert base != state_index(np.array([down]), np.array([distance]), np.array([yards]), np.array([seconds]))
+
+
+def test_tries_and_flags_on_kickoffs_are_not_downs(game):
+    # Ohio State 43, Maryland 30: a flag on a try, one more before a "Defensive 2pt Conversion", one on a kickoff.
+    ohio_state = read_season(GAMES / "game_401405144.parquet")
+    dropped = not_a_down(ohio_state).to_numpy()
+    assert ohio_state["type.text"].to_numpy()[dropped].tolist() == ["Penalty"] * 3
+    assert ohio_state["start.yardsToEndzone"].to_numpy()[dropped].tolist() == [75, 3, 75]
+    # UCF 35, TCU 34: a flag between two kickoff rows, and a two point pass filed as first and goal at the 3.
+    ucf = read_season(GAMES / "game_401636866.parquet")
+    dropped = not_a_down(ucf).to_numpy()
+    assert ucf["type.text"].to_numpy()[dropped].tolist() == ["Penalty", "Pass Reception"]
+    assert ucf["start.yardsToEndzone"].to_numpy()[dropped].tolist() == [75, 3]
+    # A game without such rows loses nothing.
+    assert not not_a_down(game).any()
+    for d in (ohio_state, ucf):
+        rows = plays_and_moves(d)["row"]
+        assert not np.isin(rows, np.flatnonzero(not_a_down(d))).any()
+        # One of these rows carries the value of a try; every row that is left has the shipped model's points.
+        points = model_chances(d, rows) @ POINTS
+        assert np.abs(points - d["EP_start"].to_numpy()[rows]).max() < 1e-5

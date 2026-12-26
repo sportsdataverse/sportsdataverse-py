@@ -42,6 +42,8 @@ N_DIST, N_YARD, N_TIME = len(DISTANCE_EDGES) + 1, len(YARD_EDGES) + 1, len(TIME_
 N_STATES = 4 * N_DIST * N_YARD * N_TIME
 
 NOT_A_STATE = r"(?i)kickoff|timeout|two point|2pt|extra point|end of|end period|coin toss"
+#: A try and any penalties around it take at most this many rows between a score and the kickoff that follows.
+LONGEST_TRY = 5
 COLUMNS = [
     "game_id",
     "season",
@@ -82,6 +84,35 @@ def score_class(points: np.ndarray) -> np.ndarray:
     out[points == 3] = 2
     out[points == 2] = 4
     return out
+
+
+def not_a_down(d: pl.DataFrame) -> pl.Series:
+    """Tries, and flags on a try or a kickoff, that the feed files as an ordinary down.
+
+    A flag thrown between a score and the next kickoff is filed as a first down, mostly at the receiving team's 25 or at
+    the 3, and some two point tries as a run or a pass from the 3. No drive is under way there.
+    """
+    half = ["game_id", "half"]
+    row = pl.int_range(pl.len()).over(half)
+    kind = pl.col("type.text").fill_null("")
+    flag = kind.str.contains("(?i)penalty")
+    score = pl.max_horizontal("home_add", "away_add").fill_null(0) >= 3
+    d = d.with_columns(
+        to_kick=pl.when(kind.str.contains("(?i)kickoff")).then(row).backward_fill().over(half) - row,
+        # The first row from here on that is neither a flag nor a timeout.
+        to_other=pl.when(~kind.str.contains("(?i)penalty|timeout")).then(row).backward_fill().over(half) - row,
+        # Read from the row before, so a scoring play is never taken for its own try.
+        since_score=row - pl.when(score).then(row).forward_fill().shift(1).over(half),
+        to_score=pl.when(score).then(row).backward_fill().over(half) - row,
+    )
+    after_score = (
+        (pl.col("to_kick") > 0)
+        & (pl.col("to_kick") + pl.col("since_score") <= LONGEST_TRY + 1)
+        & (pl.col("to_score").is_null() | (pl.col("to_score") >= pl.col("to_kick")))
+    ).fill_null(False)
+    before_kick = (pl.col("to_kick") == pl.col("to_other")).fill_null(False)
+    from_the_3 = (pl.col("start.yardsToEndzone") == 3).fill_null(False)
+    return d.select((after_score & (flag | from_the_3)) | (before_kick & flag)).to_series()
 
 
 def read_season(path: Path) -> pl.DataFrame:
@@ -125,6 +156,7 @@ def plays_and_moves(d: pl.DataFrame) -> dict[str, np.ndarray]:
         & ~d["type.text"].fill_null("").str.contains(NOT_A_STATE)
         & d["start.pos_team.id"].is_not_null()
         & d["half_ok"]
+        & ~not_a_down(d)
     ).fill_null(False)
     is_play = known.to_numpy()
     n = d.height
