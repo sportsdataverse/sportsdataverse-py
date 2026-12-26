@@ -429,6 +429,8 @@ from sportsdataverse.wbb import load_ncaa_wbb_team_box as load_ncaa_wbb_team_box
 from sportsdataverse.wbb import load_ncaa_wbb_team_ids as load_ncaa_wbb_team_ids  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_rosters as load_ncaa_wbb_team_rosters  # noqa: F401
 from sportsdataverse.wbb import load_proxybonanza_pool as load_proxybonanza_pool  # noqa: F401
+from sportsdataverse.wbb import load_wbb_coaches as load_wbb_coaches  # noqa: F401
+from sportsdataverse.wbb import load_wbb_event_odds as load_wbb_event_odds  # noqa: F401
 from sportsdataverse.wbb import load_wbb_game_player_splits as load_wbb_game_player_splits  # noqa: F401
 from sportsdataverse.wbb import load_wbb_game_rosters as load_wbb_game_rosters  # noqa: F401
 from sportsdataverse.wbb import load_wbb_game_team_splits as load_wbb_game_team_splits  # noqa: F401
@@ -1055,6 +1057,8 @@ __all__ = [
     "load_ncaa_wbb_team_ids",
     "load_ncaa_wbb_team_rosters",
     "load_proxybonanza_pool",
+    "load_wbb_coaches",
+    "load_wbb_event_odds",
     "load_wbb_game_player_splits",
     "load_wbb_game_rosters",
     "load_wbb_game_team_splits",

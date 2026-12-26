@@ -7,7 +7,8 @@ season of each name family (488 tags, 1,316 names). Names are verbatim.
 The eight published basketball percentile, rolling-window and shot-curve tags were added later that day,
 and `espn_wnba_rosters` was re-captured after its 2002 to 2023 seasons were published.
 The two `ncaa_{mbb,wbb}_blended_rating` tags were added on 2026-12-26, the day they were published,
-and so was `ncaa_mfb_player_defense`.
+and so was `ncaa_mfb_player_defense`. The 18 tags of the NHL ratings and pregame tables, the NBA rotations and hustle
+tables and the NBA and WNBA stints, units and on/off tables were added the same day.
 
 Used by `tests/release/test_release_season_floors.py`. When a release gains an earlier season, change that
 loader's `min_season` in `tools/codegen/endpoints/releases.yaml` and re-capture that tag here.

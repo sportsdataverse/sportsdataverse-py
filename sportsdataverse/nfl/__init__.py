@@ -69,6 +69,7 @@ from sportsdataverse.nfl.nfl_loaders import load_nfl_schedule as load_nfl_schedu
 from sportsdataverse.nfl.nfl_contracts import *
 from sportsdataverse.nfl.nfl_tag_loaders import *
 from sportsdataverse.nfl.nfl_adv_loaders import *
+from sportsdataverse.nfl.nfl_season_loaders import *
 from sportsdataverse.nfl.nfl_loaders import load_nfl_combine as load_combine
 from sportsdataverse.nfl.nfl_loaders import load_nfl_contracts as load_contracts
 from sportsdataverse.nfl.nfl_loaders import load_nfl_depth_charts as load_depth_charts

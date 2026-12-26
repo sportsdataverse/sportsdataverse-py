@@ -340,20 +340,25 @@ from sportsdataverse.nhl import load_ncaa_whockey_group_aliases as load_ncaa_who
 from sportsdataverse.nhl import load_ncaa_whockey_group_seasons as load_ncaa_whockey_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_ncaa_whockey_groups as load_ncaa_whockey_groups  # noqa: F401
 from sportsdataverse.nhl import load_ncaa_whockey_team_group_seasons as load_ncaa_whockey_team_group_seasons  # noqa: F401
+from sportsdataverse.nhl import load_nhl_coaches as load_nhl_coaches  # noqa: F401
 from sportsdataverse.nhl import load_nhl_depth_charts as load_nhl_depth_charts  # noqa: F401
 from sportsdataverse.nhl import load_nhl_edge_goalie_season as load_nhl_edge_goalie_season  # noqa: F401
 from sportsdataverse.nhl import load_nhl_edge_skater_season as load_nhl_edge_skater_season  # noqa: F401
 from sportsdataverse.nhl import load_nhl_edge_skating_value as load_nhl_edge_skating_value  # noqa: F401
 from sportsdataverse.nhl import load_nhl_edge_team_season as load_nhl_edge_team_season  # noqa: F401
+from sportsdataverse.nhl import load_nhl_event_odds as load_nhl_event_odds  # noqa: F401
 from sportsdataverse.nhl import load_nhl_futures as load_nhl_futures  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_info as load_nhl_game_info  # noqa: F401
+from sportsdataverse.nhl import load_nhl_game_predictions as load_nhl_game_predictions  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_rosters as load_nhl_game_rosters  # noqa: F401
 from sportsdataverse.nhl import load_nhl_games as load_nhl_games  # noqa: F401
 from sportsdataverse.nhl import load_nhl_goalie_box as load_nhl_goalie_box  # noqa: F401
 from sportsdataverse.nhl import load_nhl_goalie_boxscores as load_nhl_goalie_boxscores  # noqa: F401
+from sportsdataverse.nhl import load_nhl_goalie_gsax as load_nhl_goalie_gsax  # noqa: F401
 from sportsdataverse.nhl import load_nhl_group_aliases as load_nhl_group_aliases  # noqa: F401
 from sportsdataverse.nhl import load_nhl_group_seasons as load_nhl_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_nhl_groups as load_nhl_groups  # noqa: F401
+from sportsdataverse.nhl import load_nhl_injuries as load_nhl_injuries  # noqa: F401
 from sportsdataverse.nhl import load_nhl_linescore as load_nhl_linescore  # noqa: F401
 from sportsdataverse.nhl import load_nhl_officials as load_nhl_officials  # noqa: F401
 from sportsdataverse.nhl import load_nhl_pbp as load_nhl_pbp  # noqa: F401
@@ -363,10 +368,12 @@ from sportsdataverse.nhl import load_nhl_penalties as load_nhl_penalties  # noqa
 from sportsdataverse.nhl import load_nhl_player_box as load_nhl_player_box  # noqa: F401
 from sportsdataverse.nhl import load_nhl_player_boxscore as load_nhl_player_boxscore  # noqa: F401
 from sportsdataverse.nhl import load_nhl_player_boxscores as load_nhl_player_boxscores  # noqa: F401
+from sportsdataverse.nhl import load_nhl_player_props as load_nhl_player_props  # noqa: F401
 from sportsdataverse.nhl import load_nhl_pregame_snapshots as load_nhl_pregame_snapshots  # noqa: F401
 from sportsdataverse.nhl import load_nhl_rosters as load_nhl_rosters  # noqa: F401
 from sportsdataverse.nhl import load_nhl_schedule as load_nhl_schedule  # noqa: F401
 from sportsdataverse.nhl import load_nhl_schedules as load_nhl_schedules  # noqa: F401
+from sportsdataverse.nhl import load_nhl_score_distribution as load_nhl_score_distribution  # noqa: F401
 from sportsdataverse.nhl import load_nhl_scoring as load_nhl_scoring  # noqa: F401
 from sportsdataverse.nhl import load_nhl_scratches as load_nhl_scratches  # noqa: F401
 from sportsdataverse.nhl import load_nhl_shifts as load_nhl_shifts  # noqa: F401
@@ -374,12 +381,19 @@ from sportsdataverse.nhl import load_nhl_shootout as load_nhl_shootout  # noqa: 
 from sportsdataverse.nhl import load_nhl_shots_by_period as load_nhl_shots_by_period  # noqa: F401
 from sportsdataverse.nhl import load_nhl_skater_box as load_nhl_skater_box  # noqa: F401
 from sportsdataverse.nhl import load_nhl_skater_boxscores as load_nhl_skater_boxscores  # noqa: F401
+from sportsdataverse.nhl import load_nhl_skater_rapm as load_nhl_skater_rapm  # noqa: F401
+from sportsdataverse.nhl import load_nhl_skater_war as load_nhl_skater_war  # noqa: F401
+from sportsdataverse.nhl import load_nhl_special_teams_value as load_nhl_special_teams_value  # noqa: F401
 from sportsdataverse.nhl import load_nhl_team_aliases as load_nhl_team_aliases  # noqa: F401
 from sportsdataverse.nhl import load_nhl_team_box as load_nhl_team_box  # noqa: F401
 from sportsdataverse.nhl import load_nhl_team_boxscore as load_nhl_team_boxscore  # noqa: F401
 from sportsdataverse.nhl import load_nhl_team_boxscores as load_nhl_team_boxscores  # noqa: F401
 from sportsdataverse.nhl import load_nhl_team_group_seasons as load_nhl_team_group_seasons  # noqa: F401
+from sportsdataverse.nhl import load_nhl_team_ratings as load_nhl_team_ratings  # noqa: F401
 from sportsdataverse.nhl import load_nhl_three_stars as load_nhl_three_stars  # noqa: F401
+from sportsdataverse.nhl import load_nhl_total_goals_distribution as load_nhl_total_goals_distribution  # noqa: F401
+from sportsdataverse.nhl import load_nhl_transactions as load_nhl_transactions  # noqa: F401
+from sportsdataverse.nhl import load_nhl_unit_ratings as load_nhl_unit_ratings  # noqa: F401
 from sportsdataverse.nhl import load_shot_quality_models as load_shot_quality_models  # noqa: F401
 from sportsdataverse.nhl import load_xg_models as load_xg_models  # noqa: F401
 from sportsdataverse.nhl import log_loss_score as log_loss_score  # noqa: F401
@@ -664,20 +678,25 @@ __all__ = [
     "load_ncaa_whockey_group_seasons",
     "load_ncaa_whockey_groups",
     "load_ncaa_whockey_team_group_seasons",
+    "load_nhl_coaches",
     "load_nhl_depth_charts",
     "load_nhl_edge_goalie_season",
     "load_nhl_edge_skater_season",
     "load_nhl_edge_skating_value",
     "load_nhl_edge_team_season",
+    "load_nhl_event_odds",
     "load_nhl_futures",
     "load_nhl_game_info",
+    "load_nhl_game_predictions",
     "load_nhl_game_rosters",
     "load_nhl_games",
     "load_nhl_goalie_box",
     "load_nhl_goalie_boxscores",
+    "load_nhl_goalie_gsax",
     "load_nhl_group_aliases",
     "load_nhl_group_seasons",
     "load_nhl_groups",
+    "load_nhl_injuries",
     "load_nhl_linescore",
     "load_nhl_officials",
     "load_nhl_pbp",
@@ -687,10 +706,12 @@ __all__ = [
     "load_nhl_player_box",
     "load_nhl_player_boxscore",
     "load_nhl_player_boxscores",
+    "load_nhl_player_props",
     "load_nhl_pregame_snapshots",
     "load_nhl_rosters",
     "load_nhl_schedule",
     "load_nhl_schedules",
+    "load_nhl_score_distribution",
     "load_nhl_scoring",
     "load_nhl_scratches",
     "load_nhl_shifts",
@@ -698,12 +719,19 @@ __all__ = [
     "load_nhl_shots_by_period",
     "load_nhl_skater_box",
     "load_nhl_skater_boxscores",
+    "load_nhl_skater_rapm",
+    "load_nhl_skater_war",
+    "load_nhl_special_teams_value",
     "load_nhl_team_aliases",
     "load_nhl_team_box",
     "load_nhl_team_boxscore",
     "load_nhl_team_boxscores",
     "load_nhl_team_group_seasons",
+    "load_nhl_team_ratings",
     "load_nhl_three_stars",
+    "load_nhl_total_goals_distribution",
+    "load_nhl_transactions",
+    "load_nhl_unit_ratings",
     "load_shot_quality_models",
     "load_xg_models",
     "log_loss_score",

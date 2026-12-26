@@ -611,10 +611,6 @@
  "espn_nfl_depthcharts": [
   "depthcharts_2026.parquet"
  ],
- "espn_nfl_pbp": [
-  "play_by_play_2002.parquet",
-  "play_by_play_2026.parquet"
- ],
  "espn_nfl_drives": [
   "drives_2002.parquet",
   "drives_2026.parquet"
@@ -1114,6 +1110,18 @@
   "nba_current_impact_2007.parquet",
   "nba_current_impact_2027.parquet"
  ],
+ "nba_game_on_off": [
+  "nba_game_on_off_1997.parquet",
+  "nba_game_on_off_2006.parquet"
+ ],
+ "nba_game_stints": [
+  "nba_game_stints_1997.parquet",
+  "nba_game_stints_2006.parquet"
+ ],
+ "nba_game_units": [
+  "nba_game_units_1997.parquet",
+  "nba_game_units_2006.parquet"
+ ],
  "nba_groups": [
   "nba_team_group_seasons_1971.parquet",
   "nba_team_group_seasons_2027.parquet"
@@ -1168,6 +1176,10 @@
   "dunk_scores_2025.parquet",
   "dunk_scores_2027.parquet"
  ],
+ "nba_stats_game_hustle": [
+  "game_hustle_2016.parquet",
+  "game_hustle_2027.parquet"
+ ],
  "nba_stats_game_lineups": [
   "nba_lineups_1997.parquet",
   "nba_lineups_2027.parquet"
@@ -1192,6 +1204,10 @@
  "nba_stats_game_rosters": [
   "game_rosters_1997.parquet",
   "game_rosters_2027.parquet"
+ ],
+ "nba_stats_game_rotations": [
+  "game_rotations_2016.parquet",
+  "game_rotations_2027.parquet"
  ],
  "nba_stats_gravity": [
   "gravity_2026.parquet",
@@ -1931,6 +1947,10 @@
   "game_info_2010.parquet",
   "game_info_2027.parquet"
  ],
+ "nhl_game_predictions": [
+  "nhl_game_predictions_2010.parquet",
+  "nhl_game_predictions_2027.parquet"
+ ],
  "nhl_game_rosters": [
   "game_rosters_2010.parquet",
   "game_rosters_2027.parquet"
@@ -1938,6 +1958,10 @@
  "nhl_goalie_boxscores": [
   "goalie_box_2010.parquet",
   "goalie_box_2027.parquet"
+ ],
+ "nhl_goalie_gsax": [
+  "nhl_goalie_gsax_2010.parquet",
+  "nhl_goalie_gsax_2027.parquet"
  ],
  "nhl_groups": [
   "nhl_team_group_seasons_1918.parquet",
@@ -1969,6 +1993,10 @@
   "player_box_2010.parquet",
   "player_box_2027.parquet"
  ],
+ "nhl_player_props": [
+  "nhl_player_props_2010.parquet",
+  "nhl_player_props_2027.parquet"
+ ],
  "nhl_pregame_snapshots": [
   "nhl_pregame_snapshots_2027.parquet"
  ],
@@ -1979,6 +2007,10 @@
  "nhl_schedules": [
   "nhl_schedule_2010.parquet",
   "nhl_schedule_2027.parquet"
+ ],
+ "nhl_score_distribution": [
+  "nhl_score_distribution_2010.parquet",
+  "nhl_score_distribution_2027.parquet"
  ],
  "nhl_scoring": [
   "scoring_2010.parquet",
@@ -2004,13 +2036,37 @@
   "skater_box_2010.parquet",
   "skater_box_2027.parquet"
  ],
+ "nhl_skater_rapm": [
+  "nhl_skater_rapm_2010.parquet",
+  "nhl_skater_rapm_2027.parquet"
+ ],
+ "nhl_skater_war": [
+  "nhl_skater_war_2010.parquet",
+  "nhl_skater_war_2027.parquet"
+ ],
+ "nhl_special_teams_value": [
+  "nhl_special_teams_value_2010.parquet",
+  "nhl_special_teams_value_2027.parquet"
+ ],
  "nhl_team_boxscores": [
   "team_box_2010.parquet",
   "team_box_2027.parquet"
  ],
+ "nhl_team_ratings": [
+  "nhl_team_ratings_2010.parquet",
+  "nhl_team_ratings_2027.parquet"
+ ],
  "nhl_three_stars": [
   "three_stars_2010.parquet",
   "three_stars_2027.parquet"
+ ],
+ "nhl_total_goals_distribution": [
+  "nhl_total_goals_distribution_2010.parquet",
+  "nhl_total_goals_distribution_2027.parquet"
+ ],
+ "nhl_unit_ratings": [
+  "nhl_unit_ratings_2010.parquet",
+  "nhl_unit_ratings_2027.parquet"
  ],
  "phf_pbp": [
   "play_by_play_2016.parquet",
@@ -2126,6 +2182,18 @@
  "wnba_current_impact": [
   "wnba_current_impact_2007.parquet",
   "wnba_current_impact_2026.parquet"
+ ],
+ "wnba_game_on_off": [
+  "wnba_game_on_off_1997.parquet",
+  "wnba_game_on_off_2026.parquet"
+ ],
+ "wnba_game_stints": [
+  "wnba_game_stints_1997.parquet",
+  "wnba_game_stints_2026.parquet"
+ ],
+ "wnba_game_units": [
+  "wnba_game_units_1997.parquet",
+  "wnba_game_units_2026.parquet"
  ],
  "wnba_groups": [
   "wnba_team_group_seasons_1997.parquet",

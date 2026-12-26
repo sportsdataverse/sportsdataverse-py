@@ -38,7 +38,7 @@ import numpy as np
 import numpy.typing as npt
 import polars as pl
 
-from sportsdataverse._espn_basketball_pbp import hoopr_coordinates, pickcenter_odds
+from sportsdataverse._espn_basketball_pbp import club_team_ids, hoopr_coordinates, pickcenter_odds
 from sportsdataverse.basketball.espn_order_repairs import (
     ORDER_COLUMNS,
     SOURCE_SCORES_KEPT,
@@ -301,7 +301,7 @@ def _basketball_play_by_play(
 
     # Coordinate transform (R lines 3058-3090), shared with the four pbp processors.
     has_coords = "coordinate.x" in df.columns and "coordinate.y" in df.columns
-    df = hoopr_coordinates(df, home_id)
+    df = hoopr_coordinates(club_team_ids(df, final), home_id)
 
     # R id_vars fallback: bound only when plays lack the team columns.
     if "homeTeamName" not in df.columns:
