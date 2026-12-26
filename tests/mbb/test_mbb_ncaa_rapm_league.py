@@ -627,6 +627,132 @@ class TestPriorMeanRidge:
             solve_rapm_league(s, ridge_lambda=100.0, prior_mean=self._prior(_H, o=1.0).drop("drapm_prior"))
 
 
+class TestPriorVariance:
+    """``prior_variance=True``: the SEs carry the prior mean's own error, ``lambda^2 M V0 M``."""
+
+    LAM = 200.0
+
+    def _stints(self):
+        return aggregate_stints(_noisy_resolved(n_poss=2000, seed=8))
+
+    def _prior(self, ids, cov=True):
+        rng = np.random.default_rng(9)
+        n = len(ids)
+        se_o, se_d = rng.uniform(0.2, 1.5, n), rng.uniform(0.2, 1.5, n)
+        out = pl.DataFrame(
+            {
+                "player_id": pl.Series(list(ids), dtype=pl.Utf8),
+                "orapm_prior": rng.normal(0, 1.5, n),
+                "drapm_prior": rng.normal(0, 1.5, n),
+                "orapm_prior_se": se_o,
+                "drapm_prior_se": se_d,
+            }
+        )
+        return out.with_columns(pl.Series("prior_od_cov", 0.6 * se_o * se_d)) if cov else out
+
+    @pytest.mark.parametrize("cov", [True, False])
+    def test_adds_exactly_the_dense_term(self, cov):
+        """Both covariances grow by lambda^2 M V0 M, unscaled by sigma2, built here with dense matrices."""
+        s = self._stints()
+        ids, n_p, *_, m = _dense_system(s, self.LAM)
+        prior = self._prior(ids, cov)
+        fixed, i0 = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=prior)
+        wide, i1 = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=prior, prior_variance=True)
+        v0 = np.zeros_like(m)
+        k = np.arange(n_p)
+        v0[k, k] = prior["orapm_prior_se"].to_numpy() ** 2
+        v0[n_p + k, n_p + k] = prior["drapm_prior_se"].to_numpy() ** 2
+        if cov:
+            v0[k, n_p + k] = v0[n_p + k, k] = prior["prior_od_cov"].to_numpy()
+        add = self.LAM**2 * m @ v0 @ m
+        want = {
+            "orapm_se": add[k, k],
+            "drapm_se": add[n_p + k, n_p + k],
+            "rapm_net_se": add[k, k] + add[n_p + k, n_p + k] + 2 * add[k, n_p + k],
+        }
+        for c, extra in want.items():
+            for sfx in ("", "_sampling"):
+                got = wide[c + sfx].to_numpy() ** 2 - fixed[c + sfx].to_numpy() ** 2
+                assert np.allclose(got, extra, rtol=1e-8), c + sfx
+                assert (wide[c + sfx] > fixed[c + sfx]).all()
+        assert i1["hca_se"] ** 2 - i0["hca_se"] ** 2 == pytest.approx(add[2 * n_p, 2 * n_p], rel=1e-6)
+        # the ratings themselves do not move
+        assert wide.select("orapm", "drapm", "rapm_net").equals(fixed.select("orapm", "drapm", "rapm_net"))
+
+    def test_the_term_is_how_far_the_ratings_move_when_the_prior_does(self):
+        """Refit under 400 prior draws: the spread of the ratings matches the added variance.
+
+        The band is 4 standard errors of a 400-draw variance, sqrt(2/400) = 0.071 each.
+        """
+        s = self._stints()
+        ids, *_ = _dense_system(s, self.LAM)
+        prior = self._prior(ids, cov=False)
+        fixed, _ = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=prior)
+        wide, _ = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=prior, prior_variance=True)
+        rng, nets = np.random.default_rng(10), []
+        for _ in range(400):
+            draw = prior.with_columns(
+                pl.Series("orapm_prior", rng.normal(prior["orapm_prior"], prior["orapm_prior_se"])),
+                pl.Series("drapm_prior", rng.normal(prior["drapm_prior"], prior["drapm_prior_se"])),
+            )
+            fit, _ = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=draw, compute_se=False)
+            nets.append(fit["rapm_net"].to_numpy())
+        ratio = np.var(nets, axis=0, ddof=1) / (
+            wide["rapm_net_se"].to_numpy() ** 2 - fixed["rapm_net_se"].to_numpy() ** 2
+        )
+        assert np.abs(ratio - 1).max() < 4 * np.sqrt(2 / 400)
+
+    def test_off_by_default_even_with_the_columns_present(self):
+        s = self._stints()
+        prior = self._prior(_dense_system(s, self.LAM)[0])
+        a, ia = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=prior)
+        b, ib = solve_rapm_league(
+            s, ridge_lambda=self.LAM, prior_mean=prior.select("player_id", "orapm_prior", "drapm_prior")
+        )
+        assert a.equals(b) and ia == ib and "prior_se_mean" not in ia
+
+    def test_zero_errors_change_nothing_and_absent_players_add_nothing(self):
+        s = self._stints()
+        ids = _dense_system(s, self.LAM)[0]
+        prior = self._prior(ids)
+        zero = prior.with_columns(orapm_prior_se=pl.lit(0.0), drapm_prior_se=pl.lit(0.0), prior_od_cov=pl.lit(0.0))
+        fixed, _ = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=zero)
+        wide, _ = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=zero, prior_variance=True)
+        assert wide.equals(fixed)
+        gone = pl.col("player_id") == ids[0]
+        dropped, i1 = solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=prior.filter(~gone), prior_variance=True)
+        zeroed, i2 = solve_rapm_league(
+            s,
+            ridge_lambda=self.LAM,
+            prior_mean=prior.with_columns(
+                pl.when(gone).then(0.0).otherwise(pl.col(c)).alias(c) for c in prior.columns if c != "player_id"
+            ),
+            prior_variance=True,
+        )
+        assert dropped.equals(zeroed) and i1 == i2
+
+    def test_bad_input_raises(self):
+        s = self._stints()
+        prior = self._prior(_dense_system(s, self.LAM)[0])
+
+        def fit(p, **k):
+            return solve_rapm_league(s, ridge_lambda=self.LAM, prior_mean=p, prior_variance=True, **k)
+
+        with pytest.raises(ValueError, match="needs prior_mean and compute_se"):
+            fit(None)
+        with pytest.raises(ValueError, match="needs prior_mean and compute_se"):
+            fit(prior, compute_se=False)
+        with pytest.raises(ValueError, match="needs prior_mean columns .*drapm_prior_se"):
+            fit(prior.drop("drapm_prior_se"))
+        first = pl.col("player_id") == prior["player_id"][0]
+        for bad, msg in ((None, "missing or non-finite"), (float("inf"), "missing or non-finite"), (-1.0, "negative")):
+            p = prior.with_columns(pl.when(first).then(bad).otherwise(pl.col("orapm_prior_se")).alias("orapm_prior_se"))
+            with pytest.raises(ValueError, match=msg):
+                fit(p)
+        with pytest.raises(ValueError, match="prior_od_cov exceeds"):
+            fit(prior.with_columns(prior_od_cov=pl.col("orapm_prior_se") * pl.col("drapm_prior_se") * 1.1))
+
+
 class TestStackedDesignColumns:
     """``fit_weight`` / ``y_offset``: the multi-season stacked design's two hooks."""
 
