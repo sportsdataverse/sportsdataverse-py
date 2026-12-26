@@ -1237,7 +1237,7 @@ mls_match_report:
   match.match_id: Sportec match id (MLS-MAT-*).
   match.match_status: State of the match, such as finalWhistle.
   match.referee: Name of the referee.
-  match.season: Season year.
+  match.season: Season the match belongs to, one calendar year (2026).
   match.stadium_name: Name of the stadium.
   match.temperature: Air temperature in degrees Celsius.
   players.assists: Goals the player assisted.
@@ -1253,11 +1253,11 @@ mls_match_report:
   players.player_name: Name of the player.
   players.playing_position: Position in the line-up, such as LCB; the substitutes have one too.
   players.red_cards: Red cards shown (any card whose color holds "red").
-  players.shirt_number: Shirt number.
+  players.shirt_number: Number on the player's shirt in this match.
   players.shots: Shots taken, penalties included.
   players.shots_inside_box: Shots taken from inside the penalty area.
   players.shots_on_target: Shots that were saved or scored.
-  players.side: home or away.
+  players.side: Whether the player's team is the home or the away one.
   players.started: Whether the player was in the starting eleven.
   players.team_id: Sportec team id (MLS-CLU-*).
   players.team_name: Name of the team.
@@ -1308,7 +1308,7 @@ mls_match_report:
   teams.shots: Shots taken, penalties included.
   teams.shots_inside_box: Shots taken from inside the penalty area.
   teams.shots_on_target: Shots that were saved or scored.
-  teams.side: home or away.
+  teams.side: Whether the team is the home or the away one.
   teams.team_id: Sportec team id (MLS-CLU-*).
   teams.team_name: Name of the team.
   teams.team_three_letter_code: Three-letter team code.
@@ -1361,7 +1361,7 @@ mls_match_report_tables:
   match.match_id: Sportec match id (MLS-MAT-*).
   match.match_status: State of the match, such as finalWhistle.
   match.referee: Name of the referee.
-  match.season: Season year.
+  match.season: Season the match belongs to, one calendar year (2026).
   match.stadium_name: Name of the stadium.
   match.temperature: Air temperature in degrees Celsius.
   players.assists: Goals the player assisted.
@@ -1377,11 +1377,11 @@ mls_match_report_tables:
   players.player_name: Name of the player.
   players.playing_position: Position in the line-up, such as LCB; the substitutes have one too.
   players.red_cards: Red cards shown (any card whose color holds "red").
-  players.shirt_number: Shirt number.
+  players.shirt_number: Number on the player's shirt in this match.
   players.shots: Shots taken, penalties included.
   players.shots_inside_box: Shots taken from inside the penalty area.
   players.shots_on_target: Shots that were saved or scored.
-  players.side: home or away.
+  players.side: Whether the player's team is the home or the away one.
   players.started: Whether the player was in the starting eleven.
   players.team_id: Sportec team id (MLS-CLU-*).
   players.team_name: Name of the team.
@@ -1432,7 +1432,7 @@ mls_match_report_tables:
   teams.shots: Shots taken, penalties included.
   teams.shots_inside_box: Shots taken from inside the penalty area.
   teams.shots_on_target: Shots that were saved or scored.
-  teams.side: home or away.
+  teams.side: Whether the team is the home or the away one.
   teams.team_id: Sportec team id (MLS-CLU-*).
   teams.team_name: Name of the team.
   teams.team_three_letter_code: Three-letter team code.

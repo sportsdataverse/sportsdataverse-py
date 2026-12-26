@@ -72,7 +72,7 @@ def _table(tables: Mapping[str, pl.DataFrame], name: str, schema: dict[str, Any]
 
 def _one(tables: Mapping[str, pl.DataFrame], name: str, columns: dict[str, tuple[str, Any]]) -> pl.DataFrame:
     """The one row of a table under our names; a null row when the feed has none."""
-    frame = _table(tables, name, {source: dtype for source, dtype in columns.values()}).head(1)
+    frame = _table(tables, name, dict(columns.values())).head(1)
     frame = frame if frame.height else pl.DataFrame({c: [None] for c in frame.columns}, schema=frame.schema)
     return frame.select(pl.col(source).alias(ours) for ours, (source, _) in columns.items())
 
