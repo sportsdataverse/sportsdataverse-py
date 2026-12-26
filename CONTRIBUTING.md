@@ -403,7 +403,7 @@ the rows touching the staged files, pre-push dry-runs every row, and a PR runs t
 touched rows. The full registry runs nightly; `gh workflow run quality.yml --ref <branch>` runs it
 for a branch.
 
-In CI the nightly `mutants` job is a 12-shard matrix; each shard runs `--shard I/N` with I/N taken from
+In CI the nightly `mutants` job is a 14-shard matrix; each shard runs `--shard I/N` with I/N taken from
 `strategy.job-index` / `strategy.job-total`, so editing the matrix can never leave a row unrun.
 When the slowest shard nears the job's `timeout-minutes`, add a shard or raise the timeout.
 
