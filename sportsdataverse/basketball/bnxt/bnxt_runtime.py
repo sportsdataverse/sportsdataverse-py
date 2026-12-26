@@ -483,8 +483,6 @@ def _c_overview(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -
 
 def _c_box(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
-    if not _same(ident["competition_id"], ids["competitionId"]):
-        raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
     rows = _data_list(body, where)
     if len(rows) != 2 or sorted(r.get("is_home") is True for r in rows) != [False, True]:
         raise _fail(f"{where}: not two teams, one home and one away")
@@ -505,8 +503,6 @@ _PERIOD_MARKER = 1101
 
 def _c_film(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
-    if not _same(ident["competition_id"], ids["competitionId"]):
-        raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
     rows = _data_list(body, where)
     orders = [r.get("order") for r in rows]
     if not all(_is_int(o) for o in orders) or orders != sorted(set(orders)):  # type: ignore[type-var]
@@ -642,11 +638,13 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
             q[name] = _int_arg(q[name], name)
     canonical = pattern.pattern.strip("^$")
     path = re.sub(r"\(\?P<(\w+)>\[\^/\]\+\)", lambda mm: str(ids[mm.group(1)]), canonical)
-    if check in _GATED:  # the gate reads the game first, so an unfinished game costs one request
-        with _rt._no_content_unknown(f"{base.netloc}/schedule/find/{ids['gameId']} (the finished-game check)"):
-            _game(ids["gameId"])
-    body = _scrub_personal(_call(path, q or None))
     where = f"{base.netloc}{path}"
+    if check in _GATED:  # the gate reads the game first: an unfinished game or another competition's costs one request
+        with _rt._no_content_unknown(f"{base.netloc}/schedule/find/{ids['gameId']} (the finished-game check)"):
+            ident = _game(ids["gameId"])
+        if "competitionId" in ids and not _same(ident["competition_id"], ids["competitionId"]):
+            raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
+    body = _scrub_personal(_call(path, q or None))
     check(body, ids, q, where)
     if isinstance(body, list):
         body = {"data": body}

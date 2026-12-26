@@ -7,5 +7,7 @@
 - **Spain (FEB):** `feb_overview()` leaves a missing quarter score empty (`"16-"`) instead of writing "None". (#2051)
 - **Genius game aliases** (`esake_pbp()` and the like): a match page that came back empty is asked for again on the next
   call, not remembered for an hour. (#2051)
+- **BNXT League:** `sportpress_game_box()` and `sportpress_game_film()` refuse a game of another competition even when
+  its page has no content (HTTP 204), instead of returning an empty frame. (#2051)
 - **Docs:** the Israeli `ibba_segev_*` game ids come from `ibba_games()` from 2020-21, not 2025-26, and the FEB club and
   team codes are described by what is known (null in 2020-21, filled in 2026-27). (#2051)

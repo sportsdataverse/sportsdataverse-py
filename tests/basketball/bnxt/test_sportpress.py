@@ -767,6 +767,21 @@ def test_a_competition_id_that_is_not_the_games_is_out_of_scope(site):
         bnxt_pkg.sportpress_game_box(competition_id=24, game_id=GAME)
 
 
+@pytest.mark.parametrize("fn", ["sportpress_game_box", "sportpress_game_film"])
+def test_a_page_without_content_is_still_checked_against_the_games_competition(site, fn):
+    api = _api(_game_routes())
+    gone = ("/boxscore/", "/film/")
+    adapter = site(lambda req: (204, {}, b"") if any(g in req.url for g in gone) else api(req))
+    with pytest.raises(AssetFetchError, match="game 11295 is of competition 25"):
+        getattr(bnxt_pkg, fn)(competition_id=24, game_id=GAME)
+    assert adapter.api_paths() == [f"/schedule/find/{GAME}"]  # refused before the page itself is asked for
+    assert getattr(bnxt_pkg, fn)(competition_id=COMP, game_id=GAME).height == 0
+    gone = ("/schedule/find/",)  # nothing to check the competition with
+    R._finished.clear()
+    with pytest.raises(AssetFetchError):
+        getattr(bnxt_pkg, fn)(competition_id=COMP, game_id=GAME)
+
+
 def test_a_box_score_for_other_teams_is_out_of_scope(site):
     box = _full("boxscore__game__competitionId__gameId")
     box["data"][0]["team"]["id"] = 1
