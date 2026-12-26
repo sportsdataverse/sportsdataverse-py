@@ -29,7 +29,7 @@ Scoreboard.
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String | ESPN event id for the match. |
+| `event_id` | Int64 | ESPN event id for the match. |
 | `date` | String | Match start timestamp (ISO 8601, UTC). |
 | `name` | String | Full event name (e.g. 'Team A at Team B'). |
 | `short_name` | String | Abbreviated event name (e.g. 'TA @ TB'). |
@@ -37,10 +37,10 @@ Scoreboard.
 | `season_slug` | String | ESPN slug of the event's season type (e.g. 'regular-season', 'post-season'; soccer competitions use their own, such as 'final' or 'torneo-apertura'). |
 | `tournament` | String | Short tournament the match belongs to, derived from the season-type slug: 'apertura' (July-December) or 'clausura' (January-May) for split-season leagues such as Liga MX, null for single-tournament leagues. |
 | `home_team` | String | Home team display name. |
-| `home_team_id` | String | Home team ESPN id. |
+| `home_team_id` | Int64 | Home team ESPN id. |
 | `home_score` | String | Home team's score. For cricket, the innings string (e.g. '161/5 (18/20 ov, target 156)'). |
 | `away_team` | String | Away team display name. |
-| `away_team_id` | String | Away team ESPN id. |
+| `away_team_id` | Int64 | Away team ESPN id. |
 | `away_score` | String | Away team's score. For cricket, the innings string. |
 | `status` | String | Status type name (e.g. STATUS_FINAL, STATUS_SCHEDULED, STATUS_IN_PROGRESS). |
 | `venue` | String | Full name of the venue where the match was played. |
@@ -81,17 +81,17 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | String | ESPN event identifier for the game. |
+| `id` | Int64 | ESPN event identifier for the game. |
 | `uid` | String | ESPN universal identifier for the game event, composed of sport, league and event ids (e.g., "s:20~l:23~e:401677192"). |
 | `time_valid` | Boolean | Whether ESPN considers the game's scheduled time valid (true) or still tentative (false). |
 | `season_year` | Int64 | Calendar year in which the season starts (e.g., 2024). |
 | `season_type` | Int64 | ESPN season-phase numeric code (1=pre-season, 2=regular season, 3=postseason, 4=off-season). |
 | `season_slug` | String |  |
 | `tournament` | String | Short tournament the match belongs to, derived from the header season-type name: 'apertura' (July-December) or 'clausura' (January-May) for split-season leagues such as Liga MX, null for single-tournament leagues; soccer summaries only. |
-| `league_id` | String | ESPN numeric identifier for the league or competition. |
+| `league_id` | Int64 | ESPN numeric identifier for the league or competition. |
 | `league_name` | String | Full name of the league or competition the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
-| `competition_id` | String | ESPN numeric identifier for the primary competition (game) in the header. |
+| `competition_id` | Int64 | ESPN numeric identifier for the primary competition (game) in the header. |
 | `competition_date` | String | Date and time of the competition as recorded in the game header. |
 | `neutral_site` | Boolean | Whether the game was played at a neutral site rather than a team's home venue. |
 | `status_name` | String | ESPN status code for the game's current state (e.g., "STATUS_FINAL"). |
@@ -104,10 +104,10 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `team_id` | Int64 | ESPN identifier of the team the row belongs to. |
 | `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
+| `athlete_id` | Int64 | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
 | `position` | String | Abbreviation of the athlete's playing position (e.g., "G" for a soccer goalkeeper, "WK" for a cricket wicketkeeper); "SUB" for soccer substitutes. |
 | `starter` | Boolean | True when the athlete was in the team's starting lineup for the match. |
 | `jersey` | String | Athlete's jersey number, stored as text. |
@@ -134,16 +134,16 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | String | ESPN identifier of the key event, as text. |
+| `id` | Int64 | ESPN identifier of the key event, as text. |
 | `type` | String | Display name of the event type, such as Yellow Card or Substitution. |
-| `type_id` | String | ESPN identifier of the event type, as text (e.g., "70" for a goal, "76" for a substitution). |
+| `type_id` | Int64 | ESPN identifier of the event type, as text (e.g., "70" for a goal, "76" for a substitution). |
 | `type_slug` | String | Lowercase, hyphenated form of the event type name in `type`, such as yellow-card. |
 | `text` | String | Full narrative text describing the play. |
 | `short_text` | String | Short label giving the athlete's name and the event type, sometimes cut off mid-word; null on events with no athlete, such as kickoff. |
 | `clock` | String | Match minute of the event as display text, with stoppage time after a plus sign, such as 90'+3'; an empty string at kickoff. |
 | `clock_value` | Float64 | Match clock at the event in elapsed seconds, continuing across halves and held at 2700 or 5400 during stoppage time; 0 at kickoff. |
 | `period` | Int64 | Period of the match in which the event occurred, where 1 is the first half and 2 is the second half. |
-| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `team_id` | Int64 | ESPN identifier of the team the row belongs to. |
 | `team_name` | String | Team of the event. On an own goal, the team that gains it. |
 | `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
 | `field_position_x` | Float64 | Distance of the event from the goal line the event's team attacks, as a fraction of half the pitch (penalty spot = 0.23); 0 together with a 0 y means ESPN recorded no location. |
@@ -152,11 +152,11 @@ Summary.
 | `field_position2_y` | Float64 | Position of the event's end location across the pitch from 0 to 1, in the same frame as field_position_y; 0 when not recorded. |
 | `goal_position_x` | Float64 | Horizontal position at which a shot crossed the goal frame; 0 when not recorded. |
 | `goal_position_y` | Float64 | Vertical position at which a shot crossed the goal frame; 0 when not recorded. |
-| `source_id` | String | ESPN identifier of the event's listed source, as text, paired with the label in `source_description`. |
+| `source_id` | Int64 | ESPN identifier of the event's listed source, as text, paired with the label in `source_description`. |
 | `source_description` | String | ESPN's text label for the event's listed source, paired with `source_id`, such as SA.ENVOY. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
+| `athlete_id` | Int64 | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
 | `athlete_name` | String | Display name of the athlete. |
-| `athlete2_id` | String | ESPN id of the second player of the event. |
+| `athlete2_id` | Int64 | ESPN id of the second player of the event. |
 | `athlete2_name` | String | Second player of the event. On a goal the player who assisted, on a substitution the player who went off. |
 | `wallclock` | String | Real-world UTC timestamp of the event, as an ISO 8601 string (e.g., "2026-05-24T15:04:31Z"). |
 
@@ -164,7 +164,7 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `team_id` | Int64 | ESPN identifier of the team the row belongs to. |
 | `team_name` | String | Full display name of the team. |
 | `team_abbreviation` | String | Short abbreviation of the team (e.g., "ARS"). |
 | `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
@@ -205,9 +205,9 @@ Summary.
 | `time_display` | String | Human-readable game clock time at which a match event occurred. |
 | `time_value` | Float64 | Numeric game clock value at which a match event occurred. |
 | `text` | String | Full narrative text describing the play. |
-| `play_id` | String | ESPN identifier of the play the row refers to. |
+| `play_id` | Int64 | ESPN identifier of the play the row refers to. |
 | `play_type` | String | Text label of the play type (e.g., "Kickoff"). |
-| `play_type_id` | String | ESPN identifier of the play type, as text (e.g., "70"). |
+| `play_type_id` | Int64 | ESPN identifier of the play type, as text (e.g., "70"). |
 | `play_type_slug` | String | ESPN's lowercase slug for the play type of the linked play, e.g. foul or goal. |
 | `play_text` | String | Full narrative text describing the play. |
 | `play_short_text` | String | ESPN's short label for the play linked to this commentary item, e.g. a player name followed by the event type. |
@@ -216,11 +216,11 @@ Summary.
 | `clock_value` | Float64 | Match clock of the linked play in seconds elapsed, held at 2700 for first-half stoppage time and 5400 for second-half stoppage time. |
 | `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
 | `event_slug` | String | What happened, from the row's text or, when we do not know the wording, from ESPN's play, in ESPN's play-type slugs. Unlike play_type_slug it is filled from the text where ESPN sends no play (many rows before 2013), and it is 'free-kick-won' on the row for the player who was fouled, which shares its play_id with the foul. |
-| `team_id` | String | ESPN id of the team in team_name. |
+| `team_id` | Int64 | ESPN id of the team in team_name. |
 | `team_name` | String | Team the row is about. The side awarded the corner, the side given the free kick, and on an own goal the side that gains it. |
-| `athlete_id` | String | ESPN id of the player in athlete_name; null when ESPN's play and lineups do not settle who that is. |
+| `athlete_id` | Int64 | ESPN id of the player in athlete_name; null when ESPN's play and lineups do not settle who that is. |
 | `athlete_name` | String | Player the text names. The player fouled on a 'free-kick-won' row, the player caught on an offside, the player who conceded a corner. |
-| `athlete2_id` | String | ESPN id of the player in athlete2_name. |
+| `athlete2_id` | Int64 | ESPN id of the player in athlete2_name. |
 | `athlete2_name` | String | Second player the text names. The player who assisted the goal or shot, went off in a substitution, or played the pass on an offside. On a foul, the player fouled; on a free kick won, the player who fouled. |
 | `field_position_x` | Float64 | Distance of the event from the goal line the event's team attacks, as a fraction of half the pitch (penalty spot = 0.23); 0 together with a 0 y means ESPN recorded no location. |
 | `field_position_y` | Float64 | Position of the event across the pitch from 0 to 1, where values below 0.5 are the attacking team's left; 0 together with a 0 x means ESPN recorded no location. |
@@ -234,11 +234,11 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN team identifier of the team the stat leader plays for (e.g., "87"). |
+| `team_id` | Int64 | ESPN team identifier of the team the stat leader plays for (e.g., "87"). |
 | `team_name` | String | Full display name of the team. |
 | `category` | String | Stat category the leader ranks in, as ESPN's camelCase key. |
 | `category_slug` | String | Machine-readable slug identifying the statistical category the player entry belongs to in the box score. |
-| `athlete_id` | String | ESPN athlete identifier of the stat leader. |
+| `athlete_id` | Int64 | ESPN athlete identifier of the stat leader. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
 | `athlete_position` | String | Position abbreviation of the stat leader. |
 | `value` | String | Numeric value of the leader's stat in the category. |
@@ -252,7 +252,7 @@ Summary.
 |---|---|---|
 | `group` | String | Name of the standings group or table the team's entry is listed under. |
 | `team` | String | Display name of the team in the standings entry (e.g., "Indiana"). |
-| `team_id` | String | ESPN team identifier for the standings entry (e.g., "84"). |
+| `team_id` | Int64 | ESPN team identifier for the standings entry (e.g., "84"). |
 | `team_uid` | String | ESPN universal identifier for the team in the standings entry (e.g., "s:20~l:23~t:84"). |
 | `games_played` | Float64 | Number of games the team has played in the standings period. |
 | `losses` | Float64 | Number of losses in the team's record. |
@@ -267,12 +267,12 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String | ESPN identifier of the game (event). |
+| `event_id` | Int64 | ESPN identifier of the game (event). |
 | `game_date` | String | Scheduled start of the match, as an ISO 8601 UTC string at minute precision (e.g., "2026-01-11T16:30Z"). |
 | `at_vs` | String | Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road. |
 | `score` | String | Final score of the match as display text with the higher score first (e.g., "2-1"), whichever team was at home. Use home_team_score and away_team_score for the sides. |
-| `home_team_id` | String | ESPN identifier of the home team. |
-| `away_team_id` | String | ESPN identifier of the away team. |
+| `home_team_id` | Int64 | ESPN identifier of the home team. |
+| `away_team_id` | Int64 | ESPN identifier of the away team. |
 | `home_team_score` | String | Goals scored by the home team in the match, stored as text. |
 | `away_team_score` | String | Goals scored by the away team in the match, stored as text. |
 | `home_aggregate_score` | String | Aggregate score for the home team across both legs of the two-legged tie. |
@@ -286,21 +286,21 @@ Summary.
 | `league_name` | String | Full name of the league the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
 | `opponent` | Struct | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object (id, uid, displayName, abbreviation, links, logo, logos). |
-| `perspective_team_id` | String | ESPN identifier for the team whose perspective is used to orient the series or match result display. |
+| `perspective_team_id` | Int64 | ESPN identifier for the team whose perspective is used to orient the series or match result display. |
 
 **last_five**
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `team_id` | Int64 | ESPN identifier of the team the row belongs to. |
 | `team_name` | String | Full display name of the team. |
 | `display_order` | Int64 | Numeric order in which the team or entry is displayed within the box score table. |
-| `event_id` | String | ESPN identifier of the game (event). |
+| `event_id` | Int64 | ESPN identifier of the game (event). |
 | `game_date` | String | Scheduled start of the match, as an ISO 8601 UTC string at minute precision (e.g., "2026-01-11T16:30Z"). |
 | `at_vs` | String | Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road. |
 | `score` | String | Final score of the match as display text with the higher score first (e.g., "2-1"), whichever team was at home. Use home_team_score and away_team_score for the sides. |
-| `home_team_id` | String | ESPN identifier of the home team. |
-| `away_team_id` | String | ESPN identifier of the away team. |
+| `home_team_id` | Int64 | ESPN identifier of the home team. |
+| `away_team_id` | Int64 | ESPN identifier of the away team. |
 | `home_team_score` | String | Goals scored by the home team in the match, stored as text. |
 | `away_team_score` | String | Goals scored by the away team in the match, stored as text. |
 | `game_result` | String | Result of the match for the team: "W", "L" or "D". |
@@ -313,7 +313,7 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `venue_id` | String | ESPN identifier for the venue where the game was played (e.g., "5348"). |
+| `venue_id` | Int64 | ESPN identifier for the venue where the game was played (e.g., "5348"). |
 | `venue_full_name` | String | Full name of the venue where the game was played. |
 | `venue_short_name` | String | Abbreviated or shortened display name for the venue where the game was played. |
 | `venue_city` | String | City where the venue is located (e.g., "Atlanta"). |
@@ -325,10 +325,10 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_entry_id` | String | ESPN identifier for the team entry associated with this shootout or penalty record. |
+| `team_entry_id` | Int64 | ESPN identifier for the team entry associated with this shootout or penalty record. |
 | `team_name` | String | Full display name of the team. |
-| `shot_id` | String | ESPN identifier for an individual shootout or penalty kick attempt. |
-| `player_id` | String | ESPN identifier of the player. |
+| `shot_id` | Int64 | ESPN identifier for an individual shootout or penalty kick attempt. |
+| `player_id` | Int64 | ESPN identifier of the player. |
 | `player` | String | Full name of the player who took the penalty kick in the shootout. |
 | `shot_number` | Int64 | Sequential number of the penalty kick or shootout attempt within the series. |
 | `did_score` | Boolean | Boolean flag indicating whether the penalty kick or shootout attempt resulted in a goal. |
@@ -795,7 +795,7 @@ Standings.
 |---|---|---|
 | `group` | String | Conference/group/table the row belongs to, flattened from the standings children hierarchy. |
 | `team` | String | Display name of the team in this standings row. |
-| `team_id` | String | ESPN numeric identifier for the team. |
+| `team_id` | Int64 | ESPN numeric identifier for the team. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `note` | String | Standings note (e.g. qualification/relegation marker). |
 | `games_played` | Float64 | Matches played. |
