@@ -8,7 +8,7 @@ Analysis) and 2015-16 (StatsBomb open data).
 
 Usage::
 
-    uv run python tools/fit_soccer_team_xg.py --data DIR --collect   # first run: about 9,000 box scores, an hour
+    uv run python tools/fit_soccer_team_xg.py --data DIR --collect   # first run: 9,000 box scores, up to an hour
     uv run python tools/fit_soccer_team_xg.py --data DIR             # fit, then choose
     uv run python tools/fit_soccer_team_xg.py --data DIR --test      # and the test
 """
