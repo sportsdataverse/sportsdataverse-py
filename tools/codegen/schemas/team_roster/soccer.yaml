@@ -2,7 +2,7 @@ schema: team_roster
 kind: dataframe
 columns:
 - name: athlete_id
-  type: character
+  type: integer
   description: ''
 - name: uid
   type: character
