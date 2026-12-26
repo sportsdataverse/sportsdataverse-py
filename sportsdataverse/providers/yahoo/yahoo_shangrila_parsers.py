@@ -44,6 +44,7 @@ from sportsdataverse.dl_utils import underscore
 from sportsdataverse.providers.yahoo.yahoo_tennis_parsers import parse_yahoo_tennis_matches
 
 __all__ = [
+    "parse_yahoo_league_odds",
     "parse_yahoo_shangrila",
     "parse_yahoo_shangrila_tables",
     "parse_yahoo_tennis_matches",
@@ -220,6 +221,52 @@ def parse_yahoo_shangrila(
     """
     tables = _tables(raw)
     df = next(iter(tables.values()), pl.DataFrame())
+    return _as_pandas(df) if return_as_pandas else df
+
+
+def parse_yahoo_league_odds(
+    raw: Any,
+    *,
+    return_as_pandas: bool = False,
+) -> Frame:
+    """Parse a ``playbookLeagueOdds`` payload into one row per game.
+
+    The games sit under ``data.leagues[].<league>Games``. College football puts a ``conferences`` list
+    beside them, so :func:`parse_yahoo_shangrila` stops one level up there and gives one row with every
+    game in a single JSON cell. This parser takes the games of every league and leaves the conference
+    list out.
+
+    Args:
+        raw: a ``{"data": {...}, "extensions": {...}}`` body.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        One row per game, columns flattened and typed as :func:`parse_yahoo_shangrila` does. A zero-row
+        frame when the payload is ``None`` / empty / malformed or holds no games.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_league_odds
+            df = yahoo_playbook_league_odds(league="ncaaf")
+            print(df.shape)
+
+    See Also:
+        * `cfbfastR`_ -- R sister package for college football.
+
+    .. _cfbfastR: https://cfbfastR.sportsdataverse.org
+    """
+    data = raw.get("data") if isinstance(raw, dict) else None
+    leagues = data.get("leagues") if isinstance(data, dict) else None
+    games = [
+        game
+        for league in (leagues if isinstance(leagues, list) else [])
+        if isinstance(league, dict)
+        for key, rows in league.items()
+        if key.endswith("Games") and isinstance(rows, list)
+        for game in rows
+    ]
+    df = _rows_to_frame(games)
     return _as_pandas(df) if return_as_pandas else df
 
 

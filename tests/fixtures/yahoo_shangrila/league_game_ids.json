@@ -1,0 +1,37 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/",
+     "navigationLinks": [
+      {
+       "value": "https://sports.yahoo.com/nfl/schedule"
+      },
+      {
+       "value": "https://sports.yahoo.com/nfl/scoreboard"
+      }
+     ],
+     "subpages": [
+      {
+       "url": "https://sports.yahoo.com/nfl/schedule/"
+      },
+      {
+       "url": "https://sports.yahoo.com/nfl/scoreboard/"
+      }
+     ]
+    },
+    "currentWeek": 16,
+    "games": [
+     {
+      "gameId": "nfl.g.20261226011"
+     },
+     {
+      "gameId": "nfl.g.20261226016"
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

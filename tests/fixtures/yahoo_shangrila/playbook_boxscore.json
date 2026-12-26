@@ -1,0 +1,1116 @@
+{
+ "data": {
+  "footballPositions": [
+   {
+    "positionId": "WIDE_RECEIVER",
+    "name": "Wide Receiver",
+    "abbreviation": "WR"
+   },
+   {
+    "positionId": "LEFT_OFFENSIVE_TACKLE",
+    "name": "Left Offensive Tackle",
+    "abbreviation": "LO"
+   }
+  ],
+  "footballStatTypes": [
+   {
+    "statId": "GAMES_OFFENSE",
+    "abbreviation": "G",
+    "displayName": "Games",
+    "shortName": "Games",
+    "contextAgnosticAbbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "POINTS",
+    "abbreviation": "Pts",
+    "displayName": "Points",
+    "shortName": "Points",
+    "contextAgnosticAbbreviation": "Pts",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "games": [
+   {
+    "gameId": "nfl.g.20261224021",
+    "displayName": "Houston @ Philadelphia",
+    "displayResult": "17-13",
+    "sport": {
+     "name": "Football"
+    },
+    "league": {
+     "name": "National Football League",
+     "fullName": "nfl",
+     "displayShort": "NFL",
+     "shortName": "NFL",
+     "sport": {
+      "name": "Football"
+     },
+     "alias": {
+      "url": "https://sports.yahoo.com/nfl/",
+      "subpages": [
+       {
+        "type": "schedule",
+        "url": "https://sports.yahoo.com/nfl/schedule/"
+       },
+       {
+        "type": "scoreboard",
+        "url": "https://sports.yahoo.com/nfl/scoreboard/"
+       }
+      ]
+     }
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+    },
+    "specialEventType": null,
+    "awayTeamId": "nfl.t.34",
+    "basicAwayTeam": {
+     "abbreviation": "HOU",
+     "displayName": "Houston",
+     "teamId": "nfl.t.34",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/tNSq1UYsqfPmXQBNyiZRLQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/Qu1nk1c2Wq8joftqtYj.Zw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+     },
+     "playoffSeeds": [],
+     "nickname": "Texans",
+     "primaryColor": "03202F",
+     "secondaryColor": "A71930"
+    },
+    "awayTeam": {
+     "fullName": "Houston Texans",
+     "teamId": "nfl.t.34",
+     "primaryColor": "03202F",
+     "secondaryColor": "A71930",
+     "displayName": "Houston",
+     "abbreviation": "HOU",
+     "location": "Houston",
+     "alias": {
+      "url": "https://sports.yahoo.com/nfl/teams/houston/",
+      "subpages": [
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/houston/injuries/",
+        "type": "injuries"
+       },
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/houston/schedule/",
+        "type": "schedule"
+       }
+      ]
+     },
+     "nickname": "Texans",
+     "lastGames": [
+      {
+       "homeScore": 13,
+       "awayScore": 17,
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+       },
+       "displayName": "Houston @ Philadelphia",
+       "gameId": "nfl.g.20261224021",
+       "winningTeamId": "nfl.t.34",
+       "startTime": "2026-12-24T19:15:00-06:00",
+       "status": "FINAL",
+       "homeTeam": {
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia",
+        "teamId": "nfl.t.21",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dMCTK7cgc440ai5emmZ2Tw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dtGQkTNKUQPPOz8pK8MiPQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Eagles",
+        "primaryColor": "004851",
+        "secondaryColor": "a2aaad"
+       },
+       "awayTeam": {
+        "abbreviation": "HOU",
+        "displayName": "Houston",
+        "teamId": "nfl.t.34",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/tNSq1UYsqfPmXQBNyiZRLQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Qu1nk1c2Wq8joftqtYj.Zw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Texans",
+        "primaryColor": "03202F",
+        "secondaryColor": "A71930"
+       },
+       "playoffSeries": null
+      },
+      {
+       "homeScore": 10,
+       "awayScore": 16,
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/jacksonville-jaguars-houston-texans-20261220034/"
+       },
+       "displayName": "Jacksonville @ Houston",
+       "gameId": "nfl.g.20261220034",
+       "winningTeamId": "nfl.t.30",
+       "startTime": "2026-12-20T12:00:00-06:00",
+       "status": "FINAL",
+       "homeTeam": {
+        "abbreviation": "HOU",
+        "displayName": "Houston",
+        "teamId": "nfl.t.34",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/tNSq1UYsqfPmXQBNyiZRLQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Qu1nk1c2Wq8joftqtYj.Zw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Texans",
+        "primaryColor": "03202F",
+        "secondaryColor": "A71930"
+       },
+       "awayTeam": {
+        "abbreviation": "JAX",
+        "displayName": "Jacksonville",
+        "teamId": "nfl.t.30",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/1ThGq77.h3oupeslP.7tMA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_JAX_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/CTdI8eqMH_PJODFUj5zWtg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_JAX.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Jaguars",
+        "primaryColor": "006778",
+        "secondaryColor": "000000"
+       },
+       "playoffSeries": null
+      }
+     ],
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/ku4m3JvGEkHmQIOkuvl90g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/cawaJ9GhZr61JzSlsJEXOA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png.cf.webp"
+     },
+     "teamLogoWhiteLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/ku4m3JvGEkHmQIOkuvl90g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png.cf.webp"
+     },
+     "teamLogoLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/cawaJ9GhZr61JzSlsJEXOA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "wins": 6,
+       "gamesPlayed": 15,
+       "ties": 0,
+       "displayName": "6-9",
+       "leagueId": 2,
+       "teamId": "nfl.t.34",
+       "season": 2026,
+       "losses": 9,
+       "played": 15,
+       "winPct": ".400"
+      }
+     },
+     "gametimeTicketUrl": "https://gametime.co/houston-texans-tickets/performers/nflhou?utm_source=yahoo&utm_campaign=yahoo-partnership",
+     "injuredPlayers": [
+      {
+       "playerId": "nfl.p.33520",
+       "firstName": "Tommy",
+       "lastName": "Togiai",
+       "displayName": "Tommy Togiai",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/33520/"
+       },
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/wJjJRxVBExkyUjOADGrVHg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/33520.2.png"
+       },
+       "positionIds": [
+        "DEFENSIVE_TACKLE",
+        "LEFT_DEFENSIVE_TACKLE"
+       ],
+       "injury": {
+        "typeName": "Out",
+        "description": "Hip",
+        "typeId": "O",
+        "typeAbbr": "O",
+        "startDate": "2026-12-23-06:00"
+       }
+      },
+      {
+       "playerId": "nfl.p.34014",
+       "firstName": "Ed",
+       "lastName": "Ingram",
+       "displayName": "Ed Ingram",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/34014/"
+       },
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/tXa.mvUMQLux.Dv8wOPIvA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08192025/34014.png"
+       },
+       "positionIds": [
+        "GUARD"
+       ],
+       "injury": {
+        "typeName": "Out",
+        "description": "Ankle",
+        "typeId": "O",
+        "typeAbbr": "O",
+        "startDate": "2026-12-23-06:00"
+       }
+      }
+     ],
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "awayTeamRecord": {
+     "displayName": "6-9",
+     "wins": 6,
+     "losses": 9,
+     "ties": 0
+    },
+    "homeTeamId": "nfl.t.21",
+    "basicHomeTeam": {
+     "abbreviation": "PHI",
+     "displayName": "Philadelphia",
+     "teamId": "nfl.t.21",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/dMCTK7cgc440ai5emmZ2Tw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/dtGQkTNKUQPPOz8pK8MiPQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+     },
+     "playoffSeeds": [],
+     "nickname": "Eagles",
+     "primaryColor": "004851",
+     "secondaryColor": "a2aaad"
+    },
+    "homeTeam": {
+     "fullName": "Philadelphia Eagles",
+     "teamId": "nfl.t.21",
+     "primaryColor": "004851",
+     "secondaryColor": "a2aaad",
+     "displayName": "Philadelphia",
+     "abbreviation": "PHI",
+     "location": "Philadelphia",
+     "alias": {
+      "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+      "subpages": [
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/injuries/",
+        "type": "injuries"
+       },
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/schedule/",
+        "type": "schedule"
+       }
+      ]
+     },
+     "nickname": "Eagles",
+     "lastGames": [
+      {
+       "homeScore": 13,
+       "awayScore": 17,
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+       },
+       "displayName": "Houston @ Philadelphia",
+       "gameId": "nfl.g.20261224021",
+       "winningTeamId": "nfl.t.34",
+       "startTime": "2026-12-24T19:15:00-06:00",
+       "status": "FINAL",
+       "homeTeam": {
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia",
+        "teamId": "nfl.t.21",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dMCTK7cgc440ai5emmZ2Tw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dtGQkTNKUQPPOz8pK8MiPQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Eagles",
+        "primaryColor": "004851",
+        "secondaryColor": "a2aaad"
+       },
+       "awayTeam": {
+        "abbreviation": "HOU",
+        "displayName": "Houston",
+        "teamId": "nfl.t.34",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/tNSq1UYsqfPmXQBNyiZRLQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Qu1nk1c2Wq8joftqtYj.Zw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Texans",
+        "primaryColor": "03202F",
+        "secondaryColor": "A71930"
+       },
+       "playoffSeries": null
+      },
+      {
+       "homeScore": 17,
+       "awayScore": 25,
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/seattle-seahawks-philadelphia-eagles-20261219021/"
+       },
+       "displayName": "Seattle @ Philadelphia",
+       "gameId": "nfl.g.20261219021",
+       "winningTeamId": "nfl.t.26",
+       "startTime": "2026-12-19T16:00:00-06:00",
+       "status": "FINAL",
+       "homeTeam": {
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia",
+        "teamId": "nfl.t.21",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dMCTK7cgc440ai5emmZ2Tw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dtGQkTNKUQPPOz8pK8MiPQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Eagles",
+        "primaryColor": "004851",
+        "secondaryColor": "a2aaad"
+       },
+       "awayTeam": {
+        "abbreviation": "SEA",
+        "displayName": "Seattle",
+        "teamId": "nfl.t.26",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/f_7dLJ7nPzMfhV9sUpN78A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/lYx38_xbSwWSS2hk2OYBsg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Seahawks",
+        "primaryColor": "002244",
+        "secondaryColor": "69be28"
+       },
+       "playoffSeries": null
+      }
+     ],
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/VTZz.Kx5Z4_iMXmfFJ3cBg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/uefjByZ7Lrh739WXHqVXLw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+     },
+     "teamLogoWhiteLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/VTZz.Kx5Z4_iMXmfFJ3cBg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+     },
+     "teamLogoLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/uefjByZ7Lrh739WXHqVXLw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "wins": 4,
+       "gamesPlayed": 15,
+       "ties": 0,
+       "displayName": "4-11",
+       "leagueId": 2,
+       "teamId": "nfl.t.21",
+       "season": 2026,
+       "losses": 11,
+       "played": 15,
+       "winPct": ".267"
+      }
+     },
+     "gametimeTicketUrl": "https://gametime.co/philadelphia-eagles-tickets/performers/nflphi?utm_source=yahoo&utm_campaign=yahoo-partnership",
+     "injuredPlayers": [
+      {
+       "playerId": "nfl.p.29875",
+       "firstName": "Jonathan",
+       "lastName": "Jones",
+       "displayName": "Jonathan Jones",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/29875/"
+       },
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/g.zNBCKLulKJib_IwHPkXA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08262026/29875.1.png"
+       },
+       "positionIds": [
+        "CORNERBACK",
+        "LEFT_CORNERBACK"
+       ],
+       "injury": {
+        "typeName": "Out",
+        "description": "Ankle",
+        "typeId": "O",
+        "typeAbbr": "O",
+        "startDate": "2026-12-23-06:00"
+       }
+      },
+      {
+       "playerId": "nfl.p.30972",
+       "firstName": "Saquon",
+       "lastName": "Barkley",
+       "displayName": "Saquon Barkley",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/30972/"
+       },
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/TPXmKUpGUefYIYIQR_qy0A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/30972.1.png"
+       },
+       "positionIds": [
+        "RUNNING_BACK"
+       ],
+       "injury": {
+        "typeName": "Injured Reserve",
+        "description": "Neck",
+        "typeId": "IR",
+        "typeAbbr": "IR",
+        "startDate": "2026-12-23-06:00"
+       }
+      }
+     ],
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "homeTeamRecord": {
+     "displayName": "4-11",
+     "wins": 4,
+     "losses": 11,
+     "ties": 0
+    },
+    "awayScore": 17,
+    "homeScore": 13,
+    "startTime": "2026-12-24T19:15:00-06:00",
+    "startDate": "2026-12-24-06:00",
+    "ifNecessary": null,
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "fullStatusDisplayName": "Final",
+    "season": 2026,
+    "seasonPhase": "REGULAR_SEASON",
+    "timeLeft": "0:00",
+    "isHalftime": false,
+    "tournamentId": null,
+    "week": 16,
+    "playoffSeries": null,
+    "playoffGameOrder": null,
+    "winningTeamId": "nfl.t.34",
+    "broadcastChannels": [
+     {
+      "name": "Amazon Prime Video",
+      "abbr": "AMZN",
+      "displayName": "Prime Video"
+     }
+    ],
+    "newsBreak": {
+     "subtext": "Stroud, Harrison Jr. key late Texans victory in sloppy game",
+     "title": "RECAP",
+     "url": "https://sports.yahoo.com/nfl/live/texans-eagles-score-live-updates-highlights-stats-week-16-thursday-night-football-christmas-eve-235026384.html",
+     "uuid": null
+    },
+    "brief": "",
+    "eventExtendedDisplayName": null,
+    "gameOddsSummary": {
+     "pregameOddsDisplay": "-6.5, O/U 35.5",
+     "favoriteId": "nfl.t.34",
+     "underdogTeamPredictedScore": 14.5,
+     "favoriteTeamPredictedScore": 21.0
+    },
+    "bets": [
+     {
+      "provider": "ACTION_NETWORK",
+      "type": "MONEY_LINE",
+      "status": "CLOSED",
+      "eventState": "PREGAME",
+      "options": [
+       {
+        "id": 815224577,
+        "optionDetails": [],
+        "americanOdds": 245,
+        "shortName": "+245",
+        "isCorrect": false,
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614790&context=playbook-yahoo-quickslip",
+        "teams": [
+         {
+          "teamId": "nfl.t.21",
+          "displayName": "Philadelphia",
+          "abbreviation": "PHI"
+         }
+        ],
+        "teamIds": [
+         "nfl.t.21"
+        ],
+        "name": "Philadelphia",
+        "status": "CLOSED",
+        "stakePercentage": "35.14",
+        "wagerPercentage": "22.5"
+       },
+       {
+        "id": 815224578,
+        "optionDetails": [],
+        "americanOdds": -300,
+        "shortName": "-300",
+        "isCorrect": true,
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614791&context=playbook-yahoo-quickslip",
+        "teams": [
+         {
+          "teamId": "nfl.t.34",
+          "displayName": "Houston",
+          "abbreviation": "HOU"
+         }
+        ],
+        "teamIds": [
+         "nfl.t.34"
+        ],
+        "name": "Houston",
+        "status": "CLOSED",
+        "stakePercentage": "64.86",
+        "wagerPercentage": "77.5"
+       }
+      ]
+     },
+     {
+      "provider": "ACTION_NETWORK",
+      "type": "OVER_UNDER",
+      "status": "CLOSED",
+      "eventState": "PREGAME",
+      "options": [
+       {
+        "id": 815224579,
+        "optionDetails": [
+         {
+          "value": "35.5",
+          "key": "over"
+         }
+        ],
+        "americanOdds": -100,
+        "shortName": "O 35.5",
+        "isCorrect": false,
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614794&context=playbook-yahoo-quickslip",
+        "teams": [],
+        "teamIds": [],
+        "name": "Over 35.5",
+        "status": "CLOSED",
+        "stakePercentage": "58.39",
+        "wagerPercentage": "69.8"
+       },
+       {
+        "id": 815224580,
+        "optionDetails": [
+         {
+          "value": "35.5",
+          "key": "under"
+         }
+        ],
+        "americanOdds": -109,
+        "shortName": "U 35.5",
+        "isCorrect": true,
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614792&context=playbook-yahoo-quickslip",
+        "teams": [],
+        "teamIds": [],
+        "name": "Under 35.5",
+        "status": "CLOSED",
+        "stakePercentage": "41.61",
+        "wagerPercentage": "30.2"
+       }
+      ]
+     }
+    ],
+    "partialGameBets": [],
+    "venue": {
+     "displayName": "Lincoln Financial Field",
+     "city": "Philadelphia",
+     "coverType": "UNCOVERED",
+     "state": "PA",
+     "venueId": "nfl.v.58",
+     "country": "USA"
+    },
+    "tvCoverage": "AMZN",
+    "weather": {
+     "eventId": 20261224021,
+     "lastUpdated": "2026-12-24T23:00:00-06:00",
+     "highTemperature": 67,
+     "temperature": 50,
+     "conditionCode": 39
+    },
+    "regularSeasonSeries": {
+     "seriesScore": "Houston wins series 1-0",
+     "games": [
+      {
+       "broadcastChannels": [
+        {
+         "name": "Amazon Prime Video",
+         "abbr": "AMZN",
+         "displayName": "Prime Video"
+        }
+       ],
+       "season": 2026,
+       "gameId": "nfl.g.20261224021",
+       "displayName": "Houston @ Philadelphia",
+       "homeScore": 13,
+       "awayScore": 17,
+       "shortName": "Hou @ Phi",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+       },
+       "homeTeamId": "nfl.t.21",
+       "awayTeamId": "nfl.t.34",
+       "winningTeamId": "nfl.t.34",
+       "status": "FINAL",
+       "statusDisplayName": "Final",
+       "displayResult": "17-13",
+       "startDate": "2026-12-24-06:00",
+       "startTime": "2026-12-24T19:15:00-06:00",
+       "seasonPhase": "REGULAR_SEASON",
+       "homeTeam": {
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia",
+        "teamId": "nfl.t.21",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dMCTK7cgc440ai5emmZ2Tw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/dtGQkTNKUQPPOz8pK8MiPQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Eagles",
+        "primaryColor": "004851",
+        "secondaryColor": "a2aaad"
+       },
+       "awayTeam": {
+        "abbreviation": "HOU",
+        "displayName": "Houston",
+        "teamId": "nfl.t.34",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/tNSq1UYsqfPmXQBNyiZRLQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Qu1nk1c2Wq8joftqtYj.Zw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+        },
+        "playoffSeeds": [],
+        "nickname": "Texans",
+        "primaryColor": "03202F",
+        "secondaryColor": "A71930"
+       }
+      }
+     ],
+     "firstHomeTeamId": "nfl.t.21",
+     "firstHomeTeamWins": 0,
+     "firstAwayTeamId": "nfl.t.34",
+     "firstAwayTeamWins": 1,
+     "winningTeamId": "nfl.t.34"
+    },
+    "gameWinProbabilityTimeLine": {
+     "winProbabilityTimeline": [
+      {
+       "homeScore": 0,
+       "awayScore": 0,
+       "homeTeamProbability": 29.4,
+       "awayTeamProbability": 70.6,
+       "clock": "1st 15:00",
+       "time": "2026-12-24T19:16:25-06:00",
+       "drawProbability": null
+      },
+      {
+       "homeScore": 0,
+       "awayScore": 0,
+       "homeTeamProbability": 29.0,
+       "awayTeamProbability": 71.0,
+       "clock": "1st 14:53",
+       "time": "2026-12-24T19:16:55-06:00",
+       "drawProbability": null
+      }
+     ]
+    },
+    "xmStation": {
+     "homeStationUrl": "https://sxm.app.link/Yahoo/nfl/team/philadelphia-eagles",
+     "awayStationUrl": "https://sxm.app.link/Yahoo/nfl/team/houston-texans",
+     "shouldShow": false,
+     "showAt": "2026-12-24T19:05:00-06:00"
+    },
+    "currentPeriod": {
+     "shortDisplayName": "4th",
+     "period": 4,
+     "displayName": "4th Quarter",
+     "overtime": false
+    },
+    "regulationPeriods": [
+     {
+      "shortDisplayName": "1st",
+      "period": 1,
+      "displayName": "1st Quarter",
+      "overtime": false
+     },
+     {
+      "shortDisplayName": "2nd",
+      "period": 2,
+      "displayName": "2nd Quarter",
+      "overtime": false
+     }
+    ],
+    "awayTeamLineup": [
+     {
+      "player": {
+       "displayName": "Jadeveon Clowney",
+       "shortDisplayName": "J. Clowney",
+       "playerId": "nfl.p.27529",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/27529/"
+       },
+       "teamId": "nfl.t.34",
+       "uniformNumber": "90",
+       "positionIds": [
+        "DEFENSIVE_END",
+        "RIGHT_DEFENSIVE_END"
+       ],
+       "firstName": "Jadeveon",
+       "lastName": "Clowney",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/kbSV664J02cywCFX95K4xQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTk2O3c9OTY-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/09112026/27529.1.png"
+       },
+       "playerGameStats": [
+        {
+         "stats": [
+          {
+           "statId": "PASSING_YARDS",
+           "value": null
+          },
+          {
+           "statId": "PASSING_TOUCHDOWNS",
+           "value": null
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "player": {
+       "displayName": "Danielle Hunter",
+       "shortDisplayName": "D. Hunter",
+       "playerId": "nfl.p.28476",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/28476/"
+       },
+       "teamId": "nfl.t.34",
+       "uniformNumber": "55",
+       "positionIds": [
+        "DEFENSIVE_END",
+        "RIGHT_DEFENSIVE_END"
+       ],
+       "firstName": "Danielle",
+       "lastName": "Hunter",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/KML0rLS.t9OytLSgvDRC.Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTk2O3c9OTY-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/28476.2.png"
+       },
+       "playerGameStats": [
+        {
+         "stats": [
+          {
+           "statId": "PASSING_YARDS",
+           "value": null
+          },
+          {
+           "statId": "PASSING_TOUCHDOWNS",
+           "value": null
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "homeTeamLineup": [
+     {
+      "player": {
+       "displayName": "Lane Johnson",
+       "shortDisplayName": "L. Johnson",
+       "playerId": "nfl.p.26627",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/26627/"
+       },
+       "teamId": "nfl.t.21",
+       "uniformNumber": null,
+       "positionIds": [
+        "TACKLE"
+       ],
+       "firstName": "Lane",
+       "lastName": "Johnson",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/vTNXLRbzeFLiuWkRv5TS.A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTk2O3c9OTY-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/26627.1.png"
+       },
+       "playerGameStats": []
+      }
+     },
+     {
+      "player": {
+       "displayName": "Zach Ertz",
+       "shortDisplayName": "Z. Ertz",
+       "playerId": "nfl.p.26658",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/26658/"
+       },
+       "teamId": "nfl.t.21",
+       "uniformNumber": "86",
+       "positionIds": [
+        "TIGHT_END"
+       ],
+       "firstName": "Zach",
+       "lastName": "Ertz",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/00h_nDDChfs20h5YXc5RcA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTk2O3c9OTY-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/09022025/26658.png"
+       },
+       "playerGameStats": []
+      }
+     }
+    ],
+    "gameTicketPrice": {
+     "currencySymbol": "$",
+     "price": "21.00"
+    },
+    "gametimeTicketUrl": "https://gametime.co/nfl-football/houston-texans-at-philadelphia-eagles-thursday-night-football-tickets/12-24-2026-philadelphia-pa-lincoln-financial-field/events/695de056b6d92c5111f91455?utm_campaign=yahoo_integration&utm_source=yahoo",
+    "down": null,
+    "distance": null,
+    "fieldPosition": null,
+    "fieldPositionDisplayName": null,
+    "homeTimeoutsRemaining": 0,
+    "awayTimeoutsRemaining": 0,
+    "timeoutsGranted": 3,
+    "teamPossessingBall": null,
+    "firstPlay": [
+     {
+      "playId": 2,
+      "playTypeId": "KICKOFF",
+      "period": 1,
+      "homeScore": 0,
+      "awayScore": 0,
+      "isScoring": false,
+      "text": "Houston kicked off for 63 yards, [nfl.p.34378] returned kickoff for 19 yards",
+      "gamePeriod": {
+       "shortDisplayName": "1st",
+       "period": 1,
+       "displayName": "1st Quarter",
+       "overtime": false
+      },
+      "playerIds": [
+       "nfl.p.34378"
+      ],
+      "playInfo": {
+       "playTypeId": "KICKOFF",
+       "displayName": "Kickoff"
+      },
+      "clock": "15:00",
+      "teamId": "nfl.t.34",
+      "distance": 10,
+      "scoringPlayInfo": null,
+      "down": 1,
+      "yardLine": "HOU 35",
+      "yardsToEndzone": 65,
+      "yards": 82,
+      "subPlays": [
+       {
+        "sequence": 0,
+        "subPlayType": "KICK",
+        "points": 0,
+        "blocked": false,
+        "teamId": "nfl.t.34",
+        "yards": 63,
+        "touchback": false
+       },
+       {
+        "sequence": 1,
+        "subPlayType": "RETURN",
+        "points": 0,
+        "yards": 19,
+        "teamId": "nfl.t.21"
+       }
+      ]
+     }
+    ],
+    "lastPlay": [
+     {
+      "playId": 184,
+      "playTypeId": "END_OF_PERIOD",
+      "period": 4,
+      "homeScore": 13,
+      "awayScore": 17,
+      "isScoring": false,
+      "text": "End of Game",
+      "gamePeriod": {
+       "shortDisplayName": "4th",
+       "period": 4,
+       "displayName": "4th Quarter",
+       "overtime": false
+      },
+      "playerIds": [],
+      "playInfo": {
+       "playTypeId": "END_OF_PERIOD",
+       "displayName": "End of Period"
+      },
+      "clock": "0:00",
+      "teamId": "nfl.t.21",
+      "distance": 10,
+      "scoringPlayInfo": null,
+      "down": 1,
+      "yardLine": "HOU 16",
+      "yardsToEndzone": 16,
+      "yards": 0,
+      "subPlays": [
+       {
+        "sequence": 0,
+        "subPlayType": "PERIOD",
+        "points": 0
+       }
+      ]
+     }
+    ],
+    "recapVideos": [],
+    "playByPlay": [
+     {
+      "playId": 184,
+      "playTypeId": "END_OF_PERIOD",
+      "period": 4,
+      "homeScore": 13,
+      "awayScore": 17,
+      "isScoring": false,
+      "text": "End of Game",
+      "gamePeriod": {
+       "shortDisplayName": "4th",
+       "period": 4,
+       "displayName": "4th Quarter",
+       "overtime": false
+      },
+      "playerIds": [],
+      "playInfo": {
+       "playTypeId": "END_OF_PERIOD",
+       "displayName": "End of Period"
+      },
+      "clock": "0:00",
+      "teamId": "nfl.t.21",
+      "distance": 10,
+      "scoringPlayInfo": null,
+      "down": 1,
+      "yardLine": "HOU 16",
+      "yardsToEndzone": 16,
+      "yards": 0,
+      "subPlays": [
+       {
+        "sequence": 0,
+        "subPlayType": "PERIOD",
+        "points": 0
+       }
+      ]
+     },
+     {
+      "playId": 183,
+      "playTypeId": "END_OF_PERIOD",
+      "period": 4,
+      "homeScore": 13,
+      "awayScore": 17,
+      "isScoring": false,
+      "text": "End of Regulation",
+      "gamePeriod": {
+       "shortDisplayName": "4th",
+       "period": 4,
+       "displayName": "4th Quarter",
+       "overtime": false
+      },
+      "playerIds": [],
+      "playInfo": {
+       "playTypeId": "END_OF_PERIOD",
+       "displayName": "End of Period"
+      },
+      "clock": "0:00",
+      "teamId": "nfl.t.21",
+      "distance": 10,
+      "scoringPlayInfo": null,
+      "down": 1,
+      "yardLine": "HOU 16",
+      "yardsToEndzone": 16,
+      "yards": 0,
+      "subPlays": [
+       {
+        "sequence": 0,
+        "subPlayType": "PERIOD",
+        "points": 0
+       }
+      ]
+     }
+    ],
+    "drives": [
+     {
+      "driveId": 1,
+      "numPlays": 3,
+      "yards": -4,
+      "duration": "1:29",
+      "result": "Punt",
+      "yardLine": "PHI 21",
+      "teamId": "nfl.t.21",
+      "playList": [
+       2,
+       3
+      ]
+     },
+     {
+      "driveId": 2,
+      "numPlays": 7,
+      "yards": 30,
+      "duration": "4:10",
+      "result": "Punt",
+      "yardLine": "HOU 32",
+      "teamId": "nfl.t.34",
+      "playList": [
+       7,
+       8
+      ]
+     }
+    ],
+    "awayLineScore": [
+     {
+      "score": 7,
+      "period": {
+       "shortDisplayName": "1st",
+       "isOvertime": false,
+       "period": 1,
+       "displayName": "1st Quarter"
+      }
+     },
+     {
+      "score": 3,
+      "period": {
+       "shortDisplayName": "2nd",
+       "isOvertime": false,
+       "period": 2,
+       "displayName": "2nd Quarter"
+      }
+     }
+    ],
+    "homeLineScore": [
+     {
+      "score": 0,
+      "period": {
+       "shortDisplayName": "1st",
+       "isOvertime": false,
+       "period": 1,
+       "displayName": "1st Quarter"
+      }
+     },
+     {
+      "score": 7,
+      "period": {
+       "shortDisplayName": "2nd",
+       "isOvertime": false,
+       "period": 2,
+       "displayName": "2nd Quarter"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

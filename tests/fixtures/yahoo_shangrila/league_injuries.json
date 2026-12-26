@@ -1,0 +1,170 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "teams": [
+     {
+      "teamId": "nfl.t.1",
+      "nickname": "Falcons",
+      "fullName": "Atlanta Falcons",
+      "location": "Atlanta",
+      "displayName": "Atlanta",
+      "primaryColor": "A71930",
+      "abbreviation": "ATL",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/FSIZKORLaDhrt6NrMs2J1g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL_wbg.png"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/V7wbJ4aBLyWO9vlEawQEWw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL.png"
+      },
+      "players": [
+       {
+        "playerId": "nfl.p.32679",
+        "firstName": "C.J.",
+        "lastName": "Henderson",
+        "displayName": "C.J. Henderson",
+        "alias": {
+         "url": "https://sports.yahoo.com/nfl/players/32679/"
+        },
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/P4qRG8fqg6XTJskfPQcT1A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08112026/32679.1.png"
+        },
+        "positions": [
+         {
+          "positionId": "CORNERBACK",
+          "name": "Cornerback",
+          "abbreviation": "CB"
+         },
+         {
+          "positionId": "RIGHT_CORNERBACK",
+          "name": "Right Cornerback",
+          "abbreviation": "RC"
+         }
+        ],
+        "injury": {
+         "typeName": "Questionable",
+         "description": "Ankle",
+         "typeId": "Q",
+         "typeAbbr": "Q",
+         "startDate": "2026-12-25-06:00"
+        }
+       },
+       {
+        "playerId": "nfl.p.33963",
+        "firstName": "Drake",
+        "lastName": "London",
+        "displayName": "Drake London",
+        "alias": {
+         "url": "https://sports.yahoo.com/nfl/players/33963/"
+        },
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/biBzm4LcRT_JvIycHxDrgA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08112026/33963.1.png"
+        },
+        "positions": [
+         {
+          "positionId": "WIDE_RECEIVER",
+          "name": "Wide Receiver",
+          "abbreviation": "WR"
+         }
+        ],
+        "injury": {
+         "typeName": "Out",
+         "description": "Concussion",
+         "typeId": "O",
+         "typeAbbr": "O",
+         "startDate": "2026-12-25-06:00"
+        }
+       }
+      ]
+     },
+     {
+      "teamId": "nfl.t.2",
+      "nickname": "Bills",
+      "fullName": "Buffalo Bills",
+      "location": "Buffalo",
+      "displayName": "Buffalo",
+      "primaryColor": "00338D",
+      "abbreviation": "BUF",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/kO8.ioWDUNeOTE78JXmGJQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/IM.D4BcVSIKl7Q5o1r5SKw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png"
+      },
+      "players": [
+       {
+        "playerId": "nfl.p.31966",
+        "firstName": "Greg",
+        "lastName": "Gaines",
+        "displayName": "Greg Gaines",
+        "alias": {
+         "url": "https://sports.yahoo.com/nfl/players/31966/"
+        },
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/_uDvSXpaEzqiVXueT11NQg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08272026/31966.1.png"
+        },
+        "positions": [
+         {
+          "positionId": "DEFENSIVE_LINEMAN",
+          "name": "Defensive Lineman",
+          "abbreviation": "DL"
+         },
+         {
+          "positionId": "NOSE_TACKLE",
+          "name": "Nose Tackle",
+          "abbreviation": "NT"
+         }
+        ],
+        "injury": {
+         "typeName": "Injured Reserve",
+         "description": "Ankle",
+         "typeId": "IR",
+         "typeAbbr": "IR",
+         "startDate": "2026-12-24-06:00"
+        }
+       },
+       {
+        "playerId": "nfl.p.41852",
+        "firstName": "Landon",
+        "lastName": "Jackson",
+        "displayName": "Landon Jackson",
+        "alias": {
+         "url": "https://sports.yahoo.com/nfl/players/41852/"
+        },
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/m4dLek881P2hxTOTdJe0DQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08122026/41852.1.png"
+        },
+        "positions": [
+         {
+          "positionId": "DEFENSIVE_LINEMAN",
+          "name": "Defensive Lineman",
+          "abbreviation": "DL"
+         },
+         {
+          "positionId": "LEFT_DEFENSIVE_END",
+          "name": "Left Defensive End",
+          "abbreviation": "LD"
+         }
+        ],
+        "injury": {
+         "typeName": "Out",
+         "description": "Concussion",
+         "typeId": "O",
+         "typeAbbr": "O",
+         "startDate": "2026-12-24-06:00"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

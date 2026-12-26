@@ -46,6 +46,9 @@ The two `ncaa_{mbb,wbb}_blended_rating` files (season 2026) were downloaded on 2
 
 The `ncaa_mfb_player_defense` file (season 2026) was downloaded on 2026-12-26, after every season was published.
 
+The six `ncaa_{mbb,wbb}_{linescore,officials,team_stats}` files (season 2027, the only one published) were downloaded on
+2026-12-26.
+
 The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on 2026-12-25, the day they were published.
 
 The files of the 55 tags added on 2026-12-26 were downloaded that day: `espn_{cfb,mbb,wbb,nba,wnba,nhl,mlb}_coaches`,
@@ -64,6 +67,8 @@ were downloaded again later that day, once their seasons after 2005-06 were publ
 | `espn_*_{coaches,event_odds,futures,injuries,transactions}`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
+| `ncaa_mbb_{linescore,officials,team_stats}` | ncaa-mbb-hoops-data |
+| `ncaa_wbb_{linescore,officials,team_stats}` | ncaa-wbb-hoops-data |
 | `ncaa_{mbb,wbb}_blended_rating` | sportsdataverse-data (`.github/workflows/blended-rating.yml`) |
 | `ncaa_mfb_player_defense` | ncaa-mfb-football-data |
 | `espn_mens_college_basketball_{rolling_windows,percentiles}`, `ncaa_mbb_metric_curves` | hoopR-mbb-data |

@@ -1125,6 +1125,13 @@ def _season_date(year: int, mon: int, day: int) -> str:
 #: The logo file of an All-Star weekend team (``a8.png``) or a team not known yet (``tbd.png``); a club's is two letters
 #: (``at.png``).
 _NO_CLUB_LOGO = re.compile(r"/logo/\d{4}/s/(a\d+|tbd)\.")
+#: The promotion and relegation games between B1 and B2 (11), and B2 and B3 (17, by its name on the page): one of the
+#: clubs is of the other division, whose clubs the page's club select lacks.
+_TWO_DIVISIONS = (11, 17)
+_CLUB_LOGO = re.compile(r"/logo/\d{4}/s/[a-z]{2}\.")
+#: Clubs from abroad on the league's pages, which have no logo there: Anyang KGC (January 14, 2017). By name, because a
+#: club of the league with a new name could lack its logo too.
+_GUESTS = ("安養KGC",)
 
 
 def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
@@ -1192,21 +1199,30 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
         cards = {
             s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")
         }
-        names, kinds = {}, {}
+        names, kinds, has_logo = {}, {}, {}
         for side, span in cards.items():
             logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
             names[side] = name_node.text() if name_node is not None else None
             kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
             # both must say that a team is not known yet: a club whose logo is not there keeps its id
             kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
+            if logo is None and names[side] == "未定":  # 2018-19 has no logo there
+                kinds[side] = "tbd"
+            has_logo[side] = logo is not None and bool(_CLUB_LOGO.search(logo.attrs.get("src") or ""))
         no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
+        clubs_here = {}
         for side, name in names.items():
             star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
-            club = None if no_club or star else _club(name, by_name)
+            clubs_here[side] = None if no_club or star else _club(name, by_name)
+        for side, name in names.items():
+            club, rival = clubs_here[side], "away" if side == "home" else "home"
+            # a guest plays a club of this page: two names that it does not list are a mistake
+            promotion = event in _TWO_DIVISIONS and has_logo[side] and name != "未定"
+            guest = clubs_here[rival] is not None and (promotion or name in _GUESTS)
             score = li.find("span", cls=f"{side}-score")
             points = _i(score.text()) if score is not None else None
             unknown = kinds[side] == "tbd"
-            if club is None and not (name and (no_club or unknown) and not (unknown and points is not None)):
+            if club is None and not (name and (no_club or unknown or guest) and not (unknown and points is not None)):
                 raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
             teams[side] = (club, name, points)
         arena = li.find("div", cls="info-arena")
@@ -1396,8 +1412,9 @@ def parse_bleague_schedule(
 
     Returns:
         One row per game of that day with its ``schedule_key`` (the key every game wrapper takes), local date,
-        round, both clubs (``team_id`` is text; names are the page's short Japanese names), final score, venue and
-        tip-off time. ``tab`` is the division (1 = B1, 2 = B2, 3 = B3) and ``event`` the competition type;
+        round, both teams (``team_id`` is text, and null for a team that is none of the page's clubs; names are the
+        page's short Japanese names), final score, venue and tip-off time. ``tab`` is the division (1 = B1, 2 = B2,
+        3 = B3) and ``event`` the competition type;
         ``season`` is the END year. A record without games gives a zero-row frame.
         Bad input is a typed zero-row frame.
 
