@@ -17,7 +17,7 @@ from __future__ import annotations
 # Nested from its first release (generate._NESTED_HOMES): the generated wrappers plus the parsers.
 from sportsdataverse.basketball.cibacopa import cibacopa as _api
 from sportsdataverse.basketball.cibacopa import cibacopa_parsers as _parsers
-from sportsdataverse.basketball.cibacopa.cibacopa import *  # noqa: F401,F403
-from sportsdataverse.basketball.cibacopa.cibacopa_parsers import *  # noqa: F401,F403
+from sportsdataverse.basketball.cibacopa.cibacopa import *
+from sportsdataverse.basketball.cibacopa.cibacopa_parsers import *
 
 __all__ = [*_api.__all__, *_parsers.__all__]

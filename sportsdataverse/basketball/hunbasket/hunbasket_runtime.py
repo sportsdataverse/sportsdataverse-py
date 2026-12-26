@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from typing import Any, Dict, List, Optional
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -44,6 +44,8 @@ REQUEST_KEY = "_request"
 LEAGUES = {"hun": "ferfi", "whun": "noi"}
 #: The first season the site lists (END year).
 FIRST_SEASON = 2009
+#: The last END year the site's two-digit season keys are read for.
+LAST_SEASON = 2099
 ATTEMPTS = 3
 TIMEOUT = 60
 #: Seconds between two requests.
@@ -58,6 +60,10 @@ SESSION.headers["User-Agent"] = "sportsdataverse-py"
 _SEASON_ROUTE = re.compile(r"^/(menetrend|menetrend-teljes|tabella)/(\d+)$")
 _GAME_ROUTE = re.compile(r"^/(merkozes|merkozes-esemenylista|dobasterkep)/(\d+)/([^/]+)$")
 _ID_ROUTE = re.compile(r"^/(csapat|jatekos)/(\d+)/([^/]+)$")
+
+
+#: What a route asked for: the page kind, the request and the page record.
+_Answer = tuple[str, dict[str, Any], dict[str, Any]]
 
 
 def season_key(season: int) -> str:
@@ -80,14 +86,14 @@ def season_key(season: int) -> str:
 
             season_key(2026)  # "x2526"
     """
-    if isinstance(season, bool) or not re.fullmatch(r"\d{4}", str(season)) or int(season) > 2099:
+    if isinstance(season, bool) or not re.fullmatch(r"\d{4}", str(season)) or int(season) > LAST_SEASON:
         raise ValueError(f"season must be a four-digit END year (2026 = 2025-26); got {season!r}")
     if int(season) < FIRST_SEASON:
         raise NoDataError(f"the site's first season is 2008-09 (season={FIRST_SEASON}); got season={season}")
     return P.site_season(int(season))
 
 
-def _body(path: str, form: Optional[Dict[str, str]] = None) -> str:
+def _body(path: str, form: dict[str, str] | None = None) -> str:
     """The text of one page (a POST when ``form`` is given). Raises as the module docstring says."""
     url = HOST + path
     with _rt._transport_errors(url):  # redacted, chained AssetFetchError; a 404 is a NoDataError
@@ -121,7 +127,7 @@ def _refused(where: str, exc: P._NotParsed) -> Exception:
     return NoDataError(f"{where}: {exc}") if exc.empty else AssetFetchError(f"{where}: not the page asked for: {exc}")
 
 
-def _page(kind: str, path: str, want: Dict[str, Any]) -> Dict[str, Any]:
+def _page(kind: str, path: str, want: dict[str, Any]) -> dict[str, Any]:
     text = _body(path)
     try:
         return P.record_for(kind, text, want)
@@ -129,7 +135,7 @@ def _page(kind: str, path: str, want: Dict[str, Any]) -> Dict[str, Any]:
         raise _refused(_rt._where(HOST + path), exc) from None
 
 
-def _plays(want: Dict[str, Any], stage: str, key: str) -> Dict[str, Any]:
+def _plays(want: dict[str, Any], stage: str, key: str) -> dict[str, Any]:
     """The play-by-play record. The match page is fetched too when the plays lack the end mark or a player's real id."""
     code = want["game_code"]
     path = f"/merkozes-esemenylista/{key}/{stage}/{code}"
@@ -148,7 +154,7 @@ def _plays(want: Dict[str, Any], stage: str, key: str) -> Dict[str, Any]:
         raise _refused(_rt._where(HOST + path), exc) from None
 
 
-def _shots(want: Dict[str, Any], stage: str, key: str) -> Dict[str, Any]:
+def _shots(want: dict[str, Any], stage: str, key: str) -> dict[str, Any]:
     code, path = want["game_code"], "/ajax/film.php"
     with _rt._no_content_unknown("the play-by-play the shot chart is checked against"):
         plays = _plays(want, stage, key)
@@ -164,7 +170,7 @@ def _shots(want: Dict[str, Any], stage: str, key: str) -> Dict[str, Any]:
         raise _refused(where, exc) from None
 
 
-def _warn_groups(stage: Dict[str, Any], season: int) -> None:
+def _warn_groups(stage: dict[str, Any], season: int) -> None:
     if stage["groups"] > 1:
         warnings.warn(
             f"hunbasket: the site lists {stage['groups']} groups under {stage['stage']!r} in {season} "
@@ -173,7 +179,7 @@ def _warn_groups(stage: Dict[str, Any], season: int) -> None:
         )
 
 
-def _one_stage(want: Dict[str, Any], key: str) -> Dict[str, Any]:
+def _one_stage(want: dict[str, Any], key: str) -> dict[str, Any]:
     """The schedule of one stage. Its page does not say when a group is missing; the stage list does (one request)."""
     word = LEAGUES[want["league"]]
     rec = _page("schedule", f"/menetrend-teljes/{word}/{key}/{want['stage']}", want)
@@ -189,10 +195,10 @@ def _one_stage(want: Dict[str, Any], key: str) -> Dict[str, Any]:
     return rec
 
 
-def _whole_season(want: Dict[str, Any], key: str) -> Dict[str, Any]:
+def _whole_season(want: dict[str, Any], key: str) -> dict[str, Any]:
     """The schedule of every league stage the site lists for the season."""
     word = LEAGUES[want["league"]]
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     with _rt._no_content_unknown("a page of the season's schedule"):
         listed = _page("stages", f"/menetrend/{word}/{key}/{want['league']}", want)["stages"]
         for stage in (s for s in listed if s["is_league"]):
@@ -209,8 +215,51 @@ def _whole_season(want: Dict[str, Any], key: str) -> Dict[str, Any]:
     return {"schedule": rows}
 
 
+def _game_answer(page: str, season: int, code: str) -> _Answer:
+    """What a route of one game asks for."""
+    stage, _ = P.split_game_code(code)
+    want: dict[str, Any] = {"season": season, "league": stage.split("_")[0], "game_code": code}
+    key = season_key(season)
+    if page == "dobasterkep":
+        return "shots", want, _shots(want, stage, key)
+    if page == "merkozes":
+        return "match", want, _page("match", f"/{page}/{key}/{stage}/{code}", want)
+    return "pbp", want, _plays(want, stage, key)
+
+
+def _season_answer(page: str, want: dict[str, Any], stage: str | None) -> _Answer:
+    """What a route of a whole season or one of its stages asks for."""
+    league = want["league"]
+    key, word = season_key(want["season"]), LEAGUES[league]
+    if stage is not None and not re.fullmatch(rf"{league}(_[a-z0-9]+)*", stage):
+        raise ValueError(f"stage must be a stage code of league {league!r} (see hunbasket_stages); got {stage!r}")
+    if page == "menetrend":
+        return "stages", want, _page("stages", f"/menetrend/{word}/{key}/{league}", want)
+    if page == "menetrend-teljes" and stage is None:
+        return "schedule", want, _whole_season(want, key)
+    want["stage"] = stage or league
+    if page == "tabella":
+        return "standings", want, _page("standings", f"/{page}/{word}/{key}/{want['stage']}", want)
+    return "schedule", want, _one_stage(want, key)
+
+
+def _id_answer(page: str, want: dict[str, Any], own_id: str) -> _Answer:
+    """What a route of one club or player asks for."""
+    key = season_key(want["season"])
+    if page == "csapat":
+        if not own_id.isdigit():
+            raise ValueError(f"team_id must be an integer; got {own_id!r}")
+        kind, want["team_id"] = "roster", int(own_id)
+    else:
+        if not re.fullmatch(r"[A-Za-z]\d+", own_id):
+            raise ValueError(f"player_id must be a letter and digits, e.g. 'A53266'; got {own_id!r}")
+        kind, want["player_id"] = "player", own_id
+    # the site needs a last part (the club's or player's name) and accepts anything there
+    return kind, want, _page(kind, f"/{page}/{key}/{want['league']}/{own_id}/-", want)
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """Fetch what a generated wrapper asks for, refuse every wrong answer, return the record with the request stamped.
 
     Args:
@@ -242,45 +291,11 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     path = urlsplit(url).path
 
     if m := _GAME_ROUTE.match(path):
-        page, code = m[1], m[3]
-        stage, _ = P.split_game_code(code)
-        want: Dict[str, Any] = {"season": int(m[2]), "league": stage.split("_")[0], "game_code": code}
-        key = season_key(want["season"])
-        if page == "dobasterkep":
-            kind, rec = "shots", _shots(want, stage, key)
-        else:
-            kind = "match" if page == "merkozes" else "pbp"
-            rec = _plays(want, stage, key) if kind == "pbp" else _page(kind, f"/{page}/{key}/{stage}/{code}", want)
+        kind, want, rec = _game_answer(m[1], int(m[2]), m[3])
     elif m := _SEASON_ROUTE.match(path):
-        page, want = m[1], {"season": int(m[2]), "league": league}
-        key, word = season_key(want["season"]), LEAGUES[league]
-        if stage is not None and not re.fullmatch(rf"{league}(_[a-z0-9]+)*", stage):
-            raise ValueError(f"stage must be a stage code of league {league!r} (see hunbasket_stages); got {stage!r}")
-        if page == "menetrend":
-            kind, rec = "stages", _page("stages", f"/menetrend/{word}/{key}/{league}", want)
-        elif page == "menetrend-teljes" and stage is None:
-            kind, rec = "schedule", _whole_season(want, key)
-        else:
-            want["stage"] = stage or league
-            kind = "standings" if page == "tabella" else "schedule"
-            rec = (
-                _page(kind, f"/{page}/{word}/{key}/{stage or league}", want)
-                if page == "tabella"
-                else _one_stage(want, key)
-            )
+        kind, want, rec = _season_answer(m[1], {"season": int(m[2]), "league": league}, stage)
     elif m := _ID_ROUTE.match(path):
-        page, want = m[1], {"season": int(m[2]), "league": league}
-        key = season_key(want["season"])
-        if page == "csapat":
-            if not m[3].isdigit():
-                raise ValueError(f"team_id must be an integer; got {m[3]!r}")
-            kind, want["team_id"] = "roster", int(m[3])
-        else:
-            if not re.fullmatch(r"[A-Za-z]\d+", m[3]):
-                raise ValueError(f"player_id must be a letter and digits, e.g. 'A53266'; got {m[3]!r}")
-            kind, want["player_id"] = "player", m[3]
-        # the site needs a last part (the club's or player's name) and accepts anything there
-        rec = _page(kind, f"/{page}/{key}/{league}/{m[3]}/-", want)
+        kind, want, rec = _id_answer(m[1], {"season": int(m[2]), "league": league}, m[3])
     else:
         raise ValueError(f"not a hunbasket route: {_rt._where(url)}")
     rec[REQUEST_KEY] = {"kind": kind, **want}

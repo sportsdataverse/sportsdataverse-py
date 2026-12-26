@@ -260,13 +260,13 @@ from sportsdataverse.basketball.kzs import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.lkl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.tbf import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.cebl import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.cibacopa import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.plk import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.hunbasket import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.proa import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.lnp import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.laliganacional import *  # noqa: F401,F403,E402
-from sportsdataverse.basketball.kls import *  # noqa: F401,F403,E402
+from sportsdataverse.basketball.cibacopa import *
+from sportsdataverse.basketball.plk import *
+from sportsdataverse.basketball.hunbasket import *
+from sportsdataverse.basketball.proa import *
+from sportsdataverse.basketball.lnp import *
+from sportsdataverse.basketball.laliganacional import *
+from sportsdataverse.basketball.kls import *
 from sportsdataverse.basketball.aba import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.easl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.bnxt import *  # noqa: F401,F403,E402

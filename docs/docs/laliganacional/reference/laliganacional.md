@@ -50,10 +50,10 @@ The current season's games, played or not, with the token that opens each game.
 | `tipoff_local` | Datetime | Scheduled start in Argentine local time, without a time zone; null while the site shows 00:00. |
 | `home_club_id` | Int64 | The site's id of the home club; home_team_id is its team of this season. |
 | `home_team_id` | Int64 | The site's id of the home team in this season. |
-| `home_team` | String | Home team name. |
+| `home_team` | String | Name of the home team as the site writes it. |
 | `away_club_id` | Int64 | The site's id of the away club; away_team_id is its team of this season. |
 | `away_team_id` | Int64 | The site's id of the away team in this season. |
-| `away_team` | String | Away team name. |
+| `away_team` | String | Name of the away team as the site writes it. |
 | `home_score` | Int64 | Points of the home team; null until the game has a score. The list has no status, so this may be a running score while a game is played. |
 | `away_score` | Int64 | Points of the away team; null until the game has a score, and like home_score otherwise. |
 | `tv_channels` | String | Broadcasters, joined with a semicolon; null when none is listed. |
@@ -99,13 +99,13 @@ One game: date, arena, teams, coaches and final score.
 | `season` | Int64 | Season END year (2027 = 2026-27). |
 | `game_date` | Date | Local (Argentine) calendar date of the game. |
 | `tipoff_local` | Datetime | Scheduled start in Argentine local time, without a time zone; null while the site shows 00:00. |
-| `venue` | String | Arena name. |
+| `venue` | String | Name of the arena where the game is played. |
 | `home_club_id` | Int64 | The site's id of the home club; home_team_id is its team of this season. |
 | `home_team_id` | Int64 | The site's id of the home team in this season. |
-| `home_team` | String | Home team name. |
+| `home_team` | String | Name of the home team as the site writes it. |
 | `away_club_id` | Int64 | The site's id of the away club; away_team_id is its team of this season. |
 | `away_team_id` | Int64 | The site's id of the away team in this season. |
-| `away_team` | String | Away team name. |
+| `away_team` | String | Name of the away team as the site writes it. |
 | `home_score` | Int64 | Points of the home team. |
 | `away_score` | Int64 | Points of the away team. |
 | `home_coach` | String | Head coach of the home team, last name first. |
@@ -192,14 +192,14 @@ Box score of one game by player.
 | `game_id` | String | Date and both team ids, e.g. 20261203-112566-114607; joins the schedule and the tables of a game. |
 | `season` | Int64 | Season END year (2027 = 2026-27). |
 | `team_id` | Int64 | The site's id of the team in this season. |
-| `team` | String | Team name. |
+| `team` | String | Name of the team as the site writes it. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team. |
 | `player_id` | Int64 | The site's player id. |
 | `player_name` | String | Player's name, last name first. |
 | `jersey_number` | String | Shirt number as text (0 and 00 differ). |
 | `is_starter` | Boolean | Whether the player was in the starting five. |
 | `minutes` | Float64 | Minutes played, seconds as a fraction; five players' minutes added up for a team. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the player in the game. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -209,13 +209,13 @@ Box score of one game by player.
 | `offensive_rebounds` | Int64 | Offensive rebounds. |
 | `defensive_rebounds` | Int64 | Defensive rebounds. |
 | `rebounds` | Int64 | Total rebounds. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the player in the game. |
+| `steals` | Int64 | Steals credited to the player in the game. |
+| `turnovers` | Int64 | Turnovers committed by the player in the game. |
+| `blocks` | Int64 | Opponents' shots blocked by the player in the game. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the player in the game. |
 | `efficiency` | Int64 | The site's efficiency rating (valoración). |
 | `plus_minus` | Int64 | Point difference while the player was on the court. |
 
@@ -257,10 +257,10 @@ Box score of one game by team.
 | `game_id` | String | Date and both team ids, e.g. 20261203-112566-114607; joins the schedule and the tables of a game. |
 | `season` | Int64 | Season END year (2027 = 2026-27). |
 | `team_id` | Int64 | The site's id of the team in this season. |
-| `team` | String | Team name. |
+| `team` | String | Name of the team as the site writes it. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team. |
 | `minutes` | Float64 | Minutes played, seconds as a fraction; five players' minutes added up for a team. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the team in the game. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -270,13 +270,13 @@ Box score of one game by team.
 | `offensive_rebounds` | Int64 | Offensive rebounds. |
 | `defensive_rebounds` | Int64 | Defensive rebounds. |
 | `rebounds` | Int64 | Total rebounds. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the team in the game. |
+| `steals` | Int64 | Steals credited to the team in the game. |
+| `turnovers` | Int64 | Turnovers committed by the team in the game. |
+| `blocks` | Int64 | Opponents' shots blocked by the team in the game. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the team's players in the game. |
 | `efficiency` | Int64 | The site's efficiency rating (valoración). |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <rows, or a game's parts>, '_request': {...}}`.
@@ -323,7 +323,7 @@ Play-by-play of one game, with clock and players.
 | `seconds_remaining` | Int64 | Seconds left in the period; null where clock is. |
 | `wall_clock` | String | Local time of day as HH:MM:SS; only on the rows that start or end a period or the game. |
 | `team_id` | Int64 | The site's id of the team in this season. |
-| `team` | String | Team name. |
+| `team` | String | Name of the team as the site writes it. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team. |
 | `player_id` | Int64 | The site's player id; null on team rows and on fouls of the bench. |
 | `player_name` | String | Player's name, last name first. |
@@ -379,7 +379,7 @@ Field goal attempts of one game with their positions.
 | `clock` | String | Time left in the period as MM:SS; null when the site's plays and shots differ. |
 | `seconds_remaining` | Int64 | Seconds left in the period; null when the site's plays and shots differ. |
 | `team_id` | Int64 | The site's id of the team in this season. |
-| `team` | String | Team name. |
+| `team` | String | Name of the team as the site writes it. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team. |
 | `player_id` | Int64 | The site's player id. |
 | `player_name` | String | Player's name, last name first; null when the site's plays and shots differ. |
@@ -508,11 +508,11 @@ The table of one group of a phase.
 | `position` | Int64 | Place in the table. |
 | `club_id` | Int64 | The site's id of the club; team_id is its team of this season. |
 | `team_id` | Int64 | The site's id of the team in this season. |
-| `team` | String | Team name. |
-| `games` | Int64 | Games played. |
-| `wins` | Int64 | Games won. |
-| `losses` | Int64 | Games lost. |
-| `points_for` | Int64 | Points scored. |
+| `team` | String | Name of the team as the site writes it. |
+| `games` | Int64 | Games the team has played in this table. |
+| `wins` | Int64 | Games the team has won in this table. |
+| `losses` | Int64 | Games the team has lost in this table. |
+| `points_for` | Int64 | Points the team has scored in all games of this table. |
 | `points_against` | Int64 | Points allowed. |
 | `points` | Int64 | Table points: two for a win, one for a loss. |
 | `win_percentage` | Float64 | Share of games won, in percent. |

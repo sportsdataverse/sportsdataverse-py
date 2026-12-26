@@ -101,9 +101,9 @@ The standings of one regular-season or second-phase competition.
 | `team_id` | Int64 | The site's team id; null for a table that only the archive has. |
 | `team` | String | Team name of that season, sponsor included. |
 | `points` | Int64 | Standings points, any penalty included. |
-| `games` | Int64 | Games played. |
-| `wins` | Int64 | Games won. |
-| `losses` | Int64 | Games lost. |
+| `games` | Int64 | Games the team has played in this table. |
+| `wins` | Int64 | Games the team has won in this table. |
+| `losses` | Int64 | Games the team has lost in this table. |
 | `win_percentage` | Float64 | Share of games won, 0 to 100. |
 | `points_for` | Int64 | Points scored over the season. |
 | `points_against` | Int64 | Points allowed over the season. |
@@ -254,10 +254,10 @@ One game's player box score (2001-02 on).
 | `player_name` | String | Player name as the page prints it. |
 | `jersey_number` | String | Shirt number as text (0 and 00 differ); null in old games. |
 | `is_starter` | Boolean | Whether the player was in the starting five. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the player in the game. |
 | `minutes` | Int64 | Minutes played, rounded by the site to whole minutes; the players' sum on a team row. |
 | `fouls` | Int64 | Personal fouls committed. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the player in the game. |
 | `two_points_made` | Int64 | Two-point field goals made. |
 | `two_points_attempted` | Int64 | Two-point field goals attempted. |
 | `three_points_made` | Int64 | Three-point field goals made. |
@@ -267,7 +267,7 @@ One game's player box score (2001-02 on).
 | `offensive_rebounds` | Int64 | Offensive rebounds. |
 | `defensive_rebounds` | Int64 | Defensive rebounds. |
 | `rebounds` | Int64 | Offensive and defensive rebounds together. |
-| `blocks` | Int64 | Shots blocked. |
+| `blocks` | Int64 | Opponents' shots blocked by the player in the game. |
 | `blocks_received` | Int64 | Own shots blocked by the opponent. |
 | `turnovers` | Int64 | Turnovers committed. |
 | `steals` | Int64 | Steals credited. |
@@ -319,10 +319,10 @@ One game's team box score (2001-02 on).
 | `opponent_id` | Int64 | The site's team id of the opponent; null when an old page carries none. |
 | `opponent` | String | Name of the opponent. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the team in the game. |
 | `minutes` | Int64 | Minutes played, rounded by the site to whole minutes; the players' sum on a team row. |
 | `fouls` | Int64 | Personal fouls committed. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the team's players in the game. |
 | `two_points_made` | Int64 | Two-point field goals made. |
 | `two_points_attempted` | Int64 | Two-point field goals attempted. |
 | `three_points_made` | Int64 | Three-point field goals made. |
@@ -332,7 +332,7 @@ One game's team box score (2001-02 on).
 | `offensive_rebounds` | Int64 | Offensive rebounds. |
 | `defensive_rebounds` | Int64 | Defensive rebounds. |
 | `rebounds` | Int64 | Offensive and defensive rebounds together. |
-| `blocks` | Int64 | Shots blocked. |
+| `blocks` | Int64 | Opponents' shots blocked by the team in the game. |
 | `blocks_received` | Int64 | Own shots blocked by the opponent. |
 | `turnovers` | Int64 | Turnovers committed. |
 | `steals` | Int64 | Steals credited. |
@@ -437,7 +437,7 @@ A team's current roster.
 |---|---|---|
 | `season` | Int64 | Season END year (2026 = 2025-26). |
 | `team_id` | Int64 | The site's team id. |
-| `team` | String | Team name. |
+| `team` | String | Name of the team as the site writes it. |
 | `player_id` | String | The site's player id (A and digits), stable across seasons and clubs; null when the page gives none. |
 | `player_name` | String | Player name as the page prints it. |
 | `jersey_number` | String | Shirt number as text (0 and 00 differ); null in old games. |
@@ -532,11 +532,11 @@ A player's career totals by competition and club.
 | `competition_name` | String | The site's Italian name of the competition. |
 | `team_id` | Int64 | The site's team id, stable across seasons and sponsor names. |
 | `team` | String | Team name of that season, sponsor included. |
-| `games` | Int64 | Games played. |
-| `points` | Int64 | Points scored. |
+| `games` | Int64 | Games played by the player for the club in the competition of this row. |
+| `points` | Int64 | Points scored by the player for the club in the competition of this row. |
 | `minutes` | Int64 | Minutes played over the season. |
 | `fouls` | Int64 | Personal fouls committed. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the player in the competition of this row. |
 | `two_points_made` | Int64 | Two-point field goals made. |
 | `two_points_attempted` | Int64 | Two-point field goals attempted. |
 | `three_points_made` | Int64 | Three-point field goals made. |
@@ -546,7 +546,7 @@ A player's career totals by competition and club.
 | `offensive_rebounds` | Int64 | Offensive rebounds. |
 | `defensive_rebounds` | Int64 | Defensive rebounds. |
 | `rebounds` | Int64 | Offensive and defensive rebounds together. |
-| `blocks` | Int64 | Shots blocked. |
+| `blocks` | Int64 | Opponents' shots blocked by the player for the club in the competition of this row. |
 | `blocks_received` | Int64 | Own shots blocked by the opponent. |
 | `turnovers` | Int64 | Turnovers committed. |
 | `steals` | Int64 | Steals credited. |

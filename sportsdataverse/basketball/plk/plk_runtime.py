@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -114,23 +114,20 @@ def _payload(html: str, where: str) -> str:
     return text
 
 
-def _values(text: str, key: str, where: str) -> List[Any]:
+def _values(text: str, key: str, where: str) -> list[Any]:
     """Every array or object stored under ``key`` in the page data, in page order."""
-    out = []
-    for m in re.finditer(rf'"{key}":(?=[\[{{])', text):
-        try:
-            out.append(_DECODER.raw_decode(text, m.end())[0])
-        except ValueError:
-            raise AssetFetchError(f"{where}: the page data under {key!r} is cut off") from None
-    return out
+    try:
+        return [_DECODER.raw_decode(text, m.end())[0] for m in re.finditer(rf'"{key}":(?=[\[{{])', text)]
+    except ValueError:
+        raise AssetFetchError(f"{where}: the page data under {key!r} is cut off") from None
 
 
-def _season_rows(html: str, kind: str, wire: int, where: str) -> List[Dict[str, Any]]:
+def _season_rows(html: str, kind: str, wire: int, where: str) -> list[dict[str, Any]]:
     """The rows a season page holds for its own season."""
     text = _payload(html, where)
     if set(_SELECTED.findall(text)) != {str(wire)}:
         raise AssetFetchError(f"{where}: the page is for another season than the one asked for")
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     if kind == "terminarz":
         games = [
             game
@@ -153,7 +150,7 @@ def _season_rows(html: str, kind: str, wire: int, where: str) -> List[Dict[str, 
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a plk.pl route and return ``{"rows": ..., "_request": {...}}`` without contact details.
 
     Args:
@@ -170,6 +167,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         AssetFetchError: any other failed or wrong answer, a game that is not finished included.
         TypeError: an unsupported keyword argument.
     """
+    del params  # no route takes any
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a PLK request: {sorted(kwargs)}")
     path = urlsplit(url).path
