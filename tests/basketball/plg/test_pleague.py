@@ -79,24 +79,43 @@ def test_the_full_play_by_play_is_typed_ordered_and_ends_on_the_final_score():
     assert pbp["action_en"].null_count() == 0
 
 
-def test_the_action_vocabulary_is_the_86_observed_phrases_with_their_counts():
+def test_the_action_vocabulary_is_the_92_observed_phrases_with_their_counts():
     table = P.action_table()
-    assert len(table) == 87  # 86 phrases plus the blank (unlabeled) row
-    assert sum(r[3] for r in table) == 258183 + 30  # 30: the four foul kinds that began in 2026-27
-    assert len(P.ACTIONS) == 86 and P.OBSERVED_COUNTS[""] == 169
-    assert dict((z, n) for z, _c, _e, n in table)["搶到防守籃板"] == 29537
+    assert len(table) == 93  # 92 phrases plus the blank (unlabeled) row
+    assert sum(r[3] for r in table) == 258432
+    assert len(P.ACTIONS) == 92 and P.OBSERVED_COUNTS[""] == 173
+    assert dict((z, n) for z, _c, _e, n in table)["搶到防守籃板"] == 29482
     pbp = P.parse_pleague_pbp(_stamp(_json("full/pbp_197.json"), 197))
     assert set(pbp["action"].unique()) <= {c for _z, c, _e, _n in table}
 
 
-def test_the_foul_kinds_of_2026_27_are_read_whole():
-    """Not as the bare 犯規 they begin with, and with the player."""
-    kinds = {"flagrant": "foul_flagrant", "disruptive": "foul_disruptive"}
-    kinds |= {"categoryOneTechnical": "foul_technical_category_1"}
-    kinds |= {"categoryTwoTechnical": "foul_technical_category_2"}
-    for kind, code in kinds.items():
-        jersey, player, phrase = P._split_text(f"#1 高國豪 犯規{kind}", has_xy=False)
-        assert (jersey, player, P.ACTIONS[phrase][0]) == ("1", "高國豪", code)
+@pytest.mark.parametrize(
+    ("phrase", "code"),
+    [
+        ("犯規flagrant", "foul_flagrant"),
+        ("犯規disruptive", "foul_disruptive"),
+        ("犯規categoryOneTechnical", "foul_technical_category_1"),
+        ("犯規categoryTwoTechnical", "foul_technical_category_2"),
+        ("reverseLayup得分", "fg2_reverse_layup_made"),
+        ("reverseLayup不進", "fg2_reverse_layup_missed"),
+        ("alleyOopDunk得分", "fg2_alley_oop_dunk_made"),
+        ("alleyOopDunk不進", "fg2_alley_oop_dunk_missed"),
+        ("euroStep得分", "fg2_euro_step_made"),
+        ("euroStep不進", "fg2_euro_step_missed"),
+    ],
+)
+def test_a_phrase_that_ends_or_begins_with_a_known_one_is_read_whole(phrase, code):
+    for text, jersey in ((f"#1 高國豪 {phrase}", "1"), (f"高國豪 {phrase}", None)):
+        got = P._split_text(text, has_xy=True)
+        assert (got[0], got[1], P.ACTIONS[got[2]][0]) == (jersey, "高國豪", code)
+
+
+@pytest.mark.parametrize(
+    "text", ["#34 高國豪 cartwheelLayup得分", "高國豪 cartwheelLayup不進", "#34 高國豪 換手 上籃得分"]
+)
+def test_a_new_kind_of_shot_is_refused_and_never_part_of_the_name(text):
+    with pytest.raises(P._NotParsed, match="unknown play-by-play phrase"):
+        P._split_text(text, has_xy=True)
 
 
 def test_free_throw_phrases_carry_the_trip_position():
@@ -539,10 +558,9 @@ def test_the_committed_descriptions_cover_every_column_without_filler():
 def test_translated_values_and_the_action_table_live_in_the_descriptions():
     notes = yaml.safe_load(gen_pleague.NOTES.read_text(encoding="utf-8"))
     action = notes["pleague_pbp"]["action"]
-    assert len(re.findall(r"\[[^\]]*, [\d,]+\]", action)) == 87 and "29,537" in action and "fg2_dunk_made" in action
-    assert (
-        "灌籃得分" in notes["pleague_pbp"]["action_zh"] and "86 phrases" in action
-    )  # counts per phrase, 86 phrases plus the blank row
+    assert len(re.findall(r"\[[^\]]*, [\d,]+\]", action)) == len(P.action_table())  # one count a phrase
+    assert f"{P.OBSERVED_COUNTS['搶到防守籃板']:,}" in action and "fg2_dunk_made" in action
+    assert "灌籃得分" in notes["pleague_pbp"]["action_zh"] and f"{len(P.ACTIONS)} phrases" in action
     assert "已完賽" in notes["pleague_game"]["status_zh"] and "洋將" in notes["pleague_player"]["status_zh"]
     assert "主裁判" in notes["pleague_officials"]["role_zh"] and "例行賽" in notes["pleague_schedule"]["stage"]
     assert "unverified" in notes["pleague_pbp"]["y"]  # the unverified sideline caveat is kept
