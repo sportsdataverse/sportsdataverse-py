@@ -2,7 +2,7 @@ schema: teams
 kind: dataframe
 columns:
 - name: team_id
-  type: character
+  type: integer
   description: ''
 - name: display_name
   type: character

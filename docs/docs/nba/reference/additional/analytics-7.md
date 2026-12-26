@@ -334,7 +334,12 @@ wnba_officials = result["officials"]
 
 Map the stats.nba.com play-by-play onto the game-flow score rows.
 
-Keeps the completed games of `schedule` whose `season_type` matches.
+Keeps the completed games of `schedule` whose `season_type` matches. A period the feed only starts or
+ends, and a row filed under period 0, is left out: nobody played it.
+
+A game that stopped before its last regulation period (a preseason game called off after three quarters, an
+All-Star mini-game) is as long as it was played, so `game_seconds` is its last event's `elapsed`.
+`sec_left` still counts to the end of regulation, which is what the teams played for.
 
 **Parameters**
 

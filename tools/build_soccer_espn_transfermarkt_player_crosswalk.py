@@ -39,8 +39,8 @@ GATE = {"min_share": 0.80, "min_league_share": 0.70, "min_reep_agreement": 0.98}
 MOVES_FROM = (2025, 7, 1)
 KEYS = ["espn_team_id", "espn_athlete_id"]
 OUT_SCHEMA = {
-    "espn_athlete_id": pl.Utf8,
-    "espn_team_id": pl.Utf8,
+    "espn_athlete_id": pl.Int64,
+    "espn_team_id": pl.Int64,
     "espn_league": pl.Utf8,
     "espn_date_of_birth": pl.Date,
     "player_id": pl.Int64,
@@ -63,11 +63,11 @@ def tokens(s: str | None) -> set[str]:
     return {t for t in re.split(r"[^a-z0-9]+", fold(s)) if t}
 
 
-def espn_frame(roster: pl.DataFrame, espn_team_id: str, league: str) -> pl.DataFrame:
-    """One parsed ESPN roster in the build's columns (athlete id text, birth date a Date)."""
+def espn_frame(roster: pl.DataFrame, espn_team_id: int, league: str) -> pl.DataFrame:
+    """One parsed ESPN roster in the build's columns (ids Int64, birth date a Date)."""
     return roster.select(
-        pl.col("athlete_id").cast(pl.Utf8).alias("espn_athlete_id"),
-        pl.lit(espn_team_id).alias("espn_team_id"),
+        pl.col("athlete_id").cast(pl.Int64).alias("espn_athlete_id"),
+        pl.lit(espn_team_id, dtype=pl.Int64).alias("espn_team_id"),
         pl.lit(league).alias("espn_league"),
         pl.coalesce(
             pl.when(pl.col("last_name").str.strip_chars() != "").then(pl.col("last_name")), pl.col("display_name")
@@ -89,7 +89,7 @@ def resolve(
         "player_id", pl.col("to_club_id").alias("club_id")
     )
     assert espn.schema["dob"] == tm.schema["dob"] == pl.Date
-    assert espn.schema["espn_team_id"] == team_club.schema["espn_team_id"] == pl.Utf8
+    assert espn.schema["espn_team_id"] == team_club.schema["espn_team_id"] == pl.Int64
     assert tm.schema["current_club_id"] == team_club.schema["club_id"] == moves.schema["club_id"] == pl.Int64
     assert tm.schema["player_id"] == moves.schema["player_id"] == pl.Int64
     pairs = espn.filter(pl.col("dob").is_not_null()).join(tm, on="dob")
@@ -134,7 +134,12 @@ def resolve(
     out = espn.join(resolved, on=KEYS, how="left").with_columns(
         pl.col("match_method").fill_null("unmatched"), pl.col("dob").alias("espn_date_of_birth")
     )
-    return out.select(list(OUT_SCHEMA)).cast(OUT_SCHEMA).sort("espn_league", "espn_team_id", "espn_athlete_id")
+    # ids sorted as text, the order the bundled CSV has always had
+    return (
+        out.select(list(OUT_SCHEMA))
+        .cast(OUT_SCHEMA)
+        .sort("espn_league", pl.col("espn_team_id").cast(pl.Utf8), pl.col("espn_athlete_id").cast(pl.Utf8))
+    )
 
 
 def reep_pairs(people: pl.DataFrame) -> pl.DataFrame:
@@ -142,7 +147,7 @@ def reep_pairs(people: pl.DataFrame) -> pl.DataFrame:
     gives two pairs, each scored)."""
     ref = people.filter(pl.col("key_espn").is_not_null() & pl.col("key_transfermarkt").is_not_null())
     return ref.select(
-        pl.col("key_espn").alias("espn_athlete_id"),
+        pl.col("key_espn").cast(pl.Int64, strict=False).alias("espn_athlete_id"),
         pl.col("key_transfermarkt").cast(pl.Int64, strict=False).alias("ref_player_id"),
     )
 
@@ -172,7 +177,7 @@ def gate_failures(xw: pl.DataFrame, ref: pl.DataFrame) -> list[str]:
     fails += [
         f"{lg}: share {s:.3f} < {GATE['min_league_share']}" for lg, s in per.rows() if s < GATE["min_league_share"]
     ]
-    assert hit.schema["espn_athlete_id"] == ref.schema["espn_athlete_id"] == pl.Utf8
+    assert hit.schema["espn_athlete_id"] == ref.schema["espn_athlete_id"] == pl.Int64
     j = hit.join(ref, on="espn_athlete_id")
     agree = (j["player_id"] == j["ref_player_id"]).sum() / max(j.height, 1)
     if j.height == 0 or agree < GATE["min_reep_agreement"]:

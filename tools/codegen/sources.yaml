@@ -369,6 +369,14 @@ providers:
     modules:
       - sportsdataverse.basketball.bleague.*_runtime
 
+  kls:
+    label: Košarkaška liga Srbije (Serbia)
+    home: https://kss-live.com
+    auth: none
+    flat_apis: [kls]
+    modules:
+      - sportsdataverse.basketball.kls.*_runtime
+
   kzs:
     label: KZS (Basketball Federation of Slovenia)
     home: https://api.kzs.si
@@ -401,6 +409,43 @@ providers:
     modules:
       - sportsdataverse.basketball.cebl.*_runtime
 
+  plk:
+    label: PLK (Polish Basketball League)
+    home: https://plk.pl
+    auth: none
+    flat_apis: [plk]
+    modules:
+      - sportsdataverse.basketball.plk.*_runtime
+
+  cibacopa:
+    label: CIBACOPA (Mexico, Pacific coast)
+    home: https://cibacopa.mx
+    auth: none
+    flat_apis: [cibacopa]
+    modules:
+      - sportsdataverse.basketball.cibacopa.*_runtime
+  proa:
+    label: BARMER 2. Basketball Bundesliga ProA (Germany)
+    home: https://www.2basketballbundesliga.de
+    auth: none
+    flat_apis: [proa]
+    modules:
+      - sportsdataverse.basketball.proa.*_runtime
+  lnp:
+    label: LNP (Italy, Serie A2)
+    home: https://www.legapallacanestro.com
+    auth: none
+    flat_apis: [lnp]
+    modules:
+      - sportsdataverse.basketball.lnp.*_runtime
+  laliganacional:
+    label: Liga Nacional and Liga Femenina (Argentina)
+    home: https://www.laliganacional.com.ar
+    auth: none
+    flat_apis: [laliganacional]
+    modules:
+      - sportsdataverse.basketball.laliganacional.*_runtime
+
   aba_liga:
     label: ABA League
     home: https://www.aba-liga.com
@@ -408,6 +453,14 @@ providers:
     flat_apis: [aba]
     modules:
       - sportsdataverse.basketball.aba.*_runtime
+
+  hunbasket:
+    label: Hunbasket
+    home: https://hunbasket.hu
+    auth: none
+    flat_apis: [hunbasket]
+    modules:
+      - sportsdataverse.basketball.hunbasket.*_runtime
 
   easl:
     label: EASL (third-party sync server over Sportradar DataCore)
@@ -968,6 +1021,7 @@ providers:
     flat_apis: [mls_api]
     modules:
       - sportsdataverse.soccer.mls.mls_api_runtime
+      - sportsdataverse.soccer.mls.mls_match_report
 
   nwsl:
     label: NWSL official web API

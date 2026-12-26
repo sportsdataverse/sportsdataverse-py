@@ -226,6 +226,8 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "native/lkl": 0,
     "native/tbf": 0,
     "native/cebl": 0,
+    "native/hunbasket": 0,
+    "native/proa": 0,
     "native/aba": 0,
     "native/easl": 0,
     "native/sportpress": 0,
