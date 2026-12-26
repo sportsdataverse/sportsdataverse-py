@@ -236,6 +236,20 @@ def test_a_lateral_keeps_its_throw_and_drops_its_yards_after_catch():
     assert all(p["statYardage"] - p["yardsAfterCatch"] == p["airYards"] for p in charted if "yardsAfterCatch" in p)
 
 
+def test_a_lateral_drops_its_yards_after_catch_even_when_the_yards_add_up():
+    """The same real play with the last runner's 24 yards edited to 3, the receiver's own gain: 3 less -2 is the
+    throw's 5, so only the lateral flag says the two belong to different players."""
+    path = Path(__file__).resolve().parents[2] / "fixtures/nfl_shield/2025_20_BUF_DEN.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        raw = json.load(fh)
+    play = next(p for p in raw["driveChart"]["plays"] if p["playId"] == 4116)
+    next(s for s in play["stats"] if s["statType"] == 23)["yards"] = 3
+    summary, _ = shield_to_espn_summary(raw, BUF_DEN_ROW)
+    lateral = next(p for d in summary["drives"]["previous"] for p in d["plays"] if "Lateral to R.Davis" in p["text"])
+    assert (lateral["statYardage"], lateral["airYards"]) == (3, 5)
+    assert "yardsAfterCatch" not in lateral
+
+
 def test_pat_is_folded_into_its_touchdown(cle_jax_summary):
     """No standalone PAT row; the try's text and its point ride on the touchdown play.
 

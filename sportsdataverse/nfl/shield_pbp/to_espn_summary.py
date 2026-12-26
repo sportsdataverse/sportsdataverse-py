@@ -730,7 +730,8 @@ def shield_to_espn_summary(
             espn_play["airYards"] = int(air_yards)
         # A lateral's ``statYardage`` is the last runner's and its yards after the catch are the receiver's, so
         # the two don't add up to the throw: the processor would read 26 air yards off a 5-yard one.
-        if after_catch is not None and (air_yards is None or espn_play["statYardage"] - after_catch == air_yards):
+        adds_up = air_yards is None or espn_play["statYardage"] - (after_catch or 0) == air_yards
+        if after_catch is not None and adds_up and not row.get("lateral_reception"):
             espn_play["yardsAfterCatch"] = int(after_catch)
         scoring_team = shield_team_ids.get(play.get("scoringTeamId"))
         if scoring_team:

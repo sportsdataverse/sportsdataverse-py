@@ -357,9 +357,12 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
     still in the OLD offense's frame -- and the club in ``start.team.id`` no longer has the ball.
     Passing both through said the punting team ended **5** yards from scoring right after punting
     it away (``truncated_6386315``; the same contest's complete page states 95, for the receiving
-    team). A kickoff is the exception the mapper documents -- that row already sits with the
-    receiving team, so its spot needs no flip, only its club -- and a safety keeps the old
-    offense's frame by cfbfastR convention.
+    team). A kickoff is the exception the mapper documents -- its spot is already in the receiving
+    team's frame, so it needs no flip, only its club (``_kickoff_frame`` has put the row on the
+    kicking team) -- and a safety keeps the old offense's frame by cfbfastR convention.
+
+    With no next snap to say so, a kickoff's text has to: a fair catch inside the 25 comes out to
+    it, and a return the kicking club recovered is that club's ball where the text says it was.
     """
     start = play["start"]
     to_endzone = play.pop("_yards_to_goal_end", None)
@@ -375,6 +378,11 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
         end_team = str(away_id) if end_team == str(home_id) else str(home_id)
         if not label.startswith("Kickoff"):
             to_endzone = max(0, min(100, 100 - int(to_endzone)))
+        elif _kickers_recovered(play["text"]):
+            end_team = str(start["team"]["id"])
+            to_endzone = _recovery_to_endzone(play["text"], 100 - int(to_endzone))
+        elif "fair catch" in play["text"].lower() and "penalty" not in play["text"].lower():
+            to_endzone = min(int(to_endzone), 75)
     down, distance = _FIXED_END_DOWN.get(label, (start["down"], start["distance"]))
     return {
         "down": down,
@@ -408,6 +416,15 @@ def _kickers_recovered(text: str) -> bool:
     return match is not None and not match.group(2).startswith(f"{match.group(1)} ")
 
 
+def _recovery_to_endzone(text: str, default: int) -> int:
+    """The kicking club's distance to score from where it fell on the return, else ``default``."""
+    match = _FUMBLED_RETURN_RE.search(text)
+    spot = re.search(r" at ([^\d,]+?) ?(\d+)\b", match.group(2)) if match else None
+    if match is None or spot is None:
+        return default
+    return int(spot.group(2)) if spot.group(1) == match.group(1) else 100 - int(spot.group(2))
+
+
 def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> int:
     """Re-frame every kickoff row onto the **kicking** team, ESPN's convention. Returns the count.
 
@@ -424,8 +441,8 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
     The kicking team is derived, never assumed: it is the club that does **not** have the ball
     when play resumes -- the next scrimmage snap's possession -- except on a return touchdown,
     where the feed names the scorer, and on a fumbled return its text says the kicking club
-    recovered. A kickoff with none of these (the last row of a truncated page) keeps what the
-    mapper said.
+    recovered. A kickoff with no snap after it (the newest row of a live page) is the other club's
+    than the mapper's: ``to_cfbfastr`` keeps every kickoff on the receiving team.
     """
     sides = (str(home_id), str(away_id))
 
@@ -443,7 +460,8 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
             kick_team = str(play["_scoring_team"])
         else:
             snap = next((p for p in plays[i + 1 :] if (p["start"]["down"] or 0) >= 1), None)
-            kick_team = other(snap["start"]["team"]["id"]) if snap else None
+            receiving = (snap or play)["start"]["team"]["id"]
+            kick_team = other(receiving) if str(receiving) in sides else None
             # the page prints the row under the club that was to receive it: two witnesses, since abbreviations vary
             if snap and str(play["start"]["team"]["id"]) == kick_team and _kickers_recovered(play["text"]):
                 kick_team = str(snap["start"]["team"]["id"])
