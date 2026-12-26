@@ -24,6 +24,7 @@ WBB_EXPORTS = ("tests/wbb/test_exports.py",)
 FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
 NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py",)
 TOOL_TESTS = {
+    "tools/validation/nfl_rebuild.py": "tests/tools/test_nfl_rebuild.py",
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
     "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
