@@ -1,0 +1,253 @@
+api: lnp
+docstring:
+  example_import: true
+  notes:
+  - 'Unofficial and unsupported: these are the pages of the league''s own site and
+    the schedule feed they load (lnpstat.domino.it). robots.txt asks for ``Crawl-delay:
+    10``, so ``lnp_runtime`` leaves ten seconds between any two requests. Payloads
+    are not redistributed as release assets.'
+  - 'Coverage by season (END year): games and box scores from 2002; play-by-play from
+    2018. The 2013 play-by-play has teams, events and score but no players and no
+    clock. The site lists 2004 and 2005 regular seasons without games. It has no shot
+    positions in any season, only the wording kept in ``shot_zone``.'
+  - 'The play-by-play leaves some events out. Through 2020 a blocked shot has no missed-shot
+    row, only the ``block_received`` row of the shooter''s team, so field goal attempts
+    count short by the blocks received. Some 2026 and 2027 games lack ``block_received``
+    rows. In 2013 the site prints the same word for a block and a shot blocked, one
+    row for each team: both are ``block_or_received``.'
+  - 'lnp_schedule asks for one file or page a round: about 47 requests (8 minutes)
+    for 2025-26, up to about 80 for a season before 2016-17. Cups, all-star games
+    and the third level are left out.'
+  - 'A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players
+    and lnp_box_teams: fetch it once with ``return_parsed=False`` and hand it to the
+    four parsers.'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
+    404, a season it does not list, no such game, a game without the box score or
+    plays).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
+    the one asked for (a page for another game or season, a game that is not finished,
+    a changed layout, plays or box score that do not add up to the final score).'
+  - 'ValueError: a season or id of the wrong form.'
+  raw_doc: 'the raw record (``dict``): ``{''rows'': <the games, table rows, players
+    or page record>, ''_request'': {...}}``'
+  see_also:
+  - name: LNP
+    note: the league site these wrappers read
+    url: https://www.legapallacanestro.com
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+endpoints:
+- example_args:
+    season: 2026
+  parser: parse_lnp_schedule
+  path: /serie/1/archivio-storico/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  returns_schema: native/lnp/schedule
+  short: schedule
+  summary: 'A season''s schedule and results, every stage: regular season, second
+    phases, playoffs, playouts (2001-02 on).'
+- example_args:
+    competition: ita2
+    season: 2026
+  parser: parse_lnp_standings
+  path: /serie/1/archivio-storico/classifiche/{season}/{competition}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's competition code, e.g. ``ita2`` or ``ita2_ply``;
+      ``competition`` in lnp_schedule.
+    name: competition
+    required: true
+    type: str
+  returns_schema: native/lnp/standings
+  short: standings
+  summary: The standings of one regular-season or second-phase competition.
+- example_args:
+    competition: ita2
+    game_id: ita2_4
+    season: 2026
+  parser: parse_lnp_game
+  path: /wp/match/{game_id}/{competition}/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's competition code, e.g. ``ita2`` or ``ita2_ply``;
+      ``competition`` in lnp_schedule.
+    name: competition
+    required: true
+    type: str
+  - description: Required. The site's game id within the season, e.g. ``ita2_4``;
+      ``game_id`` in lnp_schedule. The game must be finished.
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/lnp/game
+  short: game
+  summary: 'One game''s header: date, teams, final score and overtimes (2001-02 on).'
+- example_args:
+    competition: ita2
+    game_id: ita2_4
+    season: 2026
+  parser: parse_lnp_periods
+  path: /wp/match/{game_id}/{competition}/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's competition code, e.g. ``ita2`` or ``ita2_ply``;
+      ``competition`` in lnp_schedule.
+    name: competition
+    required: true
+    type: str
+  - description: Required. The site's game id within the season, e.g. ``ita2_4``;
+      ``game_id`` in lnp_schedule. The game must be finished.
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/lnp/periods
+  short: periods
+  summary: One game's points by period.
+- example_args:
+    competition: ita2
+    game_id: ita2_4
+    season: 2026
+  parser: parse_lnp_box_players
+  path: /wp/match/{game_id}/{competition}/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's competition code, e.g. ``ita2`` or ``ita2_ply``;
+      ``competition`` in lnp_schedule.
+    name: competition
+    required: true
+    type: str
+  - description: Required. The site's game id within the season, e.g. ``ita2_4``;
+      ``game_id`` in lnp_schedule. The game must be finished.
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/lnp/box_players
+  short: box_players
+  summary: One game's player box score (2001-02 on).
+- example_args:
+    competition: ita2
+    game_id: ita2_4
+    season: 2026
+  parser: parse_lnp_box_teams
+  path: /wp/match/{game_id}/{competition}/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's competition code, e.g. ``ita2`` or ``ita2_ply``;
+      ``competition`` in lnp_schedule.
+    name: competition
+    required: true
+    type: str
+  - description: Required. The site's game id within the season, e.g. ``ita2_4``;
+      ``game_id`` in lnp_schedule. The game must be finished.
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/lnp/box_teams
+  short: box_teams
+  summary: One game's team box score (2001-02 on).
+- example_args:
+    competition: ita2
+    game_id: ita2_4
+    season: 2026
+  parser: parse_lnp_pbp
+  path: /wp/match/{game_id}/{competition}/{season}/play-by-play
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2002 (2001-02)
+      on; an earlier year raises NoDataError. ``lnp_runtime`` sends the site's own
+      code (``x2526``), so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's competition code, e.g. ``ita2`` or ``ita2_ply``;
+      ``competition`` in lnp_schedule.
+    name: competition
+    required: true
+    type: str
+  - description: Required. The site's game id within the season, e.g. ``ita2_4``;
+      ``game_id`` in lnp_schedule. The game must be finished.
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/lnp/pbp
+  short: pbp
+  summary: One game's play-by-play, one row per event (2017-18 on).
+- example_args:
+    team_id: 13088
+  parser: parse_lnp_roster
+  path: /squadra/wp/{team_id}
+  path_params:
+  - description: Required. The site's team id, e.g. 13088.
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/lnp/roster
+  short: roster
+  summary: A team's current roster.
+- example_args:
+    player_id: A53578
+  parser: parse_lnp_player
+  path: /giocatore/wp/{player_id}
+  path_params:
+  - description: Required. The site's player id, e.g. ``A53578``.
+    name: player_id
+    required: true
+    type: str
+  returns_schema: native/lnp/player
+  short: player
+  summary: A player's profile.
+- example_args:
+    player_id: A53578
+  parser: parse_lnp_player_seasons
+  path: /giocatore/wp/{player_id}
+  path_params:
+  - description: Required. The site's player id, e.g. ``A53578``.
+    name: player_id
+    required: true
+    type: str
+  returns_schema: native/lnp/player_seasons
+  short: player_seasons
+  summary: A player's career totals by competition and club.
+getter_module: sportsdataverse.basketball.lnp.lnp_runtime
+host: https://www.legapallacanestro.com
+module: lnp
+name_pattern: lnp_{short}
+parser_columns: false
+parser_module: basketball.lnp.lnp_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: lnp_

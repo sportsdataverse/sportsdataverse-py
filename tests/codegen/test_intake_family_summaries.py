@@ -79,6 +79,7 @@ FAMILIES = (
     "acb",
     "ibba",
     "ibba_segev",
+    "kls",
     "kzs",
     "lkl",
     "aba",
@@ -95,6 +96,12 @@ FAMILIES = (
     "pleague",
     "pleague_preciser",
     "cebl",
+    "cibacopa",
+    "plk",
+    "hunbasket",
+    "proa",
+    "lnp",
+    "laliganacional",
     "easl",
 )
 

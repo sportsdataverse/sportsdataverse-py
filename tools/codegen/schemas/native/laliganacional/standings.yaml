@@ -1,0 +1,45 @@
+columns:
+- description: ''
+  name: league
+  type: character
+- description: ''
+  name: phase_id
+  type: integer
+- description: ''
+  name: group_id
+  type: integer
+- description: ''
+  name: position
+  type: integer
+- description: ''
+  name: club_id
+  type: integer
+- description: ''
+  name: team_id
+  type: integer
+- description: ''
+  name: team
+  type: character
+- description: ''
+  name: games
+  type: integer
+- description: ''
+  name: wins
+  type: integer
+- description: ''
+  name: losses
+  type: integer
+- description: ''
+  name: points_for
+  type: integer
+- description: ''
+  name: points_against
+  type: integer
+- description: ''
+  name: points
+  type: integer
+- description: ''
+  name: win_percentage
+  type: numeric
+kind: dataframe
+schema: laliganacional_standings

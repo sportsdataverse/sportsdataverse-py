@@ -201,7 +201,8 @@ sportsdataverse/
   hockey/     # 19 HockeyTech league families (PWHL is top-level) + college hockey (mch/wch, ESPN) + SIHF (sihf, Swiss)
               #   + European leagues (del_, icehl, eihl, metal, elh, liiga, shl, ha, nl, magnus, khl, vhl)
   basketball/ # international basketball families (fiba_hub, genius, atrium, nbl_au, feb, scb, lba, acb, ibba, wjbl, vtb, kbl,
-              #   bleague, kzs, lkl, tbf, cebl, aba, easl, bnxt, tpbl, plg, cba, dbl) + the shared basketball_runtime
+              #   bleague, kls, kzs, lkl, tbf, cebl, cibacopa, proa, plk, hunbasket, lnp, laliganacional, aba, easl, bnxt, tpbl,
+              #   plg, cba, dbl) + the shared basketball_runtime
               #   + euroleague/ + the ESPN side leagues nbl/, fiba/, olympics_mbk/, olympics_wbk/, nbasl_<city>/ (6)
               #   + unrivaled/ (3-on-3, runtime only: unrivaled_runtime reads the league's pages through _site_pages.py)
   baseball/   # College baseball + softball (ESPN + stats.ncaa.org pbp parsers)
@@ -835,7 +836,7 @@ from sportsdataverse.hockey.bchl import bchl_pbp   # per-league module
   always a league: `genius` and `atrium` serve many competitions, `scb` serves BBL and DBBL, `bnxt` is the
   Sportpress family, `dbl` the Sportality one, `plg` the P. LEAGUE+ pair. Requests are spaced at least 1 s
   through `basketball/basketball_runtime.py` (a throttled `SESSION`; `SpacedSession` for a provider that needs
-  longer: ABA 2 s, EuroLeague 4 s). A `PoliteSession` uses the proxy in `SDV_PY_PROXY` when it is set, and
+  longer: ABA and hunbasket 2 s, EuroLeague 4 s). A `PoliteSession` uses the proxy in `SDV_PY_PROXY` when it is set, and
   `GENIUS_PROXY` / `CBA_PROXY` win for their readers; a proxy URL is never logged; the season is the END year at the
   public API and each runtime maps it to the provider's key.
 
@@ -1446,9 +1447,11 @@ hokej.cz (`elh`), Liiga (`liiga`), SHL (`shl`), HockeyAllsvenskan (`ha`), Nation
 (`nationalleague`), Ligue Magnus (`magnus`), KHL (`khl_rest`, `khl_webcaster`) and VHL (`vhl`)), the international
 basketball leagues (FIBA `fiba_gdap` / `fiba_gamepage`, Genius Sports LiveStats (`genius`), Sportradar Atrium (`atrium`),
 NBL Australia (`nbl_rosetta`), FEB (`feb`), BBL and DBBL (`scb`), Lega Basket (`legabasket`), ACB (`acb`), IBBA (`ibba`,
-`ibba_segev`), W League (`wjbl`), VTB (`vtb_infobasket`, `vtb_league`), KBL (`kbl`), B.LEAGUE (`bleague`), KZS (`kzs`),
-LKL (`lkl`), TBF (`tbf`), CEBL (`cebl`), ABA League (`aba`), EASL (`easl`), BNXT (`sportpress`), TPBL (`tpbl`), P. LEAGUE+
-(`pleague`, `pleague_preciser`), CBA (`cba`) and Basketligaen (`sportality`)), stats.ncaa.org, The Odds API, and the
+`ibba_segev`), W League (`wjbl`), VTB (`vtb_infobasket`, `vtb_league`), KBL (`kbl`), B.LEAGUE (`bleague`), KLS (`kls`),
+KZS (`kzs`), LKL (`lkl`), TBF (`tbf`), CEBL (`cebl`), CIBACOPA (`cibacopa`), ProA (`proa`), PLK (`plk`), Hungary's NB I/A
+(`hunbasket`), Serie A2 (`lnp`), Argentina's two leagues (`laliganacional`), ABA League (`aba`), EASL (`easl`), BNXT
+(`sportpress`), TPBL (`tpbl`), P. LEAGUE+ (`pleague`, `pleague_preciser`), CBA (`cba`) and Basketligaen (`sportality`)),
+stats.ncaa.org, The Odds API, and the
 prediction markets Polymarket (`polymarket`) and Kalshi (`kalshi`). ESPN's content API
 (`espn_content`) and ESPN Fantasy (`espn_fantasy`, public leagues only: no cookies,
 so a private league is a 401) file under ESPN.
@@ -1485,7 +1488,7 @@ The parts worth repeating here:
 - **Schema sources are four shapes**: `schemas/<name>.yaml`,
   `schemas/<name>/<league>.yaml`, `schemas/native/<stem>/` and
   `schemas/autodoc/<league>/`.
-- **`FLAT_APIS` has 105 families**, not three.
+- **`FLAT_APIS` has 112 families**, not three.
 - **The documented leagues come from `docs/src/data/leagues.json`**, written by
   `render_leagues_json()`; `docs/sidebars.ts` reads that file and hard-codes nothing.
 - **Returns-table descriptions go in `manual_column_descriptions.yaml`**, never in

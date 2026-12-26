@@ -1,0 +1,331 @@
+hunbasket_box_players:
+  assists: Assists (gólpassz).
+  blocks: Opponent shots blocked.
+  blocks_against: Own shots blocked by an opponent.
+  close_att: 'Close two-pointers attempted (közeli). In 2026-27 it seems to hold all
+    two-pointers: the mid-range columns are 0.'
+  close_made: 'Close two-pointers made (közeli). In 2026-27 it seems to hold all two-pointers:
+    the mid-range columns are 0.'
+  close_pct: Close two-point percentage, 0-100; 0 when there was no attempt.
+  def_rtg: Defensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  efg_pct: Effective field-goal percentage as the site prints it (ES%); 0 where it
+    is not computed.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100; 0 when there was no attempt.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn (kiharcolt fault).
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  is_team: True for the row of rebounds, turnovers and fouls charged to the team,
+    not to a player.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  mid_att: Mid-range two-pointers attempted (középtávoli). In 2026-27 always 0 so
+    far; see close_att.
+  mid_made: Mid-range two-pointers made (középtávoli). In 2026-27 always 0 so far;
+    see close_made.
+  mid_pct: Mid-range percentage, 0-100; 0 when there was no attempt.
+  minutes: Minutes played, whole minutes.
+  off_rtg: Offensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  player_id: The site's player id, mostly a letter and digits (A53266). Null on the
+    team row.
+  player_name: Player name, family name first. Null on the team row.
+  points: Points scored, from field goals and free throws.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  season: Season END year (2026 = 2025-26).
+  side: 'Which club the row belongs to: home or away.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  starter: True for a player of the starting five.
+  steals: Steals (labdaszerzés).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  ts_pct: True shooting percentage as the site prints it (TS%); 0 where it is not
+    computed.
+  turnovers: Turnovers (eladott labda).
+  valuation: Valuation (VAL), the site's single-number rating of the box score line.
+hunbasket_box_teams:
+  assists: Assists (gólpassz).
+  blocks: Opponent shots blocked.
+  blocks_against: Own shots blocked by an opponent.
+  close_att: 'Close two-pointers attempted (közeli). In 2026-27 it seems to hold all
+    two-pointers: the mid-range columns are 0.'
+  close_made: 'Close two-pointers made (közeli). In 2026-27 it seems to hold all two-pointers:
+    the mid-range columns are 0.'
+  close_pct: Close two-point percentage, 0-100; 0 when there was no attempt.
+  def_rtg: Defensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  efg_pct: Effective field-goal percentage as the site prints it (ES%); 0 where it
+    is not computed.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100; 0 when there was no attempt.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn (kiharcolt fault).
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  mid_att: Mid-range two-pointers attempted (középtávoli). In 2026-27 always 0 so
+    far; see close_att.
+  mid_made: Mid-range two-pointers made (középtávoli). In 2026-27 always 0 so far;
+    see close_made.
+  mid_pct: Mid-range percentage, 0-100; 0 when there was no attempt.
+  minutes: Minutes played, whole minutes.
+  off_rtg: Offensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  points: Points scored, from field goals and free throws.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  season: Season END year (2026 = 2025-26).
+  side: 'Which club the row belongs to: home or away.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  steals: Steals (labdaszerzés).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  ts_pct: True shooting percentage as the site prints it (TS%); 0 where it is not
+    computed.
+  turnovers: Turnovers (eladott labda).
+  valuation: Valuation (VAL), the site's single-number rating of the box score line.
+hunbasket_game:
+  away_score: Points of the away club.
+  away_team: Name of the away club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  away_team_id: Club id of the away club, the same in every season.
+  commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
+  competition: Competition name as the site prints it that season.
+  date: Date of the game in Hungary.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club.
+  home_team: Name of the home club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  home_team_id: Club id of the home club, the same in every season.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  overtimes: Number of overtimes played.
+  referees: Referees, separated by semicolons. Null when the site leaves it blank.
+  round: Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő).
+    Null when not printed.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  time: Tip-off as HH:MM, local time in Hungary.
+  venue: Arena name. Null when the site leaves it blank.
+hunbasket_pbp:
+  away_score: Points of the away club after the play.
+  clock: Time gone in the period as MM:SS, counting up. Null on period_end, game_end
+    and impossible times.
+  event_text: The play in Hungarian as the site prints it. Rows that say only 2020,
+    9011 or 0 are typed other.
+  event_type: made_2pt, missed_2pt, made_3pt, missed_3pt, made_ft, missed_ft, rebound_off,
+    rebound_def, assist, turnover, steal, block, blocked, foul_drawn, substitution,
+    timeout, period_end, game_end or other.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club after the play.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  made: True for a made shot or free throw, false for a miss, null on other plays.
+  period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
+    where the site contradicts itself.'
+  play_no: Order of the play in the game, from 1.
+  player_id: Player of the play; on a substitution, the one coming in. Null on a team
+    play or when the site names nobody.
+  player_name: Name of that player as the play prints it, family name first.
+  player_out_id: On a substitution, the player going out. Null when that name has
+    no other play in the game.
+  player_out_name: On a substitution, the name of the player going out.
+  points: 'Points of the play: 0, 1, 2 or 3.'
+  season: Season END year (2026 = 2025-26).
+  seconds_elapsed: Seconds gone in the period. Null where the site prints an impossible
+    time.
+  seconds_left: Seconds left in the period (10-minute quarters, 5-minute overtimes).
+  shot_type: two (a two-pointer the plays call close, which in practice is any but
+    a dunk), mid_range, dunk, three or free_throw. Null on other plays.
+  side: 'Club of the play: home or away. Null on period_end and game_end.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  team_id: Club id of the play. Null on period_end and game_end.
+hunbasket_periods:
+  away_points: Points of the away club in the period.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_points: Points of the home club in the period.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
+    where the site contradicts itself.'
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+hunbasket_player:
+  birth_year: Year of birth. Null when the site leaves it blank.
+  height_cm: Height in centimeters. Null when the site leaves it blank.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  nationality: Country code of the flag beside the name, e.g. HUN, USA. Null when
+    the site leaves it blank.
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  position: 'Playing position: numbers 1-5 on a roster, Hungarian words on a player
+    page. Null when the site leaves it blank.'
+  season: Season END year (2026 = 2025-26).
+  team: Club of the player in the season asked for.
+  team_id: Club id of the player in the season asked for.
+hunbasket_player_career:
+  assists: Assists (gólpassz).
+  blocks: Opponent shots blocked.
+  blocks_against: Own shots blocked by an opponent.
+  competition: Competition name as the site prints it that season.
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg2_pct: Two-point percentage, 0-100; 0 when there was no attempt.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100; 0 when there was no attempt.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn (kiharcolt fault).
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
+  games: Number of games played.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  minutes: Minutes played, whole minutes.
+  part: 'Part of the season: regular, second_phase, playoff (relegation round included)
+    or cup.'
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  points: Points scored, from field goals and free throws.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  season: Season END year of the row (2026 = 2025-26).
+  starts: Games in the starting five.
+  steals: Steals (labdaszerzés).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  turnovers: Turnovers (eladott labda).
+  valuation: Valuation (VAL), the site's single-number rating of the box score line.
+hunbasket_roster:
+  birth_year: Year of birth. Null when the site leaves it blank.
+  height_cm: Height in centimeters. Null when the site leaves it blank.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  nationality: Country code of the flag beside the name, e.g. HUN, USA. Null when
+    the site leaves it blank.
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  position: 'Playing position: numbers 1-5 on a roster, Hungarian words on a player
+    page. Null when the site leaves it blank.'
+  season: Season END year (2026 = 2025-26).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+hunbasket_schedule:
+  away_score: Points of the away club. Null until the game starts; while it is played,
+    possibly the score so far.
+  away_team: Name of the away club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  away_team_id: Club id of the away club, the same in every season.
+  commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
+  date: Date of the game in Hungary.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club. Null until the game starts; while it is played,
+    possibly the score so far.
+  home_team: Name of the home club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  home_team_id: Club id of the home club, the same in every season.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  referees: Referees, separated by semicolons. Null when the site leaves it blank.
+  round: Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő).
+    Null when not printed.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  status: final, scheduled, in_progress (a score that is level, or of a game dated
+    today or later), or the site's own words when it prints neither a score nor its
+    preview link.
+  time: Tip-off as HH:MM, local time in Hungary.
+  venue: Arena name. Null when the site leaves it blank.
+hunbasket_shots:
+  away_score: Points of the away club after the attempt.
+  chart_player_id: Player id in the chart; in some games another id of the same player.
+  clock: Time gone in the period as MM:SS, counting up from 00:00. Null where the
+    site prints an impossible time.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club after the attempt.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  made: True for a made shot, false for a miss.
+  period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
+    where the site contradicts itself.'
+  play_no: play_no of the attempt in hunbasket_pbp.
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  points: Points scored on the attempt.
+  season: Season END year (2026 = 2025-26).
+  seconds_elapsed: Seconds gone in the period. Null where the site prints an impossible
+    time.
+  seconds_left: Seconds left in the period (10-minute quarters, 5-minute overtimes).
+  shot_no: Order of the attempt in the game, from 1.
+  shot_type: two (any two-pointer but a dunk), dunk or three.
+  shot_value: 'Points the attempt is worth: 2 or 3.'
+  side: 'Which club the row belongs to: home or away.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  team_id: Club id, the same in every season; join on it, not on the name.
+  x: Court position along the length, 0-100 percent of the full court. Home shoots
+    at the left basket.
+  y: Court position across the width, 0-100 percent. Null, like x, where the chart
+    gives no clear place, mostly dunks.
+hunbasket_stages:
+  groups: How often the site lists the code. Above 1 it holds several groups and the
+    site serves one.
+  is_league: True for a stage of the league itself, false for a cup or another competition
+    in the list.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  season: Season END year (2026 = 2025-26).
+  stage: Stage code, the ``stage`` argument of hunbasket_schedule and hunbasket_standings.
+  stage_name: Name of the stage in Hungarian.
+hunbasket_standings:
+  away_record: Wins and losses away, e.g. 11-2.
+  games: Number of games played.
+  home_record: Wins and losses at home, e.g. 12-1.
+  last_five: Wins and losses in the last five games, e.g. 3-2.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  losses: Number of games lost.
+  points_against: Points allowed.
+  points_for: Points the club scored in total.
+  points_pct: Table points won as a share of those possible, 0-1 with two decimals.
+  rank: Place in the table.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  streak: 'Current streak: W or L and its length, e.g. W3.'
+  table_points: 'Table points: 2 for a win, 1 for a loss, less any deduction.'
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  wins: Number of games won.
