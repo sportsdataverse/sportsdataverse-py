@@ -287,3 +287,50 @@ def test_boolean_flags_stay_boolean_when_a_row_lacks_the_key():
     df = parse_yahoo_shangrila(raw)
     assert df.schema["official"] == pl.Boolean
     assert df["official"].null_count() == 1 and df["official"].drop_nulls().all()
+
+
+# --- live captures of 2026-12-26 ---------------------------------------------
+
+
+LIVE = Path(__file__).parent.parent / "fixtures" / "yahoo_shangrila"
+
+
+def _live(stem: str):
+    return json.loads((LIVE / f"{stem}.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("stem", ["playbook_league_odds", "playbook_league_odds_ncaaf"])
+def test_league_odds_is_one_row_per_game_in_every_league(mod, monkeypatch, stem):
+    """College football sends ``conferences`` beside its games; the games must still come out one per row."""
+    raw = _live(stem)
+    games = next(v for k, v in raw["data"]["leagues"][0].items() if k.endswith("Games"))
+    monkeypatch.setattr(mod, "_get", lambda *a, **kw: raw)
+    df = mod.yahoo_playbook_league_odds()
+    assert df["game_id"].to_list() == [g["gameId"] for g in games]
+    assert df["home_team_id"].to_list() == [g["homeTeamId"] for g in games]
+    assert df.schema["away_score"] == pl.Int64
+    assert "conferences" not in df.columns
+    assert type(mod.yahoo_playbook_league_odds(return_as_pandas=True)).__module__.startswith("pandas")
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        None,
+        {},
+        {"data": None},
+        {"data": {"leagues": None}},
+        {"data": {"leagues": [None, {"nflGames": None}, {"nflGames": []}, {"conferences": [{"name": "SEC"}]}]}},
+    ],
+)
+def test_league_odds_without_games_is_zero_rows(payload):
+    from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import parse_yahoo_league_odds
+
+    assert parse_yahoo_league_odds(payload).height == 0
+
+
+@pytest.mark.parametrize("name", ["yahoo_common_pills", "yahoo_consensus_rankings_php"])
+def test_queries_yahoo_dropped_warn(mod, monkeypatch, name):
+    monkeypatch.setattr(mod, "_get", lambda *a, **kw: {})
+    with pytest.warns(DeprecationWarning, match=name):
+        getattr(mod, name)()

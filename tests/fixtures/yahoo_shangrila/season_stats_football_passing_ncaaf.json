@@ -1,0 +1,95 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_PASSING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "QB_RATING",
+    "displayName": "QB Rating",
+    "abbreviation": "QBRat",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "Drew Mestemaker",
+       "playerId": "ncaaf.p.464024",
+       "team": {
+        "displayName": "Oklahoma St.",
+        "abbreviation": "OKST",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/aWRB4sdzqhZbmEeZazCUBg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20250409/500px/oklahomast.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Quarterback",
+         "abbreviation": "QB",
+         "positionId": "QUARTERBACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/464024/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/uMoG1juymtnQYHBmG9oeEA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08052026/464024.1.png"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PASSING",
+        "value": "14"
+       },
+       {
+        "statId": "QB_RATING",
+        "value": "168.7"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Darian Mensah",
+       "playerId": "ncaaf.p.406169",
+       "team": {
+        "displayName": "Miami (FL)",
+        "abbreviation": "MIA",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/CrUcfMyaBylT22ED.2tLLA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/miami_fl.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Quarterback",
+         "abbreviation": "QB",
+         "positionId": "QUARTERBACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/406169/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PASSING",
+        "value": "14"
+       },
+       {
+        "statId": "QB_RATING",
+        "value": "153.6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

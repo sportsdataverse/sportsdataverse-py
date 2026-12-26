@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Player"
 sidebar_label: "Player"
-sidebar_position: 5
+sidebar_position: 6
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -42,7 +42,7 @@ Yahoo shangrila persisted query `playerBasic` -> tables: players, leagues
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
+| `alias_domain` | String | Site the Yahoo page belongs to, `https://sports.yahoo.com`. |
 | `team_display_name` | String | Team's short name, such as `Dallas`. |
 | `team_team_id` | String | Yahoo team id, read from the nested team object. |
 | `injury_last_updated` | String | When Yahoo last updated the injury report. |
