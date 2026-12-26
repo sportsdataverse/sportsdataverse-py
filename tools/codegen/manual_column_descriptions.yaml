@@ -28001,7 +28001,7 @@ bleague_game_info:
   court: Court number at the venue (v1 header only).
   current_period: Period the context was last written in (the last period for a final game).
   event: 'Competition type (v1 header only): 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league,
-    8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2.'
+    8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2.'
   feed: 'Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and
     the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes.'
   game_datetime: Scheduled tip-off as a UTC instant (the feed's JST wall clock minus nine hours).
@@ -28250,16 +28250,16 @@ bleague_player_box:
 bleague_schedule:
   away_score: Away final score; null for a game without one.
   away_team: Away club short name in Japanese as the page prints it (三遠 = San-en).
-  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  away_team_id: 'Away club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team, a team not known yet and a club that the page does not list (a guest from abroad, or the other division''s in a promotion game). B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   date: Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START
     year).
   event: 'Competition type of the page: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league,
-    8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
+    8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
   home_score: Home final score; null for a game without one.
   home_team: Home club short name in Japanese as the page prints it (大阪 = Osaka).
-  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team. B.LEAGUE TeamID as text (key space: B.LEAGUE
+  home_team_id: 'Home club TeamID as text, mapped from the page''s club filter. Null for an All-Star weekend team, a team not known yet and a club that the page does not list (a guest from abroad, or the other division''s in a promotion game). B.LEAGUE TeamID as text (key space: B.LEAGUE
     clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends
     a string on v2 and an integer on v1; both are text here. Not a player id.'
   prefecture: Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.
@@ -28274,7 +28274,7 @@ bleague_schedule:
   venue: Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena).
 bleague_schedule_clubs:
   event: 'Competition type of the page: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league,
-    8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
+    8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
   name: Club short name in Japanese as the schedule page prints it (北海道 = Hokkaido).
   season: Season END year (2026 = 2025-26), the feed's Year (the START year) plus one.
   tab: 'Division tab: 1 = B1, 2 = B2, 3 = B3.'
@@ -28284,7 +28284,7 @@ bleague_schedule_clubs:
 bleague_schedule_days:
   date: Local date of a game day in the requested month (a date strip entry).
   event: 'Competition type of the page: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league,
-    8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
+    8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs.'
   season: Season END year (2026 = 2025-26), the feed's Year (the START year) plus one.
   tab: 'Division tab: 1 = B1, 2 = B2, 3 = B3.'
 bleague_schedule_events:
