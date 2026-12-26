@@ -882,14 +882,16 @@ Plate-appearance steps for MLB: the count, pitch by pitch, then the ball in play
 
 Points are run values: the runs that score plus the change in run expectancy, with run expectancy taken from the
 half-innings in `pbp` itself. Pass at least a season, or those expectancies are noise. A plate appearance with no
-pitches, or whose pitches do not reach the logged result, is left out.
+pitches, or whose pitches do not reach the logged result, is left out, and so is one whose pitches
+`is_placeholder` marks: some 1988-1999 games have pitches that look made up in MLB's own feed. The run
+expectancies still use every plate appearance.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games (`game_type == "R"`). |
-| `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. For 1988-1999, drop the rows where `is_placeholder` is true first: those pitches look made up in MLB's own feed. |
+| `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. `is_placeholder` is read when the frame has it. |
 
 **Returns**
 

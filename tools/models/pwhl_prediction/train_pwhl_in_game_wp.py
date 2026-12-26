@@ -28,8 +28,8 @@ Run::
     uv run python tools/models/pwhl_prediction/train_pwhl_in_game_wp.py [--data-dir DIR] [--holdout]
 
 Without ``--holdout`` it stops after the choice. With it, it writes ``sportsdataverse/nhl/models/pwhl_in_game_wp.json``,
-``tools/models/pwhl_prediction/in_game_wp_pwhl_holdout.json`` and the fixtures ``in_game_wp_holdout_plays.parquet`` and
-``in_game_wp_golden_plays.parquet`` in ``tests/fixtures/pwhl_prediction/``.
+``tools/models/pwhl_prediction/in_game_wp_pwhl_holdout.json`` and
+``tests/fixtures/pwhl_prediction/in_game_wp_holdout_plays.parquet``, the holdout's game states the test scores again.
 """
 
 from __future__ import annotations
@@ -57,8 +57,16 @@ from sportsdataverse.pwhl.pwhl_loaders import load_pwhl_game_info, load_pwhl_pbp
 from sportsdataverse.pwhl.pwhl_xg_proxy import _game_dates, fit_pwhl_coord_xg, pwhl_team_game_xg_rates
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools/models/nhl_prediction"))
-from train_in_game_wp import calibration_line, finished, fit, phase, reliability, scores, sigmoid  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from tools.models.nhl_prediction.train_in_game_wp import (
+    calibration_line,
+    finished,
+    fit,
+    phase,
+    reliability,
+    scores,
+    sigmoid,
+)  # noqa: E402
 
 DEV, HOLDOUT = [2024, 2025], [2026, 2027]
 BURN_IN_DATES = 10
@@ -334,7 +342,47 @@ def main() -> None:
 
 
 def write(plays: pl.DataFrame, dev: pl.DataFrame, rows: list[dict], chosen: str, nhl: dict) -> None:
-    raise NotImplementedError
+    """Score the holdout under the rule and write the model that passed, its record and the test fixtures."""
+    held = plays.filter(pl.col("season").is_in(HOLDOUT))
+    print(f"Holdout: {held.height:,} plays, {held['game_id'].n_unique()} games")
+    models = fit_all(dev, nhl)
+    tried, shipped = {}, None
+    for name in dict.fromkeys([chosen, "nhl"]):
+        record = score_holdout(held, models, name, "pregame")
+        tried[name] = {**record, "tests": passes(record, name)}
+        if name != "nhl":
+            tried[name]["tests"]["no_worse_than_nhl"] = record["minus"]["nhl"]["log_loss"]["diff"] <= 0
+        print(f"  {name}: {tried[name]['tests']}")
+        if all(tried[name]["tests"].values()):
+            shipped = name
+            break
+    for n, r in tried[name]["scores"].items():
+        print(f"  {n:17s} log loss {r['log_loss']:.5f}  Brier {r['brier']:.5f}  slope {r['calibration_slope']:.3f}")
+    print(f"  minus: {json.dumps(tried[name]['minus'])}")
+    print(f"Ships: {shipped}")
+    report = {
+        "development": {"seasons": DEV, "games": dev["game_id"].n_unique(), "plays": dev.height, "cross_validation": rows},
+        "chosen": chosen,
+        "holdout": {"seasons": HOLDOUT, "last_game_id": held["game_id"].max(), "plays": held.height, **tried},
+        "shipped": shipped,
+    }  # fmt: skip
+    if shipped:
+        report["holdout_constant_prior"] = score_holdout(held, models, shipped, "pregame_const")
+        meta = {k: nhl[k] for k in ("trained_seasons", "trained_date", "n_plays", "n_games")}
+        if shipped != "nhl":
+            meta = {"trained_seasons": DEV, "n_plays": dev.height, "n_games": dev["game_id"].n_unique()}
+        model = {
+            "league": "pwhl",
+            "coefficients": "NHL model's, unchanged" if shipped == "nhl" else shipped,
+            **models[shipped],
+            **meta,
+            "holdout_seasons": HOLDOUT,
+        }
+        MODEL_PATH.write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8", newline="\n")
+        cols = [c for c in held.columns if c not in ("event", "has_asof", "pregame_asof", "pregame_const")]
+        held.select(cols).write_parquet(FIXTURES / "in_game_wp_holdout_plays.parquet", compression_level=19)
+    report = json.loads(json.dumps(report), parse_float=lambda v: round(float(v), 6))
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -154,6 +154,11 @@ compared paired); the owner chose "as is" over a signed paired difference. Both 
 | `sportsdataverse/hockeytech/models/hockeytech_xg.ubj` | sdv-py `tools/fit_hockeytech_xg.py` (AHL, OHL, QMJHL and ECHL shots on goal; gate: train 2024-25, test 2025-26, better than distance and angle by over two standard errors in every league; the shipped booster is fitted on both seasons) | this repo |
 | `sportsdataverse/nhl/models/nhl_starting_goalie.ubj` | sdv-py `tools/models/nhl_prediction/fit_starting_goalies.py` (who starts in goal, from the `nhl_goalie_boxscores` and `nhl_schedules` releases; gate: train 2010-11 to 2023-24, test 2024-25 to December 2026, better than the share of the last ten starts by over two standard errors in log loss and in the likeliest goalie; the shipped booster is fitted through 2025-26) | this repo |
 
+The PWHL live win probability (`sportsdataverse/nhl/models/pwhl_in_game_wp.json`) is the NHL model's file with its
+coefficients unchanged. `tools/models/pwhl_prediction/train_pwhl_in_game_wp.py` compares it with refits on the PWHL's
+2023-24 and 2024-25 games, and scored it once on the 162 games from 2025-26 to December 23, 2026
+(`in_game_wp_pwhl_holdout.json` beside it).
+
 The NHL expected goals boosters are not bundled: `nhl_xg` reads them from the `nhl_xg_models` release.
 
 ## Fitted constants

@@ -167,29 +167,40 @@ totals = pwhl_game_total(games, ratings)
 
 PWHL per-play live home win probability from the bundled in-game model.
 
-Delegates to `sportsdataverse.nhl.nhl_market.nhl_in_game_win_prob`
-with `league="pwhl"` defaulted. NOTE: requires a committed
-`pwhl_in_game_wp` artifact, deferred until PWHL data lands (see module
-docstring); calling it before then raises a clear `FileNotFoundError`
-from the artifact loader, not a silent bad result.
+Takes the plays of `pwhl_pbp` or `load_pwhl_pbp` as they are: the score is counted from the shots,
+and the skaters and goalies on the ice are replayed from the penalties and goalie changes. Every row then scores
+through `sportsdataverse.nhl.nhl_market.nhl_in_game_win_prob` with `league="pwhl"` defaulted. Shootout
+rows score as tied overtime, so the last row of a shootout game is not 1 or 0.
+
+The coefficients are the NHL model's, unchanged. On the 162 PWHL games from 2025-26 to December 23, 2026, which
+chose nothing, they scored a log loss of 0.514 (0.674 for the pregame number alone, 0.515 for a PWHL fit of the
+score and time alone, a tie), with a calibration slope of 1.00 (95% interval 0.74 to 1.34).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `Any` |  | a play-by-play frame shaped like `load_nhl_pbp_full`. |
-| `pregame_home_prob` | `float` |  | the pregame home win probability anchor. |
+| `pbp` | `Any` |  | one game's plays from `pwhl_pbp` or `load_pwhl_pbp`, or a frame shaped like `load_nhl_pbp_full`. |
+| `pregame_home_prob` | `float` |  | the pregame home win probability anchor, such as `pwhl_predict_games` gives. |
 | `league` | `str` | `'pwhl'` | league key (defaults to `"pwhl"`). |
 
 **Returns**
 
-The NHL core's per-play `home_win_prob` frame.
+The NHL core's per-play `home_win_prob` frame, one row per row of `pbp`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | A column that the replay needs is missing. |
 
 **Example**
 
 ```python
-from sportsdataverse.pwhl.pwhl_market import pwhl_in_game_win_prob
-wp = pwhl_in_game_win_prob(pbp, pregame_home_prob=0.5)
+from sportsdataverse.pwhl import pwhl_in_game_win_prob, pwhl_pbp
+
+wp = pwhl_in_game_win_prob(pwhl_pbp(210), pregame_home_prob=0.55)
+print(wp.tail())
 ```
 
 ### pwhl_player_props {#pwhl_player_props}
