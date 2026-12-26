@@ -305,10 +305,11 @@ def load_nfl_adv_passing(
     """Load the ESPN NFL per-game advanced passing box (``espn_nfl_adv_passing`` release).
 
     Each row represents a passer for one offense in one game. Sacks count as plays. A passer with only
-    sacks has zero attempts. Air yards are available on completions from 2025.
+    sacks has zero attempts. Air yards cover every throw since 2006 in files built from the NFL's own
+    charting; older files have ESPN's completions only, from 2025.
 
     Check each season file for ``CPOE_att`` before combining seasons. Ignore CPOE in files without
-    that count. ESPN supplies air yards only on completions, so those estimates omit misses.
+    that count: they rest on ESPN's air yards, which omit misses.
 
     In files with ``CPOE_att``, nfl-data matches attempts to native ``nfl_model_pbp`` probabilities
     when building the release. The count includes attempts with a usable probability. With at least

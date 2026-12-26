@@ -106,7 +106,7 @@ def test_the_fixture_has_air_yards_on_most_targets(game):
     t = _standing(game["plays"]).filter(_flag("target"))
     inc = t.filter(~_flag("completion"))
     if game["league"] == "nfl":
-        # NFL charts air yards on completions alone: the reason the box leaves NFL aDOT null
+        # ESPN's NFL air yards are on completions alone: the reason the box leaves NFL aDOT null
         assert inc.height > 0 and inc["air_yards"].is_null().all()
         return
     # the column is real data, not an all-null pass-through: most targets carry a spot, incompletions too
@@ -127,9 +127,47 @@ def test_nfl_leaves_adot_null_rather_than_air_yards_per_reception(game):
     assert lb["adot"].is_null().all() and lb["air_yards_targets"].is_null().all()
 
 
+def _charted(plays: pl.DataFrame) -> pl.DataFrame:
+    """The NFL game's plays with the NFL's charted air yards, by GSIS play id, as nfl-data fills them."""
+    charted = json.loads((NFL_FIX / "nfl_air_yards_2026_01_CLE_JAX.json").read_text(encoding="utf-8"))
+    # ESPN's play id is the event id followed by the GSIS play id
+    native = pl.DataFrame({"id": [int(f"{NFL_GAME}{k}") for k in charted], "_air": list(charted.values())})
+    out = plays.with_columns(pl.col("id").cast(pl.Int64)).join(native, on="id", how="left", maintain_order="left")
+    assert out["_air"].count() == native["_air"].count() > 40
+    return out.with_columns(air_yards=pl.coalesce("_air", "air_yards")).drop("_air")
+
+
+def test_nfl_adot_is_over_every_target_when_the_misses_are_charted(game):
+    if game["league"] != "nfl":
+        pytest.skip("NFL only")
+    plays = _charted(game["plays"])
+    t = _standing(plays).filter(_flag("target") & pl.col("receiver_player_id").is_not_null())
+    missed = t.filter(~_flag("completion"))
+    assert missed["air_yards"].count() > 5
+    oracle = t.group_by(player_id=pl.col("receiver_player_id").cast(pl.Utf8)).agg(
+        air=pl.col("air_yards").cast(pl.Float64).sum(), n=pl.col("air_yards").count()
+    )
+    box = game["build"](plays)
+    pu = pl.from_dicts(box["player_usage"], infer_schema_length=None)
+    joined = pu.join(oracle, on="player_id", how="inner")
+    assert joined.height == oracle.height >= 10
+    assert (joined["air_yards"] == joined["air"]).all() and (joined["air_yards_targets"] == joined["n"]).all()
+    has = joined.filter(pl.col("n") > 0)
+    assert ((has["adot"] - has["air"] / has["n"]).abs() < 1e-9).all()
+    assert _rates(box).n_violations == 0
+    # the rest of the box does not read air yards
+    air = [*_ADOT, "adot"]
+    assert pu.drop(air).equals(game["pu"].drop(air))
+    # one game on ESPN's completions leaves the season null, not understated
+    rows = [f.with_columns(season=pl.lit(2026), game_id=pl.lit(i)) for i, f in enumerate((pu, game["pu"]))]
+    assert aggregate_usage_box("player_usage", rows)["adot"].is_null().all()
+    season = aggregate_usage_box("player_usage", [rows[0], rows[0].with_columns(game_id=pl.lit(9))])
+    assert season["air_yards_targets"].sum() == 2 * joined["n"].sum() > 0
+
+
 def test_adot_matches_the_plays(game):
     if game["league"] == "nfl":
-        pytest.skip("NFL aDOT is null by design")
+        pytest.skip("ESPN's own NFL air yards give no aDOT")
     t = _standing(game["plays"]).filter(_flag("target") & pl.col("receiver_player_id").is_not_null())
     oracle = (
         t.filter(pl.col("air_yards").is_not_null())

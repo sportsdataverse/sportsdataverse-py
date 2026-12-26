@@ -157,7 +157,7 @@ load_nfl_adv_drives(seasons=2026)
 Release: [espn_nfl_adv_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_passing/adv_passing_{season}.parquet`
 
 :::caution[Coverage]
-Each row covers one passer for one offense in one game. Sacks count as plays. A passer with only sacks has zero attempts. ESPN provides air yards only on completions from 2025. Check the columns of each season file before combining seasons. Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values. In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability. Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006, in preseason games and in Pro Bowls. Published for 2002-2026. The producer fills missing 2005-2008 descriptions from GSIS. The pen_epa field is zero in 2002-2004. A missing season raises NoDataError.
+Each row covers one passer for one offense in one game. Sacks count as plays. A passer with only sacks has zero attempts. Air yards cover every throw since 2006 in files built from the NFL's own charting; older files have ESPN's completions only, from 2025. Check the columns of each season file before combining seasons. Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values. In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability. Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006, in preseason games and in Pro Bowls. Published for 2002-2026. The producer fills missing 2005-2008 descriptions from GSIS. The pen_epa field is zero in 2002-2004. A missing season raises NoDataError.
 :::
 
 ### Returns {#load_nfl_adv_passing-returns}
@@ -182,11 +182,11 @@ Each row covers one passer for one offense in one game. Sacks count as plays. A 
 | `CompPct` | Float64 | Completions divided by all attempts as a fraction. Zero for a passer with no attempts. |
 | `xCompPct` | Float64 | In files with CPOE_att, xComp divided by that count. Older files used all attempts as the denominator. |
 | `CPOE` | Float64 | In files with CPOE_att, the completion fraction on scored attempts minus xCompPct. A value of 0.05 means five percentage points above expected. Ignore values in files without CPOE_att. |
-| `AirYds` | Int64 | Air yards summed over the passer's passes that carry them; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are present. |
-| `aDOT` | Float64 | Mean air yards over the passer's passes that carry air yards, rounded to 2 decimals: air yards per charted completion, not per attempt; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
-| `CompAirYds` | Int64 | Air yards on completed passes only; identical to AirYds, since only completions carry air yards; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
-| `YAC` | Int64 | Yards after catch summed over the passer's charted completions; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
-| `AirYdsPct` | Float64 | CompAirYds divided by the summed yds_receiving of the passer's pass plays, rounded to 2 decimals: a share, not a 0-100 percentage, that can be negative or above 1 on small yardage (-3 to 1.33 in 2026); null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
+| `AirYds` | Int64 | Air yards summed over the passer's passes, incompletions and interceptions included, from the NFL's own charting (2006 on). Null in a game without that charting, such as a preseason game. Files built before this source hold ESPN's completions only, from 2025: there it equals CompAirYds. |
+| `aDOT` | Float64 | Average depth of target: mean air yards per attempt over the charted throws, rounded to 2 decimals; null when AirYds is. In files built before the NFL's charting was the source it is a mean over completions, from 2025, and reads low. |
+| `CompAirYds` | Int64 | Air yards on completed passes only, from the NFL's own charting (2006 on), or from ESPN's yardsAfterCatch field (2025 on) in a game without it and in older files. |
+| `YAC` | Int64 | Yards after catch summed over the passer's completions, from the NFL's own charting (2006 on), or from ESPN's yardsAfterCatch field (2025 on) in a game without it and in older files. |
+| `AirYdsPct` | Float64 | CompAirYds divided by the summed yds_receiving of the passer's pass plays, rounded to 2 decimals: a share, not a 0-100 percentage, that can be negative or far above 1 on small yardage; null when CompAirYds is. |
 | `qbr_epa` | Float64 | Weighted mean of capped EPA over the QB's scrimmage plays as passer or rusher: EPA floored at -5, a fumble set to -3.5, plays weighted 0.6 or 0.9 when the home win probability is lopsided. An input to exp_qbr. |
 | `sack_epa` | Float64 | The qbr_epa weighted mean over the QB's non-fumble sacks; 0 when he took none. |
 | `pass_epa` | Float64 | The qbr_epa weighted mean over the QB's pass plays; 0 when he had none. |
@@ -238,8 +238,8 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the player that scored an offensive touchdown. |
-| `air_yards` | Null | Air yards summed over the player's targets, the numerator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
-| `air_yards_targets` | Null | The player's targets that carry air yards, the denominator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
+| `air_yards` | Null | Air yards summed over the player's targets, incompletions and interceptions included: the numerator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `air_yards_targets` | Null | The player's targets that carry air yards, the denominator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `so_rushes` | Int64 | Rushes by the player snapped in scoring-opportunity territory (40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | Targets of the player snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches by the player snapped in scoring-opportunity territory. |
@@ -253,7 +253,7 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `epa_per_opportunity` | Float64 | epa / opportunities; null with no opportunities. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. It counts only targets with a named receiver, so it can run above a rate over all of the team's targets. |
-| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
+| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches; null with no red-zone touches. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third-down opportunity. |
@@ -347,8 +347,8 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the position group that scored an offensive touchdown. |
-| `air_yards` | Null | Air yards summed over the position group's targets, the numerator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
-| `air_yards_targets` | Null | The position group's targets that carry air yards, the denominator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
+| `air_yards` | Null | Air yards summed over the position group's targets, incompletions and interceptions included: the numerator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `air_yards_targets` | Null | The position group's targets that carry air yards, the denominator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `so_rushes` | Int64 | Rushes by the position group snapped in scoring-opportunity territory (40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | Targets of the position group snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches by the position group snapped in scoring-opportunity territory. |
@@ -362,7 +362,7 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `epa_per_opportunity` | Float64 | epa / opportunities; null with no opportunities. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. It counts only targets with a named receiver whose player has a position group, so it can run above a rate over all of the team's targets. |
-| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
+| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches; null with no red-zone touches. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third-down opportunity. |
@@ -413,11 +413,11 @@ One row per (game, offense, receiver name): the receiver section of sdv-py's NFL
 | `SR` | Float64 | Success rate: share of his pass plays with positive EPA. |
 | `Fum` | Int64 | His pass plays whose standing text mentions a fumble, interceptions excluded; a play-level flag, not a fumble charged to him. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
 | `Fum_Lost` | Int64 | His pass plays with a fumble and a change of possession, interceptions excluded. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
-| `AirYds` | Int64 | Air yards summed over his targets that carry them; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). Equal to CompAirYds wherever both are present. |
-| `aDOT` | Float64 | Mean air yards over his targets that carry air yards, rounded to 2 decimals: per charted reception, not per target; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
-| `CompAirYds` | Int64 | Air yards on his completed targets only; identical to AirYds, since only completions carry air yards; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
-| `YAC` | Int64 | Yards after catch summed over his charted receptions; null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
-| `AirYdsPct` | Float64 | CompAirYds divided by his summed yds_receiving, rounded to 2 decimals: a share, not a 0-100 percentage, that can be negative or far above 1 on small yardage (-24 to 19 in 2026); null on every row before 2025 (from ESPN's yardsAfterCatch field, published from 2025 and used here only on completions). |
+| `AirYds` | Int64 | Air yards summed over his targets, incompletions and interceptions included, from the NFL's own charting (2006 on). Null in a game without that charting, such as a preseason game. Files built before this source hold ESPN's completions only, from 2025: there it equals CompAirYds. |
+| `aDOT` | Float64 | Average depth of target: mean air yards per target over the charted throws, rounded to 2 decimals; null when AirYds is. In files built before the NFL's charting was the source it is a mean over completions, from 2025, and reads low. |
+| `CompAirYds` | Int64 | Air yards on his receptions only, from the NFL's own charting (2006 on), or from ESPN's yardsAfterCatch field (2025 on) in a game without it and in older files. |
+| `YAC` | Int64 | Yards after catch summed over his receptions, from the NFL's own charting (2006 on), or from ESPN's yardsAfterCatch field (2025 on) in a game without it and in older files. |
+| `AirYdsPct` | Float64 | CompAirYds divided by his summed yds_receiving, rounded to 2 decimals: a share, not a 0-100 percentage, that can be negative or far above 1 on small yardage; null when CompAirYds is. |
 | `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
 | `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
 | `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |

@@ -23,9 +23,10 @@ team, red-zone (``rz_play``, 20 or fewer yards to the end zone) and scoring-oppo
 the team's ``team_rz_touches`` / ``team_rz_targets``, every standing red-zone
 play), **aDOT** (``adot`` = ``air_yards`` / ``air_yards_targets``: air yards
 summed over the targets that carry them, so a target with no catch spot counts
-in ``targets`` only; CFB only: NFL play-by-play charts air yards on completions
-alone, so for ``league="nfl"`` the three are null rather than air yards per
-reception), and third-down conversions vs expected (the league's
+in ``targets`` only; ESPN's own NFL play-by-play has air yards on completions
+alone, so an NFL game is null on all three, rather than air yards per reception,
+unless its incompletions carry them too, as nfl-data's builds do from the NFL's
+charting), and third-down conversions vs expected (the league's
 distance curve).
 
 ``position_group_usage`` -- the same usage columns summed per
@@ -295,6 +296,12 @@ def _standing_scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
         converted=(pl.col("u_first_down_created") | pl.col("u_touchdown")),
         fd_or_td=(pl.col("u_first_down_created") | pl.col("u_touchdown")),
     )
+
+
+def _misses_have_air_yards(df: pl.DataFrame) -> bool:
+    """Whether the game's incompletions carry air yards, so that a mean over targets is a depth of target."""
+    missed = pl.col("u_target") & ~pl.col("u_completion")
+    return not df.filter(missed & pl.col("u_air_yards").is_not_null()).is_empty()
 
 
 def _null_safe_sum(expr: pl.Expr) -> pl.Expr:
@@ -1551,8 +1558,8 @@ def create_usage_box(
             group = pl.DataFrame()
     else:
         player, group = pl.DataFrame(), pl.DataFrame()
-    if league == "nfl":
-        # NFL pbp charts air_yards on completions only, so a per-target aDOT would really be air yards
+    if league == "nfl" and not _misses_have_air_yards(df):
+        # ESPN's own air_yards are on completions only, so a per-target aDOT would really be air yards
         # per reception: leave the three null (aggregate_usage_box then nulls the season) instead
         no_air = [
             pl.lit(None, pl.Float64).alias("air_yards"),
