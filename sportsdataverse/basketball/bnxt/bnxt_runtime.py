@@ -505,8 +505,12 @@ def _c_film(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> No
     ident = _game(ids["gameId"])
     rows = _data_list(body, where)
     orders = [r.get("order") for r in rows]
-    if not all(_is_int(o) for o in orders) or orders != sorted(set(orders)):  # type: ignore[type-var]
-        raise _fail(f"{where}: event order is not strictly increasing")
+    if not all(_is_int(o) for o in orders) or len(set(orders)) != len(orders):
+        raise _fail(f"{where}: an event order is missing or there twice")
+    # four games of 2023-24 have the numbers of two timeouts swapped; the rows come as the clock has them
+    clock = [tuple(r.get(k) if _is_int(r.get(k)) else -1 for k in ("period", "minute", "second")) for r in rows]
+    if orders != sorted(orders) and clock != sorted(clock):  # type: ignore[type-var]
+        raise _fail(f"{where}: the events are neither in their order nor in the clock's")
     want = {True: ident["home"], False: ident["away"]}
     for r in rows:
         home, tid = r.get("is_home"), _get_in(r, "team", "id")

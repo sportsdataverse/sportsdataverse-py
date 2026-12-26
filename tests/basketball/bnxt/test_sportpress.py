@@ -845,7 +845,17 @@ def test_a_film_that_does_not_end_on_the_final_score_is_refused(site):
     film = _full("film__game__competitionId__gameId")
     film["data"][5]["order"] = 1
     site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
-    with pytest.raises(AssetFetchError, match="strictly increasing"):
+    with pytest.raises(AssetFetchError, match="missing or there twice"):
+        bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
+    film = _full("film__game__competitionId__gameId")
+    rows = film["data"]
+    rows[5]["order"], rows[6]["order"] = rows[6]["order"], rows[5]["order"]  # so in four games of 2023-24
+    site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
+    sent = bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
+    assert sent["order"].to_list() == [r["order"] for r in rows]
+    rows.reverse()
+    site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
+    with pytest.raises(AssetFetchError, match="neither in their order nor in the clock's"):
         bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
     film = _full("film__game__competitionId__gameId")
     film["data"][3]["team"]["id"] = 4

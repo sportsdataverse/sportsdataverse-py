@@ -245,12 +245,12 @@ def _choice(html: str, menu: str, value: int) -> Optional[Dict[str, str]]:
     root = _dom(html)
     select = root.find("select", name_end=menu)
     options = _options(select)
-    if select is None or not options:
+    if select is None:
         raise _NotParsed(f"no {menu} menu")
-    if value not in [o["value"] for o in options]:
+    if value not in [o["value"] for o in options]:  # also a menu that is still empty
         listed = ", ".join(f"{o['value']} {o['label']}" for o in options)
         raise _NotParsed(f"{menu} has no {value}, only {listed}", empty=True)
-    if value in [o["value"] for o in options if o["selected"]]:
+    if [o["value"] for o in options if o["selected"]] == [value]:
         return None
     form = {
         str(n.attrs["name"]): n.attrs.get("value") or ""
@@ -1477,8 +1477,8 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         the team, every other statistic is null). A page can show both (LF2 2020-21 and 2023-24: the last group's
         short ``live`` table and the ``final`` list), so filter on ``table`` for one row per team. ``win_pct`` is 0-100
         (the page's ``100,0%``). Some past seasons print league points instead (``league_points``): there
-        ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). Only the first
-        phase of the group is shown. A record without a table gives a zero-row frame with the
+        ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). The ``live``
+        table is that of one phase, the ``final`` list that of the whole competition. A record without a table gives a zero-row frame with the
         documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
         zero-row frame with the documented columns.

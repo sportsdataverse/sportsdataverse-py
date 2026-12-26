@@ -356,8 +356,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         ``_request`` = ``{"game_id"}`` or ``{"group", "season", "season_start"}``, with the phase and round asked for.
 
     Raises:
-        NoDataError: see the module docstring (HTTP 404, an unknown group, an empty page or window).
-        ValueError: a game id, group or season that is not an integer, or HTTP 400 / 422.
+        NoDataError: see the module docstring (HTTP 404, an unknown group, phase or round, an empty page or window).
+        ValueError: a game id, group, season, phase or round that is not an integer, or HTTP 400 / 422.
         AssetFetchError: any other failed or wrong answer (see the module docstring).
         TypeError: an unsupported keyword argument.
     """

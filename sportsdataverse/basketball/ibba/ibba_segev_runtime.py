@@ -11,7 +11,8 @@ Measured against the live host (2026-10-12):
   found``, what an unknown id answers) is ``NoDataError``; any other code is ``AssetFetchError``.
 * **Silent wrong answers, all refused** (fail closed, type-strict compares): a body without the method's block;
   a ``gameId`` other than the one asked for; a game that is not finished (``gameFinished`` is not ``true``, and for
-  ``getActions`` the plays do not stop at 0:00 of the last period either: the scorer sometimes forgets the flag).
+  ``getActions`` the clock does not run down to 0:00 in the last period either: the scorer sometimes forgets
+  the flag).
 
 Error vocabulary. ``NoDataError``: HTTP 404, ``game not found``, a game with no actions.
 ``ValueError``: a ``game_id`` that is not a positive integer, an unknown method, HTTP 400 / 422.
@@ -45,8 +46,9 @@ TIMEOUT = 60
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
 METHODS = frozenset({"getGameInfo", "getBoxScore", "getActions"})
 NOT_FOUND = "-32000"  # the JSON-RPC code of "game not found"
-#: Seconds without a play that a whole game may have. The longest in 31 unflagged ones of 2023-26 is 45.
-MAX_SILENCE = 120
+#: Seconds without a play that a whole game may have. The longest in 81 unflagged ones of 2023-26 is 84, and in the
+#: flagged ones 195; the games that had lost plays have 535 and more.
+MAX_SILENCE = 240
 
 
 def _fail(msg: str) -> AssetFetchError:
@@ -72,11 +74,18 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
+def _left(action: Dict[str, Any]) -> Optional[int]:
+    """The seconds left in the period, or ``None`` without a clock."""
+    clock = re.fullmatch(r"(\d+):(\d\d)", str(action.get("quarterTime")))
+    return int(clock[1]) * 60 + int(clock[2]) if clock else None
+
+
 def _played_out(info: Dict[str, Any], actions: Any) -> bool:
     """The plays are those of a whole game: the scorer sometimes never sets ``gameFinished`` for one that is over.
 
-    It began more than a day ago. The plays end at 0:00 of the last period, and the score is not level. Every period has
-    points, and no ``MAX_SILENCE`` without a play: a game with rows to the end had lost most of its last quarter.
+    It began more than a day ago. The clock runs down to 0:00 in the last period, and the score is not level. Every
+    period has points, and no ``MAX_SILENCE`` without a play: a game with rows to the end had lost most of its last
+    quarter.
     """
     if not isinstance(actions, list) or not actions or not all(isinstance(a, dict) for a in actions):
         return False
@@ -84,7 +93,12 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
     if type(period) is not int or type(periods) is not int or period < max(periods, 4):
         return False
     score = next((str(a["score"]).split("-") for a in reversed(actions) if a.get("score")), [])
-    if actions[-1].get("quarterTime") != "00:00" or len(score) != 2 or score[0].strip() == score[1].strip():
+    if len(score) != 2 or score[0].strip() == score[1].strip():
+        return False
+    # a correction can follow the buzzer, with an earlier time; and a period can open with the 0:00 of the one before
+    clock = [_left(a) for a in actions if a.get("quarter") == period]
+    late = next((i for i, left in enumerate(clock) if left and left <= MAX_SILENCE), len(clock))
+    if 0 not in clock[late:]:
         return False
     try:  # Israel's time; at the buzzer free throws may still come
         if datetime.now() - datetime.fromisoformat(str(info.get("time"))) < timedelta(days=1):
@@ -94,8 +108,7 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
     for number in range(1, period + 1):
         # the operator's clock rows come all the time, also where plays are missing
         part = [a for a in actions if a.get("quarter") == number and a.get("type") != "clock"]
-        times = [re.fullmatch(r"(\d+):(\d\d)", str(a.get("quarterTime"))) for a in part]
-        left = sorted({0, 600 if number <= 4 else 300, *(int(m[1]) * 60 + int(m[2]) for m in times if m)})
+        left = sorted({0, 600 if number <= 4 else 300, *(s for a in part if (s := _left(a)) is not None)})
         if not any(a.get("score") for a in part) or max(b - a for a, b in zip(left, left[1:])) > MAX_SILENCE:
             return False
     return True

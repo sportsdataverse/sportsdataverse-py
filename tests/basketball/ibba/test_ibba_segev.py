@@ -426,23 +426,35 @@ def test_the_plays_of_a_whole_game_are_final_without_the_flag(site):
     whole = _whole_game()
     assert served(whole) == whole and len(served(_whole_game(5))) == 95
     end, shot = whole[-1], whole[-3]
+
+    def without(*clocks):
+        return [a for a in whole if a["quarter"] < 4 or a["quarterTime"] not in clocks]
+
+    quiet = without("05:30", "04:30", "03:30")  # 240 seconds without a play
+    assert served(quiet) == quiet
+    corrected = [*whole, {**end, "quarterTime": "05:00"}]  # the scorer's correction, after the buzzer
+    assert served(corrected) == corrected
+    running = without("00:00")
+    fourth = next(i for i, a in enumerate(running) if a["quarter"] == 4)
     refused = {
-        "time is left": [*whole, {**end, "quarterTime": "00:03"}],
+        "time is left": [*running, {**end, "quarterTime": "00:03"}],
+        "the last period only opens with 0:00": [*running[:fourth], end, *running[fourth:]],
         "the third period": _whole_game(3),
         "level": [*whole[:-1], {**shot, "quarterTime": "00:01", "score": "80-80"}, end],
         "a later period has begun": [*whole, {**end, "type": "substitution", "quarter": 5, "quarterTime": "05:00"}],
         "no points": [{**a, "score": None} for a in whole],
         "no points in the second period": [{**a, "score": None} if a["quarter"] == 2 else a for a in whole],
         "clock rows alone": [a for a in whole if a["quarter"] < 4 or a["type"] != "shot"],
-        "two minutes missing": [a for a in whole if a["quarter"] < 4 or a["quarterTime"] not in ("05:30", "04:30")],
+        "four minutes missing": without("06:30", "05:30", "04:30", "03:30"),
         "no row is an object": ["x"],
     }
     for why, plays in refused.items():
         with pytest.raises(AssetFetchError, match="not final"):
             served(plays)
             pytest.fail(why)
-    with pytest.raises(AssetFetchError, match="not final"):
-        served(whole, periods=5)
+    for plays, periods in ((whole, 5), (_whole_game(3), 3)):  # nobody plays three quarters
+        with pytest.raises(AssetFetchError, match="not final"):
+            served(plays, periods=periods)
     now = datetime.now()
     assert served(whole, began=(now - timedelta(hours=25)).isoformat(timespec="seconds"))
     for began in ((now - timedelta(hours=2)).isoformat(timespec="seconds"), None, "soon", "2025-10-05T19:30:00+03:00"):

@@ -750,6 +750,20 @@ def test_a_phase_the_menu_lacks_is_no_data_and_one_the_site_ignores_is_refused(s
         feb_pkg.feb_schedule(group=1, season=2027, phase_id="final")
 
 
+def test_a_menu_without_entries_is_no_data_and_one_with_two_picked_is_refused(site):
+    final = "https://baloncestoenvivo.feb.es/resultados/1/2026"
+    menu = re.search(r"<select[^>]*jornadasDropDownList[^>]*>(.*?)</select>", _phase_page(), re.S)
+    assert menu
+    site(_page_site(_phase_page().replace(menu[1], ""), final))  # a phase whose rounds are not drawn yet
+    with pytest.raises(NoDataError, match="jornadasDropDownList has no 672419"):
+        feb_pkg.feb_results(group=1, season=2027, round_id=672419)
+    both = _phase_page().replace('<option value="90001">', '<option selected="selected" value="90001">')
+    assert both != _phase_page()
+    site(_page_site(both, final))
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        feb_pkg.feb_results(group=1, season=2027, phase_id=90001)
+
+
 def test_a_menu_that_only_echoes_the_choice_above_an_old_table_is_refused(site):
     site(_phase_site(lambda phase, round_id: ("89991", "672421")))
     for pick in ({"phase_id": 90001}, {"round_id": 672419}):

@@ -85,7 +85,9 @@ GROUP = (
 MENUS = {
     "phase_id": "One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists "
     "under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises "
-    "NoDataError. No column names the phase: add it before you stack several.",
+    "NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's "
+    "record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in "
+    "``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.",
     "round_id": "One round of that phase (integer): a ``round_id`` of ``rounds`` in the raw record. Omitted, the round "
     "the site shows. A round the menu lacks raises NoDataError.",
 }
