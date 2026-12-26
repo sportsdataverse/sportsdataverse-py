@@ -242,8 +242,17 @@ def _three(pbp: pl.DataFrame) -> pl.Expr:
     return three
 
 
-#: A heave, as a whole word: a shooter named "Heaven" takes real attempts.
-_HEAVE = r"(?i)\bheave\b"
+def _scored_two(pbp: pl.DataFrame) -> pl.Expr:
+    """A made three that put two points on its own side and none on the other's, from the ``_dh`` / ``_da`` rises.
+
+    ESPN's value and text stay a three when a review makes it a two, and the box score has the two
+    (:mod:`sportsdataverse._common.basketball_season_stats` counts them).
+    """
+    if "score_value" not in pbp.columns:
+        return pl.lit(False)
+    home = pl.col("_team").cast(pl.Int64) == pl.col("home_team_id").cast(pl.Int64)
+    own, other = pl.when(home).then("_dh").otherwise("_da"), pl.when(home).then("_da").otherwise("_dh")
+    return (pl.col("_made") & (pl.col("score_value") == 3) & (own == 2) & (other == 0)).fill_null(False)
 
 
 def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -254,7 +263,7 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
     the descriptors' (``with_flags``): the text's, else the type's, so a foul typed "Foul Turnover" ("Foul on X",
     college through 2013) is no turnover and names no offense.
     """
-    from sportsdataverse._basketball_pbp_flags import _names_stealer
+    from sportsdataverse._basketball_pbp_flags import HEAVE, _names_stealer
     from sportsdataverse._espn_basketball_roles import with_flags
 
     pbp.get_column("shooting_play")  # required (with_flags reads a missing one as False)
@@ -283,7 +292,7 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
         .with_columns(
             fga.alias("_fga"),
             # the official box (NBA's heave rule) charges no attempt for a missed end-of-period heave
-            (fga & (tt.str.contains(_HEAVE) | txt.str.contains(_HEAVE)) & ~made).alias("_heave_miss"),
+            (fga & (tt.str.contains(HEAVE) | txt.str.contains(HEAVE)) & ~made).alias("_heave_miss"),
             (fga & _three(pbp)).alias("_three"),
             is_ft.alias("_ft"),
             (is_ft & (tt.str.contains("(?i)technical") | txt.str.contains("(?i)technical"))).alias("_tech"),
@@ -295,6 +304,7 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
             _score_rise("_hs").alias("_dh"),
             _score_rise("_as").alias("_da"),
         )
+        .with_columns(pl.col("_three") & ~_scored_two(pbp))
         .drop([c for c in pbp.columns if c not in columns])
     )
 

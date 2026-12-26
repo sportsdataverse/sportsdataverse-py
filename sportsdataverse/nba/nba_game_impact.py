@@ -40,7 +40,7 @@ from sportsdataverse._common.game_impact import (
 )
 from sportsdataverse.errors import LineupTotalsWarning
 from sportsdataverse.nba.nba_lineups import lineup_join_keys
-from sportsdataverse.nba.nba_possession_flags import _HALF_GAME_FIRST_PERIOD_SECONDS
+from sportsdataverse.nba.nba_possession_flags import _HALF_GAME_FIRST_PERIOD_SECONDS, _played_periods
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -120,6 +120,7 @@ def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quar
     # first period longer than any quarter makes the game a two-half one (the rule add_possession_flags
     # uses), its periods 3+ overtimes.
     clock = pl.col("seconds_remaining")
+    pbp = _played_periods(pbp)
     halves = clock.filter(pl.col("period") == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS
     regulation = pl.col("period") <= pl.when(halves).then(2).otherwise(4)
     # An exhibition can have shorter quarters (eight or ten minutes on All-Star weekend, eleven in
@@ -210,7 +211,8 @@ def nba_impact_rows(
     One row per play-by-play action (its clock and points, on the lineup at that action; a free
     throw on the lineup at its own foul (the latest, or the one logged after it at the same clock reading; not an earlier period's once clock has run)) and one per possession (its lineup and which side had
     the ball). Games not in ``schedule`` are dropped, and so are the possessions of a game with
-    no play-by-play actions and those whose offense is neither team.
+    no play-by-play actions and those whose offense is neither team. A period the feed only starts or
+    ends, and a row filed under period 0, is left out: nobody played it.
 
     The rows are checked with :func:`nba_lineup_totals_check`; a team-game whose five-man units
     do not add up to its final score, possessions and game length is named in a

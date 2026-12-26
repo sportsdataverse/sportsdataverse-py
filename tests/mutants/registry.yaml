@@ -19333,3 +19333,84 @@
   test: tests/nba/test_nba_second_chance.py -k technical_called_after_the_basket
   expected: kill
   note: A technical's free throws after the side's own basket would count as second-chance points.
+
+# --- NM-0813, NM-0882, ACC-2026-0494: box-score shots, unplayed periods and the MLS match report ----
+- id: season-stats-missed-heave
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/_common/basketball_season_stats.py
+  snippet: 'plays = plays.with_columns(_fga=pl.col("_shot") & ~heave)'
+  mutant: 'plays = plays.with_columns(_fga=pl.col("_shot"))'
+  test: tests/test_basketball_season_stats.py -k missed_heave
+  expected: kill
+  note: The box score charges a missed end-of-period heave to nobody.
+
+- id: season-stats-three-that-scored-two
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/_common/basketball_season_stats.py
+  snippet: '_three=pl.col("_fga") & _three(rules) & ~pl.col("_scored_two"),'
+  mutant: '_three=pl.col("_fga") & _three(rules),'
+  test: tests/test_basketball_season_stats.py -k put_two_on_the_score
+  expected: kill
+  note: A three changed to a two on review keeps its value and text; only the score shows it.
+
+- id: game-splits-three-that-scored-two
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/nba/nba_game_splits.py
+  snippet: '.with_columns(pl.col("_three") & ~_scored_two(pbp))'
+  mutant: '.with_columns(pl.col("_three"))'
+  test: tests/nba/test_nba_game_splits.py -k 401573407
+  expected: kill
+  note: The splits would count one three more than the box score.
+
+- id: unplayed-period-opened-only
+  group: box-shots-periods-mls-report
+  finding: NM-0882
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'return pbp.filter((pl.col("period") >= 1) & happened)'
+  mutant: 'return pbp.filter(pl.col("period") >= 1)'
+  test: tests/nba/test_nba_unplayed_periods.py
+  expected: kill
+  note: An overtime the feed only opened would add five minutes to every player on the floor.
+
+- id: unplayed-period-zero
+  group: box-shots-periods-mls-report
+  finding: NM-0882
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'return pbp.filter((pl.col("period") >= 1) & happened)'
+  mutant: 'return pbp.filter(happened)'
+  test: tests/nba/test_nba_unplayed_periods.py
+  expected: kill
+  note: Blank rows filed under period 0 would add a quarter.
+
+- id: mls-report-own-goal-side
+  group: box-shots-periods-mls-report
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_match_report.py
+  snippet: 'own = events.filter(pl.col("event_type") == "own_goals").select(_other("side").alias("side"))'
+  mutant: 'own = events.filter(pl.col("event_type") == "own_goals").select("side")'
+  test: tests/soccer/test_mls_match_report.py -k own_goal_on_the_other_side
+  expected: kill
+  note: The feed files an own goal under the team that conceded it.
+
+- id: mls-report-shootout
+  group: box-shots-periods-mls-report
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_match_report.py
+  snippet: 'every_shot.filter(in_shootout), every_shot.filter(~in_shootout.fill_null(False))'
+  mutant: 'every_shot.filter(in_shootout), every_shot'
+  test: tests/soccer/test_mls_match_report.py -k shootout_counts_only
+  expected: kill
+  note: Shootout kicks would count as shots and goals of the match.
+
+- id: mls-report-unknown-xg
+  group: box-shots-periods-mls-report
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_match_report.py
+  snippet: 'has_xg = shots["xg"].is_not_null().any()'
+  mutant: 'has_xg = True'
+  test: tests/soccer/test_mls_match_report.py -k without_a_single_xg
+  expected: kill
+  note: MLS NEXT Pro shots carry no xG; a total of zero would read as a measurement.

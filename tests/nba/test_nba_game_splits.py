@@ -36,6 +36,7 @@ GAMES = [
     ("mbb", "mbb_401812161.json.gz"),
     ("mbb", "mbb_401856600.json.gz"),
     ("mbb", "mbb_401830342.json.gz"),
+    ("mbb", "mbb_401573407.json.gz"),  # a "Three Point Jumper" that put two on the score; the box has the two
     ("wbb", "summary_wbb.json"),
     ("wbb", "wbb_401364640.json.gz"),
     ("wbb", "wbb_400509734.json.gz"),
