@@ -618,6 +618,27 @@ def _play_time(value: str | None, period: int, model: tuple[int, int, int]) -> t
     return clock, 0 if remaining is None else end - remaining
 
 
+def _classify_event(desc: str | None, *, is_v2: bool, fix_own_goals: bool) -> tuple[str, str | None, str | None]:
+    """Decode the player, event type and shot result without changing row order."""
+    if is_v2:
+        # V2 "PLAYER, event" splits a name containing a comma into two tokens
+        # (bigballR R :204-241). Keep the original concatenation rule.
+        parts = (desc or "").split(",")
+        if len(parts) == 3:
+            parts = [parts[0] + parts[1], parts[2]]
+        player = _normalize_v2_name(parts[0])
+        event = _convert_v2_event(parts[1] if len(parts) > 1 else None, fix_own_goals=fix_own_goals)
+    else:
+        # V1 "LAST,FIRST event description" or a 2009-10 mixed-case name.
+        player, event = _split_v1(desc)
+
+    if event is not None:
+        result, _, kind = event.partition(" ")
+        if result in ("made", "missed"):
+            return player, kind, result
+    return player, event, None
+
+
 def _event_rows(
     page: _PeriodPage, period_model: tuple[int, int, int], *, fix_own_goals: bool = True
 ) -> list[dict[str, Any]]:
@@ -636,30 +657,7 @@ def _event_rows(
         desc = p1_home if p1_home not in (None, "") else row_cells[1]
         event_team = home_team if p1_home == desc else away_team
 
-        events: Optional[str]
-        if is_v2:
-            # V2: "PLAYER, event" (R :204-241); a 3-token split means the name
-            # itself contained a comma and is re-joined (:210-220).
-            parts = (desc or "").split(",")
-            if len(parts) == 3:
-                parts = [parts[0] + parts[1], parts[2]]
-            player_name = _normalize_v2_name(parts[0])
-            events = _convert_v2_event(parts[1] if len(parts) > 1 else None, fix_own_goals=fix_own_goals)
-        else:
-            # V1: "LAST,FIRST event description" (R :243-277), or a 2009-10 mixed-case name.
-            player_name, events = _split_v1(desc)
-
-        if events is None:
-            event_type: Optional[str] = None
-            event_result: Optional[str] = None
-        else:
-            words = events.split(" ")
-            if words[0] in ("made", "missed"):
-                event_type = " ".join(words[1:])
-                event_result = words[0]
-            else:
-                event_type = events
-                event_result = None
+        player_name, event_type, event_result = _classify_event(desc, is_v2=is_v2, fix_own_goals=fix_own_goals)
 
         rows.append(
             {
@@ -679,6 +677,77 @@ def _event_rows(
             }
         )
     return rows
+
+
+def _possession_rows(
+    rows: list[dict[str, Any]],
+    home_team: str,
+    away_team: str,
+    *,
+    order_repairs: bool,
+    fix_assists: bool,
+    fix_technicals: bool,
+    fix_ft_trips: bool,
+    fix_transition: bool,
+) -> list[dict[str, Any]]:
+    """Order the decoded events and attach possession context before lineup inference.
+
+    This stage mutates the event records. Only the filtered list goes to the lineup walk.
+    """
+    # -- arrange (R :348): stable sort, NA scores last within ties ------------
+    _arrange(rows, order_repairs=order_repairs, is_bad_foul=_is_bad_foul)
+
+    # -- assist merge (R :353-362) --------------------------------------------
+    _merge_assists(rows, fix_assists=fix_assists)
+    # R filter(Event_Type != "Assist") also NA-drops null event types.
+    rows = [r for r in rows if r["event_type"] is not None and r["event_type"] != "Assist"]
+    if not rows:
+        return []
+
+    # -- Event_Length + Shot_Value (R :364-378) --------------------------------
+    prev_gs: Optional[int] = None
+    for r in rows:
+        r["event_length"] = r["game_seconds"] if prev_gs is None else r["game_seconds"] - prev_gs
+        prev_gs = r["game_seconds"]
+        r["shot_value"] = _SHOT_VALUES.get(r["event_type"])
+
+    # -- possession counting (R :380-436) --------------------------------------
+    _stamp_possessions(rows, home_team, away_team, fix_technicals=fix_technicals, fix_ft_trips=fix_ft_trips)
+
+    _mark_transitions(rows, fix_transition=fix_transition)
+    return rows
+
+
+def _mark_transitions(rows: list[dict[str, Any]], *, fix_transition: bool) -> None:
+    """Compute possession lengths and transition flags after the possession walk."""
+    # -- possession validity + Poss_Length + isTransition (R :438-462) ---------
+    last_type: "dict[int, Optional[str]]" = {}
+    for r in rows:
+        last_type[r["poss_num"]] = r["event_type"]
+    poss_ids = sorted(last_type)
+    end_flag = {p: last_type[p] in _TERMINAL_TYPES for p in poss_ids}
+    valid_flag = {p: (end_flag[poss_ids[k - 1]] if k > 0 else False) for k, p in enumerate(poss_ids)}
+    first_row_of_poss: "dict[int, dict[str, Any]]" = {}
+    cum_len: "dict[int, int]" = {}
+    for r in rows:
+        p = r["poss_num"]
+        cum_len[p] = cum_len.get(p, 0) + r["event_length"]
+        r["poss_length"] = cum_len[p]
+        if p not in first_row_of_poss:
+            first_row_of_poss[p] = r
+    for r in rows:
+        first = first_row_of_poss[r["poss_num"]]
+        first_et = first["event_type"]
+        # R (:458) tests "Draws Foul", a type never emitted, and each row's own team, so it misses
+        # the offense's rows after a defensive foul and flags the defense's after an offensive one. The fix reads
+        # "Draw Foul" and the first row's team: transition is a property of the possession.
+        drawn, team = ("Draw Foul", first["event_team"]) if fix_transition else ("Draws Foul", r["event_team"])
+        head = (
+            first_et in _TRANSITION_FIRST_TYPES
+            or (first_et == drawn and team == r["poss_team"])
+            or (first_et == "Commits Foul" and team != r["poss_team"])
+        )
+        r["is_transition"] = bool(first["poss_length"] <= 10 and head and valid_flag[r["poss_num"]])
 
 
 def parse_ncaa_bb_game_pbp(
@@ -805,54 +874,18 @@ def parse_ncaa_bb_game_pbp(
     game_date, final = page.game_date, page.final
     rows = _event_rows(page, period_model, fix_own_goals=fix_own_goals)
 
-    # -- arrange (R :348): stable sort, NA scores last within ties ------------
-    _arrange(rows, order_repairs=order_repairs, is_bad_foul=_is_bad_foul)
-
-    # -- assist merge (R :353-362) --------------------------------------------
-    _merge_assists(rows, fix_assists=fix_assists)
-    # R filter(Event_Type != "Assist") also NA-drops null event types.
-    rows = [r for r in rows if r["event_type"] is not None and r["event_type"] != "Assist"]
+    rows = _possession_rows(
+        rows,
+        home_team,
+        away_team,
+        order_repairs=order_repairs,
+        fix_assists=fix_assists,
+        fix_technicals=fix_technicals,
+        fix_ft_trips=fix_ft_trips,
+        fix_transition=fix_transition,
+    )
     if not rows:
         return _empty_pbp(order_repairs)
-
-    # -- Event_Length + Shot_Value (R :364-378) --------------------------------
-    prev_gs: Optional[int] = None
-    for r in rows:
-        r["event_length"] = r["game_seconds"] if prev_gs is None else r["game_seconds"] - prev_gs
-        prev_gs = r["game_seconds"]
-        r["shot_value"] = _SHOT_VALUES.get(r["event_type"])
-
-    # -- possession counting (R :380-436) --------------------------------------
-    _stamp_possessions(rows, home_team, away_team, fix_technicals=fix_technicals, fix_ft_trips=fix_ft_trips)
-
-    # -- possession validity + Poss_Length + isTransition (R :438-462) ---------
-    last_type: "dict[int, Optional[str]]" = {}
-    for r in rows:
-        last_type[r["poss_num"]] = r["event_type"]
-    poss_ids = sorted(last_type)
-    end_flag = {p: last_type[p] in _TERMINAL_TYPES for p in poss_ids}
-    valid_flag = {p: (end_flag[poss_ids[k - 1]] if k > 0 else False) for k, p in enumerate(poss_ids)}
-    first_row_of_poss: "dict[int, dict[str, Any]]" = {}
-    cum_len: "dict[int, int]" = {}
-    for r in rows:
-        p = r["poss_num"]
-        cum_len[p] = cum_len.get(p, 0) + r["event_length"]
-        r["poss_length"] = cum_len[p]
-        if p not in first_row_of_poss:
-            first_row_of_poss[p] = r
-    for r in rows:
-        first = first_row_of_poss[r["poss_num"]]
-        first_et = first["event_type"]
-        # R (:458) tests "Draws Foul", a type never emitted, and each row's own team, so it misses
-        # the offense's rows after a defensive foul and flags the defense's after an offensive one. The fix reads
-        # "Draw Foul" and the first row's team: transition is a property of the possession.
-        drawn, team = ("Draw Foul", first["event_team"]) if fix_transition else ("Draws Foul", r["event_team"])
-        head = (
-            first_et in _TRANSITION_FIRST_TYPES
-            or (first_et == drawn and team == r["poss_team"])
-            or (first_et == "Commits Foul" and team != r["poss_team"])
-        )
-        r["is_transition"] = bool(first["poss_length"] <= 10 and head and valid_flag[r["poss_num"]])
 
     # -- invalid-substitution bailout (R :470-534) ------------------------------
     # ponytail: "Exits Game" verbatim from R (:472) — the emitted type is
