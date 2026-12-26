@@ -15,7 +15,7 @@ better than the plain completion percentage".
 ## Data
 
 nflverse's published plays, `pbp/play_by_play_<season>.parquet`, 2006 to 2025 as they stood on December 26, 2026
-(sha256 in `result.json`). None of our own NFL files is read: they are being rebuilt today. There is no fallback to
+(sha256 in `result_situation.json`). None of our own NFL files is read: they are being rebuilt today. There is no fallback to
 them; a missing nflverse file stops the study.
 
 Rows: every pass thrown (`play_type` "pass", `pass_attempt` 1, no sack, no two-point try), regular season and playoffs.
