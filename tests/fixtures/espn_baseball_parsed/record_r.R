@@ -111,6 +111,42 @@ COLLEGE_PLAYERS <- list(
   list(event_id = 401675653, team_id = 199, athlete_id = 52628)
 )
 
+# The season, week, team and player tables. ESPN fills most of them for some seasons only, so each
+# call names a season that has rows: contracts to 2017, free agents 2008-2018, MLB rankings to 2013.
+r_call <- function(fn, ...) list(fn = fn, args = list(...))
+SEASON_CALLS <- list(
+  r_call("espn_mlb_draft_status", season = 2025),
+  r_call("espn_mlb_player_eventlog_v2", athlete_id = 33192, season = 2025),
+  r_call("espn_mlb_player_contract", athlete_id = 33192, season = 2017),
+  r_call("espn_mlb_futures", season = 2026),
+  r_call("espn_mlb_team_depthchart", team_id = 10, season = 2025),
+  r_call("espn_mlb_team_season_roster", team_id = 10, season = 2025),
+  r_call("espn_mlb_team_current_roster", team_id = 10),
+  r_call("espn_mlb_team_stats", team_id = 10, year = 2025),
+  r_call("espn_mlb_team_stats", team_id = 10, year = 2025, season_type = "postseason", total = TRUE),
+  r_call("espn_mlb_freeagents", season = 2008),
+  r_call("espn_mlb_season_leaders", season = 2025, season_type = 2),
+  r_call("espn_mlb_season_leaders", season = 2025, season_type = 3),
+  r_call("espn_mlb_season_rankings", season = 2013),
+  r_call("espn_mlb_season_ranking", ranking_id = 1, season = 2013),
+  r_call("espn_mlb_week_rankings", week = 5, season = 2013),
+  r_call("espn_mlb_week_ranking", ranking_id = 1, week = 5, season = 2013),
+  r_call("espn_mlb_team_record_detail", team_id = 10, season = 2025, record_id = 0),
+  r_call("espn_mlb_team_season_profile", team_id = 10, season = 2025),
+  r_call("espn_mlb_team_season_statistics", team_id = 10, season = 2025),
+  r_call("espn_mlb_athletes_index", season = 2025, limit = 150),
+  r_call("espn_mlb_coaches", season = 2025),
+  r_call("espn_college_baseball_season_rankings", season = 2025),
+  r_call("espn_college_baseball_season_ranking", ranking_id = 10543, season = 2025),
+  r_call("espn_college_baseball_week_rankings", week = 5, season = 2025),
+  r_call("espn_college_baseball_week_ranking", ranking_id = 10543, week = 5, season = 2025),
+  r_call("espn_college_baseball_team_record_detail", team_id = 199, season = 2025, record_id = 0),
+  r_call("espn_college_baseball_team_season_profile", team_id = 199, season = 2025),
+  r_call("espn_college_baseball_team_season_roster", team_id = 199, season = 2025),
+  r_call("espn_college_baseball_team_season_statistics", team_id = 199, season = 2016),
+  r_call("espn_college_baseball_teams")
+)
+
 CALLS <- c(
   lapply(MLB, function(g) list(fn = "espn_mlb_team_box", args = list(game_id = g))),
   lapply(MLB, function(g) list(fn = "espn_mlb_player_box", args = list(game_id = g))),
@@ -138,7 +174,8 @@ CALLS <- c(
   lapply(MLB_PLAYERS, function(a) list(fn = "espn_mlb_game_player_box", args = a)),
   lapply(MLB_PLAYERS, function(a) list(fn = "espn_mlb_game_team_roster_entry", args = a)),
   lapply(COLLEGE_PLAYERS, function(a) list(fn = "espn_college_baseball_game_player_box", args = a)),
-  lapply(COLLEGE_PLAYERS, function(a) list(fn = "espn_college_baseball_game_team_roster_entry", args = a))
+  lapply(COLLEGE_PLAYERS, function(a) list(fn = "espn_college_baseball_game_team_roster_entry", args = a)),
+  SEASON_CALLS
 )
 
 # Derived payloads (derived/*.json.gz, written by tests/espn_baseball_parsed/make_derived.py from a

@@ -26,6 +26,7 @@ from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_blocking, mlb_ca
 from sportsdataverse.mlb.mlb_catcher_framing import called_strike_prob_grid, mlb_catcher_framing
 from sportsdataverse.mlb.mlb_espn_ext import *
 from sportsdataverse.mlb.mlb_espn_parsed import *
+from sportsdataverse.mlb.mlb_espn_season_tables import *
 from sportsdataverse.mlb.mlb_expected_home_runs import mlb_expected_home_runs
 from sportsdataverse.mlb.mlb_expected_stats import mlb_expected_stats
 from sportsdataverse.mlb.mlb_fielding_oaa import bip_trajectory_features, catch_prob_surface, mlb_fielding_oaa

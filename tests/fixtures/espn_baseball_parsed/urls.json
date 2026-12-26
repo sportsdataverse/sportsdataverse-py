@@ -15,6 +15,10 @@
     "file": "apis_site_v2_sports_baseball_college_baseball_summary_event_401675653.json.gz",
     "status": 200
   },
+  "site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams?limit=1000": {
+    "file": "apis_site_v2_sports_baseball_college_baseball_teams_limit_1000.json.gz",
+    "status": 200
+  },
   "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=320710131": {
     "file": "apis_site_v2_sports_baseball_mlb_summary_event_320710131.json.gz",
     "status": 200
@@ -37,6 +41,10 @@
   },
   "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401816535": {
     "file": "apis_site_v2_sports_baseball_mlb_summary_event_401816535.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10?enable=roster": {
+    "file": "apis_site_v2_sports_baseball_mlb_teams_10_enable_roster.json.gz",
     "status": 200
   },
   "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/123/records": {
@@ -71,6 +79,46 @@
     "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_score.json.gz",
     "status": 200
   },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2016/types/2/teams/199/statistics": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2016_types_2_teams_199_statistics.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/rankings": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_rankings.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/rankings/10543": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_rankings_10543.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/teams/199": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_teams_199.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/teams/199/athletes?limit=1000&page=1": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_teams_199_athletes_limit_1000_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/teams/199/athletes?limit=200": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_teams_199_athletes_limit_200.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/types/2/teams/199/records/0": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_types_2_teams_199_records_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/types/2/weeks/5/rankings": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_types_2_weeks_5_rankings.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/seasons/2025/types/2/weeks/5/rankings/10543": {
+    "file": "v2_sports_baseball_leagues_college_baseball_seasons_2025_types_2_weeks_5_rankings_10543.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/33192/contracts/2017": {
+    "file": "v2_sports_baseball_leagues_mlb_athletes_33192_contracts_2017.json.gz",
+    "status": 200
+  },
   "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/records": {
     "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_records.json.gz",
     "status": 200
@@ -103,9 +151,245 @@
     "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_19_score.json.gz",
     "status": 200
   },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents/2360": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents_2360.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents/3537": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents_3537.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents/5061": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents_5061.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents/5933": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents_5933.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents/6484": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents_6484.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2008/freeagents?limit=1000&page=1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2008_freeagents_limit_1000_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2013/rankings": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2013_rankings.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2013/rankings/1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2013_rankings_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2013/types/2/weeks/5/rankings": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2013_types_2_weeks_5_rankings.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2013/types/2/weeks/5/rankings/1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2013_types_2_weeks_5_rankings_1.json.gz",
+    "status": 200
+  },
   "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/types/0/teams/24/odds-records": {
     "file": "v2_sports_baseball_leagues_mlb_seasons_2024_types_0_teams_24_odds_records.json.gz",
     "status": 404
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/athletes/33192/eventlog?limit=1000": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_athletes_33192_eventlog_limit_1000.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/athletes?limit=100&page=1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_athletes_limit_100_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/athletes?limit=100&page=2": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_athletes_limit_100_page_2.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/athletes?limit=1000&page=1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_athletes_limit_1000_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/athletes?limit=1000&page=2": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_athletes_limit_1000_page_2.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/101": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_101.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/139": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_139.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/144": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_144.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/149": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_149.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/150": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_150.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/152": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_152.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/154": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_154.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/156": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_156.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/159": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_159.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/165": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_165.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/174": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_174.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/177": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_177.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/178": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_178.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/181": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_181.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/182": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_182.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/184": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_184.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/192": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_192.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/2": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_2.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/257": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_257.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/258": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_258.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/290": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_290.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/339": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_339.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/340": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_340.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/346": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_346.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/347": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_347.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/348": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_348.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/350": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_350.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/413": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_413.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/419": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_419.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches/86": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_86.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches?limit=100&page=1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_limit_100_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/coaches?limit=1000&page=1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_coaches_limit_1000_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/draft/status": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_draft_status.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/teams/10": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_teams_10.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/teams/10/athletes?limit=1000&page=1": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_teams_10_athletes_limit_1000_page_1.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/teams/10/athletes?limit=200": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_teams_10_athletes_limit_200.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/teams/10/depthcharts": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_teams_10_depthcharts.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/types/2/leaders": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_types_2_leaders.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/types/2/teams/10/records/0": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_types_2_teams_10_records_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/types/2/teams/10/statistics": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_types_2_teams_10_statistics.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/types/3/leaders": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_types_3_leaders.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2025/types/3/teams/10/statistics/0": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2025_types_3_teams_10_statistics_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/futures?limit=200": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2026_futures_limit_200.json.gz",
+    "status": 200
   },
   "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/types/0/teams/13/odds-records": {
     "file": "v2_sports_baseball_leagues_mlb_seasons_2026_types_0_teams_13_odds_records.json.gz",

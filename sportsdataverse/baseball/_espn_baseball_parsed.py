@@ -18,16 +18,19 @@ import json
 import math
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Iterable, Mapping
-from urllib.parse import quote
+from typing import Any, Iterable, Mapping, Sequence
+from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json
+from sportsdataverse._crosswalk_basketball_sources import CrosswalkSourceError, FetchTally
 from sportsdataverse.dl_utils import download
+from sportsdataverse.errors import AssetFetchError
 
 __all__: list[str] = []
 
@@ -38,7 +41,12 @@ _DATETIME = pl.Datetime("us", "America/New_York")
 LEAGUE_SLUGS: dict[str, str] = {"mlb": "mlb", "college_baseball": "college-baseball"}
 
 _SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/summary?event={game_id}"
+_SITE_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/{path}"
 _CORE_URL = "https://sports.core.api.espn.com/v2/sports/baseball/leagues/{slug}/{path}"
+#: Items per page of a Core v2 list (ESPN's largest page).
+_CORE_PAGE_SIZE = 1000
+#: Records fetched at once where a list needs one request per item.
+_FETCH_WORKERS = 8
 
 
 # --------------------------------------------------------------------------------------------------
@@ -57,10 +65,61 @@ def _summary_json(league: str, game_id: int | str, **kwargs: Any) -> dict[str, A
     return payload if isinstance(payload, dict) else {}
 
 
-def _core_json(league: str, *path: int | str, **kwargs: Any) -> dict[str, Any]:
+def _core_json(
+    league: str, *path: int | str, query: Mapping[str, int | str] | None = None, **kwargs: Any
+) -> dict[str, Any]:
     """One ESPN Core v2 resource; ``path`` is the route after the league slug, one segment each."""
     route = "/".join(quote(str(part), safe="") for part in path)
+    if query:
+        route = f"{route}?{urlencode(query)}"
     payload = _espn_json(_CORE_URL.format(slug=LEAGUE_SLUGS[league], path=route), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _core_items(league: str, *path: int | str, limit: int | None = None, **kwargs: Any) -> list[Any]:
+    """The ``items`` of an ESPN Core v2 list, every page of it (or the first ``limit`` items)."""
+    items: list[Any] = []
+    page = 1
+    while limit is None or len(items) < limit:
+        payload = _core_json(league, *path, query={"limit": _CORE_PAGE_SIZE, "page": page}, **kwargs)
+        batch = _arr(payload.get("items"))
+        items += batch
+        if not batch or page >= (_to_int(payload.get("pageCount")) or 1):
+            break
+        page += 1
+    return items if limit is None else items[:limit]
+
+
+def _core_records(
+    league: str, path: tuple[int | str, ...], ids: list[int], endpoint: str, **kwargs: Any
+) -> list[tuple[int, dict[str, Any] | None]]:
+    """One Core v2 resource per id (``<path>/<id>``), in order; a failed one is ``None`` with a warning.
+
+    Raises :class:`~sportsdataverse.errors.AssetFetchError` when every one of them failed.
+    """
+    if not ids:
+        return []
+    tally = FetchTally(endpoint)
+    with ThreadPoolExecutor(max_workers=min(_FETCH_WORKERS, len(ids))) as pool:
+        records = pool.map(lambda i: tally.fetch(f"id={i}", lambda: _core_json(league, *path, i, **kwargs)), ids)
+        pairs = list(zip(ids, records, strict=True))
+    try:
+        tally.finish()
+    except CrosswalkSourceError as exc:
+        raise AssetFetchError(str(exc)) from exc
+    return pairs
+
+
+def _site_team_json(league: str, team_id: int | str, **kwargs: Any) -> dict[str, Any]:
+    """ESPN's site ``team`` page of one team, with its current roster."""
+    route = f"teams/{quote(str(team_id), safe='')}?enable=roster"
+    payload = _espn_json(_SITE_URL.format(slug=LEAGUE_SLUGS[league], path=route), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _site_teams_json(league: str, **kwargs: Any) -> dict[str, Any]:
+    """ESPN's site directory of every team in the league."""
+    payload = _espn_json(_SITE_URL.format(slug=LEAGUE_SLUGS[league], path="teams?limit=1000"), **kwargs)
     return payload if isinstance(payload, dict) else {}
 
 
@@ -487,7 +546,7 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
 
 
 def _flatten_records(
-    records: list[Mapping[str, Any]],
+    records: Sequence[Mapping[str, Any]],
 ) -> tuple[list[str], list[dict[str, Any]]]:
     """``jsonlite::fromJSON(flatten = TRUE)`` over an array of JSON objects.
 
@@ -496,7 +555,7 @@ def _flatten_records(
     scalar column of its level (recursively). Lists stay list cells.
     """
 
-    def layout(rows: list[Mapping[str, Any]]) -> list[tuple[str, ...]]:
+    def layout(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, ...]]:
         keys: dict[str, None] = {}
         for row in rows:
             keys.update(dict.fromkeys(row))
