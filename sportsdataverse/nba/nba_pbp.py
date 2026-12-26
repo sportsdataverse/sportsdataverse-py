@@ -66,8 +66,8 @@ def espn_nba_pbp(
         turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
         ``shot_distance`` (feet) among them, then any column the release lacks; a pandas frame with
         ``return_as_pandas=True``.
-        Zero rows, with every column of the release, when ESPN has no play-by-play for the game
-        (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
+        Zero rows, with every column of the release, when ESPN has 10 or fewer plays for the game (hoopR
+        returns NULL), or marks it ``playByPlaySource == "none"`` and its plays do not reach the final score.
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
         ``order_repair`` and ``order_source`` (String) where the release has them (a zero-row frame always has them).
         With ``v3_placement=True``, the rows in the placed order, with those three and ``v3_game_id`` (String)
@@ -350,7 +350,9 @@ def helper_nba_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _A
     """
     init = helper_nba_pickcenter(pbp_txt)
     pbp_txt, init = helper_nba_game_data(pbp_txt, init)
-    if pbp_txt.get("plays") and pbp_txt["header"]["competitions"][0].get("playByPlaySource") != "none":
+    # ESPN writes playByPlaySource "none" on some games it still sends plays for; keep them here, and
+    # helper_nba_play_by_play leaves the game out when they do not reach the final score
+    if pbp_txt.get("plays"):
         pbp_txt = helper_nba_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()
