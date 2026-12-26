@@ -372,7 +372,8 @@ def nfl_rows(folder: Path, seasons: range) -> pl.DataFrame:
             "season",
             "week",
             who="gsis_id",
-            status=pl.col("report_status").fill_null("none").str.to_lowercase(),
+            # "Note" stands in for a missing game status on six rows of 2024.
+            status=pl.col("report_status").replace("Note", None).fill_null("none").str.to_lowercase(),
             practice=pl.when(practice.str.contains("Did Not"))
             .then(pl.lit("none"))
             .when(practice.str.contains("Limited"))

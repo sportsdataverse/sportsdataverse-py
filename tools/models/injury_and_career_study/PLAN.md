@@ -93,3 +93,9 @@ Same day. The first runs read the fitting seasons alone and turned up two faults
 
 Also settled then: rows with no known next game are dropped; the five-game forecast needs five more team games
 that season with the player still on the team; a missing birth date gets its own flag.
+
+## Found while scoring the test seasons
+
+The first scored run stopped before it printed or wrote anything: six rows of the 2024 NFL report say "Note" where the
+game status belongs, and the code knew only the four real statuses. Their own text says there is no game status, so they
+count as none. The run was repeated with that one change. No test number had been seen, and nothing else changed.

@@ -374,12 +374,25 @@ def run(folder: Path, test: bool) -> dict:
     return out
 
 
+def returns_by_injury(folder: Path) -> pl.DataFrame:
+    """Plain counts over every season: absences by the injury first listed, and the share back within five team games."""
+    # With fewer than five games left, only the quick returns would be known.
+    whole = (pl.col("missed") == 1) & (pl.col("games_left") >= 5) & pl.col("back_in_five").is_not_null()
+    first = return_rows(folder, range(2019, 2027)).filter(whole)
+    counts = first.group_by("kind").agg(absences=pl.len(), back_in_five=pl.col("back_in_five").mean().round(3))
+    return counts.sort("back_in_five", "kind", descending=[True, False])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, required=True, help="folder with the downloaded files")
     parser.add_argument("--test", action="store_true", help="score the test seasons (allowed once)")
     parser.add_argument("--out", type=Path, help="where to write the result as JSON")
+    parser.add_argument("--by-injury", type=Path, help="write the plain counts by injury here as CSV, and stop")
     args = parser.parse_args()
+    if args.by_injury:
+        returns_by_injury(args.data).write_csv(args.by_injury)
+        return
     result = run(args.data, args.test)
     text = json.dumps(result, indent=1)
     if args.out:
