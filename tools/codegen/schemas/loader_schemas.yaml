@@ -22550,6 +22550,10 @@ load_ncaa_mfb_pbp:
   type: String
 - name: forced_by
   type: String
+- name: fumble_recovered_by
+  type: String
+- name: fumble_recovery_team
+  type: String
 - name: holder
   type: String
 - name: long_snapper
@@ -22951,10 +22955,45 @@ load_ncaa_mfb_pbp_cfbfastr:
   type: Float64
 - name: away_wp_after
   type: Float64
+load_ncaa_mfb_player_defense:
+- name: contest_id
+  type: String
+- name: team
+  type: String
+- name: player
+  type: String
+- name: solo_tfl
+  type: Int64
+- name: assist_tfl
+  type: Int64
+- name: tfl
+  type: Float64
+- name: tfl_yards
+  type: Float64
+- name: sacks
+  type: Float64
+- name: sack_yards
+  type: Float64
+- name: qb_hurries
+  type: Int64
+- name: pass_breakups
+  type: Int64
+- name: forced_fumbles
+  type: Int64
+- name: fumble_recoveries
+  type: Int64
+- name: espn_game_id
+  type: String
+- name: season
+  type: Int64
 load_ncaa_mfb_player_stats:
 - name: contest_id
   type: String
 - name: team_id
+  type: String
+- name: team
+  type: String
+- name: player_id
   type: String
 - name: number
   type: String
@@ -22962,7 +23001,11 @@ load_ncaa_mfb_player_stats:
   type: String
 - name: position
   type: String
+- name: g
+  type: String
 - name: rush_attempts
+  type: String
+- name: rush_net_yards
   type: String
 - name: rush_yds_gained
   type: String

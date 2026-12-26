@@ -90,6 +90,7 @@ __all__ = [
     "load_ncaa_mfb_teams",
     "load_ncaa_mfb_team_stats",
     "load_ncaa_mfb_player_stats",
+    "load_ncaa_mfb_player_defense",
     "load_ncaa_mfb_officials",
     "load_ncaa_mfb_linescore",
     "load_cfb_groups",
@@ -9759,6 +9760,8 @@ def load_ncaa_mfb_pbp(seasons, return_as_pandas: bool = False):
         |hurrier_2                  |String  |
         |broken_up_by               |String  |
         |forced_by                  |String  |
+        |fumble_recovered_by        |String  |
+        |fumble_recovery_team       |String  |
         |holder                     |String  |
         |long_snapper               |String  |
         |air_yards                  |Int64   |
@@ -10360,10 +10363,14 @@ def load_ncaa_mfb_player_stats(seasons, return_as_pandas: bool = False):
         |:-------------------|:------|
         |contest_id          |String |
         |team_id             |String |
+        |team                |String |
+        |player_id           |String |
         |number              |String |
         |name                |String |
         |position            |String |
+        |g                   |String |
         |rush_attempts       |String |
+        |rush_net_yards      |String |
         |rush_yds_gained     |String |
         |rush_yds_lost       |String |
         |yds_rush            |String |
@@ -10409,6 +10416,9 @@ def load_ncaa_mfb_player_stats(seasons, return_as_pandas: bool = False):
         |long_pr             |String |
         |season              |Int64  |
 
+    Note:
+        The statistics depend on the season. The 2013 to 2019 files only list who played, with no numbers; 2020 to 2024 have rushing, passing and receiving; defense, kicking and punt returns start in 2025. For tackles for loss, sacks and other defensive credits before 2025, use load_ncaa_mfb_player_defense.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2013.
 
@@ -10437,6 +10447,72 @@ def load_ncaa_mfb_player_stats(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_player_stats")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mfb_player_defense(seasons, return_as_pandas: bool = False):
+    """Load ncaa_mfb_player_defense (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_defense
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2013).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type    |
+        |:-----------------|:-------|
+        |contest_id        |String  |
+        |team              |String  |
+        |player            |String  |
+        |solo_tfl          |Int64   |
+        |assist_tfl        |Int64   |
+        |tfl               |Float64 |
+        |tfl_yards         |Float64 |
+        |sacks             |Float64 |
+        |sack_yards        |Float64 |
+        |qb_hurries        |Int64   |
+        |pass_breakups     |Int64   |
+        |forced_fumbles    |Int64   |
+        |fumble_recoveries |Int64   |
+        |espn_game_id      |String  |
+        |season            |Int64   |
+
+    Note:
+        Tackles for loss, sacks, quarterback hurries, pass breakups, forced fumbles and fumble recoveries per player and game, counted from the stats.ncaa.org play text by cfb_ncaa_player_defense, for games of Division I teams. One row per player credited with at least one of them in a game, so a player with none has no row. These are not the official box score: they match the official team totals of 180 games from 2014 to 2019 in 92 to 99 percent of team-games, by statistic. Tackles are not counted; load_ncaa_mfb_player_stats has the official tackles, sacks and breakups from 2025 on. A sack that lost no yards counts as a sack but not as a tackle for loss, so sacks can be higher than tfl. Credits the text gives to nobody by name are on a TEAM row; drop it before ranking players. Names are as the page prints them and there is no player id, so one player can be spelled two ways from game to game. A game no player is credited in has no rows. Season is the year the season starts in.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2013.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mfb_player_defense(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2013:
+            raise SeasonNotFoundError("season cannot be less than 2013")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_player_defense/ncaa_mfb_player_defense_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_mfb_player_defense: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_mfb_player_defense")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
