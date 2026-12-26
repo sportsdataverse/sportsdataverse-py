@@ -31,7 +31,10 @@ who on a team was good. That is the rival the rule reads.
 Seasons. Scored: 1999 to 2013, by ending year. 2014 to 2026 are left alone: they were spent on another rating test,
 and scoring anything more on them is the maintainer's call (``--spent-seasons``).
 Amended after the NBA run and before any WNBA score: the WNBA starts at 2000, because
-``boban_projected_rating`` is empty in its 1997 and 1998 files and every rating is read on the same games.
+``boban_projected_rating`` is empty in its 1997 and 1998 files and every rating is read on the same games. The first
+WNBA run was thrown away: its margins missed by 76 points a game, because the WNBA logs also hold a team-total row for
+one side of a game and it was read as a player. With those rows left out, 3,369 of the 3,372 games the schedule holds
+have the schedule's margin (NBA: 18,687 of 18,688). The rule did not change.
 
 Pass mark, for each league and rating on its own. Both:
 
@@ -99,7 +102,8 @@ def load_games(lg: str, seasons: list[int]) -> pl.DataFrame:
     else:
         raw = load_wnba_stats_player_game_logs(seasons)
     df = (
-        raw.filter(pl.col("season_type").str.to_lowercase().str.replace_all("[ _]", "-") == "regular-season")
+        raw.filter(pl.col("player_id").is_not_null())  # the WNBA files also hold team totals, without a player
+        .filter(pl.col("season_type").str.to_lowercase().str.replace_all("[ _]", "-") == "regular-season")
         .select(
             pl.col("season").cast(pl.Int64),
             pl.col("game_id").cast(pl.Utf8),
@@ -331,6 +335,7 @@ def main(argv: Optional[list[str]] = None) -> None:
     first, last = SPENT if args.spent_seasons else (FIRST_TARGET[args.league], LAST_TARGET)
     res = score(args.league, list(range(first, last + 1)))
     name = f"result_{args.league}{'_2014_2026' if args.spent_seasons else ''}.json"
+    res = json.loads(json.dumps(res), parse_float=lambda v: round(float(v), 6))  # sums differ in the last digits by run
     (HERE / name).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(res["rule"], indent=1))
 

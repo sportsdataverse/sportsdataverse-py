@@ -59,3 +59,20 @@ def test_brier_parts_add_up_when_a_bin_holds_one_chance() -> None:
     y = np.concatenate([np.repeat([1.0, 0.0], [15, 35]), np.repeat([1.0, 0.0], [30, 20])])
     parts = sc.brier_parts(y, p, bins=2)
     assert parts["reliability"] - parts["resolution"] + parts["uncertainty"] == pytest.approx(np.mean((p - y) ** 2))
+
+
+def test_team_total_rows_are_not_players(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sportsdataverse.wnba as wnba
+
+    row = {"season": 2008, "season_type": "regular-season", "game_id": "g", "min": 40, "pts": 20}
+    raw = pl.DataFrame(
+        [
+            row | {"team_id": 1, "player_id": None, "matchup": "LAS vs. SEA", "min": 200, "pts": 77},
+            row | {"team_id": 1, "player_id": 10, "matchup": "LAS vs. SEA"},
+            row | {"team_id": 2, "player_id": 20, "matchup": "SEA @ LAS", "pts": 15},
+        ]
+    )
+    monkeypatch.setattr(wnba, "load_wnba_stats_player_game_logs", lambda seasons: raw)
+    logs = sc.load_games("wnba", [2008])
+    assert logs["player_id"].to_list() == [10, 20]
+    assert sc.team_games(logs)["margin"].item() == 5
