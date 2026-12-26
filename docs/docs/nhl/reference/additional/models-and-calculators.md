@@ -833,6 +833,7 @@ empty net belong to nobody, and neither does a shot the plays name no goalie for
 
 Every column of `nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
 `goals_saved_above_expected` is `xg` less `goals`, unadjusted; `nhl_goalie_gsax` rates goalies from it.
+A goal whose shot has no `xg` is in `goals` but not in that difference.
 
 **Parameters**
 
