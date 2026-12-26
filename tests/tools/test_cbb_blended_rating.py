@@ -104,6 +104,7 @@ def test_every_possession_and_point_is_kept_or_dropped_for_a_reason(seasons):
     raw = _frame("possessions_2019")
     s = seasons[2019]
     assert s.coverage["complete"] >= s.coverage["rated"] > 0.9
+    assert s.coverage["mostly_rated"] >= s.coverage["rated"]
     kept = s.stints["n_poss"].sum() / raw.height
     assert 0.97 <= kept <= 1.0
     assert s.stints["pts"].sum() <= raw["pts"].sum()
@@ -243,6 +244,14 @@ def test_one_beaten_rival_or_two_seasons_is_not_a_pass(walked, constants):
     assert score.beats(rival, rival)["pass"] is False
 
 
+def test_carrying_over_shrinks_teammates_and_keeps_the_team(walked):
+    rating = walked[1][2020]
+    whole, half, none = (score.carried(rating, m).join(rating.players, on="person_id") for m in (1.0, 0.5, 0.0))
+    np.testing.assert_allclose(whole["x"], rating.players["orapm"] + rating.players["drapm"], atol=1e-12)
+    np.testing.assert_allclose(none["x"], none["team_net"] / 5, atol=1e-12)
+    np.testing.assert_allclose(half["x"], (whole["x"] + none["x"]) / 2, atol=1e-12)
+
+
 def test_the_range_factor_makes_the_range_hold_80_percent():
     misses = np.random.default_rng(0).exponential(size=5000)
     scale = fit.range_scale(misses)
@@ -285,7 +294,10 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
 
 
 def test_the_whole_pass_rule_runs(seasons, constants):
-    report = run.evaluate(seasons, constants, [2019, 2020])
+    looks, finals = fit.walk(seasons, constants, "P1", [2019])
+    factors = run.carry_over(seasons, looks, finals, constants)
+    assert set(factors) == set(run.END_RATERS) and all(m in run.CARRY_OVER for m in factors.values())
+    report = run.evaluate(seasons, replace(constants, carry_over=factors), [2019, 2020])
     assert set(report["checks"]) == {
         "3 beats box only", "3 beats on-court only", "4 next season", "5 error bars", "6 team sum",
     }  # fmt: skip
@@ -307,6 +319,7 @@ def test_fitting_uses_only_its_own_seasons(seasons):
     k, tried = run.fitted(seasons, [2018, 2019])
     assert k.team_lambda in fit.TEAM_LAMBDAS and k.blend_lambda in fit.BLEND_LAMBDAS
     assert k.box_minutes in fit.BOX_MINUTES and k.alpha in fit.ALPHAS and k.range_scale > 0
+    assert set(k.carry_over) == set(run.END_RATERS)
     assert k.starting in ("P1", "P2") and len(tried["blend_lambda"]) == 2 * len(fit.BLEND_LAMBDAS)
     without = {y: s for y, s in seasons.items() if y < 2020}
     again, _ = run.fitted(without, [2018, 2019])

@@ -9,7 +9,7 @@ values always add up to its rating. ``B`` is fitted on the stints AFTER the cuto
 offense and defense apart, so the starting values are chosen for the job the pass rule scores. Three feature sets:
 
 * ``box``  -- box-score rates (the features of ``mbb_box_bpm`` plus six per-possession rates). The box-only rival.
-* ``P1``   -- ``box``, last season's blended rating (returning players and Division I transfers with their own
+* ``P1``   -- ``box``, minutes and team strength (``P2``), last season's blended rating (returning players and Division I transfers with their own
   slopes, and the change of team strength for transfers), and flags for freshmen and everyone else new.
 * ``P2``   -- minutes and team strength.
 
@@ -38,7 +38,8 @@ BPM = [
 PER_POSS = ["steals", "blocks", "offensive_rebounds", "defensive_rebounds", "turnovers", "fouls"]
 BOX_FEATURES = BPM + [f"{c}_poss" for c in PER_POSS]
 LAST = ["back_o", "back_d", "moved_o", "moved_d", "moved", "moved_strength", "freshman", "new"]
-FEATURES = {"box": BOX_FEATURES, "P1": BOX_FEATURES + LAST, "P2": ["share", "share_sq", "share_x_team"]}
+MINUTES = ["share", "share_sq", "share_x_team"]
+FEATURES = {"box": BOX_FEATURES, "P1": BOX_FEATURES + LAST + MINUTES, "P2": MINUTES}
 GROUPS = ("returning", "transfer", "freshman", "new")
 
 #: Box features are standardized on player-seasons with this many minutes, and clipped at ``Z_CLIP``.
@@ -58,6 +59,8 @@ class Constants:
     blend_lambda: float = DEFAULT_RIDGE_LAMBDA
     alpha: float = 1.0
     range_scale: float = 1.0
+    #: Per rating: the share of teammates' differences that carries over to the next season (point 4).
+    carry_over: "dict[str, float]" = field(default_factory=dict)
     starting: str = "P1"  #: the feature set the blend starts from; "P2" if P1 does not beat it
     coef: "dict[str, list[float]]" = field(default_factory=dict)  #: per feature set, offense block then defense
 

@@ -3,7 +3,11 @@
 The plan, the seasons and the pass rule were written down before anything was fitted (2026-12-25). Seasons are
 ending years. This builds and tests a rating; it publishes nothing.
 
-* ``coverage`` -- share of Division I games with complete lineups. A season needs 90%.
+Three changes came after practice runs on seasons through 2022 and before any later season was opened: minutes joined
+the starting values, point 4 shrinks teammates' differences by a factor fitted per rating, and fitting seasons are
+held to a looser lineup rule than the held-out ones.
+
+* ``coverage`` -- share of Division I games with known lineups. A season needs 90%.
 * ``fit``      -- choose the settings and fit the constants on 2012 to 2022. Refuses any later season.
 * ``rehearse`` -- the whole pass rule on fitted seasons only: fit on 2013 to 2017, score 2018, 2019, 2020 and 2022.
   A dry run of the code. It decides nothing.
@@ -43,6 +47,8 @@ HISTORY = list(range(2012, 2023))
 HELD_OUT = [2023, 2024, 2025, 2026]
 REHEARSAL_FIT, REHEARSAL_SCORE = [2013, 2014, 2015, 2016, 2017], [2018, 2019, 2020, 2022]
 MIN_COVERAGE = 0.90
+END_RATERS = ("blend", "box_only", "on_court_only")
+CARRY_OVER = [round(0.05 * i, 2) for i in range(31)]
 NAME_CHANGES = Path(__file__).resolve().parents[3] / "tests/fixtures/ncaa_rapm"
 
 
@@ -76,6 +82,38 @@ def frozen_constants(path: Path) -> "tuple[Constants, dict[str, str]]":
     if not git("ls-files", path.name) or git("status", "--porcelain", "--", path.name):
         raise SystemExit("commit the constants, unchanged, before the held-out look")
     return Constants(**saved["constants"]), saved["inputs"]
+
+
+def season_ends(
+    seasons: "dict[int, Season]", look: fit.Look, final: Rating, k: Constants
+) -> "tuple[dict[str, Rating], Rating, pl.DataFrame]":
+    """Point 4's three season-end ratings, the next season's own on-court rating, and who moved."""
+    whole = look.whole
+    assert whole is not None
+    year = whole.seen.season
+    after = seasons[year + 1]
+    team = model.team_rating(after.stints, k)[0]
+    past = [seasons[y] for y in (year - 1, year - 2) if y in seasons]
+    ends = {
+        "blend": final,
+        "box_only": model.prior_only(whole.features, "box", k, whole.intercept, whole.hca),
+        "on_court_only": model.on_court_only(whole.seen, past, whole.team),
+    }
+    return ends, model.on_court_only(after, [], team), model.player_features(after, team, [final], k)
+
+
+def carry_over(
+    seasons: "dict[int, Season]", looks: "dict[int, fit.Look]", finals: "dict[int, Rating]", k: Constants
+) -> "dict[str, float]":
+    """For each season-end rating, the ``CARRY_OVER`` factor that lined up best with the next season on average."""
+    lined_up: "dict[str, list[list[float]]]" = {n: [] for n in END_RATERS}
+    for year, look in looks.items():
+        if year + 1 not in seasons:
+            continue
+        ends, target, groups = season_ends(seasons, look, finals[year], k)
+        for n, r in ends.items():
+            lined_up[n].append([score.next_season(r, target, groups, m)["all"] or 0.0 for m in CARRY_OVER])
+    return {n: CARRY_OVER[int(np.argmax(np.mean(v, axis=0)))] if v else 1.0 for n, v in lined_up.items()}
 
 
 def evaluate(
@@ -125,23 +163,17 @@ def evaluate(
     ahead = {}
     next_misses = []
     for year in targets:
-        whole = looks[year].whole
-        if year + 1 not in seasons or whole is None:
+        if year + 1 not in seasons:
             continue
-        after = seasons[year + 1]
-        target = model.on_court_only(after, [], model.team_rating(after.stints, k)[0])
-        groups = model.player_features(after, model.team_rating(after.stints, k)[0], [finals[year]], k)
-        ends = {
-            "blend": finals[year],
-            "box_only": model.prior_only(whole.features, "box", k, whole.intercept, whole.hca),
-            "on_court_only": model.on_court_only(whole.seen, past(year), whole.team),
-        }
-        ahead[year] = {n: score.next_season(r, target, groups) for n, r in ends.items()}
+        ends, target, groups = season_ends(seasons, looks[year], finals[year], k)
+        ahead[year] = {n: score.next_season(r, target, groups, k.carry_over[n]) for n, r in ends.items()}
         if ranges:
+            whole = looks[year].whole
+            assert whole is not None
             final = model.blend(whole.seen, whole.features, whole.team, k.starting, k, compute_se=True)
             next_misses.append(fit.range_misses(final, target))
     out["next_season"] = ahead
-    mean = {n: float(np.mean([a[n]["all"] for a in ahead.values()])) for n in ("blend", "box_only", "on_court_only")}
+    mean = {n: float(np.mean([a[n]["all"] for a in ahead.values()])) for n in END_RATERS}
     out["next_season_mean"] = mean
 
     if next_misses:  # reported, not required: point 5 compares two ratings that share games, this one does not
@@ -181,14 +213,17 @@ def fitted(
 ) -> "tuple[Constants, dict[str, object]]":
     """Moments, settings, coefficients and the range factor from ``targets``. Nothing later is touched.
 
-    A season without enough complete lineups is not a target. It still serves as the next season's past.
+    A season without enough known lineups is not a target. It still serves as the next season's past. Fitting asks
+    for 90% of games with ten linked players on at least 95% of possessions; the held-out seasons are held to every
+    possession (``rated``).
     """
-    targets = [y for y in targets if seasons[y].coverage["rated"] >= MIN_COVERAGE]
+    targets = [y for y in targets if seasons[y].coverage["mostly_rated"] >= MIN_COVERAGE]
     upto = {y: s for y, s in seasons.items() if y <= max(targets)}
     start = Constants(model.box_moments([s for y, s in upto.items() if y in targets]))
     k, tried = fit.tune(upto, start, targets)
+    looks, finals = fit.walk(upto, k, k.starting, targets)
+    k = replace(k, carry_over=carry_over(upto, looks, finals, k))
     if ranges:
-        looks, finals = fit.walk(upto, k, k.starting, targets)
         misses = [
             fit.range_misses(model.blend(v.seen, v.features, v.team, k.starting, k, compute_se=True), finals[y])
             for y, v in looks.items()
@@ -222,8 +257,9 @@ def main(argv: "list[str] | None" = None) -> int:
             refuse_held_out(a.seasons)
         for year, s in load_seasons(a.seasons, a.root, league=a.league, name_changes=changes).items():
             c = s.coverage
-            verdict = "counts" if c["rated"] >= MIN_COVERAGE else "does not count"
-            print(f"{year} {verdict}: complete {c['complete']:.3f}, and all players linked {c['rated']:.3f}")
+            rule = "rated" if year in HELD_OUT else "mostly_rated"
+            verdict = "counts" if c[rule] >= MIN_COVERAGE else "does not count"
+            print(f"{year} {verdict}: games all known {c['rated']:.3f}, 95% known {c['mostly_rated']:.3f}")
         return 0
     if a.step == "fit":
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
