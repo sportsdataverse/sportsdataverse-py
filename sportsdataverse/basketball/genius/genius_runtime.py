@@ -186,8 +186,19 @@ def _page(kind: str, url: str, text: str) -> Dict[str, Any]:
 
 
 def _finished(body: Dict[str, Any]) -> bool:
-    """True when the play-by-play holds the ``game`` / ``end`` action (pbp is newest first)."""
-    return any(isinstance(r, dict) and r.get("actionType") == "game" and r.get("subType") == "end" for r in body["pbp"])
+    """True when the play-by-play holds the ``game`` / ``end`` action (pbp is newest first).
+
+    Some scorers close the last period and never the game. That is a final game too: the newest action ends the fourth
+    period or an overtime, and the score is not tied. A file that stops in the middle of a period stays unfinished.
+    """
+    rows = [r for r in body["pbp"] if isinstance(r, dict)]
+    if any(r.get("actionType") == "game" and r.get("subType") == "end" for r in rows):
+        return True
+    if not rows or (rows[0].get("actionType"), rows[0].get("subType")) != ("period", "end"):
+        return False
+    period = rows[0].get("period")
+    home, away = (body["tm"][tno].get("score") for tno in ("1", "2"))
+    return isinstance(period, int) and period >= 4 and None not in (home, away) and home != away
 
 
 def _same(got: Any, want: Any) -> bool:

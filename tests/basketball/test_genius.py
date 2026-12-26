@@ -491,6 +491,31 @@ def test_an_unfinished_game_is_refused(answer):
         rt._get(DATA_URL)
 
 
+@pytest.mark.parametrize(
+    ("newest", "score", "final"),
+    [
+        ({"actionType": "period", "subType": "end", "period": 4}, (98, 85), True),
+        ({"actionType": "period", "subType": "end", "period": 5, "periodType": "OVERTIME"}, (98, 101), True),
+        ({"actionType": "period", "subType": "end", "period": 4}, (85, 85), False),  # overtime comes
+        ({"actionType": "period", "subType": "end", "period": 3}, (70, 60), False),
+        ({"actionType": "period", "subType": "end", "period": 4}, (None, None), False),
+        ({"actionType": "freethrow", "subType": "2of2", "period": 4}, (71, 98), False),  # the file stops here
+    ],
+)
+def test_a_closed_last_period_with_a_decided_score_is_a_final_game(answer, newest, score, final):
+    body = _full()
+    body.pop("_request")
+    older = [r for r in body["pbp"] if r["actionType"] not in ("game", "period")]
+    body["pbp"] = [newest, *older]
+    body["tm"]["1"]["score"], body["tm"]["2"]["score"] = score
+    answer(200, json.dumps(body))
+    if final:
+        assert rt._get(DATA_URL)["pbp"][0] == newest
+        return
+    with pytest.raises(AssetFetchError, match="not finished"):
+        rt._get(DATA_URL)
+
+
 def test_competition_window(answer):
     answer(200, json.dumps(_capture("ESAKE__49915.json")))
     assert len(rt._get(WINDOW_URL)) == 1

@@ -94,7 +94,7 @@ SITES: Dict[int, Tuple[str, Optional[str]]] = {
     13: ("Liga Mayor de Baloncesto (El Salvador)", "calendar"),
     22: ("LPB / LPBF (Panama)", "calendar"),
     236: ("Basketball Superliga (Austria)", None),
-    326: ("Montenegro (Memorial Ljubo Jovanovic)", "calendar"),
+    326: ("Crnogorska košarkaška liga (Montenegro)", "start"),
 }
 
 
