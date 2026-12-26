@@ -15,7 +15,7 @@ def test_superseded_or_partial_jobs_cannot_advance_main():
             run_attempt=1,
             conclusion=state,
         )
-        for i, (sha, state) in enumerate(zip(commits, [None, "cancelled", "success", "success"]))
+        for i, (sha, state) in enumerate(zip(commits, [None, "cancelled", "success", "success"]), 1)
     ]
 
     def jobs(run):
