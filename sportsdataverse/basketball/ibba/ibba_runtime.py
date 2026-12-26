@@ -14,8 +14,8 @@ Measured against the live host (2026-10-12):
   - a row whose echo field differs from a non-zero request parameter (a game, team, player, board or season
     other than the one asked for): the host filters, but a drifted answer is wrong data, not an empty frame;
   - a box score that is not a finished two-team game (neither ``Boxscore`` nor ``Games`` carries a status
-    field, so this is a heuristic: two teams, two TOTAL rows of ``200 + 25 x overtimes`` player-minutes, and
-    different scores; it cannot tell a final from a box frozen at the buzzer before confirmation).
+    field, so this is a heuristic: two teams, two TOTAL rows, one of ``200 + 25 x overtimes`` player-minutes and
+    the other at most 2 short of it, and different scores; it cannot tell a final from a box frozen at the buzzer before confirmation).
 
 * **Error vocabulary.** ``NoDataError``: HTTP 404, a legitimate empty list. A 204 / 205 returns ``{}``. An EMPTY
   200 body is what an unknown id answers, but a failed fetch answers the same, so it is an ``AssetFetchError``
@@ -158,8 +158,8 @@ def _box_final(rows: list) -> Optional[str]:
         except (KeyError, TypeError, ValueError):
             return f"TOTAL minutes {t.get('minutes')!r} is not an integer"
     full = max(minutes)
-    # one side may add up its rounded minutes a little short of the other's: 223 against 225
-    if full < 200 or full % 25 or full - min(minutes) > 5:
+    # each player's minutes are rounded, so a side can add up to 1 or 2 less: 199 against 200, 223 against 225
+    if full < 200 or full % 25 or full - min(minutes) > 2:
         return f"the game is not final: TOTAL minutes {min(minutes)} and {full} are not 200 + 25 x overtimes"
     if totals[0].get("pts") == totals[1].get("pts"):
         return f"the game is not final: tied at {totals[0].get('pts')!r}"

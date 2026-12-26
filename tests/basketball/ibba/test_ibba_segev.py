@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict
 
@@ -400,31 +401,55 @@ def test_refusals(site, handler, exc, match):
         ibba_pkg.ibba_segev_pbp(game_id=50, return_parsed=False)
 
 
-def test_plays_that_stop_at_the_end_are_a_finished_game_without_the_flag(site):
+def _whole_game(periods: int = 4) -> list:
+    """A shot a minute, an operator's clock row between two, and the row that ends each period."""
+    shot = next(a for a in ACTIONS["result"]["actions"] if a.get("score") and a["type"] == "shot")
+    rows = []
+    for quarter in range(1, periods + 1):
+        for minute in reversed(range(10 if quarter <= 4 else 5)):
+            row = {**shot, "quarter": quarter, "score": f"{len(rows)}-0", "quarterTime": f"{minute:02}:30"}
+            rows += [row, {**row, "type": "clock", "score": None, "quarterTime": f"{minute:02}:00"}]
+        rows.append({**rows[-1], "type": "quarter", "parameters": {"type": "end-of-quarter"}})
+    return rows
+
+
+def test_the_plays_of_a_whole_game_are_final_without_the_flag(site):
     """The scorer sometimes never sets ``gameFinished``; the plays then decide."""
     unset = _with(ACTIONS, ["result", "gameInfo", "gameFinished"], False)
-    actions = unset["result"]["actions"]
-    end = {**actions[-1], "quarter": 4, "quarterTime": "00:00", "type": "clock"}
-    scored = [a for a in actions if a.get("score")]
 
-    def served(*last, plays=actions):
-        site(_serve(_with(unset, ["result", "actions"], [*plays, *last])))
+    def served(plays, periods=4, began="2025-10-05T19:30:00"):
+        body = _with(unset, ["result", "gameInfo", "numberOfQuarters"], periods)
+        body = _with(body, ["result", "gameInfo", "time"], began)
+        site(_serve(_with(body, ["result", "actions"], plays)))
         return ibba_pkg.ibba_segev_pbp(game_id=50, return_parsed=False)["result"]["actions"]
 
-    assert len(served(end)) == len(actions) + 1
-    level = {**scored[-1], "quarter": 4, "quarterTime": "00:01", "score": "80-80"}
-    for last in (
-        [{**end, "quarterTime": "00:03"}],
-        [{**end, "quarter": 3}],
-        [level, end],
-        [end, {**end, "type": "substitution", "quarter": 5, "quarterTime": "05:00"}],
-    ):
+    whole = _whole_game()
+    assert served(whole) == whole and len(served(_whole_game(5))) == 95
+    end, shot = whole[-1], whole[-3]
+    refused = {
+        "time is left": [*whole, {**end, "quarterTime": "00:03"}],
+        "the third period": _whole_game(3),
+        "level": [*whole[:-1], {**shot, "quarterTime": "00:01", "score": "80-80"}, end],
+        "a later period has begun": [*whole, {**end, "type": "substitution", "quarter": 5, "quarterTime": "05:00"}],
+        "no points": [{**a, "score": None} for a in whole],
+        "no points in the second period": [{**a, "score": None} if a["quarter"] == 2 else a for a in whole],
+        "clock rows alone": [a for a in whole if a["quarter"] < 4 or a["type"] != "shot"],
+        "two minutes missing": [a for a in whole if a["quarter"] < 4 or a["quarterTime"] not in ("05:30", "04:30")],
+        "no row is an object": ["x"],
+    }
+    for why, plays in refused.items():
         with pytest.raises(AssetFetchError, match="not final"):
-            served(*last)
+            served(plays)
+            pytest.fail(why)
     with pytest.raises(AssetFetchError, match="not final"):
-        served(end, plays=[a for a in actions if not a.get("score")])
+        served(whole, periods=5)
+    now = datetime.now()
+    assert served(whole, began=(now - timedelta(hours=25)).isoformat(timespec="seconds"))
+    for began in ((now - timedelta(hours=2)).isoformat(timespec="seconds"), None, "soon", "2025-10-05T19:30:00+03:00"):
+        with pytest.raises(AssetFetchError, match="not final"):  # free throws may still come
+            served(whole, began=began)
     with pytest.raises(NoDataError, match="no actions"):
-        served(plays=[])
+        served([])
 
 
 def test_box_score_refusals(site):

@@ -26,6 +26,8 @@ Every attempt, retries included, goes through the shared ``basketball_runtime.SE
 from __future__ import annotations
 
 import json
+import re
+from datetime import datetime, timedelta
 from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
@@ -43,6 +45,8 @@ TIMEOUT = 60
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
 METHODS = frozenset({"getGameInfo", "getBoxScore", "getActions"})
 NOT_FOUND = "-32000"  # the JSON-RPC code of "game not found"
+#: Seconds without a play that a whole game may have. The longest in 31 unflagged ones of 2023-26 is 45.
+MAX_SILENCE = 120
 
 
 def _fail(msg: str) -> AssetFetchError:
@@ -69,10 +73,10 @@ def _same(a: Any, b: Any) -> bool:
 
 
 def _played_out(info: Dict[str, Any], actions: Any) -> bool:
-    """The plays stop at 0:00 of the last period, and no side is level.
+    """The plays are those of a whole game: the scorer sometimes never sets ``gameFinished`` for one that is over.
 
-    The scorer sometimes never sets ``gameFinished`` for a game that is over; its plays are whole all the same.
-    Rows of a later period after them are a sign of the opposite: such a game had lost most of its last quarter.
+    It began more than a day ago. The plays end at 0:00 of the last period, and the score is not level. Every period has
+    points, and no ``MAX_SILENCE`` without a play: a game with rows to the end had lost most of its last quarter.
     """
     if not isinstance(actions, list) or not actions or not all(isinstance(a, dict) for a in actions):
         return False
@@ -80,7 +84,21 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
     if type(period) is not int or type(periods) is not int or period < max(periods, 4):
         return False
     score = next((str(a["score"]).split("-") for a in reversed(actions) if a.get("score")), [])
-    return actions[-1].get("quarterTime") == "00:00" and len(score) == 2 and score[0].strip() != score[1].strip()
+    if actions[-1].get("quarterTime") != "00:00" or len(score) != 2 or score[0].strip() == score[1].strip():
+        return False
+    try:  # Israel's time; at the buzzer free throws may still come
+        if datetime.now() - datetime.fromisoformat(str(info.get("time"))) < timedelta(days=1):
+            return False
+    except (TypeError, ValueError):  # no time, or one with a zone
+        return False
+    for number in range(1, period + 1):
+        # the operator's clock rows come all the time, also where plays are missing
+        part = [a for a in actions if a.get("quarter") == number and a.get("type") != "clock"]
+        times = [re.fullmatch(r"(\d+):(\d\d)", str(a.get("quarterTime"))) for a in part]
+        left = sorted({0, 600 if number <= 4 else 300, *(int(m[1]) * 60 + int(m[2]) for m in times if m)})
+        if not any(a.get("score") for a in part) or max(b - a for a, b in zip(left, left[1:])) > MAX_SILENCE:
+            return False
+    return True
 
 
 def _validate(method: str, game_id: int, body: Any, where: str) -> None:

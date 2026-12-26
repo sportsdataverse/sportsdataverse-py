@@ -48,7 +48,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.feb.feb_parsers import _choice, _NotParsed, _page_record, _same
+from sportsdataverse.basketball.feb.feb_parsers import _choice, _NotParsed, _page_record, _same, _shown_games
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -318,10 +318,17 @@ def _schedule(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         for menu, value in picks:  # as the page does it: its form goes back with the other choice
             form = _choice(resp.text, menu, value)
             if form is not None:
-                resp = _text(url, form)
-                if _choice(resp.text, menu, value) is not None:
-                    raise _NotParsed(f"out of scope: {menu} is not at {value}")
+                before, resp = _shown_games(kind, resp.text, g, t), _text(url, form)
+                # a menu may only echo the choice, above the old table; no two phases or rounds share a game
+                if before & _shown_games(kind, resp.text, g, t):
+                    raise _NotParsed(f"out of scope: {menu} {value} shows the games of the choice before it")
+        for menu, value in picks:  # the last answer has every choice, not only the last one
+            if _choice(resp.text, menu, value) is not None:
+                raise _NotParsed(f"out of scope: {menu} is not at {value}")
         rec = _page_record(kind, resp.text, g, t)
+        label = next((r["label"] for r in rec.get("rounds", ()) if r["selected"]), None)
+        if picks and kind == "results" and rec["results_title"] != f"Resultados {label}":
+            raise _NotParsed(f"out of scope: the table is {rec['results_title']!r}, and the menu is at {label!r}")
     except _NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{_rt._where(url)}: {exc}") from None

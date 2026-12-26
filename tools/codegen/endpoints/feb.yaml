@@ -30,7 +30,7 @@ docstring:
     for another season or group).'
   raw_doc: 'the raw body (``dict``): the LiveStats envelope (all ten blocks, only
     the route''s filled) or the schedule page record, plus ``_request`` (the game
-    id, or group and season asked for)'
+    id, or the group, season, phase and round asked for)'
   see_also:
   - name: Baloncesto en vivo
     note: the FEB site whose pages and widget API these wrappers read
@@ -163,9 +163,10 @@ endpoints:
     query_key: season
     required: true
     type: int
-  - description: 'One phase of the season (integer): an ``id`` of the page''s phase menu, which the
-      raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows
-      first. A phase the menu lacks raises NoDataError.'
+  - description: 'One phase of the season (integer): a ``phase_id`` of the page''s
+      phase menu, which the raw record lists under ``phases`` (``return_parsed=False``).
+      Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+      No column names the phase: add it before you stack several.'
     name: phase_id
     query_key: phase_id
     required: false
@@ -195,15 +196,17 @@ endpoints:
     query_key: season
     required: true
     type: int
-  - description: 'One phase of the season (integer): an ``id`` of the page''s phase menu, which the
-      raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows
-      first. A phase the menu lacks raises NoDataError.'
+  - description: 'One phase of the season (integer): a ``phase_id`` of the page''s
+      phase menu, which the raw record lists under ``phases`` (``return_parsed=False``).
+      Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+      No column names the phase: add it before you stack several.'
     name: phase_id
     query_key: phase_id
     required: false
     type: int
-  - description: 'One round of that phase (integer): an entry of ``rounds`` in the raw record.
-      Omitted, the latest one.'
+  - description: 'One round of that phase (integer): a ``round_id`` of ``rounds``
+      in the raw record. Omitted, the round the site shows. A round the menu lacks
+      raises NoDataError.'
     name: round_id
     query_key: round_id
     required: false
@@ -213,7 +216,8 @@ endpoints:
   path: /resultados.aspx
   returns_schema: native/feb/results
   short: results
-  summary: One round's results (the latest unless you pick another) and the next round's fixtures of a competition season.
+  summary: One round's results (the latest unless you pick another) and the next round's
+    fixtures of a season.
 - example_args:
     group: 1
     season: 2027
@@ -231,6 +235,14 @@ endpoints:
     name: season
     query_key: season
     required: true
+    type: int
+  - description: 'One phase of the season (integer): a ``phase_id`` of the page''s
+      phase menu, which the raw record lists under ``phases`` (``return_parsed=False``).
+      Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+      No column names the phase: add it before you stack several.'
+    name: phase_id
+    query_key: phase_id
+    required: false
     type: int
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_standings

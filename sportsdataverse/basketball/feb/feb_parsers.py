@@ -50,7 +50,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -504,6 +504,21 @@ def _page_record(kind: str, html: str, g: int, t: int) -> Dict[str, Any]:
         raise
     except Exception as exc:  # an odd page is a refusal, never a crash (RecursionError is a RuntimeError)
         raise _NotParsed(f"parser error: {type(exc).__name__}") from None
+
+
+def _shown_games(kind: str, html: str, g: int, t: int) -> Set[int]:
+    """The ids of the games in the page's own table; none on a page without games.
+
+    Raises:
+        _NotParsed: not a page of group ``g`` and season START year ``t``.
+    """
+    try:
+        rec = _page_record(kind, html, g, t)
+    except _NotParsed as exc:
+        if exc.empty:
+            return set()
+        raise
+    return {x["game_id"] for x in rec["games" if kind == "calendar" else "results"] if x["game_id"] is not None}
 
 
 # ------------------------------------------------------------------------------------- casts
@@ -1384,7 +1399,7 @@ _RESULTS_SPEC: Spec = {
 
 
 def parse_feb_results(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
-    """Latest round's results and the next round's fixtures of a FEB competition season (``resultados.aspx``).
+    """One round's results and the next round's fixtures of a FEB competition season (``resultados.aspx``).
 
     Args:
         raw: the record ``feb_results(..., return_parsed=False)`` returns.
