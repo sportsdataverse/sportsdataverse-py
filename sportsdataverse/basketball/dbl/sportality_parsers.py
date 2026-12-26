@@ -744,11 +744,14 @@ def _stats_info(info: Dict[str, Any]) -> Dict[str, Any]:
 
     Player rows spell the Genius team id ``teamCode`` (an integer) and the team uuid ``teamId``;
     both are renamed to ``teamId`` (Genius) / the existing ``team.uuid``. A team row's ``id`` is
-    its Genius team id and its record is cut to :data:`_TEAM_INFO_KEYS`.
+    its Genius team id and its record is cut to :data:`_TEAM_INFO_KEYS`. A player without a club
+    has null team fields.
     """
     info = {k: v for k, v in info.items() if k != "playerMedia"}  # portrait plumbing
     if isinstance(info.get("teamCode"), int) and not isinstance(info.get("teamCode"), bool):
         info["teamId"] = info.pop("teamCode")  # Genius team id; the old teamId (uuid) repeats team.uuid
+        if info["teamId"] == 0:  # the site gives the player no club, and spells that as a team "0" with a blank name
+            info.update(teamId=None, team=dict.fromkeys(_dict(info.get("team"))))
     elif info.get("type") == "team":
         info = {("teamId" if k == "id" else k): info[k] for k in _TEAM_INFO_KEYS if k in info}
     return info

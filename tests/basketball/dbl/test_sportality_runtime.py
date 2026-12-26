@@ -18,7 +18,7 @@ import pytest
 from sportsdataverse.basketball import dbl
 from sportsdataverse.basketball.dbl import sportality_parsers as sp
 from sportsdataverse.basketball.dbl import sportality_runtime as rt
-from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule
+from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule, parse_sportality_stats_info
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "sportality"
@@ -274,15 +274,25 @@ def test_table_of_teams_outside_the_ssgt_is_refused(served):
         rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2027})  # a different ssgt, other team set
 
 
-def test_the_blank_team_of_a_player_without_a_club_is_no_foreign_team(served):
-    """The site lists a player it gives no club under team "0": the table still belongs to the ssgt asked for."""
+def test_a_player_without_a_club_is_read_and_has_no_team(served):
+    """The site lists such a player under a blank team "0": the table still belongs to the ssgt asked for."""
     routes, _, _ = served
-    body = copy.deepcopy(_full("statistics-v2__stats-info__teams_summary__qzw34da6jg.json"))
+    body = copy.deepcopy(_full("statistics-v2__stats-info__players_summary__qzw34da6jg.json"))
     body[0]["teams"]["0"] = {"type": "team", "id": 0, "uuid": 0, "teamNames": {"code": 0}, "teamMedia": ""}
-    routes["/statistics-v2/stats-info/teams_summary"] = _Resp(body)
-    assert "0" in rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2026})[0]["teams"]
+    info = body[0]["stats"][0]["info"]
+    info["team"] = {"uuid": 0, "name": "", "code": 0, "media": "", "siteDisplayName": ""}
+    info["teamCode"] = info["teamId"] = 0
+    routes["/statistics-v2/stats-info/players_summary"] = _Resp(body)
+    raw = rt._get(f"{B}/statistics-v2/stats-info/players_summary", {"season": 2026})
+    table = parse_sportality_stats_info(raw)
+    team = [c for c in table.columns if c.startswith("info_team")]
+    assert {"info_team_id", "info_team_uuid", "info_team_code", "info_team_name"} <= set(team)
+    assert table.select(team).row(0) == (None,) * len(team)
+    assert table["info_full_name"][0] == info["fullName"]
+    assert table["info_team_id"].dtype == pl.Int64 and table["info_team_id"].null_count() == 1
+
     with pytest.raises(AssetFetchError, match="not teams of the ssgt"):
-        rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2027})
+        rt._get(f"{B}/statistics-v2/stats-info/players_summary", {"season": 2027})
 
 
 def test_player_crosswalk_is_one_stats_info_call(served):
