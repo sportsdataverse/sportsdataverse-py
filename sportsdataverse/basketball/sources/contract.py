@@ -419,6 +419,6 @@ def _validate_summary(summary: Any, league: str) -> ContractReport:
 
     pbp_source = _get(summary, "header.competitions[0].playByPlaySource")
     if pbp_source == "none":
-        report.warnings.append('playByPlaySource == "none": the parser skips every play')
+        report.warnings.append('playByPlaySource == "none": the parser skips the game unless its plays reach the final')
     _check_plays(report, _check_competitors(report, competitors), plays)
     return report

@@ -208,8 +208,9 @@ def helper_wbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.D
 
     Returns:
         pl.DataFrame: One row per play. Empty (zero-column) frame when the
-        payload has ``playByPlaySource == "none"`` or 10 or fewer plays
-        (R guard) -- season builders skip empty frames.
+        payload has 10 or fewer plays (R guard), or is marked
+        ``playByPlaySource == "none"`` and is not a finished game whose plays
+        reach the final score -- season builders skip empty frames.
         ``home_score`` / ``away_score`` are rebuilt from the scoring plays
         when that reproduces the header's official final, otherwise they are
         ESPN's per-play values; the last column, ``score_source``
@@ -265,7 +266,7 @@ def _basketball_play_by_play(
     competitions = header.get("competitions") or []
     comp = competitions[0] if competitions else {}
     plays_raw = final.get("plays") or []
-    if not competitions or comp.get("playByPlaySource") == "none" or len(plays_raw) <= 10:
+    if not competitions or len(plays_raw) <= 10:
         return _empty_play_by_play(order_repairs, v3_league is not None)
     competitors = comp.get("competitors") or []
 
@@ -273,21 +274,7 @@ def _basketball_play_by_play(
     season = header.get("season") or {}
     home_id = _home_team_id(competitors)
 
-    # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
-    plays: list[dict[str, Any]] = []
-    for p in _with_pickcenter_line(plays_raw, final.get("pickcenter")):
-        parts = p.get("participants")
-        if isinstance(parts, list):
-            p = {k: v for k, v in p.items() if k != "participants"}
-            for i, part in enumerate(parts[:3]):
-                p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
-        # R round-trips game_json through jsonlite::toJSON (default digits = 4)
-        # before plucking plays, so every double is rounded to 4 decimal
-        # places. Visible on WNBA's fractional clocks, where the stored
-        # payload carries float32-widened values (57.900001525878906 -> 57.9);
-        # a no-op for WBB's integer clocks and one-decimal coordinates.
-        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
-        plays.append(p)
+    plays = _play_records(plays_raw, final.get("pickcenter"))
 
     # First-seen key order across all plays (R: fromJSON record-union order).
     order: dict[str, None] = {}
@@ -342,7 +329,65 @@ def _basketball_play_by_play(
         + [pl.col(c).cast(pl.Boolean, strict=False) for c in _BOOLEAN_COLS if c in df.columns]
         + [pl.col(c).cast(t, strict=False) for c, t in _LIVE_DETAIL_DTYPES.items() if c in df.columns]
     )
+    if comp.get("playByPlaySource") == "none" and not _reaches_final(df, comp):
+        return _empty_play_by_play(order_repairs, v3_league is not None)
     return _score_and_order(df, competitors, order_repairs, v3_league)
+
+
+def _play_records(plays_raw: list[dict[str, Any]], pickcenter: Any) -> list[dict[str, Any]]:
+    """ESPN's plays as flat records: the line, dotted participant keys and rounded doubles.
+
+    Args:
+        plays_raw: The payload's ``plays``.
+        pickcenter: The payload's ``pickcenter`` (see :func:`_with_pickcenter_line`).
+
+    Returns:
+        list[dict]: One record per play, in payload order.
+    """
+    # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
+    plays: list[dict[str, Any]] = []
+    for p in _with_pickcenter_line(plays_raw, pickcenter):
+        parts = p.get("participants")
+        if isinstance(parts, list):
+            p = {k: v for k, v in p.items() if k != "participants"}
+            for i, part in enumerate(parts[:3]):
+                p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
+        # R round-trips game_json through jsonlite::toJSON (default digits = 4)
+        # before plucking plays, so every double is rounded to 4 decimal
+        # places. Visible on WNBA's fractional clocks, where the stored
+        # payload carries float32-widened values (57.900001525878906 -> 57.9);
+        # a no-op for WBB's integer clocks and one-decimal coordinates.
+        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
+        plays.append(p)
+    return plays
+
+
+def _reaches_final(df: pl.DataFrame, comp: dict[str, Any]) -> bool:
+    """Whether a finished game's plays carry its score to the official final.
+
+    Read only for a game ESPN marks ``playByPlaySource == "none"``. The R producers skip every such game, but
+    ESPN still sends plays for some: of the 38 such NBA and WNBA games of 2009 to 2026 with a box score and no
+    published plays, 26 reach the final and 12 stop early or miss baskets. A game still being played keeps
+    the R rule and stays out, since its header and its last play need not agree yet.
+
+    Args:
+        df: The builder frame after the released dtype casts.
+        comp: ``header.competitions[0]`` of the same payload.
+
+    Returns:
+        bool: True when the last row's score, after :func:`_repair_running_score`, is the header's final.
+    """
+    if not ((comp.get("status") or {}).get("type") or {}).get("completed"):
+        return False
+    competitors = comp.get("competitors") or []
+    final = [
+        next((_to_int(c.get("score")) for c in competitors if (c.get("homeAway") == "home") is home), None)
+        for home in (True, False)
+    ]
+    if None in final or not {"home_score", "away_score"}.issubset(df.columns):
+        return False
+    scored = _repair_running_score(_fill_free_throw_value(_null_unavailable_line(df)), competitors)
+    return list(scored.select("home_score", "away_score").row(-1)) == final
 
 
 def _score_and_order(

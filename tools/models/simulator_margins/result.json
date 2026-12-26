@@ -1,0 +1,921 @@
+{
+  "files": {
+    "cfb": {
+      "2002": "b3a79db4cd56d1a21134814f5731051afb69ddd3ac5f9d1d66f7606776bbab26",
+      "2003": "4829b2a46404c81c1f1fbf2e7d966727e08eba015708981758ff76060ad0d528",
+      "2004": "723f956afb6239d9ebfebae627345e4b298ae946be90e9b563989993cc24e4dc",
+      "2005": "fbb097fc356681e2b65feaaf8127e79c743f3bc9ee0e3ff08b505f9611afdd52",
+      "2006": "07118fdd033565b01df3c23629552b34f5e688b513e2ee200848aa3ce36c56f7",
+      "2007": "e3a46298f13e9c1d1cf23f7ee3418ef1db02a0305ba27fd92a386d0307fc3cf3",
+      "2008": "31b6323310ff513300d1882192d4ffae25e417659bed8656837cf7afb3e105a0",
+      "2009": "3732224156ce6c1d0aa4b9282ded1c4fca3ab1fd9457f0339f71307df9dff03e",
+      "2010": "f3c93c2da68327555de7dc589eba8c585c29d53b1c12d2e8a74849b00e2063bb",
+      "2011": "6343672aeec51992efe36d3c5bc5ff63d204360b9d9cada8fbac3ce0c1e1d8a3",
+      "2012": "7832d33008d9d66a6c857a82685f27746453da8a3a28da9a2d947935bd3d5efe",
+      "2013": "c71ada58c50b8e04b4b4c36af910d3ac186ca1a5c7000e0135ce3ffce099bcac",
+      "2014": "b32092035f3876c81c14d654711adf67896fe574fbd1381e04e6d7ae922a6178",
+      "2015": "1dcf9d7f48c86d364661fd6bb7b4775e08d98a9d389c5410b28cc06895ac99e4",
+      "2016": "725208887d00c7229d41b828ad4d4a7ad6deb83f3e0fb6d4402637a5f25fc698",
+      "2017": "869442322c56e58ea2eca916d5a5e0355b0e8291d938f7fef8acc756a2d91857",
+      "2018": "8f08ba163192fea53d7085684edd5f63158844e23d7c14a74335a3fa087199ed",
+      "2019": "d74cc693c4e30bc1a2b6e33fdc68f1d5db89c9a9732c7900ad71513b7511046c",
+      "2020": "759eb5cbada266927303b357313b1dea35aab32069b43c6957f87bb466d89edd",
+      "2021": "c61e1adc0ffc37317d9286925bfe99fe27249f7c42da8d39cc7981eab8fbeb82",
+      "2022": "e1a9fc8629442208dc3bf2106e8f0f58c5c7500a2f66119751d2d1c1dc57b6af",
+      "2023": "12fd4f7d57b5cceac154701191d7beaab4b380f456d85636a2851fbd306d4cf0",
+      "2024": "3b0ca0bddd40f2010508bbadfaa9a01deb6a9a2df9d0de879cd5eb3f91ca8eab",
+      "2025": "4b3b9f2a5fb073293d4e7eccb7f480d5fb8e266b69476c2f11bf95a87b7820a4"
+    },
+    "nba": {
+      "2002": "bdd936ff7cee96f55610cf89bc1b48b405c9baa5a7ba50ae6c6fba8fbb1ae12f",
+      "2003": "c2f12eeb96789d846260fc29b498d8a6251dbad556957e63a4ca17b5b0073020",
+      "2004": "2e8458f91482779fd01e49d064fe877b91e8a6347d441bebc615708f8fd58577",
+      "2005": "adec19e041f6886a399cf2fb915c5367bf37010508ddd71cb374b72ef237e34d",
+      "2006": "b24b39cbd653008e7ed0259fc71e08f4df68f8af7cf45548e585239659b5a972",
+      "2007": "083286797c96320a35f750821007924eacd34ed62b9175d2bdde39e69281eb6c",
+      "2008": "060b9ec63d550f764ac9520516ba4ea8cb45d4c95fd0fc226148d5f1ad92674d",
+      "2009": "7839bdc6ebf10b69cf48f4279af9cf5ac8f2d0eba5ceefab1915fe5566209384",
+      "2010": "d77e14d1181317e72913624e0c59c292fcaebf3960f80bfb1110fcfca11ecddf",
+      "2011": "e7a5d33546ad2d27bfb7a206479424530783364fa829629f08ff729a3f8f46e3",
+      "2012": "103a7dc6b3bd3b9f62b92925ed9c579c0155e6e8e45054ad017e6b8fee14c11f",
+      "2013": "d451b1e3ef63d18b465b944f5cbfd4cce6c57f13124787809ad8161c878504eb",
+      "2014": "3b656d8aeac2f86441e64bcc0aad50b5ae3b9b73305b4f225cfeb0ade9bccbd4",
+      "2015": "625d38a71d9c27e9b062e60fa64c2feef837feb8bacaacbb756c1c21fa96de42",
+      "2016": "a6b85196e5b70c8234d4d9143cc35880c57e3fb09c67684fc1e100633941d010",
+      "2017": "521a83601d18b7ea34dabba62e62cb9307aa7c6aca66e4a0e15ff7db55cf18a0",
+      "2018": "aa4be95197178146409679e75c5d4bd4fbccbc3497ac7c2de3b14acb32a32199",
+      "2019": "f00e6ac49c47ac34168f0b932fad74b0b17f03230b39e67eaf02424e3109eae3",
+      "2020": "402485c4c3638838eade99aeba795bc0dda869c29089a5062baa28a34bd3b752",
+      "2021": "0c2eab5b22cc956646ac0351ddf6110d9527e46f4ee4d9200bf2945051688392",
+      "2022": "e3a764147f108c6fb3883eaa5617234ab41aa95e668dd7eb9506616c8a953d2f",
+      "2023": "9532db81a254b2ea9982111fbea970bb61ea34b6aa3fc4607b2cad17ba55c60b",
+      "2024": "2069783562b531b91ee9ad6a85358761ad6a611ce3291a60ed124bb978969b63",
+      "2025": "239829fdcf99629ee682bca4d6d0a6709b3c095be39c39f425664754ae1a979e"
+    },
+    "wnba": {
+      "2002": "93698014cf81fb4f88927b3aab608f7d3b116c9e42a95edcc73816b2b56adbf4",
+      "2003": "76eaf8340af5b29b12bd3724f951a5d014a6ba9bd34aedcbbc4a47fcd756eab8",
+      "2004": "be1f46c8ff5210820a3ece68d8a7feb90f02dd17d6d9c3894d58e7bd4a00f45c",
+      "2005": "b08c3a401946fd8808114cf77c81dcce9a182922c9b0a87148ca7b1ccc5c6eb6",
+      "2006": "00b158568207d8ab20c05b5f2e55d5f3e437ae6d9d65e3e2da212c828e36e49a",
+      "2007": "62cc8f1eff74dcabdfc6c69010e21c61e1c5ccb89bce79a519c4ef9eaa2272a8",
+      "2008": "714c3bd72f7cdacb828bdf08b91be49325ef3f5a71235203ad66454230f1d2b0",
+      "2009": "535b63b1c74332f628520201b9ba1f8e093193a6f073c815feccd5b73faddd47",
+      "2010": "9903cd234c9ad2ff12674b3863ed179f9b718baedaee9b32887b9943dec56ab4",
+      "2011": "4e8cee93162ddfbfea263be3c0068d301b237e3ab0d4d5c5397442469c5daa6a",
+      "2012": "c0b93c9acbd2579942dbf3510db90aedb610638a7783df5621f1d193bf8c1a55",
+      "2013": "c6570290159b9f8a9127985e38ba83d9a9f669fb1373cf15ff24057133296ed7",
+      "2014": "d0c711481e036968b221861d535215941c032404bff8764968273cf88c81c748",
+      "2015": "7e73b4b2fa22d48178a24eb5d16281ec422f5c8fe7527ccfd7bb85cbd7b994da",
+      "2016": "29ecdd5735c6292d08e9d1e6b9ca3713ffdcd72bde67dee3e2a88ba47e1520ff",
+      "2017": "14c281d29ba19fb005c1887b1b6a46da00ac45e3a922c38e4475506da707c7c5",
+      "2018": "4be425301613ed86691552d5868fbdc099c77379d266507c9afbcdc2a235379d",
+      "2019": "2adb62a0796feb8939f4a715673679ff05fa45d2efd5f2ee98fa6901757df59f",
+      "2020": "5ffc732ba9b3f482fb8372f490d0aee99d2a5cd24240649378b842d0d5560076",
+      "2021": "9a146bcdc8d89853bc5463ab32a2eaf8b033f61859fa0e3e446eecd65f9693d1",
+      "2022": "dd9784fa1eff3278a1fa5814369d79799c413c4d2a14a0e6a8625166ce075fb1",
+      "2023": "1f8cae8268afe4bfecbb4295ff08110026887778b7d4a0a65945aa5513b036a5",
+      "2024": "4c4b8f8dc4290996f5fee5786855018a9f4cf07c5c9ac32bc34644f26835cef6",
+      "2025": "c7cc5144a0d4bd84ddd22576930e178a47f81d9570802b2b23823e63ad9a333a"
+    },
+    "mbb": {
+      "2002": "f88651d6e48ca6cd64caf49b56558b19c908288e073bfa686cc5c1900107b21c",
+      "2003": "08e39fabaf371eba053965b685b82cfa87254095c156cf1d781e2d5db00e445a",
+      "2004": "cc6f3bd2167da38c3cc9a88c68b0438081a78f9aadd6df3a644e3bd4502b57ef",
+      "2005": "0f5d3ab832a4b333e9209ff283073f1559491b0f20668948a6c84ee612d10972",
+      "2006": "6b57ca8bc03480b334ec354bff0c9a87b07ea1460c558efe6987faf677fbd4a7",
+      "2007": "87963d4957f4f2a4dacf8c9ab69b130a83a33f9d506da11cd8c1c97ef37ea3b5",
+      "2008": "e838298379693f6a3b6e05b9fda43b89c8bee09aeb0f08c6ec72975c2ddcec32",
+      "2009": "96c317ccf6143bf19e863fc813d45696e1207c1aed0ed196bbae22530df8d6e9",
+      "2010": "2131b81bf3c399973557d42ef2878b1d33971813477a07930cc9fa2e9d72a1d6",
+      "2011": "a9b1b359f997154099698e5e093c1a6fa02147c1d2f8b89157c81574b9d32bfa",
+      "2012": "6c57bc9d7f2411673222d2ab9bacbcb2ca31fe2b1ef4c845daa4ab3889d544dc",
+      "2013": "7f8dbb2bd3b8f46d441bea602a3c0f7e1b4392751d82d0c89927515504ce218d",
+      "2014": "653a00dcc97da532b107cecf20256c650f33ac12ab1b6147c32031e752bc8aac",
+      "2015": "3c7aa3002e0417aa74d15533cd7a1dbdcf4f599297c3997116cdb30f07905cab",
+      "2016": "9b401f9905bd97e032b99ba5899cd65ff3b4e6b44edab1f36618908a3b0152ff",
+      "2017": "ce90db03f344f6a12c44155f2f70534a7df9e9f56f5c5bb38e6c292149388802",
+      "2018": "2ec927051e55807a7d02d5f176576cf7a29a5ee2b7471817e2ced43a38aa0aa5",
+      "2019": "c285df779882719857048b1478c15d21868f4fdbe7d7d75d2ecb4f4ab970fb71",
+      "2020": "f87d7a04d905c95221b1201a4fd43bdf9bad3bfae7b3f880800e9eb8ae1cfa3a",
+      "2021": "26b26e9fd035a567ca66e65fadd8a3df9482e25e4a1c63ff40466e0d99c9cc76",
+      "2022": "75a702d5c8db85bfd7ad30bc046a801742b88ac3f7a900d7e05450a6a4c10276",
+      "2023": "1a75500bd669a2e0f01b39623a1aa28d8d4cc1b8658f8adbabfc5319c73c496c",
+      "2024": "27889ecf392a9a6281e7898dc39d51a2f4a4576f689533dda0d67c4d57d52602",
+      "2025": "e01bf54b51c8d71b00cd8144e9a022ed170af2c2e57787b1cef672340891c45b"
+    },
+    "wbb": {
+      "2002": "085ba3dc2f88aed2f329de9339710d45c2213b64d3e90550dc2feaa8320c8843",
+      "2003": "227feec22e770ca307d737f8dc7f845747d23d4876163c687a6c22280b7bc89a",
+      "2004": "bf2dc7c08b3c70b20625225b36f787112d39a115bb23191e422e8bf279972739",
+      "2005": "eb88c2c65d47e1b10cfb7f1cc6ea5c18a47a60c06df143215450d1aac5da47e1",
+      "2006": "5161f2b7534b4e2bafa5c29657d880d14f8105c92ba9c5d8c15c833aa281eabd",
+      "2007": "9ba99e1e85df33156f337d3201a0541888c19ebffd180fb8b033cbba1d007085",
+      "2008": "73c71f07f01e17787df810d21e40568869c2d0a2cd615d4aaa6355d1ebf4860b",
+      "2009": "5c325781643c9c6bdfc8b2b5fb5f4f2c44b38902e2542c05b30b6b623f480d39",
+      "2010": "3f7537bbec298627b59d525b33a68d9d2c386ae4ba918503cec52f04ecf61528",
+      "2011": "60ba797eb35490cc264d051ef5f0b0fd195f6602fae760a7387df6602d5877de",
+      "2012": "46f0574948a3135768a3363e02cb9b9b5159f90c7e978f35ffcdb55bca681165",
+      "2013": "5f393a5dd9f893c2d218eb300893d7eab88eaf04d9f9ad869ecc4f076e7d749b",
+      "2014": "171332b0288a77a214a2c8ed7b804770687fd361218ddfb7d2e3a8f4a372c69e",
+      "2015": "c5a44e8f4c9717254276266f6cbadcfa3eeffb2c147656c150983e45d495ea67",
+      "2016": "cbeee78b2fed97c70d26df6dbed9f185c02e1edac2301f196a0bb1661be23a85",
+      "2017": "6ad0db51ef971463d83e8955b10f2f4d3d878d3e53e4a118f2d821e05f833d4a",
+      "2018": "4c450edd998d61d94c4f084199eba9b8dd0fd56c03d9c761da4c2740d776a5a7",
+      "2019": "9769ee6528c61de4cb0b674540185df7ef083aa5d2638a492fd6a6b63e87a418",
+      "2020": "a223b3258318ee17f1feca208549d3173391876c4b2cfe9c1928c488cc278f93",
+      "2021": "3a8b91e475a1512c4c2d2eee5060997beca800158eb8bac5f0a166a5c34093c4",
+      "2022": "5047186248efb8609b9f87baac1a01bc9d3cb53c1b0684334c384c9ef2111028",
+      "2023": "5a1765981b31a70343c0c464b41684bd5e745696fcd4a5a154e64f6346ee7b6b",
+      "2024": "9de1c31785e06b580afca52bb341ca338b23372fa9bf4cdb2c05ad44b62ec6b6",
+      "2025": "eb3d48058ad71d34b9efeede9e82f9abd9fadd1ce4c69522a912eba2157c7057"
+    }
+  },
+  "leagues": {
+    "cfb": {
+      "games": {
+        "fit": 8610,
+        "choose": 3082,
+        "test": 3944
+      },
+      "test_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "ratings": {
+        "k": 0.13299,
+        "c": 0.16015,
+        "h": 3.31264
+      },
+      "spread_by_games_played": [
+        16.70335,
+        15.78305,
+        16.06168,
+        null
+      ],
+      "tail": 20,
+      "choose_margin_log_loss": {
+        "today": 4.21824,
+        "lumpy": 4.08258,
+        "heavy_tails": 4.21774,
+        "lumpy_with_heavy_tails": 4.08212
+      },
+      "chosen": "lumpy_with_heavy_tails",
+      "test": {
+        "today": {
+          "margin_log_loss": 4.18713,
+          "winner_log_loss": 0.55433,
+          "margin_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "winner_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "home_win_moves_by": 0.0,
+          "home_win_moves_at_most": 0.0
+        },
+        "lumpy": {
+          "margin_log_loss": 4.05113,
+          "winner_log_loss": 0.55404,
+          "margin_minus_today": {
+            "value": -0.136,
+            "low": -0.15216,
+            "high": -0.12084
+          },
+          "winner_minus_today": {
+            "value": -0.0003,
+            "low": -0.00107,
+            "high": 0.00049
+          },
+          "home_win_moves_by": 0.00939,
+          "home_win_moves_at_most": 0.01491
+        },
+        "heavy_tails": {
+          "margin_log_loss": 4.1873,
+          "winner_log_loss": 0.55464,
+          "margin_minus_today": {
+            "value": 0.00016,
+            "low": -0.00166,
+            "high": 0.00181
+          },
+          "winner_minus_today": {
+            "value": 0.0003,
+            "low": -8e-05,
+            "high": 0.00069
+          },
+          "home_win_moves_by": 0.00462,
+          "home_win_moves_at_most": 0.0074
+        },
+        "lumpy_with_heavy_tails": {
+          "margin_log_loss": 4.05205,
+          "winner_log_loss": 0.55404,
+          "margin_minus_today": {
+            "value": -0.13508,
+            "low": -0.15173,
+            "high": -0.11991
+          },
+          "winner_minus_today": {
+            "value": -0.00029,
+            "low": -0.00069,
+            "high": 0.00013
+          },
+          "home_win_moves_by": 0.00408,
+          "home_win_moves_at_most": 0.00634
+        }
+      },
+      "rule": {
+        "better_margins": true,
+        "winner_no_worse": true,
+        "matters": false,
+        "pass": false
+      },
+      "share_decided_by": {
+        "1": {
+          "real": 0.03322,
+          "today": 0.03806,
+          "chosen": 0.03685
+        },
+        "2": {
+          "real": 0.03398,
+          "today": 0.03798,
+          "chosen": 0.02868
+        },
+        "3": {
+          "real": 0.10573,
+          "today": 0.0378,
+          "chosen": 0.10076
+        },
+        "4": {
+          "real": 0.03626,
+          "today": 0.03754,
+          "chosen": 0.03896
+        },
+        "5": {
+          "real": 0.02383,
+          "today": 0.03719,
+          "chosen": 0.02935
+        },
+        "6": {
+          "real": 0.03423,
+          "today": 0.03676,
+          "chosen": 0.03243
+        },
+        "7": {
+          "real": 0.08722,
+          "today": 0.03625,
+          "chosen": 0.08045
+        },
+        "8": {
+          "real": 0.02916,
+          "today": 0.03567,
+          "chosen": 0.02567
+        },
+        "9": {
+          "real": 0.01395,
+          "today": 0.03501,
+          "chosen": 0.01216
+        },
+        "10": {
+          "real": 0.04691,
+          "today": 0.03429,
+          "chosen": 0.04629
+        }
+      }
+    },
+    "nba": {
+      "games": {
+        "fit": 15485,
+        "choose": 5249,
+        "test": 6454
+      },
+      "test_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "ratings": {
+        "k": 0.03345,
+        "c": 0.39674,
+        "h": 3.13664
+      },
+      "spread_by_games_played": [
+        12.53975,
+        11.78263,
+        11.52306,
+        11.7671
+      ],
+      "tail": 12,
+      "choose_margin_log_loss": {
+        "today": 3.93727,
+        "lumpy": 3.93196,
+        "heavy_tails": 3.93271,
+        "lumpy_with_heavy_tails": 3.92861
+      },
+      "chosen": "lumpy_with_heavy_tails",
+      "test": {
+        "today": {
+          "margin_log_loss": 4.05963,
+          "winner_log_loss": 0.63345,
+          "margin_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "winner_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "home_win_moves_by": 0.0,
+          "home_win_moves_at_most": 0.0
+        },
+        "lumpy": {
+          "margin_log_loss": 4.06233,
+          "winner_log_loss": 0.63295,
+          "margin_minus_today": {
+            "value": 0.0027,
+            "low": -0.0011,
+            "high": 0.0063
+          },
+          "winner_minus_today": {
+            "value": -0.00051,
+            "low": -0.00074,
+            "high": -0.0003
+          },
+          "home_win_moves_by": 0.00314,
+          "home_win_moves_at_most": 0.0057
+        },
+        "heavy_tails": {
+          "margin_log_loss": 4.0509,
+          "winner_log_loss": 0.63498,
+          "margin_minus_today": {
+            "value": -0.00873,
+            "low": -0.01274,
+            "high": -0.00459
+          },
+          "winner_minus_today": {
+            "value": 0.00153,
+            "low": 0.00099,
+            "high": 0.00213
+          },
+          "home_win_moves_by": 0.0082,
+          "home_win_moves_at_most": 0.01297
+        },
+        "lumpy_with_heavy_tails": {
+          "margin_log_loss": 4.05618,
+          "winner_log_loss": 0.63508,
+          "margin_minus_today": {
+            "value": -0.00346,
+            "low": -0.00843,
+            "high": 0.00148
+          },
+          "winner_minus_today": {
+            "value": 0.00163,
+            "low": 0.00107,
+            "high": 0.00227
+          },
+          "home_win_moves_by": 0.00894,
+          "home_win_moves_at_most": 0.01432
+        }
+      },
+      "rule": {
+        "better_margins": false,
+        "winner_no_worse": false,
+        "matters": true,
+        "pass": false
+      },
+      "share_decided_by": {
+        "1": {
+          "real": 0.04044,
+          "today": 0.05896,
+          "chosen": 0.04144
+        },
+        "2": {
+          "real": 0.04974,
+          "today": 0.05864,
+          "chosen": 0.05607
+        },
+        "3": {
+          "real": 0.05516,
+          "today": 0.058,
+          "chosen": 0.05654
+        },
+        "4": {
+          "real": 0.05377,
+          "today": 0.05706,
+          "chosen": 0.05721
+        },
+        "5": {
+          "real": 0.05593,
+          "today": 0.05582,
+          "chosen": 0.06318
+        },
+        "6": {
+          "real": 0.05934,
+          "today": 0.05431,
+          "chosen": 0.06279
+        },
+        "7": {
+          "real": 0.05237,
+          "today": 0.05256,
+          "chosen": 0.06568
+        },
+        "8": {
+          "real": 0.05686,
+          "today": 0.05059,
+          "chosen": 0.06155
+        },
+        "9": {
+          "real": 0.05392,
+          "today": 0.04842,
+          "chosen": 0.05608
+        },
+        "10": {
+          "real": 0.04555,
+          "today": 0.04609,
+          "chosen": 0.0515
+        }
+      }
+    },
+    "wnba": {
+      "games": {
+        "fit": 2810,
+        "choose": 879,
+        "test": 1285
+      },
+      "test_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "ratings": {
+        "k": 0.04649,
+        "c": 0.58194,
+        "h": 3.14076
+      },
+      "spread_by_games_played": [
+        12.37625,
+        11.32914,
+        11.41419,
+        11.752
+      ],
+      "tail": 40,
+      "choose_margin_log_loss": {
+        "today": 3.92313,
+        "lumpy": 3.91457,
+        "heavy_tails": 3.92096,
+        "lumpy_with_heavy_tails": 3.9126
+      },
+      "chosen": "lumpy_with_heavy_tails",
+      "test": {
+        "today": {
+          "margin_log_loss": 3.93236,
+          "winner_log_loss": 0.61648,
+          "margin_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "winner_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "home_win_moves_by": 0.0,
+          "home_win_moves_at_most": 0.0
+        },
+        "lumpy": {
+          "margin_log_loss": 3.92466,
+          "winner_log_loss": 0.61646,
+          "margin_minus_today": {
+            "value": -0.0077,
+            "low": -0.01878,
+            "high": 0.00423
+          },
+          "winner_minus_today": {
+            "value": -2e-05,
+            "low": -7e-05,
+            "high": 3e-05
+          },
+          "home_win_moves_by": 0.00035,
+          "home_win_moves_at_most": 0.00162
+        },
+        "heavy_tails": {
+          "margin_log_loss": 3.93009,
+          "winner_log_loss": 0.6166,
+          "margin_minus_today": {
+            "value": -0.00226,
+            "low": -0.00495,
+            "high": 3e-05
+          },
+          "winner_minus_today": {
+            "value": 0.00012,
+            "low": -0.00015,
+            "high": 0.00041
+          },
+          "home_win_moves_by": 0.00226,
+          "home_win_moves_at_most": 0.00357
+        },
+        "lumpy_with_heavy_tails": {
+          "margin_log_loss": 3.92257,
+          "winner_log_loss": 0.61665,
+          "margin_minus_today": {
+            "value": -0.00978,
+            "low": -0.02139,
+            "high": 0.00184
+          },
+          "winner_minus_today": {
+            "value": 0.00017,
+            "low": -0.00023,
+            "high": 0.0006
+          },
+          "home_win_moves_by": 0.00329,
+          "home_win_moves_at_most": 0.00583
+        }
+      },
+      "rule": {
+        "better_margins": false,
+        "winner_no_worse": true,
+        "matters": false,
+        "pass": false
+      },
+      "share_decided_by": {
+        "1": {
+          "real": 0.03191,
+          "today": 0.05946,
+          "chosen": 0.03185
+        },
+        "2": {
+          "real": 0.04981,
+          "today": 0.05914,
+          "chosen": 0.05053
+        },
+        "3": {
+          "real": 0.05603,
+          "today": 0.05848,
+          "chosen": 0.05942
+        },
+        "4": {
+          "real": 0.05214,
+          "today": 0.05752,
+          "chosen": 0.05342
+        },
+        "5": {
+          "real": 0.06148,
+          "today": 0.05626,
+          "chosen": 0.06141
+        },
+        "6": {
+          "real": 0.06381,
+          "today": 0.05472,
+          "chosen": 0.06059
+        },
+        "7": {
+          "real": 0.05837,
+          "today": 0.05293,
+          "chosen": 0.05842
+        },
+        "8": {
+          "real": 0.06304,
+          "today": 0.05092,
+          "chosen": 0.06698
+        },
+        "9": {
+          "real": 0.05759,
+          "today": 0.04871,
+          "chosen": 0.05518
+        },
+        "10": {
+          "real": 0.05292,
+          "today": 0.04634,
+          "chosen": 0.06318
+        }
+      }
+    },
+    "mbb": {
+      "games": {
+        "fit": 62560,
+        "choose": 22133,
+        "test": 26712
+      },
+      "test_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "ratings": {
+        "k": 0.07201,
+        "c": 0.09062,
+        "h": 3.5728
+      },
+      "spread_by_games_played": [
+        12.15355,
+        11.44649,
+        10.96106,
+        10.48327
+      ],
+      "tail": 20,
+      "choose_margin_log_loss": {
+        "today": 3.82005,
+        "lumpy": 3.81322,
+        "heavy_tails": 3.81746,
+        "lumpy_with_heavy_tails": 3.81204
+      },
+      "chosen": "lumpy_with_heavy_tails",
+      "test": {
+        "today": {
+          "margin_log_loss": 3.85168,
+          "winner_log_loss": 0.54021,
+          "margin_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "winner_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "home_win_moves_by": 0.0,
+          "home_win_moves_at_most": 0.0
+        },
+        "lumpy": {
+          "margin_log_loss": 3.84414,
+          "winner_log_loss": 0.53989,
+          "margin_minus_today": {
+            "value": -0.00754,
+            "low": -0.00951,
+            "high": -0.0057
+          },
+          "winner_minus_today": {
+            "value": -0.00032,
+            "low": -0.0006,
+            "high": -3e-05
+          },
+          "home_win_moves_by": 0.00706,
+          "home_win_moves_at_most": 0.01269
+        },
+        "heavy_tails": {
+          "margin_log_loss": 3.84756,
+          "winner_log_loss": 0.5406,
+          "margin_minus_today": {
+            "value": -0.00412,
+            "low": -0.0061,
+            "high": -0.00241
+          },
+          "winner_minus_today": {
+            "value": 0.00039,
+            "low": 0.00021,
+            "high": 0.00055
+          },
+          "home_win_moves_by": 0.00455,
+          "home_win_moves_at_most": 0.0074
+        },
+        "lumpy_with_heavy_tails": {
+          "margin_log_loss": 3.84219,
+          "winner_log_loss": 0.54013,
+          "margin_minus_today": {
+            "value": -0.00949,
+            "low": -0.01202,
+            "high": -0.00693
+          },
+          "winner_minus_today": {
+            "value": -8e-05,
+            "low": -0.00024,
+            "high": 7e-05
+          },
+          "home_win_moves_by": 0.0015,
+          "home_win_moves_at_most": 0.00542
+        }
+      },
+      "rule": {
+        "better_margins": true,
+        "winner_no_worse": true,
+        "matters": false,
+        "pass": false
+      },
+      "share_decided_by": {
+        "1": {
+          "real": 0.04455,
+          "today": 0.05458,
+          "chosen": 0.04552
+        },
+        "2": {
+          "real": 0.05971,
+          "today": 0.05431,
+          "chosen": 0.0596
+        },
+        "3": {
+          "real": 0.06207,
+          "today": 0.05378,
+          "chosen": 0.06689
+        },
+        "4": {
+          "real": 0.05848,
+          "today": 0.053,
+          "chosen": 0.05722
+        },
+        "5": {
+          "real": 0.06068,
+          "today": 0.05197,
+          "chosen": 0.05646
+        },
+        "6": {
+          "real": 0.05121,
+          "today": 0.05072,
+          "chosen": 0.05184
+        },
+        "7": {
+          "real": 0.05136,
+          "today": 0.04926,
+          "chosen": 0.05202
+        },
+        "8": {
+          "real": 0.0535,
+          "today": 0.04761,
+          "chosen": 0.04864
+        },
+        "9": {
+          "real": 0.0493,
+          "today": 0.04579,
+          "chosen": 0.04973
+        },
+        "10": {
+          "real": 0.04702,
+          "today": 0.04384,
+          "chosen": 0.04728
+        }
+      }
+    },
+    "wbb": {
+      "games": {
+        "fit": 61688,
+        "choose": 21416,
+        "test": 25533
+      },
+      "test_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "ratings": {
+        "k": 0.08911,
+        "c": 0.06964,
+        "h": 3.43029
+      },
+      "spread_by_games_played": [
+        13.49091,
+        12.3883,
+        11.69426,
+        11.22172
+      ],
+      "tail": 20,
+      "choose_margin_log_loss": {
+        "today": 3.89032,
+        "lumpy": 3.87865,
+        "heavy_tails": 3.8894,
+        "lumpy_with_heavy_tails": 3.87845
+      },
+      "chosen": "lumpy_with_heavy_tails",
+      "test": {
+        "today": {
+          "margin_log_loss": 3.9167,
+          "winner_log_loss": 0.47981,
+          "margin_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "winner_minus_today": {
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "home_win_moves_by": 0.0,
+          "home_win_moves_at_most": 0.0
+        },
+        "lumpy": {
+          "margin_log_loss": 3.90282,
+          "winner_log_loss": 0.47969,
+          "margin_minus_today": {
+            "value": -0.01389,
+            "low": -0.01622,
+            "high": -0.01158
+          },
+          "winner_minus_today": {
+            "value": -0.00012,
+            "low": -0.00032,
+            "high": 7e-05
+          },
+          "home_win_moves_by": 0.0037,
+          "home_win_moves_at_most": 0.00976
+        },
+        "heavy_tails": {
+          "margin_log_loss": 3.9155,
+          "winner_log_loss": 0.48016,
+          "margin_minus_today": {
+            "value": -0.0012,
+            "low": -0.00215,
+            "high": -0.00026
+          },
+          "winner_minus_today": {
+            "value": 0.00035,
+            "low": 0.0002,
+            "high": 0.00049
+          },
+          "home_win_moves_by": 0.00427,
+          "home_win_moves_at_most": 0.0074
+        },
+        "lumpy_with_heavy_tails": {
+          "margin_log_loss": 3.90267,
+          "winner_log_loss": 0.48004,
+          "margin_minus_today": {
+            "value": -0.01403,
+            "low": -0.01643,
+            "high": -0.01159
+          },
+          "winner_minus_today": {
+            "value": 0.00023,
+            "low": 6e-05,
+            "high": 0.00039
+          },
+          "home_win_moves_by": 0.00323,
+          "home_win_moves_at_most": 0.00663
+        }
+      },
+      "rule": {
+        "better_margins": true,
+        "winner_no_worse": true,
+        "matters": false,
+        "pass": false
+      },
+      "share_decided_by": {
+        "1": {
+          "real": 0.02554,
+          "today": 0.04481,
+          "chosen": 0.03152
+        },
+        "2": {
+          "real": 0.04124,
+          "today": 0.04466,
+          "chosen": 0.0407
+        },
+        "3": {
+          "real": 0.04833,
+          "today": 0.04436,
+          "chosen": 0.04967
+        },
+        "4": {
+          "real": 0.04273,
+          "today": 0.04391,
+          "chosen": 0.04418
+        },
+        "5": {
+          "real": 0.04845,
+          "today": 0.04333,
+          "chosen": 0.04725
+        },
+        "6": {
+          "real": 0.04516,
+          "today": 0.04261,
+          "chosen": 0.04361
+        },
+        "7": {
+          "real": 0.04903,
+          "today": 0.04176,
+          "chosen": 0.04512
+        },
+        "8": {
+          "real": 0.05197,
+          "today": 0.04079,
+          "chosen": 0.04593
+        },
+        "9": {
+          "real": 0.04935,
+          "today": 0.03972,
+          "chosen": 0.04779
+        },
+        "10": {
+          "real": 0.04723,
+          "today": 0.03854,
+          "chosen": 0.04791
+        }
+      }
+    }
+  }
+}
