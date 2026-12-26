@@ -76,6 +76,26 @@ def test_v2_is_the_default_and_scored_shots_name_their_own_model(fn):
     assert_frame_equal(fn(first, shifts, xg_scored=True, players=_players()), named["v1"])
 
 
+@pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
+def test_shots_scored_again_with_v1_are_read_as_v1(fn):
+    # the second model's columns must not outlive its xg: x_on_goal is what names the model of scored shots
+    pbp, shifts = _games()
+    again = nhl_xg(_scored_v2(), model_dir=str(V1))
+    assert_frame_equal(again, nhl_xg(pbp, model_dir=str(V1)))
+    assert_frame_equal(
+        fn(again, shifts, xg_scored=True, players=_players()),
+        fn(pbp, shifts, model_dir=V1, xg_model="v1", players=_players()),
+    )
+
+
+def test_plays_without_a_shot_to_score_lose_the_v2_columns_too():
+    faceoffs = _scored_v2().filter(pl.col("event_type") == "FACEOFF")
+    for plays in (faceoffs, faceoffs.clear()):
+        again = nhl_xg(plays, model_dir=str(V1))
+        assert again.height == plays.height and again["xg"].is_null().all()
+        assert not [c for c in again.columns if c.startswith("x_") and c not in _games()[0].columns]
+
+
 def test_shot_value_scores_with_v2_unless_told_otherwise():
     pbp, _ = _games()
     shots = nhl_shot_value(pbp, model_dir=V2, players=_players())

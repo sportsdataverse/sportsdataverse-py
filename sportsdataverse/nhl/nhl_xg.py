@@ -506,7 +506,8 @@ def nhl_xg(
 
     Returns:
         ``pbp`` with ``xg:Float64``, ``distance_to_net:Float64``, ``shot_angle:Float64``,
-        ``shot_danger:Utf8`` appended (null/absent for non-shot rows). Empty input
+        ``shot_danger:Utf8`` appended (null/absent for non-shot rows). An ``xg`` already there is
+        replaced, and the other columns of ``nhl_shot_quality`` are dropped with it. Empty input
         returns the input frame with a null ``xg`` column.
 
     Raises:
@@ -533,6 +534,12 @@ def nhl_xg(
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
     import xgboost as xgb
+
+    from sportsdataverse.nhl.nhl_shot_quality import _SCORES  # that module imports this one
+
+    # The published play-by-play carries its own `xg`, and `nhl_shot_quality` leaves `x_on_goal` and the outcome
+    # chances beside its own. None of them describes the `xg` computed here, and `x_on_goal` would name the wrong model.
+    pbp = pbp.drop([c for c in _SCORES if c in pbp.columns])
 
     if pbp.height == 0:
         out = pbp.with_columns(xg=pl.lit(None, dtype=pl.Float64))
@@ -569,10 +576,7 @@ def nhl_xg(
         assert pbp.schema[key] == xg_results.schema[key], (
             f"{key} dtype mismatch: pbp={pbp.schema[key]} vs xg_results={xg_results.schema[key]}"
         )
-    # `load_nhl_pbp_full` may already carry its own (producer-side) `xg` passthrough
-    # column -- drop it before joining so our computed `xg` isn't shadowed/suffixed.
-    pbp_base = pbp.drop("xg") if "xg" in pbp.columns else pbp
-    out = pbp_base.join(xg_results, on=["game_id", "event_id"], how="left")
+    out = pbp.join(xg_results, on=["game_id", "event_id"], how="left")
     if "secondary_type" in out.columns:
         out = out.with_columns(
             xg=pl.when(pl.col("secondary_type") == "Penalty Shot").then(models["ps"]).otherwise(pl.col("xg")),

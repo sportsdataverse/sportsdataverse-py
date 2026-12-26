@@ -632,7 +632,7 @@ saved aggregates from the corrected play-by-play if they used the old fit.
 
 **Returns**
 
-`pbp` with `xg:Float64`, `distance_to_net:Float64`, `shot_angle:Float64`, `shot_danger:Utf8` appended (null/absent for non-shot rows). Empty input returns the input frame with a null `xg` column.
+`pbp` with `xg:Float64`, `distance_to_net:Float64`, `shot_angle:Float64`, `shot_danger:Utf8` appended (null/absent for non-shot rows). An `xg` already there is replaced, and the other columns of `nhl_shot_quality` are dropped with it. Empty input returns the input frame with a null `xg` column.
 
 | col_name | type | description |
 |---|---|---|

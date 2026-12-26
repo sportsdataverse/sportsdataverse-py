@@ -164,8 +164,8 @@ def nhl_goalie_gsax(
     rest of the player-impact spine but is not currently required for TOI.
 
     Args:
-        pbp: a ``load_nhl_pbp_full``-shaped frame (or an already ``nhl_xg``-scored one --
-            re-scoring is idempotent since the prior ``xg`` column is dropped first).
+        pbp: a ``load_nhl_pbp_full``-shaped frame. An ``xg`` it carries is replaced by the scores of
+            ``xg_model`` (the NHL's default is not the model of the published ``xg``); ``xg_scored=True`` keeps it.
         shifts: a ``load_nhl_shifts``-shaped frame (currently unused; accepted for
             interface parity -- see the module docstring).
         model_dir: local models for the scorer ``xg_model`` names.
