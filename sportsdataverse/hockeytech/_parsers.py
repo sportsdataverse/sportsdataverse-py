@@ -692,7 +692,7 @@ def mmss_to_seconds(value: Any) -> Optional[int]:
         return None
 
 
-def _never_closed(shift: Dict[str, Any], shifts: List[Dict[str, Any]]) -> bool:
+def _never_closed(shift: dict[str, Any], shifts: list[dict[str, Any]]) -> bool:
     """Whether a shift the feed ends at ``"00:00"`` was in fact never closed.
 
     The league used to leave ``end_time`` empty on such a shift. It now also writes ``"00:00"``, which keeps the player
