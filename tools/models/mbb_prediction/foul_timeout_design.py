@@ -39,6 +39,19 @@ fail is recorded, and the same inputs are not tried again on 2025 with other set
 
 Writes ``in_game_wp_<lg>_foul_timeout_design.json`` beside this script. ``count_check`` there compares the foul
 counts with the release's own ``team_fouls_period`` on every counted foul of 2025.
+
+Result, 2026-12-26: a fail in both leagues, on the first check. The counts equal the release's own on every counted
+foul of 2025. Log loss change against ``today`` (95% interval), 2025:
+
+=======  ======================  ============================  ============================  ================
+league   late close plays        ``bonus_timeouts``, late      ``bonus_timeouts``, all       slope, new / old
+=======  ======================  ============================  ============================  ================
+men      67,866 in 2,245 games   +0.00026 (-0.00015, 0.00066)  +0.00010 (-0.00001, 0.00020)  0.875 / 0.881
+women    51,212 in 1,658 games   +0.00069 (-0.00069, 0.00195)  +0.00013 (-0.00045, 0.00060)  0.768 / 0.763
+=======  ======================  ============================  ============================  ================
+
+Women miss the all-plays check too. Described, not chosen: ``bonus_only`` moves the men's late close plays by
+-0.00049 (-0.00076, -0.00021), half of what the rule asks for, and the women's by nothing. No refit is asked for.
 """
 
 from __future__ import annotations
