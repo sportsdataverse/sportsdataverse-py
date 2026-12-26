@@ -484,7 +484,7 @@ def test_team_stats_over_two_pages_come_as_one_table(transport):
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 1})
 
 
-@pytest.mark.parametrize("later", [204, 404, "empty"])
+@pytest.mark.parametrize("later", [204, 400, 404, "empty"])
 def test_a_missing_later_page_is_unknown_not_no_data(transport, later):
     whole = raw("vtb_infobasket", "full/team_stats_50714.json.gz")
     first = {**whole, "Pages": 2, "Stats": whole["Stats"][:7]}

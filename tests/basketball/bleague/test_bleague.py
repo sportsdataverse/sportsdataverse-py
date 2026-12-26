@@ -181,6 +181,8 @@ def test_the_standings_of_the_season_under_way_have_two_columns_more():
     assert df["streak"].str.contains(r"^[WL]\d+$").all() and df["division_title"].null_count() == df.height
     with pytest.raises(P._NotParsed, match="header drift"):
         P._standings_record(page.replace("試合消化率", "別の列"), 2026, 1)
+    with pytest.raises(P._NotParsed, match="is not wins"):  # the cells are not in the header's order
+        P._standings_record(page.replace("<td>24</td>", "<td>99</td>", 1), 2026, 1)
 
 
 def cap_standings() -> Dict[str, Any]:

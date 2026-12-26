@@ -1273,6 +1273,7 @@ _STANDINGS_HEADER = [
     "対戦成績",
 ]
 # The season under way has two columns more before the division title: games played (wins + losses) and the share played.
+# Both are left out, so that every season has the same columns.
 _STANDINGS_PROGRESS = ["試合数", "試合消化率"]
 _LAST_N = {"過去5試合": 5, "過去10試合": 10}
 _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "ワイルドカード": "Wild card"}
@@ -1313,7 +1314,9 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
             if not body:
                 raise _NotParsed(f"standings table {section!r} has zero rows")
             for c in body:
-                if under_way:
+                if under_way and len(c) > 14:
+                    if _i(c[13].text()) != (_i(c[2].text()) or 0) + (_i(c[3].text()) or 0):
+                        raise _NotParsed(f"standings row: games played {c[13].text()!r} is not wins + losses")
                     del c[13:15]
                 if len(c) != len(_STANDINGS_HEADER):
                     raise _NotParsed(f"standings row width {len(c)} != {len(_STANDINGS_HEADER)}")
