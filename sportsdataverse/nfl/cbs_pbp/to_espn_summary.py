@@ -740,7 +740,12 @@ def _synthesize_admin_rows(
     return out
 
 
-def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
+def _fill_end_state(
+    plays: List[Dict[str, Any]],
+    home_id: str,
+    scoring_teams: Mapping[str, str],
+    took_over: Mapping[str, Tuple[str, int]],
+) -> None:
     """Fill every play's ``end`` from the **next** snap, across drive boundaries.
 
     CBS states the pre-snap situation and nothing else, so the end state is the next snap's
@@ -750,7 +755,10 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Ma
     credited to the team the feed says **scored**, which on a return touchdown is the defense
     -- crediting the offense flips the end spot 100 yards. Clock stoppages carry no state of
     their own and are skipped when looking for the next snap; the last row of a live feed has
-    no successor and advances its own start by the yardage instead.
+    no successor and advances its own start by the yardage instead. When that last row is a kickoff its
+    yardage is the return, which says nothing about the kicking club's spot: it ends where ``took_over``
+    (play id -> the drive's club and stated yards to the end zone) says the new drive starts, or stays at
+    the tee when CBS has not stated that yet.
     """
     for i, play in enumerate(plays):
         if play["type"]["text"] in _CLOCK_STOPPAGE:
@@ -780,6 +788,18 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Ma
             }
             continue
         start = play["start"]
+        if play["type"]["text"].startswith("Kickoff"):
+            play["end"] = {key: start[key] for key in ("down", "distance", "yardLine", "yardsToEndzone", "team")}
+            if play["id"] in took_over:
+                team, to_endzone = took_over[play["id"]]
+                play["end"] = {
+                    "down": 1,
+                    "distance": min(10, to_endzone),
+                    "yardLine": (100 - to_endzone) if str(team) == str(home_id) else to_endzone,
+                    "yardsToEndzone": to_endzone,
+                    "team": {"id": team},
+                }
+            continue
         ungained = play["type"]["text"] == "Pass Incompletion" or "Interception" in play["type"]["text"]
         gain = 0 if ungained else int(play["statYardage"] or 0)
         to_endzone = max(min((start["yardsToEndzone"] or 0) - gain, 100), 0)
@@ -986,11 +1006,13 @@ def _cbs_nfl_to_espn_summary(
     #: Where the previous play of each drive left the ball, in the drive owner's frame --
     #: seeded with the drive's own stated start so its FIRST play has an expectation too.
     drive_spot: Dict[str, int] = {}
+    took_over: Dict[str, Tuple[str, int]] = {}  # drive id -> its club and where CBS says it started
     for drive in drives or []:
         owner = espn_team_of.get(str(drive_teams.get(str(drive.get("id"))) or ""), "")
         spot = _drive_start_spot(drive.get("starting_yardline"), _text_abbrs(owner, abbrs.get(owner, "")))
         if spot is not None:
             drive_spot[str(drive.get("id"))] = spot
+            took_over[str(drive.get("id"))] = (owner, spot)
     emitted: List[Dict[str, Any]] = []
     timeouts: List[Tuple[Optional[int], Optional[int]]] = []
     drive_of: List[str] = []
@@ -1244,7 +1266,9 @@ def _cbs_nfl_to_espn_summary(
 
     drive_by_play = {p["id"]: d for p, d in zip(emitted, drive_of)}
     all_rows = _synthesize_admin_rows(emitted, timeouts, home_id, away_id, abbrs, event_id, notes)
-    _fill_end_state(all_rows, home_id, scoring_teams)
+    _fill_end_state(
+        all_rows, home_id, scoring_teams, {p: took_over[d] for p, d in drive_by_play.items() if d in took_over}
+    )
     # A synthesized admin row belongs to the drive of the play it follows.
     current_drive = drive_of[0] if drive_of else ""
     grouped: Dict[str, List[Dict[str, Any]]] = {}

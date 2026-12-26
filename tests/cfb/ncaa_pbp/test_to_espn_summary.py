@@ -290,7 +290,9 @@ def test_the_ensuing_kickoff_is_kicked_by_the_team_that_just_scored(name):
         snap = next((p for p in ordered[index + 1 :] if (p["start"]["down"] or 0) >= 1), None)
         if snap is None or play["type"]["text"].endswith("Touchdown"):
             continue
-        assert play["start"]["team"]["id"] != snap["start"]["team"]["id"], play["text"][:70]
+        # the one kick the kicking club got back; ESPN's row of it starts on North Dakota State's 35 too
+        kept = "recovered by NDSU Huber,Kegan" in play["text"]
+        assert (play["start"]["team"]["id"] == snap["start"]["team"]["id"]) is kept, play["text"][:70]
 
 
 # --- G2: a truncated page is an in-progress game ----------------------------------------------

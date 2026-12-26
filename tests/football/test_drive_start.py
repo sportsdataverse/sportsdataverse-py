@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from sportsdataverse.football.drive_start import _drive_start_yard_line
+from sportsdataverse.football.drive_start import _drive_start_yard_line, _is_kickoff as _reads_as_kickoff
 from sportsdataverse.football.sources.contract import _validate_summary
 
 TESTS = Path(__file__).resolve().parents[1]
@@ -67,8 +67,7 @@ def _adapted(case: str) -> dict:
 
 
 #: case -> (ESPN summary, drives paired, of them opened by a kickoff, starts equal, yards equal), all observed.
-#: The unequal starts are ESPN's own: a 0 on one Fox pair and one NCAA pair, and a return touchdown ESPN
-#: files under the drive that follows it (its yards differ too). The other unequal yards are a fumble return
+#: The unequal starts are ESPN's own: a 0 on one Fox pair and one NCAA pair. The other unequal yards are a fumble return
 #: ESPN counts in the drive, and two touchdown drives with a penalty that one feed counts and the other does not.
 CASES = {
     "nfl/yahoo": (NFL / "summary_401872922.json", 18, 10, 18, 18),
@@ -78,7 +77,7 @@ CASES = {
     "cfb/yahoo": (CFB / "summary_401856682.json", 16, 5, 16, 16),
     "cfb/cbs": (CFB / "summary_401856682.json", 16, 5, 16, 15),
     "cfb/fox": (CFB / "espn_reference/summary_401856679.json.gz", 18, 5, 17, 18),
-    "cfb/ncaa/final_fcs_6386315": (CFB / "espn_reference/summary_401767513.json.gz", 18, 12, 16, 17),
+    "cfb/ncaa/final_fcs_6386315": (CFB / "espn_reference/summary_401767513.json.gz", 18, 12, 17, 18),
     "cfb/ncaa/final_fbs_6386337": (CFB / "espn_reference/summary_401762505.json.gz", 15, 6, 15, 13),
 }
 
@@ -147,3 +146,77 @@ def test_the_last_of_several_opening_kickoffs_counts(name, ends, start):
 
 def test_a_drive_without_plays_has_no_start():
     assert _drive_start_yard_line([]) is None
+
+
+def _drive_opened_by(summary: dict, text: str) -> tuple[dict, dict]:
+    """The drive holding the kickoff whose text has ``text``, and that row."""
+    return next((d, p) for d in _drives(summary) for p in d["plays"] if text in (p.get("text") or ""))
+
+
+def test_a_kickoff_the_kicking_team_recovers_starts_its_drive_at_the_recovery():
+    """YSU @ NDSU: Youngstown State fumbled the return, and the page prints the drive under its name.
+
+    ESPN's drive is North Dakota State's: 91, 9 yards, a touchdown.
+    """
+    drive, kickoff = _drive_opened_by(_adapted("cfb/ncaa/final_fcs_6386315"), "recovered by NDSU Huber,Kegan")
+    assert drive["team"]["displayName"] == "North Dakota St."
+    assert (drive["start"]["yardLine"], drive["yards"]) == (91, 9)
+    assert (kickoff["start"]["team"]["id"], kickoff["start"]["yardLine"]) == ("2449", 35)
+    assert (kickoff["end"]["team"]["id"], kickoff["end"]["yardLine"]) == ("2449", 91)
+
+
+def test_a_retaken_kickoff_typed_by_its_fumble_is_still_a_kickoff():
+    """JAX @ CLE 2024: a fumbled kick wiped out by a flag, a timeout, then the kick again to a touchback."""
+    from tests.nfl.fox_pbp import test_fox_nfl_adapter as t
+
+    summary, _ = t._adapted("fox_nfl_401671635.json", "401671635", "30", "5")
+    drive, retaken = _drive_opened_by(summary, "D.Hopkins kicks 70 yards from CLE 30 to end zone, Touchback.")
+    assert [p["type"]["text"] for p in drive["plays"][:3]] == [
+        "Fumble Recovery (Opponent)",
+        "Official Timeout",
+        "Kickoff",
+    ]
+    assert drive["start"]["yardLine"] == retaken["end"]["yardLine"] == 30
+
+
+def test_a_live_cbs_kickoff_starts_the_drive_where_cbs_says():
+    """Every kickoff of a real game as the feed's last row, before the snap that would state its end."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _cbs_nfl_to_espn_summary
+    from tests.nfl.cbs_pbp import test_to_espn_summary as t
+
+    plays, stated, scoreboard = t._bodies(t._load())
+    plays = sorted(plays, key=lambda p: int(p["id"]))
+    final = {p["id"]: p["end"] for d in _drives(_adapted("nfl/cbs")) for p in d["plays"]}
+    seen = 0
+    for i in range(1, len(plays) + 1):
+        if not any("kickoff" in sub for sub in _subplays(plays[i - 1])):
+            continue
+        drive = _drives(_cbs_nfl_to_espn_summary(plays[:i], stated, scoreboard, t.CLE_JAX_ROW)[0])[-1]
+        kickoff = next(p for p in reversed(drive["plays"]) if _is_kickoff(p))
+        assert drive["start"]["yardLine"] == kickoff["end"]["yardLine"] == final[kickoff["id"]]["yardLine"]
+        assert kickoff["end"]["team"] == final[kickoff["id"]]["team"]
+        # with no stated start the ball stays at the tee: the return yardage says nothing about the kicking club
+        unstated = [{**d, "starting_yardline": None} for d in stated]
+        drive = _drives(_cbs_nfl_to_espn_summary(plays[:i], unstated, scoreboard, t.CLE_JAX_ROW)[0])[-1]
+        kickoff = next(p for p in reversed(drive["plays"]) if _is_kickoff(p))
+        assert kickoff["end"]["yardLine"] == kickoff["start"]["yardLine"]
+        seen += 1
+    assert seen == 10
+
+
+def _subplays(play: dict) -> list[dict]:
+    subplays = (play.get("subplays") or {}).get("subplay") or []
+    return subplays if isinstance(subplays, list) else [subplays]
+
+
+@pytest.mark.parametrize(
+    ("down", "text", "kickoff"),
+    [
+        (0, "D.Hopkins kicks yards from CLE 35 to the JAX End Zone. T.Bigsby FUMBLES (O.Okoronkwo)", True),
+        (0, "Tyler Robles kickoff for 65 yds for a touchback", True),
+        (1, "Jadarian Price run for 1 yd for a TD (Tyler Robles Kick)", False),
+        (0, "TV Timeout", False),
+    ],
+)
+def test_a_kickoff_is_told_by_its_text_when_its_type_names_the_result(down, text, kickoff):
+    assert _reads_as_kickoff({"type": {"text": "Fumble"}, "start": {"down": down}, "text": text}) is kickoff

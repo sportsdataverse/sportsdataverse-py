@@ -47,6 +47,7 @@ Documented divergences from a real ESPN summary (measured, Stage 2 ``s2-ncaa-cfb
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import polars as pl
@@ -391,6 +392,22 @@ def _yard_line(to_endzone: Optional[int], is_home: bool) -> Optional[int]:
     return (100 - int(to_endzone)) if is_home else int(to_endzone)
 
 
+#: A returned kickoff that was fumbled: the returning club, as its yard lines name it, and what follows the last
+#: "recovered by".
+_FUMBLED_RETURN_RE = re.compile(r"kickoff \d+ yards to the ([^\d]+?) ?\d+ .*\bfumbled by\b.*\brecovered by (.+)$", re.S)
+
+
+def _is_snap(play: Mapping[str, Any]) -> bool:
+    """A scrimmage snap; the page gives a kickoff a down too."""
+    return bool(play["start"]["down"]) and not play["type"]["text"].startswith("Kickoff")
+
+
+def _kickers_recovered(text: str) -> bool:
+    """Whether the kicking club fell on a fumbled kickoff return."""
+    match = _FUMBLED_RETURN_RE.search(text)
+    return match is not None and not match.group(2).startswith(f"{match.group(1)} ")
+
+
 def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> int:
     """Re-frame every kickoff row onto the **kicking** team, ESPN's convention. Returns the count.
 
@@ -406,8 +423,9 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
 
     The kicking team is derived, never assumed: it is the club that does **not** have the ball
     when play resumes -- the next scrimmage snap's possession -- except on a return touchdown,
-    where the feed names the scorer. A kickoff with neither (the last row of a truncated page)
-    keeps what the mapper said.
+    where the feed names the scorer, and on a fumbled return its text says the kicking club
+    recovered. A kickoff with none of these (the last row of a truncated page) keeps what the
+    mapper said.
     """
     sides = (str(home_id), str(away_id))
 
@@ -426,6 +444,9 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
         else:
             snap = next((p for p in plays[i + 1 :] if (p["start"]["down"] or 0) >= 1), None)
             kick_team = other(snap["start"]["team"]["id"]) if snap else None
+            # the page prints the row under the club that was to receive it: two witnesses, since abbreviations vary
+            if snap and str(play["start"]["team"]["id"]) == kick_team and _kickers_recovered(play["text"]):
+                kick_team = str(snap["start"]["team"]["id"])
         if not kick_team or kick_team == str(play["start"]["team"]["id"]):
             continue
         play["start"]["team"]["id"] = kick_team
@@ -476,6 +497,13 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> 
             ):
                 # a kickoff fair caught inside the 25 comes out to it: the text states the catch, the next snap the ball
                 to_endzone = min(to_endzone, nxt["start"]["yardsToEndzone"] or to_endzone)
+            elif (
+                play["type"]["text"].startswith("Kickoff")
+                and str(end_team) == str(play["start"]["team"]["id"])  # the kicking club got the ball back
+                and not nxt["type"]["text"].startswith("Kickoff")
+            ):
+                # the page's end spot is in the returning club's frame, and before the recovery was run back
+                to_endzone = nxt["start"]["yardsToEndzone"]
             down, distance = _FIXED_END_DOWN.get(play["type"]["text"], (nxt["start"]["down"], nxt["start"]["distance"]))
             play["end"] = {
                 "down": down,
@@ -889,6 +917,8 @@ def _ncaa_to_espn_summary(
             "yards": page_yards.get((row.get("drive_number"), row.get("pos_team"), row.get("drive_result"))),
         }
         if drives and drives[-1][0]["number"] == meta["number"]:
+            if _is_snap(play) and not any(map(_is_snap, drives[-1][1])):
+                drives[-1][0].update(meta)  # the club that snaps it: a kickoff names the one that was to receive it
             drives[-1][1].append(play)
         else:
             drives.append((meta, [play]))

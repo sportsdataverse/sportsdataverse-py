@@ -71,6 +71,14 @@ CIN_CLE_ROW = {
     "home_team": {"espn_abbr": "CLE"},
     "away_team": {"espn_abbr": "CIN"},
 }
+BUF_DEN_ROW = {
+    "league": "nfl",
+    "espn_event_id": "2025020",  # not ESPN's: only the row ids are built from it
+    "home_espn_team_id": "7",
+    "away_espn_team_id": "2",
+    "home_team": {"espn_abbr": "DEN"},
+    "away_team": {"espn_abbr": "BUF"},
+}
 
 #: Observed on 2026_01_CLE_JAX (154 plays each side, 135 paired). Floors, never re-pinned down.
 PINNED = {
@@ -215,6 +223,17 @@ def test_air_yards_reach_the_box_as_they_do_from_espn(cle_jax_pair, cle_jax_summ
     assert sum("yardsAfterCatch" in p for p in plays) == 34
     extra = [p["type"]["text"] for p in plays if "airYards" in p and "yardsAfterCatch" not in p]
     assert sorted(extra) == ["Pass Incompletion"] * 10 + ["Pass Interception Return"]
+
+
+def test_a_lateral_keeps_its_throw_and_drops_its_yards_after_catch():
+    """BUF @ DEN: a 5-yard throw, lateraled. ``statYardage`` less the receiver's own YAC would read 26 air yards."""
+    path = Path(__file__).resolve().parents[2] / "fixtures/nfl_shield/2025_20_BUF_DEN.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        summary, _ = shield_to_espn_summary(json.load(fh), BUF_DEN_ROW)
+    charted = [p for d in summary["drives"]["previous"] for p in d["plays"] if "airYards" in p]
+    lateral = [p for p in charted if "ateral" in p["text"] and "yardsAfterCatch" not in p]
+    assert [p["airYards"] for p in lateral] == [5]
+    assert all(p["statYardage"] - p["yardsAfterCatch"] == p["airYards"] for p in charted if "yardsAfterCatch" in p)
 
 
 def test_pat_is_folded_into_its_touchdown(cle_jax_summary):
