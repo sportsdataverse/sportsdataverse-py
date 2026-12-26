@@ -386,6 +386,7 @@ HANDWRITTEN = (
     "lineup_stats_bucket",
     "lineup_stats_buckets",
     "lineup_to_team_report",
+    "link_floor_names",
     "load_artifact",
     "load_preseason_prior",
     "load_proxybonanza_pool",

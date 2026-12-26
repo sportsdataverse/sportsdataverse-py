@@ -357,13 +357,14 @@ def test_running_score_without_a_line_score_total_keeps_the_posted_score() -> No
 
 
 def test_running_score_orients_a_home_first_page() -> None:
-    # 1613299 (Illinois at Maryland at MSG, 2019) writes its score home-first; the parser reads it away-first
-    # (as bigballR does), so the posted pair sits on the wrong teams. Line score: Maryland 67, Illinois 78.
+    # 1613299 (Illinois at Maryland at MSG, 2019) writes its score home-first; bigballR reads it away-first, so
+    # with fix_score_order=False the posted pair sits on the wrong teams. Line score: Maryland 67, Illinois 78.
     page = FX.parent / "bigballr" / "html" / "pbp_1613299.html"
-    on = parse_ncaa_bb_game_pbp(page.read_text(encoding="utf-8", errors="replace"), "1613299", order_repairs=True)
+    html = page.read_text(encoding="utf-8", errors="replace")
+    on = parse_ncaa_bb_game_pbp(html, "1613299", order_repairs=True, fix_score_order=False)
     assert on["score_source"].unique().to_list() == ["rebuilt"]
     assert on.select("home_running_score", "away_running_score").row(-1) == (67, 78)
-    assert on.select("home_score", "away_score").row(-1) == (78, 67)  # posted content untouched
+    assert on.select("home_score", "away_score").row(-1) == (78, 67)  # as bigballR has it
     # forced onto the posted-score fallback, the pair is oriented to the made shots' teams
     rows = on.to_dicts()
     score, source = _running_score(rows, rows[0]["home"], rows[0]["away"], None)
@@ -443,11 +444,15 @@ def test_rebuilt_flag_reads_a_home_first_page_oriented() -> None:
     # 1613299 posts its score home-first (78-67 on the last row for Maryland 67, Illinois 78). The flag compares
     # the rebuild with the posted pair oriented to the made shots' teams, so only 2 rows differ, not every one.
     page = FX.parent / "bigballr" / "html" / "pbp_1613299.html"
-    on = parse_ncaa_bb_game_pbp(page.read_text(encoding="utf-8", errors="replace"), "1613299", order_repairs=True)
+    html = page.read_text(encoding="utf-8", errors="replace")
+    on = parse_ncaa_bb_game_pbp(html, "1613299", order_repairs=True, fix_score_order=False)
     assert on.select("home_score_rebuilt", "away_score_rebuilt").row(-1) == (67, 78)
     assert on.select("home_score", "away_score").row(-1) == (78, 67)
     assert on["score_rebuilt_flag"].sum() == 2
     assert not on["score_rebuilt_flag"][-1]
+    # with the posted pair already on its own teams the flag marks the same 2 rows
+    fixed = parse_ncaa_bb_game_pbp(html, "1613299", order_repairs=True)
+    assert fixed["score_rebuilt_flag"].equals(on["score_rebuilt_flag"])
 
 
 def test_rebuilt_score_on_a_wbb_quarter_boundary_dip() -> None:
