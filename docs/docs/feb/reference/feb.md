@@ -494,6 +494,7 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 |---|---|:---:|:---:|:---:|---|
 | `group` | `group` |  | `Y` |  | Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError. |
 | `season` | `season` |  | `Y` |  | Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``. |
+| `phase_id` | `phase_id` |  |  | `Y` | One phase of the season (integer): an ``id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. |
 
 ### Returns {#feb_schedule-returns}
 
@@ -538,7 +539,7 @@ feb_schedule(group=1, season=2027)
 
 ## feb_results
 
-Latest round's results and the next round's fixtures of a competition season.
+One round's results (the latest unless you pick another) and the next round's fixtures of a competition season.
 
 **Endpoint URL:** `GET https://baloncestoenvivo.feb.es/resultados.aspx`
 
@@ -548,6 +549,8 @@ Latest round's results and the next round's fixtures of a competition season.
 |---|---|:---:|:---:|:---:|---|
 | `group` | `group` |  | `Y` |  | Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError. |
 | `season` | `season` |  | `Y` |  | Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``. |
+| `phase_id` | `phase_id` |  |  | `Y` | One phase of the season (integer): an ``id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. |
+| `round_id` | `round_id` |  |  | `Y` | One round of that phase (integer): an entry of ``rounds`` in the raw record. Omitted, the latest one. |
 
 ### Returns {#feb_results-returns}
 

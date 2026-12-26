@@ -163,6 +163,13 @@ endpoints:
     query_key: season
     required: true
     type: int
+  - description: 'One phase of the season (integer): an ``id`` of the page''s phase menu, which the
+      raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows
+      first. A phase the menu lacks raises NoDataError.'
+    name: phase_id
+    query_key: phase_id
+    required: false
+    type: int
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_schedule
   path: /calendario.aspx
@@ -188,12 +195,25 @@ endpoints:
     query_key: season
     required: true
     type: int
+  - description: 'One phase of the season (integer): an ``id`` of the page''s phase menu, which the
+      raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows
+      first. A phase the menu lacks raises NoDataError.'
+    name: phase_id
+    query_key: phase_id
+    required: false
+    type: int
+  - description: 'One round of that phase (integer): an entry of ``rounds`` in the raw record.
+      Omitted, the latest one.'
+    name: round_id
+    query_key: round_id
+    required: false
+    type: int
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_results
   path: /resultados.aspx
   returns_schema: native/feb/results
   short: results
-  summary: Latest round's results and the next round's fixtures of a competition season.
+  summary: One round's results (the latest unless you pick another) and the next round's fixtures of a competition season.
 - example_args:
     group: 1
     season: 2027

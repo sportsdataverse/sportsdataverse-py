@@ -388,7 +388,6 @@ def _with(body, path, value):
         (_serve(_with(ACTIONS, ["result", "success"], False)), AssetFetchError, "success is not true"),
         (_serve(_with(ACTIONS, ["result", "gameInfo", "gameId"], "51")), AssetFetchError, "out of scope: gameId='51'"),
         (_serve(_with(ACTIONS, ["result", "gameInfo", "gameId"], 50)), AssetFetchError, "out of scope"),
-        (_serve(_with(ACTIONS, ["result", "gameInfo", "gameFinished"], False)), AssetFetchError, "not final"),
         (_serve(_with(ACTIONS, ["result", "actions"], [])), NoDataError, "no actions"),
         (_serve(_with(ACTIONS, ["result", "gameInfo"], None)), AssetFetchError, "no gameInfo"),
         (_serve(b"", 500), AssetFetchError, "HTTP 500"),
@@ -399,6 +398,33 @@ def test_refusals(site, handler, exc, match):
     site(handler)
     with pytest.raises(exc, match=match):
         ibba_pkg.ibba_segev_pbp(game_id=50, return_parsed=False)
+
+
+def test_plays_that_stop_at_the_end_are_a_finished_game_without_the_flag(site):
+    """The scorer sometimes never sets ``gameFinished``; the plays then decide."""
+    unset = _with(ACTIONS, ["result", "gameInfo", "gameFinished"], False)
+    actions = unset["result"]["actions"]
+    end = {**actions[-1], "quarter": 4, "quarterTime": "00:00", "type": "clock"}
+    scored = [a for a in actions if a.get("score")]
+
+    def served(*last, plays=actions):
+        site(_serve(_with(unset, ["result", "actions"], [*plays, *last])))
+        return ibba_pkg.ibba_segev_pbp(game_id=50, return_parsed=False)["result"]["actions"]
+
+    assert len(served(end)) == len(actions) + 1
+    level = {**scored[-1], "quarter": 4, "quarterTime": "00:01", "score": "80-80"}
+    for last in (
+        [{**end, "quarterTime": "00:03"}],
+        [{**end, "quarter": 3}],
+        [level, end],
+        [end, {**end, "type": "substitution", "quarter": 5, "quarterTime": "05:00"}],
+    ):
+        with pytest.raises(AssetFetchError, match="not final"):
+            served(*last)
+    with pytest.raises(AssetFetchError, match="not final"):
+        served(end, plays=[a for a in actions if not a.get("score")])
+    with pytest.raises(NoDataError, match="no actions"):
+        served(plays=[])
 
 
 def test_box_score_refusals(site):

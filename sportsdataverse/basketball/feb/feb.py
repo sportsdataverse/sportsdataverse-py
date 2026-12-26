@@ -782,6 +782,7 @@ def feb_overview(
 def feb_schedule(
     group: int,
     season: int,
+    phase_id: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -795,6 +796,7 @@ def feb_schedule(
     Args:
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
+        phase_id: One phase of the season (integer): an ``id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
         return_parsed: parse the payload through parse_feb_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -832,6 +834,7 @@ def feb_schedule(
     _params = {
         "group": group,
         "season": season,
+        "phase_id": phase_id,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -847,12 +850,14 @@ def feb_schedule(
 def feb_results(
     group: int,
     season: int,
+    phase_id: Optional[int] = None,
+    round_id: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Latest round's results and the next round's fixtures of a competition season.
+    """One round's results (the latest unless you pick another) and the next round's fixtures of a competition season.
 
     Endpoint: ``GET https://baloncestoenvivo.feb.es/resultados.aspx``
     Example URL: https://baloncestoenvivo.feb.es/resultados.aspx?group=1&season=2027
@@ -860,6 +865,8 @@ def feb_results(
     Args:
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
+        phase_id: One phase of the season (integer): an ``id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+        round_id: One round of that phase (integer): an entry of ``rounds`` in the raw record. Omitted, the latest one.
         return_parsed: parse the payload through parse_feb_results -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -897,6 +904,8 @@ def feb_results(
     _params = {
         "group": group,
         "season": season,
+        "phase_id": phase_id,
+        "round_id": round_id,
     }
     _params.update(_caller_params)
     raw = _get(

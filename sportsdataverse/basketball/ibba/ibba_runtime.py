@@ -151,13 +151,16 @@ def _box_final(rows: list) -> Optional[str]:
     teams = {r.get("team_id") for r in rows}
     if len(teams) != 2 or len(totals) != 2 or {t.get("team_id") for t in totals} != teams:
         return "not a two-team box score with two TOTAL rows"
+    minutes = []
     for t in totals:
         try:
-            minutes = int(t["minutes"])
+            minutes.append(int(t["minutes"]))
         except (KeyError, TypeError, ValueError):
             return f"TOTAL minutes {t.get('minutes')!r} is not an integer"
-        if minutes < 200 or minutes % 25:
-            return f"the game is not final: TOTAL minutes {minutes} is not 200 + 25 x overtimes"
+    full = max(minutes)
+    # one side may add up its rounded minutes a little short of the other's: 223 against 225
+    if full < 200 or full % 25 or full - min(minutes) > 5:
+        return f"the game is not final: TOTAL minutes {min(minutes)} and {full} are not 200 + 25 x overtimes"
     if totals[0].get("pts") == totals[1].get("pts"):
         return f"the game is not final: tied at {totals[0].get('pts')!r}"
     return None

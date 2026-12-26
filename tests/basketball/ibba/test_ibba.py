@@ -426,6 +426,16 @@ def test_an_int_echo_is_not_a_match(site):
         ibba_pkg.ibba_boards(season=2026)
 
 
+def test_rounded_minutes_a_little_short_on_one_side_are_a_finished_game(site):
+    """Overtime games exist with 225 minutes on one side and 223 on the other."""
+    site(_serve(_box_with(**{"1109": {"minutes": "225"}, "1120": {"minutes": "223"}})))
+    assert ibba_pkg.ibba_box_score(game_id=26392, season=2026).height > 0
+    for short in ("219", "152"):
+        site(_serve(_box_with(**{"1109": {"minutes": "225"}, "1120": {"minutes": short}})))
+        with pytest.raises(AssetFetchError, match=f"not final: TOTAL minutes {short} and 225"):
+            ibba_pkg.ibba_box_score(game_id=26392, season=2026)
+
+
 def test_an_unfinished_box_score_is_refused(site):
     live = _box_with(**{"1109": {"minutes": "150"}, "1120": {"minutes": "150"}})
     site(_serve(live))

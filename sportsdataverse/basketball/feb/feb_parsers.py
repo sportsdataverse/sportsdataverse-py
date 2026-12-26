@@ -234,6 +234,37 @@ def _options(select: Optional[_Node]) -> List[Dict[str, Any]]:
     ]
 
 
+def _choice(html: str, menu: str, value: int) -> Optional[Dict[str, str]]:
+    """The form that a schedule page sends when ``value`` is picked in ``menu``; ``None`` when it is picked already.
+
+    The page's bearer token is a field of the form too. It is left out: the page does not need it.
+
+    Raises:
+        _NotParsed: the page has no such menu, or (``empty``) the menu has no such entry.
+    """
+    root = _dom(html)
+    select = root.find("select", name_end=menu)
+    options = _options(select)
+    if select is None or not options:
+        raise _NotParsed(f"no {menu} menu")
+    if value not in [o["value"] for o in options]:
+        listed = ", ".join(f"{o['value']} {o['label']}" for o in options)
+        raise _NotParsed(f"{menu} has no {value}, only {listed}", empty=True)
+    if value in [o["value"] for o in options if o["selected"]]:
+        return None
+    form = {
+        str(n.attrs["name"]): n.attrs.get("value") or ""
+        for n in root.findall("input")
+        if (n.attrs.get("name") or "").startswith("__")
+    }
+    for other in root.findall("select"):
+        chosen = next((o["value"] for o in _options(other) if o["selected"]), None)
+        if other.attrs.get("name") and chosen is not None:
+            form[str(other.attrs["name"])] = str(chosen)
+    name = str(select.attrs["name"])
+    return {**form, name: str(value), "__EVENTTARGET": name, "__EVENTARGUMENT": ""}
+
+
 def _cells(tr: _Node) -> List[_Node]:
     return [c for c in tr.children if isinstance(c, _Node) and c.tag in ("td", "th")]
 
@@ -1306,8 +1337,8 @@ def parse_feb_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         One row per game, every round. ``season`` is the END year (2027 = 2026-27). Played games carry
         no date or time on this page: use ``round_date`` (the round's date) or ``feb_game_info``'s
         ``start_time``. Scheduled games carry an English ``weekday``, ISO ``date`` and ``time`` (Spain
-        local). The page renders only the FIRST phase of the group's select (Segunda FEB shows group A);
-        other phases and the playoffs need an ASP.NET postback and are not modeled. ``team_id`` values
+        local). The page shows one phase, the first of its menu unless ``phase_id`` picks another (Segunda FEB
+        has a group East and a group West); playoffs are on the results page only. ``team_id`` values
         are team-season registrations. A record without games gives a zero-row frame with the documented
         columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
@@ -1361,8 +1392,8 @@ def parse_feb_results(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per game. ``section`` is ``results`` (the LATEST round of the shown phase; for a
-        finished season the last playoff round) or ``next_round`` (empty once the season is over).
+        One row per game. ``section`` is ``results`` (the round asked for, else the LATEST round of the shown
+        phase; for a finished season the last playoff round) or ``next_round`` (empty once the season is over).
         ``round_title`` is the page's table title (``Resultados Jornada 3(09/10/2026)``). ``comp_id``
         ties the site group to the API's competition id (group 1 -> 115, 2 -> 118, 4 -> 210). Scores are
         null on ``next_round`` rows. A record without results gives a zero-row frame with the documented

@@ -10,9 +10,10 @@ Measured against the live host (2026-10-12):
 * **Errors are HTTP 200.** ``{"result": {"success": false}, "error": {...}}``: code ``-32000`` (``game not
   found``, what an unknown id answers) is ``NoDataError``; any other code is ``AssetFetchError``.
 * **Silent wrong answers, all refused** (fail closed, type-strict compares): a body without the method's block;
-  a ``gameId`` other than the one asked for; a game that is not finished (``gameFinished`` is not ``true``).
+  a ``gameId`` other than the one asked for; a game that is not finished (``gameFinished`` is not ``true``, and for
+  ``getActions`` the plays do not stop at 0:00 of the last period either: the scorer sometimes forgets the flag).
 
-Error vocabulary. ``NoDataError``: HTTP 404, ``game not found``, a finished game with no actions.
+Error vocabulary. ``NoDataError``: HTTP 404, ``game not found``, a game with no actions.
 ``ValueError``: a ``game_id`` that is not a positive integer, an unknown method, HTTP 400 / 422.
 ``AssetFetchError``: any other non-200 (429 / 502 / 503 / 504 retried three times, spaced by
 ``dl_utils.download`` and honoring ``Retry-After``), a dead connection, an empty or non-JSON body, an error
@@ -67,6 +68,21 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
+def _played_out(info: Dict[str, Any], actions: Any) -> bool:
+    """The plays stop at 0:00 of the last period, and no side is level.
+
+    The scorer sometimes never sets ``gameFinished`` for a game that is over; its plays are whole all the same.
+    Rows of a later period after them are a sign of the opposite: such a game had lost most of its last quarter.
+    """
+    if not isinstance(actions, list) or not actions or not all(isinstance(a, dict) for a in actions):
+        return False
+    period, periods = actions[-1].get("quarter"), info.get("numberOfQuarters")
+    if type(period) is not int or type(periods) is not int or period < max(periods, 4):
+        return False
+    score = next((str(a["score"]).split("-") for a in reversed(actions) if a.get("score")), [])
+    return actions[-1].get("quarterTime") == "00:00" and len(score) == 2 and score[0].strip() != score[1].strip()
+
+
 def _validate(method: str, game_id: int, body: Any, where: str) -> None:
     """Refuse everything that is not this method's finished-game answer for ``game_id``."""
     if not isinstance(body, dict) or "result" not in body or "error" not in body:
@@ -91,10 +107,11 @@ def _validate(method: str, game_id: int, body: Any, where: str) -> None:
         raise _fail(f"{where}: no gameInfo")
     if not _same(info.get("gameId"), str(game_id)):
         raise _fail(f"{where}: out of scope: gameId={info.get('gameId')!r}, asked {game_id}")
-    if info.get("gameFinished") is not True:
-        raise _fail(f"{where}: game {game_id} is not final (gameFinished is not true)")
     if method == "getActions" and not result.get("actions"):
         raise NoDataError(f"{where}: game {game_id} has no actions")
+    finished = info.get("gameFinished") is True
+    if not finished and not (method == "getActions" and _played_out(info, result.get("actions"))):
+        raise _fail(f"{where}: game {game_id} is not final (gameFinished is not true)")
 
 
 @_rt._no_content_is_empty
@@ -111,7 +128,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         The parsed envelope with ``_request`` = ``{"method": ..., "game_id": ...}``.
 
     Raises:
-        NoDataError: HTTP 404, ``game not found``, a finished game with no actions.
+        NoDataError: HTTP 404, ``game not found``, a game with no actions.
         ValueError: a bad method or ``game_id``, or HTTP 400 / 422.
         AssetFetchError: any other failed or wrong answer (see the module docstring).
         TypeError: an unsupported keyword argument.

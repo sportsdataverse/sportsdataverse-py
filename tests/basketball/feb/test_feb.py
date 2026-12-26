@@ -18,6 +18,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from urllib.parse import parse_qs
 
 import pandas as pd
 import polars as pl
@@ -641,11 +642,12 @@ def _page_site(page: str, final: Optional[str] = None):
 def test_the_season_end_year_is_mapped_to_the_sites_start_year(site, waits):
     adapter = site(_page_site(_html("calendario_g1_t2026.html"), "https://baloncestoenvivo.feb.es/calendario/1/2026"))
     sched = feb_pkg.feb_schedule(group=1, season=2027)
-    assert "t=2026" in adapter.calls[0].url and "g=1" in adapter.calls[0].url and "season" not in adapter.calls[0].url
+    # the address the site's own links end at: ``calendario.aspx?g=1&t=2026`` answers with two redirects to it
+    assert [c.url for c in adapter.calls] == ["https://baloncestoenvivo.feb.es/calendario/1/2026"]
     assert set(sched["season"]) == {2027} and sched.height == 4
     adapter = site(_page_site(_html("resultados_g1_t2025.html"), "https://baloncestoenvivo.feb.es/resultados/1/2025"))
     final = feb_pkg.feb_standings(group=1, season=2026)
-    assert "t=2025" in adapter.calls[0].url and set(final["season"]) == {2026}
+    assert adapter.calls[0].url.endswith("/resultados/1/2025") and set(final["season"]) == {2026}
     assert set(final["table"]) == {"final"}
     assert len(waits.urls) == 2
 
@@ -671,6 +673,62 @@ def test_results_and_raw_record(site):
     rec = feb_pkg.feb_results(group=1, season=2027, return_parsed=False)
     assert rec[R.REQUEST_KEY] == {"group": 1, "season": 2027, "season_start": 2026} and rec["comp_id"] == "115"
     assert feb_pkg.parse_feb_results(rec).height > 0
+
+
+_FORM = '<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="state of {0}" />'
+_PHASES = {"89991": "Liga Regular", "90001": "Playoffs"}
+
+
+def _phase_page(phase: str = "89991", round_id: str = "672421") -> str:
+    """The results page of a season with two phases, as the site draws it with ``phase`` and ``round_id`` picked."""
+    page = _html("resultados_g1_t2026.html")
+    regular = re.search(r'<option selected="selected" value="89991">[^<]*</option>', page)
+    assert regular
+    picked = {phase: 'selected="selected" '}
+    menu = "".join(f'<option {picked.get(v, "")}value="{v}">{label}</option>' for v, label in _PHASES.items())
+    page = page.replace(regular[0], menu).replace("<select", _FORM.format(f"{phase} {round_id}") + "<select", 1)
+    page = page.replace('<option selected="selected" value="672421">', '<option value="672421">')
+    return page.replace(f'<option value="{round_id}">', f'<option selected="selected" value="{round_id}">')
+
+
+def test_a_phase_and_its_round_are_picked_with_the_pages_own_form(site):
+    final = "https://baloncestoenvivo.feb.es/resultados/1/2026"
+    menu = "_ctl0:MainContentPlaceHolderMaster:"
+    phase, number = menu + "gruposDropDownList", menu + "jornadasDropDownList"
+
+    def handler(req):
+        form = {k: v[0] for k, v in parse_qs(req.body or "", keep_blank_values=True).items()}
+        page = _phase_page(form.get(phase, "89991"), form.get(number, "672421"))
+        return 200, {**HTML, "x-final-url": final}, page
+
+    adapter = site(handler)
+    rec = feb_pkg.feb_results(group=1, season=2027, phase_id=90001, round_id=672419, return_parsed=False)
+    assert [c.method for c in adapter.calls] == ["GET", "POST", "POST"] and {c.url for c in adapter.calls} == {final}
+    first, second = ({k: v[0] for k, v in parse_qs(c.body, keep_blank_values=True).items()} for c in adapter.calls[1:])
+    assert (first["__EVENTTARGET"], first[phase], first["__VIEWSTATE"]) == (phase, "90001", "state of 89991 672421")
+    assert (second["__EVENTTARGET"], second[phase], second[number]) == (number, "90001", "672419")
+    assert second["__VIEWSTATE"] == "state of 90001 672421" and first[menu + "temporadasDropDownList"] == "2026"
+    assert not any("token" in name for name in (*first, *second))  # the page's bearer token stays out of the form
+    assert [p["phase_id"] for p in rec["phases"] if p["selected"]] == [90001]
+    assert rec[R.REQUEST_KEY] == {
+        "group": 1, "season": 2027, "season_start": 2026, "phase_id": 90001, "round_id": 672419,
+    }  # fmt: skip
+
+    adapter = site(handler)  # what the page shows already needs no second request
+    assert feb_pkg.feb_results(group=1, season=2027, phase_id=89991, round_id=672421).height > 0
+    assert [c.method for c in adapter.calls] == ["GET"]
+
+
+def test_a_phase_the_menu_lacks_is_no_data_and_one_the_site_ignores_is_refused(site):
+    final = "https://baloncestoenvivo.feb.es/resultados/1/2026"
+    adapter = site(_page_site(_phase_page(), final))
+    with pytest.raises(NoDataError, match="has no 5, only 89991 Liga Regular, 90001 Playoffs"):
+        feb_pkg.feb_results(group=1, season=2027, phase_id=5)
+    assert len(adapter.calls) == 1
+    with pytest.raises(AssetFetchError, match="out of scope: gruposDropDownList is not at 90001"):
+        feb_pkg.feb_results(group=1, season=2027, phase_id=90001)
+    with pytest.raises(ValueError, match="phase_id"):
+        feb_pkg.feb_schedule(group=1, season=2027, phase_id="final")
 
 
 def test_a_page_for_another_season_or_group_is_refused_not_returned_empty(site):
