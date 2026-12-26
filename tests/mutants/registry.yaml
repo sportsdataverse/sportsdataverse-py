@@ -2544,7 +2544,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/mbb/mbb_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k hoopr_convention
   expected: kill
@@ -2553,7 +2553,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/nba/nba_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k "hoopr_convention or game_page"
   expected: kill
@@ -2564,7 +2564,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/wbb/wbb_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k hoopr_convention
   expected: kill
@@ -2573,7 +2573,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/wnba/wnba_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k hoopr_convention
   expected: kill
@@ -19303,3 +19303,33 @@
   test: tests/nhl/test_nhl_player_projection.py::test_seasons_count_regular_season_games_only
   expected: kill
   note: Playoff games would count as regular-season games.
+
+- id: espn-wrong-team-not-corrected
+  group: espn-basketball-wrong-teams
+  finding: NM-0873
+  file: sportsdataverse/_espn_basketball_pbp.py
+  snippet: '    if not wrong:'
+  mutant: '    if wrong or not wrong:'
+  test: tests/test_espn_basketball_wrong_teams.py
+  expected: kill
+  note: Plays logged under a team that is not in the game would stay out of both clubs' totals.
+
+- id: espn-wrong-team-points-not-moved
+  group: espn-basketball-wrong-teams
+  finding: NM-0873
+  file: sportsdataverse/_espn_basketball_pbp.py
+  snippet: '                to_home += up if own_side else -up'
+  mutant: '                to_home += 0'
+  test: tests/test_espn_basketball_wrong_teams.py
+  expected: kill
+  note: The corrected plays' points would stay with the other side.
+
+- id: second-chance-technical-after-basket
+  group: espn-basketball-wrong-teams
+  finding: NM-0873
+  file: sportsdataverse/nba/nba_second_chance.py
+  snippet: '((pl.col("_chance") >= 2) & ~_after_basket()).alias("_win"),'
+  mutant: '(pl.col("_chance") >= 2).alias("_win"),'
+  test: tests/nba/test_nba_second_chance.py -k technical_called_after_the_basket
+  expected: kill
+  note: A technical's free throws after the side's own basket would count as second-chance points.
