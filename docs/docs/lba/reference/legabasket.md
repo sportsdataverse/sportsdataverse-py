@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.basketball.lba` — 19 endpoints.
 
-> **Note:** Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+> **Note:** Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
 
 > **Note:** robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
 

@@ -311,11 +311,11 @@ def _box_teams(rows: List[Mapping[str, Any]], box: List[Any]) -> List[Mapping[st
     return out
 
 
-def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any) -> None:
+def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any, shooters: bool) -> None:
     if not isinstance(body, dict):
         raise AssetFetchError(f"{where}: the match chart is not an object")
     teams = {ctx["home"], ctx["away"]}
-    for row in _rows(body.get("shootLog")):
+    for row in _rows(body.get("shootLog")) if shooters else []:
         if row.get("tcode") not in teams:
             raise AssetFetchError(f"{where}: shot team {row.get('tcode')!r} is not in {sorted(map(str, teams))}")
     chart = _obj(body.get("scoreChart"))
@@ -328,7 +328,12 @@ def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any) -> None:
             )
 
 
-def _game_route(name: str, gmkey: str, **kw: Any) -> Any:
+def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
+    """A game route of a final game, checked against its header.
+
+    ``shooters=False`` is for a caller of the match chart that shows no shooters: their clubs are not looked up (one
+    request less) and not checked.
+    """
     where = (
         f"api.kbl.or.kr/match/{gmkey}/{name.replace('_', '-')}" if name != "header" else f"api.kbl.or.kr/match/{gmkey}"
     )
@@ -355,14 +360,14 @@ def _game_route(name: str, gmkey: str, **kw: Any) -> Any:
         (_check_player_stat if name == "player_stat" else _check_team_record)(where, ctx, rows)
         return rows
     shots = _rows(_obj(body).get("shootLog"))
-    if shots:
+    if shooters and shots:
         try:
             with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
                 box = _game_route("player_stat", gmkey, **kw)  # checked against the final score
         except NoDataError as exc:  # there is a chart, so this is not "no data"
             raise AssetFetchError(f"{where}: no box score to tell the clubs of its shooters: {exc}") from exc
         body = {**body, "shootLog": _box_teams(shots, box)}
-    _check_match_chart(where, ctx, body)
+    _check_match_chart(where, ctx, body, shooters)
     return body
 
 
@@ -479,6 +484,11 @@ def _wrap(data: Any, stamp: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _build_query(qs: Dict[str, Any]) -> Dict[str, Any]:
+    """The query for the docs' example URLs: ``shooters`` is read here and never sent."""
+    return {k: v for k, v in qs.items() if k != "shooters"}
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a KBL route, refuse the partial or out-of-scope answers and stamp the request.
@@ -488,7 +498,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
             has a key (``/league/rank/2026``) and a game route the ``gmkey`` (``/match/S47G01N49``).
         params: query-string parameters; ``None`` values are dropped. ``division`` (``"kbl"`` / ``"d_league"``) and
             ``game_code`` (default ``"01"``) pick the competition of a season route and are never sent;
-            ``/match/list`` takes ``season`` (END year) or ``fromDate`` and ``toDate`` (``YYYYMMDD``).
+            ``/match/list`` takes ``season`` (END year) or ``fromDate`` and ``toDate`` (``YYYYMMDD``). ``shooters=0``
+            (never sent) reads a match chart without the box score that tells the clubs of its shooters.
         **kwargs: forwarded to the HTTP getter (``session`` defaults to the shared polite session).
 
     Returns:
@@ -509,7 +520,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     kw.update({k: v for k, v in kwargs.items() if k not in kw})
     if name in _GAME_ROUTES:
         gmkey = ids["gmkey"]
-        return _wrap(_game_route(name, gmkey, **kw), {"gmkey": gmkey})
+        return _wrap(_game_route(name, gmkey, wire.get("shooters") != 0, **kw), {"gmkey": gmkey})
     if name in _SEASON_ROUTES:
         data, stamp = _season_route(name, ids["season"], wire, **kw)
         return _wrap(data, stamp)

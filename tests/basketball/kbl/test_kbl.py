@@ -14,6 +14,7 @@ import requests
 import yaml
 
 from sportsdataverse.basketball import basketball_runtime as bb
+from sportsdataverse.basketball import kbl
 from sportsdataverse.basketball.kbl import kbl_codes as codes
 from sportsdataverse.basketball.kbl import kbl_parsers as P
 from sportsdataverse.basketball.kbl import kbl_runtime as rt
@@ -500,6 +501,15 @@ def test_every_shooter_gets_the_club_of_the_box_score(transport, game, moved):
     club = {b["player"]["pcode"]: b["player"]["tcode"] for b in _load(f"full/match__gmkey__player-stat__{game}.json")}
     shots = P.parse_kbl_shots(raw)
     assert all(club[p] == t for p, t in shots.select("pcode", "team_code").rows())
+
+
+@pytest.mark.parametrize("short", ["score_track", "game_leaders"])
+def test_a_chart_table_without_shooters_needs_no_box_score(transport, short):
+    game = "S49G01N108"  # its chart files one player under a club that is not in the game
+    header, chart = (_load(f"full/match__gmkey__{part}{game}.json") for part in ("", "match-chart__"))
+    t = transport({f"/match/{game}": _resp(body=header), f"/match/{game}/match-chart": _resp(body=chart)})
+    assert getattr(kbl, f"kbl_{short}")(game).height > 0
+    assert f"/match/{game}/player-stat" not in [c["route"] for c in t.calls]
 
 
 def test_an_impossible_clock_is_blank_and_the_sites_own_numbers_stay():
