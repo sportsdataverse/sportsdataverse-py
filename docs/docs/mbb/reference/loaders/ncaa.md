@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — NCAA (stats.ncaa.org): mbb"
 sidebar_label: "NCAA (stats.ncaa.org): mbb"
-sidebar_position: 1
+sidebar_position: 2
 description: "MBB dataset loaders — NCAA (stats.ncaa.org): mbb — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

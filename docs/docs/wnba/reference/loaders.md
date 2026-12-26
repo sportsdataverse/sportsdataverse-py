@@ -60,6 +60,18 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wnba_stats_shot_quality` | [wnba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_shot_quality) | — |
 | `load_wnba_stats_team_strength` | [wnba_stats_team_strength](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_team_strength) | — |
 | `load_wnba_stats_gravity` | [wnba_stats_gravity](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_gravity) | — |
+| `load_wnba_official_seasons` | [espn_wnba_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_official_seasons) | — |
+| `load_wnba_game_team_splits` | [espn_wnba_game_team_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_team_splits) | — |
+| `load_wnba_game_player_splits` | [espn_wnba_game_player_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_player_splits) | — |
+| `load_wnba_shot_lineups` | [wnba_shot_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_lineups) | — |
+
+## Game
+
+| Function | Summary |
+|---|---|
+| [load_wnba_game_rosters](loaders/game.md#load_wnba_game_rosters) | Release: espn_wnba_game_rosters · asset … |
+| [load_wnba_game_team_splits](loaders/game.md#load_wnba_game_team_splits) | Release: espn_wnba_game_team_splits · asset … |
+| [load_wnba_game_player_splits](loaders/game.md#load_wnba_game_player_splits) | Release: espn_wnba_game_player_splits · asset … |
 
 ## Player
 
@@ -120,7 +132,6 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_pbp](loaders/other.md#load_wnba_pbp) | Release: espn_wnba_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_pbp/play_by_play_{season}.parquet` · … |
 | [load_wnba_percentiles](loaders/other.md#load_wnba_percentiles) | Release: espn_wnba_percentiles · asset … |
 | [load_wnba_draft](loaders/other.md#load_wnba_draft) | Release: espn_wnba_draft · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_draft/draft_{season}.parquet` · dataset … |
-| [load_wnba_game_rosters](loaders/other.md#load_wnba_game_rosters) | Release: espn_wnba_game_rosters · asset … |
 | [load_wnba_officials](loaders/other.md#load_wnba_officials) | Release: espn_wnba_officials · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_officials/officials_{season}.parquet` … |
 | [load_wnba_rosters](loaders/other.md#load_wnba_rosters) | Release: espn_wnba_rosters · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_rosters/rosters_{season}.parquet` · … |
 | [load_wnba_shots](loaders/other.md#load_wnba_shots) | Release: espn_wnba_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_shots/shots_{season}.parquet` · dataset … |
@@ -132,3 +143,5 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_groups](loaders/other.md#load_wnba_groups) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_groups.parquet` |
 | [load_wnba_group_seasons](loaders/other.md#load_wnba_group_seasons) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_group_seasons.parquet` |
 | [load_wnba_group_aliases](loaders/other.md#load_wnba_group_aliases) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_group_aliases.parquet` |
+| [load_wnba_official_seasons](loaders/other-2.md#load_wnba_official_seasons) | Release: espn_wnba_official_seasons · asset … |
+| [load_wnba_shot_lineups](loaders/other-2.md#load_wnba_shot_lineups) | Release: wnba_shot_lineups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_lineups/shot_lineups_{season}.parquet` |

@@ -206,10 +206,13 @@ from sportsdataverse.wnba import helper_wnba_team_items as helper_wnba_team_item
 from sportsdataverse.wnba import helper_wnba_team_season_stats as helper_wnba_team_season_stats  # noqa: F401
 from sportsdataverse.wnba import load_wnba_current_impact as load_wnba_current_impact  # noqa: F401
 from sportsdataverse.wnba import load_wnba_draft as load_wnba_draft  # noqa: F401
+from sportsdataverse.wnba import load_wnba_game_player_splits as load_wnba_game_player_splits  # noqa: F401
 from sportsdataverse.wnba import load_wnba_game_rosters as load_wnba_game_rosters  # noqa: F401
+from sportsdataverse.wnba import load_wnba_game_team_splits as load_wnba_game_team_splits  # noqa: F401
 from sportsdataverse.wnba import load_wnba_group_aliases as load_wnba_group_aliases  # noqa: F401
 from sportsdataverse.wnba import load_wnba_group_seasons as load_wnba_group_seasons  # noqa: F401
 from sportsdataverse.wnba import load_wnba_groups as load_wnba_groups  # noqa: F401
+from sportsdataverse.wnba import load_wnba_official_seasons as load_wnba_official_seasons  # noqa: F401
 from sportsdataverse.wnba import load_wnba_officials as load_wnba_officials  # noqa: F401
 from sportsdataverse.wnba import load_wnba_pbp as load_wnba_pbp  # noqa: F401
 from sportsdataverse.wnba import load_wnba_percentiles as load_wnba_percentiles  # noqa: F401
@@ -223,6 +226,7 @@ from sportsdataverse.wnba import load_wnba_playtype_impact as load_wnba_playtype
 from sportsdataverse.wnba import load_wnba_rosters as load_wnba_rosters  # noqa: F401
 from sportsdataverse.wnba import load_wnba_schedule as load_wnba_schedule  # noqa: F401
 from sportsdataverse.wnba import load_wnba_schedule_crosswalk as load_wnba_schedule_crosswalk  # noqa: F401
+from sportsdataverse.wnba import load_wnba_shot_lineups as load_wnba_shot_lineups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_shot_value_players as load_wnba_shot_value_players  # noqa: F401
 from sportsdataverse.wnba import load_wnba_shot_value_teams as load_wnba_shot_value_teams  # noqa: F401
 from sportsdataverse.wnba import load_wnba_shots as load_wnba_shots  # noqa: F401
@@ -540,10 +544,13 @@ __all__ = [
     "helper_wnba_team_season_stats",
     "load_wnba_current_impact",
     "load_wnba_draft",
+    "load_wnba_game_player_splits",
     "load_wnba_game_rosters",
+    "load_wnba_game_team_splits",
     "load_wnba_group_aliases",
     "load_wnba_group_seasons",
     "load_wnba_groups",
+    "load_wnba_official_seasons",
     "load_wnba_officials",
     "load_wnba_pbp",
     "load_wnba_percentiles",
@@ -557,6 +564,7 @@ __all__ = [
     "load_wnba_rosters",
     "load_wnba_schedule",
     "load_wnba_schedule_crosswalk",
+    "load_wnba_shot_lineups",
     "load_wnba_shot_value_players",
     "load_wnba_shot_value_teams",
     "load_wnba_shots",

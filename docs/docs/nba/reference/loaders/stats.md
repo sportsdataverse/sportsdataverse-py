@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Stats: schedules–injury"
 sidebar_label: "Stats: schedules–injury"
-sidebar_position: 4
+sidebar_position: 6
 description: "NBA dataset loaders — Stats: schedules–injury — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

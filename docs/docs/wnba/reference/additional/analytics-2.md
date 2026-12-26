@@ -474,7 +474,8 @@ worked. `fouls_per_game` and `fta_per_game` are both teams' totals from ESPN's t
 minutes, over the games' minutes including overtime; `home_win_pct` and
 `home_minus_away_fouls` (home fouls less away fouls, per game) leave out neutral-site
 games. Every rate has `<m>_n`, the games it is computed over. The release keys officials by
-ESPN's `official_id`.
+ESPN's `official_id`. ESPN gives many officials two or three ids, sometimes both on one game: a
+name counts as one official here, under the lowest of them. Match seasons on the name.
 
 **Parameters**
 

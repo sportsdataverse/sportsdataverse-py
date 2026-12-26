@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — Other"
 sidebar_label: "Other"
-sidebar_position: 6
+sidebar_position: 7
 description: "MBB dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -446,40 +446,6 @@ Published seasons: every season from the floor except 2010, which the release ha
 load_mbb_officials(seasons=2025)
 ```
 
-## load_mbb_game_rosters
-
-Release: [espn_mens_college_basketball_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_rosters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_game_rosters/game_rosters_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-mbb-data/blob/main/docs/datasets/game_rosters.md)
-### Returns {#load_mbb_game_rosters-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | Season year. |
-| `game_id` | Int32 | Unique game identifier. |
-| `team_id` | Int32 | Unique team identifier. |
-| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_display_name` | String | Full team display name. |
-| `home_away` | String | Game venue label ('home' or 'away'). |
-| `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
-| `athlete_uid` | String | ESPN athlete UID (universal identifier). |
-| `athlete_guid` | String | ESPN athlete GUID. |
-| `athlete_display_name` | String | Athlete display name (full). |
-| `athlete_short_name` | String | Athlete short display name. |
-| `athlete_first_name` | String | Player's first (given) name. It is null on every row of the 2025 file; use athlete_display_name instead. |
-| `athlete_last_name` | String | Player's last (family) name. It is null on every row of the 2025 file; use athlete_display_name instead. |
-| `athlete_jersey` | String | Athlete jersey number. |
-| `athlete_position` | String | Listed position of the player. |
-| `athlete_headshot` | String | URL of the player's ESPN headshot image, whose filename is the athlete_id (verified equal for all 190,365 non-null rows in 2025); null when ESPN publishes no photo for that player. |
-| `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
-| `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | ESPN's reason a player did not play, for example "COACH'S DECISION". |
-
-```python
-load_mbb_game_rosters(seasons=2025)
-```
-
 ## load_mbb_groups
 
 Release: [mbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_groups.parquet`
@@ -552,4 +518,35 @@ One season-less file: every name, abbreviation, slug and source id that a source
 
 ```python
 load_mbb_group_aliases()
+```
+
+## load_mbb_official_seasons
+
+Release: [espn_mens_college_basketball_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_official_seasons) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_official_seasons/official_seasons_{season}.parquet`
+
+:::caution[Coverage]
+One row per official and men's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.mbb.mbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. 2009, 2010 and the seasons before 2005 are not published: ESPN has the officials or the fouls of too few games. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_mbb_official_seasons-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
+| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
+| `games` | Int64 | Completed games of the season type the officials table lists the official on. |
+| `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
+| `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
+| `fta_per_game` | Float64 | Both teams' free-throw attempts per game, over fta_per_game_n games. |
+| `fta_per_game_n` | Int64 | Games with a two-team box behind fta_per_game. |
+| `pace` | Float64 | Possessions (FGA - ORB + TOV + 0.44 FTA, averaged over the two teams) per regulation length (48 minutes NBA, 40 otherwise), over the games' minutes including overtime. |
+| `pace_n` | Int64 | Games with a box possession estimate and a known last period behind pace. |
+| `home_win_pct` | Float64 | Share of the official's non-neutral-site games with a recorded winner that the home team won. |
+| `home_win_pct_n` | Int64 | Non-neutral-site games with a recorded home winner behind home_win_pct. |
+| `home_minus_away_fouls` | Float64 | Home team's fouls minus the away team's, per non-neutral-site game. |
+| `home_minus_away_fouls_n` | Int64 | Non-neutral-site games with a two-team box behind home_minus_away_fouls. |
+
+```python
+load_mbb_official_seasons(seasons=2026)
 ```

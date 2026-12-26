@@ -4899,3 +4899,129 @@ loaders:
   notes: 'One row per skater of the regular season: nhl_edge_skating_value over load_nhl_edge_skater_season, an equal-weight composite of top speed, distance, bursts of 20 to 22 mph and offensive-zone time.
     Built from the public NHL EDGE pages. EDGE starts in 2021-22, and season is the END year like the other NHL loaders, so 2022 is the first season. Scores are relative to every skater with a game, few
     or many, so a skater with little ice time scores low on distance: join games_played from load_nhl_edge_skater_season to set a floor.'
+- fn: load_nba_official_seasons
+  league: nba
+  base: sdv_releases
+  url: espn_nba_official_seasons/official_seasons_{season}.parquet
+  tag: espn_nba_official_seasons
+  min_season: 2000
+  notes: "One row per official and NBA season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.nba.nba_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_nba_game_team_splits
+  league: nba
+  base: sdv_releases
+  url: espn_nba_game_team_splits/game_team_splits_{season}.parquet
+  tag: espn_nba_game_team_splits
+  min_season: 2007
+  notes: "One row per team and NBA game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. 2016 is left out too: ESPN's plays lack about one basket per team-game that season. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_nba_game_player_splits
+  league: nba
+  base: sdv_releases
+  url: espn_nba_game_player_splits/game_player_splits_{season}.parquet
+  tag: espn_nba_game_player_splits
+  min_season: 2007
+  notes: "One row per player and NBA game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. 2016 is left out too: ESPN's plays lack about one basket per team-game that season. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_nba_shot_lineups
+  league: nba
+  base: sdv_releases
+  url: nba_shot_lineups/shot_lineups_{season}.parquet
+  tag: nba_shot_lineups
+  min_season: 1997
+  notes: "One row per NBA field-goal attempt with the five players of each side on the court, built from the league's shot chart and possessions. matched is False where no possession of the shooting team holds the shot's clock, and the players are null there. game_id and the player and team ids are the league's own, not ESPN's. Season is the ending year, so 2026 is 2025-26. load_nba_stats_shots and load_nba_stats_possessions name the same season by its first year, so 2026 here is 2025 there."
+  example_args:
+    seasons: 2026
+- fn: load_wnba_official_seasons
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_official_seasons/official_seasons_{season}.parquet
+  tag: espn_wnba_official_seasons
+  min_season: 2013
+  notes: "One row per official and WNBA season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.wnba.wnba_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN lists some officials under two or three ids; each is one row here, under the lowest of the ids that season, so match seasons on official_name. Seasons before 2013 are not published: ESPN names the officials of too few games. Season is the calendar year."
+  example_args:
+    seasons: 2026
+- fn: load_wnba_game_team_splits
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_game_team_splits/game_team_splits_{season}.parquet
+  tag: espn_wnba_game_team_splits
+  min_season: 2007
+  notes: "One row per team and WNBA game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. Season is the calendar year."
+  example_args:
+    seasons: 2026
+- fn: load_wnba_game_player_splits
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_game_player_splits/game_player_splits_{season}.parquet
+  tag: espn_wnba_game_player_splits
+  min_season: 2007
+  notes: "One row per player and WNBA game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. Season is the calendar year."
+  example_args:
+    seasons: 2026
+- fn: load_wnba_shot_lineups
+  league: wnba
+  base: sdv_releases
+  url: wnba_shot_lineups/shot_lineups_{season}.parquet
+  tag: wnba_shot_lineups
+  min_season: 1997
+  notes: "One row per WNBA field-goal attempt with the five players of each side on the court, built from the league's shot chart and possessions. matched is False where no possession of the shooting team holds the shot's clock, and the players are null there. game_id and the player and team ids are the league's own, not ESPN's. Season is the calendar year."
+  example_args:
+    seasons: 2026
+- fn: load_mbb_official_seasons
+  league: mbb
+  base: sdv_releases
+  url: espn_mens_college_basketball_official_seasons/official_seasons_{season}.parquet
+  tag: espn_mens_college_basketball_official_seasons
+  min_season: 2005
+  notes: "One row per official and men's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.mbb.mbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. 2009, 2010 and the seasons before 2005 are not published: ESPN has the officials or the fouls of too few games. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_mbb_game_team_splits
+  league: mbb
+  base: sdv_releases
+  url: espn_mens_college_basketball_game_team_splits/game_team_splits_{season}.parquet
+  tag: espn_mens_college_basketball_game_team_splits
+  min_season: 2011
+  notes: "One row per team and men's college game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2011 are not published because their plays miss too much of the scoring. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_mbb_game_player_splits
+  league: mbb
+  base: sdv_releases
+  url: espn_mens_college_basketball_game_player_splits/game_player_splits_{season}.parquet
+  tag: espn_mens_college_basketball_game_player_splits
+  min_season: 2011
+  notes: "One row per player and men's college game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2011 are not published because their plays miss too much of the scoring. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_wbb_official_seasons
+  league: wbb
+  base: sdv_releases
+  url: espn_womens_college_basketball_official_seasons/official_seasons_{season}.parquet
+  tag: espn_womens_college_basketball_official_seasons
+  min_season: 2020
+  notes: "One row per official and women's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.wbb.wbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. official_id is ESPN's; a few officials have two ids, so match seasons on official_name. Seasons before 2020 are not published: ESPN names the officials of too few games. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_wbb_game_team_splits
+  league: wbb
+  base: sdv_releases
+  url: espn_womens_college_basketball_game_team_splits/game_team_splits_{season}.parquet
+  tag: espn_womens_college_basketball_game_team_splits
+  min_season: 2012
+  notes: "One row per team and women's college game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2012 are not published because their plays miss too much of the scoring. 2015 is left out too, for the same reason, and before 2020 ESPN has plays for under a third of the games. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026
+- fn: load_wbb_game_player_splits
+  league: wbb
+  base: sdv_releases
+  url: espn_womens_college_basketball_game_player_splits/game_player_splits_{season}.parquet
+  tag: espn_womens_college_basketball_game_player_splits
+  min_season: 2012
+  notes: "One row per player and women's college game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2012 are not published because their plays miss too much of the scoring. 2015 is left out too, for the same reason, and before 2020 ESPN has plays for under a third of the games. Season is the ending year, so 2026 is 2025-26."
+  example_args:
+    seasons: 2026

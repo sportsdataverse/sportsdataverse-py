@@ -1,80 +1,11 @@
 ---
-title: "NBA dataset loaders — Other: tracking_value–odds"
-sidebar_label: "Other: tracking_value–odds"
-sidebar_position: 10
-description: "NBA dataset loaders — Other: tracking_value–odds — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA dataset loaders — Other: playtype–official_seasons"
+sidebar_label: "Other: playtype–official_seasons"
+sidebar_position: 12
+description: "NBA dataset loaders — Other: playtype–official_seasons — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Other: tracking_value–odds
-
-## load_nba_tracking_value
-
-Release: [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_tracking_value/nba_tracking_value_{season}.parquet`
-
-:::caution[Coverage]
-One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_nba_tracking_value-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season totals. |
-| `player_id` | Int64 | NBA stats person id. |
-| `team_id` | Int64 | NBA stats team id on the player's leaguedashptstats row. |
-| `player_name` | String | Player name as stats.nba's tracking tables give it. |
-| `position_bucket` | String | Role bucket (guard, wing or big) from the season's stats.nba player positions; every baseline below is computed within it. |
-| `gp` | Int64 | Regular-season games played (stats.nba tracking tables). |
-| `min` | Float64 | Minutes played (season total); the per-36 columns divide by it. |
-| `reb` | Float64 | Rebounds (null when the Rebounding tracking table does not list the player, as for every reb_* and *reb_oe column). |
-| `reb_chances` | Float64 | Rebound chances, stats.nba tracking. |
-| `reb_baseline_rate` | Float64 | Rebounds per chance in the player's bucket this season (bucket rebounds / bucket chances). |
-| `reb_expected` | Float64 | reb_chances x reb_baseline_rate. |
-| `reb_oe` | Float64 | Rebounds over expected: reb - reb_expected. Positive = converts more chances than their bucket; sums to 0 within a bucket. |
-| `reb_oe_per_36` | Float64 | reb_oe per 36 minutes played. |
-| `oreb_oe` | Float64 | Offensive rebounds over expected, the same construction on offensive chances. |
-| `dreb_oe` | Float64 | Defensive rebounds over expected, the same construction on defensive chances. |
-| `ast` | Float64 | Regular-season assists, season total (stats.nba Passing tracking measure). |
-| `passes` | Float64 | Passes made, stats.nba tracking. |
-| `ast_baseline_rate` | Float64 | Assists per pass in the player's bucket this season. |
-| `ast_expected` | Float64 | passes x ast_baseline_rate. |
-| `ast_oe` | Float64 | Assists over expected: ast - ast_expected. Positive = more assists per pass than their bucket. |
-| `ast_oe_per_36` | Float64 | ast_oe per 36 minutes played. |
-| `ast_pts_created` | Float64 | Points created by the player's assists, as stats.nba's Passing table reports it. |
-| `drives` | Float64 | Drives, stats.nba tracking. |
-| `drive_pts` | Float64 | Points the player scored on their drives. |
-| `drive_baseline_rate` | Float64 | Points per drive in the player's bucket this season. |
-| `drive_expected` | Float64 | drives x drive_baseline_rate. |
-| `drive_pts_oe` | Float64 | Drive points over expected: drive_pts - drive_expected. Positive = more points per drive than their bucket. |
-| `drive_pts_oe_per_36` | Float64 | drive_pts_oe per 36 minutes played. |
-| `drive_fta` | Float64 | Free-throw attempts drawn on drives. |
-| `rim_pressure` | Float64 | Z-score of drive_fta / drives within the bucket (foul drawing on drives). Null when drives is 0. |
-| `drive_ast` | Float64 | Assists on drives. |
-| `drive_tov` | Float64 | Turnovers on drives. |
-| `cs_fga` | Float64 | Catch-and-shoot field-goal attempts. |
-| `cs_pts` | Float64 | Points on catch-and-shoot attempts. |
-| `cs_pts_oe` | Float64 | Catch-and-shoot points over expected: cs_pts - cs_fga x the bucket's points per catch-and-shoot attempt. |
-| `pu_fga` | Float64 | Pull-up field-goal attempts. |
-| `pu_pts` | Float64 | Points on pull-up attempts. |
-| `pu_pts_oe` | Float64 | Pull-up points over expected: pu_pts - pu_fga x the bucket's points per pull-up attempt. |
-| `shot_diet_delta` | Float64 | cs_pts_oe / cs_fga minus pu_pts_oe / pu_fga, points per attempt. Positive = their edge comes from catch-and-shoot, negative = off the dribble. Null when either attempt count is 0. |
-| `touches` | Float64 | Touches, stats.nba tracking. |
-| `touch_pts` | Float64 | Points scored (stats.nba Possessions table). |
-| `touch_baseline_rate` | Float64 | Points per touch in the player's bucket this season. |
-| `touch_expected` | Float64 | touches x touch_baseline_rate. |
-| `pts_per_touch_oe` | Float64 | Points over expected from touches: touch_pts - touch_expected, a season total in points (not a per-touch rate, despite the name). |
-| `time_of_poss` | Float64 | Time of possession, minutes (stats.nba Possessions table, season total). |
-| `time_of_poss_eff` | Float64 | Z-score of touch_pts / time_of_poss within the bucket: scoring per unit of time on the ball. |
-| `d_fga` | Float64 | Opponent field-goal attempts at the rim defended by the player (stats.nba Defense table). |
-| `d_fgm` | Float64 | Opponent field goals made at the rim on those attempts. |
-| `d_fg_pct` | Float64 | Opponent FG% at the rim on those attempts, a fraction (stats.nba's value). |
-| `normal_fg_pct` | Float64 | The bucket's rim FG% allowed this season, a fraction (bucket d_fgm / bucket d_fga): the expected rate. |
-| `rim_protect_pts_saved` | Float64 | Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their bucket's rate. |
-| `rim_protect_pts_saved_per_36` | Float64 | rim_protect_pts_saved per 36 minutes played. |
-
-```python
-load_nba_tracking_value(seasons=2026)
-```
+# NBA dataset loaders — Other: playtype–official_seasons
 
 ## load_nba_playtype
 
@@ -245,4 +176,35 @@ Yahoo's NBA betting lines as captured daily: one row per (snapshot day, game, be
 
 ```python
 load_nba_odds(seasons=2026)
+```
+
+## load_nba_official_seasons
+
+Release: [espn_nba_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_official_seasons) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_official_seasons/official_seasons_{season}.parquet`
+
+:::caution[Coverage]
+One row per official and NBA season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.nba.nba_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_official_seasons-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
+| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
+| `games` | Int64 | Completed games of the season type the officials table lists the official on. |
+| `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
+| `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
+| `fta_per_game` | Float64 | Both teams' free-throw attempts per game, over fta_per_game_n games. |
+| `fta_per_game_n` | Int64 | Games with a two-team box behind fta_per_game. |
+| `pace` | Float64 | Possessions (FGA - ORB + TOV + 0.44 FTA, averaged over the two teams) per regulation length (48 minutes NBA, 40 otherwise), over the games' minutes including overtime. |
+| `pace_n` | Int64 | Games with a box possession estimate and a known last period behind pace. |
+| `home_win_pct` | Float64 | Share of the official's non-neutral-site games with a recorded winner that the home team won. |
+| `home_win_pct_n` | Int64 | Non-neutral-site games with a recorded home winner behind home_win_pct. |
+| `home_minus_away_fouls` | Float64 | Home team's fouls minus the away team's, per non-neutral-site game. |
+| `home_minus_away_fouls_n` | Int64 | Non-neutral-site games with a two-team box behind home_minus_away_fouls. |
+
+```python
+load_nba_official_seasons(seasons=2026)
 ```

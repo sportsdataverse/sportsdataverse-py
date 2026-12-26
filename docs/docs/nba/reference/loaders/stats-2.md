@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Stats: pbp–standings"
 sidebar_label: "Stats: pbp–standings"
-sidebar_position: 5
+sidebar_position: 7
 description: "NBA dataset loaders — Stats: pbp–standings — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

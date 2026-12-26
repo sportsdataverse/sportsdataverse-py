@@ -11,7 +11,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 9 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 42 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 45 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 139 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
@@ -34,7 +34,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 42 |
+| [sportsdataverse-data releases](reference/loaders) | 45 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
@@ -462,7 +462,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`kenpom_team_stats`](reference/kenpom/team#kenpom_team_stats) | [`kp_teamstats`](https://hoopR.sportsdataverse.org/reference/kp_teamstats.html) |
 | [`kenpom_trends`](reference/kenpom/other-2#kenpom_trends) | [`kp_trends`](https://hoopR.sportsdataverse.org/reference/kp_trends.html) |
 | [`kenpom_win_probability`](reference/kenpom/other#kenpom_win_probability) | [`kp_winprob`](https://hoopR.sportsdataverse.org/reference/kp_winprob.html) |
-| [`load_mbb_game_rosters`](reference/loaders/other#load_mbb_game_rosters) | [`load_mbb_game_rosters`](https://hoopR.sportsdataverse.org/reference/load_mbb_game_rosters.html) |
+| [`load_mbb_game_rosters`](reference/loaders/game#load_mbb_game_rosters) | [`load_mbb_game_rosters`](https://hoopR.sportsdataverse.org/reference/load_mbb_game_rosters.html) |
 | [`load_mbb_group_aliases`](reference/loaders/other#load_mbb_group_aliases) | [`load_mbb_group_aliases`](https://hoopR.sportsdataverse.org/reference/load_mbb_group_aliases.html) |
 | [`load_mbb_group_seasons`](reference/loaders/other#load_mbb_group_seasons) | [`load_mbb_group_seasons`](https://hoopR.sportsdataverse.org/reference/load_mbb_group_seasons.html) |
 | [`load_mbb_groups`](reference/loaders/other#load_mbb_groups) | [`load_mbb_groups`](https://hoopR.sportsdataverse.org/reference/load_mbb_groups.html) |

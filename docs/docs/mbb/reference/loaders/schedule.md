@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — Schedule"
 sidebar_label: "Schedule"
-sidebar_position: 4
+sidebar_position: 5
 description: "MBB dataset loaders — Schedule — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

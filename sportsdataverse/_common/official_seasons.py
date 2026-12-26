@@ -20,7 +20,9 @@ box drops out of the box rates, a game without a usable last period out of ``pac
 site game out of the two home rates. They are not ranked.
 
 An official is keyed by ESPN's ``official_id`` where the release carries one (WNBA, WBB) and by
-name elsewhere (NBA, MBB carry names only); the name is whitespace-normalized.
+name elsewhere (NBA, MBB carry names only); the name is whitespace-normalized. ESPN gives many WNBA
+officials two or three ids, sometimes both on one game, so a WNBA name counts as one official under its
+lowest id.
 
 **Internal** -- not re-exported at the top-level ``sportsdataverse`` package.
 """
@@ -193,12 +195,15 @@ def official_game_rows(
     return out.select(list(GAME_ROWS_SCHEMA)).cast(GAME_ROWS_SCHEMA)
 
 
-def officials_rows(officials: pl.DataFrame) -> pl.DataFrame:
+def officials_rows(officials: pl.DataFrame, *, one_id_per_name: bool = False) -> pl.DataFrame:
     """``load_{lg}_officials`` rows as :data:`OFFICIALS_SCHEMA`, one per official and game.
 
     Args:
         officials: The officials release (``official_id`` where the league carries one, and
             ``official_full_name`` or ``official_display_name``).
+        one_id_per_name: Give every row of a name the lowest id it appears under. For the WNBA, whose
+            officials ESPN lists under several ids; in a league with hundreds of officials two people
+            could share a name.
 
     Returns:
         :data:`OFFICIALS_SCHEMA` rows; ``official_id`` null where the release has none, the name
@@ -214,6 +219,11 @@ def officials_rows(officials: pl.DataFrame) -> pl.DataFrame:
         pl.col(name_col).str.replace_all(r"\s+", " ").str.strip_chars().alias("official_name"),
     ).with_columns(pl.when(pl.col("official_name") != "").then(pl.col("official_name")).alias("official_name"))
     rows = rows.filter(pl.col("official_id").is_not_null() | pl.col("official_name").is_not_null())
+    if one_id_per_name:
+        lowest = pl.col("official_id").min().over("official_name")
+        rows = rows.with_columns(
+            pl.when(pl.col("official_name").is_not_null()).then(lowest).otherwise("official_id").alias("official_id")
+        )
     key = pl.coalesce(pl.col("official_id").cast(pl.Utf8), pl.col("official_name"))
     return rows.with_columns(key.alias("_key")).unique(["game_id", "_key"], keep="first").drop("_key")
 
@@ -304,4 +314,5 @@ def league_official_seasons(league: str, seasons: int | list[int], *, season_typ
         league=league,
         season_type=season_type,
     )
-    return official_seasons(officials_rows(officials), games, regulation_minutes=_REGULATION_MINUTES[league])
+    rows = officials_rows(officials, one_id_per_name=league == "wnba")
+    return official_seasons(rows, games, regulation_minutes=_REGULATION_MINUTES[league])

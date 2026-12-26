@@ -1,7 +1,7 @@
 ---
 title: "WNBA dataset loaders — Stats: coaches–shot"
 sidebar_label: "Stats: coaches–shot"
-sidebar_position: 3
+sidebar_position: 4
 description: "WNBA dataset loaders — Stats: coaches–shot — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

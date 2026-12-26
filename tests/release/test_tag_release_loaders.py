@@ -1,9 +1,9 @@
-"""Contract tests for the loaders over the 103 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 117 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258, ACC-2026-0262).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
 and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the NBA / WNBA team strength ratings, the college rolling windows and
-shot curves, the basketball percentiles, the MLB depth charts, the
+shot curves, the basketball percentiles, officials by season, game splits and shot lineups, the MLB depth charts, the
 college hockey group tables, the college softball ESPN crosswalk and conference tables, the CFB matchup features and line,
 the CFB / NFL Paper Index, the NFL team boxes, the NBA / WNBA gravity and leverage boards, the daily ESPN futures and
 coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games, the NBA best stretches and
@@ -43,7 +43,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 103 tags (one or more loaders per tag).
+# Every loader under test: 117 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -145,6 +145,10 @@ _TAGS = {
         ),
         "espn_nba_team_power_index",
         "espn_nba_percentiles",
+        "espn_nba_official_seasons",
+        "espn_nba_game_team_splits",
+        "espn_nba_game_player_splits",
+        "nba_shot_lineups",
         "nba_best_stretches",
         "nba_college_to_pro",
         "yahoo_nba_odds",
@@ -155,12 +159,19 @@ _TAGS = {
         "wnba_stats_team_strength",
         "espn_wnba_team_power_index",
         "espn_wnba_percentiles",
+        "espn_wnba_official_seasons",
+        "espn_wnba_game_team_splits",
+        "espn_wnba_game_player_splits",
+        "wnba_shot_lineups",
     ],
     "mbb": [
         "espn_mbb_team_power_index",
         "mbb_team_adjustment_ledger",
         "espn_mens_college_basketball_rolling_windows",
         "espn_mens_college_basketball_percentiles",
+        "espn_mens_college_basketball_official_seasons",
+        "espn_mens_college_basketball_game_team_splits",
+        "espn_mens_college_basketball_game_player_splits",
         "ncaa_mbb_metric_curves",
         "ncaa_tournament_games",
     ],
@@ -168,6 +179,9 @@ _TAGS = {
         "wbb_team_adjustment_ledger",
         "espn_womens_college_basketball_rolling_windows",
         "espn_womens_college_basketball_percentiles",
+        "espn_womens_college_basketball_official_seasons",
+        "espn_womens_college_basketball_game_team_splits",
+        "espn_womens_college_basketball_game_player_splits",
         "ncaa_wbb_metric_curves",
         "ncaa_tournament_games",
     ],
@@ -238,10 +252,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 103
+    assert len(_TAG_LEAGUES) == 117
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 115
+    assert len(_FNS) == 129
 
 
 @pytest.mark.parametrize("fn", _FNS)
