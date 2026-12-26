@@ -1,0 +1,101 @@
+# NHL player projections
+
+> How nhl_player_projection works, how it scored on seasons it did not see, and the plan for adding age.
+
+`nhl_player_projection(season)` projects a regular season for every NHL skater who played in the last three. It is a
+weighted average, the simplest forecast worth using, and the mark a better one has to beat. Age comes next; the plan
+is below.
+
+## Step 1: the weighted average (shipped)
+
+| Piece | How it is projected |
+|---|---|
+| Goals, assists, shots, hits, blocked shots per 60 minutes | Each of the last three seasons is read against the league rate of that season at the skater's position. The seasons are averaged by ice time, the latest counting most, and hours at the league rate are added. The result is put back on last season's league rate. |
+| Ice time a game | The same average, weighted by games. |
+| Games | A linear fit on the share of the schedule he played in each of the three seasons. A skater who left the league counts as 0, so the number includes the chance that he does not play. |
+
+Season totals are the rate times ice time a game times games. The inputs are the `nhl_skater_boxscores` release files.
+A rookie has no row, and goalies are not projected.
+
+The weights are in `RATE_WEIGHTS`, `TOI_WEIGHTS` and `GAMES_COEFFICIENTS`.
+`tools/fit_nhl_player_projection.py` picked them on 2012-13 to 2021-22 and scores them on 2022-23 to 2025-26.
+
+### The rule
+
+A stat ships only when, for forwards and for defensemen, its squared error on the four held-out seasons is smaller than
+that of all three simple alternatives: the rate of his latest season, the plain rate of his three seasons, and the
+league's rate. Each gap has to be more than two standard errors, with one cluster per player.
+
+### The result
+
+Squared error of the rate per 60 minutes, weighted by ice time, on 2022-23 to 2025-26 (2,143 forward and 1,140 defense
+seasons). Lower is better, and every row passes the rule.
+
+| Position | Stat | Projection | Latest season | Three seasons | League rate |
+|---|---|---|---|---|---|
+| Forwards | Goals | 0.0885 | 0.1802 | 0.1251 | 0.1521 |
+| Forwards | Assists | 0.1302 | 0.2132 | 0.1682 | 0.2961 |
+| Forwards | Shots on goal | 1.418 | 2.296 | 1.924 | 4.117 |
+| Forwards | Hits | 3.353 | 4.188 | 3.825 | 17.02 |
+| Forwards | Blocked shots | 0.360 | 0.596 | 0.477 | 0.820 |
+| Defensemen | Goals | 0.0173 | 0.0365 | 0.0300 | 0.0254 |
+| Defensemen | Assists | 0.0837 | 0.1292 | 0.1027 | 0.1759 |
+| Defensemen | Shots on goal | 0.700 | 1.184 | 0.926 | 1.874 |
+| Defensemen | Hits | 1.534 | 1.949 | 1.821 | 6.406 |
+| Defensemen | Blocked shots | 0.808 | 1.429 | 1.292 | 1.653 |
+
+Totals gain less, because games played is mostly injuries and roster decisions. Over 82 games, counting everyone with
+a record, the typical miss (root mean squared error) is 12.5 points for forwards against 12.8 for repeating last
+season, and 9.4 against 9.9 for defensemen. Games miss by 21.7 and 21.2, against 22.8 and 22.4.
+
+The held-out seasons were scored twice. In the first run the grid stopped at 5 hours of league average and the best
+value for hits sat on that edge; forward hits then lost to the plain three-season rate. The grid was widened because
+of the edge, and the table is the second run.
+
+## Step 2: age (planned)
+
+The average does not know how old a player is, and it shows. On the tuning seasons, actual minus projected rate, in
+percent of the league rate, by age on October 1:
+
+| Age | Skater seasons | Did not play | Goals | Assists | Shots on goal |
+|---|---|---|---|---|---|
+| 18 to 21 | 687 | 10% | +6.0 ± 2.2 | +6.4 ± 1.9 | +2.7 ± 0.8 |
+| 22 to 24 | 2,568 | 21% | +2.6 ± 1.4 | +1.4 ± 0.9 | +2.2 ± 0.5 |
+| 25 to 27 | 3,095 | 35% | -2.3 ± 1.1 | +0.1 ± 0.9 | -0.6 ± 0.4 |
+| 28 to 30 | 2,361 | 35% | -4.4 ± 1.3 | -3.2 ± 0.9 | -2.4 ± 0.5 |
+| 31 to 33 | 1,551 | 43% | -10.3 ± 1.6 | -6.2 ± 1.3 | -4.6 ± 0.6 |
+| 34 and up | 1,574 | 65% | -12.9 ± 1.7 | -9.2 ± 1.3 | -5.5 ± 0.7 |
+
+The same table shows the trap. Two thirds of the skaters 34 and older did not play the next season, and they were not
+a random two thirds: the ones who declined most are missing. A curve drawn through the players who stayed is too flat.
+
+**Two numbers, not one.** They answer different questions and need different methods.
+
+- *The projection's age term* is the expected rate of a skater **if he plays**, which is what the projection is scored
+  on. It is fitted on the players who did play, with the chance of not playing kept in the games projection.
+- *The aging curve*, what age does to a player, needs the seasons that were never played. They are filled in by
+  multiple imputation: a model of a player's rate with a player effect and an age term, several draws for each missing
+  season, one curve per draw, and the spread between draws counted in the error. This follows
+  [Schuckers, Lopez and Macdonald](https://link.springer.com/article/10.1007/s10479-022-05127-y), who worked on NHL
+  players.
+
+**Data.** Birth dates come from the league's bios report (`nhl_stats_rest_skater_report(report="bios")`), which has one
+for all 2,996 skaters since 2009-10. The release files have none, so they would need a small table of their own.
+
+**Order of work.**
+
+1. Add an age term per position and stat to the rates, and age to the games fit. Tune on 2012-13 to 2021-22.
+2. Score it on seasons this page has not used. 2026-27 is the clean one, because the four above have now been read.
+3. Fit the imputed curve, and check it by hiding seasons that were played and seeing whether the filled-in values
+   match them.
+
+**The rule for the age term.** It ships for a stat when its error is smaller than the weighted average's by more than two
+standard errors at both positions together, and no age group in the table gets worse by more than two.
+
+## Open questions
+
+- **Publishing projections.** The function runs on a user's machine. A table on a site or a release file is a separate
+  decision.
+- **PWHL.** Three seasons are complete, so there is nothing to tune on and then test. The NHL's weights can be tried
+  once a fourth season ends.
+- **Ranges.** The projection is one number. A range needs the spread of the misses by how much record a player has.

@@ -1,0 +1,86 @@
+# MBB dataset loaders — NCAA (stats.ncaa.org): mbb–tournament
+
+> MBB dataset loaders — NCAA (stats.ncaa.org): mbb–tournament — function reference in sdv-py, the SportsDataverse Python package.
+
+## load_ncaa_mbb_rapm_within_team
+
+Release: [ncaa_mbb_rapm_within_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_rapm_within_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm_within_team/ncaa_mbb_rapm_within_team_{season}.parquet`
+### Returns {#load_ncaa_mbb_rapm_within_team-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `team` | String | Team-side label or team identifier. |
+| `player_code` | String | Short unique-within-team player code generated from the player's name (hoop-explorer convention). |
+| `rapm_off` | Float64 | Ridge-regressed offensive RAPM per 100 possessions, estimated relative to the player's own teammates. |
+| `rapm_def` | Float64 | Ridge-regressed defensive RAPM per 100 possessions relative to teammates; positive means good defense. |
+| `team_off_poss` | Float64 | Team offensive possessions underlying the within-team fit. |
+| `num_players` | Int64 | Number of players in the team's RAPM design matrix. |
+| `rapm_net` | Float64 | Net RAPM — the sum of the offensive and defensive components, per 100 possessions. |
+| `season` | Int32 | Season year. |
+| `player_id` | String | Unique player identifier. |
+| `team_id` | String | Unique team identifier. |
+| `person_id` | String | Unique player identifier (V3 endpoints). |
+
+```python
+load_ncaa_mbb_rapm_within_team(seasons=2024)
+```
+
+## load_ncaa_mbb_rapm
+
+Release: [ncaa_mbb_rapm](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_rapm) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm/ncaa_mbb_rapm_{season}.parquet`
+### Returns {#load_ncaa_mbb_rapm-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
+| `player_id` | String | Unique player identifier. |
+| `person_id` | String | Unique player identifier (V3 endpoints). |
+| `player` | String | Player name. |
+| `team` | String | Team-side label or team identifier. |
+| `orapm` | Float64 | Offensive regularized adjusted plus-minus: points contributed per 100 possessions on offense, adjusted for the other 9 players on the floor. |
+| `drapm` | Float64 | Defensive regularized adjusted plus-minus: points prevented per 100 possessions on defense (higher is better defense), adjusted for the other 9 players on the floor. |
+| `rapm_net` | Float64 | Net RAPM (orapm plus drapm): overall point contribution per 100 possessions. Verified against live data: rapm_net == orapm + drapm exactly. |
+| `off_poss` | Int64 | Offensive possessions the player was on court for; the regression weight behind orapm. |
+| `def_poss` | Int64 | Defensive possessions the player was on court for; the regression weight behind drapm. |
+| `estimand` | String | Fit-scope tag for the RAPM model that produced this row (observed value: 'league', a Division I-wide fit) -- one row per player-season, not per estimand. |
+| `orapm_se` | Float64 | Posterior standard error of orapm (per 100 possessions) from the ridge fit. |
+| `drapm_se` | Float64 | Posterior standard error of drapm (per 100 possessions) from the ridge fit. |
+| `rapm_net_se` | Float64 | Posterior standard error of rapm_net (per 100 possessions) from the ridge fit. |
+
+```python
+load_ncaa_mbb_rapm(seasons=2024)
+```
+
+## load_mbb_ncaa_tournament_games
+
+Release: [ncaa_tournament_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_tournament_games/mbb_ncaa_tournament_games.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per NCAA tournament game from the round of 64 on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out. 1985 to 2026, 63 games a season; 2020 was not played.
+:::
+
+### Returns {#load_mbb_ncaa_tournament_games-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the tournament (Int64), keyed by its END year (2026 for the 2025-26 season). |
+| `teams_left` | Int64 | Teams left when the game was played, which names the round (Int64): 64 first round, 32 second round, 16 regional semifinal, 8 regional final, 4 national semifinal, 2 championship. |
+| `winner_id` | Int64 | ESPN team id of the winner (Int64). |
+| `winner` | String | School name of the team that won the game, such as St. John's. |
+| `winner_seed` | Int64 | Winner's seed in its region, 1 to 16 (Int64). |
+| `loser_id` | Int64 | ESPN team id of the loser (Int64). |
+| `loser` | String | School name of the team that lost the game, such as Penn State. |
+| `loser_seed` | Int64 | Loser's seed in its region, 1 to 16 (Int64). |
+| `winner_score` | Int64 | Points the winner scored (Int64). Null for the one no-contest. |
+| `loser_score` | Int64 | Points the loser scored (Int64). Null for the one no-contest. |
+| `source` | String | Where the game came from: "ncaa" (1985-2022) or "espn" (2023 on). |
+| `region` | String | Name of the region that year; in some years regions carried the name of their host city. Null in the national semifinals and the championship. |
+| `region_order` | Int64 | Order of the region on the bracket, 1 to 4 (Int64): the winners of 1 and 2 meet in a national semifinal, as do those of 3 and 4. Null in the national semifinals and the championship. |
+| `bracket_slot` | Int64 | Place of the game within its round, counted down the bracket from 1 (Int64). The winner of slot n plays next in slot ceil(n / 2), so the column rebuilds the bracket. |
+| `overtimes` | Int64 | Overtime periods played (Int64); 0 for a game that ended in regulation. |
+| `no_contest` | Boolean | True for a game that was not played and advanced the winner: only VCU against Oregon in 2021 (Boolean). |
+| `game_id` | Int64 | ESPN game id (Int64), from 2003 on; null in earlier seasons and for the one no-contest. |
+
+```python
+load_mbb_ncaa_tournament_games()
+```
