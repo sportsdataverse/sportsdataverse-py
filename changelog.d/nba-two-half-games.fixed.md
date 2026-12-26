@@ -1,3 +1,4 @@
-- **NBA stints, lineup units, on/off and game impact:** a game in two 20-minute halves (the Rising Stars exhibition in
-  some seasons) started each half at 24:00, which gave the ten starters of a half four minutes that were never played.
-  A half is now 20 minutes in both leagues. No game in quarters changes, and no WNBA game changes. (#2072)
+- **NBA:** stints, lineup units, on/off and game impact give a period the length its game's clock shows. All-Star
+  weekend games in 20-minute halves or 8 to 11-minute quarters no longer credit starters with unplayed minutes. (#2072)
+- **WNBA:** five games whose quarters open on a 12:00 row count as 10-minute quarters. The stints and game impact read
+  four of them as two halves, and the game flow started them before 0:00. (#2072)

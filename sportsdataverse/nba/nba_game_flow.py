@@ -103,6 +103,8 @@ def nba_score_rows(
     in_reg = period <= n_reg
     start = pl.when(in_reg).then((period - 1) * reg_len).otherwise(n_reg * reg_len + (period - n_reg - 1) * _OT_SECONDS)
     length = pl.when(in_reg).then(reg_len).otherwise(_OT_SECONDS)
+    # Five WNBA games (1021400041) start their quarters at 12:00 and play on from 10:00.
+    left = pl.when(clock > length).then(length).otherwise(clock)
     return (
         pbp.select(
             "season",
@@ -122,8 +124,8 @@ def nba_score_rows(
         .with_columns(_event_points(s).cum_sum().over("game_id").alias(f"{s}_score") for s in ("home", "away"))
         .with_columns(halves.alias("_halves"))
         .with_columns(
-            (start + length - clock).alias("elapsed"),
-            pl.when(in_reg).then((n_reg - period) * reg_len + clock).otherwise(clock).alias("sec_left"),
+            (start + length - left).alias("elapsed"),
+            pl.when(in_reg).then((n_reg - period) * reg_len + left).otherwise(left).alias("sec_left"),
             (n_reg * reg_len + (period.max().over("game_id") - n_reg).clip(lower_bound=0) * _OT_SECONDS).alias(
                 "game_seconds"
             ),
