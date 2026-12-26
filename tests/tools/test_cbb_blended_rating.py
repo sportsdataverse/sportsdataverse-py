@@ -327,3 +327,27 @@ def test_fitting_uses_only_its_own_seasons(seasons):
     for name, pair in k.moments.items():
         assert again.moments[name] == pytest.approx(pair)
     np.testing.assert_allclose(again.coef["P1"], k.coef["P1"], rtol=1e-6)
+
+
+def test_the_committed_result_follows_from_its_own_numbers():
+    """The held-out verdict, re-read from the committed file, and the ledger row that quotes it."""
+    folder = Path(run.__file__).parent
+    result = json.loads((folder / "result_mens.json").read_text(encoding="utf-8"))
+    frozen = json.loads((folder / "constants_mens.json").read_text(encoding="utf-8"))
+    assert frozen["final_inputs"] is True and set(frozen["inputs"]) == {
+        f"{d}_{y}.parquet" for y in run.HISTORY for d in DATASETS
+    }
+    assert result["seasons"] == run.HELD_OUT and result["left_out_for_coverage"] == []
+    for rival in ("box_only", "on_court_only"):
+        found = result["against"][rival]
+        won = sum(s["high"] < 0 for s in found["by_season"].values())
+        assert won == found["seasons_won"] >= score.SEASONS_NEEDED and found["pooled"]["high"] < 0
+    ahead = result["next_season_mean"]
+    assert ahead["blend"] > ahead["box_only"] > ahead["on_court_only"]
+    assert 0.75 <= result["range_80"]["held"] <= 0.85
+    assert min(t["within_1"] for t in result["team_sum"].values()) >= 0.90
+    assert result["pass"] is True and all(result["checks"].values())
+    ledger = json.loads((folder.parents[0] / "model_ledger.json").read_text(encoding="utf-8"))["models"]
+    row = next(r for r in ledger if (r["league"], r["model"]) == ("mbb", "blended_rating"))
+    assert row["adoption_margin"] == round(result["against"]["box_only"]["pooled"]["difference"], 3)
+    assert row["holdout_seasons"] == [min(run.HELD_OUT), max(run.HELD_OUT)]
