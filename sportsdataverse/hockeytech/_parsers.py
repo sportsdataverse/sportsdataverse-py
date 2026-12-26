@@ -39,28 +39,28 @@ def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 @overload
 def _to_frame(
-    records: List[Dict[str, Any]],
+    records: list[dict[str, Any]],
     return_as_pandas: Literal[False],
     *,
-    parser: Optional[str] = None,
+    parser: str | None = None,
     stacklevel: int = 4,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def _to_frame(
-    records: List[Dict[str, Any]], return_as_pandas: Literal[True], *, parser: Optional[str] = None, stacklevel: int = 4
+    records: list[dict[str, Any]], return_as_pandas: Literal[True], *, parser: str | None = None, stacklevel: int = 4
 ) -> pd.DataFrame: ...
 
 
 @overload
 def _to_frame(
-    records: List[Dict[str, Any]], return_as_pandas: bool, *, parser: Optional[str] = None, stacklevel: int = 4
+    records: list[dict[str, Any]], return_as_pandas: bool, *, parser: str | None = None, stacklevel: int = 4
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 
 def _to_frame(
-    records: List[Dict[str, Any]], return_as_pandas: bool, *, parser: Optional[str] = None, stacklevel: int = 4
+    records: list[dict[str, Any]], return_as_pandas: bool, *, parser: str | None = None, stacklevel: int = 4
 ) -> pl.DataFrame | pd.DataFrame:
     """Flatten ``records`` to a frame with every id Int64 (task 5.2).
 
