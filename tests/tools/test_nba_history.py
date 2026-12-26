@@ -23,16 +23,18 @@ _TAGS = {
 # These two exact inputs failed the producer's coverage gate, so the prior impact is still
 # published WITHOUT a stamp. Never treat it as aligned. Recheck on any change to the three
 # files or the card entry. See hoopR-nba-stats-data@64b0af55 nba_stats/player_impact/blocked_seasons.json.
+# The impact hashes are the 2026-12-26 republish of every season (hoopR-nba-stats-data#106: war counted each possession
+# twice). Against the files pinned before it, war is half and the other 81 columns are identical, so the fit is the same.
 _REFUSED = {
     1997: {
         "possessions": "66e7fd4c4b31ba39eed69e0615352976ffb3906ae3a0e1db6571e39baf12c03e",
         "schedule": "35bf861191e926a158357088f75972148b1ba2af9aa1aa04b4464bf9082ed6e9",
-        "player_impact": "725e7d38bbc7b5b65fc8b51bb13df4cc2ef0bcf77d12303bdffca618651a3fc1",
+        "player_impact": "2a6c56ebe4e63b0ee32f23d66579a39d85299dd1815473bce788cb35c8c7263d",
     },
     2004: {
         "possessions": "594f1feb7d0f32458086c34e87dfa20bf8e6af9600f515670349a12bf52af0e0",
         "schedule": "ec53b3996075f12d69c3b34cc80af027b6fdb6fe8ddc74ddf993c8b92cf567bf",
-        "player_impact": "f9e6958ebc0a2047ec4c3986325f7a686c203f80f1e6c3b5abf5c143998061b8",
+        "player_impact": "32d4fbaf569cad76e1621b4d4a2a9d460d8f1fd71282cb5b75e8d644a839c534",
     },
 }
 
