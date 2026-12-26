@@ -86950,7 +86950,7 @@ build_person_keys:
 expand_xwalk_aliases:
   player_key: Normalized name-code (diacritics folded, upper-cased, trailing dots dropped) that joins possessions to rosters.
 link_floor_names:
-  how: How the name was linked, "published" (the default crosswalk), "listed twice" (one person entered twice on the roster) or "matched" (a name spelled differently from the roster's).
+  how: How the name was linked, "published" (the default crosswalk), "listed twice" (two roster entries have the name; the one with more games is used) or "matched" (a name spelled differently from the roster's).
   player_key: Normalized name-code (diacritics folded, upper-cased, trailing dots dropped) that joins possessions to rosters.
 resolve_possessions:
   away_1: Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.

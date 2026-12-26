@@ -9,6 +9,7 @@ score with its flag, both summed along the published order. All run on the parse
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Any, Callable
 
 import polars as pl
@@ -288,20 +289,26 @@ def _orient_scores(rows: list[dict[str, Any]], home: str, away: str, shot_values
     to the score the made shots add up to (``_rebuilt_score``, by clock). A page with no parsed shot rebuilds to
     0-0, where neither order is closer.
 
+    The order of the rows within one second isn't known yet, so a row votes only where that can't matter: a made
+    shot alone in its second, or another row in a second without one. Letting every row vote gives the same answer
+    on all of those games; this keeps a page with a handful of plays right too.
+
     It runs before ``_arrange``, which breaks ties within a second on the posted pair: on a page that mixes the two
     orders, fouls and free throws of the same second were sorted wrong too.
     """
     clock = sorted(rows, key=lambda r: (r["period"], r["game_seconds"]))
     valued = [{**r, "shot_value": shot_values.get(r["event_type"])} for r in clock]
     pairs = list(zip(clock, _rebuilt_score(valued, home, away), strict=True))
+    shots = Counter((r["period"], r["game_seconds"]) for r in clock if r["event_result"] == "made")
     for made in (True, False):
         group = [
             (r, score)
             for r, score in pairs
             if (r["event_result"] == "made") == made and r["home_score"] is not None and r["away_score"] is not None
         ]
-        as_read = sum(abs(r["home_score"] - h) + abs(r["away_score"] - a) for r, (h, a) in group)
-        swapped = sum(abs(r["away_score"] - h) + abs(r["home_score"] - a) for r, (h, a) in group)
+        votes = [(r, score) for r, score in group if shots[(r["period"], r["game_seconds"])] == made]
+        as_read = sum(abs(r["home_score"] - h) + abs(r["away_score"] - a) for r, (h, a) in votes)
+        swapped = sum(abs(r["away_score"] - h) + abs(r["home_score"] - a) for r, (h, a) in votes)
         if swapped < as_read:
             for r, _ in group:
                 r["home_score"], r["away_score"] = r["away_score"], r["home_score"]

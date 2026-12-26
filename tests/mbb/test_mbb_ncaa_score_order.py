@@ -9,6 +9,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_pbp_order import _orient_scores
 
 FX = Path(__file__).parents[1] / "fixtures" / "ncaa"
 
@@ -72,6 +73,23 @@ def test_a_mixed_page_keeps_the_assist_its_order_lost(contest: str, basket: str)
     assert basket in fixed["event_description"].to_list()
     assert basket not in faithful["event_description"].to_list()
     assert fixed["is_assisted"].sum() == faithful["is_assisted"].sum() + 1
+
+
+def test_rows_of_a_second_with_a_basket_have_no_vote() -> None:
+    # after a 2-0 lead the page lists one second backwards: layup (4-3), foul (2-3), three (2-3)
+    def row(second: int, event: str, team: str, home: int, away: int) -> dict[str, object]:
+        result = None if event == "Commits Foul" else "made"
+        return {"period": 1, "game_seconds": second, "event_type": event, "event_result": result,
+                "event_team": team, "home_score": home, "away_score": away}  # fmt: skip
+
+    rows = [
+        row(10, "Layup", "Home", 2, 0),
+        row(20, "Layup", "Home", 4, 3),
+        row(20, "Commits Foul", "Away", 2, 3),
+        row(20, "Three Point Jumper", "Away", 2, 3),
+    ]
+    _orient_scores(rows, "Home", "Away", {"Layup": 2, "Three Point Jumper": 3})
+    assert [(r["home_score"], r["away_score"]) for r in rows] == [(2, 0), (4, 3), (2, 3), (2, 3)]
 
 
 def test_an_away_first_page_is_unchanged() -> None:

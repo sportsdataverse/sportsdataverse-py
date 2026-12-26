@@ -7,7 +7,8 @@ possession with one unknown player is dropped. Most of the misses are one spelli
 
 :func:`link_floor_names` adds two steps, both inside one team-season:
 
-1. A name listed twice on the roster (one person entered twice) takes the entry with more games.
+1. A name listed twice on the roster takes the entry with more games. Names alone can't say that both entries are
+   one person, but in none of the 69 cases of 2010 to 2026 is the name ever on the floor twice at once.
 2. A name with no roster entry is matched against the roster entries that are never on the floor in the same game
    (one player can be spelled two ways in two games). A match needs a similar name and a games total that agrees
    with the roster's, or a nearly identical name, and must be that name's single best.
@@ -45,7 +46,7 @@ GAMES_SLACK, GAMES_SHARE = 2, 0.10
 _SUFFIXES = {"JR", "SR", "II", "III", "IV"}
 
 
-def _tokens(code: str) -> "list[str]":
+def _tokens(code: str) -> list[str]:
     """``FIRST.LAST`` parts without the empty ones and generational suffixes (``.TRAVIS.BADER``, ``JR.ALSTON``)."""
     return [t for t in code.split(".") if t and t not in _SUFFIXES] or [code]
 
@@ -86,8 +87,53 @@ def floor_games(possessions: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _similar_entries(
+    games: dict[tuple[str, str], set[str]],
+    linked: set[tuple[str, str]],
+    entries: dict[str, list[tuple[str, str, int]]],
+    taken: dict[tuple[str, str], set[str]],
+) -> dict[tuple[str, str], list[tuple[float, str, int]]]:
+    """``(similarity, player_id, gp)`` of the roster entries each unlinked name could be, best first."""
+    out: dict[tuple[str, str], list[tuple[float, str, int]]] = {}
+    for (team, key), seen in games.items():
+        if (team, key) in linked:
+            continue
+        found = []
+        for roster_key, player_id, gp in entries.get(team, []):
+            already = taken.get((team, player_id), set())
+            if already & seen:  # both names in one game: two players
+                continue
+            sim = _similarity(key, roster_key)
+            if sim >= NEARLY_SAME or (sim >= SIMILAR and _games_agree(len(seen | already), gp)):
+                found.append((sim, player_id, gp))
+        if found:
+            out[(team, key)] = sorted(found, reverse=True)
+    return out
+
+
+def _pick_matches(
+    best: dict[tuple[str, str], list[tuple[float, str, int]]],
+    games: dict[tuple[str, str], set[str]],
+    taken: dict[tuple[str, str], set[str]],
+) -> list[tuple[str, str, str, str]]:
+    """The crosswalk rows of the names with one best entry, the most similar first. Adds their games to ``taken``."""
+    rows = []
+    for (team, key), found in sorted(best.items(), key=lambda kv: (-kv[1][0][0], kv[0])):
+        if len(found) > 1 and found[0][0] == found[1][0]:  # a tie is not a match
+            continue
+        sim, player_id, gp = found[0]
+        have, new = taken.setdefault((team, player_id), set()), games[(team, key)]
+        if have & new:  # a better spelling already has these games
+            continue
+        if sim < NEARLY_SAME and not _games_agree(len(have | new), gp):  # or has enough
+            continue
+        have |= new
+        rows.append((team, key, player_id, "matched"))
+    return rows
+
+
 def link_floor_names(
-    possessions: pl.DataFrame, team_rosters: pl.DataFrame, *, name_changes: "pl.DataFrame | None" = None
+    possessions: pl.DataFrame, team_rosters: pl.DataFrame, *, name_changes: pl.DataFrame | None = None
 ) -> pl.DataFrame:
     """The ``(team, player_key) -> player_id`` crosswalk of one season, with names spelled two ways linked.
 
@@ -140,38 +186,16 @@ def link_floor_names(
     known = pl.concat([published, twice])
 
     floor = floor_games(possessions).filter(pl.col("player_key") != TEAM_PSEUDO_PLAYER)
-    games: "dict[tuple[str, str], set[str]]" = {
+    games: dict[tuple[str, str], set[str]] = {
         (team, key): set(ids) for team, key, ids in floor.group_by(keys).agg("contest_id").rows()
     }
     # Games each roster entry already has on the floor, under any spelling.
-    taken: "dict[tuple[str, str], set[str]]" = {}
+    taken: dict[tuple[str, str], set[str]] = {}
     for team, key, player_id in known.select(*keys, "player_id").rows():
         taken.setdefault((team, player_id), set()).update(games.get((team, key), set()))
-    entries: "dict[str, list[tuple[str, str, int]]]" = {}
+    entries: dict[str, list[tuple[str, str, int]]] = {}
     for team, key, player_id, gp in roster.filter(pl.col("gp") > 0).select(*keys, "player_id", "gp").sort(keys).rows():
         entries.setdefault(team, []).append((key, player_id, gp))
     linked = set(known.select(*keys).rows())
-    scored: "list[tuple[float, str, str, str]]" = []
-    for (team, key), seen in sorted(games.items()):
-        if (team, key) in linked:
-            continue
-        for roster_key, player_id, gp in entries.get(team, []):
-            already = taken.get((team, player_id), set())
-            if already & seen:  # both names in one game: two players
-                continue
-            sim = _similarity(key, roster_key)
-            if sim >= NEARLY_SAME or (sim >= SIMILAR and _games_agree(len(seen | already), gp)):
-                scored.append((sim, team, key, player_id))
-    best: "dict[tuple[str, str], list[tuple[float, str]]]" = {}
-    for sim, team, key, player_id in sorted(scored, reverse=True):
-        best.setdefault((team, key), []).append((sim, player_id))
-    rows = []
-    for (team, key), found in sorted(best.items(), key=lambda kv: (-kv[1][0][0], kv[0])):
-        if len(found) > 1 and found[0][0] == found[1][0]:  # a tie is not a match
-            continue
-        entry = (team, found[0][1])
-        if taken.setdefault(entry, set()) & games[(team, key)]:  # a better spelling already has these games
-            continue
-        taken[entry] |= games[(team, key)]
-        rows.append((team, key, found[0][1], "matched"))
+    rows = _pick_matches(_similar_entries(games, linked, entries, taken), games, taken)
     return pl.concat([known, pl.DataFrame(rows, schema=known.schema, orient="row")])

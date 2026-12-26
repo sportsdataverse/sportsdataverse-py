@@ -1287,7 +1287,7 @@ buckets[0]["off_poss"]["value"]
 
 ### link_floor_names {#link_floor_names}
 
-`link_floor_names(possessions: 'pl.DataFrame', team_rosters: 'pl.DataFrame', *, name_changes: "'pl.DataFrame | None'" = None) -> 'pl.DataFrame'`
+`link_floor_names(possessions: 'pl.DataFrame', team_rosters: 'pl.DataFrame', *, name_changes: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
 
 The `(team, player_key) -> player_id` crosswalk of one season, with names spelled two ways linked.
 
@@ -1311,7 +1311,7 @@ One row per linked name. |col_name |types |description | |:----------|:---------
 | `team` | String | Team-side label or team identifier. |
 | `player_key` | String | Normalized name-code (diacritics folded, upper-cased, trailing dots dropped) that joins possessions to rosters. |
 | `player_id` | String | Unique player identifier. |
-| `how` | String | How the name was linked, "published" (the default crosswalk), "listed twice" (one person entered twice on the roster) or "matched" (a name spelled differently from the roster's). |
+| `how` | String | How the name was linked, "published" (the default crosswalk), "listed twice" (two roster entries have the name; the one with more games is used) or "matched" (a name spelled differently from the roster's). |
 
 **Example**
 
