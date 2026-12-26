@@ -37,6 +37,16 @@ WNBA run was thrown away: its margins missed by 76 points a game, because the WN
 one side of a game and it was read as a player. With those rows left out (a separate check, not in the result files), 3,369 of the 3,372 games the schedule holds
 have the schedule's margin (NBA: 18,687 of 18,688). The rule did not change.
 
+2014 to 2026 (``--spent-seasons``). The maintainer said yes on 2026-12-26, after the 1999 to 2013 results were in. Written
+before any score on these seasons: they are read once, as their own window, with the same seven ratings, the same
+rival and the same pass mark (at least 9 of 13 seasons), and nothing is pooled with 1999 to 2013. Another rating test has
+already used these seasons, so a pass here backs up the first window and doesn't stand alone. One amendment, made when
+the inputs were checked and before any rating met a result: ten NBA games on neutral courts in 2025 and 2026 (Cup
+semifinals and games abroad) are logged as away games for both teams. They stay in, with no home margin in any
+prediction. 1999 to 2013 has no such game. Games are now also sorted before the win chances are grouped: the split of
+the Brier score for ``team_margin`` and ``home_only``, which have many equal chances, used to depend on row order. In the 1999
+to 2013 files only those two rows' reliability and resolution moved (by 0.0004 at most); every other number is the same.
+
 Pass mark, for each league and rating on its own. Both:
 
 1. squared error below ``team_margin_minutes`` on the same games, with an interval below 0 over whole-season
@@ -149,8 +159,18 @@ def load_games(lg: str, seasons: list[int]) -> pl.DataFrame:
 
 
 def team_games(logs: pl.DataFrame) -> pl.DataFrame:
-    """One row per game with a home and an away side: both team ids, both scores' gap (``margin``)."""
+    """One row per game with a home and an away side: both team ids, both scores' gap (``margin``), ``neutral``.
+
+    A game logged as away for both teams was on a neutral court: ``neutral`` is true and the lower team id is
+    called home, which only sets the sign of the margin.
+    """
     t = logs.group_by("season", "game_id", "team_id").agg(pl.col("home").first(), pl.col("pts").sum())
+    t = t.with_columns((~pl.col("home").any().over("game_id")).alias("neutral")).with_columns(
+        pl.when(pl.col("neutral"))
+        .then(pl.col("team_id") == pl.col("team_id").min().over("game_id"))
+        .otherwise(pl.col("home"))
+        .alias("home")
+    )
     h, a = t.filter(pl.col("home") == True), t.filter(pl.col("home") == False)
     g = h.join(a, on=["season", "game_id"], suffix="_away", validate="1:1")
     return g.select(
@@ -159,6 +179,7 @@ def team_games(logs: pl.DataFrame) -> pl.DataFrame:
         pl.col("team_id").alias("home_id"),
         pl.col("team_id_away").alias("away_id"),
         (pl.col("pts") - pl.col("pts_away")).alias("margin"),
+        "neutral",
     ).sort("season", "game_id")
 
 
@@ -233,7 +254,8 @@ def predict_season(
     r = r.join(rival_values(lt, gt, pace), on="player_id", how="left")
     values, fill = player_values(r, r0, [*cols, RIVAL])
     s = strengths(l1, values, fill)
-    hfa = float(gt["margin"].mean())  # type: ignore[arg-type]
+    hfa = float(gt.filter(pl.col("neutral") == False)["margin"].mean())  # type: ignore[arg-type]
+    at_home = pl.when(pl.col("neutral")).then(0.0).otherwise(hfa)
     g = g1.join(s, left_on=["game_id", "home_id"], right_on=["game_id", "team_id"], validate="1:1").join(
         s, left_on=["game_id", "away_id"], right_on=["game_id", "team_id"], suffix="_away", validate="1:1"
     )
@@ -247,10 +269,10 @@ def predict_season(
         "season",
         "game_id",
         "margin",
-        *(((pl.col(c) - pl.col(f"{c}_away")) * pace / 100 + hfa).alias(c) for c in fill),
-        (own + hfa).alias("team_margin"),
-        pl.lit(hfa).alias("home_only"),
-    )
+        *(((pl.col(c) - pl.col(f"{c}_away")) * pace / 100 + at_home).alias(c) for c in fill),
+        (own + at_home).alias("team_margin"),
+        at_home.alias("home_only"),
+    ).sort("game_id")  # a join may return any order, and tied chances are split into groups in row order
     if out.height != g1.height or out.drop("season", "game_id").null_count().sum_horizontal().item() > 0:
         raise ValueError(f"{target}: {out.height} of {g1.height} games predicted, or a missing prediction")
     rated = l1.join(r.select("player_id", pl.lit(True).alias("_r")), on="player_id", how="left")
@@ -360,7 +382,7 @@ def main(argv: list[str] | None = None) -> None:
     """Score one league and write ``result_<league>.json`` beside this script."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--league", choices=("nba", "wnba"), default="nba")
-    ap.add_argument("--spent-seasons", action="store_true", help="2014 to 2026: only with the maintainer's yes")
+    ap.add_argument("--spent-seasons", action="store_true", help="2014 to 2026 (read once, 2026-12-26)")
     args = ap.parse_args(argv)
     first, last = SPENT if args.spent_seasons else (FIRST_TARGET[args.league], LAST_TARGET)
     res = score(args.league, list(range(first, last + 1)))

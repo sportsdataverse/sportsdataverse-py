@@ -42,6 +42,21 @@ def test_frozen_values_minutes_and_newcomers() -> None:
     assert info["share_of_minutes_rated"] == 0.5
 
 
+def test_a_game_both_teams_log_as_away_gets_no_home_margin() -> None:
+    ratings = pl.concat([_ratings(2007, {10: 9.0, 20: 9.0}), _ratings(2008, {10: 2.0, 20: 1.0, 30: -1.0})])
+    rows = _game(2008, "a", {10: (120, 60), 30: (120, 50)}, {20: (240, 100)})  # home margin 10
+    rows += _game(2009, "b", {10: (240, 95)}, {20: (240, 90)})
+    rows += [r | {"home": False} for r in _game(2009, "c", {10: (240, 80)}, {20: (240, 90)})]
+    logs = pl.DataFrame(rows, schema_overrides={"min": pl.Float64, "pts": pl.Float64})
+    games = sc.team_games(logs)
+    assert dict(games.select("game_id", "neutral").iter_rows()) == {"a": False, "b": False, "c": True}
+    out, info = sc.predict_season(2009, ratings, logs, games)
+    gap = (2.0 - 1.0) * 5 * info["pace"] / 100
+    assert out["rapm"].to_list() == pytest.approx([gap + 10, gap])
+    assert out["home_only"].to_list() == [10, 0]
+    assert out["margin"].to_list() == [5, -10]
+
+
 def test_paired_counts_seasons_and_signs() -> None:
     df = pl.DataFrame(
         {"season": [1, 1, 2, 3], "margin": [1.0, 2.0, 3.0, 4.0], "a": [1.0, 2.0, 3.0, 0.0], "b": [0.0, 0.0, 0.0, 4.0]}
