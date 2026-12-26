@@ -274,21 +274,7 @@ def _basketball_play_by_play(
     season = header.get("season") or {}
     home_id = _home_team_id(competitors)
 
-    # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
-    plays: list[dict[str, Any]] = []
-    for p in _with_pickcenter_line(plays_raw, final.get("pickcenter")):
-        parts = p.get("participants")
-        if isinstance(parts, list):
-            p = {k: v for k, v in p.items() if k != "participants"}
-            for i, part in enumerate(parts[:3]):
-                p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
-        # R round-trips game_json through jsonlite::toJSON (default digits = 4)
-        # before plucking plays, so every double is rounded to 4 decimal
-        # places. Visible on WNBA's fractional clocks, where the stored
-        # payload carries float32-widened values (57.900001525878906 -> 57.9);
-        # a no-op for WBB's integer clocks and one-decimal coordinates.
-        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
-        plays.append(p)
+    plays = _play_records(plays_raw, final.get("pickcenter"))
 
     # First-seen key order across all plays (R: fromJSON record-union order).
     order: dict[str, None] = {}
@@ -346,6 +332,34 @@ def _basketball_play_by_play(
     if comp.get("playByPlaySource") == "none" and not _reaches_final(df, comp):
         return _empty_play_by_play(order_repairs, v3_league is not None)
     return _score_and_order(df, competitors, order_repairs, v3_league)
+
+
+def _play_records(plays_raw: list[dict[str, Any]], pickcenter: Any) -> list[dict[str, Any]]:
+    """ESPN's plays as flat records: the line, dotted participant keys and rounded doubles.
+
+    Args:
+        plays_raw: The payload's ``plays``.
+        pickcenter: The payload's ``pickcenter`` (see :func:`_with_pickcenter_line`).
+
+    Returns:
+        list[dict]: One record per play, in payload order.
+    """
+    # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
+    plays: list[dict[str, Any]] = []
+    for p in _with_pickcenter_line(plays_raw, pickcenter):
+        parts = p.get("participants")
+        if isinstance(parts, list):
+            p = {k: v for k, v in p.items() if k != "participants"}
+            for i, part in enumerate(parts[:3]):
+                p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
+        # R round-trips game_json through jsonlite::toJSON (default digits = 4)
+        # before plucking plays, so every double is rounded to 4 decimal
+        # places. Visible on WNBA's fractional clocks, where the stored
+        # payload carries float32-widened values (57.900001525878906 -> 57.9);
+        # a no-op for WBB's integer clocks and one-decimal coordinates.
+        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
+        plays.append(p)
+    return plays
 
 
 def _reaches_final(df: pl.DataFrame, comp: dict[str, Any]) -> bool:
