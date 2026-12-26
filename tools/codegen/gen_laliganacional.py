@@ -122,7 +122,7 @@ NOTES_TEXT = [
 
 _TEAM = {
     "team_id": "The site's id of the team in this season.",
-    "team": "Team name.",
+    "team": "Name of the team as the site writes it.",
     "is_home": "Whether the row's team is the home team; null on rows that belong to neither team.",
 }
 #: Descriptions by column, for every table; :data:`LOCAL_BY` overrides one table's.
@@ -133,13 +133,13 @@ LOCAL: Dict[str, str] = {
     "season": "Season END year (2027 = 2026-27).",
     "game_date": "Local (Argentine) calendar date of the game.",
     "tipoff_local": "Scheduled start in Argentine local time, without a time zone; null while the site shows 00:00.",
-    "venue": "Arena name.",
+    "venue": "Name of the arena where the game is played.",
     "home_club_id": "The site's id of the home club; home_team_id is its team of this season.",
     "home_team_id": "The site's id of the home team in this season.",
-    "home_team": "Home team name.",
+    "home_team": "Name of the home team as the site writes it.",
     "away_club_id": "The site's id of the away club; away_team_id is its team of this season.",
     "away_team_id": "The site's id of the away team in this season.",
-    "away_team": "Away team name.",
+    "away_team": "Name of the away team as the site writes it.",
     "home_score": "Points of the home team.",
     "away_score": "Points of the away team.",
     "home_coach": "Head coach of the home team, last name first.",
@@ -151,7 +151,7 @@ LOCAL: Dict[str, str] = {
     "jersey_number": "Shirt number as text (0 and 00 differ).",
     "is_starter": "Whether the player was in the starting five.",
     "minutes": "Minutes played, seconds as a fraction; five players' minutes added up for a team.",
-    "points": "Points scored.",
+    "points": "Points scored by the player in the game.",
     "fg2_made": "Two-point field goals made.",
     "fg2_attempted": "Two-point field goals attempted.",
     "fg3_made": "Three-point field goals made.",
@@ -161,13 +161,13 @@ LOCAL: Dict[str, str] = {
     "offensive_rebounds": "Offensive rebounds.",
     "defensive_rebounds": "Defensive rebounds.",
     "rebounds": "Total rebounds.",
-    "assists": "Assists.",
-    "steals": "Steals.",
-    "turnovers": "Turnovers.",
-    "blocks": "Shots blocked.",
+    "assists": "Assists credited to the player in the game.",
+    "steals": "Steals credited to the player in the game.",
+    "turnovers": "Turnovers committed by the player in the game.",
+    "blocks": "Opponents' shots blocked by the player in the game.",
     "shots_blocked_against": "Own shots blocked by the opponent.",
     "fouls": "Fouls committed.",
-    "fouls_drawn": "Fouls drawn.",
+    "fouls_drawn": "Opponents' fouls committed on the player in the game.",
     "efficiency": "The site's efficiency rating (valoración).",
     "plus_minus": "Point difference while the player was on the court.",
     "period": "Period number: 1 to 4 for quarters, 5 on for overtimes.",
@@ -182,14 +182,24 @@ LOCAL: Dict[str, str] = {
     "group": "Group name in Spanish, e.g. CONFERENCIA NORTE.",
     "position": "Place in the table.",
     "club_id": "The site's id of the club; team_id is its team of this season.",
-    "games": "Games played.",
-    "wins": "Games won.",
-    "losses": "Games lost.",
-    "points_for": "Points scored.",
+    "games": "Games the team has played in this table.",
+    "wins": "Games the team has won in this table.",
+    "losses": "Games the team has lost in this table.",
+    "points_for": "Points the team has scored in all games of this table.",
     "points_against": "Points allowed.",
     "win_percentage": "Share of games won, in percent.",
 }
+#: Descriptions of a team's row, where LOCAL has the player's.
+_TEAM_GAME = {
+    "points": "Points scored by the team in the game.",
+    "blocks": "Opponents' shots blocked by the team in the game.",
+    "fouls_drawn": "Opponents' fouls committed on the team's players in the game.",
+    "assists": "Assists credited to the team in the game.",
+    "steals": "Steals credited to the team in the game.",
+    "turnovers": "Turnovers committed by the team in the game.",
+}
 LOCAL_BY: Dict[str, Dict[str, str]] = {
+    "box_teams": _TEAM_GAME,
     "schedule": {
         "game_id": "Date and both team ids, e.g. 20261203-112566-114607; joins the tables of a game. Null for a game "
         "without a date.",

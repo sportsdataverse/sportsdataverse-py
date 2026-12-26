@@ -133,7 +133,7 @@ LOCAL: Dict[str, str] = {
     "jersey_number": "Shirt number as text.",
     "is_starter": "Whether the player was in the starting five.",
     "minutes": "Minutes played, whole; five players' minutes added up for a team.",
-    "points": "Points scored.",
+    "points": "Points scored by the player in the game.",
     "fg2_made": "Two-point field goals made.",
     "fg2_attempted": "Two-point field goals attempted.",
     "fg3_made": "Three-point field goals made.",
@@ -142,20 +142,20 @@ LOCAL: Dict[str, str] = {
     "ft_attempted": "Free throws attempted.",
     "offensive_rebounds": "Offensive rebounds by players; team rebounds are in the plays only.",
     "defensive_rebounds": "Defensive rebounds by players; team rebounds are in the plays only.",
-    "assists": "Assists.",
-    "steals": "Steals.",
-    "turnovers": "Turnovers.",
-    "blocks": "Shots blocked.",
+    "assists": "Assists credited to the player in the game.",
+    "steals": "Steals credited to the player in the game.",
+    "turnovers": "Turnovers committed by the player in the game.",
+    "blocks": "Opponents' shots blocked by the player in the game.",
     "shots_blocked_against": "Own shots blocked by the opponent.",
     "fouls": "Fouls committed, a player's technical fouls included.",
-    "fouls_drawn": "Fouls drawn.",
+    "fouls_drawn": "Opponents' fouls committed on the player in the game.",
     "efficiency": "The site's efficiency index (Ind.).",
-    "games": "Games played.",
+    "games": "Games the team has played in this table.",
     "matchup": "The two teams' three-letter codes, home team first, e.g. PAR-SLO.",
     "position": "Place in the table.",
-    "wins": "Games won.",
-    "losses": "Games lost.",
-    "points_for": "Points scored.",
+    "wins": "Games the team has won in this table.",
+    "losses": "Games the team has lost in this table.",
+    "points_for": "Points the team has scored in all games of this table.",
     "points_against": "Points allowed.",
     "event_index": "Position of the play in the game, from 1, oldest first.",
     "minute": "Minute of the game the play falls in, from 1 (41 to 45 is the first overtime). 0 for the starters. A "
@@ -176,7 +176,28 @@ LOCAL: Dict[str, str] = {
     "turnover_type": "The site's Serbian word for the turnover, e.g. koraci (traveling) or loše dodavanje (bad pass).",
     "player": "Player's name, last name first, with the team in brackets.",
 }
+#: Descriptions of a team's row, where LOCAL has the player's.
+_TEAM_GAME = {
+    "points": "Points scored by the team in the game.",
+    "blocks": "Opponents' shots blocked by the team in the game.",
+    "fouls_drawn": "Opponents' fouls committed on the team's players in the game.",
+    "assists": "Assists credited to the team in the game.",
+    "steals": "Steals credited to the team in the game.",
+    "turnovers": "Turnovers committed by the team in the game.",
+}
+#: The same for a player's season line.
+_PLAYER_SEASON = {
+    "points": "Points scored by the player over the season's phase.",
+    "blocks": "Opponents' shots blocked by the player over the season's phase.",
+    "fouls_drawn": "Opponents' fouls committed on the player over the season's phase.",
+    "assists": "Assists credited to the player over the season's phase.",
+    "steals": "Steals credited to the player over the season's phase.",
+    "turnovers": "Turnovers committed by the player over the season's phase.",
+    "games": "Games played by the player over the season's phase.",
+}
 LOCAL_BY: Dict[str, Dict[str, str]] = {
+    "box_teams": _TEAM_GAME,
+    "team_games": _TEAM_GAME,
     "schedule": {
         "home_score": "Points of the home team; null until the game is played. While a regular-season game is played it "
         "may be the running score.",
@@ -196,7 +217,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "home_score": "Home score after the play; null on the rows that start or end a period or the game.",
         "away_score": "Away score after the play; null on the rows that start or end a period or the game.",
     },
-    "player_season_stats": {"minutes": "Minutes played, whole."},
+    "player_season_stats": {**_PLAYER_SEASON, "minutes": "Minutes played, whole."},
     "player_games": {"minutes": "Minutes played, whole."},
 }
 
