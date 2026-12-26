@@ -2,7 +2,7 @@
 
 import polars as pl
 
-from tools.models.mbb_prediction.foul_timeout_design import foul_timeout_state
+from tools.models.mbb_prediction.foul_timeout_design import foul_timeout_state, verdict
 
 HOME, AWAY = 1, 2
 
@@ -49,3 +49,12 @@ def test_timeouts_count_the_teams_own_only_and_restart_each_game() -> None:
     s = foul_timeout_state(both, 2)
     assert s["timeout_edge"].to_list() == [-1, -1, 0, 1, 1, 1]
     assert s["away_fouls"].sum() == 0  # a technical is no team foul here
+
+
+def test_the_pass_mark_needs_all_three_checks() -> None:
+    late, everything = {"delta": -0.0012, "ci95": [-0.002, -0.0001]}, {"delta": 0.0, "ci95": [-0.001, 0.0005]}
+    assert verdict(late, everything, 0.12, 0.11)["passed"]
+    assert not verdict(late | {"delta": -0.0009}, everything, 0.12, 0.11)["passed"]
+    assert not verdict(late | {"ci95": [-0.003, 0.0001]}, everything, 0.12, 0.11)["passed"]
+    assert not verdict(late, everything | {"ci95": [-0.001, 0.0006]}, 0.12, 0.11)["passed"]
+    assert not verdict(late, everything, 0.14, 0.11)["passed"]

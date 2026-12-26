@@ -28,10 +28,11 @@ with three seeds and its loss is the mean of the three, so a difference between 
 finding.
 
 Pass mark, for each league on its own. The test plays are the one-possession ones (margin of 3 or less) in the last
-four minutes of regulation or of an overtime, End Period and End Game rows left out, with the ratings prior. All three:
+four minutes of regulation or of an overtime, End Period and End Game rows left out, with the ratings
+prior (home court alone where a game has no ratings). All three:
 
 1. log loss at least 0.001 lower than ``today``, and the 95% interval (paired bootstrap over games) below 0;
-2. over all of 2025's plays, the interval's upper end no higher than +0.0005;
+2. over all of 2025's plays (the same End rows left out), the interval's upper end no higher than +0.0005;
 3. on the test plays, a calibration slope no further from 1 than ``today``'s, give or take 0.02.
 
 A pass is a reason to ask for a refit, which has gates and a holdout of its own; this script changes no booster. A
@@ -40,8 +41,9 @@ fail is recorded, and the same inputs are not tried again on 2025 with other set
 Writes ``in_game_wp_<lg>_foul_timeout_design.json`` beside this script. ``count_check`` there compares the foul
 counts with the release's own ``team_fouls_period`` on every counted foul of 2025.
 
-Result, 2026-12-26: a fail in both leagues, on the first check. The counts equal the release's own on every counted
-foul of 2025. Log loss change against ``today`` (95% interval), 2025:
+Result, 2026-12-26: a fail in both leagues, on the first check. The counts equal the release's on every counted foul
+of 2025, to five decimals of the share; the release applies the same foul rule in this package's own code, so that
+checks the counting and not ESPN's feed. Log loss change against ``today`` (95% interval), 2025:
 
 =======  ======================  ============================  ============================  ================
 league   late close plays        ``bonus_timeouts``, late      ``bonus_timeouts``, all       slope, new / old
@@ -51,7 +53,8 @@ women    51,212 in 1,658 games   +0.00069 (-0.00069, 0.00195)  +0.00013 (-0.0004
 =======  ======================  ============================  ============================  ================
 
 Women miss the all-plays check too. Described, not chosen: ``bonus_only`` moves the men's late close plays by
--0.00049 (-0.00076, -0.00021), half of what the rule asks for, and the women's by nothing. No refit is asked for.
+-0.00049 (-0.00076, -0.00021), half of what the rule asks for, and all plays by -0.00026 (-0.00033, -0.00020); the
+women's do not move. No refit is asked for.
 """
 
 from __future__ import annotations
@@ -257,13 +260,18 @@ def compare(lg: str) -> dict[str, Any]:
     new, old = out["designs"]["bonus_timeouts"], out["designs"]["today"]
     late, everything = (new["minus_today"][v]["log_loss"] for v in ("late_close", "all_plays"))
     off = {n: abs(d["late_close"]["calibration_slope"] - 1) for n, d in (("new", new), ("old", old))}
+    out["rule"] = verdict(late, everything, off["new"], off["old"])
+    return out
+
+
+def verdict(late: dict[str, Any], everything: dict[str, Any], off_new: float, off_old: float) -> dict[str, Any]:
+    """The pass mark: ``delta`` and ``ci95`` on both sets of plays, and how far each slope is from 1."""
     checks = {
         "late_close_gain": late["delta"] <= -MIN_GAIN and late["ci95"][1] < 0,
         "all_plays_no_worse": everything["ci95"][1] <= ALL_PLAYS_LIMIT,
-        "calibration_slope": off["new"] <= off["old"] + SLOPE_SLACK,
+        "calibration_slope": off_new <= off_old + SLOPE_SLACK,
     }
-    out["rule"] = {"checks": checks, "passed": all(checks.values())}
-    return out
+    return {"checks": checks, "passed": all(checks.values())}
 
 
 if __name__ == "__main__":
