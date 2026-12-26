@@ -829,7 +829,7 @@ nhl:
 
 # --- HockeyTech / PWHL (hand-written API wrappers) ---
 # game_id=2 is a completed 2025 PWHL regular-season game with shifts/TOI/Corsi/PBP data.
-# pwhl_transactions and pwhl_playoff_bracket have upstream parse errors; captured what works.
+# pwhl_playoff_bracket has an upstream parse error.
 pwhl:
   load_pwhl_team_box: {seasons: 2025}
   load_pwhl_skater_box: {seasons: 2025}
@@ -865,7 +865,7 @@ pwhl:
   pwhl_player_box: {game_id: 164}  # dict of frames -> hand_authored (skaters 38 x 22, goalies 4 x 21)
   pwhl_player_game_log: {player_id: 12}
   # pwhl_streaks: returns 0-row frame (off-season)
-  # pwhl_transactions: upstream parse error (non-dict items)
+  pwhl_transactions: {}
   # pwhl_playoff_bracket: upstream parse error (non-dict items)
   # pwhl_game_summary: returns dict of frames, not a single DataFrame -- excluded
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols

@@ -43,7 +43,7 @@ jobs:
         run: uv sync --no-default-groups --frozen --python 3.13.2 --no-install-project
       - name: Check installed base wheel and missing PDF extra
         working-directory: candidate
-        run: uv run --no-sync python tools/check_installed.py --minimal
+        run: uv run --no-sync --with pandas-stubs==3.1.2.261202 --with mypy==2.1.0 python tools/check_installed.py --minimal --types
       - name: Install locked dependencies without the checkout
         working-directory: candidate
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2 --no-install-project

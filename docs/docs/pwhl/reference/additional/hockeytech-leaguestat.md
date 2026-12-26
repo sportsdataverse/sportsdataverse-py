@@ -1037,7 +1037,7 @@ df.select("player_id", "first_name", "last_name")
 
 ### pwhl_player_stats {#pwhl_player_stats}
 
-`pwhl_player_stats(player_id: 'int', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_player_stats(player_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL player season stats across all seasons.
 

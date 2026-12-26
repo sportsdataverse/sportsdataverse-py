@@ -407,7 +407,19 @@ def pwhl_team_roster(
     )
 
 
-def pwhl_player_stats(player_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_player_stats(player_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_player_stats(player_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_player_stats(player_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_player_stats(player_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL player season stats across all seasons.
 
     Args:
@@ -928,7 +940,19 @@ def pwhl_streaks(return_as_pandas: bool = False) -> Any:
     return P.parse_streaks({}, return_as_pandas)  # ponytail: no request -- the view does not exist
 
 
-def pwhl_transactions(return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_transactions(return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_transactions(return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_transactions(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_transactions(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL roster transactions.
 
     Args:

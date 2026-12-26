@@ -23,9 +23,27 @@ def _serve(monkeypatch, stem: str) -> None:
     monkeypatch.setattr(pwhl_api, "hockeytech_api", lambda *a, **k: load_fixture("hockeytech", stem))
 
 
+def test_player_stats_preserve_season_totals_in_both_backends(monkeypatch):
+    """The captured totals have numeric season IDs and omit team IDs."""
+    stem = "pwhl_player_stats_27"
+    _serve(monkeypatch, stem)
+    player = load_fixture("hockeytech", stem)["SiteKit"]["Player"]
+    rows = [row for stage in ("regular", "exhibition", "playoff") for row in player[stage]]
+    assert {type(row["season_id"]) for row in rows} == {int, str}
+    stats = pwhl_api.pwhl_player_stats(27)
+    pandas = pwhl_api.pwhl_player_stats(27, True)
+    assert_frame_equal(stats, pl.from_pandas(pandas), check_dtypes=False)
+    for key in ("season_id", "team_id"):
+        assert stats.schema[key] == pl.Int64
+        assert str(pandas[key].dtype) == "Int64"
+        assert stats[key].to_list() == [int(row[key]) if row.get(key) is not None else None for row in rows]
+    assert stats["shooting_percentage"].to_list() == [row.get("shooting_percentage") for row in rows]
+
+
 def test_transactions_one_row_per_transaction(monkeypatch):
     _serve(monkeypatch, "pwhl_transactions")
     df = pwhl_api.pwhl_transactions()
+    assert_frame_equal(df, pl.from_pandas(pwhl_api.pwhl_transactions(True)), check_dtypes=False)
     assert df.height == 20  # the page the capture holds (num_results=171 is the league total)
     for col in ("transaction_date", "player_id", "player_name", "team_id", "team_name", "ttype_text"):
         assert col in df.columns
