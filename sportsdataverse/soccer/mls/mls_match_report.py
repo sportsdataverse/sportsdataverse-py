@@ -309,7 +309,6 @@ def mls_match_report(
     match_id: str,
     *,
     return_as_pandas: bool = False,
-    **kwargs: Any,
 ) -> dict[str, pl.DataFrame] | dict[str, pd.DataFrame]:
     """One MLS match as a report: score, team and player totals, shot map, running xG and key moments.
 
@@ -318,7 +317,6 @@ def mls_match_report(
     Args:
         match_id: the league's match id, such as ``"MLS-MAT-0009HM"`` (``mls_season_matches`` lists them).
         return_as_pandas: return pandas DataFrames instead of polars.
-        **kwargs: forwarded to the three requests, such as ``timeout``.
 
     Returns:
         A dict of six frames. A penalty shootout is counted in ``match`` only.
@@ -372,8 +370,8 @@ def mls_match_report(
     .. _American Soccer Analysis: https://www.americansocceranalysis.com/
     """
     return mls_match_report_tables(
-        cast("dict[str, pl.DataFrame]", mls_match(match_id, **kwargs)),
-        cast("dict[str, pl.DataFrame]", mls_match_events(match_id, **kwargs)),
-        cast("dict[str, pl.DataFrame]", mls_match_commentary(match_id, **kwargs)),
+        cast("dict[str, pl.DataFrame]", mls_match(match_id)),
+        cast("dict[str, pl.DataFrame]", mls_match_events(match_id)),
+        cast("dict[str, pl.DataFrame]", mls_match_commentary(match_id)),
         return_as_pandas=return_as_pandas,
     )

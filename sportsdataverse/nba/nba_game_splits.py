@@ -243,15 +243,18 @@ def _three(pbp: pl.DataFrame) -> pl.Expr:
 
 
 def _scored_two(pbp: pl.DataFrame) -> pl.Expr:
-    """A made three that put two points on its own side and none on the other's, from the ``_dh`` / ``_da`` rises.
+    """A made three whose own row puts two points on its side and none on the other's (``_hs`` / ``_as``).
 
     ESPN's value and text stay a three when a review makes it a two, and the box score has the two
-    (:mod:`sportsdataverse._common.basketball_season_stats` counts them).
+    (:mod:`sportsdataverse._common.basketball_season_stats` counts them the same way). The ``_dh`` / ``_da`` rises
+    are no guide here: :func:`_score_rise` takes a point the score never keeps off a later basket, so a real three
+    can rise by two (WNBA 320922009, where a row in the first quarter reads one point too many).
     """
     if "score_value" not in pbp.columns:
         return pl.lit(False)
     home = pl.col("_team").cast(pl.Int64) == pl.col("home_team_id").cast(pl.Int64)
-    own, other = pl.when(home).then("_dh").otherwise("_da"), pl.when(home).then("_da").otherwise("_dh")
+    rise = {s: pl.col(s) - pl.col(s).shift(1, fill_value=0) for s in ("_hs", "_as")}
+    own, other = (pl.when(home).then(rise[a]).otherwise(rise[b]) for a, b in (("_hs", "_as"), ("_as", "_hs")))
     return (pl.col("_made") & (pl.col("score_value") == 3) & (own == 2) & (other == 0)).fill_null(False)
 
 

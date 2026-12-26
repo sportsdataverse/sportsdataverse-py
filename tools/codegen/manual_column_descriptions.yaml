@@ -1277,7 +1277,7 @@ mls_match_report:
   shots.goal_mouth_z: Height in meters where the ball crossed the goal line; null when it never got there.
   shots.inside_box: Whether the shot was taken inside the penalty area.
   shots.is_goal: Whether the shot scored.
-  shots.is_penalty: Whether the shot was a penalty kick, shootout kicks included.
+  shots.is_penalty: Whether the shot was a penalty kick in play; the table leaves out shootout kicks.
   shots.minute: Match minute, starting at 1.
   shots.origin: 'What the shot came from: Other (open play), FreeKick or Penalty.'
   shots.player_id: Sportec id of the shooter (MLS-OBJ-...).
@@ -1401,7 +1401,7 @@ mls_match_report_tables:
   shots.goal_mouth_z: Height in meters where the ball crossed the goal line; null when it never got there.
   shots.inside_box: Whether the shot was taken inside the penalty area.
   shots.is_goal: Whether the shot scored.
-  shots.is_penalty: Whether the shot was a penalty kick, shootout kicks included.
+  shots.is_penalty: Whether the shot was a penalty kick in play; the table leaves out shootout kicks.
   shots.minute: Match minute, starting at 1.
   shots.origin: 'What the shot came from: Other (open play), FreeKick or Penalty.'
   shots.player_id: Sportec id of the shooter (MLS-OBJ-...).

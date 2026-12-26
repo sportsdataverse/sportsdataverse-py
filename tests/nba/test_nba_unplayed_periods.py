@@ -11,11 +11,13 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._common.game_flow import attach_home_wp, game_flow
 from sportsdataverse._common.game_impact import game_player_impact
 from sportsdataverse._common.game_stints import game_stints
 from sportsdataverse.nba.nba_game_flow import nba_score_rows
 from sportsdataverse.nba.nba_game_impact import nba_impact_rows
 from sportsdataverse.nba.nba_game_stints import nba_stint_rows
+from sportsdataverse.nba.nba_team_season_rates import nba_possession_rate_rows
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 #: Game -> its fixture, the periods played and the minutes they last.
@@ -59,3 +61,13 @@ def test_an_overtime_only_opened_is_no_overtime_in_the_game_flow() -> None:
     assert rows.select(pl.col("home_score", "away_score").last()).row(0) == schedule.select("home_pts", "away_pts").row(
         0
     )
+
+
+def test_a_game_called_off_after_three_quarters_ends_there() -> None:
+    pbp, _, possessions, schedule = _inputs("0012100014")
+    rows = nba_score_rows(pbp, schedule, league_id="00", season_type="preseason")
+    stops = nba_possession_rate_rows(possessions, schedule, league_id="00", season_type="preseason")
+    assert (rows["game_seconds"].unique().to_list(), rows["elapsed"].max()) == ([2160], 2160.0)
+    flow = game_flow(attach_home_wp(rows, league="nba"), stops)
+    held = flow.select(pl.col("lead_sec") + pl.col("trail_sec") + pl.col("tied_sec")).to_series()
+    assert held.to_list() == [2160.0, 2160.0]

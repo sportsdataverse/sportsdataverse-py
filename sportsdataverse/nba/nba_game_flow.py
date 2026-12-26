@@ -65,6 +65,10 @@ def nba_score_rows(
     Keeps the completed games of ``schedule`` whose ``season_type`` matches. A period the feed only starts or
     ends, and a row filed under period 0, is left out: nobody played it.
 
+    A game that stopped before its last regulation period (a preseason game called off after three quarters, an
+    All-Star mini-game) is as long as it was played, so ``game_seconds`` is its last event's ``elapsed``.
+    ``sec_left`` still counts to the end of regulation, which is what the teams played for.
+
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows (``game_id``, ``order_index``,
             ``period``, ``seconds_remaining``, ``event_type``, ``team_id``, ``shot_value``,
@@ -129,9 +133,12 @@ def nba_score_rows(
         .with_columns(
             (start + length - left).alias("elapsed"),
             pl.when(in_reg).then((n_reg - period) * reg_len + left).otherwise(left).alias("sec_left"),
-            (n_reg * reg_len + (period.max().over("game_id") - n_reg).clip(lower_bound=0) * _OT_SECONDS).alias(
-                "game_seconds"
-            ),
+        )
+        .with_columns(
+            pl.when(period.max().over("game_id") < n_reg)
+            .then(pl.col("elapsed").max().over("game_id"))
+            .otherwise(n_reg * reg_len + (period.max().over("game_id") - n_reg).clip(lower_bound=0) * _OT_SECONDS)
+            .alias("game_seconds"),
         )
         .select(
             "season",

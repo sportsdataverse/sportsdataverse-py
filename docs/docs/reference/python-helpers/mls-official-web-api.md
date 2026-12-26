@@ -8,7 +8,7 @@ description: "Package — additional Python functions — MLS official web API �
 
 ### mls_match_report {#mls_match_report}
 
-`mls_match_report(match_id: 'str', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
+`mls_match_report(match_id: 'str', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
 
 One MLS match as a report: score, team and player totals, shot map, running xG and key moments.
 
