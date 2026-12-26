@@ -30,7 +30,8 @@ import re
 import warnings
 from collections import Counter
 from datetime import date, datetime
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable
 
 import pandas as pd
 import polars as pl
@@ -52,8 +53,8 @@ __all__ = [
     "parse_lnp_standings",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
-Row = Dict[str, Any]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
+Row = dict[str, Any]
 INT, F, S, B, D, LOCAL = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date, pl.Datetime("us")
 
 _KEYS = {"season": INT, "competition": S, "game_id": S}
@@ -85,13 +86,37 @@ _BOX_ORDER = (
     ("offensive_efficiency", F),
 )
 _BOX = {name: dtype for name, dtype in _BOX_ORDER if name}
-_BOX_HEAD = "Pun Min C S R T % R T % R T % O D T D S P R Ass Lega OER".split()
+_BOX_HEAD = [
+    "Pun",
+    "Min",
+    "C",
+    "S",
+    "R",
+    "T",
+    "%",
+    "R",
+    "T",
+    "%",
+    "R",
+    "T",
+    "%",
+    "O",
+    "D",
+    "T",
+    "D",
+    "S",
+    "P",
+    "R",
+    "Ass",
+    "Lega",
+    "OER",
+]
 #: The career table: the box columns without the efficiency, with games after points.
 _CAREER_HEAD = ["", "Pun", "G", *_BOX_HEAD[1:-2], "Val"]
 _CAREER = {"games": INT, **{c: d for c, d in _BOX.items() if c != "offensive_efficiency"}}
 
 #: ``{short: {column: dtype}}``: the documented schema of each frame.
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "schedule": {
         **_KEYS,
         "stage": S,
@@ -207,7 +232,7 @@ class _Page(_Builder):
     own table: the box score nests tables and closes one header row too many."""
 
     def handle_endtag(self, tag: str) -> None:
-        node: Optional[_Node] = self.cur
+        node: _Node | None = self.cur
         if tag in ("tr", "td", "th", "tbody", "thead"):
             while node is not None and node.tag not in (tag, "table"):
                 node = node.parent
@@ -223,14 +248,14 @@ def _dom(html: str) -> _Node:
     return page.root
 
 
-def _number(v: Any) -> Optional[float]:
+def _number(v: Any) -> float | None:
     try:
         return None if isinstance(v, bool) else float(v)
     except (TypeError, ValueError):
         return None
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     number = _number(v)
     return int(number) if number is not None and number.is_integer() else None
 
@@ -245,7 +270,7 @@ def _when(kind: Any) -> Callable[[Any], Any]:
     return read
 
 
-_COERCE: Dict[Any, Callable[[Any], Any]] = {
+_COERCE: dict[Any, Callable[[Any], Any]] = {
     INT: _int,
     F: _number,
     S: lambda v: (" ".join(str(v).split()) or None) if isinstance(v, (str, int)) else None,
@@ -260,7 +285,7 @@ def _need(ok: Any, message: str) -> None:
         raise _NotParsed(message)
 
 
-def _day(text: Any) -> Tuple[Optional[str], Optional[str]]:
+def _day(text: Any) -> tuple[str | None, str | None]:
     """``"22/05/2026 20:30"`` -> (``"2026-05-22"``, ``"2026-05-22T20:30"``); a missing part is null."""
     m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?", str(text or "").strip())
     if not m:
@@ -278,18 +303,18 @@ def _end_year(code: str) -> int:
     return 2000 + int(code[-2:])
 
 
-def _in_season(day: Optional[str], season: int) -> bool:
+def _in_season(day: str | None, season: int) -> bool:
     """Whether a date lies between July before the season and the July it ends in; an unset date passes."""
     return day is None or f"{season - 1}-07-01" <= day <= f"{season}-07-31"
 
 
-def _player_id(node: Optional[_Node]) -> Optional[str]:
+def _player_id(node: _Node | None) -> str | None:
     """The id in a player link. The site links some players in the plays to a placeholder (``SPIv-4``): null."""
     m = re.search(r"/giocatore/wp/(A\d+)$", (node.attrs.get("href") or "") if node else "")
     return m[1] if m else None
 
 
-def _logo_id(node: Optional[_Node]) -> Optional[int]:
+def _logo_id(node: _Node | None) -> int | None:
     """The team id in the name of a team's logo file."""
     for img in node.findall("img") if node else ():
         m = re.search(r"/team_logo/(\d+)\.", img.attrs.get("src") or "")
@@ -298,15 +323,15 @@ def _logo_id(node: Optional[_Node]) -> Optional[int]:
     return None
 
 
-def _rows_of(table: _Node) -> List[List[_Node]]:
+def _rows_of(table: _Node) -> list[list[_Node]]:
     return [tr.kids("td", "th") for tr in table.findall("tr")]
 
 
-def _texts(cells: List[_Node]) -> List[str]:
+def _texts(cells: list[_Node]) -> list[str]:
     return [c.text() for c in cells]
 
 
-def _selected(select: Optional[_Node]) -> Optional[str]:
+def _selected(select: _Node | None) -> str | None:
     options = select.findall("option") if select else ()
     return next((o.attrs.get("value") for o in options if "selected" in o.attrs), None)
 
@@ -359,11 +384,11 @@ def _box_side(left: _Node, right: _Node) -> Row:
     _need([_texts(r) for r in _rows_of(right)][1] == _BOX_HEAD, "the box score's columns changed")
     people, lines = _rows_of(names[0]), _rows_of(stats[0])
     _need(len(people) == len(lines) >= 2, "the box score's two tables differ in length")
-    players: List[Row] = []
+    players: list[Row] = []
     team_line: Row = {}
-    for who, line in zip(people, lines):
+    for who, line in zip(people, lines, strict=True):
         _need(len(who) == 3 and len(line) == len(_BOX_HEAD), "a box score row of the wrong width")
-        stat = {c: v for (c, _d), v in zip(_BOX_ORDER, _texts(line)) if c}
+        stat = {c: v for (c, _d), v in zip(_BOX_ORDER, _texts(line), strict=True) if c}
         number, starter, name = _texts(who)
         _need(name or not _int(stat["points"]), f"{heads[1][2]}: a box score row with points and no name")
         if name == "Totali":
@@ -388,9 +413,9 @@ def _match_page(html: str, path: str) -> Row:
     if not lefts:
         raise _NotParsed("the site has no box score for this game", empty=True)
     _need(len(lefts) == len(rights) == 2, "the box score's layout changed")
-    sides = [_box_side(a, b) for a, b in zip(lefts, rights)]
+    sides = [_box_side(a, b) for a, b in zip(lefts, rights, strict=True)]
     minutes = 200 + 25 * max(0, len(head["periods"]) - 4)  # five players for 40 minutes, and 5 more an overtime
-    for side, score in zip(sides, head["score"]):
+    for side, score in zip(sides, head["score"], strict=True):
         _need(_int(side["totals"]["points"]) == score, f"{side['team']}: the box score and the final score differ")
         played = _int(side["totals"]["minutes"])
         if played is None:  # an old page may lack them; in the seasons of the feed every finished game has them
@@ -401,7 +426,7 @@ def _match_page(html: str, path: str) -> Row:
 
 
 #: Text of a play -> (event_type, shot value, made, zone).
-_EVENTS: Dict[str, Tuple[str, Optional[int], Optional[bool], Optional[str]]] = {
+_EVENTS: dict[str, tuple[str, int | None, bool | None, str | None]] = {
     "Tiro realizzato dall'area": ("shot", 2, True, "area"),
     "Tiro realizzato da 2 punti da fuori area": ("shot", 2, True, "outside_area"),
     "Schiacciata": ("shot", 2, True, "dunk"),
@@ -437,7 +462,7 @@ def _period_at(elapsed: int) -> int:
     return max(1, -(-elapsed // 600)) if elapsed <= 2400 else 4 - (2400 - elapsed) // 300
 
 
-def _by_period(plays: List[Row], last: int) -> List[List[int]]:
+def _by_period(plays: list[Row], last: int) -> list[list[int]]:
     """Points of both teams in each period, counted from the plays."""
     points = [[0, 0] for _ in range(last)]
     for play in plays:
@@ -446,7 +471,16 @@ def _by_period(plays: List[Row], last: int) -> List[List[int]]:
     return points
 
 
-def _put_in_order(plays: List[Row], line: List[List[int]]) -> List[Row]:
+def _files_later(label: int, period: int, inside: Counter[tuple[int, int]]) -> bool:
+    """True when the page's period ``label`` covers the period after ``period``: a real share of its rows lie there.
+
+    One label can cover two overtimes, and single rows are misfiled. A label without other rows goes by its number.
+    """
+    here, after = inside[label, period], inside[label, period + 1]
+    return 4 * after > here or (not after and not here and label > period)
+
+
+def _put_in_order(plays: list[Row], line: list[list[int]]) -> list[Row]:
     """The timed plays in game order, with the period read from the clock. ``line`` is the page's points by period.
 
     At the very moment a period ends, a play belongs to that period, unless :func:`_opens_next` says otherwise.
@@ -456,9 +490,9 @@ def _put_in_order(plays: List[Row], line: List[List[int]]) -> List[Row]:
     _need(end >= _period_end(last), "the plays stop before the end: the game is not finished")
     _need(end == _period_end(last), "plays in a period the game did not have")
     # The page's period labels are not always the real periods: count which periods the rows of a label lie in.
-    inside: Counter[Tuple[int, int]] = Counter()
-    rows: List[Row] = []
-    at_end: Dict[int, List[Row]] = {}
+    inside: Counter[tuple[int, int]] = Counter()
+    rows: list[Row] = []
+    at_end: dict[int, list[Row]] = {}
     for play in plays:
         label, period = play["period"], _period_at(play["elapsed"])
         play["period"] = period
@@ -471,23 +505,17 @@ def _put_in_order(plays: List[Row], line: List[List[int]]) -> List[Row]:
         rows.append(play)
     for period, found in at_end.items():
         if period < last:
-            later = []
-            for f in found:
-                here, after = inside[f["label"], period], inside[f["label"], period + 1]
-                # The label covers the next period when a real share of its rows lie there (one label can cover two
-                # overtimes, and single rows are misfiled); a label without other rows goes by its number.
-                if 4 * after > here or (not after and not here and f["label"] > period):
-                    later.append(f["play"])
+            later = [f["play"] for f in found if _files_later(f["label"], period, inside)]
             for play in _opens_next(rows, later, period, line):
                 play["period"] = period + 1
 
-    def key(play: Row) -> Tuple[int, int, bool]:
+    def key(play: Row) -> tuple[int, int, bool]:
         return play["period"], play["elapsed"], not play["text"] and play["elapsed"] == _period_end(play["period"])
 
     return sorted(rows, key=key)
 
 
-def _opens_next(rows: List[Row], later: List[Row], period: int, line: List[List[int]]) -> List[Row]:
+def _opens_next(rows: list[Row], later: list[Row], period: int, line: list[list[int]]) -> list[Row]:
     """Which of the plays at the end of ``period`` that the page files under the next one do open the next one.
 
     Substitutions do. So does everything from a basket or free throw on, when only that makes the score at the end of
@@ -523,7 +551,8 @@ def _plays_page(html: str, path: str) -> Row:
         raise _NotParsed("the site has no play-by-play for this game", empty=True)
     columns = [_texts(r) for r in _rows_of(form) if r[0].tag == "th"]
     _need(len(columns) == 1 and len(columns[0]) == 5, "the play-by-play's layout changed")
-    labels, plays = columns[0], []
+    labels = columns[0]
+    plays: list[Row] = []
     _need([labels[i] for i in (0, 2, 3)] == ["Minuto", "Punti", "Margine"], "the play-by-play's columns changed")
     for tr in lines:
         cells = tr.kids("td")
@@ -553,7 +582,7 @@ def _plays_page(html: str, path: str) -> Row:
     score, line = head["score"], head["periods"]
     counted = [sum(_points(p) for p in plays if p["side"] == side) for side in (0, 1)]
     _need(counted == score, f"the plays add up to {counted}, not to the final score {score}")
-    differ = sum(a != p["score"] for a, p in zip(_running(plays), plays))
+    differ = sum(a != p["score"] for a, p in zip(_running(plays), plays, strict=True))
     timed = any(p["elapsed"] for p in plays)
     page = plays
     if timed:
@@ -561,8 +590,8 @@ def _plays_page(html: str, path: str) -> Row:
     kept = {id(p) for p in plays}
     reordered = [id(p) for p in plays] != [id(p) for p in page if id(p) in kept]
     if reordered:
-        for total, play in zip(_running(plays), plays):
-            play["score"] = total
+        for play, running in zip(plays, _running(plays), strict=True):
+            play["score"] = running
     _need(plays[-1]["score"] == score, f"the running score ends at {plays[-1]['score']}, not at {score}")
     if line:
         _need(all(1 <= p["period"] <= len(line) for p in plays), "plays in a period the game did not have")
@@ -574,7 +603,7 @@ def _plays_page(html: str, path: str) -> Row:
     return {"game": head, "teams": [labels[1], labels[4]], "plays": plays, "timed": timed, "reordered": reordered}
 
 
-def _running(plays: List[Row]) -> List[List[int]]:
+def _running(plays: list[Row]) -> list[list[int]]:
     """The score after each play, counted from the plays."""
     score, out = [0, 0], []
     for play in plays:
@@ -589,7 +618,7 @@ def _points(play: Row) -> int:
     return (value or 0) if made else 0
 
 
-def _event(text: str) -> Tuple[str, Optional[int], Optional[bool], Optional[str]]:
+def _event(text: str) -> tuple[str, int | None, bool | None, str | None]:
     known = _EVENTS.get(text.removesuffix(" di squadra"))
     return known or ("other" if text else "unlabeled", None, None, None)
 
@@ -645,10 +674,13 @@ def _stage(competition: str) -> str:
     return next((stage for pattern, stage in _STAGES if re.search(pattern, competition)), "regular")
 
 
-def _archive_games(page: Row, season: int, competition: str, round_: str) -> List[Row]:
+def _archive_games(page: Row, season: int, competition: str, round_: str) -> list[Row]:
     """The games an archive page lists; a link to another season or competition is refused."""
     table = page["table"]
-    _need(table and _texts(table[0]) == "Data Casa Ospite Risultato Tabellino Impianto".split(), "the table changed")
+    _need(
+        table and _texts(table[0]) == ["Data", "Casa", "Ospite", "Risultato", "Tabellino", "Impianto"],
+        "the table changed",
+    )
     out = []
     for cells in table[1:]:
         _need(len(cells) == 6, "an archive row of the wrong width")
@@ -683,7 +715,7 @@ def _archive_games(page: Row, season: int, competition: str, round_: str) -> Lis
     return out
 
 
-def _feed_games(rows: Any, season: int, competition: str, round_: Optional[str]) -> List[Row]:
+def _feed_games(rows: Any, season: int, competition: str, round_: str | None) -> list[Row]:
     """The games of one file of the site's schedule feed. ``round_`` is None for a postseason file."""
     _need(isinstance(rows, list) and rows and all(isinstance(r, dict) for r in rows), "the feed lists no games")
     out = []
@@ -722,19 +754,35 @@ def _feed_games(rows: Any, season: int, competition: str, round_: Optional[str])
     return out
 
 
-_ARCHIVE_STANDINGS = ["", *"Pti G V P % PF PS Diff VC PC VF PF STRISCIA".split(), "ULTIME 5"]
+_ARCHIVE_STANDINGS = [
+    "",
+    *["Pti", "G", "V", "P", "%", "PF", "PS", "Diff", "VC", "PC", "VF", "PF", "STRISCIA"],
+    "ULTIME 5",
+]
 
 
-def _archive_standings(page: Row) -> List[Row]:
+def _archive_standings(page: Row) -> list[Row]:
     table = [_texts(r) for r in page["table"]]
     _need(table and table[0] == _ARCHIVE_STANDINGS, "the standings table changed")
-    keys = "team points games wins losses win_percentage points_for points_against _ home_wins home_losses".split()
+    keys = [
+        "team",
+        "points",
+        "games",
+        "wins",
+        "losses",
+        "win_percentage",
+        "points_for",
+        "points_against",
+        "_",
+        "home_wins",
+        "home_losses",
+    ]
     keys += ["away_wins", "away_losses", "_", "last_five"]
     _need(all(len(r) == len(keys) for r in table), "a standings row of the wrong width")
-    return [{**dict(zip(keys, r)), "position": i} for i, r in enumerate(table[1:], 1)]
+    return [{**dict(zip(keys, r, strict=True)), "position": i} for i, r in enumerate(table[1:], 1)]
 
 
-def _feed_standings(rows: Any) -> List[Row]:
+def _feed_standings(rows: Any) -> list[Row]:
     lines = list(rows.values()) if isinstance(rows, dict) else rows
     _need(isinstance(lines, list) and lines and all(isinstance(r, dict) for r in lines), "the feed lists no teams")
     names = {
@@ -756,7 +804,7 @@ def _feed_standings(rows: Any) -> List[Row]:
     return [_pick(r, names) for r in lines]
 
 
-def _pick(row: Row, names: Dict[str, str]) -> Row:
+def _pick(row: Row, names: dict[str, str]) -> Row:
     return {new: row.get(old) for new, old in names.items()}
 
 
@@ -764,7 +812,7 @@ def _pick(row: Row, names: Dict[str, str]) -> Row:
 _ROSTER_HEAD = ["N°", "Atleta", "Ruolo", "Anno Nasc.", "Alt. (cm)", "Peso (kg)", "Naz. Sport"]
 
 
-def _roster_page(html: str, team_id: int) -> List[Row]:
+def _roster_page(html: str, team_id: int) -> list[Row]:
     """The roster on a team page. The page's address and staff are not read."""
     root = _dom(html)
     title, wrapper = root.find("h1"), root.find("div", id="roster-wrapper")
@@ -810,7 +858,7 @@ def _player_page(html: str, player_id: str) -> Row:
     photo = re.search(r"/player/x\d{4}/(A\d+)\.", " ".join(i.attrs.get("src") or "" for i in box.findall("img")))
     _need(photo is None or photo[1] == player_id, f"the page is for player {photo and photo[1]}, not {player_id}")
 
-    def text(cls: str) -> Optional[str]:
+    def text(cls: str) -> str | None:
         node = box.find("div", cls)
         return node.text() if node else None
 
@@ -835,7 +883,7 @@ def _player_page(html: str, player_id: str) -> Row:
     return {"player": player, "seasons": _career(root, player_id)}
 
 
-def _career(root: _Node, player_id: str) -> List[Row]:
+def _career(root: _Node, player_id: str) -> list[Row]:
     """The career totals, one row per competition and club. The season, competition and team id come from the menu."""
     title = next((h for h in root.findall("h4", "table-title") if h.text() == "Totali"), None)
     table = title.parent.find("table") if title and title.parent else None
@@ -848,7 +896,7 @@ def _career(root: _Node, player_id: str) -> List[Row]:
     _need([r[0] for r in rows[1:]] == [label for label, _v in keys], "the career table and its menu differ")
     names = ["points", "games", *[c for c, _d in _BOX_ORDER[1:-1]]]
     out = []
-    for (label, value), cells in zip(keys, rows[1:]):
+    for (label, value), cells in zip(keys, rows[1:], strict=True):
         at = re.fullmatch(r"(\w+)_(x\d{4})_(\d+)", value)
         _need(at and len(cells) == len(_CAREER_HEAD), f"{label}: an unreadable career row")
         assert at is not None
@@ -861,21 +909,21 @@ def _career(root: _Node, player_id: str) -> List[Row]:
                 "competition_name": re.sub(r" \d\d/\d\d$", "", name),
                 "team_id": at[3],
                 "team": team,
-                **{c: v for c, v in zip(names, cells[1:]) if c},
+                **{c: v for c, v in zip(names, cells[1:], strict=True) if c},
             }
         )
     return out
 
 
 # ------------------------------------------------------------------------------------------ public parsers
-def _frame(short: str, rows: List[Row], return_as_pandas: bool) -> Frame:
+def _frame(short: str, rows: list[Row], return_as_pandas: bool) -> Frame:
     schema = SCHEMAS[short]
     data = {col: [_COERCE[dtype](r.get(col)) for r in rows] for col, dtype in schema.items()}
     df = pl.DataFrame(data, schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _body(raw: Any) -> Tuple[Any, Row]:
+def _body(raw: Any) -> tuple[Any, Row]:
     """The rows of a raw record and the request that asked for them."""
     if not isinstance(raw, dict):
         return raw, {}
@@ -883,7 +931,7 @@ def _body(raw: Any) -> Tuple[Any, Row]:
     return raw.get("rows"), asked if isinstance(asked, dict) else {}
 
 
-def _records(body: Any) -> List[Row]:
+def _records(body: Any) -> list[Row]:
     return [r for r in body if isinstance(r, dict)] if isinstance(body, list) else []
 
 
@@ -907,7 +955,7 @@ class _Game:
         if not self.head or len(self.teams) != 2:
             self.head, self.sides, self.plays = {}, [], []
 
-    def side(self, side: Optional[int]) -> Row:
+    def side(self, side: int | None) -> Row:
         if side is None:
             return {}
         ids, other = self.head["team_ids"], 1 - side

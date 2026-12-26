@@ -16,7 +16,8 @@ the site's text key (``"astros-de-jalisco"``).
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Callable, Dict, List, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable
 
 import pandas as pd
 import polars as pl
@@ -31,7 +32,7 @@ __all__ = [
     "parse_cibacopa_teams",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 INT, F, S, B, D, LOCAL = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date, pl.Datetime("us")
 
 
@@ -59,7 +60,7 @@ def _iso(kind: Any) -> Callable[[Any], Any]:
     return parse
 
 
-_COERCE: Dict[Any, Callable[[Any], Any]] = {
+_COERCE: dict[Any, Callable[[Any], Any]] = {
     INT: _int,
     F: _number,
     S: lambda v: (" ".join(str(v).split()) or None) if isinstance(v, (str, int)) else None,
@@ -69,7 +70,7 @@ _COERCE: Dict[Any, Callable[[Any], Any]] = {
 }
 
 #: ``{short: {column: dtype}}``: the documented schema of each frame.
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "games": {
         "game_id": INT,
         "season": INT,
@@ -125,14 +126,14 @@ SCHEMAS: Dict[str, Dict[str, Any]] = {
 }
 
 
-def _frame(short: str, rows: List[Dict[str, Any]], return_as_pandas: bool) -> Frame:
+def _frame(short: str, rows: list[dict[str, Any]], return_as_pandas: bool) -> Frame:
     schema = SCHEMAS[short]
     data = {col: [_COERCE[dtype](r.get(col)) for r in rows] for col, dtype in schema.items()}
     df = pl.DataFrame(data, schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _rows(raw: Any, key: str = "rows") -> List[Dict[str, Any]]:
+def _rows(raw: Any, key: str = "rows") -> list[dict[str, Any]]:
     """The dict rows of a raw record, or of a list under ``key`` of the standings object."""
     body = raw.get("rows") if isinstance(raw, dict) else raw
     if key != "rows":

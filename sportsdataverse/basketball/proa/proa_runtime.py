@@ -26,7 +26,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any
+from collections.abc import Mapping
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -63,7 +64,7 @@ SESSION.headers["User-Agent"] = "sportsdataverse-py"
 
 
 def _fetch(
-    url: str, params: Optional[Mapping[str, Any]] = None, data: Any = None, headers: Optional[Mapping[str, str]] = None
+    url: str, params: Mapping[str, Any] | None = None, data: Any = None, headers: Mapping[str, str] | None = None
 ) -> str:
     """The body of one spaced request (a POST when ``data`` is given), read as UTF-8."""
     where = _rt._where(url)
@@ -92,7 +93,7 @@ def _fetch(
     return resp.content.decode("utf-8", "replace")
 
 
-def _json(url: str) -> Dict[str, Any]:
+def _json(url: str) -> dict[str, Any]:
     text = _fetch(url)
     try:
         body = json.loads(text)
@@ -103,12 +104,12 @@ def _json(url: str) -> Dict[str, Any]:
     return body
 
 
-def _history(game_id: int) -> List[List[Any]]:
+def _history(game_id: int) -> list[list[Any]]:
     """Every array the live page gets for one game, in the order sent."""
     url = f"{LIVE}/socket.io/"
     where = f"{_rt._where(url)} (game {game_id})"
     query = {"game": str(game_id), "EIO": "4", "transport": "polling"}
-    rows: List[List[Any]] = []
+    rows: list[list[Any]] = []
     try:
         opened = _fetch(url, query)
         if not opened.startswith("0{"):
@@ -134,7 +135,7 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, data: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, data: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """Fetch one ProA route, refuse every wrong answer, return the record.
 
     Args:
@@ -169,7 +170,7 @@ def _get(url: str, params: Optional[dict] = None, data: Optional[dict] = None, *
     try:
         if kind == "game":
             game_id = want["game_id"]
-            raw: Dict[str, Any] = {
+            raw: dict[str, Any] = {
                 "game_id": game_id,
                 "init": _json(f"{LIVE}/init/{game_id}"),
                 "info": _json(f"{API}/lt/info/{game_id}"),

@@ -13,7 +13,8 @@ each phase, so join them on ``season`` and ``phase`` too.
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable
 
 import pandas as pd
 import polars as pl
@@ -34,11 +35,11 @@ __all__ = [
     "parse_kls_team_games",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 INT, S, B, D, LOCAL = pl.Int64, pl.Utf8, pl.Boolean, pl.Date, pl.Datetime("us")
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     if isinstance(v, bool):
         return None
     try:
@@ -57,7 +58,7 @@ def _iso(kind: Any) -> Callable[[Any], Any]:
     return parse
 
 
-_COERCE: Dict[Any, Callable[[Any], Any]] = {
+_COERCE: dict[Any, Callable[[Any], Any]] = {
     INT: _int,
     S: lambda v: (" ".join(str(v).split()) or None) if isinstance(v, (str, int)) else None,
     B: lambda v: v if isinstance(v, bool) else None,
@@ -104,7 +105,7 @@ _DOUBLE = {
 }
 
 #: ``{short: {column: dtype}}``: the documented schema of each frame.
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "schedule": {
         **_KEYS,
         "game_number": INT,
@@ -174,35 +175,35 @@ SCHEMAS: Dict[str, Dict[str, Any]] = {
 }
 
 
-def _frame(short: str, rows: List[Dict[str, Any]], return_as_pandas: bool) -> Frame:
+def _frame(short: str, rows: list[dict[str, Any]], return_as_pandas: bool) -> Frame:
     schema = SCHEMAS[short]
     data = {col: [_COERCE[dtype](r.get(col)) for r in rows] for col, dtype in schema.items()}
     df = pl.DataFrame(data, schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _dicts(value: Any) -> List[Dict[str, Any]]:
+def _dicts(value: Any) -> list[dict[str, Any]]:
     return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
 
 
-def _request(raw: Any) -> Dict[str, Any]:
+def _request(raw: Any) -> dict[str, Any]:
     """What was asked for: the season, the phase and the ids in the URL."""
     asked = raw.get("_request") if isinstance(raw, dict) else None
     return asked if isinstance(asked, dict) else {}
 
 
-def _body(raw: Any) -> Dict[str, Any]:
+def _body(raw: Any) -> dict[str, Any]:
     """The object of a game, team or player record."""
     body = raw.get("rows") if isinstance(raw, dict) else None
     return body if isinstance(body, dict) else {}
 
 
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     game = _body(raw).get("game")
     return game if isinstance(game, dict) else {}
 
 
-def _side(game: Dict[str, Any], is_home: Any) -> Dict[str, Any]:
+def _side(game: dict[str, Any], is_home: Any) -> dict[str, Any]:
     """The keys of a row that belongs to one team, or to neither (``is_home`` null)."""
     keys = {**{key: game.get(key) for key in _KEYS}, "is_home": is_home}
     if isinstance(is_home, bool):
@@ -211,7 +212,7 @@ def _side(game: Dict[str, Any], is_home: Any) -> Dict[str, Any]:
     return keys
 
 
-def _stats(line: Dict[str, Any]) -> Dict[str, Any]:
+def _stats(line: dict[str, Any]) -> dict[str, Any]:
     """The statistics columns of a table row keyed by the site's headings."""
     row = {col: line.get(head) for col, head in _SINGLE.items()}
     for (first, second), head in _DOUBLE.items():

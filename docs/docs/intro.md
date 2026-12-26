@@ -117,7 +117,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (International leagues) | [Liga Nacional (Argentina)](laliganacional/) | `sportsdataverse.basketball.laliganacional` | Liga Nacional and Liga Femenina (Argentina) (11) |
 | Basketball (International leagues) | [EASL](easl/) | `sportsdataverse.basketball.easl` | EASL (third-party sync server over Sportradar DataCore) (18) |
 | Basketball (International leagues) | [BNXT League](bnxt/) | `sportsdataverse.basketball.bnxt` | BNXT League (Sportpress) (28) |
-| Basketball (International leagues) | [TPBL](tpbl/) | `sportsdataverse.basketball.tpbl` | TPBL (Taiwan) (16) |
+| Basketball (International leagues) | [TPBL](tpbl/) | `sportsdataverse.basketball.tpbl` | TPBL (Taiwan) (17) |
 | Basketball (International leagues) | [P. LEAGUE+](plg/) | `sportsdataverse.basketball.plg` | P. LEAGUE+ (Taiwan) and Preciser (19): P. LEAGUE+ site (pleagueofficial.com, Taiwan) 11, P. LEAGUE+ vendor API (api.preciser.io, Taiwan) 7, Hand-written wrappers 1 |
 | Basketball (International leagues) | [CBA](cba/) | `sportsdataverse.basketball.cba` | CBA data API (China) (27) |
 | Basketball (International leagues) | [Basketligaen](dbl/) | `sportsdataverse.basketball.dbl` | Basketligaen (Denmark, Sportality) (27): Basketligaen site API (www.basketligaen.dk/api, Denmark; Sportality) 25, Hand-written wrappers 2 |

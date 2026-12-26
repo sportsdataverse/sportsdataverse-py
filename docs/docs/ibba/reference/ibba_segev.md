@@ -40,7 +40,7 @@ Game header: tip-off, competition, both teams and the game state (scores are in 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id (filled from 2020-21). Not an IBBA game id. |
-| `start_time` | String | Scheduled tip-off in Israel local time as a naive datetime (the feed has no offset; it can differ from the IBBA tip_off by minutes). |
+| `start_time` | Datetime | Scheduled tip-off in Israel local time as a naive datetime (the feed has no offset; it can differ from the IBBA tip_off by minutes). |
 | `competition` | String | Competition name ('Winner League', 'Winner Cup', 'Women', 'Leumit', 'Noar', 'School', 'Preparation Games'): the reliable men's / women's discriminator. |
 | `home_team_id` | Int64 | Home Segev team id (key space: Segev teams, stable across seasons and competitions; Maccabi Tel Aviv = 2). Not an IBBA team-season id. |
 | `home_team` | String | Home team name in English, upper case; some women's teams end in ' (W)', not all. |
@@ -61,7 +61,7 @@ Game header: tip-off, competition, both teams and the game state (scores are in 
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a finished game with no actions). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a game with no actions). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a non-200, an error or changed envelope, a body for another game, a game that is not final). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -107,7 +107,7 @@ Both teams' game rosters with Segev player ids and names in English and Hebrew.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a finished game with no actions). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a game with no actions). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a non-200, an error or changed envelope, a body for another game, a game that is not final). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -181,7 +181,7 @@ Per-player box score of a finished game, plus a team-credited line per side.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a finished game with no actions). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a game with no actions). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a non-200, an error or changed envelope, a body for another game, a game that is not final). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -260,7 +260,7 @@ Team totals of both sides: final score, timeouts, lead stats, shooting, rebounds
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a finished game with no actions). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a game with no actions). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a non-200, an error or changed envelope, a body for another game, a game that is not final). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -301,7 +301,7 @@ Points and team fouls in each period of a finished game.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a finished game with no actions). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a game with no actions). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a non-200, an error or changed envelope, a body for another game, a game that is not final). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -366,7 +366,7 @@ Play-by-play of a finished game: every action with shot coordinates, running sco
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a finished game with no actions). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Segev has nothing for the request (HTTP 404, 'game not found', a game with no actions). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a non-200, an error or changed envelope, a body for another game, a game that is not final). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 

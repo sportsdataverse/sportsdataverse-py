@@ -37,7 +37,8 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timezone
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable
 
 import pandas as pd
 import polars as pl
@@ -56,14 +57,14 @@ __all__ = [
     "parse_plk_standings",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
-Row = Dict[str, Any]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
+Row = dict[str, Any]
 INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 UTC, LOCAL = pl.Datetime("us", "UTC"), pl.Datetime("us")
 
 
 # ------------------------------------------------------------------------------------ coercion
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An integer, from an int, a whole float or a digit string; never from a bool."""
     if isinstance(v, bool):
         return None
@@ -74,18 +75,18 @@ def _i(v: Any) -> Optional[int]:
     return v if isinstance(v, int) else None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     if isinstance(v, (list, tuple)):
         v = "; ".join(str(x) for x in v if x is not None)
     text = " ".join(str(v).split()) if isinstance(v, (str, int, float)) and not isinstance(v, bool) else ""
     return text or None
 
 
-def _utc(v: Any) -> Optional[datetime]:
+def _utc(v: Any) -> datetime | None:
     try:
         out = datetime.fromisoformat(v.replace("Z", "+00:00")) if isinstance(v, str) else None
     except ValueError:
@@ -93,7 +94,7 @@ def _utc(v: Any) -> Optional[datetime]:
     return out.astimezone(timezone.utc) if out is not None and out.tzinfo else None
 
 
-def _local(v: Any) -> Optional[datetime]:
+def _local(v: Any) -> datetime | None:
     try:
         out = datetime.fromisoformat(v) if isinstance(v, str) else None
     except ValueError:
@@ -101,14 +102,14 @@ def _local(v: Any) -> Optional[datetime]:
     return out if out is None or out.tzinfo is None else None
 
 
-def _day(v: Any) -> Optional[date]:
+def _day(v: Any) -> date | None:
     try:
         return date.fromisoformat(v[:10]) if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-_COERCE: Dict[Any, Callable[[Any], Any]] = {
+_COERCE: dict[Any, Callable[[Any], Any]] = {
     INT: _i,
     F: _f,
     S: _s,
@@ -123,27 +124,27 @@ def _obj(v: Any) -> Row:
     return v if isinstance(v, dict) else {}
 
 
-def _list(v: Any) -> List[Row]:
+def _list(v: Any) -> list[Row]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
-def _id(v: Any) -> Optional[int]:
+def _id(v: Any) -> int | None:
     """A site id; the site writes 0 for "none"."""
     return _i(v) or None
 
 
-def _name(p: Row) -> Optional[str]:
+def _name(p: Row) -> str | None:
     return _s(f"{p.get('firstName') or ''} {p.get('lastName') or ''}")
 
 
-def _season(site_id: Any) -> Optional[int]:
+def _season(site_id: Any) -> int | None:
     """END year of a site season id (see ``plk_runtime.site_season``)."""
     n = _i(site_id)
     return None if not n else n + 2003 if n <= 10 else n + 1998
 
 
 # ------------------------------------------------------------------------------------ schemas
-_GAME: Dict[str, Any] = {
+_GAME: dict[str, Any] = {
     "game_id": INT,
     "season": INT,
     "competition_id": INT,
@@ -165,9 +166,9 @@ _GAME: Dict[str, Any] = {
     "period_scores": S,
     "slug": S,
 }
-_KEYS: Dict[str, Any] = {"game_id": INT, "season": INT}
-_SIDE: Dict[str, Any] = {"team_id": INT, "team": S, "is_home": B}
-_BOX: Dict[str, Any] = {
+_KEYS: dict[str, Any] = {"game_id": INT, "season": INT}
+_SIDE: dict[str, Any] = {"team_id": INT, "team": S, "is_home": B}
+_BOX: dict[str, Any] = {
     "seconds_played": INT,
     "points": INT,
     "two_points_made": INT,
@@ -222,7 +223,7 @@ _BOX_WIRE = {
     "plus_minus": "plusMinus",
     "evaluation": "eval",
 }
-_TEAM_EXTRA: Dict[str, Tuple[str, Any]] = {
+_TEAM_EXTRA: dict[str, tuple[str, Any]] = {
     "team_offensive_rebounds": ("team.reboundsOffensive", INT),
     "team_defensive_rebounds": ("team.reboundsDefensive", INT),
     "team_turnovers": ("team.turnovers", INT),
@@ -239,10 +240,10 @@ _TEAM_EXTRA: Dict[str, Tuple[str, Any]] = {
     "times_level": ("timesScoresLevel", INT),
     "seconds_leading": ("timeLeading", INT),
 }
-_CLOCK: Dict[str, Any] = {"period": INT, "clock": S, "seconds_remaining": F}
-_PERSON: Dict[str, Any] = {"player_id": INT, "player_name": S}
+_CLOCK: dict[str, Any] = {"period": INT, "clock": S, "seconds_remaining": F}
+_PERSON: dict[str, Any] = {"player_id": INT, "player_name": S}
 #: ``{short: {column: dtype}}``: the documented schema of each frame.
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "games": _GAME,
     "game": {
         **_GAME,
@@ -329,14 +330,14 @@ SCHEMAS: Dict[str, Dict[str, Any]] = {
 }
 
 
-def _frame(short: str, rows: List[Row], return_as_pandas: bool) -> Frame:
+def _frame(short: str, rows: list[Row], return_as_pandas: bool) -> Frame:
     schema = SCHEMAS[short]
     data = {col: [_COERCE[dtype](r.get(col)) for r in rows] for col, dtype in schema.items()}
     df = pl.DataFrame(data, schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _body(raw: Any) -> Tuple[Any, Row]:
+def _body(raw: Any) -> tuple[Any, Row]:
     if isinstance(raw, dict) and "rows" in raw:
         return raw["rows"], _obj(raw.get("_request"))
     return raw, {}
@@ -488,12 +489,12 @@ class _Game:
         self.teams = [_obj(self.body.get("homeTeam")), _obj(self.body.get("guestTeam"))]
         self.ids = [_id(t.get("id")) for t in self.teams]
         self.keys = {"game_id": self.body.get("id"), "season": _season(self.body.get("seasonId"))}
-        self.names: Dict[int, Optional[str]] = {}
-        self.team_of: Dict[int, int] = {}
+        self.names: dict[int, str | None] = {}
+        self.team_of: dict[int, int] = {}
         #: (side, "m. surname") -> player id, None when two of a side's players share it
-        self.by_name: Dict[Tuple[Optional[int], str], Optional[int]] = {}
+        self.by_name: dict[tuple[int | None, str], int | None] = {}
         #: (side, shirt number, "surname") -> player id
-        self.by_shirt: Dict[Tuple[Optional[int], str, str], int] = {}
+        self.by_shirt: dict[tuple[int | None, str, str], int] = {}
         for side, team in enumerate(self.teams):
             for p in _list(team.get("players")):
                 pid = _id(p.get("id"))
@@ -508,12 +509,12 @@ class _Game:
                 if _id(p.get("playerId")):
                     self.team_of.setdefault(int(p["playerId"]), side)
 
-    def side(self, i: Optional[int]) -> Row:
+    def side(self, i: int | None) -> Row:
         if i is None:
             return {"team_id": None, "team": None, "is_home": None}
         return {"team_id": self.ids[i], "team": self.teams[i].get("name"), "is_home": i == 0}
 
-    def person(self, pid: Optional[int], name: Optional[str] = None) -> Row:
+    def person(self, pid: int | None, name: str | None = None) -> Row:
         return {"player_id": pid, "player_name": (self.names.get(pid) if pid else None) or name}
 
 
@@ -565,7 +566,7 @@ def _box(stats: Row) -> Row:
     return {col: stats.get(key) for col, key in _BOX_WIRE.items()}
 
 
-def _plus_minus(rows: List[Row]) -> List[Row]:
+def _plus_minus(rows: list[Row]) -> list[Row]:
     """The rows, with a null plus-minus where the whole game has none (the site writes 0)."""
     if not any(r["plus_minus"] for r in rows):
         for r in rows:
@@ -594,7 +595,7 @@ def parse_plk_box_players(raw: Any, *, return_as_pandas: bool = False) -> Frame:
             plk_box_players(game_id=200474).sort("points", descending=True)
     """
     g = _Game(raw)
-    rows: List[Row] = []
+    rows: list[Row] = []
     for side, team in enumerate(g.teams):
         players = _list(_obj(team.get("gameStatistics")).get("playersStatistics"))
         starters = any(s.get("isStart5") for s in players)
@@ -634,7 +635,7 @@ def parse_plk_box_teams(raw: Any, *, return_as_pandas: bool = False) -> Frame:
             plk_box_teams(game_id=200474).select("team", "points", "points_in_the_paint")
     """
     g = _Game(raw)
-    rows: List[Row] = []
+    rows: list[Row] = []
     for side, team in enumerate(g.teams):
         stats = _obj(team.get("gameStatistics"))
         total = _obj(stats.get("sumStatistics"))
@@ -651,7 +652,7 @@ def parse_plk_box_teams(raw: Any, *, return_as_pandas: bool = False) -> Frame:
 
 # ------------------------------------------------------------------------------------ play-by-play
 #: (pattern on the lower-cased Polish text, event_type), first match wins. Shots and free throws come first.
-_EVENTS: List[Tuple["re.Pattern[str]", str]] = [
+_EVENTS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(p), t)
     for p, t in (
         (r"^(niecelny|celny|zablokowany|wykonywany) (rzut )?woln", "free_throw"),
@@ -680,7 +681,7 @@ _EVENTS: List[Tuple["re.Pattern[str]", str]] = [
     )
 ]
 #: What a cancellation ("anulowanie ...") takes back -> the text of that play.
-_CANCELS: List[Tuple["re.Pattern[str]", "re.Pattern[str]"]] = [
+_CANCELS: list[tuple[re.Pattern[str], re.Pattern[str]]] = [
     (re.compile(a), re.compile(b))
     for a, b in (
         (r"rzutu celnego za 2", r"^rzut celny za 2"),
@@ -727,7 +728,7 @@ def _event_type(text: str) -> str:
     return next((name for pattern, name in _EVENTS if pattern.search(low)), "other")
 
 
-def _shot(kind: str, text: str) -> Tuple[Optional[int], Optional[bool]]:
+def _shot(kind: str, text: str) -> tuple[int | None, bool | None]:
     """``(value, made)`` of a shot or free throw, ``(None, None)`` for anything else."""
     if kind not in ("shot", "free_throw"):
         return None, None
@@ -736,7 +737,7 @@ def _shot(kind: str, text: str) -> Tuple[Optional[int], Optional[bool]]:
     return value, low.startswith(("celny", "rzut celny"))
 
 
-def _clock(text: Any, era: str) -> Tuple[Optional[str], Optional[float]]:
+def _clock(text: Any, era: str) -> tuple[str | None, float | None]:
     """``("MM:SS", seconds remaining)`` from ``MM:SS``, ``HH:MM:SS`` (2010-12) or ``MM:SS:hh`` (from 2017-18)."""
     parts = str(text or "").split(":")
     if not all(p.isdigit() for p in parts) or len(parts) not in (2, 3):
@@ -750,7 +751,7 @@ def _clock(text: Any, era: str) -> Tuple[Optional[str], Optional[float]]:
     return f"{minutes:02d}:{seconds:02d}", minutes * 60 + seconds + hundredths / 100
 
 
-def _era(plays: List[Tuple[int, Row]]) -> str:
+def _era(plays: list[tuple[int, Row]]) -> str:
     """Which of the site's four formats a game's plays are in."""
     if any(p.get("actionSubType") for _q, p in plays):
         return "events"
@@ -759,8 +760,11 @@ def _era(plays: List[Tuple[int, Row]]) -> str:
     return "sentences" if any(_PERIOD_MARK.match(str(p.get("actionType"))) for _q, p in plays) else "clock"
 
 
-def _plays(g: _Game) -> Tuple[str, List[Row]]:
-    """``(era, rows)``: the game's plays in playing order, one row per event."""
+Part = tuple[int | None, int | None, str | None, str, str]
+
+
+def _ordered(g: _Game) -> tuple[str, list[tuple[int, Row]]]:
+    """``(era, plays)``: the game's plays in playing order, each with the number of its quarter."""
     periods = _list(g.body.get("actionsAndShots"))
     plays = [(_i(a.get("quarterNumber")) or i, p) for i, a in enumerate(periods, 1) for p in _list(a.get("playByPlay"))]
     era = _era(plays)
@@ -768,10 +772,55 @@ def _plays(g: _Game) -> Tuple[str, List[Row]]:
         plays = plays[::-1]
     elif era == "clock":  # newest first within one second
         plays.sort(key=lambda t: (t[0], -(_clock(t[1].get("time"), era)[1] or 0), -(_i(t[1].get("no")) or 0)))
+    return era, plays
+
+
+def _scored(p: Row, text: str, before: tuple[int, int], score: tuple[int, int]) -> list[int]:
+    """The teams (0 home, 1 away) whose score moved by what the basket in ``text`` is worth."""
+    if not p.get("isPointsChanged"):
+        return []
+    worth = 1 if "woln" in text else 3 if re.search("za 3|3PT", text) else 2
+    return [i for i in (0, 1) if abs(score[i] - before[i]) == worth]
+
+
+def _one_event(g: _Game, era: str, p: Row, side: int | None, text: str) -> Part:
+    """The event of a row that is not a sentence, as ``(side, player id, name, event type, text)``."""
+    pid, name = _id(p.get("playerId")), None
+    if era == "events" and p.get("actionSubType"):  # "13, M. Tass" + the event, or an event + its detail
+        if pid and pid not in g.names:  # another id than the roster's: "33, M. Ihring"
+            name = text.split(", ", 1)[-1]
+            shirt = (side, text.split(",", 1)[0], _last_name(name))  # "0, J. Williams" is Reigarvius Williams
+            pid = g.by_name.get((side, _short_name(name))) or g.by_shirt.get(shirt) or pid
+        text = p["actionSubType"] if pid else f"{text} - {p['actionSubType']}"
+    return side, pid, name, _event_type(text), text
+
+
+def _part_row(g: _Game, part: Part, bare: str | None) -> Row:
+    """The columns of one event. ``bare`` is the word (made or missed) for a shot whose text does not say it."""
+    side, pid, name, kind, text = part
+    as_named = f"{bare} {text}" if bare else text
+    if bare:
+        kind = _event_type(as_named)
+    value, made = _shot(kind, as_named)
+    return {
+        **g.side(side),
+        **g.person(pid, name),
+        "event_type": kind,
+        "event_text": text,
+        "shot_value": value,
+        "shot_made": made,
+        "points": value if made else 0 if value else None,
+    }
+
+
+def _plays(g: _Game) -> tuple[str, list[Row]]:
+    """``(era, rows)``: the game's plays in playing order, one row per event."""
+    era, plays = _ordered(g)
     named = {_id(p.get("teamId")) for _q, p in plays} & set(g.ids)
     unnamed = next((i for i, t in enumerate(g.ids) if t not in named), None) if len(named) == 1 else None
+    guess = era in ("no_clock", "clock")  # a row may name no team
 
-    rows: List[Row] = []
+    rows: list[Row] = []
     period, score = 1, (0, 0)
     for quarter, p in plays:
         text = _s(p.get("actionType")) or ""
@@ -781,78 +830,47 @@ def _plays(g: _Game) -> Tuple[str, List[Row]]:
         clock, left = _clock(p.get("time"), era)
         tid, pid = _id(p.get("teamId")), _id(p.get("playerId"))
         side = g.ids.index(tid) if tid in g.ids else None
-        if side is None and era in ("no_clock", "clock"):
+        if side is None and guess:
             side = g.team_of.get(pid, unnamed) if pid else unnamed
-        moved: List[int] = []
-        if p.get("isPointsChanged"):  # the running score names the team of a basket whose row names nobody
-            before, score = score, (_i(p.get("pointsHome")) or 0, _i(p.get("pointsGuest")) or 0)
-            worth = 1 if "woln" in text else 3 if re.search("za 3|3PT", text) else 2
-            moved = [i for i in (0, 1) if abs(score[i] - before[i]) == worth]
-            if side is None and era in ("no_clock", "clock") and len(moved) == 1:
-                side = moved[0]
+        before = score
+        if p.get("isPointsChanged"):
+            score = (_i(p.get("pointsHome")) or 0, _i(p.get("pointsGuest")) or 0)
+        moved = _scored(p, text, before, score)
+        if side is None and guess and len(moved) == 1:  # the running score names the team of a basket
+            side = moved[0]
         base = {
             **g.keys,
             "event_number": p.get("no"),
             "action_number": p.get("actionNumber"),
-            "period": None if era == "no_clock" else period if era == "sentences" else quarter,
+            "period": {"no_clock": None, "sentences": period}.get(era, quarter),
             "clock": clock,
             "seconds_remaining": left,
             "home_score": p.get("pointsHome") if p.get("isPointsChanged") else None,
             "away_score": p.get("pointsGuest") if p.get("isPointsChanged") else None,
             "is_canceled": False,
         }
-        name: Optional[str] = None
-        bare = era == "events" and not p.get("actionSubType") and _BARE_SHOT.match(text.casefold())
-        if era == "sentences":
-            parts = _sentence(g, side, text)
-        else:
-            if era == "events" and p.get("actionSubType"):  # "13, M. Tass" + the event, or an event + its detail
-                if pid and pid not in g.names:  # another id than the roster's: "33, M. Ihring"
-                    name = text.split(", ", 1)[-1]
-                    shirt = (side, text.split(",", 1)[0], _last_name(name))  # "0, J. Williams" is Reigarvius Williams
-                    pid = g.by_name.get((side, _short_name(name))) or g.by_shirt.get(shirt) or pid
-                text = p["actionSubType"] if pid else f"{text} - {p['actionSubType']}"
-            parts = [(side, pid, name, _event_type(text), text)]
-        for n, (part_side, part_pid, part_name, kind, part_text) in enumerate(parts, 1):
-            if bare:
-                as_named = f"{'celny' if side in moved else 'niecelny'} {part_text}"
-                kind = _event_type(as_named)
-                value, made = _shot(kind, as_named)
-            else:
-                value, made = _shot(kind, part_text)
-            rows.append(
-                {
-                    **base,
-                    "event_part": n,
-                    **g.side(part_side),
-                    **g.person(part_pid, part_name),
-                    "event_type": kind,
-                    "event_text": part_text,
-                    "shot_value": value,
-                    "shot_made": made,
-                    "points": value if made else 0 if value else None,
-                }
-            )
+        bare = None
+        if era == "events" and not p.get("actionSubType") and _BARE_SHOT.match(text.casefold()):
+            bare = "celny" if side in moved else "niecelny"
+        parts = _sentence(g, side, text) if era == "sentences" else [_one_event(g, era, p, side, text)]
+        rows += [{**base, "event_part": n, **_part_row(g, part, bare)} for n, part in enumerate(parts, 1)]
     _cancel(rows)
     for n, row in enumerate(rows, 1):
         row["event_index"] = n
     return era, rows
 
 
-Part = Tuple[Optional[int], Optional[int], Optional[str], str, str]
-
-
-def _sentence(g: _Game, side: Optional[int], text: str) -> List[Part]:
+def _sentence(g: _Game, side: int | None, text: str) -> list[Part]:
     """The events of one 2012-13 to 2016-17 sentence as ``(side, player id, name, event type, text)``."""
 
-    def who(name: str, want: Optional[int]) -> Tuple[Optional[int], Optional[int]]:
+    def who(name: str, want: int | None) -> tuple[int | None, int | None]:
         for s in () if want is None else (want, 1 - want):
             key = (s, _short_name(name))
             if key in g.by_name:  # an id of None: two teammates share the name
                 return s, g.by_name[key]
         return want, None
 
-    out: List[Part] = []
+    out: list[Part] = []
     for part in _NEXT_PART.split(text):
         sub = _SUB.fullmatch(part.rstrip("."))
         if sub:
@@ -874,7 +892,7 @@ def _sentence(g: _Game, side: Optional[int], text: str) -> List[Part]:
     return out
 
 
-def _cancel(rows: List[Row]) -> None:
+def _cancel(rows: list[Row]) -> None:
     """Flag each cancellation and the latest earlier play it takes back.
 
     That is a play of the same player. A basket can be canceled under another name than it was entered with; then it
@@ -945,14 +963,14 @@ def parse_plk_shots(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     g = _Game(raw)
     era, plays = _plays(g)
     late = era == "sentences"
-    by_action: Dict[Any, Row] = {}
-    by_clock: Dict[Any, List[Row]] = {}
+    by_action: dict[Any, Row] = {}
+    by_clock: dict[Any, list[Row]] = {}
     for p in plays:
         if p["event_type"] in ("shot", "free_throw"):
             by_action.setdefault((p["period"], _i(p["action_number"])), p)
         if p["event_type"] == "shot":
             by_clock.setdefault((p["period"], p["clock"], p["player_id"]), []).append(p)
-    rows: List[Row] = []
+    rows: list[Row] = []
     for i, a in enumerate(_list(g.body.get("actionsAndShots")), 1):
         period = (_i(a.get("quarterNumber")) or i) - late
         for s in _list(a.get("shots")):

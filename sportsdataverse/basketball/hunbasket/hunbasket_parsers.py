@@ -26,17 +26,17 @@ JSON helper (the shot chart). Two layers live here:
 from __future__ import annotations
 
 import re
-import unicodedata
 import warnings
 from datetime import date, datetime, timezone
-from itertools import combinations
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable, Sequence
 
 import lxml.html
 import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.basketball.hunbasket.hunbasket_plays import _STAND_IN, _own_ids, _place, _set_time
 
 __all__ = [
     "parse_hunbasket_box_players",
@@ -53,9 +53,9 @@ __all__ = [
     "parse_hunbasket_standings",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
-Spec = Dict[str, Any]
-Row = Dict[str, Any]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
+Spec = dict[str, Any]
+Row = dict[str, Any]
 
 INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 
@@ -96,7 +96,7 @@ def _text(node: Any) -> str:
     return " ".join(node.text_content().split())
 
 
-def _by_class(node: Any, cls: str, tag: str = "*") -> List[Any]:
+def _by_class(node: Any, cls: str, tag: str = "*") -> list[Any]:
     """Descendants of ``node`` that carry the class ``cls`` (a whole class name, not a substring)."""
     found = node.xpath(f".//{tag}[contains(concat(' ', normalize-space(@class), ' '), ' {cls} ')]")
     return list(found)
@@ -108,17 +108,17 @@ def _one(node: Any, cls: str, what: str) -> Any:
     return found[0]
 
 
-def _int(text: Optional[str]) -> Optional[int]:
+def _int(text: str | None) -> int | None:
     text = (text or "").strip()
     return int(text) if re.fullmatch(r"-?\d+", text) else None
 
 
-def _num(text: Optional[str]) -> Optional[float]:
+def _num(text: str | None) -> float | None:
     text = (text or "").strip()
     return float(text) if re.fullmatch(r"-?\d+(?:\.\d+)?", text) else None
 
 
-def _date(text: str) -> Optional[str]:
+def _date(text: str) -> str | None:
     """``'2025. 09. 27.'`` -> ``'2025-09-27'``; None when there is no date."""
     m = re.search(r"(\d{4})\. ?(\d{2})\. ?(\d{2})", text)
     try:
@@ -127,7 +127,7 @@ def _date(text: str) -> Optional[str]:
         return None
 
 
-def _cell(text: Optional[str], read: Callable[[str], Any], what: str) -> Any:
+def _cell(text: str | None, read: Callable[[str], Any], what: str) -> Any:
     """A cell as a value: blank is None, and anything else that ``read`` cannot read is refused."""
     text = (text or "").strip()
     value = None if text in ("", "-") else read(text)
@@ -139,7 +139,7 @@ def _today() -> str:
     return datetime.now(timezone.utc).date().isoformat()
 
 
-def _time(text: str) -> Optional[str]:
+def _time(text: str) -> str | None:
     m = re.search(r"\b(\d{2}:\d{2})\b", text)
     return m[1] if m else None
 
@@ -153,7 +153,7 @@ def _team_id(node: Any) -> int:
     raise _NotParsed(f"no club id for {_text(node)[:60]!r}")
 
 
-def _player_id(node: Any) -> Optional[str]:
+def _player_id(node: Any) -> str | None:
     """The player id of the first player link or portrait in ``node``."""
     for url in node.xpath("(.//@href | .//@src)"):
         m = re.search(r"/jatekos/x\d{4}/\w+/([\w-]+)/|/profile/([\w-]+)\.png", url)
@@ -193,7 +193,7 @@ def _need_season(text: str, season: int) -> None:
     _need(m[0] == _label(season), f"the site has no {_label(season)} page (it answered {m[0]})", empty=True)
 
 
-def split_game_code(game_code: str) -> Tuple[str, int]:
+def split_game_code(game_code: str) -> tuple[str, int]:
     """Split the site's game code into its stage and number.
 
     Args:
@@ -228,10 +228,10 @@ def _game_ctx(want: Row) -> Row:
 
 
 # ------------------------------------------------------------------------- stages and schedule
-def _stages_record(html: str, want: Row) -> Dict[str, Any]:
+def _stages_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_season(_text(_one(root, "top-articles-title", "title")), want["season"])
-    rows: Dict[str, Row] = {}
+    rows: dict[str, Row] = {}
     for option in root.xpath("//select[@id='phaseselector']/option"):
         stage = option.get("value") or ""
         league = stage.split("_")[0] == want["league"] and stage.split("_")[-1] not in _NOT_LEAGUE
@@ -241,20 +241,20 @@ def _stages_record(html: str, want: Row) -> Dict[str, Any]:
     return {"stages": list(rows.values())}
 
 
-def _people(text: str) -> Optional[str]:
+def _people(text: str) -> str | None:
     names = [n for n in (" ".join(p.split()) for p in text.split(",")) if n]
     return "; ".join(names) or None
 
 
-def _after(text: str, label: str) -> Optional[str]:
+def _after(text: str, label: str) -> str | None:
     return " ".join(text.split(label, 1)[1].split()) or None if label in text else None
 
 
-def _schedule_record(html: str, want: Row) -> Dict[str, Any]:
+def _schedule_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_season(_text(_one(root, "top-articles-title", "title")), want["season"])
     key = f"{site_season(want['season'])}/{want['stage']}"
-    rows: List[Row] = []
+    rows: list[Row] = []
     for tr in root.xpath("//table[@class='desktop-only']/tbody/tr[.//div[contains(@class, 'game-cell')]]"):
         cell = _one(tr, "game-cell", "score cell")
         href = (cell.xpath(".//a/@href") or [""])[0]
@@ -262,7 +262,7 @@ def _schedule_record(html: str, want: Row) -> Dict[str, Any]:
         _need(m, f"a schedule row of another season or stage: {href!r}")
         assert m is not None
         home, away = _one(tr, "home-team-cell", "home club"), _one(tr, "away-team-cell", "away club")
-        score = re.fullmatch(r"(\d+)\s*[–-]\s*(\d+)", _text(cell))
+        score = re.fullmatch(r"(\d+)\s*[\u2013-]\s*(\d+)", _text(cell))  # an en dash or a hyphen
         when = _text(_one(tr, "game-date", "date"))
         day = _cell(when, _date, "date")
         status = {"Előzetes": "scheduled"}.get(_text(cell), _text(cell))
@@ -306,14 +306,14 @@ def _schedule_record(html: str, want: Row) -> Dict[str, Any]:
 _STANDINGS_HEAD = ["H.", "M", "%", "PT", "GY", "V", "DOB", "KAP", "SOR", "HA", "VE", "UT.5"]
 
 
-def _standings_record(html: str, want: Row) -> Dict[str, Any]:
+def _standings_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_season(_text(_one(root, "top-articles-title", "title")), want["season"])
     heads = _by_class(root, "desktop-table-head", "thead")
     _need(heads, f"the site has no table for stage {want['stage']!r}", empty=True)
     chosen = root.xpath("//select[@id='phaseselector']/option[@selected]/@value")
     _need(chosen == [want["stage"]], f"the table is of stage {chosen}, not {want['stage']!r}")
-    rows: List[Row] = []
+    rows: list[Row] = []
     for head in heads:
         labels = [_text(th) for th in head.xpath("./tr/th")]
         _need([labels[0], *labels[2:]] == _STANDINGS_HEAD, f"standings header changed: {labels}")
@@ -347,9 +347,55 @@ def _standings_record(html: str, want: Row) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------------------- game header, box
 #: The box score's label row; the stat columns below follow it one to one.
-_BOX_HEAD = "#|Játékos|K.|P.|Idő|S|K|%|S|K|%|S|K|%|S|K|%|V|T|Ö|SZ|EL|SA|KI||SA|KA||O.RTG|D.RTG|TS%|ES%".split("|")
+_BOX_HEAD = [
+    "#",
+    "Játékos",
+    "K.",
+    "P.",
+    "Idő",
+    "S",
+    "K",
+    "%",
+    "S",
+    "K",
+    "%",
+    "S",
+    "K",
+    "%",
+    "S",
+    "K",
+    "%",
+    "V",
+    "T",
+    "Ö",
+    "SZ",
+    "EL",
+    "SA",
+    "KI",
+    "",
+    "SA",
+    "KA",
+    "",
+    "O.RTG",
+    "D.RTG",
+    "TS%",
+    "ES%",
+]
 #: The row above it, which tells one ``S K %`` from the next.
-_BOX_GROUPS = "|Közeli|Középtávoli|Távoli|Büntető|Lepattanó|Labda|Fault|GP|Blokk|VAL|Fejlett statisztika".split("|")
+_BOX_GROUPS = [
+    "",
+    "Közeli",
+    "Középtávoli",
+    "Távoli",
+    "Büntető",
+    "Lepattanó",
+    "Labda",
+    "Fault",
+    "GP",
+    "Blokk",
+    "VAL",
+    "Fejlett statisztika",
+]
 _SHOOTING: Spec = {
     "close_made": INT,
     "close_att": INT,
@@ -393,19 +439,19 @@ def _stat_row(cells: Sequence[str], spec: Spec, what: str) -> Row:
     """``cells`` as the stat columns of ``spec``: blank is null, anything that is not a number is refused."""
     _need(len(cells) == len(spec), f"{what}: {len(cells)} stat cells, not {len(spec)}")
     out: Row = {}
-    for (name, kind), cell in zip(spec.items(), cells):
+    for (name, kind), cell in zip(spec.items(), cells, strict=True):
         out[name] = _cell(cell, _int if kind is INT else _num, f"{what}: {name}")
     return out
 
 
-def _box(table: Any, ctx: Row, side: str, team: Row) -> Tuple[List[Row], Row]:
+def _box(table: Any, ctx: Row, side: str, team: Row) -> tuple[list[Row], Row]:
     trs = table.xpath(".//tr")
     _need(len(trs) > 4 and _team_id(trs[0]) == team["team_id"], f"the {side} box score is another club's")
     groups, labels = ([_text(c) for c in tr.xpath("./td | ./th")] for tr in trs[1:3])
     _need((groups, labels) == (_BOX_GROUPS, _BOX_HEAD), f"box score header changed: {groups} {labels}")
     who = {**ctx, "side": side, **team}
-    players: List[Row] = []
-    total: Optional[Row] = None
+    players: list[Row] = []
+    total: Row | None = None
     for tr in trs[3:]:
         cells = tr.xpath("./td | ./th")
         texts = [_text(c) for c in cells]
@@ -435,7 +481,7 @@ def _box(table: Any, ctx: Row, side: str, team: Row) -> Tuple[List[Row], Row]:
     return players, total
 
 
-def _match_record(html: str, want: Row) -> Dict[str, Any]:
+def _match_record(html: str, want: Row) -> dict[str, Any]:
     root, ctx = _dom(html), _game_ctx(want)
     title = _text(_one(root, "top-articles-title", "title"))
     _need_season(title, want["season"])
@@ -457,8 +503,8 @@ def _match_record(html: str, want: Row) -> Dict[str, Any]:
 
     tables = [t for t in root.xpath("//table") if [_text(c) for c in t.xpath("(.//tr)[3]/th")][:2] == _BOX_HEAD[:2]]
     _need(len(tables) == 2, f"{len(tables)} box score tables, not 2")
-    players: List[Row] = []
-    totals: List[Row] = []
+    players: list[Row] = []
+    totals: list[Row] = []
     for i, side in enumerate(("home", "away")):
         rows, total = _box(tables[i], ctx, side, teams[i])
         points = sum(r["points"] or 0 for r in rows)
@@ -508,7 +554,7 @@ _SHOT_WORDS = {
     "zsákolás": ("dunk", 2),
     "hárompontos": ("three", 3),
 }
-_PLAYS: Dict[str, Tuple[str, Optional[str], Optional[bool], int]] = {
+_PLAYS: dict[str, tuple[str, str | None, bool | None, int]] = {
     **{f"sikeres {w}": (f"made_{v}pt", kind, True, v) for w, (kind, v) in _SHOT_WORDS.items()},
     **{f"sikertelen {w}": (f"missed_{v}pt", kind, False, 0) for w, (kind, v) in _SHOT_WORDS.items()},
     "sikeres büntető": ("made_ft", "free_throw", True, 1),
@@ -526,11 +572,7 @@ _PLAYS: Dict[str, Tuple[str, Optional[str], Optional[bool], int]] = {
 _SUB = re.compile(r"(.*?)\s*- csere -\s*(.*)")
 
 
-#: The id the site gives a player it does not know: the side and a number of that one game (``SPIh3``, ``SPIv-4``).
-_STAND_IN = re.compile(r"SPI[hv]-?\d+")
-
-
-def _clock(text: str) -> Tuple[int, int]:
+def _clock(text: str) -> tuple[int, int]:
     """``'Q1 / 00:22'`` -> (1, 22): the site's clock counts up from the start of the period."""
     m = re.fullmatch(r"Q(\d+)\s*/\s*(\d+):(\d{2})", text)
     _need(m, f"unreadable play clock {text!r}")
@@ -538,171 +580,59 @@ def _clock(text: str) -> Tuple[int, int]:
     return int(m[1]), int(m[2]) * 60 + int(m[3])
 
 
-def _start(period: int) -> int:
-    """The second of the game at which a period starts: 10-minute quarters, 5-minute overtimes."""
-    return 600 * (period - 1) if period <= 5 else 2400 + 300 * (period - 5)
+def _play_row(div: Any, ctx: Row, ids: dict[str, int]) -> Row:
+    """One line of the play list, with the site's own period and clock."""
+    columns = div.xpath("./div")
+    items = _by_class(div, "game-event-item")
+    _need(len(columns) == 5 and len(items) == 1, f"a play with {len(columns)} columns and {len(items)} events")
+    side = {1: "home", 3: "away"}.get(columns.index(items[0].getparent()), "")
+    _need(side and _team_id(div) == ids[side], "a play of a club that is not in this game")
+    home_score, away_score = _score(div, "game-event-result", "running score", "unreadable running score")
+    site_period, site_clock = _clock(_text(_one(div, "game-event-subresult", "play clock")))
+    titles, labels = _by_class(items[0], "game-event-item-title"), _by_class(items[0], "game-event-item-subtitle")
+    # a team play or a substitution has no title, and its whole text is in the meta block
+    text = _text(labels[0] if titles and labels else _one(items[0], "game-event-item-meta", "event"))
+    jersey = _text(titles[0].xpath("./span")[0]) if titles else ""
+    name = " ".join(_text(n) for n in titles[0].xpath("./strong | ./span[2]")).strip() if titles else ""
+    sub = _SUB.fullmatch(text)  # "IN - csere - OUT"; the portrait is the player coming in
+    if sub:
+        name = sub[1]
+    player_id = _player_id(items[0])
+    kind, shot, made, points = _PLAYS.get(text, ("substitution" if sub else "other", None, None, 0))
+    row = {
+        **ctx,
+        "site_period": site_period,
+        "site_clock": site_clock,
+        "home_score": home_score,
+        "away_score": away_score,
+        "side": side,
+        "team_id": ids[side],
+        "player_id": player_id,
+        "site_player_id": player_id,
+        "player_name": name or None,
+        "jersey": jersey or None,
+        "event_type": kind,
+        "shot_type": shot,
+        "made": made,
+        "points": points,
+        "event_text": text,
+    }
+    if sub:
+        row["player_out_name"] = sub[2] or None
+    return row
 
 
-def _period_at(second: int) -> int:
-    """The period a second of the game is in; the second between two periods is the end of the first."""
-    period = 1
-    while second > _start(period + 1):
-        period += 1
-    return period
+def _score(node: Any, cls: str, what: str, problem: str) -> tuple[int, int]:
+    """The ``'80 - 75'`` in the block ``cls`` of ``node``."""
+    m = re.fullmatch(r"(\d+) - (\d+)", _text(_one(node, cls, what)))
+    _need(m, problem)
+    assert m is not None
+    return int(m[1]), int(m[2])
 
 
-def _by_period(plays: Sequence[Row]) -> Dict[Tuple[Any, str], int]:
-    points: Dict[Tuple[Any, str], int] = {}
-    for p in plays:
-        if p["points"]:
-            points[p["period"], p["side"]] = points.get((p["period"], p["side"]), 0) + p["points"]
-    return points
-
-
-def _set_time(plays: List[Row], quarters: Sequence[Tuple[int, int]]) -> List[int]:
-    """Set ``period`` and the clock of every play; return the periods whose points are not the page's own.
-
-    Two things go wrong with the printed clock. When the scorer's table misses the end of a period the clock runs on,
-    and every later period is printed one too low: ``Q2 / 14:00`` is the fourth minute of the third quarter. And a play
-    typed in late can carry a clock near the full hour (``Q3 / 44:21``), counted back from the start of the period in
-    most games (minute 5 of the first quarter), but not in all: its period is set only when the period scores tell.
-    """
-    clocks = [(p["site_period"], p.pop("site_clock")) for p in plays]
-
-    def put(p: Row, period: Optional[int], second: Optional[int]) -> None:
-        gone = second - _start(period) if second is not None and period else None
-        p["period"], p["seconds_elapsed"] = period, gone
-        p["clock"] = f"{gone // 60:02d}:{gone % 60:02d}" if gone is not None else None
-        p["seconds_left"] = _start(period + 1) - _start(period) - gone if gone is not None and period else None
-
-    late: List[Tuple[Row, int, int]] = []
-    opened = False
-    for i, (p, (printed, gone)) in enumerate(zip(plays, clocks)):
-        second = _start(printed) + gone
-        if gone > 1200:
-            late.append((p, printed, second - 3600))
-            put(p, None, None)
-            continue
-        period = _period_at(second) if gone else printed
-        # at 10:00 of a clock that runs on, the substitutions are the start of the next period
-        ahead = next(((q, g) for q, g in clocks[i + 1 :] if q != printed or gone != g <= 1200), (0, 0))
-        runs_on = second == _start(period + 1) and ahead[0] == printed and ahead[1] > gone
-        opened = runs_on and (opened or p["event_type"] == "substitution")
-        put(p, period + opened, second)
-
-    want = {(n, side): v for n, q in enumerate(quarters, 1) for side, v in zip(("home", "away"), q) if v}
-    if late:
-        fits = []
-        for back in (True, False):
-            for p, printed, second in late:
-                p["period"] = (_period_at(second) if second >= 0 else None) if back else printed
-            fits.append(_by_period(plays) == want)
-        for p, printed, second in late:
-            if fits == [True, False] and second >= 0:
-                put(p, _period_at(second), second)
-            else:  # no true clock, and a period only when the scores settle it
-                put(p, printed if fits == [False, True] else None, None)
-    got = _by_period(plays)
-    return sorted({k[0] for k in {*got, *want} if got.get(k) != want.get(k) and k[0]})
-
-
-def _words(name: Optional[str]) -> frozenset:
-    plain = "".join(c for c in unicodedata.normalize("NFKD", name or "") if not unicodedata.combining(c))
-    return frozenset(re.findall(r"\w+", plain.casefold()))
-
-
-def _own_ids(plays: Sequence[Row], box: Sequence[Row]) -> None:
-    """Give a player the plays name by another id the id of the box score: same club and shirt number, or same name."""
-    seen: Dict[Tuple[str, str], Tuple[set, set]] = {}
-    for p in plays:
-        if p["player_id"]:
-            jerseys, names = seen.setdefault((p["side"], p["player_id"]), (set(), set()))
-            jerseys.add(p["jersey"])
-            names.update(_words(p["player_name"]))
-    own: Dict[Tuple[str, str], Optional[str]] = {}
-    for (side, player_id), (jerseys, names) in seen.items():
-        club = [(b["player_id"], b["jersey"], _words(b["player_name"])) for b in box if b["side"] == side]
-        if any(player_id == b[0] for b in club):
-            continue
-        fit = [b[0] for b in club if b[0] and b[1] and b[1] in jerseys and b[2] & names]
-        if len(fit) != 1:
-            fit = [b[0] for b in club if b[0] and names and b[2] and (names <= b[2] or b[2] <= names)]
-        own[side, player_id] = fit[0] if len(fit) == 1 else None if _STAND_IN.fullmatch(player_id) else player_id
-    for p in plays:
-        p["player_id"] = own.get((p["side"], p["player_id"]), p["player_id"])
-
-
-def _pbp_record(html: str, want: Row) -> Dict[str, Any]:
-    root, ctx = _dom(html), _game_ctx(want)
-    _need_season(_text(_one(root, "page-title", "title")), want["season"])
-    menu = " ".join(root.xpath("//select/@onchange"))
-    _need(f"/{ctx['stage']}/{want['game_code']}/" in menu, f"the play-by-play is not of game {want['game_code']}")
-    clubs = [_team_id(i) for i in _by_class(root, "game-header-team-logo", "img")]
-    _need(len(clubs) == 2, f"{len(clubs)} clubs in the play-by-play header")
-    ids = dict(zip(("home", "away"), clubs))
-    plays: List[Row] = []
-    closed = False
-    for div in _by_class(_one(root, "game-events", "play list"), "game-event-row", "div"):
-        if "game-event-header" in div.get("class").split():
-            closed = _text(div).endswith(" vége")  # "Q4 - Negyed vége" or "Mérkőzés vége"
-            continue
-        closed = False
-        columns = div.xpath("./div")
-        items = _by_class(div, "game-event-item")
-        _need(len(columns) == 5 and len(items) == 1, f"a play with {len(columns)} columns and {len(items)} events")
-        side = {1: "home", 3: "away"}.get(columns.index(items[0].getparent()), "")
-        _need(side and _team_id(div) == ids[side], "a play of a club that is not in this game")
-        printed = re.fullmatch(r"(\d+) - (\d+)", _text(_one(div, "game-event-result", "running score")))
-        _need(printed, "unreadable running score")
-        assert printed is not None
-        site_period, site_clock = _clock(_text(_one(div, "game-event-subresult", "play clock")))
-        titles, labels = _by_class(items[0], "game-event-item-title"), _by_class(items[0], "game-event-item-subtitle")
-        # a team play or a substitution has no title, and its whole text is in the meta block
-        text = _text(labels[0] if titles and labels else _one(items[0], "game-event-item-meta", "event"))
-        jersey = _text(titles[0].xpath("./span")[0]) if titles else ""
-        name = " ".join(_text(n) for n in titles[0].xpath("./strong | ./span[2]")).strip() if titles else ""
-        sub = _SUB.fullmatch(text)  # "IN - csere - OUT"; the portrait is the player coming in
-        if sub:
-            name = sub[1]
-        player_id = _player_id(items[0])
-        kind, shot, made, points = _PLAYS.get(text, ("substitution" if sub else "other", None, None, 0))
-        row = {
-            **ctx,
-            "site_period": site_period,
-            "site_clock": site_clock,
-            "home_score": int(printed[1]),
-            "away_score": int(printed[2]),
-            "side": side,
-            "team_id": ids[side],
-            "player_id": player_id,
-            "site_player_id": player_id,
-            "player_name": name or None,
-            "jersey": jersey or None,
-            "event_type": kind,
-            "shot_type": shot,
-            "made": made,
-            "points": points,
-            "event_text": text,
-        }
-        if sub:
-            row["player_out_name"] = sub[2] or None
-        plays.append(row)
-    _need(plays, f"the site has no plays for game {want['game_code']}", empty=True)
-
-    printed_final = re.fullmatch(r"(\d+) - (\d+)", _text(_one(root, "game-header-times-result", "final score")))
-    _need(printed_final, "no final score on the play-by-play page")
-    assert printed_final is not None
-    final = (int(printed_final[1]), int(printed_final[2]))
-    score = (plays[-1]["home_score"], plays[-1]["away_score"])
-    made_up = tuple(sum(p["points"] for p in plays if p["side"] == s) for s in ("home", "away"))
-    header = _by_class(root, "game-header-times-subresult")
-    quarters = [(int(h), int(a)) for h, a in re.findall(r"(\d+)\s*-\s*(\d+)", _text(header[0]) if header else "")]
-    unsure = _set_time(plays, quarters)
-    last = max((p["period"] or 0 for p in plays), default=0)
-
+def _settle(plays: list[Row], want: Row, final: tuple[int, int], *, finished: bool) -> None:
+    """Check the plays against the match page, or ask for it when the plays alone do not prove the game is whole."""
     match = want.get("match")
-    finished = closed and last >= 4 and score[0] != score[1]
-    stand_ins = any(_STAND_IN.fullmatch(p["player_id"] or "") for p in plays)
     if match:
         game = match["game"][0]
         official = (game["home_score"], game["away_score"])
@@ -710,14 +640,13 @@ def _pbp_record(html: str, want: Row) -> Dict[str, Any]:
         _own_ids(plays, match["box_players"])
     elif not finished:
         raise _NeedsMatch(f"game {want['game_code']} is not finished, or its plays lack the end mark")
-    elif stand_ins:
+    elif any(_STAND_IN.fullmatch(p["player_id"] or "") for p in plays):
         raise _NeedsMatch(f"the plays of game {want['game_code']} name a player by a stand-in id")
-    _need(final in (score, made_up), f"the plays end at {score} and add up to {made_up}, the final score is {final}")
 
-    names = {
-        (p["side"], p["player_name"].casefold()): p["player_id"] for p in plays if p["player_name"] and p["player_id"]
-    }
-    rows: List[Row] = []
+
+def _with_period_ends(plays: Sequence[Row], ctx: Row) -> list[Row]:
+    """The plays with a ``period_end`` row where they change period, and one with a ``game_end`` row at the end."""
+    rows: list[Row] = []
     period = 1
 
     def mark(kind: str) -> None:
@@ -733,6 +662,40 @@ def _pbp_record(html: str, want: Row) -> Dict[str, Any]:
         rows.append(p)
     mark("period_end")
     mark("game_end")
+    return rows
+
+
+def _pbp_record(html: str, want: Row) -> dict[str, Any]:
+    root, ctx = _dom(html), _game_ctx(want)
+    _need_season(_text(_one(root, "page-title", "title")), want["season"])
+    menu = " ".join(root.xpath("//select/@onchange"))
+    _need(f"/{ctx['stage']}/{want['game_code']}/" in menu, f"the play-by-play is not of game {want['game_code']}")
+    clubs = [_team_id(i) for i in _by_class(root, "game-header-team-logo", "img")]
+    _need(len(clubs) == 2, f"{len(clubs)} clubs in the play-by-play header")
+    ids = dict(zip(("home", "away"), clubs, strict=True))
+    plays: list[Row] = []
+    closed = False
+    for div in _by_class(_one(root, "game-events", "play list"), "game-event-row", "div"):
+        head = "game-event-header" in div.get("class").split()
+        closed = head and _text(div).endswith(" vége")  # "Q4 - Negyed vége" or "Mérkőzés vége"
+        if not head:
+            plays.append(_play_row(div, ctx, ids))
+    _need(plays, f"the site has no plays for game {want['game_code']}", empty=True)
+
+    final = _score(root, "game-header-times-result", "final score", "no final score on the play-by-play page")
+    score = (plays[-1]["home_score"], plays[-1]["away_score"])
+    made_up = tuple(sum(p["points"] for p in plays if p["side"] == s) for s in ("home", "away"))
+    header = _by_class(root, "game-header-times-subresult")
+    quarters = [(int(h), int(a)) for h, a in re.findall(r"(\d+)\s*-\s*(\d+)", _text(header[0]) if header else "")]
+    unsure = _set_time(plays, quarters)
+    last = max((p["period"] or 0 for p in plays), default=0)
+    _settle(plays, want, final, finished=closed and last >= 4 and score[0] != score[1])
+    _need(final in (score, made_up), f"the plays end at {score} and add up to {made_up}, the final score is {final}")
+
+    names = {
+        (p["side"], p["player_name"].casefold()): p["player_id"] for p in plays if p["player_name"] and p["player_id"]
+    }
+    rows = _with_period_ends(plays, ctx)
     for i, r in enumerate(rows, 1):
         r["play_no"] = i
         if r["event_type"] == "substitution":
@@ -744,65 +707,7 @@ def _pbp_record(html: str, want: Row) -> Dict[str, Any]:
 
 
 # --------------------------------------------------------------------------------------- shots
-def _same_period(play: Row, shot: Row) -> bool:
-    """The chart files a shot under the printed period, or the next one at the buzzer, and every overtime under 5."""
-    ok = {play["site_period"], play["period"] or play["site_period"]}
-    if not play["seconds_elapsed"]:  # at 00:00, typed in late with an impossible clock, or in a period that is unsure
-        ok.add(play["site_period"] - 1)
-    if play["period"] is None:
-        ok.add(play["site_period"] + 1)
-    if play["seconds_left"] == 0 or play["seconds_elapsed"] == 600:
-        ok |= {n + 1 for n in ok}
-    return str(shot.get("period")) in {str(min(n, 5)) for n in ok}
-
-
-def _lay(plays: Sequence[Row], shots: Sequence[Row]) -> List[Dict[int, Row]]:
-    """Every way to lay ``shots`` on ``plays`` in order (``play_no`` -> shot) that leaves out nothing but dunks."""
-    dunks = [p["play_no"] for p in plays if p["shot_type"] == "dunk"]
-    spare = len(plays) - len(shots)
-    ways = []
-    for out in combinations(dunks, spare) if 0 <= spare <= len(dunks) else ():
-        kept = [p for p in plays if p["play_no"] not in out]
-        if all(_same_period(p, shot) for p, shot in zip(kept, shots)):
-            ways.append({p["play_no"]: shot for p, shot in zip(kept, shots)})
-    return ways
-
-
-def _place(tries: Sequence[Row], chart: Sequence[Row]) -> Optional[Dict[int, Row]]:
-    """``play_no`` -> the chart's shot, or None when the chart is not of these attempts.
-
-    Shots are matched player by player, made and missed apart. A chart id the plays do not know stands for the one
-    player of the club who has no chart shots yet and whose attempts it fits.
-    """
-    spots: Dict[int, Row] = {}
-    for side, site_side in (("home", "1"), ("away", "0")):
-        plays: Dict[Any, Tuple[List[Row], List[Row]]] = {}
-        shots: Dict[Any, Tuple[List[Row], List[Row]]] = {}
-        for p in tries:
-            if p["side"] == side:
-                plays.setdefault(p["site_player_id"], ([], []))[p["made"]].append(p)
-        for shot in chart:
-            if str(shot.get("side")) == site_side:
-                shots.setdefault(shot.get("playercode"), ([], []))[bool(shot.get("is_successfull"))].append(shot)
-        free = [who for who in plays if who not in shots]
-        used = set()
-        for who, theirs in shots.items():
-            fit = [who] if who in plays else [f for f in free if all(map(_lay, plays[f], theirs))]
-            if len(fit) != 1 or fit[0] in used:
-                return None
-            used.add(fit[0])
-            for mine, their in zip(plays[fit[0]], theirs):
-                ways = _lay(mine, their)
-                if not ways:
-                    return None
-                # a chart with some of a player's dunks can fit in two ways; only what all ways share is placed
-                spots.update({n: shot for n, shot in ways[0].items() if all(w.get(n) is shot for w in ways)})
-        if any(p["shot_type"] != "dunk" for who in plays if who not in used for part in plays[who] for p in part):
-            return None
-    return spots if all(str(shot.get("side")) in ("0", "1") for shot in chart) else None
-
-
-def shots_record(body: Any, plays: Dict[str, Any], want: Row) -> Dict[str, Any]:
+def shots_record(body: Any, plays: dict[str, Any], want: Row) -> dict[str, Any]:
     """Join a game's shot chart to its field-goal attempts.
 
     The chart names neither the game nor the clock, so it is only trusted when all its shots match the plays, player
@@ -853,7 +758,7 @@ def shots_record(body: Any, plays: Dict[str, Any], want: Row) -> Dict[str, Any]:
 _ROSTER_HEAD = ["#", "Játékos", "Nemzetiség", "Születési év", "Poszt", "Magasság", "Súly"]
 
 
-def _country(node: Any) -> Optional[str]:
+def _country(node: Any) -> str | None:
     flags = node.xpath(".//img[contains(@class, 'nationality-flag')]/@alt")
     return (flags[0].strip() or None) if flags else None
 
@@ -868,7 +773,7 @@ def _site_key(want: Row) -> str:
     return f"{site_season(want['season'])}/{want['league']}"
 
 
-def _roster_record(html: str, want: Row) -> Dict[str, Any]:
+def _roster_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_own_page(root, f"/csapat/{_site_key(want)}/{want['team_id']}/")
     title = _text(_one(root, "top-articles-title", "title"))
@@ -907,13 +812,42 @@ _CAREER_STATS: Spec = {"games": INT, "starts": INT, "points": INT, "minutes": IN
 for _k in ("mid_made", "mid_att", "mid_pct"):
     del _CAREER_STATS[_k]
 _CAREER_STATS = {k.replace("close_", "fg2_"): v for k, v in _CAREER_STATS.items()}
-_CAREER_HEAD = "Szezon||Csapat|Liga|M.|K.|P.|Idő|S|K|%|S|K|%|S|K|%|V|T|Ö|SZ|EL|SA|KI||SA|KA|".split("|")
+_CAREER_HEAD = [
+    "Szezon",
+    "",
+    "Csapat",
+    "Liga",
+    "M.",
+    "K.",
+    "P.",
+    "Idő",
+    "S",
+    "K",
+    "%",
+    "S",
+    "K",
+    "%",
+    "S",
+    "K",
+    "%",
+    "V",
+    "T",
+    "Ö",
+    "SZ",
+    "EL",
+    "SA",
+    "KI",
+    "",
+    "SA",
+    "KA",
+    "",
+]
 
-_CAREER_GROUPS = "||2 pontos|3 pontos|Büntető|Lepattanó|Labda|Fault|GP|Blokk|Val".split("|")
+_CAREER_GROUPS = ["", "", "2 pontos", "3 pontos", "Büntető", "Lepattanó", "Labda", "Fault", "GP", "Blokk", "Val"]
 
 
-def _career(root: Any, ctx: Row) -> List[Row]:
-    rows: List[Row] = []
+def _career(root: Any, ctx: Row) -> list[Row]:
+    rows: list[Row] = []
     tabs = set(root.xpath("//*[starts-with(@id, 'tab-')]/@id"))
     _need(
         "tab-summary" in tabs and len(tabs) > 1 and tabs <= {*_CAREER_TABS, "tab-summary"},
@@ -947,7 +881,7 @@ def _career(root: Any, ctx: Row) -> List[Row]:
     return rows
 
 
-def _player_record(html: str, want: Row) -> Dict[str, Any]:
+def _player_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_own_page(root, f"/jatekos/{_site_key(want)}/{want['player_id']}/")
     head = _one(root, "player-header-name", "player header")
@@ -982,7 +916,7 @@ _RECORDS = {
 }
 
 
-def record_for(kind: str, html: str, want: Row) -> Dict[str, Any]:
+def record_for(kind: str, html: str, want: Row) -> dict[str, Any]:
     """Parse one page into its record, or refuse it.
 
     Args:
@@ -1027,7 +961,7 @@ _PLAY: Spec = {
 }
 
 #: Frame name -> its columns and dtypes, in order.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "stages": {**_SEASON_SPEC, "stage": S, "stage_name": S, "is_league": B, "groups": INT},
     "schedule": {**_GAME_KEYS, "round": S, "date": D, "time": S, "status": S, **_CLUBS, **_STAFF},
     "standings": {
@@ -1126,7 +1060,7 @@ SPECS: Dict[str, Spec] = {
 }
 
 
-def _frame(raw: Any, name: str, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(raw: Any, name: str, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """The rows under ``name`` with exactly the columns and dtypes of :data:`SPECS`; zero rows when there are none."""
     spec = dict(SPECS[name])
     for c in columns or ():
@@ -1142,9 +1076,7 @@ def _frame(raw: Any, name: str, columns: Optional[Sequence[str]], as_pandas: boo
     return _as_pandas(df) if as_pandas else df
 
 
-def parse_hunbasket_stages(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_hunbasket_stages(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The stages the site lists for one season of one league.
 
     Args:
@@ -1171,7 +1103,7 @@ def parse_hunbasket_stages(
 
 
 def parse_hunbasket_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The games of one season, played and unplayed, one row each.
 
@@ -1198,7 +1130,7 @@ def parse_hunbasket_schedule(
 
 
 def parse_hunbasket_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The standings table of one stage.
 
@@ -1223,7 +1155,7 @@ def parse_hunbasket_standings(
     return _frame(raw, "standings", columns, return_as_pandas)
 
 
-def parse_hunbasket_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_hunbasket_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The header of one finished game, one row.
 
     Args:
@@ -1248,9 +1180,7 @@ def parse_hunbasket_game(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _frame(raw, "game", columns, return_as_pandas)
 
 
-def parse_hunbasket_periods(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_hunbasket_periods(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The points of each quarter and overtime of one finished game.
 
     Args:
@@ -1283,7 +1213,7 @@ def parse_hunbasket_periods(
 
 
 def parse_hunbasket_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The player box score of one finished game, home club first.
 
@@ -1317,7 +1247,7 @@ def parse_hunbasket_box_players(
 
 
 def parse_hunbasket_box_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The team totals of one finished game, home then away.
 
@@ -1352,7 +1282,7 @@ def _warn_unsure(raw: Any) -> None:
         )
 
 
-def parse_hunbasket_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_hunbasket_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The play-by-play of one finished game, in game order.
 
     Args:
@@ -1395,9 +1325,7 @@ def parse_hunbasket_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _frame(raw, "pbp", columns, return_as_pandas)
 
 
-def parse_hunbasket_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_hunbasket_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The field-goal attempts of one finished game with their court positions.
 
     Args:
@@ -1425,9 +1353,7 @@ def parse_hunbasket_shots(
     return _frame(raw, "shots", columns, return_as_pandas)
 
 
-def parse_hunbasket_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_hunbasket_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The roster of one club in one season.
 
     Args:
@@ -1451,9 +1377,7 @@ def parse_hunbasket_roster(
     return _frame(raw, "roster", columns, return_as_pandas)
 
 
-def parse_hunbasket_player(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_hunbasket_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One player's profile, one row.
 
     Args:
@@ -1479,7 +1403,7 @@ def parse_hunbasket_player(
 
 
 def parse_hunbasket_player_career(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One player's season-by-season totals.
 
