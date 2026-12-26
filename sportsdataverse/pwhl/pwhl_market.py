@@ -5,11 +5,9 @@ Re-exports the NHL pregame + in-game win-probability surface with
 league-agnostic; PWHL constants come from ``LEAGUE_CONSTANTS["pwhl"]``).
 Same by-reference pattern as ``wbb_rapm`` over ``mbb_rapm``.
 
-**Oracle gate deferred** (design spec Sec 9-7): a real PWHL market/in-game
-validation waits on xG-bearing PWHL pbp; the in-game scorer additionally
-needs a committed ``pwhl_in_game_wp`` artifact, which is trained once that
-data lands. See ``tests/fixtures/nhl_prediction/README.md`` for the capture
-contract. The shim wiring is unit-tested now.
+The live model is the NHL one: 187 PWHL games were too few to improve on its coefficients
+(``tools/models/pwhl_prediction/train_pwhl_in_game_wp.py``). The PWHL has its own file so that a later refit
+changes nothing else.
 
 Example:
     Quick start::
@@ -28,6 +26,10 @@ from __future__ import annotations
 
 import importlib
 from typing import Any
+
+import polars as pl
+
+from sportsdataverse.pwhl._impact_contract import is_hockeytech_pbp, pwhl_game_state
 
 # ponytail: importlib.import_module for uniformity with the other two shims
 # (nhl_market itself isn't name-shadowed, but this keeps the pattern identical
@@ -76,25 +78,36 @@ def pwhl_predict_games(games: Any, ratings: Any, *, league: str = "pwhl", **kwar
 def pwhl_in_game_win_prob(pbp: Any, pregame_home_prob: float, *, league: str = "pwhl", **kwargs: Any) -> Any:
     """PWHL per-play live home win probability from the bundled in-game model.
 
-    Delegates to :func:`sportsdataverse.nhl.nhl_market.nhl_in_game_win_prob`
-    with ``league="pwhl"`` defaulted. NOTE: requires a committed
-    ``pwhl_in_game_wp`` artifact, deferred until PWHL data lands (see module
-    docstring); calling it before then raises a clear ``FileNotFoundError``
-    from the artifact loader, not a silent bad result.
+    Takes the plays of ``pwhl_pbp`` or ``load_pwhl_pbp`` as they are: the score is counted from the shots,
+    and the skaters and goalies on the ice are replayed from the penalties and goalie changes. Every row then scores
+    through :func:`sportsdataverse.nhl.nhl_market.nhl_in_game_win_prob` with ``league="pwhl"`` defaulted. Shootout
+    rows score as tied overtime, so the last row of a shootout game is not 1 or 0.
+
+    The coefficients are the NHL model's, unchanged. On the 162 PWHL games from 2025-26 to December 23, 2026, which
+    chose nothing, they scored a log loss of 0.514 (0.674 for the pregame number alone, 0.515 for a PWHL fit of the
+    score and time alone, a tie), with a calibration slope of 1.00 (95% interval 0.74 to 1.34).
 
     Args:
-        pbp: a play-by-play frame shaped like ``load_nhl_pbp_full``.
-        pregame_home_prob: the pregame home win probability anchor.
+        pbp: a polars frame of one game's plays from ``pwhl_pbp`` or ``load_pwhl_pbp``, or one shaped like
+            ``load_nhl_pbp_full``.
+        pregame_home_prob: the pregame home win probability anchor, such as :func:`pwhl_predict_games` gives.
         league: league key (defaults to ``"pwhl"``).
         **kwargs: forwarded to the NHL core (``return_as_pandas``).
 
     Returns:
-        The NHL core's per-play ``home_win_prob`` frame.
+        The NHL core's per-play ``home_win_prob`` frame, one row per row of ``pbp``.
+
+    Raises:
+        ValueError: a column that the replay needs is missing.
 
     Example:
         Quick start::
 
-            from sportsdataverse.pwhl.pwhl_market import pwhl_in_game_win_prob
-            wp = pwhl_in_game_win_prob(pbp, pregame_home_prob=0.5)
+            from sportsdataverse.pwhl import pwhl_in_game_win_prob, pwhl_pbp
+
+            wp = pwhl_in_game_win_prob(pwhl_pbp(210), pregame_home_prob=0.55)
+            print(wp.tail())
     """
+    if isinstance(pbp, pl.DataFrame) and is_hockeytech_pbp(pbp) and pbp.height > 0:
+        pbp = pwhl_game_state(pbp)
     return _core.nhl_in_game_win_prob(pbp, pregame_home_prob, league=league, **kwargs)

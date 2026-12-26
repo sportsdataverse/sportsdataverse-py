@@ -38,6 +38,7 @@ and goalie, three `goalie_out_*` columns, and five id columns as integers. No ot
 | `penalty_shot_shifts.parquet` | `load_pwhl_shifts([2025])` | 900 | game 161; all 14 columns, read 2026-12-24 |
 | `goalie_changes.parquet` | `load_pwhl_pbp([2025])` | 21 | the `goalie_change` rows of games 137, 158 and 160, where a goalie was replaced; the 29 columns they fill, read 2026-12-24 |
 | `arena_shots.parquet` | `load_pwhl_pbp([2025, 2026])` | 13,109 | every `shot` row of both seasons (235 games); the 34 columns the arena correction needs, read 2026-12-24 |
+| `incoming_goalie_first_pbp.parquet` | `load_pwhl_pbp([2024])` | 181 | game 61, where a goalie swap (5:29 of the third) lists the goalie coming in before the one going out; all 107 columns, read 2026-12-26 |
 | `late_pull_pbp.parquet` | `load_pwhl_pbp([2026])` | 159 | game 329, with a shot at an empty net while a penalty is served; all 107 columns, read 2026-12-24 |
 | `late_pull_shifts.parquet` | `load_pwhl_shifts([2026])` | 787 | game 329; all 14 columns, read 2026-12-24 |
 

@@ -99,6 +99,8 @@ STRENGTH_SOURCE = (
     "game_id", "event", "team_id", "period_of_game", "time_of_period", "goal", "goalie_id",
     "player_two_id", "penalty_length", "home_team", "home_team_id", "away_team",
 )  # fmt: skip
+#: The feed's columns the replay takes the place of.
+_REPLAYED = ("skaters_home", "skaters_away", "strength_state", "strength_state_valid")
 _SHIFTS_SOURCE = ("game_id", "player_id", "home", "period", "start_s", "end_s")
 
 _EVENT_TYPE = {
@@ -163,9 +165,8 @@ def replay_strength(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """
     from sportsdataverse.hockeytech._strength import game_strength, with_clock  # it reads this module's clock
 
-    ours = ["skaters_home", "skaters_away", "strength_state", "strength_state_valid"]
     state = pl.concat_str(["skaters_home", "skaters_away"], separator="v")
-    plays = pbp.drop(ours, strict=False).with_row_index("_source")
+    plays = pbp.drop(_REPLAYED, strict=False).with_row_index("_source")
     replayed, chart = game_strength(with_clock(plays), _OVERTIME_SECONDS, jailbreak=True)
     found = replayed.select("_source", "skaters_home", "skaters_away", strength_state=state)
     plays = plays.join(found, on="_source", how="left", maintain_order="left").drop("_source")
@@ -193,6 +194,79 @@ def replay_strength(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     )
     timeline = moves.with_columns(strength_state=pl.concat_str(["home_skaters", "away_skaters"], separator="v"))
     return plays.with_columns(strength_state_valid=pl.col("strength_state").is_not_null()), timeline
+
+
+def pwhl_game_state(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Every play of a ``load_pwhl_pbp`` frame as the game state the NHL live win probability reads.
+
+    The score counts each scoring ``shot`` / ``penaltyshot`` once (the ``goal`` row after it repeats it) and includes
+    the play itself, as the NHL plays do. The skaters and the nets are replayed from the penalties and goalie changes
+    (:func:`~sportsdataverse.hockeytech._strength.game_strength`): the feed marks a power play and an empty net only on
+    goals, where they would give the goal away. A shootout row carries the score after overtime, and the shootout is
+    never decided here.
+
+    In a game so far, the rows of the latest second can still change (a second goalie or penalty of that second is on the
+    next row), and a playoff overtime reads as 3 on 3 instead of 5 on 5 until a play passes 5:00.
+
+    Args:
+        pbp: a ``load_pwhl_pbp``-shaped frame of whole games, or of a game so far, in feed order.
+
+    Returns:
+        polars.DataFrame: one row per row of ``pbp``, in its order: ``game_id``, ``period`` (overtimes from 4, the
+        shootout one past the last), ``period_type``, ``game_seconds_remaining`` (regulation time left, 0 from
+        overtime on), ``home_score``, ``away_score``, ``home_skaters``, ``away_skaters`` (an extra attacker included),
+        ``home_goalie_in`` and ``away_goalie_in``.
+
+    Raises:
+        ValueError: a column the replay needs is missing.
+    """
+    from sportsdataverse.hockeytech._strength import game_strength, with_clock  # it reads this module's clock
+
+    _require(pbp, (*STRENGTH_SOURCE, "away_team_id"), "PWHL pbp")
+    plays = pbp.drop(_REPLAYED, strict=False).with_columns(pl.col("game_id").cast(pl.Int64)).with_row_index("_source")
+    found, _ = game_strength(with_clock(plays), _OVERTIME_SECONDS, jailbreak=True)
+    ice = ["skaters_home", "skaters_away", "_home_in", "_away_in"]
+    # null, not an empty net, on a play the replay skipped: the fill below gives it the state before it
+    replayed = pl.when(pl.col("skaters_home").is_not_null())
+    in_net = [
+        replayed.then(pl.col(f"_{side}_net").is_not_null().cast(pl.Int64)).alias(f"_{side}_in")
+        for side in ("home", "away")
+    ]
+    state = found.with_columns(in_net).select("_source", "_period", "_t", *ice)
+    scored = pl.col("event").is_in(["shot", "penaltyshot"]) & (pl.col("goal") == True)
+    team = pl.col("team_id").cast(pl.Int64)
+    shootout = pl.col("event") == "shootout"
+
+    def goals(side: str) -> pl.Expr:
+        by = (scored & (team == pl.col(f"{side}_team_id").cast(pl.Int64))).fill_null(False)
+        return by.cast(pl.Int64).cum_sum().over("game_id")
+
+    # the two goalies who start a game, or swap, are plays of one second: the first of them does not empty a net
+    settled = pl.when(pl.col("event") == "goalie_change").then(pl.col(ice).last().over("game_id", "_period", "_t"))
+    return (
+        plays.join(state, on="_source", how="left", maintain_order="left")
+        .with_columns(pl.col(ice).forward_fill().over("game_id"))  # the replay skips a change that changes nothing
+        .with_columns(settled.otherwise(pl.col(ice)).name.keep(), _last=pl.col("_period").max().over("game_id"))
+        .select(
+            "game_id",
+            period=pl.when(shootout).then(pl.max_horizontal("_last", 4) + 1).otherwise("_period"),
+            period_type=pl.when(shootout)
+            .then(pl.lit("SHOOTOUT"))
+            .when(pl.col("_period") > 3)
+            .then(pl.lit("OVERTIME"))
+            .when(pl.col("_period") <= 3)
+            .then(pl.lit("REGULAR")),
+            game_seconds_remaining=pl.when(shootout | (pl.col("_period") > 3))
+            .then(0)
+            .otherwise(3 * _REGULATION_PERIOD_SECONDS - pl.col("_t")),
+            home_score=goals("home"),
+            away_score=goals("away"),
+            home_skaters=pl.when(shootout).then(3).otherwise("skaters_home"),
+            away_skaters=pl.when(shootout).then(3).otherwise("skaters_away"),
+            home_goalie_in=pl.when(shootout).then(1).otherwise("_home_in"),
+            away_goalie_in=pl.when(shootout).then(1).otherwise("_away_in"),
+        )
+    )
 
 
 def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
