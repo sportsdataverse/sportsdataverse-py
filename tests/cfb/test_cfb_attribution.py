@@ -930,6 +930,85 @@ def _pen_side(text, home=("TEX", "Texas", None, "Longhorns"), away=("TCU", "TCU"
     )
 
 
+def _nickname_side(text, home, away, ball=None, start=50, end=50, end_ball=None):
+    """The side 2004's nickname wording charges; ``home`` / ``away`` are (team id, nickname), ``ball`` the offense's id."""
+    from sportsdataverse.cfb.cfb_pbp import _side_named_by_nickname
+
+    row = {
+        "text": text,
+        "homeTeamId": home[0],
+        "homeTeamMascot": home[1],
+        "awayTeamId": away[0],
+        "awayTeamMascot": away[1],
+        "start.pos_team.id": ball or home[0],
+        "end.pos_team.id": end_ball or ball or home[0],
+        "start.yardsToEndzone": start,
+        "end.yardsToEndzone": end,
+    }
+    schema = {k: pl.Utf8 if k == "text" or k.endswith("Mascot") else pl.Int64 for k in row}
+    return pl.DataFrame([row], schema=schema).select(_side_named_by_nickname()).item()
+
+
+LSU, AUBURN, MISSOURI = (99, "Tigers"), (2, "Tigers"), (142, "Tigers")
+
+
+@pytest.mark.parametrize(
+    ("nickname", "home", "away", "side"),
+    [
+        ("Longhorns", (251, "Longhorns"), (2628, "Horned Frogs"), "home"),
+        ("Horned Frogs", (251, "Longhorns"), (2628, "Horned Frogs"), "away"),
+        ("the Horned Frogs", (251, "Longhorns"), (2628, "Horned Frogs"), "away"),
+        # the nicknames these schools had in 2004
+        ("Indians", MISSOURI, (2032, "Red Wolves"), "away"),
+        ("Indians", (8, "Razorbacks"), (2433, "Warhawks"), "away"),
+        ("Orangemen", (183, "Orange"), (2132, "Bearcats"), "home"),
+        ("Warriors", (62, "Rainbow Warriors"), (77, "Wildcats"), "home"),
+        # North Texas, not Southern Miss's Golden Eagles (New Orleans Bowl)
+        ("Eagles", (249, "Mean Green"), (2572, "Golden Eagles"), "home"),
+        ("Golden Eagles", (249, "Mean Green"), (2572, "Golden Eagles"), "away"),
+        # neither team's, for a school with no 2004 nickname listed; no nickname on file
+        ("Indians", MISSOURI, (2, "Tigers"), None),
+        ("Eagles", MISSOURI, (2572, "Golden Eagles"), None),
+        ("Sooners", (201, None), (38, None), None),
+    ],
+)
+def test_2004_nickname_names_the_fouling_side(nickname, home, away, side):
+    """2004 texts name the fouling team by its nickname only; they charged the offense every time."""
+    assert _nickname_side(f"15 yard penalty on {nickname}.", home, away) == side
+
+
+@pytest.mark.parametrize(
+    ("ball", "start", "end", "end_ball", "side"),
+    [
+        (LSU[0], 40, 50, None, "away"),  # LSU has the ball and loses ten: LSU fouled
+        (LSU[0], 40, 30, None, "home"),
+        (AUBURN[0], 40, 50, None, "home"),
+        (AUBURN[0], 40, 30, None, "away"),
+        (AUBURN[0], 40, 40, None, None),  # the ball did not move
+        (AUBURN[0], 40, 30, LSU[0], None),  # possession changed, so the two spots don't compare
+    ],
+)
+def test_2004_nickname_both_teams_share_is_settled_by_the_ball(ball, start, end, end_ball, side):
+    """LSU at Auburn, 2004: both are Tigers."""
+    assert _nickname_side("5 yard penalty on Tigers.", AUBURN, LSU, ball, start, end, end_ball) == side
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Texas Tech penalty 30 yard personal foul accepted, no play.",
+        "INDIANA Penalty, offside defense (2 Yards) to the Ind 1",
+        "PENALTY SHSU False Start (Hagler,Ethan) 5 yards from SHSU43 to SHSU38. NO PLAY.",
+        "Michigan penalty 4 yard pass interference accepted, no play.",
+        "15 yard penalty on Tigers. Timeout Auburn.",  # the nickname has to end the text
+        None,
+    ],
+)
+def test_the_2004_nickname_rule_does_not_read_later_texts(text):
+    # one nickname for both teams and a ball that moved: only the wording keeps these null
+    assert _nickname_side(text, (1, "Tigers"), (2, "Tigers"), 1, 40, 50) is None
+
+
 def test_penalty_side_uppercase_form_abbrev():
     assert _pen_side("pass incomplete, PENALTY TCU pass interference (Washington, A.) 10 yards") == "away"
 
