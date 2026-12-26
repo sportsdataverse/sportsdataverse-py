@@ -118,7 +118,7 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -1215,18 +1215,27 @@ def _on_court_rotation_else_pbp(
     home_team_id: int,
     away_team_id: int,
     league_id: Optional[str] = None,
+    period_boxscores: Optional[Callable[[], Dict[int, dict]]] = None,
 ) -> pl.DataFrame:
     """Rotation-derived lineups, or pbp-derived ones when the rotation is empty or malformed.
 
     The shared fallback for the per-game engines (``nba_on_court``, the WNBA and
-    G League engines) that have no quarter_box step: a rejected rotation returns
-    a zero-row frame, and a zero-row lineup frame would attach null players to
-    every possession.
+    G League engines): a rejected rotation returns a zero-row frame, and a
+    zero-row lineup frame would attach null players to every possession.
+
+    *period_boxscores* is called only then. When it returns any period's box score,
+    the periods are seeded from those (:func:`players_on_court_from_quarter_boxscores`);
+    without it, or when it returns none, from the play-by-play alone.
     """
     oc = players_on_court_from_rotation(
         enhanced_pbp, rotation, home_team_id=home_team_id, away_team_id=away_team_id, league_id=league_id
     )
     if oc.is_empty() and not enhanced_pbp.is_empty():
+        boxes = period_boxscores() if period_boxscores is not None else {}
+        if boxes:
+            return players_on_court_from_quarter_boxscores(
+                enhanced_pbp, boxes, raw_box, home_team_id=home_team_id, away_team_id=away_team_id
+            )
         oc = players_on_court_from_pbp(enhanced_pbp, raw_box, home_team_id=home_team_id, away_team_id=away_team_id)
     return oc
 
@@ -1515,6 +1524,36 @@ def _walk_period(
         out.extend(_snapshot_row(r2, home5, away5) for r2 in run[1:])
         i = j
     return out
+
+
+def _plays_off_the_floor(
+    period_rows: List[dict],
+    name_map: Dict[int, Dict[str, List[int]]],
+    five: Sequence[Optional[int]],
+    team_id: int,
+) -> int:
+    """How many of *team_id*'s plays in the period belong to a player who isn't on the floor, starting from *five*.
+
+    Args:
+        period_rows: The period's rows, in order.
+        name_map: ``{team_id: {name: [person_id, ...]}}``.
+        five: The team's opening lineup to test (not changed).
+        team_id: The team the lineup belongs to.
+
+    Returns:
+        ``0`` when the plays agree with *five*.
+    """
+    slots = [f"home_player_{i}" for i in range(1, 6)]
+    walked = _walk_period(period_rows, name_map, list(five), [None] * 5, team_id, -1)
+    return sum(
+        1
+        for r, on in zip(period_rows, walked, strict=True)
+        if int(r["team_id"] or 0) == team_id
+        and int(r["person_id"] or 0) > 0
+        and not r["is_substitution"]
+        and _shows_on_court(r)
+        and int(r["person_id"]) not in {on[c] for c in slots}
+    )
 
 
 def players_on_court_from_pbp(
@@ -1939,10 +1978,13 @@ def players_on_court_from_quarter_boxscores(
     sort tail — whose only difference is *how each period is seeded*: when
     that period's range-boxscore (:func:`_period_box_oncourt`) narrows to
     exactly 5 on-court candidates for a team, the period is seeded EXACTLY
-    from it; otherwise it falls back to the same gamerotation-free
-    first-appearance inference :func:`players_on_court_from_pbp` uses
-    (:func:`_period_starters`, carrying the prior period's ending lineup as
-    the silent-starter fallback). See :func:`_period_box_oncourt` for the
+    from it; otherwise it falls back to what :func:`players_on_court_from_pbp`
+    does: the listed starters of ``raw_box`` for the first period, and for the
+    others first-appearance inference (:func:`_period_starters`, carrying the
+    prior period's ending lineup as the silent-starter fallback). It also falls
+    back when the five from the box leave more of the period's plays to players
+    off the floor than that inference does: a few games' range boxes list the
+    wrong players (WNBA 1020700066). See :func:`_period_box_oncourt` for the
     narrowing recipe (empirically re-derived against pbpstats'
     ``StartOfPeriod._get_starters_from_boxscore_request`` — see that
     function's docstring for the concrete evidence behind its zero-sentinel
@@ -1983,8 +2025,10 @@ def players_on_court_from_quarter_boxscores(
         raw_box: Optional raw full-game ``boxscoretraditionalv3`` payload (the
             same one :func:`players_on_court_from_pbp` and
             :func:`boxscore_home_away` consume) — supplies the full-roster
-            name map described above. ``None`` (default) falls back to
-            resolving names from ``period_boxscores`` + pbp actors only.
+            name map described above, and the listed starters that seed the first
+            period when its own box doesn't. ``None`` (default) falls back to
+            resolving names from ``period_boxscores`` + pbp actors only, and to
+            inferring the first period's five from its plays.
         home_team_id: Home team id (from :func:`boxscore_home_away`).
         away_team_id: Away team id (from :func:`boxscore_home_away`).
 
@@ -2069,18 +2113,23 @@ def players_on_court_from_quarter_boxscores(
         rows_by_period[int(r["period"])].append(r)
 
     def _seed_period(period: int, team_id: int, pbp_seed: List[Optional[int]]) -> List[Optional[int]]:
-        """Prefer the period's exact range-box seed; else fall back to *pbp_seed*."""
+        """Prefer the period's exact range-box seed, unless its plays fit *pbp_seed* better."""
         box = period_boxscores.get(period)
-        if box is not None:
-            on = _period_box_oncourt(box).get(team_id, [])
-            if len(on) == 5:
-                return list(on)  # exact seed
-        return pbp_seed  # quarter_box -> pbp fallback for this period
+        on = _period_box_oncourt(box).get(team_id, []) if box is not None else []
+        if len(on) != 5:
+            return pbp_seed  # quarter_box -> pbp fallback for this period
+        if set(on) != set(pbp_seed):
+            period_rows = rows_by_period[period]
+            wrong = _plays_off_the_floor(period_rows, name_map, on, team_id)
+            if wrong and wrong > _plays_off_the_floor(period_rows, name_map, pbp_seed, team_id):
+                return pbp_seed  # the box names players the period's own plays contradict
+        return list(on)  # exact seed
 
+    starters = _starters_from_boxscore_v3(raw_box) if raw_box else {}
     home5: List[Optional[int]] = [None] * 5
     away5: List[Optional[int]] = [None] * 5
     out_rows: List[dict] = []
-    for period in periods:
+    for pi, period in enumerate(periods):
         period_rows = rows_by_period[period]
         # Compute the pbp-inference fallback for BOTH teams before reseeding —
         # it carries the prior period's ending lineup (home5/away5 as they
@@ -2089,6 +2138,11 @@ def players_on_court_from_quarter_boxscores(
         # players_on_court_from_pbp's _period_starters call.
         home_pbp_seed = _period_starters(period_rows, home_team_id, name_map, home5)
         away_pbp_seed = _period_starters(period_rows, away_team_id, name_map, away5)
+        if pi == 0:  # the listed starters beat inference, as in players_on_court_from_pbp
+            if len(starters.get(home_team_id, [])) == 5:
+                home_pbp_seed = _seed_five(starters[home_team_id])
+            if len(starters.get(away_team_id, [])) == 5:
+                away_pbp_seed = _seed_five(starters[away_team_id])
         home5 = _seed_period(period, home_team_id, home_pbp_seed)
         away5 = _seed_period(period, away_team_id, away_pbp_seed)
 

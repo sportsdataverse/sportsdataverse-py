@@ -20,7 +20,7 @@ Public surface
 from __future__ import annotations
 
 import os
-from typing import Sequence, Union
+from typing import Dict, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -120,14 +120,60 @@ def _fetch_box(game_id: str) -> dict:
     )
 
 
+def _fetch_period_boxes(game_id: str) -> Dict[int, dict]:
+    """The game's stored period-start box scores, ``{period: payload}``; ``{}`` when none are stored.
+
+    Store only: a game without a file never costs a request to stats.wnba.com, and never raises,
+    read-only included, because the play-by-play can stand in. Games before 2006 were played in
+    halves and have no file.
+    """
+    from sportsdataverse.errors import RawStoreMissError
+    from sportsdataverse.nba.nba_possessions import _through_raw_store
+    from sportsdataverse.scrape.stats.periods import regulation_shape, season_of
+
+    if regulation_shape(season_of(game_id, _WNBA_LEAGUE_ID), _WNBA_LEAGUE_ID)[0] != 4:
+        return {}
+    try:
+        stored = _through_raw_store(
+            "boxscoretraditionalv3_period",
+            game_id,
+            dict,  # a miss stays a miss: the store never writes an empty payload
+            store_dir=_wnba_store_dir(),
+            readonly=_wnba_readonly(),
+        )
+    except RawStoreMissError:
+        return {}
+    return {int(period): payload for period, payload in stored.items() if payload}
+
+
 # ---------------------------------------------------------------------------
-# Internal helper — not part of the public API
+# Internal helpers — not part of the public API
 # ---------------------------------------------------------------------------
 
 
 def _enhanced(game_id: str) -> pl.DataFrame:
     """Return the normalized enhanced PBP frame for *game_id* (WNBA)."""
     return enhanced_pbp_from_payload(_fetch_pbp(game_id), league_id=_WNBA_LEAGUE_ID)
+
+
+def _on_court(game_id: str, enh: pl.DataFrame) -> Tuple[pl.DataFrame, int]:
+    """The lineup of every action in *enh*, and the home team id.
+
+    From the rotation; when that is missing or malformed, from the substitutions, with each
+    period's five read from the stored period box scores where there are any.
+    """
+    raw_box = _fetch_box(game_id)
+    home, away = boxscore_home_away(raw_box)
+    oc = _on_court_rotation_else_pbp(
+        enh,
+        parse_rotation_resultsets(_fetch_rotation(game_id)),
+        raw_box,
+        home_team_id=home,
+        away_team_id=away,
+        league_id=_WNBA_LEAGUE_ID,
+        period_boxscores=lambda: _fetch_period_boxes(game_id),
+    )
+    return oc, home
 
 
 # ---------------------------------------------------------------------------
@@ -208,6 +254,11 @@ def wnba_on_court(
     performed by the shared ``nba/`` core with ``league_id="10"`` forwarded
     to the rotation endpoint.  Never raises on malformed payloads.
 
+    When ``SDV_PY_WNBA_RAW_JSON_DIR`` names a raw store that holds the game's
+    period-start box scores (``boxscoretraditionalv3_period``, 2006 on), the
+    play-by-play fallback starts each period with the five players they list
+    instead of inferring them.  They are never requested from the site.
+
     Args:
         game_id: WNBA game identifier string (e.g. ``"1022400001"``).
         return_as_pandas: If ``True``, convert the result to a
@@ -245,18 +296,7 @@ def wnba_on_court(
         .. _wehoop: https://wehoop.sportsdataverse.org
         .. _nba_on_court: sportsdataverse.nba.nba_lineups.nba_on_court
     """
-    enh = _enhanced(game_id)
-    raw_box = _fetch_box(game_id)
-    home, away = boxscore_home_away(raw_box)
-    # pbp-derived lineups stand in when the rotation is missing or malformed.
-    oc = _on_court_rotation_else_pbp(
-        enh,
-        parse_rotation_resultsets(_fetch_rotation(game_id)),
-        raw_box,
-        home_team_id=home,
-        away_team_id=away,
-        league_id=_WNBA_LEAGUE_ID,
-    )
+    oc, _ = _on_court(game_id, _enhanced(game_id))
     return _as_pandas(oc) if return_as_pandas else oc
 
 
@@ -271,7 +311,8 @@ def wnba_possessions(
     :func:`~sportsdataverse.nba.nba_possessions.build_possessions`, resolves
     on-court rosters via
     :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-    (play-by-play substitutions when the rotation is missing or malformed),
+    (play-by-play substitutions when the rotation is missing or malformed,
+    with the period starts of :func:`wnba_on_court`),
     then attaches the 5v5 lineups via
     :func:`~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
     All transformation is performed by the shared ``nba/`` cores — no WNBA-
@@ -314,17 +355,7 @@ def wnba_possessions(
         .. _nba_possessions: sportsdataverse.nba.nba_possessions.nba_possessions
     """
     enh = _enhanced(game_id)
-    raw_box = _fetch_box(game_id)
-    home, away = boxscore_home_away(raw_box)
-    # pbp-derived lineups stand in when the rotation is missing or malformed.
-    oc = _on_court_rotation_else_pbp(
-        enh,
-        parse_rotation_resultsets(_fetch_rotation(game_id)),
-        raw_box,
-        home_team_id=home,
-        away_team_id=away,
-        league_id=_WNBA_LEAGUE_ID,
-    )
+    oc, home = _on_court(game_id, enh)
     poss = attach_possession_lineups(build_possessions(enh), oc, enh, home_team_id=home)
     return _as_pandas(poss) if return_as_pandas else poss
 
