@@ -74,8 +74,9 @@ def fingerprint(root: Path, seasons: "list[int]") -> "dict[str, str]":
 def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str]]":
     """Constants fit to score with: this league's, final inputs, committed, and untouched since the commit."""
     saved = json.loads(path.read_text(encoding="utf-8"))
-    if saved.get("league") != league:
-        raise SystemExit(f"these constants were fitted on the {saved.get('league', 'unrecorded')} seasons, not the {league}")
+    fitted_on = saved.get("league", "(no league recorded)")
+    if fitted_on != league:
+        raise SystemExit(f"these constants were fitted on the {fitted_on} seasons, not the {league}")
     if not saved["final_inputs"]:
         raise SystemExit("these constants are a rehearsal: refit with --final-inputs after the rebuild")
 
