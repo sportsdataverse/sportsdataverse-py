@@ -389,6 +389,11 @@ and returns one row per PBP action with ten Int64 player-ID columns
 performed by the shared `nba/` core with `league_id="10"` forwarded
 to the rotation endpoint.  Never raises on malformed payloads.
 
+When `SDV_PY_WNBA_RAW_JSON_DIR` names a raw store that holds the game's
+period-start box scores (`boxscoretraditionalv3_period`, 2006 on), the
+play-by-play fallback starts each period with the five players they list
+instead of inferring them.  They are never requested from the site.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -520,7 +525,8 @@ Builds possessions from the enhanced PBP via
 `~sportsdataverse.nba.nba_possessions.build_possessions`, resolves
 on-court rosters via
 `~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-(play-by-play substitutions when the rotation is missing or malformed),
+(play-by-play substitutions when the rotation is missing or malformed,
+with the period starts of `wnba_on_court`),
 then attaches the 5v5 lineups via
 `~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
 All transformation is performed by the shared `nba/` cores — no WNBA-

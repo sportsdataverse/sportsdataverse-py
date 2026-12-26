@@ -10225,8 +10225,8 @@
   group: bb-game-impact
   finding: BB-D6
   file: sportsdataverse/nba/nba_game_impact.py
-  snippet: 'pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(period_len)'
-  mutant: 'pl.col("seconds_remaining").shift(1).over(["game_id"]).fill_null(period_len)'
+  snippet: 'pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(pl.col("_period_len"))'
+  mutant: 'pl.col("seconds_remaining").shift(1).over(["game_id"]).fill_null(pl.col("_period_len"))'
   test: tests/nba/test_nba_game_impact.py::test_team_sums_are_five_times_the_team_totals
   expected: kill
   note: Without the period window each new period starts from the last clock of the previous one, so a team's minutes are not the game length.
@@ -10406,7 +10406,7 @@
   group: bb-lineup-seasons
   finding: BB-D4
   file: sportsdataverse/nba/nba_game_impact.py
-  snippet: 'halves = pl.col("seconds_remaining").filter(pl.col("period") == 1).max().over("game_id") > quarter'
+  snippet: 'halves = clock.filter(pl.col("period") == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS'
   mutant: 'halves = pl.lit(False)'
   test: tests/nba/test_nba_lineup_seasons.py::test_wnba_half_seasons_count_the_whole_game
   expected: kill
@@ -10635,6 +10635,76 @@
   test: tests/nba/test_nba_sub_names.py::test_a_player_with_two_ids_holds_one_spot
   expected: kill
   note: A player whose plays and box score carry different ids never fills two spots.
+
+- id: bb-lt-hopkins-and-berezhynska-ids
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: '_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491}'
+  mutant: '_PLAY_ID_FIXES = {100069: 100374}'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_player_with_two_ids_holds_one_spot
+  expected: kill
+  note: Two WNBA players whose plays carry another id than the box score hold one spot each.
+
+- id: bb-lt-period-boxes-seed-the-fallback
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        if boxes:'
+  mutant: '        if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_starts_with_the_five_its_box_lists
+  expected: kill
+  note: Without a usable rotation, stored period box scores say who starts each period.
+
+- id: bb-lt-contradicted-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '            if wrong and wrong > _plays_off_the_floor(period_rows, name_map, pbp_seed, team_id):'
+  mutant: '            if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_box_its_own_plays_contradict_is_not_used
+  expected: kill
+  note: A period box score that lists players the period's own plays contradict is not used.
+
+- id: bb-lt-listed-starters-open-the-game
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp'
+  mutant: '        if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_the_first_period_starts_with_the_listed_starters
+  expected: kill
+  note: A first period without its own box score opens with the listed starters, not an inferred five.
+
+- id: bb-lt-period-boxes-store-only
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: "    except RawStoreMissError:\n        return {}"
+  mutant: "    except RawStoreMissError:\n        raise"
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_the_period_boxes_come_from_the_store_only
+  expected: kill
+  note: A game with no stored period box score falls back to its plays, read-only stores included.
+
+- id: bb-lt-damaged-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    except (AttributeError, KeyError, TypeError, ValueError):'
+  mutant: '    except RuntimeError:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_damaged_inside_is_skipped
+  expected: kill
+  note: A stored period damaged below its top level is skipped alone; the play-by-play stands in for it.
+
+- id: bb-lt-no-period-boxes-in-halves
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    if regulation_shape(season_of(game_id, _WNBA_LEAGUE_ID), _WNBA_LEAGUE_ID)[0] != 4:'
+  mutant: '    if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_games_played_in_halves_have_no_period_boxes
+  expected: kill
+  note: Games before 2006 were played in halves, so no quarter box score is read for them.
 
 - id: bb-lt-check-warns
   group: bb-game-impact

@@ -49,6 +49,7 @@ def _patch(monkeypatch, gid: str) -> None:
     monkeypatch.setattr(W, "_fetch_pbp", lambda g: json.loads((fx / "playbyplayv3.json").read_text()))
     monkeypatch.setattr(W, "_fetch_rotation", lambda g: json.loads((fx / "gamerotation.json").read_text()))
     monkeypatch.setattr(W, "_fetch_box", lambda g: json.loads((fx / "boxscoretraditionalv3.json").read_text()))
+    monkeypatch.setattr(W, "_fetch_period_boxes", lambda g: {})  # whatever raw store the machine has
 
 
 def test_wnba_enhanced_pbp_offline(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -503,8 +504,8 @@ def test_malformed_rotation_maps_to_an_empty_frame(game_id: str) -> None:
 def test_wnba_engine_falls_back_to_pbp_lineups_on_malformed_rotation(
     monkeypatch: pytest.MonkeyPatch, game_id: str
 ) -> None:
-    """wnba_on_court / wnba_possessions have no quarter_box step: a rejected rotation must not
-    leave null lineups on every possession; the pbp substitution chain stands in."""
+    """A rejected rotation must not leave null lineups on every possession: with no stored period
+    box scores, as here, wnba_on_court / wnba_possessions follow the substitutions instead."""
     _patch(monkeypatch, game_id)
     raw = _raw_rotation(game_id)
     monkeypatch.setattr(W, "_fetch_rotation", lambda g: _overlapping(raw))
