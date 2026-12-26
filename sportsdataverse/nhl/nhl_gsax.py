@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_xg import _named_goalies
 
@@ -150,7 +150,7 @@ def nhl_goalie_gsax(
     model_dir: str | None = None,
     league: str = "nhl",
     xg_scored: bool = False,
-    xg_model: str = "v1",
+    xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
@@ -173,8 +173,9 @@ def nhl_goalie_gsax(
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (the PWHL adapter scores
             HockeyTech shots with its own model), so skip the ``nhl_xg`` re-score.
         xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
-            With ``xg_scored=True`` it names the model the ``xg`` came from.
-        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -190,7 +191,7 @@ def nhl_goalie_gsax(
             import polars as pl
             from sportsdataverse.nhl.nhl_gsax import nhl_goalie_gsax
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-            gsax = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir="tests/fixtures/nhl_player_impact/xg_models")
+            gsax = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
             print(gsax.sort("gsax", descending=True))
 
         Pipeline next step::
@@ -203,6 +204,7 @@ def nhl_goalie_gsax(
 
     .. _MoneyPuck: https://moneypuck.com
     """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
     get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if pbp.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)

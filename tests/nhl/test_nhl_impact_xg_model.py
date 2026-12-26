@@ -1,4 +1,4 @@
-"""``xg_model="v2"`` on the player-impact functions: which scorer runs, what it is measured against, and who may ask.
+"""``xg_model`` on the player-impact functions: which scorer runs, what it is measured against, and who may ask.
 
 ``xg_v2_models`` was trained by the real trainer with few trees (``test_nhl_shot_quality.py``), so these tests check the
 wiring on real games, not the model's quality.
@@ -18,9 +18,11 @@ from sportsdataverse.nhl.nhl_gsax import nhl_goalie_gsax
 from sportsdataverse.nhl.nhl_player_impact_constants import LEAGUE_CONSTANTS, get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_shot_quality import nhl_shot_quality
+from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value
 from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
 from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
 from sportsdataverse.nhl.nhl_war import nhl_skater_war
+from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 FIX = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact"
 V1, V2 = FIX / "xg_models", FIX / "xg_v2_models"
@@ -60,7 +62,28 @@ def test_v2_scores_with_the_v2_model(fn):
     given = fn(_scored_v2(), shifts, xg_scored=True, xg_model="v2", players=_players())
     assert own.height > 0
     assert_frame_equal(own, given)
-    assert not own.equals(fn(pbp, shifts, model_dir=V1, players=_players()))
+    assert not own.equals(fn(pbp, shifts, model_dir=V1, xg_model="v1", players=_players()))
+
+
+@pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
+def test_v2_is_the_default_and_scored_shots_name_their_own_model(fn):
+    pbp, shifts = _games()
+    named = {m: fn(pbp, shifts, model_dir=d, xg_model=m, players=_players()) for m, d in (("v1", V1), ("v2", V2))}
+    assert_frame_equal(fn(pbp, shifts, model_dir=V2, players=_players()), named["v2"])
+    # shots that come scored are measured against the rates of the model that scored them
+    assert_frame_equal(fn(_scored_v2(), shifts, xg_scored=True, players=_players()), named["v2"])
+    first = nhl_xg(pbp, model_dir=str(V1))
+    assert_frame_equal(fn(first, shifts, xg_scored=True, players=_players()), named["v1"])
+
+
+def test_shot_value_scores_with_v2_unless_told_otherwise():
+    pbp, _ = _games()
+    shots = nhl_shot_value(pbp, model_dir=V2, players=_players())
+    assert_frame_equal(shots, nhl_shot_value(_scored_v2(), xg_scored=True))
+    assert shots["x_rebound"].drop_nulls().len() > 0
+    first = nhl_shot_value(pbp, model_dir=V1, xg_model="v1")
+    assert_frame_equal(first, nhl_shot_value(nhl_xg(pbp, model_dir=str(V1)), xg_scored=True))
+    assert first["x_rebound"].is_null().all()
 
 
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
@@ -74,9 +97,10 @@ def test_a_model_the_league_lacks_is_an_error(fn, league, model):
 
 
 def test_v2_changes_only_the_rates_on_the_xg_scale():
-    v1, v2 = LEAGUE_CONSTANTS["nhl"], get_constants("nhl", "v2")
+    v1, v2 = get_constants("nhl", "v1"), get_constants("nhl", "v2")
     moved = {k for k in vars(v1) if getattr(v1, k) != getattr(v2, k)}
-    assert get_constants("nhl") is v1
+    assert v1 is LEAGUE_CONSTANTS["nhl"]
+    assert get_constants("nhl") is v2 and get_constants("pwhl") is get_constants("pwhl", "v1")
     assert moved == {
         "replacement_ev_off",
         "replacement_ev_def",
@@ -95,7 +119,7 @@ def test_special_teams_v2_is_measured_against_the_v2_rate():
         m: nhl_special_teams_value(_scored_v2(), shifts, xg_scored=True, xg_model=m).sort("player_id")
         for m in ("v1", "v2")
     }
-    gap = get_constants("nhl", "v2").league_xg_rate_pp - get_constants("nhl").league_xg_rate_pp
+    gap = get_constants("nhl", "v2").league_xg_rate_pp - get_constants("nhl", "v1").league_xg_rate_pp
     assert gap == pytest.approx(0.02)
     lost = st["v1"]["pp_value"].sum() - st["v2"]["pp_value"].sum()
     assert lost > 0
@@ -115,7 +139,7 @@ def test_war_v2_is_measured_against_the_v2_rates():
     st = nhl_special_teams_value(pbp, shifts, xg_model="v2", _stints=stints).select("player_id", "pp_value", "pk_value")
     both = war.join(ev, on="player_id", how="left").join(st, on="player_id", how="left").fill_null(0.0)
     assert both["toi_minutes"].sum() > 0 and both["pp_value"].abs().sum() > 0
-    v1, v2 = get_constants("nhl").replacement_rapm(), get_constants("nhl", "v2").replacement_rapm()
+    v1, v2 = get_constants("nhl", "v1").replacement_rapm(), get_constants("nhl", "v2").replacement_rapm()
     for col, old, new in zip(("ev_off", "ev_def"), v1, v2, strict=True):
         assert abs(old - new) > 1e-3
         moved = both[f"{col}_v2"] - both[col]
@@ -139,7 +163,7 @@ def test_war_scores_and_builds_stints_once(monkeypatch):
 
     monkeypatch.setattr(war_mod, "score_shots", _count("score", war_mod.score_shots))
     monkeypatch.setattr(war_mod, "build_stints", _count("stints", build_stints))
-    war = nhl_skater_war(pbp, shifts, model_dir=V1)
+    war = nhl_skater_war(pbp, shifts, model_dir=V1, xg_model="v1")
     assert calls == {"score": 1, "stints": 1}
     stints = build_stints(shifts, _scored_v2())
     assert_frame_equal(

@@ -210,7 +210,7 @@ nhl_skater_totals(nhl_skater_games(pbp, nhl_shot_value(pbp, xg_scored=True))).he
 
 ### nhl_skater_war {#nhl_skater_war}
 
-`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 
@@ -224,8 +224,8 @@ Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality` and measures against that model's league rates. With `xg_scored=True` it names the model the `xg` came from. |
-| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
+| `xg_model` | `str \| None` | `None` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality` and measures against that model's league rates. `None` is `"v2"` for the NHL and `"v1"` for the PWHL. With `xg_scored=True` it names the model the `xg` came from, and `None` reads it off `pbp`: `"v2"` when `nhl_shot_quality` scored it. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for the `"v2"` model: shooters' positions and shooting sides. |
 | `_stints` | `DataFrame \| None` | `None` | `build_stints` output to reuse (not part of the public contract). |
 | `_rapm` | `DataFrame \| None` | `None` | `nhl_skater_rapm` output to reuse with `_stints`; it must come from the same stints, `league` and `xg_model`, at `strength_states=["5v5"]` (not part of the public contract). |
 
@@ -242,7 +242,7 @@ import polars as pl
 from sportsdataverse.nhl.nhl_war import nhl_skater_war
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-war = nhl_skater_war(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+war = nhl_skater_war(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
 print(war.sort("war", descending=True).head(10))
 ```
 
@@ -533,7 +533,7 @@ print(history.filter(pl.col("team") == "TOR").tail())
 
 ### nhl_unit_ratings {#nhl_unit_ratings}
 
-`nhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', unit_type: 'str' = 'forward_line', min_toi: 'float' = 20.0, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, strength_states: 'list[str] | None' = ['5v5'], _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', unit_type: 'str' = 'forward_line', min_toi: 'float' = 20.0, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, strength_states: 'list[str] | None' = ['5v5'], _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Forward lines and defence pairs: observed xGF/xGA + shrinkage-blended summed RAPM.
 
@@ -549,8 +549,8 @@ Forward lines and defence pairs: observed xGF/xGA + shrinkage-blended summed RAP
 | `min_toi` | `float` | `20.0` | minimum minutes-together for a unit to be reported. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |
-| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped. Pass it: with the positions a unit is the three forwards or the two defencemen on the ice, with their names and the whole xG. Without it a unit is any three (or two) skaters, and each stint's xG is split over all of them. `xg_model="v2"` also reads the shooters' positions and shooting sides from it. |
+| `xg_model` | `str \| None` | `None` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. `None` is `"v2"` for the NHL and `"v1"` for the PWHL. With `xg_scored=True` it names the model the `xg` came from, and `None` reads it off `pbp`: `"v2"` when `nhl_shot_quality` scored it. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped. Pass it: with the positions a unit is the three forwards or the two defencemen on the ice, with their names and the whole xG. Without it a unit is any three (or two) skaters, and each stint's xG is split over all of them. The `"v2"` model also reads the shooters' positions and shooting sides from it. |
 | `strength_states` | `list[str] \| None` | `['5v5']` | the `strength_state` values a unit's time, xG and members' RAPM are read from; `None` uses every state (a power-play trio then outranks the best 5v5 line). |
 | `_stints` | `DataFrame \| None` | `None` | `build_stints` output to reuse (not part of the public contract). |
 | `_rapm` | `DataFrame \| None` | `None` | `nhl_skater_rapm` output to reuse with `_stints`; it must come from the same `strength_states` (not part of the public contract). |
@@ -578,7 +578,7 @@ import polars as pl
 from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
 print(units.sort("unit_value", descending=True).head(10))
 
 # A season's real lines

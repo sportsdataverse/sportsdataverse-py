@@ -350,7 +350,7 @@ shots.join(context, on=["game_id", "event_id"], how="left")
 
 ### nhl_shot_value {#nhl_shot_value}
 
-`nhl_shot_value(pbp: 'pl.DataFrame', *, xg_scored: 'bool' = False, model_dir: 'str | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_shot_value(pbp: 'pl.DataFrame', *, xg_scored: 'bool' = False, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG.
 
@@ -381,9 +381,11 @@ attempt columns.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame in file order, whole games. Pass every row, line changes included: `outcome` reads them. |
-| `xg_scored` | `bool` | `False` | `pbp` already carries the `xg` to use, so skip `nhl_xg`. |
-| `model_dir` | `str \| None` | `None` | passed to `nhl_xg` (booster directory). |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`, passed to `nhl_xg`. |
+| `xg_scored` | `bool` | `False` | `pbp` already carries the `xg` to use, so don't score it again. |
+| `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
+| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
+| `xg_model` | `str \| None` | `None` | `"v2"` scores with `nhl_shot_quality` (NHL only), `"v1"` with `nhl_xg`. `None` is `"v2"` for the NHL and `"v1"` for the PWHL. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for the `"v2"` model: shooters' positions and shooting sides. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -743,7 +745,7 @@ nhl_skater_totals(games).filter(pl.col("situation") == "5v5").sort("on_ice_xg_sh
 
 ### nhl_skater_rapm {#nhl_skater_rapm}
 
-`nhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', lam: 'float | None' = None, as_of: 'int | None' = None, strength_states: 'list[str] | None' = None, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', lam: 'float | None' = None, as_of: 'int | None' = None, strength_states: 'list[str] | None' = None, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes.
 
@@ -766,8 +768,8 @@ rating is the `off_<player>` coefficient; defensive rating is the **negated**
 | `strength_states` | `list[str] \| None` | `None` | restrict the design matrix to these `strength_state` values (e.g. `["5v5"]` for an even-strength-only fit, as used by `nhl_skater_war`'s `ev_off`/`ev_def` components so they don't overlap with `nhl_special_teams_value`'s PP/PK components). `None` (default) uses every strength state, matching the general-purpose all-situations RAPM. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |
-| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
+| `xg_model` | `str \| None` | `None` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. `None` is `"v2"` for the NHL and `"v1"` for the PWHL. With `xg_scored=True` it names the model the `xg` came from, and `None` reads it off `pbp`: `"v2"` when `nhl_shot_quality` scored it. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for the `"v2"` model: shooters' positions and shooting sides. |
 | `_stints` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built stints frame, bypassing `pbp`/`shifts`/scoring (not part of the public contract). |
 
 **Returns**
@@ -783,6 +785,6 @@ import polars as pl
 from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
 print(rapm.sort("xg_rapm", descending=True).head(10))
 ```

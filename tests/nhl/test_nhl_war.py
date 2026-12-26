@@ -144,7 +144,7 @@ def test_nhl_skater_war_assembles_components_into_gar_and_war(monkeypatch):
     assert hasattr(war_pd, "to_dict")
 
 
-@pytest.mark.parametrize(("league", "expected"), [("nhl", (-0.038, -0.018)), ("pwhl", (-0.008, -0.044))])
+@pytest.mark.parametrize(("league", "expected"), [("nhl", (-0.044, -0.016)), ("pwhl", (-0.008, -0.044))])
 def test_replacement_level_is_on_the_rapm_scale(monkeypatch, league, expected):
     # RAPM coefficients are deviations from the league average: an average skater (0, 0) must
     # earn positive EV GAR and a replacement-level skater none. The old team-rate subtraction
@@ -198,6 +198,6 @@ def test_a_rating_fitted_before_gives_the_same_war():
     stints = build_stints(shifts, pbp)
     rapm = nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints)
     fitted = nhl_skater_war(pbp, shifts, xg_scored=True)
-    assert nhl_skater_war(pbp, shifts, _stints=stints, _rapm=rapm).equals(fitted)
+    assert nhl_skater_war(pbp, shifts, xg_scored=True, _stints=stints, _rapm=rapm).equals(fitted)
     nobody = rapm.with_columns(xg_rapm_off=pl.lit(0.0), xg_rapm_def=pl.lit(0.0))
     assert not nhl_skater_war(pbp, shifts, _stints=stints, _rapm=nobody).equals(fitted)
