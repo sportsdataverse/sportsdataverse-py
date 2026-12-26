@@ -272,6 +272,7 @@ def nhl_goalie_games(
 
     Every column of :func:`nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
     ``goals_saved_above_expected`` is ``xg`` less ``goals``, unadjusted; :func:`nhl_goalie_gsax` rates goalies from it.
+    A goal whose shot has no ``xg`` is in ``goals`` but not in that difference.
 
     Args:
         pbp: the ``load_nhl_pbp_full``-shaped frame ``shots`` came from, line changes included.
@@ -316,8 +317,10 @@ def nhl_goalie_games(
     schema = {**ids, "home": pl.Boolean(), "situation": pl.Utf8(), "ice_time": pl.Int64()}
     by = ["game_id", "player_id", "home", "situation"]
     out = _with_all(pl.DataFrame(time, schema=schema, orient="row")).group_by(by).agg(pl.col("ice_time").sum())
-    a = _faced_attempts(p, shots, charts, back)
-    out = out.join(_summed(_with_all(a), by, ""), on=by, how="full", coalesce=True)
+    a = _with_all(_faced_attempts(p, shots, charts, back))
+    # a goal without an xG (no location in the feed, or left empty by nhl_xg) says nothing about the goalie
+    rated = a.filter(pl.col("xg").is_not_null()).group_by(by).agg(_rated=pl.col("is_goal").sum().cast(pl.Int64))
+    out = out.join(_summed(a, by, ""), on=by, how="full", coalesce=True).join(rated, on=by, how="left")
     box = _box(p)
     box = box.select("game_id", "player_id", "situation", *[c for c in _GOALIE_BOX if c in box.columns])
     out = out.join(box, on=["game_id", "player_id", "situation"], how="left")
@@ -328,8 +331,8 @@ def nhl_goalie_games(
     out = out.with_columns(
         started=pl.col("started").fill_null(False),
         saves=pl.col("shots_on_goal") - pl.col("goals"),
-        goals_saved_above_expected=pl.col("xg") - pl.col("goals"),
-    )
+        goals_saved_above_expected=pl.col("xg") - pl.col("_rated").fill_null(0),
+    ).drop("_rated")
     lead = [
         "season",
         "game_id",
