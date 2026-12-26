@@ -12,7 +12,7 @@ def _capture():
 
 def test_scheduled_failure_and_shard_identity():
     run, jobs, reports, registry = _capture()
-    result = audit_nightly(run, jobs, reports, registry)
+    result = audit_nightly(run, jobs, reports, registry, 12)
     assert not result["includes_wbb_export_repair"]
     assert not result["recovered"] and not result["coverage_passed"]
     assert result["uab"] == "survived"
@@ -20,7 +20,7 @@ def test_scheduled_failure_and_shard_identity():
     assert result["unverified_jobs"] == ["mutation registry (2/12)"]
     assert not result["missing_artifacts"] and not result["missing_cases"] and not result["problems"]
     del reports[1]
-    missing = audit_nightly(run, jobs, reports, registry)
+    missing = audit_nightly(run, jobs, reports, registry, 12)
     assert missing["missing_cases"] == ["cfb-fumble-teams-kicker"]
     assert missing["missing_artifacts"] == ["mutation-nightly-1-1"]
     assert missing["uab"] is None and not missing["not_killed"]
@@ -31,7 +31,7 @@ def test_duplicate_misassigned_and_unlabelled_evidence_is_rejected():
     reports[0][1], reports[1][1] = reports[1][1], reports[0][1]
     reports[2][0]["checkout"] = None
     reports.append(reports[-1])
-    result = audit_nightly(run, jobs, reports, registry)
+    result = audit_nightly(run, jobs, reports, registry, 12)
     assert len(result["problems"]) == 4
     assert len(result["missing_cases"]) == 3
     assert not result["recovered"]
@@ -39,7 +39,7 @@ def test_duplicate_misassigned_and_unlabelled_evidence_is_rejected():
 
 def test_selector_changes_do_not_rewrite_the_historical_result():
     run, jobs, reports, registry = _capture()
-    result = audit_nightly(run, jobs, reports, registry)
+    result = audit_nightly(run, jobs, reports, registry, 12)
     assert changed_failures(result, registry, list(reversed(registry))) == {}
     survivors = [row for row in registry if row["id"] in result["not_killed"]]
     (survivor,) = survivors
@@ -55,7 +55,7 @@ def test_local_registry_failure_does_not_erase_historical_evidence(monkeypatch, 
     from tools import nightly_status
 
     run, jobs, reports, registry = _capture()
-    result = audit_nightly(run, jobs, reports, registry)
+    result = audit_nightly(run, jobs, reports, registry, 12)
     original = dict(result)
 
     def invalid_registry(revision):
@@ -76,7 +76,7 @@ def test_follow_up_comparison_retains_scheduled_definitions(monkeypatch):
     from tools import nightly_status
 
     run, jobs, reports, registry = _capture()
-    result = audit_nightly(run, jobs, reports, registry)
+    result = audit_nightly(run, jobs, reports, registry, 12)
     assert result["scheduled_cases"] == result["matched_cases"] == len(registry)
     assert set(result["follow_up"]) == set(nightly_status.FOLLOW_UP)
     monkeypatch.setattr(nightly_status, "registry_at", lambda revision: list(reversed(registry)))
@@ -95,7 +95,7 @@ def test_a_previous_kill_does_not_cover_new_or_changed_definitions(monkeypatch):
     from tools import nightly_status
 
     run, jobs, reports, registry = _capture()
-    result = audit_nightly(run, jobs, reports, registry)
+    result = audit_nightly(run, jobs, reports, registry, 12)
     killed = [r for r in registry if r["id"] not in result["not_killed"]]
     changed, new = killed[:2]
     current = [dict(r, test=new["test"]) if r is changed else r for r in reversed(registry)]
@@ -111,4 +111,44 @@ def test_duplicate_failed_job_cannot_hide_behind_a_success():
     run, jobs, reports, registry = _capture()
     passed = next(j for j in jobs if j["name"].startswith("mutation registry") and j["conclusion"] == "success")
     jobs.append(dict(passed, conclusion="failure"))
-    assert passed["name"] in audit_nightly(run, jobs, reports, registry)["unverified_jobs"]
+    assert passed["name"] in audit_nightly(run, jobs, reports, registry, 12)["unverified_jobs"]
+
+
+def test_a_wider_matrix_is_audited_at_its_own_width():
+    """The shard count comes from the run's own workflow: a 14-shard run passes at 14 and fails at 12."""
+    import hashlib
+
+    run, jobs, _, registry = _capture()
+    rows = [dict(registry[0], id=f"row-{i}") for i in range(28)]
+    reports = [
+        [
+            {"artifact": f"mutation-nightly-{i}-1", "id": run["id"], "run_attempt": 1, "checkout": run["head_sha"]},
+            [
+                {
+                    "id": row["id"],
+                    "status": "killed",
+                    "definition": hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest(),
+                }
+                for row in rows[i::14]
+            ],
+        ]
+        for i in range(14)
+    ]
+    shard = next(j for j in jobs if j["name"].startswith("mutation registry") and j["conclusion"] == "success")
+    jobs = [dict(shard, name=f"mutation registry ({i + 1}/14)") for i in range(14)]
+    wide = audit_nightly(run, jobs, reports, rows, 14)
+    assert wide["matched_cases"] == 28
+    assert not (wide["unverified_jobs"] or wide["missing_artifacts"] or wide["missing_cases"] or wide["problems"])
+    narrow = audit_nightly(run, jobs, reports, rows, 12)
+    assert narrow["unverified_jobs"] and narrow["problems"]
+
+
+def test_the_shard_count_is_read_from_the_workflow_at_the_revision(monkeypatch):
+    from tools import nightly_status
+
+    workflow = (Path(__file__).parents[2] / ".github/workflows/quality.yml").read_bytes()
+    asked = []
+    monkeypatch.setattr(nightly_status.subprocess, "check_output", lambda command: asked.append(command) or workflow)
+    count = nightly_status.shards_at("abc123")
+    assert asked == [["git", "show", "abc123:.github/workflows/quality.yml"]]
+    assert f"shard: {list(range(1, count + 1))}".encode() in workflow

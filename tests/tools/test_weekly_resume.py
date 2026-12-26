@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 from tools.live_status import live_report
-from tools.main_checks import REQUIRED, first_integration, history, jobs as main_jobs
+from tools.main_checks import REQUIRED, first_integration, history
+from tools.main_checks import jobs as main_jobs
 from tools.nightly_status import audit_nightly
 from tools.torvik_status import scheduled_result
 from tools.weekly_checks import Audit, coverage, queue, scheduled_exports
-
 
 CI = Path(__file__).parents[1] / "fixtures/ci"
 
@@ -110,7 +110,7 @@ def test_missing_job_identity_never_verifies_or_caches(field, tmp_path):
 
     run, jobs, reports, registry = json.loads((CI / "quality-51367127801.json").read_bytes())
     del jobs[0][field]
-    nightly = audit_nightly(run, jobs, reports, registry)
+    nightly = audit_nightly(run, jobs, reports, registry, 12)
     assert not nightly["recovered"] and len(nightly["unverified_jobs"]) == 12
     (matrix,) = coverage({run["id"]: run}, reports, lambda _: jobs)
     assert matrix["missing"] is None

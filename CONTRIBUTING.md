@@ -390,7 +390,7 @@ restores the source.
 uv run --frozen python tools/run_mutants.py --list                      # print the rows, run nothing
 uv run --frozen python tools/run_mutants.py --dry-run                   # validate every snippet + test path
 uv run --frozen python tools/run_mutants.py --only <id|finding|group>   # one row, finding or group
-uv run --frozen python tools/run_mutants.py --shard 2/12                # one round-robin CI shard
+uv run --frozen python tools/run_mutants.py --shard 2/14                # one round-robin CI shard
 uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files
 uv run --frozen python tools/run_mutants.py --changed-since origin/main # rows this branch touches
 uv run --frozen python tools/run_mutants.py                             # every row (slow: ~20 s a row)
