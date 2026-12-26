@@ -551,6 +551,41 @@ Release: [ncaa_mbb_possessions](https://github.com/sportsdataverse/sportsdataver
 load_ncaa_mbb_possessions(seasons=2024)
 ```
 
+## load_ncaa_mbb_blended_rating
+
+Release: [ncaa_mbb_blended_rating](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_blended_rating) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_blended_rating/ncaa_mbb_blended_rating_{season}.parquet`
+
+:::caution[Coverage]
+One blended rating for every men's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_mbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
+:::
+
+### Returns {#load_ncaa_mbb_blended_rating-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season as its 4-digit ending year (2026 = 2025-26). |
+| `person_id` | String | One id per person, the same in every season: use it to follow a player from year to year. A player no roster lists has an id made from the season, team and name instead ('name:2013:Brown:...'), good for that season only. |
+| `player_id` | String | stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player. |
+| `player` | String | Player name, from the season's roster where it lists the player. |
+| `team_id` | String | stats.ncaa.org team id, which is new every season. It is not an ESPN team id. |
+| `team` | String | Team name on stats.ncaa.org. |
+| `class` | String | Class that season as the roster lists it, for example 'Fr.' or 'Sr.'; '---' where the roster leaves it out, null when there is no roster entry. |
+| `position` | String | Position that season as the roster lists it, for example 'G' or 'F'; empty text where the roster leaves it out, null when there is no roster entry. |
+| `minutes` | Float64 | Minutes played in the season. |
+| `off_poss` | Int64 | Offensive possessions the player was on the court for. |
+| `def_poss` | Int64 | Defensive possessions the player was on the court for. |
+| `has_rating` | Boolean | True when the player has a rating: at least 1,000 possessions, offense and defense together. |
+| `offense` | Float64 | Points per 100 possessions the player adds on offense, against an average Division I player; higher is better. Null when has_rating is false. |
+| `defense` | Float64 | Points per 100 possessions the player prevents on defense, against an average Division I player; higher is better here too. Null when has_rating is false. |
+| `rating` | Float64 | offense plus defense: points per 100 possessions against an average Division I player, from the box score and on-court results together. A different rating from rapm_net in load_ncaa_mbb_rapm, which reads on-court results only. Null when has_rating is false. |
+| `low_80` | Float64 | Low end of the 80 percent range for where the rating will stand at the end of the season in progress. Filled only in files built from February 1 to the end of March of that season; null in every file published in December 2026. |
+| `high_80` | Float64 | High end of the same 80 percent range as low_80, null whenever low_80 is. |
+| `team_rating` | Float64 | The team's own rating that season, in points per 100 possessions on the same scale; the same for every player on the team. |
+
+```python
+load_ncaa_mbb_blended_rating(seasons=2026)
+```
+
 ## load_ncaa_mbb_lineups
 
 Release: [ncaa_mbb_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_lineups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_lineups/ncaa_mbb_lineups_{season}.parquet`
@@ -745,27 +780,4 @@ Release: [ncaa_mbb_shots](https://github.com/sportsdataverse/sportsdataverse-dat
 
 ```python
 load_ncaa_mbb_shots(seasons=2024)
-```
-
-## load_ncaa_mbb_rapm_within_team
-
-Release: [ncaa_mbb_rapm_within_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_rapm_within_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm_within_team/ncaa_mbb_rapm_within_team_{season}.parquet`
-### Returns {#load_ncaa_mbb_rapm_within_team-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `player_code` | String | Short unique-within-team player code generated from the player's name (hoop-explorer convention). |
-| `rapm_off` | Float64 | Ridge-regressed offensive RAPM per 100 possessions, estimated relative to the player's own teammates. |
-| `rapm_def` | Float64 | Ridge-regressed defensive RAPM per 100 possessions relative to teammates; positive means good defense. |
-| `team_off_poss` | Float64 | Team offensive possessions underlying the within-team fit. |
-| `num_players` | Int64 | Number of players in the team's RAPM design matrix. |
-| `rapm_net` | Float64 | Net RAPM — the sum of the offensive and defensive components, per 100 possessions. |
-| `season` | Int32 | Season year. |
-| `player_id` | String | Unique player identifier. |
-| `team_id` | String | Unique team identifier. |
-| `person_id` | String | Unique player identifier (V3 endpoints). |
-
-```python
-load_ncaa_mbb_rapm_within_team(seasons=2024)
 ```

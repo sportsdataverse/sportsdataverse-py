@@ -5138,6 +5138,7 @@
   "load_mbb_team_group_seasons": "team",
   "load_mbb_team_power_index": "team",
   "load_mbb_team_season_stats": "team",
+  "load_ncaa_mbb_blended_rating": "ncaa",
   "load_ncaa_mbb_lineups": "ncaa",
   "load_ncaa_mbb_matchup_stints": "ncaa",
   "load_ncaa_mbb_metric_curves": "ncaa",
@@ -5145,7 +5146,7 @@
   "load_ncaa_mbb_player_box": "ncaa",
   "load_ncaa_mbb_possessions": "ncaa",
   "load_ncaa_mbb_rapm": "ncaa-2",
-  "load_ncaa_mbb_rapm_within_team": "ncaa",
+  "load_ncaa_mbb_rapm_within_team": "ncaa-2",
   "load_ncaa_mbb_rosters": "ncaa",
   "load_ncaa_mbb_schedule": "ncaa",
   "load_ncaa_mbb_shots": "ncaa",
@@ -14224,6 +14225,7 @@
   "espn_wbb_venues-raises": "other"
  },
  "/docs/wbb/reference/loaders": {
+  "load_ncaa_wbb_blended_rating": "ncaa",
   "load_ncaa_wbb_lineups": "ncaa",
   "load_ncaa_wbb_matchup_stints": "ncaa",
   "load_ncaa_wbb_metric_curves": "ncaa",
@@ -14234,7 +14236,7 @@
   "load_ncaa_wbb_rapm_within_team": "ncaa-2",
   "load_ncaa_wbb_rosters": "ncaa",
   "load_ncaa_wbb_schedule": "ncaa",
-  "load_ncaa_wbb_shots": "ncaa",
+  "load_ncaa_wbb_shots": "ncaa-2",
   "load_ncaa_wbb_team_box": "ncaa",
   "load_ncaa_wbb_team_ids": "ncaa",
   "load_ncaa_wbb_team_rosters": "ncaa",

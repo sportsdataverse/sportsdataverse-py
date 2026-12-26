@@ -48,6 +48,7 @@ __all__ = [
     "load_ncaa_wbb_team_rosters",
     "load_ncaa_wbb_team_ids",
     "load_ncaa_wbb_possessions",
+    "load_ncaa_wbb_blended_rating",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
     "load_ncaa_wbb_metric_curves",
@@ -2723,6 +2724,75 @@ def load_ncaa_wbb_possessions(seasons, return_as_pandas: bool = False):
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id", "poss_team_espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_wbb_blended_rating(seasons, return_as_pandas: bool = False):
+    """Load ncaa_wbb_blended_rating (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_blended_rating
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2013).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int32   |
+        |person_id   |String  |
+        |player_id   |String  |
+        |player      |String  |
+        |team_id     |String  |
+        |team        |String  |
+        |class       |String  |
+        |position    |String  |
+        |minutes     |Float64 |
+        |off_poss    |Int64   |
+        |def_poss    |Int64   |
+        |has_rating  |Boolean |
+        |offense     |Float64 |
+        |defense     |Float64 |
+        |rating      |Float64 |
+        |low_80      |Float64 |
+        |high_80     |Float64 |
+        |team_rating |Float64 |
+
+    Note:
+        One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2013.
+
+    Example:
+        Quick start::
+
+            load_ncaa_wbb_blended_rating(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2013:
+            raise SeasonNotFoundError("season cannot be less than 2013")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_blended_rating/ncaa_wbb_blended_rating_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_wbb_blended_rating: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_wbb_blended_rating")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

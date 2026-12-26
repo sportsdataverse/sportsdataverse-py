@@ -42,6 +42,8 @@ futures,team_box}`, `espn_nhl_futures`, `*_stats_{gravity,leverage}`, `yahoo_*`,
 `ncaa_softball_groups`) were downloaded on 2026-12-24. `espn_nhl_futures/futures_2027.parquet` is the 2026-27 season, the
 first one published, keyed by its end year.
 
+The two `ncaa_{mbb,wbb}_blended_rating` files (season 2026) were downloaded on 2026-12-26, the day they were published.
+
 The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on 2026-12-25, the day they were published.
 
 | Tags | Producer |
@@ -53,6 +55,7 @@ The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on
 | `espn_{nfl,nhl}_futures`, `espn_nfl_coaches`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
+| `ncaa_{mbb,wbb}_blended_rating` | sportsdataverse-data (`.github/workflows/blended-rating.yml`) |
 | `espn_mens_college_basketball_{rolling_windows,percentiles}`, `ncaa_mbb_metric_curves` | hoopR-mbb-data |
 | `espn_womens_college_basketball_{rolling_windows,percentiles}`, `ncaa_wbb_metric_curves` | wehoop-wbb-data |
 | `espn_nba_percentiles` | hoopR-nba-data |

@@ -413,6 +413,7 @@ from sportsdataverse.wbb import lineup_balancer as lineup_balancer  # noqa: F401
 from sportsdataverse.wbb import lineup_fixer as lineup_fixer  # noqa: F401
 from sportsdataverse.wbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
 from sportsdataverse.wbb import load_artifact as load_artifact  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_blended_rating as load_ncaa_wbb_blended_rating  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_lineups as load_ncaa_wbb_lineups  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_matchup_stints as load_ncaa_wbb_matchup_stints  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_metric_curves as load_ncaa_wbb_metric_curves  # noqa: F401
@@ -1038,6 +1039,7 @@ __all__ = [
     "lineup_fixer",
     "lineup_to_team_report",
     "load_artifact",
+    "load_ncaa_wbb_blended_rating",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
     "load_ncaa_wbb_metric_curves",

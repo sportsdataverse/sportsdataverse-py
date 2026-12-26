@@ -486,6 +486,7 @@ from sportsdataverse.mbb import load_mbb_team_crosswalk as load_mbb_team_crosswa
 from sportsdataverse.mbb import load_mbb_team_group_seasons as load_mbb_team_group_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_power_index as load_mbb_team_power_index  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_season_stats as load_mbb_team_season_stats  # noqa: F401
+from sportsdataverse.mbb import load_ncaa_mbb_blended_rating as load_ncaa_mbb_blended_rating  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_lineups as load_ncaa_mbb_lineups  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_matchup_stints as load_ncaa_mbb_matchup_stints  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_metric_curves as load_ncaa_mbb_metric_curves  # noqa: F401
@@ -1210,6 +1211,7 @@ __all__ = [
     "load_mbb_team_group_seasons",
     "load_mbb_team_power_index",
     "load_mbb_team_season_stats",
+    "load_ncaa_mbb_blended_rating",
     "load_ncaa_mbb_lineups",
     "load_ncaa_mbb_matchup_stints",
     "load_ncaa_mbb_metric_curves",

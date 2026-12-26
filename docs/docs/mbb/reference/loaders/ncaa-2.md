@@ -7,6 +7,29 @@ toc_max_heading_level: 2
 ---
 # MBB dataset loaders — NCAA (stats.ncaa.org): mbb–tournament
 
+## load_ncaa_mbb_rapm_within_team
+
+Release: [ncaa_mbb_rapm_within_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_rapm_within_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm_within_team/ncaa_mbb_rapm_within_team_{season}.parquet`
+### Returns {#load_ncaa_mbb_rapm_within_team-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `team` | String | Team-side label or team identifier. |
+| `player_code` | String | Short unique-within-team player code generated from the player's name (hoop-explorer convention). |
+| `rapm_off` | Float64 | Ridge-regressed offensive RAPM per 100 possessions, estimated relative to the player's own teammates. |
+| `rapm_def` | Float64 | Ridge-regressed defensive RAPM per 100 possessions relative to teammates; positive means good defense. |
+| `team_off_poss` | Float64 | Team offensive possessions underlying the within-team fit. |
+| `num_players` | Int64 | Number of players in the team's RAPM design matrix. |
+| `rapm_net` | Float64 | Net RAPM — the sum of the offensive and defensive components, per 100 possessions. |
+| `season` | Int32 | Season year. |
+| `player_id` | String | Unique player identifier. |
+| `team_id` | String | Unique team identifier. |
+| `person_id` | String | Unique player identifier (V3 endpoints). |
+
+```python
+load_ncaa_mbb_rapm_within_team(seasons=2024)
+```
+
 ## load_ncaa_mbb_rapm
 
 Release: [ncaa_mbb_rapm](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_rapm) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm/ncaa_mbb_rapm_{season}.parquet`

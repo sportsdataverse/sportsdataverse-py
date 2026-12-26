@@ -51407,6 +51407,25 @@ load_ncaa_baseball_team_stats:
   game_key: NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables.
   home_value: Home team's value for the stat named by the row, as a string (the table is long/tidy, one stat per row).
   contest_id: NCAA contest identifier for the game the row belongs to, matching `game_key`.
+load_ncaa_mbb_blended_rating:
+  season: 'Season as its 4-digit ending year (2026 = 2025-26).'
+  person_id: 'One id per person, the same in every season: use it to follow a player from year to year. A player no roster lists has an id made from the season, team and name instead (''name:2013:Brown:...''), good for that season only.'
+  player_id: 'stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player.'
+  player: 'Player name, from the season''s roster where it lists the player.'
+  team_id: 'stats.ncaa.org team id, which is new every season. It is not an ESPN team id.'
+  team: 'Team name on stats.ncaa.org.'
+  class: 'Class that season as the roster lists it, for example ''Fr.'' or ''Sr.''; ''---'' where the roster leaves it out, null when there is no roster entry.'
+  position: 'Position that season as the roster lists it, for example ''G'' or ''F''; empty text where the roster leaves it out, null when there is no roster entry.'
+  minutes: 'Minutes played in the season.'
+  off_poss: 'Offensive possessions the player was on the court for.'
+  def_poss: 'Defensive possessions the player was on the court for.'
+  has_rating: 'True when the player has a rating: at least 1,000 possessions, offense and defense together.'
+  offense: 'Points per 100 possessions the player adds on offense, against an average Division I player; higher is better. Null when has_rating is false.'
+  defense: 'Points per 100 possessions the player prevents on defense, against an average Division I player; higher is better here too. Null when has_rating is false.'
+  rating: 'offense plus defense: points per 100 possessions against an average Division I player, from the box score and on-court results together. A different rating from rapm_net in load_ncaa_mbb_rapm, which reads on-court results only. Null when has_rating is false.'
+  low_80: 'Low end of the 80 percent range for where the rating will stand at the end of the season in progress. Filled only in files built from February 1 to the end of March of that season; null in every file published in December 2026.'
+  high_80: 'High end of the same 80 percent range as low_80, null whenever low_80 is.'
+  team_rating: 'The team''s own rating that season, in points per 100 possessions on the same scale; the same for every player on the team.'
 load_ncaa_mbb_lineups:
   drb: Defensive rebounds by the lineup during the stint.
   duration_mins: Length of the stint in minutes.
@@ -52299,6 +52318,25 @@ load_ncaa_mfb_teams:
   team_id: stats.ncaa.org team id. It is issued per season, so a school's id changes from year to year; it is not an ESPN
     id.
   team_name: School name as stats.ncaa.org lists it, without the mascot.
+load_ncaa_wbb_blended_rating:
+  season: 'Season as its 4-digit ending year (2026 = 2025-26).'
+  person_id: 'One id per person, the same in every season: use it to follow a player from year to year. A player no roster lists has an id made from the season, team and name instead (''name:2013:Brown:...''), good for that season only.'
+  player_id: 'stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player.'
+  player: 'Player name, from the season''s roster where it lists the player.'
+  team_id: 'stats.ncaa.org team id, which is new every season. It is not an ESPN team id.'
+  team: 'Team name on stats.ncaa.org.'
+  class: 'Class that season as the roster lists it, for example ''Fr.'' or ''Sr.''; ''---'' where the roster leaves it out, null when there is no roster entry.'
+  position: 'Position that season as the roster lists it, for example ''G'' or ''F''; empty text where the roster leaves it out, null when there is no roster entry.'
+  minutes: 'Minutes played in the season.'
+  off_poss: 'Offensive possessions the player was on the court for.'
+  def_poss: 'Defensive possessions the player was on the court for.'
+  has_rating: 'True when the player has a rating: at least 1,000 possessions, offense and defense together.'
+  offense: 'Points per 100 possessions the player adds on offense, against an average Division I player; higher is better. Null when has_rating is false.'
+  defense: 'Points per 100 possessions the player prevents on defense, against an average Division I player; higher is better here too. Null when has_rating is false.'
+  rating: 'offense plus defense: points per 100 possessions against an average Division I player, from the box score and on-court results together. A different rating from rapm_net in load_ncaa_wbb_rapm, which reads on-court results only. Null when has_rating is false.'
+  low_80: 'Low end of the 80 percent range for where the rating will stand at the end of the season in progress. Filled only in files built from February 1 to the end of March of that season; null in every file published in December 2026.'
+  high_80: 'High end of the same 80 percent range as low_80, null whenever low_80 is.'
+  team_rating: 'The team''s own rating that season, in points per 100 possessions on the same scale; the same for every player on the team.'
 load_ncaa_wbb_lineups:
   drb: Defensive rebounds by the lineup during the stint.
   duration_mins: Length of the stint in minutes.
