@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, List, Literal, Optional, Union, overload
 import numpy as np
 import polars as pl
 
+from sportsdataverse._common import BoosterPredictor as _BoosterPredictor
 from sportsdataverse.mlb.mlb_pitching_constants import (
     PLUS_SCALE,
     STUFF_LEAGUE_MEAN_RV,
@@ -85,7 +86,7 @@ def _to_plus(rv_hat: np.ndarray, mean_rv: float, sd_rv: float, *, scale: float =
     return 100.0 - scale * (rv_hat - mean_rv) / sd_rv
 
 
-def _load_stuff_booster(models_dir: Optional[str] = None):  # type: ignore[no-untyped-def]
+def _load_stuff_booster(models_dir: Optional[str] = None) -> _BoosterPredictor:
     """Load the bundled Stuff+ booster (or from ``models_dir``); no first-use download."""
     from xgboost import Booster
 

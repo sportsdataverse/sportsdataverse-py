@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
+from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
 from sportsdataverse._common.rate_gates import NBA_LEVEL
 from sportsdataverse._common.team_season_rates import (
     RATE_ROWS_SCHEMA,
@@ -182,7 +183,7 @@ def _played_games(schedule: pl.DataFrame, season_type: str) -> pl.DataFrame:
     return schedule.filter((pl.col("season_type") == season_type) & (pl.col("home_pts") != pl.col("away_pts")))
 
 
-def _league_loaders(league_id: str):  # type: ignore[no-untyped-def]
+def _league_loaders(league_id: str) -> tuple[_SeasonListLoader, _SeasonListLoader, int]:
     """(possessions, schedule) loaders and the loader season offset for a ``league_id``.
 
     The NBA loaders take the season's START year; the WNBA ones take the year itself.

@@ -139,7 +139,7 @@ class _Chart:
         goalies: set[int],
         end: int,
         seen: list[tuple[int, bool | None, bool | None]] | None = None,
-    ):
+    ) -> None:
         events = _changes_by_player([c[:4] for c in changes], sides)
         self.players = sorted(events)
         self.home = np.array([sides[i] for i in self.players], dtype=bool)

@@ -20,6 +20,14 @@ if TYPE_CHECKING:
     from sportsdataverse.nba.nba_bpm import nba_bpm
     from sportsdataverse.nfl.nfl_field_position import load_nfl_fp_curve
     from sportsdataverse.odds.market_join import join_espn_kalshi, join_espn_polymarket
+    from sportsdataverse.wnba.wnba_game_predict import wnba_expected_possessions, wnba_predict_games
+    from sportsdataverse.wnba.wnba_playoff_series import wnba_playoff_series
+
+    def check_wnba_bindings(frame: pl.DataFrame) -> None:
+        assert_type(wnba_expected_possessions(78.0, 79.0), float)
+        assert_type(wnba_predict_games(frame, frame), pl.DataFrame)
+        assert_type(wnba_predict_games(frame, frame, return_as_pandas=True), pd.DataFrame)
+        assert_type(wnba_playoff_series(2025), pl.DataFrame | pd.DataFrame)
 
     assert_type(_read_bundle(b"", "https://example.org"), pl.DataFrame)
     assert_type(load_nfl_fp_curve(), pl.DataFrame)

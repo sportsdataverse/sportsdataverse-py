@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse._common import SeasonLoader as _SeasonLoader
 from sportsdataverse._common.rate_gates import NCAA_LEVEL
 from sportsdataverse._common.team_season_rates import (
     COUNT_ROWS_SCHEMA,
@@ -219,7 +220,7 @@ def ncaa_team_box_count_rows(team_box: pl.DataFrame) -> pl.DataFrame:
     ).cast(COUNT_ROWS_SCHEMA)
 
 
-def _league_pbp_loader(league: str):  # type: ignore[no-untyped-def]
+def _league_pbp_loader(league: str) -> _SeasonLoader:
     """The play-by-play loader -- the mens core serves wbb too."""
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp
@@ -230,7 +231,7 @@ def _league_pbp_loader(league: str):  # type: ignore[no-untyped-def]
     return load_ncaa_mbb_pbp
 
 
-def _league_loaders(league: str):  # type: ignore[no-untyped-def]
+def _league_loaders(league: str) -> tuple[_SeasonLoader, _SeasonLoader, _SeasonLoader]:
     """(possessions, team box, schedule) loaders -- the mens core serves wbb too."""
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_possessions, load_ncaa_wbb_team_box, load_wbb_schedule
