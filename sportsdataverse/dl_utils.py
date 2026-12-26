@@ -432,6 +432,22 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+def _cache_json(
+    response: requests.Response, url: str, params: dict[str, object], ttl: _timedelta | float | None
+) -> None:
+    """Store a candidate JSON response only when the endpoint would accept its body."""
+    from sportsdataverse.cache import cache_set
+
+    try:
+        body = response.json()
+        # Caching a 2xx error envelope or refused scalar would replay the error for the whole TTL.
+        if _is_data_body(url, body):
+            cache_set(url, params, body, ttl=ttl)
+    except (ValueError, OSError):
+        # Non-JSON bytes or an unavailable cache must not prevent returning the original response.
+        pass
+
+
 class _Session(_Protocol):
     """Request methods used by the gateway, including caller-supplied sessions."""
 
@@ -679,7 +695,6 @@ def download(
         CachedResponse,
         _resolve_ttl,
         cache_get,
-        cache_set,
         get_cache_mode,
     )
 
@@ -799,18 +814,9 @@ def download(
                     "y" if status_retries == 1 else "ies",
                     _redact_secrets(str(getattr(response, "url", url))),
                 )
-            # Persist only successful (2xx) responses to the cache — never cache a
-            # 429/5xx body. Catches any body-parse error so a cache write never
-            # breaks the call.
+            # Only cacheable 2xx JSON candidates need decoding. Table readers consume the original bytes.
             if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-                try:
-                    body = response.json()
-                    # A 2xx error envelope or JSON scalar is a failed fetch the chokepoint raises on; cached,
-                    # it would re-raise for the whole TTL instead of being fetched again (R880-4).
-                    if _is_data_body(url, body):
-                        cache_set(url, _cache_params, body, ttl=cache_ttl)
-                except (ValueError, OSError):  # a body that is not JSON, or a cache that cannot be written
-                    pass
+                _cache_json(response, url, _cache_params, cache_ttl)
             return response
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"

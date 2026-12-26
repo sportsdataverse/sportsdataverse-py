@@ -1031,17 +1031,20 @@ def _read_parquet_stripped_metadata(url: str) -> pl.DataFrame:
     precisely the "failed fetch wearing the wrong clothes" this module exists to
     prevent. A 404 still arrives as ``NoDataError`` from ``download``.
     """
-    import io
-
-    import pyarrow as pa
-    import pyarrow.parquet as pq
-
     with _transport_errors(url):  # A-M9: a dead connection is a failed fetch, not a requests error
         resp = download(url)
     status = getattr(resp, "status_code", None)
     if status is not None and status != 200:
         raise AssetFetchError(f"release asset fetch failed with HTTP {status}: {url}")
-    tbl = pq.read_table(io.BytesIO(resp.content))
+    return _parse_plain_parquet(resp.content)
+
+
+def _parse_plain_parquet(content: bytes) -> pl.DataFrame:
+    """Strip non-UTF-8 schema and field metadata before crossing the Arrow boundary."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    tbl = pq.read_table(io.BytesIO(content))
     plain = pa.schema([pa.field(f.name, f.type) for f in tbl.schema])
     out = pl.from_arrow(tbl.cast(plain).replace_schema_metadata(None))
     assert isinstance(out, pl.DataFrame)
@@ -1062,10 +1065,15 @@ def _fetch_csv(url: str, **read_csv_kwargs: Any) -> pl.DataFrame:
         AssetFetchError: any other non-2xx after retries, a connection failure after
             retries, or a 2xx whose body is empty or a page rather than CSV.
     """
+    return pl.read_csv(_csv_bytes(url), **read_csv_kwargs)
+
+
+def _csv_bytes(url: str) -> io.BytesIO:
+    """Validate the HTTP response before decoding, preserving the original bytes for format detection."""
     with _transport_errors(url):
         resp = download(url)
     _text_body(resp, url, html=False)
-    return pl.read_csv(io.BytesIO(resp.content), **read_csv_kwargs)
+    return io.BytesIO(resp.content)
 
 
 def format_nhl_season(season: Any) -> Optional[str]:
