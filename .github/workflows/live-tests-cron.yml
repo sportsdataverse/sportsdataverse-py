@@ -48,11 +48,42 @@ jobs:
         if: ${{ !cancelled() && (github.event_name == 'schedule' || !inputs.torvik_only) }}
         run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
 
+  mlb:
+    # Its own job because Baseball Savant is slow: one season's download held the whole suite for an hour on
+    # 2026-12-26 (3.5 h of the live job's 4 h limit) and past the limit on 2026-12-25.
+    name: MLB live tests
+    if: ${{ !inputs.torvik_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+      - name: Install project and dependencies
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2
+      - name: Run MLB live tests
+        env:
+          SDV_PY_LIVE_TESTS: "1"
+        run: |
+          set -o pipefail
+          uv run --frozen pytest tests/mlb --maxfail=10 -rN -W default 2>&1 | tee pytest-mlb.log
+      - name: Upload MLB pytest log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pytest-mlb-log
+          path: pytest-mlb.log
+          if-no-files-found: warn
+          retention-days: 30
+
   live:
     name: pytest --live (ubuntu / py3.13.2)
     runs-on: ubuntu-latest
-    # ~2.7 h measured (2026-11-16..30, serial); bounded so a hang ends red and files the drift issue,
-    # well under the 6 h default that would otherwise hold a runner all morning.
+    # ~2.5 h without tests/mlb, which the mlb job runs (measured 2026-12-26, serial); bounded so a hang ends red
+    # and files the drift issue, well under the 6 h default that would otherwise hold a runner all morning.
     timeout-minutes: 240
     # Runs the live tests (project + third-party code), so it holds a read-only token:
     # any step can read a job's token from the runner, so write access lives in the job below.
@@ -115,7 +146,7 @@ jobs:
           # -W default: upstream-data warnings report here; the PR jobs enforce pytest.ini's `error`.
           # A command-line -W outranks pytest.ini's filterwarnings, so the two known kloppy notices
           # (its unclosed spool buffer, see pytest.ini, and its StatsBomb license notice) are re-ignored after it.
-          uv run --frozen pytest --deselect=tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025 --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee -a pytest-live.log
+          uv run --frozen pytest --ignore=tests/mlb --deselect=tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025 --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee -a pytest-live.log
           test "$TORVIK_STATUS" = success
       - name: CFB release cards vs the bundle (live)
         # The cfb_model_artifacts release (read by cfbfastR) must carry the boosters, cards and gate
@@ -198,7 +229,7 @@ jobs:
 
   report:
     name: drift tracking issue
-    needs: [live, notebooks, wbb]
+    needs: [live, mlb, notebooks, wbb]
     if: ${{ !cancelled() && !inputs.torvik_only }}
     runs-on: ubuntu-latest
     permissions:
@@ -212,11 +243,12 @@ jobs:
         # Incomplete jobs must never clear a drift issue.
         if: >-
           ${{ github.ref == 'refs/heads/main' && (needs.live.result != 'success'
-          || needs.notebooks.result != 'success' || needs.wbb.result != 'success') }}
+          || needs.mlb.result != 'success' || needs.notebooks.result != 'success' || needs.wbb.result != 'success') }}
         uses: actions/github-script@v9
         env:
           WBB_STATUS: ${{ needs.wbb.result }}
           LIVE_STATUS: ${{ needs.live.result }}
+          MLB_STATUS: ${{ needs.mlb.result }}
           NOTEBOOK_STATUS: ${{ needs.notebooks.result }}
         with:
           script: |
@@ -227,7 +259,7 @@ jobs:
               ``,
               `Run: ${runUrl}`,
               ``,
-              `Live suite: ${process.env.LIVE_STATUS}. Notebooks: ${process.env.NOTEBOOK_STATUS}. WBB exports: ${process.env.WBB_STATUS}.`,
+              `Live suite: ${process.env.LIVE_STATUS}. MLB: ${process.env.MLB_STATUS}. Notebooks: ${process.env.NOTEBOOK_STATUS}. WBB exports: ${process.env.WBB_STATUS}.`,
               'See the run and its separate log artifacts for details.',
               '',
               `Likely causes:`,
@@ -277,7 +309,7 @@ jobs:
         # Match tools.live_status. Partial retries can reuse an earlier job or notebook log.
         if: >-
           ${{ github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1
-          && needs.live.result == 'success' && needs.notebooks.result == 'success'
+          && needs.live.result == 'success' && needs.mlb.result == 'success' && needs.notebooks.result == 'success'
           && needs.wbb.result == 'success' }}
         uses: actions/github-script@v9
         with:
