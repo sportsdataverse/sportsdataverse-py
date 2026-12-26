@@ -556,9 +556,10 @@ def load_nfl_adv_receiving(
 
     One row per (game, offense, receiver name): the receiver section of sdv-py's NFLPlayProcess.create_box_score
     over scrimmage pass plays, plus, when the team had such plays, one row per team with a null receiver_player_name
-    that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). The air-yards columns
-    are null before 2025. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays
-    from the NFL's GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset
+    that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). Air yards cover
+    incompletions too, from 2006, in games with the NFL's own charting; preseason games and older files have ESPN's
+    completions only, from 2025. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008
+    plays from the NFL's GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset
     raises NoDataError.
 
     Args:
