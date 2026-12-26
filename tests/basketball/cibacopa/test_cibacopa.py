@@ -144,6 +144,13 @@ def test_the_game_list_is_asked_for_whole(site):
         pkg.cibacopa_games()
 
 
+def test_a_query_is_refused_not_dropped(site):
+    adapter = site(200, [])
+    with pytest.raises(TypeError, match="page"):
+        pkg.cibacopa_teams(params={"page": 2})
+    assert adapter.urls == []
+
+
 @pytest.mark.parametrize(
     "status,body,error",
     [(404, {}, NoDataError), (403, {}, AssetFetchError), (200, [], NoDataError), (200, {"a": 1}, AssetFetchError)],

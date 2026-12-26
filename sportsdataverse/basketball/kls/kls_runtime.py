@@ -606,7 +606,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
 
     Args:
         url: the URL a generated wrapper built: the END year, ids and the site's own file name.
-        params: accepted from the generated wrappers; no route takes any.
+        params: accepted empty from the generated wrappers; no route takes any, so a value raises.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
@@ -618,11 +618,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
             it.
         ValueError: a season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
         AssetFetchError: any other failed or wrong answer, a redirect, or a game that is not finished.
-        TypeError: an unsupported keyword argument.
+        TypeError: a query, or an unsupported keyword argument.
     """
-    del params  # no route takes any
-    if kwargs:
-        raise TypeError(f"unsupported argument(s) for a kss-live request: {sorted(kwargs)}")
+    if extra := sorted({*kwargs, *(params or {})}):
+        raise TypeError(f"unsupported argument(s) for a kss-live request: {extra}")
     where, path = _rt._where(url), urlsplit(url).path
     kind, found = next(((k, m) for k, rx in _ROUTES.items() if (m := rx.match(path))), ("", None))
     if not url.startswith(HOST + "/") or found is None:

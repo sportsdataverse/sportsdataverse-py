@@ -560,6 +560,27 @@ def test_a_refusal_is_an_error(site, status, error):
     assert len(site.asked) == 1
 
 
+def test_an_answer_without_content_is_an_empty_frame(site):
+    site.status = 204
+    for call in (
+        lambda: hb.hunbasket_standings(season=2026),
+        lambda: hb.hunbasket_game(**_args("x2526_hun_122723")),
+        lambda: hb.hunbasket_pbp(**_args("x2526_hun_122723")),
+        lambda: hb.hunbasket_player(season=2018, player_id="A53266"),
+    ):
+        assert call().is_empty()
+    assert len(site.asked) == 4
+
+
+def test_a_season_out_of_range_asks_nothing(site):
+    for season in (R.LAST_SEASON + 1, "x2526"):
+        with pytest.raises(ValueError):
+            hb.hunbasket_schedule(season=season)
+    with pytest.raises(NoDataError, match="2008-09"):
+        hb.hunbasket_schedule(season=1999)
+    assert site.asked == []
+
+
 def test_bad_arguments_send_nothing(site):
     for call in (
         lambda: hb.hunbasket_schedule(season=26),

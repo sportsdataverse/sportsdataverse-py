@@ -312,6 +312,20 @@ def test_one_game_is_six_requests(site):
     assert P.parse_proa_pbp(raw).equals(proa.proa_pbp(game_id=2005820))
 
 
+def test_the_updates_of_a_live_game_are_not_part_of_the_history(site):
+    """While a game is played, the server sends its updates to every visitor, in the middle of the history asked for."""
+    alone = proa.proa_pbp(game_id=2005820, return_parsed=False)
+    body = _text("history_2005820.txt")
+    live = [
+        '42["2005955",[8,8151296]]',
+        '42["2005955",[1,10841853,1,1,2004481,0,2,24,0,9,11,0,0,0,0,0,0,0]]',
+        '42["2005955",[20]]',
+    ]
+    first, rest = body.split("\x1e", 1)
+    site.pages["history"] = "\x1e".join([live[0], first, *live[1:], rest, live[1]])
+    assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+
+
 @pytest.mark.parametrize("short", GAME_WRAPPERS)
 def test_game_wrappers(site, short):
     frame = getattr(proa, f"proa_{short}")(game_id="2005820")
@@ -373,7 +387,8 @@ def test_a_game_that_is_not_whole_is_refused(change, match):
         ("/socket.io/", "<html>", AssetFetchError, "no socket.io handshake"),
         ("history", "\x1e".join(['42["2005820",[20]]'] * 7), NoDataError, "no live data"),
         ("history", '42["2005820",[20]]', AssetFetchError, "no end marks after 3 reads"),
-        ("history", '42["90000",[20]]', AssetFetchError, "not of game 2005820"),
+        ("history", "\x1e".join(['42["90000",[20]]'] * 7), AssetFetchError, "no end marks after 3 reads"),
+        ("history", '42["news",[20]]', AssetFetchError, "not of game 2005820"),
         ("history", "41", AssetFetchError, "unknown socket.io packet"),
     ],
 )

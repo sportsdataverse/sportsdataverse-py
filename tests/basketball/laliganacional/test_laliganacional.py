@@ -338,6 +338,22 @@ def test_an_empty_or_wrong_game_list_raises(site, body, error):
         pkg.laliganacional_schedule(league="lfb")
 
 
+def test_an_answer_without_content_is_an_empty_frame(site):
+    adapter = site(204, "")
+    assert pkg.laliganacional_game(league="laliga", game_token="t").is_empty()
+    assert pkg.laliganacional_groups(phase_id=21871).is_empty()
+    assert len(adapter.sent) == 2
+
+
+def test_a_phase_that_is_a_bracket_has_no_table(site):
+    adapter = site(200, _page("standings_lfb_bracket"))
+    with pytest.raises(NoDataError, match="bracket"):
+        pkg.laliganacional_standings(league="lfb", phase_id=24240, group_id=44190)
+    adapter.body = "<html><body><div>Hola</div></body></html>"  # neither: not the page asked for
+    with pytest.raises(AssetFetchError, match="columns"):
+        pkg.laliganacional_standings(league="lfb", phase_id=24240, group_id=44190)
+
+
 def test_bad_arguments_never_reach_the_site(site):
     adapter = site(200, "")
     for call in (
@@ -348,4 +364,6 @@ def test_bad_arguments_never_reach_the_site(site):
     ):
         with pytest.raises(ValueError):
             call()
+    with pytest.raises(TypeError, match="page"):  # no route takes a query, so one is refused, not dropped
+        R._get(R.HOST + "/laliga", params={"page": 2})
     assert adapter.sent == []

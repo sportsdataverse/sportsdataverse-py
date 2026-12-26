@@ -254,11 +254,13 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_season(_text(_one(root, "top-articles-title", "title")), want["season"])
     key = f"{site_season(want['season'])}/{want['stage']}"
+    # a playoff list can hold a game under its regular-season code: hun_825 in hun_ply, 2009-10
+    code = rf"(?:{want['stage']}|{want['stage'].split('_')[0]})_\d+"
     rows: list[Row] = []
     for tr in root.xpath("//table[@class='desktop-only']/tbody/tr[.//div[contains(@class, 'game-cell')]]"):
         cell = _one(tr, "game-cell", "score cell")
         href = (cell.xpath(".//a/@href") or [""])[0]
-        m = re.search(rf"/{key}/({want['stage']}_(\d+))$", href)
+        m = re.search(rf"/{key}/({code})$", href)
         _need(m, f"a schedule row of another season or stage: {href!r}")
         assert m is not None
         home, away = _one(tr, "home-team-cell", "home club"), _one(tr, "away-team-cell", "away club")
@@ -277,7 +279,7 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
                 **_season_ctx(want),
                 "stage": want["stage"],
                 "game_code": m[1],
-                "game_no": int(m[2]),
+                "game_no": int(m[1].rsplit("_", 1)[1]),
                 "round": next((_text(d).rstrip(".") for d in _by_class(tr, "men-lea")), None) or None,
                 "date": day,
                 "time": _time(when),
@@ -293,7 +295,7 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
                 "commissioner": next((_after(x, "Ellenőr:") for x in lines if x.startswith("Ellenőr:")), None),
             }
         )
-    linked = set(re.findall(rf"/{key}/({want['stage']}_\d+)['\"]", html))
+    linked = set(re.findall(rf"/{key}/({code})['\"]", html))
     _need(rows or not linked, "the schedule table was not found")
     if not rows:
         raise _NoGames(f"the site lists no games for {key}", empty=True)

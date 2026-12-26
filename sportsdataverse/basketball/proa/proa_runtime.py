@@ -13,8 +13,8 @@ Three hosts, all keyless, all asked by the public pages for every visitor (measu
 One game is six requests: ``init``, ``info`` and four of the socket. The raw game is
 ``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent.
 
-**Refused** (``AssetFetchError``): a page for another season, team or player; a history packet of another game; an answer
-cut short; an unfinished game; a kind or code of play the site's own script does not have; a last score that differs from
+**Refused** (``AssetFetchError``): a page for another season, team or player; a history of another game; an answer cut
+short; an unfinished game; a kind or code of play the site's own script does not have; a last score that differs from
 the team box score; layout drift; HTTP 403 / 429 / 5xx. **Nothing there** (``NoDataError``): HTTP 404 (an unknown game), a
 season the site does not offer, a game without live data, a team page without a roster.
 

@@ -330,7 +330,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
 
     Args:
         url: the URL a generated wrapper built.
-        params: accepted from the generated wrappers; no route takes any.
+        params: accepted empty from the generated wrappers; no route takes any, so a value raises.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
@@ -340,11 +340,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         NoDataError: HTTP 404, a page or list with nothing in it, or a game that is not finished.
         ValueError: a league other than ``laliga`` and ``lfb``, an id that is not an integer, or a malformed token.
         AssetFetchError: any other failed or wrong answer.
-        TypeError: an unsupported keyword argument.
+        TypeError: a query, or an unsupported keyword argument.
     """
-    del params  # no route takes any
-    if kwargs:
-        raise TypeError(f"unsupported argument(s) for a laliganacional request: {sorted(kwargs)}")
+    if extra := sorted({*kwargs, *(params or {})}):
+        raise TypeError(f"unsupported argument(s) for a laliganacional request: {extra}")
     where, path = _rt._where(url), urlsplit(url).path
     kind, found = next(((k, m) for k, rx in _ROUTES.items() if (m := rx.match(path))), ("", None))
     if not url.startswith(HOST + "/") or found is None:
@@ -361,7 +360,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         rows = _phases(_html(url, None, where, "select-fase"))
     elif kind == "standings":
         send = {"handler": "Clasificacion", "faseId": ids["phase_id"], "grupoId": ids["group_id"]}
-        rows = _standings(_html(f"{HOST}/{ids['league']}", send, where, "<table"), ids["league"], where)
+        page = _html(f"{HOST}/{ids['league']}", send, where, "<div")
+        if "<table" not in page and "enfrentamiento" in page:
+            raise NoDataError(f"{where}: the phase is a bracket, without a table")
+        rows = _standings(page, ids["league"], where)
     elif kind == "roster":  # the site's links name the club before the last part; any text opens the page
         page = _html(f"{url.removesuffix('/roster')}/x/roster", None, where, "Roster")
         rows = _roster(page, (ids["league"], ids["club_id"], ids["team_id"]), where)

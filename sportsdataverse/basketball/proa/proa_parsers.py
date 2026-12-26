@@ -143,10 +143,11 @@ def packets(body: str, game_id: int) -> list[list[Any]]:
         game_id: the game asked for.
 
     Returns:
-        The arrays in the order sent, end marks included; pings, standings and notices are left out.
+        The arrays in the order sent, end marks included; pings, standings, notices and other games' updates are left
+        out. Every visitor gets the updates of a game that is being played.
 
     Raises:
-        _NotParsed: a packet of another game or of an unknown shape. The runtime raises it as ``AssetFetchError``.
+        _NotParsed: a packet of an unknown kind or shape. The runtime raises it as ``AssetFetchError``.
 
     Example:
         Quick start::
@@ -162,6 +163,8 @@ def packets(body: str, game_id: int) -> list[list[Any]]:
         _need(packet.startswith("42"), f"unknown socket.io packet {packet[:20]!r}")
         event, *data = json.loads(packet[2:])
         if str(event).startswith("forecastTable"):  # the current standings, sent to every visitor
+            continue
+        if event != str(game_id) and re.fullmatch(r"\d+", str(event)):  # a live game's update, sent to every visitor
             continue
         _need(event == str(game_id), f"a packet of {event!r}, not of game {game_id}")
         _need(len(data) == 1, f"a packet with {len(data)} values")
