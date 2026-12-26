@@ -64,7 +64,7 @@ def _fake_season(monkeypatch, stints, rapm):
     monkeypatch.setattr(fit, "load_nhl_pbp_full", lambda seasons: pl.DataFrame({"home_abbr": ["BUF"]}))
     monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: pbp)
     monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: stints)
-    monkeypatch.setattr(fit, "selected_penalty", lambda stints: 40000.0)
+    monkeypatch.setattr(fit, "selected_penalty", lambda stints, *, xg_model: 40000.0)
     monkeypatch.setattr(fit, "nhl_skater_rapm", lambda *a, lam, **k: rapm if lam == 40000.0 else None)
 
 
@@ -107,13 +107,27 @@ def test_an_empty_replacement_pool_fails_the_fit(monkeypatch, capsys):
     assert "2025: no replacement pool" in capsys.readouterr().err
 
 
-def test_the_penalty_it_logs_is_the_one_the_rapm_selects():
+@pytest.mark.parametrize("model", ["v1", "v2"])
+def test_the_penalty_it_logs_is_the_one_the_rapm_selects(model, monkeypatch):
     fixtures = _ROOT / "tests" / "fixtures" / "nhl_player_impact"
     pbp, shifts = (pl.read_parquet(fixtures / f"{name}_sample.parquet") for name in ("pbp", "shifts"))
-    models = str(fixtures / "xg_models")
-    scored = fit.score_shots(pbp, xg_scored=False, xg_model="v1", players=None, model_dir=models, league="nhl")
+    models = fixtures / ("xg_models" if model == "v1" else "xg_v2_models")
+    players = pl.read_parquet(fixtures / "sample_players.parquet")
+    scored = fit.score_shots(pbp, xg_scored=False, xg_model=model, players=players, model_dir=models, league="nhl")
     stints = fit.build_stints(shifts, scored)
-    chosen = fit.nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints)
-    given = fit.nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints, lam=fit.selected_penalty(stints))
+    # The grids currently coincide, so equality of the fits alone cannot detect the wrong model.
+    constants = fit.get_constants
+    calls = []
+
+    def record(league, xg_model=None):
+        calls.append((league, xg_model))
+        return constants(league, xg_model)
+
+    monkeypatch.setattr(fit, "get_constants", record)
+    penalty = fit.selected_penalty(stints, xg_model=model)
+    assert calls == [("nhl", model)]
+    opts = {"xg_model": model, "strength_states": ["5v5"], "_stints": stints}
+    chosen = fit.nhl_skater_rapm(pbp, shifts, **opts)
+    given = fit.nhl_skater_rapm(pbp, shifts, **opts, lam=penalty)
     assert chosen.sort("player_id").equals(given.sort("player_id"))
-    assert not given.equals(fit.nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints, lam=1.0))
+    assert not given.equals(fit.nhl_skater_rapm(pbp, shifts, **opts, lam=1.0))
