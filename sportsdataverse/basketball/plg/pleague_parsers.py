@@ -156,6 +156,10 @@ _FIXED = [  # phrase, code, English (a player or a team did it)
     ("犯規disqualifying", "foul_disqualifying", "disqualifying foul"),
     ("犯規coachTechnical", "foul_coach_technical", "technical foul on the coach"),
     ("犯規benchTechnical", "foul_bench_technical", "technical foul on the bench"),
+    ("犯規flagrant", "foul_flagrant", "flagrant foul (2026-27 onward)"),
+    ("犯規disruptive", "foul_disruptive", "disruptive foul (2026-27 onward)"),
+    ("犯規categoryOneTechnical", "foul_technical_category_1", "category 1 technical foul (2026-27 onward)"),
+    ("犯規categoryTwoTechnical", "foul_technical_category_2", "category 2 technical foul (2026-27 onward)"),
     ("犯規", "foul", "foul, kind not recorded (team row)"),
     ("暫停", "timeout", "timeout (a team row)"),
     (
@@ -184,6 +188,7 @@ _FT_NTH = {"第一罰": 1, "第二罰": 2, "第三罰": 3}
 _FT_OUT = {"罰進": ("ft_made", "made"), "不進": ("ft_missed", "missed")}
 
 #: phrase -> events over the 404 finished 2022-23..2025-26 games (258,183 events); '' = a row with no action text.
+#: The last four began in 2026-27 and are counted over its first 16 games.
 OBSERVED_COUNTS: Dict[str, int] = {
     "搶到防守籃板": 29537,
     "下場休息": 25532,
@@ -268,6 +273,10 @@ OBSERVED_COUNTS: Dict[str, int] = {
     "videoReview, instantReplaySystem, 1": 6,
     "offensiveGoalTending 失誤": 4,
     "犯規disqualifying": 2,
+    "犯規categoryOneTechnical": 11,
+    "犯規flagrant": 8,
+    "犯規disruptive": 6,
+    "犯規categoryTwoTechnical": 5,
 }
 
 
