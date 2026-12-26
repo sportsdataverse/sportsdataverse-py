@@ -96429,6 +96429,29 @@ nhl_goalie_saves:
   saves_lo: Lower end of the central interval, the (1 - coverage) / 2 quantile of the predicted saves.
   saves_hi: Upper end of the central interval, the (1 + coverage) / 2 quantile of the predicted saves.
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
+nhl_player_projection:
+  season: Season projected, as the year it ends in (2027 for 2026-27).
+  player_id: NHL player id.
+  player_name: The skater's name as the boxscores print it (e.g. "C. McDavid").
+  team_abbrev: Team of his latest game in the three seasons read, which may not be his team in the projected season.
+  position_group: F for forwards, D for defensemen, from his latest season.
+  last_season: Latest season he played in, as the year it ends in.
+  prior_toi: Hours of ice time in the three seasons read, which is how much record the projection rests on.
+  games: Games projected for the season, with the chance that he does not play counted in.
+  toi_per_game: Minutes of ice time projected for each game he plays.
+  toi: Hours of ice time projected for the season, games x toi_per_game / 60.
+  goals: Goals projected for the season.
+  assists: Assists projected for the season.
+  points: Points projected for the season, goals plus assists.
+  shots_on_goal: Shots on goal projected for the season.
+  hits: Hits projected for the season.
+  blocked_shots: Blocked shots projected for the season.
+  goals_per_60: Goals projected per 60 minutes of his ice time.
+  assists_per_60: Assists projected per 60 minutes of his ice time.
+  points_per_60: Points projected per 60 minutes of his ice time.
+  shots_on_goal_per_60: Shots on goal projected per 60 minutes of his ice time.
+  hits_per_60: Hits projected per 60 minutes of his ice time.
+  blocked_shots_per_60: Blocked shots projected per 60 minutes of his ice time.
 nhl_starting_goalies:
   season: Season's end year (2027 for 2026-27).
   game_id: NHL game id (e.g. 2026020001).

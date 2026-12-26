@@ -503,6 +503,50 @@ out = nhl_penalty_value(pbp)
 out_pwhl = nhl_penalty_value(pwhl_pbp, league="pwhl")
 ```
 
+### nhl_player_projection {#nhl_player_projection}
+
+`nhl_player_projection(season: 'int', *, boxscores: 'pl.DataFrame | None' = None, season_games: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Project every NHL skater's regular season from his last three.
+
+A skater's goals, assists, shots, hits and blocked shots per 60 minutes are averaged over the last three seasons,
+the latest counting most, and pulled toward the league rate at his position; games and ice time are projected the
+same way. Only seasons before `season` are read. It does not know a player's age, his new team or an injury, and
+it runs high for players past 28. Skaters with no NHL game in the three seasons (rookies) have no row. Goalies are
+not projected.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to project, as the year it ends in (2027 is 2026-27); 2013 or later. |
+| `boxscores` | `DataFrame \| None` | `None` | Skater boxscores of the three seasons before it, as `load_nhl_skater_boxscores` returns them. Loaded when not given. |
+| `season_games` | `int \| None` | `None` | Games a team plays that season. The NHL schedule's length when not given. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per skater, most projected points first. |col_name |type |description | |:---------------------|:-------|:------------------------------------------------------------------------| |season |Int64 |Season projected, as the year it ends in. | |player_id |Int64 |NHL player id. | |player_name |String |Player name. | |team_abbrev |String |Team of his latest game, which may not be next season's. | |position_group |String |F for forwards, D for defensemen. | |last_season |Int64 |Latest season he played in. | |prior_toi |Float64 |Hours of ice time in the three seasons read: how much record there is. | |games |Float64 |Games projected, with the chance that he does not play counted in. | |toi_per_game |Float64 |Minutes of ice time a game. | |toi |Float64 |Hours of ice time in the season. | |goals |Float64 |Goals projected for the season. | |assists |Float64 |Assists projected for the season. | |points |Float64 |Goals plus assists. | |shots_on_goal |Float64 |Shots on goal projected for the season. | |hits |Float64 |Hits projected for the season. | |blocked_shots |Float64 |Blocked shots projected for the season. | |goals_per_60 |Float64 |Goals per 60 minutes of his ice time. | |assists_per_60 |Float64 |Assists per 60 minutes of his ice time. | |points_per_60 |Float64 |Points per 60 minutes of his ice time. | |shots_on_goal_per_60 |Float64 |Shots on goal per 60 minutes of his ice time. | |hits_per_60 |Float64 |Hits per 60 minutes of his ice time. | |blocked_shots_per_60 |Float64 |Blocked shots per 60 minutes of his ice time. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season` is before 2013, or `boxscores` has no game of the season before it. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import nhl_player_projection
+
+projection = nhl_player_projection(2027)
+print(projection.select("player_name", "games", "goals", "assists", "points").head(10))
+
+# Best shooters by rate, among skaters with a real record
+
+projection.filter(pl.col("prior_toi") > 40).sort("shots_on_goal_per_60", descending=True).head()
+```
+
 ### nhl_player_props {#nhl_player_props}
 
 `nhl_player_props(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, stats: 'tuple[str, ...]' = ('shots', 'points'), load_skater_boxscores: 'Callable[[Any], pl.DataFrame] | None' = None, team_ratings: 'Callable[..., pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
