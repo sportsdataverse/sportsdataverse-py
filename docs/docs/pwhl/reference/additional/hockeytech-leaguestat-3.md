@@ -149,7 +149,7 @@ teams.filter(pl.col("situation") == "5v5").group_by("team_abbr").agg(pl.col("for
 
 ### pwhl_team_roster {#pwhl_team_roster}
 
-`pwhl_team_roster(team_id: 'int', season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_team_roster(team_id: 'int', season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL team roster for a given team + season.
 
@@ -235,7 +235,7 @@ df.filter(pl.col("position") == "G")
 
 ### pwhl_teams {#pwhl_teams}
 
-`pwhl_teams(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_teams(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL teams for a given season.
 
