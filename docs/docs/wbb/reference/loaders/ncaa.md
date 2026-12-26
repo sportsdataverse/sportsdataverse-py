@@ -582,7 +582,7 @@ load_ncaa_wbb_possessions(seasons=2024)
 Release: [ncaa_wbb_blended_rating](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_blended_rating) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_blended_rating/ncaa_wbb_blended_rating_{season}.parquet`
 
 :::caution[Coverage]
-One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
+One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
 :::
 
 ### Returns {#load_ncaa_wbb_blended_rating-returns}
@@ -590,7 +590,7 @@ One blended rating for every women's college basketball player by season: points
 | col_name | type | description |
 |---|---|---|
 | `season` | Int32 | Season as its 4-digit ending year (2026 = 2025-26). |
-| `person_id` | String | One id per person, the same in every season: use it to follow a player from year to year. A player no roster lists has an id made from the season, team and name instead ('name:2013:Brown:...'), good for that season only. |
+| `person_id` | String | Id that follows a player from season to season and team to team, linked by name, height and class on the rosters of consecutive seasons. A few links are missed (a skipped season, a namesake, a changed name), so about 2 in 100 returning players have a new id. A player no roster lists has an id made from the season, team and name instead ('name:2013:Brown:...'), good for that season only. |
 | `player_id` | String | stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player. |
 | `player` | String | Player name, from the season's roster where it lists the player. |
 | `team_id` | String | stats.ncaa.org team id, which is new every season. It is not an ESPN team id. |

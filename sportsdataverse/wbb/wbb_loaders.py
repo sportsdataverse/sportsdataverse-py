@@ -2762,7 +2762,7 @@ def load_ncaa_wbb_blended_rating(seasons, return_as_pandas: bool = False):
         |team_rating |Float64 |
 
     Note:
-        One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
+        One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2013.

@@ -51409,7 +51409,7 @@ load_ncaa_baseball_team_stats:
   contest_id: NCAA contest identifier for the game the row belongs to, matching `game_key`.
 load_ncaa_mbb_blended_rating:
   season: 'Season as its 4-digit ending year (2026 = 2025-26).'
-  person_id: 'One id per person, the same in every season: use it to follow a player from year to year. A player no roster lists has an id made from the season, team and name instead (''name:2013:Brown:...''), good for that season only.'
+  person_id: 'Id that follows a player from season to season and team to team, linked by name, height and class on the rosters of consecutive seasons. A few links are missed (a skipped season, a namesake, a changed name), so about 2 in 100 returning players have a new id. A player no roster lists has an id made from the season, team and name instead (''name:2013:Brown:...''), good for that season only.'
   player_id: 'stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player.'
   player: 'Player name, from the season''s roster where it lists the player.'
   team_id: 'stats.ncaa.org team id, which is new every season. It is not an ESPN team id.'
@@ -52320,7 +52320,7 @@ load_ncaa_mfb_teams:
   team_name: School name as stats.ncaa.org lists it, without the mascot.
 load_ncaa_wbb_blended_rating:
   season: 'Season as its 4-digit ending year (2026 = 2025-26).'
-  person_id: 'One id per person, the same in every season: use it to follow a player from year to year. A player no roster lists has an id made from the season, team and name instead (''name:2013:Brown:...''), good for that season only.'
+  person_id: 'Id that follows a player from season to season and team to team, linked by name, height and class on the rosters of consecutive seasons. A few links are missed (a skipped season, a namesake, a changed name), so about 2 in 100 returning players have a new id. A player no roster lists has an id made from the season, team and name instead (''name:2013:Brown:...''), good for that season only.'
   player_id: 'stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player.'
   player: 'Player name, from the season''s roster where it lists the player.'
   team_id: 'stats.ncaa.org team id, which is new every season. It is not an ESPN team id.'
