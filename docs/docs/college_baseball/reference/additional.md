@@ -52,6 +52,234 @@ print(game["Plays"].shape, game["Team"].shape, game["Player"].shape)
 game["Player"].select("athlete_display_name", "stat_group", "h_ab")
 ```
 
+### espn_college_baseball_game_player_box {#espn_college_baseball_game_player_box}
+
+`espn_college_baseball_game_player_box(event_id: 'int | str', team_id: 'int | str', athlete_id: 'int | str', stat_type: 'int' = 0, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull every stat ESPN keeps for one player in one college baseball game, one row per stat.
+
+The baseballr table of the same name (`baseballr::espn_college_baseball_game_player_box`), over ESPN's Core v2
+route. `espn_college_baseball_player_box` has every player of the game in one request, with fewer stats.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
+| `team_id` | `int \| str` |  | ESPN team id of one of the game's two teams. |
+| `athlete_id` | `int \| str` |  | ESPN athlete id, from `espn_college_baseball_player_box`. |
+| `stat_type` | `int` | `0` | ESPN statistics split; 0 is the game. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per stat, grouped by `category_name` (`"batting"`, `"pitching"`, `"fielding"`), the number in `value` and ESPN's text in `display_value`. Every id is `Int64`.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `event_id` | Int64 | ESPN game (event) id. |
+| `team_id` | Int64 | ESPN team id of the team asked for. |
+| `athlete_id` | Int64 | ESPN athlete id of the player. |
+| `stat_type` | Int32 | Statistics split asked for (stat_type); 0 is the game's own line. |
+| `category_name` | String | Key of the stat's group: batting, pitching or fielding. |
+| `category_display` | String | Display name of the stat's group, e.g. Batting. |
+| `stat_name` | String | ESPN's key of the stat, e.g. hitByPitch. |
+| `stat_abbrev` | String | Abbreviation of the stat, e.g. HBP. |
+| `stat_display` | String | Display name of the stat, e.g. Hit By Pitch. |
+| `value` | Float64 | The player's value of the stat in the game. |
+| `display_value` | String | The same value as ESPN displays it, as text. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the player and game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.baseball.college_baseball import espn_college_baseball_game_player_box
+box = espn_college_baseball_game_player_box(event_id=401675653, team_id=199, athlete_id=54809)
+print(box.shape)
+
+# Pipeline next step (one line)
+
+box.filter(pl.col("category_name") == "batting").select("stat_display", "display_value")
+```
+
+### espn_college_baseball_game_team_records {#espn_college_baseball_game_team_records}
+
+`espn_college_baseball_game_team_records(event_id: 'int | str', team_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull the win-loss records ESPN attaches to one team in one college baseball game.
+
+The baseballr table of the same name (`baseballr::espn_college_baseball_game_team_records`), over ESPN's Core v2
+route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
+| `team_id` | `int \| str` |  | ESPN team id of one of the game's two teams. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per record (ESPN keeps the overall one): its names, the `summary` (`"60-13"`) and the win percentage in `value`. Every id is `Int64`.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `event_id` | Int64 | ESPN game (event) id. |
+| `team_id` | Int64 | ESPN team id of the team asked for. |
+| `record_id` | Int64 | ESPN's id of the record entry. |
+| `name` | String | ESPN's name of the record, e.g. overall, Home or Road. |
+| `abbreviation` | String | Abbreviation ESPN gives the record, when it has one. |
+| `display_name` | String | Display name of the record, e.g. Record Year To Date. |
+| `short_display_name` | String | Short display name of the record, e.g. YTD, HOME or AWAY. |
+| `type` | String | Split the record covers: total, home or road. |
+| `summary` | String | Win-loss record, e.g. 8-6. |
+| `value` | Float64 | Winning percentage of the record, 0 to 1. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the team and game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.baseball.college_baseball import espn_college_baseball_game_team_records
+records = espn_college_baseball_game_team_records(event_id=401675653, team_id=199)
+print(records.shape)
+
+# Pipeline next step (one line)
+
+records.select("name", "summary", "value")
+```
+
+### espn_college_baseball_game_team_roster_entry {#espn_college_baseball_game_team_roster_entry}
+
+`espn_college_baseball_game_team_roster_entry(event_id: 'int | str', team_id: 'int | str', athlete_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull one player's roster entry for one college baseball game: starter, active, period entered.
+
+The baseballr table of the same name (`baseballr::espn_college_baseball_game_team_roster_entry`), over ESPN's
+Core v2 route.
+ESPN answered HTTP 500 for every college player tried in December 2026, which raises here;
+baseballr reports it and returns nothing.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
+| `team_id` | `int \| str` |  | ESPN team id of one of the game's two teams. |
+| `athlete_id` | `int \| str` |  | ESPN athlete id, from `espn_college_baseball_player_box`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row: `active`, `starter`, `period` (the inning the player entered), `did_not_play` with its `reason`, `ejected`, `for_player_id` (the player replaced, 0 for a starter), the jersey and name, and ESPN's athlete and position links. A field ESPN does not send is null. Every id is `Int64`.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `event_id` | Int64 | ESPN game (event) id. |
+| `team_id` | Int64 | ESPN team id of the team asked for. |
+| `athlete_id` | Int64 | ESPN athlete id asked for. |
+| `player_id` | Int64 | ESPN id of the player on the roster entry (playerId). |
+| `period` | Int32 | Inning ESPN lists for the entry (1 for a starter). |
+| `active` | Boolean | True when ESPN lists the player as active for the game. |
+| `starter` | Boolean | True when the player started the game. |
+| `did_not_play` | Boolean | True when ESPN marks the player as not having played; null when it does not say. |
+| `reason` | String | Reason ESPN gives for a player who did not play. |
+| `ejected` | Boolean | True when the player was ejected; null when ESPN does not say. |
+| `for_player_id` | Int64 | ESPN athlete id of the player this one replaced; 0 for a starter. |
+| `jersey` | String | Jersey number on the roster entry, as text; often null. |
+| `display_name` | String | Display name on the roster entry (a surname, e.g. Judge). |
+| `athlete_ref` | String | ESPN Core v2 URL of the player's season page. |
+| `position_ref` | String | ESPN Core v2 URL of the position the player held. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the player and game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.baseball.college_baseball import espn_college_baseball_game_team_roster_entry
+entry = espn_college_baseball_game_team_roster_entry(event_id=401675653, team_id=199, athlete_id=54809)
+print(entry.shape)
+
+# Pipeline next step (one line)
+
+entry.select("display_name", "starter", "period")
+```
+
+### espn_college_baseball_game_team_score {#espn_college_baseball_game_team_score}
+
+`espn_college_baseball_game_team_score(event_id: 'int | str', team_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull one team's score in one college baseball game.
+
+The baseballr table of the same name (`baseballr::espn_college_baseball_game_team_score`), over ESPN's Core v2
+route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
+| `team_id` | `int \| str` |  | ESPN team id of one of the game's two teams. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row: the score in `value` and `display_value`, `winner`, and the `source_id` and `source_description` of the feed ESPN took it from. Every id is `Int64`.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `event_id` | Int64 | ESPN game (event) id. |
+| `team_id` | Int64 | ESPN team id of the team asked for. |
+| `value` | Float64 | Runs the team scored in the game. |
+| `display_value` | String | The team's runs as ESPN displays them, as text. |
+| `winner` | Boolean | True when the team won the game. |
+| `source_id` | Int64 | ESPN's id of the source the score came from. |
+| `source_description` | String | Name of the source the score came from, e.g. feed. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the team and game, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.baseball.college_baseball import espn_college_baseball_game_team_score
+score = espn_college_baseball_game_team_score(event_id=401675653, team_id=199)
+print(score.shape)
+
+# Pipeline next step (one line)
+
+score.select("team_id", "value", "winner")
+```
+
 ### espn_college_baseball_pbp {#espn_college_baseball_pbp}
 
 `espn_college_baseball_pbp(game_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
@@ -85,7 +313,7 @@ The columns of `sportsdataverse.mlb.espn_mlb_pbp`; ESPN sends fewer play fields 
 | `at_bat_id` | Int64 | ESPN id of the plate appearance the play event belongs to; every pitch of one at-bat shares it. |
 | `summary_type` | String | ESPN's one-letter play summary code: P a pitch, A the start of an at-bat, I the start of an inning, S / N / C a play result; null on the end-of-at-bat and end-of-inning markers. |
 | `outs` | Int32 | ESPN's outs value on the play event, as sent. Not a reliable running count, as it can fall within a half-inning. |
-| `type` | List | Roles of the play's participants in ESPN's order (pitcher first, then batter, onFirst, onSecond, onThird); athlete_id_1 - athlete_id_3 are the first three of them. |
+| `type` | List | Roles of the play's participants in ESPN's order (pitcher first, then batter, onFirst, onSecond, onThird); athlete_id_1 - athlete_id_5 are the first five of them. |
 | `bat_order` | Int32 | Batting-order spot of the batter at the plate, 1-9. |
 | `type_id` | Int64 | ESPN's id of the play-event type. |
 | `type_text` | String | Play-event type as text, e.g. Strike Looking, Single, Start Inning. |
@@ -109,6 +337,8 @@ The columns of `sportsdataverse.mlb.espn_mlb_pbp`; ESPN sends fewer play fields 
 | `athlete_id_1` | Int64 | ESPN athlete id of the play's first participant: the pitcher. |
 | `athlete_id_2` | Int64 | ESPN athlete id of the play's second participant: the batter, or a runner on a play with no batter listed. |
 | `athlete_id_3` | Int64 | ESPN athlete id of the play's third participant, usually the first base runner listed (see type). |
+| `athlete_id_4` | Int64 | ESPN athlete id of the play's fourth participant, usually the second base runner listed (see type). |
+| `athlete_id_5` | Int64 | ESPN athlete id of the play's fifth participant, usually the third base runner listed (see type). |
 | `home_team_id` | Int64 | ESPN team id of the home team. |
 | `home_team_mascot` | String | Nickname of the home team, e.g. Cubs. |
 | `home_team_name` | String | City or school of the home team, e.g. Chicago. |

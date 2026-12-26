@@ -2,8 +2,7 @@
 
 Offline on committed ESPN responses, compared with baseballr's output on the same bytes: MLB and
 college, regular-season, postseason and extra-inning games, and a college game ESPN keeps no plays
-for. baseballr's play-by-play helper gets the team records wrong (and, for an away-first header,
-the home logo); those columns are asserted against the payload instead.
+for. Both team records are also asserted against the payload.
 """
 
 from __future__ import annotations
@@ -48,9 +47,6 @@ BOXES = {
     "mlb": (espn_mlb_team_box, espn_mlb_player_box),
     "college_baseball": (espn_college_baseball_team_box, espn_college_baseball_player_box),
 }
-# baseballr reads the second team's record from the first team's record list (R/espn_mlb_data.R:2900-2903,
-# 3031-3034): the away record is the home team's home record when the home team is listed first.
-R_WRONG = ("away_team_record",)
 
 
 def _records(payload: dict) -> dict[str, str]:
@@ -68,11 +64,10 @@ def test_pbp_matches_baseballr(offline_espn, league, kind, game_id):  # noqa: F8
         assert kind == "sparse"  # ESPN keeps no plays for it: baseballr NULL, sdv-py the documented columns
         assert got.height == 0 and dict(got.schema) == PBP_SCHEMA
         return
-    assert_matches_r(got, want, skip=R_WRONG)
+    assert_matches_r(got, want)
     records = _records(summary_payload(league, game_id))
     assert got["home_team_record"].unique().to_list() == [records["home"]]
     assert got["away_team_record"].unique().to_list() == [records["away"]]
-    assert want["away_team_record"][0] != records["away"]  # the R bug, so a fix there shows up here
 
 
 @pytest.mark.parametrize(("league", "kind", "game_id"), CASES, ids=IDS)
@@ -85,7 +80,7 @@ def test_game_all_matches_baseballr_and_the_single_functions(offline_espn, leagu
         if want is None:
             assert frame.height == 0
             continue
-        assert_matches_r(frame, want, skip=R_WRONG if part == "Plays" else ())
+        assert_matches_r(frame, want)
     team_box, player_box = BOXES[league]
     assert game["Plays"].equals(PBP[league](game_id))
     assert game["Team"].equals(team_box(game_id))
@@ -93,21 +88,14 @@ def test_game_all_matches_baseballr_and_the_single_functions(offline_espn, leagu
 
 
 def test_away_first_header():
-    """ESPN lists the home team first in every captured game; baseballr's other branch takes the home
-    team's dark logo as its logo (R/espn_mlb_data.R:3001-3004) and the home record from the away
-    team's list. Payload: tests/espn_baseball_parsed/make_derived.py."""
+    """ESPN lists the home team first in every captured game, so the other branch runs on a derived
+    header. Payload: tests/espn_baseball_parsed/make_derived.py."""
     with gzip.open(FIXTURES / "derived" / "mlb_summary_401569534_away_first.json.gz", "rt", encoding="utf-8") as fh:
         payload = json.load(fh)
     got = helper_espn_mlb_pbp(payload)
     want = r_output("helper_espn_mlb_pbp__mlb_summary_401569534_away_first")
     assert want is not None
-    assert_matches_r(got, want, skip=("home_team_logo", "home_team_record"))
-    comps = {c["homeAway"]: c for c in payload["header"]["competitions"][0]["competitors"]}
-    home_logos = [lg["href"] for lg in comps["home"]["team"]["logos"]]
-    assert got["home_team_logo"][0] == home_logos[0]
-    assert got["home_team_logo_dark"][0] == home_logos[1]
-    assert want["home_team_logo"][0] == home_logos[1]  # baseballr's dark logo
-    assert got["home_team_record"][0] == _records(payload)["home"]
+    assert_matches_r(got, want)
     # the result does not depend on the order ESPN lists the teams in
     assert got.equals(helper_espn_mlb_pbp(summary_payload("mlb", 401569534)))
 
@@ -118,7 +106,7 @@ def test_participants_are_positional_with_the_pitcher_first():
     for play, row in zip(payload["plays"], pbp.iter_rows(named=True), strict=True):
         parts = play.get("participants") or []
         assert row["type"] == ([p["type"] for p in parts] or None)
-        for slot in range(3):
+        for slot in range(5):
             want = int(parts[slot]["athlete"]["id"]) if slot < len(parts) else None
             assert row[f"athlete_id_{slot + 1}"] == want
     with_batter = pbp.filter(pl.col("type").list.len() >= 2)
