@@ -13,9 +13,10 @@ Real WNBA data for `tests/tools/test_fit_stat_memory.py` and `tests/tools/test_g
 counterpart of `tests/fixtures/nba_stat_memory`. Nothing is synthetic or edited: rows are only filtered and columns
 only dropped. Parquet files are zstd level 19.
 
-**No season after 2013 was read.** 2014-2026 is the holdout of this rating and has not been scored.
+**Everything was chosen on seasons up to 2013.** 2014-2026 was the holdout: it was scored once, on 2026-12-26, and
+the per-stat rating did not pass. Only `gate_scores.parquet` holds anything from those seasons.
 
-Inputs read on 2026-12-25:
+Inputs read on 2026-12-25 (the holdout's on 2026-12-26):
 
 - `wnba_stats_possessions` release assets 1997-2013 (`wnba_possessions_{yr}.parquet`);
 - the wehoop-wnba-stats-raw store's `leaguegamelog/{yr}/regular-season{,_p}.json` (box lines, game dates),
@@ -31,7 +32,7 @@ Inputs read on 2026-12-25:
 | `fit.json` | | `tools/fit_stat_memory.py --league wnba` output: per stat, both forms tuned on 2007-2010 and scored on 2011-2013, and refit on 2007-2013 |
 | `box_prior_models.json` | 8 models | The per-stat rating's box priors, one per season 2006-2013, each trained on the seasons before it (from 1997) |
 | `fit_params.json` | | `tools/fit_current_impact.py fit --league wnba` on the per-stat priors of 2007-2013: `WNBA_STAT_MEMORY_PARAMS` |
-| `gate_scores.parquet` | 734 | Squared error and possessions of the published and the per-stat rating per weekly date and group, 2007-2013 |
+| `gate_scores.parquet` | 2,098 | Squared error and possessions of the published and the per-stat rating per weekly date and group, 2007-2026 |
 
 ## The rating test
 
@@ -41,10 +42,15 @@ Inputs read on 2026-12-25:
 | Seasons | Use | Gain | 95% range | Seasons better |
 |---|---|---:|---|---|
 | 2007-2013 | everything was chosen here | 1.41 | 0.70 to 2.20 | 7 of 7 |
-| 2014-2026 | not scored | | | |
+| 2014-2026 | scored once, 2026-12-26 | 0.73 | -0.25 to 1.70 | 9 of 13 |
 
-The first row is in-sample: it says the version is worth testing, not that it is better. The tool refuses seasons
-after 2013 without `--holdout`; that score can be taken once.
+The first row is in-sample: it said the version was worth testing. The second is the test, and **it fails**: the gain is
+positive but its range reaches below zero, so the certainty rule does not hold. The main rule and the three no-harm
+rules hold (first four weeks 0.42, -1.35 to 1.88; a player who changed teams 0.86, -0.26 to 1.93; a rookie 0.89, -0.02
+to 1.81). The result does not say the version is worse: seasons swing from -2.61 (2024) to 3.92 (2025).
+
+- The published WNBA rating stays as it is, and **2014-2026 is used up**: the tool refuses to score it again.
+- A changed version, or this one again, needs WNBA games from 2027 on and a rule written first.
 
 ### The one score of 2014-2026: run plan, written before it was taken
 
@@ -72,3 +78,7 @@ uv run --frozen python tools/gate_stat_memory.py priors OUT --league wnba --last
 uv run --frozen python tools/fit_current_impact.py fit OUT/stat --league wnba
 uv run --frozen python tools/gate_stat_memory.py gate OUT --league wnba --raw RAW
 ```
+
+The 2014-2026 score came from the tool at #1973 (`panel --last 2026`, `models --last 2026`, `priors --last 2026`, then
+`gate --seasons 2014 2026 --holdout`, a flag since removed). Its `box_prior_models.json` for 2006-2026 has sha256
+`4f593059ef7b3cbb...`.
