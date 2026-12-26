@@ -1,0 +1,24 @@
+schema: espn_mlb_draft_status
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: round
+  type: integer
+  description: ''
+- name: type_id
+  type: integer
+  description: ''
+- name: type_name
+  type: character
+  description: ''
+- name: type_state
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''

@@ -1,0 +1,36 @@
+schema: espn_mlb_futures
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: market_id
+  type: integer
+  description: ''
+- name: market_name
+  type: character
+  description: ''
+- name: market_type
+  type: character
+  description: ''
+- name: market_display
+  type: character
+  description: ''
+- name: provider_id
+  type: integer
+  description: ''
+- name: provider_name
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: odds_value
+  type: character
+  description: ''
+- name: team_ref
+  type: character
+  description: ''

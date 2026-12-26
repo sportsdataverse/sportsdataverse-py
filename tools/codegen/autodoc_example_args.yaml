@@ -710,6 +710,25 @@ mlb:
   espn_mlb_game_team_score: {event_id: 401701044, team_id: 10}
   espn_mlb_game_team_records: {event_id: 401701044, team_id: 10}
   espn_mlb_game_team_roster_entry: {event_id: 401701044, team_id: 10, athlete_id: 33192}
+  espn_mlb_athletes_index: {season: 2025, limit: 100}
+  espn_mlb_coaches: {season: 2025}
+  espn_mlb_draft_status: {season: 2025}
+  espn_mlb_freeagents: {season: 2008, limit: 20}
+  espn_mlb_futures: {season: 2026}
+  espn_mlb_player_contract: {athlete_id: 33192, season: 2017}
+  espn_mlb_player_eventlog_v2: {athlete_id: 33192, season: 2025}
+  espn_mlb_season_leaders: {season: 2025}
+  espn_mlb_season_ranking: {ranking_id: 1, season: 2013}
+  espn_mlb_season_rankings: {season: 2013}
+  espn_mlb_team_current_roster: {team_id: 10}
+  espn_mlb_team_depthchart: {team_id: 10, season: 2025}
+  espn_mlb_team_record_detail: {team_id: 10, season: 2025, record_id: 0}
+  espn_mlb_team_season_profile: {team_id: 10, season: 2025}
+  espn_mlb_team_season_roster: {team_id: 10, season: 2025}
+  espn_mlb_team_season_statistics: {team_id: 10, season: 2025}
+  espn_mlb_team_stats: {team_id: 10, year: 2025}
+  espn_mlb_week_ranking: {ranking_id: 1, week: 5, season: 2013}
+  espn_mlb_week_rankings: {week: 5, season: 2013}
   # load_* dataset loaders with no `seasons` default need an explicit season.
   load_mlb_pbp: {seasons: 2024}
   load_mlb_player_boxscore: {seasons: 2024}
@@ -940,6 +959,15 @@ college_baseball:
   espn_college_baseball_game_team_score: {event_id: 401675653, team_id: 199}
   espn_college_baseball_game_team_records: {event_id: 401675653, team_id: 199}
   espn_college_baseball_game_team_roster_entry: {event_id: 401675653, team_id: 199, athlete_id: 54809}  # ESPN answers HTTP 500
+  espn_college_baseball_season_ranking: {ranking_id: 10543, season: 2025}
+  espn_college_baseball_season_rankings: {season: 2025}
+  espn_college_baseball_team_record_detail: {team_id: 199, season: 2025, record_id: 0}
+  espn_college_baseball_team_season_profile: {team_id: 199, season: 2025}
+  espn_college_baseball_team_season_roster: {team_id: 199, season: 2025}
+  espn_college_baseball_team_season_statistics: {team_id: 199, season: 2016}
+  espn_college_baseball_teams: {}
+  espn_college_baseball_week_ranking: {ranking_id: 10543, week: 5, season: 2025}
+  espn_college_baseball_week_rankings: {week: 5, season: 2025}
 
 f1:
   f1_laps: {season: "2024", round: "1"}  # 1129 rows x 17 cols

@@ -1,10 +1,415 @@
 ---
-title: "MLB — additional Python functions — ESPN: mlb_team–mlb_wp"
-sidebar_label: "ESPN: mlb_team–mlb_wp"
+title: "MLB — additional Python functions — ESPN: mlb_player–mlb_team"
+sidebar_label: "ESPN: mlb_player–mlb_team"
 sidebar_position: 2
-description: "MLB — additional Python functions — ESPN: mlb_team–mlb_wp — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — ESPN: mlb_player–mlb_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — ESPN: mlb_team–mlb_wp
+# MLB — additional Python functions — ESPN: mlb_player–mlb_team
+
+### espn_mlb_player_stats {#espn_mlb_player_stats}
+
+`espn_mlb_player_stats(athlete_id: 'int', season: 'int', *, season_type: 'str' = 'regular', total: 'bool' = False, raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
+
+Pull an MLB athlete's ESPN **season** stat line as one wide row.
+
+See `sportsdataverse.wbb.espn_wbb_player_stats` for full
+documentation of the wide return shape, the `{category}_{stat}` stat
+columns (for baseball: `batting_*`, `pitching_*`, `fielding_*`),
+the athlete / team metadata blocks, and the `season_type` / `total`
+parameters. For the richer multi-category web-v3 payload use
+`sportsdataverse.mlb.espn_mlb_player_stats_v3`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `athlete_id` | `int` |  | ESPN MLB athlete identifier (e.g. `33192` for Aaron Judge). |
+| `season` | `int` |  | Season year, used in the core-v2 path. |
+| `season_type` | `str` | `'regular'` | `"regular"` (type 2) or `"postseason"` (type 3). |
+| `total` | `bool` | `False` | Forward-compat totals passthrough. |
+| `raw` | `bool` | `False` | If True, returns the raw core-v2 statistics JSON dict. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame; else polars. |
+
+**Returns**
+
+A single-row wide DataFrame (polars by default). When `raw=True` returns the raw statistics JSON `dict`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season year. |
+| `season_type` | String | Season-type id. |
+| `total` | Boolean | Total. |
+| `athlete_id` | Int64 | Unique ESPN athlete identifier. |
+| `athlete_uid` | String | Athlete uid. |
+| `athlete_guid` | String | Athlete guid. |
+| `athlete_type` | String | Athlete type. |
+| `first_name` | String | Player first name. |
+| `last_name` | String | Player last name. |
+| `full_name` | String | Player's full name. |
+| `display_name` | String | Display name. |
+| `short_name` | String | Short display name. |
+| `weight` | Float64 | Weight in pounds. |
+| `display_weight` | String | Display weight. |
+| `height` | Float64 | Height (feet and inches). |
+| `display_height` | String | Display height. |
+| `age` | Int64 | Player age (in years). |
+| `date_of_birth` | String | Date of birth. |
+| `jersey` | String | Jersey number worn by the player. |
+| `slug` | String | URL-safe identifier. |
+| `active` | Boolean | Whether the player is currently active. |
+| `position_id` | Int64 | Unique position identifier. |
+| `position_name` | String | Position name. |
+| `position_display_name` | String | Position display name. |
+| `position_abbreviation` | String | Position abbreviation. |
+| `college_name` | String |  |
+| `status_id` | Int64 | Status id. |
+| `status_name` | String | Game status (e.g. 'STATUS_FINAL'). |
+| `batting_games_played` | Float64 | Team batting: batting games played. |
+| `batting_team_games_played` | Float64 | Team batting: batting team games played. |
+| `batting_hit_by_pitch` | Float64 | Team batting: batting hit by pitch. |
+| `batting_ground_balls` | Float64 | Team batting: batting ground balls. |
+| `batting_strikeouts` | Float64 | Team batting: batting strikeouts. |
+| `batting_rb_is` | Float64 | Team batting: batting rb is. |
+| `batting_sac_hits` | Float64 | Team batting: batting sac hits. |
+| `batting_hits` | Float64 | Team batting: batting hits. |
+| `batting_stolen_bases` | Float64 | Team batting: batting stolen bases. |
+| `batting_walks` | Float64 | Team batting: batting walks. |
+| `batting_catcher_interference` | Float64 | Team batting: batting catcher interference. |
+| `batting_runs` | Float64 | Team batting: batting runs. |
+| `batting_gid_ps` | Float64 | Team batting: batting gid ps. |
+| `batting_sac_flies` | Float64 | Team batting: batting sac flies. |
+| `batting_at_bats` | Float64 | Team batting: batting at bats. |
+| `batting_home_runs` | Float64 | Team batting: batting home runs. |
+| `batting_grand_slam_home_runs` | Float64 | Team batting: batting grand slam home runs. |
+| `batting_runners_left_on_base` | Float64 | Team batting: batting runners left on base. |
+| `batting_triples` | Float64 | Team batting: batting triples. |
+| `batting_game_winning_rb_is` | Float64 | Team batting: batting game winning rb is. |
+| `batting_intentional_walks` | Float64 | Team batting: batting intentional walks. |
+| `batting_doubles` | Float64 | Team batting: batting doubles. |
+| `batting_fly_balls` | Float64 | Team batting: batting fly balls. |
+| `batting_caught_stealing` | Float64 | Team batting: batting caught stealing. |
+| `batting_pitches` | Float64 | Team batting: batting pitches. |
+| `batting_games_started` | Float64 | Team batting: batting games started. |
+| `batting_pinch_at_bats` | Float64 | Team batting: batting pinch at bats. |
+| `batting_pinch_hits` | Float64 | Team batting: batting pinch hits. |
+| `batting_player_rating` | Float64 | Team batting: batting player rating. |
+| `batting_is_qualified` | Float64 | Team batting: batting is qualified. |
+| `batting_is_qualified_steals` | Float64 | Team batting: batting is qualified steals. |
+| `batting_total_bases` | Float64 | Team batting: batting total bases. |
+| `batting_plate_appearances` | Float64 | Team batting: batting plate appearances. |
+| `batting_projected_home_runs` | Float64 | Team batting: batting projected home runs. |
+| `batting_extra_base_hits` | Float64 | Team batting: batting extra base hits. |
+| `batting_runs_created` | Float64 | Team batting: batting runs created. |
+| `batting_avg` | Float64 | Team batting: batting average. |
+| `batting_pinch_avg` | Float64 | Team batting: batting pinch avg. |
+| `batting_slug_avg` | Float64 | Team batting: batting slug avg. |
+| `batting_secondary_avg` | Float64 | Team batting: batting secondary avg. |
+| `batting_on_base_pct` | Float64 | Team batting: batting on base pct. |
+| `batting_ops` | Float64 | Team batting: batting ops. |
+| `batting_ground_to_fly_ratio` | Float64 | Team batting: batting ground to fly ratio. |
+| `batting_runs_created_per27_outs` | Float64 | Bill James Runs Created per 27 outs, estimating how many runs a lineup of this batter would score per game. |
+| `batting_batter_rating` | Float64 | Team batting: batting batter rating. |
+| `batting_at_bats_per_home_run` | Float64 | Team batting: batting at bats per home run. |
+| `batting_stolen_base_pct` | Float64 | Team batting: batting stolen base pct. |
+| `batting_pitches_per_plate_appearance` | Float64 | Team batting: batting pitches per plate appearance. |
+| `batting_isolated_power` | Float64 | Team batting: batting isolated power. |
+| `batting_walk_to_strikeout_ratio` | Float64 | Team batting: batting walk to strikeout ratio. |
+| `batting_walks_per_plate_appearance` | Float64 | Team batting: batting walks per plate appearance. |
+| `batting_secondary_avg_minus_ba` | Float64 | Team batting: batting secondary avg minus ba. |
+| `batting_runs_produced` | Float64 | Team batting: batting runs produced. |
+| `batting_runs_ratio` | Float64 | Team batting: batting runs ratio. |
+| `batting_patience_ratio` | Float64 | Ratio of walks to strikeouts, measuring a batter's plate discipline and ability to work counts. |
+| `batting_bipa` | Float64 | Batting average on balls in the air (fly balls and line drives), measuring in-play success on airborne contact. |
+| `batting_mlb_rating` | Float64 | ESPN's composite MLB rating for the batter reflecting overall offensive performance. |
+| `batting_off_warbr` | Float64 | Offensive Wins Above Replacement (Baseball Reference methodology) attributable to the batter's hitting contributions. |
+| `batting_warbr` | Float64 | Total Wins Above Replacement (Baseball Reference methodology) for the batter including offense and baserunning. |
+| `fielding_games_played` | Float64 | Number of games in which the player appeared defensively at their position. |
+| `fielding_team_games_played` | Float64 | Number of games the player's team played while the player was on the active roster. |
+| `fielding_double_plays` | Float64 | Number of double plays the fielder participated in during the season. |
+| `fielding_opportunities` | Float64 | Total fielding opportunities defined as putouts plus assists plus errors for the player. |
+| `fielding_errors` | Float64 | Number of fielding errors charged to the player during the season. |
+| `fielding_passed_balls` | Float64 | Number of pitches ruled as passed balls charged to the catcher during the season. |
+| `fielding_assists` | Float64 | Number of assists recorded by the fielder when a thrown ball contributes to an out. |
+| `fielding_outfield_assists` | Float64 | Number of outfield assists, recorded when an outfielder throws out a runner. |
+| `fielding_pickoffs` | Float64 | Number of baserunners picked off by pitchers while this catcher was behind the plate or this fielder was at their position. |
+| `fielding_putouts` | Float64 | Number of putouts recorded by the fielder where they made the final play to retire a batter or runner. |
+| `fielding_outs_on_field` | Float64 | Total outs recorded across all innings the player was present on the field. |
+| `fielding_triple_plays` | Float64 | Number of triple plays in which the fielder participated during the season. |
+| `fielding_balls_in_zone` | Float64 | Number of batted balls that entered the fielder's defined defensive zone. |
+| `fielding_extra_bases` | Float64 | Extra bases allowed by the outfielder due to errors or misplays on balls hit into their zone. |
+| `fielding_outs_made` | Float64 | Total outs the fielder was directly responsible for recording during the season. |
+| `fielding_hits` | Float64 | Number of hits recorded while this fielder was positioned, relevant for zone-rating calculations. |
+| `fielding_total_bases` | Float64 | Total bases allowed by the outfielder on balls hit into their zone, used in advanced defensive metrics. |
+| `fielding_games_started` | Float64 | Number of games the player started at their primary defensive position. |
+| `fielding_catcher_third_innings_played` | Float64 | Total one-third innings played behind the plate by the catcher, expressed in thirds. |
+| `fielding_catcher_caught_stealing` | Float64 | Number of opposing baserunners thrown out attempting to steal a base by this catcher. |
+| `fielding_catcher_stolen_bases_allowed` | Float64 | Number of successful stolen bases allowed by the catcher during the season. |
+| `fielding_catcher_earned_runs` | Float64 | Earned runs allowed while this catcher was behind the plate, used in catcher ERA calculations. |
+| `fielding_is_qualified` | Float64 | Indicator flag for whether the player meets minimum innings requirements to qualify for fielding rate stats. |
+| `fielding_is_qualified_catcher` | Float64 | Indicator flag for whether the catcher meets the minimum innings threshold to qualify for catcher-specific rate stats. |
+| `fielding_is_qualified_pitcher` | Float64 | Indicator flag for whether the pitcher qualifies for pitcher fielding rate statistics. |
+| `fielding_successful_chances` | Float64 | Total successful fielding chances defined as putouts plus assists (errors excluded). |
+| `fielding_total_chances` | Float64 | Total fielding chances (putouts + assists + errors) offered to the player during the season. |
+| `fielding_full_innings_played` | Float64 | Number of complete innings (three outs per side) the player appeared in the field. |
+| `fielding_part_innings_played` | Float64 | Number of fractional (partial) innings the player appeared in the field, expressed as a count of thirds. |
+| `fielding_fielding_pct` | Float64 | Fielding percentage calculated as successful chances divided by total chances (putouts + assists + errors). |
+| `fielding_range_factor` | Float64 | Range factor per nine innings (putouts + assists) / innings * 9, measuring a fielder's defensive range. |
+| `fielding_zone_rating` | Float64 | Percentage of batted balls in the fielder's defined zone that were successfully converted into outs. |
+| `fielding_catcher_caught_stealing_pct` | Float64 | Percentage of opposing stolen base attempts that resulted in the catcher throwing out the runner. |
+| `fielding_catcher_era` | Float64 | ERA of pitchers while this specific catcher was behind the plate over the season. |
+| `fielding_def_warbr` | Float64 | Defensive Wins Above Replacement (Baseball Reference methodology) attributable to the player's fielding. |
+| `team_id` | Int64 | Unique ESPN team identifier. |
+| `team_uid` | String | ESPN universal team identifier (UID). |
+| `team_guid` | String | ESPN team GUID. |
+| `team_slug` | String | URL-safe team identifier. |
+| `team_location` | String | Team city / location. |
+| `team_name` | String | Team name. |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'NYY'). |
+| `team_display_name` | String | Full team display name (e.g. 'New York Yankees'). |
+| `team_short_display_name` | String | Short team display name. |
+| `team_color` | String | Team primary color (hex, no leading '#'). |
+| `team_alternate_color` | String | Team alternate color (hex). |
+| `team_is_active` | Boolean | Team is active. |
+| `team_logo_href` | String |  |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is not `"regular"`/`"postseason"`. |
+| `sportsdataverse.errors.NoDataError` | ESPN returned 404. |
+| `sportsdataverse.errors.AssetFetchError` | The statistics, athlete or team fetch failed (403, 429, 5xx, a dead connection); only a 404 on the athlete or team node leaves those columns null. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import espn_mlb_player_stats
+df = espn_mlb_player_stats(athlete_id=33192, season=2023)
+df.select(["full_name", "team_display_name", "batting_home_runs"])
+```
+
+### espn_mlb_schedule {#espn_mlb_schedule}
+
+`espn_mlb_schedule(dates: 'int | str | None' = None, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
+
+espn_mlb_schedule - look up the MLB schedule for a given date or season-year.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `dates` | `int` | `None` | Date filter. Either a calendar date as YYYYMMDD or a season-year (e.g. 2024). When a 4-digit year is passed, the call returns the full season slate (paginated by `limit`). |
+| `season_type` | `int` | `None` | Season type — 1 = spring training, 2 = regular, 3 = postseason, 4 = all-star. |
+| `limit` | `int` | `500` | Number of records to return. Default 500. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False (default), returns a polars dataframe. |
+
+**Returns**
+
+Polars dataframe containing the schedule. A day with no games returns a zero-row frame carrying the documented columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique ESPN game/event identifier. |
+| `date` | String | Date in YYYY-MM-DD format. |
+| `season_year` | Int64 | Season year the game belongs to, from the event's season node (e.g., 2024). |
+| `season_type` | Int64 | Season-type id. |
+| `status_type_state` | String | Game state code from the ESPN scoreboard status, such as "pre" (scheduled), "in" (in progress) or "post" (finished). |
+| `status_type_completed` | Boolean | Whether ESPN marks the game as completed. |
+| `status_type_description` | String | Human-readable game status from the ESPN scoreboard (e.g., "Final", "Scheduled"). |
+| `venue_id` | Int64 | MLBAM venue ID. |
+| `venue_full_name` | String | Full name of the ballpark where the game is played. |
+| `venue_city` | String | Venue city. |
+| `venue_state` | String | Venue state / province. |
+| `home_id` | Int64 | ESPN team id of the home team. |
+| `home_name` | String | Home team's nickname without the location (e.g., "Yankees"). |
+| `home_abbreviation` | String | Short abbreviation of the home team (e.g., "NYY"). |
+| `home_display_name` | String | Home team's full display name, location plus nickname (e.g., "New York Yankees"). |
+| `home_score` | String | Home team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string). |
+| `home_winner` | Boolean | True when ESPN marks the home team as the winner of the game. |
+| `away_id` | Int64 | ESPN team id of the away team. |
+| `away_name` | String | Away team's nickname without the location (e.g., "Red Sox"). |
+| `away_abbreviation` | String | Short abbreviation of the away team (e.g., "BOS"). |
+| `away_display_name` | String | Away team's full display name, location plus nickname (e.g., "Boston Red Sox"). |
+| `away_score` | String | Away team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string). |
+| `away_winner` | Boolean | True when ESPN marks the away team as the winner of the game. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import espn_mlb_schedule
+sched = espn_mlb_schedule(dates=20240328)
+print(sched.shape)
+sched.select(["game_id", "home_name", "away_name", "status_type_description"]).head()
+
+# Pull a regular-season slate from a season-year
+
+reg = espn_mlb_schedule(dates=2024, season_type=2, limit=500)
+reg.group_by("status_type_description").len().sort("len", descending=True)
+
+# Pandas round-trip for one date
+
+espn_mlb_schedule(dates=20240328, return_as_pandas=True).head()
+```
+
+### espn_mlb_season_leaders {#espn_mlb_season_leaders}
+
+`espn_mlb_season_leaders(season: 'int | None' = None, season_type: 'int' = 2, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull ESPN's MLB statistical leaders for one season, every category.
+
+The baseballr table of the same name (`baseballr::espn_mlb_season_leaders`), over ESPN's Core
+v2 route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int \| None` | `None` | Season year, defaults to the most recent MLB season. |
+| `season_type` | `int` | `2` | 2 for the regular season, 3 for the postseason. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per leader per category, `rank` 1 first, with `athlete_id`, `team_id` and the `value`. Every id is `Int64`. Zero rows with the documented columns when ESPN answers with none.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `season` | Int64 | Season (four-digit year) asked for. |
+| `season_type` | Int64 | ESPN season type: 2 for the regular season, 3 for the postseason. |
+| `category_name` | String | ESPN's key of the statistic, e.g. avg. |
+| `category_display` | String | Name of the statistic, e.g. Batting Average. |
+| `category_short` | String | Short name of the statistic, e.g. BA. |
+| `category_abbrev` | String | Abbreviation of the statistic, e.g. AVG. |
+| `rank` | Int64 | Place of the leader within the category in ESPN's order, 1 first. |
+| `athlete_id` | Int64 | ESPN athlete id of the player. |
+| `team_id` | Int64 | ESPN team id of the player's team. |
+| `display_value` | String | ESPN's text for the leader: the value, or the player's season line in some categories. |
+| `value` | Float64 | Value of the statistic. |
+| `rel` | String | Kinds of link ESPN lists on the entry, e.g. athlete. |
+| `athlete_ref` | String | ESPN API link to the player's season. |
+| `team_ref` | String | ESPN API link to the player's team. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mlb import espn_mlb_season_leaders
+leaders = espn_mlb_season_leaders(season=2025)
+print(leaders.shape)
+
+# Pipeline next step (one line)
+
+leaders.filter(pl.col("rank") == 1).select("category_display", "athlete_id", "display_value")
+```
+
+### espn_mlb_season_ranking {#espn_mlb_season_ranking}
+
+`espn_mlb_season_ranking(ranking_id: 'int | str', season: 'int | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+List the weekly editions of one MLB ranking.
+
+The baseballr table of the same name (`baseballr::espn_mlb_season_ranking`), over ESPN's Core
+v2 route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ranking_id` | `int \| str` |  | ESPN ranking id, from `espn_mlb_season_rankings`. |
+| `season` | `int \| None` | `None` | Season year, defaults to the most recent MLB season. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per edition, with the `season_type` and `week` that `espn_mlb_week_ranking` takes. Every id is `Int64`. Zero rows with the documented columns when ESPN answers with none.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `season` | Int64 | Season (four-digit year) asked for. |
+| `ranking_id` | Int64 | ESPN's id of the ranking. |
+| `name` | String | Name of the ranking, e.g. ESPN.com Power Rankings. |
+| `short_name` | String | Short name of the ranking, e.g. Power Rankings. |
+| `type` | String | ESPN's type of the ranking, e.g. power. |
+| `season_type` | Int64 | ESPN season type of the edition: 2 for the regular season, 3 for the postseason. |
+| `week` | Int64 | Week of the season type the edition is for. |
+| `ref` | String | ESPN API link to the edition. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import espn_mlb_season_ranking
+editions = espn_mlb_season_ranking(ranking_id=1, season=2013)
+print(editions.shape)
+
+# Pipeline next step (one line)
+
+editions.select("season_type", "week")
+```
+
+### espn_mlb_season_rankings {#espn_mlb_season_rankings}
+
+`espn_mlb_season_rankings(season: 'int | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+List the MLB rankings ESPN keeps for one season.
+
+The baseballr table of the same name (`baseballr::espn_mlb_season_rankings`), over ESPN's Core
+v2 route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int \| None` | `None` | Season year, defaults to the most recent MLB season. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per ranking: its `ranking_id` and link. Every id is `Int64`. Zero rows with the documented columns when ESPN answers with none.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `season` | Int64 | Season (four-digit year) asked for. |
+| `ranking_id` | Int64 | ESPN's id of the ranking. |
+| `ref` | String | ESPN API link to the ranking. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import espn_mlb_season_rankings
+rankings = espn_mlb_season_rankings(season=2013)
+print(rankings.shape)
+
+# Pipeline next step (one line)
+
+rankings["ranking_id"].to_list()
+```
 
 ### espn_mlb_team_box {#espn_mlb_team_box}
 
@@ -249,6 +654,174 @@ print(team_box.shape)
 team_box.select("team_abbreviation", "batting_hits", "batting_home_runs", "team_score")
 ```
 
+### espn_mlb_team_current_roster {#espn_mlb_team_current_roster}
+
+`espn_mlb_team_current_roster(team_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull one MLB team's current roster with every player's details.
+
+The baseballr table of the same name (`baseballr::espn_mlb_team_current_roster`), over ESPN's
+site route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_id` | `int \| str` |  | ESPN team id, from `espn_mlb_teams_site`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per player: the team (`team_*`), its franchise and park (`franchise_*`), its division (`group_id`) and league (`parent_group_id`), then the player (`athlete_*`: names, jersey, position, height, weight, birth date and place, status). Every id is `Int64`. Zero rows with the documented columns when ESPN answers with none.
+
+| col_name | type | description |
+|---|---|---|
+| `team_abbreviation` | String | Abbreviation of the team, e.g. NYY. |
+| `team_alternate_color` | String | Second team color, a hex code without the #. |
+| `team_color` | String | Main team color, a hex code without the #. |
+| `team_display_name` | String | Full name of the team, e.g. New York Yankees. |
+| `franchise_abbreviation` | String | Abbreviation of the franchise, e.g. NYY; null when ESPN sends no franchise block. |
+| `franchise_color` | String | Main team color, a hex code without the #; null when ESPN sends no franchise block. |
+| `franchise_display_name` | String | Full name of the franchise, e.g. New York Yankees; null when ESPN sends no franchise block. |
+| `franchise_id` | Int64 | ESPN's id of the franchise; null when ESPN sends no franchise block. |
+| `franchise_is_active` | Boolean | True when ESPN marks the franchise active; null when ESPN sends no franchise block. |
+| `franchise_location` | String | City, state or school of the franchise, e.g. New York; null when ESPN sends no franchise block. |
+| `franchise_name` | String | Nickname of the franchise, e.g. Yankees; null when ESPN sends no franchise block. |
+| `franchise_short_display_name` | String | Short name of the franchise, e.g. Yankees; null when ESPN sends no franchise block. |
+| `franchise_slug` | String | ESPN's URL slug of the franchise, e.g. new-york-yankees; null when ESPN sends no franchise block. |
+| `franchise_uid` | String | ESPN's universal id of the franchise, e.g. s:1~l:10~t:10; null when ESPN sends no franchise block. |
+| `franchise_venue_address_city` | String | City of the franchise's home park; null when ESPN sends no franchise block. |
+| `franchise_venue_address_state` | String | State of the franchise's home park; null when ESPN sends no franchise block. |
+| `franchise_venue_address_zip_code` | String | Zip code of the franchise's home park; null when ESPN sends no franchise block. |
+| `franchise_venue_full_name` | String | Name of the franchise's home park; null when ESPN sends no franchise block. |
+| `franchise_venue_grass` | Boolean | True when the home park has natural grass; null when ESPN sends no franchise block. |
+| `franchise_venue_id` | Int64 | ESPN venue id of the home park; null when ESPN sends no franchise block. |
+| `franchise_venue_images_alt` | String | Alternative text of the first photo of the home park; null when ESPN sends no franchise block. |
+| `franchise_venue_images_height` | Int64 | Height of the photo in pixels; null when ESPN sends no franchise block. |
+| `franchise_venue_images_href` | String | URL of the first photo of the home park; null when ESPN sends no franchise block. |
+| `franchise_venue_images_rel` | List | ESPN's tags on the photo; null when ESPN sends no franchise block. |
+| `franchise_venue_images_width` | Int64 | Width of the photo in pixels; null when ESPN sends no franchise block. |
+| `franchise_venue_indoor` | Boolean | True when the home park is indoors; null when ESPN sends no franchise block. |
+| `franchise_venue_short_name` | String | Short name of the home park; null when ESPN sends no franchise block. |
+| `team_id` | Int64 | ESPN team id of the team asked for. |
+| `team_is_active` | Boolean | True when ESPN marks the team active. |
+| `team_location` | String | City, state or school of the team, e.g. New York. |
+| `team_name` | String | Nickname of the team, e.g. Yankees. |
+| `team_short_name` | String | Short name of the team, e.g. Yankees. |
+| `team_slug` | String | ESPN's URL slug of the team, e.g. new-york-yankees. |
+| `team_uid` | String | ESPN's universal id of the team, e.g. s:1~l:10~t:10. |
+| `logo` | String | URL of the team's logo. |
+| `logo_dark` | String | URL of the team's logo for dark backgrounds. |
+| `group_id` | Int64 | ESPN group id of the team's division. |
+| `group_is_conference` | Boolean | True when the group is a conference (a league, in MLB) rather than a division. |
+| `parent_group_id` | Int64 | ESPN group id of the group above, the American or National League. |
+| `conference_id` | Int64 | ESPN's conferenceId of the team, which for MLB is the division's group id. |
+| `athlete_active` | Boolean | True when ESPN marks the player active. |
+| `athlete_age` | Int64 | Age of the player in years when the roster was read. |
+| `athlete_date_of_birth` | String | Date of birth of the player, ISO 8601 text in UTC. |
+| `athlete_display_height` | String | Height in feet and inches, e.g. 5' 10". |
+| `athlete_display_name` | String | Display name of the player. |
+| `athlete_display_weight` | String | Weight with its unit, e.g. 186 lbs. |
+| `athlete_first_name` | String | First name of the player. |
+| `athlete_full_name` | String | Full name of the player. |
+| `athlete_guid` | String | ESPN's global id of the player, a UUID. |
+| `athlete_headshot` | String | URL of the player's photo. |
+| `athlete_height` | Float64 | Height in inches. |
+| `athlete_id` | Int64 | ESPN athlete id of the player. |
+| `athlete_jersey` | String | Jersey number, as text. |
+| `athlete_last_name` | String | Last name of the player. |
+| `athlete_linked` | Boolean | True when ESPN has a page for the player. |
+| `athlete_short_name` | String | First initial and last name, e.g. L. Arraez. |
+| `athlete_slug` | String | ESPN's URL slug of the player, e.g. luis-arraez. |
+| `athlete_uid` | String | ESPN's universal id of the player, e.g. s:1~l:10~a:39572. |
+| `athlete_weight` | Float64 | Weight in pounds. |
+| `athlete_birth_place_city` | String | City the player was born in. |
+| `athlete_birth_place_country` | String | Country the player was born in. |
+| `athlete_position_abbreviation` | String | Abbreviation of the position, e.g. 1B. |
+| `athlete_position_display_name` | String | Name of the position for a player, e.g. First Baseman. |
+| `athlete_position_id` | Int64 | ESPN's id of the position. |
+| `athlete_position_leaf` | Boolean | True when ESPN splits the position no further. |
+| `athlete_position_name` | String | Name of the position, e.g. First Base. |
+| `athlete_status_abbreviation` | String | Abbreviation of the player's status, e.g. Active. |
+| `athlete_status_id` | Int64 | ESPN's id of the player's status. |
+| `athlete_status_name` | String | Name of the player's status, e.g. Active. |
+| `athlete_status_type` | String | ESPN's key of the player's status, e.g. active. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import espn_mlb_team_current_roster
+roster = espn_mlb_team_current_roster(team_id=10)
+print(roster.shape)
+
+# Pipeline next step (one line)
+
+roster.select("athlete_display_name", "athlete_position_abbreviation", "athlete_jersey")
+```
+
+### espn_mlb_team_depthchart {#espn_mlb_team_depthchart}
+
+`espn_mlb_team_depthchart(team_id: 'int | str', season: 'int | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull one MLB team's depth chart for one season.
+
+The baseballr table of the same name (`baseballr::espn_mlb_team_depthchart`), over ESPN's Core
+v2 route.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_id` | `int \| str` |  | ESPN team id, from `espn_mlb_teams_site`. |
+| `season` | `int \| None` | `None` | Season year, defaults to the most recent MLB season. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+One row per player per position; `rank` 1 is the starter. Every id is `Int64`. Zero rows with the documented columns when ESPN answers with none.
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | ESPN league slug of the request: mlb or college-baseball. |
+| `team_id` | Int64 | ESPN team id of the team asked for. |
+| `season` | Int64 | Season (four-digit year) asked for. |
+| `depthchart_id` | Int64 | ESPN's id of the depth chart. |
+| `depthchart_name` | String | Name of the depth chart. |
+| `position` | String | ESPN's lower-case key of the position, e.g. rp. |
+| `rank` | Int64 | Order of the player at the position, 1 for the starter. |
+| `athlete_id` | Int64 | ESPN athlete id of the player. |
+| `athlete_ref` | String | ESPN API link to the player's season. |
+| `position_ref` | String | ESPN API link to the position. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404, or 400 saying it is not supported. |
+| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
+| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mlb import espn_mlb_team_depthchart
+depth = espn_mlb_team_depthchart(team_id=10, season=2025)
+print(depth.shape)
+
+# Pipeline next step (one line)
+
+depth.filter(pl.col("rank") == 1).select("position", "athlete_id")
+```
+
 ### espn_mlb_team_odds_records {#espn_mlb_team_odds_records}
 
 `espn_mlb_team_odds_records(team_id: 'int | str', season: 'int | None' = None, season_type: 'int' = 0, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
@@ -305,160 +878,4 @@ print(odds.shape)
 # Pipeline next step (one line)
 
 odds.filter(pl.col("stat_type") == "margin").select("category_display", "value")
-```
-
-### espn_mlb_teams {#espn_mlb_teams}
-
-`espn_mlb_teams(return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
-
-espn_mlb_teams - look up MLB teams from ESPN's Site v2 API.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False (default), returns a polars dataframe. |
-
-**Returns**
-
-pl.DataFrame | pd.DataFrame: One row per team for the MLB teams, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
-
-| col_name | type | description |
-|---|---|---|
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'NYY'). |
-| `team_alternate_color` | String | Team alternate color (hex). |
-| `team_color` | String | Team primary color (hex, no leading '#'). |
-| `team_display_name` | String | Full team display name (e.g. 'New York Yankees'). |
-| `team_id` | Int64 | Unique ESPN team identifier. |
-| `team_is_active` | Boolean | Team is active. |
-| `team_is_all_star` | Boolean | Team is all star. |
-| `team_location` | String | Team city / location. |
-| `team_logos` | List | List of the team's logo images, each entry carrying the image URL (href), width and height in pixels, alt text, and rel tags such as "full". |
-| `team_name` | String | Team name. |
-| `team_nickname` | String | Team nickname as ESPN supplies it, which may be a location-style short label such as "Arizona" rather than the club name. |
-| `team_short_display_name` | String | Short team display name. |
-| `team_slug` | String | URL-safe team identifier. |
-| `team_uid` | String | ESPN universal team identifier (UID). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | ESPN rejected the request with HTTP 400 or 422. |
-| `NoDataError` | ESPN answered 404 for the teams resource. |
-| `AssetFetchError` | The fetch failed (403, 429, 5xx, a dropped connection); never returned as an empty frame. |
-
-**Example**
-
-```python
-from sportsdataverse.mlb import espn_mlb_teams
-teams = espn_mlb_teams()
-print(teams.shape)
-teams.select(["team_id", "team_abbreviation", "team_display_name"]).head()
-
-# Find Los Angeles Dodgers (team_id 19)
-
-import polars as pl
-teams.filter(pl.col("team_id") == 19).to_dicts()
-
-# Pandas round-trip
-
-teams_pd = espn_mlb_teams(return_as_pandas=True)
-teams_pd[["team_id", "team_abbreviation", "team_display_name"]].head()
-```
-
-### espn_mlb_wp {#espn_mlb_wp}
-
-`espn_mlb_wp(game_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
-
-Pull ESPN's win probability for one MLB game, one row per plate-appearance result.
-
-The baseballr table of the same name (`baseballr::espn_mlb_wp`): each entry of the `summary`
-payload's `winprobability` with the play it follows joined on. ESPN scores the plate-appearance
-results, so there are fewer rows than in `espn_mlb_pbp`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_mlb_schedule` or `espn_mlb_scoreboard`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
-
-**Returns**
-
-One row per entry, in game order: `game_id`, `play_id`, the home, away and tie probabilities (0 to 1; away is one minus the other two), then the play's fields as `espn_mlb_pbp` names them. `participants` holds one JSON text per participant. Every id is `Int64`. A zero-row frame with the documented columns when ESPN has none for the game (2012, say).
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int64 | ESPN game (event) id. |
-| `play_id` | Int64 | ESPN play id of the play result the probabilities follow (the id column of espn_mlb_pbp). |
-| `home_win_percentage` | Float64 | ESPN's probability that the home team wins, after the play, 0 to 1. |
-| `away_win_percentage` | Float64 | ESPN's probability that the away team wins after the play: 1 less the home and tie shares. |
-| `tie_percentage` | Float64 | ESPN's probability of a tie after the play, 0 to 1 (0 on every play of the captured games). |
-| `sequence_number` | String | ESPN's sequence number of the play event in the game, as text. |
-| `text` | String | ESPN's description of the play event, e.g. Strike 1 Looking or Goldschmidt singled to left. |
-| `away_score` | Int32 | Away team's runs after the play event. |
-| `home_score` | Int32 | Home team's runs after the play event. |
-| `scoring_play` | Boolean | True when a run scored on the play event. |
-| `score_value` | Int32 | Runs that scored on the play event. |
-| `wallclock` | String | UTC time ESPN logged the play event, ISO 8601 text. |
-| `at_bat_id` | Int64 | ESPN id of the plate appearance the play event belongs to; every pitch of one at-bat shares it. |
-| `summary_type` | String | ESPN's one-letter play summary code: P a pitch, A the start of an at-bat, I the start of an inning, S / N / C a play result; null on the end-of-at-bat and end-of-inning markers. |
-| `outs` | Int32 | ESPN's outs value on the play event, as sent. Not a reliable running count, as it can fall within a half-inning. |
-| `participants` | List | The play's participants in ESPN's order, one JSON text each with the role (pitcher, batter, onFirst ...) and the athlete's ESPN id. |
-| `bat_order` | Int32 | Batting-order spot of the batter at the plate, 1-9. |
-| `at_bat_pitch_number` | Int32 | Pitch number within the at-bat. |
-| `pitch_velocity` | Int32 | Pitch speed in miles per hour (MLB only). |
-| `trajectory` | String | Batted-ball trajectory code on a ball in play (G ground ball, L line drive, F fly ball, P pop-up). |
-| `alternative_play` | String | ESPN play id of the related play event ESPN pairs with this one (the play result behind a pitch, or the reverse). |
-| `type_id` | Int64 | ESPN's id of the play-event type. |
-| `type_text` | String | Play-event type as text, e.g. Strike Looking, Single, Start Inning. |
-| `type_type` | String | Play-event type slug, e.g. strike-looking, single, start-inning, play-result. |
-| `type_alternative_text` | String | ESPN's alternative text for the play-event type. |
-| `type_abbreviation` | String | Play-event type abbreviation. |
-| `period_type` | String | Half of the inning: Top or Bottom. |
-| `period_number` | Int32 | The inning (10 and up in extra innings). |
-| `period_display_value` | String | Inning as ESPN labels it on these rows, e.g. 1st Inning. |
-| `team_id` | Int64 | ESPN team id of the team at bat. |
-| `pitch_count_balls` | Int32 | Balls in the count when the pitch was thrown. |
-| `pitch_count_strikes` | Int32 | Strikes in the count when the pitch was thrown. |
-| `result_count_balls` | Int32 | Balls in the count after the pitch. |
-| `result_count_strikes` | Int32 | Strikes in the count after the pitch. |
-| `bats_type` | String | Side the batter hit from: LEFT or RIGHT. |
-| `bats_abbreviation` | String | Abbreviation of the side the batter hit from: L or R. |
-| `bats_display_value` | String | Side the batter hit from, as displayed: Left or Right. |
-| `pitch_coordinate_x` | Int32 | Horizontal position of the pitch in ESPN's strike-zone grid. |
-| `pitch_coordinate_y` | Int32 | Vertical position of the pitch in ESPN's strike-zone grid. |
-| `pitch_type_id` | Int64 | ESPN's id of the pitch type (MLB only). |
-| `pitch_type_text` | String | Pitch type, e.g. Four-seam FB, Slider (MLB only). |
-| `pitch_type_abbreviation` | String | Pitch type abbreviation, e.g. FF, SL (MLB only). |
-| `hit_coordinate_x` | Int32 | Horizontal position of the batted ball in ESPN's field grid. |
-| `hit_coordinate_y` | Int32 | Vertical position of the batted ball in ESPN's field grid. |
-| `alternative_type_id` | Int64 | ESPN's id of the event type of the alternative_play event. |
-| `alternative_type_text` | String | Event type of the alternative_play event, as text. |
-| `alternative_type_abbreviation` | String | Event-type abbreviation of the alternative_play event. |
-| `alternative_type_alternative_text` | String | ESPN's alternative text for the alternative_play event's type. |
-| `alternative_type_type` | String | Event-type slug of the alternative_play event, e.g. ball, strike-swinging. |
-| `on_first_athlete_id` | Int64 | ESPN athlete id of the runner on first base. |
-| `on_second_athlete_id` | Int64 | ESPN athlete id of the runner on second base. |
-| `on_third_athlete_id` | Int64 | ESPN athlete id of the runner on third base. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | ESPN answered 404 for the game, or 400 saying it is not supported. |
-| `ValueError` | ESPN rejected the request (any other HTTP 400, or 422). |
-| `AssetFetchError` | The request failed (any other non-2xx answer, or a connection failure after retries). |
-
-**Example**
-
-```python
-from sportsdataverse.mlb import espn_mlb_wp
-wp = espn_mlb_wp(game_id=401701044)
-print(wp.shape)
-
-# Pipeline next step (one line)
-
-wp.select("period_display_value", "text", "home_win_percentage").tail(5)
 ```

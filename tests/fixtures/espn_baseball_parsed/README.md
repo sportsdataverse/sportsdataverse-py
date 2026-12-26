@@ -13,11 +13,12 @@
 
 The parity fixtures for the `espn_mlb_*` / `espn_college_baseball_*` functions that port baseballr's parsed ESPN
 tables (`sportsdataverse/mlb/mlb_espn_parsed.py`, `sportsdataverse/baseball/college_baseball/college_baseball_espn_parsed.py`,
-parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py` and `_espn_baseball_game_tables.py`). Used by `tests/espn_baseball_parsed/`.
+parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py` and `_espn_baseball_game_tables.py`; the season, team, ranking and
+player tables in the `*_espn_season_tables.py` modules over `_espn_baseball_season_tables.py`). Used by `tests/espn_baseball_parsed/`.
 
 | Path | What |
 |---|---|
-| `espn/*.json.gz` | ESPN response bodies, unmodified, captured 2026-11-30 and 2026-12-25 |
+| `espn/*.json.gz` | ESPN response bodies, unmodified, captured 2026-11-30, 2026-12-25 and 2026-12-26 |
 | `urls.json` | request key (URL without scheme, `lang` / `region` dropped, query sorted) -> body file and HTTP status |
 | `r/<function>__<args>.parquet` | baseballr's output for that call on those bodies; `.null` when baseballr returned `NULL` |
 | `record_r.R` | writes `r/` (and, with `--capture`, `espn/` and `urls.json`) |
@@ -45,6 +46,9 @@ parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py` and `_espn_baseba
   statistics for both teams and two players of 401701044 and 401675653, and the odds records of the 2024 Cardinals and the 2026
   Rangers. Two kinds of answer are errors and are kept as such in `urls.json`: HTTP 500 for a college
   player's roster entry, and HTTP 404 for a past season's odds records.
+- ESPN Core v2 and site v2, captured 2026-12-26 the same way, for the season tables: the 2025 Yankees (roster, record,
+  statistics, depth chart, coaches), Tennessee, the 2013 power rankings and the 2025 college rankings, 2026 futures, 2008 free
+  agents, one player's 2025 games and 2017 contract. Lists ESPN pages are stored as the pages that were read, not whole.
 - baseballr: `BillPetti/baseballr` master `bfe6e7e` (2.1.0), loaded with `pkgload::load_all()`; R 4.6.1,
   httr2 1.3.0, janitor 2.2.1, dplyr 1.2.1, tidyr 1.3.2, arrow 25.0.1.
 
@@ -66,7 +70,13 @@ instead, naming the R bug:
   (`R/espn_mlb_data.R:2811`);
 - `espn_mlb_game_info()` has no column for the left and right field umpires of an All-Star or postseason game
   (`R/espn_mlb_game_extras.R:182-185`);
-- `espn_mlb_betting()` keeps the away team's `predictor` numbers only (`R/espn_mlb_data.R:2175-2184`).
+- `espn_mlb_betting()` keeps the away team's `predictor` numbers only (`R/espn_mlb_data.R:2175-2184`);
+- `espn_mlb_team_season_roster()` and its college twin stop at 200 players (`R/espn_baseball_team_deep_helpers.R:203`);
+- `espn_mlb_freeagents()` reads one page of 25 and returns nulls in every column but the season
+  (`R/espn_mlb_transactions.R:204-213`).
+
+`espn_mlb_athletes_index()` stops at 5,000 of about 37,700 players by default in both packages; pass a larger `limit` for all.
+sdv-py leaves out baseballr's `active` argument there, which baseballr accepts and ignores because ESPN refuses it for baseball.
 
 Three faults in the play-by-play helper that the first version of these fixtures recorded (the second team's record, the
 home logo with the away team listed first, and the fourth and fifth participants) are fixed in baseballr since.

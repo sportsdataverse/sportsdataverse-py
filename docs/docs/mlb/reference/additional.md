@@ -13,8 +13,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [espn_mlb_athletes_index](additional/espn.md#espn_mlb_athletes_index) | List the athletes ESPN keeps for one MLB season. |
 | [espn_mlb_betting](additional/espn.md#espn_mlb_betting) | Pull the sportsbook lines, spread records and matchup predictor ESPN shows for one MLB game. |
 | [espn_mlb_calendar](additional/espn.md#espn_mlb_calendar) | espn_mlb_calendar - look up the MLB game-day calendar for a season. |
+| [espn_mlb_coaches](additional/espn.md#espn_mlb_coaches) | Pull the managers ESPN lists for one MLB season. |
+| [espn_mlb_draft_status](additional/espn.md#espn_mlb_draft_status) | Pull the state of one season's MLB draft: the current round and whether it is over. |
+| [espn_mlb_freeagents](additional/espn.md#espn_mlb_freeagents) | Pull one MLB season's free agents: old team, new team and contract. |
+| [espn_mlb_futures](additional/espn.md#espn_mlb_futures) | Pull the season's MLB futures odds: one row per market, sportsbook and team. |
 | [espn_mlb_game_all](additional/espn.md#espn_mlb_game_all) | Pull one MLB game's play-by-play, team box and player box from one ESPN request. |
 | [espn_mlb_game_info](additional/espn.md#espn_mlb_game_info) | Pull one MLB game's venue, attendance, duration and umpires. |
 | [espn_mlb_game_player_box](additional/espn.md#espn_mlb_game_player_box) | Pull every stat ESPN keeps for one player in one MLB game, one row per stat. |
@@ -25,12 +30,26 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_mlb_game_team_score](additional/espn.md#espn_mlb_game_team_score) | Pull one team's score in one MLB game. |
 | [espn_mlb_pbp](additional/espn.md#espn_mlb_pbp) | espn_mlb_pbp - pull one MLB game's play-by-play from ESPN's `summary` endpoint. |
 | [espn_mlb_player_box](additional/espn.md#espn_mlb_player_box) | Pull one MLB game's player box score from ESPN's `summary` endpoint. |
-| [espn_mlb_player_stats](additional/espn.md#espn_mlb_player_stats) | Pull an MLB athlete's ESPN **season** stat line as one wide row. |
-| [espn_mlb_schedule](additional/espn.md#espn_mlb_schedule) | espn_mlb_schedule - look up the MLB schedule for a given date or season-year. |
+| [espn_mlb_player_contract](additional/espn.md#espn_mlb_player_contract) | Pull one MLB player's contract for one season. |
+| [espn_mlb_player_eventlog_v2](additional/espn.md#espn_mlb_player_eventlog_v2) | List the games of one MLB player's team in one season and whether they played. |
+| [espn_mlb_player_stats](additional/espn-2.md#espn_mlb_player_stats) | Pull an MLB athlete's ESPN **season** stat line as one wide row. |
+| [espn_mlb_schedule](additional/espn-2.md#espn_mlb_schedule) | espn_mlb_schedule - look up the MLB schedule for a given date or season-year. |
+| [espn_mlb_season_leaders](additional/espn-2.md#espn_mlb_season_leaders) | Pull ESPN's MLB statistical leaders for one season, every category. |
+| [espn_mlb_season_ranking](additional/espn-2.md#espn_mlb_season_ranking) | List the weekly editions of one MLB ranking. |
+| [espn_mlb_season_rankings](additional/espn-2.md#espn_mlb_season_rankings) | List the MLB rankings ESPN keeps for one season. |
 | [espn_mlb_team_box](additional/espn-2.md#espn_mlb_team_box) | Pull one MLB game's team box score from ESPN's `summary` endpoint. |
+| [espn_mlb_team_current_roster](additional/espn-2.md#espn_mlb_team_current_roster) | Pull one MLB team's current roster with every player's details. |
+| [espn_mlb_team_depthchart](additional/espn-2.md#espn_mlb_team_depthchart) | Pull one MLB team's depth chart for one season. |
 | [espn_mlb_team_odds_records](additional/espn-2.md#espn_mlb_team_odds_records) | Pull one MLB team's betting records for a season: money line, run line and totals. |
-| [espn_mlb_teams](additional/espn-2.md#espn_mlb_teams) | espn_mlb_teams - look up MLB teams from ESPN's Site v2 API. |
-| [espn_mlb_wp](additional/espn-2.md#espn_mlb_wp) | Pull ESPN's win probability for one MLB game, one row per plate-appearance result. |
+| [espn_mlb_team_record_detail](additional/espn-3.md#espn_mlb_team_record_detail) | Pull every statistic of one MLB team's record for one season. |
+| [espn_mlb_team_season_profile](additional/espn-3.md#espn_mlb_team_season_profile) | Pull one MLB team as ESPN describes it for one season. |
+| [espn_mlb_team_season_roster](additional/espn-3.md#espn_mlb_team_season_roster) | List the athletes ESPN keeps for one MLB team in one season. |
+| [espn_mlb_team_season_statistics](additional/espn-3.md#espn_mlb_team_season_statistics) | Pull one MLB team's season statistics, one row per statistic. |
+| [espn_mlb_team_stats](additional/espn-3.md#espn_mlb_team_stats) | Pull one MLB team's season statistics as one wide row. |
+| [espn_mlb_teams](additional/espn-3.md#espn_mlb_teams) | espn_mlb_teams - look up MLB teams from ESPN's Site v2 API. |
+| [espn_mlb_week_ranking](additional/espn-3.md#espn_mlb_week_ranking) | Pull one weekly edition of one MLB ranking: the teams in order. |
+| [espn_mlb_week_rankings](additional/espn-3.md#espn_mlb_week_rankings) | List the MLB rankings ESPN keeps for one week. |
+| [espn_mlb_wp](additional/espn-3.md#espn_mlb_wp) | Pull ESPN's win probability for one MLB game, one row per plate-appearance result. |
 
 ## sportsdataverse-data releases
 

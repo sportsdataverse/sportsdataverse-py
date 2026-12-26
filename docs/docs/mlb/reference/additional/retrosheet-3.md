@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Retrosheet: transactions–win"
 sidebar_label: "Retrosheet: transactions–win"
-sidebar_position: 9
+sidebar_position: 10
 description: "MLB — additional Python functions — Retrosheet: transactions–win — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Retrosheet: transactions–win

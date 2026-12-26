@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Analytics: add_sequence–mlb_player"
 sidebar_label: "Analytics: add_sequence–mlb_player"
-sidebar_position: 13
+sidebar_position: 14
 description: "MLB — additional Python functions — Analytics: add_sequence–mlb_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Analytics: add_sequence–mlb_player

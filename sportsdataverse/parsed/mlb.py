@@ -289,8 +289,13 @@ from sportsdataverse.mlb import called_strike_prob_grid as called_strike_prob_gr
 from sportsdataverse.mlb import catch_prob_surface as catch_prob_surface  # noqa: F401
 from sportsdataverse.mlb import count_strike_run_value as count_strike_run_value  # noqa: F401
 from sportsdataverse.mlb import download as download  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_athletes_index as espn_mlb_athletes_index  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_betting as espn_mlb_betting  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_calendar as espn_mlb_calendar  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_coaches as espn_mlb_coaches  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_draft_status as espn_mlb_draft_status  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_freeagents as espn_mlb_freeagents  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_futures as espn_mlb_futures  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_all as espn_mlb_game_all  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_info as espn_mlb_game_info  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_player_box as espn_mlb_game_player_box  # noqa: F401
@@ -301,11 +306,25 @@ from sportsdataverse.mlb import espn_mlb_game_team_roster_entry as espn_mlb_game
 from sportsdataverse.mlb import espn_mlb_game_team_score as espn_mlb_game_team_score  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_pbp as espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_box as espn_mlb_player_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_player_contract as espn_mlb_player_contract  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_player_eventlog_v2 as espn_mlb_player_eventlog_v2  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_stats as espn_mlb_player_stats  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_schedule as espn_mlb_schedule  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_season_leaders as espn_mlb_season_leaders  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_season_ranking as espn_mlb_season_ranking  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_season_rankings as espn_mlb_season_rankings  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_team_box as espn_mlb_team_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_current_roster as espn_mlb_team_current_roster  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_depthchart as espn_mlb_team_depthchart  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_team_odds_records as espn_mlb_team_odds_records  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_record_detail as espn_mlb_team_record_detail  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_season_profile as espn_mlb_team_season_profile  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_season_roster as espn_mlb_team_season_roster  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_season_statistics as espn_mlb_team_season_statistics  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_stats as espn_mlb_team_stats  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_teams as espn_mlb_teams  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_week_ranking as espn_mlb_week_ranking  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_week_rankings as espn_mlb_week_rankings  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_wp as espn_mlb_wp  # noqa: F401
 from sportsdataverse.mlb import event_run_value as event_run_value  # noqa: F401
 from sportsdataverse.mlb import fit_zone_model as fit_zone_model  # noqa: F401
@@ -552,6 +571,7 @@ __all__ = [
     "catch_prob_surface",
     "count_strike_run_value",
     "download",
+    "espn_mlb_athletes_index",
     "espn_mlb_award",
     "espn_mlb_awards",
     "espn_mlb_betting",
@@ -564,11 +584,15 @@ __all__ = [
     "espn_mlb_coach",
     "espn_mlb_coach_record",
     "espn_mlb_coach_season",
+    "espn_mlb_coaches",
     "espn_mlb_conferences",
     "espn_mlb_draft",
+    "espn_mlb_draft_status",
     "espn_mlb_fpi",
     "espn_mlb_franchise",
     "espn_mlb_franchises",
+    "espn_mlb_freeagents",
+    "espn_mlb_futures",
     "espn_mlb_game",
     "espn_mlb_game_all",
     "espn_mlb_game_broadcasts",
@@ -614,9 +638,11 @@ __all__ = [
     "espn_mlb_player_bio",
     "espn_mlb_player_box",
     "espn_mlb_player_career_stats",
+    "espn_mlb_player_contract",
     "espn_mlb_player_contracts",
     "espn_mlb_player_core",
     "espn_mlb_player_eventlog",
+    "espn_mlb_player_eventlog_v2",
     "espn_mlb_player_gamelog",
     "espn_mlb_player_hotzones",
     "espn_mlb_player_info",
@@ -648,10 +674,13 @@ __all__ = [
     "espn_mlb_season_group_teams",
     "espn_mlb_season_groups",
     "espn_mlb_season_info",
+    "espn_mlb_season_leaders",
     "espn_mlb_season_players",
     "espn_mlb_season_pointer",
     "espn_mlb_season_powerindex",
     "espn_mlb_season_powerindex_leaders",
+    "espn_mlb_season_ranking",
+    "espn_mlb_season_rankings",
     "espn_mlb_season_team",
     "espn_mlb_season_teams",
     "espn_mlb_season_type",
@@ -671,6 +700,8 @@ __all__ = [
     "espn_mlb_team",
     "espn_mlb_team_box",
     "espn_mlb_team_core",
+    "espn_mlb_team_current_roster",
+    "espn_mlb_team_depthchart",
     "espn_mlb_team_depthcharts",
     "espn_mlb_team_history",
     "espn_mlb_team_injuries",
@@ -678,8 +709,13 @@ __all__ = [
     "espn_mlb_team_news",
     "espn_mlb_team_odds_records",
     "espn_mlb_team_record",
+    "espn_mlb_team_record_detail",
     "espn_mlb_team_roster",
     "espn_mlb_team_schedule",
+    "espn_mlb_team_season_profile",
+    "espn_mlb_team_season_roster",
+    "espn_mlb_team_season_statistics",
+    "espn_mlb_team_stats",
     "espn_mlb_team_transactions",
     "espn_mlb_teams",
     "espn_mlb_teams_core",
@@ -688,6 +724,8 @@ __all__ = [
     "espn_mlb_transactions",
     "espn_mlb_venue",
     "espn_mlb_venues",
+    "espn_mlb_week_ranking",
+    "espn_mlb_week_rankings",
     "espn_mlb_wp",
     "event_run_value",
     "fit_zone_model",
