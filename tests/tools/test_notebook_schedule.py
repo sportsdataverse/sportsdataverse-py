@@ -27,7 +27,9 @@ def test_independent_notebooks_required_for_recovery():
         assert f"needs.{job}.result == 'success'" in closed["if"]
         assert f"needs.{job}.result != 'success'" in opened["if"]
     assert "&& needs.notebooks.result == 'success'" in closed["if"]
-    assert "&& (github.event_name != 'schedule' || needs.wbb.result == 'success')" in closed["if"]
+    assert "&& needs.wbb.result == 'success'" in closed["if"]
+    assert "||" not in closed["if"]
+    assert "!inputs.torvik_only" in jobs["wbb"]["if"]
     assert "||" in opened["if"]
 
 

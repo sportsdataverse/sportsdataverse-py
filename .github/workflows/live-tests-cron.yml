@@ -32,7 +32,7 @@ concurrency:
 jobs:
   wbb:
     name: WBB export contract
-    if: ${{ github.event_name == 'schedule' }}
+    if: ${{ github.event_name == 'schedule' || !inputs.torvik_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -45,7 +45,7 @@ jobs:
       - name: Install project and dependencies
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Verify WBB export surface
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || !inputs.torvik_only) }}
         run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
 
   live:
@@ -180,10 +180,7 @@ jobs:
           # 300-second cell timeout. Keep library and live-suite defaults intact.
           SDV_PY_HTTP_RETRIES: "1"
           SDV_PY_HTTP_TIMEOUT: "20"
-          # When the ODDS_API_KEY repo secret is set, the betting-odds
-          # notebook executes against The Odds API; when unset it resolves to an
-          # empty string and the notebook's key-guard renders a "set ODDS_API_KEY"
-          # note instead (still passes). No key is ever committed.
+          # The live tour requires credentials even when the market has no prices.
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           set -o pipefail
@@ -215,7 +212,7 @@ jobs:
         # Incomplete jobs must never clear a drift issue.
         if: >-
           ${{ github.ref == 'refs/heads/main' && (needs.live.result != 'success'
-          || needs.notebooks.result != 'success' || (github.event_name == 'schedule' && needs.wbb.result != 'success')) }}
+          || needs.notebooks.result != 'success' || needs.wbb.result != 'success') }}
         uses: actions/github-script@v9
         env:
           WBB_STATUS: ${{ needs.wbb.result }}
@@ -280,7 +277,7 @@ jobs:
         # main only: a branch dispatch tests that branch, which proves nothing about main.
         if: >-
           ${{ github.ref == 'refs/heads/main' && needs.live.result == 'success' && needs.notebooks.result == 'success'
-          && (github.event_name != 'schedule' || needs.wbb.result == 'success') }}
+          && needs.wbb.result == 'success' }}
         uses: actions/github-script@v9
         with:
           script: |
