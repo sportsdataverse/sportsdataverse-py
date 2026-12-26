@@ -492,7 +492,7 @@ def test_a_missing_later_page_is_unknown_not_no_data(transport, later):
     if later != "empty":
         second.status_code, second._content = later, b""
     transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=first), second]})
-    with pytest.raises(AssetFetchError):
+    with pytest.raises(AssetFetchError, match="page 1 of 2"):
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
 
 

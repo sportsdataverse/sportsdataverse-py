@@ -773,7 +773,7 @@ def parse_sportality_stats_info(
     ``info_away_team_id`` and splits ``GameScore`` into ``home_score`` / ``away_score`` /
     ``decided_in``. The placeholder cells ``Rank`` (``standings_standings`` excepted), ``Player``
     and ``Team`` are dropped. Birth dates are dropped. A player without a club has null
-    ``info_team_*`` columns. A row the site repeats cell for cell comes once.
+    ``info_team_*`` columns. A row the site repeats cell for cell comes once, except in a career log.
 
     Args:
         raw (Any): the decoded JSON body (a one-item list).

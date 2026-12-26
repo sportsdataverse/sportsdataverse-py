@@ -1281,7 +1281,8 @@ _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "
 
 def _num(s: Any) -> Optional[float]:
     s = (s or "").strip()
-    return float(s) if re.fullmatch(r"\d*\.\d+|\d+", s) else None
+    # games behind the leader can be negative while the clubs have not played equally often
+    return float(s) if re.fullmatch(r"-?(?:\d*\.\d+|\d+)", s) else None
 
 
 def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:

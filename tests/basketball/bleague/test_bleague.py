@@ -177,6 +177,8 @@ def test_the_standings_of_the_season_under_way_have_two_columns_more():
     assert df["season"].unique().to_list() == [2027] and df["team_id"].n_unique() == 26
     assert df.schema == P.SPECS["standings"]
     assert (df["points_for"] - df["points_against"] == df["point_diff"]).all()
+    # second place was half a game ahead: 21-4, and the leader 19-3
+    assert -0.5 in df["games_behind"].to_list()
     # the columns after the two left out are still the right ones
     assert df["streak"].str.contains(r"^[WL]\d+$").all() and df["division_title"].null_count() == df.height
     with pytest.raises(P._NotParsed, match="header drift"):
