@@ -46,6 +46,7 @@ def test_new_shot_games_and_attempts_replay_their_consumers():
     for path in (
         "sportsdataverse/hockeytech/_canon_adapt.py",
         "tests/fixtures/hockeytech/shot_games/2027/december/qmjhl_33082.json.gz",
+        "tests/hockeytech/shot_panels.py",
         *HOCKEYTECH,
     ):
         assert selected_tests([path, path]) == HOCKEYTECH

@@ -23,7 +23,7 @@ PWHL = ("tests/pwhl/test_pwhl_player_impact_real.py",)
 WBB_EXPORTS = ("tests/wbb/test_exports.py",)
 FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
 NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py",)
-HOCKEYTECH = ("tests/common/test_canon_hockeytech.py",)
+HOCKEYTECH = ("tests/common/test_canon_hockeytech.py", "tests/hockeytech/test_shot_tables.py")
 MAIN_HISTORY = (
     "tests/tools/test_main_checks.py",
     "tests/tools/test_weekly_checks.py",
@@ -181,7 +181,9 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
     ):
         tests += FEED_REPLAY
     if any(
-        path in HOCKEYTECH or path.startswith(("sportsdataverse/hockeytech/", "tests/fixtures/hockeytech/"))
+        path in HOCKEYTECH
+        or path == "tests/hockeytech/shot_panels.py"
+        or path.startswith(("sportsdataverse/hockeytech/", "tests/fixtures/hockeytech/"))
         for path in paths
     ):
         tests += HOCKEYTECH
