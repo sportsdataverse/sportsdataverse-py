@@ -76,3 +76,33 @@ def test_team_total_rows_are_not_players(monkeypatch: pytest.MonkeyPatch) -> Non
     logs = sc.load_games("wnba", [2008])
     assert logs["player_id"].to_list() == [10, 20]
     assert sc.team_games(logs)["margin"].item() == 5
+
+
+def test_win_chances_use_the_earlier_seasons_spread_only() -> None:
+    from math import log
+    from statistics import NormalDist
+
+    # every forecast is 5 either way; season 1 misses by 10, so season 2's chances must come from a spread of 10
+    side = [1.0, -1.0] * 10
+    first = pl.DataFrame({"season": [1] * 20, "margin": [15 * x for x in side], "a": [5 * x for x in side]})
+    won = [1.0] * 16 + [-1.0] * 4  # the forecast side wins 16 of 20
+    second = pl.DataFrame({"season": [2] * 20, "margin": [6 * x * w for x, w in zip(side, won)], "a": first["a"]})
+    q = NormalDist().cdf(5 / 10)
+    want = -(0.8 * log(q) + 0.2 * log(1 - q))
+    assert sc.metrics(pl.concat([first, second]), "a")["log_loss"] == pytest.approx(want)
+
+
+def test_the_pass_mark_needs_both_parts() -> None:
+    good = {"interval": [-3.0, -0.1], "seasons_better": 10, "seasons": 15}
+    assert sc.passes(good)
+    assert not sc.passes(good | {"interval": [-3.0, 0.1]})
+    assert not sc.passes(good | {"seasons_better": 9})
+
+
+def test_a_missing_rating_takes_the_newcomers_value() -> None:
+    now = _ratings(2008, {10: 2.0, 20: 1.0, 30: -1.0}).with_columns(
+        pl.when(pl.col("player_id") == 20).then(None).otherwise(pl.col("rapm")).alias("rapm")
+    )
+    values, fill = sc.player_values(now, _ratings(2007, {10: 0.0, 20: 0.0}), ["rapm"])
+    assert fill == {"rapm": -1.0}
+    assert dict(values.iter_rows()) == {10: 2.0, 20: -1.0, 30: -1.0}

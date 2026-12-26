@@ -34,7 +34,7 @@ and scoring anything more on them is the maintainer's call (``--spent-seasons``)
 Amended after the NBA run and before any WNBA score: the WNBA starts at 2000, because
 ``boban_projected_rating`` is empty in its 1997 and 1998 files and every rating is read on the same games. The first
 WNBA run was thrown away: its margins missed by 76 points a game, because the WNBA logs also hold a team-total row for
-one side of a game and it was read as a player. With those rows left out, 3,369 of the 3,372 games the schedule holds
+one side of a game and it was read as a player. With those rows left out (a separate check, not in the result files), 3,369 of the 3,372 games the schedule holds
 have the schedule's margin (NBA: 18,687 of 18,688). The rule did not change.
 
 Pass mark, for each league and rating on its own. Both:
@@ -51,7 +51,7 @@ Whatever comes out, no rating changes here, and no rating is tuned on these seas
 
 Result, 2026-12-26 (``result_nba.json``, ``result_wnba.json``). The same five ratings pass in both leagues: ``rapm``,
 ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and ``reml_rapm``. ``spm`` and ``bpm`` fail in both. Root mean
-squared error in points, then log loss, over every scored season:
+squared error in points over every scored season, then log loss over every one but the first (16,774 and 2,926 games):
 
 ====================  ================  ================
 column                NBA, 17,499       WNBA, 3,182
@@ -65,12 +65,14 @@ column                NBA, 17,499       WNBA, 3,182
 ``home_only``         12.84, 0.672      12.30, 0.671
 ====================  ================  ================
 
-Both failures are about the size of the numbers, not the order they put teams in: ``spm`` and ``bpm`` go with the real
-margin better than the rival does in both leagues (NBA r 0.308 and 0.340 against 0.292). ``spm`` is spread far too
-narrowly (slope 3.0) and ``bpm`` far too widely (slope 0.58), because nothing pulls it in for players with few minutes:
-it reaches -93 in 1999, and one NBA forecast for 2000 is a 63-point margin. Among the ratings that pass, ``reml_rapm``
+In the NBA ``spm`` and ``bpm`` have a higher squared error than the rival. In the WNBA theirs is lower, but the intervals
+cross 0 and each is better in 9 of 14 seasons, one short. Both go with the real margin better than the rival does in
+both leagues (NBA r 0.308 and 0.340 against 0.292), and both have the wrong spread: ``spm`` far too narrow (slope 3.0
+NBA, 2.6 WNBA) and ``bpm`` far too wide (0.58, 0.61). Nothing pulls ``bpm`` in for players with few minutes: it
+reaches -93 in 1999. Among the ratings that pass, ``reml_rapm``
 has the lowest log loss on the 2007 to 2013 games in both leagues (0.603 and 0.634); gaps between passing ratings were
-not tested.
+not tested. The rival knows season T alone, while ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and
+``reml_rapm`` carry earlier seasons too, so part of their lead may be the extra seasons.
 
 Traps. An ``nba_stats_player_game_logs`` file is named by the season's STARTING year and its ``season`` column holds
 the ending one; ``nba_player_impact`` uses the ending year for both. The WNBA uses the calendar year throughout.
@@ -312,6 +314,11 @@ def paired(df: pl.DataFrame, a: str, b: str, level: float, seed: int = 0) -> dic
     }
 
 
+def passes(m: dict[str, Any]) -> bool:
+    """The pass mark on one :func:`paired` result."""
+    return m["interval"][1] < 0 and m["seasons_better"] >= SHARE_OF_SEASONS * m["seasons"]
+
+
 def score(lg: str, targets: list[int]) -> dict[str, Any]:
     """Predict every target season and apply the pass mark (module docstring)."""
     need = [targets[0] - 1, *targets]
@@ -342,10 +349,7 @@ def score(lg: str, targets: list[int]) -> dict[str, Any]:
         if home not in out:
             continue
         m = out[home]["minus_rival"][c]
-        verdicts[c] = {
-            "read_on": home,
-            "passed": m["interval"][1] < 0 and m["seasons_better"] >= SHARE_OF_SEASONS * m["seasons"],
-        }
+        verdicts[c] = {"read_on": home, "passed": passes(m)}
     out["rule"] = verdicts
     return out
 
