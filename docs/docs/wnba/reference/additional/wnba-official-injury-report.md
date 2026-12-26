@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — WNBA Official Injury Report"
 sidebar_label: "WNBA Official Injury Report"
-sidebar_position: 5
+sidebar_position: 6
 description: "WNBA — additional Python functions — WNBA Official Injury Report — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — WNBA Official Injury Report

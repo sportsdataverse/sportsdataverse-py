@@ -10,7 +10,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 45 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 47 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 114 | none (Terms gate + rate rotation) |
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
@@ -33,7 +33,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 45 |
+| [sportsdataverse-data releases](reference/loaders) | 47 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 

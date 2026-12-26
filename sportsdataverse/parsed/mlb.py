@@ -355,13 +355,16 @@ from sportsdataverse.mlb import load_mlb_chadwick_countries as load_mlb_chadwick
 from sportsdataverse.mlb import load_mlb_chadwick_links as load_mlb_chadwick_links  # noqa: F401
 from sportsdataverse.mlb import load_mlb_chadwick_names as load_mlb_chadwick_names  # noqa: F401
 from sportsdataverse.mlb import load_mlb_chadwick_register as load_mlb_chadwick_register  # noqa: F401
+from sportsdataverse.mlb import load_mlb_coaches as load_mlb_coaches  # noqa: F401
 from sportsdataverse.mlb import load_mlb_command_plus as load_mlb_command_plus  # noqa: F401
 from sportsdataverse.mlb import load_mlb_depth_charts as load_mlb_depth_charts  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_hr as load_mlb_expected_hr  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_stats as load_mlb_expected_stats  # noqa: F401
+from sportsdataverse.mlb import load_mlb_futures as load_mlb_futures  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_aliases as load_mlb_group_aliases  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_seasons as load_mlb_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_mlb_groups as load_mlb_groups  # noqa: F401
+from sportsdataverse.mlb import load_mlb_injuries as load_mlb_injuries  # noqa: F401
 from sportsdataverse.mlb import load_mlb_lahman_all_star as load_mlb_lahman_all_star  # noqa: F401
 from sportsdataverse.mlb import load_mlb_lahman_appearances as load_mlb_lahman_appearances  # noqa: F401
 from sportsdataverse.mlb import load_mlb_lahman_awards_managers as load_mlb_lahman_awards_managers  # noqa: F401
@@ -429,9 +432,12 @@ from sportsdataverse.mlb import load_mlb_stuff_plus as load_mlb_stuff_plus  # no
 from sportsdataverse.mlb import load_mlb_team_aliases as load_mlb_team_aliases  # noqa: F401
 from sportsdataverse.mlb import load_mlb_team_group_seasons as load_mlb_team_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_mlb_team_ids as load_mlb_team_ids  # noqa: F401
+from sportsdataverse.mlb import load_mlb_transactions as load_mlb_transactions  # noqa: F401
 from sportsdataverse.mlb import load_mlb_we_table as load_mlb_we_table  # noqa: F401
 from sportsdataverse.mlb import load_mlb_wpa as load_mlb_wpa  # noqa: F401
 from sportsdataverse.mlb import load_mlb_xera as load_mlb_xera  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_baseball_espn_schools as load_ncaa_baseball_espn_schools  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_baseball_espn_team_crosswalk as load_ncaa_baseball_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_games as load_ncaa_baseball_games  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_group_aliases as load_ncaa_baseball_group_aliases  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_group_seasons as load_ncaa_baseball_group_seasons  # noqa: F401
@@ -762,13 +768,16 @@ __all__ = [
     "load_mlb_chadwick_links",
     "load_mlb_chadwick_names",
     "load_mlb_chadwick_register",
+    "load_mlb_coaches",
     "load_mlb_command_plus",
     "load_mlb_depth_charts",
     "load_mlb_expected_hr",
     "load_mlb_expected_stats",
+    "load_mlb_futures",
     "load_mlb_group_aliases",
     "load_mlb_group_seasons",
     "load_mlb_groups",
+    "load_mlb_injuries",
     "load_mlb_lahman_all_star",
     "load_mlb_lahman_appearances",
     "load_mlb_lahman_awards_managers",
@@ -836,9 +845,12 @@ __all__ = [
     "load_mlb_team_aliases",
     "load_mlb_team_group_seasons",
     "load_mlb_team_ids",
+    "load_mlb_transactions",
     "load_mlb_we_table",
     "load_mlb_wpa",
     "load_mlb_xera",
+    "load_ncaa_baseball_espn_schools",
+    "load_ncaa_baseball_espn_team_crosswalk",
     "load_ncaa_baseball_games",
     "load_ncaa_baseball_group_aliases",
     "load_ncaa_baseball_group_seasons",

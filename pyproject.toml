@@ -766,6 +766,7 @@ files = [
     "sportsdataverse/nfl/nfl_text_flags.py",
     "sportsdataverse/nfl/nfl_tag_loaders.py",
     "sportsdataverse/nfl/nfl_adv_loaders.py",
+    "sportsdataverse/nfl/nfl_season_loaders.py",
     "sportsdataverse/mlb/mlb_loaders_extra.py",
     "sportsdataverse/mlb/mlb_retrosheet.py",
     "sportsdataverse/mlb/mlb_retrosheet_elo.py",

@@ -10,7 +10,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 121 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 49 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 63 | none |
 | [NHL Web API](#nhl-web-api) | `api-web.nhle.com` | 39 | none |
 | [NHL EDGE](#nhl-edge) | `api-web.nhle.com` | 38 | none |
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
@@ -33,7 +33,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 43 |
+| [sportsdataverse-data releases](reference/loaders) | 57 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 6 |
 
 ## NHL Web API {#nhl-web-api}
@@ -292,9 +292,11 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`fox_nhl_team_roster`](reference/additional/fox-sports-api#fox_nhl_team_roster) | [`fox_nhl_team_roster`](https://fastRhockey.sportsdataverse.org/reference/fox_nhl_team_roster.html) |
 | [`fox_nhl_team_stats`](reference/additional/fox-sports-api#fox_nhl_team_stats) | [`fox_nhl_team_stats`](https://fastRhockey.sportsdataverse.org/reference/fox_nhl_team_stats.html) |
 | [`load_nhl_game_info`](reference/loaders/other#load_nhl_game_info) | [`load_nhl_game_info`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_game_info.html) |
+| [`load_nhl_game_predictions`](reference/loaders/other-2#load_nhl_game_predictions) | [`load_nhl_game_predictions`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_game_predictions.html) |
 | [`load_nhl_game_rosters`](reference/loaders/other#load_nhl_game_rosters) | [`load_nhl_game_rosters`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_game_rosters.html) |
 | [`load_nhl_goalie_box`](reference/additional/sportsdataverse-data-releases#load_nhl_goalie_box) | [`load_nhl_goalie_box`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_goalie_box.html) |
 | [`load_nhl_goalie_boxscores`](reference/loaders/other#load_nhl_goalie_boxscores) | [`load_nhl_goalie_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_goalie_boxscores.html) |
+| [`load_nhl_goalie_gsax`](reference/loaders/other-2#load_nhl_goalie_gsax) | [`load_nhl_goalie_gsax`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_goalie_gsax.html) |
 | [`load_nhl_group_aliases`](reference/loaders/other#load_nhl_group_aliases) | [`load_nhl_group_aliases`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_group_aliases.html) |
 | [`load_nhl_group_seasons`](reference/loaders/other#load_nhl_group_seasons) | [`load_nhl_group_seasons`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_group_seasons.html) |
 | [`load_nhl_groups`](reference/loaders/other#load_nhl_groups) | [`load_nhl_groups`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_groups.html) |
@@ -310,6 +312,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`load_nhl_rosters`](reference/loaders/other#load_nhl_rosters) | [`load_nhl_rosters`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_rosters.html) |
 | [`load_nhl_schedule`](reference/loaders/other#load_nhl_schedule) | [`load_nhl_schedule`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_schedule.html) |
 | [`load_nhl_schedules`](reference/loaders/other#load_nhl_schedules) | [`load_nhl_schedules`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_schedules.html) |
+| [`load_nhl_score_distribution`](reference/loaders/other-2#load_nhl_score_distribution) | [`load_nhl_score_distribution`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_score_distribution.html) |
 | [`load_nhl_scoring`](reference/loaders/other#load_nhl_scoring) | [`load_nhl_scoring`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_scoring.html) |
 | [`load_nhl_scratches`](reference/loaders/other#load_nhl_scratches) | [`load_nhl_scratches`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_scratches.html) |
 | [`load_nhl_shifts`](reference/loaders/other#load_nhl_shifts) | [`load_nhl_shifts`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_shifts.html) |
@@ -317,12 +320,15 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`load_nhl_shots_by_period`](reference/loaders/other#load_nhl_shots_by_period) | [`load_nhl_shots_by_period`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_shots_by_period.html) |
 | [`load_nhl_skater_box`](reference/additional/sportsdataverse-data-releases#load_nhl_skater_box) | [`load_nhl_skater_box`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_skater_box.html) |
 | [`load_nhl_skater_boxscores`](reference/loaders/other#load_nhl_skater_boxscores) | [`load_nhl_skater_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_skater_boxscores.html) |
-| [`load_nhl_team_aliases`](reference/loaders/other-2#load_nhl_team_aliases) | [`load_nhl_team_aliases`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_aliases.html) |
+| [`load_nhl_special_teams_value`](reference/loaders/other-2#load_nhl_special_teams_value) | [`load_nhl_special_teams_value`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_special_teams_value.html) |
+| [`load_nhl_team_aliases`](reference/loaders/team#load_nhl_team_aliases) | [`load_nhl_team_aliases`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_aliases.html) |
 | [`load_nhl_team_box`](reference/additional/sportsdataverse-data-releases#load_nhl_team_box) | [`load_nhl_team_box`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_box.html) |
-| [`load_nhl_team_boxscore`](reference/loaders/other#load_nhl_team_boxscore) | [`load_nhl_team_boxscore`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_boxscore.html) |
-| [`load_nhl_team_boxscores`](reference/loaders/other#load_nhl_team_boxscores) | [`load_nhl_team_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_boxscores.html) |
-| [`load_nhl_team_group_seasons`](reference/loaders/other#load_nhl_team_group_seasons) | [`load_nhl_team_group_seasons`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_group_seasons.html) |
+| [`load_nhl_team_boxscore`](reference/loaders/team#load_nhl_team_boxscore) | [`load_nhl_team_boxscore`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_boxscore.html) |
+| [`load_nhl_team_boxscores`](reference/loaders/team#load_nhl_team_boxscores) | [`load_nhl_team_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_boxscores.html) |
+| [`load_nhl_team_group_seasons`](reference/loaders/team#load_nhl_team_group_seasons) | [`load_nhl_team_group_seasons`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_group_seasons.html) |
+| [`load_nhl_team_ratings`](reference/loaders/team#load_nhl_team_ratings) | [`load_nhl_team_ratings`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_team_ratings.html) |
 | [`load_nhl_three_stars`](reference/loaders/other#load_nhl_three_stars) | [`load_nhl_three_stars`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_three_stars.html) |
+| [`load_nhl_total_goals_distribution`](reference/loaders/other-2#load_nhl_total_goals_distribution) | [`load_nhl_total_goals_distribution`](https://fastRhockey.sportsdataverse.org/reference/load_nhl_total_goals_distribution.html) |
 | [`most_recent_nhl_season`](reference/additional/dates-and-seasons#most_recent_nhl_season) | [`most_recent_nhl_season`](https://fastRhockey.sportsdataverse.org/reference/most_recent_nhl_season.html) |
 | [`nhl_boxscore`](reference/nhl_api_web/other#nhl_boxscore) | [`nhl_game_boxscore`](https://fastRhockey.sportsdataverse.org/reference/nhl_game_boxscore.html) |
 | [`nhl_club_schedule_season`](reference/nhl_api_web/club#nhl_club_schedule_season) | [`nhl_club_schedule`](https://fastRhockey.sportsdataverse.org/reference/nhl_club_schedule.html) |

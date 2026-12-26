@@ -10,12 +10,12 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 129 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 56 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 64 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 116 | none (curl_cffi chrome TLS impersonation) |
 | [WNBA Official Injury Report](#wnba-official-injury-report) | `www.wnba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 144 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 145 | — |
 
 ## ESPN {#espn}
 
@@ -32,8 +32,8 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 51 |
-| [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 5 |
+| [sportsdataverse-data releases](reference/loaders) | 58 |
+| [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 6 |
 
 ## WNBA Stats API {#wnba-stats-api}
 
@@ -293,6 +293,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_wnba_stats_game_rosters`](reference/loaders/stats#load_wnba_stats_game_rosters) | [`load_wnba_stats_game_rosters`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_game_rosters.html) |
 | [`load_wnba_stats_leaguedash`](reference/additional/sportsdataverse-data-releases#load_wnba_stats_leaguedash) | [`load_wnba_stats_leaguedash`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_leaguedash.html) |
 | [`load_wnba_stats_lineups`](reference/additional/sportsdataverse-data-releases#load_wnba_stats_lineups) | [`load_wnba_stats_lineups`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_lineups.html) |
+| [`load_wnba_stats_matchups`](reference/additional/sportsdataverse-data-releases#load_wnba_stats_matchups) | [`load_wnba_stats_matchups`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_matchups.html) |
 | [`load_wnba_stats_metric_curves`](reference/loaders/stats#load_wnba_stats_metric_curves) | [`load_wnba_stats_metric_curves`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_metric_curves.html) |
 | [`load_wnba_stats_officials`](reference/loaders/stats#load_wnba_stats_officials) | [`load_wnba_stats_officials`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_officials.html) |
 | [`load_wnba_stats_pbp`](reference/loaders/stats#load_wnba_stats_pbp) | [`load_wnba_stats_pbp`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_pbp.html) |
@@ -303,7 +304,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_wnba_stats_rosters`](reference/loaders/stats#load_wnba_stats_rosters) | [`load_wnba_stats_rosters`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_rosters.html) |
 | [`load_wnba_stats_schedules`](reference/loaders/stats#load_wnba_stats_schedules) | [`load_wnba_stats_schedule`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_schedule.html) |
 | [`load_wnba_stats_shots`](reference/loaders/stats#load_wnba_stats_shots) | [`load_wnba_stats_shots`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_shots.html) |
-| [`load_wnba_stats_standings`](reference/additional/sportsdataverse-data-releases#load_wnba_stats_standings) | [`load_wnba_stats_standings`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_standings.html) |
+| [`load_wnba_stats_standings`](reference/additional/sportsdataverse-data-releases-2#load_wnba_stats_standings) | [`load_wnba_stats_standings`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_standings.html) |
 | [`load_wnba_stats_team_boxscores`](reference/loaders/stats#load_wnba_stats_team_boxscores) | [`load_wnba_stats_team_boxscores`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_team_boxscores.html) |
 | [`load_wnba_stats_team_strength`](reference/loaders/stats-2#load_wnba_stats_team_strength) | [`load_wnba_stats_team_strength`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_team_strength.html) |
 | [`load_wnba_team_aliases`](reference/loaders/team#load_wnba_team_aliases) | [`load_wnba_team_aliases`](https://wehoop.sportsdataverse.org/reference/load_wnba_team_aliases.html) |

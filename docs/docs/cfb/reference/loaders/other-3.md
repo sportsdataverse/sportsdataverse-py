@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Other: adjusted_breakdowns–paper_index"
-sidebar_label: "Other: adjusted_breakdowns–paper_index"
+title: "CFB dataset loaders — Other: adjusted_breakdowns–coaches"
+sidebar_label: "Other: adjusted_breakdowns–coaches"
 sidebar_position: 21
-description: "CFB dataset loaders — Other: adjusted_breakdowns–paper_index — function reference in sdv-py, the SportsDataverse Python package."
+description: "CFB dataset loaders — Other: adjusted_breakdowns–coaches — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Other: adjusted_breakdowns–paper_index
+# CFB dataset loaders — Other: adjusted_breakdowns–coaches
 
 ## load_cfb_adjusted_breakdowns
 
@@ -502,4 +502,29 @@ One row per (game, team), two per game: the Paper Index (the win share each team
 
 ```python
 load_cfb_paper_index_games(seasons=2025)
+```
+
+## load_cfb_coaches
+
+Release: [espn_cfb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_coaches/coaches_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's college football head coaches as captured daily: one row per (snapshot day, coach), about 270 a day. A school can have more than one row on a day, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the starting calendar year.
+:::
+
+### Returns {#load_cfb_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list. |
+| `league` | String | League code ("cfb" on every row). |
+| `season` | Int64 | Season of the snapshot (Int64), keyed by its starting calendar year (2026 for the season that ends in January 2027). |
+| `coach_id` | Int64 | ESPN coach id (Int64). |
+| `first_name` | String | Coach's first name. |
+| `last_name` | String | Coach's last name. |
+| `team_id` | Int64 | ESPN team id of the team they coach (Int64); joins to the ESPN college football teams and schedule datasets. |
+| `experience` | Int64 | Years of head-coaching experience as ESPN lists it (Int64); null on most rows. |
+
+```python
+load_cfb_coaches(seasons=2026)
 ```

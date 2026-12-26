@@ -13,6 +13,7 @@ import pytest
 from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse._codegen_runtime import SeasonNotFoundError
 from sportsdataverse.nba import nba_loaders_extra as x
+from sportsdataverse.wnba import load_wnba_stats_matchups
 from tests.conftest import skip_if_no_live
 
 BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
@@ -102,6 +103,41 @@ def test_matchups_default_to_the_regular_season_and_rollup_takes_both(urls):
     assert pairs.select("season_type", "per_mode", "season").row(0) == ("regular-season", "totals", 2025)
 
 
+def test_wnba_matchups_read_the_calendar_season_they_name(urls):
+    """A WNBA season is one year: the asset of 2025 is ``_2025``, never the NBA's one-later END year."""
+    pairs = load_wnba_stats_matchups(2025, per_mode="totals")
+    load_wnba_stats_matchups([2024, 2025], season_type="playoffs", per_mode="pergame")
+    assert urls == [
+        BASE + "wnba_stats_matchups/leagueseasonmatchups_regular-season_totals_2025.parquet",
+        BASE + "wnba_stats_matchups/leagueseasonmatchups_playoffs_pergame_2024.parquet",
+        BASE + "wnba_stats_matchups/leagueseasonmatchups_playoffs_pergame_2025.parquet",
+    ]
+    assert pairs.select("season_type", "per_mode", "season").row(0) == ("regular-season", "totals", 2025)
+
+
+def test_wnba_matchups_come_back_in_the_documented_order(monkeypatch):
+    """Both per modes: ``matchup_time_sec`` is in the totals files only and sits before ``season``."""
+    documented = list(SCHEMAS["autodoc/wnba/load_wnba_stats_matchups"])
+
+    def fake(url, *args, **kwargs):
+        cols = [c for c in documented if "totals" in url or c != "matchup_time_sec"]
+        return pl.DataFrame({c: [1] for c in cols})
+
+    monkeypatch.setattr(x, "_read_release_parquet", fake)
+    out = load_wnba_stats_matchups(2025)
+    assert out.columns == documented
+    assert out["matchup_time_sec"].to_list() == [None, 1]
+
+
+@skip_if_no_live
+def test_wnba_matchups_live_columns_match_the_docs():
+    out = load_wnba_stats_matchups([2023, 2026], season_type=None)
+    assert out.columns == list(SCHEMAS["autodoc/wnba/load_wnba_stats_matchups"])
+    assert out["season"].unique().sort().to_list() == [2023, 2026]
+    key = ["season", "season_type", "per_mode", "off_player_id", "def_player_id"]
+    assert not out.select(key).is_duplicated().any()
+
+
 @pytest.mark.parametrize(
     ("fn", "stem"),
     [
@@ -125,6 +161,7 @@ def test_draft_combine_tables(fn, stem, urls):
         (x.load_nba_stats_hustle_player, 2015),
         (x.load_nba_stats_matchups, 2017),
         (x.load_nba_stats_matchups_rollup, 2017),
+        (load_wnba_stats_matchups, 2023),
         (x.load_nba_stats_draft_combine_stats, 2000),
     ],
 )

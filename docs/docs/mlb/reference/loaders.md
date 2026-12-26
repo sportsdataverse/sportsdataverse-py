@@ -86,6 +86,12 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_softball_group_seasons` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
 | `load_ncaa_softball_group_aliases` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
 | `load_ncaa_softball_team_group_seasons` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_mlb_coaches` | [espn_mlb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_coaches) | — |
+| `load_mlb_futures` | [espn_mlb_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_futures) | — |
+| `load_mlb_injuries` | [espn_mlb_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_injuries) | — |
+| `load_mlb_transactions` | [espn_mlb_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_transactions) | — |
+| `load_ncaa_baseball_espn_team_crosswalk` | [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) | — |
+| `load_ncaa_baseball_espn_schools` | [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) | — |
 
 ## Lahman
 
@@ -143,6 +149,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_softball_group_seasons](loaders/ncaa.md#load_ncaa_softball_group_seasons) | Release: ncaa_softball_groups · asset … |
 | [load_ncaa_softball_group_aliases](loaders/ncaa.md#load_ncaa_softball_group_aliases) | Release: ncaa_softball_groups · asset … |
 | [load_ncaa_softball_team_group_seasons](loaders/ncaa.md#load_ncaa_softball_team_group_seasons) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_baseball_espn_team_crosswalk](loaders/ncaa.md#load_ncaa_baseball_espn_team_crosswalk) | Release: ncaa_baseball_crosswalk · asset … |
+| [load_ncaa_baseball_espn_schools](loaders/ncaa.md#load_ncaa_baseball_espn_schools) | Release: ncaa_baseball_crosswalk · asset … |
 
 ## Other
 
@@ -174,3 +182,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mlb_team_aliases](loaders/other.md#load_mlb_team_aliases) | Release: mlb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_groups/mlb_team_aliases.parquet` |
 | [load_mlb_park_dimensions](loaders/other.md#load_mlb_park_dimensions) | Release: mlb_parks · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_dimensions.parquet` |
 | [load_mlb_depth_charts](loaders/other.md#load_mlb_depth_charts) | Release: espn_mlb_depthcharts · asset … |
+| [load_mlb_coaches](loaders/other.md#load_mlb_coaches) | Release: espn_mlb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_coaches/coaches_{season}.parquet` |
+| [load_mlb_futures](loaders/other.md#load_mlb_futures) | Release: espn_mlb_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_futures/futures_{season}.parquet` |
+| [load_mlb_injuries](loaders/other.md#load_mlb_injuries) | Release: espn_mlb_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_injuries/injuries_{season}.parquet` |
+| [load_mlb_transactions](loaders/other.md#load_mlb_transactions) | Release: espn_mlb_transactions · asset … |
