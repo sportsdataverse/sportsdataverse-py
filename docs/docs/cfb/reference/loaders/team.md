@@ -52,7 +52,7 @@ Release: [cfb_team_info](https://github.com/sportsdataverse/sportsdataverse-data
 | `timezone` | String | Time zone in which the venue resides (i.e. Eastern Time -> "America/New_York"). |
 | `latitude` | Float64 | Venue latitude in decimal degrees. |
 | `longitude` | Float64 | Venue longitude in decimal degrees. |
-| `elevation` | String | Venue elevation above sea level. |
+| `elevation` | String | Stadium elevation in meters. Carried as text on the source feed, so cast it before doing arithmetic. |
 | `capacity` | Int32 | Stadium capacity. |
 | `year_constructed` | Int32 | Year in which the venue was constructed. |
 | `grass` | Boolean | TRUE/FALSE response on whether the field is grass or not. |
