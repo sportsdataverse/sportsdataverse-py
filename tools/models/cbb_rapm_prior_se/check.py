@@ -26,6 +26,27 @@ Rule, written before any number below was computed
 * **Whatever the result,** the option stays off by default and no published file changes. A fail is
   recorded here as a fail; the jackknife is not adjusted and scored again on these seasons.
 
+Result, 2026-12-26: a fail. With the term, nine of the twelve cells are inside the band, all six of ``pooled_spm``
+among them. The three misses are ``spm`` on offense only: men 2022 (0.9199), men 2024 (0.9157) and women 2022 (0.9170).
+Without the term no cell passes. Coverage of offense / defense / net:
+
+==========  =====================  ======================  =====================  =======================
+season      ``spm``, prior fixed   ``spm``, with the term  ``pooled_spm``, fixed  ``pooled_spm``, with it
+==========  =====================  ======================  =====================  =======================
+men 2017    0.820 / 0.912 / 0.842  0.924 / 0.941 / 0.932   0.856 / 0.938 / 0.877  0.941 / 0.959 / 0.946
+men 2019    0.804 / 0.919 / 0.844  0.930 / 0.948 / 0.934   0.845 / 0.941 / 0.873  0.943 / 0.964 / 0.947
+men 2022    0.814 / 0.922 / 0.844  0.920 / 0.950 / 0.933   0.866 / 0.946 / 0.887  0.943 / 0.966 / 0.953
+men 2024    0.808 / 0.915 / 0.836  0.916 / 0.947 / 0.936   0.850 / 0.939 / 0.873  0.936 / 0.964 / 0.950
+women 2022  0.695 / 0.848 / 0.728  0.917 / 0.950 / 0.926   0.761 / 0.880 / 0.787  0.935 / 0.962 / 0.943
+women 2024  0.723 / 0.851 / 0.753  0.922 / 0.946 / 0.929   0.781 / 0.883 / 0.812  0.935 / 0.958 / 0.943
+==========  =====================  ======================  =====================  =======================
+
+The spread of the offense z is 1.11 to 1.15 in ``spm`` and 1.04 to 1.08 in ``pooled_spm``. The published
+posterior errors would widen little (the median ``orapm_se`` by 1.0% to 2.2%), and gate 5(b) holds in all twelve cells;
+without the term ``pooled_spm`` misses it for the women's 2024 season (-0.795).
+A share can move by a player or so between runs, because the producers' code does not fix the row order of its
+sums. Men 2022 misses by one player; the other two miss by more, so the verdict does not hang on that.
+
 Usage::
 
     uv run python tools/models/cbb_rapm_prior_se/check.py --league mbb --producer <ncaa-mbb-hoops-data> --season 2024
