@@ -49,6 +49,7 @@ def _patch(monkeypatch, gid: str) -> None:
     monkeypatch.setattr(W, "_fetch_pbp", lambda g: json.loads((fx / "playbyplayv3.json").read_text()))
     monkeypatch.setattr(W, "_fetch_rotation", lambda g: json.loads((fx / "gamerotation.json").read_text()))
     monkeypatch.setattr(W, "_fetch_box", lambda g: json.loads((fx / "boxscoretraditionalv3.json").read_text()))
+    monkeypatch.setattr(W, "_fetch_period_boxes", lambda g: {})  # whatever raw store the machine has
 
 
 def test_wnba_enhanced_pbp_offline(monkeypatch: pytest.MonkeyPatch) -> None:

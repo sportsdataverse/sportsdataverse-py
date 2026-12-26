@@ -143,7 +143,9 @@ def _fetch_period_boxes(game_id: str) -> Dict[int, dict]:
         )
     except RawStoreMissError:
         return {}
-    return {int(period): payload for period, payload in stored.items() if payload}
+    if not isinstance(stored, dict):
+        return {}
+    return {int(k): box for k, box in stored.items() if str(k).isdecimal() and box and isinstance(box, dict)}
 
 
 # ---------------------------------------------------------------------------

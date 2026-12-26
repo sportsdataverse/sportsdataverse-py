@@ -168,6 +168,13 @@ def test_the_first_period_starts_with_the_listed_starters(store: Path) -> None:
         return _fives(lineups)[0]
 
     assert first_five(box) == starters
+    # Plays that begin with the second period don't open with the starters: they are inferred.
+    later = plays.filter(pl.col("period") > 1)
+    lineups = [
+        players_on_court_from_quarter_boxscores(later, {}, raw_box, home_team_id=home, away_team_id=away)
+        for raw_box in (box, None)
+    ]
+    assert _fives(lineups[0]) == _fives(lineups[1]) and _fives(lineups[0])[0] != starters
     assert first_five(None)["home"] - starters["home"] == {100722}  # the inference alone
 
 
@@ -202,6 +209,16 @@ def test_the_period_boxes_come_from_the_store_only(
     assert W._fetch_period_boxes("1021100103") == {}
     assert not (store / PERIODS / "2011" / "1021100103.json").exists()  # and nothing is written
     monkeypatch.delenv("SDV_PY_WNBA_RAW_JSON_DIR")
+    assert W._fetch_period_boxes(CHANGED) == {}
+
+
+def test_a_damaged_period_file_leaves_only_its_usable_periods(store: Path) -> None:
+    """A period that is not a number, or not a payload, is skipped: the play-by-play stands in for it."""
+    path = store / PERIODS / "2011" / f"{CHANGED}.json"
+    good = json.loads(path.read_text())
+    path.write_text(json.dumps({**good, "2": [], "3": "x", "4": None, "error": {"a": 1}}))
+    assert W._fetch_period_boxes(CHANGED) == {1: good["1"]}
+    path.write_text(json.dumps([good]))
     assert W._fetch_period_boxes(CHANGED) == {}
 
 

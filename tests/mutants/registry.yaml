@@ -10670,7 +10670,7 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_lineups.py
-  snippet: '        if pi == 0:  # the listed starters beat inference, as in players_on_court_from_pbp'
+  snippet: '        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp'
   mutant: '        if False:'
   test: tests/wnba/test_wnba_quarter_lineups.py::test_the_first_period_starts_with_the_listed_starters
   expected: kill

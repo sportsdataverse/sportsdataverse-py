@@ -2129,7 +2129,7 @@ def players_on_court_from_quarter_boxscores(
     home5: List[Optional[int]] = [None] * 5
     away5: List[Optional[int]] = [None] * 5
     out_rows: List[dict] = []
-    for pi, period in enumerate(periods):
+    for period in periods:
         period_rows = rows_by_period[period]
         # Compute the pbp-inference fallback for BOTH teams before reseeding —
         # it carries the prior period's ending lineup (home5/away5 as they
@@ -2138,7 +2138,7 @@ def players_on_court_from_quarter_boxscores(
         # players_on_court_from_pbp's _period_starters call.
         home_pbp_seed = _period_starters(period_rows, home_team_id, name_map, home5)
         away_pbp_seed = _period_starters(period_rows, away_team_id, name_map, away5)
-        if pi == 0:  # the listed starters beat inference, as in players_on_court_from_pbp
+        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp
             if len(starters.get(home_team_id, [])) == 5:
                 home_pbp_seed = _seed_five(starters[home_team_id])
             if len(starters.get(away_team_id, [])) == 5:
