@@ -14998,6 +14998,7 @@ load_cfb_team_group_seasons:
   team_id_source: 'Id space of team_id (in this table: cfbd, espn).'
   team_name: Team name as of that season, not today's.
 load_cfb_team_info:
+  elevation: "Stadium elevation in meters. Carried as text on the source feed, so cast it before doing arithmetic."
   logo_2: URL of the team's alternate dark-background 500-pixel logo on ESPN's CDN, null for programs with no dark variant.
   logos_10: URL of the team's logo variant in slot 10 of ESPN's team-info logo list; null when the team publishes fewer variants.
   logos_11: URL of the team's logo variant in slot 11 of ESPN's team-info logo list; null when the team publishes fewer variants.
@@ -48365,6 +48366,7 @@ load_espn_venues:
   n_games: Games of those leagues there, scheduled ones included.
   n_neutral_games: How many of n_games were at a neutral site.
   notes: Null unless a curated placement needs an explanation.
+  nfl_stadium_id: nflverse's code for the stadium ("DEN00"), its stadium_id; null for a venue it has no code for. Two venues can share one, as ESPN has two ids for some stadiums.
 load_game_locations:
   game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's, MLB's or PWHL's own).
   season: Season, as the league's schedule numbers it (ending year for the NBA, NHL, PWHL and college basketball).

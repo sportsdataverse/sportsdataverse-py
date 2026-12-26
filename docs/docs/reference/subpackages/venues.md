@@ -20,7 +20,8 @@ One row per venue that a schedule names in the NBA, WNBA, NFL, NHL, college foot
 basketball. ESPN uses one `venue_id` across its sports, so an arena two leagues share is one row, and
 `leagues` lists both. `geo_source` says how a venue was placed: the building's own coordinates, or the center
 of its city, which can be several km away (18 km for the Smoothie King Center in New Orleans). The two seasons
-and the two game counts cover every league in `leagues` together.
+and the two game counts cover every league in `leagues` together. `nfl_stadium_id` joins the table to nflverse's
+schedules and play-by-play.
 
 **Parameters**
 
@@ -53,6 +54,7 @@ One row per `venue_id`. If the file is not published, an empty frame and a warni
 | `n_games` | Int64 | Games of those leagues there, scheduled ones included. |
 | `n_neutral_games` | Int64 | How many of n_games were at a neutral site. |
 | `notes` | String | Null unless a curated placement needs an explanation. |
+| `nfl_stadium_id` | String | nflverse's code for the stadium ("DEN00"), its stadium_id; null for a venue it has no code for. Two venues can share one, as ESPN has two ids for some stadiums. |
 
 **Example**
 

@@ -1,7 +1,8 @@
 # venues_locations fixtures
 
 Real release assets of `sportsdataverse/sportsdataverse-data`, downloaded 2026-12-22. Rows are untouched;
-the schedules keep only the 12 columns `team_game_locations` reads.
+the schedules keep only the 12 columns `team_game_locations` reads. `nfl_stadium_id` was joined to the
+venues on 2026-12-25, from the sdv-reference-data build that adds it.
 
 | File | Source asset | Rows |
 |---|---|---|

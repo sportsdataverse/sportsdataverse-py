@@ -44746,6 +44746,8 @@ load_espn_venues:
   type: Int32
 - name: notes
   type: String
+- name: nfl_stadium_id
+  type: String
 load_game_locations:
 - name: game_id
   type: Int64
