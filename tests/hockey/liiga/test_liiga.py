@@ -260,6 +260,7 @@ def test_game_xg_sent_as_integer_is_float():
     assert "goal_events" not in " ".join(games.columns)
 
 
+@pytest.mark.filterwarnings("ignore:a list or object in")
 @pytest.mark.parametrize("bad", [[1], {"n": 1}, [[1]]])
 def test_team_box_score_tolerates_unhashable_period_numbers(bad):
     body = _body("game_team_stats")

@@ -711,8 +711,8 @@ def parse_vtb_infobasket_pbp(
             continue
         start = F.int_or_none(p.get("StartID"))
         slot = slots.get(start, {}) if start else {}
-        # team, player, coach
-        tn = F.int_or_none(slot.get("TeamNumber")) if slot.get("StartType") in (0, 1, 3) else None
+        kind = F.int_or_none(slot.get("StartType"))
+        tn = F.int_or_none(slot.get("TeamNumber")) if kind in (0, 1, 3) else None  # team, player, coach
         ptype = F.int_or_none(p.get("PlayTypeID"))
         known = PLAY_TYPES.get(ptype) if ptype is not None else None
         label = known[0] if known else None
@@ -734,7 +734,7 @@ def parse_vtb_infobasket_pbp(
                 "start_id": p.get("StartID"),
                 "team_number": tn if tn else None,
                 "team_id": team_ids.get(tn) if tn else None,
-                "person_id": slot.get("PersonID") if slot.get("StartType") == 1 and slot.get("PersonID") else None,
+                "person_id": slot.get("PersonID") if kind == 1 and slot.get("PersonID") else None,
                 "play_zone": p.get("PlayZone"),
                 "play_x": p.get("PlayX"),
                 "play_y": p.get("PlayY"),
@@ -775,7 +775,8 @@ def parse_vtb_infobasket_game_staff(
     team_ids = {F.int_or_none(t.get("TeamNumber")): t.get("TeamID") for t in F.rows(body.get("OnlineTeams"))}
     data = []
     for s in F.rows(body.get("OnlineStarts")):
-        if s.get("StartType") not in (3, 4):
+        kind = F.int_or_none(s.get("StartType"))
+        if kind not in (3, 4):
             continue
         tn = F.int_or_none(s.get("TeamNumber"))
         data.append(
@@ -784,8 +785,8 @@ def parse_vtb_infobasket_game_staff(
                 "team_number": tn,
                 "team_id": team_ids.get(tn) if tn else None,
                 "start_id": s.get("StartID"),
-                "start_type": s.get("StartType"),
-                "role": staff_role(s.get("StartType"), s.get("PosID")),
+                "start_type": kind,
+                "role": staff_role(kind, F.int_or_none(s.get("PosID"))),
                 "pos_id": s.get("PosID"),
                 "person_id": s.get("PersonID"),
                 "person_name_en": s.get("PersonName1"),

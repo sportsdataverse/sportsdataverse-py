@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import json
 import re
+import warnings
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union, cast
 
 import pandas as pd
@@ -161,6 +162,16 @@ def _minutes(expr: pl.Expr) -> pl.Expr:
     )
 
 
+def _action_ids(ids: pl.Series) -> pl.Series:
+    """``5``, ``5.0``, ``"5"`` and ``"5.0"`` -> 5; anything else is null, with a warning."""
+    number = ids.cast(pl.Float64, strict=False)
+    whole = number.cast(pl.Int64, strict=False).set(number != number.round(), None)
+    out = whole if ids.dtype.is_float() else ids.cast(pl.Int64, strict=False).fill_null(whole)
+    if lost := out.null_count() - ids.null_count():
+        warnings.warn(f"{lost} {_ACTION_ID} value(s) are not a whole number and are null", stacklevel=2)
+    return out
+
+
 def _typed(df: pl.DataFrame) -> pl.DataFrame:
     """Ids -> String, rates and minutes -> Float64, counts -> Int64 (numbers and numeric strings alike)."""
     casts: List[pl.Expr] = []
@@ -169,7 +180,7 @@ def _typed(df: pl.DataFrame) -> pl.DataFrame:
             casts.append(pl.col(col).cast(_dtype_for(col)))
         elif col == _ACTION_ID:
             if dtype != pl.Int64:
-                casts.append(pl.col(col).cast(pl.Int64, strict=False))
+                casts.append(pl.lit(_action_ids(df[col])).alias(col))
         elif _ID_COL.search(col):
             if dtype != pl.String:
                 expr = pl.col(col).cast(pl.Int64, strict=False) if dtype.is_float() else pl.col(col)
@@ -192,10 +203,7 @@ def _frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame:
     rows = [r for r in rows if r]
     if not rows:
         return pl.DataFrame()
-    try:
-        df = _from_rows(rows)
-    except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
-        return pl.DataFrame()
+    df = _from_rows(rows)
     return _typed(df)
 
 
@@ -340,10 +348,13 @@ def _parse(
     shape: Callable[[Any], List[Dict[str, Any]]],
 ) -> Frame:
     """Run ``shape`` over the body; a body it cannot read is a zero-row frame, never an exception."""
+    problem = ""
     try:
         rows = shape(raw)
-    except Exception:  # noqa: BLE001 -- malformed input parses to nothing
-        rows = []
+    except Exception as exc:  # noqa: BLE001 -- malformed input parses to nothing
+        rows, problem = [], f"{parser}: the body could not be read, so the table is empty ({type(exc).__name__})"
+    if problem:  # outside the try, so a warning turned into an error is not swallowed
+        warnings.warn(problem, stacklevel=3)
     return _finish(_frame(rows), columns, return_as_pandas, parser)
 
 
@@ -941,7 +952,10 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     player = _dict(e.get("player"))
     team = _dict(e.get("team"))
     coords = _dict(e.get("coordinates"))
-    home = (match.get("home_team") or {}).get("external_id") or (match.get("home_team") or {}).get("id")
+    home_team = match.get("home_team")
+    if isinstance(home_team, str):  # not expanded: the id alone
+        home_team = {"id": home_team}
+    home = _dict(home_team).get("external_id") or _dict(home_team).get("id")
     team_id = team.get("external_id") or team.get("id") or None
     person = e.get("personId") or player.get("external_id") or None
     rosetta = None

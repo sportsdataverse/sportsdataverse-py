@@ -175,10 +175,7 @@ def _frame(rows: Iterable[Mapping[str, Any]], num_str: Optional["re.Pattern[str]
     rows = [r for r in rows if r]
     if not rows:
         return pl.DataFrame()
-    try:
-        df = _from_rows(rows)
-    except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
-        return pl.DataFrame()
+    df = _from_rows(rows)
     return _typed(df, num_str)
 
 

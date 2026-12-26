@@ -118,10 +118,7 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     rows = [r for r in rows if r]
     if not rows:
         return pl.DataFrame()
-    try:
-        return _from_rows(rows)
-    except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
-        return pl.DataFrame()
+    return _from_rows(rows)
 
 
 def _finish(

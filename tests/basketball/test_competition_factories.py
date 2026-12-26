@@ -544,6 +544,7 @@ def test_genius_shell_naming_no_competition_is_its_own_error(monkeypatch):
     with pytest.raises(AssetFetchError, match=r"names no competition.*genius_pbp\(match_id=") as err:
         genius_rt.esake_pbp(1)
     assert "None" not in str(err.value)
+    assert not [k for k in C._CACHE if k[0] == "genius-u" and k[2] == 1]  # asked again next time
 
 
 def _transient(msg):

@@ -643,6 +643,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         with _rt._no_content_unknown(f"{base.netloc}/schedule/find/{ids['gameId']} (the finished-game check)"):
             ident = _game(ids["gameId"])
         if "competitionId" in ids and not _same(ident["competition_id"], ids["competitionId"]):
+            if ident["competition_id"] is None:
+                _finished.pop(ids["gameId"], None)  # sent without its competition: ask again next time
             raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
     body = _scrub_personal(_call(path, q or None))
     check(body, ids, q, where)

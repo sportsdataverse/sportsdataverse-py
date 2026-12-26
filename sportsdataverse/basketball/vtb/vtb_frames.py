@@ -96,8 +96,14 @@ def rows(value: Any) -> List[Mapping[str, Any]]:
 
 
 def int_or_none(value: Any) -> Optional[int]:
-    """``value`` if it is an int (not a bool), else ``None``."""
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
+    """A whole number sent as a number or as text (``5``, ``5.0``, ``"5"``) as an int, else ``None``."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str) and re.fullmatch(r"\s*[+-]?[0-9]+\s*", value):
+        return int(value)
+    return value if isinstance(value, int) else None
 
 
 #: What the feed's two entries of one player, listed under two shirt numbers, may disagree on.
@@ -224,10 +230,7 @@ def frame(data: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     data = [r for r in data if r]
     if not data:
         return pl.DataFrame()
-    try:
-        df = _from_rows(data)
-    except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
-        return pl.DataFrame()
+    df = _from_rows(data)
     df = _cast_ids_int64(df, [c for c in df.columns if _ID_COL.search(c)])
     casts = [pl.col(c).cast(dtype_for(c)) for c, d in df.schema.items() if d == pl.Null]
     return df.with_columns(casts) if casts else df

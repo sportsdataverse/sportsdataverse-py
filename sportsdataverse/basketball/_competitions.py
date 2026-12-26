@@ -402,6 +402,7 @@ def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> Non
                 ) from None
     name = rec.get("competition_name") if isinstance(rec, dict) else None
     if not isinstance(name, str) or not name.strip():
+        _CACHE.pop(("genius-u", org, int(match_id)), None)  # ask again next time
         raise AssetFetchError(
             f"match {match_id}: the /u/{org}/{match_id}/ shell names no competition, so it cannot be checked as a "
             f"{label} game; {unchecked}"

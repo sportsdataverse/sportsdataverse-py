@@ -40,6 +40,7 @@ free throws, ``defensive_foul`` fouls DRAWN, ``value`` the efficiency rating (PI
 
 from __future__ import annotations
 
+import warnings
 from datetime import date, datetime
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
@@ -147,7 +148,7 @@ def _side_name(is_home: Any) -> Optional[str]:
 
 def _game_item(g: Dict[str, Any]) -> Dict[str, Any]:
     """A game object plus ``home`` / ``away`` = its competitors by ``side`` (1 / 2)."""
-    by_side = {c.get("side"): c for c in _list(g.get("competitors"))}
+    by_side = {_i(c.get("side")): c for c in _list(g.get("competitors"))}
     return {**g, "home": by_side.get(1) or {}, "away": by_side.get(2) or {}}
 
 
@@ -613,7 +614,8 @@ ITEMS: Dict[str, Items] = {
 def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
     try:
         items = ITEMS[short](raw)
-    except (AttributeError, KeyError, TypeError):  # a body of the wrong shape parses to the typed empty frame
+    except (AttributeError, KeyError, TypeError) as exc:  # a body of the wrong shape parses to the typed empty frame
+        warnings.warn(f"the body could not be read, so the table is empty ({type(exc).__name__})", stacklevel=3)
         items = []
     return _frame(items, SPECS[short], columns, as_pandas)
 

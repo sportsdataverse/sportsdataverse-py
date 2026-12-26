@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import warnings
 
 import pytest
 
@@ -16,6 +17,8 @@ from sportsdataverse.basketball.lba import lba_parsers as lba
 from sportsdataverse.basketball.nbl_au import nbl_rosetta_parsers as nbl
 from sportsdataverse.basketball.tbf import tbf_parsers as tbf
 from sportsdataverse.basketball.vtb import vtb_frames as vtb
+from sportsdataverse.hockey.ha import ha_parsers as ha
+from sportsdataverse.hockey.liiga import liiga_parsers as liiga
 
 STRINGIFIERS = [acb._s, atrium._text, tbf._s]
 
@@ -64,12 +67,44 @@ def test_tbf_table_check_survives_python_O():
     assert out.stdout.strip() == "True"
 
 
+_FRAMES = [
+    pytest.param(fn, id=name)
+    for name, fn in {
+        "fiba": fiba._frame,
+        "kzs": kzs._frame,
+        "lba": lba._frame,
+        "nbl": nbl._frame,
+        "vtb": vtb.frame,
+        "ha": ha._frame,
+        "liiga": liiga._frame,
+    }.items()
+]
+
+
 @pytest.mark.parametrize("odd", [[1], {"a": 1}], ids=["list", "object"])
 @pytest.mark.parametrize("plain", [[1, 2], ["p", "q"], [1.5, 2.5], [True, False]], ids=["int", "text", "float", "bool"])
-@pytest.mark.parametrize(
-    "fn", [fiba._frame, kzs._frame, lba._frame, nbl._frame, vtb.frame], ids=["fiba", "kzs", "lba", "nbl", "vtb"]
-)
+@pytest.mark.parametrize("fn", _FRAMES)
 def test_a_list_or_object_among_plain_values_is_null_and_every_row_stays(fn, plain, odd):
-    with pytest.warns(UserWarning, match=r"\['v'\] is null"):
+    with pytest.warns(UserWarning, match=r"\['v'\], where a plain value belongs, is null"):
         df = fn([{"k": 1, "v": plain[0]}, {"k": 2, "v": odd}, {"k": 3, "v": plain[1]}])
-    assert df["k"].to_list() == [1, 2, 3] and df["v"].to_list() == [plain[0], None, plain[1]]
+    # the HockeyAllsvenskan reader makes an undocumented column text
+    text = [None if v is None else str(v).lower() for v in df["v"].to_list()]
+    assert [int(k) for k in df["k"]] == [1, 2, 3] and text == [str(plain[0]).lower(), None, str(plain[1]).lower()]
+
+
+@pytest.mark.parametrize("values", [[[1], {"a": 1}], [[1], None], [None, {"a": 1}]], ids=["both", "list", "object"])
+@pytest.mark.parametrize("fn", _FRAMES)
+def test_a_column_without_a_plain_value_is_null_and_every_row_stays(fn, values):
+    with pytest.warns(UserWarning, match=r"\['v'\], where a plain value belongs, is null"):
+        df = fn([{"k": n, "v": v} for n, v in enumerate(values)])
+    assert [int(k) for k in df["k"]] == [0, 1] and df["v"].to_list() == [None, None]
+
+
+@pytest.mark.parametrize("fn", _FRAMES)
+def test_the_warning_is_raised_when_warnings_are_errors_and_unreadable_rows_warn(fn):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(UserWarning, match="is null"):
+            fn([{"k": 1, "v": [1]}])
+    with pytest.warns(UserWarning, match="the table is empty"):
+        assert fn([{"k": 1}, {"k": object()}]).height == 0

@@ -223,7 +223,8 @@ def test_ids_and_periods_of_a_wrong_type_do_not_raise():
     box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
     assert box["points"].to_list() == [2, 2]  # without a usable id nothing is joined
     plays = [{"PlayID": 1, "PlayPeriod": [1], "PlaySecond": 6010, "PlayTypeID": 2}]
-    pbp = PARSERS["vtb_infobasket_pbp"]({"OnlinePeriods": [{"Period": [1], "Seconds": 600}], "OnlinePlays": plays})
+    with pytest.warns(UserWarning, match="play_period"):
+        pbp = PARSERS["vtb_infobasket_pbp"]({"OnlinePeriods": [{"Period": [1], "Seconds": 600}], "OnlinePlays": plays})
     assert pbp["play_second"].to_list() == [6010]
 
 
@@ -419,3 +420,30 @@ def test_no_committed_fixture_holds_a_coach_or_official_birth_date_licence_or_co
     data = raw(fam, rel)
     # the CoachPage body is wholly a coach record
     assert not _leaks(data, staff="CoachPage" in rel), rel
+
+
+@pytest.mark.parametrize("sent_as", [str, float], ids=["text", "float"])
+@pytest.mark.parametrize("key", ["StartID", "TeamNumber", "PersonID", "StartType"])
+def test_ids_sent_as_text_or_float_keep_the_player_and_the_team(key, sent_as):
+    raw, *_ = _trimmed_plays()
+    names = ("vtb_infobasket_pbp", "vtb_infobasket_game_staff")
+    want = {n: PARSERS[n](raw) for n in names}
+    assert all(want[n]["team_id"].count() for n in names) and want[names[0]]["person_id"].count()
+    for part in ("OnlinePlays", "OnlineStarts", "OnlineTeams"):
+        for row in raw[part]:
+            if row.get(key) is not None:
+                row[key] = sent_as(row[key])
+    for n in names:
+        got = PARSERS[n](raw)
+        assert got.equals(want[n]) and got.schema == want[n].schema, n
+
+
+def test_a_list_for_a_team_number_costs_that_team_not_the_staff():
+    raw, *_ = _trimmed_plays()
+    want = PARSERS["vtb_infobasket_game_staff"](raw)
+    raw["OnlineTeams"][0]["TeamNumber"] = [1]
+    for s in raw["OnlineStarts"]:
+        s["TeamNumber"] = [1] if s["TeamNumber"] == 1 else s["TeamNumber"]
+    got = PARSERS["vtb_infobasket_game_staff"](raw)
+    assert got.height == want.height
+    assert got["team_id"].to_list() == [None if n == 1 else t for n, t in zip(want["team_number"], want["team_id"])]

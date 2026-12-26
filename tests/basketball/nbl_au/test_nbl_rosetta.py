@@ -831,3 +831,67 @@ def test_a_team_sent_as_a_bare_id_keeps_its_id():
     assert all(isinstance(r["team"], str) for r in sent)
     df = P.parse_nbl_rosetta_match_team_box(raw)
     assert df["team_id"].null_count() == 0 and df.height == len(sent)
+
+
+def test_pbp_plays_without_an_id_come_last_in_their_period_in_the_feeds_order():
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    first = raw["data"][0]["play_by_play"][0]
+    plays = [{**first, "period": 2 - n % 2, "action_id": None, "clock": f"{n:04d}"} for n in range(400)]
+    raw["data"][0]["play_by_play"] = [*plays, {**first, "period": 1, "action_id": 7, "clock": "x"}]
+    got = P.parse_nbl_rosetta_match_pbp(raw)
+    assert got["period"].to_list() == [1] * 201 + [2] * 200
+    clocks = got["clock"].to_list()
+    assert clocks == ["x", *(f"{n:04d}" for n in range(1, 400, 2)), *(f"{n:04d}" for n in range(0, 400, 2))]
+
+
+def test_a_list_in_a_column_that_is_otherwise_empty_keeps_the_plays():
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    plays = raw["data"][0]["play_by_play"]
+    for e in plays:
+        e["shot_clock"] = None
+    want = P.parse_nbl_rosetta_match_pbp(raw)
+    plays[0]["shot_clock"] = [1]
+    with pytest.warns(UserWarning, match="shot_clock"):
+        assert P.parse_nbl_rosetta_match_pbp(raw).equals(want)
+
+
+@pytest.mark.parametrize(
+    ("sent", "want", "lost"),
+    [
+        ([5, "x"], [5, None], 1),
+        (["5.0", "6"], [5, 6], 0),
+        ([5.0, 6.5], [5, None], 1),
+        (["5.5", "7"], [7, None], 1),
+        ([None, 5.0], [5, None], 0),
+        ([[1], [2]], [None, None], None),
+    ],
+)
+def test_an_action_id_that_is_no_whole_number_is_null_with_a_warning(sent, want, lost):
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    first = raw["data"][0]["play_by_play"][0]
+    raw["data"][0]["play_by_play"] = [{**first, "action_id": a, "clock": str(n)} for n, a in enumerate(sent)]
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter("always")
+        got = P.parse_nbl_rosetta_match_pbp(raw)
+    assert got["action_id"].to_list() == want and got.schema["action_id"] == pl.Int64
+    text = "a list or object" if lost is None else "not a whole number"
+    assert [text in str(w.message) for w in said] == ([] if lost == 0 else [True])
+
+
+def test_a_home_team_sent_as_a_bare_id_is_read():
+    raw = _load("full/match__match_id__live__all--nbl_2025.json")
+    want = P.parse_nbl_rosetta_match_pbp(raw)
+    assert set(want["is_home"].drop_nulls()) == {True, False}
+    raw["data"][0]["home_team"] = raw["data"][0]["home_team"]["id"]
+    assert P.parse_nbl_rosetta_match_pbp(raw).equals(want)
+    raw["data"][0]["home_team"] = [1]
+    assert P.parse_nbl_rosetta_match_pbp(raw).equals(want.with_columns(is_home=pl.lit(None, pl.Boolean)))
+
+
+def test_a_body_that_cannot_be_read_is_empty_with_a_warning(monkeypatch):
+    def fail(body):
+        raise TypeError("odd")
+
+    monkeypatch.setattr(P, "_match_of", fail)
+    with pytest.warns(UserWarning, match=r"parse_nbl_rosetta_match_pbp: the body could not be read.*TypeError"):
+        assert P.parse_nbl_rosetta_match_pbp({"data": [{}]}).height == 0

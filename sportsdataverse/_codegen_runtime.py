@@ -59,10 +59,11 @@ def _str_or_null(v: Any) -> Any:
 
 
 def _from_rows(rows: List[Any]) -> pl.DataFrame:
-    """Rows of a feed -> a frame with every row kept.
+    """Rows of a feed -> a frame with every row kept, for a table whose columns are all plain values.
 
     polars refuses a list among plain values (and an object among numbers nulls the numbers), so one odd value would
-    cost the whole table. A list or object in a column that also holds plain values is null instead, with a warning.
+    cost the whole table. A list or object is null instead, with a warning. Rows that still cannot be read are an
+    empty frame, also with a warning.
 
     Args:
         rows: row dicts, not necessarily with the same keys.
@@ -70,17 +71,17 @@ def _from_rows(rows: List[Any]) -> pl.DataFrame:
     Returns:
         One row per dict.
     """
-    nested: set[str] = set()
-    plain: set[str] = set()
-    for row in rows:
-        for key, value in row.items():
-            if value is not None:
-                (nested if isinstance(value, (list, dict)) else plain).add(key)
-    odd = nested & plain
-    if odd:
-        warnings.warn(f"a list or object among plain values in {sorted(odd)} is null", stacklevel=2)
-        rows = [{k: None if k in odd and isinstance(v, (list, dict)) else v for k, v in r.items()} for r in rows]
-    return pl.from_dicts(rows, infer_schema_length=None, strict=False)
+    try:
+        odd = sorted({k for r in rows for k, v in r.items() if isinstance(v, (list, dict))})
+        if odd:
+            rows = [{k: None if isinstance(v, (list, dict)) else v for k, v in r.items()} for r in rows]
+        df = pl.from_dicts(rows, infer_schema_length=None, strict=False)
+        problem = f"a list or object in {odd}, where a plain value belongs, is null" if odd else ""
+    except Exception as exc:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
+        df, problem = pl.DataFrame(), f"the rows could not be read, so the table is empty ({type(exc).__name__})"
+    if problem:  # outside the try, so a warning turned into an error is not swallowed
+        warnings.warn(problem, stacklevel=3)
+    return df
 
 
 def _cast_ids_int64(df: pl.DataFrame, cols: List[str], dtype: Any = pl.Int64) -> pl.DataFrame:
