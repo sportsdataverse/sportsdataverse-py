@@ -72,3 +72,64 @@ def test_first_full_push_after_matrix_repair_keeps_the_quality_failure():
     assert first_integration(commits, runs, lambda _: jobs[:1]) is None
     jobs[1]["run_attempt"] = 2
     assert first_integration(commits, runs, lambda _: jobs) is None
+
+
+def test_docs_filters_fail_closed_on_changed_paths_and_unrecognized_syntax():
+    from pathlib import Path
+    from tools.main_checks import _docs_filter
+
+    workflows = Path(__file__).parents[2] / ".github/workflows"
+    deploy = (workflows / "docs-deploy.yml").read_bytes()
+    index = (workflows / "docs-index.yml").read_bytes()
+    test = "tests/nfl/test_nfl_receiver_targets.py"
+    for source in [deploy, index]:
+        assert _docs_filter(source, [test])
+        assert not _docs_filter(source, [test, "docs/docs/architecture/model-lineage.md"])
+        assert not _docs_filter(source, [])
+    assert not _docs_filter(deploy, ["changelog.d/cfb-early-points.fixed.md"])
+    assert not _docs_filter(index, ["sportsdataverse/cfb/_scores.py"])
+    assert not _docs_filter('on: {push: {paths: ["docs/*.md"]}}', [test])
+
+
+def test_test_only_push_after_2020_keeps_previous_docs_evidence_separate(monkeypatch):
+    from pathlib import Path
+    from tools import main_checks
+
+    parent = "d902d65528e68c6095c1c9d15167378967f5152f"
+    head = "09e60cea1eff5d49b5c810a6d4af1f8977f477a3"
+    result = {
+        "revision": head,
+        "checks": {"docs-index": {"status": "not observed"}, "docs-deploy": {"status": "not observed"}},
+    }
+    pushes = [
+        dict(
+            head_sha=parent,
+            head_branch="main",
+            event="push",
+            path=f".github/workflows/{name}.yml",
+            id=number,
+            html_url=f"https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/{number}",
+            conclusion=status,
+        )
+        for name, number, status in [
+            ("tests", 51789707373, "cancelled"),
+            ("docs-index", 51789707488, "success"),
+            ("docs-deploy", 51789707367, "success"),
+        ]
+    ]
+
+    def read_git(*args):
+        if args[0] == "diff":
+            assert args[-2:] == (parent, head)
+            return "tests/nfl/test_nfl_receiver_targets.py\0"
+        return (Path(__file__).parents[2] / args[1].split(":", 1)[1]).read_text(encoding="utf8")
+
+    monkeypatch.setattr(main_checks, "_git", read_git)
+    main_checks.explain_docs(result, [head], pushes)
+    main_checks.explain_docs(result, [head, parent], pushes[1:])
+    assert result["checks"]["docs-index"]["status"] == "not observed"
+    main_checks.explain_docs(result, [head, parent], pushes)
+    for check in result["checks"].values():
+        assert check["status"] == "path-filtered"
+        assert check["previous_run"]["revision"] == parent
+        assert "url" not in check

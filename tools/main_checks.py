@@ -89,6 +89,71 @@ def first_integration(commits, runs, fetch_jobs):
     return None
 
 
+def _docs_filter(workflow, paths):
+    """Prove exclusion only for the exact paths and directory globs used here."""
+    import yaml
+
+    try:
+        triggers = yaml.safe_load(workflow)
+        push = triggers.get("on", triggers.get(True))["push"]
+        patterns = push["paths"]
+    except (AttributeError, KeyError, TypeError, yaml.YAMLError):
+        return False
+    if not isinstance(patterns, list) or not patterns or not paths:
+        return False
+    for pattern in patterns:
+        if not isinstance(pattern, str) or not pattern:
+            return False
+        directory = pattern.endswith("/**")
+        literal = pattern[:-2] if directory else pattern
+        if not literal or not all(char.isalnum() or char in "-_./" for char in literal):
+            return False
+        if any(path.startswith(literal) if directory else path == literal for path in paths):
+            return False
+    return True
+
+
+def _git(*args):
+    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL)
+
+
+def explain_docs(result, commits, runs):
+    """Annotate absent docs checks only across an observed parent-to-child push.
+
+    An older deployment is context, never evidence that this revision passed.
+    A shallow clone or an unobserved push boundary leaves the check unresolved.
+    """
+    sha = result["revision"]
+    checks = result["checks"]
+    missing = [name for name in ("docs-deploy", "docs-index") if checks[name]["status"] == "not observed"]
+    if not missing:
+        return
+    earlier = commits[commits.index(sha) + 1 :]
+    pushes = [run for run in runs if run["event"] == "push" and run["head_branch"] == "main"]
+    observed = {run["head_sha"] for run in pushes if run["path"] == ".github/workflows/tests.yml"}
+    if not earlier or earlier[0] not in observed:
+        return
+    parent = earlier[0]
+    try:
+        paths = _git("diff", "--name-only", "--no-renames", "-z", parent, sha).rstrip("\0").split("\0")
+        for name in missing:
+            source = f".github/workflows/{name}.yml"
+            if not _docs_filter(_git("show", f"{sha}:{source}"), paths):
+                continue
+            info = {"status": "path-filtered", "compared_to": parent}
+            previous = [r for r in pushes if r["path"] == source and r["head_sha"] in earlier]
+            if previous:
+                last = min(previous, key=lambda r: (earlier.index(r["head_sha"]), -r["id"]))
+                info["previous_run"] = {
+                    "revision": last["head_sha"],
+                    "url": last["html_url"],
+                    "status": last["conclusion"] or last["status"],
+                }
+            checks[name] = info
+    except (subprocess.CalledProcessError, UnicodeError, ImportError):
+        return
+
+
 def report_containing(revision):
     """Resolve the first full test attempt on the merge or a first-parent descendant."""
     start = subprocess.check_output(
@@ -104,10 +169,12 @@ def report_containing(revision):
     for name in WORKFLOWS:
         runs.extend(api(f"actions/workflows/{name}.yml/runs?branch=main&event=push&per_page=100")["workflow_runs"])
     result = first_integration(candidates, runs, jobs)
+    if result:
+        explain_docs(result, commits, runs)
     print(json.dumps({"merge": start, "integration": result}, indent=2))
     if not result:
         raise SystemExit("No completed pair observed in the available main push history.")
-    if any(c["status"] != "success" for c in result["checks"].values()):
+    if any(c["status"] not in {"success", "path-filtered"} for c in result["checks"].values()):
         raise SystemExit("One or more checks on that revision were missing, pending or unsuccessful.")
 
 

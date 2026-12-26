@@ -326,7 +326,10 @@ Which baseline gates a pull request:
   into a task PR.
 
 **Adding checked modules.** After the expanded `uv run --frozen mypy` passes, run
-`uv run --frozen python tools/quality_scoreboard.py --protect-mypy-additions` and review the diff.
+`uv run --frozen python -m tools.maintainer_inventory --sync` and review the diff.
+This refreshes both the protected counts and the guide from one inventory.
+Use `--check` to preview changes without writing. The older
+`tools/quality_scoreboard.py --protect-mypy-additions` updates only the scoreboard.
 Commit the new paths and updated counts with the change. A CLI or generated target can leave the
 handwritten count unchanged. The command preserves unrelated metrics and rejects removals, duplicate
 or missing paths, pending replacements and lower counts.
