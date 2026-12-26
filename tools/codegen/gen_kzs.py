@@ -587,6 +587,8 @@ FLOAT_COLS = frozenset(
         "true_shooting_percentage", "efficiency_custom", "efficiency_game_score", "p_er",
     }
 )  # fmt: skip
+#: (wrapper, column) that is whole in most games and not in a few: a team's plus-minus, e.g. 37.2 in match 109824.
+FLOAT_IN = frozenset({("team_box_score", "plus_minus")})
 _CODE = {pl.Int64: "i", pl.Float64: "f", pl.Boolean: "b", pl.String: "s"}
 _TYPE = {"i": "integer", "f": "numeric", "b": "logical", "s": "character"}
 
@@ -636,7 +638,7 @@ def _merge_codes(
         codes = seen.get(col)
         if not codes and family_seen and (len(family_seen.get(col, ())) == 1 or family_seen.get(col) == {"i", "f"}):
             codes = family_seen[col]
-        if col in FLOAT_COLS and codes in (None, {"i"}, {"f"}, {"i", "f"}):
+        if (col in FLOAT_COLS or (short, col) in FLOAT_IN) and codes in (None, {"i"}, {"f"}, {"i", "f"}):
             out[col] = "f"
         elif not codes:
             out[col] = "i" if re.search(r"(^|_)id$", col) else "s"
