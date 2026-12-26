@@ -137,6 +137,12 @@ def test_wnba_used_seasons_are_refused(tmp_path, seasons) -> None:
         gate.main(["gate", str(tmp_path), "--league", "wnba", "--raw", str(tmp_path), "--seasons", *map(str, seasons)])
 
 
+def test_wnba_new_seasons_need_a_rule_first(tmp_path) -> None:
+    """One season passes on the pooled gain alone, which is the NBA's forward rule, not the WNBA's."""
+    with pytest.raises(SystemExit, match="no scoring rule yet"):
+        gate.main(["gate", str(tmp_path), "--league", "wnba", "--raw", str(tmp_path), "--seasons", "2027", "2027"])
+
+
 def test_a_directory_keeps_its_league(tmp_path) -> None:
     """Another league's output directory is refused before anything is read."""
     (tmp_path / "league.txt").write_text("nba")

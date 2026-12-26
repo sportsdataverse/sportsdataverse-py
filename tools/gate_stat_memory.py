@@ -29,7 +29,8 @@ resampled, so ``--since`` scores it on the pooled gain alone (the rule is in
 
 ``--league wnba`` builds and compares the same two versions of ``wnba_current_impact`` (its published models are
 wehoop-wnba-stats-data's ``models/box_prior_v2.json``). Its 2014-2026 was scored once on the same rules, on
-2026-12-26, and **did not pass**: the gain's range reaches below zero. Those seasons are used up there too.
+2026-12-26, and **did not pass**: the gain's range reaches below zero. Those seasons are used up there too,
+and ``gate`` refuses later ones until a rule for them is written.
 
 Usage::
 
@@ -331,7 +332,9 @@ def gate(out: Path, raw: str, seasons: range, since: dt.date | None) -> dict:
     league = _d38.LG.name
     if set(seasons) & set(SPENT):
         raise SystemExit(f"2014-2026 was scored once on {SCORED[league]} and cannot be used again: score new games")
-    if league == "nba" and 2027 in seasons and (since is None or since < FORWARD):
+    if league == "wnba" and max(seasons) > max(SPENT):
+        raise SystemExit("WNBA seasons from 2027 on have no scoring rule yet: write one before scoring them")
+    if 2027 in seasons and (since is None or since < FORWARD):
         raise SystemExit(f"2026-27 is scored from {FORWARD} on: pass --since {FORWARD}")
     with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn")) as ex:
         scores = pl.concat(ex.map(_score, [(league, v, out, seasons, since, raw) for v in PARAMS[league]]))

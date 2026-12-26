@@ -4,6 +4,7 @@
 
 - [WNBA per-stat memory corpus](#wnba-per-stat-memory-corpus)
   - [The rating test](#the-rating-test)
+    - [The one score of 2014-2026: run plan, written before it was taken](#the-one-score-of-2014-2026-run-plan-written-before-it-was-taken)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -50,7 +51,11 @@ rules hold (first four weeks 0.42, -1.35 to 1.88; a player who changed teams 0.8
 to 1.81). The result does not say the version is worse: seasons swing from -2.61 (2024) to 3.92 (2025).
 
 - The published WNBA rating stays as it is, and **2014-2026 is used up**: the tool refuses to score it again.
-- A changed version, or this one again, needs WNBA games from 2027 on and a rule written first.
+- A changed version, or this one again, needs WNBA games from 2027 on and a rule written first; until then the tool
+  refuses those seasons.
+- Found in review, after the score: three games hold long stretches as single possessions of 24 to 64 points
+  (1021800021, 1021900079 and 1022100182). Both versions read them alike. Leaving out the 10 of 210 weekly dates they
+  touch gives 0.77 (-0.25 to 1.76), so the rule fails either way. The recorded result is the full one.
 
 ### The one score of 2014-2026: run plan, written before it was taken
 
