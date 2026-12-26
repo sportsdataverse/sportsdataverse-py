@@ -490,8 +490,8 @@ def test_team_stats_over_two_pages_come_as_one_table(transport):
         (204, AssetFetchError, "page 1 of 2"),
         (404, AssetFetchError, "page 1 of 2"),
         ("empty", AssetFetchError, "page 1 of 2"),
-        (400, ValueError, ""),
-        (422, ValueError, ""),
+        (400, ValueError, "rejected the request: HTTP 400"),
+        (422, ValueError, "rejected the request: HTTP 422"),
     ],
 )
 def test_a_missing_later_page_is_unknown_not_no_data(transport, later, error, problem):
