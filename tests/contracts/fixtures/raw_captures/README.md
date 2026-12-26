@@ -31,8 +31,11 @@ cases mutate copies of these files, never the files here.
 | `single/mlb_statsapi_824445.json.gz` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/statsapi/2026/824445.json.gz` |
 | `single/mlb_statsapi_849817_unfinished.json.gz` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/statsapi/2026/849817.json.gz` |
 | `mlb_manifest/{2025,2026}.csv` | `sportsdataverse/baseballr-mlb-raw` | `7a2215e3d8d6` | `mlb/raw/manifest/{2025,2026}.csv`, the header and 3 / 8 whole rows, with LF line endings |
+| `single/nba_stats_playbyplayv3_0022600433.json.gz`, `single/nba_stats_boxscoretraditionalv3_period_0022600437.json.gz`, `single/nba_stats_hustlestatsboxscore_0022600397.json.gz` | `sportsdataverse/hoopR-nba-stats-raw` | `c9542ad1746a` | `nba_stats/json/{endpoint}/2027/{game_id}.json`, gzipped |
+| `nba_stats_schedule/{2026,2027}.json` | `sportsdataverse/hoopR-nba-stats-raw` | `c9542ad1746a` | `nba_stats/json/scheduleleaguev2/{2026,2027}.json`, one game of each type plus an unplayed one, `weeks` emptied |
+| `single/wnba_stats_boxscoretraditionalv3_1022600239.json.gz`, `single/wnba_stats_boxscoresummaryv2_1022600050.json.gz` | `sportsdataverse/wehoop-wnba-stats-raw` | `bb786c4e50dc` | `wnba_stats/json/{endpoint}/2026/{game_id}.json`, gzipped |
 
-The PWHL and MLB rows were copied on 2026-12-22.
+The PWHL and MLB rows were copied on 2026-12-22, the NBA and WNBA stats rows on 2026-12-26.
 
 What they cover:
 

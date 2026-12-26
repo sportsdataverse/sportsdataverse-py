@@ -21,6 +21,7 @@ from typing import Callable, Dict, Mapping, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse import raw_source
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import RawStoreMissError
 from sportsdataverse.nba.nba_possession_rules import (
@@ -1247,7 +1248,7 @@ def _is_url_root(root: str) -> bool:
     than a local checkout — e.g. ``raw.githubusercontent.com/.../nba_stats/json`` or
     a CDN like ``cdn.jsdelivr.net/gh/...``. URL roots make the compile clone-free in
     CI: the committed per-game JSON is fetched over HTTP instead of read off disk."""
-    return root.startswith("http://") or root.startswith("https://")
+    return raw_source.is_url(root)
 
 
 def _season_dir_for_game(game_id: str) -> str:
@@ -1303,10 +1304,33 @@ def _http_get_json(url: str, *, timeout: Optional[float] = None) -> Optional[dic
         logger.warning("raw store: HTTP %s for %s", resp.status_code, url)
         return None
     try:
-        return resp.json()
+        return json.loads(raw_source.decompress(resp.content))
     except ValueError:
         logger.warning("raw store: undecodable JSON at %s", url)
         return None
+
+
+def _store_get_json(root: str, relpath: str) -> Optional[dict]:
+    """One capture from a store, committed as ``relpath`` or ``relpath.gz``; ``None`` when neither can be read.
+
+    A file that is there but unreadable is logged, and the other name is still tried.
+    """
+    base = root.rstrip("/") if _is_url_root(root) else root
+    for name in raw_source.candidates(base, relpath):
+        if _is_url_root(base):
+            payload = _http_get_json(f"{base}/{name}")
+            if payload is not None:
+                raw_source.remember(base, name)
+                return payload
+            continue
+        path = Path(base) / name
+        if not path.exists():
+            continue
+        try:
+            return json.loads(raw_source.decompress(path.read_bytes()))
+        except (OSError, ValueError):
+            logger.warning("raw store: unreadable %s", path)
+    return None
 
 
 def _raw_store_path(
@@ -1423,14 +1447,7 @@ def nba_raw_store_season_frame(
     if not root:
         return None
     relpath = f"{endpoint}/{season}/{variant}.json" if variant else f"{endpoint}/{season}.json"
-    if _is_url_root(root):
-        raw = _http_get_json(root.rstrip("/") + "/" + relpath)
-    else:
-        path = Path(root) / relpath
-        try:
-            raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-        except (OSError, ValueError):
-            raw = None
+    raw = _store_get_json(root, relpath)
     if not raw:
         return None
     parsed = parse_nba_stats_result_sets(raw, result_set=result_set)
@@ -1454,7 +1471,7 @@ def _through_raw_store(
 
     With ``SDV_PY_NBA_RAW_JSON_DIR`` unset (and read-only off) this is exactly
     ``fetch()``; read-only with no store root raises, see below. On a
-    hit the committed per-game JSON is returned without touching the network
+    hit the committed per-game JSON (``.json`` or ``.json.gz``) is returned without touching the network
     (offline rebuilds). On a miss the payload is fetched and persisted
     atomically (tmp + rename) so an interrupted run can't leave a torn file.
     A present-but-unreadable file falls back to ``fetch()`` and is rewritten;
@@ -1522,15 +1539,11 @@ def _through_raw_store(
         # unreachable — GitHub Actions with no proxy — so a miss returns empty
         # rather than falling back to a live fetch that would hang. The caller
         # then skips that game/endpoint just as it does for a genuinely-absent one.
-        url = root.rstrip("/") + "/" + _raw_store_relpath(endpoint, game_id, suffix)
-        payload = _http_get_json(url)
-        return payload if payload else {}
+        return _store_get_json(root, _raw_store_relpath(endpoint, game_id, suffix)) or {}
     path = Path(root) / _raw_store_relpath(endpoint, game_id, suffix)
-    if path.exists():
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            logger.warning("raw store: unreadable %s", path)
+    stored = _store_get_json(root, _raw_store_relpath(endpoint, game_id, suffix))
+    if stored is not None:
+        return stored
     if ro:
         # Read-only == offline. Fetching here (the pre-0.0.76 behavior) made a
         # partially-captured store complete itself over the network, so a build

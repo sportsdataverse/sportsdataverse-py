@@ -1,0 +1,451 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "ncaafGames": [
+     {
+      "gameId": "ncaaf.g.202612220053",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayName": "Delaware @ Miami (OH) - Puerto Rico Bowl",
+      "league": {
+       "name": "College Football",
+       "fullName": "ncaaf",
+       "displayShort": "NCAAF",
+       "shortName": "NCAAF",
+       "sport": {
+        "name": "Football"
+       }
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaaf/delaware-fightin-blue-hens-miami-(oh)-redhawks-202612220053/"
+      },
+      "startDate": "2026-12-22-06:00",
+      "startTime": "2026-12-22T12:30:00-06:00",
+      "awayTeamId": "ncaaf.t.195",
+      "awayTeam": {
+       "fullName": "Delaware Fightin' Blue Hens",
+       "teamId": "ncaaf.t.195",
+       "primaryColor": "0d1ba0",
+       "secondaryColor": "ffd800",
+       "displayName": "Delaware",
+       "abbreviation": "DEL",
+       "location": "Delaware",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/J8N61luuBnCTL2tipgtebw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260702/Delaware_Fightin__Blue_Hens_500_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yne4JNjFpWVilv6XTvzDWg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260702/Delaware_Fightin__Blue_Hens_500.png"
+       },
+       "teamStandings": null,
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "homeTeamId": "ncaaf.t.53",
+      "homeTeam": {
+       "fullName": "Miami (OH) RedHawks",
+       "teamId": "ncaaf.t.53",
+       "primaryColor": "b61e2e",
+       "secondaryColor": "000000",
+       "displayName": "Miami (OH)",
+       "abbreviation": "M-OH",
+       "location": "Miami (OH)",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/jh5xMCHblKh1jhXnccUJJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/1lEgxhJVBOvWf4g9_WgFTA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh.png"
+       },
+       "teamStandings": null,
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "awayScore": 9,
+      "homeScore": 28,
+      "gameNotes": [],
+      "season": 2026,
+      "seasonPhase": "POSTSEASON",
+      "tournamentId": null,
+      "winningTeamId": "ncaaf.t.53",
+      "broadcastChannels": [
+       {
+        "name": "ESPN",
+        "abbr": "ESPN"
+       }
+      ],
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-4, O/U 58.5",
+       "favoriteId": "ncaaf.t.195",
+       "underdogTeamPredictedScore": 27.25,
+       "favoriteTeamPredictedScore": 31.25
+      },
+      "bets": [
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-22T18:30:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816366186,
+          "americanOdds": -115,
+          "decimalOdds": "1.870",
+          "name": "Over 58.5",
+          "shortName": "O 58.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3287281245&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "58.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816366188,
+          "americanOdds": -105,
+          "decimalOdds": "1.952",
+          "name": "Under 58.5",
+          "shortName": "U 58.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3287281244&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "58.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270576479
+       },
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-22T18:30:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816366182,
+          "americanOdds": -108,
+          "decimalOdds": "1.930",
+          "name": "Miami (OH) +4.5",
+          "shortName": "+4.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3287281241&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Miami (OH)",
+            "abbreviation": "M-OH",
+            "teamId": "ncaaf.t.53",
+            "fullName": "Miami (OH) RedHawks",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/jh5xMCHblKh1jhXnccUJJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/1lEgxhJVBOvWf4g9_WgFTA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "ncaaf.t.53"
+          ],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "4.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816366184,
+          "americanOdds": -110,
+          "decimalOdds": "1.909",
+          "name": "Delaware -4.5",
+          "shortName": "-4.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3287281243&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Delaware",
+            "abbreviation": "DEL",
+            "teamId": "ncaaf.t.195",
+            "fullName": "Delaware Fightin' Blue Hens",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/J8N61luuBnCTL2tipgtebw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260702/Delaware_Fightin__Blue_Hens_500_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/yne4JNjFpWVilv6XTvzDWg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260702/Delaware_Fightin__Blue_Hens_500.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "ncaaf.t.195"
+          ],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "-4.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270576478
+       }
+      ]
+     },
+     {
+      "gameId": "ncaaf.g.202612220175",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayName": "Toledo @ Georgia Southern - Cure Bowl",
+      "league": {
+       "name": "College Football",
+       "fullName": "ncaaf",
+       "displayShort": "NCAAF",
+       "shortName": "NCAAF",
+       "sport": {
+        "name": "Football"
+       }
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaaf/toledo-rockets-georgia-southern-eagles-202612220175/"
+      },
+      "startDate": "2026-12-22-06:00",
+      "startTime": "2026-12-22T16:00:00-06:00",
+      "awayTeamId": "ncaaf.t.55",
+      "awayTeam": {
+       "fullName": "Toledo Rockets",
+       "teamId": "ncaaf.t.55",
+       "primaryColor": "15397f",
+       "secondaryColor": "ffda00",
+       "displayName": "Toledo",
+       "abbreviation": "TOL",
+       "location": "Toledo",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/jNHn4VL6nGWXGcXpJ2n7_Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/toledo_wbgs.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/CrqVFY8vMyU_omX.qzo0og--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/toledo_s.png"
+       },
+       "teamStandings": null,
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "homeTeamId": "ncaaf.t.175",
+      "homeTeam": {
+       "fullName": "Georgia Southern Eagles",
+       "teamId": "ncaaf.t.175",
+       "primaryColor": "011e41",
+       "secondaryColor": "a3aaae",
+       "displayName": "Georgia Southern",
+       "abbreviation": "GASO",
+       "location": "Georgia Southern",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/BzRuE0GIMM__g.m8LWWDZQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/georgia_southern_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/FrBWDVm6P2aPBnEdViZizA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/georgia_southern.png"
+       },
+       "teamStandings": null,
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "awayScore": 13,
+      "homeScore": 21,
+      "gameNotes": [],
+      "season": 2026,
+      "seasonPhase": "POSTSEASON",
+      "tournamentId": null,
+      "winningTeamId": "ncaaf.t.175",
+      "broadcastChannels": [
+       {
+        "name": "ESPN",
+        "abbr": "ESPN"
+       }
+      ],
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-13.5, O/U 51.5",
+       "favoriteId": "ncaaf.t.175",
+       "underdogTeamPredictedScore": 19.0,
+       "favoriteTeamPredictedScore": 32.5
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-22T22:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816366294,
+          "americanOdds": -500,
+          "decimalOdds": "1.200",
+          "name": "Georgia Southern",
+          "shortName": "-500",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3303021816&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Georgia Southern",
+            "abbreviation": "GASO",
+            "teamId": "ncaaf.t.175",
+            "fullName": "Georgia Southern Eagles",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/BzRuE0GIMM__g.m8LWWDZQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/georgia_southern_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/FrBWDVm6P2aPBnEdViZizA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/georgia_southern.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "ncaaf.t.175"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816366295,
+          "americanOdds": 400,
+          "decimalOdds": "5.000",
+          "name": "Toledo",
+          "shortName": "+400",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3303021817&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Toledo",
+            "abbreviation": "TOL",
+            "teamId": "ncaaf.t.55",
+            "fullName": "Toledo Rockets",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/jNHn4VL6nGWXGcXpJ2n7_Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/toledo_wbgs.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/CrqVFY8vMyU_omX.qzo0og--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/toledo_s.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "ncaaf.t.55"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270576532
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-22T22:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816366296,
+          "americanOdds": -115,
+          "decimalOdds": "1.870",
+          "name": "Over 50.5",
+          "shortName": "O 50.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3303021905&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "50.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816366297,
+          "americanOdds": -105,
+          "decimalOdds": "1.960",
+          "name": "Under 50.5",
+          "shortName": "U 50.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML3303021904&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "50.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270576533
+       }
+      ]
+     }
+    ],
+    "conferences": [
+     {
+      "conferenceId": 1,
+      "name": "Atlantic Coast",
+      "divisionId": 1
+     },
+     {
+      "conferenceId": 4,
+      "name": "Big Ten",
+      "divisionId": 1
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -1059,7 +1059,7 @@ def bleague_schedule(
         tab: Required. Division tab: 1 = B1, 2 = B2, 3 = B3.
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
-        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
+        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
         return_parsed: parse the payload through parse_bleague_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1132,7 +1132,7 @@ def bleague_schedule_clubs(
         tab: Required. Division tab: 1 = B1, 2 = B2, 3 = B3.
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
-        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
+        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
         return_parsed: parse the payload through parse_bleague_schedule_clubs -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1207,7 +1207,7 @@ def bleague_schedule_events(
         tab: Required. Division tab: 1 = B1, 2 = B2, 3 = B3.
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
-        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
+        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
         return_parsed: parse the payload through parse_bleague_schedule_events -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1282,7 +1282,7 @@ def bleague_schedule_days(
         tab: Required. Division tab: 1 = B1, 2 = B2, 3 = B3.
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
-        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
+        event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
         return_parsed: parse the payload through parse_bleague_schedule_days -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

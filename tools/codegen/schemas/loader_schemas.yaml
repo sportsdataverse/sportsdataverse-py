@@ -21180,6 +21180,71 @@ load_ncaa_mbb_blended_rating:
   type: Float64
 - name: team_rating
   type: Float64
+load_ncaa_mbb_linescore:
+- name: contest_id
+  type: String
+- name: team
+  type: String
+- name: home_away
+  type: String
+- name: period
+  type: String
+- name: points
+  type: Int64
+- name: final
+  type: Int64
+- name: game_date
+  type: String
+- name: venue
+  type: String
+- name: attendance
+  type: Int64
+- name: team_ncaa_team_id
+  type: String
+- name: team_espn_team_id
+  type: Int32
+- name: espn_game_id
+  type: Int32
+- name: season
+  type: Int64
+load_ncaa_mbb_officials:
+- name: contest_id
+  type: String
+- name: role
+  type: String
+- name: official
+  type: String
+- name: espn_game_id
+  type: Int32
+- name: season
+  type: Int64
+load_ncaa_mbb_team_stats:
+- name: contest_id
+  type: String
+- name: stat
+  type: String
+- name: period
+  type: String
+- name: away_team
+  type: String
+- name: away_value
+  type: String
+- name: home_team
+  type: String
+- name: home_value
+  type: String
+- name: away_team_ncaa_team_id
+  type: String
+- name: away_team_espn_team_id
+  type: Int32
+- name: home_team_ncaa_team_id
+  type: String
+- name: home_team_espn_team_id
+  type: Int32
+- name: espn_game_id
+  type: Int32
+- name: season
+  type: Int64
 load_ncaa_mbb_lineups:
 - name: lineup_key
   type: String
@@ -23226,6 +23291,71 @@ load_ncaa_wbb_blended_rating:
   type: Float64
 - name: team_rating
   type: Float64
+load_ncaa_wbb_linescore:
+- name: contest_id
+  type: String
+- name: team
+  type: String
+- name: home_away
+  type: String
+- name: period
+  type: String
+- name: points
+  type: Int64
+- name: final
+  type: Int64
+- name: game_date
+  type: String
+- name: venue
+  type: String
+- name: attendance
+  type: Int64
+- name: team_ncaa_team_id
+  type: String
+- name: team_espn_team_id
+  type: Int32
+- name: espn_game_id
+  type: Int32
+- name: season
+  type: Int64
+load_ncaa_wbb_officials:
+- name: contest_id
+  type: String
+- name: role
+  type: String
+- name: official
+  type: String
+- name: espn_game_id
+  type: Int32
+- name: season
+  type: Int64
+load_ncaa_wbb_team_stats:
+- name: contest_id
+  type: String
+- name: stat
+  type: String
+- name: period
+  type: String
+- name: away_team
+  type: String
+- name: away_value
+  type: String
+- name: home_team
+  type: String
+- name: home_value
+  type: String
+- name: away_team_ncaa_team_id
+  type: String
+- name: away_team_espn_team_id
+  type: Int32
+- name: home_team_ncaa_team_id
+  type: String
+- name: home_team_espn_team_id
+  type: Int32
+- name: espn_game_id
+  type: Int32
+- name: season
+  type: Int64
 load_ncaa_wbb_lineups:
 - name: lineup_key
   type: String
