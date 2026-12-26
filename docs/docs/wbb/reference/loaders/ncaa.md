@@ -617,7 +617,7 @@ load_ncaa_wbb_blended_rating(seasons=2026)
 Release: [ncaa_wbb_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_linescore) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_linescore/ncaa_wbb_linescore_{season}.parquet`
 
 :::caution[Coverage]
-Points by period from the stats.ncaa.org box score of each women's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+Points by period from the stats.ncaa.org box score of each women's college basketball game: one row per game, team and period. final repeats on every period of a team's game, and game_date, venue and attendance on every row of the game: take one row per game and team before adding up final, and one row per game for attendance. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
 :::
 
 ### Returns {#load_ncaa_wbb_linescore-returns}
