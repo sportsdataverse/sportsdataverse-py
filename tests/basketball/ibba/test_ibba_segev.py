@@ -434,11 +434,22 @@ def test_the_plays_of_a_whole_game_are_final_without_the_flag(site):
     assert served(quiet) == quiet
     corrected = [*whole, {**end, "quarterTime": "05:00"}]  # the scorer's correction, after the buzzer
     assert served(corrected) == corrected
+    overtime = _whole_game(5)
+    late = {**end, "quarter": 4, "quarterTime": "02:00"}  # one of the fourth quarter, after overtime
+    assert served([*overtime, late]) == [*overtime, late]
     running = without("00:00")
     fourth = next(i for i, a in enumerate(running) if a["quarter"] == 4)
     refused = {
         "time is left": [*running, {**end, "quarterTime": "00:03"}],
         "the last period only opens with 0:00": [*running[:fourth], end, *running[fourth:]],
+        "it opens at 10:00 and then has a stale 0:00": [
+            *running[:fourth],
+            {**end, "quarterTime": "10:00"},
+            end,
+            *running[fourth:],
+        ],
+        "cut off in overtime, with a correction of the fourth": [*overtime[:-4], late],
+        "the last plays are missing": without("02:30", "01:30", "00:30"),
         "the third period": _whole_game(3),
         "level": [*whole[:-1], {**shot, "quarterTime": "00:01", "score": "80-80"}, end],
         "a later period has begun": [*whole, {**end, "type": "substitution", "quarter": 5, "quarterTime": "05:00"}],

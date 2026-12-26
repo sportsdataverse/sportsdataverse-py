@@ -694,7 +694,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     "game_film": {
         "game_id": "Game id the film was asked for (the body does not echo it).",
         "competition_id": "Competition id the film was asked for; checked against the game.",
-        "order": "Event number in the game, from 0. The rows are in game order; a few games have two numbers swapped.",
+        "order": "Event number in the game, from 0. The rows are in game order; in a few games timeouts have each other's numbers.",
         "period": "Period of the event: 1-4 quarters, 5 and up overtimes.",
         "minute": "Whole minutes ELAPSED in the period (not clock remaining).",
         "second": "Seconds elapsed within that minute.",

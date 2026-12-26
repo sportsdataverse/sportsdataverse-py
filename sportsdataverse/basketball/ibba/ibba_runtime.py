@@ -157,12 +157,12 @@ def _box_final(rows: list) -> Optional[str]:
             minutes.append(int(t["minutes"]))
         except (KeyError, TypeError, ValueError):
             return f"TOTAL minutes {t.get('minutes')!r} is not an integer"
-    full = max(minutes)
-    # each player's minutes are rounded, so a side can add up to 1 or 2 more or less: 200 against 199 or 201, 225
-    # against 223. Not both less: 199 against 199 is also a game with seconds to go
-    over = full % 25
-    if full < 200 or over > 2 or full - over - min(minutes) > 2:
-        return f"the game is not final: TOTAL minutes {min(minutes)} and {full} are not 200 + 25 x overtimes"
+    low, high = min(minutes), max(minutes)
+    # each player's minutes are rounded, so a side can be up to 3 off, and in 2018-20 often both are: 201 and 201,
+    # 199 and 201, 200 and 203. Not both less: 199 and 199 is also a game with seconds to go
+    over = high % 25
+    if high < 200 or over > 3 or high - over - low > 3:
+        return f"the game is not final: TOTAL minutes {low} and {high} are not 200 + 25 x overtimes"
     if totals[0].get("pts") == totals[1].get("pts"):
         return f"the game is not final: tied at {totals[0].get('pts')!r}"
     return None

@@ -46,9 +46,11 @@ TIMEOUT = 60
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
 METHODS = frozenset({"getGameInfo", "getBoxScore", "getActions"})
 NOT_FOUND = "-32000"  # the JSON-RPC code of "game not found"
-#: Seconds without a play that a whole game may have. The longest in 81 unflagged ones of 2023-26 is 84, and in the
+#: Seconds without a play that a whole game may have. The longest in 82 unflagged ones of 2023-26 is 84, and in the
 #: flagged ones 195; the games that had lost plays have 535 and more.
 MAX_SILENCE = 240
+#: The same before the last buzzer, where lost plays leave no gap between two others: 123 there, once 195.
+LAST_SILENCE = 130
 
 
 def _fail(msg: str) -> AssetFetchError:
@@ -84,20 +86,22 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
     """The plays are those of a whole game: the scorer sometimes never sets ``gameFinished`` for one that is over.
 
     It began more than a day ago. The clock runs down to 0:00 in the last period, and the score is not level. Every
-    period has points, and no ``MAX_SILENCE`` without a play: a game with rows to the end had lost most of its last
-    quarter.
+    period has points, and no ``MAX_SILENCE`` without a play (``LAST_SILENCE`` before the buzzer): a game with rows to
+    the end had lost most of its last quarter.
     """
     if not isinstance(actions, list) or not actions or not all(isinstance(a, dict) for a in actions):
         return False
-    period, periods = actions[-1].get("quarter"), info.get("numberOfQuarters")
-    if type(period) is not int or type(periods) is not int or period < max(periods, 4):
+    # not the last row's period: a correction of the fourth can come in overtime
+    period = max((a["quarter"] for a in actions if type(a.get("quarter")) is int), default=0)
+    periods = info.get("numberOfQuarters")
+    if type(periods) is not int or period < max(periods, 4):
         return False
     score = next((str(a["score"]).split("-") for a in reversed(actions) if a.get("score")), [])
     if len(score) != 2 or score[0].strip() == score[1].strip():
         return False
     # a correction can follow the buzzer, with an earlier time; and a period can open with the 0:00 of the one before
     clock = [_left(a) for a in actions if a.get("quarter") == period]
-    late = next((i for i, left in enumerate(clock) if left and left <= MAX_SILENCE), len(clock))
+    late = next((i for i, left in enumerate(clock) if left and left <= LAST_SILENCE), len(clock))
     if 0 not in clock[late:]:
         return False
     try:  # Israel's time; at the buzzer free throws may still come
@@ -110,6 +114,8 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
         part = [a for a in actions if a.get("quarter") == number and a.get("type") != "clock"]
         left = sorted({0, 600 if number <= 4 else 300, *(s for a in part if (s := _left(a)) is not None)})
         if not any(a.get("score") for a in part) or max(b - a for a, b in zip(left, left[1:])) > MAX_SILENCE:
+            return False
+        if number == period and left[1] > LAST_SILENCE:
             return False
     return True
 

@@ -426,14 +426,15 @@ def test_an_int_echo_is_not_a_match(site):
         ibba_pkg.ibba_boards(season=2026)
 
 
-def test_rounded_minutes_a_little_off_on_one_side_are_a_finished_game(site):
-    """Finished games exist with 225 minutes against 223, and with 200 against 199 or 201."""
-    for full, short in (("225", "223"), ("200", "199"), ("201", "200")):
+def test_rounded_minutes_a_little_off_are_a_finished_game(site):
+    """Finished games exist with each of these."""
+    finished = (("225", "223"), ("226", "224"), ("200", "199"), ("201", "201"), ("203", "200"), ("201", "197"))
+    for full, short in finished:
         site(_serve(_box_with(**{"1109": {"minutes": full}, "1120": {"minutes": short}})))
         assert ibba_pkg.ibba_box_score(game_id=26392, season=2026).height > 0
-    for short in ("222", "152"):
-        site(_serve(_box_with(**{"1109": {"minutes": "225"}, "1120": {"minutes": short}})))
-        with pytest.raises(AssetFetchError, match=f"not final: TOTAL minutes {short} and 225"):
+    for full, short in (("225", "221"), ("225", "152"), ("204", "200"), ("210", "200"), ("199", "199")):
+        site(_serve(_box_with(**{"1109": {"minutes": full}, "1120": {"minutes": short}})))
+        with pytest.raises(AssetFetchError, match=f"not final: TOTAL minutes {short} and {full}"):
             ibba_pkg.ibba_box_score(game_id=26392, season=2026)
 
 

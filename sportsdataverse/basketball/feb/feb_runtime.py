@@ -25,9 +25,9 @@ Two hosts, one provider (the Spanish Basketball Federation). Measured against th
     the game id).
 
 * **Error vocabulary.** ``NoDataError``: HTTP 404 (an unknown game, or one outside the API's
-  2020-21 onward coverage: ``application/problem+json``), an unknown group, a schedule page with no
-  games, an empty ``/overview`` window. ``ValueError``: HTTP 400 / 422, a game id, group or season
-  that is not an integer. ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts,
+  2020-21 onward coverage: ``application/problem+json``), an unknown group, phase or round, a schedule page with no
+  games, an empty ``/overview`` window. ``ValueError``: HTTP 400 / 422, a game id, group,
+  season, phase or round that is not an integer. ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts,
   spaced by ``dl_utils.download`` and honoring ``Retry-After``), a dead connection, a bearer token
   the API still rejects after one renewal, a non-JSON or non-HTML body, an error envelope, a
   changed envelope, and a page for another scope or with a missing table or header drift.

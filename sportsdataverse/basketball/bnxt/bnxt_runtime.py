@@ -499,18 +499,22 @@ def _c_box(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> Non
 
 
 _PERIOD_MARKER = 1101
+_TIMEOUT = 1011
 
 
 def _c_film(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
     rows = _data_list(body, where)
     orders = [r.get("order") for r in rows]
-    if not all(_is_int(o) for o in orders) or len(set(orders)) != len(orders):
+    if not all(_is_int(o) for o in orders) or sorted(orders) != list(range(len(orders))):  # type: ignore[type-var]
         raise _fail(f"{where}: an event order is missing or there twice")
-    # four games of 2023-24 have the numbers of two timeouts swapped; the rows come as the clock has them
-    clock = [tuple(r.get(k) if _is_int(r.get(k)) else -1 for k in ("period", "minute", "second")) for r in rows]
-    if orders != sorted(orders) and clock != sorted(clock):  # type: ignore[type-var]
-        raise _fail(f"{where}: the events are neither in their order nor in the clock's")
+    if orders != sorted(orders):  # type: ignore[type-var]
+        # in four games of 2023-24 timeouts have each other's numbers; the rows come as the clock has them
+        others = [r["order"] for r in rows if r.get("event_code") != _TIMEOUT]
+        clock = [[r.get(k) for k in ("period", "minute", "second")] for r in rows]
+        timed = all(_is_int(v) for at in clock for v in at)
+        if others != sorted(others) or not timed or clock != sorted(clock):
+            raise _fail(f"{where}: the events are neither in their order nor in the clock's")
     want = {True: ident["home"], False: ident["away"]}
     for r in rows:
         home, tid = r.get("is_home"), _get_in(r, "team", "id")

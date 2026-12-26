@@ -848,15 +848,36 @@ def test_a_film_that_does_not_end_on_the_final_score_is_refused(site):
     with pytest.raises(AssetFetchError, match="missing or there twice"):
         bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
     film = _full("film__game__competitionId__gameId")
-    rows = film["data"]
-    rows[5]["order"], rows[6]["order"] = rows[6]["order"], rows[5]["order"]  # so in four games of 2023-24
+    top = max(i for i, r in enumerate(film["data"]) if not (r["current_home_score"] or r["current_away_score"]))
+    del film["data"][top]  # a lost event leaves a gap
     site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
-    sent = bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
-    assert sent["order"].to_list() == [r["order"] for r in rows]
-    rows.reverse()
-    site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
-    with pytest.raises(AssetFetchError, match="neither in their order nor in the clock's"):
+    with pytest.raises(AssetFetchError, match="missing or there twice"):
         bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
+
+
+def test_timeouts_may_have_each_others_numbers_and_no_other_event_may(site):
+    """So in four games of 2023-24. The rows come in the clock's order."""
+
+    def swapped(code, change=None):
+        film = _full("film__game__competitionId__gameId")
+        rows = film["data"]
+        a, b = [r for r in rows if r["event_code"] == code][:2]
+        a["order"], b["order"] = b["order"], a["order"]
+        if change:
+            change(rows, a)
+        site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
+        return rows, bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
+
+    rows, sent = swapped(1011)
+    assert sent["order"].to_list() == [r["order"] for r in rows] != sorted(r["order"] for r in rows)
+    with pytest.raises(AssetFetchError, match="neither in their order nor in the clock's"):
+        swapped(1000)
+    for part, value in (("second", None), ("second", 99), ("period", 9)):  # no clock, or one that runs back
+        with pytest.raises(AssetFetchError, match="neither in their order nor in the clock's"):
+            swapped(1011, lambda rows, a: a.update({part: value}))
+
+
+def test_a_film_with_an_event_of_another_team_is_refused(site):
     film = _full("film__game__competitionId__gameId")
     film["data"][3]["team"]["id"] = 4
     site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))

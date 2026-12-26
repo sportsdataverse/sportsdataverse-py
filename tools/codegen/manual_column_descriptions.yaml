@@ -39901,7 +39901,7 @@ sportpress_game_film:
   minute: Whole minutes ELAPSED in the period (not clock remaining).
   nationality_code: 'Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, ''/''-joined pairs (USA/BEL),
     the empty string and ''HOL''; normalize before joining.'
-  order: Event number in the game, from 0. The rows are in game order; a few games have two numbers swapped.
+  order: Event number in the game, from 0. The rows are in game order; in a few games timeouts have each other's numbers.
   period: 'Period of the event: 1-4 quarters, 5 and up overtimes.'
   player2_first_name: Given name of the second player; substitutions only.
   player2_id: Player id of the second player; filled on substitutions only.
