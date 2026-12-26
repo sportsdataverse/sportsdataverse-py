@@ -1,0 +1,97 @@
+{
+  "league": "wbb",
+  "season": 2024,
+  "usable_fraction": 0.8698965653225385,
+  "band": [
+    0.92,
+    0.98
+  ],
+  "spm": {
+    "prior_fixed": {
+      "n_players": 4437,
+      "coverage": {
+        "orapm": 0.7234617985125085,
+        "drapm": 0.8510254676583277,
+        "rapm_net": 0.7532116294793779
+      },
+      "z_sd": {
+        "orapm": 7.527297877421098,
+        "drapm": 3.001358349325925,
+        "rapm_net": 6.603738190070928
+      },
+      "posterior_coverage_net": 0.9821951769213433,
+      "pass": false,
+      "poss_se_spearman": -0.8921879686824515,
+      "prior_se_mean": null
+    },
+    "prior_variance": {
+      "n_players": 4437,
+      "coverage": {
+        "orapm": 0.9217940049583052,
+        "drapm": 0.9459093982420554,
+        "rapm_net": 0.9290060851926978
+      },
+      "z_sd": {
+        "orapm": 1.1454986620519165,
+        "drapm": 1.031044118719725,
+        "rapm_net": 1.1029630192140758
+      },
+      "posterior_coverage_net": 0.9979716024340771,
+      "pass": true,
+      "poss_se_spearman": -0.8949925603937418,
+      "prior_se_mean": 0.9720210854882788
+    },
+    "median_widening": {
+      "orapm_se": 1.01934065602379,
+      "orapm_se_sampling": 1.0702216716865962,
+      "drapm_se": 1.004058140997012,
+      "drapm_se_sampling": 1.0149526497133843,
+      "rapm_net_se": 1.0169956339279502,
+      "rapm_net_se_sampling": 1.0616684864703
+    }
+  },
+  "pooled_spm": {
+    "prior_fixed": {
+      "n_players": 4437,
+      "coverage": {
+        "orapm": 0.7813838178949741,
+        "drapm": 0.8828036961911201,
+        "rapm_net": 0.8118097813838179
+      },
+      "z_sd": {
+        "orapm": 5.897627910882373,
+        "drapm": 2.473976640760584,
+        "rapm_net": 5.295394190915069
+      },
+      "posterior_coverage_net": 0.9821951769213433,
+      "pass": false,
+      "poss_se_spearman": -0.795409637489881,
+      "prior_se_mean": null
+    },
+    "prior_variance": {
+      "n_players": 4437,
+      "coverage": {
+        "orapm": 0.9353166553977913,
+        "drapm": 0.9576290286229434,
+        "rapm_net": 0.9429794906468334
+      },
+      "z_sd": {
+        "orapm": 1.0728420176528226,
+        "drapm": 0.9709853326559342,
+        "rapm_net": 1.0335236306554803
+      },
+      "posterior_coverage_net": 0.9979716024340771,
+      "pass": true,
+      "poss_se_spearman": -0.8267276021836925,
+      "prior_se_mean": 0.571718056478776
+    },
+    "median_widening": {
+      "orapm_se": 1.016534456596907,
+      "orapm_se_sampling": 1.0443936915974588,
+      "drapm_se": 1.0034996980489783,
+      "drapm_se_sampling": 1.0093272205598898,
+      "rapm_net_se": 1.0145909310836096,
+      "rapm_net_se_sampling": 1.0389712837070095
+    }
+  }
+}

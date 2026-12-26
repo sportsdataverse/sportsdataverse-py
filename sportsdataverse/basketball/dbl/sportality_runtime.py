@@ -61,7 +61,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import SESSION
+from sportsdataverse.basketball.basketball_runtime import SESSION, _one_proxy
 from sportsdataverse.basketball.dbl.sportality_parsers import (
     _scrub,
     _ssgts,
@@ -539,6 +539,7 @@ def _check_sites(where: str, raw: Any, ssgt: str) -> None:
         _refuse(where, f"the clubs {sorted(got)} are not layout-info's {sorted(entry['instances'])} for this ssgt")
 
 
+@_one_proxy
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a Basketligaen route: map the season, fetch politely, then refuse an unusable answer.

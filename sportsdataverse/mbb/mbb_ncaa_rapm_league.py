@@ -44,8 +44,8 @@ before they were kept (see the 2026-09-02 evaluation in the producers'
 
 * ``solve_rapm_league(..., prior_mean=frame)`` shrinks toward a per-player
   point ``b0`` instead of zero -- the box-score-plus-minus-prior form of
-  RAPM. It is a re-centering of the same ridge, so ``lambda`` and the whole
-  SE path are unchanged.
+  RAPM. It is a re-centering of the same ridge, so ``lambda`` is unchanged,
+  and so is the SE path unless ``prior_variance=True`` (below).
 * ``fit_weight`` / ``y_offset`` columns on the stints frame carry a
   decayed-weight STACKED MULTI-SEASON design: pool several seasons'
   stints (keyed by a cross-season person id), weight season ``s`` by
@@ -84,6 +84,21 @@ a split-half test covers ~100% under the posterior SE and ~95% under the
 sampling SE -- :func:`split_half_se_check` reports both, and the producer
 gates both. The intercept is treated as fixed (its SE is ~0.14 pts/100 on
 ~740k usable possessions, negligible beside player SEs of 3-5).
+
+**An estimated prior mean.** Both covariances above take ``b0`` as known. When
+``b0`` is itself an estimate (a box-score prior moves with the games it was
+computed from) they are too narrow. The fit is linear in ``b0``,
+``beta_hat = lambda M b0 + M X'W y``, so an error of covariance ``V0`` in
+``b0`` adds ``lambda^2 M V0 M`` to both of them.
+``solve_rapm_league(..., prior_variance=True)`` adds that term from per-player
+standard errors on the ``prior_mean`` frame. It is off by default, and two
+things stay outside it: an error SHARED between players (``V0`` is taken as
+independent from one player to the next), and any covariance between ``b0`` and
+the season's points, which a prior built from the same games does have.
+With a box-score prior and one college season it brings split-half coverage of
+the offense rating to about 0.92, where 0.95 is nominal and a fit without the
+term has 0.69 to 0.82, so read those intervals as still slightly narrow
+(``tools/models/cbb_rapm_prior_se/check.py``).
 """
 
 from __future__ import annotations
@@ -306,7 +321,7 @@ def team_aggregate(stints: pl.DataFrame, players: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _prior_vector(prior_mean: pl.DataFrame, players: "list[str]", n_players: int) -> np.ndarray:
+def _prior_vector(prior_mean: pl.DataFrame, players: list[str], n_players: int) -> np.ndarray:
     """``(2P+1)`` prior-mean vector from a ``player_id``/``orapm_prior``/``drapm_prior`` frame."""
     required = ["player_id", "orapm_prior", "drapm_prior"]
     missing = [c for c in required if c not in prior_mean.columns]
@@ -318,7 +333,7 @@ def _prior_vector(prior_mean: pl.DataFrame, players: "list[str]", n_players: int
     b0: np.ndarray = np.zeros(2 * n_players + 1, dtype=np.float64)
     lookup = (
         pl.DataFrame({"player_id": pl.Series(players, dtype=pl.Utf8)})
-        .join(prior_mean.unique(subset=["player_id"]), on="player_id", how="left")
+        .join(prior_mean.unique(subset=["player_id"]), on="player_id", how="left", maintain_order="left")
         .with_columns(pl.col("orapm_prior").fill_null(0.0), pl.col("drapm_prior").fill_null(0.0))
     )
     o = lookup["orapm_prior"].to_numpy().astype(np.float64)
@@ -335,6 +350,40 @@ def _prior_vector(prior_mean: pl.DataFrame, players: "list[str]", n_players: int
     b0[:n_players] = o
     b0[n_players : 2 * n_players] = d
     return b0
+
+
+def _prior_variance(prior_mean: pl.DataFrame, players: list[str]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per-player ``(var_o, var_d, cov_od)`` of the prior mean, aligned to ``players``.
+
+    A rated player absent from ``prior_mean`` has a fixed zero prior, hence zero variance.
+    """
+    required = ["orapm_prior_se", "drapm_prior_se"]
+    missing = [c for c in required if c not in prior_mean.columns]
+    if missing:
+        raise ValueError(f"solve_rapm_league: prior_variance=True needs prior_mean columns {missing}")
+    cov = pl.col("prior_od_cov") if "prior_od_cov" in prior_mean.columns else pl.lit(0.0)
+    given = prior_mean.unique(subset=["player_id"], keep="first", maintain_order=True).select(
+        "player_id",
+        pl.col("orapm_prior_se").cast(pl.Float64).alias("se_o"),
+        pl.col("drapm_prior_se").cast(pl.Float64).alias("se_d"),
+        cov.cast(pl.Float64).alias("cov"),
+    )
+    se_o, se_d, c = (given[k].fill_null(float("nan")).to_numpy() for k in ("se_o", "se_d", "cov"))
+    # A missing error is not a zero error: a null here would publish the too-narrow interval again.
+    if not (np.isfinite(se_o).all() and np.isfinite(se_d).all() and np.isfinite(c).all()):
+        raise ValueError(
+            "solve_rapm_league: prior_mean carries a missing or non-finite prior standard error or covariance"
+        )
+    if (se_o < 0).any() or (se_d < 0).any():
+        raise ValueError("solve_rapm_league: a prior standard error is negative")
+    if (np.abs(c) > se_o * se_d * (1 + 1e-9)).any():
+        raise ValueError("solve_rapm_league: prior_od_cov exceeds orapm_prior_se * drapm_prior_se")
+    a = (
+        pl.DataFrame({"player_id": pl.Series(players, dtype=pl.Utf8)})
+        .join(given, on="player_id", how="left", maintain_order="left")
+        .fill_null(0.0)
+    )
+    return a["se_o"].to_numpy() ** 2, a["se_d"].to_numpy() ** 2, a["cov"].to_numpy()
 
 
 def stint_exposure(stints: pl.DataFrame) -> pl.DataFrame:
@@ -372,7 +421,7 @@ def stint_exposure(stints: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def stack_seasons(per_season: "dict[int, pl.DataFrame]", target: int, decay: float) -> pl.DataFrame:
+def stack_seasons(per_season: dict[int, pl.DataFrame], target: int, decay: float) -> pl.DataFrame:
     """Pool several seasons' stints into ONE decayed-weight design for ``target``.
 
     Each season ``s`` contributes its stints with ``fit_weight = decay ** (target
@@ -482,10 +531,11 @@ def solve_rapm_league(
     stints: pl.DataFrame,
     *,
     ridge_lambda: float = DEFAULT_RIDGE_LAMBDA,
-    prior_mean: "pl.DataFrame | None" = None,
+    prior_mean: pl.DataFrame | None = None,
+    prior_variance: bool = False,
     compute_se: bool = True,
     return_as_pandas: bool = False,
-) -> "tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]":
+) -> tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]:
     """Weighted sparse joint O/D ridge over matchup stints.
 
     Args:
@@ -509,9 +559,17 @@ def solve_rapm_league(
             re-centering — ``delta = beta - b0`` against the offset target
             ``y - X b0`` — so ``lambda`` keeps its meaning and the posterior
             covariance ``sigma^2 (X'WX + lambda I)^-1`` (hence every ``*_se``
-            column) is unchanged. Players absent from the frame keep a zero
-            prior; a frame that overlaps NO rated player raises rather than
-            silently degrading to the flat ridge.
+            column) is unchanged unless ``prior_variance=True``. Players
+            absent from the frame keep a zero prior; a frame that overlaps NO
+            rated player raises rather than silently degrading to the flat
+            ridge.
+        prior_variance: Widen every standard error for the prior mean's own
+            error (module docstring, "An estimated prior mean"). Off by
+            default. Needs ``prior_mean`` with ``orapm_prior_se`` and
+            ``drapm_prior_se``, the standard errors of the two prior columns
+            on the same per-100 scale, and reads an optional ``prior_od_cov``
+            (their covariance within a player; 0 when absent). The ratings do
+            not change. Players absent from the frame add nothing.
         compute_se: Also return the posterior standard errors (module
             docstring, "Uncertainty"). Costs one dense Cholesky inverse of the
             ``(2P+1)``-square penalized Gram matrix. One such matrix is
@@ -541,8 +599,15 @@ def solve_rapm_league(
         of the ridge hat matrix), ``hca_se`` and ``solve_max_abs_dev`` (max
         |lsqr - exact| coefficient deviation -- the exact solve comes free
         with the factorization and doubles as the solver-tolerance check).
+        With ``prior_variance=True`` it also carries ``prior_se_mean`` (mean
+        prior standard error over the player block), except for empty stints.
 
     Raises:
+        ValueError: ``prior_variance=True`` without a ``prior_mean``, without
+            ``compute_se``, or with prior standard errors that are absent,
+            missing for a listed player, non-finite or negative. Also when a
+            ``prior_od_cov`` column holds a missing or non-finite value, or
+            one larger than the product of the two standard errors.
         RuntimeError: lsqr stopped without converging, or the penalized Gram
             matrix is not positive definite (``ridge_lambda`` must be > 0 for
             the SEs).
@@ -572,6 +637,9 @@ def solve_rapm_league(
     """
     from scipy.sparse import coo_matrix
     from scipy.sparse.linalg import lsqr
+
+    if prior_variance and (prior_mean is None or not compute_se):
+        raise ValueError("solve_rapm_league: prior_variance=True needs prior_mean and compute_se=True")
 
     empty = pl.DataFrame(schema=_PLAYERS_SCHEMA)
     if stints.height == 0:
@@ -622,10 +690,11 @@ def solve_rapm_league(
     x = coo_matrix((vals, (rows, cols)), shape=(n_stints, 2 * n_players + 1)).tocsr()
 
     b0 = _prior_vector(prior_mean, players, n_players) if prior_mean is not None else None
+    v0 = _prior_variance(prior_mean, players) if prior_variance and prior_mean is not None else None
     # Prior-mean ridge = flat ridge on the residual-from-prior. The offset target and
     # `delta` below are what the SE path must see: X @ beta == X @ b0 + X @ delta, so the
     # residual (hence sigma2) is identical either way, and the posterior covariance does
-    # not depend on the prior MEAN at all.
+    # not depend on the prior MEAN at all (only, on request, on that mean's own error).
     yw = (y - mu) * sw
     target = yw if b0 is None else yw - x @ b0
     delta, istop, itn = lsqr(x, target, damp=float(np.sqrt(ridge_lambda)))[:3]
@@ -640,7 +709,7 @@ def solve_rapm_league(
 
     se_info: dict[str, float] = {}
     if compute_se:
-        se, se_info = _posterior_se(x, target, delta, n_players, float(ridge_lambda), fit_weight=fw)
+        se, se_info = _posterior_se(x, target, delta, n_players, float(ridge_lambda), fit_weight=fw, prior_var=v0)
     else:
         se = {c: np.full(n_players, np.nan) for c in _SE_COLS}  # -> null below, never NaN
 
@@ -677,14 +746,34 @@ def solve_rapm_league(
     return (out.to_pandas() if return_as_pandas else out), info
 
 
+def _prior_error_terms(
+    m: np.ndarray, ridge_lambda: float, prior_var: tuple[np.ndarray, np.ndarray, np.ndarray] | None, n_players: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """``lambda^2 M V0 M`` for the player rows (o, d and their cross term) and the hca row; zeros without ``prior_var``."""
+    if prior_var is None:
+        zero = np.zeros(n_players)
+        return zero, zero, zero, 0.0
+    var_o, var_d, cov = prior_var
+    o, d = slice(0, n_players), slice(n_players, 2 * n_players)
+
+    def quad(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+        """Row-wise ``left[i] V0 right[i]'`` with V0's per-player 2x2 O/D blocks."""
+        lo, ld, ro, rd = left[:, o], left[:, d], right[:, o], right[:, d]
+        out = np.einsum("ij,ij,j->i", lo, ro, var_o) + np.einsum("ij,ij,j->i", ld, rd, var_d)
+        return ridge_lambda**2 * (out + np.einsum("ij,ij,j->i", lo, rd, cov) + np.einsum("ij,ij,j->i", ld, ro, cov))
+
+    return quad(m[o], m[o]), quad(m[d], m[d]), quad(m[o], m[d]), float(quad(m[-1:], m[-1:])[0])
+
+
 def _posterior_se(
     x: Any,
     yw: np.ndarray,
     beta: np.ndarray,
     n_players: int,
     ridge_lambda: float,
-    fit_weight: "np.ndarray | None" = None,
-) -> "tuple[dict[str, np.ndarray], dict[str, float]]":
+    fit_weight: np.ndarray | None = None,
+    prior_var: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+) -> tuple[dict[str, np.ndarray], dict[str, float]]:
     """Posterior and sampling SEs of the ridge coefficients from ONE dense Cholesky inverse.
 
     ``x`` is the sqrt-weight-scaled sparse design, so ``X'X`` IS the
@@ -698,7 +787,9 @@ def _posterior_se(
       is dense, since ``diag(M^2)`` is the squared row norms.
 
     The net SEs fold in the O/D covariance ``M[i, P+i]`` (resp.
-    ``(M - lambda M^2)[i, P+i]``). Also returns ``sigma2`` (weighted residual
+    ``(M - lambda M^2)[i, P+i]``). ``prior_var`` (:func:`_prior_variance`) adds
+    ``lambda^2 M V0 M`` to both covariances, NOT scaled by ``sigma2``: ``V0``
+    is already on the coefficient scale. Also returns ``sigma2`` (weighted residual
     variance on ``n - df_eff`` dof), ``df_eff``, ``hca_se`` and the max
     |lsqr - exact| coefficient deviation.
     """
@@ -749,23 +840,28 @@ def _posterior_se(
     samp_d = post_d - ridge_lambda * m2_diag[d]
     samp_od = post_od - ridge_lambda * m2_od
 
-    def _se(var: np.ndarray) -> np.ndarray:
-        return np.sqrt(np.maximum(sigma2 * var, 0.0))
+    add_o, add_d, add_od, add_hca = _prior_error_terms(m, ridge_lambda, prior_var, n_players)
 
+    def _se(var: np.ndarray, add: np.ndarray) -> np.ndarray:
+        return np.sqrt(np.maximum(sigma2 * var, 0.0) + np.maximum(add, 0.0))
+
+    add_net = add_o + add_d + 2.0 * add_od
     se = {
-        "orapm_se": _se(post_o),
-        "drapm_se": _se(post_d),
-        "rapm_net_se": _se(post_o + post_d + 2.0 * post_od),
-        "orapm_se_sampling": _se(samp_o),
-        "drapm_se_sampling": _se(samp_d),
-        "rapm_net_se_sampling": _se(samp_o + samp_d + 2.0 * samp_od),
+        "orapm_se": _se(post_o, add_o),
+        "drapm_se": _se(post_d, add_d),
+        "rapm_net_se": _se(post_o + post_d + 2.0 * post_od, add_net),
+        "orapm_se_sampling": _se(samp_o, add_o),
+        "drapm_se_sampling": _se(samp_d, add_d),
+        "rapm_net_se_sampling": _se(samp_o + samp_d + 2.0 * samp_od, add_net),
     }
     info = {
         "sigma2": sigma2,
         "df_eff": df_eff,
-        "hca_se": float(np.sqrt(sigma2 * diag[2 * n_players])),
+        "hca_se": float(np.sqrt(sigma2 * diag[2 * n_players] + add_hca)),
         "solve_max_abs_dev": float(np.max(np.abs(beta - beta_exact))),
     }
+    if prior_var is not None:
+        info["prior_se_mean"] = float(np.sqrt(np.concatenate(prior_var[:2])).mean())
     return se, info
 
 
@@ -773,8 +869,8 @@ def split_half_se_check(
     resolved: pl.DataFrame,
     *,
     ridge_lambda: float = DEFAULT_RIDGE_LAMBDA,
-    refit: "Any | None" = None,
-) -> "tuple[pl.DataFrame, dict[str, float]]":
+    refit: Any | None = None,
+) -> tuple[pl.DataFrame, dict[str, float]]:
     """Odd-vs-even-game refit: are the standard errors on the right scale?
 
     Splits ``resolved`` by the parity of ``contest_id`` (deterministic and

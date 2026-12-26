@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # MLS — MLS official web API (mlssoccer.com)
 
-`sportsdataverse.soccer.mls` — 13 endpoints.
+`sportsdataverse.soccer.mls` — 14 endpoints.
 
 **See also** (this API family):
 
@@ -463,6 +463,79 @@ Single match detail incl. lineups + referees (stats-api).
 
 ```python
 mls_match(match_id='MLS-MAT-0009H8')
+```
+
+## mls_match_commentary
+
+Text commentary of one match, one item per event (stats-api).
+
+**Endpoint URL:** `GET https://stats-api.mlssoccer.com/matches/{match_id}/commentary`
+
+**Valid URL:** [https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/commentary?per_page=1000](https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/commentary?per_page=1000)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `match_id` | `match_id` |  | `Y` |  | match_id path parameter. |
+| `per_page` | `per_page` |  |  | `Y` | Items per page; 1000 returns a whole match |
+| `page_token` | `page_token` |  |  | `Y` | `next_page_token` of the previous page |
+
+### Returns {#mls_match_commentary-returns}
+
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**match_info**
+
+| col_name | type | description |
+|---|---|---|
+| `competition_name` | String | Name of the competition. |
+| `competition_id` | String | Sportec competition id |
+| `match_day` | Int64 | Match day number within the season. |
+| `match_day_id` | String | Sportec id of the match day (MLS-DAY-...). |
+| `season` | Int64 | Season year |
+| `season_id` | String | Sportec season id |
+| `created` | String | When the feed last wrote this record (UTC). |
+| `match_id` | String | Sportec match id (MLS-MAT-*) |
+| `match_title` | String | Home and away team names, joined by a colon. |
+| `match_status` | String | State of the match, e.g. finalWhistle. |
+| `data_status` | String | State of the data, e.g. postmatch. |
+| `kickoff_time` | String | Actual kick-off time (UTC). |
+| `planned_kickoff_time` | String | Scheduled kick-off time (UTC). |
+| `minute_of_play` | String | Last minute played, e.g. 90+9. |
+| `result` | String | Score, home first, e.g. 3:2. |
+
+**commentary**
+
+| col_name | type | description |
+|---|---|---|
+| `event_id` | String | Id of the event in the feed, the same as in the events of mls_match_events. |
+| `event_type` | String | Kind of item, e.g. Goal, ShotAtGoal, Foul, Caution, Substitution or Lineups. |
+| `sub_type` | String | The feed's finer kind, e.g. SavedShot, OwnGoal or Yellow; null for most kinds. |
+| `game_section` | String | Period of the item: firstHalf or secondHalf in the matches read. |
+| `minute` | Int64 | Match minute; 45 or 90 in stoppage time, 0 before the kick-off. |
+| `stoppage_minute` | Int64 | Minute of stoppage time, 2 for 45+2; null outside it. |
+| `clock_seconds` | Int64 | Seconds on the running clock, 2700 at the start of the second half. |
+| `event_time` | String | Time of day of the item (UTC). |
+| `team_id` | String | Sportec id of the item's team: the fouling team of a foul, the conceding one of an own goal. |
+| `team_name` | String | Short name of the item's team, e.g. Miami. |
+| `team_abbreviation` | String | Three-letter code of the item's team, e.g. MIA. |
+| `player_id` | String | Sportec id of the main player: shooter, fouler, booked player, player coming on. |
+| `other_player_id` | String | Sportec id of the second player: fouled player or player going off. |
+| `commentary` | String | The sentence MLS shows for the item, in English. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#mls_match_commentary-raises}
+
+| Exception | Description |
+|---|---|
+| `sportsdataverse.errors.NoESPNDataError` | The host answered 404 -- the requested resource does not exist. The MLS host returned 404 (unknown match id). |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#mls_match_commentary-example}
+
+```python
+mls_match_commentary(match_id='MLS-MAT-0009HM')
 ```
 
 ## mls_match_events

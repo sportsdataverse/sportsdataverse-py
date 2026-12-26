@@ -1,0 +1,3 @@
+# Chart settings for the tutorial pages (render_notebooks.py). Every host draws the same page:
+# 200 dots an inch stays sharp on a phone, where matplotlib's default 100 looks blurred.
+figure.dpi: 200

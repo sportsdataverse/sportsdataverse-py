@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import threading
 import traceback
+import types
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -18,12 +19,17 @@ from sportsdataverse._proxy_connect import ProxyHostAdapter
 from sportsdataverse.basketball import basketball_runtime as rt
 from sportsdataverse.basketball.aba import aba_runtime as aba
 from sportsdataverse.basketball.cba import cba_runtime as cba
+from sportsdataverse.basketball.dbl import sportality_runtime as dbl
 from sportsdataverse.basketball.euroleague import euroleague_runtime as euroleague
+from sportsdataverse.basketball.fiba_hub import fiba_runtime as fiba
 from sportsdataverse.basketball.genius import genius_runtime as genius
 from sportsdataverse.basketball.lba import lba_runtime as lba
+from sportsdataverse.basketball.plg import pleague_runtime as plg
+from sportsdataverse.basketball.scb import scb_runtime as scb
 from sportsdataverse.basketball.tbf import tbf_runtime as tbf
+from sportsdataverse.basketball.unrivaled import unrivaled_runtime as unrivaled
 from sportsdataverse.basketball.wjbl import wjbl_runtime as wjbl
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.errors import AssetFetchError, NoDataError
 
 URL = "http://league.invalid/api/games"
 LOGIN = "someuser:s3cretpw"
@@ -73,6 +79,8 @@ def proxy(monkeypatch):
         monkeypatch.delenv(name.lower(), raising=False)
     monkeypatch.setattr(rt, "_polite_wait", lambda *a, **k: None)
     monkeypatch.setattr(dl_utils, "_retry_delay", lambda *a, **k: 0.0)
+    monkeypatch.setattr(plg, "time", types.SimpleNamespace(sleep=lambda s: None))
+    monkeypatch.setattr(fiba, "time", types.SimpleNamespace(sleep=lambda s: None))
     started: list = []
 
     def start(**kwargs):
@@ -165,6 +173,74 @@ def test_an_empty_proxy_on_a_wrapper_goes_direct(proxy, monkeypatch):
     assert p.seen == []
 
 
+def _first_lookup_only(monkeypatch) -> dict:
+    """Each getter whose first request is a lookup, pointed at hosts that never resolve and with its caches empty."""
+    monkeypatch.setattr(fiba, "HOST_GDAP", "gdap.invalid")
+    monkeypatch.setattr(fiba, "KEY_PAGE", "http://fiba.invalid/en")
+    monkeypatch.setattr(fiba, "GDAP_URL", "http://gdap.invalid/hapi")
+    monkeypatch.setattr(fiba, "_codes", {})
+    monkeypatch.setattr(scb, "KEY_PAGE", "http://bbl.invalid/")
+    monkeypatch.setattr(scb, "_secrets", {})
+    monkeypatch.setattr(dbl, "BASE", "http://dbl.invalid")
+    monkeypatch.setattr(tbf, "API", "http://tbf.invalid")
+    monkeypatch.setattr(tbf, "_PREFIX", {})
+    for cached in (fiba._api_key, fiba._competition_family, dbl._directory):
+        cached.cache_clear()
+    return {
+        "fiba": lambda **kw: fiba._get("http://gdap.invalid/hapi/getgdapgamebyid", {"gdapGameId": 1}, **kw),
+        "fiba_page": lambda **kw: fiba._get("https://www.fiba.basketball/en/games/1", {"comp": 2}, **kw),
+        "scb": lambda **kw: scb._get("http://api.invalid/seasons", {}, **kw),
+        "dbl": lambda **kw: dbl._get("http://dbl.invalid/statistics-v2/stats-info/x", {"season": 2026}, **kw),
+        "tbf": lambda **kw: tbf._get(
+            f"https://{tbf.HOST}{tbf.BASE}/League/get-standings-table", {"competition": "bsl", "season": 2026}, **kw
+        ),
+        "unrivaled": lambda **kw: unrivaled._get("http://unrivaled.invalid/schedule", {}, **kw),
+    }
+
+
+@pytest.mark.parametrize("name", ["dbl", "fiba", "fiba_page", "scb", "tbf", "unrivaled"])
+def test_a_calls_own_proxy_covers_its_first_lookup(name, proxy, monkeypatch):
+    shared, own = proxy(), proxy()
+    monkeypatch.setenv("SDV_PY_PROXY", shared.url)
+    get = _first_lookup_only(monkeypatch)[name]
+    for given, seen in (({}, None), ({"http": own.url, "https": own.url}, own), (None, shared)):
+        _first_lookup_only(monkeypatch)
+        shared.seen.clear()
+        own.seen.clear()
+        with pytest.raises((AssetFetchError, NoDataError)):  # the stand-in's answer is not the league's
+            get(proxy=given)
+        assert [p for p in (shared, own) if p.seen] == ([seen] if seen else []), given
+        assert rt._call_proxies.get() is None
+
+
+CHROME = {
+    "plg": lambda url: plg._fetch(url),
+    "fiba_page": lambda url: fiba._fetch_page(url, {}),
+}
+
+
+@pytest.mark.parametrize("name", sorted(CHROME))
+def test_the_chrome_readers_send_through_sdv_py_proxy(name, proxy, monkeypatch):
+    pytest.importorskip("curl_cffi")
+    p = proxy()
+    monkeypatch.setenv("SDV_PY_PROXY", p.url)
+    assert CHROME[name](URL).json() == {"ok": True}
+    ((method, target, headers),) = p.seen
+    assert (method, target) == ("GET", URL) and headers["Proxy-Authorization"].startswith("Basic ")
+
+
+@pytest.mark.parametrize("name", sorted(CHROME))
+@pytest.mark.parametrize("scheme", ["http", "https"])
+def test_the_chrome_readers_go_direct_for_an_empty_mapping(name, scheme, proxy, monkeypatch):
+    pytest.importorskip("curl_cffi")
+    p = proxy()
+    for env in ("SDV_PY_PROXY", "http_proxy", "https_proxy", "ALL_PROXY"):
+        monkeypatch.setenv(env, p.url)
+    with pytest.raises(AssetFetchError, match="after . attempts"):  # the host never resolves
+        rt._one_proxy(lambda proxy: CHROME[name](URL.replace("http", scheme, 1)))(proxy={})
+    assert p.seen == []
+
+
 def test_cba_direct_uses_no_proxy_variable(proxy, monkeypatch):
     shared, own = proxy(), proxy()
     monkeypatch.setenv("HTTP_PROXY", shared.url)
@@ -200,8 +276,10 @@ def _everything_said(exc: BaseException, caplog: pytest.LogCaptureFixture) -> st
         lambda url: rt._get(url, num_retries=1),
         lambda url: euroleague._get(url, num_retries=1),
         lambda url: rt.SESSION.get(url, timeout=10),
+        CHROME["plg"],
+        CHROME["fiba_page"],
     ],
-    ids=["shared", "euroleague", "session"],
+    ids=["shared", "euroleague", "session", "plg", "fiba_page"],
 )
 def test_a_failing_proxy_is_never_named_in_an_error_or_a_log(fault, get, proxy, monkeypatch, caplog):
     caplog.set_level(logging.DEBUG)
@@ -221,6 +299,8 @@ def test_a_failing_proxy_is_never_named_in_an_error_or_a_log(fault, get, proxy, 
     said = _everything_said(err.value, caplog)
     assert "the request through the proxy failed" in said
     expected = {"refused_login": "ProxyError", "dead_proxy": "ProxyError", "malformed_url": "InvalidURL"}
+    if get in CHROME.values():  # libcurl has its own words for a dead or malformed proxy
+        expected = {"refused_login": "ProxyError"}
     assert expected.get(fault, "") in said  # the others: whatever this Python and its SOCKS support raise
     for secret in ("someuser", "s3cretpw", "127.0.0.1", str(p.port), "notaport"):
         assert secret not in said, secret
@@ -292,8 +372,16 @@ def _cba(url: str) -> object:
 @pytest.mark.parametrize("sign", sorted(BOT_CHECK))
 @pytest.mark.parametrize(
     "get",
-    [rt._get, euroleague._get, aba._fetch, lambda url: genius._fetch(url, None), _cba],
-    ids=["shared", "euroleague", "aba", "genius", "cba"],
+    [
+        rt._get,
+        euroleague._get,
+        aba._fetch,
+        lambda url: genius._fetch(url, None),
+        _cba,
+        *(CHROME[name] for name in sorted(CHROME)),
+        lambda url: unrivaled._get(url.replace("/api/games", "/schedule")),
+    ],
+    ids=["shared", "euroleague", "aba", "genius", "cba", *sorted(CHROME), "unrivaled"],
 )
 def test_a_bot_check_is_an_error_after_one_request(get, sign, status, route, proxy, monkeypatch):
     p = proxy(status=status, **BOT_CHECK[sign])

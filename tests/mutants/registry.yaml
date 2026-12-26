@@ -10636,6 +10636,76 @@
   expected: kill
   note: A player whose plays and box score carry different ids never fills two spots.
 
+- id: bb-lt-hopkins-and-berezhynska-ids
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: '_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491}'
+  mutant: '_PLAY_ID_FIXES = {100069: 100374}'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_player_with_two_ids_holds_one_spot
+  expected: kill
+  note: Two WNBA players whose plays carry another id than the box score hold one spot each.
+
+- id: bb-lt-period-boxes-seed-the-fallback
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        if boxes:'
+  mutant: '        if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_starts_with_the_five_its_box_lists
+  expected: kill
+  note: Without a usable rotation, stored period box scores say who starts each period.
+
+- id: bb-lt-contradicted-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '            if wrong and wrong > _plays_off_the_floor(period_rows, name_map, pbp_seed, team_id):'
+  mutant: '            if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_box_its_own_plays_contradict_is_not_used
+  expected: kill
+  note: A period box score that lists players the period's own plays contradict is not used.
+
+- id: bb-lt-listed-starters-open-the-game
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp'
+  mutant: '        if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_the_first_period_starts_with_the_listed_starters
+  expected: kill
+  note: A first period without its own box score opens with the listed starters, not an inferred five.
+
+- id: bb-lt-period-boxes-store-only
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: "    except RawStoreMissError:\n        return {}"
+  mutant: "    except RawStoreMissError:\n        raise"
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_the_period_boxes_come_from_the_store_only
+  expected: kill
+  note: A game with no stored period box score falls back to its plays, read-only stores included.
+
+- id: bb-lt-damaged-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    except (AttributeError, KeyError, TypeError, ValueError):'
+  mutant: '    except RuntimeError:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_damaged_inside_is_skipped
+  expected: kill
+  note: A stored period damaged below its top level is skipped alone; the play-by-play stands in for it.
+
+- id: bb-lt-no-period-boxes-in-halves
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    if regulation_shape(season_of(game_id, _WNBA_LEAGUE_ID), _WNBA_LEAGUE_ID)[0] != 4:'
+  mutant: '    if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_games_played_in_halves_have_no_period_boxes
+  expected: kill
+  note: Games before 2006 were played in halves, so no quarter box score is read for them.
+
 - id: bb-lt-check-warns
   group: bb-game-impact
   finding: nba-lineup-totals
@@ -19173,3 +19243,63 @@
   test: tests/cfb/test_cfb_ncaa_defense.py -k "official_totals"
   expected: kill
   note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.
+
+- id: nhl-unlisted-skater-read-as-forward
+  group: nhl-unlisted-skaters
+  finding: NM-0816
+  file: sportsdataverse/nhl/_skater_positions.py
+  snippet: '        out.update({i: "D" if v["D"] > v["F"] else "F" for i, v in votes.items()})'
+  mutant: '        out.update({i: "F" for i in votes})'
+  test: tests/nhl/test_nhl_skater_positions.py::test_an_unlisted_defenceman_costs_no_line_or_pair
+  expected: kill
+  note: A defenceman the rosters lack would cost his team-mates their line and pair time, as before.
+
+- id: nhl-unlisted-skater-unit-ratings
+  group: nhl-unlisted-skaters
+  finding: NM-0816
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '        place = _with_unlisted(place, _even_fives(_stints), "nhl_unit_ratings")'
+  mutant: '        place = {**{i: "F" for ids, _ in _even_fives(_stints) for i in ids}, **place}'
+  test: tests/nhl/test_nhl_skater_positions.py::test_an_unlisted_defenceman_costs_no_line_or_pair
+  expected: kill
+  note: The line ratings would drop those lines again, without a warning.
+
+- id: basketball-call-proxy-first-lookup
+  group: basketball-shared-proxy
+  finding: NM-0857
+  file: sportsdataverse/basketball/basketball_runtime.py
+  snippet: '    chosen = given if given is not None else _call_proxies.get()'
+  mutant: '    chosen = given'
+  test: tests/basketball/test_shared_proxy.py -k "first_lookup"
+  expected: kill
+  note: A reader's own proxy would not cover the lookup it makes first, which would leave from the caller's address.
+
+- id: mls-commentary-end-of-match-last
+  group: mls-commentary
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_api_parsers.py
+  snippet: '    return row["event_type"] == "MatchEnd", int(event_id) if event_id.isdigit() else 0'
+  mutant: '    return False, int(event_id) if event_id.isdigit() else 0'
+  test: tests/soccer/test_mls_api.py -k "first_item_first"
+  expected: kill
+  note: The end of the match would come before the last whistle, which shares its second.
+
+- id: nhl-projection-league-pull
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '        / (_weighted("hours", weights) + weights.league)'
+  mutant: '        / _weighted("hours", weights)'
+  test: tests/nhl/test_nhl_player_projection.py::test_one_skater_by_hand
+  expected: kill
+  note: A short record would be pushed up instead of toward the league rate.
+
+- id: nhl-projection-regular-season-only
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 == 2).with_columns('
+  mutant: '    regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 >= 2).with_columns('
+  test: tests/nhl/test_nhl_player_projection.py::test_seasons_count_regular_season_games_only
+  expected: kill
+  note: Playoff games would count as regular-season games.

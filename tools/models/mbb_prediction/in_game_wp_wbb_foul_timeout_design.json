@@ -1,0 +1,399 @@
+{
+  "league": "wbb",
+  "fit_seasons": [
+    2022,
+    2023
+  ],
+  "test_season": 2025,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "last_seconds": 240.0,
+  "one_possession": 3.0,
+  "count_check": {
+    "counted_fouls": 191655,
+    "share_equal": 1.0
+  },
+  "views": {
+    "late_close": {
+      "plays": 51212,
+      "games": 1658,
+      "share_bonus_edge": 0.3736,
+      "share_timeout_edge": 0.6405
+    },
+    "all_plays": {
+      "plays": 2078653,
+      "games": 5800,
+      "share_bonus_edge": 0.1562,
+      "share_timeout_edge": 0.5194
+    },
+    "late_close_game_page_prior": {
+      "plays": 51212,
+      "games": 1658,
+      "share_bonus_edge": 0.3736,
+      "share_timeout_edge": 0.6405
+    }
+  },
+  "designs": {
+    "today": {
+      "rounds": 125,
+      "total_gain": {
+        "score_diff": 2322670.0,
+        "sqrt_sec_left_60": 23489.164,
+        "pregame_logit": 1774637.25,
+        "home_possession": 10927.609,
+        "margin_per_sqrt_sec": 5103266.5
+      },
+      "late_close": {
+        "plays": 51212.0,
+        "brier": 0.17686397256259193,
+        "log_loss": 0.5267044602059875,
+        "calibration_intercept": -0.023140126505927894,
+        "calibration_slope": 0.763293732430275,
+        "max_decile_gap": 0.08671157931554563,
+        "log_loss_by_seed": [
+          0.5274685136555832,
+          0.5262716676484404,
+          0.5263731993139389
+        ]
+      },
+      "all_plays": {
+        "plays": 2078653.0,
+        "brier": 0.10352737558341113,
+        "log_loss": 0.32046920216201524,
+        "calibration_intercept": 0.03919804196026172,
+        "calibration_slope": 0.9645846552180699,
+        "max_decile_gap": 0.01944658695659406,
+        "log_loss_by_seed": [
+          0.32054900051238616,
+          0.3205203457677709,
+          0.32033826020588857
+        ]
+      },
+      "late_close_game_page_prior": {
+        "plays": 51212.0,
+        "brier": 0.17292095195011914,
+        "log_loss": 0.5160583415299625,
+        "calibration_intercept": -0.08032074859282222,
+        "calibration_slope": 0.8874305720186554,
+        "max_decile_gap": 0.05301513709705985,
+        "log_loss_by_seed": [
+          0.5160509786436136,
+          0.5161140871360892,
+          0.5160099588101849
+        ]
+      }
+    },
+    "bonus_timeouts": {
+      "rounds": 94,
+      "total_gain": {
+        "score_diff": 2327946.25,
+        "sqrt_sec_left_60": 23349.357,
+        "pregame_logit": 1769152.125,
+        "home_possession": 10671.997,
+        "margin_per_sqrt_sec": 5094056.5,
+        "bonus_edge": 2.253,
+        "timeout_edge": 10096.017
+      },
+      "late_close": {
+        "plays": 51212.0,
+        "brier": 0.17731942310129892,
+        "log_loss": 0.5273905827337176,
+        "calibration_intercept": -0.02236141008722212,
+        "calibration_slope": 0.7684183123918866,
+        "max_decile_gap": 0.08001540964321911,
+        "log_loss_by_seed": [
+          0.527758195907707,
+          0.5273915345524994,
+          0.5270220177409466
+        ]
+      },
+      "all_plays": {
+        "plays": 2078653.0,
+        "brier": 0.10363238725514863,
+        "log_loss": 0.32060317424792933,
+        "calibration_intercept": 0.03498204805828301,
+        "calibration_slope": 0.977582088279231,
+        "max_decile_gap": 0.016497356289382176,
+        "log_loss_by_seed": [
+          0.3206991074762723,
+          0.32055909494397056,
+          0.3205513203235451
+        ]
+      },
+      "late_close_game_page_prior": {
+        "plays": 51212.0,
+        "brier": 0.1728455667274419,
+        "log_loss": 0.5156275980633592,
+        "calibration_intercept": -0.07517790100973348,
+        "calibration_slope": 0.9018644110711033,
+        "max_decile_gap": 0.05309056942767019,
+        "log_loss_by_seed": [
+          0.5152898778935064,
+          0.5159246457058357,
+          0.5156682705907355
+        ]
+      },
+      "minus_today": {
+        "late_close": {
+          "brier": {
+            "delta": 0.00045545053870697994,
+            "ci95": [
+              -2.7734896826205064e-05,
+              0.0009164463278491207
+            ]
+          },
+          "log_loss": {
+            "delta": 0.0006861225277301393,
+            "ci95": [
+              -0.0006897698791150858,
+              0.001945655597728032
+            ]
+          }
+        },
+        "all_plays": {
+          "brier": {
+            "delta": 0.00010501167173750492,
+            "ci95": [
+              1.3662051390138467e-07,
+              0.00020926003435471624
+            ]
+          },
+          "log_loss": {
+            "delta": 0.0001339720859141201,
+            "ci95": [
+              -0.00044777629768618803,
+              0.0005950622413208673
+            ]
+          }
+        },
+        "late_close_game_page_prior": {
+          "brier": {
+            "delta": -7.538522267725391e-05,
+            "ci95": [
+              -0.0006243966139484239,
+              0.0004421534734201754
+            ]
+          },
+          "log_loss": {
+            "delta": -0.0004307434666032816,
+            "ci95": [
+              -0.0019248082974060586,
+              0.0009604462863260755
+            ]
+          }
+        }
+      }
+    },
+    "bonus_only": {
+      "rounds": 118,
+      "total_gain": {
+        "score_diff": 2321269.75,
+        "sqrt_sec_left_60": 23609.289,
+        "pregame_logit": 1773579.375,
+        "home_possession": 10961.144,
+        "margin_per_sqrt_sec": 5104443.0,
+        "bonus_edge": 179.945
+      },
+      "late_close": {
+        "plays": 51212.0,
+        "brier": 0.1768800844800301,
+        "log_loss": 0.5267048347759434,
+        "calibration_intercept": -0.023099196994792497,
+        "calibration_slope": 0.7643914705500329,
+        "max_decile_gap": 0.08574788595560667,
+        "log_loss_by_seed": [
+          0.5273733907058227,
+          0.5263371481678344,
+          0.5264039654541735
+        ]
+      },
+      "all_plays": {
+        "plays": 2078653.0,
+        "brier": 0.10352968336436984,
+        "log_loss": 0.3204345791940635,
+        "calibration_intercept": 0.038657789484050555,
+        "calibration_slope": 0.967262178591369,
+        "max_decile_gap": 0.018717897145915163,
+        "log_loss_by_seed": [
+          0.3204443152655466,
+          0.3204912747144656,
+          0.3203681476021782
+        ]
+      },
+      "late_close_game_page_prior": {
+        "plays": 51212.0,
+        "brier": 0.17289607009643718,
+        "log_loss": 0.5159586421903752,
+        "calibration_intercept": -0.08012843057624486,
+        "calibration_slope": 0.8898959674878607,
+        "max_decile_gap": 0.0561097410760892,
+        "log_loss_by_seed": [
+          0.5159480772728355,
+          0.5159948162730137,
+          0.5159330330252765
+        ]
+      },
+      "minus_today": {
+        "late_close": {
+          "brier": {
+            "delta": 1.6111917438091777e-05,
+            "ci95": [
+              -4.0230059698622035e-05,
+              6.902827128623709e-05
+            ]
+          },
+          "log_loss": {
+            "delta": 3.745699560434304e-07,
+            "ci95": [
+              -0.00018831399261593913,
+              0.00017323919058634345
+            ]
+          }
+        },
+        "all_plays": {
+          "brier": {
+            "delta": 2.307780958705802e-06,
+            "ci95": [
+              -8.972677007623042e-06,
+              1.2629049718448128e-05
+            ]
+          },
+          "log_loss": {
+            "delta": -3.462296795173826e-05,
+            "ci95": [
+              -0.00015920528159288819,
+              5.47064199978347e-05
+            ]
+          }
+        },
+        "late_close_game_page_prior": {
+          "brier": {
+            "delta": -2.4881853681964127e-05,
+            "ci95": [
+              -8.102580873142192e-05,
+              2.7336419597481947e-05
+            ]
+          },
+          "log_loss": {
+            "delta": -9.969933958727083e-05,
+            "ci95": [
+              -0.0002807013040976471,
+              5.778830542573616e-05
+            ]
+          }
+        }
+      }
+    },
+    "timeouts_only": {
+      "rounds": 118,
+      "total_gain": {
+        "score_diff": 2329337.75,
+        "sqrt_sec_left_60": 24354.898,
+        "pregame_logit": 1772469.75,
+        "home_possession": 10836.746,
+        "margin_per_sqrt_sec": 5094798.0,
+        "timeout_edge": 10693.854
+      },
+      "late_close": {
+        "plays": 51212.0,
+        "brier": 0.1773409863557445,
+        "log_loss": 0.5276123528159805,
+        "calibration_intercept": -0.023417876790846028,
+        "calibration_slope": 0.7616051775858631,
+        "max_decile_gap": 0.08177466391551243,
+        "log_loss_by_seed": [
+          0.5279875323602583,
+          0.5275556471860924,
+          0.5272938789015907
+        ]
+      },
+      "all_plays": {
+        "plays": 2078653.0,
+        "brier": 0.10359460927971627,
+        "log_loss": 0.32055609801942025,
+        "calibration_intercept": 0.03757716006075247,
+        "calibration_slope": 0.96488346281847,
+        "max_decile_gap": 0.01802952187535259,
+        "log_loss_by_seed": [
+          0.32062036474980266,
+          0.32051409508095047,
+          0.32053383422750775
+        ]
+      },
+      "late_close_game_page_prior": {
+        "plays": 51212.0,
+        "brier": 0.17269135206627487,
+        "log_loss": 0.5152879358854899,
+        "calibration_intercept": -0.07599805261848132,
+        "calibration_slope": 0.8954143032443206,
+        "max_decile_gap": 0.043169395328478376,
+        "log_loss_by_seed": [
+          0.5150309114017387,
+          0.5155660565009778,
+          0.5152668397537532
+        ]
+      },
+      "minus_today": {
+        "late_close": {
+          "brier": {
+            "delta": 0.00047701379315252254,
+            "ci95": [
+              -0.00012333465181095282,
+              0.0010218195058938216
+            ]
+          },
+          "log_loss": {
+            "delta": 0.000907892609993022,
+            "ci95": [
+              -0.0006269823070463705,
+              0.0023742150276074058
+            ]
+          }
+        },
+        "all_plays": {
+          "brier": {
+            "delta": 6.723369630513235e-05,
+            "ci95": [
+              -3.6333390385400214e-05,
+              0.00017533325305994535
+            ]
+          },
+          "log_loss": {
+            "delta": 8.689585740507428e-05,
+            "ci95": [
+              -0.00025863011516091995,
+              0.00042033330304033957
+            ]
+          }
+        },
+        "late_close_game_page_prior": {
+          "brier": {
+            "delta": -0.00022959988384426775,
+            "ci95": [
+              -0.0008762030856713128,
+              0.00037546795577281765
+            ]
+          },
+          "log_loss": {
+            "delta": -0.0007704056444726001,
+            "ci95": [
+              -0.0024100900189190366,
+              0.000783307280109193
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rule": {
+    "checks": {
+      "late_close_gain": false,
+      "all_plays_no_worse": false,
+      "calibration_slope": true
+    },
+    "passed": false
+  }
+}

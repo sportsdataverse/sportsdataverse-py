@@ -21,6 +21,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.nhl._skater_positions import _with_unlisted
 from sportsdataverse.nhl.nhl_on_ice import (
     SITUATIONS,
     _attempts,
@@ -33,6 +34,7 @@ from sportsdataverse.nhl.nhl_on_ice import (
     _prepare,
     _summed,
     _TEAM_BOX,
+    _unlisted_fives,
     _with_all,
 )
 
@@ -581,7 +583,6 @@ def nhl_shot_shift_context(
     """
     p, changes, goalies = _prepare(pbp, shifts)
     place = _positions(positions)
-    pos = dict(place.iter_rows())
     keeper = place.filter(pl.col("pos") == "G").select("player_id")
     goalies = pl.concat([goalies, changes.select("game_id").unique().join(keeper, how="cross")]).unique()
     # by row order, not the clock: the faceoff after a goal is dropped at the same second as the goal
@@ -594,6 +595,8 @@ def nhl_shot_shift_context(
     ).iter_rows():
         taken.setdefault(g, []).append(tuple(shot))
     charts = dict(_charts(p, changes, goalies))
+    pos = dict(place.iter_rows())
+    pos = _with_unlisted(pos, _unlisted_fives(charts, pos), "nhl_shot_shift_context")
     clock = _penalty_clock(_charted_nets(p, charts), taken, league == "pwhl")
     rows = _context_rows(charts.items(), taken, clock, pos)
     names = [f"{d}_{k}{t}" for d in ("for", "against") for k, _ in _GROUPS for t in _TIMES]
