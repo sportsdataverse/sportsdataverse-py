@@ -162,7 +162,56 @@ def test_the_plays_add_up_to_the_box_score():
     # a place for every field goal and for nothing else
     field = plays["is_made"].is_not_null() & (plays["event_type"] != "FreeThrow")
     assert plays["point_x"].is_not_null().to_list() == field.to_list()
-    assert plays["seconds_left"].drop_nulls().is_between(0, 720).all()
+    assert plays.select(low=pl.min("seconds_left"), high=pl.max("seconds_left")).row(0) == (0.0, 720.0)
+    # twos inside the line and threes behind it, from the hoop the team attacked
+    hoop = pl.when(pl.col("offense_basket") == 0).then(1575).otherwise(26425)
+    meters = plays.filter(field).select(
+        "event_type", m=((pl.col("point_x") - hoop) ** 2 + (pl.col("point_y") - 7500) ** 2).sqrt() / 1000
+    )
+    assert meters.filter(pl.col("event_type") == "TwoPointer")["m"].max() < 6.7
+    assert meters.filter(pl.col("event_type") == "ThreePointer")["m"].min() >= 6.6
+    # the same person under every id, by name and shirt number too
+    who = ["player_id", "gohoops_person_id", "gohoops_squad_id", "player", "number"]
+    named = plays.filter(pl.col("player_id").is_not_null()).select("gohoops_roster_id", *who).unique()
+    same = named.join(players.select("gohoops_roster_id", *who), on="gohoops_roster_id", how="left", suffix="_box")
+    assert named["gohoops_roster_id"].is_unique().all() and named.height >= 20
+    for col in who:
+        assert same[col].to_list() == same[f"{col}_box"].to_list(), col
+
+
+def test_known_plays():
+    plays = _frame("pbp")
+    assert plays.row(10, named=True) == {
+        "game_id": 6,
+        "play_num": 11,
+        "period": 1,
+        "seconds_left": 699.926,
+        "event_type": "TwoPointer",
+        "event_outcome": "Made",
+        "shot_type": "TurnaroundJumpShot",
+        "is_made": True,
+        "points": 2,
+        "side": "away",
+        "team_id": 8,
+        "gohoops_squad_id": 8215,
+        "team": "臺北台新戰神",
+        "player_id": 15,
+        "gohoops_person_id": 70401,
+        "gohoops_roster_id": 126046,
+        "player": "牧倫斯",
+        "number": "5",
+        "home_score": 0,
+        "away_score": 2,
+        "point_x": 2320,
+        "point_y": 3450,
+        "offense_basket": 0,
+        "event_order": 1728725746070,
+    }
+    shot = ("event_type", "event_outcome", "side", "is_made", "points", "home_score", "away_score")
+    assert plays[11].select(shot).row(0) == ("ThreePointer", "Missed", "home", False, 0, 0, 2)
+    assert plays[16].select(shot).row(0)[:5] == ("ThreePointer", "Missed", "away", False, 0)
+    entering = plays[0].select("event_type", "event_outcome", "is_made", "points", "point_x").row(0)
+    assert entering == ("Rotation", "Entering", None, None, None)
 
 
 def test_box_score_joins_the_roster_on_the_roster_id_with_matching_dtypes():

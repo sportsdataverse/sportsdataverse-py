@@ -477,6 +477,20 @@ def _made(plays: List[Dict[str, Any]]) -> Dict[str, Any]:
     return next(e for e in plays if e["event_outcome"] == "Made")
 
 
+def _extra_point(body: Dict[str, Any], _plays: List[Dict[str, Any]]) -> None:
+    """One more free throw at the end, in both lists: only the final score can tell."""
+    last = body["rounds"][-1]["events"][-1]
+    shot = {"event_type": "FreeThrow", "event_outcome": "Made", "is_score_event": True, "player": {"id": 15}}
+    points = {"home_team": {"id": 4, "points": 111}, "away_team": {"id": 8, "points": 108}}
+    body["rounds"][-1]["events"].append({**last, **shot, "current_points": points})
+    body["score_events"].append({**shot, "order": last["order"], "round": 4, "is_made": True})
+
+
+def _swapped_sides(_body: Dict[str, Any], plays: List[Dict[str, Any]]) -> None:
+    score = plays[0]["current_points"]
+    score["home_team"], score["away_team"] = score["away_team"], score["home_team"]
+
+
 @pytest.mark.parametrize(
     "change, match",
     [
@@ -485,16 +499,67 @@ def _made(plays: List[Dict[str, Any]]) -> Dict[str, Any]:
         (lambda body, plays: plays[0].update(quarter=2), "a play of quarter 2 is listed in quarter 1"),
         (lambda body, plays: plays[0]["team"].update(id=5), "a play is of team 5"),
         (lambda body, plays: plays[0].update(team=None), "a play is of team None"),
-        (lambda body, plays: _made(plays).update(event_outcome="Missed"), "points, its final score is"),
+        (lambda body, plays: plays[0].update(player="15"), "player is no record: str"),
+        (lambda body, plays: _made(plays).update(event_outcome="Missed"), r"names the score .* make \[0, 0\]"),
+        (lambda body, plays: plays[0].pop("current_points"), "names the score"),
+        (_swapped_sides, "names the score"),
+        (_extra_point, r"make the score \[112, 108\], the final score is \[111, 108\]"),
+        (lambda body, plays: plays[0].update(order=None), "no time stamp"),
+        (lambda body, plays: plays[0].update(event_quarter_time="720000"), "has the clock '720000'"),
+        (lambda body, plays: plays[0].pop("event_quarter_time"), "has the clock 'missing'"),
+        (
+            lambda body, plays: [e.update(event_quarter_time=9) for e in plays if e["event_quarter_time"] == 0],
+            "720000 to 9",
+        ),
+        (
+            lambda body, plays: [e.update(event_quarter_time=9) for e in plays if e["event_quarter_time"] == 720000],
+            "cover",
+        ),
+        (lambda body, plays: body["rounds"][1].update(events=[]), "quarter 2 do not cover it: clock None"),
+        (lambda body, plays: _made(plays).update(is_score_event=False), "has is_score_event False"),
         (lambda body, plays: body["score_events"].pop(), "not the shots of the plays"),
+        (lambda body, plays: body["score_events"][0].update(is_made=False), "not the shots of the plays"),
+        (lambda body, plays: body["score_events"][0]["player"].update(id=16), "not the shots of the plays"),
+        (lambda body, plays: body["score_events"].append(None), "not all objects"),
+        (lambda body, plays: body["score_events"][0].update(event_point_X=28001), "outside the 28000 x 15000"),
+        (lambda body, plays: body["score_events"][0].update(event_point_Y=None), "outside the 28000 x 15000"),
         (lambda body, plays: body["rounds"][0].update(events=[None]), "no list of plays"),
         (lambda body, plays: body.pop("score_events"), "no rounds / score_events"),
+        (
+            lambda body, plays: body.update(rounds=[{"round": n} for n in (1, 2, 3, 4)], score_events=[]),
+            "no list of plays",
+        ),
     ],
 )
 def test_plays_that_are_not_this_games_are_refused(site, change, match):
     site(_api(_routes(**{"/api/games/6/broadcasts": _plays_with(change)})))
     with pytest.raises(AssetFetchError, match=match):
         W.tpbl_pbp(game_id=6)
+
+
+def test_plays_of_another_day_are_refused(site):
+    site(_api(_routes(**{"/api/games/6": {**_full("game_6"), "game_date": "2024-10-13"}})))
+    with pytest.raises(AssetFetchError, match="entered on 2024-10-12, the game was on '2024-10-13'"):
+        W.tpbl_pbp(game_id=6)
+
+
+def test_the_plays_of_an_overtime(site):
+    def overtime(body, _plays):
+        last = {**body["rounds"][3]["events"][-1], "quarter": 5}
+        last["current_points"] = {"home_team": {"id": 4, "points": 111}, "away_team": {"id": 8, "points": 108}}
+        body["rounds"].append({"round": 5, "events": [{**last, "event_quarter_time": t} for t in (300000, 0)]})
+
+    game = {**_full("game_6"), "round": 5}
+    site(_api(_routes(**{"/api/games/6": game, "/api/games/6/broadcasts": _plays_with(overtime)})))
+    plays = W.tpbl_pbp(game_id=6)
+    assert plays.height == 632 and plays.tail(2).select("period", "seconds_left").rows() == [(5, 300.0), (5, 0.0)]
+
+
+def test_a_shot_that_was_entered_late_keeps_its_place(site):
+    site(_api())
+    want = W.tpbl_pbp(game_id=6)
+    site(_api(_routes(**{"/api/games/6/broadcasts": _plays_with(lambda body, _: body["score_events"].reverse())})))
+    assert W.tpbl_pbp(game_id=6).equals(want)
 
 
 def test_the_plays_keep_no_personal_data_and_a_game_without_plays_is_no_data(site):

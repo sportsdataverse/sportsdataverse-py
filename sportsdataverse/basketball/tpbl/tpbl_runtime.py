@@ -30,11 +30,13 @@ answers 200 with an empty body (no rules, no crawl-delay). Measured against the 
 * **Known source defect.** Game 7 (2024-25 preseason) has a 5th quarter with no time on court, a game list that says
   4 quarters and away players whose points sum to 87 against a team score of 92: it is refused like any other
   disagreeing box score.
-* **Plays.** ``/games/{id}/broadcasts`` holds the play-by-play. It is served only when its quarters are the game's, every
-  play is of one of the two teams, the made shots add up to the final score, and its second list, the shots with their
-  places, names the same shots in the same order.
-* **Personal data.** In the plays, a player's record is cut down to ids, name and number. Birth dates (a player's, an official's) and contact fields are replaced by ``<redacted>`` by key
-  name, at any depth, in every raw body before it is returned or parsed.
+* **Plays.** ``/games/{id}/broadcasts`` holds the play-by-play. It names no game, so it is served only when it fits
+  the game record: its quarters and teams, the day of its first entry, a clock that covers every quarter, a score
+  before each play that is the sum of the plays before it, a sum that is the final score, and a second list, the
+  shots with their places, that names the same shots. A missing foul or rebound goes unnoticed.
+* **Personal data.** In the plays, a player's record is cut down to ids, name and number. Birth dates (a player's,
+  an official's) and contact fields are replaced by ``<redacted>`` by key name, at any depth, in every raw body
+  before it is returned or parsed.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn (at
 least 1 s per host).
@@ -44,12 +46,14 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.tpbl.tpbl_parsers import _play_points
+from sportsdataverse.basketball.tpbl.tpbl_parsers import _play_points, _shot_key
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -67,6 +71,9 @@ RETRY_NO_500 = RETRY_STATUSES - {500}
 COURT_X = 28000
 COURT_Y = 15000
 FINISHED = "COMPLETED"
+#: Length of a quarter and of an overtime on the plays' clock, in milliseconds.
+QUARTER, OVERTIME = 720000, 300000
+TAIPEI = timezone(timedelta(hours=8))
 
 _PERSONAL = re.compile(r"(birth|^dob$|e_?mail|phone|mobile|address|contact)", re.I)
 _SEASON_LABEL = re.compile(r"^\s*(\d{4})\s*-\s*(\d{4})")
@@ -451,6 +458,54 @@ def _stats_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _is_int(v: Any) -> bool:
+    return type(v) is int
+
+
+def _no_plays(body: Any) -> bool:
+    """A game without plays: no shot, and not one play in any quarter. Any other shape is a wrong answer."""
+    quarters = body.get("rounds") if isinstance(body, dict) else None
+    return (
+        isinstance(quarters, list)
+        and body.get("score_events") == []
+        and all(isinstance(q, dict) and q.get("events") == [] for q in quarters)
+    )
+
+
+def _play_error(event: Dict[str, Any], quarter: int, teams: List[int], points: List[int]) -> Optional[str]:
+    """What is wrong with one play, given the two teams (home, away) and their points before it."""
+    if not _same(event.get("quarter"), quarter):
+        return f"a play of quarter {event.get('quarter')!r} is listed in quarter {quarter}"
+    if not any(_same(_at(event, "team", "id"), t) for t in teams):
+        return f"a play is of team {_at(event, 'team', 'id')!r}, not one of the game's"
+    if event.get("player") is not None and not isinstance(event["player"], dict):
+        return f"a play's player is no record: {type(event['player']).__name__}"
+    before = [_at(event, "current_points", side, k) for side in ("home_team", "away_team") for k in ("id", "points")]
+    if not all(_same(got, want) for got, want in zip(before, (teams[0], points[0], teams[1], points[1]))):
+        return f"a play of quarter {quarter} names the score {before}, the plays before it make {points}"
+    if not _is_int(event.get("order")) or not 10**12 < event["order"] < 10**13:
+        return f"a play has no time stamp: {event.get('order')!r}"
+    clock = event.get("event_quarter_time", "missing")
+    if clock is not None and not _is_int(clock):
+        return f"a play has the clock {clock!r}"
+    if (_play_points(event) is None) is (event.get("is_score_event") is True):
+        return f"a play of type {event.get('event_type')!r} has is_score_event {event.get('is_score_event')!r}"
+    return None
+
+
+def _places_error(listed: List[Any], shots: List[str]) -> Optional[str]:
+    if not all(isinstance(s, dict) for s in listed):
+        return "score_events are not all objects"
+    if Counter(_shot_key(s, s.get("round"), s.get("is_made")) for s in listed) != Counter(shots):
+        return "score_events are not the shots of the plays"
+    for s in listed:
+        x, y = s.get("event_point_X"), s.get("event_point_Y")
+        on_court = _is_int(x) and _is_int(y) and 0 <= x <= COURT_X and 0 <= y <= COURT_Y
+        if s["event_type"] != "FreeThrow" and not on_court:
+            return f"a shot lies outside the {COURT_X} x {COURT_Y} mm court: ({x!r}, {y!r})"
+    return None
+
+
 def _plays_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
     quarters = body.get("rounds") if isinstance(body, dict) else None
     if not isinstance(quarters, list) or not isinstance(body.get("score_events"), list):
@@ -458,28 +513,32 @@ def _plays_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
     numbers = [q.get("round") if isinstance(q, dict) else None for q in quarters]
     if numbers != list(range(1, game["round"] + 1)):
         return f"the plays are of quarters {numbers}, the game says {game['round']}"
-    points = {game[side]["id"]: 0 for side in ("home_team", "away_team")}
-    shots = []
-    for quarter in quarters:
+    teams = [game[side]["id"] for side in ("home_team", "away_team")]
+    points, shots, stamps = [0, 0], [], []
+    for number, quarter in zip(numbers, quarters):
         events = quarter.get("events")
         if not isinstance(events, list) or not all(isinstance(e, dict) for e in events):
-            return f"quarter {quarter['round']} has no list of plays"
+            return f"quarter {number} has no list of plays"
+        clocks = []
         for event in events:
-            team = _at(event, "team", "id")
-            if not _same(event.get("quarter"), quarter["round"]):
-                return f"a play of quarter {event.get('quarter')!r} is listed in quarter {quarter['round']}"
-            if not isinstance(team, int) or team not in points:
-                return f"a play is of team {team!r}, not one of the game's"
-            points[team] += _play_points(event) or 0
-            if event.get("is_score_event") is True:
-                shots.append(event.get("order"))
-    for side in ("home_team", "away_team"):
-        final = game[side]["won_score"]
-        if points[game[side]["id"]] != final:
-            return f"the plays of the {side} make {points[game[side]['id']]} points, its final score is {final}"
-    if [_at(s, "order") for s in body["score_events"]] != shots:
-        return "score_events are not the shots of the plays"
-    return None
+            why = _play_error(event, number, teams, points)
+            if why:
+                return why
+            made = _play_points(event)
+            if made is not None:
+                shots.append(_shot_key(event, number, made > 0))
+                points[teams.index(event["team"]["id"])] += made
+            stamps.append(event["order"])
+            clocks += [c for c in [event["event_quarter_time"]] if c is not None]
+        if not clocks or (max(clocks), min(clocks)) != (QUARTER if number <= 4 else OVERTIME, 0):
+            return f"the plays of quarter {number} do not cover it: clock {max(clocks, default=None)} to {min(clocks, default=None)}"
+    final = [game[side]["won_score"] for side in ("home_team", "away_team")]
+    if points != final:
+        return f"the plays make the score {points}, the final score is {final}"
+    day = datetime.fromtimestamp(min(stamps) / 1000, TAIPEI).date().isoformat()
+    if day != str(game.get("game_date"))[:10]:
+        return f"the plays were entered on {day}, the game was on {game.get('game_date')!r}"
+    return _places_error(body["score_events"], shots)
 
 
 def _game_route(game_id: int, part: Optional[str] = None) -> Dict[str, Any]:
@@ -491,8 +550,7 @@ def _game_route(game_id: int, part: Optional[str] = None) -> Dict[str, Any]:
     body = _json(url)
     if part == "broadcasts":
         body = _slim_players(body)
-        quarters = body.get("rounds") if isinstance(body, dict) else None
-        if isinstance(quarters, list) and not any(_at(q, "events") for q in quarters):
+        if _no_plays(body):
             raise NoDataError(f"{_rt._where(url)}: the game has no plays")
         _refuse(url, _plays_error(body, game))
     else:

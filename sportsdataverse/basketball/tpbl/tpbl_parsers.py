@@ -1264,6 +1264,11 @@ def _play_points(event: Dict[str, Any]) -> Optional[int]:
     return None if worth is None else worth if event.get("event_outcome") in ("Made", "AndOne") else 0
 
 
+def _shot_key(shot: Dict[str, Any], period: Any, made: Any) -> str:
+    """What names a shot in both lists of the plays. Two free throws of one trip can share all of it."""
+    return repr((shot.get("order"), period, shot.get("event_type"), _at(shot, "player", "id"), made))
+
+
 @_data_only
 def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
     """Play-by-play of one finished game (``/games/{game_id}/broadcasts``).
@@ -1292,15 +1297,16 @@ def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
     """
     body, req = _body(raw)
     events = [(q, e) for q in _dicts(_at(body, "rounds")) for e in _dicts(q.get("events"))]
-    shots = [i for i, (_q, e) in enumerate(events) if e.get("is_score_event") is True]
-    spots = _dicts(_at(body, "score_events"))
-    # the second list has the places: the same shots in the same order, and no key of its own (``order`` repeats)
-    same = [s.get("order") for s in spots] == [events[i][1].get("order") for i in shots]
-    spot_of = dict(zip(shots, spots)) if same else {}
+    # the second list has the places; a shot that was entered late can stand elsewhere in it
+    spots: Dict[str, List[Dict[str, Any]]] = {}
+    for s in _dicts(_at(body, "score_events")):
+        spots.setdefault(_shot_key(s, s.get("round"), s.get("is_made")), []).append(s)
     rows = []
     for i, (quarter, e) in enumerate(events):
-        team, player, spot = _dict(e.get("team")), _dict(e.get("player")), spot_of.get(i, {})
+        team, player = _dict(e.get("team")), _dict(e.get("player"))
         team_id, points, left = _i(team.get("id")), _play_points(e), _f(e.get("event_quarter_time"))
+        same = [] if points is None else spots.get(_shot_key(e, quarter.get("round"), points > 0), [])
+        spot = same.pop(0) if same and e.get("event_type") != "FreeThrow" else {}
         before = {s: _dict(_at(e, "current_points", f"{s}_team")) for s in _SIDES}
         side = next((s for s in _SIDES if team_id is not None and _i(before[s].get("id")) == team_id), None)
         score = {s: _i(before[s].get("points")) for s in _SIDES}

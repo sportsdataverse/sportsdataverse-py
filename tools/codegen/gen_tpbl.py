@@ -57,8 +57,9 @@ UNOFFICIAL = (
 )
 COVERAGE = (
     "Coverage: three seasons so far (2024-25 = season 2025, to 2026-27 = season 2027, whose regular season starts "
-    "2026-10-17). The play-by-play (tpbl_pbp) has every shot with its shooter, time and place; the two shot lists "
-    "carry court coordinates only, with no shooter, game, quarter or time. Game wrappers serve FINISHED games "
+    "2026-10-17). The play-by-play (tpbl_pbp) has every shot with its shooter and time, and the place of every "
+    "field goal; the two shot lists carry court coordinates only, with no shooter, game, quarter or time. Game "
+    "wrappers serve FINISHED games "
     "only (an unfinished game raises AssetFetchError). Names (teams with their sponsor, venues, players, referees) "
     "are Traditional Chinese; the description of each code column translates it."
 )
@@ -72,7 +73,8 @@ IDS = (
 CHECKS = (
     "Scope checks: the box-score wrappers fetch the game detail first (one extra request) and refuse a stats body "
     "whose teams, final scores, quarter count or player points disagree with it; tpbl_pbp does the same with plays "
-    "of other teams or quarters, or whose points do not add up to the final score; the season game list, roster and "
+    "of another day, other teams or other quarters, that do not cover a quarter, or whose points do not add up to "
+    "the running and the final score; the season game list, roster and "
     "player game log are checked against the object asked for. The two shot lists name no team, player or division "
     "in the body, so they cannot be scoped. tpbl_games(verify=True) additionally checks every division's completed "
     "games against its standings (falling back to the team-filtered lists for a division whose standings answer "
@@ -615,7 +617,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "seconds_left": "Seconds left in the quarter (720 at its start, 300 in overtime), with decimals. Plays "
         "are entered late now and then, so it can go up from one row to the next; null on a few rows.",
         "event_type": "Kind of play as a PascalCase enum: TwoPointer, ThreePointer, FreeThrow, Rebound, Assist, Steal, "
-        "Block, Turnover, RosterFoul, Timeout, Rotation (a substitution).",
+        "Block, Turnover, RosterFoul (a player's foul), BenchFoul, CrewFoul (the coach or the bench), Timeout, Rotation (a "
+        "substitution).",
         "event_outcome": "Detail of the play: Made, Missed or AndOne (made with a foul) for a shot, Offensive or "
         "Defensive for a rebound, Entering or Leaving for a substitution, the kind of a foul, turnover or timeout; "
         "null for assists, steals and blocks.",
@@ -625,7 +628,11 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "points": "Points the play made: 0 for a miss, null for a play that is no shot.",
         "side": "Side of the team that made the play: home or away.",
         "player": "Player name (Traditional Chinese, or a transliteration for foreign players); null for a play of the "
-        "team, such as a team rebound or a timeout.",
+        "team, such as a team rebound, a timeout or a coach's foul.",
+        "gohoops_roster_id": ROSTER_ID.replace(
+            "The key of the box score players: join tpbl_box_players to tpbl_roster on it",
+            "Joins tpbl_box_players and tpbl_roster; null for a play of the team",
+        ),
         "home_score": "Home team score after the play (the API sends the score before it).",
         "away_score": "Away team score after the play (the API sends the score before it).",
         "point_x": SHOT_XY.format(
@@ -637,9 +644,9 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
             note="The direction of y is unverified. Null for free throws and for plays that are no shot.",
         ),
         "offense_basket": "Basket the team attacked: 0 = the hoop at x = 1575, 1 = the hoop at x = 26425; null for "
-        "plays without a place, such as substitutions.",
-        "event_order": "Time stamp of the entry in milliseconds since 1970, the feed's own order field. Not a key: two "
-        "plays of a 2024-25 game can share one.",
+        "most free throws and for plays that are no shot.",
+        "event_order": "Time stamp of the entry in milliseconds since 1970, the feed's own order field. Not a key: "
+        "plays can share one, and a play that was entered late has a later one than the plays around it.",
     },
     "box_teams": {
         "team": TEAM_NAME,
