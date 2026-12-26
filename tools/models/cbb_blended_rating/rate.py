@@ -68,8 +68,17 @@ def roster_rows(rosters: pl.DataFrame, bridge: pl.DataFrame, season: int) -> pl.
     )
 
 
+#: Seasons that stopped in March for good: over, though their last game falls where a season under way has its own.
+CALLED_OFF = (2020,)
+
+
 def range_applies(season: Season) -> bool:
-    """Whether the season's last game so far falls between February 1 and the end of March."""
+    """Whether the season is under way with its last game so far between February 1 and the end of March.
+
+    A finished season ends in April, so the date alone tells, except for 2020, called off on March 12.
+    """
+    if season.season in CALLED_OFF:
+        return False
     last = season.stints["game_date"].max()
     return isinstance(last, date) and date(season.season, 2, 1) <= last < date(season.season, 4, 1)
 

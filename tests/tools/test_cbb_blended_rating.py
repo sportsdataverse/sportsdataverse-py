@@ -391,8 +391,11 @@ def test_season_tables_repeat_the_final_ratings(seasons, constants, walked):
 
 
 def test_the_range_is_shown_only_where_it_was_tested(seasons):
-    whole = seasons[2020]
-    december = replace(whole, stints=whole.stints.filter(pl.col("game_date") < pl.date(2020, 1, 15)))
-    finished = replace(whole, stints=whole.stints.with_columns(pl.date(2020, 4, 6).alias("game_date")))
-    assert rate.range_applies(whole) is True  # the fixture's last game is in early March
+    called_off = seasons[2020]  # the fixture's last game is in early March, and that season never resumed
+    shifted = called_off.stints.with_columns(pl.col("game_date").dt.offset_by("7y"))
+    whole = replace(called_off, season=2027, stints=shifted)
+    december = replace(whole, stints=shifted.filter(pl.col("game_date") < pl.date(2027, 1, 15)))
+    finished = replace(whole, stints=shifted.with_columns(pl.date(2027, 4, 5).alias("game_date")))
+    assert rate.range_applies(called_off) is False
+    assert rate.range_applies(whole) is True
     assert rate.range_applies(december) is False and rate.range_applies(finished) is False
