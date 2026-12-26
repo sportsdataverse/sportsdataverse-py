@@ -687,6 +687,7 @@ files = [
     "sportsdataverse/football/attribution.py",
     "sportsdataverse/football/box.py",
     "sportsdataverse/football/_qbr.py",
+    "sportsdataverse/football/drive_start.py",
     "sportsdataverse/football/espn_drives.py",
     "sportsdataverse/football/fixed_drives.py",
     "tools/codegen/autodoc.py",
