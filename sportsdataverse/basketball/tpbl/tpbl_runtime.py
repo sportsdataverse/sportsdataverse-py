@@ -33,7 +33,8 @@ answers 200 with an empty body (no rules, no crawl-delay). Measured against the 
 * **Plays.** ``/games/{id}/broadcasts`` holds the play-by-play. It names no game, so it is served only when it fits
   the game record: its quarters and teams, the day of its first entry, a clock that covers every quarter, a score
   before each play that is the sum of the plays before it, a sum that is the final score, and a second list, the
-  shots with their places, that names the same shots. A missing foul or rebound goes unnoticed.
+  shots with their places, that names the same shots. Only the made shots are proven to be complete: another play can
+  be missing without a word.
 * **Personal data.** In the plays, a player's record is cut down to ids, name and number. Birth dates (a player's,
   an official's) and contact fields are replaced by ``<redacted>`` by key name, at any depth, in every raw body
   before it is returned or parsed.
@@ -100,7 +101,9 @@ def _slim_players(obj: Any) -> Any:
     """``obj`` with every ``player`` record cut down to :data:`_PLAYER_KEYS`, any depth."""
     if isinstance(obj, dict):
         return {
-            k: {p: v[p] for p in _PLAYER_KEYS if p in v} if k == "player" and isinstance(v, dict) else _slim_players(v)
+            k: {p: v[p] for p in _PLAYER_KEYS if p in v and not isinstance(v[p], (dict, list))}
+            if k == "player" and isinstance(v, dict)
+            else _slim_players(v)
             for k, v in obj.items()
         }
     return [_slim_players(v) for v in obj] if isinstance(obj, list) else obj
@@ -494,8 +497,8 @@ def _play_error(event: Dict[str, Any], quarter: int, teams: List[int], points: L
 
 
 def _places_error(listed: List[Any], shots: List[str]) -> Optional[str]:
-    if not all(isinstance(s, dict) for s in listed):
-        return "score_events are not all objects"
+    if not all(isinstance(s, dict) and isinstance(s.get("player"), (dict, type(None))) for s in listed):
+        return "score_events are not all shots with a player's record"
     if Counter(_shot_key(s, s.get("round"), s.get("is_made")) for s in listed) != Counter(shots):
         return "score_events are not the shots of the plays"
     for s in listed:

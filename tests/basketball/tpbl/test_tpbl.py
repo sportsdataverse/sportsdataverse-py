@@ -212,6 +212,30 @@ def test_known_plays():
     assert plays[16].select(shot).row(0)[:5] == ("ThreePointer", "Missed", "away", False, 0)
     entering = plays[0].select("event_type", "event_outcome", "is_made", "points", "point_x").row(0)
     assert entering == ("Rotation", "Entering", None, None, None)
+    no_shot = plays.filter(pl.col("event_type").is_in(["Rebound", "Assist", "Rotation", "Timeout"]))
+    assert no_shot["shot_type"].null_count() == no_shot.height
+    baskets = dict(no_shot.group_by("event_type").agg(pl.col("offense_basket").is_not_null().mean()).iter_rows())
+    assert baskets == {"Rebound": 1.0, "Assist": 1.0, "Rotation": 0.0, "Timeout": 0.0}
+    assert plays.filter(pl.col("seconds_left").is_null()).select("event_type", "period").rows() == [("Assist", 4)]
+
+
+def test_two_shots_that_share_everything_keep_the_order_of_the_lists():
+    shot = {"order": 5, "event_type": "TwoPointer", "event_outcome": "Missed", "team": {"id": 4}, "player": {"id": 9}}
+    plays = [{**shot, "is_score_event": True}] * 2
+    places = [{**shot, "round": 1, "is_made": False, "event_point_X": x, "event_point_Y": 1} for x in (10, 20)]
+    frame = P.parse_tpbl_pbp({"rounds": [{"round": 1, "events": plays}], "score_events": places})
+    assert frame["point_x"].to_list() == [10, 20]
+
+
+def test_a_number_too_big_for_a_column_is_null():
+    play = {
+        "order": 5,
+        "event_type": "Rebound",
+        "offense_basket": 10**30,
+        "player": {"id": "9" * 30, "gohoops_id": 1e30},
+    }
+    frame = P.parse_tpbl_pbp({"rounds": [{"round": 1, "events": [play]}], "score_events": []})
+    assert frame.select("offense_basket", "player_id", "gohoops_person_id").row(0) == (None, None, None)
 
 
 def test_box_score_joins_the_roster_on_the_roster_id_with_matching_dtypes():

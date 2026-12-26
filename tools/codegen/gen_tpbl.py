@@ -643,10 +643,10 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
             axis="0-15000 across the court (a 15 m court)",
             note="The direction of y is unverified. Null for free throws and for plays that are no shot.",
         ),
-        "offense_basket": "Basket the team attacked: 0 = the hoop at x = 1575, 1 = the hoop at x = 26425; null for "
-        "most free throws and for plays that are no shot.",
+        "offense_basket": "Basket that the team of the play attacks in the quarter, on its defensive plays too: 0 = the "
+        "hoop at x = 1575, 1 = the hoop at x = 26425; null for substitutions, timeouts and most free throws.",
         "event_order": "Time stamp of the entry in milliseconds since 1970, the feed's own order field. Not a key: "
-        "plays can share one, and a play that was entered late has a later one than the plays around it.",
+        "plays can share one, and it can fall from one quarter to the next.",
     },
     "box_teams": {
         "team": TEAM_NAME,

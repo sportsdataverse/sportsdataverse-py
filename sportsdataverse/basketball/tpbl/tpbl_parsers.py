@@ -635,16 +635,13 @@ SPECS: Dict[str, Spec] = {
 
 # ----------------------------------------------------------------------------- coercion helpers
 def _i(v: Any) -> Optional[int]:
-    """An int from an int, an integral float or a digit string; ``None`` otherwise (a bool is not an id)."""
-    if isinstance(v, bool) or v is None:
-        return None
-    if isinstance(v, int):
-        return v
-    if isinstance(v, float):
-        return int(v) if v.is_integer() else None
-    if isinstance(v, str) and re.fullmatch(r"-?\d+", v.strip()):
-        return int(v.strip())
-    return None
+    """An int from an int, an integral float or a digit string; ``None`` otherwise (a bool is not an id), and for a
+    number that does not fit an ``Int64`` column."""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    elif isinstance(v, str) and re.fullmatch(r"-?\d{1,19}", v.strip()):
+        v = int(v.strip())
+    return v if type(v) is int and -(2**63) <= v < 2**63 else None
 
 
 def _f(v: Any) -> Optional[float]:
@@ -1265,8 +1262,10 @@ def _play_points(event: Dict[str, Any]) -> Optional[int]:
 
 
 def _shot_key(shot: Dict[str, Any], period: Any, made: Any) -> str:
-    """What names a shot in both lists of the plays. Two free throws of one trip can share all of it."""
-    return repr((shot.get("order"), period, shot.get("event_type"), _at(shot, "player", "id"), made))
+    """What names a shot in both lists of the plays. Two shots of one player can share all of it, mostly two free throws;
+    they are then matched in the order of the lists."""
+    who = (_at(shot, "team", "id"), _at(shot, "player", "id"))
+    return repr((shot.get("order"), period, shot.get("event_type"), *who, made))
 
 
 @_data_only

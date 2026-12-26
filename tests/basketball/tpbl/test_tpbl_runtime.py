@@ -401,7 +401,7 @@ def test_unsupported_kwargs_and_foreign_urls_are_refused(site):
         "https://example.com/api/seasons",
         "https://api.tpbl.basketball/other/seasons",
         "https://api.tpbl.basketball/api/news",
-        "https://api.tpbl.basketball/api/games/6/broadcasts",
+        "https://api.tpbl.basketball/api/games/6/live-broadcasts",
     ):
         with pytest.raises(ValueError, match="not a TPBL route"):
             R._get(url)
@@ -421,11 +421,11 @@ def test_unsupported_kwargs_and_foreign_urls_are_refused(site):
 )
 def test_an_unfinished_game_is_a_fetch_failure_and_no_stats_are_asked_for(site, game):
     adapter = site(_api(_routes(**{"/api/games/6": game})))
-    for short in ("game", "box_players", "box_teams", "referees"):
+    for short in ("game", "box_players", "box_teams", "referees", "pbp"):
         with pytest.raises(AssetFetchError, match="not finished"):
             getattr(W, f"tpbl_{short}")(game_id=6)
-    assert set(adapter.paths()) == {"/api/games/6"}  # never the stats route; a failure is not cached
-    assert len(adapter.calls) == 4
+    assert set(adapter.paths()) == {"/api/games/6"}  # never the stats or the plays; a failure is not cached
+    assert len(adapter.calls) == 5
 
 
 def _swap_sides(stats: Dict[str, Any]) -> Dict[str, Any]:
@@ -477,13 +477,24 @@ def _made(plays: List[Dict[str, Any]]) -> Dict[str, Any]:
     return next(e for e in plays if e["event_outcome"] == "Made")
 
 
-def _extra_point(body: Dict[str, Any], _plays: List[Dict[str, Any]]) -> None:
+def _extra_point(team: int) -> Callable[[Dict[str, Any], List[Dict[str, Any]]], None]:
     """One more free throw at the end, in both lists: only the final score can tell."""
-    last = body["rounds"][-1]["events"][-1]
-    shot = {"event_type": "FreeThrow", "event_outcome": "Made", "is_score_event": True, "player": {"id": 15}}
-    points = {"home_team": {"id": 4, "points": 111}, "away_team": {"id": 8, "points": 108}}
-    body["rounds"][-1]["events"].append({**last, **shot, "current_points": points})
-    body["score_events"].append({**shot, "order": last["order"], "round": 4, "is_made": True})
+
+    def change(body: Dict[str, Any], _plays: List[Dict[str, Any]]) -> None:
+        last = body["rounds"][-1]["events"][-1]
+        shot = {"event_type": "FreeThrow", "event_outcome": "Made", "is_score_event": True, "player": {"id": 15}}
+        points = {"home_team": {"id": 4, "points": 111}, "away_team": {"id": 8, "points": 108}}
+        shot["team"] = {"id": team}
+        body["rounds"][-1]["events"].append({**last, **shot, "current_points": points})
+        body["score_events"].append({**shot, "order": last["order"], "round": 4, "is_made": True})
+
+    return change
+
+
+def _one_of_two(body: Dict[str, Any], _plays: List[Dict[str, Any]]) -> None:
+    """Drop one of two free throws that share everything."""
+    listed = body["score_events"]
+    listed.pop(next(i for i, s in enumerate(listed) if s in listed[:i]))
 
 
 def _swapped_sides(_body: Dict[str, Any], plays: List[Dict[str, Any]]) -> None:
@@ -503,7 +514,13 @@ def _swapped_sides(_body: Dict[str, Any], plays: List[Dict[str, Any]]) -> None:
         (lambda body, plays: _made(plays).update(event_outcome="Missed"), r"names the score .* make \[0, 0\]"),
         (lambda body, plays: plays[0].pop("current_points"), "names the score"),
         (_swapped_sides, "names the score"),
-        (_extra_point, r"make the score \[112, 108\], the final score is \[111, 108\]"),
+        (_extra_point(4), r"make the score \[112, 108\], the final score is \[111, 108\]"),
+        (_extra_point(8), r"make the score \[111, 109\], the final score is \[111, 108\]"),
+        # a miss of the other team: no score can tell
+        (lambda body, plays: plays[11]["team"].update(id=8), "not the shots of the plays"),
+        (_one_of_two, "not the shots of the plays"),
+        (lambda body, plays: plays[0].update(order=10**15), "no time stamp"),
+        (lambda body, plays: plays[0].update(is_score_event=True), "'Rotation' has is_score_event True"),
         (lambda body, plays: plays[0].update(order=None), "no time stamp"),
         (lambda body, plays: plays[0].update(event_quarter_time="720000"), "has the clock '720000'"),
         (lambda body, plays: plays[0].pop("event_quarter_time"), "has the clock 'missing'"),
@@ -520,8 +537,12 @@ def _swapped_sides(_body: Dict[str, Any], plays: List[Dict[str, Any]]) -> None:
         (lambda body, plays: body["score_events"].pop(), "not the shots of the plays"),
         (lambda body, plays: body["score_events"][0].update(is_made=False), "not the shots of the plays"),
         (lambda body, plays: body["score_events"][0]["player"].update(id=16), "not the shots of the plays"),
-        (lambda body, plays: body["score_events"].append(None), "not all objects"),
+        (lambda body, plays: body["score_events"].append(None), "not all shots with"),
+        (lambda body, plays: body["score_events"][0].update(player=[{"id": 15}]), "not all shots with"),
         (lambda body, plays: body["score_events"][0].update(event_point_X=28001), "outside the 28000 x 15000"),
+        (lambda body, plays: body["score_events"][0].update(event_point_X=-1), "outside the 28000 x 15000"),
+        (lambda body, plays: body["score_events"][0].update(event_point_Y=15001), "outside the 28000 x 15000"),
+        (lambda body, plays: body["score_events"][0].update(event_point_Y=-1), "outside the 28000 x 15000"),
         (lambda body, plays: body["score_events"][0].update(event_point_Y=None), "outside the 28000 x 15000"),
         (lambda body, plays: body["rounds"][0].update(events=[None]), "no list of plays"),
         (lambda body, plays: body.pop("score_events"), "no rounds / score_events"),
@@ -529,6 +550,7 @@ def _swapped_sides(_body: Dict[str, Any], plays: List[Dict[str, Any]]) -> None:
             lambda body, plays: body.update(rounds=[{"round": n} for n in (1, 2, 3, 4)], score_events=[]),
             "no list of plays",
         ),
+        (lambda body, plays: [q.update(events=[]) for q in body["rounds"]], "do not cover it"),  # shots, and no plays
     ],
 )
 def test_plays_that_are_not_this_games_are_refused(site, change, match):
@@ -541,6 +563,15 @@ def test_plays_of_another_day_are_refused(site):
     site(_api(_routes(**{"/api/games/6": {**_full("game_6"), "game_date": "2024-10-13"}})))
     with pytest.raises(AssetFetchError, match="entered on 2024-10-12, the game was on '2024-10-13'"):
         W.tpbl_pbp(game_id=6)
+
+
+def test_a_game_that_ends_past_midnight_has_the_day_it_began(site):
+    def later(body, _plays):
+        for row in [e for q in body["rounds"] for e in q["events"]] + body["score_events"]:
+            row["order"] += 5 * 3600 * 1000
+
+    site(_api(_routes(**{"/api/games/6/broadcasts": _plays_with(later)})))
+    assert W.tpbl_pbp(game_id=6).height == 630
 
 
 def test_the_plays_of_an_overtime(site):
@@ -573,6 +604,7 @@ def test_the_plays_keep_no_personal_data_and_a_game_without_plays_is_no_data(sit
     assert adapter.paths() == ["/api/games/6", "/api/games/6/broadcasts"]
     assert set(_made(raw["rounds"][0]["events"])["player"]) == set(R._PLAYER_KEYS)
     assert not {"birthday", "national_identity", "images"} & set(json.dumps(raw).split('"'))
+    assert R._slim_players({"player": {"id": 1, "name": {"national_identity": "X"}}}) == {"player": {"id": 1}}
     empty = {"rounds": [{"round": n, "events": []} for n in (1, 2, 3, 4)], "score_events": []}
     for body in (empty, {"rounds": [], "score_events": []}):
         site(_api(_routes(**{"/api/games/6/broadcasts": body})))
