@@ -151,10 +151,23 @@ def test_nfl_adot_is_over_every_target_when_the_misses_are_charted(game):
     pu = pl.from_dicts(box["player_usage"], infer_schema_length=None)
     joined = pu.join(oracle, on="player_id", how="inner")
     assert joined.height == oracle.height >= 10
-    assert (joined["air_yards"] == joined["air"]).all() and (joined["air_yards_targets"] == joined["n"]).all()
+    # eq_missing: `==` is null against a null, and all() skips nulls, so an empty column would pass
+    assert joined["air_yards"].eq_missing(joined["air"]).all()
+    assert joined["air_yards_targets"].eq_missing(joined["n"]).all()
     has = joined.filter(pl.col("n") > 0)
+    assert has["adot"].null_count() == 0
     assert ((has["adot"] - has["air"] / has["n"]).abs() < 1e-9).all()
     assert _rates(box).n_violations == 0
+    # the position groups add up their own players
+    by_group = joined.group_by("pos_team", "position_group").agg(pl.col("air", "n").sum())
+    groups = pl.from_dicts(box["position_group_usage"], infer_schema_length=None).join(
+        by_group, on=["pos_team", "position_group"], how="inner"
+    )
+    assert groups.height == by_group.height >= 6
+    assert groups["air_yards"].eq_missing(groups["air"]).all()
+    assert groups["air_yards_targets"].eq_missing(groups["n"]).all()
+    assert groups["adot"].count() == groups.filter(pl.col("n") > 0).height
+    assert ((groups["adot"] - groups["air"] / groups["n"]).abs() < 1e-9).all()
     # the rest of the box does not read air yards
     air = [*_ADOT, "adot"]
     assert pu.drop(air).equals(game["pu"].drop(air))
@@ -177,14 +190,15 @@ def test_adot_matches_the_plays(game):
     pu = game["pu"].filter(pl.col("player_id").is_not_null())
     joined = pu.join(oracle, on="player_id", how="inner")
     assert joined.height >= 4
-    assert (joined["air_yards"] == joined["air"]).all()
-    assert (joined["air_yards_targets"] == joined["n"]).all()
+    assert joined["air_yards"].eq_missing(joined["air"]).all()
+    assert joined["air_yards_targets"].eq_missing(joined["n"]).all()
+    assert joined["adot"].null_count() == 0
     assert ((joined["adot"] - joined["air"] / joined["n"]).abs() < 1e-9).all()
     # a target with no spot counts in targets only, and a pure rusher has no aDOT
     assert (pu["air_yards_targets"] <= pu["targets"]).all()
     rushers = pu.filter(pl.col("targets") == 0)
     assert rushers.height > 0
-    assert (rushers["air_yards_targets"] == 0).all() and rushers["adot"].is_null().all()
+    assert rushers["air_yards_targets"].eq_missing(0).all() and rushers["adot"].is_null().all()
 
 
 def test_team_red_zone_totals_match_the_plays_and_team_usage(game):
@@ -275,8 +289,8 @@ def test_season_adot_is_summed_air_yards_over_summed_targets_not_a_mean_of_games
     joined = lb.join(full, on="player_id", how="inner")
     assert joined.height >= 4
     # the halves sum back to the whole game: the full game is the oracle for a season row
-    assert (joined["air_yards"] == joined["f_air"]).all()
-    assert (joined["air_yards_targets"] == joined["f_n"]).all()
+    assert joined["air_yards"].eq_missing(joined["f_air"]).all()
+    assert joined["air_yards_targets"].eq_missing(joined["f_n"]).all()
     has = joined.filter(pl.col("f_n") > 0)
     assert ((has["adot"] - has["f_adot"]).abs() < 1e-9).all()
     # and that is not the mean of the two halves' aDOTs for at least one player targeted in both

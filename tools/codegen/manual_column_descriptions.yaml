@@ -56893,11 +56893,13 @@ load_nfl_usage_players:
   rz_target_share: 'rz_targets / team_rz_targets: the player''s share of the team''s red-zone targets; null with no team red-zone targets.'
   air_yards: 'Air yards summed over the player''s targets, incompletions and interceptions included: the numerator
     of adot. Null when any of the player''s games that season lacks the NFL''s charting, before 2006, and in files built before
-    that charting was the source.'
+    that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build.'
   air_yards_targets: 'The player''s targets that carry air yards, the denominator of adot. Null when any of the player''s games
-    that season lacks the NFL''s charting, before 2006, and in files built before that charting was the source.'
+    that season lacks the NFL''s charting, before 2006, and in files built before that charting was the source. That includes a game built
+    before nfl_model_pbp held it, until the next build.'
   adot: 'Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null when any of the player''s games
-    that season lacks the NFL''s charting, before 2006, and in files built before that charting was the source.'
+    that season lacks the NFL''s charting, before 2006, and in files built before that charting was the source. That includes a game built
+    before nfl_model_pbp held it, until the next build.'
 load_nfl_usage_position_group_tackles:
   assists: Assisted tackles credited to the position group in the play participants (assisted_by_player_ids).
   def_pos_team: Display name of the play's defense. The NFL build passes no game roster, so every tackle stays with the play's defense, including kickoff / punt coverage tackles and tackles after a turnover.
@@ -56985,12 +56987,13 @@ load_nfl_usage_position_groups:
   rz_target_share: 'rz_targets / team_rz_targets: the position group''s share of the team''s red-zone targets; null with no team red-zone targets.'
   air_yards: 'Air yards summed over the position group''s targets, incompletions and interceptions included: the
     numerator of adot. Null when any of the group''s games that season lacks the NFL''s charting, before 2006, and in files
-    built before that charting was the source.'
+    built before that charting was the source. That includes a game built before nfl_model_pbp held it, until the next build.'
   air_yards_targets: 'The position group''s targets that carry air yards, the denominator of adot. Null when any of
     the group''s games that season lacks the NFL''s charting, before 2006, and in files built before that charting was the
-    source.'
+    source. That includes a game built before nfl_model_pbp held it, until the next build.'
   adot: 'Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null when any of the group''s games
-    that season lacks the NFL''s charting, before 2006, and in files built before that charting was the source.'
+    that season lacks the NFL''s charting, before 2006, and in files built before that charting was the source. That includes a game built
+    before nfl_model_pbp held it, until the next build.'
 load_nfl_usage_st_blocks:
   blocks: punt_blocks plus fg_blocks.
   def_pos_team: Display name of the team that made the block (the defense on the kick).
@@ -104911,7 +104914,8 @@ load_nfl_espn_pbp:
     espn). Files without air_yards_source hold only the second.'
   air_yards: 'Yards the pass traveled past the line of scrimmage, negative behind it. From the NFL''s own charting
     on every throw since 2006 (air_yards_source nfl), otherwise from ESPN''s yardsAfterCatch on completions since
-    2025 (air_yards_source espn). Files without air_yards_source hold only the second.'
+    2025 (air_yards_source espn). Null on a throw the NFL left uncharted. Files without air_yards_source hold only
+    the second.'
   air_yardsToEndzone: 'Yards from the catch spot or target to the end zone: start.yardsToEndzone less the air yards; null
     without air yards.'
   new_down: Down after the play, including any penalty enforcement.
@@ -106765,7 +106769,8 @@ load_nfl_adv_passing:
     when AirYds is. In files built before the NFL''s charting was the source it is a mean over completions, from
     2025, and the two do not compare.'
   CompAirYds: 'Air yards on completed passes only, from the NFL''s own charting (2006 on), or from ESPN''s
-    yardsAfterCatch field (2025 on) in a game without it and in older files.'
+    yardsAfterCatch field (2025 on) in a game without it and in older files. With the NFL''s charting it counts the
+    NFL''s completions; Comp counts ESPN''s, and the two differ on 12 to 48 throws a season.'
   YAC: 'Yards after catch summed over the passer''s completions, from the NFL''s own charting (2006 on), or from
     ESPN''s yardsAfterCatch field (2025 on) in a game without it and in older files.'
   AirYdsPct: 'CompAirYds divided by the summed yds_receiving of the passer''s pass plays, rounded to 2 decimals: a
@@ -107029,7 +107034,8 @@ load_nfl_adv_receiving:
     when AirYds is. In files built before the NFL''s charting was the source it is a mean over completions, from
     2025, and the two do not compare.'
   CompAirYds: 'Air yards on his receptions only, from the NFL''s own charting (2006 on), or from ESPN''s
-    yardsAfterCatch field (2025 on) in a game without it and in older files.'
+    yardsAfterCatch field (2025 on) in a game without it and in older files. With the NFL''s charting it counts the
+    NFL''s completions; Rec counts ESPN''s, and the two differ on 12 to 48 throws a season.'
   YAC: 'Yards after catch summed over his receptions, from the NFL''s own charting (2006 on), or from ESPN''s
     yardsAfterCatch field (2025 on) in a game without it and in older files.'
   AirYdsPct: 'CompAirYds divided by his summed yds_receiving, rounded to 2 decimals: a share, not a 0-100

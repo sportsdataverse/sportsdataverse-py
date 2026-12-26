@@ -299,7 +299,11 @@ def _standing_scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
 
 
 def _misses_have_air_yards(df: pl.DataFrame) -> bool:
-    """Whether the game's incompletions carry air yards, so that a mean over targets is a depth of target."""
+    """Whether the game's incompletions carry air yards, so that a mean over targets is a depth of target.
+
+    *df* is the plays of ONE game, as every caller passes: one charted miss answers for the whole frame, so
+    in a frame of several games one with the NFL's charting would speak for those without it.
+    """
     missed = pl.col("u_target") & ~pl.col("u_completion")
     return not df.filter(missed & pl.col("u_air_yards").is_not_null()).is_empty()
 
