@@ -1,0 +1,306 @@
+{
+ "files": {
+  "nfl_model_pbp/nfl_pbp_train_2013.parquet": "dd19c9e4f9db64200b4f0deccfb9957977e2a35bd1602b1899610e1cfadb78c9",
+  "nfl_model_pbp/nfl_pbp_train_2014.parquet": "ea46b2e217e8b1661c7d82108ca9477ef6b33f2989a88b6615409909743a1f8b",
+  "nfl_model_pbp/nfl_pbp_train_2015.parquet": "573179bf5f008b1003a21d4304fc00f00d824e350df479e4039ce83677d4b3db",
+  "nfl_model_pbp/nfl_pbp_train_2016.parquet": "b5726c0c3393144200877a11014f297b36cae1049c8ebd8291b5dcbf7b76f87e",
+  "nfl_model_pbp/nfl_pbp_train_2017.parquet": "e40fd4553668fe8e1472012b85a2bffff18823d6cc663cfa8e0af4c84554b582",
+  "nfl_model_pbp/nfl_pbp_train_2018.parquet": "5209bbbc8c3965a1b2c27bb9b6a29437d25d268d1f7ebd3fb294d6fd54f3d5a5",
+  "nfl_model_pbp/nfl_pbp_train_2019.parquet": "4a9f25ef79f715909729b91abd7035969717b037666e0ce1c00e3cb9ee7b9c8f",
+  "nfl_model_pbp/nfl_pbp_train_2020.parquet": "67e564d2f92686d3fe2374e5440ca16656cea058a0dca4a801fb4dac6b0cd55c",
+  "nfl_model_pbp/nfl_pbp_train_2021.parquet": "cc5099b461154743348415893e87574edfb81c3782ab3a15123b4490f5c4d8df",
+  "nfl_model_pbp/nfl_pbp_train_2022.parquet": "0773c1be6726d4875bdc828d5f7b4fdc6119531fe7ed681f7018dc1481c6e620",
+  "nfl_model_pbp/nfl_pbp_train_2023.parquet": "7ac0db93268a35596097c3d50b7cdf3abd7db0adf9a0073746b258741fe14d7e",
+  "nfl_model_pbp/nfl_pbp_train_2024.parquet": "4cc8d952a40d83c140e280051a93cb19a23089764c6a1e76597616d639c68e18",
+  "nfl_model_pbp/nfl_pbp_train_2025.parquet": "d595b471f8b841f8fa45f01c38a4887b2a004453e9f9ec624f96971fb3fe83eb",
+  "nfl_model_pbp/nfl_pbp_train_2026.parquet": "abcc699a7aea96c4b97891c4f544e075d2cf0590134eec9bd60ede3f75be78a3"
+ },
+ "models": {
+  "without the spread": {
+   "verdict": {
+    "chosen": "averaged",
+    "smaller_by": {
+     "value": 0.020103745723807222,
+     "range": [
+      0.017045320192666382,
+      0.023445487345010292
+     ]
+    },
+    "log_loss_change": {
+     "value": -1.621925705486138e-05,
+     "range": [
+      -0.0007029242150929427,
+      0.0006386143914151667
+     ]
+    },
+    "checks": {
+     "misses_less_in_runs": true,
+     "scores_no_worse": true
+    },
+    "pass": true
+   },
+   "choice_seasons": {
+    "today": {
+     "log_loss": 0.48165260029431134,
+     "lag1": -0.056146892129265775
+    },
+    "averaged": {
+     "log_loss": 0.48088313796532234,
+     "lag1": -0.03266875310401254
+    },
+    "stiff": {
+     "log_loss": 0.4817613198747362,
+     "lag1": -0.0690322538168673
+    },
+    "averaged and stiff": {
+     "log_loss": 0.4818954593048431,
+     "lag1": -0.04078517454191391
+    },
+    "carried 0.9": {
+     "log_loss": 0.4815828134043817,
+     "lag1": 0.0351928527234317
+    },
+    "carried 0.8": {
+     "log_loss": 0.48159599122882696,
+     "lag1": 0.1271170504438806
+    },
+    "carried 0.7": {
+     "log_loss": 0.48170335392575114,
+     "lag1": 0.22029309625435092
+    },
+    "carried 0.6": {
+     "log_loss": 0.48193151265322204,
+     "lag1": 0.3154134375406336
+    }
+   },
+   "test_seasons": {
+    "today": {
+     "log_loss": 0.49796999039886874,
+     "lag1": -0.041818663701505825
+    },
+    "averaged": {
+     "log_loss": 0.4979537711418139,
+     "lag1": -0.021714917977698603
+    },
+    "stiff": {
+     "log_loss": 0.49816667923655517,
+     "lag1": -0.06631073585266788
+    },
+    "averaged and stiff": {
+     "log_loss": 0.49873217179612406,
+     "lag1": -0.04640545980850627
+    },
+    "carried 0.9": {
+     "log_loss": 0.49790590562923237,
+     "lag1": 0.05053832443439776
+    },
+    "carried 0.8": {
+     "log_loss": 0.49792026151547136,
+     "lag1": 0.14329252304235326
+    },
+    "carried 0.7": {
+     "log_loss": 0.49802298823264673,
+     "lag1": 0.2370511622963525
+    },
+    "carried 0.6": {
+     "log_loss": 0.49823827191963715,
+     "lag1": 0.33246399651921404
+    }
+   },
+   "test_by_season": {
+    "2013": {
+     "today": {
+      "log_loss": 0.5064057051410665,
+      "lag1": -0.03717454041185928
+     },
+     "averaged": {
+      "log_loss": 0.5069462960893817,
+      "lag1": -0.02469712233854922
+     }
+    },
+    "2014": {
+     "today": {
+      "log_loss": 0.4955212195777144,
+      "lag1": -0.03186258591241212
+     },
+     "averaged": {
+      "log_loss": 0.4960178228067164,
+      "lag1": -0.011918879815651715
+     }
+    },
+    "2015": {
+     "today": {
+      "log_loss": 0.47995535891016256,
+      "lag1": -0.04573403340480002
+     },
+     "averaged": {
+      "log_loss": 0.4796455920943609,
+      "lag1": -0.018634159274986635
+     }
+    },
+    "2026": {
+     "today": {
+      "log_loss": 0.5127539406339795,
+      "lag1": -0.05340047892299175
+     },
+     "averaged": {
+      "log_loss": 0.5117832646129084,
+      "lag1": -0.03238831523976904
+     }
+    }
+   },
+   "games": {
+    "fit": 1906,
+    "choose": 855,
+    "test": 1026
+   },
+   "today_against_published_2026": {
+    "correlation": 0.995125518714484,
+    "mean_gap": 0.021677083730813385
+   }
+  },
+  "with the spread": {
+   "verdict": {
+    "chosen": "carried 0.9",
+    "smaller_by": {
+     "value": 0.03410413393790368,
+     "range": [
+      0.020025496431019696,
+      0.04820591891015331
+     ]
+    },
+    "log_loss_change": {
+     "value": -0.00012600408703139498,
+     "range": [
+      -0.00014826976004572446,
+      -0.00010431645018052355
+     ]
+    },
+    "checks": {
+     "misses_less_in_runs": true,
+     "scores_no_worse": true
+    },
+    "pass": true
+   },
+   "choice_seasons": {
+    "today": {
+     "log_loss": 0.4520591637134468,
+     "lag1": -0.05723560206084231
+    },
+    "averaged": {
+     "log_loss": 0.45192693824551083,
+     "lag1": -0.04423189586146795
+    },
+    "stiff": {
+     "log_loss": 0.4523664287380054,
+     "lag1": -0.050508187373499554
+    },
+    "averaged and stiff": {
+     "log_loss": 0.4534536995747041,
+     "lag1": -0.04065020442134126
+    },
+    "carried 0.9": {
+     "log_loss": 0.4519577524524492,
+     "lag1": 0.03359683924746441
+    },
+    "carried 0.8": {
+     "log_loss": 0.4519277312016562,
+     "lag1": 0.12502334144597874
+    },
+    "carried 0.7": {
+     "log_loss": 0.45197666960219407,
+     "lag1": 0.2178008060172523
+    },
+    "carried 0.6": {
+     "log_loss": 0.4521247188996806,
+     "lag1": 0.31264134591382814
+    }
+   },
+   "test_seasons": {
+    "today": {
+     "log_loss": 0.46581910639610863,
+     "lag1": -0.0628483394906817
+    },
+    "averaged": {
+     "log_loss": 0.46600542947869733,
+     "lag1": -0.0505989756257969
+    },
+    "stiff": {
+     "log_loss": 0.4659772386059295,
+     "lag1": -0.055318707035937796
+    },
+    "averaged and stiff": {
+     "log_loss": 0.4673116957541452,
+     "lag1": -0.04534861440133304
+    },
+    "carried 0.9": {
+     "log_loss": 0.46569310230907723,
+     "lag1": 0.028744205552778023
+    },
+    "carried 0.8": {
+     "log_loss": 0.4656373320022836,
+     "lag1": 0.12094729158868293
+    },
+    "carried 0.7": {
+     "log_loss": 0.4656570905766773,
+     "lag1": 0.21453500023403207
+    },
+    "carried 0.6": {
+     "log_loss": 0.46576954671590826,
+     "lag1": 0.31028844589890814
+    }
+   },
+   "test_by_season": {
+    "2013": {
+     "today": {
+      "log_loss": 0.4670300661265797,
+      "lag1": -0.07861145260149362
+     },
+     "carried 0.9": {
+      "log_loss": 0.46684925039248854,
+      "lag1": 0.011763953739260143
+     }
+    },
+    "2014": {
+     "today": {
+      "log_loss": 0.44756031839805505,
+      "lag1": -0.07001739815146028
+     },
+     "carried 0.9": {
+      "log_loss": 0.4474583975444428,
+      "lag1": 0.023649619006468905
+     }
+    },
+    "2015": {
+     "today": {
+      "log_loss": 0.4684249215363821,
+      "lag1": -0.04522405825928652
+     },
+     "carried 0.9": {
+      "log_loss": 0.4683126392812087,
+      "lag1": 0.046631517300482594
+     }
+    },
+    "2026": {
+     "today": {
+      "log_loss": 0.48350760177132357,
+      "lag1": -0.05423459832584149
+     },
+     "carried 0.9": {
+      "log_loss": 0.4834027984869108,
+      "lag1": 0.036155529666229105
+     }
+    }
+   },
+   "games": {
+    "fit": 1906,
+    "choose": 855,
+    "test": 1026
+   },
+   "today_against_published_2026": {
+    "correlation": 0.9940618698207695,
+    "mean_gap": 0.02574030871220873
+   }
+  }
+ }
+}
