@@ -1693,11 +1693,17 @@ def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def _row_lengths(rows: list[dict]) -> list[float]:
-    """Seconds from each pbp row to the next one, or to the end of its period; 0 where a clock is missing."""
-    out = []
-    for r, following in zip(rows, [*rows[1:], None], strict=True):
-        left = following["seconds_remaining"] if following and following["period"] == r["period"] else 0.0
-        out.append(0.0 if r["seconds_remaining"] is None or left is None else max(0.0, r["seconds_remaining"] - left))
+    """Seconds each row's lineup stood, up to the next row or the end of the period; 0 where a clock is missing.
+
+    A substitution row can still hold the lineup from before it, so the time after it goes to the
+    next row of the period, which holds the new one.
+    """
+    out = [0.0] * len(rows)
+    for i, (r, following) in enumerate(zip(rows, [*rows[1:], None], strict=True)):
+        same = following is not None and following["period"] == r["period"]
+        left = following["seconds_remaining"] if following and same else 0.0
+        if r["seconds_remaining"] is not None and left is not None:
+            out[i + 1 if same and r.get("is_substitution") else i] += max(0.0, r["seconds_remaining"] - left)
     return out
 
 
@@ -1722,11 +1728,13 @@ def _seat_by_minutes(
     Fred Jones, 12 minutes). The box score still counts his time: his minutes there exceed what the
     walk gave him by the length of the empty stretch. He is seated when he is the only teammate off
     the floor who is short by even half of it and the two lengths agree within 15 seconds or a
-    tenth. The side's whole empty time is tried first, then each period's. Anything less clear, or
-    shorter than half a minute, stays empty.
+    tenth. The side's whole empty time is tried first, then each period's. A stretch the minutes
+    would fit just as well without, a few seconds next to an empty quarter, could be anyone's.
+    Anything less clear, or shorter than half a minute, stays empty.
 
     Hiding one player's quarter in 90 games with a full rotation (1998, 2008 and 2015) and asking
-    for him back gave the right player 714 times, nobody 14 times and a wrong one never.
+    for him back gave the whole quarter 689 times, all of it but a short stretch 37 times, nobody
+    twice and a wrong player never.
 
     Args:
         out_rows: The walk's snapshot rows, one per row of *rows* (mutated).
@@ -1756,11 +1764,23 @@ def _seat_stretch(
     total = sum(length[i] for i, _ in empty)
     on = {out_rows[i][c] for i, _ in empty for c in cols}
     fits = [p for p, seconds in missing.items() if p not in on and seconds >= total / 2]
-    if total < 30 or len(fits) != 1 or abs(missing[fits[0]] - total) > max(15.0, total / 10):
+    within = max(15.0, total / 10)
+    if total < 30 or len(fits) != 1 or abs(missing[fits[0]] - total) > within:
         return
+    runs: list[list[tuple[int, str]]] = []
     for i, c in empty:
-        out_rows[i][c] = fits[0]
-    missing[fits[0]] -= total
+        if runs and runs[-1][-1] == (i - 1, c) and out_rows[i - 1]["period"] == out_rows[i]["period"]:
+            runs[-1].append((i, c))
+        else:
+            runs.append([(i, c)])
+    owed = missing[fits[0]]
+    for run in runs:
+        seconds = sum(length[i] for i, _ in run)
+        if abs(owed - (total - seconds)) <= within:
+            continue  # the minutes fit without this stretch too
+        for i, c in run:
+            out_rows[i][c] = fits[0]
+        missing[fits[0]] -= seconds
 
 
 def _finish_lineups(out_rows: List[dict]) -> pl.DataFrame:

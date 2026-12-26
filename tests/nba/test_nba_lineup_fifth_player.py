@@ -15,6 +15,7 @@ import pytest
 
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 from sportsdataverse.nba.nba_lineups import (
+    _row_lengths,
     _seat_by_minutes,
     boxscore_home_away,
     parse_rotation_resultsets,
@@ -38,13 +39,19 @@ def _lineups(game_id: str) -> tuple[pl.DataFrame, dict]:
     enh = enhanced_pbp_from_payload(_raw(folder, game_id, "playbyplayv3"))
     home, away = boxscore_home_away(box)
     on = players_on_court_from_quarter_boxscores(enh, periods, box, home_team_id=home, away_team_id=away)
-    return on.join(enh.select("order_index", "seconds_remaining"), on="order_index").sort("order_index"), box
+    clock = enh.select("order_index", "seconds_remaining", "is_substitution")
+    return on.join(clock, on="order_index").sort("order_index"), box
 
 
 def _seconds(on: pl.DataFrame, side: str) -> dict[int, float]:
     """Seconds each player of *side* is on the floor."""
     after = pl.col("seconds_remaining").shift(-1).over("period").fill_null(0.0)
-    held = on.with_columns((pl.col("seconds_remaining") - after).alias("held"))
+    # the first substitution row still shows the lineup from before it: the next row has the new one
+    new = pl.col("is_substitution") & pl.col("period").shift(-1).eq(pl.col("period")).fill_null(False)
+    held = on.with_columns(
+        (pl.col("seconds_remaining") - after).alias("held"),
+        *(pl.when(new).then(pl.col(c).shift(-1)).otherwise(pl.col(c)).alias(c) for c in SIDES[side]),
+    )
     long = held.select("held", *SIDES[side]).unpivot(index="held", value_name="player_id")
     return dict(long.group_by("player_id").agg(pl.col("held").sum()).iter_rows())
 
@@ -92,10 +99,17 @@ def _hidden(player_id: int, period: int) -> tuple[list[dict], list[dict], dict, 
     rotation = parse_rotation_resultsets(_raw(folder, game_id, "gamerotation"))
     on = players_on_court_from_rotation(enh, rotation, home_team_id=home, away_team_id=away).sort("order_index")
     out = on.to_dicts()
+    # the rotation sorts each row's five; the walk keeps a player in one slot, so he is moved to the first
+    first = SIDES["home"][0]
     at = [(i, c) for i, r in enumerate(out) if r["period"] == period for c in SIDES["home"] if r[c] == player_id]
     for i, c in at:
-        out[i][c] = None
-    return out, enh.select("period", "seconds_remaining").to_dicts(), box, at
+        out[i][c], out[i][first] = out[i][first], None
+    return (
+        out,
+        enh.select("period", "seconds_remaining", "is_substitution").to_dicts(),
+        box,
+        [(i, first) for i, _ in at],
+    )
 
 
 def test_hidden_player_comes_back_only_when_the_minutes_name_him() -> None:
@@ -112,3 +126,41 @@ def test_hidden_player_comes_back_only_when_the_minutes_name_him() -> None:
     box["boxScoreTraditional"]["homeTeam"]["players"][0]["statistics"]["minutes"] = "0:00"
     _seat_by_minutes(out, rows, box, home, away)
     assert {out[i][c] for i, c in at} == {None}
+
+
+def test_short_stretch_beside_an_empty_quarter_stays_empty() -> None:
+    _, _, box, _ = _hidden(0, 1)
+    home, away = boxscore_home_away(box)
+    player_id = box["boxScoreTraditional"]["homeTeam"]["players"][0]["personId"]
+    out, rows, box, at = _hidden(player_id, 1)
+    # the first seconds of his rest in the second quarter: his minutes fit with them or without
+    rest = [i for i, r in enumerate(rows) if r["period"] == 2 and player_id not in {out[i][c] for c in SIDES["home"]}]
+    short = [i for i in rest if rows[rest[0]]["seconds_remaining"] - rows[i]["seconds_remaining"] <= 12]
+    assert 0 < sum(_row_lengths(rows)[i] for i in short) < 60
+    for i in short:
+        out[i]["home_player_5"] = None
+    _seat_by_minutes(out, rows, box, home, away)
+    assert {out[i][c] for i, c in at} == {player_id}
+    assert {out[i]["home_player_5"] for i in short} == {None}
+
+
+def test_time_after_a_substitution_belongs_to_the_new_lineup() -> None:
+    enh = enhanced_pbp_from_payload(_raw("nba_lineup_fifth_player", "0021800143", "playbyplayv3")).sort("order_index")
+    rows = enh.select("period", "seconds_remaining", "is_substitution").to_dicts()
+    length = _row_lengths(rows)
+    alone = [
+        i
+        for i in range(1, len(rows) - 1)
+        if rows[i]["is_substitution"]
+        and not rows[i - 1]["is_substitution"]
+        and not rows[i + 1]["is_substitution"]
+        and rows[i - 1]["period"] == rows[i]["period"] == rows[i + 1]["period"]
+        and rows[i]["seconds_remaining"] > rows[i + 1]["seconds_remaining"]
+    ]
+    assert alone
+    assert all(length[i] < 1 for i in alone if rows[i - 1]["seconds_remaining"] == rows[i]["seconds_remaining"])
+    assert all(length[i + 1] >= rows[i]["seconds_remaining"] - rows[i + 1]["seconds_remaining"] for i in alone)
+    for period in {r["period"] for r in rows}:  # nothing is lost
+        first = next(i for i, r in enumerate(rows) if r["period"] == period)
+        spent = sum(length[i] for i, r in enumerate(rows) if r["period"] == period)
+        assert spent == pytest.approx(rows[first]["seconds_remaining"])
