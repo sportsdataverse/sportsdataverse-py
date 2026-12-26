@@ -1,0 +1,918 @@
+{
+ "mbb": [
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 169,
+    "published": 5230
+   },
+   "net_correlation": 0.9603,
+   "net_moved_median": 0.427,
+   "net_moved_most": 5.231,
+   "net_moved_p95": 1.815,
+   "players_linked": 4571,
+   "players_published": 4491,
+   "possessions_lost_linked": 0.0317,
+   "possessions_lost_published": 0.1673,
+   "regulars_linked": 1717,
+   "regulars_not_rated_before": 16,
+   "regulars_under_half_their_possessions_before": 99,
+   "released_furthest": 0.0,
+   "released_players": 4491,
+   "released_players_matched": 4491,
+   "season": 2011,
+   "seasons_pooled": [
+    2011
+   ],
+   "team_agreement_linked": 0.9834,
+   "team_agreement_published": 0.9602,
+   "top_100_kept": 82
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 391,
+    "published": 5281
+   },
+   "net_correlation": 0.9722,
+   "net_moved_median": 0.342,
+   "net_moved_most": 6.07,
+   "net_moved_p95": 1.381,
+   "players_linked": 4615,
+   "players_published": 4552,
+   "possessions_lost_linked": 0.0249,
+   "possessions_lost_published": 0.1392,
+   "regulars_linked": 1740,
+   "regulars_not_rated_before": 14,
+   "regulars_under_half_their_possessions_before": 84,
+   "released_furthest": 0.0,
+   "released_players": 4552,
+   "released_players_matched": 4552,
+   "season": 2012,
+   "seasons_pooled": [
+    2012
+   ],
+   "team_agreement_linked": 0.9843,
+   "team_agreement_published": 0.9704,
+   "top_100_kept": 86
+  },
+  {
+   "names": {
+    "listed twice": 16,
+    "matched": 1106,
+    "published": 5265
+   },
+   "net_correlation": 0.9686,
+   "net_moved_median": 0.416,
+   "net_moved_most": 6.642,
+   "net_moved_p95": 1.576,
+   "players_linked": 4633,
+   "players_published": 4537,
+   "possessions_lost_linked": 0.0397,
+   "possessions_lost_published": 0.177,
+   "regulars_linked": 1724,
+   "regulars_not_rated_before": 17,
+   "regulars_under_half_their_possessions_before": 105,
+   "released_furthest": 0.0,
+   "released_players": 4537,
+   "released_players_matched": 4537,
+   "season": 2013,
+   "seasons_pooled": [
+    2011,
+    2012,
+    2013
+   ],
+   "team_agreement_linked": 0.9836,
+   "team_agreement_published": 0.9686,
+   "top_100_kept": 83
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 658,
+    "published": 5391
+   },
+   "net_correlation": 0.9678,
+   "net_moved_median": 0.406,
+   "net_moved_most": 6.044,
+   "net_moved_p95": 1.674,
+   "players_linked": 4769,
+   "players_published": 4678,
+   "possessions_lost_linked": 0.0187,
+   "possessions_lost_published": 0.1543,
+   "regulars_linked": 1775,
+   "regulars_not_rated_before": 21,
+   "regulars_under_half_their_possessions_before": 94,
+   "released_furthest": 0.0,
+   "released_players": 4678,
+   "released_players_matched": 4678,
+   "season": 2014,
+   "seasons_pooled": [
+    2012,
+    2013,
+    2014
+   ],
+   "team_agreement_linked": 0.9861,
+   "team_agreement_published": 0.9683,
+   "top_100_kept": 84
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 196,
+    "published": 5426
+   },
+   "net_correlation": 0.977,
+   "net_moved_median": 0.344,
+   "net_moved_most": 4.283,
+   "net_moved_p95": 1.469,
+   "players_linked": 4757,
+   "players_published": 4667,
+   "possessions_lost_linked": 0.023,
+   "possessions_lost_published": 0.1361,
+   "regulars_linked": 1740,
+   "regulars_not_rated_before": 15,
+   "regulars_under_half_their_possessions_before": 87,
+   "released_furthest": 0.0,
+   "released_players": 4667,
+   "released_players_matched": 4667,
+   "season": 2015,
+   "seasons_pooled": [
+    2013,
+    2014,
+    2015
+   ],
+   "team_agreement_linked": 0.9824,
+   "team_agreement_published": 0.975,
+   "top_100_kept": 88
+  },
+  {
+   "names": {
+    "listed twice": 2,
+    "matched": 246,
+    "published": 5437
+   },
+   "net_correlation": 0.968,
+   "net_moved_median": 0.38,
+   "net_moved_most": 4.91,
+   "net_moved_p95": 1.708,
+   "players_linked": 4739,
+   "players_published": 4651,
+   "possessions_lost_linked": 0.0171,
+   "possessions_lost_published": 0.1686,
+   "regulars_linked": 1881,
+   "regulars_not_rated_before": 28,
+   "regulars_under_half_their_possessions_before": 133,
+   "released_furthest": 0.0,
+   "released_players": 4651,
+   "released_players_matched": 4651,
+   "season": 2016,
+   "seasons_pooled": [
+    2014,
+    2015,
+    2016
+   ],
+   "team_agreement_linked": 0.9871,
+   "team_agreement_published": 0.9719,
+   "top_100_kept": 86
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 165,
+    "published": 5494
+   },
+   "net_correlation": 0.9696,
+   "net_moved_median": 0.379,
+   "net_moved_most": 5.762,
+   "net_moved_p95": 1.636,
+   "players_linked": 4752,
+   "players_published": 4643,
+   "possessions_lost_linked": 0.0153,
+   "possessions_lost_published": 0.1484,
+   "regulars_linked": 1880,
+   "regulars_not_rated_before": 23,
+   "regulars_under_half_their_possessions_before": 103,
+   "released_furthest": 0.0,
+   "released_players": 4643,
+   "released_players_matched": 4643,
+   "season": 2017,
+   "seasons_pooled": [
+    2015,
+    2016,
+    2017
+   ],
+   "team_agreement_linked": 0.9881,
+   "team_agreement_published": 0.9781,
+   "top_100_kept": 82
+  },
+  {
+   "names": {
+    "listed twice": 5,
+    "matched": 151,
+    "published": 5550
+   },
+   "net_correlation": 0.9599,
+   "net_moved_median": 0.416,
+   "net_moved_most": 6.601,
+   "net_moved_p95": 1.886,
+   "players_linked": 4713,
+   "players_published": 4604,
+   "possessions_lost_linked": 0.0131,
+   "possessions_lost_published": 0.1591,
+   "regulars_linked": 1870,
+   "regulars_not_rated_before": 24,
+   "regulars_under_half_their_possessions_before": 119,
+   "released_furthest": 0.0,
+   "released_players": 4604,
+   "released_players_matched": 4604,
+   "season": 2018,
+   "seasons_pooled": [
+    2016,
+    2017,
+    2018
+   ],
+   "team_agreement_linked": 0.9851,
+   "team_agreement_published": 0.9698,
+   "top_100_kept": 84
+  },
+  {
+   "names": {
+    "listed twice": 4,
+    "matched": 128,
+    "published": 5531
+   },
+   "net_correlation": 0.9775,
+   "net_moved_median": 0.332,
+   "net_moved_most": 5.181,
+   "net_moved_p95": 1.422,
+   "players_linked": 4736,
+   "players_published": 4701,
+   "possessions_lost_linked": 0.022,
+   "possessions_lost_published": 0.1153,
+   "regulars_linked": 1846,
+   "regulars_not_rated_before": 6,
+   "regulars_under_half_their_possessions_before": 91,
+   "released_furthest": 0.0,
+   "released_players": 4701,
+   "released_players_matched": 4701,
+   "season": 2019,
+   "seasons_pooled": [
+    2017,
+    2018,
+    2019
+   ],
+   "team_agreement_linked": 0.9823,
+   "team_agreement_published": 0.9764,
+   "top_100_kept": 87
+  },
+  {
+   "names": {
+    "listed twice": 4,
+    "matched": 80,
+    "published": 5485
+   },
+   "net_correlation": 0.9846,
+   "net_moved_median": 0.237,
+   "net_moved_most": 5.375,
+   "net_moved_p95": 1.068,
+   "players_linked": 4647,
+   "players_published": 4620,
+   "possessions_lost_linked": 0.0117,
+   "possessions_lost_published": 0.065,
+   "regulars_linked": 1814,
+   "regulars_not_rated_before": 6,
+   "regulars_under_half_their_possessions_before": 29,
+   "released_furthest": 0.0,
+   "released_players": 4620,
+   "released_players_matched": 4620,
+   "season": 2020,
+   "seasons_pooled": [
+    2018,
+    2019,
+    2020
+   ],
+   "team_agreement_linked": 0.9828,
+   "team_agreement_published": 0.977,
+   "top_100_kept": 90
+  },
+  {
+   "names": {
+    "matched": 51,
+    "published": 5588
+   },
+   "net_correlation": 0.9906,
+   "net_moved_median": 0.152,
+   "net_moved_most": 3.003,
+   "net_moved_p95": 0.872,
+   "players_linked": 4928,
+   "players_published": 4900,
+   "possessions_lost_linked": 0.0108,
+   "possessions_lost_published": 0.0596,
+   "regulars_linked": 997,
+   "regulars_not_rated_before": 3,
+   "regulars_under_half_their_possessions_before": 13,
+   "released_furthest": 0.0,
+   "released_players": 4900,
+   "released_players_matched": 4900,
+   "season": 2021,
+   "seasons_pooled": [
+    2019,
+    2020,
+    2021
+   ],
+   "team_agreement_linked": 0.9676,
+   "team_agreement_published": 0.9646,
+   "top_100_kept": 91
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 41,
+    "published": 5717
+   },
+   "net_correlation": 0.993,
+   "net_moved_median": 0.113,
+   "net_moved_most": 4.658,
+   "net_moved_p95": 0.728,
+   "players_linked": 4966,
+   "players_published": 4945,
+   "possessions_lost_linked": 0.0051,
+   "possessions_lost_published": 0.0334,
+   "regulars_linked": 1824,
+   "regulars_not_rated_before": 4,
+   "regulars_under_half_their_possessions_before": 10,
+   "released_furthest": 0.0,
+   "released_players": 4945,
+   "released_players_matched": 4945,
+   "season": 2022,
+   "seasons_pooled": [
+    2020,
+    2021,
+    2022
+   ],
+   "team_agreement_linked": 0.9817,
+   "team_agreement_published": 0.9793,
+   "top_100_kept": 95
+  },
+  {
+   "names": {
+    "matched": 46,
+    "published": 5700
+   },
+   "net_correlation": 0.9914,
+   "net_moved_median": 0.128,
+   "net_moved_most": 4.557,
+   "net_moved_p95": 0.804,
+   "players_linked": 4982,
+   "players_published": 4945,
+   "possessions_lost_linked": 0.0026,
+   "possessions_lost_published": 0.0402,
+   "regulars_linked": 1892,
+   "regulars_not_rated_before": 3,
+   "regulars_under_half_their_possessions_before": 23,
+   "released_furthest": 0.0,
+   "released_players": 4945,
+   "released_players_matched": 4945,
+   "season": 2023,
+   "seasons_pooled": [
+    2021,
+    2022,
+    2023
+   ],
+   "team_agreement_linked": 0.9826,
+   "team_agreement_published": 0.9783,
+   "top_100_kept": 91
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 35,
+    "published": 5724
+   },
+   "net_correlation": 0.9909,
+   "net_moved_median": 0.137,
+   "net_moved_most": 3.718,
+   "net_moved_p95": 0.83,
+   "players_linked": 4946,
+   "players_published": 4918,
+   "possessions_lost_linked": 0.0027,
+   "possessions_lost_published": 0.05,
+   "regulars_linked": 1934,
+   "regulars_not_rated_before": 9,
+   "regulars_under_half_their_possessions_before": 35,
+   "released_furthest": 0.0,
+   "released_players": 4918,
+   "released_players_matched": 4918,
+   "season": 2024,
+   "seasons_pooled": [
+    2022,
+    2023,
+    2024
+   ],
+   "team_agreement_linked": 0.9837,
+   "team_agreement_published": 0.979,
+   "top_100_kept": 95
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 45,
+    "published": 5824
+   },
+   "net_correlation": 0.9852,
+   "net_moved_median": 0.194,
+   "net_moved_most": 6.214,
+   "net_moved_p95": 1.032,
+   "players_linked": 5011,
+   "players_published": 4961,
+   "possessions_lost_linked": 0.0037,
+   "possessions_lost_published": 0.0711,
+   "regulars_linked": 1967,
+   "regulars_not_rated_before": 17,
+   "regulars_under_half_their_possessions_before": 65,
+   "released_furthest": 0.0,
+   "released_players": 4961,
+   "released_players_matched": 4961,
+   "season": 2025,
+   "seasons_pooled": [
+    2023,
+    2024,
+    2025
+   ],
+   "team_agreement_linked": 0.9821,
+   "team_agreement_published": 0.9703,
+   "top_100_kept": 88
+  },
+  {
+   "names": {
+    "matched": 21,
+    "published": 5639
+   },
+   "net_correlation": 0.9961,
+   "net_moved_median": 0.099,
+   "net_moved_most": 3.134,
+   "net_moved_p95": 0.605,
+   "players_linked": 4976,
+   "players_published": 4972,
+   "possessions_lost_linked": 0.0024,
+   "possessions_lost_published": 0.0101,
+   "regulars_linked": 1991,
+   "regulars_not_rated_before": 0,
+   "regulars_under_half_their_possessions_before": 1,
+   "released_furthest": 0.0,
+   "released_players": 4972,
+   "released_players_matched": 4972,
+   "season": 2026,
+   "seasons_pooled": [
+    2024,
+    2025,
+    2026
+   ],
+   "team_agreement_linked": 0.9824,
+   "team_agreement_published": 0.9812,
+   "top_100_kept": 96
+  }
+ ],
+ "wbb": [
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 151,
+    "published": 4814
+   },
+   "net_correlation": 0.9744,
+   "net_moved_median": 0.395,
+   "net_moved_most": 7.694,
+   "net_moved_p95": 1.599,
+   "players_linked": 4323,
+   "players_published": 4256,
+   "possessions_lost_linked": 0.0262,
+   "possessions_lost_published": 0.1545,
+   "regulars_linked": 1752,
+   "regulars_not_rated_before": 20,
+   "regulars_under_half_their_possessions_before": 86,
+   "released_furthest": 0.0,
+   "released_players": 4256,
+   "released_players_matched": 4256,
+   "season": 2011,
+   "seasons_pooled": [
+    2011
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 93
+  },
+  {
+   "names": {
+    "matched": 409,
+    "published": 4836
+   },
+   "net_correlation": 0.9732,
+   "net_moved_median": 0.401,
+   "net_moved_most": 7.554,
+   "net_moved_p95": 1.673,
+   "players_linked": 4320,
+   "players_published": 4246,
+   "possessions_lost_linked": 0.0235,
+   "possessions_lost_published": 0.1544,
+   "regulars_linked": 1750,
+   "regulars_not_rated_before": 13,
+   "regulars_under_half_their_possessions_before": 76,
+   "released_furthest": 0.0,
+   "released_players": 4246,
+   "released_players_matched": 4246,
+   "season": 2012,
+   "seasons_pooled": [
+    2012
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 87
+  },
+  {
+   "names": {
+    "listed twice": 7,
+    "matched": 1486,
+    "published": 4848
+   },
+   "net_correlation": 0.9672,
+   "net_moved_median": 0.485,
+   "net_moved_most": 5.47,
+   "net_moved_p95": 2.067,
+   "players_linked": 4314,
+   "players_published": 4235,
+   "possessions_lost_linked": 0.0217,
+   "possessions_lost_published": 0.1913,
+   "regulars_linked": 1746,
+   "regulars_not_rated_before": 19,
+   "regulars_under_half_their_possessions_before": 152,
+   "released_furthest": 0.0,
+   "released_players": 4235,
+   "released_players_matched": 4235,
+   "season": 2013,
+   "seasons_pooled": [
+    2013
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 87
+  },
+  {
+   "names": {
+    "matched": 852,
+    "published": 4836
+   },
+   "net_correlation": 0.9717,
+   "net_moved_median": 0.414,
+   "net_moved_most": 5.15,
+   "net_moved_p95": 1.76,
+   "players_linked": 4296,
+   "players_published": 4222,
+   "possessions_lost_linked": 0.0211,
+   "possessions_lost_published": 0.168,
+   "regulars_linked": 1831,
+   "regulars_not_rated_before": 27,
+   "regulars_under_half_their_possessions_before": 108,
+   "released_furthest": 0.0,
+   "released_players": 4222,
+   "released_players_matched": 4222,
+   "season": 2014,
+   "seasons_pooled": [
+    2014
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 83
+  },
+  {
+   "names": {
+    "listed twice": 7,
+    "matched": 152,
+    "published": 4958
+   },
+   "net_correlation": 0.9691,
+   "net_moved_median": 0.404,
+   "net_moved_most": 6.964,
+   "net_moved_p95": 1.773,
+   "players_linked": 4405,
+   "players_published": 4311,
+   "possessions_lost_linked": 0.0241,
+   "possessions_lost_published": 0.1775,
+   "regulars_linked": 1756,
+   "regulars_not_rated_before": 33,
+   "regulars_under_half_their_possessions_before": 116,
+   "released_furthest": 0.0,
+   "released_players": 4311,
+   "released_players_matched": 4311,
+   "season": 2015,
+   "seasons_pooled": [
+    2015
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 87
+  },
+  {
+   "names": {
+    "matched": 139,
+    "published": 4955
+   },
+   "net_correlation": 0.9743,
+   "net_moved_median": 0.377,
+   "net_moved_most": 7.342,
+   "net_moved_p95": 1.689,
+   "players_linked": 4385,
+   "players_published": 4305,
+   "possessions_lost_linked": 0.0249,
+   "possessions_lost_published": 0.1641,
+   "regulars_linked": 1747,
+   "regulars_not_rated_before": 24,
+   "regulars_under_half_their_possessions_before": 111,
+   "released_furthest": 0.0,
+   "released_players": 4305,
+   "released_players_matched": 4305,
+   "season": 2016,
+   "seasons_pooled": [
+    2016
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 87
+  },
+  {
+   "names": {
+    "listed twice": 2,
+    "matched": 134,
+    "published": 4957
+   },
+   "net_correlation": 0.9754,
+   "net_moved_median": 0.453,
+   "net_moved_most": 6.373,
+   "net_moved_p95": 1.77,
+   "players_linked": 4388,
+   "players_published": 4308,
+   "possessions_lost_linked": 0.0239,
+   "possessions_lost_published": 0.1663,
+   "regulars_linked": 1742,
+   "regulars_not_rated_before": 21,
+   "regulars_under_half_their_possessions_before": 107,
+   "released_furthest": 0.0,
+   "released_players": 4308,
+   "released_players_matched": 4308,
+   "season": 2017,
+   "seasons_pooled": [
+    2017
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 89
+  },
+  {
+   "names": {
+    "listed twice": 3,
+    "matched": 107,
+    "published": 5002
+   },
+   "net_correlation": 0.9762,
+   "net_moved_median": 0.389,
+   "net_moved_most": 6.251,
+   "net_moved_p95": 1.704,
+   "players_linked": 4344,
+   "players_published": 4274,
+   "possessions_lost_linked": 0.0293,
+   "possessions_lost_published": 0.1592,
+   "regulars_linked": 1710,
+   "regulars_not_rated_before": 20,
+   "regulars_under_half_their_possessions_before": 98,
+   "released_furthest": 0.0,
+   "released_players": 4274,
+   "released_players_matched": 4274,
+   "season": 2018,
+   "seasons_pooled": [
+    2018
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 87
+  },
+  {
+   "names": {
+    "matched": 99,
+    "published": 5053
+   },
+   "net_correlation": 0.9885,
+   "net_moved_median": 0.164,
+   "net_moved_most": 5.943,
+   "net_moved_p95": 1.11,
+   "players_linked": 4424,
+   "players_published": 4409,
+   "possessions_lost_linked": 0.0246,
+   "possessions_lost_published": 0.086,
+   "regulars_linked": 1738,
+   "regulars_not_rated_before": 2,
+   "regulars_under_half_their_possessions_before": 45,
+   "released_furthest": 0.0,
+   "released_players": 4409,
+   "released_players_matched": 4409,
+   "season": 2019,
+   "seasons_pooled": [
+    2019
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 94
+  },
+  {
+   "names": {
+    "matched": 72,
+    "published": 5062
+   },
+   "net_correlation": 0.992,
+   "net_moved_median": 0.066,
+   "net_moved_most": 4.191,
+   "net_moved_p95": 0.976,
+   "players_linked": 4360,
+   "players_published": 4346,
+   "possessions_lost_linked": 0.0098,
+   "possessions_lost_published": 0.0506,
+   "regulars_linked": 1740,
+   "regulars_not_rated_before": 5,
+   "regulars_under_half_their_possessions_before": 26,
+   "released_furthest": 7.4384,
+   "released_players": 4349,
+   "released_players_matched": 4349,
+   "season": 2020,
+   "seasons_pooled": [
+    2020
+   ],
+   "team_agreement_linked": null,
+   "team_agreement_published": null,
+   "top_100_kept": 91
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 34,
+    "published": 5081
+   },
+   "net_correlation": 0.9874,
+   "net_moved_median": 0.075,
+   "net_moved_most": 4.086,
+   "net_moved_p95": 1.127,
+   "players_linked": 4333,
+   "players_published": 4307,
+   "possessions_lost_linked": 0.0079,
+   "possessions_lost_published": 0.0642,
+   "regulars_linked": 881,
+   "regulars_not_rated_before": 8,
+   "regulars_under_half_their_possessions_before": 27,
+   "released_furthest": 0.0,
+   "released_players": 4307,
+   "released_players_matched": 4307,
+   "season": 2021,
+   "seasons_pooled": [
+    2021
+   ],
+   "team_agreement_linked": 0.9147,
+   "team_agreement_published": 0.9014,
+   "top_100_kept": 93
+  },
+  {
+   "names": {
+    "matched": 43,
+    "published": 5301
+   },
+   "net_correlation": 0.9915,
+   "net_moved_median": 0.049,
+   "net_moved_most": 7.756,
+   "net_moved_p95": 0.845,
+   "players_linked": 4678,
+   "players_published": 4666,
+   "possessions_lost_linked": 0.0078,
+   "possessions_lost_published": 0.0477,
+   "regulars_linked": 1660,
+   "regulars_not_rated_before": 5,
+   "regulars_under_half_their_possessions_before": 27,
+   "released_furthest": 0.0,
+   "released_players": 4666,
+   "released_players_matched": 4666,
+   "season": 2022,
+   "seasons_pooled": [
+    2022
+   ],
+   "team_agreement_linked": 0.977,
+   "team_agreement_published": 0.9723,
+   "top_100_kept": 94
+  },
+  {
+   "names": {
+    "listed twice": 1,
+    "matched": 31,
+    "published": 5134
+   },
+   "net_correlation": 0.9958,
+   "net_moved_median": 0.041,
+   "net_moved_most": 4.489,
+   "net_moved_p95": 0.701,
+   "players_linked": 4620,
+   "players_published": 4606,
+   "possessions_lost_linked": 0.0069,
+   "possessions_lost_published": 0.0326,
+   "regulars_linked": 1849,
+   "regulars_not_rated_before": 5,
+   "regulars_under_half_their_possessions_before": 25,
+   "released_furthest": 0.0,
+   "released_players": 4606,
+   "released_players_matched": 4606,
+   "season": 2023,
+   "seasons_pooled": [
+    2023
+   ],
+   "team_agreement_linked": 0.985,
+   "team_agreement_published": 0.9839,
+   "top_100_kept": 95
+  },
+  {
+   "names": {
+    "matched": 29,
+    "published": 5125
+   },
+   "net_correlation": 0.995,
+   "net_moved_median": 0.066,
+   "net_moved_most": 3.882,
+   "net_moved_p95": 0.771,
+   "players_linked": 4575,
+   "players_published": 4556,
+   "possessions_lost_linked": 0.0098,
+   "possessions_lost_published": 0.0432,
+   "regulars_linked": 1861,
+   "regulars_not_rated_before": 4,
+   "regulars_under_half_their_possessions_before": 18,
+   "released_furthest": 2.1328,
+   "released_players": 4557,
+   "released_players_matched": 4557,
+   "season": 2024,
+   "seasons_pooled": [
+    2024
+   ],
+   "team_agreement_linked": 0.9872,
+   "team_agreement_published": 0.9865,
+   "top_100_kept": 96
+  },
+  {
+   "names": {
+    "matched": 32,
+    "published": 5144
+   },
+   "net_correlation": 0.9953,
+   "net_moved_median": 0.096,
+   "net_moved_most": 4.402,
+   "net_moved_p95": 0.707,
+   "players_linked": 4651,
+   "players_published": 4624,
+   "possessions_lost_linked": 0.0074,
+   "possessions_lost_published": 0.0381,
+   "regulars_linked": 1880,
+   "regulars_not_rated_before": 2,
+   "regulars_under_half_their_possessions_before": 4,
+   "released_furthest": 0.0,
+   "released_players": 4624,
+   "released_players_matched": 4624,
+   "season": 2025,
+   "seasons_pooled": [
+    2025
+   ],
+   "team_agreement_linked": 0.9809,
+   "team_agreement_published": 0.9792,
+   "top_100_kept": 94
+  },
+  {
+   "names": {
+    "matched": 8,
+    "published": 4988
+   },
+   "net_correlation": 0.9992,
+   "net_moved_median": 0.008,
+   "net_moved_most": 3.114,
+   "net_moved_p95": 0.319,
+   "players_linked": 4597,
+   "players_published": 4594,
+   "possessions_lost_linked": 0.0092,
+   "possessions_lost_published": 0.0137,
+   "regulars_linked": 1923,
+   "regulars_not_rated_before": 0,
+   "regulars_under_half_their_possessions_before": 0,
+   "released_furthest": 0.0,
+   "released_players": 4594,
+   "released_players_matched": 4594,
+   "season": 2026,
+   "seasons_pooled": [
+    2026
+   ],
+   "team_agreement_linked": 0.9821,
+   "team_agreement_published": 0.9823,
+   "top_100_kept": 100
+  }
+ ]
+}

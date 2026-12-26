@@ -546,3 +546,9 @@ with the rows from the play before it to the next snap, from games parsed at sdv
 
 Play 4011280842578 (2019, "for 14 yards ... Offensive Holding") on 1st and 10 and the next two plays, from the game parsed at
 sdv-py abd28b43.
+
+## `nfl_air_yards_2026_01_CLE_JAX.json`
+
+The NFL's charted air yards of every throw of 401872922 by GSIS play id, null where none was charted: `air_yards` of its
+`pass_attempt == 1 and sack == 0` rows in the `nfl_model_pbp` release's 2026 file, read 2026-12-26. Read by
+`tests/football/test_usage_adot_rz_share.py`.

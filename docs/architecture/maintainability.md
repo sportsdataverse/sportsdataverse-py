@@ -57,7 +57,7 @@ The full gate includes 1,316 paths across the library and tooling.
 | `hockey` | 69 | 69 |
 | `hockeytech` | 10 | 10 |
 | `lacrosse` | 5 | 5 |
-| `mbb` | 112 | 112 |
+| `mbb` | 113 | 113 |
 | `mlb` | 54 | 54 |
 | `mma` | 4 | 4 |
 | `nba` | 117 | 117 |
