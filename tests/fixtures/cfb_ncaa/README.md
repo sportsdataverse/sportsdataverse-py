@@ -39,6 +39,7 @@ game, for the box/drives/officials parsers in `cfb/cfb_ncaa_box.py`:
 |---|---|---|
 | `mfb_drives_5362283.html` | Drives | <https://stats.ncaa.org/contests/5362283/drives> |
 | `mfb_team_stats_5362283.html` | Team Stats (by period) | <https://stats.ncaa.org/contests/5362283/team_stats> |
+| `mfb_team_stats_6403210.html` | Team Stats of a five-overtime game (South Dakota @ Southern Ill.), from ncaa-mfb-football-raw `mfb/raw/2026`, captured 2026-08-19; the page's form tokens are blanked | <https://stats.ncaa.org/contests/6403210/team_stats> |
 | `mfb_individual_stats_5362283.html` | Individual Stats | <https://stats.ncaa.org/contests/5362283/individual_stats> |
 | `mfb_individual_stats_3213331.html` | Individual Stats, an opponent outside the NCAA (Virginia-Lynchburg at South Carolina St., fall 2023; from the `ncaa-mfb-football-raw` bundle captured 2026-08-20) | <https://stats.ncaa.org/contests/3213331/individual_stats> |
 | `mfb_officials_5362283.html` | Officials | <https://stats.ncaa.org/contests/5362283/officials> |

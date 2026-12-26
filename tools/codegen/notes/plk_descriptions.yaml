@@ -1,6 +1,6 @@
 plk_box_players:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player in the game.
   blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
     not scored.
   defensive_rebounds: Defensive rebounds.
@@ -27,7 +27,7 @@ plk_box_players:
   plus_minus: Points scored minus points allowed while on court, as the site reports
     it; null before 2010-11 and in a few games of 2010-11 and 2011-12, where the site
     has none.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   seconds_played: Time on court in seconds; the sum over the players on a team row.
@@ -48,7 +48,7 @@ plk_box_teams:
   bench_points: Points scored by players who did not start.
   biggest_lead: Largest lead in points.
   biggest_scoring_run: Longest run of unanswered points.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the team in the game.
   blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
     not scored.
   defensive_rebounds: Defensive rebounds.
@@ -68,7 +68,7 @@ plk_box_teams:
   personal_fouls: Personal fouls committed.
   plus_minus: 'Sum of the players'' plus-minus: five times the final margin; null
     where the players have none.'
-  points: Points scored.
+  points: Points scored by the team in the game.
   points_from_turnovers: Points scored after opponent turnovers.
   points_in_the_paint: Points scored in the paint.
   points_in_the_paint_attempted: Field goals attempted in the paint.
@@ -125,7 +125,7 @@ plk_game:
   stage_id: The site's id of the phase, e.g. 1 = regular season.
   tipoff_local: Scheduled start in Polish local time, without a time zone.
   tipoff_utc: Scheduled start in UTC.
-  venue: Arena name.
+  venue: Name of the arena where the game is played.
   venue_city: City of the arena.
   venue_id: The site's arena id.
 plk_games:
@@ -245,10 +245,10 @@ plk_shots:
 plk_standings:
   away_losses: Away games lost.
   away_wins: Away games won.
-  games: Games played.
+  games: Games the team has played in this table.
   home_losses: Home games lost.
   home_wins: Home games won.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   points: 'League points: 2 for a win, 1 for a loss.'
   points_against: Points allowed over the season.
   points_against_average: Points allowed per game.
@@ -262,4 +262,4 @@ plk_standings:
   team: Team name of that season, sponsor included.
   team_id: The site's team id, stable across seasons and sponsor names; joins every
     plk table.
-  wins: Games won.
+  wins: Games the team has won in this table.

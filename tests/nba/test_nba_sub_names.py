@@ -107,9 +107,14 @@ def test_lineups_follow_the_rotation(game_id: str, source: str) -> None:
     assert _duplicated(lineups) == 0
 
 
+@pytest.mark.parametrize("seated", [True, False], ids=["minutes", "gap-fill"])
 @pytest.mark.parametrize("source", ["pbp", "quarter_box"])
-def test_a_silent_starter_is_never_replaced_by_a_player_already_on(source: str) -> None:
-    """The unknown fifth starter is found from her exit; the gap fill must not seat a teammate twice instead."""
+def test_a_silent_starter_is_never_replaced_by_a_player_already_on(
+    source: str, seated: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The unknown fifth starter is found from her box score minutes or her exit; nobody is seated twice instead."""
+    if not seated:  # the gap fill on its own, as in a game whose box score has no minutes
+        monkeypatch.setattr(nba_lineups, "_seat_by_minutes", lambda *args: None)
     pbp = _pbp(SILENT_STARTER)
     lineups = _lineups(SILENT_STARTER, pbp, source)
     assert _duplicated(lineups) == 0

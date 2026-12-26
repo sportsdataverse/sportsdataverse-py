@@ -380,7 +380,7 @@ Release: [ncaa_mfb_team_stats](https://github.com/sportsdataverse/sportsdatavers
 | `contest_id` | String | stats.ncaa.org contest identifier for the game, stored as a numeric string (e.g., "5336664"); it repeats on every row of the game, one row per category, stat and period. |
 | `category` | String | stats.ncaa.org box-score section the stat belongs to (Passing, Rushing, First Downs, Total Offense, Kicking, Punt Returns, Kickoffs and KO Returns, Sacks, Passes Defended); not a CFBD category. |
 | `stat` | String |  |
-| `period` | String | Period the value covers: "total", or a quarter such as "1st Quarter". |
+| `period` | String | Period the value covers: "total", a quarter such as "1st Quarter" or an overtime such as "1stOT". |
 | `away_team` | String | Away team name. |
 | `away_value` | String | Team-stat value for the away team; each row is one stat category for one game, wide by side. |
 | `home_team` | String | Home team name. |

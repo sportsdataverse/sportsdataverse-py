@@ -1,6 +1,6 @@
 kls_box_players:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -9,7 +9,7 @@ kls_box_players:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -25,17 +25,17 @@ kls_box_players:
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
   player_name: Player's name as the site writes it, last name first.
-  points: Points scored.
+  points: Points scored by the player in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the player in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player in the game.
 kls_box_teams:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -44,7 +44,7 @@ kls_box_teams:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -55,14 +55,14 @@ kls_box_teams:
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
   phase: 1 for the regular season, 2 for the playoffs.
-  points: Points scored.
+  points: Points scored by the team in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the team in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 kls_game:
   attendance: Number of spectators; 0 when the site has none.
   away_score: Points of the away team.
@@ -138,8 +138,8 @@ kls_periods:
   phase: 1 for the regular season, 2 for the playoffs.
   season: Season END year (2026 = 2025-26).
 kls_player_games:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -148,7 +148,7 @@ kls_player_games:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -161,14 +161,14 @@ kls_player_games:
   player: Player's name, last name first, with the team in brackets.
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
-  points: Points scored.
+  points: Points scored by the player in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  turnovers: Turnovers.
+  steals: Steals credited to the player in the game.
+  turnovers: Turnovers committed by the player in the game.
 kls_player_season_stats:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player over the season's phase.
+  blocks: Opponents' shots blocked by the player over the season's phase.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -177,10 +177,10 @@ kls_player_season_stats:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player over the season's phase.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
-  games: Games played.
+  games: Games played by the player over the season's phase.
   minutes: Minutes played, whole.
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
@@ -188,14 +188,14 @@ kls_player_season_stats:
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
   player_name: Player's name as the site writes it, last name first.
-  points: Points scored.
+  points: Points scored by the player over the season's phase.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the player over the season's phase.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player over the season's phase.
 kls_schedule:
   away_score: Points of the away team; null until the game is played. While a regular-season
     game is played it may be the running score.
@@ -220,20 +220,20 @@ kls_schedule:
   tipoff_local: Scheduled start in Serbian local time, without a time zone; null while
     the site gives no hour, and in the playoffs.
 kls_standings:
-  games: Games played.
-  losses: Games lost.
+  games: Games the team has played in this table.
+  losses: Games the team has lost in this table.
   points: 'Table points: two for a win, one for a loss.'
   points_against: Points allowed.
-  points_for: Points scored.
+  points_for: Points the team has scored in all games of this table.
   position: Place in the table.
   season: Season END year (2026 = 2025-26).
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  wins: Games won.
+  wins: Games the team has won in this table.
 kls_team_games:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -242,7 +242,7 @@ kls_team_games:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -251,11 +251,11 @@ kls_team_games:
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
   phase: 1 for the regular season, 2 for the playoffs.
-  points: Points scored.
+  points: Points scored by the team in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the team in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
