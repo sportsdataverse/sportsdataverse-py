@@ -9,7 +9,9 @@
       "id": 51232797968,
       "run_attempt": 1,
       "run_started_at": "2026-12-23T02:56:13Z",
-      "status": "completed"
+      "status": "completed",
+      "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51232797968",
+      "path": ".github/workflows/tests.yml"
     },
     []
   ],
@@ -23,7 +25,9 @@
       "id": 51214857556,
       "run_attempt": 1,
       "run_started_at": "2026-12-23T01:05:37Z",
-      "status": "completed"
+      "status": "completed",
+      "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51214857556",
+      "path": ".github/workflows/tests.yml"
     },
     [
       {
@@ -34,7 +38,8 @@
         "name": "pytest (whole-game oracles)",
         "conclusion": "success",
         "run_id": 51214857556,
-        "run_attempt": 1
+        "run_attempt": 1,
+        "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51214857556/job/158190755790"
       },
       {
         "head_sha": "7f969ae9ab9e1d3775903b8bee6ab02047dbc2fa",
@@ -44,7 +49,8 @@
         "name": "import on the 3.10 floor",
         "conclusion": "success",
         "run_id": 51214857556,
-        "run_attempt": 1
+        "run_attempt": 1,
+        "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51214857556/job/158190756212"
       },
       {
         "head_sha": "7f969ae9ab9e1d3775903b8bee6ab02047dbc2fa",
@@ -54,7 +60,8 @@
         "name": "pytest (offline, parallel)",
         "conclusion": "success",
         "run_id": 51214857556,
-        "run_attempt": 1
+        "run_attempt": 1,
+        "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51214857556/job/158190756261"
       }
     ]
   ],
@@ -68,7 +75,9 @@
       "id": 51205747436,
       "run_attempt": 1,
       "run_started_at": "2026-12-23T00:12:56Z",
-      "status": "completed"
+      "status": "completed",
+      "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51205747436",
+      "path": ".github/workflows/tests.yml"
     },
     [
       {
@@ -79,7 +88,8 @@
         "name": "import on the 3.10 floor",
         "conclusion": "success",
         "run_id": 51205747436,
-        "run_attempt": 1
+        "run_attempt": 1,
+        "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51205747436/job/158169830163"
       },
       {
         "head_sha": "3e9f38feed828826879e3cb33315eb61fe9fcbc2",
@@ -89,7 +99,8 @@
         "name": "pytest (whole-game oracles)",
         "conclusion": "success",
         "run_id": 51205747436,
-        "run_attempt": 1
+        "run_attempt": 1,
+        "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51205747436/job/158169830611"
       },
       {
         "head_sha": "3e9f38feed828826879e3cb33315eb61fe9fcbc2",
@@ -99,7 +110,8 @@
         "name": "pytest (offline, parallel)",
         "conclusion": "failure",
         "run_id": 51205747436,
-        "run_attempt": 1
+        "run_attempt": 1,
+        "html_url": "https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/51205747436/job/158169830965"
       }
     ]
   ]

@@ -103,6 +103,10 @@ if _TYPE_CHECKING:
     from sportsdataverse.pwhl import (
         pwhl_player_game_log as pwhl_player_game_log,
         pwhl_player_stats as pwhl_player_stats,
+        pwhl_schedule as pwhl_schedule,
+        pwhl_standings as pwhl_standings,
+        pwhl_team_roster as pwhl_team_roster,
+        pwhl_teams as pwhl_teams,
         pwhl_transactions as pwhl_transactions,
     )
     from sportsdataverse.wbb import (
