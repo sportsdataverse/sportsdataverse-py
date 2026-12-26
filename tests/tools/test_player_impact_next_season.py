@@ -1,0 +1,61 @@
+"""``tools/models/player_impact_next_season/score.py`` on two seasons small enough to work out by hand."""
+
+import polars as pl
+import pytest
+
+from tools.models.player_impact_next_season import score as sc
+
+COLS = [*sc.RATINGS, *sc.LATE_RATINGS]
+
+
+def _ratings(season: int, values: dict[int, float]) -> pl.DataFrame:
+    n = len(values)
+    base = {"player_id": list(values), "season": [season] * n, "off_poss": [500] * n, "def_poss": [500] * n}
+    return pl.DataFrame(base | {c: list(values.values()) for c in COLS})
+
+
+def _game(season: int, gid: str, home: dict[int, tuple[float, float]], away: dict[int, tuple[float, float]]) -> list:
+    return [
+        {"season": season, "game_id": gid, "team_id": team, "player_id": p, "home": team == 1, "min": m, "pts": pts}
+        for team, side in ((1, home), (2, away))
+        for p, (m, pts) in side.items()
+    ]
+
+
+def test_frozen_values_minutes_and_newcomers() -> None:
+    ratings = pl.concat([_ratings(2007, {10: 9.0, 20: 9.0}), _ratings(2008, {10: 2.0, 20: 1.0, 30: -1.0})])
+    # 2008: team 1 (players 10 and 30) beats team 2 (player 20) by 10 at home
+    rows = _game(2008, "a", {10: (120, 60), 30: (120, 50)}, {20: (240, 100)})
+    # 2009: player 99 has no 2008 rating; player 20 has moved to team 1
+    rows += _game(2009, "b", {10: (60, 50), 20: (180, 40)}, {99: (240, 95)})
+    logs = pl.DataFrame(rows, schema_overrides={"min": pl.Float64, "pts": pl.Float64})
+    games = sc.team_games(logs)
+    out, info = sc.predict_season(2009, ratings, logs, games)
+    pace = 1500 / 5 / 2
+    assert info["pace"] == pace
+    # home: a quarter of 2.0 and three quarters of 1.0, times five; away: the newcomer's value, player 30's -1.0
+    assert out["rapm"].item() == pytest.approx((1.25 - -1.0) * 5 * pace / 100 + 10)
+    # the rival knows teams only: 10 was on the +10 team, 20 on the -10 one, and the newcomer (30) on the +10 one
+    assert out[sc.RIVAL].item() == pytest.approx((0.25 * 10 - 0.75 * 10) - 10 + 10)
+    assert out["team_margin"].item() == pytest.approx(20 + 10)
+    assert out["margin"].item() == -5
+    assert info["share_of_minutes_rated"] == 0.5
+
+
+def test_paired_counts_seasons_and_signs() -> None:
+    df = pl.DataFrame(
+        {"season": [1, 1, 2, 3], "margin": [1.0, 2.0, 3.0, 4.0], "a": [1.0, 2.0, 3.0, 0.0], "b": [0.0, 0.0, 0.0, 4.0]}
+    )
+    m = sc.paired(df, "a", "b", 0.95)
+    assert m["delta_mse"] == pytest.approx((-5 - 9 + 16) / 4)
+    assert (m["seasons_better"], m["seasons"]) == (2, 3)
+    assert m["interval"][0] < 0 < m["interval"][1]
+
+
+def test_brier_parts_add_up_when_a_bin_holds_one_chance() -> None:
+    import numpy as np
+
+    p = np.repeat([0.2, 0.7], 50)
+    y = np.concatenate([np.repeat([1.0, 0.0], [15, 35]), np.repeat([1.0, 0.0], [30, 20])])
+    parts = sc.brier_parts(y, p, bins=2)
+    assert parts["reliability"] - parts["resolution"] + parts["uncertainty"] == pytest.approx(np.mean((p - y) ** 2))
