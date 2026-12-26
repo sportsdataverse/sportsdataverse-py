@@ -652,6 +652,7 @@ files = [
     "sportsdataverse/validation/report.py",
     "sportsdataverse/validation/thresholds.py",
     "sportsdataverse/_rds.py",
+    "sportsdataverse/raw_source.py",
     "sportsdataverse/release.py",
     "sportsdataverse/espn_snapshots.py",
     "sportsdataverse/espn_daily_snapshots.py",

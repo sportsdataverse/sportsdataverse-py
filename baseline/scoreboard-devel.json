@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1341,
+      "value": 1342,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1284,
+      "value": 1285,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1428,6 +1428,7 @@
       "sportsdataverse/racing/nascar_parsers.py",
       "sportsdataverse/racing/nascar_runtime.py",
       "sportsdataverse/racing/racing_espn_parsers.py",
+      "sportsdataverse/raw_source.py",
       "sportsdataverse/registry/__init__.py",
       "sportsdataverse/registry/__main__.py",
       "sportsdataverse/release.py",
@@ -1746,7 +1747,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,341 explicit mypy targets, including 1,284 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,342 explicit mypy targets, including 1,285 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
