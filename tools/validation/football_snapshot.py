@@ -6,6 +6,8 @@ python -m tools.validation.football_snapshot ROOT --before before.json > compari
 For CFB-only replacements, add --college-only --college-original ORIGINAL_ROOT.
 The comparison lists added, removed and changed play keys by field and rule.
 Scoring dates are counted separately because every row can be restamped.
+Use --college-only --college-error-keys to trace every error on the current
+release to the game and play, even for seasons whose bytes did not change.
 """
 
 from __future__ import annotations
@@ -141,6 +143,34 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
     }
 
 
+def _college_error_keys(root: Path, assets: dict) -> list[dict]:
+    """Expand sampled errors into a deterministic worklist tied to verified release files."""
+    from tools.validation.checks.definitional import RULES
+
+    tag = RELEASES["cfb_model_pbp"][0]
+    rules = {f"definitional/{r.name}": r for r in RULES["cfb_model_pbp"]}
+    keys = ["game_id", "id"]
+    rows = []
+    for asset, record in sorted(assets.items()):
+        if not record["errors"]:
+            continue
+        path = root / tag / Path(asset).name
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != record["sha256"]:
+            raise ValueError(f"CFB snapshot mismatch for {path}")
+        frame = pl.read_parquet(raw)
+        if frame.select(keys).is_duplicated().any() or frame.drop_nulls(keys).height != frame.height:
+            raise ValueError(f"Missing or duplicate CFB play key in {asset}")
+        for label, finding in sorted(record["errors"].items()):
+            if label not in rules:
+                raise ValueError(f"Cannot trace {label} to individual plays in {asset}")
+            errors = frame.filter(rules[label].violation).select(keys).sort(keys)
+            if errors.height != finding["violations"]:
+                raise ValueError(f"Violation count changed for {label} in {asset}")
+            rows.extend({"asset": asset, "check": label, **key} for key in errors.to_dicts())
+    return rows
+
+
 def _college_details(changes: list[dict], original: Path, replacement: Path) -> None:
     """Attach play comparisons only where both files match their snapshot digests."""
     tag = RELEASES["cfb_model_pbp"][0]
@@ -169,13 +199,22 @@ def main() -> None:
     parser.add_argument(
         "--college-original", type=Path, help="Original college release root for exact play differences"
     )
+    parser.add_argument(
+        "--college-error-keys",
+        action="store_true",
+        help="Include every current CFB error key, including unchanged seasons",
+    )
     args = parser.parse_args()
+    if args.college_error_keys and not args.college_only:
+        parser.error("--college-error-keys requires --college-only")
     if args.college_original and not (args.college_only and args.before):
         parser.error("--college-original requires --before and --college-only")
     current = snapshot(args.root, college_only=args.college_only)
-    result = {"assets": current}
+    result: dict = {"assets": current}
     if args.college_only:
         result["scope"] = "cfb_model_pbp"
+    if args.college_error_keys:
+        result["college_error_keys"] = _college_error_keys(args.root, current)
     if args.before:
         prior = json.loads(args.before.read_bytes())
         if not args.college_only and prior.get("scope") == "cfb_model_pbp":

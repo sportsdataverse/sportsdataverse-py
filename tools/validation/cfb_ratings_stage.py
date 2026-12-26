@@ -50,6 +50,7 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
             "game_id",
             "season",
             "week",
+            side=pl.lit(side),
             team_id=f"{side}_id",
             frozen=f"rt_adj_net_{side}",
         )
@@ -58,11 +59,20 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
     if both["adj_net"].null_count():
         raise ValueError("Missing preceding-week rating for the 2025 holdout")
     delta = (both["adj_net"] - both["frozen"]).abs()
-    return {
+    changed = both.filter(delta != 0)
+    report: dict = {
         "games": held.height,
-        "changed_games": both.filter(delta != 0)["game_id"].n_unique(),
+        "changed_games": changed["game_id"].n_unique(),
         "max_abs_change": delta.max(),
     }
+    if not changed.is_empty():
+        # Retain the exact input values, including drift below display precision.
+        report["changed_inputs"] = (
+            changed.sort("game_id", "side")
+            .select("season", "game_id", "side", "team_id", "frozen", "adj_net", through_week=pl.col("week") - 1)
+            .to_dicts()
+        )
+    return report
 
 
 def audit(staged: Path | None, public: Path) -> dict:

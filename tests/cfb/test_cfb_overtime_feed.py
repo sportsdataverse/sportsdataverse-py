@@ -430,6 +430,23 @@ def test_an_overtime_try_filed_with_no_team_is_the_scorers_or_its_drives(game_id
     assert won["wp_after"] == 1.0 and won["wpa"] > 0.4
 
 
+def test_gapped_clock_uses_only_the_selected_quarters_and_omits_overtime_time():
+    game_id = 243040130
+    proc, _ = _run(game_id)
+    drives = _summary(game_id)["drives"]
+    split = proc.create_drive_summary(proc.plays_frame, drives, periods={1, 3})["teams"]
+    assert {
+        team: (stats["largest_lead"], stats["time_leading_seconds"], stats["time_tied_seconds"])
+        for team, stats in split.items()
+    } == {"130": (0, 0, 512), "127": (7, 1288, 512)}
+
+    ot = proc.create_drive_summary(proc.plays_frame, drives, periods="ot")["teams"]
+    assert {team: stats["largest_lead"] for team, stats in ot.items()} == {"130": 8, "127": 0}
+    for stats in ot.values():
+        assert "time_leading_seconds" not in stats
+        assert "time_tied_seconds" not in stats
+
+
 @pytest.mark.parametrize(("game_id", "teams"), [(401677087, ("23", "58")), (401762461, ("2711", "249"))])
 def test_an_overtime_drive_books_no_time_of_possession(game_id, teams):
     """ESPN stamps some overtime-only drives 15:00: San José State's two (3,846 s of possession in a 3,600 s

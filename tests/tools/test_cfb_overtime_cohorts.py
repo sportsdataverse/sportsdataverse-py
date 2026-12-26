@@ -5,7 +5,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.validation.cfb_overtime_cohorts import compare, opening_snaps, release_delta
+from tools.validation.cfb_overtime_cohorts import _check_independence, compare, opening_snaps, release_delta
 
 FIXTURE = Path(__file__).parents[1] / "cfb/fixtures/wp_overtime"
 
@@ -58,6 +58,7 @@ def test_only_previously_unseen_games_expand_the_holdout():
     earlier = plays.filter(pl.col("game_id") != game)
     update = release_delta(earlier, plays)
     assert update["new_games"] == [game]
+    assert update["new_games_without_tied_starts"] == []
     (opening,) = update["new_starts"]
     assert opening["game_id"] == game and opening["period"] == 5
     assert opening["ot_second"] and opening["pos_score_diff_start"] == 0
@@ -67,3 +68,20 @@ def test_only_previously_unseen_games_expand_the_holdout():
     for truncated in (earlier, plays.slice(1)):
         with pytest.raises(ValueError, match="missing or revised"):
             release_delta(plays, truncated)
+
+
+def test_new_game_without_a_tied_second_possession_does_not_expand_calibration():
+    plays = pl.read_parquet(FIXTURE / "overtime_2026.parquet")
+    game = min(set(plays["game_id"]).difference(opening_snaps(plays)["game_id"]))
+    update = release_delta(plays.filter(pl.col("game_id") != game), plays)
+    assert update["new_games"] == update["new_games_without_tied_starts"] == [game]
+    assert update["new_starts"] == []
+    assert update["new_calibration"]["all"] == {"starts": 0, "games": 0}
+
+
+def test_either_calibration_vintage_disqualifies_even_one_overlapping_game():
+    original = pl.read_csv(FIXTURE / "opening_626.csv")
+    current = pl.read_parquet(FIXTURE / "overtime_2022_2025.parquet")
+    for earlier in (original, current):
+        with pytest.raises(ValueError, match=str(earlier["game_id"][0])):
+            _check_independence(earlier.head(1), current, original)

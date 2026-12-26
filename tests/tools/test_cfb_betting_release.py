@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import cfb_loaders
-from tools.validation.cfb_betting_release import verify, verify_captures, verify_response
+from tools.validation.cfb_betting_release import receipt_candidates, verify, verify_captures, verify_response
 
 CAPTURE = Path(__file__).parents[1] / "cfb" / "core_401628455.parquet"
 
@@ -62,6 +62,9 @@ def test_core_response_reproduces_only_the_named_game_and_quote() -> None:
         verify_response({**row, "game_spread": None}, response)
     with pytest.raises(ValueError, match="partial"):
         verify_response(row, {**response, "items": response["items"][:1]})
+    for partial in ({"pageIndex": 2}, {"pageCount": True}):
+        with pytest.raises(ValueError, match="partial"):
+            verify_response(row, {**response, **partial})
 
 
 def test_undated_historical_response_cannot_prove_a_pregame_observation(tmp_path: Path) -> None:
@@ -76,3 +79,14 @@ def test_undated_historical_response_cannot_prove_a_pregame_observation(tmp_path
     path.write_text(json.dumps({**capture, "observed_at": "2024-08-31T15:30-04:00"}), encoding="utf8")
     with pytest.raises(ValueError, match="before kickoff"):
         verify_captures(frame, tmp_path)
+
+
+def test_receipt_audit_distinguishes_an_undated_response_from_a_missing_file(tmp_path: Path) -> None:
+    keys = [{"season": 2024, "game": 401628455}, {"season": 2016, "game": 400869211}]
+    response = json.loads(CAPTURE.with_suffix(".json").read_bytes())
+    (tmp_path / "401628455.json").write_text(json.dumps({"response": response}), encoding="utf8")
+    invalid, missing = receipt_candidates(keys, tmp_path)
+    assert invalid["status"] == "invalid" and "timezone-aware" in invalid["reason"]
+    assert missing == {**keys[1], "status": "missing"}
+    with pytest.raises(NotADirectoryError):
+        receipt_candidates(keys, tmp_path / "absent")

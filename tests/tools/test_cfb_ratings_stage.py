@@ -27,7 +27,17 @@ def test_stage_checks_both_sides_against_the_previous_week():
     with pytest.raises(ValueError, match="preceding-week"):
         _holdout_deltas(games, weekly.filter(pl.col("through_week") != 5))
     other = weekly.with_columns(adj_net=pl.col("adj_net").reverse())
-    assert _holdout_deltas(games, other)["changed_games"] > 0
+    report = _holdout_deltas(games, other)
+    assert report == _holdout_deltas(games.reverse(), other.reverse())
+    changed = report["changed_inputs"]
+    assert report["changed_games"] == len({entry["game_id"] for entry in changed}) > 0
+    assert {entry["side"] for entry in changed} == {"home", "away"}
+    game = games.filter(pl.col("game_id") == changed[0]["game_id"]).row(0, named=True)
+    item = changed[0]
+    assert item["team_id"] == game[item["side"] + "_id"]
+    assert item["through_week"] == game["week"] - 1
+    assert item["frozen"] == game["rt_adj_net_" + item["side"]]
+    assert item["adj_net"] != item["frozen"]
 
 
 def test_public_audit_keeps_unknown_engines_blocked_even_when_inputs_match(tmp_path, monkeypatch, capsys):
