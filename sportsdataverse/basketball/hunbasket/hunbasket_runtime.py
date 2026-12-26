@@ -196,23 +196,31 @@ def _one_stage(want: dict[str, Any], key: str) -> dict[str, Any]:
 
 
 def _whole_season(want: dict[str, Any], key: str) -> dict[str, Any]:
-    """The schedule of every league stage the site lists for the season."""
+    """The schedule of every league stage the site lists for the season, each game once."""
     word = LEAGUES[want["league"]]
-    rows: list[dict[str, Any]] = []
+    games: dict[str, dict[str, Any]] = {}
     with _rt._no_content_unknown("a page of the season's schedule"):
         listed = _page("stages", f"/menetrend/{word}/{key}/{want['league']}", want)["stages"]
         for stage in (s for s in listed if s["is_league"]):
             _warn_groups(stage, want["season"])
             path = f"/menetrend-teljes/{word}/{key}/{stage['stage']}"
             try:
-                rows += P.record_for("schedule", _body(path), {**want, "stage": stage["stage"]})["schedule"]
+                rows = P.record_for("schedule", _body(path), {**want, "stage": stage["stage"]})["schedule"]
             except P._NoGames:  # a stage listed before its first game is drawn
                 continue
             except (P._NotParsed, NoDataError) as exc:  # a 404 or another season's page would hide a listed stage
                 raise AssetFetchError(f"{_rt._where(HOST + path)}: the site lists this stage, but: {exc}") from None
-    if not rows:
+            for row in rows:  # a second phase repeats the regular-season games whose results count in it
+                first = games.setdefault(row["game_code"], row)
+                if any(first[c] != row[c] for c in ("home_team_id", "away_team_id", "home_score", "away_score")):
+                    raise AssetFetchError(
+                        f"{_rt._where(HOST + path)}: {row['game_code']} differs from the one in {first['stage']}"
+                    )
+                if first["date"] is None:
+                    games[row["game_code"]] = row
+    if not games:
         raise NoDataError(f"the site lists no games for {want['league']} {want['season']}")
-    return {"schedule": rows}
+    return {"schedule": list(games.values())}
 
 
 def _game_answer(page: str, season: int, code: str) -> _Answer:

@@ -277,6 +277,33 @@ def test_the_whole_season_reads_each_league_stage_once(site):
     )
 
 
+def test_a_second_phase_repeats_regular_season_games_which_count_once(site):
+    games = hb.hunbasket_schedule(season=2013, league="whun")
+    assert Counter(games["stage"]) == {"whun": 90, "whun_2phu": 32, "whun_2phl": 30, "whun_ply": 15, "whun_plya": 9}
+    assert games["game_code"].n_unique() == games.height
+    again = hb.hunbasket_schedule(season=2013, league="whun", stage="whun_2phl")
+    repeats = again.filter(pl.col("game_code").str.contains(r"^whun_\d+$"))
+    assert (again.height, repeats.height, repeats["date"].null_count()) == (60, 30, 30)
+    # the list keeps the row that has the date; only games of the second phase itself can lack one
+    assert Counter(games.filter(pl.col("date").is_null())["stage"]) == {"whun_2phu": 13, "whun_2phl": 11}
+    assert games["date"].drop_nulls().dt.year().is_between(2012, 2013).all()
+
+
+def test_a_repeated_game_with_another_score_is_refused(site):
+    path = "/menetrend-teljes/noi/x1213/whun_2phl"
+    page, n = re.subn(r'(whun_789"[^>]*>\s*)72', r"\g<1>74", _text("schedule_x1213_whun_2phl.html"))
+    assert n > 0
+    site.pages[path] = page
+    with pytest.raises(AssetFetchError, match="whun_789 differs from the one in whun"):
+        hb.hunbasket_schedule(season=2013, league="whun")
+
+
+def test_a_playoff_game_can_have_a_regular_season_number(site):
+    games = hb.hunbasket_schedule(season=2010, stage="hun_ply")
+    assert Counter(c.rsplit("_", 1)[0] for c in games["game_code"]) == {"hun": 12, "hun_ply": 4}
+    assert set(games["stage"]) == {"hun_ply"} and games["date"].null_count() == 0
+
+
 def test_schedule_with_games_to_come(site):
     games = hb.hunbasket_schedule(season=2027, stage="hun")
     assert (games.height, games["home_team_id"].n_unique()) == (182, 14)

@@ -139,6 +139,11 @@ def _today() -> str:
     return datetime.now(timezone.utc).date().isoformat()
 
 
+def _day(text: str) -> str | None:
+    """The day of a game. The site prints a day it does not know as ``-0001. 11. 30.``: None."""
+    return None if "-0001." in text else _cell(text, _date, "date")
+
+
 def _time(text: str) -> str | None:
     m = re.search(r"\b(\d{2}:\d{2})\b", text)
     return m[1] if m else None
@@ -254,7 +259,7 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_season(_text(_one(root, "top-articles-title", "title")), want["season"])
     key = f"{site_season(want['season'])}/{want['stage']}"
-    # a playoff list can hold a game under its regular-season code: hun_825 in hun_ply, 2009-10
+    # a later stage can hold a game under its regular-season code: hun_825 in hun_ply (2009-10), whun_789 in whun_2phl
     code = rf"(?:{want['stage']}|{want['stage'].split('_')[0]})_\d+"
     rows: list[Row] = []
     for tr in root.xpath("//table[@class='desktop-only']/tbody/tr[.//div[contains(@class, 'game-cell')]]"):
@@ -266,7 +271,7 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
         home, away = _one(tr, "home-team-cell", "home club"), _one(tr, "away-team-cell", "away club")
         score = re.fullmatch(r"(\d+)\s*[\u2013-]\s*(\d+)", _text(cell))  # an en dash or a hyphen
         when = _text(_one(tr, "game-date", "date"))
-        day = _cell(when, _date, "date")
+        day = _day(when)
         status = {"Előzetes": "scheduled"}.get(_text(cell), _text(cell))
         if score:  # the page does not mark a game that is still played
             status = "in_progress" if int(score[1]) == int(score[2]) or (day or "") >= _today() else "final"
@@ -523,7 +528,7 @@ def _match_record(html: str, want: Row) -> dict[str, Any]:
         **ctx,
         "competition": re.sub(r"\s*-\s*\d{4}/\d{4}$", "", title) or None,
         "round": next((_text(p).replace(". forduló", "") for p in _by_class(root, "schedule-main-info-round")), None),
-        "date": _cell(when, _date, "date"),
+        "date": _day(when),
         "time": _time(when),
         "home_team_id": teams[0]["team_id"],
         "home_team": teams[0]["team"],
