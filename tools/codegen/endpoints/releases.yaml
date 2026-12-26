@@ -2953,6 +2953,36 @@ loaders:
   notes: "One blended rating for every men's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_mbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily."
   example_args:
     seasons: 2026
+- fn: load_ncaa_mbb_linescore
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_linescore/ncaa_mbb_linescore_{season}.parquet
+  tag: ncaa_mbb_linescore
+  id_int32: [team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Points by period from the stats.ncaa.org box score of each men's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_mbb_officials
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_officials/ncaa_mbb_officials_{season}.parquet
+  tag: ncaa_mbb_officials
+  id_int32: [espn_game_id]
+  min_season: 2027
+  notes: "The officials who worked each men's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_mbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_mbb_team_stats
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_team_stats/ncaa_mbb_team_stats_{season}.parquet
+  tag: ncaa_mbb_team_stats
+  id_int32: [away_team_espn_team_id, home_team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Team statistics from the stats.ncaa.org team stats page of each men's college basketball game: one row per game, statistic and period, with both teams' values as text. The period \"total\" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label (\"1stOT\") in stat and \"total\" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box."
+  example_args:
+    seasons: 2027
 - fn: load_ncaa_mbb_lineups
   league: mbb
   base: sdv_releases
@@ -3181,6 +3211,36 @@ loaders:
   notes: "One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily."
   example_args:
     seasons: 2026
+- fn: load_ncaa_wbb_linescore
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_linescore/ncaa_wbb_linescore_{season}.parquet
+  tag: ncaa_wbb_linescore
+  id_int32: [team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Points by period from the stats.ncaa.org box score of each women's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_wbb_officials
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_officials/ncaa_wbb_officials_{season}.parquet
+  tag: ncaa_wbb_officials
+  id_int32: [espn_game_id]
+  min_season: 2027
+  notes: "The officials who worked each women's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_wbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_wbb_team_stats
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_team_stats/ncaa_wbb_team_stats_{season}.parquet
+  tag: ncaa_wbb_team_stats
+  id_int32: [away_team_espn_team_id, home_team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Team statistics from the stats.ncaa.org team stats page of each women's college basketball game: one row per game, statistic and period, with both teams' values as text. The period \"total\" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label (\"1stOT\") in stat and \"total\" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box."
+  example_args:
+    seasons: 2027
 - fn: load_ncaa_wbb_lineups
   league: wbb
   base: sdv_releases

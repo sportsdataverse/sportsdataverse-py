@@ -9,6 +9,7 @@ and `espn_wnba_rosters` was re-captured after its 2002 to 2023 seasons were publ
 The two `ncaa_{mbb,wbb}_blended_rating` tags were added on 2026-12-26, the day they were published,
 and so was `ncaa_mfb_player_defense`. The 18 tags of the NHL ratings and pregame tables, the NBA rotations and hustle
 tables and the NBA and WNBA stints, units and on/off tables were added the same day.
+So were the six `ncaa_{mbb,wbb}_{linescore,officials,team_stats}` tags, whose only season is 2027.
 
 Used by `tests/release/test_release_season_floors.py`. When a release gains an earlier season, change that
 loader's `min_season` in `tools/codegen/endpoints/releases.yaml` and re-capture that tag here.

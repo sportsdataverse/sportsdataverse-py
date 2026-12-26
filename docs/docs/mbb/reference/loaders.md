@@ -43,6 +43,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_mbb_team_ids` | [ncaa_mbb_team_ids](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_team_ids) | — |
 | `load_ncaa_mbb_possessions` | [ncaa_mbb_possessions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_possessions) | — |
 | `load_ncaa_mbb_blended_rating` | [ncaa_mbb_blended_rating](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_blended_rating) | — |
+| `load_ncaa_mbb_linescore` | [ncaa_mbb_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_linescore) | — |
+| `load_ncaa_mbb_officials` | [ncaa_mbb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_officials) | — |
+| `load_ncaa_mbb_team_stats` | [ncaa_mbb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_team_stats) | — |
 | `load_ncaa_mbb_lineups` | [ncaa_mbb_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_lineups) | — |
 | `load_ncaa_mbb_matchup_stints` | [ncaa_mbb_matchup_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_matchup_stints) | — |
 | `load_ncaa_mbb_metric_curves` | [ncaa_mbb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_metric_curves) | — |
@@ -84,10 +87,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_mbb_team_ids](loaders/ncaa.md#load_ncaa_mbb_team_ids) | Release: ncaa_mbb_team_ids · asset … |
 | [load_ncaa_mbb_possessions](loaders/ncaa.md#load_ncaa_mbb_possessions) | Release: ncaa_mbb_possessions · asset … |
 | [load_ncaa_mbb_blended_rating](loaders/ncaa.md#load_ncaa_mbb_blended_rating) | Release: ncaa_mbb_blended_rating · asset … |
+| [load_ncaa_mbb_linescore](loaders/ncaa.md#load_ncaa_mbb_linescore) | Release: ncaa_mbb_linescore · asset … |
+| [load_ncaa_mbb_officials](loaders/ncaa.md#load_ncaa_mbb_officials) | Release: ncaa_mbb_officials · asset … |
+| [load_ncaa_mbb_team_stats](loaders/ncaa.md#load_ncaa_mbb_team_stats) | Release: ncaa_mbb_team_stats · asset … |
 | [load_ncaa_mbb_lineups](loaders/ncaa.md#load_ncaa_mbb_lineups) | Release: ncaa_mbb_lineups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_lineups/ncaa_mbb_lineups_{season}.parquet` |
-| [load_ncaa_mbb_matchup_stints](loaders/ncaa.md#load_ncaa_mbb_matchup_stints) | Release: ncaa_mbb_matchup_stints · asset … |
-| [load_ncaa_mbb_metric_curves](loaders/ncaa.md#load_ncaa_mbb_metric_curves) | Release: ncaa_mbb_metric_curves · asset … |
-| [load_ncaa_mbb_shots](loaders/ncaa.md#load_ncaa_mbb_shots) | Release: ncaa_mbb_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_shots/ncaa_mbb_shots_{season}.parquet` |
+| [load_ncaa_mbb_matchup_stints](loaders/ncaa-2.md#load_ncaa_mbb_matchup_stints) | Release: ncaa_mbb_matchup_stints · asset … |
+| [load_ncaa_mbb_metric_curves](loaders/ncaa-2.md#load_ncaa_mbb_metric_curves) | Release: ncaa_mbb_metric_curves · asset … |
+| [load_ncaa_mbb_shots](loaders/ncaa-2.md#load_ncaa_mbb_shots) | Release: ncaa_mbb_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_shots/ncaa_mbb_shots_{season}.parquet` |
 | [load_ncaa_mbb_rapm_within_team](loaders/ncaa-2.md#load_ncaa_mbb_rapm_within_team) | Release: ncaa_mbb_rapm_within_team · asset … |
 | [load_ncaa_mbb_rapm](loaders/ncaa-2.md#load_ncaa_mbb_rapm) | Release: ncaa_mbb_rapm · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_rapm/ncaa_mbb_rapm_{season}.parquet` |
 | [load_mbb_ncaa_tournament_games](loaders/ncaa-2.md#load_mbb_ncaa_tournament_games) | Release: ncaa_tournament_games · asset … |

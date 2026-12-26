@@ -1617,6 +1617,9 @@
   "ncaa_mbb_blended_rating_2013.parquet",
   "ncaa_mbb_blended_rating_2027.parquet"
  ],
+ "ncaa_mbb_linescore": [
+  "ncaa_mbb_linescore_2027.parquet"
+ ],
  "ncaa_mbb_lineups": [
   "ncaa_mbb_lineups_2010.parquet",
   "ncaa_mbb_lineups_2027.parquet"
@@ -1628,6 +1631,9 @@
  "ncaa_mbb_metric_curves": [
   "metric_curves_2019.parquet",
   "metric_curves_2027.parquet"
+ ],
+ "ncaa_mbb_officials": [
+  "ncaa_mbb_officials_2027.parquet"
  ],
  "ncaa_mbb_pbp": [
   "ncaa_mbb_pbp_2010.parquet",
@@ -1672,6 +1678,9 @@
  "ncaa_mbb_team_rosters": [
   "ncaa_mbb_team_rosters_2010.parquet",
   "ncaa_mbb_team_rosters_2027.parquet"
+ ],
+ "ncaa_mbb_team_stats": [
+  "ncaa_mbb_team_stats_2027.parquet"
  ],
  "ncaa_mfb_drives": [
   "ncaa_mfb_drives_2013.parquet",
@@ -1733,6 +1742,9 @@
   "ncaa_wbb_blended_rating_2013.parquet",
   "ncaa_wbb_blended_rating_2027.parquet"
  ],
+ "ncaa_wbb_linescore": [
+  "ncaa_wbb_linescore_2027.parquet"
+ ],
  "ncaa_wbb_lineups": [
   "ncaa_wbb_lineups_2010.parquet",
   "ncaa_wbb_lineups_2027.parquet"
@@ -1744,6 +1756,9 @@
  "ncaa_wbb_metric_curves": [
   "metric_curves_2019.parquet",
   "metric_curves_2027.parquet"
+ ],
+ "ncaa_wbb_officials": [
+  "ncaa_wbb_officials_2027.parquet"
  ],
  "ncaa_wbb_pbp": [
   "ncaa_wbb_pbp_2010.parquet",
@@ -1788,6 +1803,9 @@
  "ncaa_wbb_team_rosters": [
   "ncaa_wbb_team_rosters_2010.parquet",
   "ncaa_wbb_team_rosters_2027.parquet"
+ ],
+ "ncaa_wbb_team_stats": [
+  "ncaa_wbb_team_stats_2027.parquet"
  ],
  "ncaa_whockey_groups": [
   "ncaa_whockey_team_group_seasons_1999.parquet",
