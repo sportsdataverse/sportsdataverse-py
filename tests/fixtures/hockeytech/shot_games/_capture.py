@@ -2,6 +2,7 @@
 
 uv run python tests/fixtures/hockeytech/shot_games/_capture.py
 uv run python tests/fixtures/hockeytech/shot_games/_capture.py --forward
+uv run python tests/fixtures/hockeytech/shot_games/_capture.py --december
 """
 
 from __future__ import annotations
@@ -52,13 +53,17 @@ def capture(league: str, game: int, destination: Path = HERE) -> None:
     (destination / f"{league}_{game}.json.gz").write_bytes(gzip.compress(saved.encode(), mtime=0))
 
 
-def capture_forward() -> None:
+def capture_forward(*, december: bool = False) -> None:
     """Freeze five finals per league in schedule order, independent of results and missing features."""
     destination = HERE / "2027"
-    destination.mkdir(exist_ok=True)
+    if december:
+        destination /= "december"
+    destination.mkdir(parents=True, exist_ok=True)
     for league in GAMES:
         time.sleep(1)
         schedule = build_family(league)[f"{league}_schedule"](season=2027)
+        if december:
+            schedule = schedule.filter(pl.col("game_date").str.starts_with("2026-12-"))
         finals = schedule.filter(pl.col("game_status").str.starts_with("Final")).sort("game_date", "game_id")
         if finals.height < 5:
             raise ValueError(f"Expected five or more completed games for {league} in 2026–27")
@@ -68,9 +73,12 @@ def capture_forward() -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--forward", action="store_true", help="capture only the 2026–27 holdout")
-    if parser.parse_args().forward:
-        capture_forward()
+    panel = parser.add_mutually_exclusive_group()
+    panel.add_argument("--forward", action="store_true", help="capture the opening 2026–27 holdout")
+    panel.add_argument("--december", action="store_true", help="capture the December 2026 holdout")
+    args = parser.parse_args()
+    if args.forward or args.december:
+        capture_forward(december=args.december)
     else:
         for lg, games in GAMES.items():
             for game_id in games:

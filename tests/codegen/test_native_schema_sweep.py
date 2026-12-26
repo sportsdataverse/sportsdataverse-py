@@ -135,6 +135,31 @@ def test_native_schema_rederives_from_its_capture(stem, short, cap):
     _check_capture_schema(stem, short, cap)
 
 
+def test_pff_career_pass_blocking_keeps_seasons_separate_from_the_summary():
+    """Only the season rows carry grades. The career total has no season or game."""
+    from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail
+
+    cap = FIX / "pff_api" / "player_offense_pass_blocking.json"
+    response = _load(cap)["pass_blocking"]
+    subject = response["subject"]
+    assert "season" not in subject
+    summary = dict(response["career"], league_id=subject["league_id"], season=None)
+    # PFF supplies an array even for these single-team seasons. Tables store arrays as JSON text.
+    assert all(row["franchise_id"] == [7] for row in response["seasons"])
+    seasons = [
+        dict(row, franchise_id="[7]", player_id=subject["player_id"], league_id=subject["league_id"])
+        for row in response["seasons"]
+    ]
+    assert [(row["season"], row["grades_pass_block"]) for row in seasons] == [(2025, 65.4), (2024, 78.4), (2023, 37.3)]
+    assert "grades_pass_block" not in summary
+    assert all("game_id" not in row for row in [summary, *seasons])
+    for career, expected in ((False, [summary]), (True, seasons)):
+        polars = parse_pff_player_detail(_load(cap), career=career)
+        pandas = parse_pff_player_detail(_load(cap), career=career, return_as_pandas=True)
+        assert polars.columns == list(pandas.columns) == list(expected[0])
+        assert polars.to_dicts() == pandas.to_dict("records") == expected
+
+
 def test_pff_weekly_pass_blocking_preserves_all_fields():
     """The published weekly example includes the 20 fields absent from the career example."""
     from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail

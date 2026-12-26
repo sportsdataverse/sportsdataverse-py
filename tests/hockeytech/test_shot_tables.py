@@ -46,6 +46,12 @@ FORWARD = {
     "ohl": (88, (28992, 28993, 28994, 28996, 28997)),
     "qmjhl": (214, (32651, 32683, 32715, 32747, 32940)),
 }
+DECEMBER = {
+    "ahl": (1029419, 1029420, 1029421, 1029422, 1029423),
+    "echl": (25755, 25759, 25758, 25640, 25760),
+    "ohl": (29262, 29263, 29264, 29265, 29266),
+    "qmjhl": (32822, 32759, 32921, 33082, 32697),
+}
 _N = ("one", "two", "three", "four", "five")
 _FIVE = ["game_id", "event", "penalty_length", "_home", "_period", "_t"]
 TABLES = ("shot_value", "shooter_games", "team_games", "goalie_games", "arena_adjusted_shots")
@@ -63,7 +69,8 @@ def _load(league: str, game: int, folder: Path = FIX) -> tuple[dict[str, Any], p
 @pytest.fixture(
     scope="module",
     params=[(lg, g, FIX) for lg, g in GAMES]
-    + [(lg, g, FIX / "2027") for lg, (_, games) in FORWARD.items() for g in games],
+    + [(lg, g, FIX / "2027") for lg, (_, games) in FORWARD.items() for g in games]
+    + [(lg, g, FIX / "2027" / "december") for lg, games in DECEMBER.items() for g in games],
     ids=lambda g: f"{g[0]}-{g[1]}",
 )
 def game(request: pytest.FixtureRequest) -> tuple[str, dict[str, Any], pl.DataFrame]:
@@ -401,7 +408,13 @@ def test_coverage_of_shot_model_and_frozen_game_panel() -> None:
         ids = [game_id for key, game_id in GAMES if key == league]
         assert len(set(ids)) == len(ids) >= 3, league
 
-    assert set(FORWARD) == set(SHOT_LEAGUES)
+    assert set(DECEMBER) == set(FORWARD) == set(SHOT_LEAGUES)
+    for league, games in DECEMBER.items():
+        assert len(set(games)) == len(games) == 5
+        assert set(games).isdisjoint(FORWARD[league][1])
+    assert {p.name for p in (FIX / "2027" / "december").glob("*.json.gz")} == {
+        f"{league}_{game}.json.gz" for league, games in DECEMBER.items() for game in games
+    }
     assert all(len(set(games)) == 5 for _, games in FORWARD.values())
     assert max(card["training_seasons"]) < 2027
     assert {path.name for path in (FIX / "2027").glob("*.json.gz")} == {
@@ -421,22 +434,30 @@ def _check_forward_periods(pbp: pl.DataFrame, box: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize(
-    "league,n,empty,goals,xg,brier,loss,no_last,no_team",
+    "league,window,n,empty,goals,xg,brier,loss,no_last,no_team",
     [
-        ("ahl", 285, 3, 25, 32.425380, 0.077941, 0.275374, 16, 16),
-        ("echl", 285, 3, 27, 25.993111, 0.085406, 0.316009, 15, 15),
-        ("ohl", 286, 0, 24, 28.590023, 0.069457, 0.248254, 0, 164),
-        ("qmjhl", 318, 0, 32, 32.848231, 0.083026, 0.282719, 0, 213),
+        ("ahl", "opening", 285, 3, 25, 32.425380, 0.077941, 0.275374, 16, 16),
+        ("echl", "opening", 285, 3, 27, 25.993111, 0.085406, 0.316009, 15, 15),
+        ("ohl", "opening", 286, 0, 24, 28.590023, 0.069457, 0.248254, 0, 164),
+        ("qmjhl", "opening", 318, 0, 32, 32.848231, 0.083026, 0.282719, 0, 213),
+        ("ahl", "december", 288, 2, 37, 28.654039, 0.107399, 0.359434, 16, 16),
+        ("echl", "december", 300, 1, 36, 28.487854, 0.097899, 0.332142, 16, 16),
+        ("ohl", "december", 326, 4, 28, 34.507898, 0.075923, 0.274698, 1, 193),
+        ("qmjhl", "december", 271, 4, 33, 28.850708, 0.095604, 0.309376, 0, 174),
     ],
 )
-def test_forward_shots(league, n, empty, goals, xg, brier, loss, no_last, no_team) -> None:
+def test_forward_shots(league, window, n, empty, goals, xg, brier, loss, no_last, no_team) -> None:
     """Replay the shipped booster only on its rows. Constants stay in the official box comparisons."""
     season_id, games = FORWARD[league]
+    folder = FIX / "2027"
+    if window == "december":
+        games = DECEMBER[league]
+        folder /= "december"
     missing: Counter[str] = Counter()
     outcomes = []
     excluded = 0
     for game_id in games:
-        box, pbp = _load(league, game_id, FIX / "2027")
+        box, pbp = _load(league, game_id, folder)
         _check_forward_periods(pbp, box)
         assert pbp["game_season_id"].unique().to_list() == [season_id]
         plays, _ = game_strength(with_clock(pbp), LEAGUES[league].ot_period_length)
