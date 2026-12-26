@@ -36,7 +36,7 @@ Share of test games decided by each margin, in percent, beside what today's roun
 - **College football:** never quote "decided by exactly 3" or a chance of winning by a field goal from today's simulator: three-point
   games are almost three times as common as it draws, seven-point games more than twice. The lumpy weights get both close
   (10.1 and 8.0).
-- **Basketball:** one-point games are over-drawn everywhere, by a fifth for college men and by about half to four fifths elsewhere.
+- **Basketball:** one-point games are over-drawn everywhere, by a fifth for college men, half in the NBA and 75% to 86% in the women's leagues.
   Other sizes are close.
 
 ## What else it says
