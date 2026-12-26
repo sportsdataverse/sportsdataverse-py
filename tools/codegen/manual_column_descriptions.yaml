@@ -29814,7 +29814,7 @@ cba_teams:
   team_logo: Protocol-relative URL of the 300x300 team logo ('//image.cbaleague.com/cbaleague/teamlogo/300x300/<teamId>_300.png').
 plk_box_players:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player in the game.
   blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
     not scored.
   defensive_rebounds: Defensive rebounds.
@@ -29841,7 +29841,7 @@ plk_box_players:
   plus_minus: Points scored minus points allowed while on court, as the site reports
     it; null before 2010-11 and in a few games of 2010-11 and 2011-12, where the site
     has none.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   seconds_played: Time on court in seconds; the sum over the players on a team row.
@@ -29859,13 +29859,13 @@ plk_box_players:
     scored.
 lnp_box_players:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player in the game.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
@@ -29883,7 +29883,7 @@ lnp_box_players:
   player_id: The site's player id (A and digits), stable across seasons and clubs;
     null when the page gives none.
   player_name: Player name as the page prints it.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -29901,7 +29901,7 @@ plk_box_teams:
   bench_points: Points scored by players who did not start.
   biggest_lead: Largest lead in points.
   biggest_scoring_run: Longest run of unanswered points.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the team in the game.
   blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
     not scored.
   defensive_rebounds: Defensive rebounds.
@@ -29921,7 +29921,7 @@ plk_box_teams:
   personal_fouls: Personal fouls committed.
   plus_minus: 'Sum of the players'' plus-minus: five times the final margin; null
     where the players have none.'
-  points: Points scored.
+  points: Points scored by the team in the game.
   points_from_turnovers: Points scored after opponent turnovers.
   points_in_the_paint: Points scored in the paint.
   points_in_the_paint_attempted: Field goals attempted in the paint.
@@ -29978,7 +29978,7 @@ plk_game:
   stage_id: The site's id of the phase, e.g. 1 = regular season.
   tipoff_local: Scheduled start in Polish local time, without a time zone.
   tipoff_utc: Scheduled start in UTC.
-  venue: Arena name.
+  venue: Name of the arena where the game is played.
   venue_city: City of the arena.
   venue_id: The site's arena id.
 plk_games:
@@ -30098,10 +30098,10 @@ plk_shots:
 plk_standings:
   away_losses: Away games lost.
   away_wins: Away games won.
-  games: Games played.
+  games: Games the team has played in this table.
   home_losses: Home games lost.
   home_wins: Home games won.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   points: 'League points: 2 for a win, 1 for a loss.'
   points_against: Points allowed over the season.
   points_against_average: Points allowed per game.
@@ -30115,7 +30115,7 @@ plk_standings:
   team: Team name of that season, sponsor included.
   team_id: The site's team id, stable across seasons and sponsor names; joins every
     plk table.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cibacopa_games:
   away_score: Final points of the away team.
   away_team_id: The site's text key of the away team.
@@ -30146,9 +30146,9 @@ cibacopa_players:
     cibacopa_games.
   weight_kg: Player's weight in kilograms; null when the site has 0.
 cibacopa_standings:
-  games: Games played.
+  games: Games the team has played in this table.
   group: Name of the standings table, e.g. Regular Season.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   phase_id: The site's id of the phase within the season.
   points_against: Points allowed over the season.
   points_for: Points scored over the season.
@@ -30158,7 +30158,7 @@ cibacopa_standings:
   team_id: The site's text key of the team; joins home_team_id and away_team_id of
     cibacopa_games.
   win_percentage: Share of games won, from 0 to 1.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cibacopa_teams:
   logo_url: URL of the team's logo.
   primary_color: Team color as a hex code.
@@ -30786,13 +30786,13 @@ proa_team_players:
   turnovers: Turnovers, offensive fouls included.
 lnp_box_teams:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the team in the game.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
@@ -30805,7 +30805,7 @@ lnp_box_teams:
   offensive_rebounds: Offensive rebounds.
   opponent: Name of the opponent.
   opponent_id: The site's team id of the opponent; null when an old page carries none.
-  points: Points scored.
+  points: Points scored by the team in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -30900,20 +30900,20 @@ lnp_player:
   weight_kg: Player's weight in kilograms.
 lnp_player_seasons:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player for the club in the competition of this row.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code; cups and Serie B are listed too.
   competition_name: The site's Italian name of the competition.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the competition of this row.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
-  games: Games played.
+  games: Games played by the player for the club in the competition of this row.
   minutes: Minutes played over the season.
   offensive_rebounds: Offensive rebounds.
   player_id: The site's player id (A and digits), stable across seasons and clubs.
-  points: Points scored.
+  points: Points scored by the player for the club in the competition of this row.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -30935,7 +30935,7 @@ lnp_roster:
   player_name: Player name as the page prints it.
   position: Playing position in Italian.
   season: Season END year (2026 = 2025-26).
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's team id.
   weight_kg: Player's weight in kilograms.
 lnp_schedule:
@@ -30969,11 +30969,11 @@ lnp_standings:
   away_wins: Away games won.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
-  games: Games played.
+  games: Games the team has played in this table.
   home_losses: Home games lost.
   home_wins: Home games won.
   last_five: Record over the last five games as wins-losses.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   points: Standings points, any penalty included.
   points_against: Points allowed over the season.
   points_for: Points scored over the season.
@@ -30982,10 +30982,10 @@ lnp_standings:
   team: Team name of that season, sponsor included.
   team_id: The site's team id; null for a table that only the archive has.
   win_percentage: Share of games won, 0 to 100.
-  wins: Games won.
+  wins: Games the team has won in this table.
 laliganacional_box_players:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds.
   efficiency: The site's efficiency rating (valoración).
   fg2_attempted: Two-point field goals attempted.
@@ -30993,7 +30993,7 @@ laliganacional_box_players:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
@@ -31008,17 +31008,17 @@ laliganacional_box_players:
   player_id: The site's player id.
   player_name: Player's name, last name first.
   plus_minus: Point difference while the player was on the court.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Total rebounds.
   season: Season END year (2027 = 2026-27).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  team: Team name.
+  steals: Steals credited to the player in the game.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player in the game.
 laliganacional_box_teams:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds.
   efficiency: The site's efficiency rating (valoración).
   fg2_attempted: Two-point field goals attempted.
@@ -31026,7 +31026,7 @@ laliganacional_box_teams:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
@@ -31036,19 +31036,19 @@ laliganacional_box_teams:
   minutes: Minutes played, seconds as a fraction; five players' minutes added up for
     a team.
   offensive_rebounds: Offensive rebounds.
-  points: Points scored.
+  points: Points scored by the team in the game.
   rebounds: Total rebounds.
   season: Season END year (2027 = 2026-27).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  team: Team name.
+  steals: Steals credited to the team in the game.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 laliganacional_game:
   away_club_id: The site's id of the away club; away_team_id is its team of this season.
   away_coach: Head coach of the away team, last name first.
   away_score: Points of the away team.
-  away_team: Away team name.
+  away_team: Name of the away team as the site writes it.
   away_team_id: The site's id of the away team in this season.
   game_date: Local (Argentine) calendar date of the game.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
@@ -31056,13 +31056,13 @@ laliganacional_game:
   home_club_id: The site's id of the home club; home_team_id is its team of this season.
   home_coach: Head coach of the home team, last name first.
   home_score: Points of the home team.
-  home_team: Home team name.
+  home_team: Name of the home team as the site writes it.
   home_team_id: The site's id of the home team in this season.
   league: 'The league: laliga (men) or lfb (women).'
   season: Season END year (2027 = 2026-27).
   tipoff_local: Scheduled start in Argentine local time, without a time zone; null
     while the site shows 00:00.
-  venue: Arena name.
+  venue: Name of the arena where the game is played.
 laliganacional_groups:
   group: Group name in Spanish, e.g. CONFERENCIA NORTE.
   group_id: The site's id of the group.
@@ -31095,7 +31095,7 @@ laliganacional_pbp:
   seconds_remaining: Seconds left in the period; null where clock is.
   shot_made: Whether the attempt went in; null on rows that are no attempt.
   shot_value: 'Points the attempt is worth: 1, 2 or 3; null on rows that are no attempt.'
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
   wall_clock: Local time of day as HH:MM:SS; only on the rows that start or end a
     period or the game.
@@ -31122,7 +31122,7 @@ laliganacional_schedule:
   away_club_id: The site's id of the away club; away_team_id is its team of this season.
   away_score: Points of the away team; null until the game has a score, and like home_score
     otherwise.
-  away_team: Away team name.
+  away_team: Name of the away team as the site writes it.
   away_team_id: The site's id of the away team in this season.
   game_date: Local (Argentine) calendar date of the game.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the tables of
@@ -31132,7 +31132,7 @@ laliganacional_schedule:
   home_club_id: The site's id of the home club; home_team_id is its team of this season.
   home_score: Points of the home team; null until the game has a score. The list has
     no status, so this may be a running score while a game is played.
-  home_team: Home team name.
+  home_team: Name of the home team as the site writes it.
   home_team_id: The site's id of the home team in this season.
   league: 'The league: laliga (men) or lfb (women).'
   season: Season END year (2027 = 2026-27).
@@ -31158,7 +31158,7 @@ laliganacional_shots:
   shot_index: Position of the attempt in the game, from 1, oldest first.
   shot_made: Whether the attempt went in.
   shot_value: Points the attempt is worth, 2 or 3.
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
   x_percent: Position along the court's length in percent of the site's chart; the
     home team shoots at the left basket and the away team at the right one, all game.
@@ -31167,19 +31167,19 @@ laliganacional_shots:
   zone: The site's code of the court zone, e.g. Z2-IZ (IZ = left, DE = right).
 laliganacional_standings:
   club_id: The site's id of the club; team_id is its team of this season.
-  games: Games played.
+  games: Games the team has played in this table.
   group_id: The site's id of the group.
   league: 'The league: laliga (men) or lfb (women).'
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   phase_id: The site's id of the phase.
   points: 'Table points: two for a win, one for a loss.'
   points_against: Points allowed.
-  points_for: Points scored.
+  points_for: Points the team has scored in all games of this table.
   position: Place in the table.
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
   win_percentage: Share of games won, in percent.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cebl_games:
   away_team_id: 'CEBL team id (its own key space; not a Genius id). Joins /teams/ `id`, the games'' `home_team_id` / `away_team_id`,
     `team_id` in player rows and the `team_id` / `vs_team_id` params. A relocated or renamed franchise has a second id: the
@@ -36730,7 +36730,7 @@ kzs_team_box_score:
   p_ir: The team's PIR, performance index rating ((points + rebounds + assists + steals + blocks + fouls drawn) - (missed
     field goals + missed free throws + turnovers + shots blocked + fouls committed)).
   plus: 'The team''s points scored on court (0 in every sample: not computed).'
-  plus_minus: 'The team''s plus-minus: points scored minus allowed while on court (team line: the final margin).'
+  plus_minus: 'The team''s plus-minus: points scored minus allowed while on court (team line: the players'' sum divided by five, close to the final margin).'
   points: The team's points.
   points_fast_break: The team's fast-break points.
   points_from_turnovers: Points off opponent turnovers.
@@ -39198,80 +39198,93 @@ pleague_officials:
     (第二檢查員). Null for a role this table does not know.'
   role_zh: 'Official''s role as printed: 主裁判 = referee, 第一檢查員 = first umpire, 第二檢查員 = second umpire.'
 pleague_pbp:
-  action: 'Action code from the vocabulary observed on 258,183 plays of 404 finished 2022-23..2025-26 games (82 phrases plus
-    the blank row; an unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese phrase, events]:
-    ast = assist [助攻, 17,020]; blk = block [阻攻, 3,181]; fg2_alley_oop_made = 2-point alley-oop, made [alleyOop得分, 205]; fg2_alley_oop_missed
-    = 2-point alley-oop, missed [alleyOop不進, 81]; fg2_driving_layup_made = 2-point driving layup, made [突破上籃得分, 4,281]; fg2_driving_layup_missed
-    = 2-point driving layup, missed [突破上籃不進, 3,961]; fg2_dunk_made = 2-point dunk, made [灌籃得分, 1,316]; fg2_dunk_missed = 2-point
-    dunk, missed [灌籃不進, 162]; fg2_fadeaway_jumper_made = 2-point fadeaway jumper, made [後仰跳投得分, 583]; fg2_fadeaway_jumper_missed
-    = 2-point fadeaway jumper, missed [後仰跳投不進, 1,121]; fg2_floater_made = 2-point floater, made [拋投得分, 1,920]; fg2_floater_missed
-    = 2-point floater, missed [拋投不進, 3,052]; fg2_hook_shot_made = 2-point hook shot, made [勾射得分, 610]; fg2_hook_shot_missed
-    = 2-point hook shot, missed [勾射不進, 773]; fg2_jump_shot_made = 2-point jump shot, made [跳投得分, 1,657]; fg2_jump_shot_missed
-    = 2-point jump shot, missed [跳投不進, 3,606]; fg2_layup_made = 2-point layup, made [上籃得分, 4,428]; fg2_layup_missed = 2-point
-    layup, missed [上籃不進, 3,403]; fg2_pull_up_jumper_made = 2-point pull-up jumper, made [急停跳投得分, 1,004]; fg2_pull_up_jumper_missed
-    = 2-point pull-up jumper, missed [急停跳投不進, 1,564]; fg2_putback_made = 2-point putback / tip-in, made [補籃得分, 2,138]; fg2_putback_missed
-    = 2-point putback / tip-in, missed [補籃不進, 1,539]; fg2_step_back_shot_made = 2-point step-back shot, made [後撤步投籃得分, 243];
-    fg2_step_back_shot_missed = 2-point step-back shot, missed [後撤步投籃不進, 410]; fg2_turnaround_jumper_made = 2-point turnaround
-    jumper, made [轉身跳投得分, 672]; fg2_turnaround_jumper_missed = 2-point turnaround jumper, missed [轉身跳投不進, 1,158]; fg3_fadeaway_jumper_made
-    = 3-point fadeaway jumper, made [三分外線後仰跳投得分, 48]; fg3_fadeaway_jumper_missed = 3-point fadeaway jumper, missed [三分外線後仰跳投不進,
-    92]; fg3_made = 3-point shot, style not recorded, made [三分球得分, 7,817]; fg3_missed = 3-point shot, style not recorded,
-    missed [三分球不進, 17,046]; fg3_pull_up_jumper_made = 3-point pull-up jumper, made [三分外線急停跳投得分, 480]; fg3_pull_up_jumper_missed
-    = 3-point pull-up jumper, missed [三分外線急停跳投不進, 922]; fg3_step_back_shot_made = 3-point step-back shot, made [三分外線後撤步投籃得分,
-    245]; fg3_step_back_shot_missed = 3-point step-back shot, missed [三分外線後撤步投籃不進, 559]; fg3_turnaround_jumper_made = 3-point
-    turnaround jumper, made [三分外線轉身跳投得分, 10]; fg3_turnaround_jumper_missed = 3-point turnaround jumper, missed [三分外線轉身跳投不進,
-    23]; fg_made = field goal made, shot type and distance not recorded [得分, 158]; fg_missed = field goal missed, shot type
-    and distance not recorded [不進, 168]; foul = foul, kind not recorded (team row) [犯規, 18]; foul_bench_technical = technical
-    foul on the bench [犯規benchTechnical, 35]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 75]; foul_disqualifying
-    = disqualifying foul [犯規disqualifying, 2]; foul_drawn = foul drawn (the opponent''s foul on this player) [造成對手犯規, 17,035];
-    foul_offensive = offensive foul committed [進攻犯規, 1,024]; foul_personal = personal foul committed [個人犯規, 15,745]; foul_technical
-    = technical foul [技術犯規, 210]; foul_unsportsmanlike = unsportsmanlike foul [違反運動道德犯規, 261]; ft_made = free throw 1 of 1
-    awarded, made [得到一次罰球 第一罰 罰進, 1,326]; ft_made = free throw 1 of 3 awarded, made [得到三次罰球 第一罰 罰進, 128]; ft_made = free throw
-    1 of 2 awarded, made [得到兩次罰球 第一罰 罰進, 5,187]; ft_made = free throw 3, made [第三罰 罰進, 149]; ft_made = free throw 2, made
-    [第二罰 罰進, 5,798]; ft_missed = free throw 1 of 1 awarded, missed [得到一次罰球 第一罰 不進, 669]; ft_missed = free throw 1 of 3 awarded,
-    missed [得到三次罰球 第一罰 不進, 67]; ft_missed = free throw 1 of 2 awarded, missed [得到兩次罰球 第一罰 不進, 2,736]; ft_missed = free throw
-    3, missed [第三罰 不進, 46]; ft_missed = free throw 2, missed [第二罰 不進, 2,319]; jump_ball_lost = jump ball lost [跳球 輸, 404];
-    jump_ball_won = jump ball won [跳球 贏, 708]; reb_def = defensive rebound (a team rebound has no player) [搶到防守籃板, 29,537];
-    reb_off = offensive rebound (a team rebound has no player) [搶到進攻籃板, 12,379]; review_coach_challenge = video review: coach''s
-    challenge (2025-26 onward; the printed text ends with a bare comma) [videoReview, coachChallenge,, 82]; review_instant_replay
-    = video review: instant-replay system, started by the officials (2025-26 onward) [videoReview, instantReplaySystem,, 67];
-    review_instant_replay_1 = video review: instant-replay system, variant printed with a trailing ''1'' (meaning unexplained;
-    the row also prints the running score and the points tag ''+videoReview'') [videoReview, instantReplaySystem, 1, 6]; stl
-    = steal [抄截, 7,361]; sub_in = substitution: enters the game [替換上場, 25,505]; sub_out = substitution: leaves the game [下場休息,
-    25,532]; timeout = timeout (a team row) [暫停, 2,854]; tov_3sec = turnover: 3-second violation [3Sec 失誤, 249]; tov_5sec
-    = turnover: 5-second violation [5Sec 失誤, 40]; tov_8sec = turnover: 8-second violation [8Sec 失誤, 26]; tov_backcourt = turnover:
-    backcourt violation [backCourt 失誤, 96]; tov_bad_pass = turnover: bad pass [傳球失誤, 6,325]; tov_ball_handling = turnover:
-    ball-handling [控球失誤, 3,547]; tov_carrying = turnover: carrying the ball [carrying 失誤, 47]; tov_double_dribble = turnover:
-    double dribble [doubleDribble 失誤, 53]; tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,007]; tov_offensive_goaltending
-    = turnover: offensive goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 51]; tov_out_of_bounds
-    = turnover: ball out of bounds [球出界, 441]; tov_shot_clock = turnover: shot-clock violation [shotClock 失誤, 489]; tov_travel
-    = turnover: travelling [帶球走步, 718]; unlabelled = row has a player but no action text; in the corpus a shot with x/y followed
-    by a rebound, i.e. a missed shot (inferred) [(blank), 169].'
+  action: 'Action code from the vocabulary observed on 258,432 plays of the regular seasons, playoffs and finals of 2022-23
+    to 2025-26 and the first 16 games of 2026-27 (93 phrases plus the blank row; an unseen phrase is refused as layout drift).
+    The code = meaning [Traditional Chinese phrase, events]: ast = assist [助攻, 17,027]; blk = block [阻攻, 3,221]; fg2_alley_oop_dunk_made
+    = 2-point alley-oop dunk, made [alleyOopDunk得分, 44]; fg2_alley_oop_dunk_missed = 2-point alley-oop dunk, missed [alleyOopDunk不進,
+    7]; fg2_alley_oop_made = 2-point alley-oop, made [alleyOop得分, 209]; fg2_alley_oop_missed = 2-point alley-oop, missed [alleyOop不進,
+    88]; fg2_driving_layup_made = 2-point driving layup, made [突破上籃得分, 4,366]; fg2_driving_layup_missed = 2-point driving
+    layup, missed [突破上籃不進, 4,078]; fg2_dunk_made = 2-point dunk, made [灌籃得分, 1,321]; fg2_dunk_missed = 2-point dunk, missed
+    [灌籃不進, 166]; fg2_euro_step_made = 2-point Euro step, made [euroStep得分, 17]; fg2_euro_step_missed = 2-point Euro step,
+    missed [euroStep不進, 14]; fg2_fadeaway_jumper_made = 2-point fadeaway jumper, made [後仰跳投得分, 595]; fg2_fadeaway_jumper_missed
+    = 2-point fadeaway jumper, missed [後仰跳投不進, 1,145]; fg2_floater_made = 2-point floater, made [拋投得分, 1,954]; fg2_floater_missed
+    = 2-point floater, missed [拋投不進, 3,145]; fg2_hook_shot_made = 2-point hook shot, made [勾射得分, 606]; fg2_hook_shot_missed
+    = 2-point hook shot, missed [勾射不進, 769]; fg2_jump_shot_made = 2-point jump shot, made [跳投得分, 1,551]; fg2_jump_shot_missed
+    = 2-point jump shot, missed [跳投不進, 3,460]; fg2_layup_made = 2-point layup, made [上籃得分, 4,348]; fg2_layup_missed = 2-point
+    layup, missed [上籃不進, 3,328]; fg2_pull_up_jumper_made = 2-point pull-up jumper, made [急停跳投得分, 1,044]; fg2_pull_up_jumper_missed
+    = 2-point pull-up jumper, missed [急停跳投不進, 1,617]; fg2_putback_made = 2-point putback / tip-in, made [補籃得分, 2,095]; fg2_putback_missed
+    = 2-point putback / tip-in, missed [補籃不進, 1,529]; fg2_reverse_layup_made = 2-point reverse layup, made [reverseLayup得分,
+    120]; fg2_reverse_layup_missed = 2-point reverse layup, missed [reverseLayup不進, 109]; fg2_step_back_shot_made = 2-point
+    step-back shot, made [後撤步投籃得分, 241]; fg2_step_back_shot_missed = 2-point step-back shot, missed [後撤步投籃不進, 411]; fg2_turnaround_jumper_made
+    = 2-point turnaround jumper, made [轉身跳投得分, 673]; fg2_turnaround_jumper_missed = 2-point turnaround jumper, missed [轉身跳投不進,
+    1,168]; fg3_fadeaway_jumper_made = 3-point fadeaway jumper, made [三分外線後仰跳投得分, 47]; fg3_fadeaway_jumper_missed = 3-point
+    fadeaway jumper, missed [三分外線後仰跳投不進, 94]; fg3_made = 3-point shot, style not recorded, made [三分球得分, 7,765]; fg3_missed
+    = 3-point shot, style not recorded, missed [三分球不進, 16,870]; fg3_pull_up_jumper_made = 3-point pull-up jumper, made [三分外線急停跳投得分,
+    503]; fg3_pull_up_jumper_missed = 3-point pull-up jumper, missed [三分外線急停跳投不進, 974]; fg3_step_back_shot_made = 3-point
+    step-back shot, made [三分外線後撤步投籃得分, 242]; fg3_step_back_shot_missed = 3-point step-back shot, missed [三分外線後撤步投籃不進, 560];
+    fg3_turnaround_jumper_made = 3-point turnaround jumper, made [三分外線轉身跳投得分, 11]; fg3_turnaround_jumper_missed = 3-point
+    turnaround jumper, missed [三分外線轉身跳投不進, 24]; fg_made = field goal made, shot type and distance not recorded [得分, 18]; fg_missed
+    = field goal missed, shot type and distance not recorded [不進, 77]; foul = foul, kind not recorded (team row) [犯規, 20];
+    foul_bench_technical = technical foul on the bench [犯規benchTechnical, 34]; foul_coach_disqualifying = disqualifying foul
+    on the coach [犯規coachDisqualifying, 1]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 77]; foul_disqualifying
+    = disqualifying foul [犯規disqualifying, 2]; foul_disruptive = disruptive foul (2026-27 onward) [犯規disruptive, 6]; foul_drawn
+    = foul drawn (the opponent''s foul on this player) [造成對手犯規, 17,112]; foul_flagrant = flagrant foul (2026-27 onward) [犯規flagrant,
+    8]; foul_offensive = offensive foul committed [進攻犯規, 1,041]; foul_personal = personal foul committed [個人犯規, 15,802]; foul_technical
+    = technical foul [技術犯規, 203]; foul_technical_category_1 = category 1 technical foul (2026-27 onward) [犯規categoryOneTechnical,
+    11]; foul_technical_category_2 = category 2 technical foul (2026-27 onward) [犯規categoryTwoTechnical, 5]; foul_unsportsmanlike
+    = unsportsmanlike foul [違反運動道德犯規, 248]; ft_made = free throw 1 of 1 awarded, made [得到一次罰球 第一罰 罰進, 1,318]; ft_made = free
+    throw 1 of 3 awarded, made [得到三次罰球 第一罰 罰進, 129]; ft_made = free throw 1 of 2 awarded, made [得到兩次罰球 第一罰 罰進, 5,239]; ft_made
+    = free throw 3, made [第三罰 罰進, 149]; ft_made = free throw 2, made [第二罰 罰進, 5,818]; ft_missed = free throw 1 of 1 awarded,
+    missed [得到一次罰球 第一罰 不進, 658]; ft_missed = free throw 1 of 3 awarded, missed [得到三次罰球 第一罰 不進, 66]; ft_missed = free throw
+    1 of 2 awarded, missed [得到兩次罰球 第一罰 不進, 2,733]; ft_missed = free throw 3, missed [第三罰 不進, 46]; ft_missed = free throw 2,
+    missed [第二罰 不進, 2,348]; jump_ball_lost = jump ball lost [跳球 輸, 404]; jump_ball_won = jump ball won [跳球 贏, 716]; reb_def
+    = defensive rebound (a team rebound has no player) [搶到防守籃板, 29,482]; reb_off = offensive rebound (a team rebound has no
+    player) [搶到進攻籃板, 12,456]; review_coach_challenge = video review: coach''s challenge (2025-26 onward; the printed text
+    ends with a bare comma) [videoReview, coachChallenge,, 100]; review_instant_replay = video review: instant-replay system,
+    started by the officials (2025-26 onward) [videoReview, instantReplaySystem,, 85]; review_instant_replay_1 = video review:
+    instant-replay system, variant printed with a trailing ''1'' (meaning unexplained; the row also prints the running score
+    and the points tag ''+videoReview'') [videoReview, instantReplaySystem, 1, 8]; stl = steal [抄截, 7,360]; sub_in = substitution:
+    enters the game [替換上場, 25,463]; sub_out = substitution: leaves the game [下場休息, 25,491]; timeout = timeout (a team row)
+    [暫停, 2,876]; tov_3sec = turnover: 3-second violation [3Sec 失誤, 250]; tov_5sec = turnover: 5-second violation [5Sec 失誤,
+    38]; tov_8sec = turnover: 8-second violation [8Sec 失誤, 24]; tov_backcourt = turnover: backcourt violation [backCourt 失誤,
+    99]; tov_bad_pass = turnover: bad pass [傳球失誤, 6,329]; tov_ball_handling = turnover: ball-handling [控球失誤, 3,514]; tov_carrying
+    = turnover: carrying the ball [carrying 失誤, 48]; tov_double_dribble = turnover: double dribble [doubleDribble 失誤, 52];
+    tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,024]; tov_offensive_goaltending = turnover: offensive
+    goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 50]; tov_out_of_bounds = turnover: ball out
+    of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation [shotClock 失誤, 485]; tov_travel = turnover: travelling
+    [帶球走步, 728]; unlabelled = row has a player and shot coordinates but no action text: usually a missed shot (inferred),
+    and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk,
-    made''); blank on an unlabeled row. The 82 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,537); 下場休息 =
-    sub_out (25,532); 替換上場 = sub_in (25,505); 三分球不進 = fg3_missed (17,046); 造成對手犯規 = foul_drawn (17,035); 助攻 = ast (17,020);
-    個人犯規 = foul_personal (15,745); 搶到進攻籃板 = reb_off (12,379); 三分球得分 = fg3_made (7,817); 抄截 = stl (7,361); 傳球失誤 = tov_bad_pass
-    (6,325); 第二罰 罰進 = ft_made (5,798); 得到兩次罰球 第一罰 罰進 = ft_made (5,187); 上籃得分 = fg2_layup_made (4,428); 突破上籃得分 = fg2_driving_layup_made
-    (4,281); 突破上籃不進 = fg2_driving_layup_missed (3,961); 跳投不進 = fg2_jump_shot_missed (3,606); 控球失誤 = tov_ball_handling (3,547);
-    上籃不進 = fg2_layup_missed (3,403); 阻攻 = blk (3,181); 拋投不進 = fg2_floater_missed (3,052); 暫停 = timeout (2,854); 得到兩次罰球 第一罰
-    不進 = ft_missed (2,736); 第二罰 不進 = ft_missed (2,319); 補籃得分 = fg2_putback_made (2,138); 拋投得分 = fg2_floater_made (1,920);
-    跳投得分 = fg2_jump_shot_made (1,657); 急停跳投不進 = fg2_pull_up_jumper_missed (1,564); 補籃不進 = fg2_putback_missed (1,539); 得到一次罰球
-    第一罰 罰進 = ft_made (1,326); 灌籃得分 = fg2_dunk_made (1,316); 轉身跳投不進 = fg2_turnaround_jumper_missed (1,158); 後仰跳投不進 = fg2_fadeaway_jumper_missed
-    (1,121); 進攻犯規 = foul_offensive (1,024); 進攻失誤 = tov_offensive (1,007); 急停跳投得分 = fg2_pull_up_jumper_made (1,004); 三分外線急停跳投不進
-    = fg3_pull_up_jumper_missed (922); 勾射不進 = fg2_hook_shot_missed (773); 帶球走步 = tov_travel (718); 跳球 贏 = jump_ball_won (708);
-    轉身跳投得分 = fg2_turnaround_jumper_made (672); 得到一次罰球 第一罰 不進 = ft_missed (669); 勾射得分 = fg2_hook_shot_made (610); 後仰跳投得分 =
-    fg2_fadeaway_jumper_made (583); 三分外線後撤步投籃不進 = fg3_step_back_shot_missed (559); shotClock 失誤 = tov_shot_clock (489); 三分外線急停跳投得分
-    = fg3_pull_up_jumper_made (480); 球出界 = tov_out_of_bounds (441); 後撤步投籃不進 = fg2_step_back_shot_missed (410); 跳球 輸 = jump_ball_lost
-    (404); 違反運動道德犯規 = foul_unsportsmanlike (261); 3Sec 失誤 = tov_3sec (249); 三分外線後撤步投籃得分 = fg3_step_back_shot_made (245); 後撤步投籃得分
-    = fg2_step_back_shot_made (243); 技術犯規 = foul_technical (210); alleyOop得分 = fg2_alley_oop_made (205); (blank) = unlabelled
-    (169); 不進 = fg_missed (168); 灌籃不進 = fg2_dunk_missed (162); 得分 = fg_made (158); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 =
-    ft_made (128); backCourt 失誤 = tov_backcourt (96); 三分外線後仰跳投不進 = fg3_fadeaway_jumper_missed (92); videoReview, coachChallenge,
-    = review_coach_challenge (82); alleyOop不進 = fg2_alley_oop_missed (81); 犯規coachTechnical = foul_coach_technical (75); 得到三次罰球
-    第一罰 不進 = ft_missed (67); videoReview, instantReplaySystem, = review_instant_replay (67); doubleDribble 失誤 = tov_double_dribble
-    (53); 其他失誤 = tov_other (51); 三分外線後仰跳投得分 = fg3_fadeaway_jumper_made (48); carrying 失誤 = tov_carrying (47); 第三罰 不進 = ft_missed
-    (46); 5Sec 失誤 = tov_5sec (40); 犯規benchTechnical = foul_bench_technical (35); 8Sec 失誤 = tov_8sec (26); 三分外線轉身跳投不進 = fg3_turnaround_jumper_missed
-    (23); 犯規 = foul (18); 三分外線轉身跳投得分 = fg3_turnaround_jumper_made (10); videoReview, instantReplaySystem, 1 = review_instant_replay_1
-    (6); offensiveGoalTending 失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2).'
+    made''); blank on an unlabeled row. The 93 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
+    sub_out (25,491); 替換上場 = sub_in (25,463); 造成對手犯規 = foul_drawn (17,112); 助攻 = ast (17,027); 三分球不進 = fg3_missed (16,870);
+    個人犯規 = foul_personal (15,802); 搶到進攻籃板 = reb_off (12,456); 三分球得分 = fg3_made (7,765); 抄截 = stl (7,360); 傳球失誤 = tov_bad_pass
+    (6,329); 第二罰 罰進 = ft_made (5,818); 得到兩次罰球 第一罰 罰進 = ft_made (5,239); 突破上籃得分 = fg2_driving_layup_made (4,366); 上籃得分 = fg2_layup_made
+    (4,348); 突破上籃不進 = fg2_driving_layup_missed (4,078); 控球失誤 = tov_ball_handling (3,514); 跳投不進 = fg2_jump_shot_missed (3,460);
+    上籃不進 = fg2_layup_missed (3,328); 阻攻 = blk (3,221); 拋投不進 = fg2_floater_missed (3,145); 暫停 = timeout (2,876); 得到兩次罰球 第一罰
+    不進 = ft_missed (2,733); 第二罰 不進 = ft_missed (2,348); 補籃得分 = fg2_putback_made (2,095); 拋投得分 = fg2_floater_made (1,954);
+    急停跳投不進 = fg2_pull_up_jumper_missed (1,617); 跳投得分 = fg2_jump_shot_made (1,551); 補籃不進 = fg2_putback_missed (1,529); 灌籃得分
+    = fg2_dunk_made (1,321); 得到一次罰球 第一罰 罰進 = ft_made (1,318); 轉身跳投不進 = fg2_turnaround_jumper_missed (1,168); 後仰跳投不進 = fg2_fadeaway_jumper_missed
+    (1,145); 急停跳投得分 = fg2_pull_up_jumper_made (1,044); 進攻犯規 = foul_offensive (1,041); 進攻失誤 = tov_offensive (1,024); 三分外線急停跳投不進
+    = fg3_pull_up_jumper_missed (974); 勾射不進 = fg2_hook_shot_missed (769); 帶球走步 = tov_travel (728); 跳球 贏 = jump_ball_won (716);
+    轉身跳投得分 = fg2_turnaround_jumper_made (673); 得到一次罰球 第一罰 不進 = ft_missed (658); 勾射得分 = fg2_hook_shot_made (606); 後仰跳投得分 =
+    fg2_fadeaway_jumper_made (595); 三分外線後撤步投籃不進 = fg3_step_back_shot_missed (560); 三分外線急停跳投得分 = fg3_pull_up_jumper_made (503);
+    shotClock 失誤 = tov_shot_clock (485); 球出界 = tov_out_of_bounds (449); 後撤步投籃不進 = fg2_step_back_shot_missed (411); 跳球 輸 =
+    jump_ball_lost (404); 3Sec 失誤 = tov_3sec (250); 違反運動道德犯規 = foul_unsportsmanlike (248); 三分外線後撤步投籃得分 = fg3_step_back_shot_made
+    (242); 後撤步投籃得分 = fg2_step_back_shot_made (241); alleyOop得分 = fg2_alley_oop_made (209); 技術犯規 = foul_technical (203); (blank)
+    = unlabelled (172); 灌籃不進 = fg2_dunk_missed (166); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 = ft_made (129); reverseLayup得分
+    = fg2_reverse_layup_made (120); reverseLayup不進 = fg2_reverse_layup_missed (109); videoReview, coachChallenge, = review_coach_challenge
+    (100); backCourt 失誤 = tov_backcourt (99); 三分外線後仰跳投不進 = fg3_fadeaway_jumper_missed (94); alleyOop不進 = fg2_alley_oop_missed
+    (88); videoReview, instantReplaySystem, = review_instant_replay (85); 不進 = fg_missed (77); 犯規coachTechnical = foul_coach_technical
+    (77); 得到三次罰球 第一罰 不進 = ft_missed (66); doubleDribble 失誤 = tov_double_dribble (52); 其他失誤 = tov_other (50); carrying 失誤 =
+    tov_carrying (48); 三分外線後仰跳投得分 = fg3_fadeaway_jumper_made (47); 第三罰 不進 = ft_missed (46); alleyOopDunk得分 = fg2_alley_oop_dunk_made
+    (44); 5Sec 失誤 = tov_5sec (38); 犯規benchTechnical = foul_bench_technical (34); 三分外線轉身跳投不進 = fg3_turnaround_jumper_missed
+    (24); 8Sec 失誤 = tov_8sec (24); 犯規 = foul (20); 得分 = fg_made (18); euroStep得分 = fg2_euro_step_made (17); euroStep不進 = fg2_euro_step_missed
+    (14); 三分外線轉身跳投得分 = fg3_turnaround_jumper_made (11); 犯規categoryOneTechnical = foul_technical_category_1 (11); 犯規flagrant
+    = foul_flagrant (8); videoReview, instantReplaySystem, 1 = review_instant_replay_1 (8); alleyOopDunk不進 = fg2_alley_oop_dunk_missed
+    (7); 犯規disruptive = foul_disruptive (6); 犯規categoryTwoTechnical = foul_technical_category_2 (5); offensiveGoalTending
+    失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2); 犯規coachDisqualifying = foul_coach_disqualifying
+    (1).'
   clock: Game clock REMAINING in the period 'mm:ss' (counts down; Q1 opens at 12:00, OT at 05:00).
   ft_awarded: Free throws awarded in the trip (1, 2 or 3) from 得到一次罰球 / 得到兩次罰球 / 得到三次罰球; set only on the FIRST free throw's
     row, null otherwise.
@@ -41517,7 +41530,7 @@ sportpress_game_film:
   minute: Whole minutes ELAPSED in the period (not clock remaining).
   nationality_code: 'Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, ''/''-joined pairs (USA/BEL),
     the empty string and ''HOL''; normalize before joining.'
-  order: Event sequence number in the game, strictly increasing from 0.
+  order: Event number in the game, from 0. The rows are in game order; in a few games timeouts have each other's numbers.
   period: 'Period of the event: 1-4 quarters, 5 and up overtimes.'
   player2_first_name: Given name of the second player; substitutions only.
   player2_id: Player id of the second player; filled on substitutions only.
@@ -43447,6 +43460,52 @@ tpbl_games:
     sends no zone).
   venue: Venue name in Traditional Chinese (新莊體育館 = Xinzhuang Gymnasium, 和平籃球館 = Heping Basketball Gymnasium, 臺中洲際迷你蛋 = Taichung
     Intercontinental Mini Dome, 新竹縣體育館 = Hsinchu County Gymnasium, 高雄巨蛋 = Kaohsiung Arena, 桃園巨蛋 = Taoyuan Arena).
+tpbl_pbp:
+  away_score: Away team score after the play (the API sends the score before it).
+  event_order: 'Time stamp of the entry in milliseconds since 1970, the feed''s own order field. Not a key: plays can share
+    one, and it can fall from one quarter to the next.'
+  event_outcome: 'Detail of the play: Made, Missed or AndOne (made with a foul) for a shot, Offensive or Defensive for a rebound,
+    Entering or Leaving for a substitution, the kind of a foul, turnover or timeout; null for assists, steals and blocks.'
+  event_type: 'Kind of play as a PascalCase enum: TwoPointer, ThreePointer, FreeThrow, Rebound, Assist, Steal, Block, Turnover,
+    RosterFoul (a player''s foul), BenchFoul, CrewFoul (the coach or the bench), Timeout, Rotation (a substitution).'
+  game_id: 'TPBL game id (key space: TPBL games on api.tpbl.basketball): the {game_id} of the game routes. Not sequential
+    by date (2024-25 = 1-1367, 2025-26 = 1371-8641, 2026-27 = 27535-27667). The plays echo no game id, so a frame parsed without
+    the request stamp has a null game_id.'
+  gohoops_person_id: 'GoHoops person id (key space: GoHoops persons; one per human). Not the TPBL player id and not the roster
+    id.'
+  gohoops_roster_id: 'GoHoops roster id (key space: GoHoops rosters = one player registered with one squad in one season;
+    it changes when the player changes season or team). Joins tpbl_box_players and tpbl_roster; null for a play of the team.
+    Not the TPBL player id and not the person id.'
+  gohoops_squad_id: 'GoHoops squad id (key space: GoHoops squads = one team in one season: 8209-8215 in 2024-25, 11931-11937
+    in 2025-26, 15536-15542 in 2026-27; it changes every season).'
+  home_score: Home team score after the play (the API sends the score before it).
+  is_made: True when the shot or free throw went in; null for a play that is no shot.
+  number: Jersey number as text (so '0' and '00' stay distinct).
+  offense_basket: 'Basket that the team of the play attacks in the quarter, on its defensive plays too: 0 = the hoop at x
+    = 1575, 1 = the hoop at x = 26425; null for substitutions, timeouts and most free throws.'
+  period: 'Quarter number of the row: 1-4 regulation, 5 = the first overtime, 6 = the second.'
+  play_num: Number of the play in the feed's own order, from 1. The key of a row, with game_id.
+  player: Player name (Traditional Chinese, or a transliteration for foreign players); null for a play of the team, such as
+    a team rebound, a timeout or a coach's foul.
+  player_id: 'TPBL player id (key space: TPBL players; one per person across seasons and teams): the {player_id} of the player
+    routes. Not the GoHoops person id and not the roster id.'
+  point_x: Shot position in MILLIMETERS, 0-28000 along the court length (a 28 m court). The hoops sit at x = 1575 (offense_basket
+    0) and x = 26425 (offense_basket 1), y = 7500. Same frame as the team shot list; null for free throws and for plays that
+    are no shot.
+  point_y: Shot position in MILLIMETERS, 0-15000 across the court (a 15 m court). The hoops sit at x = 1575 (offense_basket
+    0) and x = 26425 (offense_basket 1), y = 7500. The direction of y is unverified. Null for free throws and for plays that
+    are no shot.
+  points: 'Points the play made: 0 for a miss, null for a play that is no shot.'
+  seconds_left: Seconds left in the quarter (720 at its start, 300 in overtime), with decimals. Plays are entered late now
+    and then, so it can go up from one row to the next; null on a few rows.
+  shot_type: Kind of field goal as a PascalCase enum (JumpShot, Layup, DrivingLayup, Dunk, ...); null for free throws and
+    for plays that are no shot.
+  side: 'Side of the team that made the play: home or away.'
+  team: Team name in Traditional Chinese with the sponsor (高雄全家海神 = Kaohsiung Aquas, 福爾摩沙夢想家 = Formosa Dreamers, 新竹御嵿攻城獅 =
+    Hsinchu Lioneers, 桃園台啤永豐雲豹 = Taoyuan Leopards, 新北中信特攻 = New Taipei CTBC DEA, 新北國王 = New Taipei Kings, 臺北台新戰神 = Taipei
+    Mars).
+  team_id: 'TPBL team id (key space: TPBL teams = franchises, 2-8 so far; stable across seasons): the {team_id} of the division
+    team routes. Not the GoHoops franchise id and not the squad id.'
 tpbl_player_games:
   assists: Assists by the player in the game of this row (accumulated_stats of a one-game row is that game's total).
   away_score: Away team final score in the game.
@@ -128379,8 +128438,8 @@ load_wbb_game_player_splits:
   sc_ast: "Assisted second-chance field goals (the make's text credits an assist and names the passer, athlete_id_2); a player's are the passes the player made."
   sc_fg_pct: "sc_fgm / sc_fga; null without an attempt."
 kls_box_players:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128389,7 +128448,7 @@ kls_box_players:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128405,17 +128464,17 @@ kls_box_players:
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
   player_name: Player's name as the site writes it, last name first.
-  points: Points scored.
+  points: Points scored by the player in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the player in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player in the game.
 kls_box_teams:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128424,7 +128483,7 @@ kls_box_teams:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128435,14 +128494,14 @@ kls_box_teams:
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
   phase: 1 for the regular season, 2 for the playoffs.
-  points: Points scored.
+  points: Points scored by the team in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the team in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 kls_game:
   attendance: Number of spectators; 0 when the site has none.
   away_score: Points of the away team.
@@ -128518,8 +128577,8 @@ kls_periods:
   phase: 1 for the regular season, 2 for the playoffs.
   season: Season END year (2026 = 2025-26).
 kls_player_games:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128528,7 +128587,7 @@ kls_player_games:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128541,14 +128600,14 @@ kls_player_games:
   player: Player's name, last name first, with the team in brackets.
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
-  points: Points scored.
+  points: Points scored by the player in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  turnovers: Turnovers.
+  steals: Steals credited to the player in the game.
+  turnovers: Turnovers committed by the player in the game.
 kls_player_season_stats:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player over the season's phase.
+  blocks: Opponents' shots blocked by the player over the season's phase.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128557,10 +128616,10 @@ kls_player_season_stats:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player over the season's phase.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
-  games: Games played.
+  games: Games played by the player over the season's phase.
   minutes: Minutes played, whole.
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
@@ -128568,14 +128627,14 @@ kls_player_season_stats:
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
   player_name: Player's name as the site writes it, last name first.
-  points: Points scored.
+  points: Points scored by the player over the season's phase.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the player over the season's phase.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player over the season's phase.
 kls_schedule:
   away_score: Points of the away team; null until the game is played. While a regular-season
     game is played it may be the running score.
@@ -128600,20 +128659,20 @@ kls_schedule:
   tipoff_local: Scheduled start in Serbian local time, without a time zone; null while
     the site gives no hour, and in the playoffs.
 kls_standings:
-  games: Games played.
-  losses: Games lost.
+  games: Games the team has played in this table.
+  losses: Games the team has lost in this table.
   points: 'Table points: two for a win, one for a loss.'
   points_against: Points allowed.
-  points_for: Points scored.
+  points_for: Points the team has scored in all games of this table.
   position: Place in the table.
   season: Season END year (2026 = 2025-26).
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  wins: Games won.
+  wins: Games the team has won in this table.
 kls_team_games:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128622,7 +128681,7 @@ kls_team_games:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128631,14 +128690,14 @@ kls_team_games:
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
   phase: 1 for the regular season, 2 for the playoffs.
-  points: Points scored.
+  points: Points scored by the team in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the team in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 load_cfb_coaches:
   as_of_date: 'Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list.'
   league: 'League code ("cfb" on every row).'

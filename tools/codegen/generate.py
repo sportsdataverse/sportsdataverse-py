@@ -3073,7 +3073,7 @@ def _container_init_body(group: str, members: list[str], has_ext: bool) -> str:
     chunk_size = 4
     for i in range(0, len(members), chunk_size):
         chunk = members[i : i + chunk_size]
-        lines.append(f"from sportsdataverse.{group} import {', '.join(chunk)}  # noqa: F401,E402")
+        lines.append(f"from sportsdataverse.{group} import {', '.join(chunk)}")
     lines.append("")
     return "\n".join(lines)
 

@@ -14,8 +14,8 @@ Measured against the live host (2026-10-12):
   - a row whose echo field differs from a non-zero request parameter (a game, team, player, board or season
     other than the one asked for): the host filters, but a drifted answer is wrong data, not an empty frame;
   - a box score that is not a finished two-team game (neither ``Boxscore`` nor ``Games`` carries a status
-    field, so this is a heuristic: two teams, two TOTAL rows of ``200 + 25 x overtimes`` player-minutes, and
-    different scores; it cannot tell a final from a box frozen at the buzzer before confirmation).
+    field, so this is a heuristic: two teams, two TOTAL rows, one of ``200 + 25 x overtimes`` player-minutes and
+    the other at most 2 short of it, and different scores; it cannot tell a final from a box frozen at the buzzer before confirmation).
 
 * **Error vocabulary.** ``NoDataError``: HTTP 404, a legitimate empty list. A 204 / 205 returns ``{}``. An EMPTY
   200 body is what an unknown id answers, but a failed fetch answers the same, so it is an ``AssetFetchError``
@@ -151,13 +151,16 @@ def _box_final(rows: list) -> Optional[str]:
     teams = {r.get("team_id") for r in rows}
     if len(teams) != 2 or len(totals) != 2 or {t.get("team_id") for t in totals} != teams:
         return "not a two-team box score with two TOTAL rows"
-    for t in totals:
-        try:
-            minutes = int(t["minutes"])
-        except (KeyError, TypeError, ValueError):
-            return f"TOTAL minutes {t.get('minutes')!r} is not an integer"
-        if minutes < 200 or minutes % 25:
-            return f"the game is not final: TOTAL minutes {minutes} is not 200 + 25 x overtimes"
+    try:
+        minutes = [int(t["minutes"]) for t in totals]
+    except (KeyError, TypeError, ValueError):
+        return f"TOTAL minutes {[t.get('minutes') for t in totals]} are not integers"
+    low, high = min(minutes), max(minutes)
+    # each player's minutes are rounded, so a side can be up to 3 off, and in 2018-20 often both are: 201 and 201,
+    # 199 and 201, 200 and 203. Not both less: 199 and 199 is also a game with seconds to go
+    over = high % 25
+    if high < 200 or over > 3 or high - over - low > 3:
+        return f"the game is not final: TOTAL minutes {low} and {high} are not 200 + 25 x overtimes"
     if totals[0].get("pts") == totals[1].get("pts"):
         return f"the game is not final: tied at {totals[0].get('pts')!r}"
     return None

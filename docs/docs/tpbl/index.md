@@ -9,13 +9,13 @@ description: "sdv-py TPBL: endpoint references, dataset loaders and parsers for 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [TPBL (Taiwan)](#tpbl-taiwan) | `api.tpbl.basketball` | 16 | none |
+| [TPBL (Taiwan)](#tpbl-taiwan) | `api.tpbl.basketball` | 17 | none |
 
 ## TPBL (Taiwan) {#tpbl-taiwan}
 
 | Reference | Functions |
 |---|---:|
-| [TPBL API (api.tpbl.basketball, Taiwan)](reference/tpbl) | 16 |
+| [TPBL API (api.tpbl.basketball, Taiwan)](reference/tpbl) | 17 |
 
 ## Examples
 

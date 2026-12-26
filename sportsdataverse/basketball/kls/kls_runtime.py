@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import warnings
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from urllib.parse import urlsplit
 
 from lxml import etree
@@ -55,8 +55,8 @@ _ROUTES = {
 }
 
 #: The statistics columns of every table, as the site heads them. Drift in them is an error.
-LINE = ("Ind.", "Po.", "1P", "1P%", "2P", "2P%", "3P", "3P%", "23P", "23P%")
-LINE += ("Skok.(N/O)", "Lop.(O/I)", "As.", "Blok.(n/na)", "LG(n/na)")
+_SHOOTING = ("Ind.", "Po.", "1P", "1P%", "2P", "2P%", "3P", "3P%", "23P", "23P%")
+LINE = (*_SHOOTING, "Skok.(N/O)", "Lop.(O/I)", "As.", "Blok.(n/na)", "LG(n/na)")
 _STANDINGS = ("Ut.", "P/I", "KD:KP", "KR", "Bod.")
 
 _TEAM_LINK = re.compile(r"/tim/\?(?:lg=(\d+)&)?id=(\d+)")
@@ -71,7 +71,7 @@ _NO_GAME = ("Undefined variable: liga", "sql exec failed. klubovi")
 _UNREADABLE = (AttributeError, IndexError, KeyError, TypeError, ValueError, etree.ParserError)
 
 #: The site's words for a play, after the player's shirt number and name -> event type.
-_ACTIONS: Tuple[Tuple["re.Pattern[str]", str], ...] = tuple(
+_ACTIONS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
     (re.compile(pattern), event)
     for pattern, event in (
         (r"starter", "starter"),
@@ -114,7 +114,7 @@ def _text(node: Any) -> str:
     return " ".join(node.text_content().split())
 
 
-def _cells(row: Any) -> List[str]:
+def _cells(row: Any) -> list[str]:
     return [_text(cell) for cell in row.xpath("./td")]
 
 
@@ -123,7 +123,7 @@ def _by_id(doc: Any, name: str) -> str:
     return _text(found[0]) if found else ""
 
 
-def _link(pattern: "re.Pattern[str]", node: Any, phase: Any) -> Optional[str]:
+def _link(pattern: re.Pattern[str], node: Any, phase: Any) -> str | None:
     """The id in a node's link. A link without ``lg`` is the regular season's; one of another phase is an error."""
     for href in node.xpath(".//a/@href"):
         if m := pattern.search(href):
@@ -133,7 +133,7 @@ def _link(pattern: "re.Pattern[str]", node: Any, phase: Any) -> Optional[str]:
     return None
 
 
-def _lines(table: Any, head: Tuple[str, ...]) -> List[Tuple[Any, Dict[str, str]]]:
+def _lines(table: Any, head: tuple[str, ...]) -> list[tuple[Any, dict[str, str]]]:
     """The rows of a statistics table below its header, each as (row, ``{heading: cell}``)."""
     first, *rows = table.xpath(".//tr")
     heads = _cells(first)
@@ -144,11 +144,11 @@ def _lines(table: Any, head: Tuple[str, ...]) -> List[Tuple[Any, Dict[str, str]]
         cells = _cells(tr)
         if len(cells) != len(heads):
             raise ValueError("a row is not as wide as its table")
-        out.append((tr, dict(zip(heads[1:], cells[1:]))))
+        out.append((tr, dict(zip(heads[1:], cells[1:], strict=True))))
     return out
 
 
-def _side(doc: Any, which: str, phase: str) -> Dict[str, Any]:
+def _side(doc: Any, which: str, phase: str) -> dict[str, Any]:
     """One team's box score: ``{"players": [...], "totals": {...}}``."""
     *players, (last, totals) = _lines(doc.xpath(f"//*[@id='s{which}']//table")[0], (*LINE, "Min."))
     if _cells(last)[0] != "Total":
@@ -164,7 +164,7 @@ def _side(doc: Any, which: str, phase: str) -> Dict[str, Any]:
     return {"players": rows, "totals": totals}
 
 
-def _periods(doc: Any) -> List[Dict[str, Any]]:
+def _periods(doc: Any) -> list[dict[str, Any]]:
     """The points by period; the site has one column for overtime."""
     rows = []
     for number in range(1, 6):
@@ -174,7 +174,7 @@ def _periods(doc: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _header(doc: Any, asked: Dict[str, Any], where: str) -> Dict[str, Any]:
+def _header(doc: Any, asked: dict[str, Any], where: str) -> dict[str, Any]:
     """The head both pages of a game share.
 
     Raises:
@@ -219,7 +219,7 @@ def _unreadable(where: str, exc: Exception) -> AssetFetchError:
     return AssetFetchError(f"{where}: the page is not readable: {type(exc).__name__}: {exc}")
 
 
-def box_page(text: str, asked: Dict[str, Any], where: str = "box score page") -> Dict[str, Any]:
+def box_page(text: str, asked: dict[str, Any], where: str = "box score page") -> dict[str, Any]:
     """The game, periods and box score a box score page holds, whether the game is played or not.
 
     Args:
@@ -266,7 +266,7 @@ def box_page(text: str, asked: Dict[str, Any], where: str = "box score page") ->
     return {"game": game, "periods": periods, "box": box, "plays": []}
 
 
-def _person(text: str, side: Dict[str, Any], prefix: str) -> Dict[str, Any]:
+def _person(text: str, side: dict[str, Any], prefix: str) -> dict[str, Any]:
     """The player a play names as ``10 Mijailovic Uros``, found in a team's box score."""
     for p in side["players"]:
         if text == f"{p['jersey_number']} {p['player_name']}":
@@ -274,7 +274,7 @@ def _person(text: str, side: Dict[str, Any], prefix: str) -> Dict[str, Any]:
     raise ValueError(f"a play names a player who is not in the box score: {text}")
 
 
-def _play(text: str, sides: List[Dict[str, Any]], is_home: bool) -> Dict[str, Any]:
+def _play(text: str, sides: list[dict[str, Any]], is_home: bool) -> dict[str, Any]:
     """One play's event, players and value. A play in words the reader does not know is an error."""
     team, other = sides if is_home else sides[::-1]
     names = [f"{p['jersey_number']} {p['player_name']}" for p in team["players"]]
@@ -283,7 +283,7 @@ def _play(text: str, sides: List[Dict[str, Any]], is_home: bool) -> Dict[str, An
     event, found = next(((e, m.groupdict()) for rx, e in _ACTIONS if (m := rx.fullmatch(action))), ("", {}))
     if not event:
         raise ValueError(f"unknown play: {text}")
-    row: Dict[str, Any] = {"event_type": event, **(_person(who, team, "") if who else {})}
+    row: dict[str, Any] = {"event_type": event, **(_person(who, team, "") if who else {})}
     if found.get("teammate"):
         row.update(_person(found["teammate"], team, "other_"))
     if found.get("opponent"):
@@ -295,7 +295,34 @@ def _play(text: str, sides: List[Dict[str, Any]], is_home: bool) -> Dict[str, An
     return row
 
 
-def plays_page(text: str, game: Dict[str, Any], where: str = "play-by-play page") -> List[Dict[str, Any]]:
+def _pbp_row(tr: Any, period: int, box: Any) -> dict[str, Any] | None:
+    """One row of the play list in ``period``; None for a row that only counts the minutes."""
+    minute, score, words = _cells(tr)
+    side = tr.xpath("./td")[2].get("class")
+    row: dict[str, Any] = {"period": period, "is_home": None, "description": words}
+    if side is not None:
+        at, points = _MINUTE.fullmatch(minute), _PAIR.fullmatch(score)
+        if at is None or points is None:
+            raise ValueError("a play has no minute or score")
+        row.update(minute=at[1], home_score=points[1], away_score=points[2])
+        row["is_home"] = {"t1": True, "t2": False}[side]
+        row.update(_play(words, box, row["is_home"]))
+    elif _SEPARATOR.fullmatch(words):
+        return None
+    elif words == _START:
+        row["event_type"] = "game_start"
+    elif words == _END:
+        row.update(event_type="game_end", period=period - 1)
+    elif ended := _PERIOD_END.fullmatch(words):
+        if int(ended[1]) + (4 if ended[2] == "produžetka" else 0) != period:
+            raise ValueError("the periods are out of order")
+        row["event_type"] = "period_end"
+    else:
+        raise ValueError(f"unknown play: {words}")
+    return row
+
+
+def plays_page(text: str, game: dict[str, Any], where: str = "play-by-play page") -> list[dict[str, Any]]:
     """The plays of a finished game, oldest first.
 
     Args:
@@ -333,41 +360,23 @@ def plays_page(text: str, game: Dict[str, Any], where: str = "play-by-play page"
             raise NoDataError(f"{where}: the site has no plays for the game")
         if _cells(found[0])[2] != _END:
             raise AssetFetchError(f"{where}: the game has not ended")
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         period = 1
         for tr in reversed(found):
-            minute, score, words = _cells(tr)
-            side = tr.xpath("./td")[2].get("class")
-            row: Dict[str, Any] = {"period": period, "is_home": None, "description": words}
-            if side is not None:
-                at, points = _MINUTE.fullmatch(minute), _PAIR.fullmatch(score)
-                if at is None or points is None:
-                    raise ValueError("a play has no minute or score")
-                row.update(minute=at[1], home_score=points[1], away_score=points[2])
-                row["is_home"] = {"t1": True, "t2": False}[side]
-                row.update(_play(words, game["box"], row["is_home"]))
-            elif _SEPARATOR.fullmatch(words):
+            row = _pbp_row(tr, period, game["box"])
+            if row is None:
                 continue
-            elif words == _START:
-                row["event_type"] = "game_start"
-            elif words == _END:
-                row.update(event_type="game_end", period=period - 1)
-            elif ended := _PERIOD_END.fullmatch(words):
-                if int(ended[1]) + (4 if ended[2] == "produžetka" else 0) != period:
-                    raise ValueError("the periods are out of order")
-                row["event_type"] = "period_end"
+            if row.get("event_type") == "period_end":
                 period += 1
-            else:
-                raise ValueError(f"unknown play: {words}")
             rows.append(row)
     except _UNREADABLE as exc:
         raise _unreadable(where, exc) from None
     return rows
 
 
-def _rounds(text: str) -> List[Tuple[Any, ...]]:
+def _rounds(text: str) -> list[tuple[Any, ...]]:
     """The games of a results or calendar page: ``(round, home id, home, away id, away, score or date, number)``."""
-    rows: List[Tuple[Any, ...]] = []
+    rows: list[tuple[Any, ...]] = []
     current = None
     for tr in lxml_html.fromstring(text).xpath("//table//tr"):
         cells = tr.xpath("./td")
@@ -385,7 +394,7 @@ def _rounds(text: str) -> List[Tuple[Any, ...]]:
     return rows
 
 
-def regular_season(results: str, calendar: str, season: str, where: str = "results page") -> List[Dict[str, Any]]:
+def regular_season(results: str, calendar: str, season: str, where: str = "results page") -> list[dict[str, Any]]:
     """The regular season's games, from the results page (scores, numbers) and the calendar page (dates).
 
     Args:
@@ -415,7 +424,7 @@ def regular_season(results: str, calendar: str, season: str, where: str = "resul
         if [r[:5] for r in played] != [r[:5] for r in dated]:
             raise ValueError("the results and the calendar do not list the same games")
         rows = []
-        for place, (game, when) in enumerate(zip(played, dated), start=1):
+        for place, (game, when) in enumerate(zip(played, dated, strict=True), start=1):
             if game[6] is not None and int(game[6]) != place:
                 raise ValueError("a game's number is not its place in the list")
             score = _PAIR.fullmatch(game[5])
@@ -449,7 +458,7 @@ def regular_season(results: str, calendar: str, season: str, where: str = "resul
     return rows
 
 
-def standings_page(text: str, results: str, where: str = "standings page") -> List[Dict[str, Any]]:
+def standings_page(text: str, results: str, where: str = "standings page") -> list[dict[str, Any]]:
     """The rows of a season's table, checked against the teams of the same season's results.
 
     Args:
@@ -490,7 +499,7 @@ def standings_page(text: str, results: str, where: str = "standings page") -> Li
     return rows
 
 
-def stat_page(text: str, asked: Dict[str, Any], where: str = "statistics page") -> Dict[str, Any]:
+def stat_page(text: str, asked: dict[str, Any], where: str = "statistics page") -> dict[str, Any]:
     """A team's or a player's page: its name, its games and, for a team, its players' totals.
 
     Args:
@@ -538,7 +547,7 @@ def stat_page(text: str, asked: Dict[str, Any], where: str = "statistics page") 
     return {"name": name, "games": games, "players": players}
 
 
-def _html(season: Any, page: str, params: Optional[Dict[str, Any]] = None, *, required: bool = False) -> str:
+def _html(season: Any, page: str, params: dict[str, Any] | None = None, *, required: bool = False) -> str:
     """The text of a season's page. With ``required``, a page that is not there is a failed fetch, not "no data"."""
     url = f"{HOST}/{folder(season)}/ukkls/{page}"
     try:
@@ -557,18 +566,18 @@ def _html(season: Any, page: str, params: Optional[Dict[str, Any]] = None, *, re
     return text
 
 
-def _box(asked: Dict[str, Any], where: str, *, required: bool = False) -> Dict[str, Any]:
+def _box(asked: dict[str, Any], where: str, *, required: bool = False) -> dict[str, Any]:
     page = _html(asked["season"], "box.php", {"lg": asked["phase"], "id": asked["game_number"]}, required=required)
     return box_page(page, asked, where)
 
 
-def _playoffs(season: str, where: str) -> List[Dict[str, Any]]:
+def _playoffs(season: str, where: str) -> list[dict[str, Any]]:
     """The playoff games. The site has no list of them, so their box score pages are opened from number 1 on.
 
     The numbers had no gap in any season so far; the walk still looks one number past the first missing game.
     Only the site's own page for a game it does not have counts as missing.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     number = missing = 0
     while missing < 2:
         number += 1
@@ -592,7 +601,7 @@ def _playoffs(season: str, where: str) -> List[Dict[str, Any]]:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a kss-live.com route and return ``{"rows": ..., "_request": {...}}``.
 
     Args:
@@ -611,6 +620,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         AssetFetchError: any other failed or wrong answer, a redirect, or a game that is not finished.
         TypeError: an unsupported keyword argument.
     """
+    del params  # no route takes any
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a kss-live request: {sorted(kwargs)}")
     where, path = _rt._where(url), urlsplit(url).path

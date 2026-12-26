@@ -200,7 +200,7 @@ Box score of one game by player.
 | `jersey_number` | String | Shirt number as text. |
 | `is_starter` | Boolean | Whether the player was in the starting five. |
 | `minutes` | Int64 | Minutes played, whole; five players' minutes added up for a team. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the player in the game. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -209,13 +209,13 @@ Box score of one game by player.
 | `ft_attempted` | Int64 | Free throws attempted. |
 | `offensive_rebounds` | Int64 | Offensive rebounds by players; team rebounds are in the plays only. |
 | `defensive_rebounds` | Int64 | Defensive rebounds by players; team rebounds are in the plays only. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the player in the game. |
+| `steals` | Int64 | Steals credited to the player in the game. |
+| `turnovers` | Int64 | Turnovers committed by the player in the game. |
+| `blocks` | Int64 | Opponents' shots blocked by the player in the game. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed, a player's technical fouls included. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the player in the game. |
 | `efficiency` | Int64 | The site's efficiency index (Ind.). |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <rows, or a page's parts>, '_request': {...}}`.
@@ -259,7 +259,7 @@ Box score of one game by team.
 | `team` | String | Team name as the site writes it, in capitals and with the sponsor. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team. |
 | `minutes` | Int64 | Minutes played, whole; five players' minutes added up for a team. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the team in the game. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -268,13 +268,13 @@ Box score of one game by team.
 | `ft_attempted` | Int64 | Free throws attempted. |
 | `offensive_rebounds` | Int64 | Offensive rebounds by players; team rebounds are in the plays only. |
 | `defensive_rebounds` | Int64 | Defensive rebounds by players; team rebounds are in the plays only. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the team in the game. |
+| `steals` | Int64 | Steals credited to the team in the game. |
+| `turnovers` | Int64 | Turnovers committed by the team in the game. |
+| `blocks` | Int64 | Opponents' shots blocked by the team in the game. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed, a player's technical fouls included. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the team's players in the game. |
 | `efficiency` | Int64 | The site's efficiency index (Ind.). |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <rows, or a page's parts>, '_request': {...}}`.
@@ -374,10 +374,10 @@ The regular season's table.
 | `position` | Int64 | Place in the table. |
 | `team_id` | Int64 | The site's id of the team, numbered anew in each season and phase, so join on season and phase too. |
 | `team` | String | Team name as the site writes it, in capitals and with the sponsor. |
-| `games` | Int64 | Games played. |
-| `wins` | Int64 | Games won. |
-| `losses` | Int64 | Games lost. |
-| `points_for` | Int64 | Points scored. |
+| `games` | Int64 | Games the team has played in this table. |
+| `wins` | Int64 | Games the team has won in this table. |
+| `losses` | Int64 | Games the team has lost in this table. |
+| `points_for` | Int64 | Points the team has scored in all games of this table. |
 | `points_against` | Int64 | Points allowed. |
 | `points` | Int64 | Table points: two for a win, one for a loss. |
 
@@ -423,7 +423,7 @@ One team's totals in each game of a season's phase.
 | `matchup` | String | The two teams' three-letter codes, home team first, e.g. PAR-SLO. |
 | `team_id` | Int64 | The site's id of the team, numbered anew in each season and phase, so join on season and phase too. |
 | `team` | String | Team name as the site writes it, in capitals and with the sponsor. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the team in the game. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -432,13 +432,13 @@ One team's totals in each game of a season's phase.
 | `ft_attempted` | Int64 | Free throws attempted. |
 | `offensive_rebounds` | Int64 | Offensive rebounds by players; team rebounds are in the plays only. |
 | `defensive_rebounds` | Int64 | Defensive rebounds by players; team rebounds are in the plays only. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the team in the game. |
+| `steals` | Int64 | Steals credited to the team in the game. |
+| `turnovers` | Int64 | Turnovers committed by the team in the game. |
+| `blocks` | Int64 | Opponents' shots blocked by the team in the game. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed, a player's technical fouls included. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the team's players in the game. |
 | `efficiency` | Int64 | The site's efficiency index (Ind.). |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <rows, or a page's parts>, '_request': {...}}`.
@@ -483,9 +483,9 @@ Season totals of one team's players in a season's phase.
 | `team` | String | Team name as the site writes it, in capitals and with the sponsor. |
 | `player_id` | Int64 | The site's id of the player, numbered anew in each season and phase, so join on season and phase too. |
 | `player_name` | String | Player's name as the site writes it, last name first. |
-| `games` | Int64 | Games played. |
+| `games` | Int64 | Games played by the player over the season's phase. |
 | `minutes` | Int64 | Minutes played, whole. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the player over the season's phase. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -494,13 +494,13 @@ Season totals of one team's players in a season's phase.
 | `ft_attempted` | Int64 | Free throws attempted. |
 | `offensive_rebounds` | Int64 | Offensive rebounds by players; team rebounds are in the plays only. |
 | `defensive_rebounds` | Int64 | Defensive rebounds by players; team rebounds are in the plays only. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the player over the season's phase. |
+| `steals` | Int64 | Steals credited to the player over the season's phase. |
+| `turnovers` | Int64 | Turnovers committed by the player over the season's phase. |
+| `blocks` | Int64 | Opponents' shots blocked by the player over the season's phase. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed, a player's technical fouls included. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the player over the season's phase. |
 | `efficiency` | Int64 | The site's efficiency index (Ind.). |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <rows, or a page's parts>, '_request': {...}}`.
@@ -546,7 +546,7 @@ One player's line in each game of a season's phase.
 | `player_id` | Int64 | The site's id of the player, numbered anew in each season and phase, so join on season and phase too. |
 | `player` | String | Player's name, last name first, with the team in brackets. |
 | `minutes` | Int64 | Minutes played, whole. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the player in the game. |
 | `fg2_made` | Int64 | Two-point field goals made. |
 | `fg2_attempted` | Int64 | Two-point field goals attempted. |
 | `fg3_made` | Int64 | Three-point field goals made. |
@@ -555,13 +555,13 @@ One player's line in each game of a season's phase.
 | `ft_attempted` | Int64 | Free throws attempted. |
 | `offensive_rebounds` | Int64 | Offensive rebounds by players; team rebounds are in the plays only. |
 | `defensive_rebounds` | Int64 | Defensive rebounds by players; team rebounds are in the plays only. |
-| `assists` | Int64 | Assists. |
-| `steals` | Int64 | Steals. |
-| `turnovers` | Int64 | Turnovers. |
-| `blocks` | Int64 | Shots blocked. |
+| `assists` | Int64 | Assists credited to the player in the game. |
+| `steals` | Int64 | Steals credited to the player in the game. |
+| `turnovers` | Int64 | Turnovers committed by the player in the game. |
+| `blocks` | Int64 | Opponents' shots blocked by the player in the game. |
 | `shots_blocked_against` | Int64 | Own shots blocked by the opponent. |
 | `fouls` | Int64 | Fouls committed, a player's technical fouls included. |
-| `fouls_drawn` | Int64 | Fouls drawn. |
+| `fouls_drawn` | Int64 | Opponents' fouls committed on the player in the game. |
 | `efficiency` | Int64 | The site's efficiency index (Ind.). |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <rows, or a page's parts>, '_request': {...}}`.
