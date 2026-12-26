@@ -304,12 +304,12 @@
    "passer_seasons": 110,
    "expected_sd": 0.003950888977165751,
    "agreement_with_depth": {
-    "completion": 0.8233499950911625,
-    "cpoe": 0.8238310821234106
+    "completion": 0.8233499950911628,
+    "cpoe": 0.8238310821234104
    },
    "next_season_pairs": 53,
    "next_season": {
-    "completion": 0.27876098836429275,
+    "completion": 0.2787609883642928,
     "cpoe": 0.25074287893137986,
     "cpoe_with_depth": 0.3406713387828575
    }

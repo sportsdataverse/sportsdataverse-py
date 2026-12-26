@@ -215,8 +215,8 @@ def choose(rows: pl.DataFrame, contenders: Sequence[Contender]) -> dict[str, Any
             for trees in TREES:
                 losses[trees].append(log_loss(y, model.predict(data, iteration_range=(0, trees))))
         table[contender.name] = {str(t): float(np.concatenate(v).mean()) for t, v in losses.items()}
-    name, trees = min(((n, t) for n, row in table.items() for t in row), key=lambda k: table[k[0]][k[1]])
-    return {"log_loss": table, "contender": name, "trees": int(trees)}
+    name, best = min(((n, t) for n, row in table.items() for t in row), key=lambda k: table[k[0]][k[1]])
+    return {"log_loss": table, "contender": name, "trees": int(best)}
 
 
 def rates(rows: pl.DataFrame, season: int, keys: list[str], name: str) -> pl.DataFrame:
@@ -240,7 +240,7 @@ def score_tests(rows: pl.DataFrame, contender: Contender, trees: int, seasons: I
     out = []
     for season in seasons:
         held = rows.filter(pl.col("season") == season)
-        constant = float(rows.filter(pl.col("season") == season - 1)["y"].mean())  # type: ignore[arg-type]
+        constant = float(rows.filter(pl.col("season") == season - 1)["y"].mean())
         for keys, name in ((["down", "distance_group"], "table"), ([*WORDS, "qb_hit"], "words_table")):
             held = held.join(
                 rates(rows, season, keys, name), on=keys, how="left", nulls_equal=True, maintain_order="left"
@@ -269,8 +269,9 @@ def game_draws(games: np.ndarray, seed: int = SEED) -> list[np.ndarray]:
 
 def ranged(value: Callable[[np.ndarray], float], n: int, draws: list[np.ndarray]) -> dict[str, float]:
     """A statistic of row numbers, with its 95% range over the resamples."""
-    low, high = np.percentile([value(d) for d in draws], [2.5, 97.5])
-    return {"value": float(value(np.arange(n))), "low": float(low), "high": float(high)}
+    values = [value(d) for d in draws]
+    low, high = (float(np.percentile(values, q)) for q in (2.5, 97.5))
+    return {"value": float(value(np.arange(n))), "low": low, "high": high}
 
 
 def gaps(scored: pl.DataFrame) -> dict[str, dict[str, tuple[float, int]]]:
@@ -322,7 +323,7 @@ def corr(a: np.ndarray, b: np.ndarray) -> float:
 def auc(y: np.ndarray, p: np.ndarray) -> float:
     """How often a completed pass has a higher chance than an incomplete one, ties counted half."""
     rank = pl.Series(p).rank("average").to_numpy()
-    hits = y.sum()
+    hits = float(y.sum())
     return float((rank[y == 1].sum() - hits * (hits + 1) / 2) / (hits * (len(y) - hits)))
 
 
@@ -344,7 +345,7 @@ def seasons_report(scored: pl.DataFrame) -> dict[str, Any]:
     names = ("completion", "cpoe", "cpoe_with_depth")
     return {
         "passer_seasons": per.height,
-        "expected_sd": float(per["expected"].std()),  # type: ignore[arg-type]
+        "expected_sd": float(per["expected"].std()),
         "agreement_with_depth": {
             n: corr(per[n].to_numpy(), per["cpoe_with_depth"].to_numpy()) for n in ("completion", "cpoe")
         },
@@ -396,7 +397,7 @@ def judge(scored: pl.DataFrame, part: Part) -> dict[str, Any]:
         "worst_slice": {"slice": worst, "gap": judged[worst]},
         "passer_games": {
             "count": box.height,
-            "expected_sd": float(box["expected"].std()),  # type: ignore[arg-type]
+            "expected_sd": float(box["expected"].std()),
             "agreement_with_depth": {n: corr(c[n], c["cpoe_with_depth"]) for n in c if n != "cpoe_with_depth"},
             "cpoe_minus_completion": earns,
         },
