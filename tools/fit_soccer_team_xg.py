@@ -1,5 +1,5 @@
 # tools/fit_soccer_team_xg.py
-"""Fit and test ``soccer_team_xg``: what a shot on target, any other shot and a penalty kick are worth.
+"""Fit and test ``soccer_team_xg``: what a shot and a penalty kick are worth, and whether shots on target add to it.
 
 The rule, written before the first fit, is in ``docs/docs/architecture/soccer-team-xg.md``. The weights come from goals
 alone, on 2022-23 and 2023-24 of the five big European leagues. American Soccer Analysis' expected goals of 2024 pick
@@ -27,7 +27,7 @@ import polars as pl
 import requests
 
 from sportsdataverse.soccer.asa import asa_games_xgoals
-from sportsdataverse.soccer.team_xg import shot_counts
+from sportsdataverse.soccer.team_xg import PENALTY_XG, SHOT_XG
 
 EUROPE = ("eng.1", "esp.1", "ger.1", "ita.1", "fra.1")
 AMERICA = {"usa.1": "mls", "usa.nwsl": "nwsl", "usa.usl.1": "uslc"}  # ESPN's name -> American Soccer Analysis'
@@ -179,8 +179,12 @@ def usable(frame: pl.DataFrame) -> pl.DataFrame:
     """Matches with a whole box score, and the two shot counts without the penalties."""
     broken = (pl.col("goals") > pl.col("on")) | (pl.col("on") > pl.col("shots"))
     whole = frame.filter((~broken.any() & (pl.col("shots").sum() > 0)).over("game_id"))
-    on, other = shot_counts(pl.col("shots"), pl.col("on"), pl.col("pens"))
-    return whole.with_columns(on_np=on, other_np=other, goals_np=pl.col("goals") - pl.col("pens_scored"))
+    on, shots, pens = (pl.col(c) for c in ("on", "shots", "pens"))
+    return whole.with_columns(  # a penalty comes off the shots on target first, a missed one too
+        on_np=pl.max_horizontal(on - pens, pl.lit(0.0)),
+        other_np=pl.max_horizontal(shots - pl.max_horizontal(on, pens), pl.lit(0.0)),
+        goals_np=pl.col("goals") - pl.col("pens_scored"),
+    )
 
 
 # --- fitting ----------------------------------------------------------------------------------------------------------
@@ -325,6 +329,7 @@ def main() -> None:
     for name, w in weights.items():
         print(f"  {name:<15} on target {w[0]:.4f}  other {w[1]:.4f}  penalty {w[2]:.4f}")
     names = list(weights)
+    print(f"  shipped: a shot {SHOT_XG}, a penalty {PENALTY_XG}")
 
     seen = usable(matches(args.data, CHOOSE))
     chosen_on = score(join_oracle(seen, asa_oracle(CHOOSE)), weights)

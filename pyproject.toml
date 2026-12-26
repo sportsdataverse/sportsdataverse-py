@@ -1450,6 +1450,7 @@ files = [
     "sportsdataverse/soccer/spadl.py",
     "sportsdataverse/soccer/xthreat.py",
     "sportsdataverse/soccer/match_measures.py",
+    "sportsdataverse/soccer/team_xg.py",
     "sportsdataverse/soccer/soccer_reep_crosswalk.py",
     "sportsdataverse/soccer/soccer_transfermarkt.py",
     "sportsdataverse/f1/f1_parsers.py",

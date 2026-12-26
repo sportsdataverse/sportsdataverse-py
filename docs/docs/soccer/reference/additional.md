@@ -49,3 +49,4 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [soccer_game_story](additional/analytics.md#soccer_game_story) | How the winner won it, for one or many soccer matches: edges in goals, the moment, halves, runs, performers. |
+| [soccer_team_xg](additional/analytics.md#soccer_team_xg) | Estimate each team's expected goals from its box score. |

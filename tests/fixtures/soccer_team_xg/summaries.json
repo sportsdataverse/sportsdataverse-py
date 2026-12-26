@@ -1,0 +1,986 @@
+{
+ "723387": {
+  "boxscore": {
+   "teams": [
+    {
+     "team": {
+      "id": "20684",
+      "uid": "s:600~t:20684",
+      "slug": "union_omaha",
+      "location": "Union Omaha",
+      "name": "Union Omaha",
+      "abbreviation": "OMA",
+      "displayName": "Union Omaha",
+      "shortDisplayName": "Omaha",
+      "color": "000000",
+      "alternateColor": "C4D600",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20684.png",
+      "uniform": {
+       "type": "home",
+       "color": "000000"
+      }
+     },
+     "statistics": [
+      {
+       "name": "foulsCommitted",
+       "displayValue": "10",
+       "label": "Fouls"
+      },
+      {
+       "name": "yellowCards",
+       "displayValue": "0",
+       "label": "Yellow Cards"
+      },
+      {
+       "name": "redCards",
+       "displayValue": "0",
+       "label": "Red Cards"
+      },
+      {
+       "name": "offsides",
+       "displayValue": "0",
+       "label": "Offsides"
+      },
+      {
+       "name": "wonCorners",
+       "displayValue": "5",
+       "label": "Corner Kicks"
+      },
+      {
+       "name": "saves",
+       "displayValue": "0",
+       "label": "Saves"
+      },
+      {
+       "name": "possessionPct",
+       "displayValue": "41.5",
+       "label": "Possession"
+      },
+      {
+       "name": "totalShots",
+       "displayValue": "20",
+       "label": "SHOTS"
+      },
+      {
+       "name": "shotsOnTarget",
+       "displayValue": "8",
+       "label": "ON GOAL"
+      },
+      {
+       "name": "shotPct",
+       "displayValue": "0.4",
+       "label": "On Target %"
+      },
+      {
+       "name": "penaltyKickGoals",
+       "displayValue": "0",
+       "label": "Penalty Goals"
+      },
+      {
+       "name": "penaltyKickShots",
+       "displayValue": "0",
+       "label": "Penalty Kicks Taken"
+      },
+      {
+       "name": "accuratePasses",
+       "displayValue": "0",
+       "label": "Accurate Passes"
+      },
+      {
+       "name": "totalPasses",
+       "displayValue": "0",
+       "label": "Passes"
+      },
+      {
+       "name": "passPct",
+       "displayValue": "0.0",
+       "label": "Pass Completion %"
+      },
+      {
+       "name": "accurateCrosses",
+       "displayValue": "0",
+       "label": "Accurate Crosses"
+      },
+      {
+       "name": "totalCrosses",
+       "displayValue": "0",
+       "label": "Crosses"
+      },
+      {
+       "name": "crossPct",
+       "displayValue": "0.0",
+       "label": "Cross %"
+      },
+      {
+       "name": "totalLongBalls",
+       "displayValue": "0",
+       "label": "Long Balls"
+      },
+      {
+       "name": "accurateLongBalls",
+       "displayValue": "0",
+       "label": "Accurate Long Balls"
+      },
+      {
+       "name": "longballPct",
+       "displayValue": "0.0",
+       "label": "Long Balls %"
+      },
+      {
+       "name": "blockedShots",
+       "displayValue": "2",
+       "label": "Blocked Shots"
+      },
+      {
+       "name": "effectiveTackles",
+       "displayValue": "0",
+       "label": "Effective Tackles"
+      },
+      {
+       "name": "totalTackles",
+       "displayValue": "0",
+       "label": "Tackles"
+      },
+      {
+       "name": "tacklePct",
+       "displayValue": "0.0",
+       "label": "Tackle %"
+      },
+      {
+       "name": "interceptions",
+       "displayValue": "0",
+       "label": "Interceptions"
+      },
+      {
+       "name": "effectiveClearance",
+       "displayValue": "0",
+       "label": "Effective Clearances"
+      },
+      {
+       "name": "totalClearance",
+       "displayValue": "0",
+       "label": "Clearances"
+      }
+     ],
+     "displayOrder": 1,
+     "homeAway": "home"
+    },
+    {
+     "team": {
+      "id": "22130",
+      "uid": "s:600~t:22130",
+      "slug": "spokane_velocity_fc",
+      "location": "Spokane Velocity FC",
+      "name": "Spokane Velocity FC",
+      "abbreviation": "SPV",
+      "displayName": "Spokane Velocity FC",
+      "shortDisplayName": "Spokane",
+      "color": "0093b2",
+      "alternateColor": "f4f4f4",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22130.png",
+      "uniform": {
+       "type": "away",
+       "color": "FFFFFF"
+      }
+     },
+     "statistics": [
+      {
+       "name": "foulsCommitted",
+       "displayValue": "13",
+       "label": "Fouls"
+      },
+      {
+       "name": "yellowCards",
+       "displayValue": "3",
+       "label": "Yellow Cards"
+      },
+      {
+       "name": "redCards",
+       "displayValue": "0",
+       "label": "Red Cards"
+      },
+      {
+       "name": "offsides",
+       "displayValue": "0",
+       "label": "Offsides"
+      },
+      {
+       "name": "wonCorners",
+       "displayValue": "5",
+       "label": "Corner Kicks"
+      },
+      {
+       "name": "saves",
+       "displayValue": "5",
+       "label": "Saves"
+      },
+      {
+       "name": "possessionPct",
+       "displayValue": "58.5",
+       "label": "Possession"
+      },
+      {
+       "name": "totalShots",
+       "displayValue": "2",
+       "label": "SHOTS"
+      },
+      {
+       "name": "shotsOnTarget",
+       "displayValue": "0",
+       "label": "ON GOAL"
+      },
+      {
+       "name": "shotPct",
+       "displayValue": "0.0",
+       "label": "On Target %"
+      },
+      {
+       "name": "penaltyKickGoals",
+       "displayValue": "0",
+       "label": "Penalty Goals"
+      },
+      {
+       "name": "penaltyKickShots",
+       "displayValue": "0",
+       "label": "Penalty Kicks Taken"
+      },
+      {
+       "name": "accuratePasses",
+       "displayValue": "0",
+       "label": "Accurate Passes"
+      },
+      {
+       "name": "totalPasses",
+       "displayValue": "0",
+       "label": "Passes"
+      },
+      {
+       "name": "passPct",
+       "displayValue": "0.0",
+       "label": "Pass Completion %"
+      },
+      {
+       "name": "accurateCrosses",
+       "displayValue": "0",
+       "label": "Accurate Crosses"
+      },
+      {
+       "name": "totalCrosses",
+       "displayValue": "0",
+       "label": "Crosses"
+      },
+      {
+       "name": "crossPct",
+       "displayValue": "0.0",
+       "label": "Cross %"
+      },
+      {
+       "name": "totalLongBalls",
+       "displayValue": "0",
+       "label": "Long Balls"
+      },
+      {
+       "name": "accurateLongBalls",
+       "displayValue": "0",
+       "label": "Accurate Long Balls"
+      },
+      {
+       "name": "longballPct",
+       "displayValue": "0.0",
+       "label": "Long Balls %"
+      },
+      {
+       "name": "blockedShots",
+       "displayValue": "2",
+       "label": "Blocked Shots"
+      },
+      {
+       "name": "effectiveTackles",
+       "displayValue": "0",
+       "label": "Effective Tackles"
+      },
+      {
+       "name": "totalTackles",
+       "displayValue": "0",
+       "label": "Tackles"
+      },
+      {
+       "name": "tacklePct",
+       "displayValue": "0.0",
+       "label": "Tackle %"
+      },
+      {
+       "name": "interceptions",
+       "displayValue": "0",
+       "label": "Interceptions"
+      },
+      {
+       "name": "effectiveClearance",
+       "displayValue": "0",
+       "label": "Effective Clearances"
+      },
+      {
+       "name": "totalClearance",
+       "displayValue": "0",
+       "label": "Clearances"
+      }
+     ],
+     "displayOrder": 2,
+     "homeAway": "away"
+    }
+   ]
+  }
+ },
+ "726821": {
+  "boxscore": {
+   "teams": [
+    {
+     "team": {
+      "id": "182",
+      "uid": "s:600~t:182",
+      "slug": "usa.chicago",
+      "location": "Chicago Fire FC",
+      "name": "Chicago Fire FC",
+      "abbreviation": "CHI",
+      "displayName": "Chicago Fire FC",
+      "shortDisplayName": "Chicago",
+      "color": "7ccdef",
+      "alternateColor": "ff0000",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/182.png"
+     },
+     "statistics": [
+      {
+       "name": "foulsCommitted",
+       "displayValue": "13",
+       "label": "Fouls"
+      },
+      {
+       "name": "yellowCards",
+       "displayValue": "1",
+       "label": "Yellow Cards"
+      },
+      {
+       "name": "redCards",
+       "displayValue": "0",
+       "label": "Red Cards"
+      },
+      {
+       "name": "offsides",
+       "displayValue": "0",
+       "label": "Offsides"
+      },
+      {
+       "name": "wonCorners",
+       "displayValue": "5",
+       "label": "Corner Kicks"
+      },
+      {
+       "name": "saves",
+       "displayValue": "5",
+       "label": "Saves"
+      },
+      {
+       "name": "possessionPct",
+       "displayValue": "41.4",
+       "label": "Possession"
+      },
+      {
+       "name": "totalShots",
+       "displayValue": "11",
+       "label": "SHOTS"
+      },
+      {
+       "name": "shotsOnTarget",
+       "displayValue": "4",
+       "label": "ON GOAL"
+      },
+      {
+       "name": "shotPct",
+       "displayValue": "0.4",
+       "label": "On Target %"
+      },
+      {
+       "name": "penaltyKickGoals",
+       "displayValue": "0",
+       "label": "Penalty Goals"
+      },
+      {
+       "name": "penaltyKickShots",
+       "displayValue": "0",
+       "label": "Penalty Kicks Taken"
+      },
+      {
+       "name": "accuratePasses",
+       "displayValue": "283",
+       "label": "Accurate Passes"
+      },
+      {
+       "name": "totalPasses",
+       "displayValue": "366",
+       "label": "Passes"
+      },
+      {
+       "name": "passPct",
+       "displayValue": "0.8",
+       "label": "Pass Completion %"
+      },
+      {
+       "name": "accurateCrosses",
+       "displayValue": "4",
+       "label": "Accurate Crosses"
+      },
+      {
+       "name": "totalCrosses",
+       "displayValue": "15",
+       "label": "Crosses"
+      },
+      {
+       "name": "crossPct",
+       "displayValue": "0.3",
+       "label": "Cross %"
+      },
+      {
+       "name": "totalLongBalls",
+       "displayValue": "38",
+       "label": "Long Balls"
+      },
+      {
+       "name": "accurateLongBalls",
+       "displayValue": "11",
+       "label": "Accurate Long Balls"
+      },
+      {
+       "name": "longballPct",
+       "displayValue": "0.3",
+       "label": "Long Balls %"
+      },
+      {
+       "name": "blockedShots",
+       "displayValue": "2",
+       "label": "Blocked Shots"
+      },
+      {
+       "name": "effectiveTackles",
+       "displayValue": "9",
+       "label": "Effective Tackles"
+      },
+      {
+       "name": "totalTackles",
+       "displayValue": "18",
+       "label": "Tackles"
+      },
+      {
+       "name": "tacklePct",
+       "displayValue": "0.5",
+       "label": "Tackle %"
+      },
+      {
+       "name": "interceptions",
+       "displayValue": "15",
+       "label": "Interceptions"
+      },
+      {
+       "name": "effectiveClearance",
+       "displayValue": "56",
+       "label": "Effective Clearances"
+      },
+      {
+       "name": "totalClearance",
+       "displayValue": "56",
+       "label": "Clearances"
+      }
+     ],
+     "displayOrder": 1,
+     "homeAway": "home"
+    },
+    {
+     "team": {
+      "id": "193",
+      "uid": "s:600~t:193",
+      "slug": "usa.dc_united",
+      "location": "D.C. United",
+      "name": "D.C. United",
+      "abbreviation": "DC",
+      "displayName": "D.C. United",
+      "shortDisplayName": "D.C. United",
+      "color": "000000",
+      "alternateColor": "d61018",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/193.png",
+      "uniform": {
+       "type": "away",
+       "color": "FFFFFF"
+      }
+     },
+     "statistics": [
+      {
+       "name": "foulsCommitted",
+       "displayValue": "17",
+       "label": "Fouls"
+      },
+      {
+       "name": "yellowCards",
+       "displayValue": "3",
+       "label": "Yellow Cards"
+      },
+      {
+       "name": "redCards",
+       "displayValue": "0",
+       "label": "Red Cards"
+      },
+      {
+       "name": "offsides",
+       "displayValue": "3",
+       "label": "Offsides"
+      },
+      {
+       "name": "wonCorners",
+       "displayValue": "10",
+       "label": "Corner Kicks"
+      },
+      {
+       "name": "saves",
+       "displayValue": "2",
+       "label": "Saves"
+      },
+      {
+       "name": "possessionPct",
+       "displayValue": "58.6",
+       "label": "Possession"
+      },
+      {
+       "name": "totalShots",
+       "displayValue": "18",
+       "label": "SHOTS"
+      },
+      {
+       "name": "shotsOnTarget",
+       "displayValue": "6",
+       "label": "ON GOAL"
+      },
+      {
+       "name": "shotPct",
+       "displayValue": "0.3",
+       "label": "On Target %"
+      },
+      {
+       "name": "penaltyKickGoals",
+       "displayValue": "0",
+       "label": "Penalty Goals"
+      },
+      {
+       "name": "penaltyKickShots",
+       "displayValue": "1",
+       "label": "Penalty Kicks Taken"
+      },
+      {
+       "name": "accuratePasses",
+       "displayValue": "407",
+       "label": "Accurate Passes"
+      },
+      {
+       "name": "totalPasses",
+       "displayValue": "518",
+       "label": "Passes"
+      },
+      {
+       "name": "passPct",
+       "displayValue": "0.8",
+       "label": "Pass Completion %"
+      },
+      {
+       "name": "accurateCrosses",
+       "displayValue": "9",
+       "label": "Accurate Crosses"
+      },
+      {
+       "name": "totalCrosses",
+       "displayValue": "26",
+       "label": "Crosses"
+      },
+      {
+       "name": "crossPct",
+       "displayValue": "0.3",
+       "label": "Cross %"
+      },
+      {
+       "name": "totalLongBalls",
+       "displayValue": "65",
+       "label": "Long Balls"
+      },
+      {
+       "name": "accurateLongBalls",
+       "displayValue": "31",
+       "label": "Accurate Long Balls"
+      },
+      {
+       "name": "longballPct",
+       "displayValue": "0.5",
+       "label": "Long Balls %"
+      },
+      {
+       "name": "blockedShots",
+       "displayValue": "6",
+       "label": "Blocked Shots"
+      },
+      {
+       "name": "effectiveTackles",
+       "displayValue": "18",
+       "label": "Effective Tackles"
+      },
+      {
+       "name": "totalTackles",
+       "displayValue": "26",
+       "label": "Tackles"
+      },
+      {
+       "name": "tacklePct",
+       "displayValue": "0.7",
+       "label": "Tackle %"
+      },
+      {
+       "name": "interceptions",
+       "displayValue": "7",
+       "label": "Interceptions"
+      },
+      {
+       "name": "effectiveClearance",
+       "displayValue": "26",
+       "label": "Effective Clearances"
+      },
+      {
+       "name": "totalClearance",
+       "displayValue": "26",
+       "label": "Clearances"
+      }
+     ],
+     "displayOrder": 2,
+     "homeAway": "away"
+    }
+   ]
+  }
+ },
+ "727020": {
+  "boxscore": {
+   "teams": [
+    {
+     "team": {
+      "id": "18418",
+      "uid": "s:600~t:18418",
+      "slug": "usa.atlanta_united_fc",
+      "location": "Atlanta United FC",
+      "name": "Atlanta United FC",
+      "abbreviation": "ATL",
+      "displayName": "Atlanta United FC",
+      "shortDisplayName": "Atlanta",
+      "color": "9d2235",
+      "alternateColor": "aa9767",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18418.png"
+     },
+     "statistics": [
+      {
+       "name": "foulsCommitted",
+       "displayValue": "0",
+       "label": "Fouls"
+      },
+      {
+       "name": "yellowCards",
+       "displayValue": "0",
+       "label": "Yellow Cards"
+      },
+      {
+       "name": "redCards",
+       "displayValue": "0",
+       "label": "Red Cards"
+      },
+      {
+       "name": "offsides",
+       "displayValue": "0",
+       "label": "Offsides"
+      },
+      {
+       "name": "wonCorners",
+       "displayValue": "0",
+       "label": "Corner Kicks"
+      },
+      {
+       "name": "saves",
+       "displayValue": "0",
+       "label": "Saves"
+      },
+      {
+       "name": "possessionPct",
+       "displayValue": "0",
+       "label": "Possession"
+      },
+      {
+       "name": "totalShots",
+       "displayValue": "0",
+       "label": "SHOTS"
+      },
+      {
+       "name": "shotsOnTarget",
+       "displayValue": "0",
+       "label": "ON GOAL"
+      },
+      {
+       "name": "shotPct",
+       "displayValue": "0.0",
+       "label": "On Target %"
+      },
+      {
+       "name": "penaltyKickGoals",
+       "displayValue": "0",
+       "label": "Penalty Goals"
+      },
+      {
+       "name": "penaltyKickShots",
+       "displayValue": "0",
+       "label": "Penalty Kicks Taken"
+      },
+      {
+       "name": "accuratePasses",
+       "displayValue": "0",
+       "label": "Accurate Passes"
+      },
+      {
+       "name": "totalPasses",
+       "displayValue": "0",
+       "label": "Passes"
+      },
+      {
+       "name": "passPct",
+       "displayValue": "0.0",
+       "label": "Pass Completion %"
+      },
+      {
+       "name": "accurateCrosses",
+       "displayValue": "0",
+       "label": "Accurate Crosses"
+      },
+      {
+       "name": "totalCrosses",
+       "displayValue": "0",
+       "label": "Crosses"
+      },
+      {
+       "name": "crossPct",
+       "displayValue": "0.0",
+       "label": "Cross %"
+      },
+      {
+       "name": "totalLongBalls",
+       "displayValue": "0",
+       "label": "Long Balls"
+      },
+      {
+       "name": "accurateLongBalls",
+       "displayValue": "0",
+       "label": "Accurate Long Balls"
+      },
+      {
+       "name": "longballPct",
+       "displayValue": "0.0",
+       "label": "Long Balls %"
+      },
+      {
+       "name": "blockedShots",
+       "displayValue": "0",
+       "label": "Blocked Shots"
+      },
+      {
+       "name": "effectiveTackles",
+       "displayValue": "0",
+       "label": "Effective Tackles"
+      },
+      {
+       "name": "totalTackles",
+       "displayValue": "0",
+       "label": "Tackles"
+      },
+      {
+       "name": "tacklePct",
+       "displayValue": "0.0",
+       "label": "Tackle %"
+      },
+      {
+       "name": "interceptions",
+       "displayValue": "0",
+       "label": "Interceptions"
+      },
+      {
+       "name": "effectiveClearance",
+       "displayValue": "0",
+       "label": "Effective Clearances"
+      },
+      {
+       "name": "totalClearance",
+       "displayValue": "0",
+       "label": "Clearances"
+      }
+     ],
+     "displayOrder": 1,
+     "homeAway": "home"
+    },
+    {
+     "team": {
+      "id": "18267",
+      "uid": "s:600~t:18267",
+      "slug": "fc_cincinnati",
+      "location": "FC Cincinnati",
+      "name": "FC Cincinnati",
+      "abbreviation": "CIN",
+      "displayName": "FC Cincinnati",
+      "shortDisplayName": "Cincinnati",
+      "color": "003087",
+      "alternateColor": "fe5000",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/18267.png"
+     },
+     "statistics": [
+      {
+       "name": "foulsCommitted",
+       "displayValue": "0",
+       "label": "Fouls"
+      },
+      {
+       "name": "yellowCards",
+       "displayValue": "0",
+       "label": "Yellow Cards"
+      },
+      {
+       "name": "redCards",
+       "displayValue": "0",
+       "label": "Red Cards"
+      },
+      {
+       "name": "offsides",
+       "displayValue": "0",
+       "label": "Offsides"
+      },
+      {
+       "name": "wonCorners",
+       "displayValue": "0",
+       "label": "Corner Kicks"
+      },
+      {
+       "name": "saves",
+       "displayValue": "0",
+       "label": "Saves"
+      },
+      {
+       "name": "possessionPct",
+       "displayValue": "0",
+       "label": "Possession"
+      },
+      {
+       "name": "totalShots",
+       "displayValue": "0",
+       "label": "SHOTS"
+      },
+      {
+       "name": "shotsOnTarget",
+       "displayValue": "0",
+       "label": "ON GOAL"
+      },
+      {
+       "name": "shotPct",
+       "displayValue": "0.0",
+       "label": "On Target %"
+      },
+      {
+       "name": "penaltyKickGoals",
+       "displayValue": "0",
+       "label": "Penalty Goals"
+      },
+      {
+       "name": "penaltyKickShots",
+       "displayValue": "0",
+       "label": "Penalty Kicks Taken"
+      },
+      {
+       "name": "accuratePasses",
+       "displayValue": "0",
+       "label": "Accurate Passes"
+      },
+      {
+       "name": "totalPasses",
+       "displayValue": "0",
+       "label": "Passes"
+      },
+      {
+       "name": "passPct",
+       "displayValue": "0.0",
+       "label": "Pass Completion %"
+      },
+      {
+       "name": "accurateCrosses",
+       "displayValue": "0",
+       "label": "Accurate Crosses"
+      },
+      {
+       "name": "totalCrosses",
+       "displayValue": "0",
+       "label": "Crosses"
+      },
+      {
+       "name": "crossPct",
+       "displayValue": "0.0",
+       "label": "Cross %"
+      },
+      {
+       "name": "totalLongBalls",
+       "displayValue": "0",
+       "label": "Long Balls"
+      },
+      {
+       "name": "accurateLongBalls",
+       "displayValue": "0",
+       "label": "Accurate Long Balls"
+      },
+      {
+       "name": "longballPct",
+       "displayValue": "0.0",
+       "label": "Long Balls %"
+      },
+      {
+       "name": "blockedShots",
+       "displayValue": "0",
+       "label": "Blocked Shots"
+      },
+      {
+       "name": "effectiveTackles",
+       "displayValue": "0",
+       "label": "Effective Tackles"
+      },
+      {
+       "name": "totalTackles",
+       "displayValue": "0",
+       "label": "Tackles"
+      },
+      {
+       "name": "tacklePct",
+       "displayValue": "0.0",
+       "label": "Tackle %"
+      },
+      {
+       "name": "interceptions",
+       "displayValue": "0",
+       "label": "Interceptions"
+      },
+      {
+       "name": "effectiveClearance",
+       "displayValue": "0",
+       "label": "Effective Clearances"
+      },
+      {
+       "name": "totalClearance",
+       "displayValue": "0",
+       "label": "Clearances"
+      }
+     ],
+     "displayOrder": 2,
+     "homeAway": "away"
+    }
+   ]
+  }
+ }
+}

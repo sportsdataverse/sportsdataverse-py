@@ -115269,6 +115269,42 @@ soccer_progressive_actions:
   time_seconds: Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions.
   type_id: Integer code of the SPADL action type; type_name holds the label.
   type_name: SPADL action type label (e.g., "pass", "shot", "clearance", "dribble").
+soccer_team_xg:
+  accurate_crosses: Number of crosses into the opponent's area completed successfully by the team.
+  accurate_long_balls: Number of long-ball passes completed successfully by the team during the match.
+  accurate_passes: Number of passes completed successfully by the team during the match.
+  blocked_shots: Number of the team's own shots that the opponent blocked.
+  cross_pct: Percentage of the team's crossing attempts that were accurate during the match.
+  effective_clearance: Number of defensive clearances that successfully removed the ball from the danger area for the
+    team.
+  effective_tackles: Number of tackles by the team that successfully dispossessed the opposing player.
+  fouls_committed: Total number of fouls committed by the team during the match.
+  home_away: Whether the team was the home or away side, as "home" or "away".
+  interceptions: Number of opponent passes the team intercepted during the match.
+  longball_pct: Percentage of long-ball attempts by the team that were accurate during the match.
+  offsides: Total number of offside calls against the team during the match.
+  pass_pct: Percentage of passes attempted by the team that were completed successfully.
+  penalty_kick_goals: Number of goals scored by the team from penalty kicks during the match.
+  penalty_kick_shots: Number of penalty kick attempts taken by the team during the match.
+  possession_pct: Percentage of total ball possession time held by the team during the match.
+  red_cards: Total number of red cards received by the team during the match.
+  saves: Total number of saves made by the team's goalkeepers during the match.
+  shot_pct: Percentage of the team's shot attempts that were on target during the match.
+  shots_on_target: Number of the team's shot attempts that were on target, requiring a save or resulting in a goal.
+  tackle_pct: Percentage of the team's tackle attempts that were effective in winning possession.
+  team_abbreviation: Short abbreviation of the team (e.g., "ARS").
+  team_id: ESPN identifier of the team the row belongs to.
+  team_name: Full display name of the team.
+  team_xg: Team's expected goals estimated from its shots and penalties. Own goals are left out. Null when the match has
+    no box score.
+  total_clearance: Total number of defensive clearances made by the team during the match.
+  total_crosses: Total number of crossing attempts made by the team during the match.
+  total_long_balls: Total number of long-ball passes attempted by the team during the match.
+  total_passes: Total number of passes attempted by the team during the match.
+  total_shots: Total number of shot attempts taken by the team during the match.
+  total_tackles: Total number of tackles attempted by the team during the match.
+  won_corners: Total number of corner kicks earned by the team during the match.
+  yellow_cards: Total number of yellow cards received by the team during the match.
 soccer_xthreat_timeline:
   game_id: Match identifier as text, from the actions frame.
   goals: Shots by the team that scored in the slice. Own goals are not counted.

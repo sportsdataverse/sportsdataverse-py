@@ -12489,6 +12489,7 @@
   "soccer_pass_network": "kloppy-open-event-data",
   "soccer_progressive_actions": "kloppy-open-event-data",
   "soccer_spadl": "kloppy-open-event-data",
+  "soccer_team_xg": "analytics",
   "soccer_xthreat_rate": "kloppy-open-event-data",
   "soccer_xthreat_timeline": "kloppy-open-event-data",
   "xthreatfit": "kloppy-open-event-data",

@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1341,
+      "value": 1343,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1284,
+      "value": 1286,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1332,6 +1332,7 @@
       "sportsdataverse/nfl/yahoo_pbp/fetch.py",
       "sportsdataverse/nfl/yahoo_pbp/to_espn_summary.py",
       "sportsdataverse/nhl/__init__.py",
+      "sportsdataverse/nhl/_canon_adapt.py",
       "sportsdataverse/nhl/_impact_xg.py",
       "sportsdataverse/nhl/_skater_positions.py",
       "sportsdataverse/nhl/nhl_api_web_extra.py",
@@ -1505,6 +1506,7 @@
       "sportsdataverse/soccer/soccer_reep_crosswalk.py",
       "sportsdataverse/soccer/soccer_transfermarkt.py",
       "sportsdataverse/soccer/spadl.py",
+      "sportsdataverse/soccer/team_xg.py",
       "sportsdataverse/soccer/ucl/__init__.py",
       "sportsdataverse/soccer/uefa_parsers.py",
       "sportsdataverse/soccer/uefa_runtime.py",
@@ -1746,7 +1748,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,341 explicit mypy targets, including 1,284 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,343 explicit mypy targets, including 1,286 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
