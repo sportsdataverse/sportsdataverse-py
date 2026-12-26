@@ -281,7 +281,7 @@ df.select("team_id", "team_name", "team_code")
 
 ### pwhl_transactions {#pwhl_transactions}
 
-`pwhl_transactions(return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_transactions(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL roster transactions.
 
@@ -294,6 +294,31 @@ PWHL roster transactions.
 **Returns**
 
 One row per transaction on the feed's current page (the newest 20): `transaction_date` / `transaction_time`, `transaction_type` / `ttype_text`, `title`, `detail`, `player_id` / `player_name` / `position`, and `team_id` / `team_name` / `team_code` / `team_city` (`player_id` / `team_id` Int64, the rest String). A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `transaction_type` | String | HockeyTech transaction category code, for example '2' for a signing. |
+| `title` | String | Display title of the transaction, for example 'Signed'. |
+| `ttype` | String | HockeyTech roster action code, for example '1' for an addition. |
+| `ttype_text` | String | Label of the roster action, for example 'ADD'. |
+| `transaction_date` | String | Calendar date of the roster action in YYYY-MM-DD format. |
+| `transaction_time` | String | Local time of the roster action in HH:MM:SS format. |
+| `formatted_transaction_date` | String | Display date supplied by HockeyTech, for example '07/10/2026'. |
+| `timezone` | String | Time zone of the local transaction time, for example 'Canada/Eastern'. |
+| `player_id` | Int64 | HockeyTech ID of the player involved in the transaction. |
+| `response1` | String | First response field supplied by HockeyTech, blank for the captured signings. |
+| `response2` | String | Second response field supplied by HockeyTech, blank for the captured signings. |
+| `first_name` | String | Given name of the player involved in the transaction. |
+| `last_name` | String | Family name of the player involved in the transaction. |
+| `player_name` | String | Display name of the player, including the position in parentheses when supplied. |
+| `position` | String | Playing position abbreviation at the time of the roster action. |
+| `team_id` | Int64 | HockeyTech ID of the team named in the roster action. |
+| `team_city` | String | Home city of the team named in the transaction. |
+| `team_name` | String | Full team name supplied with the transaction. |
+| `team_code` | String | Team abbreviation, for example 'OTT' for Ottawa. |
+| `division` | String | HockeyTech division label, for example 'PWHL'. |
+| `team_logo` | String | URL of the team logo supplied with the transaction. |
+| `detail` | String | Description of the transaction supplied by HockeyTech. |
 
 **Raises**
 

@@ -72021,6 +72021,29 @@ pwhl_player_toi:
   avg_shift_s: Average duration of a single shift for the player during the game or reporting period, measured in seconds.
   num_shifts: Total number of shifts the player took during the game or reporting period.
   toi_seconds: Total time on ice for the PWHL player during the game or reporting period, recorded in seconds.
+pwhl_transactions:
+  transaction_type: HockeyTech transaction category code, for example '2' for a signing.
+  title: Display title of the transaction, for example 'Signed'.
+  ttype: HockeyTech roster action code, for example '1' for an addition.
+  ttype_text: Label of the roster action, for example 'ADD'.
+  transaction_date: Calendar date of the roster action in YYYY-MM-DD format.
+  transaction_time: Local time of the roster action in HH:MM:SS format.
+  formatted_transaction_date: Display date supplied by HockeyTech, for example '07/10/2026'.
+  timezone: Time zone of the local transaction time, for example 'Canada/Eastern'.
+  player_id: HockeyTech ID of the player involved in the transaction.
+  response1: First response field supplied by HockeyTech, blank for the captured signings.
+  response2: Second response field supplied by HockeyTech, blank for the captured signings.
+  first_name: Given name of the player involved in the transaction.
+  last_name: Family name of the player involved in the transaction.
+  player_name: Display name of the player, including the position in parentheses when supplied.
+  position: Playing position abbreviation at the time of the roster action.
+  team_id: HockeyTech ID of the team named in the roster action.
+  team_city: Home city of the team named in the transaction.
+  team_name: Full team name supplied with the transaction.
+  team_code: Team abbreviation, for example 'OTT' for Ottawa.
+  division: HockeyTech division label, for example 'PWHL'.
+  team_logo: URL of the team logo supplied with the transaction.
+  detail: Description of the transaction supplied by HockeyTech.
 pwhl_scorebar:
   combined_client_code: Combined league-and-client identifier string used by the HockeyTech feed to distinguish multi-tenant
     deployments.

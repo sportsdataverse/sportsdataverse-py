@@ -99,8 +99,12 @@ if _TYPE_CHECKING:
         special_teams_ratings,
     )
 
-    # The dynamic PWHL export list hides this reader from mypy's root lookup.
-    from sportsdataverse.pwhl import pwhl_player_game_log as pwhl_player_game_log
+    # The dynamic PWHL export list hides these readers from mypy's root lookup.
+    from sportsdataverse.pwhl import (
+        pwhl_player_game_log as pwhl_player_game_log,
+        pwhl_player_stats as pwhl_player_stats,
+        pwhl_transactions as pwhl_transactions,
+    )
     from sportsdataverse.wbb import (
         LEAGUE_CONSTANTS,
         LeagueConstants,

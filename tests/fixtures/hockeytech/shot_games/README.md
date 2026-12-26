@@ -4,6 +4,7 @@
 
 - [HockeyTech games with their box scores](#hockeytech-games-with-their-box-scores)
   - [2026–27 forward check](#202627-forward-check)
+    - [December 2026](#december-2026)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -64,3 +65,26 @@ handles missing features directly, so no shots were dropped for missing inputs.
 Run `uv run pytest tests/hockeytech/test_shot_tables.py` to replay the boxes, missing-input counts and
 per-shot losses (natural log). Five early games per league do not establish full-season calibration or
 replace the training gate's league-specific baseline comparison. No coefficients were fitted here.
+
+### December 2026
+
+The `2027/december/` panel contains the first five December finals in each league, ordered by
+`game_date` and `game_id` before reading the boxes. The schedule and capture fields match the
+opening panel. Captured 2026-12-26 UTC via the same public endpoints. Repeat the selection with
+`uv run python tests/fixtures/hockeytech/shot_games/_capture.py --december`.
+
+All 20 games matched the published period totals and goalie stints. Of 1,196 shots, 11 empty-net
+goals took the fixed value. The remaining 1,185 all entered the booster. No games or model shots
+were excluded. The four prior-event fields listed above were missing together in the
+counts below. Only `last_same_team` had additional missing values.
+
+| League | Shots | Empty net | Model rows | Goals | xG | Brier | Log loss | Prior event missing | Same team missing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AHL | 290 | 2 | 288 | 37 | 28.654039 | 0.107399 | 0.359434 | 16 | 16 |
+| ECHL | 301 | 1 | 300 | 36 | 28.487854 | 0.097899 | 0.332142 | 16 | 16 |
+| OHL | 330 | 4 | 326 | 28 | 34.507898 | 0.075923 | 0.274698 | 1 | 193 |
+| QMJHL | 275 | 4 | 271 | 33 | 28.850708 | 0.095604 | 0.309376 | 0 | 174 |
+
+For example, the AHL went from 25 goals against 32.43 expected in the opening sample to 37
+against 28.65 expected in December. All four Brier scores increased. Five games per period are
+too few to conclude a season-wide change or to recalibrate the model.

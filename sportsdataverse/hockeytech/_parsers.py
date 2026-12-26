@@ -37,9 +37,31 @@ def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+@overload
 def _to_frame(
-    records: List[Dict[str, Any]], return_as_pandas: bool, *, parser: Optional[str] = None, stacklevel: int = 4
-) -> Any:
+    records: list[dict[str, Any]],
+    return_as_pandas: Literal[False],
+    *,
+    parser: str | None = None,
+    stacklevel: int = 4,
+) -> pl.DataFrame: ...
+
+
+@overload
+def _to_frame(
+    records: list[dict[str, Any]], return_as_pandas: Literal[True], *, parser: str | None = None, stacklevel: int = 4
+) -> pd.DataFrame: ...
+
+
+@overload
+def _to_frame(
+    records: list[dict[str, Any]], return_as_pandas: bool, *, parser: str | None = None, stacklevel: int = 4
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _to_frame(
+    records: list[dict[str, Any]], return_as_pandas: bool, *, parser: str | None = None, stacklevel: int = 4
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten ``records`` to a frame with every id Int64 (task 5.2).
 
     ``parser`` names the public parser in an id-refusal warning; it defaults to the calling function's name, and
@@ -665,7 +687,19 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
     return _pandas_ids(df) if return_as_pandas else df
 
 
-def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_player_stats(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_player_stats(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_player_stats(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/player`` (seasonstats) JSON payload.
 
     ``SiteKit.Player`` is a dict with keys ``regular``, ``exhibition``, and
