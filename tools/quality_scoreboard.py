@@ -410,17 +410,15 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
     handwritten = len(targets.intersection(files))
     # Two branches can each add one path and make the same count edit.
     # Git retains both paths but only one increment when merging them.
-    changed = total != len(old)
     for key, value in (("mypy_checked_files", total), ("mypy_handwritten_files", handwritten)):
         if value < metrics[key]["value"]:
             raise ValueError(f"refusing to lower {key}")
-        changed |= value != metrics[key]["value"]
         metrics[key]["value"] = value
     details["mypy_targets"] = sorted(targets)
     details["mypy_provenance"] = (
         f"Protect all {total:,} explicit mypy targets, including {handwritten:,} handwritten library modules."
     )
-    if not changed and board == json.loads(original):
+    if board == json.loads(original):
         return original
     return json.dumps(board, indent=2) + "\n"
 
