@@ -1,5 +1,7 @@
 """``tools/models/college_late_fouling/study.py``: reading plays, finding possessions, the rule and its test."""
 
+import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -135,3 +137,21 @@ def test_pass_needs_both_sides_in_both_versions() -> None:
     assert f.judge({"all": good, "still_going": good})["passes"]
     assert not f.judge({"all": good, "still_going": flat})["passes"]
     assert not f.judge({"all": good, "still_going": thin})["passes"]
+
+
+def test_a_rule_that_never_says_foul_leaves_the_test_seasons_unread(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = tmp_path / "result.json"
+    out.write_text(json.dumps({"rule": {"mbb": {"says_foul_seconds_left": {"1": [], "2": []}, "coefficients": []}}}))
+    monkeypatch.setattr(f, "read", lambda *_: pytest.fail("the test seasons were read"))
+    monkeypatch.setattr("sys.argv", ["study.py", "score", "--league", "mbb", "--out", str(out)])
+    with pytest.raises(SystemExit, match="stay unread"):
+        f.main()
+
+
+def test_by_time_finds_the_stretch_where_fouling_helps() -> None:
+    out = f.by_time(_rows())
+    assert list(out) == ["15 to 29", "30 to 59", "60 to 89", "90 to 119", "120 to 180"]
+    assert out["30 to 59"]["effect"] > 0 > out["90 to 119"]["effect"]
+    assert sum(v["fouled"] + v["not_fouled"] for v in out.values()) == 12_000

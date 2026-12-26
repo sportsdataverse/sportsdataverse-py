@@ -278,10 +278,40 @@ def score(league: str, work: Path, chosen: dict[str, Any]) -> dict[str, Any]:
     return judge(games)
 
 
+def halves(s: Season, league: str, line: float, multiple: float) -> pl.DataFrame:
+    """One row a test game: each fit's margin miss apart for possessions with and without a left-out player."""
+    test, pred = predict(s, league, [("own", 0.0, 0.0), ("flags", line, multiple)])
+    share = usage(s, ~test, int(max(s.offense.max(), s.defense.max())) + 1)
+    left_out = np.nan_to_num(share, nan=-1.0) < line
+    with_one = left_out[np.hstack([s.offense, s.defense])].any(axis=1)[test]
+    flags = pred[name("flags", line, multiple)]
+    parts = {f"{k}_{n}": p * on for k, p in (("own", pred["own"]), ("flags", flags)) for n, on in _on(with_one)}
+    real = {n: s.points[test] * on for n, on in _on(with_one)}
+    side = s.side[test]
+    d = pl.DataFrame({"game": s.game[test], **{k: side * (real[k.split("_")[1]] - p) for k, p in parts.items()}})
+    return d.group_by("game").agg(pl.exclude("game").sum()).sort("game")
+
+
+def _on(with_one: np.ndarray) -> tuple[tuple[str, np.ndarray], tuple[str, np.ndarray]]:
+    """The two halves of a game: possessions without a left-out player, and those with one."""
+    return ("without", ~with_one), ("with", with_one)
+
+
+def where(games: pl.DataFrame) -> dict[str, dict[str, float]]:
+    """The gain in three parts that add up to it: each half's own margin, and the product of the two halves."""
+    a, b = (games.select(f"{k}_without", f"{k}_with").to_numpy() for k in ("own", "flags"))
+    parts = {
+        "without_a_left_out_player": a[:, 0] ** 2 - b[:, 0] ** 2,
+        "with_one": a[:, 1] ** 2 - b[:, 1] ** 2,
+        "between_the_two": 2 * (a[:, 0] * a[:, 1] - b[:, 0] * b[:, 1]),
+    }
+    return {k: {"gain": float(v.mean()), "se": float(v.std() / len(v) ** 0.5)} for k, v in parts.items()}
+
+
 def main() -> None:
     """Runs one step for one league."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("step", choices=["prepare", "tune", "score"])
+    parser.add_argument("step", choices=["prepare", "tune", "score", "where"])
     parser.add_argument("--league", required=True, choices=list(TUNE))
     parser.add_argument("--season", type=int)
     parser.add_argument("--work", type=Path, default=Path("/tmp/little_used_players_rapm"))
@@ -297,6 +327,10 @@ def main() -> None:
     mine = result.setdefault(args.league, {})
     if args.step == "tune":
         mine["tuned"] = tune(args.league, args.work)
+    elif args.step == "where":  # added after the scores: a description, not part of the rule
+        _, line, multiple = mine["tuned"]["flags"]
+        seasons = [read(args.work / f"{args.league}_{season}.parquet") for season in SCORE[args.league]]
+        mine["where"] = where(pl.concat([halves(s, args.league, line, multiple) for s in seasons]))
     else:
         if "scored" in mine:
             raise SystemExit("already scored: the test seasons are read once")

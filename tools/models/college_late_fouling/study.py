@@ -1,11 +1,11 @@
-"""When a trailing college team should foul: set the rule on past seasons, score it once (rules: PLAN.md, result: RESULT.md).
+"""When a trailing college team should foul: a rule set on past seasons (rules: PLAN.md, result: RESULT.md).
 
 Example:
     From the released files to the verdict::
 
         uv run python tools/models/college_late_fouling/study.py prepare --league mbb --season 2019
         uv run python tools/models/college_late_fouling/study.py set --league mbb
-        uv run python tools/models/college_late_fouling/study.py score --league mbb
+        uv run python tools/models/college_late_fouling/study.py look --league mbb
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from scipy.special import expit
 SEED = 20261226
 DRAWS = 500
 WINDOW = (15, 180)
+BANDS = (15, 30, 60, 90, 120, 181)  # stretches of the clock described over the setting seasons
 LEADS = (1, 12)
 AT_ONCE = 8
 #: Fouls already on the defense when the next one brings free throws, and the last regulation period.
@@ -329,6 +330,15 @@ def describe(rows: pl.DataFrame, side: np.ndarray) -> list[dict[str, Any]]:
     return costs.sort("says", "fouled").to_dicts()
 
 
+def by_time(rows: pl.DataFrame) -> dict[str, dict[str, Any]]:
+    """The effect of fouling at once in each stretch of the clock, over every margin."""
+    out = {}
+    for low, high in zip(BANDS, BANDS[1:]):
+        part = rows.filter(pl.col("left").is_between(low, high, closed="left"))
+        out[f"{low} to {high - 1}"] = test(part, np.ones(part.height, bool))["foul"]
+    return out
+
+
 def read(work: Path, league: str, seasons: range) -> pl.DataFrame:
     """Prepared rows of several seasons."""
     return pl.concat([pl.read_parquet(work / f"{league}_{s}.parquet") for s in seasons])
@@ -336,7 +346,7 @@ def read(work: Path, league: str, seasons: range) -> pl.DataFrame:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=("prepare", "set", "score"))
+    parser.add_argument("step", choices=("prepare", "set", "look", "score"))
     parser.add_argument("--league", choices=tuple(BONUS), required=True)
     parser.add_argument("--season", type=int)
     parser.add_argument("--work", type=Path, default=Path("/tmp/college_late_fouling"))
@@ -358,7 +368,17 @@ def main() -> None:
             "says_foul_seconds_left": first_moments(beta),
         }  # fmt: skip
         print(json.dumps(result["rule"][args.league], indent=1))
+    elif args.step == "look":  # the setting seasons only: a description, not part of the rule
+        rows = read(args.work, args.league, SET[args.league])
+        going = rows.filter(pl.col("fouled") | pl.col("going"))
+        result.setdefault("look", {})[args.league] = {
+            "all": by_time(rows), "still_going": by_time(going),
+            "choices": describe(rows, np.zeros(rows.height, bool)),
+        }  # fmt: skip
+        print(json.dumps(result["look"][args.league], indent=1))
     else:
+        if not any(result["rule"][args.league]["says_foul_seconds_left"].values()):
+            raise SystemExit("the rule says foul nowhere, so it can't pass: the test seasons stay unread")
         if args.league in result.get("score", {}):
             raise SystemExit("already scored: the test seasons are read once")
         rows = read(args.work, args.league, SCORE[args.league])

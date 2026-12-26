@@ -102,3 +102,15 @@ def test_pass_needs_range_seasons_and_size() -> None:
     small = s.judge(_games(0.01), draws=200)
     assert small["checks"]["range_above_zero"] and not small["checks"]["worth_it"] and not small["passed"]
     assert not s.judge(_games(-0.05), draws=200)["checks"]["range_above_zero"]
+
+
+def test_the_three_parts_add_up_to_the_gain() -> None:
+    season = _season()
+    halves = s.halves(season, "nba", 0.2, 0.5)
+    whole = s.misses(season, *s.predict(season, "nba", [("own", 0.0, 0.0), ("flags", 0.2, 0.5)]))
+    assert np.allclose(halves["own_without"] + halves["own_with"], whole["own"])
+    flags = whole[s.name("flags", 0.2, 0.5)]
+    assert np.allclose(halves["flags_without"] + halves["flags_with"], flags)
+    parts = s.where(halves)
+    assert sum(p["gain"] for p in parts.values()) == pytest.approx(float((whole["own"] ** 2 - flags**2).mean()))
+    assert halves["own_with"].abs().max() > 0
