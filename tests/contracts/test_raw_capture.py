@@ -401,6 +401,21 @@ SINGLES = [
     ("pwhl_raw", "final", "pwhl_final_18.json.gz", "18"),
     ("pwhl_raw", "raw", "pwhl_raw_142.json.gz", "142"),
     ("mlb_raw", "statsapi", "mlb_statsapi_824445.json.gz", "824445"),
+    ("nba_stats_raw", "playbyplayv3", "nba_stats_playbyplayv3_0022600433.json.gz", "0022600433"),
+    (
+        "nba_stats_raw",
+        "boxscoretraditionalv3_period",
+        "nba_stats_boxscoretraditionalv3_period_0022600437.json.gz",
+        "0022600437",
+    ),
+    ("nba_stats_raw", "hustlestatsboxscore", "nba_stats_hustlestatsboxscore_0022600397.json.gz", "0022600397"),
+    (
+        "wnba_stats_raw",
+        "boxscoretraditionalv3",
+        "wnba_stats_boxscoretraditionalv3_1022600239.json.gz",
+        "1022600239",
+    ),
+    ("wnba_stats_raw", "boxscoresummaryv2", "wnba_stats_boxscoresummaryv2_1022600050.json.gz", "1022600050"),
 ]
 
 
@@ -631,3 +646,44 @@ def test_a_completed_game_saved_before_it_ended_is_an_error(tmp_path):
     assert f.sample == [{"id": "849817", "state": "Preview"}]
     # Its pregame keys never reach the drift check or a baseline.
     assert [gid for gid, _ in sigs] == ["824445"]
+
+
+#: The schedule fixtures' games of the types the NBA scraper owes: id -> (season, date, completed).
+NBA_STATS_ROWS = {
+    "0022500001": (2026, dt.date(2025, 10, 21), True),
+    "0042500121": (2026, dt.date(2026, 4, 18), True),
+    "0052500111": (2026, dt.date(2026, 4, 14), True),
+    "0062500001": (2026, dt.date(2025, 12, 16), True),
+    "0022600001": (2027, dt.date(2026, 10, 20), True),
+    "0062600001": (2027, dt.date(2026, 12, 11), True),
+    "0022600438": (2027, dt.date(2026, 12, 26), False),
+}
+
+
+def _nba_stats_repo(tmp_path: Path, extra: dict[str, Path] | None = None) -> tuple[RawRepo, dict]:
+    files = {
+        f"nba_stats/json/scheduleleaguev2/{y}.json": FIX / "nba_stats_schedule" / f"{y}.json" for y in (2026, 2027)
+    }
+    return _schedule_repo(tmp_path, "nba_stats_raw", {**files, **(extra or {})})
+
+
+def test_nba_stats_schedule_keeps_the_games_the_scraper_owes(tmp_path):
+    repo, spec = _nba_stats_repo(tmp_path)
+    sched = load_schedule(repo, spec)
+    # Preseason (0012500001, 0012600009) and All-Star (0032500004) games are saved in some seasons only.
+    assert {r[0]: r[1:] for r in sched.select("id", "season", "date", "completed").iter_rows()} == NBA_STATS_ROWS
+
+
+def test_newest_files_limits_a_per_season_schedule(tmp_path):
+    repo, spec = _nba_stats_repo(tmp_path)
+    assert load_schedule(repo, {**spec, "newest_files": 1}).get_column("season").unique().to_list() == [2027]
+
+
+def test_captures_of_games_the_schedule_leaves_out_are_not_orphans(tmp_path):
+    pbp = "nba_stats/json/playbyplayv3/2027"
+    real = FIX / "single" / "nba_stats_playbyplayv3_0022600433.json.gz"
+    repo, _ = _nba_stats_repo(tmp_path, {f"{pbp}/{g}.json": real for g in ("0022600001", "0012600009")})
+    fam = rc.source_config("nba_stats_raw")["families"]["playbyplayv3"]
+    assert set(rc.list_family(repo, fam, [2026, 2027])[0]) == {"0022600001"}
+    # Without the family's pattern the preseason capture is listed, and would read as an orphan.
+    assert set(rc.list_family(repo, {**fam, "ids": ""}, [2026, 2027])[0]) == {"0022600001", "0012600009"}

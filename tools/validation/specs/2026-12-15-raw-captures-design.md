@@ -57,6 +57,21 @@ Added on 2026-12-22:
 | pwhl_raw | fastRhockey-pwhl-raw | `pwhl/pwhl_schedule_master.parquet`; `game_date` has no year (`"Wed, Nov 26"`), so `yearless_date_start_month` takes it from the END-year season and checks the weekday | final, raw |
 | mlb_raw | baseballr-mlb-raw | `mlb/raw/manifest/{season}.csv`, one file per season; `keep` drops the game types the scraper never captures (spring training, exhibitions, All-Star) | `mlb/raw/statsapi/{season}/*.json.gz` |
 
+Added on 2026-12-26 (ACC-2026-0416):
+
+| source | repo | schedule | families |
+|---|---|---|---|
+| nba_stats_raw | hoopR-nba-stats-raw | `nba_stats/json/scheduleleaguev2/{season}.json`, regular season, playoffs, play-in and NBA Cup final | `playbyplayv3`, `boxscoretraditionalv3`, `boxscoretraditionalv3_period`, `boxscoresummaryv2`, `gamerotation`, `hustlestatsboxscore`, each `nba_stats/json/{endpoint}/{season}` |
+| wnba_stats_raw | wehoop-wnba-stats-raw | `wnba_stats/json/scheduleleaguev2/{season}.json`, regular season and playoffs | the first four of those |
+
+- The repos' own `*_stats_schedule_master.parquet` is not used: it is built from the game log, so it
+  holds played games only, and a scraper that stopped would read as the off-season.
+- A family's `ids` pattern leaves out captures of the game types `keep` drops. NBA preseason and
+  All-Star games are saved in some seasons only (none of 2026-27's 67 preseason games).
+- The WNBA's `gamerotation` (68 games of 2025 and 2026) and `hustlestatsboxscore` (310) have real gaps,
+  so a completeness check would fail every week; neither is registered. Nor is the Commissioner's Cup
+  final (`105...`), which the scraper has never saved.
+
 ## Checks (Tier 1, deterministic; `tools/validation/checks/raw_capture.py`)
 
 Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
@@ -241,7 +256,9 @@ types as 2026 in every shared column, and none lost values to the change.
 
 - The `final` config is set for PWHL and MLB only; the other sources need their
   state path and finished values measured first.
-- hoopR-nba-stats-raw and the `ncaa-*` and `pff-*` repos are config entries once
-  their schedule or manifest is mapped.
+- `ncaa-mbb-hoops-raw` and `ncaa-wbb-hoops-raw`: their 2027 schedule files (read 2026-12-26) list no
+  scores and almost no contest ids while 2,760 and 2,622 games are captured, so nothing says which games
+  are owed. Register them once stage 01 refreshes the current season's schedule.
+- The `pff-*` repos are config entries once their manifest is mapped.
 - A Tier-2 reviewer for the needs-judgment WARNs (orphans, scattered drift)
   could reuse `sdv-harness-triage`.
