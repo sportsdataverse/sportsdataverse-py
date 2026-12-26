@@ -57,13 +57,13 @@ Game header: competition, tip-off, venue, officials, status, both teams and the 
 | `status_text` | String | Game state label in English ('FINISHED'). Null up to 2024-25. |
 | `home_team_id` | Int64 | Home team-season id (key space: FEB team registrations, new every season). |
 | `home_team` | String | Home team name for the season (sponsor name, uppercase). |
-| `home_team_code` | String | Home federation team code, 8 digits as a string. Null on 2020-21 games. |
-| `home_club_code` | String | Home federation club code, 6 digits as a string. Null on 2020-21 games. |
+| `home_team_code` | String | Home federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
+| `home_club_code` | String | Home federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `home_score` | Int64 | Home points: the final score when clock is FINAL, else the live score. |
 | `away_team_id` | Int64 | Away team-season id (key space: FEB team registrations, new every season). |
 | `away_team` | String | Away team name for the season (sponsor name, uppercase). |
-| `away_team_code` | String | Away federation team code, 8 digits as a string. Null on 2020-21 games. |
-| `away_club_code` | String | Away federation club code, 6 digits as a string. Null on 2020-21 games. |
+| `away_team_code` | String | Away federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
+| `away_club_code` | String | Away federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `away_score` | Int64 | Away points: the final score when clock is FINAL, else the live score. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
@@ -143,8 +143,8 @@ Team totals of both teams in a game: shooting, rebounds, assists, turnovers, fou
 | `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalized). |
 | `team_id` | Int64 | Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id. |
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
-| `team_code` | String | Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix ('03058600'). Null on 2020-21 games. |
-| `club_code` | String | Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable across seasons is unverified. Null on 2020-21 games. |
+| `team_code` | String | Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix ('03058600'). Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
+| `club_code` | String | Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable across seasons is unverified. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `seconds_played` | Int64 | Seconds on court (the feed's min, an integer count of seconds: 1064 = 17:44; a team row sums its players, 12000 = 200:00). Null on /TeamStats rows. |
 | `min_formatted` | String | Time played as 'mm:ss'; '0:00' on /TeamStats rows (only box-score totals carry a value). |
 | `pts` | Int64 | Team points: the final score when the game is over, else the live score. |
