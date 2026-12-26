@@ -30,7 +30,10 @@ answers 200 with an empty body (no rules, no crawl-delay). Measured against the 
 * **Known source defect.** Game 7 (2024-25 preseason) has a 5th quarter with no time on court, a game list that says
   4 quarters and away players whose points sum to 87 against a team score of 92: it is refused like any other
   disagreeing box score.
-* **Personal data.** Birth dates (a player's, an official's) and contact fields are replaced by ``<redacted>`` by key
+* **Plays.** ``/games/{id}/broadcasts`` holds the play-by-play. It is served only when its quarters are the game's, every
+  play is of one of the two teams, the made shots add up to the final score, and its second list, the shots with their
+  places, names the same shots in the same order.
+* **Personal data.** In the plays, a player's record is cut down to ids, name and number. Birth dates (a player's, an official's) and contact fields are replaced by ``<redacted>`` by key
   name, at any depth, in every raw body before it is returned or parsed.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn (at
@@ -46,6 +49,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
+from sportsdataverse.basketball.tpbl.tpbl_parsers import _play_points
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -79,6 +83,20 @@ def _redact_personal(obj: Any) -> Any:
     if isinstance(obj, list):
         return [_redact_personal(v) for v in obj]
     return obj
+
+
+#: What a play keeps of its player's record; the rest is a birth date, a national identity, notes and pictures.
+_PLAYER_KEYS = ("id", "gohoops_id", "gohoops_roster_id", "gohoops_squad_id", "name", "number")
+
+
+def _slim_players(obj: Any) -> Any:
+    """``obj`` with every ``player`` record cut down to :data:`_PLAYER_KEYS`, any depth."""
+    if isinstance(obj, dict):
+        return {
+            k: {p: v[p] for p in _PLAYER_KEYS if p in v} if k == "player" and isinstance(v, dict) else _slim_players(v)
+            for k, v in obj.items()
+        }
+    return [_slim_players(v) for v in obj] if isinstance(obj, list) else obj
 
 
 def _same(got: Any, want: Any) -> bool:
@@ -433,14 +451,52 @@ def _stats_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def _game_route(game_id: int, stats: bool) -> Dict[str, Any]:
-    if not stats:  # the game record IS the answer here; for the stats route it is a lookup
+def _plays_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
+    quarters = body.get("rounds") if isinstance(body, dict) else None
+    if not isinstance(quarters, list) or not isinstance(body.get("score_events"), list):
+        return "no rounds / score_events"
+    numbers = [q.get("round") if isinstance(q, dict) else None for q in quarters]
+    if numbers != list(range(1, game["round"] + 1)):
+        return f"the plays are of quarters {numbers}, the game says {game['round']}"
+    points = {game[side]["id"]: 0 for side in ("home_team", "away_team")}
+    shots = []
+    for quarter in quarters:
+        events = quarter.get("events")
+        if not isinstance(events, list) or not all(isinstance(e, dict) for e in events):
+            return f"quarter {quarter['round']} has no list of plays"
+        for event in events:
+            team = _at(event, "team", "id")
+            if not _same(event.get("quarter"), quarter["round"]):
+                return f"a play of quarter {event.get('quarter')!r} is listed in quarter {quarter['round']}"
+            if not isinstance(team, int) or team not in points:
+                return f"a play is of team {team!r}, not one of the game's"
+            points[team] += _play_points(event) or 0
+            if event.get("is_score_event") is True:
+                shots.append(event.get("order"))
+    for side in ("home_team", "away_team"):
+        final = game[side]["won_score"]
+        if points[game[side]["id"]] != final:
+            return f"the plays of the {side} make {points[game[side]['id']]} points, its final score is {final}"
+    if [_at(s, "order") for s in body["score_events"]] != shots:
+        return "score_events are not the shots of the plays"
+    return None
+
+
+def _game_route(game_id: int, part: Optional[str] = None) -> Dict[str, Any]:
+    if part is None:  # the game record IS the answer here; for the other routes it is a lookup
         return _stamp(_game(game_id), game_id=game_id)
     with _rt._no_content_unknown(f"{_rt._where(f'{API}/games/{game_id}')} (the game check)"):
         game = _game(game_id)
-    url = f"{API}/games/{game_id}/stats"
+    url = f"{API}/games/{game_id}/{part}"
     body = _json(url)
-    _refuse(url, _stats_error(body, game))
+    if part == "broadcasts":
+        body = _slim_players(body)
+        quarters = body.get("rounds") if isinstance(body, dict) else None
+        if isinstance(quarters, list) and not any(_at(q, "events") for q in quarters):
+            raise NoDataError(f"{_rt._where(url)}: the game has no plays")
+        _refuse(url, _plays_error(body, game))
+    else:
+        _refuse(url, _stats_error(body, game))
     return _stamp(
         body,
         game_id=game_id,
@@ -530,8 +586,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     Returns:
         The redacted JSON body with ``_request`` stamped. A list body is wrapped as ``{"data": [...], "_request":
         {...}}``. The stamp is ``{"season", "season_id", "gohoops_season_id"}`` for a season route,
-        ``{"game_id", "home_team_id", "away_team_id", "periods"}`` for the box score, ``{"game_id"}`` for the game
-        detail, ``{"division_id"}`` / ``{"division_id", "team_id"}`` / ``{"division_id", "team_id", "rounds"}`` /
+        ``{"game_id", "home_team_id", "away_team_id", "periods"}`` for the box score and the plays, ``{"game_id"}`` for
+        the game detail, ``{"division_id"}`` / ``{"division_id", "team_id"}`` / ``{"division_id", "team_id", "rounds"}`` /
         ``{"division_id", "player_id"}`` for the division routes and ``{"player_id", "division_id"}`` for the log.
 
     Raises:
@@ -555,9 +611,9 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         if (segs[0], segs[2]) in (("events", "divisions"), ("events", "teams"), ("seasons", "games")):
             return _season_route(_int_arg(segs[1], "season"), segs[2], q)
     if n == 2 and segs[0] == "games":
-        return _game_route(_int_arg(segs[1], "game id"), stats=False)
-    if n == 3 and segs[0] == "games" and segs[2] == "stats":
-        return _game_route(_int_arg(segs[1], "game id"), stats=True)
+        return _game_route(_int_arg(segs[1], "game id"))
+    if n == 3 and segs[0] == "games" and segs[2] in ("stats", "broadcasts"):
+        return _game_route(_int_arg(segs[1], "game id"), segs[2])
     if n == 4 and segs[0] == "divisions" and segs[2:] == ("games", "standings"):
         division = _int_arg(segs[1], "division id")
         url = f"{API}/divisions/{division}/games/standings"

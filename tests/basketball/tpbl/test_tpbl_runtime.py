@@ -103,6 +103,7 @@ def _routes(**over: Any) -> Dict[str, Any]:
         "/api/events/2/teams": _cap("events__event_id__teams@2"),
         "/api/games/6": _full("game_6"),
         "/api/games/6/stats": _full("game_stats_6"),
+        "/api/games/6/broadcasts": _full("game_broadcasts_6"),
         "/api/divisions/2/games/standings": _full("standings_2"),
         "/api/divisions/2/teams/4/players": _full("roster_2_4"),
         "/api/divisions/2/teams/4/shooting-spots": _full("team_shots_2_4_r1"),
@@ -463,6 +464,55 @@ def test_a_box_score_that_is_not_this_games_is_refused_not_returned_empty(site, 
     site(_api(_routes(**routes)))
     with pytest.raises(AssetFetchError, match=match):
         W.tpbl_box_players(game_id=6)
+
+
+def _plays_with(change: Callable[[Dict[str, Any], List[Dict[str, Any]]], None]) -> Dict[str, Any]:
+    """The plays of game 6 after ``change(body, plays of the first quarter)``."""
+    body = _full("game_broadcasts_6")
+    change(body, body["rounds"][0]["events"])
+    return body
+
+
+def _made(plays: List[Dict[str, Any]]) -> Dict[str, Any]:
+    return next(e for e in plays if e["event_outcome"] == "Made")
+
+
+@pytest.mark.parametrize(
+    "change, match",
+    [
+        (lambda body, plays: body["rounds"].pop(), r"quarters \[1, 2, 3\], the game says 4"),
+        (lambda body, plays: body["rounds"].append({"round": 5, "events": []}), "the game says 4"),
+        (lambda body, plays: plays[0].update(quarter=2), "a play of quarter 2 is listed in quarter 1"),
+        (lambda body, plays: plays[0]["team"].update(id=5), "a play is of team 5"),
+        (lambda body, plays: plays[0].update(team=None), "a play is of team None"),
+        (lambda body, plays: _made(plays).update(event_outcome="Missed"), "points, its final score is"),
+        (lambda body, plays: body["score_events"].pop(), "not the shots of the plays"),
+        (lambda body, plays: body["rounds"][0].update(events=[None]), "no list of plays"),
+        (lambda body, plays: body.pop("score_events"), "no rounds / score_events"),
+    ],
+)
+def test_plays_that_are_not_this_games_are_refused(site, change, match):
+    site(_api(_routes(**{"/api/games/6/broadcasts": _plays_with(change)})))
+    with pytest.raises(AssetFetchError, match=match):
+        W.tpbl_pbp(game_id=6)
+
+
+def test_the_plays_keep_no_personal_data_and_a_game_without_plays_is_no_data(site):
+    def add(body, plays):
+        for shot in (_made(plays), body["score_events"][0]):
+            shot["player"] |= {"meta": {"birthday": "1994-10-24", "national_identity": "X", "note": "n"}, "images": [1]}
+
+    adapter = site(_api(_routes(**{"/api/games/6/broadcasts": _plays_with(add)})))
+    raw = W.tpbl_pbp(game_id=6, return_parsed=False)
+    assert raw["_request"] == {"game_id": 6, "home_team_id": 4, "away_team_id": 8, "periods": 4}
+    assert adapter.paths() == ["/api/games/6", "/api/games/6/broadcasts"]
+    assert set(_made(raw["rounds"][0]["events"])["player"]) == set(R._PLAYER_KEYS)
+    assert not {"birthday", "national_identity", "images"} & set(json.dumps(raw).split('"'))
+    empty = {"rounds": [{"round": n, "events": []} for n in (1, 2, 3, 4)], "score_events": []}
+    for body in (empty, {"rounds": [], "score_events": []}):
+        site(_api(_routes(**{"/api/games/6/broadcasts": body})))
+        with pytest.raises(NoDataError, match="no plays"):
+            W.tpbl_pbp(game_id=6)
 
 
 def test_the_known_source_defect_game_is_refused(site):
