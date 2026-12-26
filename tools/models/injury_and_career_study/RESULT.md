@@ -49,9 +49,9 @@ Two groups are left out of this table: "surgery" (32, too few) and injuries the 
   model's highest tenth (3.8% happened).
 - Minutes and games in the last seven days, minutes against his usual week, and games on consecutive days add nothing.
   The load model was a hair worse than history alone.
-- How small an effect could hide: about an 18% rise in the odds for each standard deviation of load would have been found
-  four times in five. A smaller one could have been missed. Teams also rest tired players, which hides some
-  of any real effect. This says load does not help a forecast, not that load is harmless.
+- How small an effect could hide: a rise in the odds of roughly 18% or a little more, for each standard deviation of load,
+  would have been found four times in five. A smaller one could have been missed. If teams rest tired players, that
+  hides some of any real effect too. This says load does not help a forecast, not that load is harmless.
 - **As first planned**, load "passes" (-0.0011, standard error 0.0003), but for the wrong reason: that version counts the
   minutes of the game he was hurt in, and a player who leaves early has a short night. Don't quote it.
 
