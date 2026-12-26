@@ -29,9 +29,9 @@ __all__ = ["soccer_espn_reep_team_crosswalk"]
 
 _FILE = "espn_reep_team_crosswalk.csv"
 
-#: Every column is text. ``espn_team_id`` is Utf8 because every ESPN soccer frame in sdv-py carries its
-#: team ids as Utf8 (``espn_soccer_teams_site().team_id``, the scoreboard and summary team ids), so it
-#: joins them schema-equal. reep's ids are opaque text at several providers (Opta, FBref, Understat).
+#: ``espn_team_id`` is Int64, like the team ids in every ESPN soccer frame in sdv-py
+#: (``espn_soccer_teams_site().team_id``, the scoreboard and summary team ids), so it joins them
+#: schema-equal. Every other column is text: reep's ids are opaque at several providers (Opta, FBref, Understat).
 _SCHEMA: dict[str, pl.DataType] = dict.fromkeys(
     (
         "espn_team_id",
@@ -66,7 +66,7 @@ _SCHEMA: dict[str, pl.DataType] = dict.fromkeys(
         "match_method",
     ),
     pl.Utf8,
-)
+) | {"espn_team_id": pl.Int64}
 
 
 @functools.lru_cache(maxsize=1)
@@ -95,9 +95,9 @@ def soccer_espn_reep_team_crosswalk(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame | pandas.DataFrame: one row per ``espn_team_id`` (unique). Every column is text
-        (Utf8): ``espn_team_id`` joins ``espn_soccer_teams_site().team_id`` and the ESPN soccer
-        scoreboard and summary team ids as it is. The reep columns are null when no reep row is that
+        polars.DataFrame | pandas.DataFrame: one row per ``espn_team_id`` (Int64, unique), which joins
+        ``espn_soccer_teams_site().team_id`` and the ESPN soccer scoreboard and summary team ids as it
+        is. Every other column is text (Utf8). The reep columns are null when no reep row is that
         club (``match_method == "unmatched"``).
 
     Raises:

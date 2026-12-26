@@ -1112,15 +1112,15 @@
  ],
  "nba_game_on_off": [
   "nba_game_on_off_1997.parquet",
-  "nba_game_on_off_2006.parquet"
+  "nba_game_on_off_2027.parquet"
  ],
  "nba_game_stints": [
   "nba_game_stints_1997.parquet",
-  "nba_game_stints_2006.parquet"
+  "nba_game_stints_2027.parquet"
  ],
  "nba_game_units": [
   "nba_game_units_1997.parquet",
-  "nba_game_units_2006.parquet"
+  "nba_game_units_2027.parquet"
  ],
  "nba_groups": [
   "nba_team_group_seasons_1971.parquet",

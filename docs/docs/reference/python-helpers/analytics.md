@@ -1,7 +1,7 @@
 ---
 title: "Package — additional Python functions — Analytics: basketball_percentiles–rolling_windows"
 sidebar_label: "Analytics: basketball_percentiles–rolling_windows"
-sidebar_position: 13
+sidebar_position: 14
 description: "Package — additional Python functions — Analytics: basketball_percentiles–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Package — additional Python functions — Analytics: basketball_percentiles–rolling_windows

@@ -1,0 +1,45 @@
+columns:
+- description: ''
+  name: season
+  type: integer
+- description: ''
+  name: player_id
+  type: integer
+- description: ''
+  name: first_name
+  type: character
+- description: ''
+  name: last_name
+  type: character
+- description: ''
+  name: player_name
+  type: character
+- description: ''
+  name: birth_date
+  type: date
+- description: ''
+  name: height_cm
+  type: integer
+- description: ''
+  name: nationality
+  type: character
+- description: ''
+  name: positions
+  type: character
+- description: ''
+  name: team_id
+  type: integer
+- description: ''
+  name: team
+  type: character
+- description: ''
+  name: has_left_league
+  type: logical
+- description: ''
+  name: slug
+  type: character
+- description: ''
+  name: photo_url
+  type: character
+kind: dataframe
+schema: plk_players

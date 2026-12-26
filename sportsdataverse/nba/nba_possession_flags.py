@@ -113,6 +113,17 @@ _POSS_COLS: Final[list[str]] = [
 _PBP_COLS: Final[list[str]] = ["game_id", "order_index", "event_type", "seconds_remaining", "score_home", "score_away"]
 
 
+def _played_periods(pbp: pl.DataFrame) -> pl.DataFrame:
+    """The rows of the periods that were played.
+
+    A period with nothing but its own start or end was opened by mistake or called off (an overtime in 0021500916,
+    a fourth quarter in 0012100014), and blank rows are filed under a period 0 (0011000018, 1020300120). Either adds
+    a period to the game. These four are all there are, NBA 1996-97 to 2026-27 and WNBA 1997 to 2026.
+    """
+    happened = pl.col("event_type").ne_missing("period").any().over("game_id", "period")
+    return pbp.filter((pl.col("period") >= 1) & happened)
+
+
 def add_possession_flags(
     possessions: pl.DataFrame,
     pbp: pl.DataFrame,

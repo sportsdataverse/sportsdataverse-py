@@ -1,0 +1,18 @@
+columns:
+- description: ''
+  name: league
+  type: character
+- description: ''
+  name: club_id
+  type: integer
+- description: ''
+  name: team_id
+  type: integer
+- description: ''
+  name: player_id
+  type: integer
+- description: ''
+  name: player_name
+  type: character
+kind: dataframe
+schema: laliganacional_roster

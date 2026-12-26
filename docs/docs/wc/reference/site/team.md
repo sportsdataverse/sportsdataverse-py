@@ -25,7 +25,7 @@ Teams site.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN numeric identifier for the team. |
+| `team_id` | Int64 | ESPN numeric identifier for the team. |
 | `display_name` | String | Full display name of the team (e.g. 'Los Angeles Lakers'). |
 | `abbreviation` | String | Team abbreviation. |
 | `location` | String | Team location/city. |
@@ -158,7 +158,7 @@ Team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `athlete_id` | String | ESPN numeric identifier for the athlete. |
+| `athlete_id` | Int64 | ESPN numeric identifier for the athlete. |
 | `uid` | String | ESPN universal id for the athlete. |
 | `first_name` | String | Athlete's first (given) name. |
 | `last_name` | String | Athlete's last (family) name. |

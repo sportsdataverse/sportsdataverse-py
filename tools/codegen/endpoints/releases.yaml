@@ -5437,7 +5437,7 @@ loaders:
   min_season: 1997
   example_args:
     seasons: 2026
-  notes: 'One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
+  notes: 'One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player''s own box score in it. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
 - fn: load_wnba_game_units
   league: wnba
   base: sdv_releases
@@ -5446,7 +5446,7 @@ loaders:
   min_season: 1997
   example_args:
     seasons: 2026
-  notes: 'One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
+  notes: 'One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
 - fn: load_wnba_game_on_off
   league: wnba
   base: sdv_releases
@@ -5594,8 +5594,8 @@ loaders:
   tag: nba_game_stints
   min_season: 1997
   example_args:
-    seasons: 2006
-  notes: 'One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.'
+    seasons: 2026
+  notes: 'One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player''s own box score in it. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'
 - fn: load_nba_game_units
   league: nba
   base: sdv_releases
@@ -5603,8 +5603,8 @@ loaders:
   tag: nba_game_units
   min_season: 1997
   example_args:
-    seasons: 2006
-  notes: 'One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.'
+    seasons: 2026
+  notes: 'One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'
 - fn: load_nba_game_on_off
   league: nba
   base: sdv_releases
@@ -5612,5 +5612,5 @@ loaders:
   tag: nba_game_on_off
   min_season: 1997
   example_args:
-    seasons: 2006
-  notes: 'One row per player and game: the team''s points and possessions with the player on the floor and off it. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.'
+    seasons: 2026
+  notes: 'One row per player and game: the team''s points and possessions with the player on the floor and off it. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'

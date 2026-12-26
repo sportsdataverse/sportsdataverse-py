@@ -219,6 +219,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [college_softball_state](python-helpers/stats-ncaa-org.md#college_softball_state) | see the core function's Returns table. |
 | [college_softball_wpa](python-helpers/stats-ncaa-org.md#college_softball_wpa) | see the core function's Returns table. |
 
+## MLS official web API
+
+| Function | Summary |
+|---|---|
+| [mls_match_report](python-helpers/mls-official-web-api.md#mls_match_report) | One MLS match as a report: score, team and player totals, shot map, running xG and key moments. |
+| [mls_match_report_tables](python-helpers/mls-official-web-api.md#mls_match_report_tables) | Build a match report from the match, its key events and its commentary, already read. |
+
 ## Yahoo Sports Shangrila
 
 | Function | Summary |
