@@ -13,7 +13,8 @@ the site has no lasting game id, only a token that changes on every request (``g
 from __future__ import annotations
 
 from datetime import date, datetime, time
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable
 
 import pandas as pd
 import polars as pl
@@ -36,18 +37,18 @@ __all__ = [
     "parse_laliganacional_standings",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 INT, F, S, B, D, LOCAL = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date, pl.Datetime("us")
 
 
-def _number(v: Any) -> Optional[float]:
+def _number(v: Any) -> float | None:
     try:
         return None if isinstance(v, bool) else float(str(v).replace(",", ".").rstrip("%"))
     except ValueError:
         return None
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     if isinstance(v, int) and not isinstance(v, bool):
         return v
     number = _number(v)
@@ -64,7 +65,7 @@ def _iso(kind: Any) -> Callable[[Any], Any]:
     return parse
 
 
-_COERCE: Dict[Any, Callable[[Any], Any]] = {
+_COERCE: dict[Any, Callable[[Any], Any]] = {
     INT: _int,
     F: _number,
     S: lambda v: (" ".join(str(v).split()) or None) if isinstance(v, (str, int)) else None,
@@ -115,7 +116,7 @@ _CLOCK = {"period": INT, "clock": S, "seconds_remaining": INT}
 _PLAYER = {"player_id": INT, "player_name": S, "jersey_number": S}
 
 #: ``{short: {column: dtype}}``: the documented schema of each frame.
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "schedule": {
         "league": S,
         **_KEYS,
@@ -215,30 +216,30 @@ _STANDINGS_HEADS = {
 }
 
 
-def _frame(short: str, rows: List[Dict[str, Any]], return_as_pandas: bool) -> Frame:
+def _frame(short: str, rows: list[dict[str, Any]], return_as_pandas: bool) -> Frame:
     schema = SCHEMAS[short]
     data = {col: [_COERCE[dtype](r.get(col)) for r in rows] for col, dtype in schema.items()}
     df = pl.DataFrame(data, schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _dicts(value: Any) -> List[Dict[str, Any]]:
+def _dicts(value: Any) -> list[dict[str, Any]]:
     return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
 
 
-def _request(raw: Any) -> Dict[str, Any]:
+def _request(raw: Any) -> dict[str, Any]:
     """What was asked for: the league and the ids in the URL."""
     asked = raw.get("_request") if isinstance(raw, dict) else None
     return {k: v for k, v in asked.items() if k != "kind"} if isinstance(asked, dict) else {}
 
 
-def _rows(raw: Any) -> List[Dict[str, Any]]:
+def _rows(raw: Any) -> list[dict[str, Any]]:
     """The dict rows of a list route, each with the league and ids asked for."""
     asked = _request(raw)
     return [{**asked, **r} for r in _dicts(raw.get("rows") if isinstance(raw, dict) else raw)]
 
 
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     """A game's object with every part in place."""
     body = raw.get("rows") if isinstance(raw, dict) else None
     body = body if isinstance(body, dict) else {}
@@ -249,7 +250,7 @@ def _game(raw: Any) -> Dict[str, Any]:
     }
 
 
-def _side(game: Dict[str, Any], is_home: Any) -> Dict[str, Any]:
+def _side(game: dict[str, Any], is_home: Any) -> dict[str, Any]:
     """The keys of a row that belongs to one team, or to neither (``is_home`` null)."""
     keys = {"game_id": game.get("game_id"), "season": game.get("season"), "is_home": is_home}
     if isinstance(is_home, bool):
@@ -258,7 +259,7 @@ def _side(game: Dict[str, Any], is_home: Any) -> Dict[str, Any]:
     return keys
 
 
-def _box_row(line: Dict[str, Any]) -> Dict[str, Any]:
+def _box_row(line: dict[str, Any]) -> dict[str, Any]:
     """The box score columns of a player's or a team's line."""
     row = {col: line.get(key) for col, key in _BOX_KEYS.items()}
     for col, key in (("fg2", "TirosDos"), ("fg3", "TirosTres"), ("ft", "TirosLibres")):
@@ -271,12 +272,12 @@ def _box_row(line: Dict[str, Any]) -> Dict[str, Any]:
     return row
 
 
-def _seconds(clock: Any) -> Optional[int]:
+def _seconds(clock: Any) -> int | None:
     minutes, _, seconds = str(clock).partition(":")
     return int(minutes) * 60 + int(seconds) if minutes.isdigit() and seconds.isdigit() else None
 
 
-def _shot(event_type: Any) -> Dict[str, Any]:
+def _shot(event_type: Any) -> dict[str, Any]:
     """Value, result and points of an attempt: ``CANASTA-2P`` is a basket, ``TIRO2-FALLADO`` a miss."""
     text = str(event_type)
     made = text.startswith("CANASTA-")
@@ -286,7 +287,7 @@ def _shot(event_type: Any) -> Dict[str, Any]:
     return {"shot_value": value, "shot_made": made, "points": value if made else 0}
 
 
-def _play_rows(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _play_rows(game: dict[str, Any]) -> list[dict[str, Any]]:
     rows = []
     for i, play in enumerate(game["plays"], start=1):
         person = "coach_id" if play.get("is_coach") else "player_id"
@@ -328,7 +329,7 @@ def parse_laliganacional_schedule(raw: Any, *, return_as_pandas: bool = False) -
     rows = []
     for g in _rows(raw):
         try:
-            tipoff: Optional[datetime] = datetime.strptime(str(g.get("fecha")), "%d/%m/%Y %H:%M")
+            tipoff: datetime | None = datetime.strptime(str(g.get("fecha")), "%d/%m/%Y %H:%M")
         except ValueError:
             tipoff = None
         if tipoff is None and not g.get("idPartido"):

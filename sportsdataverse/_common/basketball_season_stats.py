@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import polars as pl
 
-from sportsdataverse._basketball_pbp_flags import SAYS_THREE, says_two
+from sportsdataverse._basketball_pbp_flags import HEAVE, SAYS_THREE, says_two
 
 __all__ = ["COLLEGE", "NBA", "WNBA", "Rules", "player_stats", "team_stats"]
 
@@ -87,6 +87,22 @@ def _three(rules: Rules) -> pl.Expr:
     )
 
 
+def _scored_two(columns: list[str]) -> pl.Expr:
+    """Whether a shot the feed calls a made three put exactly two on its team's score and none on the other's.
+
+    A three changed to a two on review keeps its value and its text, and only the running score moves. In the men's
+    2024, 2025 and 2019 seasons the box score has one three fewer than the plays in each of the 49 games where this
+    happens. The reverse, a two that puts three on the score, is no such sign: the box mostly calls it a two.
+    """
+    if not {"home_score", "away_score"} <= set(columns):
+        return pl.lit(False)
+    rise = {s: pl.col(f"{s}_score") - pl.col(f"{s}_score").shift(1).over("game_id") for s in ("home", "away")}
+    home = pl.col("team_id") == pl.col("home_team_id")
+    own = pl.when(home).then(rise["home"]).otherwise(rise["away"])
+    other = pl.when(home).then(rise["away"]).otherwise(rise["home"])
+    return (pl.col("is_made_shot") & (pl.col("score_value") == 3) & (own == 2) & (other == 0)).fill_null(False)
+
+
 def _dead_ball(rules: Rules) -> pl.Expr:
     """Whether a rebound is one no box score counts.
 
@@ -133,7 +149,7 @@ def _plays(pbp: pl.DataFrame, rules: Rules, summary_level: str, season_type: str
         raise ValueError(f"Basketball play-by-play is missing: {', '.join(missing)}")
     wanted = _SEASON_TYPES[season_type]
     ids = ["season", "season_type", "game_id", "team_id", "home_team_id", "away_team_id", "offense_team_id"]
-    pbp = pbp.select(*REQUIRED_COLUMNS, *[c for c in ("coordinate_y",) if c in pbp.columns])
+    pbp = pbp.select(*REQUIRED_COLUMNS, *[c for c in ("coordinate_y", "home_score", "away_score") if c in pbp.columns])
     plays = pbp.with_columns(
         pl.col(*ids, "possession_number").cast(pl.Int64),
         *[pl.col(f"{role}_player_id").cast(pl.Int64) for role in _ROLES],
@@ -142,6 +158,7 @@ def _plays(pbp: pl.DataFrame, rules: Rules, summary_level: str, season_type: str
         if "coordinate_y" in pbp.columns
         else pl.lit(False),
     )
+    plays = plays.with_columns(_scored_two=_scored_two(pbp.columns))
     if rules.exhibitions is not None:
         named = [pl.col(c).cast(pl.String).fill_null("").str.contains(rules.exhibitions) for c in _TEAM_NAMES]
         plays = plays.filter(~pl.any_horizontal(named))
@@ -150,12 +167,15 @@ def _plays(pbp: pl.DataFrame, rules: Rules, summary_level: str, season_type: str
     # a few free throws ("makes free throw clear path 1 of 2") are typed as shots
     free_throw = pl.col("is_free_throw") | pl.col("text").fill_null("").str.contains("(?i)free throw")
     plays = plays.with_columns(_ft=free_throw & (pl.col("is_field_goal") | pl.col("is_free_throw")))
-    plays = plays.with_columns(_fga=pl.col("is_field_goal") & ~pl.col("_ft"))
+    # since 2025-26 a missed end-of-period heave is no one's attempt, and ESPN's box leaves it off the team's line too
+    heave = pl.col("text").fill_null("").str.contains(HEAVE) & ~pl.col("is_made_shot")
+    plays = plays.with_columns(_shot=pl.col("is_field_goal") & ~pl.col("_ft"))
+    plays = plays.with_columns(_fga=pl.col("_shot") & ~heave)
     home = pl.col("team_id") == pl.col("home_team_id")
     plays = plays.with_columns(
         _fgm=pl.col("_fga") & pl.col("is_made_shot"),
         _ftm=pl.col("_ft") & pl.col("scoring_play"),
-        _three=pl.col("_fga") & _three(rules),
+        _three=pl.col("_fga") & _three(rules) & ~pl.col("_scored_two"),
         _reb=pl.col("is_rebound") & ~_dead_ball(rules),
         _pf=pl.col("is_foul") & ~pl.col("is_technical"),
         _other_id=pl.when(home).then(pl.col("away_team_id")).otherwise(pl.col("home_team_id")),
@@ -189,7 +209,7 @@ _REBOUNDING = {"offensive_rebounds": _count("_oreb"), "defensive_rebounds": _cou
 _ROWS = pl.len().cast(pl.Int64)
 #: Each role's plays, and what the player named in it is credited with.
 _CREDITS: dict[str, tuple[pl.Expr, dict[str, pl.Expr]]] = {
-    "shooter": (pl.col("_fga") | pl.col("_ft"), _SHOOTING),
+    "shooter": (pl.col("_shot") | pl.col("_ft"), _SHOOTING),
     "rebound": (pl.col("_reb"), _REBOUNDING),
     "assist": (pl.col("_fgm"), {"assists": _ROWS}),
     "steal": (pl.lit(True), {"steals": _ROWS}),

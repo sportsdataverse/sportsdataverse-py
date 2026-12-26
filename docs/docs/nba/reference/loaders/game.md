@@ -210,7 +210,7 @@ load_nba_game_player_splits(seasons=2026)
 Release: [nba_game_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_stints) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_stints/nba_game_stints_{season}.parquet`
 
 :::caution[Coverage]
-One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player's own box score in it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_game_stints-returns}
@@ -250,7 +250,7 @@ One row per stint, a stretch of a game with the same ten players on the floor: t
 | `pf` | Int64 | Personal fouls (technicals are not counted), their own, on the stint's actions. |
 
 ```python
-load_nba_game_stints(seasons=2006)
+load_nba_game_stints(seasons=2026)
 ```
 
 ## load_nba_game_units
@@ -258,7 +258,7 @@ load_nba_game_stints(seasons=2006)
 Release: [nba_game_units](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_units) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_units/nba_game_units_{season}.parquet`
 
 :::caution[Coverage]
-One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_game_units-returns}
@@ -331,7 +331,7 @@ One row per game, team and five-player unit: its minutes, possessions and points
 | `opp_fg3_pct_n` | Int64 | Sample size of opp_fg3_pct: the opponent's three-point attempts. |
 
 ```python
-load_nba_game_units(seasons=2006)
+load_nba_game_units(seasons=2026)
 ```
 
 ## load_nba_game_on_off
@@ -339,7 +339,7 @@ load_nba_game_units(seasons=2006)
 Release: [nba_game_on_off](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_on_off) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_on_off/nba_game_on_off_{season}.parquet`
 
 :::caution[Coverage]
-One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_game_on_off-returns}
@@ -383,5 +383,5 @@ One row per player and game: the team's points and possessions with the player o
 | `net_rtg_diff_n` | Int64 | Sample size of net_rtg_diff: the smaller of net_rtg_on_n and net_rtg_off_n. |
 
 ```python
-load_nba_game_on_off(seasons=2006)
+load_nba_game_on_off(seasons=2026)
 ```

@@ -38,6 +38,7 @@ from sportsdataverse._common.game_flow import (
 )
 from sportsdataverse.nba import nba_neutral_site
 from sportsdataverse.nba.nba_game_impact import _HALF_SECONDS, _event_points
+from sportsdataverse.nba.nba_possession_flags import _played_periods
 from sportsdataverse.nba.nba_team_season_rates import _check_args, nba_possession_rate_rows
 
 if TYPE_CHECKING:
@@ -52,6 +53,13 @@ _OT_SECONDS = 300.0
 _HALF_GAME_FIRST_PERIOD_SECONDS = 900.0
 
 
+def _game_seconds(n_reg: pl.Expr, regulation: pl.Expr) -> pl.Expr:
+    """Length of each game: regulation and its overtimes, or as far as it was played if it stopped before the last period."""
+    last = pl.col("period").max().over("game_id")
+    played = pl.col("elapsed").max().over("game_id")
+    return pl.when(last < n_reg).then(played).otherwise(regulation + (last - n_reg).clip(lower_bound=0) * _OT_SECONDS)
+
+
 def nba_score_rows(
     pbp: pl.DataFrame,
     schedule: pl.DataFrame,
@@ -61,7 +69,12 @@ def nba_score_rows(
 ) -> pl.DataFrame:
     """Map the stats.nba.com play-by-play onto the game-flow score rows.
 
-    Keeps the completed games of ``schedule`` whose ``season_type`` matches.
+    Keeps the completed games of ``schedule`` whose ``season_type`` matches. A period the feed only starts or
+    ends, and a row filed under period 0, is left out: nobody played it.
+
+    A game that stopped before its last regulation period (a preseason game called off after three quarters, an
+    All-Star mini-game) is as long as it was played, so ``game_seconds`` is its last event's ``elapsed``.
+    ``sec_left`` still counts to the end of regulation, which is what the teams played for.
 
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows (``game_id``, ``order_index``,
@@ -106,7 +119,8 @@ def nba_score_rows(
     # Five WNBA games (1021400041) start their quarters at 12:00 and play on from 10:00.
     left = pl.when(clock > length).then(length).otherwise(clock)
     return (
-        pbp.select(
+        _played_periods(pbp)
+        .select(
             "season",
             "game_id",
             "order_index",
@@ -126,10 +140,8 @@ def nba_score_rows(
         .with_columns(
             (start + length - left).alias("elapsed"),
             pl.when(in_reg).then((n_reg - period) * reg_len + left).otherwise(left).alias("sec_left"),
-            (n_reg * reg_len + (period.max().over("game_id") - n_reg).clip(lower_bound=0) * _OT_SECONDS).alias(
-                "game_seconds"
-            ),
         )
+        .with_columns(_game_seconds(n_reg, n_reg * reg_len).alias("game_seconds"))
         .select(
             "season",
             "game_id",

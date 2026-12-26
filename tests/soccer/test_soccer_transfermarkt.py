@@ -143,15 +143,15 @@ def test_a_non_gzip_body_or_a_missing_column_raises(monkeypatch) -> None:
 
 def test_team_crosswalk_shape() -> None:
     xw = soccer_espn_transfermarkt_team_crosswalk()
-    assert xw.schema["espn_team_id"] == pl.Utf8 and xw.schema["club_id"] == pl.Int64
+    assert xw.schema["espn_team_id"] == pl.Int64 and xw.schema["club_id"] == pl.Int64
     assert xw["espn_team_id"].n_unique() == xw.height
     ids = xw["club_id"].drop_nulls()
     assert ids.n_unique() == ids.len()
     assert set(xw["match_method"].drop_nulls().unique().to_list()) <= {"reep", "review"}
     assert (xw["club_id"].is_null() == xw["match_method"].is_null()).all()
     row = {r["espn_team_id"]: r for r in xw.iter_rows(named=True)}
-    assert row["83"]["club_id"] == 131 and row["83"]["match_method"] == "review"  # Barcelona
-    assert row["360"]["club_id"] == 985 and row["360"]["match_method"] == "reep"  # Manchester United
+    assert row[83]["club_id"] == 131 and row[83]["match_method"] == "review"  # Barcelona
+    assert row[360]["club_id"] == 985 and row[360]["match_method"] == "reep"  # Manchester United
     assert soccer_espn_transfermarkt_team_crosswalk(league="ita.1").height == 20
     with pytest.raises(ValueError, match="league must be one of"):
         soccer_espn_transfermarkt_team_crosswalk(league="usa.nwsl")

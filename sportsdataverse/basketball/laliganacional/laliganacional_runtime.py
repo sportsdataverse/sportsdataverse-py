@@ -19,7 +19,7 @@ import json
 import re
 import warnings
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from urllib.parse import urlsplit
 
 from lxml import html as lxml_html
@@ -52,7 +52,20 @@ _ROUTES = {
     "roster": re.compile(rf"^/{_LEAGUE}/equipo/(?P<club_id>\d+)/(?P<team_id>\d+)/roster$"),
     "game": re.compile(rf"^/{_LEAGUE}/partido/(?P<game_token>[\w=%-]+)$"),
 }
-_MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+_MONTHS = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+]
 _TEAM_LINK = re.compile(r"/(laliga|lfb)/equipo/(\d+)/(\d+)/")
 _PLAYER_LINK = re.compile(r"/(laliga|lfb)/jugador/(\d+)/(\d+)/(\d+)/")
 _PHOTO = re.compile(r"/fotos/(\d+)")
@@ -96,12 +109,12 @@ def _page_date(day: str, clock: str) -> datetime:
     return datetime(int(year), _MONTHS.index(month) + 1, int(number), int(hour), int(minute))
 
 
-def _first(pattern: "re.Pattern[str]", text: str) -> Optional[str]:
+def _first(pattern: re.Pattern[str], text: str) -> str | None:
     m = pattern.search(text)
     return m[1] if m else None
 
 
-def _plays(doc: Any) -> List[Dict[str, Any]]:
+def _plays(doc: Any) -> list[dict[str, Any]]:
     """The play list, oldest first."""
     rows = []
     for node in reversed(doc.xpath(f"//li[{_has('accion')}]")):
@@ -137,7 +150,7 @@ def _plays(doc: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _check_scores(game: Dict[str, Any], where: str) -> None:
+def _check_scores(game: dict[str, Any], where: str) -> None:
     """Refuse a page whose box score is not the final score's; warn when its plays do not add up to it."""
     final = [game["game"][f"{side}_score"] for side in ("home", "away")]
     box = [str((side["totals"] or {}).get("Puntos")) for side in game["box"]]
@@ -154,7 +167,7 @@ def _check_scores(game: Dict[str, Any], where: str) -> None:
         warnings.warn(f"{where}: the plays add up to {plays}, the final score is {final}", stacklevel=2)
 
 
-def _box(doc: Any) -> List[Dict[str, Any]]:
+def _box(doc: Any) -> list[dict[str, Any]]:
     """The two teams' box scores, home first: ``{"coach": ..., "players": [...], "totals": {...}}``."""
     tables = []
     for table in doc.xpath(f"//table[{_has('tabla-estadisticas')}]"):
@@ -171,7 +184,7 @@ def _box(doc: Any) -> List[Dict[str, Any]]:
     return tables
 
 
-def game_page(text: str, where: str = "game page") -> Dict[str, Any]:
+def game_page(text: str, where: str = "game page") -> dict[str, Any]:
     """The game, periods, box score, plays and shots a game page holds.
 
     Args:
@@ -214,7 +227,7 @@ def game_page(text: str, where: str = "game page") -> Dict[str, Any]:
         if "tiros = [" not in text or "periodos = [" not in text:
             raise ValueError("the shots or the periods are missing")
         shots, periods = _first(_SHOTS, text), _first(_PERIODS, text)
-        out: Dict[str, Any] = {
+        out: dict[str, Any] = {
             "game": {
                 "league": league,
                 "game_id": game_id(day, home, away),
@@ -246,11 +259,11 @@ def game_page(text: str, where: str = "game page") -> Dict[str, Any]:
     return out
 
 
-def _standings(text: str, league: str, where: str) -> List[Dict[str, Any]]:
+def _standings(text: str, league: str, where: str) -> list[dict[str, Any]]:
     """The rows of a league's table, keyed by the header's text. The page does not name the phase or the group."""
     doc = lxml_html.fromstring(text)
     heads = [_text(th) for th in doc.xpath("//table//th")]
-    if not _TABLE <= set(heads):
+    if not set(heads) >= _TABLE:
         raise AssetFetchError(f"{where}: the table's columns are not the known ones")
     rows = []
     for tr in doc.xpath("//table/tbody/tr"):
@@ -260,27 +273,27 @@ def _standings(text: str, league: str, where: str) -> List[Dict[str, Any]]:
         cells = [_text(td) for td in tr.xpath("./td")]
         if len(cells) != len(heads):
             raise AssetFetchError(f"{where}: a row has {len(cells)} cells, the header {len(heads)}")
-        row: Dict[str, Any] = dict(zip(heads, cells))
+        row: dict[str, Any] = dict(zip(heads, cells, strict=True))
         rows.append({**row, "club_id": link[2], "team_id": link[3]})
     return rows
 
 
-def _roster(text: str, team: Tuple[str, ...], where: str) -> List[Dict[str, Any]]:
+def _roster(text: str, team: tuple[str, ...], where: str) -> list[dict[str, Any]]:
     """The player cards of a team page. ``team`` is the league, club and team asked for."""
     cards = lxml_html.fromstring(text).xpath(f"//a[{_has('tarjeta-jugador')}]")
     links = [_PLAYER_LINK.search(a.get("href") or "") for a in cards]
     if any(m is None or m.groups()[:3] != team for m in links) or (not cards and "/jugador/" in text):
         raise AssetFetchError(f"{where}: the players are not those of the team asked for")
-    return [{"player_id": m[4], "player_name": a.get("title")} for m, a in zip(links, cards) if m]
+    return [{"player_id": m[4], "player_name": a.get("title")} for m, a in zip(links, cards, strict=True) if m]
 
 
-def _phases(text: str) -> List[Dict[str, Any]]:
+def _phases(text: str) -> list[dict[str, Any]]:
     """The phases the league's front page offers for its table."""
     options = lxml_html.fromstring(text).xpath("//select[@id='select-fase']/option")
     return [{"phase_id": o.get("value"), "phase": _text(o)} for o in options if o.get("value")]
 
 
-def _html(url: str, params: Optional[dict], where: str, marker: str) -> str:
+def _html(url: str, params: dict | None, where: str, marker: str) -> str:
     """The text of a page; one without ``marker`` is not the page asked for (a check or an error page)."""
     with _rt._transport_errors(url):
         resp = download(url, params, session=SESSION, retry_statuses=_bb.RETRY_STATUSES, cache_ttl=0)
@@ -292,7 +305,7 @@ def _html(url: str, params: Optional[dict], where: str, marker: str) -> str:
     return text
 
 
-def _schedule(url: str, league: str, where: str) -> List[Dict[str, Any]]:
+def _schedule(url: str, league: str, where: str) -> list[dict[str, Any]]:
     """The season's games, without the broadcasters' logos. The site answers for the current season on any dates."""
     body = _bb._fetch_json(url, {"fechaInicio": "2000-01-01", "fechaFin": "2100-01-01"}, session=SESSION)
     games = body.get("partidos") if isinstance(body, dict) else None
@@ -303,8 +316,16 @@ def _schedule(url: str, league: str, where: str) -> List[Dict[str, Any]]:
     ]
 
 
+def _game(url: str, league: str, where: str) -> dict[str, Any]:
+    """:func:`game_page` of a game of ``league``. The site's links end in the two teams' names; any text will do."""
+    game = game_page(_html(f"{url}/x", None, where, "status-partido"), where)
+    if game["game"]["league"] != league:
+        raise AssetFetchError(f"{where}: the game is of the other league, {game['game']['league']}")
+    return game
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a laliganacional.com.ar route and return ``{"rows": ..., "_request": {...}}``.
 
     Args:
@@ -321,6 +342,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         AssetFetchError: any other failed or wrong answer.
         TypeError: an unsupported keyword argument.
     """
+    del params  # no route takes any
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a laliganacional request: {sorted(kwargs)}")
     where, path = _rt._where(url), urlsplit(url).path
@@ -343,10 +365,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     elif kind == "roster":  # the site's links name the club before the last part; any text opens the page
         page = _html(f"{url.removesuffix('/roster')}/x/roster", None, where, "Roster")
         rows = _roster(page, (ids["league"], ids["club_id"], ids["team_id"]), where)
-    else:  # the same for the two teams' names after a game's token
-        rows = game_page(_html(f"{url}/x", None, where, "status-partido"), where)
-        if rows["game"]["league"] != ids["league"]:
-            raise AssetFetchError(f"{where}: the game is of the other league, {rows['game']['league']}")
+    else:
+        rows = _game(url, ids["league"], where)
     if not rows:
         raise NoDataError(f"{where}: the site lists nothing")
     return {"rows": rows, REQUEST_KEY: {"kind": kind, **ids}}

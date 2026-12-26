@@ -1021,6 +1021,7 @@ providers:
     flat_apis: [mls_api]
     modules:
       - sportsdataverse.soccer.mls.mls_api_runtime
+      - sportsdataverse.soccer.mls.mls_match_report
 
   nwsl:
     label: NWSL official web API

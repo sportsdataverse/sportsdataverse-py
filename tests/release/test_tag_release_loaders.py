@@ -40,8 +40,6 @@ _CODEGEN = _ROOT / "tools" / "codegen"
 _FIXTURES = _ROOT / "tests" / "fixtures" / "tag_release_loaders"
 _BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
 _FIXTURE_SEASON = 2026
-# The NBA stints tables end at 2005-06 so far (2026-12-26); their later seasons are still to be published.
-_FIXTURE_SEASONS = {f"load_nba_game_{t}": 2006 for t in ("on_off", "stints", "units")}
 
 _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(encoding="utf-8"))["loaders"]
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
@@ -258,7 +256,7 @@ _NFL = [fn for fn in _FNS if _NEW[fn]["league"] == "nfl"]
 
 def _season(fn: str) -> int:
     """The season the fixture was cut from: 2026, or the first one when it is later (``load_nhl_futures``, END year)."""
-    return _FIXTURE_SEASONS.get(fn) or max(_FIXTURE_SEASON, _NEW[fn].get("min_season", _FIXTURE_SEASON))
+    return max(_FIXTURE_SEASON, _NEW[fn].get("min_season", _FIXTURE_SEASON))
 
 
 def _asset(fn: str, season: int | None = None) -> str:
