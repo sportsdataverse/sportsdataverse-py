@@ -17,6 +17,8 @@ Rule, written before any number below was computed
   the producers' frozen settings. ``flat`` is not affected and not refitted.
 * **Prior error.** :func:`jackknife_prior_se`: delete one game at a time from a player's own box score
   and recompute their prior. Nothing in it is tuned, and it reads the same half's games as the prior.
+  The box model's coefficients are held fixed, and both halves share them, so their own error is neither in
+  the term nor visible to this check.
 * **Pass.** The producers' gate 5(d), unchanged: sampling-SE coverage of ``orapm``, ``drapm`` and
   ``rapm_net`` all inside [0.92, 0.98], for both estimators in all six seasons.
 * **Also reported, not part of the pass:** the spread of z (1 is right), how much wider the published
