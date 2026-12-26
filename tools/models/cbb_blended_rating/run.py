@@ -1,4 +1,4 @@
-"""Blended college player rating (register row ACC-2026-0497): coverage, fit, rehearse, score.
+"""Blended college player rating (register row ACC-2026-0497): coverage, fit, rehearse, score, rate.
 
 The plan, the seasons and the pass rule were written down before anything was fitted (2026-12-25). Seasons are
 ending years. This builds and tests a rating; it publishes nothing.
@@ -13,6 +13,7 @@ held to a looser lineup rule than the held-out ones.
   A dry run of the code. It decides nothing.
 * ``score``    -- the one look at 2023 to 2026. It needs constants that are committed, unchanged since, and fitted
   on final inputs, and it refuses to run twice.
+* ``rate``     -- season tables from committed constants, one local parquet file per season. Not a test.
 
 ``--final-inputs`` says the files under ``--root`` were downloaded after the stats.ncaa.org rebuild finished
 (NM-0311). Without it a fit is marked as a rehearsal, and ``score`` will not take it.
@@ -23,6 +24,7 @@ Usage::
     uv run python -m tools.models.cbb_blended_rating.run fit --root DIR --out constants.json [--final-inputs]
     uv run python -m tools.models.cbb_blended_rating.run rehearse --root DIR --out rehearsal.json
     uv run python -m tools.models.cbb_blended_rating.run score --root DIR --constants constants.json --out result.json
+    uv run python -m tools.models.cbb_blended_rating.run rate --root DIR --constants constants.json --out FOLDER
 """
 
 from __future__ import annotations
@@ -39,8 +41,8 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from tools.models.cbb_blended_rating import fit, model, score
-from tools.models.cbb_blended_rating.data import DATASETS, Season, load_seasons
+from tools.models.cbb_blended_rating import fit, model, rate, score
+from tools.models.cbb_blended_rating.data import DATASETS, Season, load_seasons, person_bridge
 from tools.models.cbb_blended_rating.model import Constants, Rating
 
 HISTORY = list(range(2012, 2023))
@@ -69,9 +71,12 @@ def fingerprint(root: Path, seasons: "list[int]") -> "dict[str, str]":
     return {n: hashlib.sha256((root / n).read_bytes()).hexdigest()[:16] for n in names}
 
 
-def frozen_constants(path: Path) -> "tuple[Constants, dict[str, str]]":
-    """Constants fit to score with: final inputs, committed, and untouched since the commit."""
+def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str]]":
+    """Constants fit to score with: this league's, final inputs, committed, and untouched since the commit."""
     saved = json.loads(path.read_text(encoding="utf-8"))
+    fitted_on = saved.get("league", "(no league recorded)")
+    if fitted_on != league:
+        raise SystemExit(f"these constants were fitted on the {fitted_on} seasons, not the {league}")
     if not saved["final_inputs"]:
         raise SystemExit("these constants are a rehearsal: refit with --final-inputs after the rebuild")
 
@@ -81,7 +86,12 @@ def frozen_constants(path: Path) -> "tuple[Constants, dict[str, str]]":
 
     if not git("ls-files", path.name) or git("status", "--porcelain", "--", path.name):
         raise SystemExit("commit the constants, unchanged, before the held-out look")
-    return Constants(**saved["constants"]), saved["inputs"]
+    k = Constants(**saved["constants"])
+    if {n: len(c) for n, c in k.coef.items()} != {n: 2 * len(f) for n, f in model.FEATURES.items()}:
+        raise SystemExit("these constants were fitted for other features than this code uses")
+    if set(k.carry_over) != set(END_RATERS):
+        raise SystemExit("these constants have no carry-over factor for every rating")
+    return k, saved["inputs"]
 
 
 def season_ends(
@@ -108,7 +118,7 @@ def carry_over(
     """For each season-end rating, the ``CARRY_OVER`` factor that lined up best with the next season on average."""
     lined_up: "dict[str, list[list[float]]]" = {n: [] for n in END_RATERS}
     for year, look in looks.items():
-        if year + 1 not in seasons:
+        if year + 1 not in seasons or seasons[year + 1].coverage["mostly_rated"] < MIN_COVERAGE:
             continue
         ends, target, groups = season_ends(seasons, look, finals[year], k)
         for n, r in ends.items():
@@ -239,10 +249,10 @@ def _write(path: Path, payload: "dict[str, Any]") -> None:
 
 def main(argv: "list[str] | None" = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("coverage", "fit", "rehearse", "score"))
+    ap.add_argument("step", choices=("coverage", "fit", "rehearse", "score", "rate"))
     ap.add_argument("--root", type=Path, required=True, help="folder of release files; missing ones are downloaded")
     ap.add_argument("--league", choices=("mens", "womens"), default="mens")
-    ap.add_argument("--seasons", type=int, nargs="+", default=HISTORY, help="coverage only")
+    ap.add_argument("--seasons", type=int, nargs="+", default=HISTORY, help="coverage and rate")
     ap.add_argument("--constants", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--final-inputs", action="store_true")
@@ -251,6 +261,8 @@ def main(argv: "list[str] | None" = None) -> int:
     changes = name_changes(a.league)
     if a.step != "coverage" and a.out is None:
         ap.error("--out is required")
+    if min(a.seasons) < min(HISTORY):
+        ap.error(f"the data start at {min(HISTORY)}")
 
     if a.step == "coverage":
         if not a.final_inputs:
@@ -265,7 +277,8 @@ def main(argv: "list[str] | None" = None) -> int:
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
         k, tried = fitted(seasons, fit.FIT_TARGETS)
         inputs = fingerprint(a.root, HISTORY)
-        _write(a.out, {"final_inputs": a.final_inputs, "constants": asdict(k), "tried": tried, "inputs": inputs})
+        payload = {"league": a.league, "final_inputs": a.final_inputs, "constants": asdict(k)}
+        _write(a.out, {**payload, "tried": tried, "inputs": inputs})
         return 0
     if a.step == "rehearse":
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
@@ -274,16 +287,31 @@ def main(argv: "list[str] | None" = None) -> int:
         _write(a.out, {"rehearsal": True, "settings": {**asdict(k), "moments": None}, "tried": tried, **report})
         return 0
     if a.constants is None:
-        ap.error("score needs --constants")
+        ap.error(f"{a.step} needs --constants")
+    if a.step == "rate":
+        k, _ = frozen_constants(a.constants, a.league)
+        years = list(range(min(HISTORY), max(a.seasons) + 1))
+        seasons = load_seasons(years, a.root, league=a.league, name_changes=changes)
+        rosters = {y: pl.read_parquet(a.root / f"team_rosters_{y}.parquet") for y in years}
+        bridge = person_bridge(list(rosters.values()), changes)
+        a.out.mkdir(parents=True, exist_ok=True)
+        for year, (season, features, rating) in rate.ratings(seasons, k).items():
+            if year in a.seasons:
+                table = rate.season_table(season, features, rating, rosters[year], bridge, k)
+                table.write_parquet(a.out / f"blended_rating_{a.league}_{year}.parquet")
+                print(f"{year}: {table.height} players, {table['has_rating'].sum()} rated")
+        return 0
     if a.out.exists():
         raise SystemExit(f"{a.out} exists: the held-out seasons are looked at once")
-    k, inputs = frozen_constants(a.constants)
+    k, inputs = frozen_constants(a.constants, a.league)
     seasons = load_seasons(HISTORY + HELD_OUT, a.root, league=a.league, name_changes=changes)
     if fingerprint(a.root, HISTORY) != inputs:
         raise SystemExit("the 2012 to 2022 files are not the ones the constants were fitted on")
     short = [y for y in HELD_OUT if seasons[y].coverage["rated"] < MIN_COVERAGE]
-    targets = [y for y in HELD_OUT if y not in short]
-    _write(a.out, {"rehearsal": False, "left_out_for_coverage": short, **evaluate(seasons, k, targets)})
+    if short:
+        raise SystemExit(f"{short} miss the lineup rule: nothing was scored. The plan has to say what happens then")
+    counted = {y: seasons[y].coverage for y in HELD_OUT}
+    _write(a.out, {"rehearsal": False, "coverage": counted, **evaluate(seasons, k, HELD_OUT)})
     return 0
 
 

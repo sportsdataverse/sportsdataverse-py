@@ -60,7 +60,7 @@ class Look:
     whole: "Look | None" = None  #: the same season with every game seen (``later`` is then empty)
 
 
-def _look(seen: Season, later: Season, k: Constants, last_team: "pl.DataFrame | None", past: "list[Rating]") -> Look:
+def look_at(seen: Season, later: Season, k: Constants, last_team: "pl.DataFrame | None", past: "list[Rating]") -> Look:
     team, mu, hca = team_rating(seen.stints, k, last_team)
     return Look(seen, later, team, player_features(seen, team, past, k), mu, hca, past)
 
@@ -78,9 +78,11 @@ def walk(
     for year in sorted(seasons):
         past = [finals[y] for y in (year - 1, year - 2) if y in finals]
         season = seasons[year]
-        whole = _look(season, replace(season, stints=season.stints.clear(), box=season.box.clear()), k, last_team, past)
+        whole = look_at(
+            season, replace(season, stints=season.stints.clear(), box=season.box.clear()), k, last_team, past
+        )
         if year in targets:
-            looks[year] = replace(_look(*split(season, cutoff(year)), k, last_team, past), whole=whole)
+            looks[year] = replace(look_at(*split(season, cutoff(year)), k, last_team, past), whole=whole)
         finals[year] = blend(season, whole.features, whole.team, name, k)
         last_team = whole.team
     return looks, finals
