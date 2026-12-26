@@ -60,6 +60,8 @@ def _check_args(league_id: str, season_type: str) -> None:
 
 
 _OT_SECONDS = 300.0
+#: Half seconds of a two-halves game, in either league.
+_HALF_SECONDS = 1200.0
 #: A first period longer than this is a half: the WNBA played two 20-minute halves through 2005.
 _HALF_GAME_FIRST_PERIOD_SECONDS = 900.0
 
@@ -130,7 +132,7 @@ def nba_possession_rate_rows(
     poss = possessions.with_columns(pl.col("game_id").cast(pl.Utf8))
     assert poss.schema["game_id"] == games.schema["game_id"], "game_id dtype differs between possessions and schedule"
     n_reg = pl.col("_reg_periods")
-    reg_len = pl.when(n_reg == 2).then(pl.lit(2 * quarter)).otherwise(pl.lit(quarter))
+    reg_len = pl.when(n_reg == 2).then(pl.lit(_HALF_SECONDS)).otherwise(pl.lit(quarter))
     period_len = pl.when(pl.col("period") <= n_reg).then(reg_len).otherwise(pl.lit(_OT_SECONDS))
     return (
         poss.join(games, on="game_id", how="inner", validate="m:1")

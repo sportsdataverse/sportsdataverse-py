@@ -37,7 +37,7 @@ from sportsdataverse._common.game_flow import (
     team_season_flow,
 )
 from sportsdataverse.nba import nba_neutral_site
-from sportsdataverse.nba.nba_game_impact import _event_points
+from sportsdataverse.nba.nba_game_impact import _HALF_SECONDS, _event_points
 from sportsdataverse.nba.nba_team_season_rates import _check_args, nba_possession_rate_rows
 
 if TYPE_CHECKING:
@@ -98,7 +98,7 @@ def nba_score_rows(
     quarter = _LEAGUES[league_id][0]
     period, clock = pl.col("period"), pl.col("seconds_remaining").cast(pl.Float64)
     halves = clock.filter(period == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS
-    reg_len = pl.when(pl.col("_halves")).then(2 * quarter).otherwise(quarter)
+    reg_len = pl.when(pl.col("_halves")).then(_HALF_SECONDS).otherwise(quarter)
     n_reg = pl.when(pl.col("_halves")).then(2).otherwise(4)
     in_reg = period <= n_reg
     start = pl.when(in_reg).then((period - 1) * reg_len).otherwise(n_reg * reg_len + (period - n_reg - 1) * _OT_SECONDS)

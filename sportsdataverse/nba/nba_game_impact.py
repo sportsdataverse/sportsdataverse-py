@@ -48,6 +48,8 @@ __all__ = ["nba_game_lineups_used", "nba_game_player_impact", "nba_impact_rows",
 
 #: league_id -> quarter seconds.
 _QUARTER = {"00": 720.0, "10": 600.0}
+#: Half seconds: the WNBA through 2005, and the NBA's Rising Stars exhibition (never two 12-minute quarters).
+_HALF_SECONDS = 1200.0
 _OT_SECONDS = 300.0
 _PLAYER = pl.Int64()
 _ROWS = impact_row_schema(_PLAYER)
@@ -113,13 +115,14 @@ def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quar
         *[pl.col(f"home_player_{i}").cast(_PLAYER).alias(f"home_{i}") for i in range(1, 6)],
         *[pl.col(f"away_player_{i}").cast(_PLAYER).alias(f"away_{i}") for i in range(1, 6)],
     ).unique(keys, keep="first")
-    # The WNBA played two 20-minute halves through 2005: a first period longer than a quarter
-    # makes the game a two-half one (the rule add_possession_flags uses), its periods 3+ overtimes.
+    # The WNBA played two 20-minute halves through 2005, and so did the NBA's Rising Stars games: a
+    # first period longer than a quarter makes the game a two-half one (the rule add_possession_flags
+    # uses), its periods 3+ overtimes.
     halves = pl.col("seconds_remaining").filter(pl.col("period") == 1).max().over("game_id") > quarter
     regulation = pl.col("period") <= pl.when(halves).then(2).otherwise(4)
     period_len = (
         pl.when(regulation)
-        .then(pl.when(halves).then(pl.lit(2 * quarter)).otherwise(pl.lit(quarter)))
+        .then(pl.when(halves).then(pl.lit(_HALF_SECONDS)).otherwise(pl.lit(quarter)))
         .otherwise(pl.lit(_OT_SECONDS))
     )
     return (
