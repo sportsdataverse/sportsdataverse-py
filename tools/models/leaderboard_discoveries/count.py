@@ -33,6 +33,31 @@ Rule, written before any number below was computed
   own possessions. What it finds is team quality landing on players, not chance.
 * **Whatever the result,** no page and no file changes here; a caution on a board is a proposal.
 
+Result, 2026-12-26. Names in the top 25 that survive the correction, by season, and the middle season's verdict
+(college 2022 to 2026, professional 2009 to 2013):
+
+=======  ==================  =====================  =====================
+board    offense             defense                net
+=======  ==================  =====================  =====================
+men      10 11 18 25 22      0 2 1 5 2, caution     25 in every season
+women    25 in every season  25 in every season     25 in every season
+NBA      13 8 13 13 4        4 0 2 2 1, caution     11 7 10 2 6, caution
+WNBA     3 1 2 7 7, caution  0 0 0 0 0, caution     0 0 0 3 6, caution
+=======  ==================  =====================  =====================
+
+* So six of the twelve boards need a caution: every WNBA one, NBA defense and net, and men's college defense. NBA
+  offense clears the line by half a name (13 of 25), and no more than that should be read into it.
+* The precondition holds: with the season's points dealt out at random, the correction finds anyone in 3% to 4% of
+  redrawn boards, against the 15% allowed.
+* The shrunken view is kinder, as it should be. In the middle season the top 25 on NBA net average a 94% chance of
+  being better than average; on WNBA defense, 75%. A name that does not survive is unproven from one season, not shown to be
+  ordinary.
+* "Better than average" is a low bar in college, where teams differ far more. The women's top 25 on net comes from 13
+  to 18 teams, and one season of plus-minus shares credit among teammates. Keeping each team's points in each game
+  and shuffling them only inside it still finds someone on 0% to 20% of professional boards; there is no such check here
+  for college.
+* These are one-season plus-minus ratings alone. Ratings that also use a box score or earlier seasons are not judged.
+
 Usage::
 
     uv run python tools/models/leaderboard_discoveries/count.py --board mbb

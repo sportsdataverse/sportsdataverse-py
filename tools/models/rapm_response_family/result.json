@@ -1,0 +1,145 @@
+{
+ "gain": -1.7378960991655312,
+ "low": -2.240811245130087,
+ "high": -1.2453411724757915,
+ "won": 0,
+ "of": 9,
+ "ridge_over_mean": 25.61932778731022,
+ "share": -0.06783535124705134,
+ "checks": {
+  "range_above_zero": false,
+  "seasons_won": false,
+  "worth_it": false
+ },
+ "passed": false,
+ "seasons": {
+  "2005": {
+   "gain": -2.5976850915192085,
+   "ridge_over_mean": 28.8463066747053,
+   "margin_rmse_ridge": 11.920548859521931,
+   "margin_rmse_multinomial": 12.057762039551069
+  },
+  "2006": {
+   "gain": -1.9109945336360956,
+   "ridge_over_mean": 27.400021583283287,
+   "margin_rmse_ridge": 12.239441653021903,
+   "margin_rmse_multinomial": 12.334759947336366
+  },
+  "2007": {
+   "gain": -1.3742128289916906,
+   "ridge_over_mean": 20.325378151597988,
+   "margin_rmse_ridge": 12.413760637739545,
+   "margin_rmse_multinomial": 12.483830072825924
+  },
+  "2008": {
+   "gain": -1.0690971153338316,
+   "ridge_over_mean": 29.168614714155453,
+   "margin_rmse_ridge": 12.627799285128193,
+   "margin_rmse_multinomial": 12.719003444962999
+  },
+  "2009": {
+   "gain": -0.764332056470805,
+   "ridge_over_mean": 27.55834438479183,
+   "margin_rmse_ridge": 12.34942035498379,
+   "margin_rmse_multinomial": 12.452088134445454
+  },
+  "2010": {
+   "gain": -3.2581504381622666,
+   "ridge_over_mean": 22.329074451602587,
+   "margin_rmse_ridge": 12.598899316656754,
+   "margin_rmse_multinomial": 12.755596918062508
+  },
+  "2011": {
+   "gain": -1.2749622641954743,
+   "ridge_over_mean": 25.14987647552336,
+   "margin_rmse_ridge": 12.047275606207679,
+   "margin_rmse_multinomial": 12.183180722611704
+  },
+  "2012": {
+   "gain": -1.007628392810826,
+   "ridge_over_mean": 28.49802392879833,
+   "margin_rmse_ridge": 12.61429289708798,
+   "margin_rmse_multinomial": 12.714884817912138
+  },
+  "2013": {
+   "gain": -2.236499347240164,
+   "ridge_over_mean": 21.933670785033236,
+   "margin_rmse_ridge": 12.697711836771854,
+   "margin_rmse_multinomial": 12.838139814784537
+  }
+ },
+ "ratings": [
+  {
+   "season": 2005,
+   "penalty": 500.0,
+   "players": 326,
+   "spearman": 0.9408185443194167,
+   "sd_ridge": 1.9465298661491368,
+   "sd_multinomial": 2.5878787609106397
+  },
+  {
+   "season": 2006,
+   "penalty": 500.0,
+   "players": 316,
+   "spearman": 0.9426038642107004,
+   "sd_ridge": 1.8522260915883368,
+   "sd_multinomial": 2.5898120648672487
+  },
+  {
+   "season": 2007,
+   "penalty": 500.0,
+   "players": 326,
+   "spearman": 0.9393548107771106,
+   "sd_ridge": 1.8679658573206261,
+   "sd_multinomial": 2.6223893862874665
+  },
+  {
+   "season": 2008,
+   "penalty": 500.0,
+   "players": 321,
+   "spearman": 0.9321795002031694,
+   "sd_ridge": 1.8906709142711402,
+   "sd_multinomial": 2.54970434936199
+  },
+  {
+   "season": 2009,
+   "penalty": 500.0,
+   "players": 327,
+   "spearman": 0.9500227882055935,
+   "sd_ridge": 1.9669986984107133,
+   "sd_multinomial": 2.6430044153703642
+  },
+  {
+   "season": 2010,
+   "penalty": 500.0,
+   "players": 327,
+   "spearman": 0.9343634471691146,
+   "sd_ridge": 1.7570618408279888,
+   "sd_multinomial": 2.351026487484861
+  },
+  {
+   "season": 2011,
+   "penalty": 500.0,
+   "players": 334,
+   "spearman": 0.9331273717188455,
+   "sd_ridge": 1.907831957204135,
+   "sd_multinomial": 2.581889934424187
+  },
+  {
+   "season": 2012,
+   "penalty": 500.0,
+   "players": 322,
+   "spearman": 0.946037261329819,
+   "sd_ridge": 1.86725848807137,
+   "sd_multinomial": 2.558329618890674
+  },
+  {
+   "season": 2013,
+   "penalty": 500.0,
+   "players": 335,
+   "spearman": 0.9447509033106495,
+   "sd_ridge": 1.8223881728263036,
+   "sd_multinomial": 2.5274326555784947
+  }
+ ]
+}

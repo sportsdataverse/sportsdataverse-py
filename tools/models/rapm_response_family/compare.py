@@ -8,9 +8,9 @@ games neither model saw.
 
 Rule, written before any number below was computed
 --------------------------------------------------
-* **Data.** The ``nba_stats_possessions`` release, regular seasons, the rows our RAPM fits on
-  (the games of ``nba_factor_rapm_rows``, possessions with all ten players known). A season is named by its ending year. 2001 to 2003 choose the multinomial
-  penalty; 2005 to 2013 are scored, once. 2004 is left out (its possessions are known to disagree with the
+* **Data.** The ``nba_stats_possessions`` release, regular seasons, the rows our RAPM fits on (the games of
+  ``nba_factor_rapm_rows``, possessions with all ten players known). A season is named by its ending year. 2001 to
+  2003 choose the multinomial penalty; 2005 to 2013 are scored, once. 2004 is left out (its possessions are known to disagree with the
   box scores), and 2014 onward is not touched.
 * **Ridge.** As shipped: ``ridge_rapm_coef`` at ``RAPM_PENALTY["00"]``. That penalty was chosen on every
   season since 1997, the scored ones included, which can only help the ridge here.
@@ -31,6 +31,20 @@ Rule, written before any number below was computed
 
 Not covered: the lasso penalty of the paper. A lasso zero cannot be told from a player who is exactly average,
 so it would need a rule for how to print it before it could be a candidate.
+
+Result, 2026-12-26: a fail on all three checks. The ridge stays.
+
+* The multinomial (penalty 500, inside the grid) is worse in all nine seasons. Pooled gain, squared error per
+  possession times 10,000: -1.74, 95% range -2.24 to -1.25. The ridge itself gains 25.6 over the training mean, so
+  the multinomial gives back 6.8% of that.
+* Its miss on a held-out game's margin is larger every season too, by 0.07 to 0.16 points on 11.9 to 12.7.
+* The two rankings agree closely (Spearman 0.93 to 0.95), but the multinomial spreads players wider (2.35 to 2.64
+  points per 100 against 1.76 to 1.97).
+* Looked at after scoring, not part of the rule: it also loses to the ridge in the three seasons its own penalty was
+  chosen on (-1.18 to -1.60), so the loss is not a penalty that failed to carry over.
+
+This does not contradict the paper, whose model has a lasso and whose season (2021-22) is outside these. It says the
+change of response alone, with an L2 penalty, does not help our possessions. 2005 to 2013 are used up for this question.
 
 Usage::
 
@@ -228,7 +242,7 @@ def summarize(games: pl.DataFrame, draws: int = DRAWS) -> dict[str, Any]:
         }
     pooled, over_mean = gain.sum() / n.sum(), ridge_gain.sum() / n.sum()
     low, high = np.quantile(top / bottom, [0.025, 0.975])
-    won = sum(v["gain"] > 0 for v in seasons.values())
+    won = int(sum(v["gain"] > 0 for v in seasons.values()))
     checks = {
         "range_above_zero": bool(low > 0),
         "seasons_won": bool(won >= MIN_SEASONS),

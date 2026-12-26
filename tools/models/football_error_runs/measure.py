@@ -30,6 +30,35 @@ Rule, written before any number below was computed
 * **Limits known in advance.** Some of these seasons are in the models' training data, which can only make the
   errors look smaller. The feeds can hold a play out of order, which adds a negative correlation.
 
+Result, 2026-12-26: expected points does not run together in either league; win probability does in both, and the
+sign is negative. Correlation of a play's change with the next, 2,761 NFL and 8,576 college games:
+
+==================  ================  ================  ===============  =================
+series              NFL lag 1         NFL lag 2         college lag 1    college lag 2
+==================  ================  ================  ===============  =================
+expected points     -0.000 +- 0.003   +0.004 +- 0.003   -0.017 +- 0.001  -0.006 +- 0.002
+win prob.           -0.079 +- 0.005   -0.025 +- 0.004   -0.076 +- 0.003  -0.033 +- 0.003
+win prob., spread   -0.065 +- 0.004   -0.029 +- 0.004   -0.054 +- 0.004  -0.021 +- 0.004
+==================  ================  ================  ===============  =================
+
+(+- is half the 95% range.) All four win probability series are negative in all ten seasons. College expected points
+is too small to count (0.017 against 0.05), though its sign is the same every season.
+
+* **In use:** a standard error for expected points added per play can treat plays as independent (the variance is off
+  by a factor of 1.07 in the NFL and 0.93 in college). One for win probability's squared error cannot: plays of a
+  game share its result, and the variance is 84 to 114 times what independent plays would give. Count games there,
+  never plays.
+* **Win probability gives back part of its last move.** If all of that were noise in single estimates, the noise would
+  be about 0.7 to 1.1 points of win probability a play, on a typical move of 3 to 4 points (2019 and 2023). That is an
+  upper reading, since other faults give the same sign. It fits what we already say about win probability added:
+  noise in the estimate is magnified by taking differences.
+* Looked at after scoring, on 2019 and 2023 only, not part of the rule: it is not only kickoffs and conversions (three
+  runs or passes in a row still give -0.05 to -0.14), and not only bad rows (pairs that swing 20 points one way and
+  20 back are 5% to 28% of it). It sits in the larger moves; among moves under 5 points the sign turns slightly
+  positive.
+
+Nothing is refitted here. A smoother win probability model would be a separate study with its own rule.
+
 Usage::
 
     uv run python tools/models/football_error_runs/measure.py --league nfl
