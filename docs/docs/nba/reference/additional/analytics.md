@@ -871,6 +871,9 @@ counts in `technical_fouls` but not in `games`.
 
 All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
 
+A missed heave at the end of a period is no one's attempt, as in the box score since 2025-26.
+A basket the feed calls a three counts as a two when the score rose by two.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

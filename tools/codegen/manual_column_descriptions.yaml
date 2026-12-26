@@ -1205,6 +1205,254 @@ goalie_shot_location_top_10:
   player_team_place_name_with_preposition_fr: Team's place name with its French preposition (e.g., 'de Winnipeg').
   player_team_team_logo_dark: URL of the team's logo for dark backgrounds.
   player_team_team_logo_light: URL of the team's logo for light backgrounds.
+mls_match_report:
+  key_moments.commentary: The sentence of the feed's text commentary; null without the commentary.
+  key_moments.event_id: The feed's id of the event, the same in every table of the match.
+  key_moments.event_time: Time of day of the event (UTC).
+  key_moments.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  key_moments.kind: goal, penalty_goal, own_goal, missed_penalty, disallowed_goal, yellow_card, red_card or substitution.
+  key_moments.minute: Match minute, starting at 1.
+  key_moments.other_player_id: Sportec id of the player who assisted, gave away the penalty or went off.
+  key_moments.other_player_name: Name of the player who assisted, gave away the penalty or went off.
+  key_moments.player_id: Sportec id of the scorer, the booked player or the player who came on.
+  key_moments.player_name: Name of the scorer, the booked player or the player who came on.
+  key_moments.result: Score after a goal, home first; null otherwise.
+  key_moments.side: The player's team, home or away.
+  key_moments.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  key_moments.team_id: Sportec id of the player's team (MLS-CLU-*).
+  key_moments.team_name: Name of the player's team.
+  match.attendance: Number of spectators; 0 where the feed was given none.
+  match.away_goals: Away team's goals in the feed's score, a shootout not included.
+  match.away_shootout_goals: Away team's scored kicks in the penalty shootout; null without one.
+  match.away_team_id: Sportec id of the away team (MLS-CLU-*).
+  match.away_team_name: Name of the away team.
+  match.city: City of the stadium.
+  match.competition_name: Name of the competition.
+  match.home_goals: Home team's goals in the feed's score, a shootout not included.
+  match.home_shootout_goals: Home team's scored kicks in the penalty shootout; null without one.
+  match.home_team_id: Sportec id of the home team (MLS-CLU-*).
+  match.home_team_name: Name of the home team.
+  match.kickoff_time: Actual kick-off time (UTC).
+  match.match_day: Match day number within the season.
+  match.match_id: Sportec match id (MLS-MAT-*).
+  match.match_status: State of the match, such as finalWhistle.
+  match.referee: Name of the referee.
+  match.season: Season the match belongs to, one calendar year (2026).
+  match.stadium_name: Name of the stadium.
+  match.temperature: Air temperature in degrees Celsius.
+  players.assists: Goals the player assisted.
+  players.chances_created: Teammates' shots the player assisted, scored or not.
+  players.fouls: Fouls committed, handballs included.
+  players.fouls_won: Fouls suffered.
+  players.goals: Goals scored, own goals not included.
+  players.minute_off: Match minute the player was replaced or sent off; null when neither happened.
+  players.minute_on: Match minute the player came on as a substitute; null for a starter or an unused substitute.
+  players.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  players.offsides: Times caught offside.
+  players.player_id: Sportec player id (MLS-OBJ-*).
+  players.player_name: Name of the player.
+  players.playing_position: Position in the line-up, such as LCB; the substitutes have one too.
+  players.red_cards: Red cards shown (any card whose color holds "red").
+  players.shirt_number: Number on the player's shirt in this match.
+  players.shots: Shots taken, penalties included.
+  players.shots_inside_box: Shots taken from inside the penalty area.
+  players.shots_on_target: Shots that were saved or scored.
+  players.side: Whether the player's team is the home or the away one.
+  players.started: Whether the player was in the starting eleven.
+  players.team_id: Sportec team id (MLS-CLU-*).
+  players.team_name: Name of the team.
+  players.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  players.xg_assisted: Expected goals (xG) of the shots the player assisted; null when the feed gives no xG for the match.
+  players.yellow_cards: Yellow cards shown.
+  shots.assist_player_id: Sportec id of the player who set up the shot; the shot need not score.
+  shots.assist_player_name: Name of the player who set up the shot; the shot need not score.
+  shots.assist_type: 'How the shot was set up: direct, indirect, freekick or others.'
+  shots.chance_evaluation: 'Quality of the chance: none, chance or sitter.'
+  shots.distance_to_goal: Distance to the goal in meters, as the feed gives it; it can differ from x and y by a few meters.
+  shots.event_id: The feed's id of the event, the same in every table of the match.
+  shots.event_time: Time of day of the event (UTC).
+  shots.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  shots.goal_mouth_y: Meters from the middle of the goal where the ball crossed the goal line, positive to the shooter's
+    right; null when it never got there.
+  shots.goal_mouth_z: Height in meters where the ball crossed the goal line; null when it never got there.
+  shots.inside_box: Whether the shot was taken inside the penalty area.
+  shots.is_goal: Whether the shot scored.
+  shots.is_penalty: Whether the shot was a penalty kick in play; the table leaves out shootout kicks.
+  shots.minute: Match minute, starting at 1.
+  shots.origin: 'What the shot came from: Other (open play), FreeKick or Penalty.'
+  shots.player_id: Sportec id of the shooter (MLS-OBJ-...).
+  shots.player_name: Name of the shooter.
+  shots.position_x: The feed's own x in meters, 0 to 105, on the pitch as it lies.
+  shots.position_y: The feed's own y in meters, 0 to 68, on the pitch as it lies.
+  shots.result: Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise.
+  shots.second_assist_player_id: Sportec id of the player who passed to the assister.
+  shots.second_assist_player_name: Name of the player who passed to the assister.
+  shots.shot_result: SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork or OtherShot.
+  shots.shot_speed: Speed of the shot as the feed gives it, about 70 to 130 (it reads as km/h); mostly null.
+  shots.shot_type: 'Part of the body: leftLeg, rightLeg, head or noHeader.'
+  shots.side: 'home or away: the shooting team.'
+  shots.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  shots.team_id: Sportec id of the shooting team (MLS-CLU-...).
+  shots.team_name: Name of the shooting team.
+  shots.woodwork_location: 'Part of the frame the ball hit: leftPost, rightPost or crossBar.'
+  shots.x: 'Meters toward the goal the team attacks: 0 is its own goal line, 105 the opponent''s.'
+  shots.xg: Expected goals of the shot, from the feed; null outside the MLS regular season.
+  shots.y: Meters across the pitch, 0 to 68; higher is the attacking team's left, 34 the middle.
+  teams.corners: Corner kicks taken.
+  teams.fouls: Fouls committed, handballs included.
+  teams.goals: Goals counted from the events, the other side's own goals included.
+  teams.latest_line_up: The team's last formation in the match.
+  teams.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  teams.offsides: Times caught offside.
+  teams.red_cards: Red cards shown (any card whose color holds "red").
+  teams.shots: Shots taken, penalties included.
+  teams.shots_inside_box: Shots taken from inside the penalty area.
+  teams.shots_on_target: Shots that were saved or scored.
+  teams.side: Whether the team is the home or the away one.
+  teams.team_id: Sportec team id (MLS-CLU-*).
+  teams.team_name: Name of the team.
+  teams.team_three_letter_code: Three-letter team code.
+  teams.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  teams.yellow_cards: Yellow cards shown.
+  xg_timeline.away_goals: Away team's goals after this row.
+  xg_timeline.away_xg: Away team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.event_id: The feed's id of the event, the same in every table of the match.
+  xg_timeline.event_time: Time of day of the event (UTC).
+  xg_timeline.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  xg_timeline.home_goals: Home team's goals after this row.
+  xg_timeline.home_xg: Home team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.is_goal: Whether it was a goal.
+  xg_timeline.kind: shot or own_goal.
+  xg_timeline.minute: Match minute, starting at 1.
+  xg_timeline.player_name: Name of the player who shot, or who scored the own goal.
+  xg_timeline.side: 'Team the shot or goal counts for, home or away: an own goal counts for the other side.'
+  xg_timeline.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  xg_timeline.team_name: Name of the team the shot or goal counts for.
+  xg_timeline.xg: Expected goals (xG) of the shot; null for an own goal.
+mls_match_report_tables:
+  key_moments.commentary: The sentence of the feed's text commentary; null without the commentary.
+  key_moments.event_id: The feed's id of the event, the same in every table of the match.
+  key_moments.event_time: Time of day of the event (UTC).
+  key_moments.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  key_moments.kind: goal, penalty_goal, own_goal, missed_penalty, disallowed_goal, yellow_card, red_card or substitution.
+  key_moments.minute: Match minute, starting at 1.
+  key_moments.other_player_id: Sportec id of the player who assisted, gave away the penalty or went off.
+  key_moments.other_player_name: Name of the player who assisted, gave away the penalty or went off.
+  key_moments.player_id: Sportec id of the scorer, the booked player or the player who came on.
+  key_moments.player_name: Name of the scorer, the booked player or the player who came on.
+  key_moments.result: Score after a goal, home first; null otherwise.
+  key_moments.side: The player's team, home or away.
+  key_moments.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  key_moments.team_id: Sportec id of the player's team (MLS-CLU-*).
+  key_moments.team_name: Name of the player's team.
+  match.attendance: Number of spectators; 0 where the feed was given none.
+  match.away_goals: Away team's goals in the feed's score, a shootout not included.
+  match.away_shootout_goals: Away team's scored kicks in the penalty shootout; null without one.
+  match.away_team_id: Sportec id of the away team (MLS-CLU-*).
+  match.away_team_name: Name of the away team.
+  match.city: City of the stadium.
+  match.competition_name: Name of the competition.
+  match.home_goals: Home team's goals in the feed's score, a shootout not included.
+  match.home_shootout_goals: Home team's scored kicks in the penalty shootout; null without one.
+  match.home_team_id: Sportec id of the home team (MLS-CLU-*).
+  match.home_team_name: Name of the home team.
+  match.kickoff_time: Actual kick-off time (UTC).
+  match.match_day: Match day number within the season.
+  match.match_id: Sportec match id (MLS-MAT-*).
+  match.match_status: State of the match, such as finalWhistle.
+  match.referee: Name of the referee.
+  match.season: Season the match belongs to, one calendar year (2026).
+  match.stadium_name: Name of the stadium.
+  match.temperature: Air temperature in degrees Celsius.
+  players.assists: Goals the player assisted.
+  players.chances_created: Teammates' shots the player assisted, scored or not.
+  players.fouls: Fouls committed, handballs included.
+  players.fouls_won: Fouls suffered.
+  players.goals: Goals scored, own goals not included.
+  players.minute_off: Match minute the player was replaced or sent off; null when neither happened.
+  players.minute_on: Match minute the player came on as a substitute; null for a starter or an unused substitute.
+  players.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  players.offsides: Times caught offside.
+  players.player_id: Sportec player id (MLS-OBJ-*).
+  players.player_name: Name of the player.
+  players.playing_position: Position in the line-up, such as LCB; the substitutes have one too.
+  players.red_cards: Red cards shown (any card whose color holds "red").
+  players.shirt_number: Number on the player's shirt in this match.
+  players.shots: Shots taken, penalties included.
+  players.shots_inside_box: Shots taken from inside the penalty area.
+  players.shots_on_target: Shots that were saved or scored.
+  players.side: Whether the player's team is the home or the away one.
+  players.started: Whether the player was in the starting eleven.
+  players.team_id: Sportec team id (MLS-CLU-*).
+  players.team_name: Name of the team.
+  players.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  players.xg_assisted: Expected goals (xG) of the shots the player assisted; null when the feed gives no xG for the match.
+  players.yellow_cards: Yellow cards shown.
+  shots.assist_player_id: Sportec id of the player who set up the shot; the shot need not score.
+  shots.assist_player_name: Name of the player who set up the shot; the shot need not score.
+  shots.assist_type: 'How the shot was set up: direct, indirect, freekick or others.'
+  shots.chance_evaluation: 'Quality of the chance: none, chance or sitter.'
+  shots.distance_to_goal: Distance to the goal in meters, as the feed gives it; it can differ from x and y by a few meters.
+  shots.event_id: The feed's id of the event, the same in every table of the match.
+  shots.event_time: Time of day of the event (UTC).
+  shots.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  shots.goal_mouth_y: Meters from the middle of the goal where the ball crossed the goal line, positive to the shooter's
+    right; null when it never got there.
+  shots.goal_mouth_z: Height in meters where the ball crossed the goal line; null when it never got there.
+  shots.inside_box: Whether the shot was taken inside the penalty area.
+  shots.is_goal: Whether the shot scored.
+  shots.is_penalty: Whether the shot was a penalty kick in play; the table leaves out shootout kicks.
+  shots.minute: Match minute, starting at 1.
+  shots.origin: 'What the shot came from: Other (open play), FreeKick or Penalty.'
+  shots.player_id: Sportec id of the shooter (MLS-OBJ-...).
+  shots.player_name: Name of the shooter.
+  shots.position_x: The feed's own x in meters, 0 to 105, on the pitch as it lies.
+  shots.position_y: The feed's own y in meters, 0 to 68, on the pitch as it lies.
+  shots.result: Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise.
+  shots.second_assist_player_id: Sportec id of the player who passed to the assister.
+  shots.second_assist_player_name: Name of the player who passed to the assister.
+  shots.shot_result: SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork or OtherShot.
+  shots.shot_speed: Speed of the shot as the feed gives it, about 70 to 130 (it reads as km/h); mostly null.
+  shots.shot_type: 'Part of the body: leftLeg, rightLeg, head or noHeader.'
+  shots.side: 'home or away: the shooting team.'
+  shots.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  shots.team_id: Sportec id of the shooting team (MLS-CLU-...).
+  shots.team_name: Name of the shooting team.
+  shots.woodwork_location: 'Part of the frame the ball hit: leftPost, rightPost or crossBar.'
+  shots.x: 'Meters toward the goal the team attacks: 0 is its own goal line, 105 the opponent''s.'
+  shots.xg: Expected goals of the shot, from the feed; null outside the MLS regular season.
+  shots.y: Meters across the pitch, 0 to 68; higher is the attacking team's left, 34 the middle.
+  teams.corners: Corner kicks taken.
+  teams.fouls: Fouls committed, handballs included.
+  teams.goals: Goals counted from the events, the other side's own goals included.
+  teams.latest_line_up: The team's last formation in the match.
+  teams.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  teams.offsides: Times caught offside.
+  teams.red_cards: Red cards shown (any card whose color holds "red").
+  teams.shots: Shots taken, penalties included.
+  teams.shots_inside_box: Shots taken from inside the penalty area.
+  teams.shots_on_target: Shots that were saved or scored.
+  teams.side: Whether the team is the home or the away one.
+  teams.team_id: Sportec team id (MLS-CLU-*).
+  teams.team_name: Name of the team.
+  teams.team_three_letter_code: Three-letter team code.
+  teams.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  teams.yellow_cards: Yellow cards shown.
+  xg_timeline.away_goals: Away team's goals after this row.
+  xg_timeline.away_xg: Away team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.event_id: The feed's id of the event, the same in every table of the match.
+  xg_timeline.event_time: Time of day of the event (UTC).
+  xg_timeline.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  xg_timeline.home_goals: Home team's goals after this row.
+  xg_timeline.home_xg: Home team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.is_goal: Whether it was a goal.
+  xg_timeline.kind: shot or own_goal.
+  xg_timeline.minute: Match minute, starting at 1.
+  xg_timeline.player_name: Name of the player who shot, or who scored the own goal.
+  xg_timeline.side: 'Team the shot or goal counts for, home or away: an own goal counts for the other side.'
+  xg_timeline.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  xg_timeline.team_name: Name of the team the shot or goal counts for.
+  xg_timeline.xg: Expected goals (xG) of the shot; null for an own goal.
 net_vintages_view:
   season: Season of the vintage (Int32).
   as_of_week: The input table's as_of_week, passed through; the view does not check which games it was built from.
@@ -100625,8 +100873,8 @@ espn_fantasy_player_pool:
   auction_value_average: Average winning bid for the player in ESPN auction drafts.
   last_news_date: Time of the player's latest fantasy news item (UTC); see espn_fantasy_player_news.
 soccer_espn_reep_team_crosswalk:
-  espn_team_id: ESPN soccer team id, digits as text (Utf8, the dtype of team_id in espn_soccer_teams_site and the ESPN
-    soccer scoreboard and summary frames); unique in the table.
+  espn_team_id: ESPN soccer team id (Int64, the dtype of team_id in espn_soccer_teams_site and the ESPN soccer
+    scoreboard and summary frames); unique in the table.
   espn_league: ESPN league slug the team was listed under when the table was built (eng.1, eng.2, esp.1, ger.1, ita.1,
     fra.1, usa.1, mex.1).
   espn_display_name: ESPN display name of the team at build time (e.g. 'Manchester United').
@@ -100741,7 +100989,7 @@ load_soccer_transfermarkt_competitions:
   total_clubs: Clubs in the competition; null for some cups and national-team competitions.
   url: Transfermarkt page of the competition.
 soccer_espn_transfermarkt_team_crosswalk:
-  espn_team_id: ESPN soccer team id, digits as text (Utf8, as the ESPN soccer frames carry team ids); unique.
+  espn_team_id: ESPN soccer team id (Int64, as the ESPN soccer frames carry team ids); unique.
   espn_league: ESPN league slug the team was listed under when the ESPN <-> reep crosswalk was built.
   espn_display_name: ESPN display name of the team at that build.
   club_id: Transfermarkt club id (Int64); joins club_id of load_soccer_transfermarkt_clubs and current_club_id of
@@ -101085,9 +101333,8 @@ nfl_game_excitement:
   winner_low_period: Quarter of the play at the winner's low (5 on for overtime; the earliest play when several share the low); null with no winner.
   winner_low_clock: Game clock (clock.displayValue) of the play at the winner's low; null with no winner.
 soccer_espn_transfermarkt_player_crosswalk:
-  espn_athlete_id: ESPN soccer athlete id, digits as text (Utf8, as the ESPN soccer roster frames carry it); unique in
-    the table.
-  espn_team_id: ESPN team whose roster listed the athlete on 2026-11-27 (Utf8).
+  espn_athlete_id: ESPN soccer athlete id (Int64, as the ESPN soccer roster frames carry it); unique in the table.
+  espn_team_id: ESPN team whose roster listed the athlete on 2026-11-27 (Int64).
   espn_league: ESPN league slug of that team (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, mex.1).
   espn_date_of_birth: Birth date ESPN gives for the athlete; null when ESPN gives none (the athlete is then unmatched).
   player_id: Transfermarkt player id (Int64); joins player_id of load_soccer_transfermarkt_players and

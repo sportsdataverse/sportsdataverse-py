@@ -8191,7 +8191,7 @@ def load_nba_game_stints(seasons, return_as_pandas: bool = False):
         |pf           |Int64   |
 
     Note:
-        One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+        One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player's own box score in it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -8199,7 +8199,7 @@ def load_nba_game_stints(seasons, return_as_pandas: bool = False):
     Example:
         Quick start::
 
-            load_nba_game_stints(seasons=2006)
+            load_nba_game_stints(seasons=2026)
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -8306,7 +8306,7 @@ def load_nba_game_units(seasons, return_as_pandas: bool = False):
         |opp_fg3_pct_n  |Int64   |
 
     Note:
-        One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+        One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -8314,7 +8314,7 @@ def load_nba_game_units(seasons, return_as_pandas: bool = False):
     Example:
         Quick start::
 
-            load_nba_game_units(seasons=2006)
+            load_nba_game_units(seasons=2026)
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -8392,7 +8392,7 @@ def load_nba_game_on_off(seasons, return_as_pandas: bool = False):
         |net_rtg_diff_n |Int64   |
 
     Note:
-        One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+        One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -8400,7 +8400,7 @@ def load_nba_game_on_off(seasons, return_as_pandas: bool = False):
     Example:
         Quick start::
 
-            load_nba_game_on_off(seasons=2006)
+            load_nba_game_on_off(seasons=2026)
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):

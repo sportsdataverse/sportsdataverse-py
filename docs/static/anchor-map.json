@@ -11681,6 +11681,8 @@
   "metric_curves": "analytics",
   "mlb_count_chain_steps": "analytics",
   "mlb_inning_chain_steps": "analytics",
+  "mls_match_report": "mls-official-web-api",
+  "mls_match_report_tables": "mls-official-web-api",
   "nba_chain_steps": "analytics",
   "nbagl_enhanced_pbp": "play-by-play-processing",
   "nbagl_on_court": "play-by-play-processing",

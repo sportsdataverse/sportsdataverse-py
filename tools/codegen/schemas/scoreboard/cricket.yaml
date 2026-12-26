@@ -2,7 +2,7 @@ schema: scoreboard
 kind: dataframe
 columns:
 - name: event_id
-  type: character
+  type: integer
   description: ''
 - name: date
   type: character
@@ -17,7 +17,7 @@ columns:
   type: character
   description: ''
 - name: home_team_id
-  type: character
+  type: integer
   description: ''
 - name: home_score
   type: character
@@ -26,7 +26,7 @@ columns:
   type: character
   description: ''
 - name: away_team_id
-  type: character
+  type: integer
   description: ''
 - name: away_score
   type: character

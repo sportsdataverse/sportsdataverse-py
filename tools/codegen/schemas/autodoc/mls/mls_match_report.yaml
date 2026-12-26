@@ -1,0 +1,383 @@
+schema: mls_match_report
+kind: frames
+hand_authored: true
+description: 'A dict of six DataFrames: match, teams, players, shots, xg_timeline and key_moments.'
+frames:
+- section: match
+  columns:
+  - name: match_id
+    type: character
+    description: ''
+  - name: kickoff_time
+    type: character
+    description: ''
+  - name: competition_name
+    type: character
+    description: ''
+  - name: season
+    type: integer
+    description: ''
+  - name: match_day
+    type: integer
+    description: ''
+  - name: match_status
+    type: character
+    description: ''
+  - name: home_goals
+    type: integer
+    description: ''
+  - name: away_goals
+    type: integer
+    description: ''
+  - name: home_shootout_goals
+    type: integer
+    description: ''
+  - name: away_shootout_goals
+    type: integer
+    description: ''
+  - name: home_team_id
+    type: character
+    description: ''
+  - name: home_team_name
+    type: character
+    description: ''
+  - name: away_team_id
+    type: character
+    description: ''
+  - name: away_team_name
+    type: character
+    description: ''
+  - name: referee
+    type: character
+    description: ''
+  - name: stadium_name
+    type: character
+    description: ''
+  - name: city
+    type: character
+    description: ''
+  - name: attendance
+    type: integer
+    description: ''
+  - name: temperature
+    type: integer
+    description: ''
+- section: teams
+  columns:
+  - name: side
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
+  - name: team_name
+    type: character
+    description: ''
+  - name: team_three_letter_code
+    type: character
+    description: ''
+  - name: latest_line_up
+    type: character
+    description: ''
+  - name: goals
+    type: integer
+    description: ''
+  - name: shots
+    type: integer
+    description: ''
+  - name: shots_on_target
+    type: integer
+    description: ''
+  - name: shots_inside_box
+    type: integer
+    description: ''
+  - name: xg
+    type: double
+    description: ''
+  - name: non_penalty_xg
+    type: double
+    description: ''
+  - name: fouls
+    type: integer
+    description: ''
+  - name: offsides
+    type: integer
+    description: ''
+  - name: corners
+    type: integer
+    description: ''
+  - name: yellow_cards
+    type: integer
+    description: ''
+  - name: red_cards
+    type: integer
+    description: ''
+- section: players
+  columns:
+  - name: side
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
+  - name: team_name
+    type: character
+    description: ''
+  - name: player_id
+    type: character
+    description: ''
+  - name: player_name
+    type: character
+    description: ''
+  - name: shirt_number
+    type: integer
+    description: ''
+  - name: playing_position
+    type: character
+    description: ''
+  - name: started
+    type: logical
+    description: ''
+  - name: minute_on
+    type: integer
+    description: ''
+  - name: minute_off
+    type: integer
+    description: ''
+  - name: goals
+    type: integer
+    description: ''
+  - name: shots
+    type: integer
+    description: ''
+  - name: shots_on_target
+    type: integer
+    description: ''
+  - name: shots_inside_box
+    type: integer
+    description: ''
+  - name: xg
+    type: double
+    description: ''
+  - name: non_penalty_xg
+    type: double
+    description: ''
+  - name: assists
+    type: integer
+    description: ''
+  - name: chances_created
+    type: integer
+    description: ''
+  - name: xg_assisted
+    type: double
+    description: ''
+  - name: fouls
+    type: integer
+    description: ''
+  - name: offsides
+    type: integer
+    description: ''
+  - name: yellow_cards
+    type: integer
+    description: ''
+  - name: red_cards
+    type: integer
+    description: ''
+  - name: fouls_won
+    type: integer
+    description: ''
+- section: shots
+  columns:
+  - name: event_id
+    type: character
+    description: ''
+  - name: game_section
+    type: character
+    description: ''
+  - name: minute
+    type: integer
+    description: ''
+  - name: stoppage_minute
+    type: integer
+    description: ''
+  - name: event_time
+    type: character
+    description: ''
+  - name: side
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
+  - name: team_name
+    type: character
+    description: ''
+  - name: player_id
+    type: character
+    description: ''
+  - name: player_name
+    type: character
+    description: ''
+  - name: assist_player_id
+    type: character
+    description: ''
+  - name: assist_player_name
+    type: character
+    description: ''
+  - name: second_assist_player_id
+    type: character
+    description: ''
+  - name: second_assist_player_name
+    type: character
+    description: ''
+  - name: assist_type
+    type: character
+    description: ''
+  - name: shot_type
+    type: character
+    description: ''
+  - name: origin
+    type: character
+    description: ''
+  - name: chance_evaluation
+    type: character
+    description: ''
+  - name: shot_result
+    type: character
+    description: ''
+  - name: is_goal
+    type: logical
+    description: ''
+  - name: is_penalty
+    type: logical
+    description: ''
+  - name: xg
+    type: double
+    description: ''
+  - name: x
+    type: double
+    description: ''
+  - name: y
+    type: double
+    description: ''
+  - name: distance_to_goal
+    type: double
+    description: ''
+  - name: inside_box
+    type: logical
+    description: ''
+  - name: goal_mouth_y
+    type: double
+    description: ''
+  - name: goal_mouth_z
+    type: double
+    description: ''
+  - name: woodwork_location
+    type: character
+    description: ''
+  - name: shot_speed
+    type: double
+    description: ''
+  - name: position_x
+    type: double
+    description: ''
+  - name: position_y
+    type: double
+    description: ''
+  - name: result
+    type: character
+    description: ''
+- section: xg_timeline
+  columns:
+  - name: event_id
+    type: character
+    description: ''
+  - name: game_section
+    type: character
+    description: ''
+  - name: minute
+    type: integer
+    description: ''
+  - name: stoppage_minute
+    type: integer
+    description: ''
+  - name: event_time
+    type: character
+    description: ''
+  - name: side
+    type: character
+    description: ''
+  - name: team_name
+    type: character
+    description: ''
+  - name: player_name
+    type: character
+    description: ''
+  - name: kind
+    type: character
+    description: ''
+  - name: is_goal
+    type: logical
+    description: ''
+  - name: xg
+    type: double
+    description: ''
+  - name: home_xg
+    type: double
+    description: ''
+  - name: away_xg
+    type: double
+    description: ''
+  - name: home_goals
+    type: integer
+    description: ''
+  - name: away_goals
+    type: integer
+    description: ''
+- section: key_moments
+  columns:
+  - name: event_id
+    type: character
+    description: ''
+  - name: game_section
+    type: character
+    description: ''
+  - name: minute
+    type: integer
+    description: ''
+  - name: stoppage_minute
+    type: integer
+    description: ''
+  - name: event_time
+    type: character
+    description: ''
+  - name: side
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
+  - name: team_name
+    type: character
+    description: ''
+  - name: kind
+    type: character
+    description: ''
+  - name: player_id
+    type: character
+    description: ''
+  - name: player_name
+    type: character
+    description: ''
+  - name: other_player_id
+    type: character
+    description: ''
+  - name: other_player_name
+    type: character
+    description: ''
+  - name: result
+    type: character
+    description: ''
+  - name: commentary
+    type: character
+    description: ''

@@ -30,15 +30,15 @@ Scoreboard.
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String | ESPN event id for the match. |
+| `event_id` | Int64 | ESPN event id for the match. |
 | `date` | String | Match start timestamp (ISO 8601, UTC). |
 | `name` | String | Full event name (e.g. 'Team A at Team B'). |
 | `short_name` | String | Abbreviated event name (e.g. 'TA @ TB'). |
 | `home_team` | String | Home team display name. |
-| `home_team_id` | String | Home team ESPN id. |
+| `home_team_id` | Int64 | Home team ESPN id. |
 | `home_score` | String | Home team's score. For cricket, the innings string (e.g. '161/5 (18/20 ov, target 156)'). |
 | `away_team` | String | Away team display name. |
-| `away_team_id` | String | Away team ESPN id. |
+| `away_team_id` | Int64 | Away team ESPN id. |
 | `away_score` | String | Away team's score. For cricket, the innings string. |
 | `status` | String | Status type name (e.g. STATUS_FINAL, STATUS_SCHEDULED, STATUS_IN_PROGRESS). |
 | `status_detail` | String | Human-readable status detail (e.g. 'Final', the over/innings summary). |
@@ -82,16 +82,16 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | String | ESPN event identifier for the game. |
+| `id` | Int64 | ESPN event identifier for the game. |
 | `uid` | String | ESPN universal identifier for the game event, composed of sport, league and event ids (e.g., "s:20~l:23~e:401677192"). |
 | `time_valid` | Boolean | Whether ESPN considers the game's scheduled time valid (true) or still tentative (false). |
 | `season_year` | Int64 | Calendar year in which the season starts (e.g., 2024). |
 | `season_type` | Int64 | ESPN season-phase numeric code (1=pre-season, 2=regular season, 3=postseason, 4=off-season). |
 | `season_slug` | String | Lowercase, hyphenated ESPN text slug for the season entry, which holds the competition's name rather than a year or season phase, such as `indian-premier-league`. |
-| `league_id` | String | ESPN numeric identifier for the league or competition. |
+| `league_id` | Int64 | ESPN numeric identifier for the league or competition. |
 | `league_name` | String | Full name of the league or competition the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
-| `competition_id` | String | ESPN numeric identifier for the primary competition (game) in the header. |
+| `competition_id` | Int64 | ESPN numeric identifier for the primary competition (game) in the header. |
 | `competition_date` | String | Date and time of the competition as recorded in the game header. |
 | `neutral_site` | Boolean | Whether the game was played at a neutral site rather than a team's home venue. |
 | `status_name` | String | ESPN status code for the game's current state (e.g., "STATUS_FINAL"). |
@@ -108,7 +108,7 @@ Summary.
 | `total` | String | Text summary of the batting side's innings, giving wickets lost and overs faced in parentheses, such as `(5 wkts; 18 ovs)`. |
 | `runs_total` | String | Total runs scored by the team or batting side in this innings. |
 | `extras` | String | Additional runs awarded to the batting side from wides, no-balls, byes, or leg byes in this innings. |
-| `player_id` | String | ESPN identifier of the player. |
+| `player_id` | Int64 | ESPN identifier of the player. |
 | `player_name` | String | Display name of the player. |
 | `dismissal` | String | Method by which the batter was dismissed in this innings (e.g., caught, bowled, run out). |
 | `runs` | String | Runs scored by the batter in this innings. |
@@ -122,7 +122,7 @@ Summary.
 |---|---|---|
 | `innings_number` | String | Innings number within the match to which this batting or bowling entry belongs. |
 | `team_name` | String | Full display name of the team. |
-| `player_id` | String | ESPN identifier of the player. |
+| `player_id` | Int64 | ESPN identifier of the player. |
 | `player_name` | String | Display name of the player. |
 | `overs` | String | Number of overs bowled by the bowler in this innings. |
 | `maidens` | String | Number of maiden overs bowled by the bowler in this innings, in which no runs were conceded. |
@@ -150,10 +150,10 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN identifier of the team the row belongs to. |
+| `team_id` | Int64 | ESPN identifier of the team the row belongs to. |
 | `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
 | `winner` | Boolean | Whether the team won the game. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
+| `athlete_id` | Int64 | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
 | `jersey` | String | Athlete's jersey number, stored as text. |
 | `starter` | Boolean | True when the athlete is listed as a starter for the game. |
@@ -164,7 +164,7 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `venue_id` | String | ESPN identifier for the venue where the game was played (e.g., "5348"). |
+| `venue_id` | Int64 | ESPN identifier for the venue where the game was played (e.g., "5348"). |
 | `venue_full_name` | String | Full name of the venue where the game was played. |
 | `venue_short_name` | String | Abbreviated or shortened display name for the venue where the game was played. |
 | `venue_city` | String | City where the venue is located (e.g., "Atlanta"). |
@@ -178,7 +178,7 @@ Summary.
 |---|---|---|
 | `group` | String |  |
 | `team` | String | Display name of the team in the standings entry (e.g., "Indiana"). |
-| `team_id` | String | ESPN team identifier for the standings entry (e.g., "84"). |
+| `team_id` | Int64 | ESPN team identifier for the standings entry (e.g., "84"). |
 | `rank` | Int64 | Position of the team in the standings of its group or stage, where 1 is the top place. |
 | `matches_played` | Int64 | Total number of matches played by the team in the current stage or competition group. |
 | `matches_won` | Int64 | Total number of matches won by the team in the current stage or competition group. |
@@ -651,7 +651,7 @@ Standings.
 |---|---|---|
 | `group` | String | Conference/group/table the row belongs to, flattened from the standings children hierarchy. |
 | `team` | String | Display name of the team in this standings row. |
-| `team_id` | String | ESPN numeric identifier for the team. |
+| `team_id` | Int64 | ESPN numeric identifier for the team. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `rank` | Int64 | Position within the group/table. |
 | `matches_played` | Int64 | Matches played (cricket). |
