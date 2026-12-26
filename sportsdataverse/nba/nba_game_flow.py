@@ -37,7 +37,7 @@ from sportsdataverse._common.game_flow import (
     team_season_flow,
 )
 from sportsdataverse.nba import nba_neutral_site
-from sportsdataverse.nba.nba_game_impact import _event_points
+from sportsdataverse.nba.nba_game_impact import _HALF_SECONDS, _event_points
 from sportsdataverse.nba.nba_team_season_rates import _check_args, nba_possession_rate_rows
 
 if TYPE_CHECKING:
@@ -98,11 +98,13 @@ def nba_score_rows(
     quarter = _LEAGUES[league_id][0]
     period, clock = pl.col("period"), pl.col("seconds_remaining").cast(pl.Float64)
     halves = clock.filter(period == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS
-    reg_len = pl.when(pl.col("_halves")).then(2 * quarter).otherwise(quarter)
+    reg_len = pl.when(pl.col("_halves")).then(_HALF_SECONDS).otherwise(quarter)
     n_reg = pl.when(pl.col("_halves")).then(2).otherwise(4)
     in_reg = period <= n_reg
     start = pl.when(in_reg).then((period - 1) * reg_len).otherwise(n_reg * reg_len + (period - n_reg - 1) * _OT_SECONDS)
     length = pl.when(in_reg).then(reg_len).otherwise(_OT_SECONDS)
+    # Five WNBA games (1021400041) start their quarters at 12:00 and play on from 10:00.
+    left = pl.when(clock > length).then(length).otherwise(clock)
     return (
         pbp.select(
             "season",
@@ -122,8 +124,8 @@ def nba_score_rows(
         .with_columns(_event_points(s).cum_sum().over("game_id").alias(f"{s}_score") for s in ("home", "away"))
         .with_columns(halves.alias("_halves"))
         .with_columns(
-            (start + length - clock).alias("elapsed"),
-            pl.when(in_reg).then((n_reg - period) * reg_len + clock).otherwise(clock).alias("sec_left"),
+            (start + length - left).alias("elapsed"),
+            pl.when(in_reg).then((n_reg - period) * reg_len + left).otherwise(left).alias("sec_left"),
             (n_reg * reg_len + (period.max().over("game_id") - n_reg).clip(lower_bound=0) * _OT_SECONDS).alias(
                 "game_seconds"
             ),

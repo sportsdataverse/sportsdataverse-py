@@ -40,6 +40,7 @@ from sportsdataverse._common.game_impact import (
 )
 from sportsdataverse.errors import LineupTotalsWarning
 from sportsdataverse.nba.nba_lineups import lineup_join_keys
+from sportsdataverse.nba.nba_possession_flags import _HALF_GAME_FIRST_PERIOD_SECONDS
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -48,6 +49,8 @@ __all__ = ["nba_game_lineups_used", "nba_game_player_impact", "nba_impact_rows",
 
 #: league_id -> quarter seconds.
 _QUARTER = {"00": 720.0, "10": 600.0}
+#: Half seconds: the WNBA through 2005, and the NBA's Rising Stars exhibition (never two 12-minute quarters).
+_HALF_SECONDS = 1200.0
 _OT_SECONDS = 300.0
 _PLAYER = pl.Int64()
 _ROWS = impact_row_schema(_PLAYER)
@@ -113,24 +116,33 @@ def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quar
         *[pl.col(f"home_player_{i}").cast(_PLAYER).alias(f"home_{i}") for i in range(1, 6)],
         *[pl.col(f"away_player_{i}").cast(_PLAYER).alias(f"away_{i}") for i in range(1, 6)],
     ).unique(keys, keep="first")
-    # The WNBA played two 20-minute halves through 2005: a first period longer than a quarter
-    # makes the game a two-half one (the rule add_possession_flags uses), its periods 3+ overtimes.
-    halves = pl.col("seconds_remaining").filter(pl.col("period") == 1).max().over("game_id") > quarter
+    # The WNBA played two 20-minute halves through 2005, and so did the NBA's Rising Stars games: a
+    # first period longer than any quarter makes the game a two-half one (the rule add_possession_flags
+    # uses), its periods 3+ overtimes.
+    clock = pl.col("seconds_remaining")
+    halves = clock.filter(pl.col("period") == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS
     regulation = pl.col("period") <= pl.when(halves).then(2).otherwise(4)
-    period_len = (
-        pl.when(regulation)
-        .then(pl.when(halves).then(pl.lit(2 * quarter)).otherwise(pl.lit(quarter)))
-        .otherwise(pl.lit(_OT_SECONDS))
-    )
+    # An exhibition can have shorter quarters (eight or ten minutes on All-Star weekend, eleven in
+    # 0011400080): the game's highest clock reading, to the minute above, is their length. A clock that
+    # never passes an overtime's is no clock (first-to-a-score games), so those keep the full length.
+    full = pl.when(halves).then(pl.lit(_HALF_SECONDS)).otherwise(pl.lit(quarter))
+    top = (clock.max().over("game_id") / 60).ceil() * 60
+    reg_len = pl.when(top.is_between(_OT_SECONDS, full, closed="none")).then(top).otherwise(full)
+    period_len = pl.when(regulation).then(reg_len).otherwise(pl.lit(_OT_SECONDS))
     return (
         pbp.select(_PBP_COLUMNS)
         .with_columns(pl.col("game_id").cast(pl.Utf8), pl.col("action_number").cast(pl.Int64))
+        # Five WNBA games (1021400041) start their quarters at 12:00 and play on from 10:00.
+        .with_columns(
+            pl.when(clock > period_len).then(period_len).otherwise(clock).alias("seconds_remaining"),
+            period_len.alias("_period_len"),
+        )
         .join(games, on="game_id", how="inner", validate="m:1")
         .sort(["game_id", "order_index"])
         .with_columns(
             *[_event_points(s).alias(f"{s}_pts") for s in ("home", "away")],
             (
-                pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(period_len)
+                pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(pl.col("_period_len"))
                 - pl.col("seconds_remaining")
             ).alias("seconds"),
         )
