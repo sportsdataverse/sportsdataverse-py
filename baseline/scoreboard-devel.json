@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1317,
+      "value": 1340,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1260,
+      "value": 1283,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -551,6 +551,9 @@
       "sportsdataverse/basketball/cebl/__init__.py",
       "sportsdataverse/basketball/cebl/cebl_parsers.py",
       "sportsdataverse/basketball/cebl/cebl_runtime.py",
+      "sportsdataverse/basketball/cibacopa/__init__.py",
+      "sportsdataverse/basketball/cibacopa/cibacopa_parsers.py",
+      "sportsdataverse/basketball/cibacopa/cibacopa_runtime.py",
       "sportsdataverse/basketball/dbl/__init__.py",
       "sportsdataverse/basketball/dbl/sportality_dtypes.py",
       "sportsdataverse/basketball/dbl/sportality_parsers.py",
@@ -565,6 +568,7 @@
       "sportsdataverse/basketball/euroleague/euroleague_parsers.py",
       "sportsdataverse/basketball/euroleague/euroleague_runtime.py",
       "sportsdataverse/basketball/feb/__init__.py",
+      "sportsdataverse/basketball/feb/feb_html.py",
       "sportsdataverse/basketball/feb/feb_parsers.py",
       "sportsdataverse/basketball/feb/feb_runtime.py",
       "sportsdataverse/basketball/fiba/__init__.py",
@@ -579,6 +583,9 @@
       "sportsdataverse/basketball/genius/genius_competitions_runtime.py",
       "sportsdataverse/basketball/genius/genius_parsers.py",
       "sportsdataverse/basketball/genius/genius_runtime.py",
+      "sportsdataverse/basketball/hunbasket/__init__.py",
+      "sportsdataverse/basketball/hunbasket/hunbasket_parsers.py",
+      "sportsdataverse/basketball/hunbasket/hunbasket_runtime.py",
       "sportsdataverse/basketball/ibba/__init__.py",
       "sportsdataverse/basketball/ibba/ibba_parsers.py",
       "sportsdataverse/basketball/ibba/ibba_runtime.py",
@@ -588,10 +595,16 @@
       "sportsdataverse/basketball/kbl/kbl_codes.py",
       "sportsdataverse/basketball/kbl/kbl_parsers.py",
       "sportsdataverse/basketball/kbl/kbl_runtime.py",
+      "sportsdataverse/basketball/kls/__init__.py",
+      "sportsdataverse/basketball/kls/kls_parsers.py",
+      "sportsdataverse/basketball/kls/kls_runtime.py",
       "sportsdataverse/basketball/kzs/__init__.py",
       "sportsdataverse/basketball/kzs/kzs_dtypes.py",
       "sportsdataverse/basketball/kzs/kzs_parsers.py",
       "sportsdataverse/basketball/kzs/kzs_runtime.py",
+      "sportsdataverse/basketball/laliganacional/__init__.py",
+      "sportsdataverse/basketball/laliganacional/laliganacional_parsers.py",
+      "sportsdataverse/basketball/laliganacional/laliganacional_runtime.py",
       "sportsdataverse/basketball/lba/__init__.py",
       "sportsdataverse/basketball/lba/lba_dtypes.py",
       "sportsdataverse/basketball/lba/lba_parsers.py",
@@ -599,6 +612,9 @@
       "sportsdataverse/basketball/lkl/__init__.py",
       "sportsdataverse/basketball/lkl/lkl_parsers.py",
       "sportsdataverse/basketball/lkl/lkl_runtime.py",
+      "sportsdataverse/basketball/lnp/__init__.py",
+      "sportsdataverse/basketball/lnp/lnp_parsers.py",
+      "sportsdataverse/basketball/lnp/lnp_runtime.py",
       "sportsdataverse/basketball/nbasl_ca/__init__.py",
       "sportsdataverse/basketball/nbasl_gs/__init__.py",
       "sportsdataverse/basketball/nbasl_lv/__init__.py",
@@ -617,6 +633,12 @@
       "sportsdataverse/basketball/plg/pleague_preciser_parsers.py",
       "sportsdataverse/basketball/plg/pleague_preciser_runtime.py",
       "sportsdataverse/basketball/plg/pleague_runtime.py",
+      "sportsdataverse/basketball/plk/__init__.py",
+      "sportsdataverse/basketball/plk/plk_parsers.py",
+      "sportsdataverse/basketball/plk/plk_runtime.py",
+      "sportsdataverse/basketball/proa/__init__.py",
+      "sportsdataverse/basketball/proa/proa_parsers.py",
+      "sportsdataverse/basketball/proa/proa_runtime.py",
       "sportsdataverse/basketball/scb/__init__.py",
       "sportsdataverse/basketball/scb/scb_dtypes.py",
       "sportsdataverse/basketball/scb/scb_parsers.py",
@@ -632,6 +654,7 @@
       "sportsdataverse/basketball/tpbl/__init__.py",
       "sportsdataverse/basketball/tpbl/tpbl_parsers.py",
       "sportsdataverse/basketball/tpbl/tpbl_runtime.py",
+      "sportsdataverse/basketball/tpbl/tpbl_stats.py",
       "sportsdataverse/basketball/unrivaled/__init__.py",
       "sportsdataverse/basketball/unrivaled/unrivaled_parsers.py",
       "sportsdataverse/basketball/unrivaled/unrivaled_runtime.py",
@@ -1722,7 +1745,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,317 explicit mypy targets, including 1,260 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,340 explicit mypy targets, including 1,283 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

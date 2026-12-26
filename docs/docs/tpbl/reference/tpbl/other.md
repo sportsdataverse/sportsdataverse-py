@@ -409,6 +409,65 @@ The officiating crew of one finished game, chief referee first (names only).
 tpbl_referees(game_id=6)
 ```
 
+## tpbl_pbp
+
+Play-by-play of one finished game: shots with their place, fouls, rebounds, turnovers and substitutions.
+
+**Endpoint URL:** `GET https://api.tpbl.basketball/api/games/{game_id}/broadcasts`
+
+**Valid URL:** [https://api.tpbl.basketball/api/games/6/broadcasts](https://api.tpbl.basketball/api/games/6/broadcasts)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `game_id` | `game_id` |  | `Y` |  | Required. TPBL game id (integer), e.g. 6; ``game_id`` in tpbl_games. Not sequential by date (2024-25 = 1-1367, 2025-26 = 1371-8641, 2026-27 = 27535-27667). Only a finished game is served. |
+
+### Returns {#tpbl_pbp-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | TPBL game id (key space: TPBL games on api.tpbl.basketball): the {game_id} of the game routes. Not sequential by date (2024-25 = 1-1367, 2025-26 = 1371-8641, 2026-27 = 27535-27667). The plays echo no game id, so a frame parsed without the request stamp has a null game_id. |
+| `play_num` | Int64 | Number of the play in the feed's own order, from 1. The key of a row, with game_id. |
+| `period` | Int64 | Quarter number of the row: 1-4 regulation, 5 = the first overtime, 6 = the second. |
+| `seconds_left` | Float64 | Seconds left in the quarter (720 at its start, 300 in overtime), with decimals. Plays are entered late now and then, so it can go up from one row to the next; null on a few rows. |
+| `event_type` | String | Kind of play as a PascalCase enum: TwoPointer, ThreePointer, FreeThrow, Rebound, Assist, Steal, Block, Turnover, RosterFoul (a player's foul), BenchFoul, CrewFoul (the coach or the bench), Timeout, Rotation (a substitution). |
+| `event_outcome` | String | Detail of the play: Made, Missed or AndOne (made with a foul) for a shot, Offensive or Defensive for a rebound, Entering or Leaving for a substitution, the kind of a foul, turnover or timeout; null for assists, steals and blocks. |
+| `shot_type` | String | Kind of field goal as a PascalCase enum (JumpShot, Layup, DrivingLayup, Dunk, ...); null for free throws and for plays that are no shot. |
+| `is_made` | Boolean | True when the shot or free throw went in; null for a play that is no shot. |
+| `points` | Int64 | Points the play made: 0 for a miss, null for a play that is no shot. |
+| `side` | String | Side of the team that made the play: home or away. |
+| `team_id` | Int64 | TPBL team id (key space: TPBL teams = franchises, 2-8 so far; stable across seasons): the {team_id} of the division team routes. Not the GoHoops franchise id and not the squad id. |
+| `gohoops_squad_id` | Int64 | GoHoops squad id (key space: GoHoops squads = one team in one season: 8209-8215 in 2024-25, 11931-11937 in 2025-26, 15536-15542 in 2026-27; it changes every season). |
+| `team` | String | Team name in Traditional Chinese with the sponsor (高雄全家海神 = Kaohsiung Aquas, 福爾摩沙夢想家 = Formosa Dreamers, 新竹御嵿攻城獅 = Hsinchu Lioneers, 桃園台啤永豐雲豹 = Taoyuan Leopards, 新北中信特攻 = New Taipei CTBC DEA, 新北國王 = New Taipei Kings, 臺北台新戰神 = Taipei Mars). |
+| `player_id` | Int64 | TPBL player id (key space: TPBL players; one per person across seasons and teams): the {player_id} of the player routes. Not the GoHoops person id and not the roster id. |
+| `gohoops_person_id` | Int64 | GoHoops person id (key space: GoHoops persons; one per human). Not the TPBL player id and not the roster id. |
+| `gohoops_roster_id` | Int64 | GoHoops roster id (key space: GoHoops rosters = one player registered with one squad in one season; it changes when the player changes season or team). Joins tpbl_box_players and tpbl_roster; null for a play of the team. Not the TPBL player id and not the person id. |
+| `player` | String | Player name (Traditional Chinese, or a transliteration for foreign players); null for a play of the team, such as a team rebound, a timeout or a coach's foul. |
+| `number` | String | Jersey number as text (so '0' and '00' stay distinct). |
+| `home_score` | Int64 | Home team score after the play (the API sends the score before it). |
+| `away_score` | Int64 | Away team score after the play (the API sends the score before it). |
+| `point_x` | Int64 | Shot position in MILLIMETERS, 0-28000 along the court length (a 28 m court). The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1), y = 7500. Same frame as the team shot list; null for free throws and for plays that are no shot. |
+| `point_y` | Int64 | Shot position in MILLIMETERS, 0-15000 across the court (a 15 m court). The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1), y = 7500. The direction of y is unverified. Null for free throws and for plays that are no shot. |
+| `offense_basket` | Int64 | Basket that the team of the play attacks in the quarter, on its defensive plays too: 0 = the hoop at x = 1575, 1 = the hoop at x = 26425; null for substitutions, timeouts and most free throws. |
+| `event_order` | Int64 | Time stamp of the entry in milliseconds since 1970, the feed's own order field. Not a key: plays can share one, and it can fall from one quarter to the next. |
+
+**`return_parsed=False`** — the raw body (`dict`): the API's JSON object, or a list body wrapped as `{'data': [...]}`, plus `_request` (the season, game, division, team or player asked for and the ids the runtime resolved).
+
+### Raises {#tpbl_pbp-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The API has nothing for the request (an unknown id, a season it does not list, an empty list such as the standings of a playoff division). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a box score or list that disagrees with the game it was asked for, an error envelope, a non-JSON body, a server error). |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+
+### Example {#tpbl_pbp-example}
+
+```python
+tpbl_pbp(game_id=6)
+```
+
 ## tpbl_roster
 
 The registered roster of one team in one division (birth dates omitted).

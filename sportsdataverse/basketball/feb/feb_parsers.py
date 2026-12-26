@@ -49,12 +49,12 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 import pandas as pd
 import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.basketball.feb.feb_html import _dom, _Node
 
 __all__ = [
     "parse_feb_game_info",
@@ -92,112 +92,6 @@ class _NotParsed(Exception):
         self.empty = empty
 
 
-# --------------------------------------------------------------------------------------- DOM
-_VOID = frozenset(
-    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-)
-
-
-class _Node:
-    """One element: tag, attributes, children (``_Node`` or text) and parent."""
-
-    __slots__ = ("attrs", "children", "parent", "tag")
-
-    def __init__(self, tag: str, attrs: Sequence[Tuple[str, Optional[str]]], parent: Optional["_Node"]) -> None:
-        self.tag = tag
-        self.attrs: Dict[str, Optional[str]] = dict(attrs)
-        self.children: List[Union["_Node", str]] = []
-        self.parent = parent
-
-    def iter(self) -> Iterator["_Node"]:
-        """Descendants in document order through an explicit stack (deep pages cannot recurse)."""
-        stack: List[Union["_Node", str]] = list(reversed(self.children))
-        while stack:
-            node = stack.pop()
-            if isinstance(node, _Node):
-                yield node
-                stack.extend(reversed(node.children))
-
-    def text(self) -> str:
-        """Collapsed text of the subtree; ``<br>`` separates words (``SABADO<br/>17/10/2026``)."""
-        parts: List[str] = []
-        stack: List[Union["_Node", str]] = list(reversed(self.children))
-        while stack:
-            node = stack.pop()
-            if isinstance(node, _Node):
-                if node.tag == "br":
-                    parts.append(" ")
-                stack.extend(reversed(node.children))
-            else:
-                parts.append(node)
-        return re.sub(r"\s+", " ", "".join(parts)).strip()
-
-    def classes(self) -> set:
-        """The element's CSS classes."""
-        return set((self.attrs.get("class") or "").split())
-
-    def find(
-        self,
-        tag: Optional[str] = None,
-        cls: Optional[str] = None,
-        id_end: Optional[str] = None,
-        name_end: Optional[str] = None,
-    ) -> Optional["_Node"]:
-        """First descendant matching every given criterion, else ``None``."""
-        return next(self.findall(tag, cls, id_end, name_end), None)
-
-    def findall(
-        self,
-        tag: Optional[str] = None,
-        cls: Optional[str] = None,
-        id_end: Optional[str] = None,
-        name_end: Optional[str] = None,
-    ) -> Iterator["_Node"]:
-        """Descendants matching every given criterion (tag, class, id suffix, name suffix)."""
-        for n in self.iter():
-            if tag and n.tag != tag:
-                continue
-            if cls and cls not in n.classes():
-                continue
-            if id_end and not (n.attrs.get("id") or "").endswith(id_end):
-                continue
-            if name_end and not (n.attrs.get("name") or "").endswith(name_end):
-                continue
-            yield n
-
-
-class _Builder(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.root = self.cur = _Node("#root", (), None)
-
-    def handle_starttag(self, tag: str, attrs: Any) -> None:
-        node = _Node(tag, attrs, self.cur)
-        self.cur.children.append(node)
-        if tag not in _VOID:
-            self.cur = node
-
-    def handle_startendtag(self, tag: str, attrs: Any) -> None:
-        self.cur.children.append(_Node(tag, attrs, self.cur))
-
-    def handle_endtag(self, tag: str) -> None:
-        n: Optional[_Node] = self.cur
-        while n is not None and n.tag != tag:
-            n = n.parent
-        if n is not None and n.parent is not None:  # unmatched end tags are ignored
-            self.cur = n.parent
-
-    def handle_data(self, data: str) -> None:
-        self.cur.children.append(data)
-
-
-def _dom(html: str) -> _Node:
-    b = _Builder()
-    b.feed(html)
-    b.close()
-    return b.root
-
-
 def _same(a: Any, b: Any) -> bool:
     """Type-strict equality: ``1`` is not ``True`` and ``"1"`` is not ``1``; tuples compare element-wise."""
     if isinstance(a, (tuple, list)) and isinstance(b, (tuple, list)):
@@ -232,6 +126,37 @@ def _options(select: Optional[_Node]) -> List[Dict[str, Any]]:
         {"value": _int_text(o.attrs.get("value")), "label": o.text(), "selected": "selected" in o.attrs}
         for o in select.findall("option")
     ]
+
+
+def _choice(html: str, menu: str, value: int) -> Optional[Dict[str, str]]:
+    """The form that a schedule page sends when ``value`` is picked in ``menu``; ``None`` when it is picked already.
+
+    The page's bearer token is a field of the form too. It is left out: the page does not need it.
+
+    Raises:
+        _NotParsed: the page has no such menu, or (``empty``) the menu has no such entry.
+    """
+    root = _dom(html)
+    select = root.find("select", name_end=menu)
+    options = _options(select)
+    if select is None:
+        raise _NotParsed(f"no {menu} menu")
+    if value not in [o["value"] for o in options]:  # also a menu that is still empty
+        listed = ", ".join(f"{o['value']} {o['label']}" for o in options)
+        raise _NotParsed(f"{menu} has no {value}, only {listed}", empty=True)
+    if [o["value"] for o in options if o["selected"]] == [value]:
+        return None
+    form = {
+        str(n.attrs["name"]): n.attrs.get("value") or ""
+        for n in root.findall("input")
+        if (n.attrs.get("name") or "").startswith("__")
+    }
+    for other in root.findall("select"):
+        chosen = next((o["value"] for o in _options(other) if o["selected"]), None)
+        if other.attrs.get("name") and chosen is not None:
+            form[str(other.attrs["name"])] = str(chosen)
+    name = str(select.attrs["name"])
+    return {**form, name: str(value), "__EVENTTARGET": name, "__EVENTARGUMENT": ""}
 
 
 def _cells(tr: _Node) -> List[_Node]:
@@ -473,6 +398,21 @@ def _page_record(kind: str, html: str, g: int, t: int) -> Dict[str, Any]:
         raise
     except Exception as exc:  # an odd page is a refusal, never a crash (RecursionError is a RuntimeError)
         raise _NotParsed(f"parser error: {type(exc).__name__}") from None
+
+
+def _shown_games(kind: str, html: str, g: int, t: int) -> Set[int]:
+    """The ids of the games in the page's own table; none on a page without games.
+
+    Raises:
+        _NotParsed: not a page of group ``g`` and season START year ``t``.
+    """
+    try:
+        rec = _page_record(kind, html, g, t)
+    except _NotParsed as exc:
+        if exc.empty:
+            return set()
+        raise
+    return {x["game_id"] for x in rec["games" if kind == "calendar" else "results"] if x["game_id"] is not None}
 
 
 # ------------------------------------------------------------------------------------- casts
@@ -1306,8 +1246,8 @@ def parse_feb_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         One row per game, every round. ``season`` is the END year (2027 = 2026-27). Played games carry
         no date or time on this page: use ``round_date`` (the round's date) or ``feb_game_info``'s
         ``start_time``. Scheduled games carry an English ``weekday``, ISO ``date`` and ``time`` (Spain
-        local). The page renders only the FIRST phase of the group's select (Segunda FEB shows group A);
-        other phases and the playoffs need an ASP.NET postback and are not modeled. ``team_id`` values
+        local). The page shows one phase, the first of its menu unless ``phase_id`` picks another (Segunda FEB
+        has a group East and a group West); playoffs are on the results page only. ``team_id`` values
         are team-season registrations. A record without games gives a zero-row frame with the documented
         columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
@@ -1353,7 +1293,7 @@ _RESULTS_SPEC: Spec = {
 
 
 def parse_feb_results(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
-    """Latest round's results and the next round's fixtures of a FEB competition season (``resultados.aspx``).
+    """One round's results and the next round's fixtures of a FEB competition season (``resultados.aspx``).
 
     Args:
         raw: the record ``feb_results(..., return_parsed=False)`` returns.
@@ -1361,8 +1301,8 @@ def parse_feb_results(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per game. ``section`` is ``results`` (the LATEST round of the shown phase; for a
-        finished season the last playoff round) or ``next_round`` (empty once the season is over).
+        One row per game. ``section`` is ``results`` (the round asked for, else the LATEST round of the shown
+        phase; for a finished season the last playoff round) or ``next_round`` (empty once the season is over).
         ``round_title`` is the page's table title (``Resultados Jornada 3(09/10/2026)``). ``comp_id``
         ties the site group to the API's competition id (group 1 -> 115, 2 -> 118, 4 -> 210). Scores are
         null on ``next_round`` rows. A record without results gives a zero-row frame with the documented
@@ -1431,8 +1371,8 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         the team, every other statistic is null). A page can show both (LF2 2020-21 and 2023-24: the last group's
         short ``live`` table and the ``final`` list), so filter on ``table`` for one row per team. ``win_pct`` is 0-100
         (the page's ``100,0%``). Some past seasons print league points instead (``league_points``): there
-        ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). Only the first
-        phase of the group is shown. A record without a table gives a zero-row frame with the
+        ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). The ``live``
+        table is that of one phase, the ``final`` list that of the whole competition. A record without a table gives a zero-row frame with the
         documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
         zero-row frame with the documented columns.
