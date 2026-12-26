@@ -1,1 +1,6 @@
-- **football: a drive that opens with a kickoff starts where the kick ended, in the Yahoo, CBS, Fox and NCAA sources.** Those adapters (the Yahoo, CBS and Fox ones in both the NFL and college) gave `drive.start.yardLine` the kickoff's own spot, so each drive after a score read as starting on the kicking team's 35. They now state the spot the offense took over at, as ESPN does. The NCAA adapter also takes a drive's net yards from the page's own drives tab, where it used to measure them from the kickoff and past a made field goal, credits a drive to the club that snaps it, brings a kickoff fair caught inside the 25 out to it, and starts a drive at the recovery when the kicking team falls on a fumbled return. When the newest play of a live NCAA game is a kickoff, the ball is now the receiving club's; it was given to the kicking club until the next snap. The source contract refuses an adapted summary when more than one drive, and over a quarter of those a kickoff opens, start at the tee.
+- **Football drive starts:** in the Yahoo, CBS, Fox and NCAA sources a drive that opens with a kickoff starts where the
+  offense took over, as in ESPN's feed, not at the kickoff's own spot. The source contract refuses adapted summaries
+  whose drives start at the tee. (#2080)
+- **NCAA football drives:** net yards come from the page's drives tab, a drive belongs to the club that snaps it, and
+  fair-caught kickoffs and recovered returns start in the right place. When the newest play of a live game is a
+  kickoff, the ball is the receiving club's. (#2080)
