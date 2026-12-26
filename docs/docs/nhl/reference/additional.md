@@ -122,7 +122,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_line_games](additional/models-and-calculators.md#nhl_line_games) | Forward trios and defence pairs at 5v5: ice time together, and shots for and against, per game. |
 | [nhl_shooting_talent](additional/models-and-calculators.md#nhl_shooting_talent) | Each shooter's finishing talent: goals per expected goal, shrunk to their position's average. |
 | [nhl_shot_features](additional/models-and-calculators-2.md#nhl_shot_features) | Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick. |
-| [nhl_shot_quality](additional/models-and-calculators-2.md#nhl_shot_quality) | Score every unblocked shot: the chance it scores, and the chance of each thing that happens if it does not. |
+| [nhl_shot_quality](additional/models-and-calculators-2.md#nhl_shot_quality) | Score every unblocked shot with a location: the chance it scores, and the chance of each thing if it does not. |
 | [nhl_shot_shift_context](additional/models-and-calculators-2.md#nhl_shot_shift_context) | How long both sides had been on the ice, and how long their penalties had left, when each shot was taken. |
 | [nhl_shot_value](additional/models-and-calculators-2.md#nhl_shot_value) | One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG. |
 | [nhl_shot_value_summary](additional/models-and-calculators-2.md#nhl_shot_value_summary) | Sum `nhl_shot_value` rows per shooter, team, goalie, game or any other of its columns. |
