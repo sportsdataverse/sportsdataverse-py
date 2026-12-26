@@ -617,6 +617,7 @@ def parse_vtb_infobasket_box_score(
                 "team_id": t.get("TeamID"),
                 "is_home": t.get("TeamNumber") == 1,
                 **F.flat(p, birth=True),
+                "person_id": F.plain_id(p.get("PersonID")),
             }
             data.append(F.tidy(row, counts=True))
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_box_score")

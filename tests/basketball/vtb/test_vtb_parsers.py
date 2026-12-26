@@ -221,7 +221,8 @@ def test_pbp_overtime_ends_after_its_own_length():
 
 def test_ids_and_periods_of_a_wrong_type_do_not_raise():
     players = [{"PersonID": [1], "Points": 2}, {"PersonID": [1], "Points": 2}]
-    box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
+    with pytest.warns(UserWarning, match="person_id"):
+        box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
     assert box["points"].to_list() == [2, 2]  # without a usable id nothing is joined
     plays = [{"PlayID": 1, "PlayPeriod": [1], "PlaySecond": 6010, "PlayTypeID": 2}]
     with pytest.warns(UserWarning, match="play_period"):
@@ -241,6 +242,17 @@ def test_box_score_player_listed_under_two_numbers_is_one_row():
     )  # the page does not say which is right
     assert (row["last_name_en"], row["seconds"], row["points"]) == ("Fedorov", 0, 0)
     assert box.filter(pl.col("person_id") != 43443)["display_number"].null_count() == 0
+
+
+def test_box_score_person_ids_are_integers_however_the_feed_spells_one():
+    raw = body("vtb_infobasket", "trimmed/online_647293.json.gz", {"game_id": 647293})
+    want = PARSERS["vtb_infobasket_box_score"](raw)
+    assert want["person_id"].dtype == pl.Int64
+    first, *rest = raw["GameTeams"][0]["Players"]
+    text = {**first, "PersonID": f"{first['PersonID']}.0"}
+    for entries in ([text], [first, text], [text, first]):
+        raw["GameTeams"][0]["Players"] = [*entries, *rest]
+        assert PARSERS["vtb_infobasket_box_score"](raw).equals(want)
 
 
 def test_pbp_gives_coach_and_bench_fouls_their_team():
