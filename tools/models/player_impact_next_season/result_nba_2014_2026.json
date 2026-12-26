@@ -1,0 +1,630 @@
+{
+  "league": "nba",
+  "targets": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "by_season": {
+    "2014": {
+      "games": 1230,
+      "pace": 92.35,
+      "home_margin": 3.226,
+      "share_of_minutes_rated": 0.911,
+      "newcomer_value": {
+        "rapm": -0.4687,
+        "adj_rapm": -0.307,
+        "spm": -0.048,
+        "bpm": -1.8495,
+        "boban_projected_rating": -0.3098,
+        "box_prior": -1.1533,
+        "reml_rapm": -1.0847,
+        "team_margin_minutes": -0.4982
+      }
+    },
+    "2015": {
+      "games": 1230,
+      "pace": 94.33,
+      "home_margin": 2.597,
+      "share_of_minutes_rated": 0.9034,
+      "newcomer_value": {
+        "rapm": -0.2906,
+        "adj_rapm": -0.1479,
+        "spm": -0.0913,
+        "bpm": -2.1359,
+        "boban_projected_rating": -0.1318,
+        "box_prior": -1.1015,
+        "reml_rapm": -0.9648,
+        "team_margin_minutes": -0.654
+      }
+    },
+    "2016": {
+      "games": 1230,
+      "pace": 94.21,
+      "home_margin": 2.407,
+      "share_of_minutes_rated": 0.9113,
+      "newcomer_value": {
+        "rapm": -0.6202,
+        "adj_rapm": -0.4276,
+        "spm": -0.0931,
+        "bpm": -2.1381,
+        "boban_projected_rating": -0.4319,
+        "box_prior": -1.2455,
+        "reml_rapm": -1.2975,
+        "team_margin_minutes": -0.6985
+      }
+    },
+    "2017": {
+      "games": 1230,
+      "pace": 96.32,
+      "home_margin": 2.675,
+      "share_of_minutes_rated": 0.895,
+      "newcomer_value": {
+        "rapm": -0.417,
+        "adj_rapm": -0.1949,
+        "spm": -0.1181,
+        "bpm": -1.6274,
+        "boban_projected_rating": -0.1961,
+        "box_prior": -1.3745,
+        "reml_rapm": -1.215,
+        "team_margin_minutes": -0.5295
+      }
+    },
+    "2018": {
+      "games": 1230,
+      "pace": 96.71,
+      "home_margin": 3.149,
+      "share_of_minutes_rated": 0.8683,
+      "newcomer_value": {
+        "rapm": -0.6003,
+        "adj_rapm": -0.3648,
+        "spm": -0.2371,
+        "bpm": -2.5281,
+        "boban_projected_rating": -0.4188,
+        "box_prior": -1.542,
+        "reml_rapm": -1.5323,
+        "team_margin_minutes": -0.3167
+      }
+    },
+    "2019": {
+      "games": 1230,
+      "pace": 97.33,
+      "home_margin": 2.106,
+      "share_of_minutes_rated": 0.8963,
+      "newcomer_value": {
+        "rapm": -0.1279,
+        "adj_rapm": 0.0133,
+        "spm": -0.032,
+        "bpm": -1.6221,
+        "boban_projected_rating": -0.0075,
+        "box_prior": -1.1709,
+        "reml_rapm": -0.8985,
+        "team_margin_minutes": -0.3237
+      }
+    },
+    "2020": {
+      "games": 1059,
+      "pace": 100.19,
+      "home_margin": 2.724,
+      "share_of_minutes_rated": 0.8878,
+      "newcomer_value": {
+        "rapm": -0.8552,
+        "adj_rapm": -0.6555,
+        "spm": -0.1023,
+        "bpm": -2.0421,
+        "boban_projected_rating": -0.597,
+        "box_prior": -1.6157,
+        "reml_rapm": -1.7213,
+        "team_margin_minutes": -0.641
+      }
+    },
+    "2021": {
+      "games": 1080,
+      "pace": 100.53,
+      "home_margin": 2.13,
+      "share_of_minutes_rated": 0.8932,
+      "newcomer_value": {
+        "rapm": -0.6042,
+        "adj_rapm": -0.4425,
+        "spm": -0.1044,
+        "bpm": -2.3732,
+        "boban_projected_rating": -0.3517,
+        "box_prior": -1.5029,
+        "reml_rapm": -1.5665,
+        "team_margin_minutes": -0.3974
+      }
+    },
+    "2022": {
+      "games": 1230,
+      "pace": 99.24,
+      "home_margin": 0.944,
+      "share_of_minutes_rated": 0.8876,
+      "newcomer_value": {
+        "rapm": -0.9734,
+        "adj_rapm": -0.7387,
+        "spm": -0.0335,
+        "bpm": -2.0305,
+        "boban_projected_rating": -0.7715,
+        "box_prior": -1.5763,
+        "reml_rapm": -1.8472,
+        "team_margin_minutes": -0.5683
+      }
+    },
+    "2023": {
+      "games": 1230,
+      "pace": 98.26,
+      "home_margin": 1.723,
+      "share_of_minutes_rated": 0.8985,
+      "newcomer_value": {
+        "rapm": -0.6428,
+        "adj_rapm": -0.4633,
+        "spm": -0.0388,
+        "bpm": -2.1572,
+        "boban_projected_rating": -0.4209,
+        "box_prior": -1.7788,
+        "reml_rapm": -1.7224,
+        "team_margin_minutes": -0.5492
+      }
+    },
+    "2024": {
+      "games": 1230,
+      "pace": 99.4,
+      "home_margin": 2.5,
+      "share_of_minutes_rated": 0.903,
+      "newcomer_value": {
+        "rapm": -1.0,
+        "adj_rapm": -0.7507,
+        "spm": -0.0702,
+        "bpm": -2.1431,
+        "boban_projected_rating": -0.7544,
+        "box_prior": -1.6416,
+        "reml_rapm": -1.9405,
+        "team_margin_minutes": -0.409
+      }
+    },
+    "2025": {
+      "games": 1230,
+      "pace": 98.63,
+      "home_margin": 2.146,
+      "share_of_minutes_rated": 0.892,
+      "newcomer_value": {
+        "rapm": -0.4382,
+        "adj_rapm": -0.286,
+        "spm": -0.0312,
+        "bpm": -1.8981,
+        "boban_projected_rating": -0.2326,
+        "box_prior": -1.6489,
+        "reml_rapm": -1.4116,
+        "team_margin_minutes": -0.6306
+      }
+    },
+    "2026": {
+      "games": 1230,
+      "pace": 99.08,
+      "home_margin": 1.692,
+      "share_of_minutes_rated": 0.8843,
+      "newcomer_value": {
+        "rapm": -1.0456,
+        "adj_rapm": -0.7907,
+        "spm": -0.1868,
+        "bpm": -2.5167,
+        "boban_projected_rating": -0.8531,
+        "box_prior": -1.9767,
+        "reml_rapm": -2.1572,
+        "team_margin_minutes": -0.6388
+      }
+    }
+  },
+  "all_seasons": {
+    "seasons": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "scores": {
+      "rapm": {
+        "games": 15669.0,
+        "rmse": 13.61902,
+        "r": 0.348806,
+        "margin_slope": 0.854435,
+        "log_loss": 0.630223,
+        "brier": 0.219938,
+        "reliability": 0.000116,
+        "resolution": 0.025729,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.954152
+      },
+      "adj_rapm": {
+        "games": 15669.0,
+        "rmse": 13.484253,
+        "r": 0.370443,
+        "margin_slope": 0.90001,
+        "log_loss": 0.623277,
+        "brier": 0.216779,
+        "reliability": 4.8e-05,
+        "resolution": 0.028591,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 1.000359
+      },
+      "spm": {
+        "games": 15669.0,
+        "rmse": 14.10951,
+        "r": 0.313099,
+        "margin_slope": 3.070308,
+        "log_loss": 0.662793,
+        "brier": 0.235097,
+        "reliability": 0.011022,
+        "resolution": 0.021376,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 3.591188
+      },
+      "bpm": {
+        "games": 15669.0,
+        "rmse": 13.688199,
+        "r": 0.382957,
+        "margin_slope": 0.664443,
+        "log_loss": 0.626973,
+        "brier": 0.216667,
+        "reliability": 0.0018,
+        "resolution": 0.030547,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.736677
+      },
+      "boban_projected_rating": {
+        "games": 15669.0,
+        "rmse": 13.635335,
+        "r": 0.341299,
+        "margin_slope": 0.940311,
+        "log_loss": 0.632476,
+        "brier": 0.221028,
+        "reliability": 0.00014,
+        "resolution": 0.024292,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 1.054156
+      },
+      "team_margin_minutes": {
+        "games": 15669.0,
+        "rmse": 13.906364,
+        "r": 0.28708,
+        "margin_slope": 0.867644,
+        "log_loss": 0.64851,
+        "brier": 0.228497,
+        "reliability": 0.000125,
+        "resolution": 0.016745,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.966843
+      },
+      "team_margin": {
+        "games": 15669.0,
+        "rmse": 14.262932,
+        "r": 0.27365,
+        "margin_slope": 0.571333,
+        "log_loss": 0.661128,
+        "brier": 0.233636,
+        "reliability": 0.003721,
+        "resolution": 0.015177,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.634075
+      },
+      "home_only": {
+        "games": 15669.0,
+        "rmse": 14.505803,
+        "log_loss": 0.684669,
+        "brier": 0.245772,
+        "reliability": 0.000293,
+        "resolution": 0.000278,
+        "uncertainty": 0.24573
+      }
+    },
+    "minus_rival": {
+      "rapm": {
+        "delta_mse": -7.909258,
+        "interval": [
+          -12.097684,
+          -4.405286
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      },
+      "adj_rapm": {
+        "delta_mse": -11.561877,
+        "interval": [
+          -15.544282,
+          -7.945561
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      },
+      "spm": {
+        "delta_mse": 5.691301,
+        "interval": [
+          1.651879,
+          9.736888
+        ],
+        "level": 0.9929,
+        "seasons_better": 2,
+        "seasons": 13
+      },
+      "bpm": {
+        "delta_mse": -6.020173,
+        "interval": [
+          -12.289608,
+          -0.82022
+        ],
+        "level": 0.9929,
+        "seasons_better": 9,
+        "seasons": 13
+      },
+      "boban_projected_rating": {
+        "delta_mse": -7.464599,
+        "interval": [
+          -11.417221,
+          -4.14109
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      }
+    }
+  },
+  "late_seasons": {
+    "seasons": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "scores": {
+      "rapm": {
+        "games": 15669.0,
+        "rmse": 13.61902,
+        "r": 0.348806,
+        "margin_slope": 0.854435,
+        "log_loss": 0.630223,
+        "brier": 0.219938,
+        "reliability": 0.000116,
+        "resolution": 0.025729,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.954152
+      },
+      "adj_rapm": {
+        "games": 15669.0,
+        "rmse": 13.484253,
+        "r": 0.370443,
+        "margin_slope": 0.90001,
+        "log_loss": 0.623277,
+        "brier": 0.216779,
+        "reliability": 4.8e-05,
+        "resolution": 0.028591,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 1.000359
+      },
+      "spm": {
+        "games": 15669.0,
+        "rmse": 14.10951,
+        "r": 0.313099,
+        "margin_slope": 3.070308,
+        "log_loss": 0.662793,
+        "brier": 0.235097,
+        "reliability": 0.011022,
+        "resolution": 0.021376,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 3.591188
+      },
+      "bpm": {
+        "games": 15669.0,
+        "rmse": 13.688199,
+        "r": 0.382957,
+        "margin_slope": 0.664443,
+        "log_loss": 0.626973,
+        "brier": 0.216667,
+        "reliability": 0.0018,
+        "resolution": 0.030547,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.736677
+      },
+      "boban_projected_rating": {
+        "games": 15669.0,
+        "rmse": 13.635335,
+        "r": 0.341299,
+        "margin_slope": 0.940311,
+        "log_loss": 0.632476,
+        "brier": 0.221028,
+        "reliability": 0.00014,
+        "resolution": 0.024292,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 1.054156
+      },
+      "box_prior": {
+        "games": 15669.0,
+        "rmse": 13.437509,
+        "r": 0.376432,
+        "margin_slope": 1.034873,
+        "log_loss": 0.623084,
+        "brier": 0.216733,
+        "reliability": 0.000525,
+        "resolution": 0.029105,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 1.143549
+      },
+      "reml_rapm": {
+        "games": 15669.0,
+        "rmse": 13.416383,
+        "r": 0.392111,
+        "margin_slope": 0.800827,
+        "log_loss": 0.617892,
+        "brier": 0.214147,
+        "reliability": 0.000358,
+        "resolution": 0.031427,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.879362
+      },
+      "team_margin_minutes": {
+        "games": 15669.0,
+        "rmse": 13.906364,
+        "r": 0.28708,
+        "margin_slope": 0.867644,
+        "log_loss": 0.64851,
+        "brier": 0.228497,
+        "reliability": 0.000125,
+        "resolution": 0.016745,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.966843
+      },
+      "team_margin": {
+        "games": 15669.0,
+        "rmse": 14.262932,
+        "r": 0.27365,
+        "margin_slope": 0.571333,
+        "log_loss": 0.661128,
+        "brier": 0.233636,
+        "reliability": 0.003721,
+        "resolution": 0.015177,
+        "uncertainty": 0.24573,
+        "win_chance_slope": 0.634075
+      },
+      "home_only": {
+        "games": 15669.0,
+        "rmse": 14.505803,
+        "log_loss": 0.684669,
+        "brier": 0.245772,
+        "reliability": 0.000293,
+        "resolution": 0.000278,
+        "uncertainty": 0.24573
+      }
+    },
+    "minus_rival": {
+      "rapm": {
+        "delta_mse": -7.909258,
+        "interval": [
+          -12.097684,
+          -4.405286
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      },
+      "adj_rapm": {
+        "delta_mse": -11.561877,
+        "interval": [
+          -15.544282,
+          -7.945561
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      },
+      "spm": {
+        "delta_mse": 5.691301,
+        "interval": [
+          1.651879,
+          9.736888
+        ],
+        "level": 0.9929,
+        "seasons_better": 2,
+        "seasons": 13
+      },
+      "bpm": {
+        "delta_mse": -6.020173,
+        "interval": [
+          -12.289608,
+          -0.82022
+        ],
+        "level": 0.9929,
+        "seasons_better": 9,
+        "seasons": 13
+      },
+      "boban_projected_rating": {
+        "delta_mse": -7.464599,
+        "interval": [
+          -11.417221,
+          -4.14109
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      },
+      "box_prior": {
+        "delta_mse": -12.820306,
+        "interval": [
+          -18.87192,
+          -7.66336
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      },
+      "reml_rapm": {
+        "delta_mse": -13.387637,
+        "interval": [
+          -19.202176,
+          -8.172931
+        ],
+        "level": 0.9929,
+        "seasons_better": 13,
+        "seasons": 13
+      }
+    }
+  },
+  "rule": {
+    "rapm": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "adj_rapm": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "spm": {
+      "read_on": "all_seasons",
+      "passed": false
+    },
+    "bpm": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "boban_projected_rating": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "box_prior": {
+      "read_on": "late_seasons",
+      "passed": true
+    },
+    "reml_rapm": {
+      "read_on": "late_seasons",
+      "passed": true
+    }
+  }
+}

@@ -341,8 +341,8 @@
         "margin_slope": 0.601047,
         "log_loss": 0.638323,
         "brier": 0.223485,
-        "reliability": 0.002349,
-        "resolution": 0.017817,
+        "reliability": 0.002354,
+        "resolution": 0.017807,
         "uncertainty": 0.239289,
         "win_chance_slope": 0.707637
       },
@@ -351,8 +351,8 @@
         "rmse": 12.84194,
         "log_loss": 0.671673,
         "brier": 0.239339,
-        "reliability": 0.000108,
-        "resolution": 6.5e-05,
+        "reliability": 0.000152,
+        "resolution": 9.1e-05,
         "uncertainty": 0.239289
       }
     },
@@ -533,8 +533,8 @@
         "rmse": 13.139279,
         "log_loss": 0.67282,
         "brier": 0.239902,
-        "reliability": 0.00053,
-        "resolution": 0.000339,
+        "reliability": 0.000362,
+        "resolution": 0.00019,
         "uncertainty": 0.239729
       }
     },

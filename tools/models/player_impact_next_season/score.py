@@ -29,13 +29,23 @@ T. ``team_margin_minutes`` gives every player a fifth of his or her T team's mar
 minutes over several teams) and the same minutes as the ratings: it knows who moved and who played, and nothing about
 who on a team was good. That is the rival the rule reads.
 
-Seasons. Scored: 1999 to 2013, by ending year. 2014 to 2026 are left alone: they were spent on another rating test,
-and scoring anything more on them is the maintainer's call (``--spent-seasons``).
+Seasons. Scored: 1999 to 2013, by ending year. 2014 to 2026 were left out of that run, because another rating test had
+used them. They were scored later, on the maintainer's yes (below). Both windows are now used up for this question.
 Amended after the NBA run and before any WNBA score: the WNBA starts at 2000, because
 ``boban_projected_rating`` is empty in its 1997 and 1998 files and every rating is read on the same games. The first
 WNBA run was thrown away: its margins missed by 76 points a game, because the WNBA logs also hold a team-total row for
 one side of a game and it was read as a player. With those rows left out (a separate check, not in the result files), 3,369 of the 3,372 games the schedule holds
 have the schedule's margin (NBA: 18,687 of 18,688). The rule did not change.
+
+2014 to 2026 (``--spent-seasons``). The maintainer said yes on 2026-12-26, after the 1999 to 2013 results were in. Written
+before any score on these seasons: they are read once, as their own window, with the same seven ratings, the same
+rival and the same pass mark (at least 9 of 13 seasons), and nothing is pooled with 1999 to 2013. Another rating test has
+already used these seasons, so a pass here backs up the first window and doesn't stand alone. One amendment, made when
+the inputs were checked and before any rating met a result: ten NBA games on neutral courts in 2025 and 2026 (Cup
+semifinals and games abroad) are logged as away games for both teams. They stay in, with no home margin in any
+prediction. 1999 to 2013 has no such game. Games are now also sorted before the win chances are grouped: the split of
+the Brier score for ``team_margin`` and ``home_only``, which have many equal chances, used to depend on row order. In the 1999
+to 2013 files only those two rows' reliability and resolution moved (by 0.0004 at most); every other number is the same.
 
 Pass mark, for each league and rating on its own. Both:
 
@@ -49,7 +59,7 @@ the two 2007 to 2013 ratings, so their intervals run narrow.
 
 Whatever comes out, no rating changes here, and no rating is tuned on these seasons to pass a second time.
 
-Result, 2026-12-26 (``result_nba.json``, ``result_wnba.json``). The same five ratings pass in both leagues: ``rapm``,
+Result, 1999 to 2013, 2026-12-26 (``result_nba.json``, ``result_wnba.json``). The same five ratings pass in both leagues: ``rapm``,
 ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and ``reml_rapm``. ``spm`` and ``bpm`` fail in both. Root mean
 squared error in points over every scored season, then log loss over every one but the first (16,774 and 2,926 games):
 
@@ -75,6 +85,35 @@ the first two cross 0 when only 2007 to 2013 are read. Among the ratings that pa
 has the lowest log loss on the 2007 to 2013 games in both leagues (0.603 and 0.634); gaps between passing ratings were
 not tested. The rival knows season T alone, while ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and
 ``reml_rapm`` carry earlier seasons too, so part of their lead may be the extra seasons.
+
+Result, 2014 to 2026, 2026-12-26 (``result_nba_2014_2026.json``, ``result_wnba_2014_2026.json``). ``rapm``, ``adj_rapm``,
+``box_prior`` and ``reml_rapm`` pass in both leagues, as they did on the first window. ``spm`` fails in both again. Two
+ratings split: ``bpm`` passes in the NBA and fails in the WNBA, and ``boban_projected_rating`` passes in the NBA and fails in
+the WNBA. Here all seven ratings are read on every season. Errors over every season, log loss over every one but the first
+(14,439 and 2,655 games), then the 99.29% interval of the squared error against the rival
+and the seasons better:
+
+====================  ============  =====================  ============  =====================
+column                NBA, 15,669   against the rival      WNBA, 2,859   against the rival
+====================  ============  =====================  ============  =====================
+``reml_rapm``         13.42, 0.618  -19.20 to -8.17, 13    12.81, 0.624  -16.01 to -8.48, 13
+``box_prior``         13.44, 0.623  -18.87 to -7.66, 13    12.91, 0.633  -17.54 to -0.94, 10
+``adj_rapm``          13.48, 0.623  -15.54 to -7.95, 13    12.87, 0.630  -14.76 to -6.38, 13
+``rapm``              13.62, 0.630  -12.10 to -4.41, 13    13.05, 0.643  -10.11 to -1.05, 9
+``boban``             13.64, 0.633  -11.42 to -4.14, 13    13.08, 0.646  -9.67 to +0.47, 9
+``bpm``               13.69, 0.627  -12.29 to -0.82, 9     12.99, 0.623  -14.30 to +2.05, 9
+``team_margin_...``   13.91, 0.648                         13.26, 0.657
+``spm``               14.11, 0.663  +1.65 to +9.74, 2      13.34, 0.663  -8.11 to +11.52, 6
+``home_only``         14.51, 0.685                         13.79, 0.689
+====================  ============  =====================  ============  =====================
+
+The passing ratings lead by more than on the first window in the NBA and by less in the WNBA. The NBA pass of ``bpm``
+has nothing to spare (9 of 13 seasons is the least that counts), and it doesn't cancel the first window's fail: its
+spread is still too wide (slope 0.66 NBA, 0.68 WNBA), and that of ``spm`` still far too narrow (3.1 and 2.1). The WNBA
+pass of ``rapm`` is also on the least number of seasons. Over the two windows only ``rapm``, ``adj_rapm``,
+``box_prior`` and ``reml_rapm`` pass everywhere, and only ``adj_rapm`` and ``reml_rapm`` beat the rival in every
+season of both leagues here. The rows are in order of NBA error, but gaps between ratings were not tested. The 2020
+games played at one site keep the home side and the home margin the logs give them.
 
 Traps. An ``nba_stats_player_game_logs`` file is named by the season's STARTING year and its ``season`` column holds
 the ending one; ``nba_player_impact`` uses the ending year for both. The WNBA uses the calendar year throughout.
@@ -149,8 +188,18 @@ def load_games(lg: str, seasons: list[int]) -> pl.DataFrame:
 
 
 def team_games(logs: pl.DataFrame) -> pl.DataFrame:
-    """One row per game with a home and an away side: both team ids, both scores' gap (``margin``)."""
+    """One row per game with a home and an away side: both team ids, both scores' gap (``margin``), ``neutral``.
+
+    A game logged as away for both teams was on a neutral court: ``neutral`` is true and the lower team id is
+    called home, which only sets the sign of the margin.
+    """
     t = logs.group_by("season", "game_id", "team_id").agg(pl.col("home").first(), pl.col("pts").sum())
+    t = t.with_columns((~pl.col("home").any().over("game_id")).alias("neutral")).with_columns(
+        pl.when(pl.col("neutral"))
+        .then(pl.col("team_id") == pl.col("team_id").min().over("game_id"))
+        .otherwise(pl.col("home"))
+        .alias("home")
+    )
     h, a = t.filter(pl.col("home") == True), t.filter(pl.col("home") == False)
     g = h.join(a, on=["season", "game_id"], suffix="_away", validate="1:1")
     return g.select(
@@ -159,6 +208,7 @@ def team_games(logs: pl.DataFrame) -> pl.DataFrame:
         pl.col("team_id").alias("home_id"),
         pl.col("team_id_away").alias("away_id"),
         (pl.col("pts") - pl.col("pts_away")).alias("margin"),
+        "neutral",
     ).sort("season", "game_id")
 
 
@@ -233,7 +283,8 @@ def predict_season(
     r = r.join(rival_values(lt, gt, pace), on="player_id", how="left")
     values, fill = player_values(r, r0, [*cols, RIVAL])
     s = strengths(l1, values, fill)
-    hfa = float(gt["margin"].mean())  # type: ignore[arg-type]
+    hfa = float(gt.filter(pl.col("neutral") == False)["margin"].mean())  # type: ignore[arg-type]
+    at_home = pl.when(pl.col("neutral")).then(0.0).otherwise(hfa)
     g = g1.join(s, left_on=["game_id", "home_id"], right_on=["game_id", "team_id"], validate="1:1").join(
         s, left_on=["game_id", "away_id"], right_on=["game_id", "team_id"], suffix="_away", validate="1:1"
     )
@@ -247,10 +298,10 @@ def predict_season(
         "season",
         "game_id",
         "margin",
-        *(((pl.col(c) - pl.col(f"{c}_away")) * pace / 100 + hfa).alias(c) for c in fill),
-        (own + hfa).alias("team_margin"),
-        pl.lit(hfa).alias("home_only"),
-    )
+        *(((pl.col(c) - pl.col(f"{c}_away")) * pace / 100 + at_home).alias(c) for c in fill),
+        (own + at_home).alias("team_margin"),
+        at_home.alias("home_only"),
+    ).sort("game_id")  # a join may return any order, and tied chances are split into groups in row order
     if out.height != g1.height or out.drop("season", "game_id").null_count().sum_horizontal().item() > 0:
         raise ValueError(f"{target}: {out.height} of {g1.height} games predicted, or a missing prediction")
     rated = l1.join(r.select("player_id", pl.lit(True).alias("_r")), on="player_id", how="left")
@@ -360,7 +411,7 @@ def main(argv: list[str] | None = None) -> None:
     """Score one league and write ``result_<league>.json`` beside this script."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--league", choices=("nba", "wnba"), default="nba")
-    ap.add_argument("--spent-seasons", action="store_true", help="2014 to 2026: only with the maintainer's yes")
+    ap.add_argument("--spent-seasons", action="store_true", help="2014 to 2026 (read once, 2026-12-26)")
     args = ap.parse_args(argv)
     first, last = SPENT if args.spent_seasons else (FIRST_TARGET[args.league], LAST_TARGET)
     res = score(args.league, list(range(first, last + 1)))
