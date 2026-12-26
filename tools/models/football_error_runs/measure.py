@@ -55,7 +55,8 @@ is too small to count (0.017 against 0.05), though its sign is the same every se
 * Looked at after scoring, on 2019 and 2023 only, not part of the rule: it is not only kickoffs and conversions (three
   runs or passes in a row still give -0.05 to -0.14), and not only bad rows (pairs that swing 20 points one way and
   20 back are 5% to 28% of it). It sits in the larger moves; among moves under 5 points the sign turns slightly
-  positive.
+  positive. Nor is it plays out of order: in the 749 college games of 2022 whose clock never runs backward it is
+  -0.074 (all games that season: -0.086).
 
 Nothing is refitted here. A smoother win probability model would be a separate study with its own rule.
 
