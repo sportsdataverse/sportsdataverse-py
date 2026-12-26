@@ -84,6 +84,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_mfb_teams` | [ncaa_mfb_teams](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_teams) | — |
 | `load_ncaa_mfb_team_stats` | [ncaa_mfb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_team_stats) | — |
 | `load_ncaa_mfb_player_stats` | [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_stats) | — |
+| `load_ncaa_mfb_player_defense` | [ncaa_mfb_player_defense](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_defense) | — |
 | `load_ncaa_mfb_officials` | [ncaa_mfb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_officials) | — |
 | `load_ncaa_mfb_linescore` | [ncaa_mfb_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_linescore) | — |
 | `load_cfb_groups` | [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) | — |
@@ -167,6 +168,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_mfb_teams](loaders/ncaa.md#load_ncaa_mfb_teams) | Release: ncaa_mfb_teams · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_teams/ncaa_mfb_teams_{season}.parquet` |
 | [load_ncaa_mfb_team_stats](loaders/ncaa.md#load_ncaa_mfb_team_stats) | Release: ncaa_mfb_team_stats · asset … |
 | [load_ncaa_mfb_player_stats](loaders/ncaa.md#load_ncaa_mfb_player_stats) | Release: ncaa_mfb_player_stats · asset … |
+| [load_ncaa_mfb_player_defense](loaders/ncaa.md#load_ncaa_mfb_player_defense) | Release: ncaa_mfb_player_defense · asset … |
 | [load_ncaa_mfb_officials](loaders/ncaa.md#load_ncaa_mfb_officials) | Release: ncaa_mfb_officials · asset … |
 | [load_ncaa_mfb_linescore](loaders/ncaa.md#load_ncaa_mfb_linescore) | Release: ncaa_mfb_linescore · asset … |
 

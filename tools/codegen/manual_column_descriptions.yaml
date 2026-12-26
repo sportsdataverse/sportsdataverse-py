@@ -52020,23 +52020,25 @@ load_ncaa_mfb_pbp:
   play_type: "Play type as a lower-case label, such as `rush`, `pass`, `kickoff`, `punt`, `extra_point` or `drive_start`."
   play_text: Play description as written on stats.ncaa.org.
   espn_game_id: ESPN game id matched to the NCAA contest; null when no match was found.
-  air_yards: Yards from the line of scrimmage to the spot of the catch, or to the spot an incomplete pass was thrown to; negative behind the line. Null when the play text names no spot, or writes it in the wrong team's code. Null in a game built before the column was added, which so far is nearly all of them.
-  pass_breakup: 1 when the play text says a defender broke up the pass ("broken up by"), else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording.
-  qb_hurry: 1 when the play text says the quarterback was hurried ("QB hurried by"), else 0. Null in a game built before the column was added, which so far is nearly all of them.
-  touchback: 1 when the play text calls a touchback, else 0. End-zone interceptions and fumbles count as well as kicks. Null in a game built before the column was added, which so far is nearly all of them.
-  muffed: 1 when the play text says a kick was muffed, else 0. Null in a game built before the column was added, which so far is nearly all of them.
-  muffed_player_name: Name of the player the play text says muffed the kick; null on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  kick_blocked: 1 when the play text says a punt, field goal or try was blocked, else 0. Null in a game built before the column was added, which so far is nearly all of them.
-  kick_block_player_name: Name of the player the play text credits with blocking the kick; null when none is named and on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  replay_or_challenge: 1 when the play text mentions a replay review or a coach's challenge, else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording.
-  replay_or_challenge_result: Outcome of the review or challenge as the play text gives it, such as "upheld" or "reversed"; null on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  timeout_team: Team the play text charges the timeout to, without its ranking; null on an official's timeout and on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  qb_spike: 1 when the quarterback spiked the ball to stop the clock, else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording.
-  targeting: 1 when the ruling on the play includes a targeting foul, else 0; a review that only checks for targeting does not count. Null in a game built before the column was added, which so far is nearly all of them.
-  lateral: 1 when the play text describes a lateral, else 0. Null in a game built before the column was added, which so far is nearly all of them.
+  air_yards: Yards from the line of scrimmage to the spot of the catch, or to the spot an incomplete pass was thrown to; negative behind the line. Null when the play text names no spot, or writes it in the wrong team's code.
+  pass_breakup: 1 when the play text says a defender broke up the pass ("broken up by"), else 0. Null in a game whose text never uses the newer wording.
+  qb_hurry: 1 when the play text says the quarterback was hurried ("QB hurried by"), else 0.
+  touchback: 1 when the play text calls a touchback, else 0. End-zone interceptions and fumbles count as well as kicks.
+  muffed: 1 when the play text says a kick was muffed, else 0.
+  muffed_player_name: Name of the player the play text says muffed the kick; null on other plays.
+  kick_blocked: 1 when the play text says a punt, field goal or try was blocked, else 0.
+  kick_block_player_name: Name of the player the play text credits with blocking the kick; null when none is named and on other plays.
+  replay_or_challenge: 1 when the play text mentions a replay review or a coach's challenge, else 0. Null in a game whose text never uses the newer wording.
+  replay_or_challenge_result: Outcome of the review or challenge as the play text gives it, such as "upheld" or "reversed"; null on other plays.
+  timeout_team: Team the play text charges the timeout to, without its ranking; null on an official's timeout and on other plays.
+  qb_spike: 1 when the quarterback spiked the ball to stop the clock, else 0. Null in a game whose text never uses the newer wording.
+  targeting: 1 when the ruling on the play includes a targeting foul, else 0; a review that only checks for targeting does not count.
+  lateral: 1 when the play text describes a lateral, else 0.
   kickoff_onside: 1 when the kickoff was an onside kick, else 0.
   penalty_declined: 1 when the play text says a penalty was declined, else 0.
   penalty_offset: 1 when the play text says penalties offset, else 0.
+  fumble_recovered_by: Name of the player the play text says recovered the last fumble, as the page prints it; TEAM or null when the text names only the team.
+  fumble_recovery_team: Name of the team that recovered the last fumble; null when there was no recovery, or when the text calls the team by a name that can't be matched to either side.
 load_ncaa_mfb_pbp_cfbfastr:
   assist_tackle_1_player_name: First of two tacklers the text names on a non-sack play ("First Last"). ESPN's CFB feed encodes
     a shared tackle as two assisted tackles, so two names fill assist_tackle_1/2 and leave solo_tackle_1 null.
@@ -52162,30 +52164,28 @@ load_ncaa_mfb_pbp_cfbfastr:
   play_text: Play description as written on stats.ncaa.org.
   espn_game_id: ESPN game id matched to the NCAA contest; null when no match was found.
   year: Season, as the year it starts in.
-  air_yards: Yards from the line of scrimmage to the spot of the catch, or to the spot an incomplete pass was thrown to; negative behind the line. Null when the play text names no spot, or writes it in the wrong team's code. Null in a game built before the column was added, which so far is nearly all of them.
-  pass_breakup: True when the play text says a defender broke up the pass ("broken up by"), else False. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording.
-  qb_hurry: True when the play text says the quarterback was hurried ("QB hurried by"), else False. Null in a game built before the column was added, which so far is nearly all of them.
-  touchback: True when the play text calls a touchback, else False. End-zone interceptions and fumbles count as well as kicks. Null in a game built before the column was added, which so far is nearly all of them.
-  muffed: True when the play text says a kick was muffed, else False. Null in a game built before the column was added, which so far is nearly all of them.
-  muffed_player_name: Name of the player the play text says muffed the kick; null on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  kick_blocked: True when the play text says a punt, field goal or try was blocked, else False. Null in a game built before the column was added, which so far is nearly all of them.
-  kick_block_player_name: Name of the player the play text credits with blocking the kick; null when none is named and on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  replay_or_challenge: 1 when the play text mentions a replay review or a coach's challenge, else 0. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording.
-  replay_or_challenge_result: Outcome of the review or challenge as the play text gives it, such as "upheld" or "reversed"; null on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  timeout_team: Team the play text charges the timeout to, without its ranking; null on an official's timeout and on other plays. Null in a game built before the column was added, which so far is nearly all of them.
-  qb_spike: True when the quarterback spiked the ball to stop the clock, else False. Null in a game built before the column was added, which so far is nearly all of them. Also null in a game whose text never uses the newer wording.
-  targeting: True when the ruling on the play includes a targeting foul, else False; a review that only checks for targeting does not count. Null in a game built before the column was added, which so far is nearly all of them.
-  lateral: True when the play text describes a lateral, else False. Null in a game built before the column was added, which so far is nearly all of them.
+  air_yards: Yards from the line of scrimmage to the spot of the catch, or to the spot an incomplete pass was thrown to; negative behind the line. Null when the play text names no spot, or writes it in the wrong team's code.
+  pass_breakup: True when the play text says a defender broke up the pass ("broken up by"), else False. Null in a game whose text never uses the newer wording.
+  qb_hurry: True when the play text says the quarterback was hurried ("QB hurried by"), else False. Null on the rows that only sum up an overtime drive.
+  touchback: True when the play text calls a touchback, else False. End-zone interceptions and fumbles count as well as kicks. Null on the rows that only sum up an overtime drive.
+  muffed: True when the play text says a kick was muffed, else False. Null on the rows that only sum up an overtime drive.
+  muffed_player_name: Name of the player the play text says muffed the kick; null on other plays.
+  kick_blocked: True when the play text says a punt, field goal or try was blocked, else False. Null on the rows that only sum up an overtime drive.
+  kick_block_player_name: Name of the player the play text credits with blocking the kick; null when none is named and on other plays.
+  replay_or_challenge: 1 when the play text mentions a replay review or a coach's challenge, else 0. Null in a game whose text never uses the newer wording.
+  replay_or_challenge_result: Outcome of the review or challenge as the play text gives it, such as "upheld" or "reversed"; null on other plays.
+  timeout_team: Team the play text charges the timeout to, without its ranking; null on an official's timeout and on other plays.
+  qb_spike: True when the quarterback spiked the ball to stop the clock, else False. Null in a game whose text never uses the newer wording.
+  targeting: True when the ruling on the play includes a targeting foul, else False; a review that only checks for targeting does not count. Null on the rows that only sum up an overtime drive.
+  lateral: True when the play text describes a lateral, else False. Null on the rows that only sum up an overtime drive.
   qb_scramble: True when the play was a quarterback scramble, False on other runs; null on a play that was never a run.
   run_direction: 'Direction of the run: "left", "middle" or "right"; null when the play text omits it.'
   pass_depth: Depth of the pass as the play text gives it, "short" or "deep"; null when the text omits it.
   pass_direction: Side of the field the pass was thrown to, "left", "middle" or "right"; null when the play text omits it.
   kickoff_onside: True when the kickoff was an onside kick, else False.
   kickoff_tb: True on a kickoff ruled a touchback, and from 2018 on a kickoff caught by fair catch inside the 25, which
-    the rules spot like a touchback; False on other rows. Null in a game built before the column was added, which so far
-    is nearly all of them.
-  punt_tb: True on a punt ruled a touchback; False on other rows. Null in a game built before the column was added, which
-    so far is nearly all of them.
+    the rules spot like a touchback; False on other rows. Null on the rows that only sum up an overtime drive.
+  punt_tb: True on a punt ruled a touchback; False on other rows. Null on the rows that only sum up an overtime drive.
   kickoff_fair_catch: True when the kickoff was caught by fair catch; False on other rows. Null on the rows that only sum
     up an overtime drive.
   kickoff_oob: True when the text says the kickoff itself went out of bounds, not its returner; False on other rows. Null
@@ -52216,6 +52216,22 @@ load_ncaa_mfb_pbp_cfbfastr:
   away_wp_before: Away team win probability at the snap.
   home_wp_after: Home team win probability after the play.
   away_wp_after: Away team win probability after the play.
+load_ncaa_mfb_player_defense:
+  contest_id: stats.ncaa.org contest id, as text.
+  team: Team the player was defending for, as the page's drive titles name it.
+  player: Defender's name as the page prints it. TEAM holds the credits the text gives to nobody by name.
+  solo_tfl: Tackles for loss the player made alone.
+  assist_tfl: Tackles for loss the player shared with one teammate.
+  tfl: Tackles for loss, with a shared one counted as half. Sacks that lost yards are included.
+  tfl_yards: Yards lost on the player's tackles for loss, halved when shared. It follows the play text, where a fumble rolling back can add dozens of yards.
+  sacks: Sacks, with a shared one counted as half. A sack that lost no yards counts here but not in `tfl`.
+  sack_yards: Yards lost on the player's sacks, halved when shared.
+  qb_hurries: Quarterback hurries the play text credits to the player.
+  pass_breakups: Passes the player broke up.
+  forced_fumbles: Fumbles the play text credits to the player, or lost on a sack that names only the sacker.
+  fumble_recoveries: Opponent fumbles the player recovered. A team falling on its own fumble does not count.
+  espn_game_id: ESPN game id matched to the NCAA contest, as text; null when no match was found.
+  season: Season, as the year it starts in.
 load_ncaa_mfb_player_stats:
   asst_tack: Assisted tackles.
   fg_blocks_allowed: Field goals blocked against the player's unit.
@@ -52250,7 +52266,7 @@ load_ncaa_mfb_player_stats:
   yards_per_reception: Receiving yards divided by receptions.
   yds: Total offense yards, rushing and passing together (can be negative).
   yds_per_completion: Passing yards divided by completions.
-  yds_rush: Net rushing yards (rush_yds_gained minus rush_yds_lost).
+  yds_rush: Net rushing yards per carry (rush_yds_gained minus rush_yds_lost, divided by rush_attempts), not the rushing total.
   completions: Pass completions for the game. Populated only on this player-game's 'passing' category row and null otherwise.
   contest_id: NCAA stats contest identifier for the game (e.g., "5336664").
   pass_yards: Passing yards for the game. Populated only on this player-game's 'passing' category row and null otherwise.
@@ -52268,6 +52284,10 @@ load_ncaa_mfb_player_stats:
   plays: Total offense plays.
   int: Interceptions made on defense.
   espn_game_id: ESPN game id matched to the NCAA contest; null when no match was found.
+  team: Name of the player's team, as stats.ncaa.org lists it.
+  player_id: stats.ncaa.org player id, new every season; null on TEAM and team-name rows, which hold team totals.
+  g: "Games played, as text: \"1\" in almost every row. Filled only on the 2020 rushing rows and the 2023 rows of category \"other\", null elsewhere."
+  rush_net_yards: Net rushing yards, rush_yds_gained minus rush_yds_lost. Filled only in 2020; in other seasons subtract the two.
 load_ncaa_mfb_rosters:
   academic_year: Academic year the roster snapshot covers (the ENDING year of the fall/spring split) -- distinct from `season`,
     which is the STARTING year.

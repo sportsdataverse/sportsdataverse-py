@@ -1677,6 +1677,10 @@
   "ncaa_mfb_pbp_cfbfastr_2013.parquet",
   "ncaa_mfb_pbp_cfbfastr_2026.parquet"
  ],
+ "ncaa_mfb_player_defense": [
+  "ncaa_mfb_player_defense_2013.parquet",
+  "ncaa_mfb_player_defense_2026.parquet"
+ ],
  "ncaa_mfb_player_stats": [
   "ncaa_mfb_player_stats_2013.parquet",
   "ncaa_mfb_player_stats_2026.parquet"
