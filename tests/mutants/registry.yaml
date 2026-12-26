@@ -10630,8 +10630,8 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_enhanced_pbp.py
-  snippet: 'pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES),'
-  mutant: 'pl.col("person_id").cast(pl.Int64),'
+  snippet: '.then(pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES))'
+  mutant: '.then(pl.col("person_id").cast(pl.Int64))'
   test: tests/nba/test_nba_sub_names.py::test_a_player_with_two_ids_holds_one_spot
   expected: kill
   note: A player whose plays and box score carry different ids never fills two spots.
@@ -10640,11 +10640,21 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_enhanced_pbp.py
-  snippet: '_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491}'
+  snippet: '_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491, 775: 511, 471: 1489}'
   mutant: '_PLAY_ID_FIXES = {100069: 100374}'
   test: tests/wnba/test_wnba_quarter_lineups.py::test_a_player_with_two_ids_holds_one_spot
   expected: kill
   note: Two WNBA players whose plays carry another id than the box score hold one spot each.
+
+- id: bb-lt-play-id-fix-needs-a-team
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: '        pl.when(pl.col("team_id").cast(pl.Int64) > 0)'
+  mutant: '        pl.when(True)'
+  test: tests/nba/test_nba_sub_names.py::test_a_replay_ruling_keeps_its_number
+  expected: kill
+  note: A replay ruling's person_id is not a player, even where a player's plays once carried that number.
 
 - id: bb-lt-period-boxes-seed-the-fallback
   group: bb-game-impact

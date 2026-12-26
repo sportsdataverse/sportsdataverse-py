@@ -746,8 +746,10 @@ def _classify_events(df: pl.DataFrame) -> pl.DataFrame:
 #: plays call Penny Moore 100069 ("McCray, Nikki ("); the box scores of the same games list her as 100374, and
 #: Nikki McCray herself is 100198. Under both ids she would hold two of her side's five spots. Three 2013 games' plays
 #: call Chelsea Hopkins (203563) 1962936717, and one play of 1020800187 calls Val Berezhynska (201491) 1962936173.
-#: No other player's plays since 2006 carry an id the box score lacks.
-_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491}
+#: No other player's plays since 2006 carry an id the box score lacks. In the NBA's 1996-97 plays Golden State's Melvin
+#: Booker (511) is 775 in 14 games, and Sacramento's Lionel Simmons (1489) is 471 in game 0029600021. Replay rulings
+#: carry the same small numbers without a team, and mean somebody else, so only rows with a team are changed.
+_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491, 775: 511, 471: 1489}
 
 
 def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00") -> pl.DataFrame:
@@ -830,7 +832,9 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         pl.lit(str(game_id)).alias("game_id"),
         pl.col("action_number").cast(pl.Int64),
         pl.col("period").cast(pl.Int64),
-        pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES),
+        pl.when(pl.col("team_id").cast(pl.Int64) > 0)
+        .then(pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES))
+        .otherwise(pl.col("person_id").cast(pl.Int64)),
         pl.col("team_id").cast(pl.Int64),
         C.iso_clock_to_seconds(pl.col("clock")).alias("seconds_remaining"),
     )
