@@ -11,18 +11,19 @@ datacenter IPs). :class:`SpacedSession` is for a provider that needs a longer wa
 
 **Proxy.** Every request through a :class:`PoliteSession` uses the proxy in ``SDV_PY_PROXY`` when that variable is
 set; ``GENIUS_PROXY`` and ``CBA_PROXY`` win for their own readers, and an empty mapping
-(``proxies={}``; ``proxy={}`` on a wrapper that forwards it) sends that request without one, ``HTTP_PROXY`` and
-``HTTPS_PROXY`` included. The variable is read before each attempt (``GENIUS_PROXY`` and ``CBA_PROXY``: once per request),
+(``proxies={}``; ``proxy={}`` on a wrapper that takes it) sends that request without one, ``HTTP_PROXY`` and
+``HTTPS_PROXY`` included. A getter that looks something up first carries :func:`_one_proxy`, so the lookup takes the
+call's proxy too. The variable is read before each attempt (``GENIUS_PROXY`` and ``CBA_PROXY``: once per request),
 so leave it alone while requests are running. The spacing is the same with or without a proxy.
 A failed or refused request is never sent again by another route: not directly, and not through a second proxy.
 The proxy URL can carry credentials, so a proxied request that fails raises an error of the same class without the
-transport's text, which can quote it. Three readers do not use this session and do not read ``SDV_PY_PROXY``: the
-``fiba_hub`` game pages, ``pleagueofficial.com`` (``plg``) and ``unrivaled``.
+transport's text, which can quote it. The ``fiba_hub`` game pages and ``pleagueofficial.com`` (``plg``) refuse the TLS of
+``requests``, so they are read with :func:`_chrome_get`, under the same proxy and bot-check rules.
 
 **HTTP 403.** A 403 is a refusal. It is not retried (:data:`RETRY_STATUSES`): the fetch raises ``AssetFetchError`` at
 once, with no second route and no other client identity. A bot-check page is the same refusal under any status, 429
-and 503 included (:func:`_refuse_bot_check`). Exceptions: the three readers above still retry a bot-check page sent as a
-503, and ``scb`` repeats a 403 once with a freshly derived secret.
+and 503 included (:func:`_refuse_bot_check`). ``scb`` alone asks again after a 403, once, and only when the body says
+the API key was not valid: its key rotates.
 
 **HTTP 500 policy (one rule for every family).** A 500 is retried (with the other transient statuses 429 / 502 /
 503 / 504) unless the provider uses 500 for a deterministic answer, in which case retrying only adds load. Not
@@ -41,10 +42,13 @@ leave the host, and it surfaces as ``AssetFetchError`` (any non-2xx).
 
 from __future__ import annotations
 
+import functools
 import logging
 import os
 import threading
 import time
+from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
@@ -75,6 +79,9 @@ MIN_INTERVAL = 1.0
 RETRY_STATUSES = frozenset(_RETRYABLE_STATUS) - {403}
 #: The package-wide proxy variable; a reader's own variable wins over it.
 GLOBAL_PROXY_ENV = "SDV_PY_PROXY"
+
+#: What the running getter was given as ``proxy=`` (:func:`_one_proxy`); ``None``: nothing, so the variable decides.
+_call_proxies: ContextVar[Mapping[str, str] | None] = ContextVar("sdv_basketball_call_proxies", default=None)
 
 _last: Dict[str, float] = {}
 _lock = threading.Lock()
@@ -121,6 +128,41 @@ def _refuse_bot_check(resp: requests.Response) -> requests.Response:
     return resp
 
 
+def _one_proxy(getter: Callable[..., Any]) -> Callable[..., Any]:
+    """Decorate a ``_get``: every request it makes, lookups included, goes by the ``proxy=`` of the call."""
+
+    @functools.wraps(getter)
+    def call(*args: Any, **kwargs: Any) -> Any:
+        token = _call_proxies.set(kwargs.get("proxy"))
+        try:
+            return getter(*args, **kwargs)
+        finally:
+            _call_proxies.reset(token)
+
+    return call
+
+
+def _choose_proxies(given: Mapping[str, str] | None) -> Mapping[str, str] | None:
+    """The proxies of one request: its own, the running getter's, then ``$SDV_PY_PROXY``.
+
+    Returns:
+        The mapping to send with; blank entries for "no proxy", which keep ``HTTP_PROXY`` and ``HTTPS_PROXY`` out; or
+        ``None`` when nothing chose.
+    """
+    chosen = given if given is not None else _call_proxies.get()
+    if chosen is None:
+        return proxy_from_env(GLOBAL_PROXY_ENV)
+    return chosen or {"http": "", "https": ""}
+
+
+def _failed_through_proxy(exc: Exception) -> requests.RequestException:
+    """The error to raise for ``exc``, without its text: that can quote the proxy's address and login."""
+    kind: Any = type(exc) if isinstance(exc, requests.RequestException) else requests.ConnectionError
+    if isinstance(exc, ValueError) and not isinstance(exc, requests.RequestException):
+        kind = requests.exceptions.InvalidProxyURL  # a malformed URL, or a login outside Latin-1: never retried
+    return kind(f"the request through the proxy failed ({type(exc).__name__})")
+
+
 class PoliteSession(requests.Session):
     """A ``requests.Session`` whose every request first calls :func:`_polite_wait`.
 
@@ -147,21 +189,16 @@ class PoliteSession(requests.Session):
             AssetFetchError: the answer is a bot-check page.
         """
         self._wait(url if isinstance(url, str) else url.decode())
-        proxies = kwargs.get("proxies")
-        if proxies is None:
-            proxies = proxy_from_env(GLOBAL_PROXY_ENV)
-        elif not proxies:  # the caller's "no proxy": blank entries keep requests from filling in HTTP(S)_PROXY
-            kwargs["proxies"] = {"http": "", "https": ""}
-        if not proxies:
+        proxies = _choose_proxies(kwargs.get("proxies"))
+        if proxies is not None:
+            kwargs["proxies"] = proxies
+        if not any((proxies or {}).values()):
             return _refuse_bot_check(super().request(method, url, *args, **kwargs))
-        kwargs["proxies"] = proxies
         try:
             return _refuse_bot_check(super().request(method, url, *args, **kwargs))
-        except requests.RequestException as exc:  # its text can quote the proxy's address and login
-            failed, name = type(exc), type(exc).__name__
-        except ValueError as exc:  # a malformed URL or a login outside Latin-1: the error can hold the password
-            failed, name = requests.exceptions.InvalidProxyURL, type(exc).__name__  # a ValueError too: never retried
-        raise failed(f"the request through the proxy failed ({name})")  # outside: no __context__
+        except (requests.RequestException, ValueError) as exc:
+            failed = _failed_through_proxy(exc)
+        raise failed  # outside: no __context__
 
 
 class SpacedSession(PoliteSession):
@@ -199,6 +236,41 @@ class NoRedirectSession(PoliteSession):
 SESSION = PoliteSession()
 #: The same, with redirects off, for requests that carry a credential header.
 NOREDIRECT_SESSION = NoRedirectSession()
+
+
+def _chrome_get(url: str, **kwargs: Any) -> Any:
+    """GET ``url`` once with Chrome's TLS (``curl_cffi``), for a site that answers ``requests`` with a 403 page.
+
+    The proxy and the bot check are :class:`PoliteSession`'s. The caller waits its turn and retries.
+
+    Args:
+        url: the page URL.
+        **kwargs: forwarded to ``curl_cffi.requests.get``.
+
+    Returns:
+        The ``curl_cffi`` response.
+
+    Raises:
+        ImportError: ``curl_cffi`` is not installed.
+        OSError: the connection failed; through a proxy, without the transport's text.
+        AssetFetchError: the answer is a bot-check page.
+    """
+    try:
+        from curl_cffi import requests as creq
+    except ImportError as exc:  # pragma: no cover - exercised only on the live path
+        raise ImportError(
+            f"{urlsplit(url).netloc} needs curl_cffi. Install with: pip install curl_cffi or pip install sportsdataverse[all]"
+        ) from exc
+    proxies = _choose_proxies(None)
+    if proxies is not None:
+        kwargs["proxies"] = dict(proxies)
+    try:
+        return _refuse_bot_check(creq.get(url, impersonate="chrome", **kwargs))
+    except (OSError, ValueError) as exc:  # curl_cffi's RequestException subclasses OSError
+        if not any((proxies or {}).values()):
+            raise
+        failed = _failed_through_proxy(exc)
+    raise failed  # outside: no __context__
 
 
 def proxy_from_env(*env_vars: str) -> Optional[Dict[str, str]]:
