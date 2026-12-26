@@ -132,9 +132,15 @@ def test_wnba_models_stop_before_the_holdout() -> None:
 
 
 @pytest.mark.parametrize("seasons", [(2014, 2026), (2013, 2014), (2026, 2027)])
-def test_wnba_holdout_needs_its_own_decision(tmp_path, seasons) -> None:
-    with pytest.raises(SystemExit, match="after 2013 can be scored once"):
+def test_wnba_used_seasons_are_refused(tmp_path, seasons) -> None:
+    with pytest.raises(SystemExit, match="scored once on 2026-12-26"):
         gate.main(["gate", str(tmp_path), "--league", "wnba", "--raw", str(tmp_path), "--seasons", *map(str, seasons)])
+
+
+def test_wnba_new_seasons_need_a_rule_first(tmp_path) -> None:
+    """One season passes on the pooled gain alone, which is the NBA's forward rule, not the WNBA's."""
+    with pytest.raises(SystemExit, match="no scoring rule yet"):
+        gate.main(["gate", str(tmp_path), "--league", "wnba", "--raw", str(tmp_path), "--seasons", "2027", "2027"])
 
 
 def test_a_directory_keeps_its_league(tmp_path) -> None:
@@ -159,10 +165,20 @@ def test_wnba_prior_takes_the_line() -> None:
     assert WNBA_STAT_MEMORY_PARAMS != WNBA_CURRENT_IMPACT_PARAMS
 
 
-def test_wnba_scores_are_the_tuning_seasons_only() -> None:
+def test_wnba_scores_fail_the_certainty_rule() -> None:
+    """2014-2026, scored once: observed 0.732 bp (-0.247 to 1.704), 9 of 13 seasons. Every other rule holds."""
+    res = _result(pl.read_parquet(_WFX / "gate_scores.parquet"), 2014, 2026)
+    rules = gate.verdict(res)
+    assert not rules.pop("certainty")
+    assert rules == dict.fromkeys(("main", "no_harm_early", "no_harm_moved", "no_harm_rookie"), True)
+    assert res["all"]["gain_bp"] == pytest.approx(0.732, abs=1e-3)
+    assert res["all"]["ci95_bp"] == pytest.approx([-0.247, 1.704], abs=1e-3)
+    assert (res["all"]["seasons_better"], res["all"]["seasons"]) == (9, 13)
+
+
+def test_wnba_tuning_scores() -> None:
     """2007-2013, where the settings were chosen: observed 1.409 bp (0.702 to 2.195), 7 of 7 seasons."""
     scores = pl.read_parquet(_WFX / "gate_scores.parquet")
-    assert (scores["season"].min(), scores["season"].max()) == gate.TUNE
     res = _result(scores, *gate.TUNE)["all"]
     assert res["gain_bp"] == pytest.approx(1.409, abs=1e-3)
     assert res["ci95_bp"] == pytest.approx([0.702, 2.195], abs=1e-3)
