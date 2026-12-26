@@ -68,13 +68,16 @@ def _role_pairs(pairs: pl.DataFrame, bio: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def collect(data: Path, releases: Path, *, partial_nba: Path | None = None) -> pl.DataFrame:
+def collect(data: Path, releases: Path, *, partial_nba: Path | None = None, wnba_history: bool = False) -> pl.DataFrame:
     """The optional defense study uses a verified in-season snapshot and player-index positions."""
     rows = []
-    hashes = json.loads((FIX / "impact_sources.json").read_bytes())
-    for league in gates.START:
+    if wnba_history and partial_nba is not None:
+        raise ValueError("Keep historical WNBA diagnostics separate from the holdout")
+    manifest = "wnba_history_sources.json" if wnba_history else "impact_sources.json"
+    hashes = json.loads((FIX / manifest).read_bytes())
+    for league in ["wnba"] if wnba_history else gates.START:
         priors: dict[str, list[pl.DataFrame]] = {"alternate": [], "seeded": []}
-        years = [2024, *refit.TEST_SEASONS]
+        years = [2021, 2022, 2023] if wnba_history else [2024, *refit.TEST_SEASONS]
         if partial_nba is not None and league == "nba":
             years.append(2027)
         for year in years:
@@ -90,8 +93,8 @@ def collect(data: Path, releases: Path, *, partial_nba: Path | None = None) -> p
                 _verify_period(source, partial_nba)
             for split, seed in (("alternate", None), ("seeded", refit.SEED)):
                 pairs, priors[split] = gates.season(source, priors[split], seed=seed)
-                if year != 2024:
-                    rows.append(pairs if partial_nba is None else _role_pairs(pairs, source.bio))
+                if year != years[0]:
+                    rows.append(_role_pairs(pairs, source.bio) if wnba_history or partial_nba is not None else pairs)
             print(league, year, len(source.games), flush=True)
     return project(pl.concat(rows))
 
@@ -124,7 +127,7 @@ ROLES = ("backcourt", "frontcourt", "unknown")
 def _validate(pairs: pl.DataFrame, years: set[int]) -> None:
     keys = [*GROUPS, "season", "cluster"]
     if pairs.n_unique(keys) != pairs.height or set(pairs["season"]) != years:
-        raise ValueError("Expected unique players for each held-out league, metric, side, split and season")
+        raise ValueError("Expected unique players for each requested league, metric, side, split and season")
     if (
         pairs.drop_nulls().height != pairs.height
         or set(pairs["provider"]) != {"NBA Stats"}
@@ -144,9 +147,11 @@ def _select(frame: pl.DataFrame, minimum: int) -> tuple[pl.DataFrame, pl.DataFra
     return centered, selected
 
 
-def defensive_roles(pairs: pl.DataFrame, curves: pl.DataFrame) -> pl.DataFrame:
-    """Keep the partial NBA season separate. Never combine split assignments for support."""
-    _validate(pairs, {*refit.TEST_SEASONS, 2027})
+def defensive_roles(pairs: pl.DataFrame, curves: pl.DataFrame, *, wnba_history: bool = False) -> pl.DataFrame:
+    """Compute each role, split and period separately. Historical data cannot qualify a holdout."""
+    _validate(pairs, {2022, 2023} if wnba_history else {*refit.TEST_SEASONS, 2027})
+    if wnba_history and set(pairs["league"]) != {"wnba"}:
+        raise ValueError("Historical diagnostics only cover WNBA")
     if set(pairs["role"]).difference(ROLES):
         raise ValueError("Unknown player role")
     groups = pairs.partition_by(GROUPS, as_dict=True)
@@ -158,7 +163,9 @@ def defensive_roles(pairs: pl.DataFrame, curves: pl.DataFrame) -> pl.DataFrame:
             continue
         minimum = gate["candidate"] or gate["published"]
         league = gate["league"]
-        years = set(refit.TEST_SEASONS)
+        if wnba_history and league != "wnba":
+            continue
+        years = {2022, 2023} if wnba_history else set(refit.TEST_SEASONS)
         if league == "nba":
             years.add(2027)
         for split in ("alternate", "seeded"):
@@ -246,14 +253,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("data", "releases", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--partial-nba", type=Path, help="Run the defense study with the verified 2027 snapshot")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--partial-nba", type=Path, help="Run the defense study with the verified 2027 snapshot")
+    mode.add_argument(
+        "--wnba-history", action="store_true", help="Describe earlier WNBA seasons separately from held-out evidence"
+    )
     args = parser.parse_args()
-    if args.partial_nba is not None:
-        pairs = collect(args.data, args.releases, partial_nba=args.partial_nba)
-        roles = defensive_roles(pairs, pl.read_csv(FIX / "impact_refits.csv"))
+    if args.partial_nba is not None or args.wnba_history:
+        pairs = collect(args.data, args.releases, partial_nba=args.partial_nba, wnba_history=args.wnba_history)
+        roles = defensive_roles(pairs, pl.read_csv(FIX / "impact_refits.csv"), wnba_history=args.wnba_history)
         args.out.mkdir(parents=True, exist_ok=True)
-        pairs.write_parquet(args.out / "defensive_pairs.parquet")
-        roles.write_csv(args.out / "defensive_roles.csv", float_precision=8)
+        name = "wnba_history" if args.wnba_history else "defensive"
+        pairs.write_parquet(args.out / f"{name}_pairs.parquet")
+        roles.write_csv(args.out / f"{name}_roles.csv", float_precision=8)
         return
     pairs = collect(args.data, args.releases)
     curves = pl.read_csv(FIX / "impact_refits.csv")
