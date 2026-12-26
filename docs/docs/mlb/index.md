@@ -9,14 +9,14 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 128 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 75 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 84 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 6 | none |
 | [Retrosheet](#retrosheet) | `www.retrosheet.org` | 29 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 23 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 159 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 160 | — |
 
 ## ESPN {#espn}
 
@@ -27,7 +27,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | [ESPN core API (v2)](reference/core) | 85 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
-| [Hand-written wrappers](reference/additional/espn) | 8 |
+| [Hand-written wrappers](reference/additional/espn) | 9 |
 
 ## sportsdataverse-data releases {#sportsdataverse-data-releases}
 
@@ -176,6 +176,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_mlb_draft`](reference/site/other#espn_mlb_draft) | [`espn_mlb_draft`](https://billpetti.github.io/baseballr/reference/espn_mlb_draft.html) |
 | [`espn_mlb_franchise`](reference/core/other#espn_mlb_franchise) | [`espn_mlb_franchise`](https://billpetti.github.io/baseballr/reference/espn_mlb_franchise.html) |
 | [`espn_mlb_franchises`](reference/core/other#espn_mlb_franchises) | [`espn_mlb_franchises`](https://billpetti.github.io/baseballr/reference/espn_mlb_franchises.html) |
+| [`espn_mlb_game_all`](reference/additional/espn#espn_mlb_game_all) | [`espn_mlb_game_all`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_all.html) |
 | [`espn_mlb_game_broadcasts`](reference/core/game-2#espn_mlb_game_broadcasts) | [`espn_mlb_game_broadcasts`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_broadcasts.html) |
 | [`espn_mlb_game_odds`](reference/core/game#espn_mlb_game_odds) | [`espn_mlb_game_odds`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_odds.html) |
 | [`espn_mlb_game_official_detail`](reference/core/game-2#espn_mlb_game_official_detail) | [`espn_mlb_game_official_detail`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_official_detail.html) |
@@ -233,14 +234,14 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_mlb_standings`](reference/site/other#espn_mlb_standings) | [`espn_mlb_standings`](https://billpetti.github.io/baseballr/reference/espn_mlb_standings.html) |
 | [`espn_mlb_summary`](reference/site/other#espn_mlb_summary) | [`espn_mlb_game_all`](https://billpetti.github.io/baseballr/reference/espn_mlb_game_all.html) |
 | [`espn_mlb_team`](reference/site/team#espn_mlb_team) | [`espn_mlb_team`](https://billpetti.github.io/baseballr/reference/espn_mlb_team.html) |
-| [`espn_mlb_team_box`](reference/additional/espn#espn_mlb_team_box) | [`espn_mlb_team_box`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_box.html) |
+| [`espn_mlb_team_box`](reference/additional/espn-2#espn_mlb_team_box) | [`espn_mlb_team_box`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_box.html) |
 | [`espn_mlb_team_injuries`](reference/site/team#espn_mlb_team_injuries) | [`espn_mlb_team_injuries`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_injuries.html) |
 | [`espn_mlb_team_leaders`](reference/site/team#espn_mlb_team_leaders) | [`espn_mlb_team_leaders`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_leaders.html) |
 | [`espn_mlb_team_news`](reference/site/team#espn_mlb_team_news) | [`espn_mlb_team_news`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_news.html) |
 | [`espn_mlb_team_record`](reference/site/team#espn_mlb_team_record) | [`espn_mlb_team_record`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_record.html) |
 | [`espn_mlb_team_roster`](reference/site/team#espn_mlb_team_roster) | [`espn_mlb_team_roster`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_roster.html) |
 | [`espn_mlb_team_schedule`](reference/site/team#espn_mlb_team_schedule) | [`espn_mlb_team_schedule`](https://billpetti.github.io/baseballr/reference/espn_mlb_team_schedule.html) |
-| [`espn_mlb_teams`](reference/additional/espn#espn_mlb_teams) | [`espn_mlb_teams`](https://billpetti.github.io/baseballr/reference/espn_mlb_teams.html) |
+| [`espn_mlb_teams`](reference/additional/espn-2#espn_mlb_teams) | [`espn_mlb_teams`](https://billpetti.github.io/baseballr/reference/espn_mlb_teams.html) |
 | [`espn_mlb_tournaments`](reference/core/other#espn_mlb_tournaments) | [`espn_mlb_tournaments`](https://billpetti.github.io/baseballr/reference/espn_mlb_tournaments.html) |
 | [`espn_mlb_transactions`](reference/site/other#espn_mlb_transactions) | [`espn_mlb_transactions`](https://billpetti.github.io/baseballr/reference/espn_mlb_transactions.html) |
 | [`espn_mlb_venues`](reference/core/other#espn_mlb_venues) | [`espn_mlb_venues`](https://billpetti.github.io/baseballr/reference/espn_mlb_venues.html) |
