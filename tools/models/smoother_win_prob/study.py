@@ -6,6 +6,7 @@ Usage::
 
     uv run python tools/models/smoother_win_prob/study.py --league nfl --cache <dir>
     uv run python tools/models/smoother_win_prob/study.py --league cfb --cache <dir>
+    uv run python tools/models/smoother_win_prob/study.py --league cfb --cache <dir> --without-tries
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import hashlib
 import json
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -205,19 +207,30 @@ def stiffer(settings: dict[str, Any], rounds: int) -> tuple[dict[str, Any], int]
 
 
 def contenders(
-    train: pl.DataFrame, score: pl.DataFrame, features: list[str], settings: dict[str, Any], rounds: int, threads: int
+    train: pl.DataFrame,
+    score: pl.DataFrame,
+    features: list[str],
+    settings: dict[str, Any],
+    rounds: int,
+    threads: int,
+    fitted: tuple[str, ...] = ("averaged", "stiff", "averaged and stiff"),
 ) -> pl.DataFrame:
-    """The home team's win probability from every contender, one column each, on the plays of ``score``."""
+    """The home team's win probability on the plays of ``score``, one column each: today's, carried and ``fitted``."""
     games = train["game"].unique().sort()
     out: dict[str, np.ndarray] = {}
-    for label, (s, n) in {"today": (settings, rounds), "stiff": stiffer(settings, rounds)}.items():
-        out[label] = home_log_odds(fit(train, features, s, n, SEED, threads), score, features)
-        halves = []
-        for k in range(BAGS):
-            half = games.sample(fraction=0.5, seed=SEED + k).to_list()
-            part = train.filter(pl.col("game").is_in(half))
-            halves.append(home_log_odds(fit(part, features, s, n, SEED + k, threads), score, features))
-        out["averaged" if label == "today" else "averaged and stiff"] = np.mean(halves, axis=0)
+    for label, bagged, (s, n) in (
+        ("today", "averaged", (settings, rounds)),
+        ("stiff", "averaged and stiff", stiffer(settings, rounds)),
+    ):
+        if label == "today" or label in fitted:
+            out[label] = home_log_odds(fit(train, features, s, n, SEED, threads), score, features)
+        if bagged in fitted:
+            halves = []
+            for k in range(BAGS):
+                half = games.sample(fraction=0.5, seed=SEED + k).to_list()
+                part = train.filter(pl.col("game").is_in(half))
+                halves.append(home_log_odds(fit(part, features, s, n, SEED + k, threads), score, features))
+            out[bagged] = np.mean(halves, axis=0)
     frame = score.select("season", "game", "home_result", "published", "published_spread").with_columns(
         **{k: pl.Series(v) for k, v in out.items()}
     )
@@ -288,6 +301,15 @@ def against_published(plays: pl.DataFrame, published: str) -> dict[str, float]:
     return {"correlation": float(np.corrcoef(d["today"], d[published])[0, 1]), "mean_gap": float(gap.mean() or 0)}
 
 
+def models_of(league: League) -> tuple[tuple[str, list[str], tuple[dict[str, Any], int], str], ...]:
+    """Name, inputs, settings with rounds, and published column of a league's two models."""
+    without = [f for f in league.features if f != league.spread_feature]
+    return (
+        ("without the spread", without, NAIVE, "published"),
+        ("with the spread", league.features, league.spread, "published_spread"),
+    )
+
+
 def study(name: str, cache: Path, threads: int) -> dict[str, Any]:
     """Both models of one league, from the released files to the verdicts."""
     league, seasons = LEAGUES[name], sorted(FIT + CHOOSE + TEST)
@@ -295,11 +317,7 @@ def study(name: str, cache: Path, threads: int) -> dict[str, Any]:
     train = pl.concat([read[s][0] for s in FIT])
     score = pl.concat([read[s][0] for s in CHOOSE + TEST])
     out: dict[str, Any] = {"files": {league.asset.format(s): read[s][1] for s in seasons}, "models": {}}
-    without = [f for f in league.features if f != league.spread_feature]
-    for model, features, (settings, rounds), published in (
-        ("without the spread", without, NAIVE, "published"),
-        ("with the spread", league.features, league.spread, "published_spread"),
-    ):
+    for model, features, (settings, rounds), published in models_of(league):
         plays = contenders(train, score, features, settings, rounds, threads)
         names = [c for c in plays.columns if c not in score.columns]
         games = by_game(plays, names)
@@ -319,13 +337,41 @@ def study(name: str, cache: Path, threads: int) -> dict[str, Any]:
     return out
 
 
+def without_tries(cache: Path, threads: int) -> dict[str, Any]:
+    """After the fact: the college contenders already chosen, scored again without 2013's extra-point rows.
+
+    The 2013 file files 6,132 tries as plays with a down of -1. No other season does, so no model learned them.
+    """
+    recorded = json.loads((HERE / "result_cfb.json").read_text(encoding="utf-8"))["models"]
+    train = pl.concat([load("cfb", s, cache)[0] for s in FIT])
+    plays = pl.concat([load("cfb", s, cache)[0] for s in TEST])
+    score = plays.filter(pl.col("start.down") >= 0)
+
+    def again(model: tuple[str, list[str], tuple[dict[str, Any], int], str]) -> tuple[str, dict[str, Any]]:
+        name, features, (settings, rounds), _ = model
+        chosen = recorded[name]["verdict"]["chosen"]
+        names = ["today", chosen]
+        games = by_game(contenders(train, score, features, settings, rounds, threads, (chosen,)), names)
+        by_season = {s: readings(games.filter(pl.col("season") == s), names) for s in TEST}
+        return name, {"verdict": judge(games, chosen), "test_seasons": readings(games, names), "by_season": by_season}
+
+    with ThreadPoolExecutor(2) as pool:
+        out = dict(pool.map(again, models_of(LEAGUES["cfb"])))
+    return {"rows_dropped": plays.height - score.height, "models": out}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--league", choices=sorted(LEAGUES), required=True)
     parser.add_argument("--cache", type=Path, required=True, help="directory for the released files")
     parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--without-tries", action="store_true", help="the second look at college football")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
+    if args.without_tries:
+        again = without_tries(args.cache, args.threads)
+        (HERE / "result_cfb_without_tries.json").write_text(json.dumps(again, indent=1) + "\n", encoding="utf-8")
+        return
     result = study(args.league, args.cache, args.threads)
     (HERE / f"result_{args.league}.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
 

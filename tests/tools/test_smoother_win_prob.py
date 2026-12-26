@@ -88,3 +88,16 @@ def test_the_recorded_choice_and_verdict_follow_the_rule(league: str) -> None:
             "scores_no_worse": verdict["log_loss_change"]["range"][1] <= s.MAX_WORSE,
         }
         assert verdict["pass"] is all(verdict["checks"].values())
+
+
+def test_the_second_look_keeps_the_choice_and_the_seasons_without_tries() -> None:
+    first = json.loads((s.HERE / "result_cfb.json").read_text(encoding="utf-8"))["models"]
+    again = json.loads((s.HERE / "result_cfb_without_tries.json").read_text(encoding="utf-8"))
+    assert again["rows_dropped"] == 6132
+    for name, model in again["models"].items():
+        chosen = first[name]["verdict"]["chosen"]
+        assert model["verdict"]["chosen"] == chosen
+        for season in ("2014", "2015", "2026"):
+            for label in ("today", chosen):
+                before = first[name]["test_by_season"][season][label]
+                assert model["by_season"][season][label] == pytest.approx(before, abs=1e-6)
