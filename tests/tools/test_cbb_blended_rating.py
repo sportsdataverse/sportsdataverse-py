@@ -268,7 +268,7 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
 
     path = tmp_path / "constants.json"
     constants = replace(constants, carry_over=dict.fromkeys(run.END_RATERS, 0.5))
-    saved = {"final_inputs": False, "constants": asdict(constants), "inputs": {}}
+    saved = {"league": "mens", "final_inputs": False, "constants": asdict(constants), "inputs": {}}
     path.write_text(json.dumps(saved))
     go = ["score", "--root", str(tmp_path), "--constants", str(path), "--out", str(tmp_path / "result.json")]
     with pytest.raises(SystemExit, match="rehearsal"):
@@ -284,7 +284,9 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
     git("init")
     git("add", "constants.json")
     git("commit", "-m", "freeze")
-    k, inputs = run.frozen_constants(path)
+    k, inputs = run.frozen_constants(path, "mens")
+    with pytest.raises(SystemExit, match="mens seasons, not the womens"):
+        run.main([*go, "--league", "womens"])
     assert inputs == {} and k.coef == constants.coef and k.moments["ts_pct"][0] == constants.moments["ts_pct"][0]
     for change, why in (({"carry_over": {}}, "no carry-over"), ({"coef": {"box": [0.0]}}, "other features")):
         path.write_text(json.dumps({**saved, "final_inputs": True, "constants": {**saved["constants"], **change}}))
@@ -297,6 +299,12 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
     (tmp_path / "result.json").write_text("{}")
     with pytest.raises(SystemExit, match="looked at once"):
         run.main(go)
+
+
+def test_seasons_before_the_data_are_refused(tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        run.main(["rate", "--root", str(tmp_path), "--out", str(tmp_path / "out"), "--seasons", "2011", "2020"])
+    assert "the data start at 2012" in capsys.readouterr().err
 
 
 def test_the_whole_pass_rule_runs(seasons, constants):
@@ -340,9 +348,11 @@ def test_the_committed_result_follows_from_its_own_numbers():
     folder = Path(run.__file__).parent
     result = json.loads((folder / "result_mens.json").read_text(encoding="utf-8"))
     frozen = json.loads((folder / "constants_mens.json").read_text(encoding="utf-8"))
-    assert frozen["final_inputs"] is True and set(frozen["inputs"]) == {
-        f"{d}_{y}.parquet" for y in run.HISTORY for d in DATASETS
-    }
+    assert (
+        frozen["league"] == "mens"
+        and frozen["final_inputs"] is True
+        and set(frozen["inputs"]) == {f"{d}_{y}.parquet" for y in run.HISTORY for d in DATASETS}
+    )
     assert result["seasons"] == run.HELD_OUT
     for rival in ("box_only", "on_court_only"):
         found = result["against"][rival]

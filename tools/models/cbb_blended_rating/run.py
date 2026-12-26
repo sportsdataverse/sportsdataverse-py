@@ -71,9 +71,11 @@ def fingerprint(root: Path, seasons: "list[int]") -> "dict[str, str]":
     return {n: hashlib.sha256((root / n).read_bytes()).hexdigest()[:16] for n in names}
 
 
-def frozen_constants(path: Path) -> "tuple[Constants, dict[str, str]]":
-    """Constants fit to score with: final inputs, committed, and untouched since the commit."""
+def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str]]":
+    """Constants fit to score with: this league's, final inputs, committed, and untouched since the commit."""
     saved = json.loads(path.read_text(encoding="utf-8"))
+    if saved["league"] != league:
+        raise SystemExit(f"these constants were fitted on the {saved['league']} seasons, not the {league}")
     if not saved["final_inputs"]:
         raise SystemExit("these constants are a rehearsal: refit with --final-inputs after the rebuild")
 
@@ -258,6 +260,8 @@ def main(argv: "list[str] | None" = None) -> int:
     changes = name_changes(a.league)
     if a.step != "coverage" and a.out is None:
         ap.error("--out is required")
+    if min(a.seasons) < min(HISTORY):
+        ap.error(f"the data start at {min(HISTORY)}")
 
     if a.step == "coverage":
         if not a.final_inputs:
@@ -272,7 +276,8 @@ def main(argv: "list[str] | None" = None) -> int:
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
         k, tried = fitted(seasons, fit.FIT_TARGETS)
         inputs = fingerprint(a.root, HISTORY)
-        _write(a.out, {"final_inputs": a.final_inputs, "constants": asdict(k), "tried": tried, "inputs": inputs})
+        payload = {"league": a.league, "final_inputs": a.final_inputs, "constants": asdict(k)}
+        _write(a.out, {**payload, "tried": tried, "inputs": inputs})
         return 0
     if a.step == "rehearse":
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
@@ -283,7 +288,7 @@ def main(argv: "list[str] | None" = None) -> int:
     if a.constants is None:
         ap.error(f"{a.step} needs --constants")
     if a.step == "rate":
-        k, _ = frozen_constants(a.constants)
+        k, _ = frozen_constants(a.constants, a.league)
         years = list(range(min(HISTORY), max(a.seasons) + 1))
         seasons = load_seasons(years, a.root, league=a.league, name_changes=changes)
         rosters = {y: pl.read_parquet(a.root / f"team_rosters_{y}.parquet") for y in years}
@@ -297,7 +302,7 @@ def main(argv: "list[str] | None" = None) -> int:
         return 0
     if a.out.exists():
         raise SystemExit(f"{a.out} exists: the held-out seasons are looked at once")
-    k, inputs = frozen_constants(a.constants)
+    k, inputs = frozen_constants(a.constants, a.league)
     seasons = load_seasons(HISTORY + HELD_OUT, a.root, league=a.league, name_changes=changes)
     if fingerprint(a.root, HISTORY) != inputs:
         raise SystemExit("the 2012 to 2022 files are not the ones the constants were fitted on")
