@@ -21143,6 +21143,43 @@ load_ncaa_baseball_teams:
   type: Int64
 - name: season
   type: Int64
+load_ncaa_mbb_blended_rating:
+- name: season
+  type: Int32
+- name: person_id
+  type: String
+- name: player_id
+  type: String
+- name: player
+  type: String
+- name: team_id
+  type: String
+- name: team
+  type: String
+- name: class
+  type: String
+- name: position
+  type: String
+- name: minutes
+  type: Float64
+- name: off_poss
+  type: Int64
+- name: def_poss
+  type: Int64
+- name: has_rating
+  type: Boolean
+- name: offense
+  type: Float64
+- name: defense
+  type: Float64
+- name: rating
+  type: Float64
+- name: low_80
+  type: Float64
+- name: high_80
+  type: Float64
+- name: team_rating
+  type: Float64
 load_ncaa_mbb_lineups:
 - name: lineup_key
   type: String
@@ -23109,6 +23146,43 @@ load_ncaa_mfb_teams:
   type: Int32
 - name: season
   type: Int64
+load_ncaa_wbb_blended_rating:
+- name: season
+  type: Int32
+- name: person_id
+  type: String
+- name: player_id
+  type: String
+- name: player
+  type: String
+- name: team_id
+  type: String
+- name: team
+  type: String
+- name: class
+  type: String
+- name: position
+  type: String
+- name: minutes
+  type: Float64
+- name: off_poss
+  type: Int64
+- name: def_poss
+  type: Int64
+- name: has_rating
+  type: Boolean
+- name: offense
+  type: Float64
+- name: defense
+  type: Float64
+- name: rating
+  type: Float64
+- name: low_80
+  type: Float64
+- name: high_80
+  type: Float64
+- name: team_rating
+  type: Float64
 load_ncaa_wbb_lineups:
 - name: lineup_key
   type: String

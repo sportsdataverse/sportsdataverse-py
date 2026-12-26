@@ -7,6 +7,37 @@ toc_max_heading_level: 2
 ---
 # WBB dataset loaders — NCAA (stats.ncaa.org): wbb–tournament
 
+## load_ncaa_wbb_shots
+
+Release: [ncaa_wbb_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_shots/ncaa_wbb_shots_{season}.parquet`
+### Returns {#load_ncaa_wbb_shots-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
+| `team_id` | String | Unique team identifier. |
+| `shooter_id` | String | Unique identifier for shooter. |
+| `shot_x` | Float64 | Court x-coordinate of the attempt in feet, decoded from the stats.ncaa.org shot-chart map. |
+| `shot_y` | Float64 | Court y-coordinate of the attempt in feet, decoded from the stats.ncaa.org shot-chart map. |
+| `dist_ft` | Float64 | Shot distance from the basket in feet. |
+| `shot_zone` | String | Labeled zone of the attempt (rim, mid-range, or three-point). |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `made` | Boolean | Whether the shot was made. |
+| `point_value` | Int64 | Point value of the attempt (2 or 3). |
+| `period` | Null | Period of the game (1-4 quarters; 5+ for OT). |
+| `sec_left` | Null | Seconds remaining in the period when the shot was taken (all-null in current captures). |
+| `source` | String | Provider tag naming where the shot record came from (e.g., "ncaa" for stats.ncaa.org shot charts). |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier the shot belongs to, stored as a numeric string (e.g., "3728200"). |
+| `ncaa_team_id` | String | stats.ncaa.org team identifier of the shooting team. |
+| `espn_team_id` | Int32 | ESPN team id (canonical key). |
+| `shooter_player_id` | String | stats.ncaa.org player identifier of the shooter. |
+| `shooter_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the shooter. |
+| `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
+
+```python
+load_ncaa_wbb_shots(seasons=2024)
+```
+
 ## load_ncaa_wbb_rapm_within_team
 
 Release: [ncaa_wbb_rapm_within_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_rapm_within_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_rapm_within_team/ncaa_wbb_rapm_within_team_{season}.parquet`
