@@ -7,7 +7,7 @@ Three changes came after practice runs on seasons through 2022 and before any la
 the starting values, point 4 shrinks teammates' differences by a factor fitted per rating, and fitting seasons are
 held to a looser lineup rule than the held-out ones.
 
-The women's run (2026-12-26) has the same rules and one more: the blend has to beat the on-court rating at two season
+The women's run (2026-12-25) has the same rules and one more: the blend has to beat the on-court rating at two season
 weights, the plan's 0.5 and the women's own 0.75 (``model.ON_COURT``).
 
 * ``coverage`` -- share of Division I games with known lineups. A season needs 90%.
