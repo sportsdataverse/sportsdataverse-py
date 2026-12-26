@@ -1,1 +1,3 @@
-- **nfl: `source="shield"` carries air yards.** Each charted completion has `yardsAfterCatch`, so `air_yards`, `yards_after_catch`, `cp` and `cpoe` and the box's AirYds, aDOT, CompAirYds and YAC fill as they do from ESPN. A completion with a lateral leaves it out, because the play's yards are the last runner's. Every charted throw also has `airYards`, a play column ESPN's feed has no counterpart for.
+- **NFL air yards from Shield:** with `source="shield"` every charted throw has `airYards`, and completions without a
+  lateral have `yardsAfterCatch`, so `air_yards`, `yards_after_catch`, `cp`, `cpoe` and the box's AirYds, aDOT,
+  CompAirYds and YAC fill as they do from ESPN. (#2080)
