@@ -41,8 +41,8 @@ def history(commits, runs, fetch_jobs):
                 and all(
                     job["conclusion"] == "success"
                     and job["head_sha"] == sha
-                    and job["run_id"] == run["id"]
-                    and job["run_attempt"] == run["run_attempt"]
+                    and job.get("run_id") == run["id"]
+                    and job.get("run_attempt") == run["run_attempt"]
                     for job in matches
                 )
             ):
@@ -76,8 +76,8 @@ def first_integration(commits, runs, fetch_jobs):
             continue
         if any(
             j["head_sha"] != sha
-            or j["run_id"] != run["id"]
-            or j["run_attempt"] != run["run_attempt"]
+            or j.get("run_id") != run["id"]
+            or j.get("run_attempt") != run["run_attempt"]
             or j["conclusion"] not in {"failure", "success"}
             for j in selected
         ):

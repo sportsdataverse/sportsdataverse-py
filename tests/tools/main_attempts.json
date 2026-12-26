@@ -32,7 +32,9 @@
         "started_at": "2026-12-23T01:06:40Z",
         "completed_at": "2026-12-23T01:14:59Z",
         "name": "pytest (whole-game oracles)",
-        "conclusion": "success"
+        "conclusion": "success",
+        "run_id": 51214857556,
+        "run_attempt": 1
       },
       {
         "head_sha": "7f969ae9ab9e1d3775903b8bee6ab02047dbc2fa",
@@ -40,7 +42,9 @@
         "started_at": "2026-12-23T01:06:39Z",
         "completed_at": "2026-12-23T01:08:49Z",
         "name": "import on the 3.10 floor",
-        "conclusion": "success"
+        "conclusion": "success",
+        "run_id": 51214857556,
+        "run_attempt": 1
       },
       {
         "head_sha": "7f969ae9ab9e1d3775903b8bee6ab02047dbc2fa",
@@ -48,7 +52,9 @@
         "started_at": "2026-12-23T01:06:42Z",
         "completed_at": "2026-12-23T01:41:57Z",
         "name": "pytest (offline, parallel)",
-        "conclusion": "success"
+        "conclusion": "success",
+        "run_id": 51214857556,
+        "run_attempt": 1
       }
     ]
   ],
@@ -71,7 +77,9 @@
         "started_at": "2026-12-23T00:30:13Z",
         "completed_at": "2026-12-23T00:32:18Z",
         "name": "import on the 3.10 floor",
-        "conclusion": "success"
+        "conclusion": "success",
+        "run_id": 51205747436,
+        "run_attempt": 1
       },
       {
         "head_sha": "3e9f38feed828826879e3cb33315eb61fe9fcbc2",
@@ -79,7 +87,9 @@
         "started_at": "2026-12-23T00:30:23Z",
         "completed_at": "2026-12-23T00:36:03Z",
         "name": "pytest (whole-game oracles)",
-        "conclusion": "success"
+        "conclusion": "success",
+        "run_id": 51205747436,
+        "run_attempt": 1
       },
       {
         "head_sha": "3e9f38feed828826879e3cb33315eb61fe9fcbc2",
@@ -87,7 +97,9 @@
         "started_at": "2026-12-23T00:30:22Z",
         "completed_at": "2026-12-23T01:06:33Z",
         "name": "pytest (offline, parallel)",
-        "conclusion": "failure"
+        "conclusion": "failure",
+        "run_id": 51205747436,
+        "run_attempt": 1
       }
     ]
   ]

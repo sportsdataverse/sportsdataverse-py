@@ -23,11 +23,16 @@ PWHL = ("tests/pwhl/test_pwhl_player_impact_real.py",)
 WBB_EXPORTS = ("tests/wbb/test_exports.py",)
 FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
 NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py",)
+HOCKEYTECH = ("tests/common/test_canon_hockeytech.py",)
+MAIN_HISTORY = (
+    "tests/tools/test_main_checks.py",
+    "tests/tools/test_weekly_checks.py",
+    "tests/tools/test_weekly_resume.py",
+)
 TOOL_TESTS = {
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
     "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
-    "tools/main_checks.py": "tests/tools/test_main_checks.py",
     "tools/check_installed.py": "tests/tools/test_check_installed.py",
     "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
@@ -86,6 +91,8 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
             + WBB_EXPORTS
             + NHL_SCORING
             + FEED_REPLAY
+            + HOCKEYTECH
+            + MAIN_HISTORY
             + tuple(TOOL_TESTS.values())
         )
     tests: tuple[str, ...] = ()
@@ -173,6 +180,17 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += FEED_REPLAY
+    if any(
+        path in HOCKEYTECH or path.startswith(("sportsdataverse/hockeytech/", "tests/fixtures/hockeytech/"))
+        for path in paths
+    ):
+        tests += HOCKEYTECH
+    if any(
+        path in MAIN_HISTORY
+        or path in {"tools/main_checks.py", "tools/weekly_checks.py", "tests/tools/main_attempts.json"}
+        for path in paths
+    ):
+        tests += MAIN_HISTORY
     replay = any(
         path == "tests/fixtures/replay_sources.json"
         or (

@@ -90,8 +90,8 @@ class Audit:
         if not isinstance(rows, list) or any(
             not isinstance(job, dict)
             or job.get("head_sha") != run["head_sha"]
-            or job.get("run_id", run["id"]) != run["id"]
-            or job.get("run_attempt", run["run_attempt"]) != run["run_attempt"]
+            or job.get("run_id") != run["id"]
+            or job.get("run_attempt") != run["run_attempt"]
             or (job.get("conclusion") == "success" and not job.get("completed_at"))
             or not isinstance(job.get("name"), str)
             or "conclusion" not in job

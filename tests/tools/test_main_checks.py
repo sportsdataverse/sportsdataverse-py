@@ -37,6 +37,10 @@ def test_superseded_or_partial_jobs_cannot_advance_main():
         (2, "missing or unsuccessful job"),
         (3, "verified"),
     ]
+    for key in ("run_id", "run_attempt"):
+        incomplete = jobs(runs[-1])
+        del incomplete[0][key]
+        assert list(history(["verified"], runs, lambda _: incomplete))[0][2] == "missing or unsuccessful job"
     runs[-1]["run_attempt"] = 2
     assert list(history(commits, runs, jobs))[-1][2] == "missing or unsuccessful job"
     runs[-1]["run_attempt"] = 1
@@ -87,6 +91,10 @@ def test_first_full_push_after_matrix_repair_keeps_the_quality_failure():
     assert result["checks"]["quality"] == {"status": "failure", "url": url + "51720663935"}
     assert result["checks"]["docs-deploy"] == {"status": "not observed"}
     assert first_integration(commits, runs, lambda _: jobs[:1]) is None
+    for key in ("run_id", "run_attempt"):
+        incomplete = [dict(j) for j in jobs]
+        del incomplete[0][key]
+        assert first_integration(commits, runs, lambda _: incomplete) is None
     jobs[1]["run_attempt"] = 2
     assert first_integration(commits, runs, lambda _: jobs) is None
 
