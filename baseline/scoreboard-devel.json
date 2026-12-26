@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1339,
+      "value": 1341,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1282,
+      "value": 1284,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -568,6 +568,7 @@
       "sportsdataverse/basketball/euroleague/euroleague_parsers.py",
       "sportsdataverse/basketball/euroleague/euroleague_runtime.py",
       "sportsdataverse/basketball/feb/__init__.py",
+      "sportsdataverse/basketball/feb/feb_html.py",
       "sportsdataverse/basketball/feb/feb_parsers.py",
       "sportsdataverse/basketball/feb/feb_runtime.py",
       "sportsdataverse/basketball/fiba/__init__.py",
@@ -654,6 +655,7 @@
       "sportsdataverse/basketball/tpbl/__init__.py",
       "sportsdataverse/basketball/tpbl/tpbl_parsers.py",
       "sportsdataverse/basketball/tpbl/tpbl_runtime.py",
+      "sportsdataverse/basketball/tpbl/tpbl_stats.py",
       "sportsdataverse/basketball/unrivaled/__init__.py",
       "sportsdataverse/basketball/unrivaled/unrivaled_parsers.py",
       "sportsdataverse/basketball/unrivaled/unrivaled_runtime.py",
@@ -1744,7 +1746,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,339 explicit mypy targets, including 1,282 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,341 explicit mypy targets, including 1,284 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
