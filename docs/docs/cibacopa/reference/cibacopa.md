@@ -134,9 +134,9 @@ The current standings.
 | `group` | String | Name of the standings table, e.g. Regular Season. |
 | `position` | Int64 | Place in the table. |
 | `team_id` | String | The site's text key of the team; joins home_team_id and away_team_id of cibacopa_games. |
-| `games` | Int64 | Games played. |
-| `wins` | Int64 | Games won. |
-| `losses` | Int64 | Games lost. |
+| `games` | Int64 | Games the team has played in this table. |
+| `wins` | Int64 | Games the team has won in this table. |
+| `losses` | Int64 | Games the team has lost in this table. |
 | `win_percentage` | Float64 | Share of games won, from 0 to 1. |
 | `streak` | Int64 | Current run of results: positive for wins, negative for losses. |
 | `points_for` | Int64 | Points scored over the season. |

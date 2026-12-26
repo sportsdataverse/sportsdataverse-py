@@ -10,7 +10,7 @@ sent, so the newest games would go missing. :data:`GAMES_LIMIT` is sent, and a l
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -31,7 +31,7 @@ _ROUTES = {f"/api/public/{name}" for name in ("games", "teams", "standings", "pl
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a cibacopa.mx route and return ``{"rows": <body>}``.
 
     Args:
@@ -48,6 +48,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         AssetFetchError: any other failed or wrong answer, a cut-off game list included.
         TypeError: an unsupported keyword argument.
     """
+    del params  # no route takes any
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a CIBACOPA request: {sorted(kwargs)}")
     where, path = _rt._where(url), urlsplit(url).path

@@ -29814,7 +29814,7 @@ cba_teams:
   team_logo: Protocol-relative URL of the 300x300 team logo ('//image.cbaleague.com/cbaleague/teamlogo/300x300/<teamId>_300.png').
 plk_box_players:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player in the game.
   blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
     not scored.
   defensive_rebounds: Defensive rebounds.
@@ -29841,7 +29841,7 @@ plk_box_players:
   plus_minus: Points scored minus points allowed while on court, as the site reports
     it; null before 2010-11 and in a few games of 2010-11 and 2011-12, where the site
     has none.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   seconds_played: Time on court in seconds; the sum over the players on a team row.
@@ -29859,13 +29859,13 @@ plk_box_players:
     scored.
 lnp_box_players:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player in the game.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
@@ -29883,7 +29883,7 @@ lnp_box_players:
   player_id: The site's player id (A and digits), stable across seasons and clubs;
     null when the page gives none.
   player_name: Player name as the page prints it.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -29901,7 +29901,7 @@ plk_box_teams:
   bench_points: Points scored by players who did not start.
   biggest_lead: Largest lead in points.
   biggest_scoring_run: Longest run of unanswered points.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the team in the game.
   blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
     not scored.
   defensive_rebounds: Defensive rebounds.
@@ -29921,7 +29921,7 @@ plk_box_teams:
   personal_fouls: Personal fouls committed.
   plus_minus: 'Sum of the players'' plus-minus: five times the final margin; null
     where the players have none.'
-  points: Points scored.
+  points: Points scored by the team in the game.
   points_from_turnovers: Points scored after opponent turnovers.
   points_in_the_paint: Points scored in the paint.
   points_in_the_paint_attempted: Field goals attempted in the paint.
@@ -29978,7 +29978,7 @@ plk_game:
   stage_id: The site's id of the phase, e.g. 1 = regular season.
   tipoff_local: Scheduled start in Polish local time, without a time zone.
   tipoff_utc: Scheduled start in UTC.
-  venue: Arena name.
+  venue: Name of the arena where the game is played.
   venue_city: City of the arena.
   venue_id: The site's arena id.
 plk_games:
@@ -30098,10 +30098,10 @@ plk_shots:
 plk_standings:
   away_losses: Away games lost.
   away_wins: Away games won.
-  games: Games played.
+  games: Games the team has played in this table.
   home_losses: Home games lost.
   home_wins: Home games won.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   points: 'League points: 2 for a win, 1 for a loss.'
   points_against: Points allowed over the season.
   points_against_average: Points allowed per game.
@@ -30115,7 +30115,7 @@ plk_standings:
   team: Team name of that season, sponsor included.
   team_id: The site's team id, stable across seasons and sponsor names; joins every
     plk table.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cibacopa_games:
   away_score: Final points of the away team.
   away_team_id: The site's text key of the away team.
@@ -30146,9 +30146,9 @@ cibacopa_players:
     cibacopa_games.
   weight_kg: Player's weight in kilograms; null when the site has 0.
 cibacopa_standings:
-  games: Games played.
+  games: Games the team has played in this table.
   group: Name of the standings table, e.g. Regular Season.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   phase_id: The site's id of the phase within the season.
   points_against: Points allowed over the season.
   points_for: Points scored over the season.
@@ -30158,7 +30158,7 @@ cibacopa_standings:
   team_id: The site's text key of the team; joins home_team_id and away_team_id of
     cibacopa_games.
   win_percentage: Share of games won, from 0 to 1.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cibacopa_teams:
   logo_url: URL of the team's logo.
   primary_color: Team color as a hex code.
@@ -30786,13 +30786,13 @@ proa_team_players:
   turnovers: Turnovers, offensive fouls included.
 lnp_box_teams:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the team in the game.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
@@ -30805,7 +30805,7 @@ lnp_box_teams:
   offensive_rebounds: Offensive rebounds.
   opponent: Name of the opponent.
   opponent_id: The site's team id of the opponent; null when an old page carries none.
-  points: Points scored.
+  points: Points scored by the team in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -30900,20 +30900,20 @@ lnp_player:
   weight_kg: Player's weight in kilograms.
 lnp_player_seasons:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player for the club in the competition of this row.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code; cups and Serie B are listed too.
   competition_name: The site's Italian name of the competition.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the competition of this row.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
-  games: Games played.
+  games: Games played by the player for the club in the competition of this row.
   minutes: Minutes played over the season.
   offensive_rebounds: Offensive rebounds.
   player_id: The site's player id (A and digits), stable across seasons and clubs.
-  points: Points scored.
+  points: Points scored by the player for the club in the competition of this row.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -30935,7 +30935,7 @@ lnp_roster:
   player_name: Player name as the page prints it.
   position: Playing position in Italian.
   season: Season END year (2026 = 2025-26).
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's team id.
   weight_kg: Player's weight in kilograms.
 lnp_schedule:
@@ -30969,11 +30969,11 @@ lnp_standings:
   away_wins: Away games won.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
-  games: Games played.
+  games: Games the team has played in this table.
   home_losses: Home games lost.
   home_wins: Home games won.
   last_five: Record over the last five games as wins-losses.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   points: Standings points, any penalty included.
   points_against: Points allowed over the season.
   points_for: Points scored over the season.
@@ -30982,10 +30982,10 @@ lnp_standings:
   team: Team name of that season, sponsor included.
   team_id: The site's team id; null for a table that only the archive has.
   win_percentage: Share of games won, 0 to 100.
-  wins: Games won.
+  wins: Games the team has won in this table.
 laliganacional_box_players:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds.
   efficiency: The site's efficiency rating (valoración).
   fg2_attempted: Two-point field goals attempted.
@@ -30993,7 +30993,7 @@ laliganacional_box_players:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
@@ -31008,17 +31008,17 @@ laliganacional_box_players:
   player_id: The site's player id.
   player_name: Player's name, last name first.
   plus_minus: Point difference while the player was on the court.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Total rebounds.
   season: Season END year (2027 = 2026-27).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  team: Team name.
+  steals: Steals credited to the player in the game.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player in the game.
 laliganacional_box_teams:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds.
   efficiency: The site's efficiency rating (valoración).
   fg2_attempted: Two-point field goals attempted.
@@ -31026,7 +31026,7 @@ laliganacional_box_teams:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
@@ -31036,19 +31036,19 @@ laliganacional_box_teams:
   minutes: Minutes played, seconds as a fraction; five players' minutes added up for
     a team.
   offensive_rebounds: Offensive rebounds.
-  points: Points scored.
+  points: Points scored by the team in the game.
   rebounds: Total rebounds.
   season: Season END year (2027 = 2026-27).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  team: Team name.
+  steals: Steals credited to the team in the game.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 laliganacional_game:
   away_club_id: The site's id of the away club; away_team_id is its team of this season.
   away_coach: Head coach of the away team, last name first.
   away_score: Points of the away team.
-  away_team: Away team name.
+  away_team: Name of the away team as the site writes it.
   away_team_id: The site's id of the away team in this season.
   game_date: Local (Argentine) calendar date of the game.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
@@ -31056,13 +31056,13 @@ laliganacional_game:
   home_club_id: The site's id of the home club; home_team_id is its team of this season.
   home_coach: Head coach of the home team, last name first.
   home_score: Points of the home team.
-  home_team: Home team name.
+  home_team: Name of the home team as the site writes it.
   home_team_id: The site's id of the home team in this season.
   league: 'The league: laliga (men) or lfb (women).'
   season: Season END year (2027 = 2026-27).
   tipoff_local: Scheduled start in Argentine local time, without a time zone; null
     while the site shows 00:00.
-  venue: Arena name.
+  venue: Name of the arena where the game is played.
 laliganacional_groups:
   group: Group name in Spanish, e.g. CONFERENCIA NORTE.
   group_id: The site's id of the group.
@@ -31095,7 +31095,7 @@ laliganacional_pbp:
   seconds_remaining: Seconds left in the period; null where clock is.
   shot_made: Whether the attempt went in; null on rows that are no attempt.
   shot_value: 'Points the attempt is worth: 1, 2 or 3; null on rows that are no attempt.'
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
   wall_clock: Local time of day as HH:MM:SS; only on the rows that start or end a
     period or the game.
@@ -31122,7 +31122,7 @@ laliganacional_schedule:
   away_club_id: The site's id of the away club; away_team_id is its team of this season.
   away_score: Points of the away team; null until the game has a score, and like home_score
     otherwise.
-  away_team: Away team name.
+  away_team: Name of the away team as the site writes it.
   away_team_id: The site's id of the away team in this season.
   game_date: Local (Argentine) calendar date of the game.
   game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the tables of
@@ -31132,7 +31132,7 @@ laliganacional_schedule:
   home_club_id: The site's id of the home club; home_team_id is its team of this season.
   home_score: Points of the home team; null until the game has a score. The list has
     no status, so this may be a running score while a game is played.
-  home_team: Home team name.
+  home_team: Name of the home team as the site writes it.
   home_team_id: The site's id of the home team in this season.
   league: 'The league: laliga (men) or lfb (women).'
   season: Season END year (2027 = 2026-27).
@@ -31158,7 +31158,7 @@ laliganacional_shots:
   shot_index: Position of the attempt in the game, from 1, oldest first.
   shot_made: Whether the attempt went in.
   shot_value: Points the attempt is worth, 2 or 3.
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
   x_percent: Position along the court's length in percent of the site's chart; the
     home team shoots at the left basket and the away team at the right one, all game.
@@ -31167,19 +31167,19 @@ laliganacional_shots:
   zone: The site's code of the court zone, e.g. Z2-IZ (IZ = left, DE = right).
 laliganacional_standings:
   club_id: The site's id of the club; team_id is its team of this season.
-  games: Games played.
+  games: Games the team has played in this table.
   group_id: The site's id of the group.
   league: 'The league: laliga (men) or lfb (women).'
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   phase_id: The site's id of the phase.
   points: 'Table points: two for a win, one for a loss.'
   points_against: Points allowed.
-  points_for: Points scored.
+  points_for: Points the team has scored in all games of this table.
   position: Place in the table.
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's id of the team in this season.
   win_percentage: Share of games won, in percent.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cebl_games:
   away_team_id: 'CEBL team id (its own key space; not a Genius id). Joins /teams/ `id`, the games'' `home_team_id` / `away_team_id`,
     `team_id` in player rows and the `team_id` / `vs_team_id` params. A relocated or renamed franchise has a second id: the
@@ -128438,8 +128438,8 @@ load_wbb_game_player_splits:
   sc_ast: "Assisted second-chance field goals (the make's text credits an assist and names the passer, athlete_id_2); a player's are the passes the player made."
   sc_fg_pct: "sc_fgm / sc_fga; null without an attempt."
 kls_box_players:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128448,7 +128448,7 @@ kls_box_players:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128464,17 +128464,17 @@ kls_box_players:
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
   player_name: Player's name as the site writes it, last name first.
-  points: Points scored.
+  points: Points scored by the player in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the player in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player in the game.
 kls_box_teams:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128483,7 +128483,7 @@ kls_box_teams:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128494,14 +128494,14 @@ kls_box_teams:
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
   phase: 1 for the regular season, 2 for the playoffs.
-  points: Points scored.
+  points: Points scored by the team in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the team in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 kls_game:
   attendance: Number of spectators; 0 when the site has none.
   away_score: Points of the away team.
@@ -128577,8 +128577,8 @@ kls_periods:
   phase: 1 for the regular season, 2 for the playoffs.
   season: Season END year (2026 = 2025-26).
 kls_player_games:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128587,7 +128587,7 @@ kls_player_games:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128600,14 +128600,14 @@ kls_player_games:
   player: Player's name, last name first, with the team in brackets.
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
-  points: Points scored.
+  points: Points scored by the player in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
-  turnovers: Turnovers.
+  steals: Steals credited to the player in the game.
+  turnovers: Turnovers committed by the player in the game.
 kls_player_season_stats:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the player over the season's phase.
+  blocks: Opponents' shots blocked by the player over the season's phase.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128616,10 +128616,10 @@ kls_player_season_stats:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player over the season's phase.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
-  games: Games played.
+  games: Games played by the player over the season's phase.
   minutes: Minutes played, whole.
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
@@ -128627,14 +128627,14 @@ kls_player_season_stats:
   player_id: The site's id of the player, numbered anew in each season and phase,
     so join on season and phase too.
   player_name: Player's name as the site writes it, last name first.
-  points: Points scored.
+  points: Points scored by the player over the season's phase.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the player over the season's phase.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the player over the season's phase.
 kls_schedule:
   away_score: Points of the away team; null until the game is played. While a regular-season
     game is played it may be the running score.
@@ -128659,20 +128659,20 @@ kls_schedule:
   tipoff_local: Scheduled start in Serbian local time, without a time zone; null while
     the site gives no hour, and in the playoffs.
 kls_standings:
-  games: Games played.
-  losses: Games lost.
+  games: Games the team has played in this table.
+  losses: Games the team has lost in this table.
   points: 'Table points: two for a win, one for a loss.'
   points_against: Points allowed.
-  points_for: Points scored.
+  points_for: Points the team has scored in all games of this table.
   position: Place in the table.
   season: Season END year (2026 = 2025-26).
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  wins: Games won.
+  wins: Games the team has won in this table.
 kls_team_games:
-  assists: Assists.
-  blocks: Shots blocked.
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
   defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
     only.
   efficiency: The site's efficiency index (Ind.).
@@ -128681,7 +128681,7 @@ kls_team_games:
   fg3_attempted: Three-point field goals attempted.
   fg3_made: Three-point field goals made.
   fouls: Fouls committed, a player's technical fouls included.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   ft_attempted: Free throws attempted.
   ft_made: Free throws made.
   game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
@@ -128690,14 +128690,14 @@ kls_team_games:
   offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
     only.
   phase: 1 for the regular season, 2 for the playoffs.
-  points: Points scored.
+  points: Points scored by the team in the game.
   season: Season END year (2026 = 2025-26).
   shots_blocked_against: Own shots blocked by the opponent.
-  steals: Steals.
+  steals: Steals credited to the team in the game.
   team: Team name as the site writes it, in capitals and with the sponsor.
   team_id: The site's id of the team, numbered anew in each season and phase, so join
     on season and phase too.
-  turnovers: Turnovers.
+  turnovers: Turnovers committed by the team in the game.
 load_cfb_coaches:
   as_of_date: 'Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list.'
   league: 'League code ("cfb" on every row).'

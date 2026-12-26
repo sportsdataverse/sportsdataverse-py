@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1340,
+      "value": 1341,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1283,
+      "value": 1284,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -585,6 +585,7 @@
       "sportsdataverse/basketball/genius/genius_runtime.py",
       "sportsdataverse/basketball/hunbasket/__init__.py",
       "sportsdataverse/basketball/hunbasket/hunbasket_parsers.py",
+      "sportsdataverse/basketball/hunbasket/hunbasket_plays.py",
       "sportsdataverse/basketball/hunbasket/hunbasket_runtime.py",
       "sportsdataverse/basketball/ibba/__init__.py",
       "sportsdataverse/basketball/ibba/ibba_parsers.py",
@@ -1745,7 +1746,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,340 explicit mypy targets, including 1,283 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,341 explicit mypy targets, including 1,284 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

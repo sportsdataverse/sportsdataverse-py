@@ -566,6 +566,7 @@ files = [
     "sportsdataverse/basketball/genius/genius_parsers.py",
     "sportsdataverse/basketball/genius/genius_runtime.py",
     "sportsdataverse/basketball/hunbasket/hunbasket_parsers.py",
+    "sportsdataverse/basketball/hunbasket/hunbasket_plays.py",
     "sportsdataverse/basketball/hunbasket/hunbasket_runtime.py",
     "sportsdataverse/basketball/ibba/ibba_parsers.py",
     "sportsdataverse/basketball/ibba/ibba_runtime.py",

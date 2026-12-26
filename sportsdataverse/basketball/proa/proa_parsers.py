@@ -20,7 +20,8 @@ import re
 import warnings
 from collections import Counter
 from datetime import date, datetime
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, TypeAlias
+from collections.abc import Callable, Sequence
 
 import pandas as pd
 import polars as pl
@@ -42,15 +43,15 @@ __all__ = [
     "parse_proa_team_players",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
-Row = Dict[str, Any]
-Spec = Dict[str, Any]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
+Row = dict[str, Any]
+Spec = dict[str, Any]
 INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 
 #: History kind -> the array lengths it comes in. A player line has no rebound split (25 values) in 2014-15 and 2015-16.
 #: The five on court (7) can list fewer than five. Kinds 5, 6 and 8 take back a score, a play or a player while a game is
 #: live; a finished game's history has none.
-KINDS: Dict[int, Tuple[int, ...]] = {0: (6,), 1: (18,), 2: (21,), 3: (7,), 4: (25, 28), 7: (3, 4, 5, 6, 7, 8), 20: (1,)}
+KINDS: dict[int, tuple[int, ...]] = {0: (6,), 1: (18,), 2: (21,), 3: (7,), 4: (25, 28), 7: (3, 4, 5, 6, 7, 8), 20: (1,)}
 #: End marks (kind 20) in one whole history.
 END_MARKS = 7
 PERIOD_MARKS = {0: "period_start", 1: "period_end", 2: "game_end"}
@@ -134,7 +135,7 @@ def season_label(season: int) -> str:
 
 
 # ----------------------------------------------------------------------------------- the game
-def packets(body: str, game_id: int) -> List[List[Any]]:
+def packets(body: str, game_id: int) -> list[list[Any]]:
     """The arrays of one socket.io polling answer.
 
     Args:
@@ -154,7 +155,7 @@ def packets(body: str, game_id: int) -> List[List[Any]]:
 
             packets('42["2005820",[20]]', 2005820)
     """
-    rows: List[List[Any]] = []
+    rows: list[list[Any]] = []
     for packet in body.split("\x1e"):
         if packet == "2" or packet.startswith("40"):  # a ping, the connect answer
             continue
@@ -170,7 +171,7 @@ def packets(body: str, game_id: int) -> List[List[Any]]:
     return rows
 
 
-def is_complete(rows: List[List[Any]]) -> bool:
+def is_complete(rows: list[list[Any]]) -> bool:
     """Whether every end mark of a history has arrived.
 
     Args:
@@ -189,22 +190,22 @@ def is_complete(rows: List[List[Any]]) -> bool:
     return sum(r == [20] for r in rows) >= END_MARKS
 
 
-def _kind(raw: Any, kind: int) -> List[List[Any]]:
+def _kind(raw: Any, kind: int) -> list[list[Any]]:
     rows = raw.get("history") if isinstance(raw, dict) else None
     return [r for r in rows if isinstance(r, list) and r[:1] == [kind]] if isinstance(rows, list) else []
 
 
-def _box_points(row: List[Any], ftm: int) -> int:
+def _box_points(row: list[Any], ftm: int) -> int:
     """Points from the made free throws, twos and threes of a box line whose free throws start at ``ftm``."""
     return int(row[ftm]) + 2 * int(row[ftm + 3]) + 3 * int(row[ftm + 6])
 
 
-def _final(raw: Any) -> Tuple[Optional[int], Optional[int]]:
+def _final(raw: Any) -> tuple[int | None, int | None]:
     points = {r[2]: _box_points(r, 3) for r in _kind(raw, 2)}
     return points.get(1), points.get(2)
 
 
-def check_game(raw: Dict[str, Any]) -> None:
+def check_game(raw: dict[str, Any]) -> None:
     """Refuse a raw game that is unfinished, cut short, of another season or drifted.
 
     Args:
@@ -253,12 +254,12 @@ def check_game(raw: Dict[str, Any]) -> None:
     _need(last == _final(raw), f"last score {last} is not the team box score {_final(raw)}")
 
 
-def _id(v: Any) -> Optional[int]:
+def _id(v: Any) -> int | None:
     """An id as an integer; the site's 0 (unknown, or nobody) is null."""
     return (int(v) or None) if re.fullmatch(r"\d+", str(v)) else None
 
 
-def _clock(seconds: Any) -> Optional[str]:
+def _clock(seconds: Any) -> str | None:
     return f"{int(seconds) // 60:02d}:{int(seconds) % 60:02d}" if seconds is not None else None
 
 
@@ -270,7 +271,7 @@ def _real_date(text: str, form: str) -> date:
         raise _NotParsed(f"impossible date {text!r}") from None
 
 
-def _de_date(text: Any) -> Optional[date]:
+def _de_date(text: Any) -> date | None:
     """``25.09.2026`` or ``25.09.26`` as a date; null for anything else (``N.N.``, a day or month of 00)."""
     m = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4}|\d{2})", str(text or "").strip())
     if not m or "00" in m.groups()[:2]:
@@ -297,7 +298,7 @@ class _Game:
     def side(self, n: Any) -> Row:
         return {**self.ctx, "side": {1: "home", 2: "away"}.get(n), "team_id": _id(self.teams.get(n, {}).get("id"))}
 
-    def name(self, player: Any) -> Optional[str]:
+    def name(self, player: Any) -> str | None:
         return (self.people.get(str(player)) or {}).get("name") if _id(player) else None
 
 
@@ -309,7 +310,7 @@ def _warn(game: _Game, what: str, got: Any, box: Any) -> None:
         )
 
 
-def _frame(rows: List[Row], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[Row], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` with exactly ``spec``'s columns and dtypes; a documented column it lacks is a null string column."""
     full = {**spec, **{c: S for c in columns or () if c not in spec}}
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
@@ -337,7 +338,7 @@ _GAME_SPEC: Spec = {
 }
 
 
-def parse_proa_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The header of one finished game, one row.
 
     Args:
@@ -378,7 +379,7 @@ def parse_proa_game(raw: Any, *, return_as_pandas: bool = False, columns: Option
         "city": venue.get("city"),
         "capacity": _id(venue.get("capacity")),
     }
-    for n, (side, score) in enumerate(zip(("home", "away"), _final(raw)), 1):
+    for n, (side, score) in enumerate(zip(("home", "away"), _final(raw), strict=True), 1):
         team = g.teams[n]
         row |= {f"{side}_team_id": _id(team.get("id")), f"{side}_team": team.get("caption")}
         row |= {f"{side}_abbr": team.get("letter"), f"{side}_score": score}
@@ -392,7 +393,7 @@ def parse_proa_game(raw: Any, *, return_as_pandas: bool = False, columns: Option
 _PERIOD_SPEC: Spec = {**_CTX, "period": INT, "home_points": INT, "away_points": INT}
 
 
-def parse_proa_periods(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_periods(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each team scored in each period of one finished game.
 
     Args:
@@ -429,7 +430,9 @@ _SHOOTING: Spec = {
     for k, t in (("made", INT), ("att", INT), ("pct", F))
     if (shot, k) != ("fg", "pct")
 }
-_COUNTS: Spec = {k: INT for k in ("reb_def", "reb_off", "reb_tot", "assists", "steals", "turnovers", "blocks", "fouls")}
+_COUNTS: Spec = dict.fromkeys(
+    ("reb_def", "reb_off", "reb_tot", "assists", "steals", "turnovers", "blocks", "fouls"), INT
+)
 _BOX_TEAM_SPEC: Spec = {**_SIDE, "team": S, "points": INT, **_SHOOTING, **_COUNTS}
 _BOX_PLAYER_SPEC: Spec = {
     **_SIDE,
@@ -445,7 +448,7 @@ _BOX_PLAYER_SPEC: Spec = {
 }
 
 
-def _shooting(row: List[Any], ftm: int) -> Row:
+def _shooting(row: list[Any], ftm: int) -> Row:
     """Shooting columns of a box line: made, attempted, percent of free throws, twos and threes from ``ftm`` on."""
     out: Row = {"points": _box_points(row, ftm)}
     for i, shot in enumerate(("ft", "fg2", "fg3")):
@@ -454,9 +457,7 @@ def _shooting(row: List[Any], ftm: int) -> Row:
     return {**out, "fg_made": out["fg2_made"] + out["fg3_made"], "fg_att": out["fg2_att"] + out["fg3_att"]}
 
 
-def parse_proa_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_proa_box_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The player box score of one finished game.
 
     Args:
@@ -482,7 +483,7 @@ def parse_proa_box_players(
             players = parse_proa_box_players(raw)
     """
     g = _Game(raw)
-    fives: Dict[int, set] = {}
+    fives: dict[int, set] = {}
     for r in _kind(raw, 7):
         if str(r[1]) == "1" and len(five := {p for p in map(_id, r[3:]) if p}) == 5:
             fives[r[2]] = five
@@ -523,7 +524,7 @@ def parse_proa_box_players(
     return _frame(rows, _BOX_PLAYER_SPEC, columns, return_as_pandas)
 
 
-def parse_proa_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The team totals of one finished game, home then away.
 
     Args:
@@ -592,7 +593,7 @@ _PBP_SPEC: Spec = {
 }
 
 
-def _event(r: List[Any]) -> Tuple[str, Optional[str], int]:
+def _event(r: list[Any]) -> tuple[str, str | None, int]:
     """(event, qualifier, points) of one play."""
     code, info1, info3 = r[9], r[10], r[12]
     event, qualifier, points = EVENTS[code], None, 0
@@ -612,7 +613,7 @@ def _event(r: List[Any]) -> Tuple[str, Optional[str], int]:
     return event, qualifier, points
 
 
-def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The play-by-play of one finished game, in the order the site sends it.
 
     Args:
@@ -645,7 +646,7 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
             plays = parse_proa_pbp(raw)
     """
     g = _Game(raw)
-    rows: List[Row] = []
+    rows: list[Row] = []
     score, made = (0, 0), {1: 0, 2: 0}
     for r in (raw.get("history") or []) if g.init else []:
         if r[0] not in (1, 3):
@@ -691,20 +692,20 @@ _SHOT_SPEC: Spec = {
 }
 
 
-def _canvas(shots: List[List[Any]]) -> Optional[int]:
+def _canvas(shots: list[list[Any]]) -> int | None:
     """Which drawing the shots of a game were entered on: the width that puts the threes outside the 6.75 m arc and the
     twos inside it. Null when neither does for nine shots in ten."""
 
     def misplaced(width: int) -> int:
         m = 15 / width
         far = [math.hypot(r[16] * m - 7.5, r[17] * m - 1.575) for r in shots]
-        return sum(d < 6.3 if r[9] == 4 else d > 7.2 for r, d in zip(shots, far))
+        return sum(d < 6.3 if r[9] == 4 else d > 7.2 for r, d in zip(shots, far, strict=True))
 
     best = min(CANVASES, key=misplaced)
     return best if misplaced(best) <= len(shots) / 10 else None
 
 
-def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every field-goal attempt of one finished game with its position.
 
     Args:
@@ -758,7 +759,7 @@ def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optio
 
 
 # ----------------------------------------------------------------------------------- the pages
-def _text(node: Any) -> Optional[str]:
+def _text(node: Any) -> str | None:
     return " ".join(node.get_text(" ").split()) or None if node is not None else None
 
 
@@ -767,17 +768,17 @@ def _num(text: Any, cast: Callable[[str], Any] = int) -> Any:
     return cast(text) if re.fullmatch(r"[+-]?\d+(\.\d+)?" if cast is float else r"[+-]?\d+", text) else None
 
 
-def _link_id(node: Any, pattern: str) -> Optional[int]:
+def _link_id(node: Any, pattern: str) -> int | None:
     link = node.find("a", href=re.compile(pattern)) if node is not None else None
     found = re.search(pattern, link["href"]) if link else None
     return int(found.group(1)) if found else None
 
 
-def _team_ids(tr: Any) -> List[int]:
+def _team_ids(tr: Any) -> list[int]:
     return [int(c[7:]) for c in tr.get("class") or [] if re.fullmatch(r"myteam-\d+", c)]
 
 
-def _head(table: Any) -> List[str]:
+def _head(table: Any) -> list[str]:
     row = table.find("tr")
     return [_text(c) or "" for c in row.find_all(["th", "td"], recursive=False)] if row else []
 
@@ -790,8 +791,8 @@ def _stage(label: str) -> str:
     raise _NotParsed(f"unknown kind of round {label!r}")
 
 
-def _schedule(page: Any, season: int) -> Row:
-    games: List[Row] = []
+def _schedule(page: Any) -> Row:
+    games: list[Row] = []
     for tr in page.select("tr.myteam-table"):
         cells: Row = {}
         for td in tr.find_all("td", recursive=False):
@@ -855,8 +856,8 @@ _TABLE_HEAD = {
 _TABLE_TEXT = ("team", "home_record", "away_record", "last_10")
 
 
-def _standings(page: Any, season: int) -> Row:
-    rows: List[Row] = []
+def _standings(page: Any) -> Row:
+    rows: list[Row] = []
     for table in page.select("table.ligatable"):
         head = _head(table)
         _need(not set(head) - set(_TABLE_HEAD) and {"#", "Team", "G"} <= set(head), f"unknown standings columns {head}")
@@ -864,7 +865,10 @@ def _standings(page: Any, season: int) -> Row:
         for tr in table.select("tr.myteam-table"):  # the head-to-head tables nested between them have no such rows
             cells = [_text(td) for td in tr.find_all("td", recursive=False)]
             _need(len(cells) == len(head) and len(_team_ids(tr)) == 1, f"a standings row with {len(cells)} cells")
-            row = {_TABLE_HEAD[h]: c if _TABLE_HEAD[h] in _TABLE_TEXT else _num(c) for h, c in zip(head, cells)}
+            row = {
+                _TABLE_HEAD[h]: c if _TABLE_HEAD[h] in _TABLE_TEXT else _num(c)
+                for h, c in zip(head, cells, strict=True)
+            }
             row.pop("", None)
             team = str(row["team"] or "")
             rows.append(
@@ -902,7 +906,7 @@ def _stat_cells(tr: Any) -> Row:
     return {**out, **{key: _num(first[cell]) for cell, key in _STATS.items()}}
 
 
-def _birth(td: Any) -> Optional[str]:
+def _birth(td: Any) -> str | None:
     """The cell's birth date as ISO text; null without one (blank, or a year, month or day of zeros)."""
     raw = str(td.get("data-birthdate") or "") if td is not None else ""
     given = re.fullmatch(r"[12]\d{7}", raw) and "00" not in (raw[4:6], raw[6:])
@@ -912,7 +916,7 @@ def _birth(td: Any) -> Optional[str]:
 def _team(page: Any, season: int, team_id: int) -> Row:
     """Roster, staff and season stats. The page also prints the club's contacts: nothing here reads them."""
     folder = f"pics2/{season - 1}_{season}/"
-    people: List[Row] = []
+    people: list[Row] = []
     for table_id, role in (("kader", "player"), ("trainer", "staff")):
         table = page.find("table", id=table_id)
         if table is None:
@@ -921,7 +925,7 @@ def _team(page: Any, season: int, team_id: int) -> Row:
         head = _head(table)
         _need({"Vorname", "Nachname", "Geb", "Pos", "Nat", "Letzter Verein"} <= set(head), f"unknown roster {head}")
         for tr in table.select("tbody tr"):
-            td = dict(zip(head, tr.find_all("td", recursive=False)))
+            td = dict(zip(head, tr.find_all("td", recursive=False), strict=False))
             flag = td["Nat"].find("span")
             code = re.search(r"flag-icon-(\w\w)\b", " ".join(flag.get("class") or [])) if flag else None
             height = re.match(r"([12]),(\d\d)", _text(td.get("m")) or "")
@@ -944,7 +948,7 @@ def _team(page: Any, season: int, team_id: int) -> Row:
             people.append(person)
     _need(people, "the team has no roster in this season", empty=True)
     _need(page.find("img", src=re.compile(rf"{folder}\w+/{team_id}$")), f"not the page of team {team_id}")
-    stats: List[Row] = []
+    stats: list[Row] = []
     table = page.find("table", id="stats")
     for tr in table.select("tr") if table is not None else []:
         name = tr.find("td", class_="td-player")
@@ -962,11 +966,11 @@ def _team(page: Any, season: int, team_id: int) -> Row:
     return {"people": people, "stats": stats, "stats_round": chosen.get("value") if chosen else None}
 
 
-def _player(page: Any, season: int, player_id: int) -> Row:
+def _player(page: Any, player_id: int) -> Row:
     label = page.find("b", string=re.compile(r"^\s*Vorname:"))
     _need(label is not None, "the page has no player", empty=True)  # first: such a page need not have a portrait
     _need(page.find("img", src=re.compile(rf"/{player_id}$")), f"not the page of player {player_id}")
-    fields: Dict[str, List[str]] = {}
+    fields: dict[str, list[str]] = {}
     key = ""
     for node in label.parent.stripped_strings:
         if re.fullmatch(r"[^\d:]+:", node):
@@ -992,7 +996,7 @@ def _player(page: Any, season: int, player_id: int) -> Row:
         "at_club_since": joined.isoformat() if joined else None,
         "career": "; ".join(fields.get("Stationen") or []) or None,
     }
-    games: List[Row] = []
+    games: list[Row] = []
     for tr in page.select("tr"):
         cells = tr.find_all("td", recursive=False)
         when = (
@@ -1017,7 +1021,7 @@ def _player(page: Any, season: int, player_id: int) -> Row:
     return {"bio": bio, "games": games}
 
 
-_PAGES: Dict[str, Callable[..., Row]] = {
+_PAGES: dict[str, Callable[..., Row]] = {
     "schedule": _schedule,
     "standings": _standings,
     "team": _team,
@@ -1057,10 +1061,11 @@ def record_for(kind: str, html: str, *, season: int, **ids: int) -> Row:
     label = season_label(season)
     _need(label in offered, f"the site has no season {label}", empty=True)
     _need(offered[label], f"the page shows {[k for k, v in offered.items() if v]}, not {label}")
-    return {"season": season, **ids, **_PAGES[kind](page, season, **ids)}
+    asked = {"season": season, **ids} if kind == "team" else ids  # the team page checks the season
+    return {"season": season, **ids, **_PAGES[kind](page, **asked)}
 
 
-def _page_rows(raw: Any, key: str, *ids: str) -> List[Row]:
+def _page_rows(raw: Any, key: str, *ids: str) -> list[Row]:
     """``raw[key]``'s rows with the season and the page's ids laid on, ISO dates as dates."""
     rows = raw.get(key) if isinstance(raw, dict) else None
     if isinstance(rows, dict):
@@ -1090,7 +1095,7 @@ _SCHEDULE_SPEC: Spec = {
 }
 
 
-def parse_proa_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The games the site lists for one ProA season: regular season, playoffs and BBL-Pokal games.
 
     Args:
@@ -1125,7 +1130,7 @@ _STANDINGS_SPEC: Spec = {
     "team_id": INT,
     "team": S,
     "marked": B,
-    **{k: INT for k in ("games", "wins", "losses", "table_points", "points_for", "points_against", "point_diff")},
+    **dict.fromkeys(("games", "wins", "losses", "table_points", "points_for", "points_against", "point_diff"), INT),
     "home_record": S,
     "away_record": S,
     "last_10": S,
@@ -1133,7 +1138,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_proa_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The standings of one ProA season; 2020-21 adds its playoff groups and final.
 
     Args:
@@ -1173,7 +1178,7 @@ _BIO: Spec = {
 _ROSTER_SPEC: Spec = {"season": INT, "team_id": INT, "role": S, "player_id": INT, **_BIO, "marked": B, "last_club": S}
 
 
-def parse_proa_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The players and coaches of one team in one season.
 
     Args:
@@ -1219,9 +1224,7 @@ _TEAM_PLAYER_SPEC: Spec = {
 }
 
 
-def parse_proa_team_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_proa_team_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The season totals of one team's players.
 
     Args:
@@ -1252,7 +1255,7 @@ def parse_proa_team_players(
 _PLAYER_SPEC: Spec = {"season": INT, "player_id": INT, "team": S, **_BIO, "at_club_since": D, "career": S}
 
 
-def parse_proa_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_proa_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One player's profile, one row.
 
     Args:
@@ -1292,9 +1295,7 @@ _PLAYER_GAME_SPEC: Spec = {
 }
 
 
-def parse_proa_player_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_proa_player_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One player's game log for one season, playoffs and cup included.
 
     Args:
@@ -1321,7 +1322,7 @@ def parse_proa_player_games(
 
 
 #: Each parser's column dtypes, keyed by wrapper short, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game": _GAME_SPEC,
     "periods": _PERIOD_SPEC,
     "box_players": _BOX_PLAYER_SPEC,

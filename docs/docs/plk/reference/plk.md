@@ -103,10 +103,10 @@ A season's league table (2004-05 on).
 | `position` | Int64 | Place in the league table. |
 | `team_id` | Int64 | The site's team id, stable across seasons and sponsor names; joins every plk table. |
 | `team` | String | Team name of that season, sponsor included. |
-| `games` | Int64 | Games played. |
+| `games` | Int64 | Games the team has played in this table. |
 | `points` | Int64 | League points: 2 for a win, 1 for a loss. |
-| `wins` | Int64 | Games won. |
-| `losses` | Int64 | Games lost. |
+| `wins` | Int64 | Games the team has won in this table. |
+| `losses` | Int64 | Games the team has lost in this table. |
 | `home_wins` | Int64 | Home games won. |
 | `home_losses` | Int64 | Home games lost. |
 | `away_wins` | Int64 | Away games won. |
@@ -224,7 +224,7 @@ One game's header: teams, score, attendance, arena, coaches and referees.
 | `slug` | String | Last part of the page's URL on plk.pl. |
 | `attendance` | Int64 | Attendance; null when the site has 0 (unknown or closed doors). |
 | `venue_id` | Int64 | The site's arena id. |
-| `venue` | String | Arena name. |
+| `venue` | String | Name of the arena where the game is played. |
 | `venue_city` | String | City of the arena. |
 | `home_coaches` | String | Home team's coaches, head coach first, joined with a semicolon. |
 | `away_coaches` | String | Away team's coaches, head coach first, joined with a semicolon. |
@@ -274,7 +274,7 @@ One game's player box score (2003-04 on).
 | `jersey_number` | String | Shirt number as text (0 and 00 differ). |
 | `is_starter` | Boolean | Whether the player was in the starting five; null when the site marks no starter of the team. |
 | `seconds_played` | Int64 | Time on court in seconds; the sum over the players on a team row. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the player in the game. |
 | `two_points_made` | Int64 | Two-point field goals made. |
 | `two_points_attempted` | Int64 | Two-point field goals attempted. |
 | `three_points_made` | Int64 | Three-point field goals made. |
@@ -289,7 +289,7 @@ One game's player box score (2003-04 on).
 | `assists` | Int64 | Assists credited. |
 | `turnovers` | Int64 | Turnovers committed. |
 | `steals` | Int64 | Steals credited. |
-| `blocks` | Int64 | Shots blocked. |
+| `blocks` | Int64 | Opponents' shots blocked by the player in the game. |
 | `blocks_received` | Int64 | Own shots blocked by the opponent; 0 before 2007-08, when it was not scored. |
 | `personal_fouls` | Int64 | Personal fouls committed. |
 | `fouls_drawn` | Int64 | Fouls drawn; 0 before 2007-08, when it was not scored. |
@@ -339,7 +339,7 @@ One game's team box score, with points by source from the end of 2019-20.
 | `team` | String | Team name of that season, sponsor included. |
 | `is_home` | Boolean | Whether the row's team is the home team; null on rows that belong to neither team, and on a few plays before 2012-13 whose team the site does not say. |
 | `seconds_played` | Int64 | Time on court in seconds; the sum over the players on a team row. |
-| `points` | Int64 | Points scored. |
+| `points` | Int64 | Points scored by the team in the game. |
 | `two_points_made` | Int64 | Two-point field goals made. |
 | `two_points_attempted` | Int64 | Two-point field goals attempted. |
 | `three_points_made` | Int64 | Three-point field goals made. |
@@ -354,7 +354,7 @@ One game's team box score, with points by source from the end of 2019-20.
 | `assists` | Int64 | Assists credited. |
 | `turnovers` | Int64 | Turnovers committed. |
 | `steals` | Int64 | Steals credited. |
-| `blocks` | Int64 | Shots blocked. |
+| `blocks` | Int64 | Opponents' shots blocked by the team in the game. |
 | `blocks_received` | Int64 | Own shots blocked by the opponent; 0 before 2007-08, when it was not scored. |
 | `personal_fouls` | Int64 | Personal fouls committed. |
 | `fouls_drawn` | Int64 | Fouls drawn; 0 before 2007-08, when it was not scored. |

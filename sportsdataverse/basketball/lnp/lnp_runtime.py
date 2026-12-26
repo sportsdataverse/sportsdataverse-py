@@ -23,7 +23,8 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Any
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -59,7 +60,7 @@ _PLAYER = re.compile(r"/giocatore/wp/([^/]+)")
 _NOT_LEAGUE = re.compile(r"_(cup|scup|asg)$|^ita3")
 _POSTSEASON = re.compile(r"(\w+)_(ply|pli|plo)")
 
-Rows = List[Dict[str, Any]]
+Rows = list[dict[str, Any]]
 
 
 def _int_arg(name: str, text: str) -> int:
@@ -75,7 +76,7 @@ def _season_arg(text: str) -> int:
     return season
 
 
-def _fetch(url: str, *, params: Optional[dict] = None, form: Optional[dict] = None, feed: bool = False) -> Any:
+def _fetch(url: str, *, params: dict | None = None, form: dict | None = None, feed: bool = False) -> Any:
     """A page's text, or a feed file's body (None when the feed says it has no such file)."""
     where = _rt._where(url)
     try:
@@ -110,11 +111,11 @@ def _read(where: str, reader: Callable[..., Any], *args: Any) -> Any:
 
 
 # --------------------------------------------------------------------------------------------- archive
-def _archive_get(path: str) -> Dict[str, Any]:
+def _archive_get(path: str) -> dict[str, Any]:
     return _read(path, _p._archive_page, _fetch(HOST + path))
 
 
-def _archive_post(path: str, page: Dict[str, Any], choice: str, round_: str) -> Dict[str, Any]:
+def _archive_post(path: str, page: dict[str, Any], choice: str, round_: str) -> dict[str, Any]:
     """Send the archive form from ``page``; the answer must be for ``choice``."""
     form = {**page["form"], "competizione": choice, "round": round_}
     answer = _read(path, _p._archive_page, _fetch(HOST + path, form=form))
@@ -123,7 +124,7 @@ def _archive_post(path: str, page: Dict[str, Any], choice: str, round_: str) -> 
     return answer
 
 
-def _archive_round(path: str, page: Dict[str, Any], choice: str, round_: str) -> Dict[str, Any]:
+def _archive_round(path: str, page: dict[str, Any], choice: str, round_: str) -> dict[str, Any]:
     if page["round"] == round_:
         return page
     answer = _archive_post(path, page, choice, round_)
@@ -132,7 +133,7 @@ def _archive_round(path: str, page: Dict[str, Any], choice: str, round_: str) ->
     return answer
 
 
-def _archived_competition(page: Dict[str, Any], season: int, competition: str) -> Rows:
+def _archived_competition(page: dict[str, Any], season: int, competition: str) -> Rows:
     """Every game of a competition from the archive form, one request a round."""
     choice = f"{_p.season_code(season)}-{competition}"
     where = f"{_ARCHIVE}: {choice}"
@@ -158,7 +159,7 @@ def _archived_competition(page: Dict[str, Any], season: int, competition: str) -
 
 
 # ------------------------------------------------------------------------------------------- schedule feed
-def _feed(season: int, competition: str, round_: str) -> Optional[Rows]:
+def _feed(season: int, competition: str, round_: str) -> Rows | None:
     """The games of one file of the schedule feed, or None when the feed has no such file."""
     post = _POSTSEASON.fullmatch(competition)
     params = {"task": "schedule", "year": _p.season_code(season), "league": competition, "round": round_}
@@ -171,7 +172,7 @@ def _feed(season: int, competition: str, round_: str) -> Optional[Rows]:
     return _read(where, _p._feed_games, body, season, competition, None if post else round_)
 
 
-def _feed_rounds(season: int, competition: str, rounds: List[str], *, running: bool = False) -> Rows:
+def _feed_rounds(season: int, competition: str, rounds: list[str], *, running: bool = False) -> Rows:
     """The games of the rounds the site lists; a listed round without a file is refused, unless the season is running.
 
     The feed has one file for all rounds of a playoff, play-in or playout competition.
@@ -189,7 +190,7 @@ def _feed_rounds(season: int, competition: str, rounds: List[str], *, running: b
     return games
 
 
-def _postseason(links: List[str], season: int, have: Set[str], *, running: bool = False) -> Rows:
+def _postseason(links: list[str], season: int, have: set[str], *, running: bool = False) -> Rows:
     """The games behind a season's postseason pages (2020-21 on), following the tabs from page to page.
 
     Competitions in ``have`` are not asked for again; ``ita2_2ph`` is also there when its groups
@@ -225,7 +226,7 @@ def _postseason(links: List[str], season: int, have: Set[str], *, running: bool 
     return games
 
 
-def _current(season: int, links: List[str]) -> Rows:
+def _current(season: int, links: list[str]) -> Rows:
     """The running season, which the archive does not list yet: its calendar, then what there is of a postseason."""
     settings = _read(_CALENDAR, _p._settings, _fetch(HOST + _CALENDAR))
     if settings.get("wpCurrentYear") != _p.season_code(season):
@@ -242,7 +243,7 @@ def _current(season: int, links: List[str]) -> Rows:
     return games
 
 
-def _listed(page: Dict[str, Any], season: int, competition: str) -> Rows:
+def _listed(page: dict[str, Any], season: int, competition: str) -> Rows:
     """The games of one competition of the archive menu."""
     choice = f"{_p.season_code(season)}-{competition}"
     if season < FIRST_FEED_SEASON:
@@ -277,7 +278,7 @@ def _schedule(season: int) -> Rows:
     else:
         games = _current(season, links)
     # Game ids are unique within a stage, whichever of its competitions lists the game.
-    unique: Dict[Any, Dict[str, Any]] = {}
+    unique: dict[Any, dict[str, Any]] = {}
     for game in games:
         if unique.setdefault((game["stage"], game["game_id"]), game) != game:
             raise AssetFetchError(f"season {season}: {game['game_id']} is listed twice with different data")
@@ -306,7 +307,7 @@ def _standings(season: int, competition: str) -> Rows:
 
 
 # --------------------------------------------------------------------------------------------------- getter
-def _match(season: int, competition: str, game_id: str, plays: bool) -> Dict[str, Any]:
+def _match(season: int, competition: str, game_id: str, plays: bool) -> dict[str, Any]:
     path = f"/wp/match/{game_id}/{competition}/{_p.season_code(season)}" + ("/play-by-play" if plays else "")
     record = _read(path, _p._plays_page if plays else _p._match_page, _fetch(HOST + path), path)
     day = record["game"]["game_date"]
@@ -316,7 +317,7 @@ def _match(season: int, competition: str, game_id: str, plays: bool) -> Dict[str
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """Answer a generated wrapper: ``{"rows": <records>, "_request": {...}}``.
 
     Args:
@@ -333,10 +334,11 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         AssetFetchError: any other failed or wrong answer, a game that is not finished included.
         TypeError: an unsupported keyword argument.
     """
+    del params  # no route takes any
     if kwargs:
         raise TypeError(f"unsupported argument(s) for an LNP request: {sorted(kwargs)}")
     path = urlsplit(url).path if url.startswith(HOST + "/") else ""
-    asked: Dict[str, Any]
+    asked: dict[str, Any]
     rows: Any
     if m := _STANDINGS.fullmatch(path):
         asked = {"season": _season_arg(m[1]), "competition": m[2]}
