@@ -89,7 +89,7 @@ _ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status
 # Route (path below /api, ids as [^/]+) -> pluck path of the rows that must be present.
 _ROWS: Dict[str, str] = {
     r"/sports-v2/season-series-game-types-filter": "season[]",
-    r"/statistics-v2/layout-info": "[].originalSeasonSeriesGameTypeTeams[]",  # pluck has no "either key"
+    r"/statistics-v2/layout-info": "[].originalSeasonSeriesGameTypeTeams[]",  # or its old key: _check reads both
     r"/sports-v2/game-schedule": "gameInfo[]",
     r"/sports-v2/game-info/[^/]+": "gameInfo",
     r"/sports-v2/teams/[^/]+": "",
@@ -481,7 +481,10 @@ def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt
         raise NoDataError(f"{where} answered an empty body")
     if route is None:
         return
-    rows = _pluck(raw, _ROWS[route])
+    if route == r"/statistics-v2/layout-info":  # either key of the directory
+        rows = [s for item in (raw if isinstance(raw, list) else []) for s in _ssgts(item)]
+    else:
+        rows = _pluck(raw, _ROWS[route])
     if not any(isinstance(r, dict) and any(v is not None for v in r.values()) for r in rows):
         raise NoDataError(f"{where} answered no rows at {_ROWS[route]!r}")
     segments = urlsplit(url).path.rstrip("/").split("/")

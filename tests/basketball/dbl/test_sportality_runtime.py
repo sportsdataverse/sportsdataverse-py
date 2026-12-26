@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 import polars as pl
 import pytest
 
+from sportsdataverse.basketball import dbl
 from sportsdataverse.basketball.dbl import sportality_parsers as sp
 from sportsdataverse.basketball.dbl import sportality_runtime as rt
 from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule
@@ -641,3 +642,14 @@ def test_the_attempt_budget_is_three(wire):
     with pytest.raises(AssetFetchError):
         rt._get(f"{B}/sports-v2/teams/rfo82vr830")
     assert len(waits) == rt.ATTEMPTS + 1 or len(waits) == rt.ATTEMPTS
+
+
+def test_the_layout_table_reads_the_old_key_and_skips_an_empty_new_one(served):
+    routes, _, _ = served
+    routes["/statistics-v2/layout-info"] = _Resp(LAYOUT)
+    want = dbl.sportality_layout_info()
+    old = copy.deepcopy(LAYOUT)
+    old[0]["seasonSeriesGameTypeTeams"] = old[0].pop("originalSeasonSeriesGameTypeTeams")
+    for body in (old, [{**old[0], "originalSeasonSeriesGameTypeTeams": []}]):
+        routes["/statistics-v2/layout-info"] = _Resp(body)
+        assert want.height > 0 and dbl.sportality_layout_info().equals(want)

@@ -364,8 +364,9 @@ endpoints:
   summary: The games of the round (or week) around a game.
 - example_args: {}
   extra_params:
-  - description: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted
-      = the API's default competition.
+  - description: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa,
+      10) or a list of ids for several. Omitted = 1, because the API sends an empty
+      list without an id.
     name: competition_ids
     query_key: competitionIds
     type: int
@@ -376,8 +377,9 @@ endpoints:
   summary: Every competition edition (season) the API knows, one row per edition.
 - example_args: {}
   extra_params:
-  - description: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted
-      = the API's default competition.
+  - description: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa,
+      10) or a list of ids for several. Omitted = 1, because the API sends an empty
+      list without an id.
     name: competition_ids
     query_key: competitionIds
     type: int
@@ -388,8 +390,9 @@ endpoints:
   summary: 'The rounds of every competition edition: the round ids to crawl.'
 - example_args: {}
   extra_params:
-  - description: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted
-      = the API's default competition.
+  - description: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa,
+      10) or a list of ids for several. Omitted = 1, because the API sends an empty
+      list without an id.
     name: competition_ids
     query_key: competitionIds
     type: int
@@ -400,8 +403,9 @@ endpoints:
   summary: 'The weeks of every competition edition: the week ids to crawl.'
 - example_args: {}
   extra_params:
-  - description: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted
-      = the API's default competition.
+  - description: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa,
+      10) or a list of ids for several. Omitted = 1, because the API sends an empty
+      list without an id.
     name: competition_ids
     query_key: competitionIds
     type: int

@@ -51,6 +51,11 @@ def _pair(value: Any, name: str) -> Dict[str, Any]:
 
 
 @_data_only
+def _english(value: Any) -> Any:
+    """The English text of a ``{"ru", "en"}`` pair (the Russian one when it is missing); plain text as sent."""
+    return (value.get("en") or value.get("ru")) if isinstance(value, dict) else value
+
+
 def parse_vtb_league_leagues(
     raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
 ) -> Frame:
@@ -115,8 +120,8 @@ def parse_vtb_league_seasons(
             "season": r.get("season"),
             "league": r.get("league"),
             "is_current": r.get("isCurrent"),
-            "season_name": r.get("seasonName"),
-            "season_abbrev": r.get("seasonAbbrev"),
+            "season_name": _english(r.get("seasonName")),
+            "season_abbrev": _english(r.get("seasonAbbrev")),
         }
         for r in _data(raw)
     ]

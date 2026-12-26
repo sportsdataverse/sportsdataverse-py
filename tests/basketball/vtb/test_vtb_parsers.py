@@ -17,6 +17,7 @@ from sportsdataverse.basketball import vtb
 from sportsdataverse.basketball.vtb import vtb_frames as F
 from sportsdataverse.basketball.vtb.vtb_dtypes import DTYPES
 from tests.basketball.vtb._fx import CASES, ROOT, body
+from tests.basketball.vtb._fx import raw as raw_fixture
 
 SCHEMAS = ROOT / "tools" / "codegen" / "schemas" / "native"
 _PL = {"i": pl.Int64, "f": pl.Float64, "b": pl.Boolean, "s": pl.String}
@@ -447,3 +448,16 @@ def test_a_list_for_a_team_number_costs_that_team_not_the_staff():
     got = PARSERS["vtb_infobasket_game_staff"](raw)
     assert got.height == want.height
     assert got["team_id"].to_list() == [None if n == 1 else t for n, t in zip(want["team_number"], want["team_id"])]
+
+
+def test_a_season_name_sent_in_both_languages_is_its_english_text():
+    """Seen live 2026-12-26: seasonName and seasonAbbrev came as ``{"ru": ..., "en": ...}``."""
+    raw = raw_fixture("vtb_league", "captures/v2__leagues__league__seasons__vtb.json")
+    want = vtb.parse_vtb_league_seasons(raw)
+    assert want["season_name"][0].startswith("Season ")
+    for row in raw["data"]:
+        for key in ("seasonName", "seasonAbbrev"):
+            row[key] = {"ru": "\u0421\u0435\u0437\u043e\u043d", "en": row[key]}
+    assert vtb.parse_vtb_league_seasons(raw).equals(want)
+    raw["data"][0]["seasonName"].pop("en")
+    assert vtb.parse_vtb_league_seasons(raw)["season_name"][0] == "\u0421\u0435\u0437\u043e\u043d"

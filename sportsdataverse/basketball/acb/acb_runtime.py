@@ -213,6 +213,8 @@ _ROUTES: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...], bool, Tuple[Tuple[str
     ),
     "/seasondata/Search/search": (("searchTerm",), ("players", "teams", "coaches"), False, ()),
 }
+#: Competition id of the Liga Endesa.
+_LIGA = 1
 #: Every query key a route accepts (the required ones plus these optional ones).
 _OPTIONAL = {
     "/matchdata/Menu/matchlist": ("roundId", "weekId"),
@@ -459,6 +461,8 @@ def _normalise(path: str, params: Optional[dict]) -> Dict[str, Any]:
     missing = [k for k in required if k not in given]
     if missing:
         raise ValueError(f"{path} needs {missing}")
+    if path == "/matchdata/Menu/competition-data":  # without an id the API sends an empty list
+        given.setdefault("competitionIds", [_LIGA])
     q: Dict[str, Any] = {}
     for k, v in given.items():
         if k == "season":

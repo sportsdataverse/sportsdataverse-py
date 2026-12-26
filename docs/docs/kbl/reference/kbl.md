@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 
 > **Note:** Older plays are not always complete: in 87 sampled games the running score missed the final score in 16, all from 2012-13 or earlier (14 of the 24 games from 1997-98 to 2005-06). Trust the box score for totals there.
 
-> **Note:** Shot charts: a chart can file a player under his former club, which can also be the other club of the game. kbl_shots, kbl_score_track and kbl_game_leaders therefore make one more request, for the box score, and give each player its club. The raw payload keeps the chart's own code in tcodeChart where it differs.
+> **Note:** Shot charts: a chart can file a player under his former club, which can also be the other club of the game. kbl_shots therefore makes one more request, for the box score, and gives each shooter its club. The raw payload keeps the chart's own code in tcodeChart where it differs.
 
 > **Note:** Coverage: box scores and play-by-play from the first season (1997); shot x/y from 2006-07 (an earlier game's shot chart is empty: a zero-row frame); advanced rates are filled from 1997-98 on (the vendor computes them from the box); screen assists and deflections are 0 before the recent seasons. fg is TWO-point field goals made (dunks included), fgt all field goals, and a made dunk is its own row in the play-by-play. Shot x/y are pixels on the site's 726 x 412 full-court image; basket names the target end and teams switch at half-time, so normalize with basket before stacking shots.
 
