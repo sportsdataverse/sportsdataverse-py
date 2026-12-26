@@ -3075,6 +3075,16 @@ loaders:
   url: ncaa_mfb_player_stats/ncaa_mfb_player_stats_{season}.parquet
   tag: ncaa_mfb_player_stats
   min_season: 2013
+  notes: "The statistics depend on the season. The 2013 to 2019 files only list who played, with no numbers; 2020 to 2024 have rushing, passing and receiving; defense, kicking and punt returns start in 2025. For tackles for loss, sacks and other defensive credits before 2025, use load_ncaa_mfb_player_defense."
+  example_args:
+    seasons: 2024
+- fn: load_ncaa_mfb_player_defense
+  league: cfb
+  base: sdv_releases
+  url: ncaa_mfb_player_defense/ncaa_mfb_player_defense_{season}.parquet
+  tag: ncaa_mfb_player_defense
+  min_season: 2013
+  notes: "Tackles for loss, sacks, quarterback hurries, pass breakups, forced fumbles and fumble recoveries per player and game, counted from the stats.ncaa.org play text by cfb_ncaa_player_defense, for games of Division I teams. One row per player credited with at least one of them in a game, so a player with none has no row. These are not the official box score: they match the official team totals of 180 games from 2014 to 2019 in 92 to 99 percent of team-games, by statistic. Tackles are not counted; load_ncaa_mfb_player_stats has the official tackles, sacks and breakups from 2025 on. A sack that lost no yards counts as a sack but not as a tackle for loss, so sacks can be higher than tfl. Credits the text gives to nobody by name are on a TEAM row; drop it before ranking players. Names are as the page prints them and there is no player id, so one player can be spelled two ways from game to game. A game no player is credited in has no rows. Season is the year the season starts in."
   example_args:
     seasons: 2024
 - fn: load_ncaa_mfb_officials

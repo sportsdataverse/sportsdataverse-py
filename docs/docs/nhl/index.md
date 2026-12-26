@@ -16,7 +16,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 115 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 116 | — |
 
 ## ESPN {#espn}
 
@@ -132,6 +132,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 - [`nhl_goalie_saves`](reference/additional/analytics#nhl_goalie_saves)
 - [`nhl_in_game_win_prob`](reference/additional/analytics#nhl_in_game_win_prob)
 - [`nhl_penalty_value`](reference/additional/analytics#nhl_penalty_value)
+- [`nhl_player_projection`](reference/additional/analytics#nhl_player_projection)
 - [`nhl_player_props`](reference/additional/analytics#nhl_player_props)
 - [`nhl_predict_games`](reference/additional/analytics#nhl_predict_games)
 - [`nhl_score_distribution`](reference/additional/analytics#nhl_score_distribution)

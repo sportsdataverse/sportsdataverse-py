@@ -991,7 +991,7 @@ ratings; these are the plain totals.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | the `load_nhl_pbp_full`-shaped frame `shots` came from, line changes included. |
 | `shots` | `DataFrame` |  | `nhl_shot_value` output for the same games. |
-| `positions` | `DataFrame` |  | a frame with `player_id` and `position` or `position_code` (`"D"`, `"LD"` or `"RD"` for defencemen). |
+| `positions` | `DataFrame` |  | a frame with `player_id` and `position` or `position_code` (`"D"`, `"LD"` or `"RD"` for defencemen). A skater it leaves out is placed by who they played with, with a warning that names them. |
 | `shifts` | `DataFrame \| None` | `None` | line changes for plays that carry none, as in `nhl_skater_games`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 

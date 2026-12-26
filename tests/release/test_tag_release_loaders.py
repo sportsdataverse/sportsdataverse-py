@@ -1,4 +1,4 @@
-"""Contract tests for the loaders over the 119 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 120 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258, ACC-2026-0262).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
@@ -43,7 +43,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 119 tags (one or more loaders per tag).
+# Every loader under test: 120 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -72,6 +72,7 @@ _TAGS = {
                 "team_usage",
             )
         ),
+        "ncaa_mfb_player_defense",
     ],
     "nfl": [
         *(
@@ -254,10 +255,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 119
+    assert len(_TAG_LEAGUES) == 120
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 131
+    assert len(_FNS) == 132
 
 
 @pytest.mark.parametrize("fn", _FNS)

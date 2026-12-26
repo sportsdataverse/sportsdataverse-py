@@ -19243,3 +19243,63 @@
   test: tests/cfb/test_cfb_ncaa_defense.py -k "official_totals"
   expected: kill
   note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.
+
+- id: nhl-unlisted-skater-read-as-forward
+  group: nhl-unlisted-skaters
+  finding: NM-0816
+  file: sportsdataverse/nhl/_skater_positions.py
+  snippet: '        out.update({i: "D" if v["D"] > v["F"] else "F" for i, v in votes.items()})'
+  mutant: '        out.update({i: "F" for i in votes})'
+  test: tests/nhl/test_nhl_skater_positions.py::test_an_unlisted_defenceman_costs_no_line_or_pair
+  expected: kill
+  note: A defenceman the rosters lack would cost his team-mates their line and pair time, as before.
+
+- id: nhl-unlisted-skater-unit-ratings
+  group: nhl-unlisted-skaters
+  finding: NM-0816
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '        place = _with_unlisted(place, _even_fives(_stints), "nhl_unit_ratings")'
+  mutant: '        place = {**{i: "F" for ids, _ in _even_fives(_stints) for i in ids}, **place}'
+  test: tests/nhl/test_nhl_skater_positions.py::test_an_unlisted_defenceman_costs_no_line_or_pair
+  expected: kill
+  note: The line ratings would drop those lines again, without a warning.
+
+- id: basketball-call-proxy-first-lookup
+  group: basketball-shared-proxy
+  finding: NM-0857
+  file: sportsdataverse/basketball/basketball_runtime.py
+  snippet: '    chosen = given if given is not None else _call_proxies.get()'
+  mutant: '    chosen = given'
+  test: tests/basketball/test_shared_proxy.py -k "first_lookup"
+  expected: kill
+  note: A reader's own proxy would not cover the lookup it makes first, which would leave from the caller's address.
+
+- id: mls-commentary-end-of-match-last
+  group: mls-commentary
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_api_parsers.py
+  snippet: '    return row["event_type"] == "MatchEnd", int(event_id) if event_id.isdigit() else 0'
+  mutant: '    return False, int(event_id) if event_id.isdigit() else 0'
+  test: tests/soccer/test_mls_api.py -k "first_item_first"
+  expected: kill
+  note: The end of the match would come before the last whistle, which shares its second.
+
+- id: nhl-projection-league-pull
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '        / (_weighted("hours", weights) + weights.league)'
+  mutant: '        / _weighted("hours", weights)'
+  test: tests/nhl/test_nhl_player_projection.py::test_one_skater_by_hand
+  expected: kill
+  note: A short record would be pushed up instead of toward the league rate.
+
+- id: nhl-projection-regular-season-only
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 == 2).with_columns('
+  mutant: '    regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 >= 2).with_columns('
+  test: tests/nhl/test_nhl_player_projection.py::test_seasons_count_regular_season_games_only
+  expected: kill
+  note: Playoff games would count as regular-season games.

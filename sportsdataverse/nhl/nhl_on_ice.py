@@ -22,6 +22,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.nhl._skater_positions import _with_unlisted
 from sportsdataverse.nhl.nhl_shot_quality import _penalty_shot
 from sportsdataverse.nhl.nhl_shot_value import _positions, nhl_shot_value_summary
 from sportsdataverse.nhl.nhl_xg import _named_goalies
@@ -816,12 +817,27 @@ def nhl_skater_totals(
 _LINES = (("F", 3, "line"), ("D", 2, "pair"))
 
 
-def _line_ice(charts: Any, pos: dict[int, str]) -> tuple[pl.DataFrame, dict[int, _Chart]]:
-    """Seconds every trio and pair played together at 5v5 per game, and the charts they came from."""
-    kept: dict[int, _Chart] = {}
+def _unlisted_fives(charts: dict[int, _Chart], pos: dict[int, str]) -> list[tuple[list[int], float]]:
+    """Each group of skaters with somebody ``pos`` lacks, and its seconds together at 5v5, from every chart."""
+    fives: list[tuple[list[int], float]] = []
+    for c in charts.values():
+        ids = np.array(c.players, dtype=np.int64)
+        lacks = np.array([i not in pos for i in c.players], dtype=bool) & ~c.goalie
+        fives += [([int(i)], 0.0) for i in ids[lacks]]
+        for h in (True, False):
+            if not (lacks & (c.home == h)).any():
+                continue
+            who = np.flatnonzero((c.home == h) & ~c.goalie)
+            on = c.on[who][:, c.masks[h]["5v5"]]
+            sets, seconds = np.unique(on[:, on[lacks[who]].any(0)], axis=1, return_counts=True)
+            fives += [(ids[who[u]].tolist(), float(n)) for u, n in zip(sets.T, seconds, strict=True)]
+    return fives
+
+
+def _line_ice(charts: dict[int, _Chart], pos: dict[int, str]) -> pl.DataFrame:
+    """Seconds every trio and pair played together at 5v5 per game."""
     rows: list[tuple] = []
-    for g, c in charts:
-        kept[g] = c
+    for g, c in charts.items():
         ids = np.array(c.players, dtype=np.int64)
         kind = np.array([pos.get(i, "F") for i in c.players])
         for h, (want, size, name) in product((True, False), _LINES):
@@ -835,7 +851,7 @@ def _line_ice(charts: Any, pos: dict[int, str]) -> tuple[pl.DataFrame, dict[int,
                 (g, "-".join(map(str, ids[who[u]])), name, h, int(n)) for u, n in zip(sets.T, seconds, strict=True)
             ]
     schema = {"game_id": pl.Int64(), "unit_ids": pl.Utf8(), "line_type": pl.Utf8(), "home": pl.Boolean(), "ice_time": pl.Int64()}  # fmt: skip
-    return pl.DataFrame(rows, schema=schema, orient="row"), kept
+    return pl.DataFrame(rows, schema=schema, orient="row")
 
 
 def _units(column: str, pos: dict[int, str]) -> pl.Expr:
@@ -886,7 +902,7 @@ def nhl_line_games(
         pbp: the ``load_nhl_pbp_full``-shaped frame ``shots`` came from, line changes included.
         shots: :func:`nhl_shot_value` output for the same games.
         positions: a frame with ``player_id`` and ``position`` or ``position_code`` (``"D"``, ``"LD"`` or ``"RD"``
-            for defencemen).
+            for defencemen). A skater it leaves out is placed by who they played with, with a warning that names them.
         shifts: line changes for plays that carry none, as in :func:`nhl_skater_games`.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
@@ -916,8 +932,10 @@ def nhl_line_games(
     place = _positions(positions)
     keeper = place.filter(pl.col("pos") == "G").select("player_id")
     goalies = pl.concat([goalies, changes.select("game_id").unique().join(keeper, how="cross")]).unique()
+    charts = dict(_charts(p, changes, goalies))
     pos = dict(place.iter_rows())
-    out, charts = _line_ice(_charts(p, changes, goalies), pos)
+    pos = _with_unlisted(pos, _unlisted_fives(charts, pos), "nhl_line_games")
+    out = _line_ice(charts, pos)
     p = _charted_nets(p, charts)
     a = _attempts(p, shots, charts).filter(pl.col("sit_for") == "5v5")
     a = a.with_columns(line_for=_units("ids_for", pos), line_against=_units("ids_against", pos))
