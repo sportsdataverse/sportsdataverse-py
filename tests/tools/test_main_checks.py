@@ -6,14 +6,28 @@ from tools.main_checks import REQUIRED, history
 def test_superseded_or_partial_jobs_cannot_advance_main():
     commits = ["waiting", "cancelled", "partial", "verified"]
     runs = [
-        dict(event="push", head_branch="main", id=i, head_sha=sha, status="queued", conclusion=state)
+        dict(
+            event="push",
+            head_branch="main",
+            id=i,
+            head_sha=sha,
+            status="completed" if state else "queued",
+            run_attempt=1,
+            conclusion=state,
+        )
         for i, (sha, state) in enumerate(zip(commits, [None, "cancelled", "success", "success"]))
     ]
 
     def jobs(run):
         sha = run["head_sha"]
         return [
-            dict(name=name, head_sha=sha, conclusion="skipped" if sha == "partial" and i else "success")
+            dict(
+                name=name,
+                head_sha=sha,
+                run_id=run["id"],
+                run_attempt=1,
+                conclusion="skipped" if sha == "partial" and i else "success",
+            )
             for i, name in enumerate(sorted(REQUIRED))
         ]
 
@@ -23,6 +37,9 @@ def test_superseded_or_partial_jobs_cannot_advance_main():
         (2, "missing or unsuccessful job"),
         (3, "verified"),
     ]
+    runs[-1]["run_attempt"] = 2
+    assert list(history(commits, runs, jobs))[-1][2] == "missing or unsuccessful job"
+    runs[-1]["run_attempt"] = 1
     runs[-1]["event"] = "pull_request"
     assert list(history(commits, runs, jobs))[-1][2] == "no push run in window"
 
