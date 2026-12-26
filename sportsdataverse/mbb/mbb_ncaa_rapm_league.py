@@ -317,7 +317,7 @@ def team_aggregate(stints: pl.DataFrame, players: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _prior_vector(prior_mean: pl.DataFrame, players: "list[str]", n_players: int) -> np.ndarray:
+def _prior_vector(prior_mean: pl.DataFrame, players: list[str], n_players: int) -> np.ndarray:
     """``(2P+1)`` prior-mean vector from a ``player_id``/``orapm_prior``/``drapm_prior`` frame."""
     required = ["player_id", "orapm_prior", "drapm_prior"]
     missing = [c for c in required if c not in prior_mean.columns]
@@ -329,7 +329,7 @@ def _prior_vector(prior_mean: pl.DataFrame, players: "list[str]", n_players: int
     b0: np.ndarray = np.zeros(2 * n_players + 1, dtype=np.float64)
     lookup = (
         pl.DataFrame({"player_id": pl.Series(players, dtype=pl.Utf8)})
-        .join(prior_mean.unique(subset=["player_id"]), on="player_id", how="left")
+        .join(prior_mean.unique(subset=["player_id"]), on="player_id", how="left", maintain_order="left")
         .with_columns(pl.col("orapm_prior").fill_null(0.0), pl.col("drapm_prior").fill_null(0.0))
     )
     o = lookup["orapm_prior"].to_numpy().astype(np.float64)
@@ -348,7 +348,7 @@ def _prior_vector(prior_mean: pl.DataFrame, players: "list[str]", n_players: int
     return b0
 
 
-def _prior_variance(prior_mean: pl.DataFrame, players: "list[str]") -> "tuple[np.ndarray, np.ndarray, np.ndarray]":
+def _prior_variance(prior_mean: pl.DataFrame, players: list[str]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Per-player ``(var_o, var_d, cov_od)`` of the prior mean, aligned to ``players``.
 
     A rated player absent from ``prior_mean`` has a fixed zero prior, hence zero variance.
@@ -417,7 +417,7 @@ def stint_exposure(stints: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def stack_seasons(per_season: "dict[int, pl.DataFrame]", target: int, decay: float) -> pl.DataFrame:
+def stack_seasons(per_season: dict[int, pl.DataFrame], target: int, decay: float) -> pl.DataFrame:
     """Pool several seasons' stints into ONE decayed-weight design for ``target``.
 
     Each season ``s`` contributes its stints with ``fit_weight = decay ** (target
@@ -527,11 +527,11 @@ def solve_rapm_league(
     stints: pl.DataFrame,
     *,
     ridge_lambda: float = DEFAULT_RIDGE_LAMBDA,
-    prior_mean: "pl.DataFrame | None" = None,
+    prior_mean: pl.DataFrame | None = None,
     prior_variance: bool = False,
     compute_se: bool = True,
     return_as_pandas: bool = False,
-) -> "tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]":
+) -> tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]:
     """Weighted sparse joint O/D ridge over matchup stints.
 
     Args:
@@ -742,15 +742,34 @@ def solve_rapm_league(
     return (out.to_pandas() if return_as_pandas else out), info
 
 
+def _prior_error_terms(
+    m: np.ndarray, ridge_lambda: float, prior_var: tuple[np.ndarray, np.ndarray, np.ndarray] | None, n_players: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """``lambda^2 M V0 M`` for the player rows (o, d and their cross term) and the hca row; zeros without ``prior_var``."""
+    if prior_var is None:
+        zero = np.zeros(n_players)
+        return zero, zero, zero, 0.0
+    var_o, var_d, cov = prior_var
+    o, d = slice(0, n_players), slice(n_players, 2 * n_players)
+
+    def quad(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+        """Row-wise ``left[i] V0 right[i]'`` with V0's per-player 2x2 O/D blocks."""
+        lo, ld, ro, rd = left[:, o], left[:, d], right[:, o], right[:, d]
+        out = np.einsum("ij,ij,j->i", lo, ro, var_o) + np.einsum("ij,ij,j->i", ld, rd, var_d)
+        return ridge_lambda**2 * (out + np.einsum("ij,ij,j->i", lo, rd, cov) + np.einsum("ij,ij,j->i", ld, ro, cov))
+
+    return quad(m[o], m[o]), quad(m[d], m[d]), quad(m[o], m[d]), float(quad(m[-1:], m[-1:])[0])
+
+
 def _posterior_se(
     x: Any,
     yw: np.ndarray,
     beta: np.ndarray,
     n_players: int,
     ridge_lambda: float,
-    fit_weight: "np.ndarray | None" = None,
-    prior_var: "tuple[np.ndarray, np.ndarray, np.ndarray] | None" = None,
-) -> "tuple[dict[str, np.ndarray], dict[str, float]]":
+    fit_weight: np.ndarray | None = None,
+    prior_var: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+) -> tuple[dict[str, np.ndarray], dict[str, float]]:
     """Posterior and sampling SEs of the ridge coefficients from ONE dense Cholesky inverse.
 
     ``x`` is the sqrt-weight-scaled sparse design, so ``X'X`` IS the
@@ -817,21 +836,7 @@ def _posterior_se(
     samp_d = post_d - ridge_lambda * m2_diag[d]
     samp_od = post_od - ridge_lambda * m2_od
 
-    # lambda^2 M V0 M for the player rows (o, d and their cross term) and the hca row.
-    add_o = add_d = add_od = np.zeros(n_players)
-    add_hca = 0.0
-    if prior_var is not None:
-        var_o, var_d, cov = prior_var
-        l2 = ridge_lambda**2
-
-        def _quad(left: np.ndarray, right: np.ndarray) -> np.ndarray:
-            """Row-wise ``left[i] V0 right[i]'`` with V0's per-player 2x2 O/D blocks."""
-            lo, ld, ro, rd = left[:, o], left[:, d], right[:, o], right[:, d]
-            out = np.einsum("ij,ij,j->i", lo, ro, var_o) + np.einsum("ij,ij,j->i", ld, rd, var_d)
-            return l2 * (out + np.einsum("ij,ij,j->i", lo, rd, cov) + np.einsum("ij,ij,j->i", ld, ro, cov))
-
-        add_o, add_d, add_od = _quad(m[o], m[o]), _quad(m[d], m[d]), _quad(m[o], m[d])
-        add_hca = float(_quad(m[-1:], m[-1:])[0])
+    add_o, add_d, add_od, add_hca = _prior_error_terms(m, ridge_lambda, prior_var, n_players)
 
     def _se(var: np.ndarray, add: np.ndarray) -> np.ndarray:
         return np.sqrt(np.maximum(sigma2 * var, 0.0) + np.maximum(add, 0.0))
@@ -860,8 +865,8 @@ def split_half_se_check(
     resolved: pl.DataFrame,
     *,
     ridge_lambda: float = DEFAULT_RIDGE_LAMBDA,
-    refit: "Any | None" = None,
-) -> "tuple[pl.DataFrame, dict[str, float]]":
+    refit: Any | None = None,
+) -> tuple[pl.DataFrame, dict[str, float]]:
     """Odd-vs-even-game refit: are the standard errors on the right scale?
 
     Splits ``resolved`` by the parity of ``contest_id`` (deterministic and
