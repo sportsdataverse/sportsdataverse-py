@@ -38,6 +38,36 @@ def test_same_push_capture_drives_weekly_and_main_reports(tmp_path, monkeypatch)
                     assert integration["checks"][job["name"]] == {"url": job["html_url"], "status": job["conclusion"]}
 
 
+def test_main_denies_incomplete_or_ambiguous_pages(monkeypatch):
+    run, jobs, _ = json.loads((CI / "live-51378869830.json").read_bytes())
+    assert len(jobs) == 1
+    for page in (
+        None,
+        jobs,
+        {"total_count": 1},
+        {"jobs": jobs},
+        {"total_count": True, "jobs": jobs},
+        {"total_count": 1.0, "jobs": jobs},
+        {"total_count": 2, "jobs": jobs},
+        {"total_count": 1, "jobs": jobs[0]},
+    ):
+        monkeypatch.setattr("tools.main_checks.api", lambda _: page)
+        assert main_jobs(run) == []
+    monkeypatch.setattr("tools.main_checks.api", lambda _: json.loads(_page(jobs)))
+    assert main_jobs(run) == jobs
+
+
+def test_conflicting_outcomes_for_one_attempt_are_never_verified():
+    records = json.loads(Path(__file__).with_name("main_attempts.json").read_text())
+    run, jobs = records[1]
+    conflicting = dict(run, conclusion=records[0][0]["conclusion"])
+    commits = [run["head_sha"]]
+    for runs in ([run, conflicting], [conflicting, run]):
+        assert next(history(commits, runs, lambda _: jobs))[2] != "verified"
+        assert first_integration(commits, runs, lambda _: jobs) is None
+        assert not queue(runs, commits, lambda _: jobs)
+
+
 def test_failed_then_cancelled_rerun_has_distinct_job_pages(tmp_path):
     # GitHub Actions runs/30357513488/attempts/{1,2} and their /jobs, projected to report fields.
     first, retry = json.loads((CI / "retry-30357513488.json").read_bytes())

@@ -36,10 +36,16 @@ def has_attempt(run):
 def latest_attempts(runs):
     """A prior attempt cannot supply evidence for a rerun, regardless of input order."""
     by_id = {}
+    seen = set()
     for run in runs:
         if not has_attempt(run):
             # Skipping an unidentifiable run could silently select an earlier success.
             return []
+        key = run["id"], run["run_attempt"]
+        if key in seen:
+            # Conflicting conclusions on the same attempt have no safe order.
+            return []
+        seen.add(key)
         previous = by_id.get(run["id"])
         if previous is None or run["run_attempt"] > previous["run_attempt"]:
             by_id[run["id"]] = run
@@ -95,9 +101,13 @@ def jobs(run):
     if not has_attempt(run):
         return []
     page = api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")
-    rows = attempt_jobs(run, page.get("jobs"))
     # The small main and live workflows must fit one page. Never hide a duplicate.
-    return rows if page.get("total_count") == len(rows) else []
+    if not isinstance(page, dict) or type(page.get("total_count")) is not int:
+        return []
+    rows = page.get("jobs")
+    if not isinstance(rows, list) or not 0 <= page["total_count"] == len(rows) <= 100:
+        return []
+    return attempt_jobs(run, rows)
 
 
 def timestamp(value):
