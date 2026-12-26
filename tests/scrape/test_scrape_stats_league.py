@@ -6,6 +6,7 @@ league-varying seams: season-string spelling, period time math, id decoding,
 and the refill census. All offline.
 """
 
+import gzip
 import importlib
 import json
 from pathlib import Path
@@ -263,6 +264,30 @@ def test_find_empty_maps_the_store_layout(tmp_path) -> None:
     empty = refill.find_empty(tmp_path)
     assert empty[1996] == {("leagueleaders", "playoffs_pergame")}
     assert empty[2001] == {("drafthistory", None)}
+
+
+def test_refill_finds_and_replaces_compressed_empty_captures(tmp_path, monkeypatch) -> None:
+    """A ``.json.gz`` holding ``{}`` is as empty as a plain one; a real small answer and a damaged file are left alone."""
+    season = tmp_path / "leagueleaders" / "2026"
+    season.mkdir(parents=True)
+    again, gone = season / "again.json.gz", season / "gone.json.gz"
+    again.write_bytes(gzip.compress(b"{}"))
+    gone.write_bytes(gzip.compress(b"{}"))
+    (season / "real.json.gz").write_bytes(gzip.compress(b'{"resultSets": []}'))
+    (season / "damaged.json.gz").write_bytes(gzip.compress(b"{}")[:12])
+    assert refill.find_empty(tmp_path) == {2026: {("leagueleaders", "again"), ("leagueleaders", "gone")}}
+
+    payload = {"resultSets": [{"name": "LeagueLeaders", "headers": ["X"], "rowSet": [[1]]}]}
+    stats = SimpleNamespace(nba_stats_leagueleaders=lambda variant, **_k: payload if variant == "again" else {})
+    monkeypatch.setattr(
+        refill, "plan_season", lambda *_a: iter([("leagueleaders", v, {"variant": v}) for v in ("again", "gone")])
+    )
+    monkeypatch.setattr(refill, "load_proxies", lambda: [])
+    monkeypatch.setattr(refill.importlib, "import_module", lambda _name: stats)
+    assert refill.main(league_config.NBA, ["--allow-direct"], default_root=tmp_path) == 0
+    assert json.loads(gzip.decompress(again.read_bytes())) == payload
+    assert not gone.exists(), "still empty: no file, so the next sweep asks again"
+    assert sorted(f.name for f in season.iterdir()) == ["again.json.gz", "damaged.json.gz", "real.json.gz"]
 
 
 def test_store_root_env_override(tmp_path, monkeypatch) -> None:

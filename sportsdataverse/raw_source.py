@@ -89,6 +89,19 @@ def remember(root: str, name: str) -> None:
     _LAST_HIT_GZ[(root, name.rpartition("/")[0])] = name.endswith(".gz")
 
 
+def stored_path(path: Path) -> Optional[Path]:
+    """The file holding the capture named ``path``: ``path.gz`` when that is on disk, else ``path``, else ``None``.
+
+    The order is :func:`candidates`', so the file this names is the one a reader takes. Resume checks ask this
+    rather than ``path.exists()``, which calls a compressed capture missing and downloads it again.
+    """
+    plain = path.with_name(path.name.removesuffix(".gz"))
+    for name in (plain.with_name(plain.name + ".gz"), plain):
+        if name.is_file():
+            return name
+    return None
+
+
 def _mode() -> str:
     mode = os.environ.get("SDV_RAW_MODE", "").strip().lower()
     if mode not in _MODES:
