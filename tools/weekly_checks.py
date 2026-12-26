@@ -28,6 +28,21 @@ else:
 WBB_EXPORT_REPAIR = "ab7d6cb96f5c"
 
 
+def scheduled_exports(run, jobs, legacy):
+    """Read the independent check or the embedded step from an older schedule."""
+    standalone = [
+        job
+        for job in jobs
+        if job["name"] == "WBB export contract"
+        and (job["run_id"], job["run_attempt"], job["head_sha"]) == (run["id"], run["run_attempt"], run["head_sha"])
+    ]
+    if standalone:
+        if len(standalone) != 1 or standalone[0]["conclusion"] != "success":
+            return standalone[0]["conclusion"] if len(standalone) == 1 else None
+        return wbb_export_status(standalone)
+    return wbb_export_status(legacy)
+
+
 def wbb_export_status(jobs):
     """Require a distinct export assertion, even when a provider failed first."""
     if len(jobs) != 1:
