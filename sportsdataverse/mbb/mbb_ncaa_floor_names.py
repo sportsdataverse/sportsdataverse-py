@@ -13,6 +13,12 @@ possession with one unknown player is dropped. Most of the misses are one spelli
    with the roster's, or a nearly identical name, and must be that name's single best.
 
 It is an option: the published ``ncaa_{mbb,wbb}_rapm`` builds don't call it, and nothing here does by default.
+
+What it changes in those ratings, 2011 to 2026 (``tools/cbb_rapm_name_links.py``, one row per season in
+``tools/cbb_rapm_name_links_result.json``): possessions dropped within Division I fall from 1%-18% to 0.2%-4% for men
+and from 1%-19% to under 3% for women. 414 player-seasons of 1,000 or more possessions get a rating they lack today.
+Net ratings with and without it correlate 0.96 to 0.98 through 2018 and 0.985 or more since 2022. Team totals agree
+better with an outside team rating in all 16 men's seasons and in 5 of the 6 women's seasons that have one.
 """
 
 from __future__ import annotations

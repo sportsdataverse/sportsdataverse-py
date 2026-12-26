@@ -439,6 +439,7 @@ HANDWRITTEN = (
     "mbb_ncaa_event_lineups",
     "mbb_ncaa_events",
     "mbb_ncaa_fetch",
+    "mbb_ncaa_floor_names",
     "mbb_ncaa_game_pbp",
     "mbb_ncaa_html",
     "mbb_ncaa_lineup_aggregation",
