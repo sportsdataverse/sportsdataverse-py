@@ -6,10 +6,12 @@ Run python -m tools.maintainer_inventory [--check] from the repository root.
 from __future__ import annotations
 
 import argparse
+import difflib
+import json
 from collections import Counter
 from pathlib import Path
 
-from tools.quality_scoreboard import handwritten_files, mypy_targets
+from tools.quality_scoreboard import handwritten_files, mypy_targets, projected_scoreboard
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "docs/architecture/maintainability.md"
@@ -25,6 +27,10 @@ def _area(path: str) -> str:
 def render(root: Path) -> str:
     files = set(handwritten_files(root))
     targets = set(mypy_targets(root))
+    return _render(files, targets)
+
+
+def _render(files: set[str], targets: set[str]) -> str:
     missing = files - targets
     totals = Counter(map(_area, files))
     gaps = Counter(map(_area, missing))
@@ -56,18 +62,54 @@ def update(text: str, content: str) -> str:
     return text[: text.index(START)] + content + text[text.index(END) + len(END) :]
 
 
+def projection(root: Path, *, check: bool) -> dict[Path, tuple[str, str]]:
+    """Build both files from the same inventory before writing either one."""
+    files = set(handwritten_files(root))
+    configured = mypy_targets(root)
+    guide = root / GUIDE.relative_to(ROOT)
+    original = guide.read_text(encoding="utf-8")
+    updated = update(original, _render(files, set(configured)))
+    board = root / "baseline/scoreboard-devel.json"
+    baseline = board.read_text(encoding="utf-8")
+    # Only the separate replacement procedure can authorize moves. The inventory
+    # contract still checks the mapping and floors when a move is in progress.
+    if check and json.loads(baseline)["details"].get("mypy_target_replacements"):
+        return {guide: (original, updated)}
+    protected = projected_scoreboard(root, baseline, configured, files)
+    return {guide: (original, updated), board: (baseline, protected)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="show the proposed inventory diff without writing")
+    mode.add_argument("--sync", action="store_true", help="refresh the guide and protect additive mypy changes")
     args = parser.parse_args()
-    original = GUIDE.read_text(encoding="utf-8")
-    current = update(original, render(ROOT))
-    if current == original:
-        return 0
-    if args.check:
-        print("Run python -m tools.maintainer_inventory to refresh the module inventory")
+    if args.sync or args.check:
+        try:
+            changes = projection(ROOT, check=args.check)
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        text = GUIDE.read_text(encoding="utf-8")
+        changes = {GUIDE: (text, update(text, render(ROOT)))}
+    stale = False
+    for path, (original, current) in changes.items():
+        if original == current:
+            continue
+        if args.check:
+            name = path.relative_to(ROOT).as_posix()
+            print(
+                "".join(
+                    difflib.unified_diff(original.splitlines(True), current.splitlines(True), "a/" + name, "b/" + name)
+                )
+            )
+            stale = True
+        else:
+            path.write_text(current, encoding="utf-8", newline="\n")
+    if stale:
+        print("Review python -m tools.maintainer_inventory --sync for additive changes.")
         return 1
-    GUIDE.write_text(current, encoding="utf-8")
     return 0
 
 

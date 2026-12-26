@@ -94,6 +94,9 @@ jobs:
         if: ${{ !cancelled() }}
         id: sync
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
+      - name: Show the proposed type inventory diff
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --frozen python -m tools.maintainer_inventory --check
       - name: Check the proposed inventory before measuring the scoreboard
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # Exercise the root inventory after loading CFB and NFL provider subpackages.
