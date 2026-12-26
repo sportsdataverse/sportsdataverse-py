@@ -40,6 +40,10 @@ def test_incomplete_or_misbound_job_page_is_not_cached(tmp_path):
     for response in (
         {"jobs": []},
         {"total_count": -1, "jobs": []},
+        *(
+            {"total_count": len(jobs), "jobs": [{k: v for k, v in job.items() if k != key} for job in jobs]}
+            for key in ("run_id", "run_attempt")
+        ),
         {"total_count": len(jobs) + 1, "jobs": jobs},
         {"total_count": len(jobs), "jobs": [dict(job, run_attempt=2) for job in jobs]},
         {"total_count": len(jobs), "jobs": [dict(job, run_id=0) for job in jobs]},
