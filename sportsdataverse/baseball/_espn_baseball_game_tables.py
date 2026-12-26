@@ -226,7 +226,7 @@ def predictor(payload: Mapping[str, Any]) -> pl.DataFrame:
     home, away = _obj(block.get("homeTeam")), _obj(block.get("awayTeam"))
     if not home and not away:
         return _empty(PREDICTOR_SCHEMA)
-    row = {
+    row: dict[str, int | float | None] = {
         "game_id": _game_id(payload),
         "home_team_id": _to_int(home.get("id")),
         "away_team_id": _to_int(away.get("id")),

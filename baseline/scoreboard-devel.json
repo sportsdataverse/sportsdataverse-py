@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1310,
+      "value": 1311,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1253,
+      "value": 1254,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -502,6 +502,7 @@
       "sportsdataverse/australian_football/squiggle_parsers.py",
       "sportsdataverse/australian_football/squiggle_runtime.py",
       "sportsdataverse/baseball/__init__.py",
+      "sportsdataverse/baseball/_espn_baseball_game_tables.py",
       "sportsdataverse/baseball/_espn_baseball_parsed.py",
       "sportsdataverse/baseball/_espn_baseball_season_tables.py",
       "sportsdataverse/baseball/college_baseball/__init__.py",
@@ -1715,7 +1716,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,310 explicit mypy targets, including 1,253 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,311 explicit mypy targets, including 1,254 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
