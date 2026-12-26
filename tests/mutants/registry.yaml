@@ -10686,6 +10686,16 @@
   expected: kill
   note: A game with no stored period box score falls back to its plays, read-only stores included.
 
+- id: bb-lt-damaged-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    except (AttributeError, KeyError, TypeError, ValueError):'
+  mutant: '    except RuntimeError:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_damaged_inside_is_skipped
+  expected: kill
+  note: A stored period damaged below its top level is skipped alone; the play-by-play stands in for it.
+
 - id: bb-lt-no-period-boxes-in-halves
   group: bb-game-impact
   finding: nba-lineup-totals

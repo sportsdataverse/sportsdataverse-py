@@ -7,6 +7,7 @@ nothing here can reach stats.wnba.com.
 
 from __future__ import annotations
 
+import copy
 import gzip
 import json
 from pathlib import Path
@@ -220,6 +221,38 @@ def test_a_damaged_period_file_leaves_only_its_usable_periods(store: Path) -> No
     assert W._fetch_period_boxes(CHANGED) == {1: good["1"]}
     path.write_text(json.dumps([good]))
     assert W._fetch_period_boxes(CHANGED) == {}
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        {"boxScoreTraditional": "x"},
+        {"homeTeam": "x"},
+        {"players": "x"},
+        {"players": [None]},
+        {"players": [{"familyName": "Moore"}]},
+        {"teamId": "x"},
+    ],
+    ids=["box", "team", "players", "player", "player-id", "team-id"],
+)
+def test_a_period_damaged_inside_is_skipped(
+    store: Path, monkeypatch: pytest.MonkeyPatch, damage: dict[str, Any]
+) -> None:
+    """Damage below the payload's top level drops that period alone, and the lineups still build."""
+    path = store / PERIODS / "2011" / f"{CHANGED}.json"
+    good = json.loads(path.read_text())
+    bad = copy.deepcopy(good["2"])
+    box = bad["boxScoreTraditional"]
+    if "boxScoreTraditional" in damage:
+        bad.update(damage)
+    elif "homeTeam" in damage:
+        box.update(damage)
+    else:
+        box["homeTeam"].update(damage)
+    path.write_text(json.dumps({**good, "2": bad}))
+    assert W._fetch_period_boxes(CHANGED) == {int(k): v for k, v in good.items() if k != "2"}
+    _no_rotation(monkeypatch)
+    assert W.wnba_on_court(CHANGED).height > 0
 
 
 def test_games_played_in_halves_have_no_period_boxes(store: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -20,7 +20,7 @@ Public surface
 from __future__ import annotations
 
 import os
-from typing import Dict, Sequence, Tuple, Union
+from typing import Any, Dict, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -30,7 +30,9 @@ from sportsdataverse.nba import nba_play_context_constants as C
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 from sportsdataverse.nba.nba_play_context import add_play_context
 from sportsdataverse.nba.nba_lineups import (
+    _name_map_from_period_boxes,
     _on_court_rotation_else_pbp,
+    _period_box_oncourt,
     boxscore_home_away,
     parse_rotation_resultsets,
 )
@@ -120,6 +122,16 @@ def _fetch_box(game_id: str) -> dict:
     )
 
 
+def _period_box_reads(box: Any) -> bool:
+    """Whether the lineup readers can read one stored period box score, however deep the damage."""
+    try:
+        _name_map_from_period_boxes({0: box})
+        _period_box_oncourt(box)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+    return True
+
+
 def _fetch_period_boxes(game_id: str) -> Dict[int, dict]:
     """The game's stored period-start box scores, ``{period: payload}``; ``{}`` when none are stored.
 
@@ -145,7 +157,7 @@ def _fetch_period_boxes(game_id: str) -> Dict[int, dict]:
         return {}
     if not isinstance(stored, dict):
         return {}
-    return {int(k): box for k, box in stored.items() if str(k).isdecimal() and box and isinstance(box, dict)}
+    return {int(k): box for k, box in stored.items() if str(k).isdecimal() and box and _period_box_reads(box)}
 
 
 # ---------------------------------------------------------------------------
