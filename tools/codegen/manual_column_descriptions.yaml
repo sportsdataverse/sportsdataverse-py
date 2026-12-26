@@ -53101,6 +53101,40 @@ load_ncaa_mbb_blended_rating:
   low_80: 'Low end of the 80 percent range for where the rating will stand at the end of the season in progress. Filled only in files built from February 1 to the end of March of that season; null in every file published in December 2026.'
   high_80: 'High end of the same 80 percent range as low_80, null whenever low_80 is.'
   team_rating: 'The team''s own rating that season, in points per 100 possessions on the same scale; the same for every player on the team.'
+load_ncaa_mbb_linescore:
+  contest_id: "stats.ncaa.org contest (game) id, stored as text (e.g., \"6607169\")."
+  team: "Team name, as stats.ncaa.org writes it."
+  home_away: "\"home\" or \"away\"; at a neutral site, the side the stats.ncaa.org page lists."
+  period: "Period of play, as text: 1 and 2 are the halves, then `1OT`, `2OT` and so on."
+  points: "Points the team scored in the period; null when the page leaves it blank."
+  final: "Team's final score, repeated on each of its rows."
+  game_date: "Date and start time as the page prints them, as text (\"MM/DD/YYYY HH:MM AM\")."
+  venue: "Arena and city, as the page prints them."
+  attendance: "Attendance as the page prints it; 0 where the page prints 0."
+  team_ncaa_team_id: "stats.ncaa.org team id, new every season; null for a team outside Division I."
+  team_espn_team_id: "ESPN team id, cast to Int32; null when the team has no match."
+  espn_game_id: "ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched."
+  season: "Season, as the year it ends in (2027 is 2026-27)."
+load_ncaa_mbb_officials:
+  contest_id: "stats.ncaa.org contest (game) id, stored as text (e.g., \"6607169\")."
+  role: "The official's role in the crew; null on every row of the first season, because the page gives none."
+  official: "Official's name, as the page prints it."
+  espn_game_id: "ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched."
+  season: "Season, as the year it ends in (2027 is 2026-27)."
+load_ncaa_mbb_team_stats:
+  contest_id: "stats.ncaa.org contest (game) id, stored as text (e.g., \"6607169\")."
+  stat: "Name of the statistic as the page prints it; two pages can name the same one differently (\"Fouls\" and \"PF\", \"FB pts\" and \"Fastbreak Pts\")."
+  period: "Period the values cover: \"total\" for the whole game, \"1st Half\" and \"2nd Half\", then \"1stOT\", \"2ndOT\" and so on."
+  away_team: "Away team's name."
+  away_value: "Away team's value as printed, as text: a count, a percentage (\"52.83\") or minutes (\"200:00\")."
+  home_team: "Home team's name."
+  home_value: "Home team's value as printed, as text; see away_value."
+  away_team_ncaa_team_id: "stats.ncaa.org team id of the away team, new every season; null for a team outside Division I."
+  away_team_espn_team_id: "ESPN team id of the away team, cast to Int32; null when the team has no match."
+  home_team_ncaa_team_id: "stats.ncaa.org team id of the home team, new every season; null for a team outside Division I."
+  home_team_espn_team_id: "ESPN team id of the home team, cast to Int32; null when the team has no match."
+  espn_game_id: "ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched."
+  season: "Season, as the year it ends in (2027 is 2026-27)."
 load_ncaa_mbb_lineups:
   drb: Defensive rebounds by the lineup during the stint.
   duration_mins: Length of the stint in minutes.
@@ -54032,6 +54066,40 @@ load_ncaa_wbb_blended_rating:
   low_80: 'Low end of the 80 percent range for where the rating will stand at the end of the season in progress. Filled only in files built from February 1 to the end of March of that season; null in every file published in December 2026.'
   high_80: 'High end of the same 80 percent range as low_80, null whenever low_80 is.'
   team_rating: 'The team''s own rating that season, in points per 100 possessions on the same scale; the same for every player on the team.'
+load_ncaa_wbb_linescore:
+  contest_id: "stats.ncaa.org contest (game) id, stored as text (e.g., \"6607169\")."
+  team: "Team name, as stats.ncaa.org writes it."
+  home_away: "\"home\" or \"away\"; at a neutral site, the side the stats.ncaa.org page lists."
+  period: "Period of play, as text: 1 to 4 are the quarters, then `1OT`, `2OT` and so on."
+  points: "Points the team scored in the period; null when the page leaves it blank."
+  final: "Team's final score, repeated on each of its rows."
+  game_date: "Date and start time as the page prints them, as text (\"MM/DD/YYYY HH:MM AM\")."
+  venue: "Arena and city, as the page prints them. Null when the page gives none."
+  attendance: "Attendance as the page prints it; 0 where the page prints 0."
+  team_ncaa_team_id: "stats.ncaa.org team id, new every season; null for a team outside Division I."
+  team_espn_team_id: "ESPN team id, cast to Int32; null when the team has no match."
+  espn_game_id: "ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched."
+  season: "Season, as the year it ends in (2027 is 2026-27)."
+load_ncaa_wbb_officials:
+  contest_id: "stats.ncaa.org contest (game) id, stored as text (e.g., \"6607169\")."
+  role: "The official's role in the crew; null on every row of the first season, because the page gives none."
+  official: "Official's name, as the page prints it."
+  espn_game_id: "ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched."
+  season: "Season, as the year it ends in (2027 is 2026-27)."
+load_ncaa_wbb_team_stats:
+  contest_id: "stats.ncaa.org contest (game) id, stored as text (e.g., \"6607169\")."
+  stat: "Name of the statistic as the page prints it; two pages can name the same one differently (\"Fouls\" and \"PF\", \"FB pts\" and \"Fastbreak Pts\")."
+  period: "Period the values cover: \"total\" for the whole game, \"1st Period\" to \"4th Period\" for the quarters, then \"1stOT\", \"2ndOT\" and so on."
+  away_team: "Away team's name."
+  away_value: "Away team's value as printed, as text: a count, a percentage (\"52.83\") or minutes (\"200:00\")."
+  home_team: "Home team's name."
+  home_value: "Home team's value as printed, as text; see away_value."
+  away_team_ncaa_team_id: "stats.ncaa.org team id of the away team, new every season; null for a team outside Division I."
+  away_team_espn_team_id: "ESPN team id of the away team, cast to Int32; null when the team has no match."
+  home_team_ncaa_team_id: "stats.ncaa.org team id of the home team, new every season; null for a team outside Division I."
+  home_team_espn_team_id: "ESPN team id of the home team, cast to Int32; null when the team has no match."
+  espn_game_id: "ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched."
+  season: "Season, as the year it ends in (2027 is 2026-27)."
 load_ncaa_wbb_lineups:
   drb: Defensive rebounds by the lineup during the stint.
   duration_mins: Length of the stint in minutes.
