@@ -44,6 +44,8 @@ first one published, keyed by its end year.
 
 The two `ncaa_{mbb,wbb}_blended_rating` files (season 2026) were downloaded on 2026-12-26, the day they were published.
 
+The `ncaa_mfb_player_defense` file (season 2026) was downloaded on 2026-12-26, after every season was published.
+
 The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on 2026-12-25, the day they were published.
 
 | Tags | Producer |
@@ -56,6 +58,7 @@ The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
 | `ncaa_{mbb,wbb}_blended_rating` | sportsdataverse-data (`.github/workflows/blended-rating.yml`) |
+| `ncaa_mfb_player_defense` | ncaa-mfb-football-data |
 | `espn_mens_college_basketball_{rolling_windows,percentiles}`, `ncaa_mbb_metric_curves` | hoopR-mbb-data |
 | `espn_womens_college_basketball_{rolling_windows,percentiles}`, `ncaa_wbb_metric_curves` | wehoop-wbb-data |
 | `espn_nba_percentiles` | hoopR-nba-data |

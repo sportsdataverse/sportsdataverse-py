@@ -47,6 +47,7 @@ from sportsdataverse.soccer.mls.mls_api_parsers import (
     parse_mls_api,
     parse_mls_entity,
     parse_mls_match,
+    parse_mls_match_commentary,
     parse_mls_match_events,
     parse_mls_standings,
 )
@@ -55,13 +56,13 @@ STATS_API = "https://stats-api.mlssoccer.com"
 SPORT_API = "https://sportapi.mlssoccer.com"
 DAPI = "https://dapi.mlssoccer.com"
 
-# Live captures committed here (2026-12-22, match_events 2026-12-25), newer or fuller than the reference checkout's.
+# Live captures committed here (2026-12-22, match_events 2026-12-25, match_commentary 2026-12-26), newer or fuller than the reference checkout's.
 FIXTURES = ROOT / "tests/fixtures/mls_api"
-_LIVE = ("content_season", "match_events", "sportapi_matches_by_sportec_ids")
+_LIVE = ("content_season", "match_commentary", "match_events", "sportapi_matches_by_sportec_ids")
 
 _TOKEN = re.compile(r"\{([^}]+)\}")
 
-# Curated per-route metadata. Thirteen routes across three hosts with no shared
+# Curated per-route metadata. Fourteen routes across three hosts with no shared
 # naming convention -- a slug algorithm would only produce worse names than this
 # table (``matches_seasons_season_id`` for the season schedule, say).
 #   path -> (short, host override, parser, capture file)
@@ -91,6 +92,12 @@ _ROUTES: Dict[str, tuple] = {
         None,
         "parse_mls_match_events",
         "statsapi_match_key_events.json",
+    ),
+    "/matches/{matchId}/commentary": (
+        "match_commentary",
+        None,
+        "parse_mls_match_commentary",
+        "statsapi_match_commentary.json",
     ),
     "/clubs/{clubId}": ("club", None, "parse_mls_entity", "statsapi_club_single.json"),
     "/api/matches/{matchId}": (
@@ -130,6 +137,7 @@ _PARSERS = {
     "parse_mls_api": parse_mls_api,
     "parse_mls_entity": parse_mls_entity,
     "parse_mls_match": parse_mls_match,
+    "parse_mls_match_commentary": parse_mls_match_commentary,
     "parse_mls_match_events": parse_mls_match_events,
     "parse_mls_standings": parse_mls_standings,
 }
@@ -148,8 +156,11 @@ _QUERY_NAMES = {
 # Wire keys that need a runtime coercion before they hit the query string.
 _QUERY_TRANSFORMS = {"is_live": "bool_str"}
 
-# Defaults of query parameters, by endpoint: the feed's own page size cuts a match's events short.
-_QUERY_DEFAULTS: dict[str, dict[str, Any]] = {"match_events": {"per_page": 1000}}
+# Defaults of query parameters, by endpoint: the feed's own page size cuts a match short.
+_QUERY_DEFAULTS: dict[str, dict[str, Any]] = {
+    "match_commentary": {"per_page": 1000},
+    "match_events": {"per_page": 1000},
+}
 
 _PYTYPE = {"integer": "int", "boolean": "bool", "string": "str"}
 
@@ -164,7 +175,10 @@ _EXAMPLE: Dict[str, Any] = {
 }
 
 # Endpoints whose example is another match, club or season than ``_EXAMPLE``'s (that match ended 0-0).
-_EXAMPLE_BY_SHORT: dict[str, dict[str, Any]] = {"match_events": {"match_id": "MLS-MAT-0009HM"}}
+_EXAMPLE_BY_SHORT: dict[str, dict[str, Any]] = {
+    "match_commentary": {"match_id": "MLS-MAT-0009HM"},
+    "match_events": {"match_id": "MLS-MAT-0009HM"},
+}
 
 _SEE_ALSO = [
     {
@@ -179,18 +193,33 @@ _SEE_ALSO = [
     },
 ]
 
+_TERMS = (
+    "Terms: the MLS terms of service (https://www.mlssoccer.com/legal/terms-of-service) allow personal, "
+    "noncommercial use and forbid scraping or harvesting to build a database. Call this for the matches "
+    "you look at; do not loop it over seasons, republish its rows as a dataset or use it in a "
+    "commercial product."
+)
+
 # An endpoint's own docstring block, read instead of the family's.
 _DOCSTRINGS: dict[str, dict[str, Any]] = {
+    "match_commentary": {
+        "example_import": True,
+        "raises": [
+            "sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown match id).",
+        ],
+        "notes": [
+            _TERMS,
+            "``event_id`` is the id of the same event in ``mls_match_events``: join on it for shot locations, xG and "
+            "player names. The line-ups, a disallowed goal and the end of the match have no row there.",
+        ],
+    },
     "match_events": {
         "example_import": True,
         "raises": [
             "sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown match id).",
         ],
         "notes": [
-            "Terms: the MLS terms of service (https://www.mlssoccer.com/legal/terms-of-service) allow personal, "
-            "noncommercial use and forbid scraping or harvesting to build a database. Call this for the matches "
-            "you look at; do not loop it over seasons, republish its rows as a dataset or use it in a "
-            "commercial product.",
+            _TERMS,
             "Direction: ``x`` / ``y`` of ``shots`` turn every shot to one goal, ``x`` 0 to 105 meters toward it and "
             "``y`` 0 to 68 with the attacking team's left at the high end. ``position_x`` / ``position_y`` are the "
             "feed's own values, where the teams swap ends at half-time.",
@@ -263,6 +292,37 @@ _BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
             "total_time_second_half_extra": "Stoppage time of the second half.",
             "total_time_penalty": "Elapsed time of the penalty shootout.",
             "playing_time_penalty": "Playing time of the penalty shootout.",
+        },
+    },
+    "match_commentary": {
+        "match_info": {
+            "competition_name": "Name of the competition.",
+            "match_title": "Home and away team names, joined by a colon.",
+            "result": "Score, home first, e.g. 3:2.",
+            "minute_of_play": "Last minute played, e.g. 90+9.",
+            "match_status": "State of the match, e.g. finalWhistle.",
+            "data_status": "State of the data, e.g. postmatch.",
+            "kickoff_time": "Actual kick-off time (UTC).",
+            "planned_kickoff_time": "Scheduled kick-off time (UTC).",
+            "created": "When the feed last wrote this record (UTC).",
+            "match_day": "Match day number within the season.",
+            "match_day_id": "Sportec id of the match day (MLS-DAY-...).",
+        },
+        "commentary": {
+            "event_id": "Id of the event in the feed, the same as in the events of mls_match_events.",
+            "event_type": "Kind of item, e.g. Goal, ShotAtGoal, Foul, Caution, Substitution or Lineups.",
+            "sub_type": "The feed's finer kind, e.g. SavedShot, OwnGoal or Yellow; null for most kinds.",
+            "game_section": "Period of the item: firstHalf or secondHalf in the matches read.",
+            "minute": "Match minute; 45 or 90 in stoppage time, 0 before the kick-off.",
+            "stoppage_minute": "Minute of stoppage time, 2 for 45+2; null outside it.",
+            "clock_seconds": "Seconds on the running clock, 2700 at the start of the second half.",
+            "event_time": "Time of day of the item (UTC).",
+            "team_id": "Sportec id of the item's team: the fouling team of a foul, the conceding one of an own goal.",
+            "team_name": "Short name of the item's team, e.g. Miami.",
+            "team_abbreviation": "Three-letter code of the item's team, e.g. MIA.",
+            "player_id": "Sportec id of the main player: shooter, fouler, booked player, player coming on.",
+            "other_player_id": "Sportec id of the second player: fouled player or player going off.",
+            "commentary": "The sentence MLS shows for the item, in English.",
         },
     },
     "match_events": {

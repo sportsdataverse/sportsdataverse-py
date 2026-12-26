@@ -405,6 +405,7 @@ from sportsdataverse.nhl import nhl_line_games as nhl_line_games  # noqa: F401
 from sportsdataverse.nhl import nhl_microstat_pbp as nhl_microstat_pbp  # noqa: F401
 from sportsdataverse.nhl import nhl_pbp_disk as nhl_pbp_disk  # noqa: F401
 from sportsdataverse.nhl import nhl_penalty_value as nhl_penalty_value  # noqa: F401
+from sportsdataverse.nhl import nhl_player_projection as nhl_player_projection  # noqa: F401
 from sportsdataverse.nhl import nhl_player_props as nhl_player_props  # noqa: F401
 from sportsdataverse.nhl import nhl_predict_games as nhl_predict_games  # noqa: F401
 from sportsdataverse.nhl import nhl_records_coach_milestone_wins as nhl_records_coach_milestone_wins  # noqa: F401
@@ -778,6 +779,7 @@ __all__ = [
     "nhl_penalty_value",
     "nhl_player_game_log",
     "nhl_player_landing",
+    "nhl_player_projection",
     "nhl_player_props",
     "nhl_player_spotlight",
     "nhl_playoff_bracket",

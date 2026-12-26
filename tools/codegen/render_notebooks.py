@@ -45,6 +45,7 @@ _LEAGUES = "cfb|nfl|nba|wnba|mbb|wbb|mlb|nhl|pwhl"
 ROOT = Path(__file__).resolve().parents[2]
 NB_DIR = ROOT / "examples" / "notebooks"
 OUT_DIR = ROOT / "docs" / "docs" / "tutorials"
+CHART_STYLE = Path(__file__).with_name("tutorials.matplotlibrc")
 
 # (stem, sidebar label, sidebar_position). Order groups by sport family to match
 # the docs sidebar (Basketball, Football, Baseball, Hockey); position is what the
@@ -101,7 +102,9 @@ def _execute(nb):
     """Execute a notebook in-memory; raise :class:`NotebookCellError` naming every bad cell, not only the first."""
     from nbclient import NotebookClient
 
-    NotebookClient(nb, timeout=180, kernel_name="python3", allow_errors=True).execute()
+    # The kernel reads our matplotlibrc, not the machine's, so chart size and fonts don't depend on where this runs.
+    env = {**os.environ, "MATPLOTLIBRC": str(CHART_STYLE)}
+    NotebookClient(nb, timeout=180, kernel_name="python3", allow_errors=True).execute(env=env)
     if problems := _cell_problems(nb):
         raise NotebookCellError("; ".join(problems))
 

@@ -154,6 +154,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_goalie_saves](additional/analytics.md#nhl_goalie_saves) | Starting goalie saves projection with a central interval, per goalie-game. |
 | [nhl_in_game_win_prob](additional/analytics.md#nhl_in_game_win_prob) | Per-play live home win probability from the bundled in-game logistic. |
 | [nhl_penalty_value](additional/analytics.md#nhl_penalty_value) | Per-player net penalty drawn/taken value. |
+| [nhl_player_projection](additional/analytics.md#nhl_player_projection) | Project every NHL skater's regular season from his last three. |
 | [nhl_player_props](additional/analytics.md#nhl_player_props) | Empirical-Bayes shots/points player-prop projections. |
 | [nhl_predict_games](additional/analytics.md#nhl_predict_games) | Vectorized pregame margin/win-prob/total (+ market edge) over a schedule. |
 | [nhl_score_distribution](additional/analytics.md#nhl_score_distribution) | Most likely final scores per game, from the regulation score model behind `nhl_predict_games`. |

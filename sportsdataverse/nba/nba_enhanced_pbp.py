@@ -744,8 +744,10 @@ def _classify_events(df: pl.DataFrame) -> pl.DataFrame:
 
 #: ``person_id`` the feed's plays give a player whom every box score lists under another id. The WNBA's 1997 and 1998
 #: plays call Penny Moore 100069 ("McCray, Nikki ("); the box scores of the same games list her as 100374, and
-#: Nikki McCray herself is 100198. Under both ids she would hold two of her side's five spots.
-_PLAY_ID_FIXES = {100069: 100374}
+#: Nikki McCray herself is 100198. Under both ids she would hold two of her side's five spots. Three 2013 games' plays
+#: call Chelsea Hopkins (203563) 1962936717, and one play of 1020800187 calls Val Berezhynska (201491) 1962936173.
+#: No other player's plays since 2006 carry an id the box score lacks.
+_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491}
 
 
 def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00") -> pl.DataFrame:
