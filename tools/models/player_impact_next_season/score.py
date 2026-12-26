@@ -48,6 +48,29 @@ the two 2007 to 2013 ratings, so their intervals run narrow.
 
 Whatever comes out, no rating changes here, and no rating is tuned on these seasons to pass a second time.
 
+Result, 2026-12-26 (``result_nba.json``, ``result_wnba.json``). The same five ratings pass in both leagues: ``rapm``,
+``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and ``reml_rapm``. ``spm`` and ``bpm`` fail in both. Root mean
+squared error in points, then log loss, over every scored season:
+
+====================  ================  ================
+column                NBA, 17,499       WNBA, 3,182
+====================  ================  ================
+``adj_rapm``          12.02, 0.614      11.73, 0.636
+``boban``             12.14, 0.624      11.84, 0.643
+``rapm``              12.14, 0.621      11.85, 0.643
+``team_margin_...``   12.30, 0.634      12.24, 0.666
+``spm``               12.50, 0.651      12.06, 0.657
+``bpm``               12.50, 0.631      11.91, 0.642
+``home_only``         12.84, 0.672      12.30, 0.671
+====================  ================  ================
+
+Both failures are about the size of the numbers, not the order they put teams in: ``spm`` and ``bpm`` go with the real
+margin better than the rival does in both leagues (NBA r 0.308 and 0.340 against 0.292). ``spm`` is spread far too
+narrowly (slope 3.0) and ``bpm`` far too widely (slope 0.58), because nothing pulls it in for players with few minutes:
+it reaches -93 in 1999, and one NBA forecast for 2000 is a 63-point margin. Among the ratings that pass, ``reml_rapm``
+has the lowest log loss on the 2007 to 2013 games in both leagues (0.603 and 0.634); gaps between passing ratings were
+not tested.
+
 Traps. An ``nba_stats_player_game_logs`` file is named by the season's STARTING year and its ``season`` column holds
 the ending one; ``nba_player_impact`` uses the ending year for both. The WNBA uses the calendar year throughout.
 """
