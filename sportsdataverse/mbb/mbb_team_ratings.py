@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
+from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
 from sportsdataverse._temporal import as_date
 
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT
@@ -760,7 +761,7 @@ def _blend_ratings(eff: pl.DataFrame, ratings: pl.DataFrame, prior: pl.DataFrame
     return pl.concat(frames)
 
 
-def _league_loaders(league: str):  # type: ignore[no-untyped-def]
+def _league_loaders(league: str) -> tuple[_SeasonListLoader, _SeasonListLoader]:
     """(schedule, team_box) loaders for a league -- the mens cores serve wbb too.
 
     The team box loader adds the finished games ESPN has no team box for (from the NCAA box, then
@@ -777,9 +778,13 @@ def _league_loaders(league: str):  # type: ignore[no-untyped-def]
     )
 
 
-def _filled_team_box_loader(  # type: ignore[no-untyped-def]
-    load_schedule, load_team_box, load_player_box, *, league
-):
+def _filled_team_box_loader(
+    load_schedule: _SeasonListLoader,
+    load_team_box: _SeasonListLoader,
+    load_player_box: _SeasonListLoader,
+    *,
+    league: str,
+) -> _SeasonListLoader:
     """``load_team_box`` plus the games the NCAA box and :func:`_fill_missing_team_box` can add for the same seasons.
 
     The player box is read only when a finished game has no team box. A failed read raises, like the

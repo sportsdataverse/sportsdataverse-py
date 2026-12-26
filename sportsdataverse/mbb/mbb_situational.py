@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse._common import SeasonLoader as _SeasonLoader
 from sportsdataverse._common.situational_splits import (
     DEF_SLOTS,
     OFF_SLOTS,
@@ -175,7 +176,7 @@ def _with_counts(team_games: pl.DataFrame, counts: pl.DataFrame) -> pl.DataFrame
     return out.sort("_i").select(list(_TEAM_GAMES)).cast(_TEAM_GAMES)
 
 
-def _load_pbp(league: str):  # type: ignore[no-untyped-def]
+def _load_pbp(league: str) -> _SeasonLoader:
     """The stats.ncaa.org pbp loader (the mens core serves wbb too)."""
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp

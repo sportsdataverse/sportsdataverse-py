@@ -191,7 +191,7 @@ _SHOT_WORDS = {
 class _Ids:
     """Player id rewriting into ESPN's space, collecting what did not map."""
 
-    def __init__(self, players: Mapping[str, Any]):
+    def __init__(self, players: Mapping[str, Any]) -> None:
         self.players = players
         self.unmapped: set[str] = set()
 

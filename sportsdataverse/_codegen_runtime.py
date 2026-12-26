@@ -62,10 +62,17 @@ def _str_or_null(v: object) -> str | None:
 
 
 def _page_of(rows: Any) -> str:
-    """``"game_id 5: "`` for the rows of one game: Python shows a repeated warning text once, so a loop needs the id."""
-    first = rows[0] if isinstance(rows, (list, tuple)) and rows and isinstance(rows[0], dict) else {}
-    key = next((k for k in ("match_id", "game_id", "game_cms_id") if isinstance(first.get(k), (int, str))), None)
-    return f"{key} {first[key]}: " if key else ""
+    """``"game_id 5: "`` for the rows of one game: Python shows a repeated warning text once, so a loop needs the id.
+
+    Rows of several games (a schedule) are ``""``: the first game's id would name the wrong one.
+    """
+    if not (isinstance(rows, (list, tuple)) and rows and all(isinstance(r, dict) for r in rows)):
+        return ""
+    for key in ("match_id", "game_id", "game_cms_id"):
+        value = rows[0].get(key)
+        if isinstance(value, (int, str)) and all(r.get(key) == value for r in rows):
+            return f"{key} {value}: "
+    return ""
 
 
 def _from_rows(rows: List[Any]) -> pl.DataFrame:

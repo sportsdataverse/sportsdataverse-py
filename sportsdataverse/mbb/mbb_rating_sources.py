@@ -17,6 +17,7 @@ from collections import Counter
 
 import polars as pl
 
+from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
 from sportsdataverse._common.ratings import id_text
 from sportsdataverse._temporal import as_date
 from sportsdataverse.errors import InsufficientInputError
@@ -176,7 +177,7 @@ def ncaa_box_rows(raw_schedule: pl.DataFrame, ncaa_box: pl.DataFrame, ncaa_sched
     )
 
 
-def _ncaa_loaders(league: str):  # type: ignore[no-untyped-def]
+def _ncaa_loaders(league: str) -> tuple[_SeasonListLoader, _SeasonListLoader]:
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_schedule, load_ncaa_wbb_team_box
 

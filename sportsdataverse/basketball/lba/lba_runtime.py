@@ -259,6 +259,8 @@ def _stage(where: str, params: Mapping[str, Any], body: Mapping[str, Any]) -> No
             )
     elif params.get("d") is not None:
         days = [_round_number(day) for day in _list(_obj(body.get("filters")).get("days"))]
+        if body.get("matches") and int(params["d"]) not in days:  # nothing says whether several stages have it
+            raise AssetFetchError(f"{where}: the body has games but doesn't list round {params['d']}")
         if days.count(int(params["d"])) > 1:  # the site answers with one of them
             known = f", one of {stages}" if stages else ""
             raise AssetFetchError(f"{where}: several stages have a round {params['d']}; pass stage too{known}")

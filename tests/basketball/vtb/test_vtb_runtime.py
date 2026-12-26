@@ -14,6 +14,7 @@ import pytest
 import requests
 
 from sportsdataverse.basketball import basketball_runtime as bb
+from sportsdataverse.basketball import vtb
 from sportsdataverse.basketball.vtb import vtb_infobasket_runtime as ib
 from sportsdataverse.basketball.vtb import vtb_league_runtime as lg
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -343,6 +344,17 @@ def test_a_player_listed_twice_is_refused_unless_only_the_number_differs(field, 
         return
     with pytest.raises(AssetFetchError, match=r"game 921391 lists person \d+ twice"):
         ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+
+
+def test_a_player_listed_twice_with_the_id_once_as_text_is_one_player(transport):
+    def mutate(d):
+        players = d["GameTeams"][0]["Players"]
+        players.append({**players[0], "DisplayNumber": "99", "PersonID": f"{players[0]['PersonID']}.0"})
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    got = ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+    who = got["GameTeams"][0]["Players"][0]["PersonID"]
+    assert vtb.parse_vtb_infobasket_box_score(got)["person_id"].to_list().count(who) == 1
 
 
 def test_a_player_listed_for_both_clubs_is_refused(transport):

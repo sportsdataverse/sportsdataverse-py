@@ -65,10 +65,25 @@ def test_v2_scores_with_the_v2_model(fn):
     assert not own.equals(fn(pbp, shifts, model_dir=V1, xg_model="v1", players=_players()))
 
 
+def _check_capture(result: pl.DataFrame, name: str, model: str) -> None:
+    """Compare with the matching pre-switch scorer, independently of today's routing and rates."""
+    rows = pl.read_parquet(FIX / "pre_2070" / f"{name}.parquet")
+    expected = rows.filter(pl.col("model") == model).drop("model")
+    keys = {"unit_ratings": ["team", "unit_ids"], "shot_value": ["game_id", "event_id"]}.get(name, ["player_id"])
+    assert expected.height > 0
+    assert_frame_equal(result.sort(keys), expected.sort(keys))
+
+
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)
 def test_v2_is_the_default_and_scored_shots_name_their_own_model(fn):
     pbp, shifts = _games()
     named = {m: fn(pbp, shifts, model_dir=d, xg_model=m, players=_players()) for m, d in (("v1", V1), ("v2", V2))}
+    for model, result in named.items():
+        # Only one line reaches the 20-minute default on these three games. Check all 275.
+        if fn is nhl_unit_ratings:
+            scored = _scored_v2() if model == "v2" else nhl_xg(pbp, model_dir=str(V1))
+            result = fn(scored, shifts, min_toi=0.0, xg_scored=True, players=_players())
+        _check_capture(result, fn.__name__.removeprefix("nhl_"), model)
     assert_frame_equal(fn(pbp, shifts, model_dir=V2, players=_players()), named["v2"])
     # shots that come scored are measured against the rates of the model that scored them
     assert_frame_equal(fn(_scored_v2(), shifts, xg_scored=True, players=_players()), named["v2"])
@@ -104,6 +119,8 @@ def test_shot_value_scores_with_v2_unless_told_otherwise():
     first = nhl_shot_value(pbp, model_dir=V1, xg_model="v1")
     assert_frame_equal(first, nhl_shot_value(nhl_xg(pbp, model_dir=str(V1)), xg_scored=True))
     assert first["x_rebound"].is_null().all()
+    _check_capture(first, "shot_value", "v1")
+    _check_capture(shots, "shot_value", "v2")
 
 
 @pytest.mark.parametrize("fn", FUNCTIONS, ids=lambda f: f.__name__)

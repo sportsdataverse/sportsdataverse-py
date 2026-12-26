@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from tools.main_checks import api
+from tools.main_checks import api, attempt_jobs, has_attempt
 from tools.run_mutants import load_registry
 from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages, scheduled_exports
 
@@ -48,7 +48,7 @@ def audit_nightly(run, jobs, reports, registry):
     """Require all shard names, jobs, case IDs and definitions, even on green runs."""
     if (run["event"], run["head_branch"], run["path"]) != ("schedule", "main", ".github/workflows/quality.yml"):
         raise ValueError("expected a scheduled quality run on main")
-    sha, attempt = run["head_sha"], run["run_attempt"]
+    sha, attempt = run.get("head_sha"), run.get("run_attempt")
     expected = _manifest(registry)
     missing = set(expected)
     names = {f"mutation-nightly-{i}-{attempt}": i for i in range(SHARDS)}
@@ -57,7 +57,7 @@ def audit_nightly(run, jobs, reports, registry):
     seen = set()
     for source, rows in reports:
         name = source["artifact"]
-        if (source["id"], source["run_attempt"], source["checkout"]) != (run["id"], attempt, sha):
+        if (source["id"], source["run_attempt"], source["checkout"]) != (run.get("id"), attempt, sha):
             problems.append(f"wrong run, attempt or checkout for {name}")
             continue
         if name not in names or name in seen or not rows:
@@ -73,9 +73,7 @@ def audit_nightly(run, jobs, reports, registry):
             missing.remove(key)
 
     expected_jobs = {f"mutation registry ({i + 1}/{SHARDS})" for i in range(SHARDS)}
-    valid_jobs = [
-        job for job in jobs if (job["run_id"], job["run_attempt"], job["head_sha"]) == (run["id"], attempt, sha)
-    ]
+    valid_jobs = attempt_jobs(run, jobs)
     counts = Counter(job["name"] for job in valid_jobs)
     ok = Counter(job["name"] for job in valid_jobs if job["conclusion"] == "success")
     coverage = [j for j in valid_jobs if j["name"] == "coverage delta (offline suite)"]
@@ -104,7 +102,7 @@ def audit_nightly(run, jobs, reports, registry):
         and not (incomplete or problems or missing or failures)
     )
     return {
-        "run": run["id"],
+        "run": run.get("id"),
         "attempt": attempt,
         "revision": sha,
         "includes_repair": after_repair,
@@ -172,6 +170,9 @@ def compare_current(result, scheduled):
 
 def main():
     run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
+    if not has_attempt(run):
+        print(json.dumps({"recovered": False, "unavailable": ["incomplete workflow run identity"]}))
+        return 1
     audit = Audit()
     files = pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
     reports = evidence({run["id"]: run}, files, audit)

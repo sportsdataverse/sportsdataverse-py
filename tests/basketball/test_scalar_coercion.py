@@ -101,6 +101,16 @@ def test_a_column_without_a_plain_value_is_null_and_every_row_stays(fn, values):
     assert [int(k) for k in df["k"]] == [0, 1] and df["v"].to_list() == [None, None]
 
 
+def test_the_warning_names_a_game_only_when_every_row_is_of_that_game():
+    """A schedule's rows are of many games: the first one's id would send the reader to the wrong game."""
+    for games, name in (((5, 5), "game_id 5: "), ((5, 6), ""), ((5, None), "")):
+        with pytest.warns(UserWarning) as caught:
+            _from_rows([{"game_id": g, "v": v} for g, v in zip(games, (1, [2]))])
+        assert [str(w.message) for w in caught] == [
+            f"{name}a list or object in ['v'], where a plain value belongs, is null"
+        ]
+
+
 @pytest.mark.parametrize("fn", _FRAMES)
 def test_the_warning_is_raised_when_warnings_are_errors_and_unreadable_rows_warn(fn):
     with warnings.catch_warnings():
