@@ -201,7 +201,8 @@ sportsdataverse/
   hockey/     # 19 HockeyTech league families (PWHL is top-level) + college hockey (mch/wch, ESPN) + SIHF (sihf, Swiss)
               #   + European leagues (del_, icehl, eihl, metal, elh, liiga, shl, ha, nl, magnus, khl, vhl)
   basketball/ # international basketball families (fiba_hub, genius, atrium, nbl_au, feb, scb, lba, acb, ibba, wjbl, vtb, kbl,
-              #   bleague, kzs, lkl, tbf, cebl, aba, easl, bnxt, tpbl, plg, cba, dbl) + the shared basketball_runtime
+              #   bleague, kls, kzs, lkl, tbf, cebl, cibacopa, proa, plk, hunbasket, lnp, laliganacional, aba, easl, bnxt, tpbl,
+              #   plg, cba, dbl) + the shared basketball_runtime
               #   + euroleague/ + the ESPN side leagues nbl/, fiba/, olympics_mbk/, olympics_wbk/, nbasl_<city>/ (6)
               #   + unrivaled/ (3-on-3, runtime only: unrivaled_runtime reads the league's pages through _site_pages.py)
   baseball/   # College baseball + softball (ESPN + stats.ncaa.org pbp parsers)
@@ -835,7 +836,7 @@ from sportsdataverse.hockey.bchl import bchl_pbp   # per-league module
   always a league: `genius` and `atrium` serve many competitions, `scb` serves BBL and DBBL, `bnxt` is the
   Sportpress family, `dbl` the Sportality one, `plg` the P. LEAGUE+ pair. Requests are spaced at least 1 s
   through `basketball/basketball_runtime.py` (a throttled `SESSION`; `SpacedSession` for a provider that needs
-  longer: ABA 2 s, EuroLeague 4 s). A `PoliteSession` uses the proxy in `SDV_PY_PROXY` when it is set, and
+  longer: ABA and hunbasket 2 s, EuroLeague 4 s). A `PoliteSession` uses the proxy in `SDV_PY_PROXY` when it is set, and
   `GENIUS_PROXY` / `CBA_PROXY` win for their readers; a proxy URL is never logged; the season is the END year at the
   public API and each runtime maps it to the provider's key.
 
@@ -1137,15 +1138,14 @@ column as `Int64` at the parser boundary; `*_ids` list columns are not ids. All 
 `_codegen_runtime._cast_ids_int64`, by family:
 
 - ESPN: `_common_espn_parsers._ids_int64`, which skips the text-by-design ids in `_TEXT_IDS` (`now_id`).
+  The soccer and cricket parsers (`soccer_espn_parsers`, `cricket_espn_parsers`) apply it in their `_out`.
 - NHL, HockeyTech and the ESPN golf leaderboard: `_codegen_runtime._cast_id_columns`, whose `text_ids` argument
   names the text ids (NHL stats-rest `formatted_season_id` and the country `id`).
 
 `_codegen_runtime._pandas_ids` keeps the ids nullable `Int64` (or `int64[pyarrow]` for the Arrow-backed
 frames) when `return_as_pandas=True`. A column holding a value that is not an integer is refused, not
 forced: the column keeps its dtype and every row, and the parser warns `SchemaDriftWarning` naming it.
-Not yet covered: the soccer and cricket ESPN wrappers routed to `soccer_espn_parsers` /
-`cricket_espn_parsers`, and the hand-written helpers that still pin Utf8 ids, so cast before joining
-across those.
+Not yet covered: the hand-written helpers that still pin Utf8 ids, so cast before joining across those.
 The release loaders (`load_pwhl_*`, `load_<lg>_rosters`, `load_<lg>_game_rosters`, ...) keep the dtypes their
 files were published with. A String id (`athlete_id` in the ESPN rosters, `game_id` in most game rosters, the
 PWHL schedule / pbp ids) must be cast with `.cast(pl.Int64)` before joining live parser output, or the join
@@ -1446,9 +1446,11 @@ hokej.cz (`elh`), Liiga (`liiga`), SHL (`shl`), HockeyAllsvenskan (`ha`), Nation
 (`nationalleague`), Ligue Magnus (`magnus`), KHL (`khl_rest`, `khl_webcaster`) and VHL (`vhl`)), the international
 basketball leagues (FIBA `fiba_gdap` / `fiba_gamepage`, Genius Sports LiveStats (`genius`), Sportradar Atrium (`atrium`),
 NBL Australia (`nbl_rosetta`), FEB (`feb`), BBL and DBBL (`scb`), Lega Basket (`legabasket`), ACB (`acb`), IBBA (`ibba`,
-`ibba_segev`), W League (`wjbl`), VTB (`vtb_infobasket`, `vtb_league`), KBL (`kbl`), B.LEAGUE (`bleague`), KZS (`kzs`),
-LKL (`lkl`), TBF (`tbf`), CEBL (`cebl`), ABA League (`aba`), EASL (`easl`), BNXT (`sportpress`), TPBL (`tpbl`), P. LEAGUE+
-(`pleague`, `pleague_preciser`), CBA (`cba`) and Basketligaen (`sportality`)), stats.ncaa.org, The Odds API, and the
+`ibba_segev`), W League (`wjbl`), VTB (`vtb_infobasket`, `vtb_league`), KBL (`kbl`), B.LEAGUE (`bleague`), KLS (`kls`),
+KZS (`kzs`), LKL (`lkl`), TBF (`tbf`), CEBL (`cebl`), CIBACOPA (`cibacopa`), ProA (`proa`), PLK (`plk`), Hungary's NB I/A
+(`hunbasket`), Serie A2 (`lnp`), Argentina's two leagues (`laliganacional`), ABA League (`aba`), EASL (`easl`), BNXT
+(`sportpress`), TPBL (`tpbl`), P. LEAGUE+ (`pleague`, `pleague_preciser`), CBA (`cba`) and Basketligaen (`sportality`)),
+stats.ncaa.org, The Odds API, and the
 prediction markets Polymarket (`polymarket`) and Kalshi (`kalshi`). ESPN's content API
 (`espn_content`) and ESPN Fantasy (`espn_fantasy`, public leagues only: no cookies,
 so a private league is a 401) file under ESPN.
@@ -1485,7 +1487,7 @@ The parts worth repeating here:
 - **Schema sources are four shapes**: `schemas/<name>.yaml`,
   `schemas/<name>/<league>.yaml`, `schemas/native/<stem>/` and
   `schemas/autodoc/<league>/`.
-- **`FLAT_APIS` has 105 families**, not three.
+- **`FLAT_APIS` has 112 families**, not three.
 - **The documented leagues come from `docs/src/data/leagues.json`**, written by
   `render_leagues_json()`; `docs/sidebars.ts` reads that file and hard-codes nothing.
 - **Returns-table descriptions go in `manual_column_descriptions.yaml`**, never in

@@ -1205,6 +1205,254 @@ goalie_shot_location_top_10:
   player_team_place_name_with_preposition_fr: Team's place name with its French preposition (e.g., 'de Winnipeg').
   player_team_team_logo_dark: URL of the team's logo for dark backgrounds.
   player_team_team_logo_light: URL of the team's logo for light backgrounds.
+mls_match_report:
+  key_moments.commentary: The sentence of the feed's text commentary; null without the commentary.
+  key_moments.event_id: The feed's id of the event, the same in every table of the match.
+  key_moments.event_time: Time of day of the event (UTC).
+  key_moments.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  key_moments.kind: goal, penalty_goal, own_goal, missed_penalty, disallowed_goal, yellow_card, red_card or substitution.
+  key_moments.minute: Match minute, starting at 1.
+  key_moments.other_player_id: Sportec id of the player who assisted, gave away the penalty or went off.
+  key_moments.other_player_name: Name of the player who assisted, gave away the penalty or went off.
+  key_moments.player_id: Sportec id of the scorer, the booked player or the player who came on.
+  key_moments.player_name: Name of the scorer, the booked player or the player who came on.
+  key_moments.result: Score after a goal, home first; null otherwise.
+  key_moments.side: The player's team, home or away.
+  key_moments.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  key_moments.team_id: Sportec id of the player's team (MLS-CLU-*).
+  key_moments.team_name: Name of the player's team.
+  match.attendance: Number of spectators; 0 where the feed was given none.
+  match.away_goals: Away team's goals in the feed's score, a shootout not included.
+  match.away_shootout_goals: Away team's scored kicks in the penalty shootout; null without one.
+  match.away_team_id: Sportec id of the away team (MLS-CLU-*).
+  match.away_team_name: Name of the away team.
+  match.city: City of the stadium.
+  match.competition_name: Name of the competition.
+  match.home_goals: Home team's goals in the feed's score, a shootout not included.
+  match.home_shootout_goals: Home team's scored kicks in the penalty shootout; null without one.
+  match.home_team_id: Sportec id of the home team (MLS-CLU-*).
+  match.home_team_name: Name of the home team.
+  match.kickoff_time: Actual kick-off time (UTC).
+  match.match_day: Match day number within the season.
+  match.match_id: Sportec match id (MLS-MAT-*).
+  match.match_status: State of the match, such as finalWhistle.
+  match.referee: Name of the referee.
+  match.season: Season the match belongs to, one calendar year (2026).
+  match.stadium_name: Name of the stadium.
+  match.temperature: Air temperature in degrees Celsius.
+  players.assists: Goals the player assisted.
+  players.chances_created: Teammates' shots the player assisted, scored or not.
+  players.fouls: Fouls committed, handballs included.
+  players.fouls_won: Fouls suffered.
+  players.goals: Goals scored, own goals not included.
+  players.minute_off: Match minute the player was replaced or sent off; null when neither happened.
+  players.minute_on: Match minute the player came on as a substitute; null for a starter or an unused substitute.
+  players.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  players.offsides: Times caught offside.
+  players.player_id: Sportec player id (MLS-OBJ-*).
+  players.player_name: Name of the player.
+  players.playing_position: Position in the line-up, such as LCB; the substitutes have one too.
+  players.red_cards: Red cards shown (any card whose color holds "red").
+  players.shirt_number: Number on the player's shirt in this match.
+  players.shots: Shots taken, penalties included.
+  players.shots_inside_box: Shots taken from inside the penalty area.
+  players.shots_on_target: Shots that were saved or scored.
+  players.side: Whether the player's team is the home or the away one.
+  players.started: Whether the player was in the starting eleven.
+  players.team_id: Sportec team id (MLS-CLU-*).
+  players.team_name: Name of the team.
+  players.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  players.xg_assisted: Expected goals (xG) of the shots the player assisted; null when the feed gives no xG for the match.
+  players.yellow_cards: Yellow cards shown.
+  shots.assist_player_id: Sportec id of the player who set up the shot; the shot need not score.
+  shots.assist_player_name: Name of the player who set up the shot; the shot need not score.
+  shots.assist_type: 'How the shot was set up: direct, indirect, freekick or others.'
+  shots.chance_evaluation: 'Quality of the chance: none, chance or sitter.'
+  shots.distance_to_goal: Distance to the goal in meters, as the feed gives it; it can differ from x and y by a few meters.
+  shots.event_id: The feed's id of the event, the same in every table of the match.
+  shots.event_time: Time of day of the event (UTC).
+  shots.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  shots.goal_mouth_y: Meters from the middle of the goal where the ball crossed the goal line, positive to the shooter's
+    right; null when it never got there.
+  shots.goal_mouth_z: Height in meters where the ball crossed the goal line; null when it never got there.
+  shots.inside_box: Whether the shot was taken inside the penalty area.
+  shots.is_goal: Whether the shot scored.
+  shots.is_penalty: Whether the shot was a penalty kick in play; the table leaves out shootout kicks.
+  shots.minute: Match minute, starting at 1.
+  shots.origin: 'What the shot came from: Other (open play), FreeKick or Penalty.'
+  shots.player_id: Sportec id of the shooter (MLS-OBJ-...).
+  shots.player_name: Name of the shooter.
+  shots.position_x: The feed's own x in meters, 0 to 105, on the pitch as it lies.
+  shots.position_y: The feed's own y in meters, 0 to 68, on the pitch as it lies.
+  shots.result: Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise.
+  shots.second_assist_player_id: Sportec id of the player who passed to the assister.
+  shots.second_assist_player_name: Name of the player who passed to the assister.
+  shots.shot_result: SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork or OtherShot.
+  shots.shot_speed: Speed of the shot as the feed gives it, about 70 to 130 (it reads as km/h); mostly null.
+  shots.shot_type: 'Part of the body: leftLeg, rightLeg, head or noHeader.'
+  shots.side: 'home or away: the shooting team.'
+  shots.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  shots.team_id: Sportec id of the shooting team (MLS-CLU-...).
+  shots.team_name: Name of the shooting team.
+  shots.woodwork_location: 'Part of the frame the ball hit: leftPost, rightPost or crossBar.'
+  shots.x: 'Meters toward the goal the team attacks: 0 is its own goal line, 105 the opponent''s.'
+  shots.xg: Expected goals of the shot, from the feed; null outside the MLS regular season.
+  shots.y: Meters across the pitch, 0 to 68; higher is the attacking team's left, 34 the middle.
+  teams.corners: Corner kicks taken.
+  teams.fouls: Fouls committed, handballs included.
+  teams.goals: Goals counted from the events, the other side's own goals included.
+  teams.latest_line_up: The team's last formation in the match.
+  teams.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  teams.offsides: Times caught offside.
+  teams.red_cards: Red cards shown (any card whose color holds "red").
+  teams.shots: Shots taken, penalties included.
+  teams.shots_inside_box: Shots taken from inside the penalty area.
+  teams.shots_on_target: Shots that were saved or scored.
+  teams.side: Whether the team is the home or the away one.
+  teams.team_id: Sportec team id (MLS-CLU-*).
+  teams.team_name: Name of the team.
+  teams.team_three_letter_code: Three-letter team code.
+  teams.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  teams.yellow_cards: Yellow cards shown.
+  xg_timeline.away_goals: Away team's goals after this row.
+  xg_timeline.away_xg: Away team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.event_id: The feed's id of the event, the same in every table of the match.
+  xg_timeline.event_time: Time of day of the event (UTC).
+  xg_timeline.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  xg_timeline.home_goals: Home team's goals after this row.
+  xg_timeline.home_xg: Home team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.is_goal: Whether it was a goal.
+  xg_timeline.kind: shot or own_goal.
+  xg_timeline.minute: Match minute, starting at 1.
+  xg_timeline.player_name: Name of the player who shot, or who scored the own goal.
+  xg_timeline.side: 'Team the shot or goal counts for, home or away: an own goal counts for the other side.'
+  xg_timeline.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  xg_timeline.team_name: Name of the team the shot or goal counts for.
+  xg_timeline.xg: Expected goals (xG) of the shot; null for an own goal.
+mls_match_report_tables:
+  key_moments.commentary: The sentence of the feed's text commentary; null without the commentary.
+  key_moments.event_id: The feed's id of the event, the same in every table of the match.
+  key_moments.event_time: Time of day of the event (UTC).
+  key_moments.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  key_moments.kind: goal, penalty_goal, own_goal, missed_penalty, disallowed_goal, yellow_card, red_card or substitution.
+  key_moments.minute: Match minute, starting at 1.
+  key_moments.other_player_id: Sportec id of the player who assisted, gave away the penalty or went off.
+  key_moments.other_player_name: Name of the player who assisted, gave away the penalty or went off.
+  key_moments.player_id: Sportec id of the scorer, the booked player or the player who came on.
+  key_moments.player_name: Name of the scorer, the booked player or the player who came on.
+  key_moments.result: Score after a goal, home first; null otherwise.
+  key_moments.side: The player's team, home or away.
+  key_moments.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  key_moments.team_id: Sportec id of the player's team (MLS-CLU-*).
+  key_moments.team_name: Name of the player's team.
+  match.attendance: Number of spectators; 0 where the feed was given none.
+  match.away_goals: Away team's goals in the feed's score, a shootout not included.
+  match.away_shootout_goals: Away team's scored kicks in the penalty shootout; null without one.
+  match.away_team_id: Sportec id of the away team (MLS-CLU-*).
+  match.away_team_name: Name of the away team.
+  match.city: City of the stadium.
+  match.competition_name: Name of the competition.
+  match.home_goals: Home team's goals in the feed's score, a shootout not included.
+  match.home_shootout_goals: Home team's scored kicks in the penalty shootout; null without one.
+  match.home_team_id: Sportec id of the home team (MLS-CLU-*).
+  match.home_team_name: Name of the home team.
+  match.kickoff_time: Actual kick-off time (UTC).
+  match.match_day: Match day number within the season.
+  match.match_id: Sportec match id (MLS-MAT-*).
+  match.match_status: State of the match, such as finalWhistle.
+  match.referee: Name of the referee.
+  match.season: Season the match belongs to, one calendar year (2026).
+  match.stadium_name: Name of the stadium.
+  match.temperature: Air temperature in degrees Celsius.
+  players.assists: Goals the player assisted.
+  players.chances_created: Teammates' shots the player assisted, scored or not.
+  players.fouls: Fouls committed, handballs included.
+  players.fouls_won: Fouls suffered.
+  players.goals: Goals scored, own goals not included.
+  players.minute_off: Match minute the player was replaced or sent off; null when neither happened.
+  players.minute_on: Match minute the player came on as a substitute; null for a starter or an unused substitute.
+  players.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  players.offsides: Times caught offside.
+  players.player_id: Sportec player id (MLS-OBJ-*).
+  players.player_name: Name of the player.
+  players.playing_position: Position in the line-up, such as LCB; the substitutes have one too.
+  players.red_cards: Red cards shown (any card whose color holds "red").
+  players.shirt_number: Number on the player's shirt in this match.
+  players.shots: Shots taken, penalties included.
+  players.shots_inside_box: Shots taken from inside the penalty area.
+  players.shots_on_target: Shots that were saved or scored.
+  players.side: Whether the player's team is the home or the away one.
+  players.started: Whether the player was in the starting eleven.
+  players.team_id: Sportec team id (MLS-CLU-*).
+  players.team_name: Name of the team.
+  players.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  players.xg_assisted: Expected goals (xG) of the shots the player assisted; null when the feed gives no xG for the match.
+  players.yellow_cards: Yellow cards shown.
+  shots.assist_player_id: Sportec id of the player who set up the shot; the shot need not score.
+  shots.assist_player_name: Name of the player who set up the shot; the shot need not score.
+  shots.assist_type: 'How the shot was set up: direct, indirect, freekick or others.'
+  shots.chance_evaluation: 'Quality of the chance: none, chance or sitter.'
+  shots.distance_to_goal: Distance to the goal in meters, as the feed gives it; it can differ from x and y by a few meters.
+  shots.event_id: The feed's id of the event, the same in every table of the match.
+  shots.event_time: Time of day of the event (UTC).
+  shots.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  shots.goal_mouth_y: Meters from the middle of the goal where the ball crossed the goal line, positive to the shooter's
+    right; null when it never got there.
+  shots.goal_mouth_z: Height in meters where the ball crossed the goal line; null when it never got there.
+  shots.inside_box: Whether the shot was taken inside the penalty area.
+  shots.is_goal: Whether the shot scored.
+  shots.is_penalty: Whether the shot was a penalty kick in play; the table leaves out shootout kicks.
+  shots.minute: Match minute, starting at 1.
+  shots.origin: 'What the shot came from: Other (open play), FreeKick or Penalty.'
+  shots.player_id: Sportec id of the shooter (MLS-OBJ-...).
+  shots.player_name: Name of the shooter.
+  shots.position_x: The feed's own x in meters, 0 to 105, on the pitch as it lies.
+  shots.position_y: The feed's own y in meters, 0 to 68, on the pitch as it lies.
+  shots.result: Score after a goal or at a period's end, home first, e.g. 1:0; null otherwise.
+  shots.second_assist_player_id: Sportec id of the player who passed to the assister.
+  shots.second_assist_player_name: Name of the player who passed to the assister.
+  shots.shot_result: SuccessfulShot (a goal), SavedShot, BlockedShot, ShotWide, ShotWoodWork or OtherShot.
+  shots.shot_speed: Speed of the shot as the feed gives it, about 70 to 130 (it reads as km/h); mostly null.
+  shots.shot_type: 'Part of the body: leftLeg, rightLeg, head or noHeader.'
+  shots.side: 'home or away: the shooting team.'
+  shots.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  shots.team_id: Sportec id of the shooting team (MLS-CLU-...).
+  shots.team_name: Name of the shooting team.
+  shots.woodwork_location: 'Part of the frame the ball hit: leftPost, rightPost or crossBar.'
+  shots.x: 'Meters toward the goal the team attacks: 0 is its own goal line, 105 the opponent''s.'
+  shots.xg: Expected goals of the shot, from the feed; null outside the MLS regular season.
+  shots.y: Meters across the pitch, 0 to 68; higher is the attacking team's left, 34 the middle.
+  teams.corners: Corner kicks taken.
+  teams.fouls: Fouls committed, handballs included.
+  teams.goals: Goals counted from the events, the other side's own goals included.
+  teams.latest_line_up: The team's last formation in the match.
+  teams.non_penalty_xg: Expected goals (xG) of every shot but penalties; null when the feed gives no xG for the match.
+  teams.offsides: Times caught offside.
+  teams.red_cards: Red cards shown (any card whose color holds "red").
+  teams.shots: Shots taken, penalties included.
+  teams.shots_inside_box: Shots taken from inside the penalty area.
+  teams.shots_on_target: Shots that were saved or scored.
+  teams.side: Whether the team is the home or the away one.
+  teams.team_id: Sportec team id (MLS-CLU-*).
+  teams.team_name: Name of the team.
+  teams.team_three_letter_code: Three-letter team code.
+  teams.xg: Expected goals (xG) of the shots, added up; null when the feed gives no xG for the match.
+  teams.yellow_cards: Yellow cards shown.
+  xg_timeline.away_goals: Away team's goals after this row.
+  xg_timeline.away_xg: Away team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.event_id: The feed's id of the event, the same in every table of the match.
+  xg_timeline.event_time: Time of day of the event (UTC).
+  xg_timeline.game_section: 'Period of play: firstHalf, secondHalf, and extra-time periods where a match has them.'
+  xg_timeline.home_goals: Home team's goals after this row.
+  xg_timeline.home_xg: Home team's xG up to and including this row; null when the feed gives no xG for the match.
+  xg_timeline.is_goal: Whether it was a goal.
+  xg_timeline.kind: shot or own_goal.
+  xg_timeline.minute: Match minute, starting at 1.
+  xg_timeline.player_name: Name of the player who shot, or who scored the own goal.
+  xg_timeline.side: 'Team the shot or goal counts for, home or away: an own goal counts for the other side.'
+  xg_timeline.stoppage_minute: Minute of stoppage time past the end of the period; null outside it.
+  xg_timeline.team_name: Name of the team the shot or goal counts for.
+  xg_timeline.xg: Expected goals (xG) of the shot; null for an own goal.
 net_vintages_view:
   season: Season of the vintage (Int32).
   as_of_week: The input table's as_of_week, passed through; the view does not check which games it was built from.
@@ -29564,6 +29812,1374 @@ cba_teams:
     Guangsha'' under many sponsor names, 浙江浙商证券 in 2025-26). Joins getTeam / teamList and the team and player routes. Not
     a player or schedule id.'
   team_logo: Protocol-relative URL of the 300x300 team logo ('//image.cbaleague.com/cbaleague/teamlogo/300x300/<teamId>_300.png').
+plk_box_players:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked by the player in the game.
+  blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
+    not scored.
+  defensive_rebounds: Defensive rebounds.
+  disqualifying_fouls: Disqualifying fouls; 0 before 2017-18, when they were not scored.
+  evaluation: The league's evaluation index (EVAL).
+  field_goals_attempted: Field goals attempted, twos and threes.
+  field_goals_made: Field goals made, twos and threes.
+  fouls_drawn: Fouls drawn; 0 before 2007-08, when it was not scored.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id, the key of every game wrapper.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  is_starter: Whether the player was in the starting five; null when the site marks
+    no starter of the team.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  offensive_rebounds: Offensive rebounds.
+  personal_fouls: Personal fouls committed.
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  plus_minus: Points scored minus points allowed while on court, as the site reports
+    it; null before 2010-11 and in a few games of 2010-11 and 2011-12, where the site
+    has none.
+  points: Points scored by the player in the game.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  seconds_played: Time on court in seconds; the sum over the players on a team row.
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  technical_fouls: Technical fouls; 0 before 2017-18, when they were not scored.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  unsportsmanlike_fouls: Unsportsmanlike fouls; 0 before 2017-18, when they were not
+    scored.
+lnp_box_players:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked by the player in the game.
+  blocks_received: Own shots blocked by the opponent.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  defensive_rebounds: Defensive rebounds.
+  fouls: Personal fouls committed.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_starter: Whether the player was in the starting five.
+  jersey_number: Shirt number as text (0 and 00 differ); null in old games.
+  minutes: Minutes played, rounded by the site to whole minutes; the players' sum
+    on a team row.
+  offensive_efficiency: 'The site''s OER: points per possession used.'
+  offensive_rebounds: Offensive rebounds.
+  opponent: Name of the opponent.
+  opponent_id: The site's team id of the opponent; null when an old page carries none.
+  player_id: The site's player id (A and digits), stable across seasons and clubs;
+    null when the page gives none.
+  player_name: Player name as the page prints it.
+  points: Points scored by the player in the game.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; null when
+    an old page carries none.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  valuation: The league's valuation (index rating).
+plk_box_teams:
+  assists: Assists credited.
+  bench_points: Points scored by players who did not start.
+  biggest_lead: Largest lead in points.
+  biggest_scoring_run: Longest run of unanswered points.
+  blocks: Opponents' shots blocked by the team in the game.
+  blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
+    not scored.
+  defensive_rebounds: Defensive rebounds.
+  disqualifying_fouls: Disqualifying fouls; 0 before 2017-18, when they were not scored.
+  evaluation: The league's evaluation index (EVAL).
+  fast_break_points: Points scored on fast breaks.
+  field_goals_attempted: Field goals attempted, twos and threes.
+  field_goals_made: Field goals made, twos and threes.
+  fouls_drawn: Fouls drawn; 0 before 2007-08, when it was not scored.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id, the key of every game wrapper.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  lead_changes: Lead changes in the game.
+  offensive_rebounds: Offensive rebounds.
+  personal_fouls: Personal fouls committed.
+  plus_minus: 'Sum of the players'' plus-minus: five times the final margin; null
+    where the players have none.'
+  points: Points scored by the team in the game.
+  points_from_turnovers: Points scored after opponent turnovers.
+  points_in_the_paint: Points scored in the paint.
+  points_in_the_paint_attempted: Field goals attempted in the paint.
+  points_in_the_paint_made: Field goals made in the paint.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  second_chance_points: Points scored after offensive rebounds.
+  seconds_leading: Seconds the team was ahead.
+  seconds_played: Time on court in seconds; the sum over the players on a team row.
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_defensive_rebounds: Defensive rebounds credited to the team rather than to
+    a player.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  team_offensive_rebounds: Offensive rebounds credited to the team rather than to
+    a player; 0 in most seasons before 2010-11, when they were not scored.
+  team_turnovers: Turnovers charged to the team rather than to a player.
+  technical_fouls: Technical fouls; 0 before 2017-18, when they were not scored.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  times_level: Times the score was level.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  unsportsmanlike_fouls: Unsportsmanlike fouls; 0 before 2017-18, when they were not
+    scored.
+plk_game:
+  attendance: Attendance; null when the site has 0 (unknown or closed doors).
+  away_coaches: Away team's coaches, head coach first, joined with a semicolon.
+  away_score: Final points of the away team.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team.
+  competition: Competition name with its sponsor, in Polish.
+  competition_id: 'Competition: 2 = the league (PLK), 22 = Polish Cup, 29 = Supercup,
+    32 = All-Star Game.'
+  game_date: Local (Polish) calendar date of the game.
+  game_id: The site's game id, the key of every game wrapper.
+  game_number: The league's game number within the season, zero-padded.
+  home_coaches: Home team's coaches, head coach first, joined with a semicolon.
+  home_score: Final points of the home team.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team.
+  is_finished: Whether the site marks the game as finished.
+  period_scores: Points by period as home:away, joined with a semicolon; overtimes
+    can be missing.
+  referees: Names of the referees, joined with a semicolon.
+  round: Round within the phase in Polish, e.g. 11 kolejka (round 11) or 2 mecz (game
+    2 of a series).
+  season: Season END year (2026 = 2025-26).
+  slug: Last part of the page's URL on plk.pl.
+  stage: 'Phase in Polish: Runda Zasadnicza (regular season), Ćwierćfinały (quarterfinals),
+    Finał (final) ...'
+  stage_id: The site's id of the phase, e.g. 1 = regular season.
+  tipoff_local: Scheduled start in Polish local time, without a time zone.
+  tipoff_utc: Scheduled start in UTC.
+  venue: Name of the arena where the game is played.
+  venue_city: City of the arena.
+  venue_id: The site's arena id.
+plk_games:
+  away_score: Final points of the away team.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team.
+  competition: Competition name with its sponsor, in Polish.
+  competition_id: 'Competition: 2 = the league (PLK), 22 = Polish Cup, 29 = Supercup,
+    32 = All-Star Game.'
+  game_date: Local (Polish) calendar date of the game.
+  game_id: The site's game id, the key of every game wrapper.
+  game_number: The league's game number within the season, zero-padded.
+  home_score: Final points of the home team.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team.
+  is_finished: Whether the site marks the game as finished.
+  period_scores: Points by period as home:away, joined with a semicolon; overtimes
+    can be missing.
+  round: Round within the phase in Polish, e.g. 11 kolejka (round 11) or 2 mecz (game
+    2 of a series).
+  season: Season END year (2026 = 2025-26).
+  slug: Last part of the page's URL on plk.pl.
+  stage: 'Phase in Polish: Runda Zasadnicza (regular season), Ćwierćfinały (quarterfinals),
+    Finał (final) ...'
+  stage_id: The site's id of the phase, e.g. 1 = regular season.
+  tipoff_local: Scheduled start in Polish local time, without a time zone.
+  tipoff_utc: Scheduled start in UTC.
+plk_pbp:
+  action_number: The scoring software's action number; joins plk_shots from 2017-18.
+  away_score: Away score after the basket; null on rows that do not change the score.
+  clock: Time left in the period as MM:SS. Null before 2010-11.
+  event_index: Row number in playing order, from 1; with game_id it identifies the
+    row.
+  event_number: The site's play number. One 2012-13 to 2016-17 play can fill several
+    rows (see event_part).
+  event_part: Position of the event within its play, from 1.
+  event_text: The site's own Polish text of the event, without the player's name.
+  event_type: 'Event in English: shot, free_throw, offensive_rebound, defensive_rebound,
+    team_rebound, assist, steal, block, block_received, turnover, foul, foul_drawn,
+    substitution_in, substitution_out, timeout, jump_ball, starter, game_start, game_end,
+    period_start, period_end, cancellation or other.'
+  game_id: The site's game id, the key of every game wrapper.
+  home_score: Home score after the basket; null on rows that do not change the score.
+  is_canceled: Whether the scorers took the play back; true on the cancellation too.
+    Before 2012-13 only.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes. Null before 2010-11,
+    when plays carry none.'
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  points: Points the event scored; 0 on a miss, null on a canceled attempt and on
+    other events.
+  season: Season END year (2026 = 2025-26).
+  seconds_remaining: Seconds left in the period, with hundredths from 2017-18. Null
+    before 2010-11.
+  shot_made: Whether the attempt went in; null when the row is not an attempt.
+  shot_value: 'Points the attempt is worth: 1, 2 or 3; null when the row is not an
+    attempt.'
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+plk_players:
+  birth_date: Player's date of birth, as the league publishes it.
+  first_name: Player's first name.
+  has_left_league: Whether the player left the league during the season.
+  height_cm: Player's height in centimeters; null when the site has none.
+  last_name: Player's last name.
+  nationality: Country of the player's passport for the league, in Polish.
+  photo_url: URL of the player's photo.
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  positions: Playing positions in Polish, joined with a semicolon.
+  season: Season END year (2026 = 2025-26).
+  slug: Last part of the page's URL on plk.pl.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+plk_shots:
+  action_number: The scoring software's action number, the join to plk_pbp; null before
+    2017-18.
+  clock: Time left in the period as MM:SS. Null before 2010-11.
+  coordinate_system: court_percent (whole court, 0-100, from 2017-18) or half_court_pixels
+    (one basket near x 750, y 150, 2012-13 to 2016-17).
+  event_text: The play's Polish text (shot type); null when no play matches the shot.
+  game_id: The site's game id, the key of every game wrapper.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes. Null before 2010-11,
+    when plays carry none.'
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  season: Season END year (2026 = 2025-26).
+  seconds_remaining: Seconds left in the period, with hundredths from 2017-18. Null
+    before 2010-11.
+  shot_index: Row number within the game, from 1.
+  shot_made: Whether the attempt went in; null when no play matches the shot.
+  shot_value: Points the attempt is worth, 2 or 3; null when no play matches the shot.
+  side: Half of the court the shot was taken in, left or right, from x; null before
+    2017-18.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  x: 'Horizontal position: 0-100 along the court from 2017-18, pixels before; null
+    when not placed.'
+  y: 'Vertical position: 0-100 across the court from 2017-18, pixels before; null
+    when not placed.'
+plk_standings:
+  away_losses: Away games lost.
+  away_wins: Away games won.
+  games: Games the team has played in this table.
+  home_losses: Home games lost.
+  home_wins: Home games won.
+  losses: Games the team has lost in this table.
+  points: 'League points: 2 for a win, 1 for a loss.'
+  points_against: Points allowed over the season.
+  points_against_average: Points allowed per game.
+  points_against_max: Most points allowed in one game.
+  points_for: Points scored over the season.
+  points_for_average: Points scored per game.
+  points_for_max: Most points scored in one game.
+  points_ratio: Points scored divided by points allowed.
+  position: Place in the league table.
+  season: Season END year (2026 = 2025-26).
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  wins: Games the team has won in this table.
+cibacopa_games:
+  away_score: Final points of the away team.
+  away_team_id: The site's text key of the away team.
+  game_date: Local calendar date of the game.
+  game_id: The Genius Sports match id; pass it as match_id to the genius_* game wrappers.
+  home_score: Final points of the home team.
+  home_team_id: The site's text key of the home team, e.g. astros-de-jalisco.
+  livestats_url: URL of the game's Genius Sports live page.
+  phase_id: The site's id of the phase within the season.
+  season: Calendar year the game is played in (the league plays February to June).
+  season_id: The site's season id; the academy teams' games have one of their own.
+  status: Game status, e.g. completed.
+  timezone: IANA time zone the site stores with the start time, e.g. America/Tijuana.
+  tipoff_local: Scheduled start in local time, without a time zone (see timezone).
+  tv_channel: Channels that show the game.
+  venue: 'City and arena name in one text, e.g. JALISCO: Arena Astros.'
+  video_url: URL of the game's video, when the site has one.
+cibacopa_players:
+  assists_per_game: Assists per game.
+  height_cm: Player's height in centimeters; null when the site has 0.
+  is_active: Whether the site marks the player as active.
+  nationality: Player's nationality in English capitals, e.g. UNITED STATES.
+  player_id: The site's player id.
+  player_name: Player's full name.
+  points_per_game: Points per game.
+  rebounds_per_game: Rebounds per game.
+  team_id: The site's text key of the team; joins home_team_id and away_team_id of
+    cibacopa_games.
+  weight_kg: Player's weight in kilograms; null when the site has 0.
+cibacopa_standings:
+  games: Games the team has played in this table.
+  group: Name of the standings table, e.g. Regular Season.
+  losses: Games the team has lost in this table.
+  phase_id: The site's id of the phase within the season.
+  points_against: Points allowed over the season.
+  points_for: Points scored over the season.
+  position: Place in the table.
+  season_id: The site's season id; the academy teams' games have one of their own.
+  streak: 'Current run of results: positive for wins, negative for losses.'
+  team_id: The site's text key of the team; joins home_team_id and away_team_id of
+    cibacopa_games.
+  win_percentage: Share of games won, from 0 to 1.
+  wins: Games the team has won in this table.
+cibacopa_teams:
+  logo_url: URL of the team's logo.
+  primary_color: Team color as a hex code.
+  secondary_color: Second team color as a hex code.
+  team: Team name with its city.
+  team_code: Three-letter team code.
+  team_id: The site's text key of the team; joins home_team_id and away_team_id of
+    cibacopa_games.
+hunbasket_box_players:
+  assists: Assists (gólpassz).
+  blocks: Opponent shots blocked.
+  blocks_against: Own shots blocked by an opponent.
+  close_att: 'Close two-pointers attempted (közeli). In 2026-27 it seems to hold all
+    two-pointers: the mid-range columns are 0.'
+  close_made: 'Close two-pointers made (közeli). In 2026-27 it seems to hold all two-pointers:
+    the mid-range columns are 0.'
+  close_pct: Close two-point percentage, 0-100; 0 when there was no attempt.
+  def_rtg: Defensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  efg_pct: Effective field-goal percentage as the site prints it (ES%); 0 where it
+    is not computed.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100; 0 when there was no attempt.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn (kiharcolt fault).
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  is_team: True for the row of rebounds, turnovers and fouls charged to the team,
+    not to a player.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  mid_att: Mid-range two-pointers attempted (középtávoli). In 2026-27 always 0 so
+    far; see close_att.
+  mid_made: Mid-range two-pointers made (középtávoli). In 2026-27 always 0 so far;
+    see close_made.
+  mid_pct: Mid-range percentage, 0-100; 0 when there was no attempt.
+  minutes: Minutes played, whole minutes.
+  off_rtg: Offensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  player_id: The site's player id, mostly a letter and digits (A53266). Null on the
+    team row.
+  player_name: Player name, family name first. Null on the team row.
+  points: Points scored, from field goals and free throws.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  season: Season END year (2026 = 2025-26).
+  side: 'Which club the row belongs to: home or away.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  starter: True for a player of the starting five.
+  steals: Steals (labdaszerzés).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  ts_pct: True shooting percentage as the site prints it (TS%); 0 where it is not
+    computed.
+  turnovers: Turnovers (eladott labda).
+  valuation: Valuation (VAL), the site's single-number rating of the box score line.
+hunbasket_box_teams:
+  assists: Assists (gólpassz).
+  blocks: Opponent shots blocked.
+  blocks_against: Own shots blocked by an opponent.
+  close_att: 'Close two-pointers attempted (közeli). In 2026-27 it seems to hold all
+    two-pointers: the mid-range columns are 0.'
+  close_made: 'Close two-pointers made (közeli). In 2026-27 it seems to hold all two-pointers:
+    the mid-range columns are 0.'
+  close_pct: Close two-point percentage, 0-100; 0 when there was no attempt.
+  def_rtg: Defensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  efg_pct: Effective field-goal percentage as the site prints it (ES%); 0 where it
+    is not computed.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100; 0 when there was no attempt.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn (kiharcolt fault).
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  mid_att: Mid-range two-pointers attempted (középtávoli). In 2026-27 always 0 so
+    far; see close_att.
+  mid_made: Mid-range two-pointers made (középtávoli). In 2026-27 always 0 so far;
+    see close_made.
+  mid_pct: Mid-range percentage, 0-100; 0 when there was no attempt.
+  minutes: Minutes played, whole minutes.
+  off_rtg: Offensive rating as the site computes it; 0 in older seasons, where it
+    is not computed.
+  points: Points scored, from field goals and free throws.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  season: Season END year (2026 = 2025-26).
+  side: 'Which club the row belongs to: home or away.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  steals: Steals (labdaszerzés).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  ts_pct: True shooting percentage as the site prints it (TS%); 0 where it is not
+    computed.
+  turnovers: Turnovers (eladott labda).
+  valuation: Valuation (VAL), the site's single-number rating of the box score line.
+hunbasket_game:
+  away_score: Points of the away club.
+  away_team: Name of the away club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  away_team_id: Club id of the away club, the same in every season.
+  commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
+  competition: Competition name as the site prints it that season.
+  date: Date of the game in Hungary.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club.
+  home_team: Name of the home club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  home_team_id: Club id of the home club, the same in every season.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  overtimes: Number of overtimes played.
+  referees: Referees, separated by semicolons. Null when the site leaves it blank.
+  round: Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő).
+    Null when not printed.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  time: Tip-off as HH:MM, local time in Hungary.
+  venue: Arena name. Null when the site leaves it blank.
+hunbasket_pbp:
+  away_score: Points of the away club after the play.
+  clock: Time gone in the period as MM:SS, counting up. Null on period_end, game_end
+    and impossible times.
+  event_text: The play in Hungarian as the site prints it. Rows that say only 2020,
+    9011 or 0 are typed other.
+  event_type: made_2pt, missed_2pt, made_3pt, missed_3pt, made_ft, missed_ft, rebound_off,
+    rebound_def, assist, turnover, steal, block, blocked, foul_drawn, substitution,
+    timeout, period_end, game_end or other.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club after the play.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  made: True for a made shot or free throw, false for a miss, null on other plays.
+  period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
+    where the site contradicts itself.'
+  play_no: Order of the play in the game, from 1.
+  player_id: Player of the play; on a substitution, the one coming in. Null on a team
+    play or when the site names nobody.
+  player_name: Name of that player as the play prints it, family name first.
+  player_out_id: On a substitution, the player going out. Null when that name has
+    no other play in the game.
+  player_out_name: On a substitution, the name of the player going out.
+  points: 'Points of the play: 0, 1, 2 or 3.'
+  season: Season END year (2026 = 2025-26).
+  seconds_elapsed: Seconds gone in the period. Null where the site prints an impossible
+    time.
+  seconds_left: Seconds left in the period (10-minute quarters, 5-minute overtimes).
+  shot_type: two (a two-pointer the plays call close, which in practice is any but
+    a dunk), mid_range, dunk, three or free_throw. Null on other plays.
+  side: 'Club of the play: home or away. Null on period_end and game_end.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  team_id: Club id of the play. Null on period_end and game_end.
+hunbasket_periods:
+  away_points: Points of the away club in the period.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_points: Points of the home club in the period.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
+    where the site contradicts itself.'
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+hunbasket_player:
+  birth_year: Year of birth. Null when the site leaves it blank.
+  height_cm: Height in centimeters. Null when the site leaves it blank.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  nationality: Country code of the flag beside the name, e.g. HUN, USA. Null when
+    the site leaves it blank.
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  position: 'Playing position: numbers 1-5 on a roster, Hungarian words on a player
+    page. Null when the site leaves it blank.'
+  season: Season END year (2026 = 2025-26).
+  team: Club of the player in the season asked for.
+  team_id: Club id of the player in the season asked for.
+hunbasket_player_career:
+  assists: Assists (gólpassz).
+  blocks: Opponent shots blocked.
+  blocks_against: Own shots blocked by an opponent.
+  competition: Competition name as the site prints it that season.
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg2_pct: Two-point percentage, 0-100; 0 when there was no attempt.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100; 0 when there was no attempt.
+  fouls: Fouls committed.
+  fouls_drawn: Fouls drawn (kiharcolt fault).
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
+  games: Number of games played.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  minutes: Minutes played, whole minutes.
+  part: 'Part of the season: regular, second_phase, playoff (relegation round included)
+    or cup.'
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  points: Points scored, from field goals and free throws.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  season: Season END year of the row (2026 = 2025-26).
+  starts: Games in the starting five.
+  steals: Steals (labdaszerzés).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  turnovers: Turnovers (eladott labda).
+  valuation: Valuation (VAL), the site's single-number rating of the box score line.
+hunbasket_roster:
+  birth_year: Year of birth. Null when the site leaves it blank.
+  height_cm: Height in centimeters. Null when the site leaves it blank.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  nationality: Country code of the flag beside the name, e.g. HUN, USA. Null when
+    the site leaves it blank.
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  position: 'Playing position: numbers 1-5 on a roster, Hungarian words on a player
+    page. Null when the site leaves it blank.'
+  season: Season END year (2026 = 2025-26).
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+hunbasket_schedule:
+  away_score: Points of the away club. Null until the game starts; while it is played,
+    possibly the score so far.
+  away_team: Name of the away club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  away_team_id: Club id of the away club, the same in every season.
+  commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
+  date: Date of the game in Hungary.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club. Null until the game starts; while it is played,
+    possibly the score so far.
+  home_team: Name of the home club as this page prints it; join on the id, the schedule
+    and the game page can differ.
+  home_team_id: Club id of the home club, the same in every season.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  referees: Referees, separated by semicolons. Null when the site leaves it blank.
+  round: Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő).
+    Null when not printed.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  status: final, scheduled, in_progress (a score that is level, or of a game dated
+    today or later), or the site's own words when it prints neither a score nor its
+    preview link.
+  time: Tip-off as HH:MM, local time in Hungary.
+  venue: Arena name. Null when the site leaves it blank.
+hunbasket_shots:
+  away_score: Points of the away club after the attempt.
+  chart_player_id: Player id in the chart; in some games another id of the same player.
+  clock: Time gone in the period as MM:SS, counting up from 00:00. Null where the
+    site prints an impossible time.
+  game_code: The site's game key, e.g. hun_123069; unique together with season.
+  game_no: Number inside game_code. In older seasons it restarts in every season and
+    stage.
+  home_score: Points of the home club after the attempt.
+  jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  made: True for a made shot, false for a miss.
+  period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
+    where the site contradicts itself.'
+  play_no: play_no of the attempt in hunbasket_pbp.
+  player_id: The site's player id, a letter and digits (A53266), the same in every
+    season.
+  player_name: Player name as the site prints it, family name first.
+  points: Points scored on the attempt.
+  season: Season END year (2026 = 2025-26).
+  seconds_elapsed: Seconds gone in the period. Null where the site prints an impossible
+    time.
+  seconds_left: Seconds left in the period (10-minute quarters, 5-minute overtimes).
+  shot_no: Order of the attempt in the game, from 1.
+  shot_type: two (any two-pointer but a dunk), dunk or three.
+  shot_value: 'Points the attempt is worth: 2 or 3.'
+  side: 'Which club the row belongs to: home or away.'
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  team_id: Club id, the same in every season; join on it, not on the name.
+  x: Court position along the length, 0-100 percent of the full court. Home shoots
+    at the left basket.
+  y: Court position across the width, 0-100 percent. Null, like x, where the chart
+    gives no clear place, mostly dunks.
+hunbasket_stages:
+  groups: How often the site lists the code. Above 1 it holds several groups and the
+    site serves one.
+  is_league: True for a stage of the league itself, false for a cup or another competition
+    in the list.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  season: Season END year (2026 = 2025-26).
+  stage: Stage code, the ``stage`` argument of hunbasket_schedule and hunbasket_standings.
+  stage_name: Name of the stage in Hungarian.
+hunbasket_standings:
+  away_record: Wins and losses away, e.g. 11-2.
+  games: Number of games played.
+  home_record: Wins and losses at home, e.g. 12-1.
+  last_five: Wins and losses in the last five games, e.g. 3-2.
+  league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
+  losses: Number of games lost.
+  points_against: Points allowed.
+  points_for: Points the club scored in total.
+  points_pct: Table points won as a share of those possible, 0-1 with two decimals.
+  rank: Place in the table.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage code: hun / whun is the regular season; a suffix names the part (_ply
+    playoffs, _plo relegation).'
+  streak: 'Current streak: W or L and its length, e.g. W3.'
+  table_points: 'Table points: 2 for a win, 1 for a loss, less any deduction.'
+  team: Club name that season.
+  team_id: Club id, the same in every season; join on it, not on the name.
+  wins: Number of games won.
+proa_box_players:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked.
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg2_pct: Two-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100, as the site rounds it; null without an attempt.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  jersey: Jersey number, as the site lists it.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  minutes: Playing time, mm:ss.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  points: Points scored in the game.
+  reb_def: Defensive rebounds; null in 2014-15 and 2015-16.
+  reb_off: Offensive rebounds; null in 2014-15 and 2015-16.
+  reb_tot: Total rebounds.
+  season: Season END year (2027 = 2026-27).
+  seconds: Playing time in seconds; 0 for a player who did not play.
+  side: 'Team''s side in the game: home or away.'
+  starter: Whether the player was in the first five; null where the site lists no
+    full five for the team.
+  steals: Steals credited.
+  team_id: The site's team id, the same in every season.
+  turnovers: Turnovers, offensive fouls included.
+proa_box_teams:
+  assists: Assists, summed over the team's players (the site sends no team figure).
+  blocks: Opponents' shots blocked.
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg2_pct: Two-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed, technical fouls of the coach and bench included.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100, as the site rounds it; null without an attempt.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  points: Points scored in the game.
+  reb_def: Defensive rebounds, team rebounds included.
+  reb_off: Offensive rebounds, team rebounds included.
+  reb_tot: Total rebounds, team rebounds included.
+  season: Season END year (2027 = 2026-27).
+  side: 'Team''s side in the game: home or away.'
+  steals: Steals credited.
+  team: Team name as the site writes it for that season.
+  team_id: The site's team id, the same in every season.
+  turnovers: Turnovers, offensive fouls and team turnovers included.
+proa_game:
+  away_abbr: Three-letter code of the away team.
+  away_coach: Away head coach's name.
+  away_coach_id: The site's person id of the away head coach.
+  away_score: Points of the away team, overtime included.
+  away_team: Name of the away team.
+  away_team_id: The site's id of the away team.
+  capacity: Seats and standing places of the arena; null before 2025-26.
+  city: City of the arena; null before 2025-26.
+  date: Date of the game in Germany.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  home_abbr: Three-letter code of the home team.
+  home_coach: Home head coach's name.
+  home_coach_id: The site's person id of the home head coach.
+  home_score: Points of the home team, overtime included.
+  home_team: Name of the home team.
+  home_team_id: The site's id of the home team.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  officials: Names of the game's officials, separated by semicolons; null before 2025-26.
+  periods: 'Periods played: 4, plus one for each overtime.'
+  round: Competition round as the site labels it, in German (Hauptrunde = regular
+    season).
+  round_no: Matchday within the round.
+  season: Season END year (2027 = 2026-27).
+  time: Tip-off, German local time, HH:MM.
+  venue: Arena name; null before 2025-26.
+  venue_id: The site's id of the arena; null before 2025-26.
+proa_pbp:
+  away_score: Away team's running score after the play, as the site gives it.
+  clock: Time left in the period, mm:ss.
+  event: Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover,
+    substitution, period_end.
+  free_throws_awarded: Free throws the foul gave the other team; null on other events.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  home_score: Home team's running score after the play, as the site gives it.
+  info1: The site's first detail code of the play, raw (named in qualifier where the
+    meaning is known).
+  info2: The site's second detail code of the play, raw.
+  info3: The site's third detail code of the play, raw; the running team-foul count
+    on a foul.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
+  play_id: The site's number of the play within the game; numbers of plays it took
+    back are missing.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  points: 'Points the play scored: 1, 2 or 3 for a made shot, else 0.'
+  qualifier: 'Detail of the event: shot type, free-throw number, turnover or foul
+    kind, or team.'
+  related_player_id: 'Second player: the passer on a made field goal or free throw,
+    the player coming in on a substitution, at times a teammate on a jump ball won.'
+  related_player_name: Name of the second player.
+  season: Season END year (2027 = 2026-27).
+  seconds_left: Seconds left in the period, counting down from 600 (300 in overtime).
+  seq: Order of the row within the game, from 1, as the site sends the plays.
+  side: home or away; null on a period mark.
+  team_id: The site's team id, the same in every season.
+proa_periods:
+  away_points: Points of the away team in the period (not cumulative).
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  home_points: Points of the home team in the period (not cumulative).
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
+  season: Season END year (2027 = 2026-27).
+proa_player:
+  at_club_since: First day at the current club.
+  birth_date: Birth date of the person.
+  career: Clubs of the career with their dates and country codes, newest first, separated
+    by semicolons.
+  first_name: Given name or names.
+  height_cm: Height in centimeters.
+  jersey: Jersey number, as the site lists it.
+  last_name: Family name, without the site's asterisk.
+  nationality: Nationality as a German country name.
+  nationality_code: Two-letter country code of the nationality's flag.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  position: Position as the site writes it (PG, SG, SF, PF, C); a coach's role for
+    staff.
+  season: Season END year (2027 = 2026-27).
+  team: Team name as the site writes it for that season.
+proa_player_games:
+  assists: Assists credited.
+  away_score: Points of the away team, overtime included.
+  blocks: Opponents' shots blocked.
+  date: Date of the game in Germany.
+  efficiency: The site's efficiency rating (its EFF column).
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  home_score: Points of the home team, overtime included.
+  minutes: Playing time, mm:ss.
+  opponent_abbr: Three-letter code of the opponent.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  plus_minus: Point difference while on court (the site's +/- column).
+  points: Points scored in the game.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  round_code: HR regular season, PO playoffs, null for a BBL-Pokal game.
+  round_no: Matchday within the round.
+  season: Season END year (2027 = 2026-27).
+  side: home or away, the player's team.
+  steals: Steals credited.
+  turnovers: Turnovers, offensive fouls included.
+proa_roster:
+  birth_date: Birth date of the person.
+  first_name: Given name or names.
+  height_cm: Height in centimeters.
+  jersey: Jersey number, as the site lists it.
+  last_club: The person's previous club as the site gives it.
+  last_name: Family name, without the site's asterisk.
+  marked: Whether the site puts an asterisk after the name.
+  nationality: Nationality as a German country name.
+  nationality_code: Two-letter country code of the nationality's flag.
+  player_id: The site's person id; coaches have ids of the same kind.
+  position: Position as the site writes it (PG, SG, SF, PF, C); a coach's role for
+    staff.
+  role: player or staff (a coach).
+  season: Season END year (2027 = 2026-27).
+  team_id: The site's team id, the same in every season.
+proa_schedule:
+  away_score: Points of the away team; null without a result.
+  away_team: Name of the away team.
+  away_team_id: The site's id of the away team.
+  date: Date of the game in Germany; null when none is set.
+  game_id: The site's game id for the game wrappers; null for a game without a result.
+  group: Group of the game where the site has groups (the 2020-21 season), else null.
+  home_score: Points of the home team; null without a result.
+  home_team: Name of the home team.
+  home_team_id: The site's id of the home team.
+  round: Round or matchday heading as the site writes it, in German.
+  season: Season END year (2027 = 2026-27).
+  stage: regular, playoffs or cup (a BBL-Pokal game listed with the ProA season).
+  time: Tip-off, German local time, HH:MM.
+proa_shots:
+  assist_player_id: The site's id of the passer on a made shot; null when unassisted.
+  assist_player_name: Name of the passer on a made shot.
+  blocked: Whether the missed shot was blocked.
+  canvas_width: Width of that drawing, 280 or 470, worked out per game from where
+    the threes lie; 15 m of floor.
+  clock: Time left in the period, mm:ss.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  made: Whether the shot went in.
+  period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
+  play_id: The site's number of the play within the game; numbers of plays it took
+    back are missing.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  season: Season END year (2027 = 2026-27).
+  seconds_left: Seconds left in the period, counting down from 600 (300 in overtime).
+  shot_type: jump_shot, layup, dunk, alley_oop or tip_in; null when the site names
+    none.
+  shot_value: 'Points the shot is worth: 2 or 3.'
+  side: 'Team''s side in the game: home or away.'
+  team_id: The site's team id, the same in every season.
+  x: Position along the baseline, in the units of the drawing the shot was entered
+    on.
+  y: Distance from the baseline, in the units of the drawing the shot was entered
+    on.
+proa_standings:
+  away_record: Away record, wins-losses.
+  games: Games played, the site's own figure; it can differ from wins plus losses
+    (30 for every team in 2020-21).
+  home_record: Home record, wins-losses.
+  last_10: Record in the last ten games, wins-losses.
+  losses: Number of games lost.
+  marked: Whether the site puts an asterisk after the team's name (a note on its table
+    points).
+  point_diff: Points scored minus points allowed.
+  points_against: Points allowed in all games.
+  points_for: Points scored in all games.
+  rank: Place in the table.
+  season: Season END year (2027 = 2026-27).
+  streak: 'Current streak: positive for wins, negative for losses.'
+  table: Heading of the table, in German (Hauptrunde = regular season).
+  table_points: Table points; null where the table has no such column.
+  team: Team name as the site writes it for that season.
+  team_id: The site's team id, the same in every season.
+  wins: Number of games won.
+proa_team_players:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked.
+  efficiency: The site's efficiency rating (its EFF column).
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  games: Number of games played.
+  jersey: Jersey number, as the site lists it.
+  minutes: Playing time over the season, mm:ss.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  plus_minus: Point difference while on court (the site's +/- column).
+  points: Points scored over the season.
+  reb_def: Defensive rebounds; null where the site has no split (2014-15).
+  reb_off: Offensive rebounds; null where the site has no split (2014-15).
+  reb_tot: Total rebounds.
+  round: Round the totals cover, in German (Hauptrunde = regular season).
+  season: Season END year (2027 = 2026-27).
+  steals: Steals credited.
+  team_id: The site's team id, the same in every season.
+  turnovers: Turnovers, offensive fouls included.
+lnp_box_teams:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked by the team in the game.
+  blocks_received: Own shots blocked by the opponent.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  defensive_rebounds: Defensive rebounds.
+  fouls: Personal fouls committed.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  minutes: Minutes played, rounded by the site to whole minutes; the players' sum
+    on a team row.
+  offensive_efficiency: 'The site''s OER: points per possession used.'
+  offensive_rebounds: Offensive rebounds.
+  opponent: Name of the opponent.
+  opponent_id: The site's team id of the opponent; null when an old page carries none.
+  points: Points scored by the team in the game.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; null when
+    an old page carries none.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  valuation: The league's valuation (index rating).
+lnp_game:
+  away_score: Final points of the away team; null until the game is finished.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  game_date: Local (Italian) calendar date of the game.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  home_score: Final points of the home team; null until the game is finished.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  overtimes: Number of overtimes played.
+  periods_match_final: Whether the points by period add up to the final score; null
+    without a period line.
+  season: Season END year (2026 = 2025-26).
+  tipoff_local: Scheduled start in Italian local time, without a time zone; null when
+    the site has no time.
+lnp_pbp:
+  away_score: Away team's running score after the event.
+  clock: Time left in the period as MM:SS; null in 2012-13, when plays carry no time.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  event_index: Position of the event in the game, from 1.
+  event_text: The site's Italian text of the event.
+  event_type: 'Kind of event: shot, free_throw, offensive_rebound, defensive_rebound,
+    assist, turnover, steal, block, block_received (own shot blocked; through 2019-20
+    that shot has no missed-shot row of its own), block_or_received (2012-13, when
+    the site does not tell the two apart), foul, technical_foul, foul_drawn, substitution_in,
+    timeout, period_end, unlabeled (the site prints a blank row) or other. The site
+    records no player going out.'
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  home_score: Home team's running score after the event.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_reordered: Whether the page's rows were out of game order, so they were put back
+    in order by the clock and the running score was counted again from the plays.
+  opponent: Name of the opponent.
+  opponent_id: The site's team id of the opponent; null when an old page carries none.
+  period: 'Period number, read from the game clock: 1 to 4 for quarters, 5 on for
+    overtimes.'
+  player_id: The site's player id; null on team events, in 2012-13, and where the
+    site links a player to a placeholder instead of an id (player_name is kept).
+  player_name: Player name as the plays print it, last name first; null on team events.
+  points: Points the event scored; 0 when none.
+  season: Season END year (2026 = 2025-26).
+  seconds_elapsed: Seconds played in the game so far, the clock the site prints; null
+    in 2012-13.
+  seconds_remaining: Seconds left in the period; null in 2012-13.
+  shot_made: Whether the shot or free throw went in; null on other events.
+  shot_value: Points the shot or free throw is worth; null on other events.
+  shot_zone: 'Where the site''s wording puts a field goal: area, outside_area, three
+    or dunk.'
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; null when
+    an old page carries none.
+lnp_periods:
+  away_score: Points the away team scored in the period.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  home_score: Points the home team scored in the period.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  season: Season END year (2026 = 2025-26).
+lnp_player:
+  birth_date: Player's date of birth, as the league publishes it.
+  height_cm: Player's height in centimeters.
+  jersey_number: Shirt number as text (0 and 00 differ); null in old games.
+  nationality: Player's nationality as the site writes it.
+  player_id: The site's player id (A and digits), stable across seasons and clubs;
+    null when the page gives none.
+  player_name: Player name as the page prints it.
+  position: Playing position in Italian.
+  team: Name of the player's current club.
+  team_id: The site's team id of the player's current club.
+  weight_kg: Player's weight in kilograms.
+lnp_player_seasons:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked by the player for the club in the competition of this row.
+  blocks_received: Own shots blocked by the opponent.
+  competition: The site's competition code; cups and Serie B are listed too.
+  competition_name: The site's Italian name of the competition.
+  defensive_rebounds: Defensive rebounds.
+  fouls: Personal fouls committed.
+  fouls_drawn: Opponents' fouls committed on the player in the competition of this row.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  games: Games played by the player for the club in the competition of this row.
+  minutes: Minutes played over the season.
+  offensive_rebounds: Offensive rebounds.
+  player_id: The site's player id (A and digits), stable across seasons and clubs.
+  points: Points scored by the player for the club in the competition of this row.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  valuation: The league's valuation (index rating).
+lnp_roster:
+  birth_date: Player's date of birth, as the league publishes it.
+  height_cm: Player's height in centimeters.
+  jersey_number: Shirt number as text (0 and 00 differ); null in old games.
+  nationality: Player's nationality as the site writes it.
+  player_id: The site's player id (A and digits), stable across seasons and clubs;
+    null when the page gives none.
+  player_name: Player name as the page prints it.
+  position: Playing position in Italian.
+  season: Season END year (2026 = 2025-26).
+  team: Name of the team as the site writes it.
+  team_id: The site's team id.
+  weight_kg: Player's weight in kilograms.
+lnp_schedule:
+  arena: Arena name; null when the site has none.
+  away_score: Final points of the away team; null until the game is finished.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  game_date: Local (Italian) calendar date of the game.
+  game_id: The site's game id. Ids are numbered anew every season, so a game's key
+    is season, competition and game_id.
+  group: Group of a second phase, e.g. GIALLO or SALVEZZA.
+  home_score: Final points of the home team; null until the game is finished.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team; null when the site gives names
+    only (before 2016-17, clock rounds).
+  is_finished: Whether the game has been played.
+  round: Round as the site numbers or names it; all where the archive lists a competition
+    in one table.
+  round_name: The site's Italian name of the round; null in regular rounds from 2016-17
+    on.
+  season: Season END year (2026 = 2025-26).
+  stage: 'Stage of the season: regular, second_phase, clock_round, play_in, playoff
+    or playout.'
+  tipoff_local: Scheduled start in Italian local time, without a time zone; null when
+    the site has no time.
+lnp_standings:
+  away_losses: Away games lost.
+  away_wins: Away games won.
+  competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
+    part of a game's key.
+  games: Games the team has played in this table.
+  home_losses: Home games lost.
+  home_wins: Home games won.
+  last_five: Record over the last five games as wins-losses.
+  losses: Games the team has lost in this table.
+  points: Standings points, any penalty included.
+  points_against: Points allowed over the season.
+  points_for: Points scored over the season.
+  position: Place in the table.
+  season: Season END year (2026 = 2025-26).
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id; null for a table that only the archive has.
+  win_percentage: Share of games won, 0 to 100.
+  wins: Games the team has won in this table.
+laliganacional_box_players:
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
+  defensive_rebounds: Defensive rebounds.
+  efficiency: The site's efficiency rating (valoración).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_starter: Whether the player was in the starting five.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  minutes: Minutes played, seconds as a fraction; five players' minutes added up for
+    a team.
+  offensive_rebounds: Offensive rebounds.
+  player_id: The site's player id.
+  player_name: Player's name, last name first.
+  plus_minus: Point difference while the player was on the court.
+  points: Points scored by the player in the game.
+  rebounds: Total rebounds.
+  season: Season END year (2027 = 2026-27).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the player in the game.
+  team: Name of the team as the site writes it.
+  team_id: The site's id of the team in this season.
+  turnovers: Turnovers committed by the player in the game.
+laliganacional_box_teams:
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
+  defensive_rebounds: Defensive rebounds.
+  efficiency: The site's efficiency rating (valoración).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  minutes: Minutes played, seconds as a fraction; five players' minutes added up for
+    a team.
+  offensive_rebounds: Offensive rebounds.
+  points: Points scored by the team in the game.
+  rebounds: Total rebounds.
+  season: Season END year (2027 = 2026-27).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the team in the game.
+  team: Name of the team as the site writes it.
+  team_id: The site's id of the team in this season.
+  turnovers: Turnovers committed by the team in the game.
+laliganacional_game:
+  away_club_id: The site's id of the away club; away_team_id is its team of this season.
+  away_coach: Head coach of the away team, last name first.
+  away_score: Points of the away team.
+  away_team: Name of the away team as the site writes it.
+  away_team_id: The site's id of the away team in this season.
+  game_date: Local (Argentine) calendar date of the game.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  home_club_id: The site's id of the home club; home_team_id is its team of this season.
+  home_coach: Head coach of the home team, last name first.
+  home_score: Points of the home team.
+  home_team: Name of the home team as the site writes it.
+  home_team_id: The site's id of the home team in this season.
+  league: 'The league: laliga (men) or lfb (women).'
+  season: Season END year (2027 = 2026-27).
+  tipoff_local: Scheduled start in Argentine local time, without a time zone; null
+    while the site shows 00:00.
+  venue: Name of the arena where the game is played.
+laliganacional_groups:
+  group: Group name in Spanish, e.g. CONFERENCIA NORTE.
+  group_id: The site's id of the group.
+  phase_id: The site's id of the phase.
+laliganacional_pbp:
+  action_number: The scoring software's number of the action; unique in a game, with
+    gaps.
+  away_score: Away score after a basket; null on other rows.
+  clock: Time left in the period as MM:SS; null on the rows that start or end a period
+    or the game.
+  coach_id: The site's id of the coach a bench foul is called on; null on every other
+    row.
+  event_index: Position of the play in the game, from 1, oldest first.
+  event_type: 'The site''s Spanish code: CANASTA-2P (two-pointer made), TIRO2-FALLADO
+    (missed), ASISTENCIA (assist), REBOTE-DEFENSIVO (defensive rebound), PERDIDA (turnover),
+    FALTA-COMETIDA (foul) and others. The site''s list has one to three fouls fewer
+    than its box score in the games checked.'
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  home_score: Home score after a basket; null on other rows.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes; null on the rows
+    that start the game.'
+  player_id: The site's player id; null on team rows and on fouls of the bench.
+  player_name: Player's name, last name first.
+  points: 'Points the play scored: 0 for a miss, null on rows that are no attempt.'
+  season: Season END year (2027 = 2026-27).
+  seconds_remaining: Seconds left in the period; null where clock is.
+  shot_made: Whether the attempt went in; null on rows that are no attempt.
+  shot_value: 'Points the attempt is worth: 1, 2 or 3; null on rows that are no attempt.'
+  team: Name of the team as the site writes it.
+  team_id: The site's id of the team in this season.
+  wall_clock: Local time of day as HH:MM:SS; only on the rows that start or end a
+    period or the game.
+laliganacional_periods:
+  away_score: Points the away team scored in the period.
+  away_team_id: The site's id of the away team in this season.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  home_score: Points the home team scored in the period.
+  home_team_id: The site's id of the home team in this season.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  season: Season END year (2027 = 2026-27).
+laliganacional_phases:
+  league: 'The league: laliga (men) or lfb (women).'
+  phase: Phase name in Spanish, e.g. APERTURA | SERIE REGULAR.
+  phase_id: The site's id of the phase.
+laliganacional_roster:
+  club_id: The site's id of the club; team_id is its team of this season.
+  league: 'The league: laliga (men) or lfb (women).'
+  player_id: The site's player id.
+  player_name: Player's name, last name first.
+  team_id: The site's id of the team in this season.
+laliganacional_schedule:
+  away_club_id: The site's id of the away club; away_team_id is its team of this season.
+  away_score: Points of the away team; null until the game has a score, and like home_score
+    otherwise.
+  away_team: Name of the away team as the site writes it.
+  away_team_id: The site's id of the away team in this season.
+  game_date: Local (Argentine) calendar date of the game.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the tables of
+    a game. Null for a game without a date.
+  game_token: The site's token for the game page, to pass as game_token; a new one
+    on every request, so no key.
+  home_club_id: The site's id of the home club; home_team_id is its team of this season.
+  home_score: Points of the home team; null until the game has a score. The list has
+    no status, so this may be a running score while a game is played.
+  home_team: Name of the home team as the site writes it.
+  home_team_id: The site's id of the home team in this season.
+  league: 'The league: laliga (men) or lfb (women).'
+  season: Season END year (2027 = 2026-27).
+  tipoff_local: Scheduled start in Argentine local time, without a time zone; null
+    while the site shows 00:00.
+  tv_channels: Broadcasters, joined with a semicolon; null when none is listed.
+laliganacional_shots:
+  action_number: The action's number, the join to laliganacional_pbp; null when the
+    site's plays and shots differ.
+  clock: Time left in the period as MM:SS; null when the site's plays and shots differ.
+  game_id: Date and both team ids, e.g. 20261203-112566-114607; joins the schedule
+    and the tables of a game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  player_id: The site's player id.
+  player_name: Player's name, last name first; null when the site's plays and shots
+    differ.
+  season: Season END year (2027 = 2026-27).
+  seconds_remaining: Seconds left in the period; null when the site's plays and shots
+    differ.
+  shot_index: Position of the attempt in the game, from 1, oldest first.
+  shot_made: Whether the attempt went in.
+  shot_value: Points the attempt is worth, 2 or 3.
+  team: Name of the team as the site writes it.
+  team_id: The site's id of the team in this season.
+  x_percent: Position along the court's length in percent of the site's chart; the
+    home team shoots at the left basket and the away team at the right one, all game.
+  y_percent: Position across the court's width in percent of the site's chart, from
+    the top.
+  zone: The site's code of the court zone, e.g. Z2-IZ (IZ = left, DE = right).
+laliganacional_standings:
+  club_id: The site's id of the club; team_id is its team of this season.
+  games: Games the team has played in this table.
+  group_id: The site's id of the group.
+  league: 'The league: laliga (men) or lfb (women).'
+  losses: Games the team has lost in this table.
+  phase_id: The site's id of the phase.
+  points: 'Table points: two for a win, one for a loss.'
+  points_against: Points allowed.
+  points_for: Points the team has scored in all games of this table.
+  position: Place in the table.
+  team: Name of the team as the site writes it.
+  team_id: The site's id of the team in this season.
+  win_percentage: Share of games won, in percent.
+  wins: Games the team has won in this table.
 cebl_games:
   away_team_id: 'CEBL team id (its own key space; not a Genius id). Joins /teams/ `id`, the games'' `home_team_id` / `away_team_id`,
     `team_id` in player rows and the `team_id` / `vs_team_id` params. A relocated or renamed franchise has a second id: the
@@ -35114,7 +36730,7 @@ kzs_team_box_score:
   p_ir: The team's PIR, performance index rating ((points + rebounds + assists + steals + blocks + fouls drawn) - (missed
     field goals + missed free throws + turnovers + shots blocked + fouls committed)).
   plus: 'The team''s points scored on court (0 in every sample: not computed).'
-  plus_minus: 'The team''s plus-minus: points scored minus allowed while on court (team line: the final margin).'
+  plus_minus: 'The team''s plus-minus: points scored minus allowed while on court (team line: the players'' sum divided by five, close to the final margin).'
   points: The team's points.
   points_fast_break: The team's fast-break points.
   points_from_turnovers: Points off opponent turnovers.
@@ -37582,80 +39198,93 @@ pleague_officials:
     (第二檢查員). Null for a role this table does not know.'
   role_zh: 'Official''s role as printed: 主裁判 = referee, 第一檢查員 = first umpire, 第二檢查員 = second umpire.'
 pleague_pbp:
-  action: 'Action code from the vocabulary observed on 258,183 plays of 404 finished 2022-23..2025-26 games (82 phrases plus
-    the blank row; an unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese phrase, events]:
-    ast = assist [助攻, 17,020]; blk = block [阻攻, 3,181]; fg2_alley_oop_made = 2-point alley-oop, made [alleyOop得分, 205]; fg2_alley_oop_missed
-    = 2-point alley-oop, missed [alleyOop不進, 81]; fg2_driving_layup_made = 2-point driving layup, made [突破上籃得分, 4,281]; fg2_driving_layup_missed
-    = 2-point driving layup, missed [突破上籃不進, 3,961]; fg2_dunk_made = 2-point dunk, made [灌籃得分, 1,316]; fg2_dunk_missed = 2-point
-    dunk, missed [灌籃不進, 162]; fg2_fadeaway_jumper_made = 2-point fadeaway jumper, made [後仰跳投得分, 583]; fg2_fadeaway_jumper_missed
-    = 2-point fadeaway jumper, missed [後仰跳投不進, 1,121]; fg2_floater_made = 2-point floater, made [拋投得分, 1,920]; fg2_floater_missed
-    = 2-point floater, missed [拋投不進, 3,052]; fg2_hook_shot_made = 2-point hook shot, made [勾射得分, 610]; fg2_hook_shot_missed
-    = 2-point hook shot, missed [勾射不進, 773]; fg2_jump_shot_made = 2-point jump shot, made [跳投得分, 1,657]; fg2_jump_shot_missed
-    = 2-point jump shot, missed [跳投不進, 3,606]; fg2_layup_made = 2-point layup, made [上籃得分, 4,428]; fg2_layup_missed = 2-point
-    layup, missed [上籃不進, 3,403]; fg2_pull_up_jumper_made = 2-point pull-up jumper, made [急停跳投得分, 1,004]; fg2_pull_up_jumper_missed
-    = 2-point pull-up jumper, missed [急停跳投不進, 1,564]; fg2_putback_made = 2-point putback / tip-in, made [補籃得分, 2,138]; fg2_putback_missed
-    = 2-point putback / tip-in, missed [補籃不進, 1,539]; fg2_step_back_shot_made = 2-point step-back shot, made [後撤步投籃得分, 243];
-    fg2_step_back_shot_missed = 2-point step-back shot, missed [後撤步投籃不進, 410]; fg2_turnaround_jumper_made = 2-point turnaround
-    jumper, made [轉身跳投得分, 672]; fg2_turnaround_jumper_missed = 2-point turnaround jumper, missed [轉身跳投不進, 1,158]; fg3_fadeaway_jumper_made
-    = 3-point fadeaway jumper, made [三分外線後仰跳投得分, 48]; fg3_fadeaway_jumper_missed = 3-point fadeaway jumper, missed [三分外線後仰跳投不進,
-    92]; fg3_made = 3-point shot, style not recorded, made [三分球得分, 7,817]; fg3_missed = 3-point shot, style not recorded,
-    missed [三分球不進, 17,046]; fg3_pull_up_jumper_made = 3-point pull-up jumper, made [三分外線急停跳投得分, 480]; fg3_pull_up_jumper_missed
-    = 3-point pull-up jumper, missed [三分外線急停跳投不進, 922]; fg3_step_back_shot_made = 3-point step-back shot, made [三分外線後撤步投籃得分,
-    245]; fg3_step_back_shot_missed = 3-point step-back shot, missed [三分外線後撤步投籃不進, 559]; fg3_turnaround_jumper_made = 3-point
-    turnaround jumper, made [三分外線轉身跳投得分, 10]; fg3_turnaround_jumper_missed = 3-point turnaround jumper, missed [三分外線轉身跳投不進,
-    23]; fg_made = field goal made, shot type and distance not recorded [得分, 158]; fg_missed = field goal missed, shot type
-    and distance not recorded [不進, 168]; foul = foul, kind not recorded (team row) [犯規, 18]; foul_bench_technical = technical
-    foul on the bench [犯規benchTechnical, 35]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 75]; foul_disqualifying
-    = disqualifying foul [犯規disqualifying, 2]; foul_drawn = foul drawn (the opponent''s foul on this player) [造成對手犯規, 17,035];
-    foul_offensive = offensive foul committed [進攻犯規, 1,024]; foul_personal = personal foul committed [個人犯規, 15,745]; foul_technical
-    = technical foul [技術犯規, 210]; foul_unsportsmanlike = unsportsmanlike foul [違反運動道德犯規, 261]; ft_made = free throw 1 of 1
-    awarded, made [得到一次罰球 第一罰 罰進, 1,326]; ft_made = free throw 1 of 3 awarded, made [得到三次罰球 第一罰 罰進, 128]; ft_made = free throw
-    1 of 2 awarded, made [得到兩次罰球 第一罰 罰進, 5,187]; ft_made = free throw 3, made [第三罰 罰進, 149]; ft_made = free throw 2, made
-    [第二罰 罰進, 5,798]; ft_missed = free throw 1 of 1 awarded, missed [得到一次罰球 第一罰 不進, 669]; ft_missed = free throw 1 of 3 awarded,
-    missed [得到三次罰球 第一罰 不進, 67]; ft_missed = free throw 1 of 2 awarded, missed [得到兩次罰球 第一罰 不進, 2,736]; ft_missed = free throw
-    3, missed [第三罰 不進, 46]; ft_missed = free throw 2, missed [第二罰 不進, 2,319]; jump_ball_lost = jump ball lost [跳球 輸, 404];
-    jump_ball_won = jump ball won [跳球 贏, 708]; reb_def = defensive rebound (a team rebound has no player) [搶到防守籃板, 29,537];
-    reb_off = offensive rebound (a team rebound has no player) [搶到進攻籃板, 12,379]; review_coach_challenge = video review: coach''s
-    challenge (2025-26 onward; the printed text ends with a bare comma) [videoReview, coachChallenge,, 82]; review_instant_replay
-    = video review: instant-replay system, started by the officials (2025-26 onward) [videoReview, instantReplaySystem,, 67];
-    review_instant_replay_1 = video review: instant-replay system, variant printed with a trailing ''1'' (meaning unexplained;
-    the row also prints the running score and the points tag ''+videoReview'') [videoReview, instantReplaySystem, 1, 6]; stl
-    = steal [抄截, 7,361]; sub_in = substitution: enters the game [替換上場, 25,505]; sub_out = substitution: leaves the game [下場休息,
-    25,532]; timeout = timeout (a team row) [暫停, 2,854]; tov_3sec = turnover: 3-second violation [3Sec 失誤, 249]; tov_5sec
-    = turnover: 5-second violation [5Sec 失誤, 40]; tov_8sec = turnover: 8-second violation [8Sec 失誤, 26]; tov_backcourt = turnover:
-    backcourt violation [backCourt 失誤, 96]; tov_bad_pass = turnover: bad pass [傳球失誤, 6,325]; tov_ball_handling = turnover:
-    ball-handling [控球失誤, 3,547]; tov_carrying = turnover: carrying the ball [carrying 失誤, 47]; tov_double_dribble = turnover:
-    double dribble [doubleDribble 失誤, 53]; tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,007]; tov_offensive_goaltending
-    = turnover: offensive goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 51]; tov_out_of_bounds
-    = turnover: ball out of bounds [球出界, 441]; tov_shot_clock = turnover: shot-clock violation [shotClock 失誤, 489]; tov_travel
-    = turnover: travelling [帶球走步, 718]; unlabelled = row has a player but no action text; in the corpus a shot with x/y followed
-    by a rebound, i.e. a missed shot (inferred) [(blank), 169].'
+  action: 'Action code from the vocabulary observed on 258,432 plays of the regular seasons, playoffs and finals of 2022-23
+    to 2025-26 and the first 16 games of 2026-27 (93 phrases plus the blank row; an unseen phrase is refused as layout drift).
+    The code = meaning [Traditional Chinese phrase, events]: ast = assist [助攻, 17,027]; blk = block [阻攻, 3,221]; fg2_alley_oop_dunk_made
+    = 2-point alley-oop dunk, made [alleyOopDunk得分, 44]; fg2_alley_oop_dunk_missed = 2-point alley-oop dunk, missed [alleyOopDunk不進,
+    7]; fg2_alley_oop_made = 2-point alley-oop, made [alleyOop得分, 209]; fg2_alley_oop_missed = 2-point alley-oop, missed [alleyOop不進,
+    88]; fg2_driving_layup_made = 2-point driving layup, made [突破上籃得分, 4,366]; fg2_driving_layup_missed = 2-point driving
+    layup, missed [突破上籃不進, 4,078]; fg2_dunk_made = 2-point dunk, made [灌籃得分, 1,321]; fg2_dunk_missed = 2-point dunk, missed
+    [灌籃不進, 166]; fg2_euro_step_made = 2-point Euro step, made [euroStep得分, 17]; fg2_euro_step_missed = 2-point Euro step,
+    missed [euroStep不進, 14]; fg2_fadeaway_jumper_made = 2-point fadeaway jumper, made [後仰跳投得分, 595]; fg2_fadeaway_jumper_missed
+    = 2-point fadeaway jumper, missed [後仰跳投不進, 1,145]; fg2_floater_made = 2-point floater, made [拋投得分, 1,954]; fg2_floater_missed
+    = 2-point floater, missed [拋投不進, 3,145]; fg2_hook_shot_made = 2-point hook shot, made [勾射得分, 606]; fg2_hook_shot_missed
+    = 2-point hook shot, missed [勾射不進, 769]; fg2_jump_shot_made = 2-point jump shot, made [跳投得分, 1,551]; fg2_jump_shot_missed
+    = 2-point jump shot, missed [跳投不進, 3,460]; fg2_layup_made = 2-point layup, made [上籃得分, 4,348]; fg2_layup_missed = 2-point
+    layup, missed [上籃不進, 3,328]; fg2_pull_up_jumper_made = 2-point pull-up jumper, made [急停跳投得分, 1,044]; fg2_pull_up_jumper_missed
+    = 2-point pull-up jumper, missed [急停跳投不進, 1,617]; fg2_putback_made = 2-point putback / tip-in, made [補籃得分, 2,095]; fg2_putback_missed
+    = 2-point putback / tip-in, missed [補籃不進, 1,529]; fg2_reverse_layup_made = 2-point reverse layup, made [reverseLayup得分,
+    120]; fg2_reverse_layup_missed = 2-point reverse layup, missed [reverseLayup不進, 109]; fg2_step_back_shot_made = 2-point
+    step-back shot, made [後撤步投籃得分, 241]; fg2_step_back_shot_missed = 2-point step-back shot, missed [後撤步投籃不進, 411]; fg2_turnaround_jumper_made
+    = 2-point turnaround jumper, made [轉身跳投得分, 673]; fg2_turnaround_jumper_missed = 2-point turnaround jumper, missed [轉身跳投不進,
+    1,168]; fg3_fadeaway_jumper_made = 3-point fadeaway jumper, made [三分外線後仰跳投得分, 47]; fg3_fadeaway_jumper_missed = 3-point
+    fadeaway jumper, missed [三分外線後仰跳投不進, 94]; fg3_made = 3-point shot, style not recorded, made [三分球得分, 7,765]; fg3_missed
+    = 3-point shot, style not recorded, missed [三分球不進, 16,870]; fg3_pull_up_jumper_made = 3-point pull-up jumper, made [三分外線急停跳投得分,
+    503]; fg3_pull_up_jumper_missed = 3-point pull-up jumper, missed [三分外線急停跳投不進, 974]; fg3_step_back_shot_made = 3-point
+    step-back shot, made [三分外線後撤步投籃得分, 242]; fg3_step_back_shot_missed = 3-point step-back shot, missed [三分外線後撤步投籃不進, 560];
+    fg3_turnaround_jumper_made = 3-point turnaround jumper, made [三分外線轉身跳投得分, 11]; fg3_turnaround_jumper_missed = 3-point
+    turnaround jumper, missed [三分外線轉身跳投不進, 24]; fg_made = field goal made, shot type and distance not recorded [得分, 18]; fg_missed
+    = field goal missed, shot type and distance not recorded [不進, 77]; foul = foul, kind not recorded (team row) [犯規, 20];
+    foul_bench_technical = technical foul on the bench [犯規benchTechnical, 34]; foul_coach_disqualifying = disqualifying foul
+    on the coach [犯規coachDisqualifying, 1]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 77]; foul_disqualifying
+    = disqualifying foul [犯規disqualifying, 2]; foul_disruptive = disruptive foul (2026-27 onward) [犯規disruptive, 6]; foul_drawn
+    = foul drawn (the opponent''s foul on this player) [造成對手犯規, 17,112]; foul_flagrant = flagrant foul (2026-27 onward) [犯規flagrant,
+    8]; foul_offensive = offensive foul committed [進攻犯規, 1,041]; foul_personal = personal foul committed [個人犯規, 15,802]; foul_technical
+    = technical foul [技術犯規, 203]; foul_technical_category_1 = category 1 technical foul (2026-27 onward) [犯規categoryOneTechnical,
+    11]; foul_technical_category_2 = category 2 technical foul (2026-27 onward) [犯規categoryTwoTechnical, 5]; foul_unsportsmanlike
+    = unsportsmanlike foul [違反運動道德犯規, 248]; ft_made = free throw 1 of 1 awarded, made [得到一次罰球 第一罰 罰進, 1,318]; ft_made = free
+    throw 1 of 3 awarded, made [得到三次罰球 第一罰 罰進, 129]; ft_made = free throw 1 of 2 awarded, made [得到兩次罰球 第一罰 罰進, 5,239]; ft_made
+    = free throw 3, made [第三罰 罰進, 149]; ft_made = free throw 2, made [第二罰 罰進, 5,818]; ft_missed = free throw 1 of 1 awarded,
+    missed [得到一次罰球 第一罰 不進, 658]; ft_missed = free throw 1 of 3 awarded, missed [得到三次罰球 第一罰 不進, 66]; ft_missed = free throw
+    1 of 2 awarded, missed [得到兩次罰球 第一罰 不進, 2,733]; ft_missed = free throw 3, missed [第三罰 不進, 46]; ft_missed = free throw 2,
+    missed [第二罰 不進, 2,348]; jump_ball_lost = jump ball lost [跳球 輸, 404]; jump_ball_won = jump ball won [跳球 贏, 716]; reb_def
+    = defensive rebound (a team rebound has no player) [搶到防守籃板, 29,482]; reb_off = offensive rebound (a team rebound has no
+    player) [搶到進攻籃板, 12,456]; review_coach_challenge = video review: coach''s challenge (2025-26 onward; the printed text
+    ends with a bare comma) [videoReview, coachChallenge,, 100]; review_instant_replay = video review: instant-replay system,
+    started by the officials (2025-26 onward) [videoReview, instantReplaySystem,, 85]; review_instant_replay_1 = video review:
+    instant-replay system, variant printed with a trailing ''1'' (meaning unexplained; the row also prints the running score
+    and the points tag ''+videoReview'') [videoReview, instantReplaySystem, 1, 8]; stl = steal [抄截, 7,360]; sub_in = substitution:
+    enters the game [替換上場, 25,463]; sub_out = substitution: leaves the game [下場休息, 25,491]; timeout = timeout (a team row)
+    [暫停, 2,876]; tov_3sec = turnover: 3-second violation [3Sec 失誤, 250]; tov_5sec = turnover: 5-second violation [5Sec 失誤,
+    38]; tov_8sec = turnover: 8-second violation [8Sec 失誤, 24]; tov_backcourt = turnover: backcourt violation [backCourt 失誤,
+    99]; tov_bad_pass = turnover: bad pass [傳球失誤, 6,329]; tov_ball_handling = turnover: ball-handling [控球失誤, 3,514]; tov_carrying
+    = turnover: carrying the ball [carrying 失誤, 48]; tov_double_dribble = turnover: double dribble [doubleDribble 失誤, 52];
+    tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,024]; tov_offensive_goaltending = turnover: offensive
+    goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 50]; tov_out_of_bounds = turnover: ball out
+    of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation [shotClock 失誤, 485]; tov_travel = turnover: travelling
+    [帶球走步, 728]; unlabelled = row has a player and shot coordinates but no action text: usually a missed shot (inferred),
+    and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk,
-    made''); blank on an unlabeled row. The 82 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,537); 下場休息 =
-    sub_out (25,532); 替換上場 = sub_in (25,505); 三分球不進 = fg3_missed (17,046); 造成對手犯規 = foul_drawn (17,035); 助攻 = ast (17,020);
-    個人犯規 = foul_personal (15,745); 搶到進攻籃板 = reb_off (12,379); 三分球得分 = fg3_made (7,817); 抄截 = stl (7,361); 傳球失誤 = tov_bad_pass
-    (6,325); 第二罰 罰進 = ft_made (5,798); 得到兩次罰球 第一罰 罰進 = ft_made (5,187); 上籃得分 = fg2_layup_made (4,428); 突破上籃得分 = fg2_driving_layup_made
-    (4,281); 突破上籃不進 = fg2_driving_layup_missed (3,961); 跳投不進 = fg2_jump_shot_missed (3,606); 控球失誤 = tov_ball_handling (3,547);
-    上籃不進 = fg2_layup_missed (3,403); 阻攻 = blk (3,181); 拋投不進 = fg2_floater_missed (3,052); 暫停 = timeout (2,854); 得到兩次罰球 第一罰
-    不進 = ft_missed (2,736); 第二罰 不進 = ft_missed (2,319); 補籃得分 = fg2_putback_made (2,138); 拋投得分 = fg2_floater_made (1,920);
-    跳投得分 = fg2_jump_shot_made (1,657); 急停跳投不進 = fg2_pull_up_jumper_missed (1,564); 補籃不進 = fg2_putback_missed (1,539); 得到一次罰球
-    第一罰 罰進 = ft_made (1,326); 灌籃得分 = fg2_dunk_made (1,316); 轉身跳投不進 = fg2_turnaround_jumper_missed (1,158); 後仰跳投不進 = fg2_fadeaway_jumper_missed
-    (1,121); 進攻犯規 = foul_offensive (1,024); 進攻失誤 = tov_offensive (1,007); 急停跳投得分 = fg2_pull_up_jumper_made (1,004); 三分外線急停跳投不進
-    = fg3_pull_up_jumper_missed (922); 勾射不進 = fg2_hook_shot_missed (773); 帶球走步 = tov_travel (718); 跳球 贏 = jump_ball_won (708);
-    轉身跳投得分 = fg2_turnaround_jumper_made (672); 得到一次罰球 第一罰 不進 = ft_missed (669); 勾射得分 = fg2_hook_shot_made (610); 後仰跳投得分 =
-    fg2_fadeaway_jumper_made (583); 三分外線後撤步投籃不進 = fg3_step_back_shot_missed (559); shotClock 失誤 = tov_shot_clock (489); 三分外線急停跳投得分
-    = fg3_pull_up_jumper_made (480); 球出界 = tov_out_of_bounds (441); 後撤步投籃不進 = fg2_step_back_shot_missed (410); 跳球 輸 = jump_ball_lost
-    (404); 違反運動道德犯規 = foul_unsportsmanlike (261); 3Sec 失誤 = tov_3sec (249); 三分外線後撤步投籃得分 = fg3_step_back_shot_made (245); 後撤步投籃得分
-    = fg2_step_back_shot_made (243); 技術犯規 = foul_technical (210); alleyOop得分 = fg2_alley_oop_made (205); (blank) = unlabelled
-    (169); 不進 = fg_missed (168); 灌籃不進 = fg2_dunk_missed (162); 得分 = fg_made (158); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 =
-    ft_made (128); backCourt 失誤 = tov_backcourt (96); 三分外線後仰跳投不進 = fg3_fadeaway_jumper_missed (92); videoReview, coachChallenge,
-    = review_coach_challenge (82); alleyOop不進 = fg2_alley_oop_missed (81); 犯規coachTechnical = foul_coach_technical (75); 得到三次罰球
-    第一罰 不進 = ft_missed (67); videoReview, instantReplaySystem, = review_instant_replay (67); doubleDribble 失誤 = tov_double_dribble
-    (53); 其他失誤 = tov_other (51); 三分外線後仰跳投得分 = fg3_fadeaway_jumper_made (48); carrying 失誤 = tov_carrying (47); 第三罰 不進 = ft_missed
-    (46); 5Sec 失誤 = tov_5sec (40); 犯規benchTechnical = foul_bench_technical (35); 8Sec 失誤 = tov_8sec (26); 三分外線轉身跳投不進 = fg3_turnaround_jumper_missed
-    (23); 犯規 = foul (18); 三分外線轉身跳投得分 = fg3_turnaround_jumper_made (10); videoReview, instantReplaySystem, 1 = review_instant_replay_1
-    (6); offensiveGoalTending 失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2).'
+    made''); blank on an unlabeled row. The 93 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
+    sub_out (25,491); 替換上場 = sub_in (25,463); 造成對手犯規 = foul_drawn (17,112); 助攻 = ast (17,027); 三分球不進 = fg3_missed (16,870);
+    個人犯規 = foul_personal (15,802); 搶到進攻籃板 = reb_off (12,456); 三分球得分 = fg3_made (7,765); 抄截 = stl (7,360); 傳球失誤 = tov_bad_pass
+    (6,329); 第二罰 罰進 = ft_made (5,818); 得到兩次罰球 第一罰 罰進 = ft_made (5,239); 突破上籃得分 = fg2_driving_layup_made (4,366); 上籃得分 = fg2_layup_made
+    (4,348); 突破上籃不進 = fg2_driving_layup_missed (4,078); 控球失誤 = tov_ball_handling (3,514); 跳投不進 = fg2_jump_shot_missed (3,460);
+    上籃不進 = fg2_layup_missed (3,328); 阻攻 = blk (3,221); 拋投不進 = fg2_floater_missed (3,145); 暫停 = timeout (2,876); 得到兩次罰球 第一罰
+    不進 = ft_missed (2,733); 第二罰 不進 = ft_missed (2,348); 補籃得分 = fg2_putback_made (2,095); 拋投得分 = fg2_floater_made (1,954);
+    急停跳投不進 = fg2_pull_up_jumper_missed (1,617); 跳投得分 = fg2_jump_shot_made (1,551); 補籃不進 = fg2_putback_missed (1,529); 灌籃得分
+    = fg2_dunk_made (1,321); 得到一次罰球 第一罰 罰進 = ft_made (1,318); 轉身跳投不進 = fg2_turnaround_jumper_missed (1,168); 後仰跳投不進 = fg2_fadeaway_jumper_missed
+    (1,145); 急停跳投得分 = fg2_pull_up_jumper_made (1,044); 進攻犯規 = foul_offensive (1,041); 進攻失誤 = tov_offensive (1,024); 三分外線急停跳投不進
+    = fg3_pull_up_jumper_missed (974); 勾射不進 = fg2_hook_shot_missed (769); 帶球走步 = tov_travel (728); 跳球 贏 = jump_ball_won (716);
+    轉身跳投得分 = fg2_turnaround_jumper_made (673); 得到一次罰球 第一罰 不進 = ft_missed (658); 勾射得分 = fg2_hook_shot_made (606); 後仰跳投得分 =
+    fg2_fadeaway_jumper_made (595); 三分外線後撤步投籃不進 = fg3_step_back_shot_missed (560); 三分外線急停跳投得分 = fg3_pull_up_jumper_made (503);
+    shotClock 失誤 = tov_shot_clock (485); 球出界 = tov_out_of_bounds (449); 後撤步投籃不進 = fg2_step_back_shot_missed (411); 跳球 輸 =
+    jump_ball_lost (404); 3Sec 失誤 = tov_3sec (250); 違反運動道德犯規 = foul_unsportsmanlike (248); 三分外線後撤步投籃得分 = fg3_step_back_shot_made
+    (242); 後撤步投籃得分 = fg2_step_back_shot_made (241); alleyOop得分 = fg2_alley_oop_made (209); 技術犯規 = foul_technical (203); (blank)
+    = unlabelled (172); 灌籃不進 = fg2_dunk_missed (166); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 = ft_made (129); reverseLayup得分
+    = fg2_reverse_layup_made (120); reverseLayup不進 = fg2_reverse_layup_missed (109); videoReview, coachChallenge, = review_coach_challenge
+    (100); backCourt 失誤 = tov_backcourt (99); 三分外線後仰跳投不進 = fg3_fadeaway_jumper_missed (94); alleyOop不進 = fg2_alley_oop_missed
+    (88); videoReview, instantReplaySystem, = review_instant_replay (85); 不進 = fg_missed (77); 犯規coachTechnical = foul_coach_technical
+    (77); 得到三次罰球 第一罰 不進 = ft_missed (66); doubleDribble 失誤 = tov_double_dribble (52); 其他失誤 = tov_other (50); carrying 失誤 =
+    tov_carrying (48); 三分外線後仰跳投得分 = fg3_fadeaway_jumper_made (47); 第三罰 不進 = ft_missed (46); alleyOopDunk得分 = fg2_alley_oop_dunk_made
+    (44); 5Sec 失誤 = tov_5sec (38); 犯規benchTechnical = foul_bench_technical (34); 三分外線轉身跳投不進 = fg3_turnaround_jumper_missed
+    (24); 8Sec 失誤 = tov_8sec (24); 犯規 = foul (20); 得分 = fg_made (18); euroStep得分 = fg2_euro_step_made (17); euroStep不進 = fg2_euro_step_missed
+    (14); 三分外線轉身跳投得分 = fg3_turnaround_jumper_made (11); 犯規categoryOneTechnical = foul_technical_category_1 (11); 犯規flagrant
+    = foul_flagrant (8); videoReview, instantReplaySystem, 1 = review_instant_replay_1 (8); alleyOopDunk不進 = fg2_alley_oop_dunk_missed
+    (7); 犯規disruptive = foul_disruptive (6); 犯規categoryTwoTechnical = foul_technical_category_2 (5); offensiveGoalTending
+    失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2); 犯規coachDisqualifying = foul_coach_disqualifying
+    (1).'
   clock: Game clock REMAINING in the period 'mm:ss' (counts down; Q1 opens at 12:00, OT at 05:00).
   ft_awarded: Free throws awarded in the trip (1, 2 or 3) from 得到一次罰球 / 得到兩次罰球 / 得到三次罰球; set only on the FIRST free throw's
     row, null otherwise.
@@ -39901,7 +41530,7 @@ sportpress_game_film:
   minute: Whole minutes ELAPSED in the period (not clock remaining).
   nationality_code: 'Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, ''/''-joined pairs (USA/BEL),
     the empty string and ''HOL''; normalize before joining.'
-  order: Event sequence number in the game, strictly increasing from 0.
+  order: Event number in the game, from 0. The rows are in game order; in a few games timeouts have each other's numbers.
   period: 'Period of the event: 1-4 quarters, 5 and up overtimes.'
   player2_first_name: Given name of the second player; substitutions only.
   player2_id: Player id of the second player; filled on substitutions only.
@@ -41831,6 +43460,52 @@ tpbl_games:
     sends no zone).
   venue: Venue name in Traditional Chinese (新莊體育館 = Xinzhuang Gymnasium, 和平籃球館 = Heping Basketball Gymnasium, 臺中洲際迷你蛋 = Taichung
     Intercontinental Mini Dome, 新竹縣體育館 = Hsinchu County Gymnasium, 高雄巨蛋 = Kaohsiung Arena, 桃園巨蛋 = Taoyuan Arena).
+tpbl_pbp:
+  away_score: Away team score after the play (the API sends the score before it).
+  event_order: 'Time stamp of the entry in milliseconds since 1970, the feed''s own order field. Not a key: plays can share
+    one, and it can fall from one quarter to the next.'
+  event_outcome: 'Detail of the play: Made, Missed or AndOne (made with a foul) for a shot, Offensive or Defensive for a rebound,
+    Entering or Leaving for a substitution, the kind of a foul, turnover or timeout; null for assists, steals and blocks.'
+  event_type: 'Kind of play as a PascalCase enum: TwoPointer, ThreePointer, FreeThrow, Rebound, Assist, Steal, Block, Turnover,
+    RosterFoul (a player''s foul), BenchFoul, CrewFoul (the coach or the bench), Timeout, Rotation (a substitution).'
+  game_id: 'TPBL game id (key space: TPBL games on api.tpbl.basketball): the {game_id} of the game routes. Not sequential
+    by date (2024-25 = 1-1367, 2025-26 = 1371-8641, 2026-27 = 27535-27667). The plays echo no game id, so a frame parsed without
+    the request stamp has a null game_id.'
+  gohoops_person_id: 'GoHoops person id (key space: GoHoops persons; one per human). Not the TPBL player id and not the roster
+    id.'
+  gohoops_roster_id: 'GoHoops roster id (key space: GoHoops rosters = one player registered with one squad in one season;
+    it changes when the player changes season or team). Joins tpbl_box_players and tpbl_roster; null for a play of the team.
+    Not the TPBL player id and not the person id.'
+  gohoops_squad_id: 'GoHoops squad id (key space: GoHoops squads = one team in one season: 8209-8215 in 2024-25, 11931-11937
+    in 2025-26, 15536-15542 in 2026-27; it changes every season).'
+  home_score: Home team score after the play (the API sends the score before it).
+  is_made: True when the shot or free throw went in; null for a play that is no shot.
+  number: Jersey number as text (so '0' and '00' stay distinct).
+  offense_basket: 'Basket that the team of the play attacks in the quarter, on its defensive plays too: 0 = the hoop at x
+    = 1575, 1 = the hoop at x = 26425; null for substitutions, timeouts and most free throws.'
+  period: 'Quarter number of the row: 1-4 regulation, 5 = the first overtime, 6 = the second.'
+  play_num: Number of the play in the feed's own order, from 1. The key of a row, with game_id.
+  player: Player name (Traditional Chinese, or a transliteration for foreign players); null for a play of the team, such as
+    a team rebound, a timeout or a coach's foul.
+  player_id: 'TPBL player id (key space: TPBL players; one per person across seasons and teams): the {player_id} of the player
+    routes. Not the GoHoops person id and not the roster id.'
+  point_x: Shot position in MILLIMETERS, 0-28000 along the court length (a 28 m court). The hoops sit at x = 1575 (offense_basket
+    0) and x = 26425 (offense_basket 1), y = 7500. Same frame as the team shot list; null for free throws and for plays that
+    are no shot.
+  point_y: Shot position in MILLIMETERS, 0-15000 across the court (a 15 m court). The hoops sit at x = 1575 (offense_basket
+    0) and x = 26425 (offense_basket 1), y = 7500. The direction of y is unverified. Null for free throws and for plays that
+    are no shot.
+  points: 'Points the play made: 0 for a miss, null for a play that is no shot.'
+  seconds_left: Seconds left in the quarter (720 at its start, 300 in overtime), with decimals. Plays are entered late now
+    and then, so it can go up from one row to the next; null on a few rows.
+  shot_type: Kind of field goal as a PascalCase enum (JumpShot, Layup, DrivingLayup, Dunk, ...); null for free throws and
+    for plays that are no shot.
+  side: 'Side of the team that made the play: home or away.'
+  team: Team name in Traditional Chinese with the sponsor (高雄全家海神 = Kaohsiung Aquas, 福爾摩沙夢想家 = Formosa Dreamers, 新竹御嵿攻城獅 =
+    Hsinchu Lioneers, 桃園台啤永豐雲豹 = Taoyuan Leopards, 新北中信特攻 = New Taipei CTBC DEA, 新北國王 = New Taipei Kings, 臺北台新戰神 = Taipei
+    Mars).
+  team_id: 'TPBL team id (key space: TPBL teams = franchises, 2-8 so far; stable across seasons): the {team_id} of the division
+    team routes. Not the GoHoops franchise id and not the squad id.'
 tpbl_player_games:
   assists: Assists by the player in the game of this row (accumulated_stats of a one-game row is that game's total).
   away_score: Away team final score in the game.
@@ -99211,8 +100886,8 @@ espn_fantasy_player_pool:
   auction_value_average: Average winning bid for the player in ESPN auction drafts.
   last_news_date: Time of the player's latest fantasy news item (UTC); see espn_fantasy_player_news.
 soccer_espn_reep_team_crosswalk:
-  espn_team_id: ESPN soccer team id, digits as text (Utf8, the dtype of team_id in espn_soccer_teams_site and the ESPN
-    soccer scoreboard and summary frames); unique in the table.
+  espn_team_id: ESPN soccer team id (Int64, the dtype of team_id in espn_soccer_teams_site and the ESPN soccer
+    scoreboard and summary frames); unique in the table.
   espn_league: ESPN league slug the team was listed under when the table was built (eng.1, eng.2, esp.1, ger.1, ita.1,
     fra.1, usa.1, mex.1).
   espn_display_name: ESPN display name of the team at build time (e.g. 'Manchester United').
@@ -99327,7 +101002,7 @@ load_soccer_transfermarkt_competitions:
   total_clubs: Clubs in the competition; null for some cups and national-team competitions.
   url: Transfermarkt page of the competition.
 soccer_espn_transfermarkt_team_crosswalk:
-  espn_team_id: ESPN soccer team id, digits as text (Utf8, as the ESPN soccer frames carry team ids); unique.
+  espn_team_id: ESPN soccer team id (Int64, as the ESPN soccer frames carry team ids); unique.
   espn_league: ESPN league slug the team was listed under when the ESPN <-> reep crosswalk was built.
   espn_display_name: ESPN display name of the team at that build.
   club_id: Transfermarkt club id (Int64); joins club_id of load_soccer_transfermarkt_clubs and current_club_id of
@@ -99671,9 +101346,8 @@ nfl_game_excitement:
   winner_low_period: Quarter of the play at the winner's low (5 on for overtime; the earliest play when several share the low); null with no winner.
   winner_low_clock: Game clock (clock.displayValue) of the play at the winner's low; null with no winner.
 soccer_espn_transfermarkt_player_crosswalk:
-  espn_athlete_id: ESPN soccer athlete id, digits as text (Utf8, as the ESPN soccer roster frames carry it); unique in
-    the table.
-  espn_team_id: ESPN team whose roster listed the athlete on 2026-11-27 (Utf8).
+  espn_athlete_id: ESPN soccer athlete id (Int64, as the ESPN soccer roster frames carry it); unique in the table.
+  espn_team_id: ESPN team whose roster listed the athlete on 2026-11-27 (Int64).
   espn_league: ESPN league slug of that team (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, mex.1).
   espn_date_of_birth: Birth date ESPN gives for the athlete; null when ESPN gives none (the athlete is then unmatched).
   player_id: Transfermarkt player id (Int64); joins player_id of load_soccer_transfermarkt_players and
@@ -126763,6 +128437,267 @@ load_wbb_game_player_splits:
   sc_pts: "The player's second-chance points: sc_fg_pts + sc_ft_pts."
   sc_ast: "Assisted second-chance field goals (the make's text credits an assist and names the passer, athlete_id_2); a player's are the passes the player made."
   sc_fg_pct: "sc_fgm / sc_fga; null without an attempt."
+kls_box_players:
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
+  defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
+    only.
+  efficiency: The site's efficiency index (Ind.).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed, a player's technical fouls included.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  is_starter: Whether the player was in the starting five.
+  jersey_number: Shirt number as text.
+  minutes: Minutes played, whole; five players' minutes added up for a team.
+  offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
+    only.
+  phase: 1 for the regular season, 2 for the playoffs.
+  player_id: The site's id of the player, numbered anew in each season and phase,
+    so join on season and phase too.
+  player_name: Player's name as the site writes it, last name first.
+  points: Points scored by the player in the game.
+  season: Season END year (2026 = 2025-26).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the player in the game.
+  team: Team name as the site writes it, in capitals and with the sponsor.
+  team_id: The site's id of the team, numbered anew in each season and phase, so join
+    on season and phase too.
+  turnovers: Turnovers committed by the player in the game.
+kls_box_teams:
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
+  defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
+    only.
+  efficiency: The site's efficiency index (Ind.).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed, a player's technical fouls included.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  minutes: Minutes played, whole; five players' minutes added up for a team.
+  offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
+    only.
+  phase: 1 for the regular season, 2 for the playoffs.
+  points: Points scored by the team in the game.
+  season: Season END year (2026 = 2025-26).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the team in the game.
+  team: Team name as the site writes it, in capitals and with the sponsor.
+  team_id: The site's id of the team, numbered anew in each season and phase, so join
+    on season and phase too.
+  turnovers: Turnovers committed by the team in the game.
+kls_game:
+  attendance: Number of spectators; 0 when the site has none.
+  away_score: Points of the away team.
+  away_team: Away team name as the site writes it, in capitals and with the sponsor.
+  away_team_id: The site's id of the away team, numbered anew in each season and phase,
+    so join on season and phase too.
+  delegate: The league's delegate (commissioner) at the game, last name first.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  game_number: The site's number of the game; it starts at 1 in each season and phase.
+  home_score: Points of the home team.
+  home_team: Home team name as the site writes it, in capitals and with the sponsor.
+  home_team_id: The site's id of the home team, numbered anew in each season and phase,
+    so join on season and phase too.
+  officials: The referees, last name first, joined with a semicolon.
+  phase: 1 for the regular season, 2 for the playoffs.
+  season: Season END year (2026 = 2025-26).
+  status: final, or awarded for a result without a played game (such a game has no
+    box score and no plays).
+kls_pbp:
+  away_score: Away score after the play; null on the rows that start or end a period
+    or the game.
+  description: The site's own words, in Serbian.
+  event_index: Position of the play in the game, from 1, oldest first.
+  event_type: 'Kind of play: field_goal_made, field_goal_missed, free_throw_made,
+    free_throw_missed, offensive_rebound, defensive_rebound, assist, steal, turnover,
+    block, foul, technical_foul, bench_technical_foul, substitution, timeout, starter,
+    game_start, period_end or game_end.'
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  home_score: Home score after the play; null on the rows that start or end a period
+    or the game.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team.
+  jersey_number: Shirt number as text.
+  minute: Minute of the game the play falls in, from 1 (41 to 45 is the first overtime).
+    0 for the starters. A substitution in a break has the last minute played. Null
+    on the rows that start or end a period or the game.
+  other_jersey_number: The second player's shirt number as text.
+  other_player_id: 'The second player''s id: who was fouled, whose shot was blocked,
+    or who left the court; numbered anew in each season and phase, so join on season
+    and phase too.'
+  other_player_name: The second player's name, last name first.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  phase: 1 for the regular season, 2 for the playoffs.
+  player_id: The site's id of the player, numbered anew in each season and phase,
+    so join on season and phase too. Null on team rows.
+  player_name: Player's name as the site writes it, last name first.
+  points: 'Points the play scored: 0 for a miss, null on rows that are no attempt.'
+  season: Season END year (2026 = 2025-26).
+  shot_made: Whether the attempt went in; null on rows that are no attempt.
+  shot_value: 'Points the attempt is worth: 1, 2 or 3; null on rows that are no attempt.'
+  shot_zone: The site's number (1 to 6) of the court zone a field goal was tried from.
+    The site has no key to the numbers; about 85% of the two-pointers in 30 games
+    are from 5, and no three-pointer is. In a 2023-24 game all two-pointers are from
+    5 and all but one of the threes from 1, which looks like a default.
+  team: Team name as the site writes it, in capitals and with the sponsor.
+  team_id: The site's id of the team, numbered anew in each season and phase, so join
+    on season and phase too.
+  turnover_type: The site's Serbian word for the turnover, e.g. koraci (traveling)
+    or loše dodavanje (bad pass).
+kls_periods:
+  away_score: Points the away team scored in the period.
+  away_team_id: The site's id of the away team, numbered anew in each season and phase,
+    so join on season and phase too.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  home_score: Points the home team scored in the period.
+  home_team_id: The site's id of the home team, numbered anew in each season and phase,
+    so join on season and phase too.
+  period: 'Period number: 1 to 4 for quarters, 5 for overtime (the site has one column
+    for it).'
+  phase: 1 for the regular season, 2 for the playoffs.
+  season: Season END year (2026 = 2025-26).
+kls_player_games:
+  assists: Assists credited to the player in the game.
+  blocks: Opponents' shots blocked by the player in the game.
+  defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
+    only.
+  efficiency: The site's efficiency index (Ind.).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed, a player's technical fouls included.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  matchup: The two teams' three-letter codes, home team first, e.g. PAR-SLO.
+  minutes: Minutes played, whole.
+  offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
+    only.
+  phase: 1 for the regular season, 2 for the playoffs.
+  player: Player's name, last name first, with the team in brackets.
+  player_id: The site's id of the player, numbered anew in each season and phase,
+    so join on season and phase too.
+  points: Points scored by the player in the game.
+  season: Season END year (2026 = 2025-26).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the player in the game.
+  turnovers: Turnovers committed by the player in the game.
+kls_player_season_stats:
+  assists: Assists credited to the player over the season's phase.
+  blocks: Opponents' shots blocked by the player over the season's phase.
+  defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
+    only.
+  efficiency: The site's efficiency index (Ind.).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed, a player's technical fouls included.
+  fouls_drawn: Opponents' fouls committed on the player over the season's phase.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  games: Games played by the player over the season's phase.
+  minutes: Minutes played, whole.
+  offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
+    only.
+  phase: 1 for the regular season, 2 for the playoffs.
+  player_id: The site's id of the player, numbered anew in each season and phase,
+    so join on season and phase too.
+  player_name: Player's name as the site writes it, last name first.
+  points: Points scored by the player over the season's phase.
+  season: Season END year (2026 = 2025-26).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the player over the season's phase.
+  team: Team name as the site writes it, in capitals and with the sponsor.
+  team_id: The site's id of the team, numbered anew in each season and phase, so join
+    on season and phase too.
+  turnovers: Turnovers committed by the player over the season's phase.
+kls_schedule:
+  away_score: Points of the away team; null until the game is played. While a regular-season
+    game is played it may be the running score.
+  away_team: Away team name as the site writes it, in capitals and with the sponsor.
+  away_team_id: The site's id of the away team, numbered anew in each season and phase,
+    so join on season and phase too.
+  game_date: Local (Serbian) calendar date of the game; null for a postponed game
+    without a new date, and in the playoffs, for which the site gives none.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  game_number: The site's number of the game; it starts at 1 in each season and phase.
+  home_score: Points of the home team; null until the game is played. While a regular-season
+    game is played it may be the running score.
+  home_team: Home team name as the site writes it, in capitals and with the sponsor.
+  home_team_id: The site's id of the home team, numbered anew in each season and phase,
+    so join on season and phase too.
+  is_postponed: Whether the calendar shows the game as postponed (odloženo), without
+    a new date; null in the playoffs, which have no calendar.
+  phase: 1 for the regular season, 2 for the playoffs.
+  round: Round (kolo) of the regular season; null in the playoffs.
+  season: Season END year (2026 = 2025-26).
+  tipoff_local: Scheduled start in Serbian local time, without a time zone; null while
+    the site gives no hour, and in the playoffs.
+kls_standings:
+  games: Games the team has played in this table.
+  losses: Games the team has lost in this table.
+  points: 'Table points: two for a win, one for a loss.'
+  points_against: Points allowed.
+  points_for: Points the team has scored in all games of this table.
+  position: Place in the table.
+  season: Season END year (2026 = 2025-26).
+  team: Team name as the site writes it, in capitals and with the sponsor.
+  team_id: The site's id of the team, numbered anew in each season and phase, so join
+    on season and phase too.
+  wins: Games the team has won in this table.
+kls_team_games:
+  assists: Assists credited to the team in the game.
+  blocks: Opponents' shots blocked by the team in the game.
+  defensive_rebounds: Defensive rebounds by players; team rebounds are in the plays
+    only.
+  efficiency: The site's efficiency index (Ind.).
+  fg2_attempted: Two-point field goals attempted.
+  fg2_made: Two-point field goals made.
+  fg3_attempted: Three-point field goals attempted.
+  fg3_made: Three-point field goals made.
+  fouls: Fouls committed, a player's technical fouls included.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
+  ft_attempted: Free throws attempted.
+  ft_made: Free throws made.
+  game_id: END year, phase and the site's game number, e.g. 2026-2-10; unique over
+    all seasons.
+  matchup: The two teams' three-letter codes, home team first, e.g. PAR-SLO.
+  offensive_rebounds: Offensive rebounds by players; team rebounds are in the plays
+    only.
+  phase: 1 for the regular season, 2 for the playoffs.
+  points: Points scored by the team in the game.
+  season: Season END year (2026 = 2025-26).
+  shots_blocked_against: Own shots blocked by the opponent.
+  steals: Steals credited to the team in the game.
+  team: Team name as the site writes it, in capitals and with the sponsor.
+  team_id: The site's id of the team, numbered anew in each season and phase, so join
+    on season and phase too.
+  turnovers: Turnovers committed by the team in the game.
 load_cfb_coaches:
   as_of_date: 'Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list.'
   league: 'League code ("cfb" on every row).'

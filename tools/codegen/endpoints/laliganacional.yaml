@@ -1,0 +1,260 @@
+api: laliganacional
+docstring:
+  example_import: true
+  notes:
+  - 'Unofficial and unsupported: these are the pages of the leagues'' own site, laliganacional.com.ar.
+    Its robots.txt is open to general clients, shuts out a list of AI crawlers and
+    states ``ai-train=no``: don''t train AI models on what it serves. ``laliganacional_runtime``
+    spaces requests at least 1 s apart. Payloads are not redistributed as release
+    assets.'
+  - The site lists the current season only (checked for 2026-27; earlier seasons came
+    back empty).
+  - '``game_id`` is made of the date and both team ids. The site''s own ``game_token``
+    differs on every request, so use it to open a game and never to join or store
+    one. A game moved to another day gets another ``game_id``.'
+  - 'One game page feeds laliganacional_game, laliganacional_periods, laliganacional_box_players,
+    laliganacional_box_teams, laliganacional_pbp and laliganacional_shots: fetch it
+    once with ``return_parsed=False`` and hand it to the six parsers.'
+  - A game, a table or a roster of another league or team than the one asked for raises
+    an error. A table does not name its phase and group, so those two can't be checked.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
+    404, an empty list, a game that is not finished).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the page is not the
+    one asked for.'
+  - 'ValueError: an unknown league, an id that is not an integer, or a malformed token.'
+  raw_doc: 'the raw record (``dict``): ``{''rows'': <rows, or a game''s parts>, ''_request'':
+    {...}}``'
+  see_also:
+  - name: La Liga Nacional
+    note: the league site these wrappers read
+    url: https://www.laliganacional.com.ar
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+  - name: wehoop
+    note: SportsDataverse women's basketball (R)
+    url: https://wehoop.sportsdataverse.org
+endpoints:
+- example_args:
+    league: laliga
+  parser: parse_laliganacional_schedule
+  path: /api/fixture/{league}
+  path_params:
+  - choices: &id001
+    - laliga
+    - lfb
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  returns_schema: native/laliganacional/schedule
+  short: schedule
+  summary: The current season's games, played or not, with the token that opens each
+    game.
+- example_args:
+    game_token: v2niTV_bwQtiWN3fGJT6-CpMLRcPrCIE46jDpn5L-pzWX5prWCknf4vw==
+    league: laliga
+  parser: parse_laliganacional_game
+  path: /{league}/partido/{game_token}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: The game's token from ``laliganacional_schedule``. The site makes
+      a new one on every request; an earlier one still opens the game.
+    name: game_token
+    required: true
+    type: str
+  returns_schema: native/laliganacional/game
+  short: game
+  summary: 'One game: date, arena, teams, coaches and final score.'
+- example_args:
+    game_token: v2niTV_bwQtiWN3fGJT6-CpMLRcPrCIE46jDpn5L-pzWX5prWCknf4vw==
+    league: laliga
+  parser: parse_laliganacional_periods
+  path: /{league}/partido/{game_token}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: The game's token from ``laliganacional_schedule``. The site makes
+      a new one on every request; an earlier one still opens the game.
+    name: game_token
+    required: true
+    type: str
+  returns_schema: native/laliganacional/periods
+  short: periods
+  summary: Points by period of one game.
+- example_args:
+    game_token: v2niTV_bwQtiWN3fGJT6-CpMLRcPrCIE46jDpn5L-pzWX5prWCknf4vw==
+    league: laliga
+  parser: parse_laliganacional_box_players
+  path: /{league}/partido/{game_token}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: The game's token from ``laliganacional_schedule``. The site makes
+      a new one on every request; an earlier one still opens the game.
+    name: game_token
+    required: true
+    type: str
+  returns_schema: native/laliganacional/box_players
+  short: box_players
+  summary: Box score of one game by player.
+- example_args:
+    game_token: v2niTV_bwQtiWN3fGJT6-CpMLRcPrCIE46jDpn5L-pzWX5prWCknf4vw==
+    league: laliga
+  parser: parse_laliganacional_box_teams
+  path: /{league}/partido/{game_token}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: The game's token from ``laliganacional_schedule``. The site makes
+      a new one on every request; an earlier one still opens the game.
+    name: game_token
+    required: true
+    type: str
+  returns_schema: native/laliganacional/box_teams
+  short: box_teams
+  summary: Box score of one game by team.
+- example_args:
+    game_token: v2niTV_bwQtiWN3fGJT6-CpMLRcPrCIE46jDpn5L-pzWX5prWCknf4vw==
+    league: laliga
+  parser: parse_laliganacional_pbp
+  path: /{league}/partido/{game_token}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: The game's token from ``laliganacional_schedule``. The site makes
+      a new one on every request; an earlier one still opens the game.
+    name: game_token
+    required: true
+    type: str
+  returns_schema: native/laliganacional/pbp
+  short: pbp
+  summary: Play-by-play of one game, with clock and players.
+- example_args:
+    game_token: v2niTV_bwQtiWN3fGJT6-CpMLRcPrCIE46jDpn5L-pzWX5prWCknf4vw==
+    league: laliga
+  parser: parse_laliganacional_shots
+  path: /{league}/partido/{game_token}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: The game's token from ``laliganacional_schedule``. The site makes
+      a new one on every request; an earlier one still opens the game.
+    name: game_token
+    required: true
+    type: str
+  returns_schema: native/laliganacional/shots
+  short: shots
+  summary: Field goal attempts of one game with their positions.
+- example_args:
+    league: lfb
+  parser: parse_laliganacional_phases
+  path: /{league}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  returns_schema: native/laliganacional/phases
+  short: phases
+  summary: The current season's phases that have a table.
+- example_args:
+    phase_id: 21913
+  parser: parse_laliganacional_groups
+  path: /api/clasificacion/{phase_id}/grupos
+  path_params:
+  - description: Phase id from ``laliganacional_phases``.
+    name: phase_id
+    required: true
+    type: int
+  returns_schema: native/laliganacional/groups
+  short: groups
+  summary: The groups (conferences) of one phase.
+- example_args:
+    group_id: 41209
+    league: laliga
+    phase_id: 21871
+  parser: parse_laliganacional_standings
+  path: /{league}/clasificacion/{phase_id}/{group_id}
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: Phase id from ``laliganacional_phases``.
+    name: phase_id
+    required: true
+    type: int
+  - description: Group id from ``laliganacional_groups``.
+    name: group_id
+    required: true
+    type: int
+  returns_schema: native/laliganacional/standings
+  short: standings
+  summary: The table of one group of a phase.
+- example_args:
+    club_id: 46
+    league: laliga
+    team_id: 112566
+  parser: parse_laliganacional_roster
+  path: /{league}/equipo/{club_id}/{team_id}/roster
+  path_params:
+  - choices: *id001
+    description: '``laliga`` for the men''s Liga Nacional, ``lfb`` for the women''s
+      Liga Femenina.'
+    name: league
+    required: true
+    type: str
+  - description: Club id, e.g. ``home_club_id`` of the schedule.
+    name: club_id
+    required: true
+    type: int
+  - description: Team id of the season, e.g. ``home_team_id``.
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/laliganacional/roster
+  short: roster
+  summary: The players on one team's page.
+getter_module: sportsdataverse.basketball.laliganacional.laliganacional_runtime
+host: https://www.laliganacional.com.ar
+module: laliganacional
+name_pattern: laliganacional_{short}
+parser_columns: false
+parser_module: basketball.laliganacional.laliganacional_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: laliganacional_

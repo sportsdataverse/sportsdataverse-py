@@ -210,7 +210,7 @@ load_wnba_game_player_splits(seasons=2026)
 Release: [wnba_game_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_stints) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_stints/wnba_game_stints_{season}.parquet`
 
 :::caution[Coverage]
-One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player's own box score in it. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
 :::
 
 ### Returns {#load_wnba_game_stints-returns}
@@ -258,7 +258,7 @@ load_wnba_game_stints(seasons=2026)
 Release: [wnba_game_units](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_units) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_units/wnba_game_units_{season}.parquet`
 
 :::caution[Coverage]
-One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
 :::
 
 ### Returns {#load_wnba_game_units-returns}

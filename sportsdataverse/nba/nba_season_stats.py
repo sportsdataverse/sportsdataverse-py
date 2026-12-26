@@ -58,6 +58,9 @@ def calculate_nba_player_stats(
 
     All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
 
+    A missed heave at the end of a period is no one's attempt, as in the box score since 2025-26.
+    A basket the feed calls a three counts as a two when the score rose by two.
+
     Args:
         pbp: Plays from :func:`sportsdataverse.nba.load_nba_pbp`, each game's in the order they came. The published
             plays are already cleaned, so nothing has to run first.
@@ -134,6 +137,9 @@ def calculate_nba_team_stats(
     Ratings are points per 100 possessions, counted from the feed's ``possession_number``.
 
     All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
+
+    A missed heave at the end of a period is no one's attempt, as in the box score since 2025-26.
+    A basket the feed calls a three counts as a two when the score rose by two.
 
     Args:
         pbp: Plays from :func:`sportsdataverse.nba.load_nba_pbp`, each game's in the order they came. The published

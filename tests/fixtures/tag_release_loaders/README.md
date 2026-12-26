@@ -53,7 +53,7 @@ The files of the 55 tags added on 2026-12-26 were downloaded that day: `espn_{cf
 `espn_{nfl,nba,wnba,nhl,mlb}_{injuries,transactions}`, ten `nhl_*` tables, `nba_stats_game_{hustle,rotations}`,
 `nba_timeout_habits`, `{nba,wnba}_game_{stints,units,on_off}`, `ncaa_baseball_crosswalk`, six `nfl_*` tables and
 `espn_nfl_play_participants`. A `*_2027` file is the 2026-27 season, keyed by its end year. The three `nba_game_*` files
-are 2006 (2005-06), the last season published that day.
+were downloaded again later that day, once their seasons after 2005-06 were published.
 
 | Tags | Producer |
 |---|---|

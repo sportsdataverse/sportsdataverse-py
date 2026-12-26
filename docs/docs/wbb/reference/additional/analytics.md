@@ -652,6 +652,8 @@ not counted there. A technical foul from the bench counts in
 Play-by-play before 2009 records no turnovers or blocks, so they are null there, and misses many assists and
 steals. 2009 has about 40% of the turnovers.
 
+A basket the feed calls a three counts as a two when the score rose by two.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -736,6 +738,8 @@ Ratings are points per 100 possessions, counted from the feed's `possession_numb
 Play-by-play before 2009 records no turnovers or blocks and misses many assists and steals. Turnovers and
 blocks are null there, and so are possessions and every rate that needs them. 2009 has about 40% of the
 turnovers.
+
+A basket the feed calls a three counts as a two when the score rose by two.
 
 **Parameters**
 

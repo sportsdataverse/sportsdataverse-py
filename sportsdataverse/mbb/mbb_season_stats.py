@@ -60,6 +60,8 @@ def calculate_mbb_player_stats(
     Play-by-play before 2009 records no turnovers or blocks, so they are null there, and misses many assists and
     steals. 2009 has about 60% of the turnovers.
 
+    A basket the feed calls a three counts as a two when the score rose by two.
+
     Args:
         pbp: Plays from :func:`sportsdataverse.mbb.load_mbb_pbp`, each game's in the order they came. The published
             plays are already cleaned, so nothing has to run first.
@@ -139,6 +141,8 @@ def calculate_mbb_team_stats(
     Play-by-play before 2009 records no turnovers or blocks and misses many assists and steals. Turnovers and
     blocks are null there, and so are possessions and every rate that needs them. 2009 has about 60% of the
     turnovers.
+
+    A basket the feed calls a three counts as a two when the score rose by two.
 
     Args:
         pbp: Plays from :func:`sportsdataverse.mbb.load_mbb_pbp`, each game's in the order they came. The published

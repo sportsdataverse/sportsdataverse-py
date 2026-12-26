@@ -25,6 +25,7 @@ from sportsdataverse.basketball.fiba_hub import fiba_runtime as fiba
 from sportsdataverse.basketball.genius import genius_runtime as genius
 from sportsdataverse.basketball.lba import lba_runtime as lba
 from sportsdataverse.basketball.plg import pleague_runtime as plg
+from sportsdataverse.basketball.proa import proa_runtime as proa
 from sportsdataverse.basketball.scb import scb_runtime as scb
 from sportsdataverse.basketball.tbf import tbf_runtime as tbf
 from sportsdataverse.basketball.unrivaled import unrivaled_runtime as unrivaled
@@ -39,6 +40,7 @@ SESSIONS = {
     "aba": aba.SESSION,
     "euroleague": euroleague.SESSION,
     "lba": lba.SESSION,
+    "proa": proa.SESSION,
     "tbf": tbf.SESSION,
 }
 
@@ -376,12 +378,13 @@ def _cba(url: str) -> object:
         rt._get,
         euroleague._get,
         aba._fetch,
+        proa._fetch,
         lambda url: genius._fetch(url, None),
         _cba,
         *(CHROME[name] for name in sorted(CHROME)),
         lambda url: unrivaled._get(url.replace("/api/games", "/schedule")),
     ],
-    ids=["shared", "euroleague", "aba", "genius", "cba", *sorted(CHROME), "unrivaled"],
+    ids=["shared", "euroleague", "aba", "proa", "genius", "cba", *sorted(CHROME), "unrivaled"],
 )
 def test_a_bot_check_is_an_error_after_one_request(get, sign, status, route, proxy, monkeypatch):
     p = proxy(status=status, **BOT_CHECK[sign])

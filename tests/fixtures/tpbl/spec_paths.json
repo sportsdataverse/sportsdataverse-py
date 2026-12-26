@@ -6,6 +6,7 @@
  "/events/{event_id}/divisions",
  "/events/{event_id}/teams",
  "/games/{game_id}",
+ "/games/{game_id}/broadcasts",
  "/games/{game_id}/stats",
  "/players/{player_id}/games/stats",
  "/seasons",
