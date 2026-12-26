@@ -33,8 +33,8 @@ What the live host does (probed 2026-10-12):
 * **Games must be final.** ``GetOnline`` and ``GamePage`` need ``GameStatus`` 1 (completed); a planned (0) or live (2) game is
   ``AssetFetchError``, and so is a ``GetOnline`` stub (fewer than two ``GameTeams``) or one that lists a player twice with
   entries that disagree on more than the shirt number and position.
-* **Pages.** ``GetTeamStats`` is paged (``Count``, ``Page``, ``Pages``); a body that is not the whole single page is
-  ``AssetFetchError``.
+* **Pages.** ``GetTeamStats`` is paged (``Count``, ``Page``, ``Pages``), 16 clubs a page: the getter asks for the pages after
+  page 0 and answers one body. A body that still lacks clubs, or one asked for by a later ``page``, is ``AssetFetchError``.
 * **Personal data.** :func:`_scrub` removes federation license numbers, contact and operator-account fields for everyone,
   and birth dates, birth years and ages for coaches, referees and other officials, from every body before it is returned
   (so also from ``return_parsed=False``). Players' public bio (birth date, height, weight, nationality) is kept.
@@ -401,6 +401,22 @@ def _side_is(game_row: Mapping[str, Any], team: Any) -> bool:
     )
 
 
+def _all_pages(url: str, wire: Mapping[str, Any], body: Any, **kwargs: Any) -> Any:
+    """Page 0 of the team totals with the clubs of the later pages added; any other body as it is."""
+    pages = body.get("Pages") if isinstance(body, dict) else None
+    if not isinstance(pages, int) or pages < 2 or not _same(body.get("Page"), 0):
+        return body
+    stats = list(_rows(body.get("Stats")))
+    for n in range(1, pages):
+        more = _fetch(url, {**wire, "page": n}, **kwargs)
+        if not (isinstance(more, dict) and _same(more.get("Page"), n) and _same(more.get("Count"), body.get("Count"))):
+            raise AssetFetchError(f"{url}: asked for page {n} of {pages}, the body is another page or another table")
+        stats += _rows(more.get("Stats"))
+    if len({r.get("TeamID") for r in stats}) != len(stats):
+        raise AssetFetchError(f"{url}: a club is on two of the {pages} pages")
+    return {**body, "Pages": 1, "Stats": stats}
+
+
 # --- the getter ---------------------------------------------------------------------------------------------------------
 
 
@@ -442,6 +458,8 @@ def _get(url: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any) ->
         p[route.season] = comp
     wire = {k: v for k, v in p.items() if k != "tag" or route.template in _TAG_ROUTES}
     body = _fetch(wire_url, wire, **kwargs)
+    if route.template == "/Comp/GetTeamStats/{season}":
+        body = _all_pages(wire_url, wire, body, **kwargs)
     body = _scrub(body, whole_body_is_coach=route.template == "/Widget/CoachPage/{person_id}")
     _check(route, ids, p, comp, season, body)
     stamp: Dict[str, Any] = {**ids, "route": route.template}

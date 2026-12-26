@@ -451,19 +451,37 @@ def test_the_stage_tree_and_standings_must_be_the_ones_asked_for(transport):
         ib._get(f"{IB}/Widget/CompTeamResults/1")
 
 
-def test_a_partial_team_stats_page_is_refused_and_an_empty_one_is_no_data(transport):
+def test_a_short_team_stats_page_is_refused_and_an_empty_one_is_no_data(transport):
     full = {"Count": 2, "Page": 0, "Pages": 1, "Stats": [{"TeamID": 1}, {"TeamID": 2}]}
-    paged = {**full, "Pages": 3}
     short = {**full, "Stats": [{"TeamID": 1}]}
     empty = {"Count": 0, "Page": 0, "Pages": 1, "Stats": []}
-    transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=full), _response(body=paged),
-               _response(body=short), _response(body=empty)]})  # fmt: skip
+    transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=full), _response(body=short),
+               _response(body=empty)]})  # fmt: skip
     assert ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})["Stats"]
-    for _ in range(2):
-        with pytest.raises(AssetFetchError, match="partial page"):
-            ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+    with pytest.raises(AssetFetchError, match="partial page"):
+        ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
     with pytest.raises(NoDataError):
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+
+
+def test_team_stats_over_two_pages_come_as_one_table(transport):
+    """The real 2025-26 body cut in two, as the site cuts a season with more than 16 clubs."""
+    whole = raw("vtb_infobasket", "full/team_stats_50714.json.gz")
+    first = {**whole, "Pages": 2, "Stats": whole["Stats"][:7]}
+    second = {**first, "Page": 1, "Stats": whole["Stats"][7:]}
+    other = {**second, "Count": 99}
+    twice = {**second, "Stats": whole["Stats"][6:]}
+    lacking = {**second, "Stats": whole["Stats"][8:]}
+    answers = [first, second, first, first, first, other, first, twice, first, lacking, second]
+    router = transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=a) for a in answers]})  # fmt: skip
+    got = ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+    assert [t["TeamID"] for t in got["Stats"]] == [t["TeamID"] for t in whole["Stats"]]
+    assert len(router.calls) == 3
+    for problem in ("asked for page 1", "asked for page 1", "on two of the", "partial page"):
+        with pytest.raises(AssetFetchError, match=problem):
+            ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+    with pytest.raises(AssetFetchError, match="partial page"):  # a later page alone is not the season
+        ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 1})
 
 
 # --- personal data ------------------------------------------------------------------------------------------------------
