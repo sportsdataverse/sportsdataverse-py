@@ -422,7 +422,7 @@ def test_no_committed_fixture_holds_a_coach_or_official_birth_date_licence_or_co
     assert not _leaks(data, staff="CoachPage" in rel), rel
 
 
-@pytest.mark.parametrize("sent_as", [str, float], ids=["text", "float"])
+@pytest.mark.parametrize("sent_as", [str, float, lambda v: f"{v}.0"], ids=["text", "float", "decimal-text"])
 @pytest.mark.parametrize("key", ["StartID", "TeamNumber", "PersonID", "StartType"])
 def test_ids_sent_as_text_or_float_keep_the_player_and_the_team(key, sent_as):
     raw, *_ = _trimmed_plays()

@@ -882,10 +882,25 @@ def test_a_home_team_sent_as_a_bare_id_is_read():
     raw = _load("full/match__match_id__live__all--nbl_2025.json")
     want = P.parse_nbl_rosetta_match_pbp(raw)
     assert set(want["is_home"].drop_nulls()) == {True, False}
-    raw["data"][0]["home_team"] = raw["data"][0]["home_team"]["id"]
-    assert P.parse_nbl_rosetta_match_pbp(raw).equals(want)
-    raw["data"][0]["home_team"] = [1]
-    assert P.parse_nbl_rosetta_match_pbp(raw).equals(want.with_columns(is_home=pl.lit(None, pl.Boolean)))
+    match = raw["data"][0]
+    home, away = match["home_team"]["id"], match["away_team"]["id"]
+    for e in match["play_by_play"]:
+        if (e.get("team") or {}).get("id") == home:
+            e["team"]["external_id"] = "other"  # the bare id may be either of the two
+    match["home_team"] = home
+    assert P.parse_nbl_rosetta_match_pbp(raw)["is_home"].equals(want["is_home"])
+    match["away_team"] = away
+    assert P.parse_nbl_rosetta_match_pbp(raw)["is_home"].equals(want["is_home"])
+    match["home_team"], match["away_team"] = "nobody", None
+    assert P.parse_nbl_rosetta_match_pbp(raw)["is_home"].null_count() == want.height
+
+
+def test_next_matches_read_the_name_of_a_division_sent_as_an_object():
+    raw = _load("next__matches__for__teams__in__org__year--nbl_2026.json")
+    for team in raw["data"]:  # as the NBL1 teams page sends them
+        team["division"], team["conference"] = {"name": "South Men"}, {"name": "South"}
+    got = P.parse_nbl_rosetta_next_matches(raw)
+    assert set(got["division"]) == {"South Men"} and set(got["conference"]) == {"South"}
 
 
 def test_a_body_that_cannot_be_read_is_empty_with_a_warning(monkeypatch):

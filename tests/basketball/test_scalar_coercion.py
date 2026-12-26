@@ -8,6 +8,7 @@ import warnings
 
 import pytest
 
+from sportsdataverse._codegen_runtime import _from_rows
 from sportsdataverse.basketball.acb import acb_parsers as acb
 from sportsdataverse.basketball.atrium import atrium_parsers as atrium
 from sportsdataverse.basketball.fiba_hub import fiba_frames as fiba
@@ -108,3 +109,12 @@ def test_the_warning_is_raised_when_warnings_are_errors_and_unreadable_rows_warn
             fn([{"k": 1, "v": [1]}])
     with pytest.warns(UserWarning, match="the table is empty"):
         assert fn([{"k": 1}, {"k": object()}]).height == 0
+
+
+@pytest.mark.parametrize("key", ["match_id", "game_id", "game_cms_id"])
+def test_a_loop_over_games_warns_for_each_game(key):
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter("default")  # the same text at the same place is shown once
+        for game in (1, 2, 2):
+            _from_rows([{key: game, "v": [1]}])
+    assert [str(w.message).split(":")[0] for w in said] == [f"{key} 1", f"{key} 2"]

@@ -96,14 +96,20 @@ def rows(value: Any) -> List[Mapping[str, Any]]:
 
 
 def int_or_none(value: Any) -> Optional[int]:
-    """A whole number sent as a number or as text (``5``, ``5.0``, ``"5"``) as an int, else ``None``."""
+    """A whole number sent as a number or as text (``5``, ``5.0``, ``"5"``, ``"5.0"``) as an int, else ``None``."""
     if isinstance(value, bool):
         return None
     if isinstance(value, float) and value.is_integer():
         return int(value)
-    if isinstance(value, str) and re.fullmatch(r"\s*[+-]?[0-9]+\s*", value):
-        return int(value)
+    if isinstance(value, str) and re.fullmatch(r"\s*[+-]?[0-9]+(\.0+)?\s*", value):
+        return int(value.split(".")[0])
     return value if isinstance(value, int) else None
+
+
+def plain_id(value: Any) -> Any:
+    """An id column's value: ``"12.0"`` and ``12.0`` as ``12``, so it joins; anything else as sent."""
+    number = int_or_none(value)
+    return value if number is None else number
 
 
 #: What the feed's two entries of one player, listed under two shirt numbers, may disagree on.

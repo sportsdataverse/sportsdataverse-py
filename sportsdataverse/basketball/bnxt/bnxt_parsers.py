@@ -615,7 +615,9 @@ def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bo
     try:
         items = ITEMS[short](raw)
     except (AttributeError, KeyError, TypeError) as exc:  # a body of the wrong shape parses to the typed empty frame
-        warnings.warn(f"the body could not be read, so the table is empty ({type(exc).__name__})", stacklevel=3)
+        sent = raw.get(_REQUEST) if isinstance(raw, dict) else None
+        what = f"{short}{f' for {sent}' if sent else ''}"
+        warnings.warn(f"{what}: the body could not be read, so the table is empty ({type(exc).__name__})", stacklevel=3)
         items = []
     return _frame(items, SPECS[short], columns, as_pandas)
 
