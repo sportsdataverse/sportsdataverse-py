@@ -484,7 +484,7 @@ def _play_error(event: dict[str, Any], quarter: int, teams: list[int], points: l
     if event.get("player") is not None and not isinstance(event["player"], dict):
         return f"a play's player is no record: {type(event['player']).__name__}"
     before = [_at(event, "current_points", side, k) for side in ("home_team", "away_team") for k in ("id", "points")]
-    if not all(_same(got, want) for got, want in zip(before, (teams[0], points[0], teams[1], points[1]))):
+    if not all(_same(got, want) for got, want in zip(before, (teams[0], points[0], teams[1], points[1]), strict=True)):
         return f"a play of quarter {quarter} names the score {before}, the plays before it make {points}"
     if not _is_int(event.get("order")) or not 10**12 < event["order"] < 10**13:
         return f"a play has no time stamp: {event.get('order')!r}"
@@ -529,7 +529,7 @@ def _plays_error(body: Any, game: dict[str, Any]) -> str | None:
         return f"the plays are of quarters {numbers}, the game says {game['round']}"
     teams = [game[side]["id"] for side in ("home_team", "away_team")]
     points, shots, stamps = [0, 0], [], []
-    for number, quarter in zip(numbers, quarters):
+    for number, quarter in zip(numbers, quarters, strict=True):
         events = quarter.get("events")
         if not isinstance(events, list) or not all(isinstance(e, dict) for e in events):
             return f"quarter {number} has no list of plays"
