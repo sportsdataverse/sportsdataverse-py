@@ -76,7 +76,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball | [NBA](nba/) | `sportsdataverse.nba` | ESPN (128), sportsdataverse-data releases (102), NBA Stats API (143), NBA.com Inside the Game (3), NBA Official Injury Report (3), Yahoo Sports Shangrila (1), Fox Sports API (26), Basketball-Reference (9), RealGM (18), Public model datasets (7) |
 | Basketball | [WNBA](wnba/) | `sportsdataverse.wnba` | ESPN (129), sportsdataverse-data releases (64), WNBA Stats API (116), WNBA Official Injury Report (3), Yahoo Sports Shangrila (1), Fox Sports API (26) |
 | Basketball | [NBA G League](nbagl/) | `sportsdataverse.nbagl` | ESPN (114), G League Stats API (94) |
-| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (49), stats.ncaa.org (139), KenPom (32), Bart Torvik T-Rank (6), Yahoo Sports Shangrila (1), Fox Sports API (27) |
+| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (134), sportsdataverse-data releases (49), stats.ncaa.org (140), KenPom (32), Bart Torvik T-Rank (6), Yahoo Sports Shangrila (1), Fox Sports API (27) |
 | Basketball | [Women's college basketball](wbb/) | `sportsdataverse.wbb` | ESPN (134), sportsdataverse-data releases (47), stats.ncaa.org (114), Bart Torvik Women's T-Rank (1), Yahoo Sports Shangrila (1), Fox Sports API (27), Her Hoop Stats (5) |
 | Basketball | [Unrivaled (3-on-3)](unrivaled/) | `sportsdataverse.basketball.unrivaled` | Unrivaled page data (9) |
 | Basketball (International (ESPN)) | [NBL](nbl/) | `sportsdataverse.basketball.nbl` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |

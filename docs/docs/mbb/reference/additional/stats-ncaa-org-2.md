@@ -1285,6 +1285,47 @@ buckets = lineup_stats_buckets(enriched_events)
 buckets[0]["off_poss"]["value"]
 ```
 
+### link_floor_names {#link_floor_names}
+
+`link_floor_names(possessions: 'pl.DataFrame', team_rosters: 'pl.DataFrame', *, name_changes: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
+
+The `(team, player_key) -> player_id` crosswalk of one season, with names spelled two ways linked.
+
+Use it in place of `expand_xwalk_aliases(build_player_xwalk(rosters), observed_pairs(possessions))`, which
+drops every possession with a name the roster spells differently.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | `ncaa_mbb_possessions` or `ncaa_wbb_possessions` for one season. |
+| `team_rosters` | `DataFrame` |  | the same league's `team_rosters` for the same season. |
+| `name_changes` | `DataFrame \| None` | `None` | the season's rows of the name-change crosswalk, if any. |
+
+**Returns**
+
+One row per linked name. |col_name |types |description | |:----------|:---------|:--------------------------------------------------------------------------------| |team |character |Team name on stats.ncaa.org. | |player_key |character |The on-floor name, normalized. | |player_id |character |The roster entry's id for the season. | |how |character |`published` (the default crosswalk), `listed twice` or `matched`. |
+
+| col_name | type | description |
+|---|---|---|
+| `team` | String | Team-side label or team identifier. |
+| `player_key` | String | Normalized name-code (diacritics folded, upper-cased, trailing dots dropped) that joins possessions to rosters. |
+| `player_id` | String | Unique player identifier. |
+| `how` | String | How the name was linked, "published" (the default crosswalk), "listed twice" (two roster entries have the name; the one with more games is used) or "matched" (a name spelled differently from the roster's). |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import (
+    aggregate_stints, link_floor_names, load_ncaa_mbb_possessions, load_ncaa_mbb_team_rosters,
+    resolve_possessions, solve_rapm_league,
+)
+
+possessions = load_ncaa_mbb_possessions([2014])
+links = link_floor_names(possessions, load_ncaa_mbb_team_rosters([2014]))
+players, info = solve_rapm_league(aggregate_stints(resolve_possessions(possessions, links)))
+```
+
 ### load_proxybonanza_pool {#load_proxybonanza_pool}
 
 `load_proxybonanza_pool(api_key: 'str', pkg: 'str', *, transport: 'Optional[PoolTransport]' = None) -> "'list[str]'"`
