@@ -151,12 +151,10 @@ def _box_final(rows: list) -> Optional[str]:
     teams = {r.get("team_id") for r in rows}
     if len(teams) != 2 or len(totals) != 2 or {t.get("team_id") for t in totals} != teams:
         return "not a two-team box score with two TOTAL rows"
-    minutes = []
-    for t in totals:
-        try:
-            minutes.append(int(t["minutes"]))
-        except (KeyError, TypeError, ValueError):
-            return f"TOTAL minutes {t.get('minutes')!r} is not an integer"
+    try:
+        minutes = [int(t["minutes"]) for t in totals]
+    except (KeyError, TypeError, ValueError):
+        return f"TOTAL minutes {[t.get('minutes') for t in totals]} are not integers"
     low, high = min(minutes), max(minutes)
     # each player's minutes are rounded, so a side can be up to 3 off, and in 2018-20 often both are: 201 and 201,
     # 199 and 201, 200 and 203. Not both less: 199 and 199 is also a game with seconds to go

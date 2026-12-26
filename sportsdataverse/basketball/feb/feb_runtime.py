@@ -43,7 +43,7 @@ import json
 import re
 import threading
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -299,6 +299,21 @@ def _api(path: str, name: str, game_id: Optional[int]) -> Dict[str, Any]:
 
 
 # -------------------------------------------------------------------------- schedule pages
+def _choose(url: str, resp: Any, kind: str, picks: List[Tuple[str, int]], g: int, t: int) -> Any:
+    """The page with each menu at the choice asked for."""
+    for menu, value in picks:  # as the page does it: its form goes back with the other choice
+        form = _choice(resp.text, menu, value)
+        if form is not None:
+            before, resp = _shown_games(kind, resp.text, g, t), _text(url, form)
+            # a menu may only echo the choice, above the old table; no two phases or rounds share a game
+            if before & _shown_games(kind, resp.text, g, t):
+                raise _NotParsed(f"out of scope: {menu} {value} shows the games of the choice before it")
+    for menu, value in picks:  # the last answer has every choice, not only the last one
+        if _choice(resp.text, menu, value) is not None:
+            raise _NotParsed(f"out of scope: {menu} is not at {value}")
+    return resp
+
+
 def _schedule(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
     kind, segment = _PAGES[path]
     if params.get("group") is None or params.get("season") is None:
@@ -315,16 +330,7 @@ def _schedule(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
     if final.netloc != urlsplit(SITE).netloc or final.path.rstrip("/") != want:
         raise _fail(f"{_rt._where(url)}: final URL {_rt._where(str(final.geturl()))} is not {want}")
     try:
-        for menu, value in picks:  # as the page does it: its form goes back with the other choice
-            form = _choice(resp.text, menu, value)
-            if form is not None:
-                before, resp = _shown_games(kind, resp.text, g, t), _text(url, form)
-                # a menu may only echo the choice, above the old table; no two phases or rounds share a game
-                if before & _shown_games(kind, resp.text, g, t):
-                    raise _NotParsed(f"out of scope: {menu} {value} shows the games of the choice before it")
-        for menu, value in picks:  # the last answer has every choice, not only the last one
-            if _choice(resp.text, menu, value) is not None:
-                raise _NotParsed(f"out of scope: {menu} is not at {value}")
+        resp = _choose(url, resp, kind, picks, g, t)
         rec = _page_record(kind, resp.text, g, t)
         label = next((r["label"] for r in rec.get("rounds", ()) if r["selected"]), None)
         if picks and kind == "results" and rec["results_title"] != f"Resultados {label}":

@@ -49,7 +49,7 @@ import json
 import re
 from collections import Counter
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -79,9 +79,9 @@ TAIPEI = timezone(timedelta(hours=8))
 _PERSONAL = re.compile(r"(birth|^dob$|e_?mail|phone|mobile|address|contact)", re.I)
 _SEASON_LABEL = re.compile(r"^\s*(\d{4})\s*-\s*(\d{4})")
 #: The season list, per process (re-read once when a requested year is missing).
-_SEASONS: List[Dict[str, Any]] = []
+_SEASONS: list[dict[str, Any]] = []
 #: Finished games' detail bodies (the context the box score is checked against), per process.
-_GAMES: Dict[int, Dict[str, Any]] = {}
+_GAMES: dict[int, dict[str, Any]] = {}
 
 
 def _redact_personal(obj: Any) -> Any:
@@ -122,7 +122,7 @@ def _at(d: Any, *path: str) -> Any:
     return d
 
 
-def _rows(body: Any) -> List[Dict[str, Any]]:
+def _rows(body: Any) -> list[dict[str, Any]]:
     return [r for r in body if isinstance(r, dict)] if isinstance(body, list) else []
 
 
@@ -133,7 +133,7 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, retry: frozenset = RETRY_STATUSES) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, retry: frozenset = RETRY_STATUSES) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries the statuses in ``retry`` up to :data:`ATTEMPTS` times with a ``Retry-After``-aware
@@ -165,7 +165,7 @@ def _check_status(url: str, resp: Any) -> None:
     raise AssetFetchError(f"{where} answered HTTP {status}, not 200")
 
 
-def _json(url: str, params: Optional[Dict[str, Any]] = None, retry: frozenset = RETRY_STATUSES) -> Any:
+def _json(url: str, params: dict[str, Any] | None = None, retry: frozenset = RETRY_STATUSES) -> Any:
     """The parsed JSON of a route: HTTP 200, a JSON content type, a non-empty parseable body."""
     resp = _fetch(url, params, retry)
     _check_status(url, resp)
@@ -182,19 +182,19 @@ def _json(url: str, params: Optional[Dict[str, Any]] = None, retry: frozenset = 
         raise AssetFetchError(f"{where} answered a body that is not JSON") from None
 
 
-def _refuse(url: str, why: Optional[str]) -> None:
+def _refuse(url: str, why: str | None) -> None:
     if why:
         raise AssetFetchError(f"{_rt._where(url)}: {why}")
 
 
-def _list_body(url: str, params: Optional[Dict[str, Any]] = None, retry: frozenset = RETRY_STATUSES) -> List[Any]:
+def _list_body(url: str, params: dict[str, Any] | None = None, retry: frozenset = RETRY_STATUSES) -> list[Any]:
     body = _json(url, params, retry)
     if not isinstance(body, list):
         raise AssetFetchError(f"{_rt._where(url)}: expected a JSON list, got {type(body).__name__} (error envelope?)")
     return body
 
 
-def _stamp(body: Any, **request: Any) -> Dict[str, Any]:
+def _stamp(body: Any, **request: Any) -> dict[str, Any]:
     """A redacted body with the request stamped: a list becomes ``{"data": list, "_request": ...}``."""
     body = _redact_personal(body)
     out = {"data": body} if isinstance(body, list) else dict(body)
@@ -203,14 +203,14 @@ def _stamp(body: Any, **request: Any) -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- seasons
-def _season_end_year(row: Dict[str, Any]) -> Optional[int]:
+def _season_end_year(row: dict[str, Any]) -> int | None:
     m = _SEASON_LABEL.match(row.get("name") or "") if isinstance(row.get("name"), str) else None
     if m is None or int(m.group(2)) != int(m.group(1)) + 1:
         return None
     return int(m.group(2))
 
 
-def _seasons_error(rows: List[Any], body: List[Any]) -> Optional[str]:
+def _seasons_error(rows: list[Any], body: list[Any]) -> str | None:
     good = _rows(rows)
     if not body or len(good) != len(body):
         return "seasons: rows are not objects"
@@ -222,7 +222,7 @@ def _seasons_error(rows: List[Any], body: List[Any]) -> Optional[str]:
     return None
 
 
-def _season_list(*, refresh: bool = False) -> List[Dict[str, Any]]:
+def _season_list(*, refresh: bool = False) -> list[dict[str, Any]]:
     if refresh or not _SEASONS:
         url = f"{API}/seasons"
         body = _list_body(url)
@@ -232,7 +232,7 @@ def _season_list(*, refresh: bool = False) -> List[Dict[str, Any]]:
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
-def _season_row(season: int) -> Dict[str, Any]:
+def _season_row(season: int) -> dict[str, Any]:
     """The ``/seasons`` row whose label ends in ``season`` (re-reads the list once when it is missing)."""
     for refresh in (False, True):
         for row in _season_list(refresh=refresh):
@@ -241,7 +241,7 @@ def _season_row(season: int) -> Dict[str, Any]:
     raise NoDataError(f"{_rt._where(f'{API}/seasons')}: no TPBL season ends in {season} (2025 = 2024-25 is the first)")
 
 
-def _seasons_route() -> Dict[str, Any]:
+def _seasons_route() -> dict[str, Any]:
     url = f"{API}/seasons"
     body = _list_body(url)
     _refuse(url, _seasons_error(body, body))
@@ -250,7 +250,7 @@ def _seasons_route() -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- season routes
-def _divisions_error(body: List[Any]) -> Optional[str]:
+def _divisions_error(body: list[Any]) -> str | None:
     good = _rows(body)
     if len(good) != len(body):
         return "divisions: rows are not objects"
@@ -261,28 +261,28 @@ def _divisions_error(body: List[Any]) -> Optional[str]:
     return None
 
 
-def _divisions(season_row: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _divisions(season_row: dict[str, Any]) -> list[dict[str, Any]]:
     url = f"{API}/events/{season_row['id']}/divisions"
     body = _list_body(url)
     _refuse(url, _divisions_error(body))
     return _rows(body)
 
 
-def _teams_error(body: List[Any]) -> Optional[str]:
+def _teams_error(body: list[Any]) -> str | None:
     good = _rows(body)
     if len(good) != len(body) or len({r.get("id") for r in good}) != len(good):
         return "teams: rows are not unique objects"
     return None
 
 
-def _games_error(body: List[Any], season_row: Dict[str, Any], team_id: Optional[int]) -> Optional[str]:
+def _games_error(body: list[Any], season_row: dict[str, Any], team_id: int | None) -> str | None:
     good = _rows(body)
     if len(good) != len(body):
         return "game list holds non-object rows"
     if len({r.get("id") for r in good}) != len(good):
         return "duplicate game ids"
     events = set()
-    divisions: Dict[Any, Any] = {}
+    divisions: dict[Any, Any] = {}
     for r in good:
         for side in ("home_team", "away_team"):
             if not _same(_at(r, side, "gohoops_season_id"), season_row["gohoops_id"]):
@@ -299,7 +299,7 @@ def _games_error(body: List[Any], season_row: Dict[str, Any], team_id: Optional[
     return None
 
 
-def _standings_error(body: List[Any]) -> Optional[str]:
+def _standings_error(body: list[Any]) -> str | None:
     good = _rows(body)
     if len(good) != len(body):
         return "standings hold non-object rows"
@@ -314,14 +314,14 @@ def _standings_error(body: List[Any]) -> Optional[str]:
     return None
 
 
-def _standings_rows(division_id: int) -> List[Dict[str, Any]]:
+def _standings_rows(division_id: int) -> list[dict[str, Any]]:
     url = f"{API}/divisions/{division_id}/games/standings"
     body = _list_body(url)
     _refuse(url, _standings_error(body))
     return _rows(body)
 
 
-def _played(standings: List[Dict[str, Any]]) -> int:
+def _played(standings: list[dict[str, Any]]) -> int:
     return sum(
         (r.get("score_won_matches") or 0) + (r.get("score_lost_matches") or 0) + (r.get("score_draw_matches") or 0)
         for r in standings
@@ -329,7 +329,7 @@ def _played(standings: List[Dict[str, Any]]) -> int:
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
-def _verify_games(url: str, season_row: Dict[str, Any], games: List[Dict[str, Any]]) -> None:
+def _verify_games(url: str, season_row: dict[str, Any], games: list[dict[str, Any]]) -> None:
     """Completeness: every division's completed games == the matches of its own standings / 2.
 
     A division whose standings answer an empty list (the 2024-25 playoffs) is checked against the team-filtered game
@@ -337,7 +337,7 @@ def _verify_games(url: str, season_row: Dict[str, Any], games: List[Dict[str, An
     lists. One request per division, plus one per team for such a division.
     """
     divs = {d.get("id"): d for d in _divisions(season_row)}
-    by_div: Dict[Any, List[Dict[str, Any]]] = {}
+    by_div: dict[Any, list[dict[str, Any]]] = {}
     for g in games:
         by_div.setdefault(g.get("division_id"), []).append(g)
     for div_id, rows in sorted(by_div.items(), key=lambda kv: str(kv[0])):
@@ -364,7 +364,7 @@ def _verify_games(url: str, season_row: Dict[str, Any], games: List[Dict[str, An
                 _refuse(url, f"division {div_id}: team {tid}'s own game list differs from the season list")
 
 
-def _season_route(season: int, kind: str, params: Dict[str, Any]) -> Dict[str, Any]:
+def _season_route(season: int, kind: str, params: dict[str, Any]) -> dict[str, Any]:
     verify = params.get("verify")
     team_id = None if params.get("team_id") is None else _int_arg(params["team_id"], "team_id")
     if kind == "games":  # validated before any request, the season mapping included
@@ -394,7 +394,7 @@ def _season_route(season: int, kind: str, params: Dict[str, Any]) -> Dict[str, A
 
 
 # ----------------------------------------------------------------------------- game routes
-def _game_error(body: Any, game_id: int) -> Optional[str]:
+def _game_error(body: Any, game_id: int) -> str | None:
     if not isinstance(body, dict):
         return f"expected a JSON object, got {type(body).__name__}"
     if not _same(body.get("id"), game_id):
@@ -412,7 +412,7 @@ def _game_error(body: Any, game_id: int) -> Optional[str]:
     return None
 
 
-def _game(game_id: int) -> Dict[str, Any]:
+def _game(game_id: int) -> dict[str, Any]:
     """The detail of a FINISHED game (cached); anything else raises.
 
     Raises:
@@ -438,7 +438,7 @@ def _final_score(side: Any) -> Any:
     return _at(rounds[last], "total_won_score")
 
 
-def _stats_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
+def _stats_error(body: Any, game: dict[str, Any]) -> str | None:
     if not (
         isinstance(body, dict) and isinstance(body.get("home_team"), dict) and isinstance(body.get("away_team"), dict)
     ):
@@ -475,7 +475,7 @@ def _no_plays(body: Any) -> bool:
     )
 
 
-def _play_error(event: Dict[str, Any], quarter: int, teams: List[int], points: List[int]) -> Optional[str]:
+def _play_error(event: dict[str, Any], quarter: int, teams: list[int], points: list[int]) -> str | None:
     """What is wrong with one play, given the two teams (home, away) and their points before it."""
     if not _same(event.get("quarter"), quarter):
         return f"a play of quarter {event.get('quarter')!r} is listed in quarter {quarter}"
@@ -496,7 +496,7 @@ def _play_error(event: Dict[str, Any], quarter: int, teams: List[int], points: L
     return None
 
 
-def _places_error(listed: List[Any], shots: List[str]) -> Optional[str]:
+def _places_error(listed: list[Any], shots: list[str]) -> str | None:
     if not all(isinstance(s, dict) and isinstance(s.get("player"), (dict, type(None))) for s in listed):
         return "score_events are not all shots with a player's record"
     if Counter(_shot_key(s, s.get("round"), s.get("is_made")) for s in listed) != Counter(shots):
@@ -509,7 +509,18 @@ def _places_error(listed: List[Any], shots: List[str]) -> Optional[str]:
     return None
 
 
-def _plays_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
+def _end_error(points: list[int], stamps: list[int], game: dict[str, Any]) -> str | None:
+    """What the plays as a whole get wrong: the final score, or the day."""
+    final = [game[side]["won_score"] for side in ("home_team", "away_team")]
+    if points != final:
+        return f"the plays make the score {points}, the final score is {final}"
+    day = datetime.fromtimestamp(min(stamps) / 1000, TAIPEI).date().isoformat()
+    if day != str(game.get("game_date"))[:10]:
+        return f"the plays were entered on {day}, the game was on {game.get('game_date')!r}"
+    return None
+
+
+def _plays_error(body: Any, game: dict[str, Any]) -> str | None:
     quarters = body.get("rounds") if isinstance(body, dict) else None
     if not isinstance(quarters, list) or not isinstance(body.get("score_events"), list):
         return "no rounds / score_events"
@@ -535,16 +546,10 @@ def _plays_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
             clocks += [c for c in [event["event_quarter_time"]] if c is not None]
         if not clocks or (max(clocks), min(clocks)) != (QUARTER if number <= 4 else OVERTIME, 0):
             return f"the plays of quarter {number} do not cover it: clock {max(clocks, default=None)} to {min(clocks, default=None)}"
-    final = [game[side]["won_score"] for side in ("home_team", "away_team")]
-    if points != final:
-        return f"the plays make the score {points}, the final score is {final}"
-    day = datetime.fromtimestamp(min(stamps) / 1000, TAIPEI).date().isoformat()
-    if day != str(game.get("game_date"))[:10]:
-        return f"the plays were entered on {day}, the game was on {game.get('game_date')!r}"
-    return _places_error(body["score_events"], shots)
+    return _end_error(points, stamps, game) or _places_error(body["score_events"], shots)
 
 
-def _game_route(game_id: int, part: Optional[str] = None) -> Dict[str, Any]:
+def _game_route(game_id: int, part: str | None = None) -> dict[str, Any]:
     if part is None:  # the game record IS the answer here; for the other routes it is a lookup
         return _stamp(_game(game_id), game_id=game_id)
     with _rt._no_content_unknown(f"{_rt._where(f'{API}/games/{game_id}')} (the game check)"):
@@ -568,7 +573,7 @@ def _game_route(game_id: int, part: Optional[str] = None) -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- division / player routes
-def _roster_error(body: List[Any], team_id: int) -> Optional[str]:
+def _roster_error(body: list[Any], team_id: int) -> str | None:
     good = _rows(body)
     if len(good) != len(body):
         return "rows are not all objects"
@@ -583,7 +588,7 @@ def _roster_error(body: List[Any], team_id: int) -> Optional[str]:
     return None
 
 
-def _shots_error(body: List[Any]) -> Optional[str]:
+def _shots_error(body: list[Any]) -> str | None:
     for s in body:
         if not isinstance(s, dict) or set(s) != {"is_made", "point_x", "point_y", "offense_basket"}:
             return "a shot row is not {is_made, point_x, point_y, offense_basket}"
@@ -604,7 +609,7 @@ def _shots_error(body: List[Any]) -> Optional[str]:
     return None
 
 
-def _rounds_arg(value: Any) -> Optional[List[int]]:
+def _rounds_arg(value: Any) -> list[int] | None:
     if value is None:
         return None
     items = value if isinstance(value, (list, tuple)) else [value]
@@ -614,7 +619,7 @@ def _rounds_arg(value: Any) -> Optional[List[int]]:
     return out
 
 
-def _player_games_error(body: List[Any], player_id: int) -> Optional[str]:
+def _player_games_error(body: list[Any], player_id: int) -> str | None:
     good = _rows(body)
     if len(good) != len(body):
         return "rows are not all objects"
@@ -633,7 +638,7 @@ def _player_games_error(body: List[Any], player_id: int) -> Optional[str]:
 
 # ----------------------------------------------------------------------------- entry point
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a TPBL route, refuse every wrong answer, return the body with the request stamped.
 
     Args:
@@ -664,7 +669,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     base = urlsplit(API)
     if parts.netloc != base.netloc or not parts.path.startswith(base.path + "/"):
         raise ValueError(f"not a TPBL route: {_rt._where(url)}")
-    segs: Tuple[str, ...] = tuple(s for s in parts.path[len(base.path) :].split("/") if s)
+    segs: tuple[str, ...] = tuple(s for s in parts.path[len(base.path) :].split("/") if s)
     n = len(segs)
     if segs == ("seasons",):
         return _seasons_route()
@@ -692,7 +697,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         body = _list_body(route, {"rounds[]": rounds} if rounds else None)
         if segs[4] == "players":
             _refuse(route, _roster_error(body, team))
-            stamp: Dict[str, Any] = {"division_id": division, "team_id": team}
+            stamp: dict[str, Any] = {"division_id": division, "team_id": team}
         else:
             _refuse(route, _shots_error(body))
             stamp = {"division_id": division, "team_id": team, "rounds": rounds}

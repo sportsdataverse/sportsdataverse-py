@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
@@ -113,7 +114,7 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
         # the operator's clock rows come all the time, also where plays are missing
         part = [a for a in actions if a.get("quarter") == number and a.get("type") != "clock"]
         left = sorted({0, 600 if number <= 4 else 300, *(s for a in part if (s := _left(a)) is not None)})
-        if not any(a.get("score") for a in part) or max(b - a for a, b in zip(left, left[1:])) > MAX_SILENCE:
+        if not any(a.get("score") for a in part) or max(b - a for a, b in pairwise(left)) > MAX_SILENCE:
             return False
         if number == period and left[1] > LAST_SILENCE:
             return False
