@@ -7,10 +7,13 @@ Three changes came after practice runs on seasons through 2022 and before any la
 the starting values, point 4 shrinks teammates' differences by a factor fitted per rating, and fitting seasons are
 held to a looser lineup rule than the held-out ones.
 
+The women's run (2026-12-26) has the same rules and one more: the blend has to beat the on-court rating at two season
+weights, the plan's 0.5 and the women's own 0.75 (``model.ON_COURT``).
+
 * ``coverage`` -- share of Division I games with known lineups. A season needs 90%.
 * ``fit``      -- choose the settings and fit the constants on 2012 to 2022. Refuses any later season.
-* ``rehearse`` -- the whole pass rule on fitted seasons only: fit on 2013 to 2017, score 2018, 2019, 2020 and 2022.
-  A dry run of the code. It decides nothing.
+* ``rehearse`` -- the whole pass rule on fitted seasons only: fit on 2013 to 2017 (those that meet the lineup rule),
+  score 2018, 2019, 2020 and 2022. A dry run of the code. It decides nothing.
 * ``score``    -- the one look at 2023 to 2026. It needs constants that are committed, unchanged since, and fitted
   on final inputs, and it refuses to run twice.
 * ``rate``     -- season tables from committed constants, one local parquet file per season. Not a test.
@@ -34,6 +37,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -49,13 +53,17 @@ HISTORY = list(range(2012, 2023))
 HELD_OUT = [2023, 2024, 2025, 2026]
 REHEARSAL_FIT, REHEARSAL_SCORE = [2013, 2014, 2015, 2016, 2017], [2018, 2019, 2020, 2022]
 MIN_COVERAGE = 0.90
-END_RATERS = ("blend", "box_only", "on_court_only")
 CARRY_OVER = [round(0.05 * i, 2) for i in range(31)]
 NAME_CHANGES = Path(__file__).resolve().parents[3] / "tests/fixtures/ncaa_rapm"
 
 
 def name_changes(league: str) -> pl.DataFrame:
     return pl.read_parquet(NAME_CHANGES / f"ncaa_{'wbb' if league == 'womens' else 'mbb'}_name_changes.parquet")
+
+
+def end_raters(k: Constants) -> "list[str]":
+    """The blend and its player rivals: the ratings points 3 and 4 compare."""
+    return ["blend", "box_only", *k.on_court]
 
 
 def refuse_held_out(seasons: "list[int]") -> None:
@@ -89,7 +97,9 @@ def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str
     k = Constants(**saved["constants"])
     if {n: len(c) for n, c in k.coef.items()} != {n: 2 * len(f) for n, f in model.FEATURES.items()}:
         raise SystemExit("these constants were fitted for other features than this code uses")
-    if set(k.carry_over) != set(END_RATERS):
+    if k.on_court != model.ON_COURT[league]:
+        raise SystemExit("these constants name other on-court rivals than this code uses")
+    if set(k.carry_over) != set(end_raters(k)):
         raise SystemExit("these constants have no carry-over factor for every rating")
     return k, saved["inputs"]
 
@@ -97,7 +107,7 @@ def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str
 def season_ends(
     seasons: "dict[int, Season]", look: fit.Look, final: Rating, k: Constants
 ) -> "tuple[dict[str, Rating], Rating, pl.DataFrame]":
-    """Point 4's three season-end ratings, the next season's own on-court rating, and who moved."""
+    """Point 4's season-end ratings, the next season's own on-court rating, and who moved."""
     whole = look.whole
     assert whole is not None
     year = whole.seen.season
@@ -107,16 +117,16 @@ def season_ends(
     ends = {
         "blend": final,
         "box_only": model.prior_only(whole.features, "box", k, whole.intercept, whole.hca),
-        "on_court_only": model.on_court_only(whole.seen, past, whole.team),
+        **{n: model.on_court_only(whole.seen, past, whole.team, w) for n, w in k.on_court.items()},
     }
-    return ends, model.on_court_only(after, [], team), model.player_features(after, team, [final], k)
+    return ends, model.on_court_only(after, [], team, decay=1.0), model.player_features(after, team, [final], k)
 
 
 def carry_over(
     seasons: "dict[int, Season]", looks: "dict[int, fit.Look]", finals: "dict[int, Rating]", k: Constants
 ) -> "dict[str, float]":
     """For each season-end rating, the ``CARRY_OVER`` factor that lined up best with the next season on average."""
-    lined_up: "dict[str, list[list[float]]]" = {n: [] for n in END_RATERS}
+    lined_up: "dict[str, list[list[float]]]" = {n: [] for n in end_raters(k)}
     for year, look in looks.items():
         if year + 1 not in seasons or seasons[year + 1].coverage["mostly_rated"] < MIN_COVERAGE:
             continue
@@ -135,12 +145,15 @@ def evaluate(
     def past(year: int) -> "list[Season]":
         return [seasons[y] for y in (year - 1, year - 2) if y in seasons]
 
+    def on_court(weight: float) -> "Callable[[int, fit.Look], Rating]":
+        return lambda y, v: model.on_court_only(v.seen, past(y), v.team, weight)
+
     other = "P2" if k.starting == "P1" else "P1"
     raters = {
         "blend": lambda y, v: model.blend(v.seen, v.features, v.team, k.starting, k),
         "blend_other_start": lambda y, v: model.blend(v.seen, v.features, v.team, other, k),
         "box_only": lambda y, v: model.prior_only(v.features, "box", k, v.intercept, v.hca),
-        "on_court_only": lambda y, v: model.on_court_only(v.seen, past(y), v.team),
+        **{n: on_court(w) for n, w in k.on_court.items()},
         "team_only": lambda y, v: model.team_only(v.features, v.intercept, v.hca),
         "starting_values_only": lambda y, v: model.prior_only(v.features, k.starting, k, v.intercept, v.hca),
     }
@@ -183,7 +196,7 @@ def evaluate(
             final = model.blend(whole.seen, whole.features, whole.team, k.starting, k, compute_se=True)
             next_misses.append(fit.range_misses(final, target))
     out["next_season"] = ahead
-    mean = {n: float(np.mean([a[n]["all"] for a in ahead.values()])) for n in END_RATERS}
+    mean = {n: float(np.mean([a[n]["all"] for a in ahead.values()])) for n in end_raters(k)}
     out["next_season_mean"] = mean
 
     if next_misses:  # reported, not required: point 5 compares two ratings that share games, this one does not
@@ -202,13 +215,12 @@ def evaluate(
         out["range_80"] = {"by_season": held, "held": sum(h["held"] * h["players"] for h in held.values()) / total}
     out["team_sum"] = {y: score.team_sums(finals[y], seasons[y].stints) for y in targets}
     out["by_group"] = {
-        n: {y: score.by_group(looks[y].later, rated[n][y], looks[y].features) for y in targets}
-        for n in ("blend", "box_only", "on_court_only")
+        n: {y: score.by_group(looks[y].later, rated[n][y], looks[y].features) for y in targets} for n in end_raters(k)
     }
     checks = {
         "3 beats box only": out["against"]["box_only"]["pass"],
-        "3 beats on-court only": out["against"]["on_court_only"]["pass"],
-        "4 next season": mean["blend"] > max(mean["box_only"], mean["on_court_only"]),
+        "3 beats on-court only": all(out["against"][n]["pass"] for n in k.on_court),
+        "4 next season": mean["blend"] > max(mean[n] for n in end_raters(k) if n != "blend"),
         "6 team sum": all(t["within_1"] >= 0.90 for t in out["team_sum"].values()),
     }
     if ranges:
@@ -219,7 +231,7 @@ def evaluate(
 
 
 def fitted(
-    seasons: "dict[int, Season]", targets: "list[int]", *, ranges: bool = True
+    seasons: "dict[int, Season]", targets: "list[int]", *, league: str = "mens", ranges: bool = True
 ) -> "tuple[Constants, dict[str, object]]":
     """Moments, settings, coefficients and the range factor from ``targets``. Nothing later is touched.
 
@@ -229,7 +241,8 @@ def fitted(
     """
     targets = [y for y in targets if seasons[y].coverage["mostly_rated"] >= MIN_COVERAGE]
     upto = {y: s for y, s in seasons.items() if y <= max(targets)}
-    start = Constants(model.box_moments([s for y, s in upto.items() if y in targets]))
+    moments = model.box_moments([s for y, s in upto.items() if y in targets])
+    start = Constants(moments, on_court=dict(model.ON_COURT[league]))
     k, tried = fit.tune(upto, start, targets)
     looks, finals = fit.walk(upto, k, k.starting, targets)
     k = replace(k, carry_over=carry_over(upto, looks, finals, k))
@@ -275,14 +288,14 @@ def main(argv: "list[str] | None" = None) -> int:
         return 0
     if a.step == "fit":
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
-        k, tried = fitted(seasons, fit.FIT_TARGETS)
+        k, tried = fitted(seasons, fit.FIT_TARGETS, league=a.league)
         inputs = fingerprint(a.root, HISTORY)
         payload = {"league": a.league, "final_inputs": a.final_inputs, "constants": asdict(k)}
         _write(a.out, {**payload, "tried": tried, "inputs": inputs})
         return 0
     if a.step == "rehearse":
         seasons = load_seasons(HISTORY, a.root, league=a.league, name_changes=changes)
-        k, tried = fitted(seasons, REHEARSAL_FIT, ranges=not a.no_ranges)
+        k, tried = fitted(seasons, REHEARSAL_FIT, league=a.league, ranges=not a.no_ranges)
         report = evaluate(seasons, k, REHEARSAL_SCORE, ranges=not a.no_ranges)
         _write(a.out, {"rehearsal": True, "settings": {**asdict(k), "moments": None}, "tried": tried, **report})
         return 0

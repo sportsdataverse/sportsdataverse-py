@@ -267,7 +267,7 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
     assert max(run.HISTORY) < min(run.HELD_OUT) and max(fit.FIT_TARGETS) < min(run.HELD_OUT)
 
     path = tmp_path / "constants.json"
-    constants = replace(constants, carry_over=dict.fromkeys(run.END_RATERS, 0.5))
+    constants = replace(constants, carry_over=dict.fromkeys(run.end_raters(constants), 0.5))
     saved = {"league": "mens", "final_inputs": False, "constants": asdict(constants), "inputs": {}}
     path.write_text(json.dumps(saved))
     go = ["score", "--root", str(tmp_path), "--constants", str(path), "--out", str(tmp_path / "result.json")]
@@ -288,7 +288,11 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
     with pytest.raises(SystemExit, match="mens seasons, not the womens"):
         run.main([*go, "--league", "womens"])
     assert inputs == {} and k.coef == constants.coef and k.moments["ts_pct"][0] == constants.moments["ts_pct"][0]
-    for change, why in (({"carry_over": {}}, "no carry-over"), ({"coef": {"box": [0.0]}}, "other features")):
+    for change, why in (
+        ({"carry_over": {}}, "no carry-over"),
+        ({"coef": {"box": [0.0]}}, "other features"),
+        ({"on_court": {"on_court_only": 0.75}}, "other on-court rivals"),
+    ):
         path.write_text(json.dumps({**saved, "final_inputs": True, "constants": {**saved["constants"], **change}}))
         git("commit", "-am", why)
         with pytest.raises(SystemExit, match=why):
@@ -308,13 +312,18 @@ def test_seasons_before_the_data_are_refused(tmp_path, capsys):
 
 
 def test_the_whole_pass_rule_runs(seasons, constants):
+    constants = replace(constants, on_court=model.ON_COURT["womens"])  # both on-court rivals
     looks, finals = fit.walk(seasons, constants, "P1", [2019])
     factors = run.carry_over(seasons, looks, finals, constants)
-    assert set(factors) == set(run.END_RATERS) and all(m in run.CARRY_OVER for m in factors.values())
+    assert set(factors) == {"blend", "box_only", "on_court_only", "on_court_only_075"} and all(
+        m in run.CARRY_OVER for m in factors.values()
+    )
     report = run.evaluate(seasons, replace(constants, carry_over=factors), [2019, 2020])
     assert set(report["checks"]) == {
         "3 beats box only", "3 beats on-court only", "4 next season", "5 error bars", "6 team sum",
     }  # fmt: skip
+    against = report["against"]
+    assert against["on_court_only"]["pooled"]["difference"] != against["on_court_only_075"]["pooled"]["difference"]
     assert report["pass"] is False  # two seasons can never pass a rule that needs three
     assert set(report["next_season"]) == {2019}
     ahead = report["next_season"][2019]["blend"]
@@ -330,10 +339,12 @@ def test_the_whole_pass_rule_runs(seasons, constants):
 
 def test_fitting_uses_only_its_own_seasons(seasons):
     """Every setting comes from its grid, and a season after the last target is never read."""
-    k, tried = run.fitted(seasons, [2018, 2019])
+    k, tried = run.fitted(seasons, [2018, 2019], league="womens")
     assert k.team_lambda in fit.TEAM_LAMBDAS and k.blend_lambda in fit.BLEND_LAMBDAS
     assert k.box_minutes in fit.BOX_MINUTES and k.alpha in fit.ALPHAS and k.range_scale > 0
-    assert set(k.carry_over) == set(run.END_RATERS)
+    assert k.on_court == {"on_court_only": 0.5, "on_court_only_075": 0.75} and set(k.carry_over) == set(
+        run.end_raters(k)
+    )
     assert k.starting in ("P1", "P2") and len(tried["blend_lambda"]) == 2 * len(fit.BLEND_LAMBDAS)
     without = {y: s for y, s in seasons.items() if y < 2020}
     again, _ = run.fitted(without, [2018, 2019])
