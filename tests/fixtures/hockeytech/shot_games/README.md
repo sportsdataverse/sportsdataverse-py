@@ -10,6 +10,12 @@
 
 # HockeyTech games with their box scores
 
+The shared inventory in `tests/hockeytech/shot_panels.py` pins games by league and game ID.
+The original canonical record covers the 17 historical games and 20 season openers.
+December has its own 20-game record. To add a window, register its IDs and give its
+canonical totals a separate test. The recursive scan checks membership and duplicates.
+Each count uses only the IDs assigned to that panel.
+
 Seventeen finished games, one gzipped JSON each (`{league}_{game_id}.json.gz`), saved live on 2026-12-24 by `_capture.py`
 through `hockeytech_api`. `tests/hockeytech/test_shot_tables.py` builds the shot, team and goalie tables from the
 play-by-play and compares them with the box score; `test_strength.py` replays the penalties of four of them.

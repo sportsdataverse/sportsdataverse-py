@@ -40,7 +40,7 @@ def season_rates(pbp: pl.DataFrame, shifts: pl.DataFrame) -> dict[str, float]:
     stints = build_stints(chart, plays)
     league, seconds = ev_rate(stints)
     power_play, short = pp_rate(stints)
-    penalty = selected_penalty(stints)
+    penalty = selected_penalty(stints, league="pwhl")
     rapm = nhl_skater_rapm(
         pl.DataFrame(), pl.DataFrame(), league="pwhl", lam=penalty, strength_states=["5v5"], _stints=stints
     )

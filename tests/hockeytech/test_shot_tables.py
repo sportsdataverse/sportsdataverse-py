@@ -37,21 +37,8 @@ from sportsdataverse.hockeytech._strength import (
 )
 from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value
 
-FIX = Path(__file__).parent.parent / "fixtures" / "hockeytech" / "shot_games"
-GAMES = [tuple(p.name.split(".")[0].split("_")) for p in sorted(FIX.glob("*.json.gz"))]
-# 2026–27. Freeze the selection independently of both model predictions and box-score agreement.
-FORWARD = {
-    "ahl": (94, (1029071, 1029072, 1029073, 1029075, 1029078)),
-    "echl": (78, (25487, 25491, 25492, 25493, 25966)),
-    "ohl": (88, (28992, 28993, 28994, 28996, 28997)),
-    "qmjhl": (214, (32651, 32683, 32715, 32747, 32940)),
-}
-DECEMBER = {
-    "ahl": (1029419, 1029420, 1029421, 1029422, 1029423),
-    "echl": (25755, 25759, 25758, 25640, 25760),
-    "ohl": (29262, 29263, 29264, 29265, 29266),
-    "qmjhl": (32822, 32759, 32921, 33082, 32697),
-}
+from tests.hockeytech.shot_panels import DECEMBER, FORWARD, GAMES, ROOT as FIX
+
 _N = ("one", "two", "three", "four", "five")
 _FIVE = ["game_id", "event", "penalty_length", "_home", "_period", "_t"]
 TABLES = ("shot_value", "shooter_games", "team_games", "goalie_games", "arena_adjusted_shots")

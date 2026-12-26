@@ -187,7 +187,25 @@ _SCHEDULE_RENAME = {
 }
 
 
-def parse_schedule(payload: Any, return_as_pandas: bool = False, season_id: Optional[int] = None) -> Any:
+@overload
+def parse_schedule(
+    payload: Any, return_as_pandas: Literal[False] = False, season_id: int | None = None
+) -> pl.DataFrame: ...
+
+
+@overload
+def parse_schedule(payload: Any, return_as_pandas: Literal[True], season_id: int | None = None) -> pd.DataFrame: ...
+
+
+@overload
+def parse_schedule(
+    payload: Any, return_as_pandas: bool, season_id: int | None = None
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_schedule(
+    payload: Any, return_as_pandas: bool = False, season_id: Optional[int] = None
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/schedule`` or ``modulekit/scorebar`` JSON payload.
 
     One row per game. ``schedule`` (``SiteKit.Schedule``) is the season-scoped view the
@@ -222,7 +240,19 @@ def parse_schedule(payload: Any, return_as_pandas: bool = False, season_id: Opti
     return _to_frame(rows, return_as_pandas)
 
 
-def parse_standings(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_standings(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_standings(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_standings(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_standings(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/standings`` JSON payload into a flat frame.
 
     The payload is a top-level LIST of section dicts, each containing a
@@ -264,8 +294,20 @@ def parse_standings(payload: Any, return_as_pandas: bool = False) -> Any:
     return _pandas_ids(df) if return_as_pandas else df
 
 
+@overload
+def parse_teams(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_teams(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_teams(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
 @_documented_empty("autodoc/pwhl/pwhl_teams")
-def parse_teams(payload: Any, return_as_pandas: bool = False) -> Any:
+def parse_teams(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/teamsbyseason`` JSON payload into a flat frame.
 
     Returns a :class:`polars.DataFrame` by default; pass ``return_as_pandas=True``
@@ -289,7 +331,19 @@ def parse_teams(payload: Any, return_as_pandas: bool = False) -> Any:
     return _to_frame(rows, return_as_pandas, stacklevel=5)
 
 
-def parse_roster(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_roster(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_roster(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_roster(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_roster(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/roster`` JSON payload into a flat frame.
 
     Returns a :class:`polars.DataFrame` by default; pass ``return_as_pandas=True``

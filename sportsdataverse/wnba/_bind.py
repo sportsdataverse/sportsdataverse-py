@@ -2,9 +2,23 @@
 
 from __future__ import annotations
 
+import functools
 import inspect
 import re
-from typing import Callable
+from collections.abc import Callable
+from typing import TypeVar, cast
+
+_Core = TypeVar("_Core", bound=Callable[..., object])
+
+
+def _bind(core: _Core, summary: str) -> _Core:
+    """Change only the default league. The core still accepts explicit overrides."""
+    bound = functools.partial(core, league_id="10")
+    functools.update_wrapper(bound, core)
+    bound.__signature__ = wnba_signature(core)  # type: ignore[attr-defined]
+    bound.__doc__ = wnba_doc(f"{summary} (league_id='10'). See {core.__module__}.{core.__name__}.", core)
+    # A partial loses the core's overloads in typeshed. No parameters are removed here.
+    return cast(_Core, bound)
 
 
 def wnba_doc(summary: str, core: Callable) -> str:

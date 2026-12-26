@@ -9,12 +9,12 @@ def test_raw_outcome_is_distinct_from_suite_and_dispatch():
         id=51109424080,
         event="schedule",
         head_branch="main",
-        head_sha="e1600fd73c17",
+        head_sha="e1600fd73c1705e67c306522d1a9a13a5244177c",
         conclusion="failure",
         run_attempt=1,
         created_at="2026-12-22T16:26:59Z",
     )
-    job = dict(head_sha=run["head_sha"], steps=[])
+    job = dict(head_sha=run["head_sha"], run_id=51109424080, run_attempt=1, steps=[])
     assert scheduled_result(run, [job])["torvik"] == "unverified"
     for result in ("failed", "passed"):
         job["steps"] = [dict(name=f"Torvik ZIP {result} coverage", conclusion="success")]
