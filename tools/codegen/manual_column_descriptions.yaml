@@ -5341,7 +5341,7 @@ espn_mlb_pbp:
     N / C a play result; null on the end-of-at-bat and end-of-inning markers.'
   outs: ESPN's outs value on the play event, as sent. Not a reliable running count, as it can fall within a half-inning.
   type: Roles of the play's participants in ESPN's order (pitcher first, then batter, onFirst, onSecond, onThird); athlete_id_1
-    - athlete_id_3 are the first three of them.
+    - athlete_id_5 are the first five of them.
   bat_order: Batting-order spot of the batter at the plate, 1-9.
   at_bat_pitch_number: Pitch number within the at-bat.
   pitch_velocity: Pitch speed in miles per hour (MLB only).
@@ -5383,6 +5383,8 @@ espn_mlb_pbp:
   athlete_id_1: 'ESPN athlete id of the play''s first participant: the pitcher.'
   athlete_id_2: 'ESPN athlete id of the play''s second participant: the batter, or a runner on a play with no batter listed.'
   athlete_id_3: ESPN athlete id of the play's third participant, usually the first base runner listed (see type).
+  athlete_id_4: ESPN athlete id of the play's fourth participant, usually the second base runner listed (see type).
+  athlete_id_5: ESPN athlete id of the play's fifth participant, usually the third base runner listed (see type).
   home_team_id: ESPN team id of the home team.
   home_team_mascot: Nickname of the home team, e.g. Cubs.
   home_team_name: City or school of the home team, e.g. Chicago.
@@ -5413,6 +5415,275 @@ espn_mlb_pbp:
     under other types (the 2024 Men''s College World Series final is 6).'
   game_date: US/Eastern calendar date of the scheduled first pitch.
   game_date_time: Scheduled first pitch, US/Eastern.
+espn_mlb_wp:
+  game_id: ESPN game (event) id.
+  play_id: ESPN play id of the play result the probabilities follow (the id column of espn_mlb_pbp).
+  home_win_percentage: ESPN's probability that the home team wins, after the play, 0 to 1.
+  away_win_percentage: 'ESPN''s probability that the away team wins after the play: 1 less the home and tie shares.'
+  tie_percentage: ESPN's probability of a tie after the play, 0 to 1 (0 on every play of the captured games).
+  sequence_number: ESPN's sequence number of the play event in the game, as text.
+  text: ESPN's description of the play event, e.g. Strike 1 Looking or Goldschmidt singled to left.
+  away_score: Away team's runs after the play event.
+  home_score: Home team's runs after the play event.
+  scoring_play: True when a run scored on the play event.
+  score_value: Runs that scored on the play event.
+  wallclock: UTC time ESPN logged the play event, ISO 8601 text.
+  at_bat_id: ESPN id of the plate appearance the play event belongs to; every pitch of one at-bat shares it.
+  summary_type: 'ESPN''s one-letter play summary code: P a pitch, A the start of an at-bat, I the start of an inning, S /
+    N / C a play result; null on the end-of-at-bat and end-of-inning markers.'
+  outs: ESPN's outs value on the play event, as sent. Not a reliable running count, as it can fall within a half-inning.
+  participants: The play's participants in ESPN's order, one JSON text each with the role (pitcher, batter, onFirst ...) and
+    the athlete's ESPN id.
+  bat_order: Batting-order spot of the batter at the plate, 1-9.
+  at_bat_pitch_number: Pitch number within the at-bat.
+  pitch_velocity: Pitch speed in miles per hour (MLB only).
+  trajectory: Batted-ball trajectory code on a ball in play (G ground ball, L line drive, F fly ball, P pop-up).
+  alternative_play: ESPN play id of the related play event ESPN pairs with this one (the play result behind a pitch, or the
+    reverse).
+  type_id: ESPN's id of the play-event type.
+  type_text: Play-event type as text, e.g. Strike Looking, Single, Start Inning.
+  type_type: Play-event type slug, e.g. strike-looking, single, start-inning, play-result.
+  type_alternative_text: ESPN's alternative text for the play-event type.
+  type_abbreviation: Play-event type abbreviation.
+  period_type: 'Half of the inning: Top or Bottom.'
+  period_number: The inning (10 and up in extra innings).
+  period_display_value: Inning as ESPN labels it on these rows, e.g. 1st Inning.
+  team_id: ESPN team id of the team at bat.
+  pitch_count_balls: Balls in the count when the pitch was thrown.
+  pitch_count_strikes: Strikes in the count when the pitch was thrown.
+  result_count_balls: Balls in the count after the pitch.
+  result_count_strikes: Strikes in the count after the pitch.
+  bats_type: 'Side the batter hit from: LEFT or RIGHT.'
+  bats_abbreviation: 'Abbreviation of the side the batter hit from: L or R.'
+  bats_display_value: 'Side the batter hit from, as displayed: Left or Right.'
+  pitch_coordinate_x: Horizontal position of the pitch in ESPN's strike-zone grid.
+  pitch_coordinate_y: Vertical position of the pitch in ESPN's strike-zone grid.
+  pitch_type_id: ESPN's id of the pitch type (MLB only).
+  pitch_type_text: Pitch type, e.g. Four-seam FB, Slider (MLB only).
+  pitch_type_abbreviation: Pitch type abbreviation, e.g. FF, SL (MLB only).
+  hit_coordinate_x: Horizontal position of the batted ball in ESPN's field grid.
+  hit_coordinate_y: Vertical position of the batted ball in ESPN's field grid.
+  alternative_type_id: ESPN's id of the event type of the alternative_play event.
+  alternative_type_text: Event type of the alternative_play event, as text.
+  alternative_type_abbreviation: Event-type abbreviation of the alternative_play event.
+  alternative_type_alternative_text: ESPN's alternative text for the alternative_play event's type.
+  alternative_type_type: Event-type slug of the alternative_play event, e.g. ball, strike-swinging.
+  on_first_athlete_id: ESPN athlete id of the runner on first base.
+  on_second_athlete_id: ESPN athlete id of the runner on second base.
+  on_third_athlete_id: ESPN athlete id of the runner on third base.
+espn_mlb_game_info:
+  game_id: ESPN game (event) id.
+  venue_id: ESPN venue id of the ballpark.
+  venue_name: Full name of the ballpark, e.g. Wrigley Field.
+  venue_city: City of the ballpark.
+  venue_state: State or province of the ballpark.
+  attendance: Announced attendance; null when ESPN has none.
+  game_duration: Length of the game as hours:minutes text, e.g. 2:30.
+  home_plate_umpire: Name of the home plate umpire, as ESPN lists the game's officials; null when it lists none.
+  first_base_umpire: Name of the first base umpire, as ESPN lists the game's officials; null when it lists none.
+  second_base_umpire: Name of the second base umpire, as ESPN lists the game's officials; null when it lists none.
+  third_base_umpire: Name of the third base umpire, as ESPN lists the game's officials; null when it lists none.
+  left_field_umpire: Name of the left field umpire; only postseason and other six-umpire games have one.
+  right_field_umpire: Name of the right field umpire; only postseason and other six-umpire games have one.
+espn_mlb_game_probables:
+  game_id: ESPN game (event) id.
+  season: Season (four-digit year) of the game, from the summary header.
+  season_type: 'ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason.'
+  team_id: ESPN team id of the pitcher's team.
+  team_abbreviation: Abbreviation of the pitcher's team, e.g. CHC.
+  team_display_name: Full name of the pitcher's team, e.g. Chicago Cubs.
+  home_away: 'Side the pitcher''s team plays on: home or away.'
+  athlete_id: ESPN athlete id of the probable starting pitcher.
+  athlete_full_name: Full name of the probable starting pitcher.
+  athlete_display_name: Display name of the probable starting pitcher.
+  athlete_short_name: Short name of the probable starting pitcher, e.g. S. Imanaga.
+  jersey: Jersey number of the pitcher, as text.
+  position: 'Listed position abbreviation of the pitcher: SP or RP.'
+  throws: 'Throwing hand of the pitcher: L or R.'
+  headshot_href: URL of the pitcher's ESPN headshot.
+espn_mlb_team_odds_records:
+  league: ESPN league slug of the request (mlb).
+  team_id: ESPN team id of the team.
+  season: Season (four-digit year) of the records.
+  season_type: 'ESPN season type asked for: 0 the whole season, 2 regular season, 3 postseason.'
+  category_type: ESPN's key of the betting category, e.g. moneyLineHome or spreadOverall.
+  category_abbrev: Abbreviation of the betting category, e.g. ML HOME.
+  category_short: Short name of the betting category, e.g. Money Line Home.
+  category_display: Full name of the betting category, e.g. Money Line Home Record.
+  stat_type: 'What the row counts in the category: win, loss or push.'
+  stat_abbrev: 'Abbreviation of the counted result: W, L or T.'
+  stat_display: 'Name of the counted result: Wins, Losses or Ties.'
+  value: Number of games with that result in the category.
+  display_value: The same number as ESPN displays it, as text.
+espn_mlb_game_player_box:
+  league: 'ESPN league slug of the request: mlb or college-baseball.'
+  event_id: ESPN game (event) id.
+  team_id: ESPN team id of the team asked for.
+  athlete_id: ESPN athlete id of the player.
+  stat_type: Statistics split asked for (stat_type); 0 is the game's own line.
+  category_name: 'Key of the stat''s group: batting, pitching or fielding.'
+  category_display: Display name of the stat's group, e.g. Batting.
+  stat_name: ESPN's key of the stat, e.g. hitByPitch.
+  stat_abbrev: Abbreviation of the stat, e.g. HBP.
+  stat_display: Display name of the stat, e.g. Hit By Pitch.
+  value: The player's value of the stat in the game.
+  display_value: The same value as ESPN displays it, as text.
+espn_mlb_game_team_score:
+  league: 'ESPN league slug of the request: mlb or college-baseball.'
+  event_id: ESPN game (event) id.
+  team_id: ESPN team id of the team asked for.
+  value: Runs the team scored in the game.
+  display_value: The team's runs as ESPN displays them, as text.
+  winner: True when the team won the game.
+  source_id: ESPN's id of the source the score came from.
+  source_description: Name of the source the score came from, e.g. feed.
+espn_mlb_game_team_records:
+  league: 'ESPN league slug of the request: mlb or college-baseball.'
+  event_id: ESPN game (event) id.
+  team_id: ESPN team id of the team asked for.
+  record_id: ESPN's id of the record entry.
+  name: ESPN's name of the record, e.g. overall, Home or Road.
+  abbreviation: Abbreviation ESPN gives the record, when it has one.
+  display_name: Display name of the record, e.g. Record Year To Date.
+  short_display_name: Short display name of the record, e.g. YTD, HOME or AWAY.
+  type: 'Split the record covers: total, home or road.'
+  summary: Win-loss record, e.g. 8-6.
+  value: Winning percentage of the record, 0 to 1.
+espn_mlb_game_team_roster_entry:
+  league: 'ESPN league slug of the request: mlb or college-baseball.'
+  event_id: ESPN game (event) id.
+  team_id: ESPN team id of the team asked for.
+  athlete_id: ESPN athlete id asked for.
+  player_id: ESPN id of the player on the roster entry (playerId).
+  period: Inning ESPN lists for the entry (1 for a starter).
+  active: True when ESPN lists the player as active for the game.
+  starter: True when the player started the game.
+  did_not_play: True when ESPN marks the player as not having played; null when it does not say.
+  reason: Reason ESPN gives for a player who did not play.
+  ejected: True when the player was ejected; null when ESPN does not say.
+  for_player_id: ESPN athlete id of the player this one replaced; 0 for a starter.
+  jersey: Jersey number on the roster entry, as text; often null.
+  display_name: Display name on the roster entry (a surname, e.g. Judge).
+  athlete_ref: ESPN Core v2 URL of the player's season page.
+  position_ref: ESPN Core v2 URL of the position the player held.
+espn_mlb_betting:
+  pickcenter.details: 'The line in short, e.g. STL -193: the favorite and its money line.'
+  pickcenter.over_under: Total runs line.
+  pickcenter.spread: 'Run line from the home team''s side: -1.5 when the home team gives a run and a half.'
+  pickcenter.over_odds: American odds on the over.
+  pickcenter.under_odds: American odds on the under.
+  pickcenter.show_team_logos: 'ESPN page flag: show the team logos beside the line.'
+  pickcenter.provider_id: ESPN's id of the sportsbook or line source.
+  pickcenter.provider_name: Name of the sportsbook or line source, e.g. consensus or DraftKings.
+  pickcenter.provider_priority: ESPN's display order among the sources.
+  pickcenter.provider_logos: The source's logos, one JSON text each with the URL and what it is for.
+  pickcenter.away_team_odds_win_percentage: ESPN's chance that the away team wins, 0 to 100.
+  pickcenter.away_team_odds_favorite: True when the away team is the favorite.
+  pickcenter.away_team_odds_underdog: True when the away team is the underdog.
+  pickcenter.away_team_odds_money_line: American money line on the away team.
+  pickcenter.away_team_odds_spread_odds: American odds on the away team's run line.
+  pickcenter.away_team_odds_team_id: ESPN team id of the away team.
+  pickcenter.away_team_odds_average_score: Average runs of the away team, as the line source gives it.
+  pickcenter.away_team_odds_favorite_at_open: True when the away team opened as the favorite.
+  pickcenter.away_team_odds_team_ref: ESPN Core v2 URL of the away team's season page.
+  pickcenter.away_team_odds_spread_record_wins: Run lines the away team has covered this season.
+  pickcenter.away_team_odds_spread_record_losses: Run lines the away team has failed to cover this season.
+  pickcenter.away_team_odds_spread_record_pushes: Run line pushes of the away team this season.
+  pickcenter.away_team_odds_spread_record_summary: The away team's run line record this season, e.g. 67-54.
+  pickcenter.away_team_odds_spread_record_as_favorite_wins: Run lines the away team has covered this season as the favorite.
+  pickcenter.away_team_odds_spread_record_as_favorite_losses: Run lines the away team has failed to cover this season as the
+    favorite.
+  pickcenter.away_team_odds_spread_record_as_favorite_pushes: Run line pushes of the away team this season as the favorite.
+  pickcenter.away_team_odds_spread_record_as_favorite_summary: The away team's run line record this season as the favorite,
+    e.g. 67-54.
+  pickcenter.away_team_odds_spread_record_as_underdog_wins: Run lines the away team has covered this season as the underdog.
+  pickcenter.away_team_odds_spread_record_as_underdog_losses: Run lines the away team has failed to cover this season as the
+    underdog.
+  pickcenter.away_team_odds_spread_record_as_underdog_pushes: Run line pushes of the away team this season as the underdog.
+  pickcenter.away_team_odds_spread_record_as_underdog_summary: The away team's run line record this season as the underdog,
+    e.g. 67-54.
+  pickcenter.home_team_odds_win_percentage: ESPN's chance that the home team wins, 0 to 100.
+  pickcenter.home_team_odds_favorite: True when the home team is the favorite.
+  pickcenter.home_team_odds_underdog: True when the home team is the underdog.
+  pickcenter.home_team_odds_money_line: American money line on the home team.
+  pickcenter.home_team_odds_spread_odds: American odds on the home team's run line.
+  pickcenter.home_team_odds_team_id: ESPN team id of the home team.
+  pickcenter.home_team_odds_average_score: Average runs of the home team, as the line source gives it.
+  pickcenter.home_team_odds_favorite_at_open: True when the home team opened as the favorite.
+  pickcenter.home_team_odds_team_ref: ESPN Core v2 URL of the home team's season page.
+  pickcenter.home_team_odds_spread_record_wins: Run lines the home team has covered this season.
+  pickcenter.home_team_odds_spread_record_losses: Run lines the home team has failed to cover this season.
+  pickcenter.home_team_odds_spread_record_pushes: Run line pushes of the home team this season.
+  pickcenter.home_team_odds_spread_record_summary: The home team's run line record this season, e.g. 67-54.
+  pickcenter.home_team_odds_spread_record_as_favorite_wins: Run lines the home team has covered this season as the favorite.
+  pickcenter.home_team_odds_spread_record_as_favorite_losses: Run lines the home team has failed to cover this season as the
+    favorite.
+  pickcenter.home_team_odds_spread_record_as_favorite_pushes: Run line pushes of the home team this season as the favorite.
+  pickcenter.home_team_odds_spread_record_as_favorite_summary: The home team's run line record this season as the favorite,
+    e.g. 67-54.
+  pickcenter.home_team_odds_spread_record_as_underdog_wins: Run lines the home team has covered this season as the underdog.
+  pickcenter.home_team_odds_spread_record_as_underdog_losses: Run lines the home team has failed to cover this season as the
+    underdog.
+  pickcenter.home_team_odds_spread_record_as_underdog_pushes: Run line pushes of the home team this season as the underdog.
+  pickcenter.home_team_odds_spread_record_as_underdog_summary: The home team's run line record this season as the underdog,
+    e.g. 67-54.
+  pickcenter.moneyline_display_name: ESPN's name for the money line block (Moneyline).
+  pickcenter.moneyline_short_display_name: ESPN's short name for the money line block (ML).
+  pickcenter.moneyline_home_close_odds: Closing American money line on the home team, as text.
+  pickcenter.moneyline_home_open_odds: Opening American money line on the home team, as text.
+  pickcenter.moneyline_away_close_odds: Closing American money line on the away team, as text.
+  pickcenter.moneyline_away_open_odds: Opening American money line on the away team, as text.
+  pickcenter.point_spread_display_name: ESPN's name for the run line block (Runline).
+  pickcenter.point_spread_short_display_name: ESPN's short name for the run line block (RL).
+  pickcenter.point_spread_home_close_line: Closing run line of the home team, as text, e.g. -1.5.
+  pickcenter.point_spread_home_close_odds: Closing American odds on the home team's run line, as text.
+  pickcenter.point_spread_home_open_line: Opening run line of the home team, as text, e.g. -1.5.
+  pickcenter.point_spread_home_open_odds: Opening American odds on the home team's run line, as text.
+  pickcenter.point_spread_away_close_line: Closing run line of the away team, as text, e.g. -1.5.
+  pickcenter.point_spread_away_close_odds: Closing American odds on the away team's run line, as text.
+  pickcenter.point_spread_away_open_line: Opening run line of the away team, as text, e.g. -1.5.
+  pickcenter.point_spread_away_open_odds: Opening American odds on the away team's run line, as text.
+  pickcenter.total_display_name: ESPN's name for the total block (Total Runs).
+  pickcenter.total_short_display_name: ESPN's short name for the total block (Total).
+  pickcenter.total_over_close_line: Closing total on the over, as text, e.g. o8.
+  pickcenter.total_over_close_odds: Closing American odds on the over, as text.
+  pickcenter.total_over_open_line: Opening total on the over, as text, e.g. o8.
+  pickcenter.total_over_open_odds: Opening American odds on the over, as text.
+  pickcenter.total_under_close_line: Closing total on the under, as text, e.g. u8.
+  pickcenter.total_under_close_odds: Closing American odds on the under, as text.
+  pickcenter.total_under_open_line: Opening total on the under, as text, e.g. u8.
+  pickcenter.total_under_open_odds: Opening American odds on the under, as text.
+  pickcenter.link_text: Text of ESPN's link to more odds.
+  pickcenter.link_language: Language of the odds link, e.g. en-US.
+  pickcenter.link_rel: ESPN's tags on the odds link.
+  pickcenter.link_href: URL of the odds link.
+  pickcenter.link_is_external: True when the odds link leaves ESPN.
+  pickcenter.link_is_premium: True when the odds link needs an ESPN subscription.
+  pickcenter.header_text: Heading of ESPN's odds panel.
+  pickcenter.header_logo_dark: URL of the panel's logo for dark backgrounds.
+  pickcenter.header_logo_light: URL of the panel's logo for light backgrounds.
+  pickcenter.header_logo_exclusives_logo_dark: URL of the panel's exclusives logo for dark backgrounds.
+  pickcenter.header_logo_exclusives_logo_light: URL of the panel's exclusives logo for light backgrounds.
+  pickcenter.footer_disclaimer: Responsible gambling notice under ESPN's odds panel.
+  pickcenter.game_id: ESPN game (event) id.
+  againstTheSpread.id: ESPN team id of the team, as ESPN names the field.
+  againstTheSpread.uid: ESPN's universal id of the team, e.g. s:1~l:10~t:24.
+  againstTheSpread.display_name: Full name of the team.
+  againstTheSpread.abbreviation: Abbreviation of the team.
+  againstTheSpread.logo: URL of the team's logo.
+  againstTheSpread.logos: The team's logos, one JSON text each with the URL, size and what it is for.
+  againstTheSpread.records: The team's records against the run line, one JSON text each; empty for every captured MLB game.
+  againstTheSpread.game_id: ESPN game (event) id.
+  againstTheSpread.team_id: ESPN team id of the team, the same value as id.
+  predictor.game_id: ESPN game (event) id.
+  predictor.home_team_id: ESPN team id of the home team.
+  predictor.away_team_id: ESPN team id of the away team.
+  predictor.away_team_game_projection: ESPN's projected chance that the away team wins, 0 to 100.
+  predictor.away_team_chance_loss: ESPN's projected chance that the away team loses, 0 to 100; null when ESPN does not send
+    it.
+  predictor.home_team_game_projection: ESPN's projected chance that the home team wins, 0 to 100.
+  predictor.home_team_chance_loss: ESPN's projected chance that the home team loses, 0 to 100; null when ESPN does not send
+    it.
 espn_mlb_player_box:
   game_id: ESPN game (event) id.
   season: Season (four-digit year) of the game, from the summary header.

@@ -701,6 +701,15 @@ mlb:
   espn_mlb_team_box: {game_id: 401569534}  # 2 rows x 199 cols
   espn_mlb_player_box: {game_id: 401569534}  # 26 rows x 35 cols
   espn_mlb_pbp: {game_id: 401569534}  # 508 rows x 81 cols
+  espn_mlb_wp: {game_id: 401569534}
+  espn_mlb_betting: {game_id: 401472391}  # dict of frames -> hand_authored
+  espn_mlb_game_info: {game_id: 401569534}
+  espn_mlb_game_probables: {game_id: 401569534}
+  espn_mlb_team_odds_records: {team_id: 13, season: 2026}
+  espn_mlb_game_player_box: {event_id: 401701044, team_id: 10, athlete_id: 33192}
+  espn_mlb_game_team_score: {event_id: 401701044, team_id: 10}
+  espn_mlb_game_team_records: {event_id: 401701044, team_id: 10}
+  espn_mlb_game_team_roster_entry: {event_id: 401701044, team_id: 10, athlete_id: 33192}
   # load_* dataset loaders with no `seasons` default need an explicit season.
   load_mlb_pbp: {seasons: 2024}
   load_mlb_player_boxscore: {seasons: 2024}
@@ -927,6 +936,10 @@ college_baseball:
   espn_college_baseball_team_box: {game_id: 401675653}  # 2 rows x 96 cols
   espn_college_baseball_player_box: {game_id: 401675653}  # 28 rows x 35 cols
   espn_college_baseball_pbp: {game_id: 401675653}  # 596 rows x 72 cols
+  espn_college_baseball_game_player_box: {event_id: 401675653, team_id: 199, athlete_id: 54809}
+  espn_college_baseball_game_team_score: {event_id: 401675653, team_id: 199}
+  espn_college_baseball_game_team_records: {event_id: 401675653, team_id: 199}
+  espn_college_baseball_game_team_roster_entry: {event_id: 401675653, team_id: 199, athlete_id: 54809}  # ESPN answers HTTP 500
 
 f1:
   f1_laps: {season: "2024", round: "1"}  # 1129 rows x 17 cols

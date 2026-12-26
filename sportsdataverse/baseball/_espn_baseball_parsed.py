@@ -38,6 +38,7 @@ _DATETIME = pl.Datetime("us", "America/New_York")
 LEAGUE_SLUGS: dict[str, str] = {"mlb": "mlb", "college_baseball": "college-baseball"}
 
 _SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/summary?event={game_id}"
+_CORE_URL = "https://sports.core.api.espn.com/v2/sports/baseball/leagues/{slug}/{path}"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -53,6 +54,13 @@ def _espn_json(url: str, **kwargs: Any) -> Any:
 def _summary_json(league: str, game_id: int | str, **kwargs: Any) -> dict[str, Any]:
     """One game's ESPN Site v2 ``summary`` payload."""
     payload = _espn_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=quote(str(game_id), safe="")), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _core_json(league: str, *path: int | str, **kwargs: Any) -> dict[str, Any]:
+    """One ESPN Core v2 resource; ``path`` is the route after the league slug, one segment each."""
+    route = "/".join(quote(str(part), safe="") for part in path)
+    payload = _espn_json(_CORE_URL.format(slug=LEAGUE_SLUGS[league], path=route), **kwargs)
     return payload if isinstance(payload, dict) else {}
 
 
@@ -540,6 +548,21 @@ def _json_column(name: str, values: list[Any]) -> pl.Series:
     return pl.Series(name, [_r_chr(v) for v in values], dtype=pl.String)
 
 
+def _with_schema(frame: pl.DataFrame, schema: Mapping[str, pl.DataType]) -> pl.DataFrame:
+    """Give the columns ``schema`` names its dtypes, and every id column ``Int64``.
+
+    A payload-driven column takes its dtype from one game's values (a run line of ``8`` reads as an
+    integer), so the documented ones are cast to their documented dtype.
+    """
+    ids = [c for c in frame.columns if (c == "id" or c.endswith("_id") or c.startswith("athlete_id_"))]
+    casts = [
+        pl.col(c).cast(d, strict=False)
+        for c, d in schema.items()
+        if c in frame.columns and c not in ids and frame.schema[c] != d and d != pl.List(pl.String())
+    ]
+    return _cast_ids_int64(frame, ids).with_columns(casts)
+
+
 def _team_header(payload: Mapping[str, Any]) -> dict[str, Any]:
     """The ``home_team_*`` / ``away_team_*`` columns from the summary header's competitors.
 
@@ -590,7 +613,7 @@ PBP_SCHEMA: dict[str, pl.DataType] = {
     "alternative_type_abbreviation": _S, "alternative_type_alternative_text": _S,
     "alternative_type_type": _S, "on_first_athlete_id": _I64, "on_second_athlete_id": _I64,
     "on_third_athlete_id": _I64, "play_id": _I64, "athlete_id_1": _I64, "athlete_id_2": _I64,
-    "athlete_id_3": _I64,
+    "athlete_id_3": _I64, "athlete_id_4": _I64, "athlete_id_5": _I64,
     **{
         f"{side}_team_{col}": dtype
         for side in ("home", "away")
@@ -603,7 +626,8 @@ PBP_SCHEMA: dict[str, pl.DataType] = {
     **_META_SCHEMA,
 }  # fmt: skip
 
-_PARTICIPANT_SLOTS = 3
+#: baseballr's ``athlete_id_1`` - ``athlete_id_5``: a pitcher, a batter and up to three runners.
+_PARTICIPANT_SLOTS = 5
 
 
 def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
@@ -611,7 +635,7 @@ def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) ->
 
     Every play field is flattened the way ``jsonlite::fromJSON(flatten = TRUE)`` does it
     (``pitchCoordinate.x`` -> ``pitch_coordinate_x``), the play's participants become ``type`` (their
-    roles, in order) and ``athlete_id_1`` - ``athlete_id_3`` (the first three of them), and the
+    roles, in order) and ``athlete_id_1`` - ``athlete_id_5`` (the first five of them), and the
     home and away teams and the game header are added to every row. A zero-row frame with
     :data:`PBP_SCHEMA` when the payload has no plays.
     """
@@ -655,9 +679,4 @@ def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) ->
             for col in _META_SCHEMA
         ]
     )
-    known = {c: d for c, d in PBP_SCHEMA.items() if c in frame.columns and frame.schema[c] != d}
-    ids = [c for c in frame.columns if (c == "id" or c.endswith("_id") or c.startswith("athlete_id_"))]
-    frame = _cast_ids_int64(frame, ids)
-    return frame.with_columns(
-        [pl.col(c).cast(d, strict=False) for c, d in known.items() if c not in ids and d != pl.List(pl.String())]
-    )
+    return _with_schema(frame, PBP_SCHEMA)

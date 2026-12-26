@@ -33,7 +33,7 @@ def espn_mlb_pbp(
         flattened and snake-cased the way baseballr names them (``pitch_type_text``,
         ``pitch_coordinate_x``, ``period_number``, ``on_first_athlete_id`` ...); ``type`` lists the
         play's participants' roles in order (``pitcher``, ``batter``, ``onFirst`` ...) and
-        ``athlete_id_1`` - ``athlete_id_3`` are the first three of them (the pitcher is first; on
+        ``athlete_id_1`` - ``athlete_id_5`` are the first five of them (the pitcher is first; on
         a pitch with no batter listed the second is a runner); then the ``home_team_*`` and
         ``away_team_*`` columns and ``game_id``, ``season``, ``season_type``, ``game_date``,
         ``game_date_time``. A zero-row frame with the documented columns when ESPN has no plays

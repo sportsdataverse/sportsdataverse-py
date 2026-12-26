@@ -13,15 +13,24 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [espn_mlb_betting](additional/espn.md#espn_mlb_betting) | Pull the sportsbook lines, spread records and matchup predictor ESPN shows for one MLB game. |
 | [espn_mlb_calendar](additional/espn.md#espn_mlb_calendar) | espn_mlb_calendar - look up the MLB game-day calendar for a season. |
 | [espn_mlb_game_all](additional/espn.md#espn_mlb_game_all) | Pull one MLB game's play-by-play, team box and player box from one ESPN request. |
+| [espn_mlb_game_info](additional/espn.md#espn_mlb_game_info) | Pull one MLB game's venue, attendance, duration and umpires. |
+| [espn_mlb_game_player_box](additional/espn.md#espn_mlb_game_player_box) | Pull every stat ESPN keeps for one player in one MLB game, one row per stat. |
+| [espn_mlb_game_probables](additional/espn.md#espn_mlb_game_probables) | Pull one MLB game's probable starting pitchers. |
 | [espn_mlb_game_rosters](additional/espn.md#espn_mlb_game_rosters) | espn_mlb_game_rosters - pull the active game rosters for both teams. |
+| [espn_mlb_game_team_records](additional/espn.md#espn_mlb_game_team_records) | Pull the win-loss records ESPN attaches to one team in one MLB game. |
+| [espn_mlb_game_team_roster_entry](additional/espn.md#espn_mlb_game_team_roster_entry) | Pull one player's roster entry for one MLB game: starter, active, period entered. |
+| [espn_mlb_game_team_score](additional/espn.md#espn_mlb_game_team_score) | Pull one team's score in one MLB game. |
 | [espn_mlb_pbp](additional/espn.md#espn_mlb_pbp) | espn_mlb_pbp - pull one MLB game's play-by-play from ESPN's `summary` endpoint. |
 | [espn_mlb_player_box](additional/espn.md#espn_mlb_player_box) | Pull one MLB game's player box score from ESPN's `summary` endpoint. |
 | [espn_mlb_player_stats](additional/espn.md#espn_mlb_player_stats) | Pull an MLB athlete's ESPN **season** stat line as one wide row. |
 | [espn_mlb_schedule](additional/espn.md#espn_mlb_schedule) | espn_mlb_schedule - look up the MLB schedule for a given date or season-year. |
 | [espn_mlb_team_box](additional/espn-2.md#espn_mlb_team_box) | Pull one MLB game's team box score from ESPN's `summary` endpoint. |
+| [espn_mlb_team_odds_records](additional/espn-2.md#espn_mlb_team_odds_records) | Pull one MLB team's betting records for a season: money line, run line and totals. |
 | [espn_mlb_teams](additional/espn-2.md#espn_mlb_teams) | espn_mlb_teams - look up MLB teams from ESPN's Site v2 API. |
+| [espn_mlb_wp](additional/espn-2.md#espn_mlb_wp) | Pull ESPN's win probability for one MLB game, one row per plate-appearance result. |
 
 ## sportsdataverse-data releases
 

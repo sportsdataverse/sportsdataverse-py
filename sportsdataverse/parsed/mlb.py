@@ -289,15 +289,24 @@ from sportsdataverse.mlb import called_strike_prob_grid as called_strike_prob_gr
 from sportsdataverse.mlb import catch_prob_surface as catch_prob_surface  # noqa: F401
 from sportsdataverse.mlb import count_strike_run_value as count_strike_run_value  # noqa: F401
 from sportsdataverse.mlb import download as download  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_betting as espn_mlb_betting  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_calendar as espn_mlb_calendar  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_all as espn_mlb_game_all  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_info as espn_mlb_game_info  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_player_box as espn_mlb_game_player_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_probables as espn_mlb_game_probables  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_rosters as espn_mlb_game_rosters  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_team_records as espn_mlb_game_team_records  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_team_roster_entry as espn_mlb_game_team_roster_entry  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_team_score as espn_mlb_game_team_score  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_pbp as espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_box as espn_mlb_player_box  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_stats as espn_mlb_player_stats  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_schedule as espn_mlb_schedule  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_team_box as espn_mlb_team_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_odds_records as espn_mlb_team_odds_records  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_teams as espn_mlb_teams  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_wp as espn_mlb_wp  # noqa: F401
 from sportsdataverse.mlb import event_run_value as event_run_value  # noqa: F401
 from sportsdataverse.mlb import fit_zone_model as fit_zone_model  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_event_matchup as fox_mlb_event_matchup  # noqa: F401
@@ -545,6 +554,7 @@ __all__ = [
     "download",
     "espn_mlb_award",
     "espn_mlb_awards",
+    "espn_mlb_betting",
     "espn_mlb_calendar",
     "espn_mlb_calendar_site",
     "espn_mlb_cdn_boxscore",
@@ -563,16 +573,19 @@ __all__ = [
     "espn_mlb_game_all",
     "espn_mlb_game_broadcasts",
     "espn_mlb_game_competition",
+    "espn_mlb_game_info",
     "espn_mlb_game_leaders",
     "espn_mlb_game_odds",
     "espn_mlb_game_official_detail",
     "espn_mlb_game_officials",
     "espn_mlb_game_play",
     "espn_mlb_game_play_personnel",
+    "espn_mlb_game_player_box",
     "espn_mlb_game_plays",
     "espn_mlb_game_powerindex",
     "espn_mlb_game_predictor",
     "espn_mlb_game_probabilities",
+    "espn_mlb_game_probables",
     "espn_mlb_game_propbets",
     "espn_mlb_game_rosters",
     "espn_mlb_game_scoringplays",
@@ -582,7 +595,10 @@ __all__ = [
     "espn_mlb_game_team_leaders",
     "espn_mlb_game_team_linescores",
     "espn_mlb_game_team_record",
+    "espn_mlb_game_team_records",
     "espn_mlb_game_team_roster",
+    "espn_mlb_game_team_roster_entry",
+    "espn_mlb_game_team_score",
     "espn_mlb_game_team_statistics",
     "espn_mlb_game_teams",
     "espn_mlb_games",
@@ -660,6 +676,7 @@ __all__ = [
     "espn_mlb_team_injuries",
     "espn_mlb_team_leaders",
     "espn_mlb_team_news",
+    "espn_mlb_team_odds_records",
     "espn_mlb_team_record",
     "espn_mlb_team_roster",
     "espn_mlb_team_schedule",
@@ -671,6 +688,7 @@ __all__ = [
     "espn_mlb_transactions",
     "espn_mlb_venue",
     "espn_mlb_venues",
+    "espn_mlb_wp",
     "event_run_value",
     "fit_zone_model",
     "fox_mlb_event_matchup",
