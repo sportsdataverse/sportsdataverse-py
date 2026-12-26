@@ -127,7 +127,7 @@ def test_the_map_uses_only_the_vocabulary():
     for value in mapped["events"].values():
         family, kind = value.split(".")
         assert kind in families[family], value
-    assert set(mapped["shot_types"].values()) == set(families["shot"]["shot"]["subtypes"])
+    assert set(mapped["shot_types"].values()) <= set(families["shot"]["shot"]["subtypes"])
     assert {rule["subtype"] for rule in mapped["penalties"]} == set(families["penalty"]["penalty"]["subtypes"])
 
 

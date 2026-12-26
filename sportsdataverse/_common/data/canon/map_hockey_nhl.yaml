@@ -1,0 +1,117 @@
+# The NHL's own plays and shifts in the shared play-by-play record.
+# Read by sportsdataverse/nhl/_canon_adapt.py, whose tests fail when a field of the feed is missing here.
+version: 1
+source: nhl
+sport: hockey
+
+# A play's `typeDescKey` to "family.type" of vocab_hockey.yaml. A shot with only the shooter and the goalie on the ice is a
+# penalty shot, and one in the shootout an attempt. A stoppage one team called its timeout in is a timeout.
+events:
+  faceoff: faceoff.faceoff
+  hit: physical.hit
+  giveaway: turnover.giveaway
+  takeaway: turnover.takeaway
+  goal: shot.shot
+  shot-on-goal: shot.shot
+  missed-shot: shot.shot
+  blocked-shot: shot.shot
+  failed-shot-attempt: shot.penalty_shot
+  penalty: penalty.penalty
+  delayed-penalty: penalty.delayed_penalty
+  stoppage: stoppage.stoppage
+  period-start: admin.period_start
+  period-end: admin.period_end
+  shootout-complete: admin.end_of_shootout
+  game-end: admin.end_of_game
+
+# events.outcome of a shot. A failed attempt is a penalty shot or shootout attempt lost before a shot.
+outcomes: {goal: goal, shot-on-goal: saved, missed-shot: missed, blocked-shot: blocked, failed-shot-attempt: no_goal}
+
+# `details.shotType` to events.event_subtype.
+shot_types:
+  wrist: wrist
+  snap: snap
+  slap: slap
+  backhand: backhand
+  tip-in: tip
+  deflected: deflected
+  wrap-around: wrap_around
+  poke: poke
+  bat: bat
+  between-legs: between_legs
+  cradle: cradle
+
+# `details.typeCode` of a penalty to events.event_subtype. A MIN of four minutes is a double minor, and a BEN is a minor on
+# the bench.
+penalties: {MIN: minor, BEN: minor, MAJ: major, MIS: misconduct, GAM: game_misconduct, MAT: match, PS: penalty_shot}
+
+# Where each field of a play goes: the first pattern that matches the whole name. "table.column" is its place. "none" is a
+# value with no place in the record, and why.
+plays:
+  - {field: "eventId", to: "events.source_event_id; it is in events.event_key"}
+  - {field: "sortOrder", to: events.source_seq}
+  - {field: "typeCode", to: events.source_type_id}
+  - {field: "typeDescKey", to: "events.event_type; events.source_type_text keeps the word"}
+  - {field: "situationCode", to: "hockey_events.skaters_home, skaters_away and empty_net"}
+  - {field: "homeTeamDefendingSide", to: "hockey_events.x_ft: the home team is turned to attack +x"}
+  - {field: "timeInPeriod", to: events.game_s_elapsed}
+  - {field: "timeRemaining", to: "events.clock_s; with timeInPeriod it gives games.ot_period_seconds"}
+  - {field: "periodDescriptor.number", to: events.period}
+  - {field: "periodDescriptor.periodType", to: events.period_type}
+  - {field: "periodDescriptor.maxRegulationPeriods", to: games.regulation_periods}
+  - {field: "periodDescriptor.otPeriods", to: "none: it follows from the period"}
+  - {field: "details.eventOwnerTeamId", to: events.team_key}
+  - {field: "details.(x|y)Coord", to: "hockey_events.x_ft and y_ft"}
+  - {field: "details.zoneCode", to: "none: it follows from x_ft; where the feed names no side it says which end the team attacks"}
+  - {field: "details.shotType", to: events.event_subtype}
+  - {field: "details.reason", to: hockey_events.reason}
+  - {field: "details.secondaryReason", to: hockey_events.reason_detail}
+  - {field: "details.descKey", to: hockey_events.penalty_name}
+  - {field: "details.duration", to: hockey_events.penalty_minutes}
+  - {field: "details.typeCode", to: "events.event_subtype; hockey_events.is_bench"}
+  - {field: "details.*Player(1|2)?Id|details.assist(1|2)PlayerId|details.goalieInNetId|details.playerId", to: event_participants.player_key}
+  - {field: "details.(away|home)Score", to: "events.home_score_after and away_score_after, counted from the goals"}
+  - {field: "details.(away|home)SOG", to: "none: they follow from the shots"}
+  - {field: "details.*PlayerTotal|details.goalInGame", to: "none: season and game totals, which follow from the goals"}
+  - {field: "details.(highlightClip|discreteClip).*|pptReplayUrl", to: "none: links to the league's videos"}
+
+# The same for the fields around the plays.
+game:
+  - {field: "id", to: games.game_key}
+  - {field: "season", to: "games.source_season_id; games.season is the year the season ends"}
+  - {field: "gameType", to: "games.season_type_id, season_type and is_postseason"}
+  - {field: "gameDate", to: games.game_date}
+  - {field: "startTimeUTC", to: games.start_time_utc}
+  - {field: "gameState|gameScheduleState", to: games.status}
+  - {field: "homeTeam|awayTeam", to: "games.home_team_key, away_team_key, home_final and away_final; names belong to the team"}
+  - {field: "gameOutcome", to: games.decided_by}
+  - {field: "regPeriods", to: games.regulation_periods}
+  - {field: "rosterSpots", to: game_roster.player_key}
+  - {field: "plays", to: events.event_key}
+  - {field: "periodDescriptor|displayPeriod|clock", to: "none: where a live game stands, which its last play says"}
+  - {field: "maxPeriods|shootoutInUse|otInUse|limitedScoring", to: "none: how the game could have ended, and how much of it is scored"}
+  - {field: "venue|venueLocation|specialEvent", to: "none: names, and the record's venues have keys"}
+  - {field: "easternUTCOffset|venueUTCOffset|tvBroadcasts|summary", to: "none: broadcast and page data"}
+
+# The same for a player of `rosterSpots`.
+roster:
+  - {field: "teamId", to: game_roster.team_key}
+  - {field: "playerId", to: game_roster.player_key}
+  - {field: "firstName|lastName", to: game_roster.name}
+  - {field: "sweaterNumber", to: game_roster.jersey}
+  - {field: "positionCode", to: game_roster.position}
+  - {field: "headshot", to: "none: it belongs to the player"}
+
+# The same for a row of the shift chart. Rows with another typeCode than 517 are goals, which the plays have.
+shifts:
+  - {field: "gameId", to: hockey_shifts.game_key}
+  - {field: "playerId", to: hockey_shifts.player_key}
+  - {field: "teamId", to: hockey_shifts.team_key}
+  - {field: "period", to: hockey_shifts.period}
+  - {field: "startTime", to: hockey_shifts.start_s}
+  - {field: "endTime", to: hockey_shifts.end_s}
+  - {field: "shiftNumber", to: "none: hockey_shifts.shift_seq counts the same shifts without the chart's repeats"}
+  - {field: "duration", to: "none: the time between start and end, and what an end of 00:00 is read from"}
+  - {field: "typeCode|detailCode|eventNumber|eventDescription|eventDetails", to: "none: they mark the chart's goal rows"}
+  - {field: "id|hexValue", to: "none: a row number and a color"}
+  - {field: "firstName|lastName|teamAbbrev|teamName", to: "none: they belong to the player and the team"}
