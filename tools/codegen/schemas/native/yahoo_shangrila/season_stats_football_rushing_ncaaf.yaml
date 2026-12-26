@@ -49,10 +49,10 @@ frames:
     type: character
   - description: ''
     name: player_player_cutout_height
-    type: numeric
+    type: integer
   - description: ''
     name: player_player_cutout_width
-    type: numeric
+    type: integer
   - description: ''
     name: player_player_cutout
     type: character

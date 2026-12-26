@@ -1,0 +1,762 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "nfl.g.20261224021",
+    "displayName": "Houston @ Philadelphia",
+    "league": {
+     "name": "National Football League",
+     "fullName": "nfl",
+     "displayShort": "NFL",
+     "shortName": "NFL",
+     "sport": {
+      "name": "Football"
+     },
+     "alias": {
+      "url": "https://sports.yahoo.com/nfl/",
+      "subpages": [
+       {
+        "url": "https://sports.yahoo.com/nfl/scoreboard/",
+        "type": "scoreboard"
+       }
+      ]
+     },
+     "leagueLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/G9AR6UoEcudxzga31HEsNg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/nfl/league_logo.png.cf.webp"
+     }
+    },
+    "partnerUrl": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "partnerName": "GAMETIME",
+      "partnerUrl": "https://gametime.co/nfl-football/houston-texans-at-philadelphia-eagles-thursday-night-football-tickets/12-24-2026-philadelphia-pa-lincoln-financial-field/events/695de056b6d92c5111f91455?utm_campaign=yahoo_integration&utm_source=yahoo"
+     }
+    ],
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+    },
+    "awayTeamId": "nfl.t.34",
+    "awayTeam": {
+     "fullName": "Houston Texans",
+     "teamId": "nfl.t.34",
+     "displayName": "Houston",
+     "abbreviation": "HOU",
+     "alias": {
+      "url": "https://sports.yahoo.com/nfl/teams/houston/",
+      "scoreboardLinks": [
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/houston/stats/",
+        "type": "statsLeaders"
+       },
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/houston/roster/",
+        "type": "roster"
+       }
+      ]
+     },
+     "nickname": "Texans",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/BVGAwFr1jwnwQFvlBiBCCQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/Od26XTxaiJZNV.gICWhyCA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "displayName": "6-9"
+      }
+     },
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "awayTeamRecord": {
+     "displayName": "6-9",
+     "wins": 6,
+     "losses": 9,
+     "ties": 0
+    },
+    "homeTeamId": "nfl.t.21",
+    "homeTeam": {
+     "fullName": "Philadelphia Eagles",
+     "teamId": "nfl.t.21",
+     "displayName": "Philadelphia",
+     "abbreviation": "PHI",
+     "alias": {
+      "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+      "scoreboardLinks": [
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/stats/",
+        "type": "statsLeaders"
+       },
+       {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/roster/",
+        "type": "roster"
+       }
+      ]
+     },
+     "nickname": "Eagles",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/zQbTgEKj4uEcA7E.XG5laA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/oEdFw3MpYaEzR3jrtXt5Pg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "displayName": "4-11"
+      }
+     },
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "homeTeamRecord": {
+     "displayName": "4-11",
+     "wins": 4,
+     "losses": 11,
+     "ties": 0
+    },
+    "currentPeriod": {
+     "overtime": false,
+     "shortDisplayName": "4th"
+    },
+    "awayScore": 17,
+    "homeScore": 13,
+    "startTime": "2026-12-24T19:15:00-06:00",
+    "startDate": "2026-12-24-06:00",
+    "ifNecessary": null,
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "fullStatusDisplayName": "Final",
+    "season": 2026,
+    "seasonPhase": "REGULAR_SEASON",
+    "timeLeft": "0:00",
+    "tournamentId": null,
+    "displayResult": "17-13",
+    "playoffSeries": null,
+    "playoffGameOrder": null,
+    "winningTeamId": "nfl.t.34",
+    "broadcastChannels": [
+     {
+      "name": "Amazon Prime Video",
+      "abbr": "AMZN",
+      "displayName": "Prime Video"
+     }
+    ],
+    "newsBreak": {
+     "subtext": "Stroud, Harrison Jr. key late Texans victory in sloppy game",
+     "title": "RECAP",
+     "url": "https://sports.yahoo.com/nfl/live/texans-eagles-score-live-updates-highlights-stats-week-16-thursday-night-football-christmas-eve-235026384.html",
+     "uuid": null,
+     "type": "editorial"
+    },
+    "brief": "",
+    "eventExtendedDisplayName": null,
+    "specialEventType": null,
+    "gameOddsSummary": {
+     "favoriteId": "nfl.t.34"
+    },
+    "bets": [
+     {
+      "type": "MONEY_LINE",
+      "options": [
+       {
+        "shortName": "-300",
+        "isCorrect": true,
+        "teams": [
+         {
+          "abbreviation": "HOU",
+          "teamId": "nfl.t.34"
+         }
+        ]
+       },
+       {
+        "shortName": "+245",
+        "isCorrect": false,
+        "teams": [
+         {
+          "abbreviation": "PHI",
+          "teamId": "nfl.t.21"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "OVER_UNDER",
+      "options": [
+       {
+        "shortName": "U 35.5",
+        "isCorrect": true,
+        "teams": []
+       },
+       {
+        "shortName": "O 35.5",
+        "isCorrect": false,
+        "teams": []
+       }
+      ]
+     }
+    ],
+    "venue": {
+     "displayName": "Lincoln Financial Field"
+    },
+    "weather": {
+     "temperature": 50
+    },
+    "gametimeTicketUrl": "https://gametime.co/nfl-football/houston-texans-at-philadelphia-eagles-thursday-night-football-tickets/12-24-2026-philadelphia-pa-lincoln-financial-field/events/695de056b6d92c5111f91455?utm_campaign=yahoo_integration&utm_source=yahoo",
+    "gameTicketPrice": {
+     "currencySymbol": "$",
+     "price": "21.00"
+    },
+    "teams": [
+     {
+      "seasonPassingLeader": [
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "PASSING_YARDS",
+          "statType": {
+           "abbreviation": "Pass Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "1100"
+         },
+         {
+          "statId": "PASSING_TOUCHDOWNS",
+          "statType": {
+           "abbreviation": "Pass TD",
+           "prefAbbr": "TD",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "6"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/VieUs3VBVmKNANr5W1GndA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/11192026/41060.5.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/41060/"
+         },
+         "shortDisplayName": "J. Milton",
+         "playerId": "nfl.p.41060",
+         "positions": [
+          {
+           "abbreviation": "QB"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.21"
+        }
+       },
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "PASSING_YARDS",
+          "statType": {
+           "abbreviation": "Pass Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "933"
+         },
+         {
+          "statId": "PASSING_TOUCHDOWNS",
+          "statType": {
+           "abbreviation": "Pass TD",
+           "prefAbbr": "TD",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "8"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/S.mS3p1Ppoyfb0qv8sjRjg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/32723.1.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/32723/"
+         },
+         "shortDisplayName": "J. Hurts",
+         "playerId": "nfl.p.32723",
+         "positions": [
+          {
+           "abbreviation": "QB"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.21"
+        }
+       }
+      ],
+      "seasonRushingLeader": [
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RUSHING_YARDS",
+          "statType": {
+           "abbreviation": "Rush Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "558"
+         },
+         {
+          "statId": "RUSHING_ATTEMPTS",
+          "statType": {
+           "abbreviation": "Rush Att",
+           "prefAbbr": "Att",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "125"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/E5kHu5DJoF04PqClOKFrnw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/30972.1.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/30972/"
+         },
+         "shortDisplayName": "S. Barkley",
+         "playerId": "nfl.p.30972",
+         "positions": [
+          {
+           "abbreviation": "RB"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.21"
+        }
+       },
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RUSHING_YARDS",
+          "statType": {
+           "abbreviation": "Rush Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "178"
+         },
+         {
+          "statId": "RUSHING_ATTEMPTS",
+          "statType": {
+           "abbreviation": "Rush Att",
+           "prefAbbr": "Att",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "46"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/gmtpH23OZzil3fR9O59RXA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/40095.1.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/40095/"
+         },
+         "shortDisplayName": "T. Bigsby",
+         "playerId": "nfl.p.40095",
+         "positions": [
+          {
+           "abbreviation": "RB"
+          },
+          {
+           "abbreviation": "KR"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.21"
+        }
+       }
+      ],
+      "seasonReceivingLeader": [
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RECEPTIONS",
+          "statType": {
+           "abbreviation": "Rec",
+           "prefAbbr": "Rec",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "53"
+         },
+         {
+          "statId": "RECEIVING_YARDS",
+          "statType": {
+           "abbreviation": "Rec Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "754"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/miBInzuHE5GOfa2l4wPEjw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/33398.1.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/33398/"
+         },
+         "shortDisplayName": "D. Smith",
+         "playerId": "nfl.p.33398",
+         "positions": [
+          {
+           "abbreviation": "WR"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.21"
+        }
+       },
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RECEPTIONS",
+          "statType": {
+           "abbreviation": "Rec",
+           "prefAbbr": "Rec",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "58"
+         },
+         {
+          "statId": "RECEIVING_YARDS",
+          "statType": {
+           "abbreviation": "Rec Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "532"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/oShEuzdEP3Nk1BtgHmlFBQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/42642.1.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/42642/"
+         },
+         "shortDisplayName": "M. Lemon",
+         "playerId": "nfl.p.42642",
+         "positions": [
+          {
+           "abbreviation": "WR"
+          },
+          {
+           "abbreviation": "PR"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.21"
+        }
+       }
+      ]
+     },
+     {
+      "seasonPassingLeader": [
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "PASSING_YARDS",
+          "statType": {
+           "abbreviation": "Pass Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "3843"
+         },
+         {
+          "statId": "PASSING_TOUCHDOWNS",
+          "statType": {
+           "abbreviation": "Pass TD",
+           "prefAbbr": "TD",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "29"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/NuXPLExTJRaRbDittch6KA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/40030.2.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/40030/"
+         },
+         "shortDisplayName": "C. Stroud",
+         "playerId": "nfl.p.40030",
+         "positions": [
+          {
+           "abbreviation": "QB"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.34"
+        }
+       },
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "PASSING_YARDS",
+          "statType": {
+           "abbreviation": "Pass Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "10"
+         },
+         {
+          "statId": "PASSING_TOUCHDOWNS",
+          "statType": {
+           "abbreviation": "Pass TD",
+           "prefAbbr": "TD",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "0"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/Tk96qeIgl.GRMMVu7S4oGA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/42535.2.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/42535/"
+         },
+         "shortDisplayName": "K. Kroeger",
+         "playerId": "nfl.p.42535",
+         "positions": [
+          {
+           "abbreviation": "P"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.34"
+        }
+       }
+      ],
+      "seasonRushingLeader": [
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RUSHING_YARDS",
+          "statType": {
+           "abbreviation": "Rush Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "564"
+         },
+         {
+          "statId": "RUSHING_ATTEMPTS",
+          "statType": {
+           "abbreviation": "Rush Att",
+           "prefAbbr": "Att",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "158"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/3ueqMKD2j2IvkkTcWIY8Sw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/41902.2.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/41902/"
+         },
+         "shortDisplayName": "W. Marks",
+         "playerId": "nfl.p.41902",
+         "positions": [
+          {
+           "abbreviation": "RB"
+          },
+          {
+           "abbreviation": "KR"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.34"
+        }
+       },
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RUSHING_YARDS",
+          "statType": {
+           "abbreviation": "Rush Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "290"
+         },
+         {
+          "statId": "RUSHING_ATTEMPTS",
+          "statType": {
+           "abbreviation": "Rush Att",
+           "prefAbbr": "Att",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "98"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/Vjwl4ShQP.FA2bAYfmpsxg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/31905.2.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/31905/"
+         },
+         "shortDisplayName": "D. Montgomery",
+         "playerId": "nfl.p.31905",
+         "positions": [
+          {
+           "abbreviation": "RB"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.34"
+        }
+       }
+      ],
+      "seasonReceivingLeader": [
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RECEPTIONS",
+          "statType": {
+           "abbreviation": "Rec",
+           "prefAbbr": "Rec",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "64"
+         },
+         {
+          "statId": "RECEIVING_YARDS",
+          "statType": {
+           "abbreviation": "Rec Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "781"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/DCX_5Lfwq7SxtPJUirRbSw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/33477.2.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/33477/"
+         },
+         "shortDisplayName": "N. Collins",
+         "playerId": "nfl.p.33477",
+         "positions": [
+          {
+           "abbreviation": "WR"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.34"
+        }
+       },
+       {
+        "league": {
+         "fullName": "nfl"
+        },
+        "stats": [
+         {
+          "statId": "RECEPTIONS",
+          "statType": {
+           "abbreviation": "Rec",
+           "prefAbbr": "Rec",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "48"
+         },
+         {
+          "statId": "RECEIVING_YARDS",
+          "statType": {
+           "abbreviation": "Rec Yds",
+           "prefAbbr": "Yds",
+           "sortOrder": "DESCENDING"
+          },
+          "value": "528"
+         }
+        ],
+        "player": {
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/m6JO7fWuiIzQxgdKilCUuQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08142026/40232.2.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/40232/"
+         },
+         "shortDisplayName": "X. Hutchinson",
+         "playerId": "nfl.p.40232",
+         "positions": [
+          {
+           "abbreviation": "WR"
+          },
+          {
+           "abbreviation": "KR"
+          }
+         ]
+        },
+        "team": {
+         "teamId": "nfl.t.34"
+        }
+       }
+      ]
+     }
+    ],
+    "week": 16
+   }
+  ]
+ },
+ "extensions": {}
+}

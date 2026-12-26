@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Tennis"
 sidebar_label: "Tennis"
-sidebar_position: 8
+sidebar_position: 9
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Tennis — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -232,7 +232,7 @@ The season's tennis tournaments -> one row per event (a tournament's singles and
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
+| `alias_domain` | String | Site the Yahoo page belongs to, `https://sports.yahoo.com`. |
 | `venue_country` | String | Country the venue is located in. |
 | `venue_city` | String | City of the venue. |
 | `venue_state` | String | State of the venue; null when Yahoo has none. |

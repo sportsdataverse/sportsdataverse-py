@@ -9,7 +9,7 @@
   "grace_days": 1,
   "missing_sample": 10
  },
- "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240. Measured 2026-12-22: PWHL 199 (May 20 Walter Cup Final to the December 5, 2026 opener) -> 220; MLB 156 (early-November World Series to the April opener, 2021 and 2022; the 2020 restart of 267 excluded) -> 175.",
+ "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240. Measured 2026-12-22: PWHL 199 (May 20 Walter Cup Final to the December 5, 2026 opener) -> 220; MLB 156 (early-November World Series to the April opener, 2021 and 2022; the 2020 restart of 267 excluded) -> 175. The NBA and WNBA stats repos use their leagues' values.",
  "sources": {
   "nba_raw": {
    "max_offseason_days": 150,
@@ -109,6 +109,34 @@
    "schedule": {"path": "mlb/raw/manifest/{season}.csv", "format": "csv", "id": "game_pk", "season": "season", "date": "game_date", "keep": {"column": "game_type", "in": ["R", "F", "D", "L", "W"]}, "completed": {"column": "status_code", "in": ["F"]}},
    "families": {
     "statsapi": {"dir": "mlb/raw/statsapi/{season}", "suffix": ".json.gz", "id_paths": [["gamePk"]], "final": {"path": ["gameData", "status", "abstractGameState"], "in": ["Final"]}}
+   }
+  },
+  "nba_stats_raw": {
+   "max_offseason_days": 150,
+   "repo": "sportsdataverse/hoopR-nba-stats-raw",
+   "checkout": "hoopR-dev/hoopR-nba-stats-raw",
+   "league": "nba",
+   "schedule": {"path": "nba_stats/json/scheduleleaguev2/{season}.json", "format": "scheduleleaguev2", "newest_files": 3, "id": "game_id", "season": "season", "date": "game_date", "keep": {"column": "game_type", "in": ["2", "4", "5", "6"]}, "completed": {"column": "game_status", "in": [3]}},
+   "families": {
+    "playbyplayv3": {"dir": "nba_stats/json/playbyplayv3/{season}", "suffix": ".json", "ids": "^00[2456]", "id_paths": [["game", "gameId"]]},
+    "boxscoretraditionalv3": {"dir": "nba_stats/json/boxscoretraditionalv3/{season}", "suffix": ".json", "ids": "^00[2456]", "id_paths": [["boxScoreTraditional", "gameId"]]},
+    "boxscoretraditionalv3_period": {"dir": "nba_stats/json/boxscoretraditionalv3_period/{season}", "suffix": ".json", "ids": "^00[2456]", "id_paths": [["1", "boxScoreTraditional", "gameId"]]},
+    "boxscoresummaryv2": {"dir": "nba_stats/json/boxscoresummaryv2/{season}", "suffix": ".json", "ids": "^00[2456]", "id_paths": [["parameters", "GameID"]]},
+    "gamerotation": {"dir": "nba_stats/json/gamerotation/{season}", "suffix": ".json", "ids": "^00[2456]", "id_paths": [["parameters", "GameID"]]},
+    "hustlestatsboxscore": {"dir": "nba_stats/json/hustlestatsboxscore/{season}", "suffix": ".json", "ids": "^00[2456]", "id_paths": [["parameters", "GameID"]]}
+   }
+  },
+  "wnba_stats_raw": {
+   "max_offseason_days": 270,
+   "repo": "sportsdataverse/wehoop-wnba-stats-raw",
+   "checkout": "wehoop-dev/wehoop-wnba-stats-raw",
+   "league": "wnba",
+   "schedule": {"path": "wnba_stats/json/scheduleleaguev2/{season}.json", "format": "scheduleleaguev2", "newest_files": 3, "id": "game_id", "season": "season", "date": "game_date", "keep": {"column": "game_type", "in": ["2", "4"]}, "completed": {"column": "game_status", "in": [3]}},
+   "families": {
+    "playbyplayv3": {"dir": "wnba_stats/json/playbyplayv3/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["game", "gameId"]]},
+    "boxscoretraditionalv3": {"dir": "wnba_stats/json/boxscoretraditionalv3/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["boxScoreTraditional", "gameId"]]},
+    "boxscoretraditionalv3_period": {"dir": "wnba_stats/json/boxscoretraditionalv3_period/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["1", "boxScoreTraditional", "gameId"]]},
+    "boxscoresummaryv2": {"dir": "wnba_stats/json/boxscoresummaryv2/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["parameters", "GameID"]]}
    }
   }
  }
