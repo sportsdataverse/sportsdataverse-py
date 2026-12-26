@@ -32,13 +32,19 @@ def history(commits, runs, fetch_jobs):
             yield distance, sha, "no push run in window", None
             continue
         outcome = run["conclusion"] or run["status"]
-        if outcome == "success":
+        if run["status"] == "completed" and outcome == "success":
             jobs = fetch_jobs(run)
             matches = [job for job in jobs if job["name"] in REQUIRED]
             if (
                 {job["name"] for job in matches} == REQUIRED
                 and len(matches) == len(REQUIRED)
-                and all(job["conclusion"] == "success" and job["head_sha"] == sha for job in matches)
+                and all(
+                    job["conclusion"] == "success"
+                    and job["head_sha"] == sha
+                    and job["run_id"] == run["id"]
+                    and job["run_attempt"] == run["run_attempt"]
+                    for job in matches
+                )
             ):
                 yield distance, sha, "verified", run
                 return
