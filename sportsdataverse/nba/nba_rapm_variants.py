@@ -309,7 +309,7 @@ def nba_decay_rapm(
         NBA games better at every half-life tested; for the WNBA neither was shown to be
         better (``tools/gate_decay_rapm_penalty.py``). Pass
         ``alphas=oracle_rapm_alphas(n_possessions)`` for the old behavior, where
-        ``n_possessions`` counts the rows on or before ``asof``.
+        ``n_possessions`` counts the rows on or before ``asof`` that have all ten players.
 
     Args:
         possessions: Multi-season possession+lineup frame. Must carry a
