@@ -10225,8 +10225,8 @@
   group: bb-game-impact
   finding: BB-D6
   file: sportsdataverse/nba/nba_game_impact.py
-  snippet: 'pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(period_len)'
-  mutant: 'pl.col("seconds_remaining").shift(1).over(["game_id"]).fill_null(period_len)'
+  snippet: 'pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(pl.col("_period_len"))'
+  mutant: 'pl.col("seconds_remaining").shift(1).over(["game_id"]).fill_null(pl.col("_period_len"))'
   test: tests/nba/test_nba_game_impact.py::test_team_sums_are_five_times_the_team_totals
   expected: kill
   note: Without the period window each new period starts from the last clock of the previous one, so a team's minutes are not the game length.
@@ -10406,7 +10406,7 @@
   group: bb-lineup-seasons
   finding: BB-D4
   file: sportsdataverse/nba/nba_game_impact.py
-  snippet: 'halves = pl.col("seconds_remaining").filter(pl.col("period") == 1).max().over("game_id") > quarter'
+  snippet: 'halves = clock.filter(pl.col("period") == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS'
   mutant: 'halves = pl.lit(False)'
   test: tests/nba/test_nba_lineup_seasons.py::test_wnba_half_seasons_count_the_whole_game
   expected: kill
