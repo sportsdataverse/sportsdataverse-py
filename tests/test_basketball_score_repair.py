@@ -373,3 +373,40 @@ def test_a_stored_game_spread_is_published_signed(lg: str, monkeypatch: pytest.M
     assert BUILDERS[lg](final)["game_spread"].unique().to_list() == [-4.5]
     final["plays"] = [{**p, "gameSpread": 0.0, "homeFavorite": True} for p in no_margin]
     assert [math.copysign(1.0, v) for v in BUILDERS[lg](final)["game_spread"].unique()] == [1.0]
+
+
+@pytest.mark.parametrize(
+    ("name", "rows", "source"),
+    [
+        ("nba_401161490", 430, "rebuilt"),
+        ("nba_400578427", 440, "patched"),
+        ("wnba_290630017", 390, "rebuilt"),
+        ("nba_401810469", 0, None),  # ends 129-107 with 14.4 seconds left; the final is 138-110
+        ("wnba_401105109", 0, None),  # stops with 2:08 left
+    ],
+)
+def test_a_none_source_game_is_kept_when_its_plays_reach_the_final(
+    name: str, rows: int, source: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ESPN writes ``playByPlaySource: "none"`` on real games it still sends plays for."""
+    lg = name.split("_")[0]
+    raw = _raw(f"none_source/{name}.json.gz")
+    comp = raw["header"]["competitions"][0]
+    assert comp["playByPlaySource"] == "none"
+    final = _final(lg, f"none_source/{name}.json.gz", monkeypatch)
+    assert len(final["plays"]) == len(raw["plays"]) > 10  # the stored game keeps what ESPN sent either way
+    df = BUILDERS[lg](final)
+    assert df.height == rows
+    if rows:
+        score = {c["homeAway"]: int(c["score"]) for c in comp["competitors"]}
+        assert df["score_source"].unique().to_list() == [source]
+        assert df.select("home_score", "away_score").row(-1) == (score["home"], score["away"])
+
+
+@pytest.mark.parametrize("name", ["nba_401161490", "wnba_290630017"])
+def test_a_none_source_game_in_progress_stays_out(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # the real payload with its status set back to in progress
+    lg = name.split("_")[0]
+    final = _final(lg, f"none_source/{name}.json.gz", monkeypatch)
+    final["header"]["competitions"][0]["status"]["type"]["completed"] = False
+    assert BUILDERS[lg](final).height == 0
