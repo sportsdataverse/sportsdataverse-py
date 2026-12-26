@@ -964,16 +964,11 @@ print(proj.sort("projected_rating", descending=True).head())
 
 Time-decay RAPM: ridge weighted by `0.5 ** (days_ago / half_life_days)`.
 
-`asof=None` disables decay: every possession is weighted `1.0` and the
-fit uses **exactly** plain `~sportsdataverse.nba.nba_rapm.nba_rapm`'s
-own penalty (`~sportsdataverse.nba.nba_rapm.rapm_penalty`, the league's
-fixed value) so the two agree byte-for-byte (see
-`test_decay_rapm_asof_none_equals_plain_rapm`). When `asof` is set,
-possessions dated after `asof` are dropped, the remainder is
-exponentially down-weighted by age, and the fit switches to the
-**oracle** regularization schedule (`oracle_rapm_alphas` evaluated
-at the post-filter possession count, `cv=` `ORACLE_RAPM_CV`) per
-the binding WP2 ridge-schedule ruling documented in the module docstring.
+The fit uses plain `~sportsdataverse.nba.nba_rapm.nba_rapm`'s own penalty
+(`~sportsdataverse.nba.nba_rapm.rapm_penalty`, the league's fixed value).
+`asof=None` disables decay: every possession is weighted `1.0`, so the ratings
+equal plain RAPM's. When `asof` is set, possessions dated after `asof` are
+dropped and the rest are down-weighted exponentially by age.
 
 **Parameters**
 
@@ -982,8 +977,8 @@ the binding WP2 ridge-schedule ruling documented in the module docstring.
 | `possessions` | `DataFrame` |  | Multi-season possession+lineup frame. Must carry a `game_date` (`pl.Date`) column when `asof` is not `None`. |
 | `asof` | `date \| None` | `None` | Reference date; `None` -> unweighted, plain-RAPM-equivalent fit. |
 | `half_life_days` | `float` | `180.0` | Weight half-life in days (default 180). |
-| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override. `None` (default) auto-selects plain RAPM's league penalty (`~sportsdataverse.nba.nba_rapm.rapm_penalty`) when `asof is None` or `oracle_rapm_alphas` (evaluated at the possession count) when `asof` is set. |
-| `league_id` | `str \| None` | `None` | `"00"` / `"10"` / `"20"`, the league whose plain-RAPM penalty the `asof=None` branch fits at; `None` reads it from the `game_id` prefix (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). |
+| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override. `None` (default) is the league's fixed penalty. A grid is cross-validated: 5 folds (`ORACLE_RAPM_CV`) when `asof` is set, sklearn's leave-one-out otherwise. |
+| `league_id` | `str \| None` | `None` | `"00"` / `"10"` / `"20"`, the league whose penalty the fit uses; `None` reads it from the `game_id` prefix (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -1003,7 +998,7 @@ Frame with `DECAY_RAPM_SCHEMA`. Empty input, or an `asof` that drops every posse
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `asof` is not `None` but *possessions* lacks a `game_date` column. |
+| `ValueError` | `asof` is not `None` but *possessions* lacks a `game_date` column; or, without `alphas`, the possessions span more than one league or belong to another league than `league_id`. |
 
 **Example**
 
