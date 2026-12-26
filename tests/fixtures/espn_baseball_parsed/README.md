@@ -13,11 +13,11 @@
 
 The parity fixtures for the `espn_mlb_*` / `espn_college_baseball_*` functions that port baseballr's parsed ESPN
 tables (`sportsdataverse/mlb/mlb_espn_parsed.py`, `sportsdataverse/baseball/college_baseball/college_baseball_espn_parsed.py`,
-parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py`). Used by `tests/espn_baseball_parsed/`.
+parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py` and `_espn_baseball_game_tables.py`). Used by `tests/espn_baseball_parsed/`.
 
 | Path | What |
 |---|---|
-| `espn/*.json.gz` | ESPN response bodies, unmodified, captured 2026-11-30 |
+| `espn/*.json.gz` | ESPN response bodies, unmodified, captured 2026-11-30 and 2026-12-25 |
 | `urls.json` | request key (URL without scheme, `lang` / `region` dropped, query sorted) -> body file and HTTP status |
 | `r/<function>__<args>.parquet` | baseballr's output for that call on those bodies; `.null` when baseballr returned `NULL` |
 | `record_r.R` | writes `r/` (and, with `--capture`, `espn/` and `urls.json`) |
@@ -29,6 +29,9 @@ parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py`). Used by `tests/
 | MLB | regular season | 401569534 | 2024-06-15 STL at CHC |
 | MLB | postseason | 401701044 | 2024-10-30 LAD at NYY, World Series game 5 |
 | MLB | extra innings | 401569560 | 2024-06-17 STL at MIA, 12 innings |
+| MLB | consensus and TeamRankings lines | 401472391 | 2023-07-14 WSH at STL |
+| MLB | DraftKings line | 401816535 | 2026-08-15 CHW at DET |
+| MLB | umpires at all six bases | 320710131 | 2012-07-10 All-Star Game, no win probability |
 | college | regular season | 401632269 | 2024-04-20 TENN at UK |
 | college | postseason | 401675653 | 2024-06-24 TA&M at TENN, Men's College World Series final game 3 (ESPN season type 6) |
 | college | extra innings | 401628775 | 2024-04-13 MSST at MISS, 12 innings |
@@ -36,9 +39,13 @@ parsers in `sportsdataverse/baseball/_espn_baseball_parsed.py`). Used by `tests/
 
 ## Provenance
 
-- ESPN: `site.api.espn.com/apis/site/v2/sports/baseball/{mlb,college-baseball}/summary?event=<id>`, fetched once by
+- ESPN summaries: `site.api.espn.com/apis/site/v2/sports/baseball/{mlb,college-baseball}/summary?event=<id>`, fetched once by
   `record_r.R --capture` at one request a second.
-- baseballr: `BillPetti/baseballr` master `072b5dc34` (2.1.0), loaded with `pkgload::load_all()`; R 4.6.1,
+- ESPN Core v2 (`sports.core.api.espn.com`), captured 2026-12-25 the same way: score, records, roster entry and player
+  statistics for both teams and two players of 401701044 and 401675653, and the odds records of the 2024 Cardinals and the 2026
+  Rangers. Two kinds of answer are errors and are kept as such in `urls.json`: HTTP 500 for a college
+  player's roster entry, and HTTP 404 for a past season's odds records.
+- baseballr: `BillPetti/baseballr` master `bfe6e7e` (2.1.0), loaded with `pkgload::load_all()`; R 4.6.1,
   httr2 1.3.0, janitor 2.2.1, dplyr 1.2.1, tidyr 1.3.2, arrow 25.0.1.
 
 `record_r.R` replaces `baseballr:::.retry_request()`, baseballr's one HTTP entry point, with a reader over
@@ -52,16 +59,17 @@ which makes no request (a URL missing from `urls.json` stops the run); add `--ca
 
 ## Where baseballr is wrong
 
-A test compares sdv-py with baseballr column by column, and asserts a column baseballr gets wrong against the ESPN
-payload instead, naming the R bug. baseballr's play-by-play helper (`helper_espn_mlb_pbp`, used by `espn_mlb_pbp`,
-`espn_college_baseball_pbp` and both `game_all`s):
+A test compares sdv-py with baseballr value by value, and asserts a value baseballr gets wrong against the ESPN payload
+instead, naming the R bug:
 
-- reads the second team's record from the first team's record list (`R/espn_mlb_data.R:2900-2903`, `3031-3034`), so
-  with the home team listed first `away_team_record` is the home team's home record;
-- with the away team listed first, takes the home team's dark logo as `home_team_logo` (`3001-3004`);
-- keeps the first three participants by position and drops a fourth and fifth with a name-repair warning
-  (`3088-3093`); its docs call `athlete_id_1` the batter, but ESPN lists the pitcher first;
-- returns `NULL` for a game with 10 plays or fewer (`2780`).
+- the play-by-play helper (`helper_espn_mlb_pbp`) returns `NULL` for a game with 10 plays or fewer
+  (`R/espn_mlb_data.R:2811`);
+- `espn_mlb_game_info()` has no column for the left and right field umpires of an All-Star or postseason game
+  (`R/espn_mlb_game_extras.R:182-185`);
+- `espn_mlb_betting()` keeps the away team's `predictor` numbers only (`R/espn_mlb_data.R:2175-2184`).
+
+Three faults in the play-by-play helper that the first version of these fixtures recorded (the second team's record, the
+home logo with the away team listed first, and the fourth and fifth participants) are fixed in baseballr since.
 
 `derived/mlb_summary_401569534_away_first.json.gz` is 401569534 with the header's competitors in the other order
 (ESPN lists the home team first in every captured game), written by `tests/espn_baseball_parsed/make_derived.py`;

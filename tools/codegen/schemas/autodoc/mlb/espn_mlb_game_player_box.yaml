@@ -1,0 +1,39 @@
+schema: espn_mlb_game_player_box
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: stat_type
+  type: Int32
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: category_display
+  type: character
+  description: ''
+- name: stat_name
+  type: character
+  description: ''
+- name: stat_abbrev
+  type: character
+  description: ''
+- name: stat_display
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: display_value
+  type: character
+  description: ''

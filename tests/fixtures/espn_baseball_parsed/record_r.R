@@ -97,6 +97,19 @@ lockBinding(".retry_request", ns)
 
 MLB <- c(regular = 401569534, postseason = 401701044, extra = 401569560)
 COLLEGE <- c(regular = 401632269, postseason = 401675653, extra = 401628775, sparse = 401627878)
+# More games for the win probability, betting and game-extras tables: one with a 2023 pickcenter
+# (consensus, teamrankings, ...), one with a 2026 DraftKings one, and a 2012 game ESPN keeps no win
+# probability for.
+MLB_EXTRAS <- c(MLB, odds_2023 = 401472391, odds_2026 = 401816535, no_wp = 320710131)
+# One batter and one pitcher per game for the per-player core endpoints.
+MLB_PLAYERS <- list(
+  list(event_id = 401701044, team_id = 10, athlete_id = 33192),
+  list(event_id = 401701044, team_id = 10, athlete_id = 32081)
+)
+COLLEGE_PLAYERS <- list(
+  list(event_id = 401675653, team_id = 199, athlete_id = 54809),
+  list(event_id = 401675653, team_id = 199, athlete_id = 52628)
+)
 
 CALLS <- c(
   lapply(MLB, function(g) list(fn = "espn_mlb_team_box", args = list(game_id = g))),
@@ -106,7 +119,26 @@ CALLS <- c(
   lapply(MLB, function(g) list(fn = "espn_mlb_pbp", args = list(game_id = g))),
   lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_pbp", args = list(game_id = g))),
   lapply(MLB, function(g) list(fn = "espn_mlb_game_all", args = list(game_id = g))),
-  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_game_all", args = list(game_id = g)))
+  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_game_all", args = list(game_id = g))),
+  lapply(MLB_EXTRAS, function(g) list(fn = "espn_mlb_wp", args = list(game_id = g))),
+  lapply(MLB_EXTRAS, function(g) list(fn = "espn_mlb_betting", args = list(game_id = g))),
+  lapply(MLB_EXTRAS, function(g) list(fn = "espn_mlb_game_info", args = list(game_id = g))),
+  lapply(MLB_EXTRAS, function(g) list(fn = "espn_mlb_game_probables", args = list(game_id = g))),
+  # ESPN keeps odds records for a few team seasons only: the second call is a 404
+  list(list(fn = "espn_mlb_team_odds_records", args = list(team_id = 13, season = 2026))),
+  list(list(fn = "espn_mlb_team_odds_records", args = list(team_id = 24, season = 2024))),
+  lapply(c(10, 19), function(t) list(fn = "espn_mlb_game_team_score", args = list(event_id = 401701044, team_id = t))),
+  lapply(c(10, 19), function(t) list(fn = "espn_mlb_game_team_records", args = list(event_id = 401701044, team_id = t))),
+  lapply(c(199, 123), function(t) {
+    list(fn = "espn_college_baseball_game_team_score", args = list(event_id = 401675653, team_id = t))
+  }),
+  lapply(c(199, 123), function(t) {
+    list(fn = "espn_college_baseball_game_team_records", args = list(event_id = 401675653, team_id = t))
+  }),
+  lapply(MLB_PLAYERS, function(a) list(fn = "espn_mlb_game_player_box", args = a)),
+  lapply(MLB_PLAYERS, function(a) list(fn = "espn_mlb_game_team_roster_entry", args = a)),
+  lapply(COLLEGE_PLAYERS, function(a) list(fn = "espn_college_baseball_game_player_box", args = a)),
+  lapply(COLLEGE_PLAYERS, function(a) list(fn = "espn_college_baseball_game_team_roster_entry", args = a))
 )
 
 # Derived payloads (derived/*.json.gz, written by tests/espn_baseball_parsed/make_derived.py from a
@@ -119,13 +151,20 @@ DERIVED <- list(
 write_one <- function(x, stem) {
   # a re-recorded call can change between NULL and a frame: never leave the other artifact behind
   unlink(file.path(out_dir, paste0(stem, c(".null", ".parquet"))))
-  if (is.null(x)) {
+  # a wrapper that found nothing returns NULL or a frame with no columns
+  if (is.null(x) || ncol(x) == 0L) {
     file.create(file.path(out_dir, paste0(stem, ".null")))
     return(invisible())
   }
   x <- as.data.frame(x)
   attr(x, "baseballr_type") <- NULL
   attr(x, "baseballr_timestamp") <- NULL
+  # a list column of objects (ESPN's logos, records, links) is stored as JSON text
+  for (col in names(x)) {
+    if (is.list(x[[col]]) && !is.data.frame(x[[col]]) && !all(vapply(x[[col]], function(v) is.null(v) || is.atomic(v), logical(1)))) {
+      x[[col]] <- vapply(x[[col]], function(v) as.character(jsonlite::toJSON(v, auto_unbox = TRUE)), character(1))
+    }
+  }
   arrow::write_parquet(x, file.path(out_dir, paste0(stem, ".parquet")))
 }
 

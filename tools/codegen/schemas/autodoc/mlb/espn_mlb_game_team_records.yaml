@@ -1,0 +1,36 @@
+schema: espn_mlb_game_team_records
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: record_id
+  type: integer
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: display_name
+  type: character
+  description: ''
+- name: short_display_name
+  type: character
+  description: ''
+- name: type
+  type: character
+  description: ''
+- name: summary
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''

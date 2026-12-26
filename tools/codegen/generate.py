@@ -633,11 +633,15 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     },
     **{f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset()) for s in ("elo_ratings", "baseline_probs")},
     **{f"wexp/{s}": ("result_rows", frozenset()) for s in ("score_baselines", "score_probs")},
-    # baseballr's parsed ESPN box scores and play-by-play: the college twins return the MLB functions' frames
-    # (college ESPN sends a subset of the MLB columns).
+    # baseballr's parsed ESPN box scores, play-by-play and one-team game tables: the college twins return the MLB
+    # functions' frames (college ESPN sends a subset of the MLB columns).
     "college_baseball/espn_college_baseball_team_box": ("espn_mlb_team_box", frozenset()),
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
     "college_baseball/espn_college_baseball_pbp": ("espn_mlb_pbp", frozenset()),
+    **{
+        f"college_baseball/espn_college_baseball_{s}": (f"espn_mlb_{s}", frozenset())
+        for s in ("game_player_box", "game_team_score", "game_team_records", "game_team_roster_entry")
+    },
     # The offline half of nhl_edge_season: the same rows from pages the caller already holds.
     "nhl/nhl_edge_season_rows": ("nhl_edge_season", frozenset()),
     # ESPN's NFL and college play participants are one parser's frame (play_participants._pivot_wide); the roles

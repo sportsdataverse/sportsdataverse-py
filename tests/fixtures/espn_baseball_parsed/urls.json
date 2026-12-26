@@ -15,6 +15,14 @@
     "file": "apis_site_v2_sports_baseball_college_baseball_summary_event_401675653.json.gz",
     "status": 200
   },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=320710131": {
+    "file": "apis_site_v2_sports_baseball_mlb_summary_event_320710131.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401472391": {
+    "file": "apis_site_v2_sports_baseball_mlb_summary_event_401472391.json.gz",
+    "status": 200
+  },
   "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401569534": {
     "file": "apis_site_v2_sports_baseball_mlb_summary_event_401569534.json.gz",
     "status": 200
@@ -25,6 +33,82 @@
   },
   "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401701044": {
     "file": "apis_site_v2_sports_baseball_mlb_summary_event_401701044.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401816535": {
+    "file": "apis_site_v2_sports_baseball_mlb_summary_event_401816535.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/123/records": {
+    "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_123_records.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/123/score": {
+    "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_123_score.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/199/records": {
+    "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_records.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/199/roster/52628": {
+    "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_roster_52628.json.gz",
+    "status": 500
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/199/roster/52628/statistics/0": {
+    "file": "orts_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_roster_52628_statistics_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/199/roster/54809": {
+    "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_roster_54809.json.gz",
+    "status": 500
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/199/roster/54809/statistics/0": {
+    "file": "orts_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_roster_54809_statistics_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/events/401675653/competitions/401675653/competitors/199/score": {
+    "file": "v2_sports_baseball_leagues_college_baseball_events_401675653_competitions_401675653_competitors_199_score.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/records": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_records.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/roster/32081": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_roster_32081.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/roster/32081/statistics/0": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_roster_32081_statistics_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/roster/33192": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_roster_33192.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/roster/33192/statistics/0": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_roster_33192_statistics_0.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/10/score": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_10_score.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/19/records": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_19_records.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/401701044/competitions/401701044/competitors/19/score": {
+    "file": "v2_sports_baseball_leagues_mlb_events_401701044_competitions_401701044_competitors_19_score.json.gz",
+    "status": 200
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/types/0/teams/24/odds-records": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2024_types_0_teams_24_odds_records.json.gz",
+    "status": 404
+  },
+  "sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/types/0/teams/13/odds-records": {
+    "file": "v2_sports_baseball_leagues_mlb_seasons_2026_types_0_teams_13_odds_records.json.gz",
     "status": 200
   }
 }

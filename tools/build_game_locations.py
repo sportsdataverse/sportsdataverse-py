@@ -235,11 +235,12 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
         # listed in Edmonton's Rogers Place, which opened in September 2016
         **dict.fromkeys((2015020140, 2015020160, 2015021139, 2015021140, 2015021158)),
-        # outdoors, with no site on ESPN; it has no id in this table for Denver's Coors Field (2016)
+        # outdoors, with no site on ESPN
         2010020566: 3752,  # Pittsburgh's football stadium
         2010020890: 1009,  # McMahon Stadium, Calgary
         2015020565: 3738,  # Foxborough
         2015020884: 3953,  # the University of Minnesota's stadium
+        2015020927: 4259,  # Coors Field, Denver
         2019020168: 3845,  # Mosaic Stadium, Regina
         2019020626: 499,  # the Cotton Bowl
         2019020902: 3713,  # the Air Force Academy
@@ -290,6 +291,12 @@ WRONG_ARENAS: Final[tuple[tuple[str, int, int, int | None, int, int | None], ...
     ("wbb", 2649, 684, 2116, 2012, 2013),  # Toledo
     ("wbb", 2674, 3373, 2159, 2012, 2013),  # Valparaiso
     ("wbb", 2934, 4042, 2112, 2012, 2013),  # Cal State Bakersfield
+)
+
+#: Homes that a team's nearest named season gets wrong, because it had moved by then: league, team, venue, first and last
+#: season.
+FORMER_HOMES: Final[tuple[tuple[str, int, int, int, int], ...]] = (
+    ("nfl", 11, 3888, 2006, 2007),  # Indianapolis: the RCA Dome. ESPN names 1 of its 19 home games there
 )
 
 #: ESPN's abbreviations for NHL clubs that differ from the NHL's; a club that moved keeps one name on both sides.
@@ -626,6 +633,8 @@ def _host_homes(games: pl.DataFrame) -> pl.DataFrame:
 def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 10) -> pl.DataFrame:
     """Home venues for the teams whose own season does not name them, from their nearest season that does.
 
+    A team in :data:`FORMER_HOMES` takes that home instead.
+
     Args:
         league: A key of :data:`LEAGUES`.
         season: The season to fill.
@@ -644,6 +653,8 @@ def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 1
         hosts = set(games.filter(~pl.col("neutral_site").fill_null(False))["home_id"])
         listed = set(games.drop_nulls("home_venue_id")["home_id"]) | set(games.drop_nulls("away_venue_id")["away_id"])
         need -= listed - hosts
+        found |= {team: own for lg, team, own, first, last in FORMER_HOMES if lg == league and first <= season <= last}
+        need -= set(found)
         for step in range(1, reach + 1):
             for other in (season + step, season - step):
                 near = schedules.get(league, other) if need else None
