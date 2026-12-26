@@ -79,11 +79,11 @@ def test_the_full_play_by_play_is_typed_ordered_and_ends_on_the_final_score():
     assert pbp["action_en"].null_count() == 0
 
 
-def test_the_action_vocabulary_is_the_92_observed_phrases_with_their_counts():
+def test_the_action_vocabulary_is_the_93_observed_phrases_with_their_counts():
     table = P.action_table()
-    assert len(table) == 93  # 92 phrases plus the blank (unlabeled) row
+    assert len(table) == 94  # 93 phrases plus the blank (unlabeled) row
     assert sum(r[3] for r in table) == 258432
-    assert len(P.ACTIONS) == 92 and P.OBSERVED_COUNTS[""] == 173
+    assert len(P.ACTIONS) == 93 and P.OBSERVED_COUNTS[""] == 172
     assert dict((z, n) for z, _c, _e, n in table)["搶到防守籃板"] == 29482
     pbp = P.parse_pleague_pbp(_stamp(_json("full/pbp_197.json"), 197))
     assert set(pbp["action"].unique()) <= {c for _z, c, _e, _n in table}
@@ -111,11 +111,28 @@ def test_a_phrase_that_ends_or_begins_with_a_known_one_is_read_whole(phrase, cod
 
 
 @pytest.mark.parametrize(
-    "text", ["#34 高國豪 cartwheelLayup得分", "高國豪 cartwheelLayup不進", "#34 高國豪 換手 上籃得分"]
+    "text",
+    [
+        "#34 高國豪 cartwheelLayup得分",
+        "高國豪 cartwheelLayup不進",
+        "#34 高國豪 換手 上籃得分",
+        "#34 高國豪cartwheelLayup得分",
+        "犯規coachFlagrant",
+        "#34 犯規flagrantTwo",
+        "團隊犯規",
+        "教練技術犯規",
+        "#34 得分",
+    ],
 )
-def test_a_new_kind_of_shot_is_refused_and_never_part_of_the_name(text):
+def test_a_new_phrase_is_refused_and_never_part_of_the_name(text):
     with pytest.raises(P._NotParsed, match="unknown play-by-play phrase"):
         P._split_text(text, has_xy=True)
+
+
+def test_a_foul_on_the_coach_has_no_player():
+    got = P._split_text("犯規coachDisqualifying", has_xy=True)
+    assert (got[0], got[1], P.ACTIONS[got[2]][0]) == (None, None, "foul_coach_disqualifying")
+    assert P._split_text("#34 高國豪", has_xy=True) == ("34", "高國豪", "")
 
 
 def test_free_throw_phrases_carry_the_trip_position():

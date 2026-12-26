@@ -159,6 +159,7 @@ _FIXED = [  # phrase, code, English (a player or a team did it)
     ("犯規disqualifying", "foul_disqualifying", "disqualifying foul"),
     ("犯規coachTechnical", "foul_coach_technical", "technical foul on the coach"),
     ("犯規benchTechnical", "foul_bench_technical", "technical foul on the bench"),
+    ("犯規coachDisqualifying", "foul_coach_disqualifying", "disqualifying foul on the coach"),
     ("犯規flagrant", "foul_flagrant", "flagrant foul (2026-27 onward)"),
     ("犯規disruptive", "foul_disruptive", "disruptive foul (2026-27 onward)"),
     ("犯規categoryOneTechnical", "foul_technical_category_1", "category 1 technical foul (2026-27 onward)"),
@@ -249,7 +250,7 @@ OBSERVED_COUNTS: Dict[str, int] = {
     "後撤步投籃得分": 241,
     "alleyOop得分": 209,
     "技術犯規": 203,
-    "": 173,
+    "": 172,
     "灌籃不進": 166,
     "第三罰 罰進": 149,
     "得到三次罰球 第一罰 罰進": 129,
@@ -286,6 +287,7 @@ OBSERVED_COUNTS: Dict[str, int] = {
     "犯規categoryTwoTechnical": 5,
     "offensiveGoalTending 失誤": 4,
     "犯規disqualifying": 2,
+    "犯規coachDisqualifying": 1,
 }
 
 
@@ -309,8 +311,8 @@ def _actions() -> Dict[str, Tuple[str, str]]:
 ACTIONS: Dict[str, Tuple[str, str]] = _actions()
 UNLABELLED = (
     "unlabelled",
-    "row has a player but no action text; in the corpus a shot with x/y followed by a rebound, i.e. a missed shot "
-    "(inferred)",
+    "row has a player and shot coordinates but no action text: usually a missed shot (inferred), and a made three "
+    "when points is 3",
 )
 _FT_PHRASE = re.compile(r"(?:得到(.)次罰球 )?第(.)罰 (罰進|不進)")
 _FT_AWARDED = {"一": 1, "兩": 2, "三": 3}  # 得到N次罰球
@@ -663,6 +665,16 @@ def _game_record(html: str, gid: int) -> Dict[str, Any]:
 # --------------------------------------------------------------------------------------- play-by-play fragment
 _PERIOD = re.compile(r"(Q[1-4]|OT[1-9])-tr")
 _SCORE = re.compile(r"(\d+) - (\d+)")
+# What no player name in the saved plays holds, and an action phrase does. A name left with one of these is a phrase we
+# do not know (glued on, like '犯規coachTechnical'), or a name of a new form: both are refused, for a person to look.
+_NOT_A_NAME = re.compile(r"[\s#A-Za-z]|犯規|失誤|得分|不進|罰|籃|投|暫停|跳球|團隊|教練|官方")
+
+
+def _player(name: str, text: str) -> str:
+    """``name``, or a refusal when it holds what only an action phrase does."""
+    if _NOT_A_NAME.search(name):
+        raise _NotParsed(f"unknown play-by-play phrase, or a name of a new form: {text!r}")
+    return name
 
 
 def _split_text(text: str, has_xy: bool) -> Tuple[Optional[str], Optional[str], str]:
@@ -673,17 +685,15 @@ def _split_text(text: str, has_xy: bool) -> Tuple[Optional[str], Optional[str], 
         if has_xy and re.fullmatch(r"#\S+ \S+|\S+", t):  # a player and coordinates but no action text
             if t.startswith("#"):
                 num, _, name = t[1:].partition(" ")
-                return num, name, ""
-            return None, t, ""
+                return num, _player(name, text), ""
+            return None, _player(t, text), ""
         raise _NotParsed(f"unknown play-by-play phrase: {text!r}")
     who = t[: len(t) - len(best)].strip()
     jersey: Optional[str] = None
     player: Optional[str] = None
     if who:
         mm = re.fullmatch(r"#(\S+)\s+(.+)", who)
-        jersey, player = (mm.group(1), mm.group(2)) if mm else (None, who)
-        if re.search(r"\s", player):  # no name has a space: the rest is a new phrase whose end is a known one
-            raise _NotParsed(f"unknown play-by-play phrase: {text!r}")
+        jersey, player = (mm.group(1), _player(mm.group(2), text)) if mm else (None, _player(who, text))
     return jersey, player, best
 
 

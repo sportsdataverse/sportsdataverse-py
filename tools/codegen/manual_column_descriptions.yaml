@@ -36482,7 +36482,7 @@ kzs_team_box_score:
   p_ir: The team's PIR, performance index rating ((points + rebounds + assists + steals + blocks + fouls drawn) - (missed
     field goals + missed free throws + turnovers + shots blocked + fouls committed)).
   plus: 'The team''s points scored on court (0 in every sample: not computed).'
-  plus_minus: 'The team''s plus-minus: points scored minus allowed while on court (team line: the final margin).'
+  plus_minus: 'The team''s plus-minus: points scored minus allowed while on court (team line: the players'' sum divided by five, close to the final margin).'
   points: The team's points.
   points_fast_break: The team's fast-break points.
   points_from_turnovers: Points off opponent turnovers.

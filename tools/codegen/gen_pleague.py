@@ -14,7 +14,7 @@ frozen specs from the maintainers' private reference checkout (``$SDV_REFS_REPO`
   in ``schemas/**``).
 * ``tools/codegen/notes/plg_descriptions.yaml`` -- ``{pleague_<short>: {column: text}}`` and
   ``{pleague_preciser_<short>: ...}``, the block for ``manual_column_descriptions.yaml`` (Integration merges it).
-  Traditional Chinese values are translated there; the ``action`` / ``action_zh`` columns carry the 86 observed
+  Traditional Chinese values are translated there; the ``action`` / ``action_zh`` columns carry the observed
   play-by-play phrases with their counts. A filler or missing description stops the run.
 * ``tests/fixtures/{pleague,pleague_preciser}/spec_paths.json`` -- the specs' routes, for the tests (CI has no refs).
 
