@@ -367,7 +367,9 @@ def _prior_variance(prior_mean: pl.DataFrame, players: "list[str]") -> "tuple[np
     se_o, se_d, c = (given[k].fill_null(float("nan")).to_numpy() for k in ("se_o", "se_d", "cov"))
     # A missing error is not a zero error: a null here would publish the too-narrow interval again.
     if not (np.isfinite(se_o).all() and np.isfinite(se_d).all() and np.isfinite(c).all()):
-        raise ValueError("solve_rapm_league: prior_mean carries a missing or non-finite prior standard error")
+        raise ValueError(
+            "solve_rapm_league: prior_mean carries a missing or non-finite prior standard error or covariance"
+        )
     if (se_o < 0).any() or (se_d < 0).any():
         raise ValueError("solve_rapm_league: a prior standard error is negative")
     if (np.abs(c) > se_o * se_d * (1 + 1e-9)).any():
@@ -594,12 +596,14 @@ def solve_rapm_league(
         |lsqr - exact| coefficient deviation -- the exact solve comes free
         with the factorization and doubles as the solver-tolerance check).
         With ``prior_variance=True`` it also carries ``prior_se_mean`` (mean
-        prior standard error over the player block).
+        prior standard error over the player block), except for empty stints.
 
     Raises:
         ValueError: ``prior_variance=True`` without a ``prior_mean``, without
             ``compute_se``, or with prior standard errors that are absent,
-            missing for a listed player, non-finite or negative.
+            missing for a listed player, non-finite or negative. Also when a
+            ``prior_od_cov`` column holds a missing or non-finite value, or
+            one larger than the product of the two standard errors.
         RuntimeError: lsqr stopped without converging, or the penalized Gram
             matrix is not positive definite (``ridge_lambda`` must be > 0 for
             the SEs).
