@@ -1288,13 +1288,41 @@ _STANDINGS_HEADER = [
     "地区優勝",
     "対戦成績",
 ]
+# The season under way has two columns more before the division title: games played (wins + losses) and the share played.
+# Both are left out, so that every season has the same columns.
+_STANDINGS_PROGRESS = ["試合数", "試合消化率"]
 _LAST_N = {"過去5試合": 5, "過去10試合": 10}
 _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "ワイルドカード": "Wild card"}
 
 
 def _num(s: Any) -> Optional[float]:
     s = (s or "").strip()
-    return float(s) if re.fullmatch(r"\d*\.\d+|\d+", s) else None
+    # games behind the leader can be negative while the clubs have not played equally often
+    return float(s) if re.fullmatch(r"-?(?:\d*\.\d+|\d+)", s) else None
+
+
+def _standings_header(trs: List[_Node]) -> Tuple[List[str], bool]:
+    """The checked header of a standings table, and whether it had the two extra columns of a season under way."""
+    head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
+    under_way = head[13:15] == _STANDINGS_PROGRESS
+    if under_way:
+        del head[13:15]
+    if (
+        len(head) != len(_STANDINGS_HEADER)
+        or any(w is not None and h != w for h, w in zip(head, _STANDINGS_HEADER))
+        or head[11] not in _LAST_N
+    ):
+        raise _NotParsed(f"standings header drift: {head}")
+    return head, under_way
+
+
+def _drop_progress(cells: List[_Node]) -> None:
+    """Take the two extra cells of a season under way out of a row; a short row is left for the width check."""
+    if len(cells) <= 14:
+        return
+    if _i(cells[13].text()) != (_i(cells[2].text()) or 0) + (_i(cells[3].text()) or 0):
+        raise _NotParsed(f"standings row: games played {cells[13].text()!r} is not wins + losses")
+    del cells[13:15]
 
 
 def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
@@ -1313,17 +1341,13 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
             section = n.text()
         elif n.tag == "table" and "table-standings" in n.classes():
             trs = list(n.findall("tr"))
-            head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
-            if (
-                len(head) != len(_STANDINGS_HEADER)
-                or any(w is not None and h != w for h, w in zip(head, _STANDINGS_HEADER))
-                or head[11] not in _LAST_N
-            ):
-                raise _NotParsed(f"standings header drift: {head}")
+            head, under_way = _standings_header(trs)
             body = [[c for c in tr.children if isinstance(c, _Node) and c.tag == "td"] for tr in trs[1:]]
             if not body:
                 raise _NotParsed(f"standings table {section!r} has zero rows")
             for c in body:
+                if under_way:
+                    _drop_progress(c)
                 if len(c) != len(_STANDINGS_HEADER):
                     raise _NotParsed(f"standings row width {len(c)} != {len(_STANDINGS_HEADER)}")
                 a = c[1].find("a", cls="team")

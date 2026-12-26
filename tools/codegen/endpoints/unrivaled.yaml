@@ -8,7 +8,8 @@ docstring:
   - 'Unrivaled is three-on-three: three seven-minute quarters, then a fourth played to a target score.'
   - Ids are the site's own text ids. ESPN does not cover the league.
   raises:
-  - 'sportsdataverse.errors.NoDataError: no such game or player (HTTP 404).'
+  - 'sportsdataverse.errors.NoDataError: no such game or player (HTTP 404), or parsed standings of a season
+    that the site does not show.'
   - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
     error, or a page without its data.'
   see_also:
@@ -69,7 +70,7 @@ endpoints:
     season: 2026
   extra_params:
   - description: Season, named by the year it is played in (2026 is January to March 2026); omitted, the
-      site's own choice.
+      season the site shows. The site shows one season only, and the parsed table of any other is refused.
     name: season
     query_key: season
     type: int
@@ -77,7 +78,7 @@ endpoints:
   path: /standings
   returns_schema: native/unrivaled/standings
   short: standings
-  summary: 'The standings: record, games back, points for and against, streak.'
+  summary: 'The standings of the season the site shows: record, games back, points for and against, streak.'
 - example_args:
     game_id: 0ovi1o3gceaf
   parser: parse_unrivaled_box_score
