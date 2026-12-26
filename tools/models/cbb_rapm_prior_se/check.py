@@ -160,7 +160,7 @@ def run(lg: str, season: int, root: Path) -> dict[str, Any]:
         .join(bridge.filter(pl.col("season") == season).select("player_id", "person_id"), on="player_id", how="inner")
     )
 
-    def design(part: pl.DataFrame, half: "int | None", pooled: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
+    def design(part: pl.DataFrame, half: int | None, pooled: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
         st = aggregate_stints(part)
         if not pooled:
             return st, st
@@ -169,7 +169,7 @@ def run(lg: str, season: int, root: Path) -> dict[str, Any]:
             {**{s: aggregate_stints(r) for s, r in old.items()}, season: st}, season, brl.DECAY[lg]
         )
 
-    def fit(part: pl.DataFrame, half: "int | None", pooled: bool, widen: bool) -> tuple[pl.DataFrame, dict]:
+    def inputs(part: pl.DataFrame, half: int | None, pooled: bool) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
         st, x = design(part, half, pooled)
         ids = part["contest_id"].unique()
         exposure = stab._exposure(st)
@@ -177,7 +177,11 @@ def run(lg: str, season: int, root: Path) -> dict[str, Any]:
         se = jackknife_prior_se(
             box.filter(pl.col("contest_id").is_in(ids.implode())), names, spm, exposure, SHRINK_K[lg]
         )
-        prior = prior.join(se, on="player_id", how="left")
+        return st, x, prior.join(se, on="player_id", how="left")
+
+    def solve(
+        st: pl.DataFrame, x: pl.DataFrame, prior: pl.DataFrame, pooled: bool, widen: bool
+    ) -> tuple[pl.DataFrame, dict]:
         players, info = solve_rapm_league(x, ridge_lambda=DEFAULT_RIDGE_LAMBDA, prior_mean=prior, prior_variance=widen)
         return (season_slice(players, st) if pooled else players), info
 
@@ -186,9 +190,11 @@ def run(lg: str, season: int, root: Path) -> dict[str, Any]:
     for name, pooled in (("spm", False), ("pooled_spm", True)):
         cell: dict[str, Any] = {}
         full = {}
+        # One input for both solves: rebuilding it reorders the prior's rows, which moves a rating by up to 3e-8.
+        season_inputs = inputs(resolved[season], None, pooled)
         for label, widen in (("prior_fixed", False), ("prior_variance", True)):
-            _, s = split_half_se_check(resolved[season], refit=lambda p, h: fit(p, h, pooled, widen))
-            full[label], info = fit(resolved[season], None, pooled, widen)
+            _, s = split_half_se_check(resolved[season], refit=lambda p, h: solve(*inputs(p, h, pooled), pooled, widen))
+            full[label], info = solve(*season_inputs, pooled, widen)
             cov = {c: s[f"coverage_sampling_{c}"] for c in COLS}
             cell[label] = {
                 "n_players": s["n_players"],
@@ -201,7 +207,7 @@ def run(lg: str, season: int, root: Path) -> dict[str, Any]:
             }
             print(lg, season, name, label, {k: round(v, 4) for k, v in cov.items()}, cell[label]["pass"], flush=True)
         j = full["prior_fixed"].join(full["prior_variance"], on="player_id", suffix="_w")
-        if not np.allclose(j["rapm_net"], j["rapm_net_w"]):
+        if j.height != full["prior_fixed"].height or not all(j[c].equals(j[f"{c}_w"]) for c in COLS):
             raise RuntimeError("prior_variance moved a rating")
         cell["median_widening"] = {
             f"{c}_se{k}": float((j[f"{c}_se{k}_w"] / j[f"{c}_se{k}"]).median()) for c in COLS for k in ("", "_sampling")
