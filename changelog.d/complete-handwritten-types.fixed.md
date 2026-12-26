@@ -1,0 +1,1 @@
+- **Typing:** Check ESPN baseball predictor rows and catch files missing from both type inventories. (#2063)
