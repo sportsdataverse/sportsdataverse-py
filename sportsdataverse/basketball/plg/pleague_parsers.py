@@ -667,7 +667,12 @@ _PERIOD = re.compile(r"(Q[1-4]|OT[1-9])-tr")
 _SCORE = re.compile(r"(\d+) - (\d+)")
 # What no player name in the saved plays holds, and an action phrase does. A name left with one of these is a phrase we
 # do not know (glued on, like '犯規coachTechnical'), or a name of a new form: both are refused, for a person to look.
-_NOT_A_NAME = re.compile(r"[\s#A-Za-z]|犯規|失誤|得分|不進|罰|籃|投|暫停|跳球|團隊|教練|官方")
+# Whole words only: the league's own box scores have a player called '狠投'.
+_NOT_A_NAME = re.compile(
+    r"[\s#A-Za-z]|犯規|失誤|得分|不進|罰球|罰進|籃板|[上灌補投擦]籃|[跳拋勾]投|投進|暫停|跳球|換手|驅逐|出場|團隊|教練|官方"
+)
+# In no saved play does one of these name a player, so what stands in front of one belongs to a phrase we do not know.
+_NO_PLAYER = frozenset({"暫停", "犯規", "犯規benchTechnical", "犯規coachTechnical", "犯規coachDisqualifying"})
 
 
 def _player(name: str, text: str) -> str:
@@ -692,6 +697,8 @@ def _split_text(text: str, has_xy: bool) -> Tuple[Optional[str], Optional[str], 
     jersey: Optional[str] = None
     player: Optional[str] = None
     if who:
+        if best in _NO_PLAYER:
+            raise _NotParsed(f"unknown play-by-play phrase, or a player where none is expected: {text!r}")
         mm = re.fullmatch(r"#(\S+)\s+(.+)", who)
         jersey, player = (mm.group(1), _player(mm.group(2), text)) if mm else (None, _player(who, text))
     return jersey, player, best

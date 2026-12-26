@@ -122,11 +122,21 @@ def test_a_phrase_that_ends_or_begins_with_a_known_one_is_read_whole(phrase, cod
         "團隊犯規",
         "教練技術犯規",
         "#34 得分",
+        "嚴重犯規",
+        "#34 高國豪嚴重犯規",
+        "電視暫停",
+        "驅逐出場",
+        "換手得分",
+        "#34 高國豪 犯規coachDisqualifying",
     ],
 )
 def test_a_new_phrase_is_refused_and_never_part_of_the_name(text):
     with pytest.raises(P._NotParsed, match="unknown play-by-play phrase"):
         P._split_text(text, has_xy=True)
+
+
+def test_a_name_may_hold_a_character_that_an_action_also_has():
+    assert P._split_text("#23 狠投 灌籃得分", has_xy=True) == ("23", "狠投", "灌籃得分")
 
 
 def test_a_foul_on_the_coach_has_no_player():
