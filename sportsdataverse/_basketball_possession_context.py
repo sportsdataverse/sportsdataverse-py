@@ -56,7 +56,7 @@ foul, 2-for-1, transition, garbage time). Each adapter appends what its source l
 
 from __future__ import annotations
 
-from typing import Final
+from typing import Final, TypedDict
 
 import polars as pl
 
@@ -133,7 +133,12 @@ _DESCRIPTORS = (
 _G = "game_id"
 
 
-def _over(*by: str) -> dict[str, object]:
+class _Window(TypedDict):
+    partition_by: list[str]
+    order_by: str
+
+
+def _over(*by: str) -> _Window:
     return {"partition_by": [_G, *by], "order_by": "_ord"}
 
 
@@ -223,11 +228,20 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     first = first.with_columns(
         prev_start.alias("_prev_start"), pl.col("_period").shift(1).over(_G, order_by="_ord").alias("_prev_period")
     )
+    return _classify_starts(first)
+
+
+def _classify_starts(first: pl.DataFrame) -> pl.DataFrame:
+    """Choose the reason, start clock and timeout baseline together on each possession's first event.
+
+    A period reset takes priority. A jump can win a dead ball, but cannot displace a make
+    or a player's rebound. The provider may put the winning rebound on either possession.
+    """
     new_period = pl.col("_prev_period").is_null() | (pl.col("_prev_period") != pl.col("_period"))
     seen = ((pl.col("_last_ord") >= pl.col("_prev_start")) & (pl.col("_last_period") == pl.col("_period"))).fill_null(
         False
     )
-    if "_unseen_to" in ev.columns:  # ESPN's: a turnover the feed does not list came before the possession
+    if "_unseen_to" in first.columns:  # ESPN's: a turnover the feed does not list came before the possession
         seen &= ~pl.col("_unseen_to") | (pl.col("_last_code") == "after_live_ball_turnover").fill_null(False)
     rebound = _true("is_rebound")
     # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
@@ -415,7 +429,7 @@ def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
     """``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows."""
     and_one_fts = ev["_and_one_ft"].drop_nulls().implode()
     # the last foul before each row, for a trip whose clock ran on from its foul's (ESPN college 6:00 -> 5:59)
-    last_foul = pl.when(_true("is_foul")).then(pl.struct("_team", "_period", "_sec", "foul_class"))
+    last_foul: pl.Expr = pl.when(_true("is_foul")).then(pl.struct("_team", "_period", "_sec", "foul_class"))
     last_foul = last_foul.forward_fill().over(**_over())
     near_foul = (
         (last_foul.struct.field("_team") != pl.col("_team"))
