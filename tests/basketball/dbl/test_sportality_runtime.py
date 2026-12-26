@@ -195,6 +195,26 @@ def test_a_short_layout_directory_is_refused(served):
         rt.sportality_ssgt_uuid(2026)
 
 
+@pytest.mark.parametrize("field", ["season", "gameType", "series", "teams"])
+def test_a_directory_row_with_a_wrong_typed_field_does_not_raise(served, field):
+    """A text or number where an object belongs loses that row at most, never the lookup of another season."""
+    routes, _, _ = served
+    odd = copy.deepcopy(LAYOUT)
+    rows = odd[0]["originalSeasonSeriesGameTypeTeams"]
+    row = next(r for r in rows if r["ssgtUuid"] != "xs07bd3fmp")
+    rows.append({**row, field: 7})
+    routes["/statistics-v2/layout-info"] = _Resp(odd)
+    assert rt.sportality_ssgt_uuid(2027) == "xs07bd3fmp"
+
+
+def test_layout_rows_outside_the_first_item_do_not_count(served):
+    """The parser reads the first item, so a directory in a later one is refused, not a zero-row table."""
+    routes, _, _ = served
+    routes["/statistics-v2/layout-info"] = _Resp([{**LAYOUT[0], "originalSeasonSeriesGameTypeTeams": []}, LAYOUT[0]])
+    with pytest.raises(NoDataError, match="no rows"):
+        dbl.sportality_layout_info()
+
+
 # --------------------------------------------------------------------------- stats-info refusals
 
 
