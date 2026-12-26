@@ -15,7 +15,7 @@ import numbers
 import time
 import warnings
 from contextlib import contextmanager
-from typing import Any, Callable, Dict, Iterator, List, Optional, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Literal, Optional, TypeVar, cast, overload
 from urllib.parse import quote, urlsplit
 
 import polars as pl
@@ -30,6 +30,9 @@ from sportsdataverse.errors import (
     _string_route,
 )
 from sportsdataverse.errors import SeasonNotFoundError  # noqa: F401  (re-export for generated loaders)
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +52,7 @@ def _is_missing(v: Any) -> bool:
     return v is None or (isinstance(v, float) and v != v) or type(v).__name__ in ("NAType", "NaTType")
 
 
-def _str_or_null(v: Any) -> Any:
+def _str_or_null(v: object) -> str | None:
     """``str(v)`` for an object cell a parser stringifies, but a missing value stays null.
 
     ``str(NaN)`` is ``"nan"``: pandas fills a missing JSON key with NaN in an object column (pandas 2.3, the
@@ -235,7 +238,7 @@ def _cast_id_columns(df: pl.DataFrame, where: str, text_ids: Any = (), stackleve
     return out
 
 
-def _as_pandas(df: pl.DataFrame) -> Any:
+def _as_pandas(df: pl.DataFrame) -> pd.DataFrame:
     """``df.to_pandas()`` with every integer column that has a null as pandas' nullable integer (ACC-2026-0415).
 
     A plain ``to_pandas()`` makes such a column ``float64``, so one missing count turned the whole column into
@@ -250,7 +253,7 @@ def _as_pandas(df: pl.DataFrame) -> Any:
     return out
 
 
-def _pandas_ids(df: pl.DataFrame, out: Any = None) -> Any:
+def _pandas_ids(df: pl.DataFrame, out: pd.DataFrame | None = None) -> pd.DataFrame:
     """``df`` as pandas with every ``Int64`` / ``Int32`` ``id`` / ``*_id`` column as pandas' nullable integer (R981-2).
 
     A plain ``to_pandas()`` turns an integer column holding a null into ``float64`` (``5.0``), the float id
@@ -268,7 +271,19 @@ def _pandas_ids(df: pl.DataFrame, out: Any = None) -> Any:
     return out
 
 
-def _empty_from_schema(name: str, return_as_pandas: bool = False, arrow: bool = False) -> Any:
+@overload
+def _empty_from_schema(name: str, return_as_pandas: Literal[False] = False, arrow: bool = False) -> pl.DataFrame: ...
+
+
+@overload
+def _empty_from_schema(name: str, return_as_pandas: Literal[True], arrow: bool = False) -> pd.DataFrame: ...
+
+
+@overload
+def _empty_from_schema(name: str, return_as_pandas: bool, arrow: bool = False) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _empty_from_schema(name: str, return_as_pandas: bool = False, arrow: bool = False) -> pl.DataFrame | pd.DataFrame:
     """A zero-row frame with the columns and dtypes of the returns table ``name`` (task 5.1).
 
     ``name`` is the table's path under ``tools/codegen/schemas/`` without ``.yaml`` (``scoreboard``, or a

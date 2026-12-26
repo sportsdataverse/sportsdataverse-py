@@ -2130,10 +2130,10 @@ def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas:
     """
     if not documented_table:
         return _empty_frame(return_as_pandas)
-    df = _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
-    if return_as_pandas:
-        df = df.astype(dict.fromkeys([c for c in ("count", "page_count") if c in df.columns], "Int64"))
-    return df
+    if not return_as_pandas:
+        return _empty_from_schema(documented_table)
+    df = _empty_from_schema(documented_table, return_as_pandas=True)
+    return df.astype(dict.fromkeys([c for c in ("count", "page_count") if c in df.columns], "Int64"))
 
 
 @_overload
