@@ -226,7 +226,12 @@ def pwhl_game_state(pbp: pl.DataFrame) -> pl.DataFrame:
     plays = pbp.drop(_REPLAYED, strict=False).with_columns(pl.col("game_id").cast(pl.Int64)).with_row_index("_source")
     found, _ = game_strength(with_clock(plays), _OVERTIME_SECONDS, jailbreak=True)
     ice = ["skaters_home", "skaters_away", "_home_in", "_away_in"]
-    in_net = [pl.col(f"_{side}_net").is_not_null().cast(pl.Int64).alias(f"_{side}_in") for side in ("home", "away")]
+    # null, not an empty net, on a play the replay skipped: the fill below gives it the state before it
+    replayed = pl.when(pl.col("skaters_home").is_not_null())
+    in_net = [
+        replayed.then(pl.col(f"_{side}_net").is_not_null().cast(pl.Int64)).alias(f"_{side}_in")
+        for side in ("home", "away")
+    ]
     state = found.with_columns(in_net).select("_source", "_period", "_t", *ice)
     scored = pl.col("event").is_in(["shot", "penaltyshot"]) & (pl.col("goal") == True)
     team = pl.col("team_id").cast(pl.Int64)

@@ -138,7 +138,3 @@ The other frames carry `Utf8` `game_id` (cast from the raw Int64/Int32, never a
 float) and `team`/`opp_team`/`home_team`/`away_team` as the schedule's clean
 city names (NOT pbp's own `"PWHL "`-prefixed names) per the ID/join-key
 discipline in `CLAUDE.md`.
- (cast from the raw Int64/Int32, never a
-float) and `team`/`opp_team`/`home_team`/`away_team` as the schedule's clean
-city names (NOT pbp's own `"PWHL "`-prefixed names) per the ID/join-key
-discipline in `CLAUDE.md`.

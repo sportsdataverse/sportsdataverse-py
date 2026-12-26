@@ -299,8 +299,8 @@
           "brier": 0.173215,
           "log_loss": 0.513328,
           "ece": 0.058208,
-          "calibration_intercept": 0.056415,
-          "calibration_slope": 0.951619,
+          "calibration_intercept": 0.056414,
+          "calibration_slope": 0.951621,
           "mean_pred": 0.598637,
           "mean_actual": 0.605981
         },
@@ -310,7 +310,7 @@
           "log_loss": 0.516704,
           "ece": 0.045676,
           "calibration_intercept": 0.068043,
-          "calibration_slope": 0.891329,
+          "calibration_slope": 0.891332,
           "mean_pred": 0.59976,
           "mean_actual": 0.605981
         },
@@ -320,7 +320,7 @@
           "log_loss": 0.523733,
           "ece": 0.036191,
           "calibration_intercept": 0.089962,
-          "calibration_slope": 0.816028,
+          "calibration_slope": 0.816029,
           "mean_pred": 0.599727,
           "mean_actual": 0.605981
         },
@@ -348,10 +348,10 @@
           "n": 28458,
           "brier": 0.18033,
           "log_loss": 0.534186,
-          "ece": 0.054787,
-          "calibration_intercept": 0.115438,
-          "calibration_slope": 0.735791,
-          "mean_pred": 0.599154,
+          "ece": 0.054773,
+          "calibration_intercept": 0.115454,
+          "calibration_slope": 0.735793,
+          "mean_pred": 0.59915,
           "mean_actual": 0.605981
         },
         "pregame": {
@@ -403,7 +403,7 @@
             "diff": 0.000657,
             "ci95": [
               -0.00762,
-              0.009747
+              0.009748
             ]
           },
           "brier": {
@@ -419,7 +419,7 @@
             "diff": -0.002719,
             "ci95": [
               -0.016687,
-              0.012582
+              0.012583
             ]
           },
           "brier": {
@@ -482,7 +482,7 @@
           "log_loss": {
             "diff": -0.020202,
             "ci95": [
-              -0.048723,
+              -0.048722,
               0.009806
             ]
           },
@@ -739,10 +739,10 @@
       "ridge_30000": {
         "n": 28458,
         "brier": 0.173778,
-        "log_loss": 0.513341,
-        "ece": 0.022013,
-        "calibration_intercept": 0.048833,
-        "calibration_slope": 0.977654,
+        "log_loss": 0.51334,
+        "ece": 0.022027,
+        "calibration_intercept": 0.048832,
+        "calibration_slope": 0.977657,
         "mean_pred": 0.598615,
         "mean_actual": 0.605981
       },
@@ -751,18 +751,18 @@
         "brier": 0.173829,
         "log_loss": 0.513432,
         "ece": 0.023782,
-        "calibration_intercept": 0.045947,
-        "calibration_slope": 0.957022,
+        "calibration_intercept": 0.045946,
+        "calibration_slope": 0.957024,
         "mean_pred": 0.600276,
         "mean_actual": 0.605981
       },
       "ridge_3000": {
         "n": 28458,
         "brier": 0.17394,
-        "log_loss": 0.513703,
+        "log_loss": 0.513702,
         "ece": 0.025207,
-        "calibration_intercept": 0.047363,
-        "calibration_slope": 0.935342,
+        "calibration_intercept": 0.047362,
+        "calibration_slope": 0.935343,
         "mean_pred": 0.601261,
         "mean_actual": 0.605981
       },
@@ -772,7 +772,7 @@
         "log_loss": 0.513942,
         "ece": 0.025225,
         "calibration_intercept": 0.048936,
-        "calibration_slope": 0.922533,
+        "calibration_slope": 0.922534,
         "mean_pred": 0.601719,
         "mean_actual": 0.605981
       },
@@ -790,10 +790,10 @@
         "n": 28458,
         "brier": 0.174139,
         "log_loss": 0.514741,
-        "ece": 0.025468,
-        "calibration_intercept": 0.053417,
-        "calibration_slope": 0.904293,
-        "mean_pred": 0.601964,
+        "ece": 0.02546,
+        "calibration_intercept": 0.053437,
+        "calibration_slope": 0.904292,
+        "mean_pred": 0.60196,
         "mean_actual": 0.605981
       },
       "pregame": {
@@ -860,8 +860,8 @@
         "log_loss": {
           "diff": 0.001233,
           "ci95": [
-            -0.004523,
-            0.006936
+            -0.004522,
+            0.006935
           ]
         },
         "brier": {
@@ -890,7 +890,7 @@
       },
       "ridge_1000": {
         "log_loss": {
-          "diff": 0.000723,
+          "diff": 0.000724,
           "ci95": [
             -0.006315,
             0.007647
@@ -931,7 +931,7 @@
         "brier": {
           "diff": 0.000201,
           "ci95": [
-            -0.002742,
+            -0.002741,
             0.003022
           ]
         }

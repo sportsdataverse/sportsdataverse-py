@@ -22,6 +22,7 @@ MODELS = ROOT / "sportsdataverse" / "nhl" / "models"
 
 # game: (file, home and away score before any shootout, last period, rows with the home / away net empty)
 FINALS = {
+    61: ("incoming_goalie_first_pbp", 2, 6, 3, 0, 0),  # a goalie swap lists the one coming in first
     105: ("play_by_play_2025_slice", 3, 1, 3, 2, 3),
     106: ("play_by_play_2025_slice", 3, 3, 5, 5, 2),  # won 4-3 in a shootout
     107: ("play_by_play_2025_slice", 3, 4, 4, 2, 0),
@@ -125,6 +126,14 @@ def test_the_shipped_function_repeats_the_holdout_record_and_its_three_tests(tra
     assert kept["nhl"]["log_loss"] <= kept["score_time"]["log_loss"]
     low, high = minus["calibration"]["slope_ci95"]  # observed 0.744 to 1.344
     assert low <= 1 <= high
+
+
+def test_a_season_in_its_first_dates_has_no_pregame_ratings(trainer) -> None:
+    names = ("play_by_play_2025_slice", "pwhl_schedule_2025_slice", "game_info_2025_slice")
+    slices = tuple(pl.read_parquet(GAMES / f"{name}.parquet") for name in names)
+    priors = trainer.asof_priors({2025: slices}, 2025)
+    assert priors.is_empty()
+    assert priors.schema == {"game_id": pl.Int64, "pregame_asof": pl.Float64}
 
 
 def test_the_simplest_candidate_within_one_standard_error_is_chosen(trainer) -> None:

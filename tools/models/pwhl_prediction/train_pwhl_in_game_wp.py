@@ -116,8 +116,10 @@ def asof_priors(loaded: dict, season: int) -> pl.DataFrame:
         _game_dates(info), on="game_id"
     )
     regular = sorted(games.filter(pl.col("game_type") == "regular")["date"].unique().to_list())
-    rows = []
-    for d in [d for d in sorted(games["date"].unique().to_list()) if d > regular[BURN_IN_DATES - 1]]:
+    rows: list[tuple[int, float]] = []
+    # a season still in its first dates has none to rate: its games get home ice alone
+    rated = regular[BURN_IN_DATES - 1 :][:1]
+    for d in [d for d in sorted(games["date"].unique().to_list()) if rated and d > rated[0]]:
         before = _game_dates(info).filter(pl.col("date") < d)["game_id"].implode()
         model = fit_pwhl_coord_xg(shots.filter(pl.col("date") < d))
         rates = pwhl_team_game_xg_rates(
