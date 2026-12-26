@@ -86,7 +86,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -356,7 +356,7 @@ def score(lg: str, targets: list[int]) -> dict[str, Any]:
     return out
 
 
-def main(argv: Optional[list[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     """Score one league and write ``result_<league>.json`` beside this script."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--league", choices=("nba", "wnba"), default="nba")
