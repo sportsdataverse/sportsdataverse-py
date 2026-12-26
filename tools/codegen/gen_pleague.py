@@ -372,6 +372,7 @@ VENDOR_NOTES = [
 
 # ---------------------------------------------------------------------------------------------- descriptions
 _ACTION_ROWS = P.action_table()
+_N_EVENTS = sum(P.OBSERVED_COUNTS.values())
 ACTION_TABLE = "; ".join(f"{code} = {en} [{zh or '(blank)'}, {n:,}]" for zh, code, en, n in _ACTION_ROWS)
 ACTION_ZH_TABLE = "; ".join(
     f"{zh or '(blank)'} = {code} ({n:,})" for zh, code, _en, n in sorted(_ACTION_ROWS, key=lambda r: -r[3])
@@ -565,11 +566,12 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         "without a number.",
         "player_zh": "Acting player's name as printed; null on team rows (a team rebound, timeout or shot-clock "
         "violation). The page prints no player ids: join to the box on side, jersey and name_zh.",
-        "action": f"Action code from the vocabulary observed on 258,183 plays of 404 finished 2022-23..2025-26 "
-        f"games, and on the first 16 games of 2026-27 for the four foul kinds that began then (86 phrases plus the blank row; an unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese "
+        "action": f"Action code from the vocabulary observed on {_N_EVENTS:,} plays of the regular seasons, playoffs and "
+        f"finals of 2022-23 to 2025-26 and the first 16 games of 2026-27 ({len(P.ACTIONS)} phrases plus the blank row; an "
+        f"unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese "
         f"phrase, events]: {ACTION_TABLE}.",
         "action_zh": f"The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; '#35 辛巴 灌籃得分' = "
-        f"'#35 {{player}} dunk, made'); blank on an unlabeled row. The 86 observed phrases = action code (events): "
+        f"'#35 {{player}} dunk, made'); blank on an unlabeled row. The {len(P.ACTIONS)} observed phrases = action code (events): "
         f"{ACTION_ZH_TABLE}.",
         "action_en": "English meaning of the action code (see action); null for a code outside the observed table.",
         "text_zh": "The whole printed text of the play, e.g. '#35 辛巴 灌籃得分' = '#35 {player} dunk, made'.",
