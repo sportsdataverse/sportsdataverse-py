@@ -1443,6 +1443,7 @@ files = [
     "tools/models/cbb_blended_rating/fit.py",
     "tools/models/cbb_blended_rating/identity.py",
     "tools/models/cbb_blended_rating/model.py",
+    "tools/models/cbb_blended_rating/rate.py",
     "tools/models/cbb_blended_rating/run.py",
     "tools/models/cbb_blended_rating/score.py",
     # venue weather (ACC-2026-0121)

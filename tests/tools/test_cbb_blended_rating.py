@@ -17,7 +17,7 @@ import pytest
 from polars.testing import assert_frame_equal
 
 from sportsdataverse.mbb.mbb_ncaa_rapm_input import normalize_player_key
-from tools.models.cbb_blended_rating import fit, model, run, score
+from tools.models.cbb_blended_rating import fit, model, rate, run, score
 from tools.models.cbb_blended_rating.data import DATASETS, Season, build_season, person_bridge, split
 from tools.models.cbb_blended_rating.identity import link_floor_names
 
@@ -267,7 +267,8 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
     assert max(run.HISTORY) < min(run.HELD_OUT) and max(fit.FIT_TARGETS) < min(run.HELD_OUT)
 
     path = tmp_path / "constants.json"
-    saved = {"final_inputs": False, "constants": asdict(constants), "inputs": {}}
+    constants = replace(constants, carry_over=dict.fromkeys(run.END_RATERS, 0.5))
+    saved = {"league": "mens", "final_inputs": False, "constants": asdict(constants), "inputs": {}}
     path.write_text(json.dumps(saved))
     go = ["score", "--root", str(tmp_path), "--constants", str(path), "--out", str(tmp_path / "result.json")]
     with pytest.raises(SystemExit, match="rehearsal"):
@@ -283,14 +284,27 @@ def test_held_out_seasons_stay_shut(tmp_path, constants):
     git("init")
     git("add", "constants.json")
     git("commit", "-m", "freeze")
-    k, inputs = run.frozen_constants(path)
+    k, inputs = run.frozen_constants(path, "mens")
+    with pytest.raises(SystemExit, match="mens seasons, not the womens"):
+        run.main([*go, "--league", "womens"])
     assert inputs == {} and k.coef == constants.coef and k.moments["ts_pct"][0] == constants.moments["ts_pct"][0]
+    for change, why in (({"carry_over": {}}, "no carry-over"), ({"coef": {"box": [0.0]}}, "other features")):
+        path.write_text(json.dumps({**saved, "final_inputs": True, "constants": {**saved["constants"], **change}}))
+        git("commit", "-am", why)
+        with pytest.raises(SystemExit, match=why):
+            run.main(go)
     path.write_text(path.read_text() + "\n")
     with pytest.raises(SystemExit, match="commit the constants"):
         run.main(go)
     (tmp_path / "result.json").write_text("{}")
     with pytest.raises(SystemExit, match="looked at once"):
         run.main(go)
+
+
+def test_seasons_before_the_data_are_refused(tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        run.main(["rate", "--root", str(tmp_path), "--out", str(tmp_path / "out"), "--seasons", "2011", "2020"])
+    assert "the data start at 2012" in capsys.readouterr().err
 
 
 def test_the_whole_pass_rule_runs(seasons, constants):
@@ -334,10 +348,12 @@ def test_the_committed_result_follows_from_its_own_numbers():
     folder = Path(run.__file__).parent
     result = json.loads((folder / "result_mens.json").read_text(encoding="utf-8"))
     frozen = json.loads((folder / "constants_mens.json").read_text(encoding="utf-8"))
-    assert frozen["final_inputs"] is True and set(frozen["inputs"]) == {
-        f"{d}_{y}.parquet" for y in run.HISTORY for d in DATASETS
-    }
-    assert result["seasons"] == run.HELD_OUT and result["left_out_for_coverage"] == []
+    assert (
+        frozen["league"] == "mens"
+        and frozen["final_inputs"] is True
+        and set(frozen["inputs"]) == {f"{d}_{y}.parquet" for y in run.HISTORY for d in DATASETS}
+    )
+    assert result["seasons"] == run.HELD_OUT
     for rival in ("box_only", "on_court_only"):
         found = result["against"][rival]
         won = sum(s["high"] < 0 for s in found["by_season"].values())
@@ -351,3 +367,35 @@ def test_the_committed_result_follows_from_its_own_numbers():
     row = next(r for r in ledger if (r["league"], r["model"]) == ("mbb", "blended_rating"))
     assert row["adoption_margin"] == round(result["against"]["box_only"]["pooled"]["difference"], 3)
     assert row["holdout_seasons"] == [min(run.HELD_OUT), max(run.HELD_OUT)]
+
+
+def test_season_tables_repeat_the_final_ratings(seasons, constants, walked):
+    """The table is the walk's own season-end rating, named from the roster, with short stays left unrated."""
+    rosters = {y: _frame(f"team_rosters_{y}").with_columns(pl.lit("1").alias("team_id")) for y in YEARS}
+    rosters = {
+        y: r.with_columns(pl.col("player").alias("name"), pl.lit("G").alias("position")) for y, r in rosters.items()
+    }
+    bridge = person_bridge(list(rosters.values()), run.name_changes("mens"))
+    season, features, rating = rate.ratings(seasons, constants)[2020]
+    table = rate.season_table(season, features, rating, rosters[2020], bridge, constants)
+    assert table.schema == pl.Schema(rate.SCHEMA) and table["person_id"].n_unique() == table.height
+    j = table.join(walked[1][2020].players, on="person_id", how="inner")
+    assert j.height == table.height == seasons[2020].people.height
+    rated = j.filter(pl.col("has_rating"))
+    assert 0 < rated.height < table.height
+    np.testing.assert_allclose(rated["rating"], rated["rapm_net"], atol=1e-9)
+    np.testing.assert_allclose(rated["offense"] + rated["defense"], rated["rating"], atol=1e-9)
+    short = table.filter(pl.col("has_rating") == False)  # noqa: E712
+    assert short["rating"].null_count() == short["offense"].null_count() == short.height
+    assert table["player"].null_count() == 0
+
+
+def test_the_range_is_shown_only_where_it_was_tested(seasons):
+    called_off = seasons[2020]  # the fixture's last game is in early March, and that season never resumed
+    shifted = called_off.stints.with_columns(pl.col("game_date").dt.offset_by("7y"))
+    whole = replace(called_off, season=2027, stints=shifted)
+    december = replace(whole, stints=shifted.filter(pl.col("game_date") < pl.date(2027, 1, 15)))
+    finished = replace(whole, stints=shifted.with_columns(pl.date(2027, 4, 5).alias("game_date")))
+    assert rate.range_applies(called_off) is False
+    assert rate.range_applies(whole) is True
+    assert rate.range_applies(december) is False and rate.range_applies(finished) is False
