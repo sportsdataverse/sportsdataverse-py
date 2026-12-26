@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Yahoo Sports Shangrila"
 sidebar_label: "Yahoo Sports Shangrila"
-sidebar_position: 6
+sidebar_position: 7
 description: "WNBA — additional Python functions — Yahoo Sports Shangrila — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Yahoo Sports Shangrila

@@ -62,6 +62,20 @@ __all__ = [
     "load_nhl_edge_goalie_season",
     "load_nhl_edge_team_season",
     "load_nhl_edge_skating_value",
+    "load_nhl_coaches",
+    "load_nhl_event_odds",
+    "load_nhl_injuries",
+    "load_nhl_transactions",
+    "load_nhl_unit_ratings",
+    "load_nhl_total_goals_distribution",
+    "load_nhl_team_ratings",
+    "load_nhl_special_teams_value",
+    "load_nhl_skater_war",
+    "load_nhl_skater_rapm",
+    "load_nhl_score_distribution",
+    "load_nhl_player_props",
+    "load_nhl_goalie_gsax",
+    "load_nhl_game_predictions",
 ]
 
 
@@ -3154,5 +3168,880 @@ def load_nhl_edge_skating_value(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_edge_skating_value")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's NHL head coaches as captured daily: one row per (snapshot day, coach), 32 a day. team_id is null on every row so far, because ESPN's coach record for this league names no team. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NHL loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nhl_coaches(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_event_odds(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_event_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_event_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type                                      |
+        |:----------------------|:-----------------------------------------|
+        |as_of_date             |Date                                      |
+        |league                 |String                                    |
+        |event_id               |Int64                                     |
+        |event_date             |Datetime(time_unit='us', time_zone='UTC') |
+        |status_state           |String                                    |
+        |provider_id            |Int64                                     |
+        |provider_name          |String                                    |
+        |details                |String                                    |
+        |spread                 |Float64                                   |
+        |over_under             |Float64                                   |
+        |home_team_id           |Int64                                     |
+        |away_team_id           |Int64                                     |
+        |home_favorite          |Boolean                                   |
+        |away_favorite          |Boolean                                   |
+        |home_moneyline_open    |Int64                                     |
+        |home_moneyline_close   |Int64                                     |
+        |away_moneyline_open    |Int64                                     |
+        |away_moneyline_close   |Int64                                     |
+        |home_spread_open       |Float64                                   |
+        |home_spread_close      |Float64                                   |
+        |home_spread_odds_open  |Int64                                     |
+        |home_spread_odds_close |Int64                                     |
+        |away_spread_odds_open  |Int64                                     |
+        |away_spread_odds_close |Int64                                     |
+        |total_open             |Float64                                   |
+        |total_close            |Float64                                   |
+        |over_odds_open         |Int64                                     |
+        |over_odds_close        |Int64                                     |
+        |under_odds_open        |Int64                                     |
+        |under_odds_close       |Int64                                     |
+
+    Note:
+        ESPN's NHL pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, puck line and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nhl_event_odds(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_event_odds/event_odds_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_event_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_event_odds")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's NHL injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the END year like the other NHL loaders; the 2026 file holds only the September 8 to 14, 2026 snapshots, taken before ESPN moved to the new season, and 2027 starts on September 15.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_nhl_injuries(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_injuries")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_transactions(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type                                      |
+        |:-----------------|:-----------------------------------------|
+        |as_of_date        |Date                                      |
+        |league            |String                                    |
+        |season            |Int64                                     |
+        |transaction_date  |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id           |Int64                                     |
+        |team_abbreviation |String                                    |
+        |team_display_name |String                                    |
+        |description       |String                                    |
+        |transaction_key   |String                                    |
+
+    Note:
+        ESPN's NHL transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. The file is named by the season's END year (2027 is 2026-27).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nhl_transactions(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_transactions")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_unit_ratings(seasons, return_as_pandas: bool = False):
+    """Load nhl_unit_ratings (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_unit_ratings
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |unit_type      |String  |
+        |team           |String  |
+        |unit_ids       |String  |
+        |unit_players   |String  |
+        |toi_minutes    |Float64 |
+        |on_ice_xgf     |Float64 |
+        |on_ice_xga     |Float64 |
+        |on_ice_xgf_pct |Float64 |
+        |summed_rapm    |Float64 |
+        |unit_value     |Float64 |
+
+    Note:
+        One row per forward line or defense pair, team and season with at least 20 minutes together at 5v5: ice time, expected goals for and against, and a rating shrunk toward the team's average. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_unit_ratings(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_unit_ratings/nhl_unit_ratings_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_unit_ratings: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_unit_ratings")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_total_goals_distribution(seasons, return_as_pandas: bool = False):
+    """Load nhl_total_goals_distribution (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_total_goals_distribution
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int64   |
+        |game_id     |Int64   |
+        |total_goals |Int64   |
+        |prob        |Float64 |
+        |prob_over   |Float64 |
+
+    Note:
+        One row per game and total of goals: the probability that the final score adds up to it, from the pregame expected goals. A game's rows sum to 1. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_total_goals_distribution(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_total_goals_distribution/nhl_total_goals_distribution_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_total_goals_distribution: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_total_goals_distribution")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_team_ratings(seasons, return_as_pandas: bool = False):
+    """Load nhl_team_ratings (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_team_ratings
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type    |
+        |:----------|:-------|
+        |season     |Int64   |
+        |as_of_date |Date    |
+        |team       |String  |
+        |adj_xgf    |Float64 |
+        |adj_xga    |Float64 |
+        |adj_xg_net |Float64 |
+        |adj_gf     |Float64 |
+        |adj_ga     |Float64 |
+        |games      |Int64   |
+        |off_rank   |Int64   |
+        |def_rank   |Int64   |
+        |net_rank   |Int64   |
+        |net_z      |Float64 |
+
+    Note:
+        One row per team and game date: opponent-adjusted expected goals and goals for and against, from the games played before that day, with ranks. Filter to one as_of_date for a table of the league. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_team_ratings(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_team_ratings/nhl_team_ratings_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_team_ratings: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_team_ratings")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_special_teams_value(seasons, return_as_pandas: bool = False):
+    """Load nhl_special_teams_value (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_special_teams_value
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |player_id      |Int64   |
+        |pp_toi_minutes |Float64 |
+        |pk_toi_minutes |Float64 |
+        |pp_value       |Float64 |
+        |pk_value       |Float64 |
+
+    Note:
+        One row per skater and season with ice time on the power play or penalty kill: minutes and goals above average in each. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_special_teams_value(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_special_teams_value/nhl_special_teams_value_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_special_teams_value: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_special_teams_value")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_skater_war(seasons, return_as_pandas: bool = False):
+    """Load nhl_skater_war (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_skater_war
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |season    |Int64   |
+        |player_id |Int64   |
+        |ev_off    |Float64 |
+        |ev_def    |Float64 |
+        |pp        |Float64 |
+        |pk        |Float64 |
+        |pens      |Float64 |
+        |faceoffs  |Float64 |
+        |gar       |Float64 |
+        |war       |Float64 |
+
+    Note:
+        One row per skater and season: goals and wins above replacement, split into even-strength offense and defense, power play, penalty kill, penalties and faceoffs. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_skater_war(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_skater_war/nhl_skater_war_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_skater_war: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_skater_war")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_skater_rapm(seasons, return_as_pandas: bool = False):
+    """Load nhl_skater_rapm (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_skater_rapm
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int64   |
+        |player_id   |Int64   |
+        |xg_rapm_off |Float64 |
+        |xg_rapm_def |Float64 |
+        |xg_rapm     |Float64 |
+        |toi_minutes |Float64 |
+
+    Note:
+        One row per skater and season: the regularized adjusted plus-minus in expected goals per 60 minutes at 5v5, offense and defense. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_skater_rapm(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_skater_rapm/nhl_skater_rapm_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_skater_rapm: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_skater_rapm")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_score_distribution(seasons, return_as_pandas: bool = False):
+    """Load nhl_score_distribution (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_score_distribution
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type    |
+        |:----------------------|:-------|
+        |season                 |Int64   |
+        |game_id                |Int64   |
+        |rank                   |Int64   |
+        |home_goals             |Int64   |
+        |away_goals             |Int64   |
+        |prob                   |Float64 |
+        |prob_beyond_regulation |Float64 |
+
+    Note:
+        One row per game and final score: the probability of each of the game's ten most likely scores, from the pregame expected goals. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_score_distribution(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_score_distribution/nhl_score_distribution_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_score_distribution: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_score_distribution")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_player_props(seasons, return_as_pandas: bool = False):
+    """Load nhl_player_props (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_player_props
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |season    |Int64   |
+        |game_id   |Int64   |
+        |player_id |Int64   |
+        |team      |String  |
+        |opp_team  |String  |
+        |stat      |String  |
+        |proj_mean |Float64 |
+        |proj_sd   |Float64 |
+        |p_over    |Float64 |
+        |line      |Float64 |
+        |game_date |Date    |
+
+    Note:
+        One row per player, game and statistic: the pregame projection of shots on goal and of points, with its standard deviation. No market line is attached, so line and p_over are null. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_player_props(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_player_props/nhl_player_props_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_player_props: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_player_props")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_goalie_gsax(seasons, return_as_pandas: bool = False):
+    """Load nhl_goalie_gsax (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_goalie_gsax
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int64   |
+        |player_id   |Int64   |
+        |goalie      |String  |
+        |shots       |Int64   |
+        |xga         |Float64 |
+        |ga          |Int64   |
+        |gsax        |Float64 |
+        |gsax_per_60 |Float64 |
+
+    Note:
+        One row per goalie and season: unblocked shots faced, expected goals against, goals allowed and goals saved above expected. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_goalie_gsax(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_gsax/nhl_goalie_gsax_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_goalie_gsax: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_goalie_gsax")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_game_predictions(seasons, return_as_pandas: bool = False):
+    """Load nhl_game_predictions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_game_predictions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2010).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |season             |Int64   |
+        |game_id            |Int64   |
+        |game_date          |Date    |
+        |as_of_date         |Date    |
+        |home_team          |String  |
+        |away_team          |String  |
+        |neutral_site       |Boolean |
+        |exp_margin         |Float64 |
+        |home_win_prob      |Float64 |
+        |exp_total          |Float64 |
+        |market_edge        |Float64 |
+        |home_reg_win_prob  |Float64 |
+        |reg_tie_prob       |Float64 |
+        |away_reg_win_prob  |Float64 |
+        |exp_home_reg_goals |Float64 |
+        |exp_away_reg_goals |Float64 |
+
+    Note:
+        One row per game: pregame expected goals, win and regulation-tie probabilities from the two teams' ratings on that day. The first games of a season, before a team has a rating, are null. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2010.
+
+    Example:
+        Quick start::
+
+            load_nhl_game_predictions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2010:
+            raise SeasonNotFoundError("season cannot be less than 2010")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_game_predictions/nhl_game_predictions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_game_predictions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_game_predictions")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

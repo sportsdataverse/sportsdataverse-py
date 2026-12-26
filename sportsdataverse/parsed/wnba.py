@@ -204,14 +204,20 @@ from sportsdataverse.wnba import helper_wnba_standings as helper_wnba_standings 
 from sportsdataverse.wnba import helper_wnba_team_box as helper_wnba_team_box  # noqa: F401
 from sportsdataverse.wnba import helper_wnba_team_items as helper_wnba_team_items  # noqa: F401
 from sportsdataverse.wnba import helper_wnba_team_season_stats as helper_wnba_team_season_stats  # noqa: F401
+from sportsdataverse.wnba import load_wnba_coaches as load_wnba_coaches  # noqa: F401
 from sportsdataverse.wnba import load_wnba_current_impact as load_wnba_current_impact  # noqa: F401
 from sportsdataverse.wnba import load_wnba_draft as load_wnba_draft  # noqa: F401
+from sportsdataverse.wnba import load_wnba_futures as load_wnba_futures  # noqa: F401
+from sportsdataverse.wnba import load_wnba_game_on_off as load_wnba_game_on_off  # noqa: F401
 from sportsdataverse.wnba import load_wnba_game_player_splits as load_wnba_game_player_splits  # noqa: F401
 from sportsdataverse.wnba import load_wnba_game_rosters as load_wnba_game_rosters  # noqa: F401
+from sportsdataverse.wnba import load_wnba_game_stints as load_wnba_game_stints  # noqa: F401
 from sportsdataverse.wnba import load_wnba_game_team_splits as load_wnba_game_team_splits  # noqa: F401
+from sportsdataverse.wnba import load_wnba_game_units as load_wnba_game_units  # noqa: F401
 from sportsdataverse.wnba import load_wnba_group_aliases as load_wnba_group_aliases  # noqa: F401
 from sportsdataverse.wnba import load_wnba_group_seasons as load_wnba_group_seasons  # noqa: F401
 from sportsdataverse.wnba import load_wnba_groups as load_wnba_groups  # noqa: F401
+from sportsdataverse.wnba import load_wnba_injuries as load_wnba_injuries  # noqa: F401
 from sportsdataverse.wnba import load_wnba_official_seasons as load_wnba_official_seasons  # noqa: F401
 from sportsdataverse.wnba import load_wnba_officials as load_wnba_officials  # noqa: F401
 from sportsdataverse.wnba import load_wnba_pbp as load_wnba_pbp  # noqa: F401
@@ -238,6 +244,7 @@ from sportsdataverse.wnba import load_wnba_stats_game_rosters as load_wnba_stats
 from sportsdataverse.wnba import load_wnba_stats_gravity as load_wnba_stats_gravity  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_leaguedash as load_wnba_stats_leaguedash  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_lineups as load_wnba_stats_lineups  # noqa: F401
+from sportsdataverse.wnba import load_wnba_stats_matchups as load_wnba_stats_matchups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_metric_curves as load_wnba_stats_metric_curves  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_officials as load_wnba_stats_officials  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_pbp as load_wnba_stats_pbp  # noqa: F401
@@ -260,6 +267,7 @@ from sportsdataverse.wnba import load_wnba_team_crosswalk as load_wnba_team_cros
 from sportsdataverse.wnba import load_wnba_team_group_seasons as load_wnba_team_group_seasons  # noqa: F401
 from sportsdataverse.wnba import load_wnba_team_power_index as load_wnba_team_power_index  # noqa: F401
 from sportsdataverse.wnba import load_wnba_team_season_stats as load_wnba_team_season_stats  # noqa: F401
+from sportsdataverse.wnba import load_wnba_transactions as load_wnba_transactions  # noqa: F401
 from sportsdataverse.wnba import make_prob_by_context as make_prob_by_context  # noqa: F401
 from sportsdataverse.wnba import make_prob_joint as make_prob_joint  # noqa: F401
 from sportsdataverse.wnba import most_recent_wnba_season as most_recent_wnba_season  # noqa: F401
@@ -542,14 +550,20 @@ __all__ = [
     "helper_wnba_team_box",
     "helper_wnba_team_items",
     "helper_wnba_team_season_stats",
+    "load_wnba_coaches",
     "load_wnba_current_impact",
     "load_wnba_draft",
+    "load_wnba_futures",
+    "load_wnba_game_on_off",
     "load_wnba_game_player_splits",
     "load_wnba_game_rosters",
+    "load_wnba_game_stints",
     "load_wnba_game_team_splits",
+    "load_wnba_game_units",
     "load_wnba_group_aliases",
     "load_wnba_group_seasons",
     "load_wnba_groups",
+    "load_wnba_injuries",
     "load_wnba_official_seasons",
     "load_wnba_officials",
     "load_wnba_pbp",
@@ -576,6 +590,7 @@ __all__ = [
     "load_wnba_stats_gravity",
     "load_wnba_stats_leaguedash",
     "load_wnba_stats_lineups",
+    "load_wnba_stats_matchups",
     "load_wnba_stats_metric_curves",
     "load_wnba_stats_officials",
     "load_wnba_stats_pbp",
@@ -598,6 +613,7 @@ __all__ = [
     "load_wnba_team_group_seasons",
     "load_wnba_team_power_index",
     "load_wnba_team_season_stats",
+    "load_wnba_transactions",
     "make_prob_by_context",
     "make_prob_joint",
     "most_recent_wnba_season",

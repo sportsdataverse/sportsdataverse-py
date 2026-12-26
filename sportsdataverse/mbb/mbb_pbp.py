@@ -10,6 +10,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
+from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
 from sportsdataverse._espn_basketball_pbp import period_end_seconds as _period_end_seconds
 from sportsdataverse._espn_basketball_pbp import pickcenter_odds as _pickcenter_odds
@@ -448,7 +449,7 @@ def helper_mbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
         pbp_txt["plays_mod"].append(p)
     pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
-    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])
+    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])
     pbp_txt["plays"] = (
         pbp_txt["plays"]
         .with_columns(

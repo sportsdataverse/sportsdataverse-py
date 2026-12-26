@@ -64,6 +64,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wnba_game_team_splits` | [espn_wnba_game_team_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_team_splits) | — |
 | `load_wnba_game_player_splits` | [espn_wnba_game_player_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_player_splits) | — |
 | `load_wnba_shot_lineups` | [wnba_shot_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_lineups) | — |
+| `load_wnba_coaches` | [espn_wnba_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_coaches) | — |
+| `load_wnba_futures` | [espn_wnba_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_futures) | — |
+| `load_wnba_injuries` | [espn_wnba_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_injuries) | — |
+| `load_wnba_transactions` | [espn_wnba_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_transactions) | — |
+| `load_wnba_game_stints` | [wnba_game_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_stints) | — |
+| `load_wnba_game_units` | [wnba_game_units](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_units) | — |
+| `load_wnba_game_on_off` | [wnba_game_on_off](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_on_off) | — |
 
 ## Game
 
@@ -72,6 +79,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_game_rosters](loaders/game.md#load_wnba_game_rosters) | Release: espn_wnba_game_rosters · asset … |
 | [load_wnba_game_team_splits](loaders/game.md#load_wnba_game_team_splits) | Release: espn_wnba_game_team_splits · asset … |
 | [load_wnba_game_player_splits](loaders/game.md#load_wnba_game_player_splits) | Release: espn_wnba_game_player_splits · asset … |
+| [load_wnba_game_stints](loaders/game.md#load_wnba_game_stints) | Release: wnba_game_stints · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_stints/wnba_game_stints_{season}.parquet` |
+| [load_wnba_game_units](loaders/game.md#load_wnba_game_units) | Release: wnba_game_units · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_units/wnba_game_units_{season}.parquet` |
+| [load_wnba_game_on_off](loaders/game.md#load_wnba_game_on_off) | Release: wnba_game_on_off · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_on_off/wnba_game_on_off_{season}.parquet` |
 
 ## Player
 
@@ -143,5 +153,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_groups](loaders/other.md#load_wnba_groups) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_groups.parquet` |
 | [load_wnba_group_seasons](loaders/other.md#load_wnba_group_seasons) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_group_seasons.parquet` |
 | [load_wnba_group_aliases](loaders/other.md#load_wnba_group_aliases) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_group_aliases.parquet` |
-| [load_wnba_official_seasons](loaders/other-2.md#load_wnba_official_seasons) | Release: espn_wnba_official_seasons · asset … |
+| [load_wnba_official_seasons](loaders/other.md#load_wnba_official_seasons) | Release: espn_wnba_official_seasons · asset … |
 | [load_wnba_shot_lineups](loaders/other-2.md#load_wnba_shot_lineups) | Release: wnba_shot_lineups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_lineups/shot_lineups_{season}.parquet` |
+| [load_wnba_coaches](loaders/other-2.md#load_wnba_coaches) | Release: espn_wnba_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_coaches/coaches_{season}.parquet` |
+| [load_wnba_futures](loaders/other-2.md#load_wnba_futures) | Release: espn_wnba_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_futures/futures_{season}.parquet` |
+| [load_wnba_injuries](loaders/other-2.md#load_wnba_injuries) | Release: espn_wnba_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_injuries/injuries_{season}.parquet` |
+| [load_wnba_transactions](loaders/other-2.md#load_wnba_transactions) | Release: espn_wnba_transactions · asset … |

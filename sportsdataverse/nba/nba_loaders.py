@@ -98,6 +98,18 @@ __all__ = [
     "load_nba_game_team_splits",
     "load_nba_game_player_splits",
     "load_nba_shot_lineups",
+    "load_nba_coaches",
+    "load_nba_futures",
+    "load_nba_event_odds",
+    "load_nba_injuries",
+    "load_nba_transactions",
+    "load_nba_stats_game_rotations",
+    "load_nba_stats_game_hustle",
+    "load_nba_timeout_habits_team",
+    "load_nba_timeout_habits_coach",
+    "load_nba_game_stints",
+    "load_nba_game_units",
+    "load_nba_game_on_off",
 ]
 
 
@@ -7521,5 +7533,894 @@ def load_nba_shot_lineups(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nba_shot_lineups")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's NBA head coaches as captured daily: one row per (snapshot day, team), 30 a day. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_coaches(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's NBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Team markets, awards and season leaders. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_futures(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_futures")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_event_odds(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_event_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_event_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type                                      |
+        |:----------------------|:-----------------------------------------|
+        |as_of_date             |Date                                      |
+        |league                 |String                                    |
+        |event_id               |Int64                                     |
+        |event_date             |Datetime(time_unit='us', time_zone='UTC') |
+        |status_state           |String                                    |
+        |provider_id            |Int64                                     |
+        |provider_name          |String                                    |
+        |details                |String                                    |
+        |spread                 |Float64                                   |
+        |over_under             |Float64                                   |
+        |home_team_id           |Int64                                     |
+        |away_team_id           |Int64                                     |
+        |home_favorite          |Boolean                                   |
+        |away_favorite          |Boolean                                   |
+        |home_moneyline_open    |Int64                                     |
+        |home_moneyline_close   |Int64                                     |
+        |away_moneyline_open    |Int64                                     |
+        |away_moneyline_close   |Int64                                     |
+        |home_spread_open       |Float64                                   |
+        |home_spread_close      |Float64                                   |
+        |home_spread_odds_open  |Int64                                     |
+        |home_spread_odds_close |Int64                                     |
+        |away_spread_odds_open  |Int64                                     |
+        |away_spread_odds_close |Int64                                     |
+        |total_open             |Float64                                   |
+        |total_close            |Float64                                   |
+        |over_odds_open         |Int64                                     |
+        |over_odds_close        |Int64                                     |
+        |under_odds_open        |Int64                                     |
+        |under_odds_close       |Int64                                     |
+
+    Note:
+        ESPN's NBA pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_event_odds(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_event_odds/event_odds_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_event_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_event_odds")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's NBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_injuries(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_injuries")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_transactions(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type                                      |
+        |:-----------------|:-----------------------------------------|
+        |as_of_date        |Date                                      |
+        |league            |String                                    |
+        |season            |Int64                                     |
+        |transaction_date  |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id           |Int64                                     |
+        |team_abbreviation |String                                    |
+        |team_display_name |String                                    |
+        |description       |String                                    |
+        |transaction_key   |String                                    |
+
+    Note:
+        ESPN's NBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. The file is named by the season's END year (2027 is 2026-27).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_transactions(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_transactions")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_game_rotations(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_game_rotations (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_rotations
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+            Pass the season's START year (e.g. ``2015`` for the
+            2015-16 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_game_rotations(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name          |type    |
+        |:-----------------|:-------|
+        |game_id           |String  |
+        |team_id           |Int64   |
+        |team_city         |String  |
+        |team_name         |String  |
+        |person_id         |Int64   |
+        |player_first      |String  |
+        |player_last       |String  |
+        |in_time_real      |Int64   |
+        |out_time_real     |Int64   |
+        |player_pts        |Int64   |
+        |pt_diff           |Int64   |
+        |usg_pct           |Float64 |
+        |season            |Int32   |
+        |season_type_id    |String  |
+        |side              |String  |
+        |rotation_complete |Boolean |
+
+    Note:
+        One row per stint of a player in a game, from stats.nba.com's gamerotation: when the player came in and went out, points and scoring margin. Times are tenths of a second of game time since the tip. The league's feed lacks stints in about one team game in 220; rotation_complete is False there. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_game_rotations(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_rotations/game_rotations_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_game_rotations: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_game_rotations")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_game_hustle(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_game_hustle (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_hustle
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+            Pass the season's START year (e.g. ``2015`` for the
+            2015-16 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_game_hustle(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name                  |type   |
+        |:-------------------------|:------|
+        |game_id                   |String |
+        |team_id                   |Int64  |
+        |team_abbreviation         |String |
+        |team_city                 |String |
+        |player_id                 |Int64  |
+        |player_name               |String |
+        |start_position            |String |
+        |comment                   |String |
+        |minutes                   |String |
+        |pts                       |Int64  |
+        |contested_shots           |Int64  |
+        |contested_shots_2_pt      |Int64  |
+        |contested_shots_3_pt      |Int64  |
+        |deflections               |Int64  |
+        |charges_drawn             |Int64  |
+        |screen_assists            |Int64  |
+        |screen_ast_pts            |Int64  |
+        |off_loose_balls_recovered |Int64  |
+        |def_loose_balls_recovered |Int64  |
+        |loose_balls_recovered     |Int64  |
+        |off_boxouts               |Int64  |
+        |def_boxouts               |Int64  |
+        |box_out_player_team_rebs  |Int64  |
+        |box_out_player_rebs       |Int64  |
+        |box_outs                  |Int64  |
+        |season                    |Int32  |
+        |season_type_id            |String |
+
+    Note:
+        One row per player and game from stats.nba.com's hustle box score: contested shots, deflections, screen assists, loose balls and box outs. 2015-16 is published for the playoffs only, when tracking began, and box outs start in 2017-18. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_game_hustle(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_hustle/game_hustle_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_game_hustle: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_game_hustle")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_timeout_habits_team(return_as_pandas: bool = False):
+    """Load nba_timeout_habits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name                    |type    |
+        |:---------------------------|:-------|
+        |season                      |Int64   |
+        |team_id                     |Int64   |
+        |team_abbreviation           |String  |
+        |games                       |Int64   |
+        |timeouts                    |Int64   |
+        |timeouts_per_game           |Float64 |
+        |challenge_timeouts          |Int64   |
+        |first_timeout_minutes       |Float64 |
+        |early_timeout_games         |Int64   |
+        |early_timeout_share         |Float64 |
+        |possessions_down_5          |Int64   |
+        |timeouts_down_5             |Int64   |
+        |timeout_share_down_5        |Float64 |
+        |run_against_at_timeout      |Float64 |
+        |left_at_3_min               |Float64 |
+        |under_2_left_at_3_min_share |Float64 |
+
+    Note:
+        One season-less file: one row per NBA team and regular season with how it used its timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league's play-by-play.
+
+    Example:
+        Quick start::
+
+            load_nba_timeout_habits_team()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_timeout_habits/nba_timeout_habits_team.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_timeout_habits_team: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_timeout_habits_team")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_timeout_habits_coach(return_as_pandas: bool = False):
+    """Load nba_timeout_habits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name                    |type    |
+        |:---------------------------|:-------|
+        |season                      |Int64   |
+        |team_id                     |Int64   |
+        |team_abbreviation           |String  |
+        |coach_id                    |String  |
+        |coach_name                  |String  |
+        |is_interim                  |Boolean |
+        |games                       |Int64   |
+        |timeouts                    |Int64   |
+        |timeouts_per_game           |Float64 |
+        |challenge_timeouts          |Int64   |
+        |first_timeout_minutes       |Float64 |
+        |early_timeout_games         |Int64   |
+        |early_timeout_share         |Float64 |
+        |possessions_down_5          |Int64   |
+        |timeouts_down_5             |Int64   |
+        |timeout_share_down_5        |Float64 |
+        |run_against_at_timeout      |Float64 |
+        |left_at_3_min               |Float64 |
+        |under_2_left_at_3_min_share |Float64 |
+
+    Note:
+        One season-less file: one row per NBA head coach, team and regular season with how they used timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league's play-by-play. The coach of each game comes from Wikipedia's lists of coaching changes, so this table is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): credit Wikipedia, and share anything you adapt from it under the same license.
+
+    Example:
+        Quick start::
+
+            load_nba_timeout_habits_coach()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_timeout_habits/nba_timeout_habits_coach.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_timeout_habits_coach: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_timeout_habits_coach")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_stints(seasons, return_as_pandas: bool = False):
+    """Load nba_game_stints (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_stints
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name     |type    |
+        |:------------|:-------|
+        |season       |Int64   |
+        |game_id      |String  |
+        |team_id      |Int64   |
+        |opp_team_id  |Int64   |
+        |player_id    |Int64   |
+        |stint_number |Int64   |
+        |period       |Int64   |
+        |clock_in     |Float64 |
+        |clock_out    |Float64 |
+        |seconds      |Float64 |
+        |minutes      |Float64 |
+        |poss         |Int64   |
+        |opp_poss     |Int64   |
+        |pts          |Int64   |
+        |opp_pts      |Int64   |
+        |plus_minus   |Int64   |
+        |points       |Int64   |
+        |fgm          |Int64   |
+        |fga          |Int64   |
+        |fg3m         |Int64   |
+        |fg3a         |Int64   |
+        |ftm          |Int64   |
+        |fta          |Int64   |
+        |oreb         |Int64   |
+        |dreb         |Int64   |
+        |reb          |Int64   |
+        |ast          |Int64   |
+        |stl          |Int64   |
+        |blk          |Int64   |
+        |tov          |Int64   |
+        |pf           |Int64   |
+
+    Note:
+        One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_game_stints(seasons=2006)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_stints/nba_game_stints_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_stints: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_stints")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_units(seasons, return_as_pandas: bool = False):
+    """Load nba_game_units (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_units
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |n_players      |Int64   |
+        |lineup_id      |String  |
+        |player_1       |Int64   |
+        |player_2       |Int64   |
+        |player_3       |Int64   |
+        |player_4       |Int64   |
+        |player_5       |Int64   |
+        |minutes        |Float64 |
+        |seconds        |Float64 |
+        |poss           |Int64   |
+        |opp_poss       |Int64   |
+        |pts            |Int64   |
+        |opp_pts        |Int64   |
+        |plus_minus     |Int64   |
+        |off_rtg        |Float64 |
+        |def_rtg        |Float64 |
+        |net_rtg        |Float64 |
+        |efg_pct        |Float64 |
+        |tov_pct        |Float64 |
+        |orb_pct        |Float64 |
+        |ft_rate        |Float64 |
+        |opp_efg_pct    |Float64 |
+        |opp_tov_pct    |Float64 |
+        |opp_orb_pct    |Float64 |
+        |opp_ft_rate    |Float64 |
+        |rim_rate       |Float64 |
+        |mid_rate       |Float64 |
+        |fg3_rate       |Float64 |
+        |rim_pct        |Float64 |
+        |mid_pct        |Float64 |
+        |fg3_pct        |Float64 |
+        |opp_rim_rate   |Float64 |
+        |opp_mid_rate   |Float64 |
+        |opp_fg3_rate   |Float64 |
+        |opp_rim_pct    |Float64 |
+        |opp_mid_pct    |Float64 |
+        |opp_fg3_pct    |Float64 |
+        |off_rtg_n      |Int64   |
+        |def_rtg_n      |Int64   |
+        |net_rtg_n      |Int64   |
+        |efg_pct_n      |Int64   |
+        |tov_pct_n      |Int64   |
+        |orb_pct_n      |Int64   |
+        |ft_rate_n      |Int64   |
+        |opp_efg_pct_n  |Int64   |
+        |opp_tov_pct_n  |Int64   |
+        |opp_orb_pct_n  |Int64   |
+        |opp_ft_rate_n  |Int64   |
+        |rim_rate_n     |Int64   |
+        |mid_rate_n     |Int64   |
+        |fg3_rate_n     |Int64   |
+        |rim_pct_n      |Int64   |
+        |mid_pct_n      |Int64   |
+        |fg3_pct_n      |Int64   |
+        |opp_rim_rate_n |Int64   |
+        |opp_mid_rate_n |Int64   |
+        |opp_fg3_rate_n |Int64   |
+        |opp_rim_pct_n  |Int64   |
+        |opp_mid_pct_n  |Int64   |
+        |opp_fg3_pct_n  |Int64   |
+
+    Note:
+        One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_game_units(seasons=2006)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_units/nba_game_units_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_units: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_units")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_on_off(seasons, return_as_pandas: bool = False):
+    """Load nba_game_on_off (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_on_off
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |player_id      |Int64   |
+        |minutes_on     |Float64 |
+        |poss_on        |Int64   |
+        |opp_poss_on    |Int64   |
+        |pts_on         |Int64   |
+        |opp_pts_on     |Int64   |
+        |plus_minus_on  |Int64   |
+        |off_rtg_on     |Float64 |
+        |def_rtg_on     |Float64 |
+        |net_rtg_on     |Float64 |
+        |minutes_off    |Float64 |
+        |poss_off       |Int64   |
+        |opp_poss_off   |Int64   |
+        |pts_off        |Int64   |
+        |opp_pts_off    |Int64   |
+        |plus_minus_off |Int64   |
+        |off_rtg_off    |Float64 |
+        |def_rtg_off    |Float64 |
+        |net_rtg_off    |Float64 |
+        |off_rtg_diff   |Float64 |
+        |def_rtg_diff   |Float64 |
+        |net_rtg_diff   |Float64 |
+        |off_rtg_on_n   |Int64   |
+        |def_rtg_on_n   |Int64   |
+        |net_rtg_on_n   |Int64   |
+        |off_rtg_off_n  |Int64   |
+        |def_rtg_off_n  |Int64   |
+        |net_rtg_off_n  |Int64   |
+        |off_rtg_diff_n |Int64   |
+        |def_rtg_diff_n |Int64   |
+        |net_rtg_diff_n |Int64   |
+
+    Note:
+        One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2006 is 2005-06. Published through 2006 so far (December 26, 2026), the later seasons to follow; a season with no file is skipped with a warning.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_game_on_off(seasons=2006)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_on_off/nba_game_on_off_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_on_off: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_on_off")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
