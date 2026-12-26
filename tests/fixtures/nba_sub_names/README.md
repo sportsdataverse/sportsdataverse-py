@@ -22,3 +22,11 @@ the player who went off kept his place. Agreement counts the feed rows whose ten
 
 `1029800113` (copied 2026-12-23, `wnba_stats/json/<endpoint>/1998/`) has only the plays and the box score. Against
 the box score's minutes its lineups were 32.8 player-minutes off with two ids for one player and 4.8 with one.
+
+Three NBA games copied 2026-12-26 from hoopR-nba-stats-raw (`c9542ad`), `nba_stats/json/<endpoint>/<season>/`:
+
+| Game | Files | Why |
+|---|---|---|
+| `0029601099` | plays, box score | Melvin Booker is 775 in the plays, 511 in the box score (14 games of 1996-97) |
+| `0029600021` | plays, box score | Lionel Simmons is 471 in the plays, 1489 in the box score (this game only) |
+| `0021900696` | plays | a replay ruling, without a team, carries the number 775 |
