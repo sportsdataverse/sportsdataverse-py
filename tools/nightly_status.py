@@ -76,6 +76,7 @@ def audit_nightly(run, jobs, reports, registry):
     valid_jobs = [
         job for job in jobs if (job["run_id"], job["run_attempt"], job["head_sha"]) == (run["id"], attempt, sha)
     ]
+    counts = Counter(job["name"] for job in valid_jobs)
     ok = Counter(job["name"] for job in valid_jobs if job["conclusion"] == "success")
     coverage = [j for j in valid_jobs if j["name"] == "coverage delta (offline suite)"]
     coverage_passed = (
@@ -88,7 +89,7 @@ def audit_nightly(run, jobs, reports, registry):
     # outcome, but do not assign that result to a different local test.
     after_repair = included(REPAIR, sha)
     follow_up = {key: outcomes.get(key) for key in FOLLOW_UP}
-    incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
+    incomplete = sorted(job for job in expected_jobs if counts[job] != 1 or ok[job] != 1)
     export = scheduled_exports(run, jobs, coverage)
     includes_wbb = included(WBB_EXPORT_REPAIR, sha)
     recovered = (
@@ -148,7 +149,14 @@ def compare_current(result, scheduled):
             key: key in at_head and key in at_run and at_head[key][1] == at_run[key][1]
             for key in result.get("follow_up", {})
         }
-        return {"changed_since_run": changed_failures(result, scheduled, current), "same_follow_up_definitions": same}
+        # A replaced definition must earn its own scheduled kill, even if its predecessor
+        # passed. Moving an identical definition to another shard does not invalidate it.
+        pending = sorted(key for key, (_, digest) in at_head.items() if key not in at_run or at_run[key][1] != digest)
+        return {
+            "changed_since_run": changed_failures(result, scheduled, current),
+            "same_follow_up_definitions": same,
+            "awaiting_scheduled_evidence": pending,
+        }
     except (
         OSError,
         subprocess.CalledProcessError,
@@ -181,7 +189,11 @@ def main():
     if audit.errors:
         result.update(recovered=False, unavailable=audit.errors)
     print(json.dumps(result, indent=2))
-    return 0 if result["recovered"] and result["follow_up_verified"] else 1
+    return (
+        0
+        if result["recovered"] and result["follow_up_verified"] and result.get("awaiting_scheduled_evidence") == []
+        else 1
+    )
 
 
 if __name__ == "__main__":

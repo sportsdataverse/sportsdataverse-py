@@ -89,3 +89,26 @@ def test_follow_up_comparison_retains_scheduled_definitions(monkeypatch):
     assert not any(nightly_status.compare_current(result, registry)["same_follow_up_definitions"].values())
 
     assert nightly_status.compare_current({"not_killed": {}}, registry) == {"changed_since_run": {}}
+
+
+def test_a_previous_kill_does_not_cover_new_or_changed_definitions(monkeypatch):
+    from tools import nightly_status
+
+    run, jobs, reports, registry = _capture()
+    result = audit_nightly(run, jobs, reports, registry)
+    killed = [r for r in registry if r["id"] not in result["not_killed"]]
+    changed, new = killed[:2]
+    current = [dict(r, test=new["test"]) if r is changed else r for r in reversed(registry)]
+    monkeypatch.setattr(nightly_status, "registry_at", lambda revision: current)
+    scheduled = [r for r in registry if r is not new]
+    comparison = nightly_status.compare_current(result, scheduled)
+    assert comparison["awaiting_scheduled_evidence"] == sorted([new["id"], changed["id"]])
+    assert comparison["changed_since_run"] == {}
+    assert nightly_status.compare_current(result, current)["awaiting_scheduled_evidence"] == []
+
+
+def test_duplicate_failed_job_cannot_hide_behind_a_success():
+    run, jobs, reports, registry = _capture()
+    passed = next(j for j in jobs if j["name"].startswith("mutation registry") and j["conclusion"] == "success")
+    jobs.append(dict(passed, conclusion="failure"))
+    assert passed["name"] in audit_nightly(run, jobs, reports, registry)["unverified_jobs"]

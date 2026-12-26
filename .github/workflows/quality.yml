@@ -305,6 +305,8 @@ jobs:
       delta: ${{ steps.delta.outcome }}
       snapshot: ${{ steps.snapshot.outcome }}
       upload: ${{ steps.upload.outcome }}
+      scoreboard_id: ${{ steps.upload.outputs.artifact-id }}
+      scoreboard_attempt: ${{ github.run_attempt }}
       codecov: ${{ steps.codecov.outcome }}
       nodes: ${{ steps.failures.outputs.nodes }}
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
@@ -361,14 +363,15 @@ jobs:
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/coverage-devel.json --coverage-json coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: snapshot the CI numbers (re-seed baseline/ from this artifact)
         id: snapshot
-        # always(): a failed test or a failed gate still publishes what it measured (the badge shows the drop).
+        # always(): keep diagnostics for failed attempts without updating the badge.
         if: ${{ always() && hashFiles('coverage.json') != '' }}
         run: uv run --frozen python tools/quality_scoreboard.py --write scoreboard-ci.json --coverage-json coverage.json > /dev/null
       - uses: actions/upload-artifact@v7
         id: upload
         if: ${{ always() && hashFiles('coverage.json') != '' }}
         with:
-          name: coverage-scoreboard
+          name: coverage-scoreboard-${{ github.run_attempt }}
+          if-no-files-found: error
           path: |
             coverage.json
             scoreboard-ci.json
@@ -383,10 +386,13 @@ jobs:
     #   coverage-all.json = the plain pytest-cov total, generated wrappers included
     name: publish coverage badge (main only)
     needs: coverage
-    # Runs after a failed coverage job too (a failed test or gate still measured something),
-    # so the badge shows a drop instead of keeping the older, higher number. When no artifact
-    # was uploaded, download-artifact fails and nothing is published.
-    if: ${{ !cancelled() && needs.coverage.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    # A timeout can leave no artifact. A partial rerun may retain an older job's outputs.
+    # Keep the previous badge until this attempt has a complete passing measurement.
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+          && needs.coverage.result == 'success' && needs.coverage.outputs.upload == 'success'
+          && needs.coverage.outputs.scoreboard_id != ''
+          && needs.coverage.outputs.scoreboard_attempt == github.run_attempt }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -396,7 +402,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: coverage-scoreboard
+          artifact-ids: ${{ needs.coverage.outputs.scoreboard_id }}
+          merge-multiple: true
           path: art
       - name: Check out the badges branch
         env:
