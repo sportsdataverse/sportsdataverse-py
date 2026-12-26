@@ -26,7 +26,8 @@ def test_independent_notebooks_required_for_recovery():
     for job in ("live", "notebooks"):
         assert f"needs.{job}.result == 'success'" in closed["if"]
         assert f"needs.{job}.result != 'success'" in opened["if"]
-    assert "||" not in closed["if"]
+    assert "&& needs.notebooks.result == 'success'" in closed["if"]
+    assert "&& (github.event_name != 'schedule' || needs.wbb.result == 'success')" in closed["if"]
     assert "||" in opened["if"]
 
 

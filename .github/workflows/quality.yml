@@ -62,6 +62,24 @@ defaults:
     # has `-e`, which would let `... | tee` mask a scoreboard exit 1.
     shell: bash
 jobs:
+  wbb:
+    name: WBB export contract
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+      - name: Install project and dependencies
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2
+      - name: Verify WBB export surface
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
+
   lint-typecheck:
     name: ruff + mypy
     outputs:
@@ -354,9 +372,6 @@ jobs:
           path: |
             coverage.json
             scoreboard-ci.json
-      - name: Verify WBB export surface
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
-        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
 
   coverage-badge:
     # Publishes the two coverage numbers of the nightly main run as shields.io endpoint JSON on
@@ -521,16 +536,17 @@ jobs:
     # The nightly jobs no longer gate a merge, so a red one opens (or comments on) a single tracking
     # issue labeled `nightly:red` instead of waiting for someone to read the Actions tab.
     name: nightly red -> tracking issue
-    needs: [coverage, mutants]
+    needs: [coverage, mutants, wbb]
     # != 'success', not == 'failure': a job or shard that hits timeout-minutes ends `cancelled`, and the
     # matrix result with it. !cancelled() still skips a run canceled as a whole.
-    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success') }}
+    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success' || needs.wbb.result != 'success') }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
       - uses: actions/github-script@v9
         env:
+          WBB: ${{ needs.wbb.result }}
           COVERAGE: ${{ needs.coverage.result }}
           STEPS: ${{ toJSON(needs.coverage.outputs) }}
           MUTANTS: ${{ needs.mutants.result }}
@@ -547,6 +563,7 @@ jobs:
               ...['tests', 'delta', 'snapshot', 'upload', 'codecov'].map(
                 key => `  - ${key === 'codecov' ? 'Codecov (advisory)' : key}: ${steps[key] || 'unreported'}`
               ),
+              `- WBB export contract: ${process.env.WBB}`,
               `- Mutation registry: ${process.env.MUTANTS}`,
               ...(nodes ? ['', 'Failing tests (first 10, without parameters)', '```', nodes.split('|').join('\n'), '```'] : []),
             ].join('\n');

@@ -15,7 +15,7 @@ import zipfile
 
 from tools.main_checks import api, timestamp
 from tools.torvik_status import scheduled_result
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages, wbb_export_status
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages, scheduled_exports
 
 
 # A partial notebook collection can be green even when a tutorial disappeared.
@@ -100,7 +100,7 @@ def live_report(run, jobs, notebook):
     if len(matching) == 1 and matching[0]["completed_at"] and matching[0]["started_at"]:
         elapsed = (timestamp(matching[0]["completed_at"]) - timestamp(matching[0]["started_at"])).total_seconds()
     repaired = included("77495af7d3b6", run["head_sha"])
-    export = wbb_export_status(matching)
+    export = scheduled_exports(run, jobs, matching)
     includes_wbb = included(WBB_EXPORT_REPAIR, run["head_sha"])
     passed = (
         repaired

@@ -30,6 +30,24 @@ concurrency:
   group: ${{ inputs.torvik_only && 'torvik-probe' || 'live-tests-cron' }}
   cancel-in-progress: false
 jobs:
+  wbb:
+    name: WBB export contract
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+      - name: Install project and dependencies
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2
+      - name: Verify WBB export surface
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
+
   live:
     name: pytest --live (ubuntu / py3.13.2)
     runs-on: ubuntu-latest
@@ -120,9 +138,6 @@ jobs:
         run: |
           set -o pipefail
           uv run --frozen python tools/codegen/generate.py --audit-loader-columns 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Verify WBB export surface
-        if: ${{ !cancelled() && github.event_name == 'schedule' }}
-        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
       - name: Upload pytest log
         if: always()
         uses: actions/upload-artifact@v7
@@ -186,7 +201,7 @@ jobs:
 
   report:
     name: drift tracking issue
-    needs: [live, notebooks]
+    needs: [live, notebooks, wbb]
     if: ${{ !cancelled() && !inputs.torvik_only }}
     runs-on: ubuntu-latest
     permissions:
@@ -200,9 +215,10 @@ jobs:
         # Incomplete jobs must never clear a drift issue.
         if: >-
           ${{ github.ref == 'refs/heads/main' && (needs.live.result != 'success'
-          || needs.notebooks.result != 'success') }}
+          || needs.notebooks.result != 'success' || (github.event_name == 'schedule' && needs.wbb.result != 'success')) }}
         uses: actions/github-script@v9
         env:
+          WBB_STATUS: ${{ needs.wbb.result }}
           LIVE_STATUS: ${{ needs.live.result }}
           NOTEBOOK_STATUS: ${{ needs.notebooks.result }}
         with:
@@ -214,7 +230,7 @@ jobs:
               ``,
               `Run: ${runUrl}`,
               ``,
-              `Live suite: ${process.env.LIVE_STATUS}. Notebooks: ${process.env.NOTEBOOK_STATUS}.`,
+              `Live suite: ${process.env.LIVE_STATUS}. Notebooks: ${process.env.NOTEBOOK_STATUS}. WBB exports: ${process.env.WBB_STATUS}.`,
               'See the run and its separate log artifacts for details.',
               '',
               `Likely causes:`,
@@ -263,7 +279,8 @@ jobs:
       - name: Close drift tracking issue on green
         # main only: a branch dispatch tests that branch, which proves nothing about main.
         if: >-
-          ${{ github.ref == 'refs/heads/main' && needs.live.result == 'success' && needs.notebooks.result == 'success' }}
+          ${{ github.ref == 'refs/heads/main' && needs.live.result == 'success' && needs.notebooks.result == 'success'
+          && (github.event_name != 'schedule' || needs.wbb.result == 'success') }}
         uses: actions/github-script@v9
         with:
           script: |

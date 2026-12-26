@@ -16,7 +16,7 @@ import yaml
 
 from tools.main_checks import api
 from tools.run_mutants import load_registry
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages, wbb_export_status
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages, scheduled_exports
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
@@ -89,7 +89,7 @@ def audit_nightly(run, jobs, reports, registry):
     after_repair = included(REPAIR, sha)
     follow_up = {key: outcomes.get(key) for key in FOLLOW_UP}
     incomplete = sorted(job for job in expected_jobs if ok[job] != 1)
-    export = wbb_export_status(coverage)
+    export = scheduled_exports(run, jobs, coverage)
     includes_wbb = included(WBB_EXPORT_REPAIR, sha)
     recovered = (
         after_repair
