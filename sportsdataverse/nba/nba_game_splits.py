@@ -370,14 +370,21 @@ def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
     games of 2010-11, which list them, a turnover stood between a make and the same team's next shot on a later
     clock 97 times in 100. False on every play of a game that lists a turnover, is too short to tell or is played in
     quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
+
+    A free throw at a technical foul's clock is passed over (``_at_tech``): those games call it a plain free throw,
+    and after a technical the ball stays where it was, so the play before it says who had the ball.
     """
     halves = (rows["_clk"].max() or 0) > 900
     mistyped = pl.col("text").cast(pl.String).fill_null("").str.contains(r"(?i)^\s*(?:nan)?\s*$|timeout")
     listed = rows.filter(pl.col("_tov") & ~mistyped).height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
     if not halves or listed or rows["_fga"].sum() < _FULL_GAME_SHOTS:
         return pl.lit(False)
-    scored = (pl.col("_made") & (pl.col("_fga") | pl.col("_ft"))).shift(1)
-    gone = pl.col("_clk").shift(1) - pl.col("_clk")
+    before = (
+        pl.when(~pl.col("_at_tech")).then(pl.struct("_team", "_clk", "_made", "_fga", "_ft")).forward_fill().shift(1)
+    )
+    team, clk, made, fga, ft = (before.struct.field(c) for c in ("_team", "_clk", "_made", "_fga", "_ft"))
+    scored = made & (fga | ft) & (team == pl.col("_team")) & ~pl.col("_at_tech")
+    gone = clk - pl.col("_clk")
     later = gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0)
     # the same trip, its shots logged seconds apart: one shooter, and no foul between them
     shooter = pl.col("text").cast(pl.String).str.extract(r"(?i)^(.*?)\s+(?:made|missed)\b")
@@ -407,6 +414,13 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
             & pl.col("_team").is_in([home, away])
         ).alias("_off"),
         pl.col("text").cast(pl.String).str.contains(r"(?i)\bfoul\b").fill_null(False).cum_sum().alias("_fouls"),
+        # a free throw that may be a technical's, though its own text does not say so
+        (
+            pl.col("_ft")
+            & (pl.col("text").cast(pl.String).str.contains("(?i)technical") & ~pl.col("_ft")).any().over(per, clk)
+        )
+        .fill_null(False)
+        .alias("_at_tech"),
         # the most recent shot before the play, and the next shot after it, with its clock
         _shot_kind().forward_fill().shift(1).alias("_prev_shot"),
         _shot_kind().backward_fill().shift(-1).alias("_next_shot"),

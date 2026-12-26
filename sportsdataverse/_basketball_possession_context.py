@@ -17,7 +17,8 @@ and that possession's offense (the source's own: ESPN through
   held ball on the first row, at a team rebound's clock (a tie-up on the rebound) or with no hand-over, makes it
   ``after_jump_ball``; after a make, a turnover or a player's rebound it is a held ball within the possession
   that hand-over began. An ESPN possession right after one of the same side (a game that lists no turnovers) has
-  no hand-over either: the turnover between them is not in the feed.
+  no hand-over either: the turnover between them is not in the feed. A steal ESPN lists with no turnover beside it,
+  by the side that has the ball next, is a live-ball turnover.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
   first-row rebound or held ball) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
@@ -160,8 +161,8 @@ def _period_lengths() -> tuple[pl.Expr, pl.Expr]:
     return pl.when(pl.col("_period") > reg_n).then(300.0).otherwise(reg_len), reg_n
 
 
-def _codes() -> pl.Expr:
-    """The event that hands the ball over, on its own row (null elsewhere)."""
+def _codes(lone_steal: bool = False) -> pl.Expr:
+    """The event that hands the ball over, on its own row (null elsewhere); ``lone_steal``: ``_lone_steal`` is one."""
     made_fg = _true("is_field_goal") & _true("is_made_shot")
     # a technical or flagrant free throw leaves the ball where it was: it hands nothing over. stats.ncaa.org
     # labels by clock, so at a clock that also has the other team's shooting or bonus foul it may be that trip's
@@ -173,7 +174,7 @@ def _codes() -> pl.Expr:
         .then(pl.lit("after_made_fg"))
         .when(ft & _true("_made_ft"))
         .then(pl.lit("after_made_ft"))
-        .when(_true("is_live_ball_turnover"))
+        .when(_true("is_live_ball_turnover") | (pl.col("_lone_steal") if lone_steal else pl.lit(False)))
         .then(pl.lit("after_live_ball_turnover"))
         .when(_true("is_turnover"))
         .then(pl.lit("after_dead_ball_turnover"))
@@ -189,7 +190,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     """Per possession: ``possession_start_type``, its start clock and the timeouts counted before it."""
     team_to = _true("is_timeout") & (pl.col("timeout_type").fill_null("") != "official")
     ev = ev.with_columns(
-        _codes().alias("_code"),
+        _codes("_lone_steal" in ev.columns).alias("_code"),
         team_to.cast(pl.Int32).cum_sum().over(**_over()).alias("_to_cum"),
     ).with_columns(
         # the last hand-over strictly before this row, with where and when it happened
@@ -227,7 +228,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
         False
     )
     if "_unseen_to" in ev.columns:  # ESPN's: a turnover the feed does not list came before the possession
-        seen &= ~pl.col("_unseen_to")
+        seen &= ~pl.col("_unseen_to") | (pl.col("_last_code") == "after_live_ball_turnover").fill_null(False)
     rebound = _true("is_rebound")
     # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
@@ -623,13 +624,25 @@ def espn_possession_context(
     )
     # two possessions of one side in a row: a turnover the feed does not list came between (_unseen_turnover), so the
     # basket before it did not hand the ball over
-    runs = ev.group_by(_G, "_poss").agg(pl.col("_offense").first(), pl.col("_period").first())
+    runs = ev.group_by(_G, "_poss").agg(
+        pl.col("_offense").first(), pl.col("_period").first(), _true("is_rebound").sort_by("_ord").first().alias("_reb")
+    )
     again = [(pl.col(c) == pl.col(c).shift(1).over(_G, order_by="_poss")) for c in ("_offense", "_period")]
     runs = runs.filter(pl.col("_poss").is_not_null()).select(
-        _G, "_poss", (again[0] & again[1]).fill_null(False).alias("_unseen_to")
+        _G,
+        "_poss",
+        (again[0] & again[1]).fill_null(False).alias("_unseen_to"),
+        pl.when(~pl.col("_reb")).then(pl.col("_offense")).shift(-1).over(_G, order_by="_poss").alias("_next_offense"),
     )
+    # a steal with no turnover beside it (college through 2008-09 lists the steal alone) by the side that has the ball
+    # next is the turnover: it handed the ball over, live (not to a possession that opens on a rebound: that miss is
+    # later than the steal, in a feed that lost its shots)
+    beside = [_true("is_turnover").shift(k).over(**_over()).fill_null(False) for k in (-2, -1, 0, 1, 2)]
     ev = ev.join(runs, on=[_G, "_poss"], how="left", maintain_order="left").with_columns(
-        pl.col("_unseen_to").fill_null(False)
+        pl.col("_unseen_to").fill_null(False),
+        (_true("is_steal") & ~pl.any_horizontal(beside) & (pl.col("_team") == pl.col("_next_offense")))
+        .fill_null(False)
+        .alias("_lone_steal"),
     )
     ev = infer_foul_class(ev)
     base = indexed.drop(_FOUL_FILLED).join(

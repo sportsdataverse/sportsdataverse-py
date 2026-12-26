@@ -792,3 +792,32 @@ def test_a_side_that_scored_twice_running_did_not_start_on_its_own_basket() -> N
     assert set(runs["possession_start_type"]) <= {"after_other_dead_ball", "after_def_rebound"}
     assert runs["seconds_into_possession"].max() == 0
     assert "after_made_fg" in set(first.filter(~again)["possession_start_type"])
+
+
+@pytest.mark.parametrize(
+    ("team", "want"),
+    [(99, ("after_live_ball_turnover", 4.0, True)), (2633, ("after_other_dead_ball", 0.0, False))],
+    ids=["by-the-side-with-the-ball-next", "by-the-other-side"],
+)
+def test_a_steal_listed_without_its_turnover_hands_the_ball_over(team: int, want: tuple[str, float, bool]) -> None:
+    # 260402633 (no turnovers): Augustus scores at 12:36 and her team again at 12:07. A steal between, at 12:11, as
+    # ESPN lists it in men's 2005-06 to 2008-09, is the turnover the feed leaves out, and starts a fast break
+    pbp = pl.read_parquet(FX / "second_chance" / "wbb_260402633_pbp.parquet").sort("game_play_number")
+    basket = (pl.col("period_number") == 1) & (pl.col("clock_display_value") == "12:07")
+    at = pbp.with_row_index("r").filter(basket)["r"][0]
+    clocks = [c for c in ("start_quarter_seconds_remaining", "start_half_seconds_remaining") if c in pbp.columns]
+    steal = pbp.slice(at, 1).with_columns(
+        pl.lit("Steal").cast(pbp.schema["type_text"]).alias("type_text"),
+        pl.lit("Seimone Augustus Steal.").alias("text"),
+        pl.lit(team).cast(pbp.schema["team_id"]).alias("team_id"),
+        *(pl.lit(False).alias(c) for c in ("shooting_play", "scoring_play")),
+        *(pl.col(c) + 4 for c in clocks),
+        pl.lit("12:11").alias("clock_display_value"),
+    )
+    edited = pl.concat([pbp.head(at), steal, pbp.slice(at)]).with_columns(
+        (pl.int_range(pl.len()) + 1).cast(pbp.schema["game_play_number"]).alias("game_play_number")
+    )
+    out = enrich_release_pbp(edited, {}).sort("game_play_number")
+    assert out["is_steal"][at] is True and out["is_turnover"].sum() == 0
+    row = out.row(at + 1, named=True)
+    assert (row["possession_start_type"], row["seconds_into_possession"], row["is_transition"]) == want
