@@ -19379,7 +19379,7 @@
   group: box-shots-periods-mls-report
   finding: NM-0882
   file: sportsdataverse/nba/nba_game_flow.py
-  snippet: 'pl.when(period.max().over("game_id") < n_reg)'
+  snippet: 'pl.when(last < n_reg)'
   mutant: 'pl.when(False)'
   test: tests/nba/test_nba_unplayed_periods.py -k called_off
   expected: kill

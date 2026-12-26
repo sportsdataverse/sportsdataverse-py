@@ -53,6 +53,13 @@ _OT_SECONDS = 300.0
 _HALF_GAME_FIRST_PERIOD_SECONDS = 900.0
 
 
+def _game_seconds(n_reg: pl.Expr, regulation: pl.Expr) -> pl.Expr:
+    """Length of each game: regulation and its overtimes, or as far as it was played if it stopped before the last period."""
+    last = pl.col("period").max().over("game_id")
+    played = pl.col("elapsed").max().over("game_id")
+    return pl.when(last < n_reg).then(played).otherwise(regulation + (last - n_reg).clip(lower_bound=0) * _OT_SECONDS)
+
+
 def nba_score_rows(
     pbp: pl.DataFrame,
     schedule: pl.DataFrame,
@@ -134,12 +141,7 @@ def nba_score_rows(
             (start + length - left).alias("elapsed"),
             pl.when(in_reg).then((n_reg - period) * reg_len + left).otherwise(left).alias("sec_left"),
         )
-        .with_columns(
-            pl.when(period.max().over("game_id") < n_reg)
-            .then(pl.col("elapsed").max().over("game_id"))
-            .otherwise(n_reg * reg_len + (period.max().over("game_id") - n_reg).clip(lower_bound=0) * _OT_SECONDS)
-            .alias("game_seconds"),
-        )
+        .with_columns(_game_seconds(n_reg, n_reg * reg_len).alias("game_seconds"))
         .select(
             "season",
             "game_id",
