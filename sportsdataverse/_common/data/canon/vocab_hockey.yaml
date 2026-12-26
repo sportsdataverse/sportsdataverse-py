@@ -1,33 +1,51 @@
-# Hockey's event vocabulary: one event per shot, faceoff, hit, penalty, goalie change or timeout.
+# Hockey's event vocabulary: one event per shot, faceoff, hit, giveaway, takeaway, penalty, goalie change or stoppage, and
+# one for each start and end the source writes down.
 #
 # families.<family>.<type>: `subtypes`, `outcomes`, and the `roles` its participants may have.
 #
 # A goal is the shot that scored, never a second event. A blocked shot belongs to the shooter's team, with the blocker as
-# a participant. A penalty belongs to the team that is penalized and a faceoff to the team that won it.
-roles: [shooter, assist, goalie, blocker, faceoff_winner, faceoff_loser, hitter, hittee, penalty_on, served_by, goalie_in, goalie_out]
+# a participant, who can be a teammate. A giveaway or takeaway belongs to the team of the player it names. A penalty belongs to the team that is penalized and a faceoff to the team that won it.
+roles: [shooter, assist, goalie, blocker, faceoff_winner, faceoff_loser, hitter, hittee, giveaway_by, takeaway_by, penalty_on,
+  drawn_by, served_by, goalie_in, goalie_out]
 families:
   shot:
     # a shot with no subtype: the scorer picked no kind
     shot:
-      subtypes: [wrist, snap, slap, backhand, tip]
-      outcomes: [goal, saved, blocked]
+      subtypes: [wrist, snap, slap, backhand, tip, deflected, wrap_around, poke, bat, between_legs, cradle]
+      # missed: off target; hockey_events.reason says where it went
+      outcomes: [goal, saved, missed, blocked]
       roles: [shooter, assist, goalie, blocker]
-    # no_goal: saved or wide, which the feed does not tell apart
-    penalty_shot: {subtypes: [], outcomes: [goal, no_goal], roles: [shooter, goalie]}
-    shootout_attempt: {subtypes: [], outcomes: [goal, no_goal], roles: [shooter, goalie]}
+    # no_goal: saved, wide or never shot, where the source does not say which
+    penalty_shot: &one_on_one
+      subtypes: [wrist, snap, slap, backhand, tip, deflected, wrap_around, poke, bat, between_legs, cradle]
+      outcomes: [goal, saved, missed, no_goal]
+      roles: [shooter, goalie]
+    shootout_attempt: *one_on_one
   faceoff:
     faceoff: {subtypes: [], outcomes: [], roles: [faceoff_winner, faceoff_loser]}
   physical:
     hit: {subtypes: [], outcomes: [], roles: [hitter, hittee]}
+  turnover:
+    giveaway: {subtypes: [], outcomes: [], roles: [giveaway_by]}
+    takeaway: {subtypes: [], outcomes: [], roles: [takeaway_by]}
   penalty:
     penalty:
       subtypes: [minor, double_minor, major, misconduct, game_misconduct, match, penalty_shot]
       outcomes: []
-      roles: [penalty_on, served_by]
+      roles: [penalty_on, drawn_by, served_by]
+    # the referee's arm is up: play goes on until the penalized team has the puck
+    delayed_penalty: {subtypes: [], outcomes: [], roles: []}
   personnel:
     goalie_change: {subtypes: [], outcomes: [], roles: [goalie_in, goalie_out]}
   stoppage:
-    timeout: {subtypes: [], outcomes: [], roles: []}
+    # a team's own timeout; a television timeout is a stoppage
+    timeout: &none {subtypes: [], outcomes: [], roles: []}
+    stoppage: *none
+  admin:
+    period_start: *none
+    period_end: *none
+    end_of_shootout: *none
+    end_of_game: *none
   # what no rule can type yet; the source's own type stays in events.source_type_text
   unknown:
     unknown: {subtypes: [], outcomes: [], roles: any}

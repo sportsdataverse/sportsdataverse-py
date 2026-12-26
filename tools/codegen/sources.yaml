@@ -1357,6 +1357,7 @@ categories:
       - sportsdataverse.nfl.nfl_player_props
       - sportsdataverse.nhl.nhl_player_props
       - sportsdataverse.nhl.nhl_player_projection
+      - sportsdataverse.soccer.team_xg
       - sportsdataverse.nhl.nhl_starting_goalies
       - sportsdataverse.pwhl.pwhl_player_props
       - sportsdataverse.nba.nba_availability

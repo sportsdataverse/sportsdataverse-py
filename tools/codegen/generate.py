@@ -3019,6 +3019,7 @@ _CONTAINER_HANDWRITTEN: dict[str, list[str]] = {
         "spadl",
         "xthreat",
         "match_measures",
+        "team_xg",
         "soccer_reep_crosswalk",
         "soccer_transfermarkt",
         "soccer_game_story",

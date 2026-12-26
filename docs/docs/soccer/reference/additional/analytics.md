@@ -126,3 +126,70 @@ day = espn_soccer_scoreboard("eng.1", dates="20250525", return_parsed=False)
 ids = [e["id"] for e in day["events"]]
 soccer_game_story([espn_soccer_summary("eng.1", event_id=i, return_parsed=False) for i in ids])
 ```
+
+### soccer_team_xg {#soccer_team_xg}
+
+`soccer_team_xg(team_stats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Estimate each team's expected goals from its box score.
+
+For leagues that publish no shot locations. Every shot counts 0.0991 goals and every penalty kick 0.7876, so the
+number says how much a side shot, not how good its chances were. Shots on target are left out on purpose: counting
+them more made the estimate worse in all three American leagues it was tested on. Own goals are never included.
+Where a league has expected goals from shot locations (American Soccer Analysis for the American leagues), use
+those: a match here is off by about 0.4 goals a team.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_stats` | `DataFrame` |  | The `team_stats` frame of `espn_soccer_summary`, one row per team. Several matches may be stacked when a `game_id` column tells them apart. |
+| `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
+
+**Returns**
+
+`team_stats` with `team_xg` added. It is null when the match has no box score, which ESPN sends as zeros for both teams, or when a count is missing.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | Int64 | ESPN identifier of the team the row belongs to. |
+| `team_name` | String | Full display name of the team. |
+| `team_abbreviation` | String | Short abbreviation of the team (e.g., "ARS"). |
+| `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
+| `fouls_committed` | String | Total number of fouls committed by the team during the match. |
+| `yellow_cards` | String | Total number of yellow cards received by the team during the match. |
+| `red_cards` | String | Total number of red cards received by the team during the match. |
+| `offsides` | String | Total number of offside calls against the team during the match. |
+| `won_corners` | String | Total number of corner kicks earned by the team during the match. |
+| `saves` | String | Total number of saves made by the team's goalkeepers during the match. |
+| `possession_pct` | String | Percentage of total ball possession time held by the team during the match. |
+| `total_shots` | String | Total number of shot attempts taken by the team during the match. |
+| `shots_on_target` | String | Number of the team's shot attempts that were on target, requiring a save or resulting in a goal. |
+| `shot_pct` | String | Percentage of the team's shot attempts that were on target during the match. |
+| `penalty_kick_goals` | String | Number of goals scored by the team from penalty kicks during the match. |
+| `penalty_kick_shots` | String | Number of penalty kick attempts taken by the team during the match. |
+| `accurate_passes` | String | Number of passes completed successfully by the team during the match. |
+| `total_passes` | String | Total number of passes attempted by the team during the match. |
+| `pass_pct` | String | Percentage of passes attempted by the team that were completed successfully. |
+| `accurate_crosses` | String | Number of crosses into the opponent's area completed successfully by the team. |
+| `total_crosses` | String | Total number of crossing attempts made by the team during the match. |
+| `cross_pct` | String | Percentage of the team's crossing attempts that were accurate during the match. |
+| `total_long_balls` | String | Total number of long-ball passes attempted by the team during the match. |
+| `accurate_long_balls` | String | Number of long-ball passes completed successfully by the team during the match. |
+| `longball_pct` | String | Percentage of long-ball attempts by the team that were accurate during the match. |
+| `blocked_shots` | String | Number of the team's own shots that the opponent blocked. |
+| `effective_tackles` | String | Number of tackles by the team that successfully dispossessed the opposing player. |
+| `total_tackles` | String | Total number of tackles attempted by the team during the match. |
+| `tackle_pct` | String | Percentage of the team's tackle attempts that were effective in winning possession. |
+| `interceptions` | String | Number of opponent passes the team intercepted during the match. |
+| `effective_clearance` | String | Number of defensive clearances that successfully removed the ball from the danger area for the team. |
+| `total_clearance` | String | Total number of defensive clearances made by the team during the match. |
+| `team_xg` | Float64 | Team's expected goals estimated from its shots and penalties. Own goals are left out. Null when the match has no box score. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import espn_soccer_summary, soccer_team_xg
+stats = espn_soccer_summary("usa.usl.l1", 723387)["team_stats"]
+print(soccer_team_xg(stats).select("team_name", "team_xg"))
+```
