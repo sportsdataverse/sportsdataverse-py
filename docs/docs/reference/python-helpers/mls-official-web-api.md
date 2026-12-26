@@ -30,7 +30,7 @@ A dict of six frames. A penalty shootout is counted in `match` only. * `"match"`
 | Exception | Description |
 |---|---|
 | `sportsdataverse.errors.NoESPNDataError` | No such match, or one not played yet. |
-| `sportsdataverse.errors.AssetFetchError` | A request failed. |
+| `sportsdataverse.errors.AssetFetchError` | A request failed, or the match or its events came back empty. |
 
 **Example**
 

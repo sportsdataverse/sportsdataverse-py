@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import polars as pl
 
+from sportsdataverse.errors import AssetFetchError
 from sportsdataverse.soccer._frames import as_tables
 from sportsdataverse.soccer.mls.mls_api import mls_match, mls_match_commentary, mls_match_events
 from sportsdataverse.soccer.mls.mls_api_parsers import _COMMENTARY_SCHEMA, _EVENT_SCHEMA, _SHOT_SCHEMA
@@ -338,7 +339,7 @@ def mls_match_report(
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: no such match, or one not played yet.
-        sportsdataverse.errors.AssetFetchError: a request failed.
+        sportsdataverse.errors.AssetFetchError: a request failed, or the match or its events came back empty.
 
     Example:
         Quick start::
@@ -369,9 +370,14 @@ def mls_match_report(
     .. _MLS terms of service: https://www.mlssoccer.com/legal/terms-of-service
     .. _American Soccer Analysis: https://www.americansocceranalysis.com/
     """
+    match = cast("dict[str, pl.DataFrame]", mls_match(match_id))
+    events = cast("dict[str, pl.DataFrame]", mls_match_events(match_id))
+    for route, rows in (("match", match["match_information"]), ("key events", events["events"])):
+        if rows.is_empty():  # every match that started has a kickoff event
+            raise AssetFetchError(f"The MLS {route} answer for {match_id} held no rows, so the match is unknown.")
     return mls_match_report_tables(
-        cast("dict[str, pl.DataFrame]", mls_match(match_id)),
-        cast("dict[str, pl.DataFrame]", mls_match_events(match_id)),
+        match,
+        events,
         cast("dict[str, pl.DataFrame]", mls_match_commentary(match_id)),
         return_as_pandas=return_as_pandas,
     )

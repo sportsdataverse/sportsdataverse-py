@@ -9,6 +9,7 @@ from typing import Any
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import AssetFetchError
 from sportsdataverse.soccer.mls import (
     mls_match_report,
     mls_match_report_tables,
@@ -186,6 +187,17 @@ def test_the_report_reads_the_three_routes_once(monkeypatch, report):
         assert out[name].equals(frame), name
     pandas: Any = mls_match_report(MATCH_ID, return_as_pandas=True)
     assert len(pandas["teams"]) == 2
+
+
+def test_an_answer_without_events_is_a_failed_fetch_not_a_match_without_shots(monkeypatch):
+    def get(url: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        if url.endswith("/key_events"):
+            return {"match_info": _body("match_events.json")["match_info"]}
+        return _body("match_report_match.json")
+
+    monkeypatch.setattr("sportsdataverse.soccer.mls.mls_api._get", get)
+    with pytest.raises(AssetFetchError, match="key events answer"):
+        mls_match_report(MATCH_ID)
 
 
 @skip_if_no_live
