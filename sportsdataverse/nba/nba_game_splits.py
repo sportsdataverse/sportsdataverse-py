@@ -39,7 +39,9 @@ Definitions:
   given, so sort them first where a game has a corrected order (``order_index``); the box functions sort each
   game themselves, by ``order_index`` where every play has one, else by ``game_play_number``.
 * **Live turnover** -- a steal is credited on it: in the turnover's text, or (college) a ``Steal``
-  play by the other team beside it within :data:`STEAL_GAP_SECONDS`. ``pts_off_live_tov`` /
+  play by the other team beside it within :data:`STEAL_GAP_SECONDS`. A steal listed without its turnover
+  (some college games of 2005-06 to 2008-09) is not counted here, though the play-by-play's
+  ``possession_start_type`` reads it. ``pts_off_live_tov`` /
   ``pts_off_dead_tov`` are the points a team scored on possessions started by the opponent's live /
   dead turnovers.
 * **Shot zones** -- ``rim`` is a two under 4 feet (play coordinates), ``mid`` any other located two,
@@ -373,7 +375,8 @@ def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
 
     A free throw at a technical foul's clock is passed over (``_at_tech``): those games call it a plain free throw,
     and after a technical the ball stays where it was, so the side's play before it decides. A foul's own trip at that
-    clock cannot be told apart, so a turnover after one stays unseen.
+    clock cannot be told apart, so a turnover after one stays unseen; plays that never name a technical (the men's
+    before 2007-08) keep the split.
     """
     halves = (rows["_clk"].max() or 0) > 900
     mistyped = pl.col("text").cast(pl.String).fill_null("").str.contains(r"(?i)^\s*(?:nan)?\s*$|timeout")

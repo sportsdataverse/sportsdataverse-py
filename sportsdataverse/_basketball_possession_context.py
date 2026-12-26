@@ -574,7 +574,7 @@ def espn_possession_context(
         pbp: One or more games of ``helper_<lg>_play_by_play`` output (any row order: plays are read in
             ``order_index`` order where the game's is complete, else ``game_play_number``'s), with the
             :func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags` columns (and
-            ``shot_distance``, when present, for the heave).
+            ``shot_distance``, when present, for the heave). Without ``is_steal``, a steal listed alone is not read.
         pro: A pro game (NBA, WNBA): the penalty, shot clock and 2-for-1 rules. ``None`` reads it from the
             clock (12-minute quarters pro, halves college), which leaves a 10-minute-quarters game unknown.
         shot_clock: The shot clock in seconds, for ``is_foul_to_give``, when the league's rule does not give it
@@ -588,7 +588,7 @@ def espn_possession_context(
         ``is_offensive_foul``; an empty ``pbp`` gets the columns typed and empty.
 
     Raises:
-        ValueError: When ``pbp`` has no period clock, or lacks a column the rules read.
+        ValueError: When ``pbp`` has no period clock, or lacks a descriptor column the rules read.
     """
     from sportsdataverse._basketball_pbp_flags import _row_order
     from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS
@@ -601,7 +601,7 @@ def espn_possession_context(
     clocks = [pl.col(c) for c in _CLOCK_COLUMNS if c in pbp.columns]
     if not clocks:
         raise ValueError(f"espn_possession_context: pbp lacks a period clock (one of {list(_CLOCK_COLUMNS)})")
-    if missing := [c for c in _DESCRIPTORS if c not in pbp.columns]:
+    if missing := [c for c in (*_DESCRIPTORS, "is_offensive_foul") if c not in pbp.columns]:
         raise ValueError(f"espn_possession_context: missing column(s) {missing}")
     clock = pl.coalesce(*clocks)
     # the play order is the descriptors' and second_chance_plays' (order_index where usable, then

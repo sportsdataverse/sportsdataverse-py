@@ -99200,7 +99200,7 @@ espn_mbb_pbp:
   offense_team_id: ESPN team id of the possession's offense, Int32; null where possession_number is.
   possession_start_type: 'How the row''s possession began: period_start for a period''s first possession; otherwise the last
     hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after
-    which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
+    which the ball stays), after_live_ball_turnover (or a steal listed with no turnover beside it), after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
     missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
@@ -99569,7 +99569,7 @@ espn_wbb_pbp:
   offense_team_id: ESPN team id of the possession's offense, Int32; null where possession_number is.
   possession_start_type: 'How the row''s possession began: period_start for a period''s first possession; otherwise the last
     hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after
-    which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
+    which the ball stays), after_live_ball_turnover (or a steal listed with no turnover beside it), after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
     missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
