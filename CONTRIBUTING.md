@@ -390,7 +390,7 @@ restores the source.
 uv run --frozen python tools/run_mutants.py --list                      # print the rows, run nothing
 uv run --frozen python tools/run_mutants.py --dry-run                   # validate every snippet + test path
 uv run --frozen python tools/run_mutants.py --only <id|finding|group>   # one row, finding or group
-uv run --frozen python tools/run_mutants.py --shard 2/12                # one round-robin CI shard
+uv run --frozen python tools/run_mutants.py --shard 2/14                # one round-robin CI shard
 uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files
 uv run --frozen python tools/run_mutants.py --changed-since origin/main # rows this branch touches
 uv run --frozen python tools/run_mutants.py                             # every row (slow: ~20 s a row)
@@ -403,7 +403,7 @@ the rows touching the staged files, pre-push dry-runs every row, and a PR runs t
 touched rows. The full registry runs nightly; `gh workflow run quality.yml --ref <branch>` runs it
 for a branch.
 
-In CI the nightly `mutants` job is a 12-shard matrix; each shard runs `--shard I/N` with I/N taken from
+In CI the nightly `mutants` job is a 14-shard matrix; each shard runs `--shard I/N` with I/N taken from
 `strategy.job-index` / `strategy.job-total`, so editing the matrix can never leave a row unrun.
 When the slowest shard nears the job's `timeout-minutes`, add a shard or raise the timeout.
 

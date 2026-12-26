@@ -110,7 +110,7 @@ def test_missing_job_identity_never_verifies_or_caches(field, tmp_path):
 
     run, jobs, reports, registry = json.loads((CI / "quality-51367127801.json").read_bytes())
     del jobs[0][field]
-    nightly = audit_nightly(run, jobs, reports, registry)
+    nightly = audit_nightly(run, jobs, reports, registry, 12)
     assert not nightly["recovered"] and len(nightly["unverified_jobs"]) == 12
     (matrix,) = coverage({run["id"]: run}, reports, lambda _: jobs)
     assert matrix["missing"] is None

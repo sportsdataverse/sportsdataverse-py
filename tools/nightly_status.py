@@ -20,7 +20,6 @@ from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pa
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
-SHARDS = 12
 FOLLOW_UP = (
     "nhl-war-faceoff-null-player-dropped",
     "bb-lead-runner-advance-dropped",
@@ -37,21 +36,26 @@ def registry_at(sha):
         return load_registry(path)
 
 
-def _manifest(rows):
+def shards_at(sha):
+    """The width of the mutation matrix at that revision, so runs from before a change still verify."""
+    text = subprocess.check_output(["git", "show", f"{sha}:.github/workflows/quality.yml"])
+    return len(yaml.safe_load(text)["jobs"]["mutants"]["strategy"]["matrix"]["shard"])
+
+
+def _digests(rows):
     return {
-        row["id"]: (index % SHARDS, hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest())
-        for index, row in enumerate(rows)
+        row["id"]: hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest() for row in rows
     }
 
 
-def audit_nightly(run, jobs, reports, registry):
+def audit_nightly(run, jobs, reports, registry, shards):
     """Require all shard names, jobs, case IDs and definitions, even on green runs."""
     if (run["event"], run["head_branch"], run["path"]) != ("schedule", "main", ".github/workflows/quality.yml"):
         raise ValueError("expected a scheduled quality run on main")
     sha, attempt = run.get("head_sha"), run.get("run_attempt")
-    expected = _manifest(registry)
+    expected = {key: (index % shards, digest) for index, (key, digest) in enumerate(_digests(registry).items())}
     missing = set(expected)
-    names = {f"mutation-nightly-{i}-{attempt}": i for i in range(SHARDS)}
+    names = {f"mutation-nightly-{i}-{attempt}": i for i in range(shards)}
     problems = []
     outcomes = {}
     seen = set()
@@ -72,7 +76,7 @@ def audit_nightly(run, jobs, reports, registry):
             outcomes[key] = row["status"]
             missing.remove(key)
 
-    expected_jobs = {f"mutation registry ({i + 1}/{SHARDS})" for i in range(SHARDS)}
+    expected_jobs = {f"mutation registry ({i + 1}/{shards})" for i in range(shards)}
     valid_jobs = attempt_jobs(run, jobs)
     counts = Counter(job["name"] for job in valid_jobs)
     ok = Counter(job["name"] for job in valid_jobs if job["conclusion"] == "success")
@@ -125,12 +129,12 @@ def audit_nightly(run, jobs, reports, registry):
 
 def changed_failures(result, scheduled, current):
     """Report survivors whose definition differs from the one under review."""
-    at_run = _manifest(scheduled)
-    at_head = _manifest(current)
+    at_run = _digests(scheduled)
+    at_head = _digests(current)
     return {
         key: "removed" if key not in at_head else "changed"
         for key in sorted(result["not_killed"])
-        if key in at_run and (key not in at_head or at_run[key][1] != at_head[key][1])
+        if key in at_run and (key not in at_head or at_run[key] != at_head[key])
     }
 
 
@@ -141,15 +145,14 @@ def compare_current(result, scheduled):
     try:
         current = registry_at("HEAD")
         # A killed case with a changed selector also needs another schedule.
-        at_run = _manifest(scheduled)
-        at_head = _manifest(current)
+        at_run = _digests(scheduled)
+        at_head = _digests(current)
         same = {
-            key: key in at_head and key in at_run and at_head[key][1] == at_run[key][1]
-            for key in result.get("follow_up", {})
+            key: key in at_head and key in at_run and at_head[key] == at_run[key] for key in result.get("follow_up", {})
         }
         # A replaced definition must earn its own scheduled kill, even if its predecessor
         # passed. Moving an identical definition to another shard does not invalidate it.
-        pending = sorted(key for key, (_, digest) in at_head.items() if key not in at_run or at_run[key][1] != digest)
+        pending = sorted(key for key, digest in at_head.items() if at_run.get(key) != digest)
         return {
             "changed_since_run": changed_failures(result, scheduled, current),
             "same_follow_up_definitions": same,
@@ -177,7 +180,7 @@ def main():
     files = pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
     reports = evidence({run["id"]: run}, files, audit)
     scheduled = registry_at(run["head_sha"])
-    result = audit_nightly(run, audit.jobs(run), reports, scheduled)
+    result = audit_nightly(run, audit.jobs(run), reports, scheduled, shards_at(run["head_sha"]))
     result.update(compare_current(result, scheduled))
     # Historical results remain intact. Report current applicability separately.
     comparisons = result.get("same_follow_up_definitions")

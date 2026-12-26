@@ -43,7 +43,7 @@ on:
     inputs:
       coverage_only:
         # `gh workflow run quality.yml --ref <branch> -f coverage_only=true` measures coverage (and uploads
-        # it to Codecov) without the 12 mutation shards: ~75 runner-minutes (plus ruff + mypy) instead of
+        # it to Codecov) without the 14 mutation shards: ~75 runner-minutes (plus ruff + mypy) instead of
         # several hours. A ref whose quality.yml predates this input rejects it (HTTP 422).
         description: "Skip the mutation registry (the coverage and lint jobs still run)"
         type: boolean
@@ -501,6 +501,10 @@ jobs:
     # pandas and the package again, twice a row, so run_mutants.py now builds one checked-hash bytecode
     # cache per shard (import-only test 17.6 s -> 5.7 s): ~22 min per shard, estimated from those
     # timings, not yet measured here. Timeout and shard count are unchanged.
+    # 2026-12-26: 1,860 rows (155 per shard) and 6.3 h of rows. 11 of 12 shards finished in 24-38 min on
+    # run 51961746033, but shard 10 got the slow NFL and CFB rows (up to 310 s each) and hit the 45-min
+    # limit with 3 rows left. Replaying those per-row times through the split puts the slowest shard at
+    # 32 min with 14 shards, so the matrix went to 14. The timeout is unchanged.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
     # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.coverage_only) }}
@@ -509,7 +513,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@v5
         with:
