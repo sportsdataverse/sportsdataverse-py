@@ -20,6 +20,10 @@ part of this.
   not used as the last event, because the PWHL's feed gives them a shot's own second mainly on goals. The score is not
   used. Shot type is not used, because the PWHL feed's types do not match the NHL's.
 
+Added on December 26 before any score was seen (one season's models had been fitted, and only their numbers of trees
+read): some periods are recorded the wrong way round, with both teams' shots in their own half. In either league, a period
+whose median shot is in the shooter's own half is turned around, last events included.
+
 So the NHL model here is weaker than our shipped one, which has more inputs. The question is only one model against two.
 
 ## Models
