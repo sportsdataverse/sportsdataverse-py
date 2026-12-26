@@ -45,7 +45,10 @@ GROUPS = ("returning", "transfer", "freshman", "new")
 #: Box features are standardized on player-seasons with this many minutes, and clipped at ``Z_CLIP``.
 MOMENT_MINUTES, Z_CLIP = 150.0, 4.0
 #: "Today's settings" of the published on-court rating (ncaa-mbb-hoops-data ops/build_rapm_league.py).
-TODAY_WINDOW, TODAY_DECAY, TODAY_LAMBDA = 3, 0.5, DEFAULT_RIDGE_LAMBDA
+TODAY_WINDOW, TODAY_LAMBDA = 3, DEFAULT_RIDGE_LAMBDA
+#: The on-court-only rivals by league, and each one's weight for a season back. The plan names 0.5. The women's
+#: producer uses 0.75, a harder rival in every practice season, so the women's blend has to beat both.
+ON_COURT = {"mens": {"on_court_only": 0.5}, "womens": {"on_court_only": 0.5, "on_court_only_075": 0.75}}
 
 
 @dataclass
@@ -59,6 +62,8 @@ class Constants:
     blend_lambda: float = DEFAULT_RIDGE_LAMBDA
     alpha: float = 1.0
     range_scale: float = 1.0
+    #: ``ON_COURT`` for the league; not fitted.
+    on_court: "dict[str, float]" = field(default_factory=lambda: dict(ON_COURT["mens"]))
     #: Per rating: the share of teammates' differences that carries over to the next season (point 4).
     carry_over: "dict[str, float]" = field(default_factory=dict)
     starting: str = "P1"  #: the feature set the blend starts from; "P2" if P1 does not beat it
@@ -283,15 +288,15 @@ def blend(
     return Rating(_with_team(players, seen.people, team), info["intercept"], info["hca"])
 
 
-def on_court_only(seen: Season, earlier: "list[Season]", team: pl.DataFrame) -> Rating:
-    """The published on-court rating's recipe on the games in ``seen``: three seasons, half weight per year back.
+def on_court_only(seen: Season, earlier: "list[Season]", team: pl.DataFrame, decay: float) -> Rating:
+    """The published on-court rating's recipe on the games in ``seen``: three seasons, ``decay`` weight per year back.
 
     ``earlier`` is newest first. As published, a season without both earlier ones is fitted alone.
     """
     window = earlier[: TODAY_WINDOW - 1]
     stints = seen.stints
     if [s.season for s in window] == [seen.season - 1, seen.season - 2]:
-        stints = stack_seasons({s.season: s.stints for s in (seen, *window)}, seen.season, TODAY_DECAY)
+        stints = stack_seasons({s.season: s.stints for s in (seen, *window)}, seen.season, decay)
     fit, info = solve_rapm_league(stints, ridge_lambda=TODAY_LAMBDA, compute_se=False)
     assert isinstance(fit, pl.DataFrame)
     return Rating(_with_team(fit, seen.people, team), info["intercept"], info["hca"])
