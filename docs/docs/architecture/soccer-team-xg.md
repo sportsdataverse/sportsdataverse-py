@@ -18,7 +18,8 @@ Written on December 26, 2026, before any number was fitted or compared.
 
 `on_target × shots on target + other × the other shots + penalty × penalty kicks`
 
-Penalty kicks are taken out of the two shot counts first. Own goals are not expected goals. A match in which ESPN has
+Penalty kicks are taken out of the shots on target first, the missed ones too, because a keeper saves most of those.
+Penalties of a shoot-out are not part of the match. Own goals are not expected goals. A match in which ESPN has
 no shots for either team has no box score, and a match in which a team scored more goals than it had shots on target
 has a broken one. Neither is used.
 
@@ -29,7 +30,7 @@ Serie A and Ligue 1, from goals alone. No expected goals of any provider are use
 2. *Same match*: the two weights that best explain the goals of the same match (Poisson, identity link, no negative
    weight).
 3. *Other matches*: the two weights that best explain a team's goals in its other matches of the season, from its shots
-   in one half of the matches to its goals in the other half. The two are then scaled so that all matches together give
+   in every other match by date to its goals in the rest, and the other way round (the same Poisson fit). The two are then scaled so that all matches together give
    the goals scored. A shot on target is partly luck, and luck does not carry over to other matches.
 
 The penalty weight is the share of penalties scored in the same seasons.
