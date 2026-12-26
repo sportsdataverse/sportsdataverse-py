@@ -1692,8 +1692,29 @@ def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
     return out
 
 
+def _row_lengths(rows: list[dict]) -> list[float]:
+    """Seconds from each pbp row to the next one, or to the end of its period; 0 where a clock is missing."""
+    out = []
+    for r, following in zip(rows, [*rows[1:], None], strict=True):
+        left = following["seconds_remaining"] if following and following["period"] == r["period"] else 0.0
+        out.append(0.0 if r["seconds_remaining"] is None or left is None else max(0.0, r["seconds_remaining"] - left))
+    return out
+
+
+def _box_player_seconds(raw_box: dict | None, team_id: int) -> dict[int, float]:
+    """Seconds the raw full-game box score gives each player of *team_id* who has a ``MM:SS`` there."""
+    bt = (raw_box or {}).get("boxScoreTraditional") or {}
+    out = {}
+    for team in (bt.get("homeTeam") or {}, bt.get("awayTeam") or {}):
+        for p in (team.get("players") or []) if int(team.get("teamId") or 0) == team_id else []:
+            clock = re.fullmatch(r"(\d+):(\d+)", (p.get("statistics") or {}).get("minutes") or "")
+            if clock and p.get("personId"):
+                out[int(p["personId"])] = 60.0 * int(clock[1]) + int(clock[2])
+    return out
+
+
 def _seat_by_minutes(
-    out_rows: List[dict], rows: List[dict], raw_box: Optional[dict], home_team_id: int, away_team_id: int
+    out_rows: list[dict], rows: list[dict], raw_box: dict | None, home_team_id: int, away_team_id: int
 ) -> None:
     """Seat the player whose box score minutes name him in a side's empty slot, in place.
 
@@ -1714,42 +1735,32 @@ def _seat_by_minutes(
         home_team_id: Home team id.
         away_team_id: Away team id.
     """
-    bt = (raw_box or {}).get("boxScoreTraditional") or {}
-    teams = {int(t["teamId"]): t for t in (bt.get("homeTeam") or {}, bt.get("awayTeam") or {}) if t.get("teamId")}
-    length = [0.0] * len(rows)  # seconds from each row to the next, or to the end of the period
-    for i, r in enumerate(rows):
-        after = rows[i + 1] if i + 1 < len(rows) and rows[i + 1]["period"] == r["period"] else None
-        left = 0.0 if after is None else after["seconds_remaining"]
-        if r["seconds_remaining"] is not None and left is not None:
-            length[i] = max(0.0, r["seconds_remaining"] - left)
-
+    length = _row_lengths(rows)
     for side, team_id in (("home", home_team_id), ("away", away_team_id)):
         cols = [f"{side}_player_{i}" for i in range(1, 6)]
+        missing = _box_player_seconds(raw_box, team_id)  # less what the walk gave him: the time he is short
+        for row, seconds in zip(out_rows, length, strict=True):
+            for player_id in {row[c] for c in cols} & missing.keys():
+                missing[player_id] -= seconds
         short = [i for i, row in enumerate(out_rows) if any((row[c] or 0) <= 0 for c in cols)]
         periods = sorted({out_rows[i]["period"] for i in short})
-        if not periods or team_id not in teams:
-            continue
-        missing: Dict[int, float] = {}  # box score seconds the walk did not give the player
-        for p in teams[team_id].get("players") or []:
-            clock = re.fullmatch(r"(\d+):(\d+)", (p.get("statistics") or {}).get("minutes") or "")
-            if clock and p.get("personId"):
-                missing[int(p["personId"])] = 60.0 * int(clock[1]) + int(clock[2])
-        for row, seconds in zip(out_rows, length, strict=True):
-            for c in cols:
-                if row[c] in missing:
-                    missing[row[c]] -= seconds
         for stretch in [periods, *([p] for p in periods if len(periods) > 1)]:
-            empty = [
-                i for i in short if out_rows[i]["period"] in stretch and any((out_rows[i][c] or 0) <= 0 for c in cols)
-            ]
-            total = sum(length[i] for i in empty)
-            on = {out_rows[i][c] for i in empty for c in cols}
-            fits = [p for p, seconds in missing.items() if p not in on and seconds >= total / 2]
-            if total < 30 or len(fits) != 1 or abs(missing[fits[0]] - total) > max(15.0, total / 10):
-                continue
-            for i in empty:
-                out_rows[i][next(c for c in cols if (out_rows[i][c] or 0) <= 0)] = fits[0]
-            missing[fits[0]] -= total
+            _seat_stretch(out_rows, [i for i in short if out_rows[i]["period"] in stretch], cols, length, missing)
+
+
+def _seat_stretch(
+    out_rows: list[dict], short: list[int], cols: list[str], length: list[float], missing: dict[int, float]
+) -> None:
+    """Fill one empty slot of each *short* row with the one player whose *missing* seconds match, if there is one."""
+    empty = [(i, c) for i in short if (c := next((c for c in cols if (out_rows[i][c] or 0) <= 0), None))]
+    total = sum(length[i] for i, _ in empty)
+    on = {out_rows[i][c] for i, _ in empty for c in cols}
+    fits = [p for p, seconds in missing.items() if p not in on and seconds >= total / 2]
+    if total < 30 or len(fits) != 1 or abs(missing[fits[0]] - total) > max(15.0, total / 10):
+        return
+    for i, c in empty:
+        out_rows[i][c] = fits[0]
+    missing[fits[0]] -= total
 
 
 def _finish_lineups(out_rows: List[dict]) -> pl.DataFrame:
