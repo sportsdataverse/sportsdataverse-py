@@ -1,0 +1,33 @@
+columns:
+- description: ''
+  name: player_id
+  type: integer
+- description: ''
+  name: player_name
+  type: character
+- description: ''
+  name: team_id
+  type: character
+- description: ''
+  name: height_cm
+  type: integer
+- description: ''
+  name: weight_kg
+  type: integer
+- description: ''
+  name: nationality
+  type: character
+- description: ''
+  name: points_per_game
+  type: numeric
+- description: ''
+  name: rebounds_per_game
+  type: numeric
+- description: ''
+  name: assists_per_game
+  type: numeric
+- description: ''
+  name: is_active
+  type: logical
+kind: dataframe
+schema: cibacopa_players

@@ -1,0 +1,265 @@
+plk_box_players:
+  assists: Assists credited.
+  blocks: Shots blocked.
+  blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
+    not scored.
+  defensive_rebounds: Defensive rebounds.
+  disqualifying_fouls: Disqualifying fouls; 0 before 2017-18, when they were not scored.
+  evaluation: The league's evaluation index (EVAL).
+  field_goals_attempted: Field goals attempted, twos and threes.
+  field_goals_made: Field goals made, twos and threes.
+  fouls_drawn: Fouls drawn; 0 before 2007-08, when it was not scored.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id, the key of every game wrapper.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  is_starter: Whether the player was in the starting five; null when the site marks
+    no starter of the team.
+  jersey_number: Shirt number as text (0 and 00 differ).
+  offensive_rebounds: Offensive rebounds.
+  personal_fouls: Personal fouls committed.
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  plus_minus: Points scored minus points allowed while on court, as the site reports
+    it; null before 2010-11 and in a few games of 2010-11 and 2011-12, where the site
+    has none.
+  points: Points scored.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  seconds_played: Time on court in seconds; the sum over the players on a team row.
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  technical_fouls: Technical fouls; 0 before 2017-18, when they were not scored.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  unsportsmanlike_fouls: Unsportsmanlike fouls; 0 before 2017-18, when they were not
+    scored.
+plk_box_teams:
+  assists: Assists credited.
+  bench_points: Points scored by players who did not start.
+  biggest_lead: Largest lead in points.
+  biggest_scoring_run: Longest run of unanswered points.
+  blocks: Shots blocked.
+  blocks_received: Own shots blocked by the opponent; 0 before 2007-08, when it was
+    not scored.
+  defensive_rebounds: Defensive rebounds.
+  disqualifying_fouls: Disqualifying fouls; 0 before 2017-18, when they were not scored.
+  evaluation: The league's evaluation index (EVAL).
+  fast_break_points: Points scored on fast breaks.
+  field_goals_attempted: Field goals attempted, twos and threes.
+  field_goals_made: Field goals made, twos and threes.
+  fouls_drawn: Fouls drawn; 0 before 2007-08, when it was not scored.
+  free_throws_attempted: Free throws attempted.
+  free_throws_made: Free throws made.
+  game_id: The site's game id, the key of every game wrapper.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  lead_changes: Lead changes in the game.
+  offensive_rebounds: Offensive rebounds.
+  personal_fouls: Personal fouls committed.
+  plus_minus: 'Sum of the players'' plus-minus: five times the final margin; null
+    where the players have none.'
+  points: Points scored.
+  points_from_turnovers: Points scored after opponent turnovers.
+  points_in_the_paint: Points scored in the paint.
+  points_in_the_paint_attempted: Field goals attempted in the paint.
+  points_in_the_paint_made: Field goals made in the paint.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season END year (2026 = 2025-26).
+  second_chance_points: Points scored after offensive rebounds.
+  seconds_leading: Seconds the team was ahead.
+  seconds_played: Time on court in seconds; the sum over the players on a team row.
+  steals: Steals credited.
+  team: Team name of that season, sponsor included.
+  team_defensive_rebounds: Defensive rebounds credited to the team rather than to
+    a player.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  team_offensive_rebounds: Offensive rebounds credited to the team rather than to
+    a player; 0 in most seasons before 2010-11, when they were not scored.
+  team_turnovers: Turnovers charged to the team rather than to a player.
+  technical_fouls: Technical fouls; 0 before 2017-18, when they were not scored.
+  three_points_attempted: Three-point field goals attempted.
+  three_points_made: Three-point field goals made.
+  times_level: Times the score was level.
+  turnovers: Turnovers committed.
+  two_points_attempted: Two-point field goals attempted.
+  two_points_made: Two-point field goals made.
+  unsportsmanlike_fouls: Unsportsmanlike fouls; 0 before 2017-18, when they were not
+    scored.
+plk_game:
+  attendance: Attendance; null when the site has 0 (unknown or closed doors).
+  away_coaches: Away team's coaches, head coach first, joined with a semicolon.
+  away_score: Final points of the away team.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team.
+  competition: Competition name with its sponsor, in Polish.
+  competition_id: 'Competition: 2 = the league (PLK), 22 = Polish Cup, 29 = Supercup,
+    32 = All-Star Game.'
+  game_date: Local (Polish) calendar date of the game.
+  game_id: The site's game id, the key of every game wrapper.
+  game_number: The league's game number within the season, zero-padded.
+  home_coaches: Home team's coaches, head coach first, joined with a semicolon.
+  home_score: Final points of the home team.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team.
+  is_finished: Whether the site marks the game as finished.
+  period_scores: Points by period as home:away, joined with a semicolon; overtimes
+    can be missing.
+  referees: Names of the referees, joined with a semicolon.
+  round: Round within the phase in Polish, e.g. 11 kolejka (round 11) or 2 mecz (game
+    2 of a series).
+  season: Season END year (2026 = 2025-26).
+  slug: Last part of the page's URL on plk.pl.
+  stage: 'Phase in Polish: Runda Zasadnicza (regular season), Ćwierćfinały (quarterfinals),
+    Finał (final) ...'
+  stage_id: The site's id of the phase, e.g. 1 = regular season.
+  tipoff_local: Scheduled start in Polish local time, without a time zone.
+  tipoff_utc: Scheduled start in UTC.
+  venue: Arena name.
+  venue_city: City of the arena.
+  venue_id: The site's arena id.
+plk_games:
+  away_score: Final points of the away team.
+  away_team: Away team name of that season.
+  away_team_id: The site's team id of the away team.
+  competition: Competition name with its sponsor, in Polish.
+  competition_id: 'Competition: 2 = the league (PLK), 22 = Polish Cup, 29 = Supercup,
+    32 = All-Star Game.'
+  game_date: Local (Polish) calendar date of the game.
+  game_id: The site's game id, the key of every game wrapper.
+  game_number: The league's game number within the season, zero-padded.
+  home_score: Final points of the home team.
+  home_team: Home team name of that season.
+  home_team_id: The site's team id of the home team.
+  is_finished: Whether the site marks the game as finished.
+  period_scores: Points by period as home:away, joined with a semicolon; overtimes
+    can be missing.
+  round: Round within the phase in Polish, e.g. 11 kolejka (round 11) or 2 mecz (game
+    2 of a series).
+  season: Season END year (2026 = 2025-26).
+  slug: Last part of the page's URL on plk.pl.
+  stage: 'Phase in Polish: Runda Zasadnicza (regular season), Ćwierćfinały (quarterfinals),
+    Finał (final) ...'
+  stage_id: The site's id of the phase, e.g. 1 = regular season.
+  tipoff_local: Scheduled start in Polish local time, without a time zone.
+  tipoff_utc: Scheduled start in UTC.
+plk_pbp:
+  action_number: The scoring software's action number; joins plk_shots from 2017-18.
+  away_score: Away score after the basket; null on rows that do not change the score.
+  clock: Time left in the period as MM:SS. Null before 2010-11.
+  event_index: Row number in playing order, from 1; with game_id it identifies the
+    row.
+  event_number: The site's play number. One 2012-13 to 2016-17 play can fill several
+    rows (see event_part).
+  event_part: Position of the event within its play, from 1.
+  event_text: The site's own Polish text of the event, without the player's name.
+  event_type: 'Event in English: shot, free_throw, offensive_rebound, defensive_rebound,
+    team_rebound, assist, steal, block, block_received, turnover, foul, foul_drawn,
+    substitution_in, substitution_out, timeout, jump_ball, starter, game_start, game_end,
+    period_start, period_end, cancellation or other.'
+  game_id: The site's game id, the key of every game wrapper.
+  home_score: Home score after the basket; null on rows that do not change the score.
+  is_canceled: Whether the scorers took the play back; true on the cancellation too.
+    Before 2012-13 only.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes. Null before 2010-11,
+    when plays carry none.'
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  points: Points the event scored; 0 on a miss, null on a canceled attempt and on
+    other events.
+  season: Season END year (2026 = 2025-26).
+  seconds_remaining: Seconds left in the period, with hundredths from 2017-18. Null
+    before 2010-11.
+  shot_made: Whether the attempt went in; null when the row is not an attempt.
+  shot_value: 'Points the attempt is worth: 1, 2 or 3; null when the row is not an
+    attempt.'
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+plk_players:
+  birth_date: Player's date of birth, as the league publishes it.
+  first_name: Player's first name.
+  has_left_league: Whether the player left the league during the season.
+  height_cm: Player's height in centimeters; null when the site has none.
+  last_name: Player's last name.
+  nationality: Country of the player's passport for the league, in Polish.
+  photo_url: URL of the player's photo.
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  positions: Playing positions in Polish, joined with a semicolon.
+  season: Season END year (2026 = 2025-26).
+  slug: Last part of the page's URL on plk.pl.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+plk_shots:
+  action_number: The scoring software's action number, the join to plk_pbp; null before
+    2017-18.
+  clock: Time left in the period as MM:SS. Null before 2010-11.
+  coordinate_system: court_percent (whole court, 0-100, from 2017-18) or half_court_pixels
+    (one basket near x 750, y 150, 2012-13 to 2016-17).
+  event_text: The play's Polish text (shot type); null when no play matches the shot.
+  game_id: The site's game id, the key of every game wrapper.
+  is_home: Whether the row's team is the home team; null on rows that belong to neither
+    team, and on a few plays before 2012-13 whose team the site does not say.
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes. Null before 2010-11,
+    when plays carry none.'
+  player_id: The site's player id, stable across seasons and clubs; joins plk_players.
+    In plays it is null when the name fits no player of the game or more than one;
+    before 2012-13 it can also differ from the box score's.
+  player_name: Player's first and last name; the initial and last name when the play
+    names a player the game's roster does not list, null when it names nobody.
+  season: Season END year (2026 = 2025-26).
+  seconds_remaining: Seconds left in the period, with hundredths from 2017-18. Null
+    before 2010-11.
+  shot_index: Row number within the game, from 1.
+  shot_made: Whether the attempt went in; null when no play matches the shot.
+  shot_value: Points the attempt is worth, 2 or 3; null when no play matches the shot.
+  side: Half of the court the shot was taken in, left or right, from x; null before
+    2017-18.
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  x: 'Horizontal position: 0-100 along the court from 2017-18, pixels before; null
+    when not placed.'
+  y: 'Vertical position: 0-100 across the court from 2017-18, pixels before; null
+    when not placed.'
+plk_standings:
+  away_losses: Away games lost.
+  away_wins: Away games won.
+  games: Games played.
+  home_losses: Home games lost.
+  home_wins: Home games won.
+  losses: Games lost.
+  points: 'League points: 2 for a win, 1 for a loss.'
+  points_against: Points allowed over the season.
+  points_against_average: Points allowed per game.
+  points_against_max: Most points allowed in one game.
+  points_for: Points scored over the season.
+  points_for_average: Points scored per game.
+  points_for_max: Most points scored in one game.
+  points_ratio: Points scored divided by points allowed.
+  position: Place in the league table.
+  season: Season END year (2026 = 2025-26).
+  team: Team name of that season, sponsor included.
+  team_id: The site's team id, stable across seasons and sponsor names; joins every
+    plk table.
+  wins: Games won.

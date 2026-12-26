@@ -1,0 +1,51 @@
+cibacopa_games:
+  away_score: Final points of the away team.
+  away_team_id: The site's text key of the away team.
+  game_date: Local calendar date of the game.
+  game_id: The Genius Sports match id; pass it as match_id to the genius_* game wrappers.
+  home_score: Final points of the home team.
+  home_team_id: The site's text key of the home team, e.g. astros-de-jalisco.
+  livestats_url: URL of the game's Genius Sports live page.
+  phase_id: The site's id of the phase within the season.
+  season: Calendar year the game is played in (the league plays February to June).
+  season_id: The site's season id; the academy teams' games have one of their own.
+  status: Game status, e.g. completed.
+  timezone: IANA time zone the site stores with the start time, e.g. America/Tijuana.
+  tipoff_local: Scheduled start in local time, without a time zone (see timezone).
+  tv_channel: Channels that show the game.
+  venue: 'City and arena name in one text, e.g. JALISCO: Arena Astros.'
+  video_url: URL of the game's video, when the site has one.
+cibacopa_players:
+  assists_per_game: Assists per game.
+  height_cm: Player's height in centimeters; null when the site has 0.
+  is_active: Whether the site marks the player as active.
+  nationality: Player's nationality in English capitals, e.g. UNITED STATES.
+  player_id: The site's player id.
+  player_name: Player's full name.
+  points_per_game: Points per game.
+  rebounds_per_game: Rebounds per game.
+  team_id: The site's text key of the team; joins home_team_id and away_team_id of
+    cibacopa_games.
+  weight_kg: Player's weight in kilograms; null when the site has 0.
+cibacopa_standings:
+  games: Games played.
+  group: Name of the standings table, e.g. Regular Season.
+  losses: Games lost.
+  phase_id: The site's id of the phase within the season.
+  points_against: Points allowed over the season.
+  points_for: Points scored over the season.
+  position: Place in the table.
+  season_id: The site's season id; the academy teams' games have one of their own.
+  streak: 'Current run of results: positive for wins, negative for losses.'
+  team_id: The site's text key of the team; joins home_team_id and away_team_id of
+    cibacopa_games.
+  win_percentage: Share of games won, from 0 to 1.
+  wins: Games won.
+cibacopa_teams:
+  logo_url: URL of the team's logo.
+  primary_color: Team color as a hex code.
+  secondary_color: Second team color as a hex code.
+  team: Team name with its city.
+  team_code: Three-letter team code.
+  team_id: The site's text key of the team; joins home_team_id and away_team_id of
+    cibacopa_games.

@@ -178,6 +178,11 @@
           "group": "International leagues"
         },
         {
+          "prefix": "kls",
+          "label": "KLS (Serbia)",
+          "group": "International leagues"
+        },
+        {
           "prefix": "kzs",
           "label": "KZS",
           "group": "International leagues"
@@ -200,6 +205,36 @@
         {
           "prefix": "aba",
           "label": "ABA League",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "cibacopa",
+          "label": "CIBACOPA",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "plk",
+          "label": "Polish Basketball League",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "hunbasket",
+          "label": "Hungarian NB I/A",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "proa",
+          "label": "ProA (Germany)",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "lnp",
+          "label": "Italian Serie A2 (LNP)",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "laliganacional",
+          "label": "Liga Nacional (Argentina)",
           "group": "International leagues"
         },
         {
