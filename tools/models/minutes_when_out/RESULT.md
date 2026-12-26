@@ -43,7 +43,9 @@ stay in `result.json` under `first_run`.
 
 - "Still with the team" is read from the games: a player leaves when he first plays for someone else. No released file dates trades or
   releases in these seasons. So 46 of the 14,250 rows are players between two teams, and 98 are players who
-  did not play again that season, some of them let go. Both forecasts carry the same rows.
+  did not play again that season, some of them let go. Checked afterwards, with the same tuning: without the 46 the gain is 0.031
+  (3.8% of what plain gains), and without all 144 it is 0.029 (0.004 to 0.056) and 3.3%. The answer is the same, and the two checks
+  that pass still pass. Leaving them out uses what happened later, so this is a check and not a better score.
 - First games of an absence only, listed on the official report, no overtime. Long absences, where a coach has settled on a
   replacement, are not covered.
 - The plan shares out 240 less the teammates' averages. Those who average under 5 minutes or are not on the
