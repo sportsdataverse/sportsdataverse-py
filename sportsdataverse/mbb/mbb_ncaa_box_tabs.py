@@ -39,8 +39,12 @@ __all__ = [
 ]
 
 # a period sub-row inside team_stats -- basketball labels these "Nth Period"
-# (WBB quarters, MBB halves); accept Quarter/Half/Inning too for cross-sport reuse.
-_PERIOD_RE = re.compile(r"^(?:\d+(?:st|nd|rd|th)\s+(?:Period|Quarter|Half|Inning)|OT\s*\d*|Extra\s+Innings)$", re.I)
+# (WBB quarters) or "Nth Half" (MBB) and overtime "1stOT", "2ndOT", with no space;
+# accept Quarter/Inning too for cross-sport reuse.
+_PERIOD_RE = re.compile(
+    r"^(?:\d+(?:st|nd|rd|th)\s+(?:Period|Quarter|Half|Inning)|(?:\d+(?:st|nd|rd|th)?)?\s*OT\s*\d*|Extra\s+Innings)$",
+    re.I,
+)
 
 
 # --- officials ------------------------------------------------------------
@@ -116,7 +120,8 @@ def parse_ncaa_bb_team_stats(
     """Parse the ``/team_stats`` tab -> one row per stat/period.
 
     ``period`` is ``"total"`` for the game total and ``"1st Period"`` / … for the
-    per-quarter/half breakdown stats.ncaa.org nests under each stat.
+    per-quarter/half breakdown stats.ncaa.org nests under each stat; an overtime keeps
+    the page's own label, ``"1stOT"`` / ``"2ndOT"`` / ….
     """
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
