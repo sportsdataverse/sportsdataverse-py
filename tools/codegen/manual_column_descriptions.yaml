@@ -38951,7 +38951,7 @@ pleague_officials:
   role_zh: 'Official''s role as printed: 主裁判 = referee, 第一檢查員 = first umpire, 第二檢查員 = second umpire.'
 pleague_pbp:
   action: 'Action code from the vocabulary observed on 258,432 plays of the regular seasons, playoffs and finals of 2022-23
-    to 2025-26 and the first 16 games of 2026-27 (92 phrases plus the blank row; an unseen phrase is refused as layout drift).
+    to 2025-26 and the first 16 games of 2026-27 (93 phrases plus the blank row; an unseen phrase is refused as layout drift).
     The code = meaning [Traditional Chinese phrase, events]: ast = assist [助攻, 17,027]; blk = block [阻攻, 3,221]; fg2_alley_oop_dunk_made
     = 2-point alley-oop dunk, made [alleyOopDunk得分, 44]; fg2_alley_oop_dunk_missed = 2-point alley-oop dunk, missed [alleyOopDunk不進,
     7]; fg2_alley_oop_made = 2-point alley-oop, made [alleyOop得分, 209]; fg2_alley_oop_missed = 2-point alley-oop, missed [alleyOop不進,
@@ -38977,37 +38977,38 @@ pleague_pbp:
     fg3_turnaround_jumper_made = 3-point turnaround jumper, made [三分外線轉身跳投得分, 11]; fg3_turnaround_jumper_missed = 3-point
     turnaround jumper, missed [三分外線轉身跳投不進, 24]; fg_made = field goal made, shot type and distance not recorded [得分, 18]; fg_missed
     = field goal missed, shot type and distance not recorded [不進, 77]; foul = foul, kind not recorded (team row) [犯規, 20];
-    foul_bench_technical = technical foul on the bench [犯規benchTechnical, 34]; foul_coach_technical = technical foul on the
-    coach [犯規coachTechnical, 77]; foul_disqualifying = disqualifying foul [犯規disqualifying, 2]; foul_disruptive = disruptive
-    foul (2026-27 onward) [犯規disruptive, 6]; foul_drawn = foul drawn (the opponent''s foul on this player) [造成對手犯規, 17,112];
-    foul_flagrant = flagrant foul (2026-27 onward) [犯規flagrant, 8]; foul_offensive = offensive foul committed [進攻犯規, 1,041];
-    foul_personal = personal foul committed [個人犯規, 15,802]; foul_technical = technical foul [技術犯規, 203]; foul_technical_category_1
-    = category 1 technical foul (2026-27 onward) [犯規categoryOneTechnical, 11]; foul_technical_category_2 = category 2 technical
-    foul (2026-27 onward) [犯規categoryTwoTechnical, 5]; foul_unsportsmanlike = unsportsmanlike foul [違反運動道德犯規, 248]; ft_made
-    = free throw 1 of 1 awarded, made [得到一次罰球 第一罰 罰進, 1,318]; ft_made = free throw 1 of 3 awarded, made [得到三次罰球 第一罰 罰進, 129];
-    ft_made = free throw 1 of 2 awarded, made [得到兩次罰球 第一罰 罰進, 5,239]; ft_made = free throw 3, made [第三罰 罰進, 149]; ft_made
-    = free throw 2, made [第二罰 罰進, 5,818]; ft_missed = free throw 1 of 1 awarded, missed [得到一次罰球 第一罰 不進, 658]; ft_missed =
-    free throw 1 of 3 awarded, missed [得到三次罰球 第一罰 不進, 66]; ft_missed = free throw 1 of 2 awarded, missed [得到兩次罰球 第一罰 不進, 2,733];
-    ft_missed = free throw 3, missed [第三罰 不進, 46]; ft_missed = free throw 2, missed [第二罰 不進, 2,348]; jump_ball_lost = jump
-    ball lost [跳球 輸, 404]; jump_ball_won = jump ball won [跳球 贏, 716]; reb_def = defensive rebound (a team rebound has no player)
-    [搶到防守籃板, 29,482]; reb_off = offensive rebound (a team rebound has no player) [搶到進攻籃板, 12,456]; review_coach_challenge
-    = video review: coach''s challenge (2025-26 onward; the printed text ends with a bare comma) [videoReview, coachChallenge,,
-    100]; review_instant_replay = video review: instant-replay system, started by the officials (2025-26 onward) [videoReview,
-    instantReplaySystem,, 85]; review_instant_replay_1 = video review: instant-replay system, variant printed with a trailing
-    ''1'' (meaning unexplained; the row also prints the running score and the points tag ''+videoReview'') [videoReview, instantReplaySystem,
-    1, 8]; stl = steal [抄截, 7,360]; sub_in = substitution: enters the game [替換上場, 25,463]; sub_out = substitution: leaves
-    the game [下場休息, 25,491]; timeout = timeout (a team row) [暫停, 2,876]; tov_3sec = turnover: 3-second violation [3Sec 失誤,
-    250]; tov_5sec = turnover: 5-second violation [5Sec 失誤, 38]; tov_8sec = turnover: 8-second violation [8Sec 失誤, 24]; tov_backcourt
-    = turnover: backcourt violation [backCourt 失誤, 99]; tov_bad_pass = turnover: bad pass [傳球失誤, 6,329]; tov_ball_handling
-    = turnover: ball-handling [控球失誤, 3,514]; tov_carrying = turnover: carrying the ball [carrying 失誤, 48]; tov_double_dribble
-    = turnover: double dribble [doubleDribble 失誤, 52]; tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,024];
-    tov_offensive_goaltending = turnover: offensive goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other
-    [其他失誤, 50]; tov_out_of_bounds = turnover: ball out of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation
-    [shotClock 失誤, 485]; tov_travel = turnover: travelling [帶球走步, 728]; unlabelled = row has a player but no action text;
-    in the corpus a shot with x/y followed by a rebound, i.e. a missed shot (inferred) [(blank), 173].'
+    foul_bench_technical = technical foul on the bench [犯規benchTechnical, 34]; foul_coach_disqualifying = disqualifying foul
+    on the coach [犯規coachDisqualifying, 1]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 77]; foul_disqualifying
+    = disqualifying foul [犯規disqualifying, 2]; foul_disruptive = disruptive foul (2026-27 onward) [犯規disruptive, 6]; foul_drawn
+    = foul drawn (the opponent''s foul on this player) [造成對手犯規, 17,112]; foul_flagrant = flagrant foul (2026-27 onward) [犯規flagrant,
+    8]; foul_offensive = offensive foul committed [進攻犯規, 1,041]; foul_personal = personal foul committed [個人犯規, 15,802]; foul_technical
+    = technical foul [技術犯規, 203]; foul_technical_category_1 = category 1 technical foul (2026-27 onward) [犯規categoryOneTechnical,
+    11]; foul_technical_category_2 = category 2 technical foul (2026-27 onward) [犯規categoryTwoTechnical, 5]; foul_unsportsmanlike
+    = unsportsmanlike foul [違反運動道德犯規, 248]; ft_made = free throw 1 of 1 awarded, made [得到一次罰球 第一罰 罰進, 1,318]; ft_made = free
+    throw 1 of 3 awarded, made [得到三次罰球 第一罰 罰進, 129]; ft_made = free throw 1 of 2 awarded, made [得到兩次罰球 第一罰 罰進, 5,239]; ft_made
+    = free throw 3, made [第三罰 罰進, 149]; ft_made = free throw 2, made [第二罰 罰進, 5,818]; ft_missed = free throw 1 of 1 awarded,
+    missed [得到一次罰球 第一罰 不進, 658]; ft_missed = free throw 1 of 3 awarded, missed [得到三次罰球 第一罰 不進, 66]; ft_missed = free throw
+    1 of 2 awarded, missed [得到兩次罰球 第一罰 不進, 2,733]; ft_missed = free throw 3, missed [第三罰 不進, 46]; ft_missed = free throw 2,
+    missed [第二罰 不進, 2,348]; jump_ball_lost = jump ball lost [跳球 輸, 404]; jump_ball_won = jump ball won [跳球 贏, 716]; reb_def
+    = defensive rebound (a team rebound has no player) [搶到防守籃板, 29,482]; reb_off = offensive rebound (a team rebound has no
+    player) [搶到進攻籃板, 12,456]; review_coach_challenge = video review: coach''s challenge (2025-26 onward; the printed text
+    ends with a bare comma) [videoReview, coachChallenge,, 100]; review_instant_replay = video review: instant-replay system,
+    started by the officials (2025-26 onward) [videoReview, instantReplaySystem,, 85]; review_instant_replay_1 = video review:
+    instant-replay system, variant printed with a trailing ''1'' (meaning unexplained; the row also prints the running score
+    and the points tag ''+videoReview'') [videoReview, instantReplaySystem, 1, 8]; stl = steal [抄截, 7,360]; sub_in = substitution:
+    enters the game [替換上場, 25,463]; sub_out = substitution: leaves the game [下場休息, 25,491]; timeout = timeout (a team row)
+    [暫停, 2,876]; tov_3sec = turnover: 3-second violation [3Sec 失誤, 250]; tov_5sec = turnover: 5-second violation [5Sec 失誤,
+    38]; tov_8sec = turnover: 8-second violation [8Sec 失誤, 24]; tov_backcourt = turnover: backcourt violation [backCourt 失誤,
+    99]; tov_bad_pass = turnover: bad pass [傳球失誤, 6,329]; tov_ball_handling = turnover: ball-handling [控球失誤, 3,514]; tov_carrying
+    = turnover: carrying the ball [carrying 失誤, 48]; tov_double_dribble = turnover: double dribble [doubleDribble 失誤, 52];
+    tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,024]; tov_offensive_goaltending = turnover: offensive
+    goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 50]; tov_out_of_bounds = turnover: ball out
+    of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation [shotClock 失誤, 485]; tov_travel = turnover: travelling
+    [帶球走步, 728]; unlabelled = row has a player and shot coordinates but no action text: usually a missed shot (inferred),
+    and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk,
-    made''); blank on an unlabeled row. The 92 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
+    made''); blank on an unlabeled row. The 93 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
     sub_out (25,491); 替換上場 = sub_in (25,463); 造成對手犯規 = foul_drawn (17,112); 助攻 = ast (17,027); 三分球不進 = fg3_missed (16,870);
     個人犯規 = foul_personal (15,802); 搶到進攻籃板 = reb_off (12,456); 三分球得分 = fg3_made (7,765); 抄截 = stl (7,360); 傳球失誤 = tov_bad_pass
     (6,329); 第二罰 罰進 = ft_made (5,818); 得到兩次罰球 第一罰 罰進 = ft_made (5,239); 突破上籃得分 = fg2_driving_layup_made (4,366); 上籃得分 = fg2_layup_made
@@ -39023,7 +39024,7 @@ pleague_pbp:
     shotClock 失誤 = tov_shot_clock (485); 球出界 = tov_out_of_bounds (449); 後撤步投籃不進 = fg2_step_back_shot_missed (411); 跳球 輸 =
     jump_ball_lost (404); 3Sec 失誤 = tov_3sec (250); 違反運動道德犯規 = foul_unsportsmanlike (248); 三分外線後撤步投籃得分 = fg3_step_back_shot_made
     (242); 後撤步投籃得分 = fg2_step_back_shot_made (241); alleyOop得分 = fg2_alley_oop_made (209); 技術犯規 = foul_technical (203); (blank)
-    = unlabelled (173); 灌籃不進 = fg2_dunk_missed (166); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 = ft_made (129); reverseLayup得分
+    = unlabelled (172); 灌籃不進 = fg2_dunk_missed (166); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 = ft_made (129); reverseLayup得分
     = fg2_reverse_layup_made (120); reverseLayup不進 = fg2_reverse_layup_missed (109); videoReview, coachChallenge, = review_coach_challenge
     (100); backCourt 失誤 = tov_backcourt (99); 三分外線後仰跳投不進 = fg3_fadeaway_jumper_missed (94); alleyOop不進 = fg2_alley_oop_missed
     (88); videoReview, instantReplaySystem, = review_instant_replay (85); 不進 = fg_missed (77); 犯規coachTechnical = foul_coach_technical
@@ -39034,7 +39035,8 @@ pleague_pbp:
     (14); 三分外線轉身跳投得分 = fg3_turnaround_jumper_made (11); 犯規categoryOneTechnical = foul_technical_category_1 (11); 犯規flagrant
     = foul_flagrant (8); videoReview, instantReplaySystem, 1 = review_instant_replay_1 (8); alleyOopDunk不進 = fg2_alley_oop_dunk_missed
     (7); 犯規disruptive = foul_disruptive (6); 犯規categoryTwoTechnical = foul_technical_category_2 (5); offensiveGoalTending
-    失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2).'
+    失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2); 犯規coachDisqualifying = foul_coach_disqualifying
+    (1).'
   clock: Game clock REMAINING in the period 'mm:ss' (counts down; Q1 opens at 12:00, OT at 05:00).
   ft_awarded: Free throws awarded in the trip (1, 2 or 3) from 得到一次罰球 / 得到兩次罰球 / 得到三次罰球; set only on the FIRST free throw's
     row, null otherwise.

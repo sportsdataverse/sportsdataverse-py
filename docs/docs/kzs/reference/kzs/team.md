@@ -109,7 +109,7 @@ Team totals of a final game's box score, one row per side.
 | `foul_commited` | Int64 | The team's fouls committed. |
 | `foul_received` | Int64 | The team's fouls drawn. |
 | `p_ir` | Int64 | The team's PIR, performance index rating ((points + rebounds + assists + steals + blocks + fouls drawn) - (missed field goals + missed free throws + turnovers + shots blocked + fouls committed)). |
-| `plus_minus` | Float64 | The team's plus-minus: points scored minus allowed while on court (team line: the final margin). |
+| `plus_minus` | Float64 | The team's plus-minus: points scored minus allowed while on court (team line: the players' sum divided by five, close to the final margin). |
 | `assists_turnover_ratio` | Float64 | The team's assist-to-turnover ratio (0 in every sample: not computed). |
 | `defensive_rating` | Float64 | The team's defensive rating (0 in every sample: not computed). |
 | `efficiency` | Int64 | Team efficiency (PIR); -1 on 2015-16 team lines (not computed). |

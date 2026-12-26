@@ -178,7 +178,7 @@ pleague_officials:
 pleague_pbp:
   action: 'Action code from the vocabulary observed on 258,432 plays of the regular
     seasons, playoffs and finals of 2022-23 to 2025-26 and the first 16 games of 2026-27
-    (92 phrases plus the blank row; an unseen phrase is refused as layout drift).
+    (93 phrases plus the blank row; an unseen phrase is refused as layout drift).
     The code = meaning [Traditional Chinese phrase, events]: ast = assist [助攻, 17,027];
     blk = block [阻攻, 3,221]; fg2_alley_oop_dunk_made = 2-point alley-oop dunk, made
     [alleyOopDunk得分, 44]; fg2_alley_oop_dunk_missed = 2-point alley-oop dunk, missed
@@ -217,7 +217,8 @@ pleague_pbp:
     shot type and distance not recorded [得分, 18]; fg_missed = field goal missed, shot
     type and distance not recorded [不進, 77]; foul = foul, kind not recorded (team
     row) [犯規, 20]; foul_bench_technical = technical foul on the bench [犯規benchTechnical,
-    34]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 77];
+    34]; foul_coach_disqualifying = disqualifying foul on the coach [犯規coachDisqualifying,
+    1]; foul_coach_technical = technical foul on the coach [犯規coachTechnical, 77];
     foul_disqualifying = disqualifying foul [犯規disqualifying, 2]; foul_disruptive
     = disruptive foul (2026-27 onward) [犯規disruptive, 6]; foul_drawn = foul drawn
     (the opponent''s foul on this player) [造成對手犯規, 17,112]; foul_flagrant = flagrant
@@ -256,13 +257,13 @@ pleague_pbp:
     失誤, 4]; tov_other = turnover: other [其他失誤, 50]; tov_out_of_bounds = turnover:
     ball out of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation
     [shotClock 失誤, 485]; tov_travel = turnover: travelling [帶球走步, 728]; unlabelled
-    = row has a player but no action text; in the corpus a shot with x/y followed
-    by a rebound, i.e. a missed shot (inferred) [(blank), 173].'
+    = row has a player and shot coordinates but no action text: usually a missed shot
+    (inferred), and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside
     the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made;
     ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabeled row. The
-    92 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
+    93 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
     sub_out (25,491); 替換上場 = sub_in (25,463); 造成對手犯規 = foul_drawn (17,112); 助攻 = ast
     (17,027); 三分球不進 = fg3_missed (16,870); 個人犯規 = foul_personal (15,802); 搶到進攻籃板 =
     reb_off (12,456); 三分球得分 = fg3_made (7,765); 抄截 = stl (7,360); 傳球失誤 = tov_bad_pass
@@ -284,7 +285,7 @@ pleague_pbp:
     = fg2_step_back_shot_missed (411); 跳球 輸 = jump_ball_lost (404); 3Sec 失誤 = tov_3sec
     (250); 違反運動道德犯規 = foul_unsportsmanlike (248); 三分外線後撤步投籃得分 = fg3_step_back_shot_made
     (242); 後撤步投籃得分 = fg2_step_back_shot_made (241); alleyOop得分 = fg2_alley_oop_made
-    (209); 技術犯規 = foul_technical (203); (blank) = unlabelled (173); 灌籃不進 = fg2_dunk_missed
+    (209); 技術犯規 = foul_technical (203); (blank) = unlabelled (172); 灌籃不進 = fg2_dunk_missed
     (166); 第三罰 罰進 = ft_made (149); 得到三次罰球 第一罰 罰進 = ft_made (129); reverseLayup得分 =
     fg2_reverse_layup_made (120); reverseLayup不進 = fg2_reverse_layup_missed (109);
     videoReview, coachChallenge, = review_coach_challenge (100); backCourt 失誤 = tov_backcourt
@@ -301,7 +302,8 @@ pleague_pbp:
     (11); 犯規flagrant = foul_flagrant (8); videoReview, instantReplaySystem, 1 = review_instant_replay_1
     (8); alleyOopDunk不進 = fg2_alley_oop_dunk_missed (7); 犯規disruptive = foul_disruptive
     (6); 犯規categoryTwoTechnical = foul_technical_category_2 (5); offensiveGoalTending
-    失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2).'
+    失誤 = tov_offensive_goaltending (4); 犯規disqualifying = foul_disqualifying (2);
+    犯規coachDisqualifying = foul_coach_disqualifying (1).'
   clock: Game clock REMAINING in the period 'mm:ss' (counts down; Q1 opens at 12:00,
     OT at 05:00).
   ft_awarded: Free throws awarded in the trip (1, 2 or 3) from 得到一次罰球 / 得到兩次罰球 / 得到三次罰球;
