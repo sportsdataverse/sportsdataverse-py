@@ -1,0 +1,614 @@
+{
+ "plays": [
+  {
+   "game_id": 401858243,
+   "id": 401858243152,
+   "text": "(00:21) Shotgun #3 L.Kienholz rush right for 5 yards gain to the WFU00 TOUCHDOWN, clock 00:21 #35 C.Hilbert kick attempt good (H: #17 R.Zimmerman, LS: #51 H.Travelstead)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 97,
+   "def_pos_team": 154,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "C.Hilbert"
+  },
+  {
+   "game_id": 401858243,
+   "id": 401858243209,
+   "text": "Ty Clark III run for 6 yds, for a TD (C. Calvert KICK) (C. Hilbert KICK)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 154,
+   "def_pos_team": 97,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "C. Calvert"
+  },
+  {
+   "game_id": 401858243,
+   "id": 401858243272,
+   "text": "L. Kienholz run for 6 yds, for a TD (C. Hilbert KICK)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 97,
+   "def_pos_team": 154,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "C. Hilbert"
+  },
+  {
+   "game_id": 401858243,
+   "id": 401858243292,
+   "text": "G. Lopez pass to C. Hernandez for 77 yds, for a TD (C. Calvert KICK)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 154,
+   "def_pos_team": 97,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "C. Calvert"
+  },
+  {
+   "game_id": 401858243,
+   "id": 401858243352,
+   "text": "(01:20) #4 T.Clark rush middle for 6 yards gain to the LOU00 TOUCHDOWN, clock 01:19 #90 C.Calvert kick attempt good (H: #96 J.Ploszay, LS: #49 E.Gilmour)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 154,
+   "def_pos_team": 97,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "C.Calvert"
+  },
+  {
+   "game_id": 401858243,
+   "id": 401858243372,
+   "text": "(01:03) No Huddle-Shotgun #3 L.Kienholz pass complete deep left to #88 J.Skinner caught at WFU40, for 61 yards to the WFU00 TOUCHDOWN, clock 00:57, 1ST DOWN. The previous play is under automatic review - \"Runner was inbounds\". CALL UPHELD #35 C.Hilbert kick attempt good (H: #17 R.Zimmerman, LS: #51 H.Travelstead)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 97,
+   "def_pos_team": 154,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "C.Hilbert"
+  },
+  {
+   "game_id": 401858207,
+   "id": 40185820773,
+   "text": "(10:06) Shotgun #6 M.Heintschel pass complete short middle to #7 M.Knight caught at Miami14, for 17 yards to the Miami00 TOUCHDOWN, clock 10:06, 1ST DOWN #48 A.Chadha kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A.Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207141,
+   "text": "(05:02) Shotgun #5 J.Cook rush left for 50 yards gain to the Miami00 TOUCHDOWN, clock 04:55, 1ST DOWN #48 A.Chadha kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A.Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207198,
+   "text": "Elijah Lagg 5 Yd pass from Mason Heintschel (Antonio Chadha Kick)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "Antonio Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207485,
+   "text": "No Huddle-Shotgun #9 D.Jones rush middle for 1 yard gain to the Pitt00 TOUCHDOWN, clock 10:29 #48 A.Chadha kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt) #38 K.McLaughlin kick attempt good (H: #34 P.Stainton, LS: #60 T.Wallman)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 193,
+   "def_pos_team": 221,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A.Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207345,
+   "text": "M. Heintschel pass to J. Turner for 45 yds, for a TD (A. Chadha KICK)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A. Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207360,
+   "text": "D. McComb pass to D. Witten for 75 yds, for a TD (K. McLaughlin KICK)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 193,
+   "def_pos_team": 221,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "K. McLaughlin"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207513,
+   "text": "(13:33) No Huddle-Shotgun #6 M.Heintschel pass complete deep right to #3 C.Hicks caught at Miami25, for 53 yards to the Miami00 TOUCHDOWN, clock 13:26, 1ST DOWN #48 A.Chadha kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A.Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207572,
+   "text": "(07:46) Shotgun #6 M.Heintschel pass complete deep left to #10 C.Lee caught at Miami04, for 35 yards to the Miami00 TOUCHDOWN, clock 07:43, 1ST DOWN #48 A.Chadha kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A.Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207617,
+   "text": "(05:28) Shotgun #6 M.Heintschel pass complete deep right to #4 B.Yates caught at Miami00, for 27 yards to the Miami00 TOUCHDOWN, clock 05:24, 1ST DOWN #48 A.Chadha kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "A.Chadha"
+  },
+  {
+   "game_id": 401858207,
+   "id": 401858207714,
+   "text": "(09:48) Shotgun #6 M.Heintschel pass complete short left to #26 D.Ferguson Jr. caught at Miami10, for 15 yards to the Miami00 TOUCHDOWN, clock 09:48, 1ST DOWN #91 S.Hunsaker kick attempt good (H: #92 K.Tijerina, LS: #59 J.Schmidt)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 221,
+   "def_pos_team": 193,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "S.Hunsaker"
+  },
+  {
+   "game_id": 401866469,
+   "id": 40186646953,
+   "text": "(08:42) Shotgun #5 J.Glasser pass complete short left to #17 B.Naves caught at BUF25, for 32 yards to the BUF00 TOUCHDOWN, clock 08:33, 1ST DOWN #47 B.Doak kick attempt good (H: #18 D.Duley, LS: #51 Z.Curtis)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2117,
+   "def_pos_team": 2084,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "B.Doak"
+  },
+  {
+   "game_id": 401866469,
+   "id": 401866469180,
+   "text": "(12:17) Shotgun #4 M.Burch rush left for 10 yards gain to the CMU00 TOUCHDOWN, clock 12:07, 1ST DOWN #31 D.Saltarelli kick attempt good (H: #90 E.Stumpf, LS: #41 J.Stoever) #31 O.Hautanen kick attempt good (H: #90 E.Stumpf, LS: #41 J.Stoever)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2084,
+   "def_pos_team": 2117,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "D.Saltarelli"
+  },
+  {
+   "game_id": 401866469,
+   "id": 401866469327,
+   "text": "(00:43) No Huddle-Shotgun #5 J.Glasser pass complete short middle to #85 M.Peters caught at BUF00, for 5 yards to the BUF00 TOUCHDOWN, clock 00:39 #47 B.Doak kick attempt good (H: #18 D.Duley, LS: #51 Z.Curtis)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2117,
+   "def_pos_team": 2084,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "B.Doak"
+  },
+  {
+   "game_id": 401866469,
+   "id": 401866469352,
+   "text": "Chance Morrow 17 Yd pass from Jason Wright (Oliver Hautanen Kick)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2084,
+   "def_pos_team": 2117,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "Oliver Hautanen"
+  },
+  {
+   "game_id": 401866469,
+   "id": 401866469477,
+   "text": "(03:55) Shotgun #5 J.Glasser pass complete short left to #2 B.Townsend caught at BUF05, for 2 yards to the BUF00 TOUCHDOWN, clock 03:55 #47 B.Doak kick attempt good (H: #18 D.Duley, LS: #51 Z.Curtis)",
+   "type.text": "Passing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2117,
+   "def_pos_team": 2084,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "B.Doak"
+  },
+  {
+   "game_id": 401866469,
+   "id": 401866469488,
+   "text": "(03:55) No Huddle-Shotgun #4 M.Burch rush middle for 75 yards gain to the CMU00 TOUCHDOWN, clock 03:45, 1ST DOWN #31 D.Saltarelli kick attempt good (H: #90 E.Stumpf, LS: #41 J.Stoever) #31 O.Hautanen kick attempt good (H: #90 E.Stumpf, LS: #41 J.Stoever)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2084,
+   "def_pos_team": 2117,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "D.Saltarelli"
+  },
+  {
+   "game_id": 401866469,
+   "id": 401866469581,
+   "text": "(10:45) No Huddle-Shotgun #25 T.Shelton, Jr. rush middle for 2 yards gain to the CMU00 TOUCHDOWN, clock 10:45 #31 O.Hautanen kick attempt good (H: #90 E.Stumpf, LS: #41 J.Stoever)",
+   "type.text": "Rushing Touchdown",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "pos_team": 2084,
+   "def_pos_team": 2117,
+   "pos_score_pts": 7,
+   "touchdown": true,
+   "defense_score_play": false,
+   "td_play": true,
+   "xp_kicker_player_name": "O.Hautanen"
+  }
+ ],
+ "participants": [
+  {
+   "play_id": 4018582433,
+   "kicker_player_ids": [
+    "5085130"
+   ],
+   "kicker_player_names": [
+    "Caleb Carlson"
+   ],
+   "pat_scorer_player_ids": null,
+   "pat_scorer_player_names": null
+  },
+  {
+   "play_id": 401858243152,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5296134"
+   ],
+   "pat_scorer_player_names": [
+    "Carson Hilbert"
+   ]
+  },
+  {
+   "play_id": 401858243209,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5296134"
+   ],
+   "pat_scorer_player_names": [
+    "Carson Hilbert"
+   ]
+  },
+  {
+   "play_id": 401858243272,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5296134"
+   ],
+   "pat_scorer_player_names": [
+    "Carson Hilbert"
+   ]
+  },
+  {
+   "play_id": 401858243292,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5228152"
+   ],
+   "pat_scorer_player_names": [
+    "Connor Calvert"
+   ]
+  },
+  {
+   "play_id": 401858243352,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5228152"
+   ],
+   "pat_scorer_player_names": [
+    "Connor Calvert"
+   ]
+  },
+  {
+   "play_id": 401858243372,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5296134"
+   ],
+   "pat_scorer_player_names": [
+    "Carson Hilbert"
+   ]
+  },
+  {
+   "play_id": 4018582073,
+   "kicker_player_ids": [
+    "5225460"
+   ],
+   "kicker_player_names": [
+    "Sam Hunsaker"
+   ],
+   "pat_scorer_player_ids": null,
+   "pat_scorer_player_names": null
+  },
+  {
+   "play_id": 40185820773,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207141,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207198,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207485,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5151442"
+   ],
+   "pat_scorer_player_names": [
+    "Kellan McLaughlin"
+   ]
+  },
+  {
+   "play_id": 401858207345,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207360,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5151442"
+   ],
+   "pat_scorer_player_names": [
+    "Kellan McLaughlin"
+   ]
+  },
+  {
+   "play_id": 401858207513,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207572,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207617,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5092428"
+   ],
+   "pat_scorer_player_names": [
+    "Antonio Chadha"
+   ]
+  },
+  {
+   "play_id": 401858207714,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5225460"
+   ],
+   "pat_scorer_player_names": [
+    "Sam Hunsaker"
+   ]
+  },
+  {
+   "play_id": 4018664693,
+   "kicker_player_ids": [
+    "5295440"
+   ],
+   "kicker_player_names": [
+    "Oliver Hautanen"
+   ],
+   "pat_scorer_player_ids": null,
+   "pat_scorer_player_names": null
+  },
+  {
+   "play_id": 40186646953,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5387643"
+   ],
+   "pat_scorer_player_names": [
+    "Braxton Doak"
+   ]
+  },
+  {
+   "play_id": 401866469180,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5295440"
+   ],
+   "pat_scorer_player_names": [
+    "Oliver Hautanen"
+   ]
+  },
+  {
+   "play_id": 401866469327,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5387643"
+   ],
+   "pat_scorer_player_names": [
+    "Braxton Doak"
+   ]
+  },
+  {
+   "play_id": 401866469352,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5295440"
+   ],
+   "pat_scorer_player_names": [
+    "Oliver Hautanen"
+   ]
+  },
+  {
+   "play_id": 401866469477,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5387643"
+   ],
+   "pat_scorer_player_names": [
+    "Braxton Doak"
+   ]
+  },
+  {
+   "play_id": 401866469488,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5295440"
+   ],
+   "pat_scorer_player_names": [
+    "Oliver Hautanen"
+   ]
+  },
+  {
+   "play_id": 401866469581,
+   "kicker_player_ids": null,
+   "kicker_player_names": null,
+   "pat_scorer_player_ids": [
+    "5295440"
+   ],
+   "pat_scorer_player_names": [
+    "Oliver Hautanen"
+   ]
+  }
+ ]
+}
