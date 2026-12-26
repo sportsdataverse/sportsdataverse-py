@@ -7,9 +7,10 @@ import datetime
 import numpy as np
 import polars as pl
 import pytest
+from sklearn.linear_model import Ridge, RidgeCV
 
 from sportsdataverse.nba.nba_model_validation import _synthetic_possessions
-from sportsdataverse.nba.nba_rapm import nba_rapm
+from sportsdataverse.nba.nba_rapm import RAPM_PENALTY, nba_rapm
 from sportsdataverse.nba.nba_rapm_variants import (
     DECAY_RAPM_SCHEMA,
     FOUR_FACTOR_SCHEMA,
@@ -326,25 +327,78 @@ def test_decay_rapm_asof_none_equals_plain_rapm():
 
 
 def test_decay_rapm_weighting_changes_fit():
-    # Isolate the decay-WEIGHT effect from the ridge-schedule switch: both calls
-    # pass `asof` (so both take the oracle-alphas / cv=ORACLE_RAPM_CV branch and,
-    # since asof == the max game_date, neither filters any possessions --
-    # `oracle_rapm_alphas(X.shape[0])` is evaluated at an identical sample count
-    # on both sides). Only `half_life_days` differs: a huge half-life makes every
-    # weight ~1.0 (decay-neutral), vs a short one that decays hard.
-    #
-    # A prior version compared asof=None (DEFAULT_RAPM_ALPHAS, cv=None) against
-    # asof=<date> (oracle alphas, cv=5): that discriminates on the schedule
-    # switch ALONE (empirically: max diff ~2.55 even with weights forced to 1),
-    # so it would still "pass" if the `_w` decay-weight wiring were silently
-    # broken -- it proved "two configs differ," not "recency weighting changes
-    # the fit." This version holds the schedule fixed and isolates the
-    # decay-only effect (empirically: max diff ~2.57 at atol=1e-3).
+    # Only `half_life_days` differs: both calls pass `asof` (the latest game date, so nothing is
+    # dropped) and fit at the same penalty. A huge half-life weighs every possession ~1.0, a short
+    # one decays hard, so a broken `_w` wiring would make the two equal (observed max diff 0.32).
     poss = _synth_with_dates()
     asof = poss["game_date"].max()
     neutral = nba_decay_rapm(poss, asof=asof, half_life_days=1e9).sort("player_id")
     decayed = nba_decay_rapm(poss, asof=asof, half_life_days=5.0).sort("player_id")
     assert not np.allclose(neutral["decay_rapm"].to_numpy(), decayed["decay_rapm"].to_numpy(), atol=1e-3)
+
+
+def _real_dated_possessions(league_prefix: str = "00") -> pl.DataFrame:
+    """The committed real NBA sample with one date per game id; ``league_prefix`` relabels the league."""
+    poss = pl.read_parquet(_MULTISEASON_FIXTURE)
+    gids = poss["game_id"].unique().sort().to_list()
+    dates = {g: datetime.date(2026, 1, 1) + datetime.timedelta(days=i) for i, g in enumerate(gids)}
+    return poss.with_columns(
+        pl.col("game_id").replace_strict(dates, return_dtype=pl.Date).alias("game_date"),
+        (pl.lit(league_prefix) + pl.col("game_id").str.slice(2)).alias("game_id"),
+    )
+
+
+@pytest.mark.parametrize("league", ["00", "10"])
+def test_decay_rapm_dated_fit_uses_the_league_penalty(league):
+    # With no decay to speak of, a dated fit is plain RAPM of the same league.
+    poss = _real_dated_possessions(league)
+    dated = nba_decay_rapm(poss, asof=poss["game_date"].max(), half_life_days=1e12)
+    plain = nba_rapm(poss.drop("game_date")).sort("player_id")
+    assert dated["player_id"].to_list() == plain["player_id"].to_list()
+    np.testing.assert_allclose(dated["o_decay_rapm"], plain["o_rapm"], atol=1e-6)
+    np.testing.assert_allclose(dated["d_decay_rapm"], plain["d_rapm"], atol=1e-6)
+
+
+def test_decay_rapm_dated_league_id_picks_the_penalty():
+    poss = _real_dated_possessions().drop("game_id")
+    asof = poss["game_date"].max()
+    nba, wnba = (nba_decay_rapm(poss, asof=asof, league_id=lg)["decay_rapm"].to_numpy() for lg in ("00", "10"))
+    assert np.abs(wnba).mean() > np.abs(nba).mean()  # the WNBA's penalty is the smaller one
+    with pytest.raises(ValueError, match="prefixes name leagues"):
+        nba_decay_rapm(_real_dated_possessions(), asof=asof, league_id="10")
+
+
+def test_decay_rapm_weighted_fit_matches_sklearn_ridge():
+    poss = _real_dated_possessions()
+    asof = poss["game_date"].max()
+    X, y, w, pids = _prepare(
+        poss.with_columns(pl.Series("_w", decay_weights(poss["game_date"], asof, 20.0))), "points", weight_col="_w"
+    )
+    coef = Ridge(alpha=RAPM_PENALTY["00"], solver="cholesky").fit(X.toarray(), y, sample_weight=w).coef_ * 100.0
+    got = nba_decay_rapm(poss, asof=asof, half_life_days=20.0)
+    expected = dict(zip(pids, coef[: len(pids)] - coef[len(pids) :]))
+    np.testing.assert_allclose(got["decay_rapm"], [expected[p] for p in got["player_id"]], atol=1e-6)
+
+
+def test_decay_rapm_refuses_a_fit_whose_weights_all_vanish():
+    # 0.5 ** (age / half-life) underflows to 0 for every row; without the check the ratings are NaN.
+    poss = _real_dated_possessions()
+    with pytest.raises(ValueError, match="weights sum to zero"):
+        nba_decay_rapm(poss, asof=datetime.date(2036, 1, 1), half_life_days=1.0)
+
+
+def test_decay_rapm_explicit_grid_is_cross_validated():
+    # The documented way back to the old default: the growing grid, 5 folds, weighted.
+    poss = _real_dated_possessions()
+    asof = poss["game_date"].max()
+    grid = oracle_rapm_alphas(poss.height)
+    X, y, w, pids = _prepare(
+        poss.with_columns(pl.Series("_w", decay_weights(poss["game_date"], asof, 20.0))), "points", weight_col="_w"
+    )
+    model = RidgeCV(alphas=grid, cv=ORACLE_RAPM_CV).fit(X, y, sample_weight=w)
+    got = nba_decay_rapm(poss, asof=asof, half_life_days=20.0, alphas=grid)
+    expected = dict(zip(pids, (model.coef_[: len(pids)] - model.coef_[len(pids) :]) * 100.0))
+    np.testing.assert_allclose(got["decay_rapm"], [expected[p] for p in got["player_id"]], atol=1e-6)
 
 
 def test_decay_rapm_schema_and_dtypes():
