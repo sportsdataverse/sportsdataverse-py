@@ -17,6 +17,8 @@ Documented divergences from a real ESPN summary (measured, see the Stage 2 Phase
 
 * Shield emits no separate PAT row, so ``pointAfterAttempt`` rides on the touchdown play --
   which is exactly what ESPN does.
+* ``yardsAfterCatch`` sits on the same plays as ESPN's (every completion) but is Shield's own charting:
+  on 2026 CLE-JAX 28 of 34 are equal, and the rest are 1 to 7 yards apart.
 * Shield renumbers no timeouts, so timeout play ids are Shield's, not ESPN's (ESPN's own
   timeout ids do not line up with the GSIS ones either).
 * The play id is **always** ``{espn_event_id}{shield playId}`` and is never null, but it only
@@ -719,6 +721,12 @@ def shield_to_espn_summary(
             },
             "end": {},
         }
+        # ESPN ships ``yardsAfterCatch`` on a completion and on nothing else; the processor reads its
+        # air yards, YAC and CP off it. ``airYards`` is Shield's own extra: the depth of every charted
+        # throw, incompletions included, which ESPN never states.
+        for key, column in (("yardsAfterCatch", "yards_after_catch"), ("airYards", "air_yards")):
+            if row.get(column) is not None:
+                espn_play[key] = int(row[column])
         scoring_team = shield_team_ids.get(play.get("scoringTeamId"))
         if scoring_team:
             scoring_teams[espn_play["id"]] = scoring_team

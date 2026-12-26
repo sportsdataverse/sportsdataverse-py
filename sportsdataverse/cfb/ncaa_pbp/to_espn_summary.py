@@ -54,6 +54,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.cfb.ncaa_pbp.fetch import _espn_team_ids_from_bundle, _has_plays, _ncaa_team_ids
 from sportsdataverse.cfb.yahoo_pbp.to_espn_summary import ESPN_PLAY_TYPES
+from sportsdataverse.football.drive_start import _drive_start
 
 #: ``type.text`` -> ``(type.id, type.abbreviation)``. The shared ESPN table (the Yahoo CFB
 #: adapter enumerated it from 24 captured ESPN college-football summaries) inverted, plus the
@@ -215,6 +216,23 @@ def _parse_bundle(
         scoring_summary=parse_cfb_ncaa_scoring_summary(box_html, contest_id=contest_id),
     )
     return cfbfastr, pbp, linescore, drive_titles
+
+
+def _page_drive_yards(bundle: Mapping[str, Any]) -> Dict[Tuple[Any, Any, Any], int]:
+    """Net yards the page's own drives tab states, keyed on ``(drive number, team, result)``.
+
+    The three together, because the drives tab and the play-by-play number their drives apart by one
+    on some pages: a row that names another club or another ending is a different drive, and the
+    caller measures that one from its spots instead.
+    """
+    from sportsdataverse.cfb.cfb_ncaa_box import parse_cfb_ncaa_drives
+
+    drives = parse_cfb_ncaa_drives(bundle.get("drives") or "", contest_id=bundle.get("contest_id"))
+    return {
+        (d["drive_number"], d["team"], d["end_how"]): int(d["yards"])
+        for d in drives.iter_rows(named=True)
+        if d["end_how"] and d["yards"] is not None
+    }
 
 
 def _clocks(rows: Sequence[Mapping[str, Any]], drive_titles: pl.DataFrame) -> Tuple[List[str], int]:
@@ -451,6 +469,13 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> 
             end_team = nxt["start"]["team"]["id"] or play["start"]["team"]["id"]
             if to_endzone is None:
                 to_endzone = nxt["start"]["yardsToEndzone"]
+            elif (
+                play["type"]["text"].startswith("Kickoff")
+                and "fair catch" in play["text"].lower()
+                and not nxt["type"]["text"].startswith("Kickoff")  # the half ended on the catch
+            ):
+                # a kickoff fair caught inside the 25 comes out to it: the text states the catch, the next snap the ball
+                to_endzone = min(to_endzone, nxt["start"]["yardsToEndzone"] or to_endzone)
             down, distance = _FIXED_END_DOWN.get(play["type"]["text"], (nxt["start"]["down"], nxt["start"]["distance"]))
             play["end"] = {
                 "down": down,
@@ -556,16 +581,31 @@ def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
     ]
 
 
+def _net_yards(start: Mapping[str, Any], plays: Sequence[Mapping[str, Any]]) -> int:
+    """The drive's net yards from its own spots, for a drive the drives page does not cover.
+
+    Measured from the spot the offense took over at to the spot its last snap ended, or to where that
+    snap was taken when the ball then went to the other club or through the uprights (a field goal's
+    ``end`` is already the next kickoff's spot). A drive that is only its kickoff gained nothing.
+    """
+    last = next((p for p in reversed(plays) if p["type"]["text"] not in _STOPPAGE), plays[-1])
+    if last["type"]["text"].startswith("Kickoff"):
+        return 0
+    kept = str(last["end"]["team"]["id"]) == str((start.get("team") or {}).get("id"))
+    spot = last["end"] if kept and "Field Goal" not in last["type"]["text"] else last["start"]
+    if start.get("yardsToEndzone") is None or spot.get("yardsToEndzone") is None:
+        return 0
+    return int(start["yardsToEndzone"]) - int(spot["yardsToEndzone"])
+
+
 def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry; ESPN's drive id is ``{event}{index}``."""
     result = meta.get("result")
     label = meta.get("team")
     # ESPN's drive.yards is the drive's NET yards, and the processor SUMS it, so it has to be a
     # number on every drive: a column of nulls arrives as Utf8 and the box score raises.
-    start_ytg, end = plays[0]["start"]["yardsToEndzone"], plays[-1]["end"]
-    same_team = str(end["team"]["id"]) == str(plays[0]["start"]["team"]["id"])
-    end_ytg = end["yardsToEndzone"] if same_team else plays[-1]["start"]["yardsToEndzone"]
-    yards = int(start_ytg) - int(end_ytg) if None not in (start_ytg, end_ytg) else 0
+    start = _drive_start(plays)
+    yards = int(meta["yards"]) if meta.get("yards") is not None else _net_yards(start, plays)
     return {
         "id": f"{event_id}{index}",
         "description": f"{len(plays)} plays, {yards} yards",
@@ -578,7 +618,7 @@ def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[D
         "start": {
             "period": {"number": plays[0]["period"]["number"], "type": "quarter"},
             "clock": {"displayValue": plays[0]["clock"]["displayValue"]},
-            "yardLine": plays[0]["start"]["yardLine"],
+            "yardLine": start.get("yardLine"),
             "text": plays[0]["start"].get("downDistanceText"),
         },
         "end": {
@@ -732,6 +772,7 @@ def _ncaa_to_espn_summary(
         raise ValueError("no ESPN team ids for both sides: possession cannot be attributed")
 
     notes: List[str] = []
+    page_yards = _page_drive_yards(bundle)
     final = _is_final(pbp)
     # "{school} {mascot}" off the page's own team links, matched to the linescore's school name
     full_names = {
@@ -845,6 +886,7 @@ def _ncaa_to_espn_summary(
             "team": (name_by_id.get(pos) if pos else None) or row.get("pos_team"),
             "result": row.get("drive_result"),
             "scoring": row.get("drive_scoring"),
+            "yards": page_yards.get((row.get("drive_number"), row.get("pos_team"), row.get("drive_result"))),
         }
         if drives and drives[-1][0]["number"] == meta["number"]:
             drives[-1][1].append(play)

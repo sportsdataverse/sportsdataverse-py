@@ -192,6 +192,31 @@ def test_contract_and_gop_fields(cle_jax_summary):
 # --------------------------------------------------- the two pieces with a mutation check
 
 
+def test_air_yards_reach_the_box_as_they_do_from_espn(cle_jax_pair, cle_jax_summary):
+    """The two feeds chart the catch spot themselves: the same 34 completions, 28 with the same number."""
+    columns = ["air_yards", "yards_after_catch", "cp", "cpoe"]
+    espn, shield = (
+        game.plays_frame.select(pl.col("id").cast(pl.Utf8), *columns).drop_nulls("air_yards") for game in cle_jax_pair
+    )
+    assert set(espn["id"]) == set(shield["id"])
+    pairs = espn.join(shield, on="id", suffix="_shield")
+    assert pairs.height == 34
+    for column in columns:
+        assert pairs[f"{column}_shield"].null_count() == 0
+        assert pairs.select(pl.corr(column, f"{column}_shield")).item() > 0.97, column
+    assert pairs.filter(pl.col("air_yards") == pl.col("air_yards_shield")).height == 28
+
+    for section in ("pass", "receiver"):
+        rows = [row for game in cle_jax_pair for row in game.game["advBoxScore"][section]]
+        assert sum(row["YAC"] is not None and row["CompAirYds"] is not None for row in rows) >= 4, section
+
+    # Shield also charts the throws ESPN says nothing about: incompletions and the interception
+    plays = [p for d in cle_jax_summary[0]["drives"]["previous"] for p in d["plays"]]
+    assert sum("yardsAfterCatch" in p for p in plays) == 34
+    extra = [p["type"]["text"] for p in plays if "airYards" in p and "yardsAfterCatch" not in p]
+    assert sorted(extra) == ["Pass Incompletion"] * 10 + ["Pass Interception Return"]
+
+
 def test_pat_is_folded_into_its_touchdown(cle_jax_summary):
     """No standalone PAT row; the try's text and its point ride on the touchdown play.
 

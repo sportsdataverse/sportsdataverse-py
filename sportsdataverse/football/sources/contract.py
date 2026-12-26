@@ -40,6 +40,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from sportsdataverse.football.drive_start import _opening_kickoff
+
 LEAGUES = ("nfl", "cfb")
 
 #: Header paths (dotted; ``[i]`` indexes a list). Level per the module docstring.
@@ -112,9 +114,9 @@ DRIVE_FIELDS: tuple[tuple[str, str], ...] = (
 #: them (scorecards, "Lost vs ESPN"). Stage 3 measures these per source x season.
 KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
     # ESPN's NFL feed is the GSIS feed re-skinned, but the adapter's summary still lacks what ESPN adds: measured on
-    # 2026 CLE-JAX (135 paired plays), the catch spot (air yards, YAC and the CP built on them), the wallclock
-    # (``secs_since_prev_snap``) and every id
-    ("nfl", "shield"): ("air_yards", "yards_after_catch", "cp", "cpoe", "secs_since_prev_snap", "*_player_id"),
+    # 2026 CLE-JAX (135 paired plays), the wallclock (``secs_since_prev_snap``) and every id. Air yards, YAC and
+    # the CP built on them arrive as Shield charts them: all 34 completions covered, 28 equal to ESPN's
+    ("nfl", "shield"): ("secs_since_prev_snap", "*_player_id"),
     # CBS strips most GSIS formation prefixes: "Shotgun" survives in 82 of 179 2026 games, "No Huddle" in 12
     ("nfl", "cbs"): ("air_yards", "yards_after_catch", "cp", "cpoe", "shotgun", "no_huddle", "hurry_up", "*_player_id"),
     ("nfl", "yahoo"): (
@@ -438,6 +440,30 @@ def _check_field_position(report: ContractReport, summary: dict, plays: list[dic
         )
 
 
+def _check_drive_starts(report: ContractReport, drives: list[dict]) -> None:
+    """A drive a kickoff opens must start where the kick ended, not where it was teed up.
+
+    ESPN states it that way, and Game on Paper prints it as the drive's start. A kick still in the air
+    (the newest row of a live game) and one whose end is its own spot say nothing, so they are skipped,
+    and one drive alone is not enough: a penalty on the return can put the ball on the tee's own line.
+    """
+    sampled = teed = 0
+    for drive in drives:
+        plays = [p for p in drive.get("plays") or [] if isinstance(p, dict)]
+        kickoff = _opening_kickoff(plays)
+        if kickoff is None:
+            continue
+        spot, ended = _get(kickoff, "start.yardLine"), _get(kickoff, "end.yardLine")
+        if any(v in (_MISSING, None) for v in (spot, ended)) or spot == ended:
+            continue
+        sampled += 1
+        teed += _get(drive, "start.yardLine") == spot
+    if teed > 1 and teed / sampled > _MIRRORED_SHARE:
+        report.invalid.append(
+            f"drives[].start.yardLine is the kicking team's spot on {teed} of {sampled} drives a kickoff opens"
+        )
+
+
 def _validate_summary(summary: Any, league: str, source: str | None = None) -> ContractReport:
     """Check a candidate ESPN-shaped summary against the processor + GOP contract.
 
@@ -445,8 +471,9 @@ def _validate_summary(summary: Any, league: str, source: str | None = None) -> C
         summary: The dict an adapter produced (or a real ESPN summary payload).
         league: ``"nfl"`` or ``"cfb"``.
         source: the source that produced ``summary`` (``"espn"``, ``"fox"``, ...). An adapted
-            source's ``yardsToEndzone`` must also agree with its ``yardLine``; ESPN's and an
-            unnamed source's are not checked (see ``_UNCHECKED_FIELD_SOURCES``).
+            source's ``yardsToEndzone`` must also agree with its ``yardLine``, and a drive a kickoff
+            opens must start where the kick ended; ESPN's and an unnamed source's are not checked
+            (see ``_UNCHECKED_FIELD_SOURCES``).
 
     Returns:
         :class:`ContractReport`. ``report.ok`` means the processor can run it; ``report.gop_ok``
@@ -487,4 +514,5 @@ def _validate_summary(summary: Any, league: str, source: str | None = None) -> C
     _check_values(report, summary, plays, team_ids)
     if source not in _UNCHECKED_FIELD_SOURCES:
         _check_field_position(report, summary, plays)
+        _check_drive_starts(report, drives)
     return report

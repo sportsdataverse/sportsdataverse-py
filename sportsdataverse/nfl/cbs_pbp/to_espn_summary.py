@@ -59,6 +59,7 @@ from sportsdataverse.football.cbs_common import (
     _subplay_body,
     _type_object,
 )
+from sportsdataverse.football.drive_start import _drive_start_yard_line
 from sportsdataverse.nfl.cbs_pbp.subplays import (
     _DEFENSIVE_TRY_RE,
     _INTERCEPTION_SUBPLAYS,
@@ -821,7 +822,7 @@ def _drive(
                 "type": "quarter",
             },
             "clock": {"displayValue": _clock(str(cbs_drive.get("starting_time") or "0:00"))},
-            "yardLine": (first.get("start") or {}).get("yardLine"),
+            "yardLine": _drive_start_yard_line(plays),
             "text": cbs_drive.get("starting_yardline"),
         },
         "end": {
