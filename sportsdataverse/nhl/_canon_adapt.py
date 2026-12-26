@@ -262,10 +262,9 @@ def _event(game: _Game, play: _Play, seq: int, before: dict[int, int], after: di
     family, kind = _type(play)
     is_shot = family == "shot"
     shootout = play.period_type == "SO"
+    team: int | None = details.get("eventOwnerTeamId")
     if kind == "timeout":
         team = game.home if _timeout_side(play) == "home" else game.away
-    else:
-        team = details.get("eventOwnerTeamId")
     counts = play.kind == "goal" and not shootout
     overtimes = max(play.period - 4, 0)
     start = (play.period - 1) * _PERIOD if play.period <= 3 else 3 * _PERIOD + overtimes * game.overtime
