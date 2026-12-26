@@ -227,14 +227,14 @@ ENDPOINTS: Dict[str, Entry] = {
         P.parse_kbl_score_track,
         _game_fx("match__gmkey__match-chart", "match__gmkey__match-chart"),
         "Lead tracker and score chart of a final game: home margin and both scores at eight checkpoints per period.",
-        _game_fields(),
+        {**_game_fields(), "fixed_params": {"shooters": 0}},
     ),
     "game_leaders": (
         "/match/{gmkey}/match-chart",
         P.parse_kbl_game_leaders,
         _game_fx("match__gmkey__match-chart", "match__gmkey__match-chart"),
         "Each team's leader per category (points, rebounds, assists, steals, blocks) in a final game.",
-        _game_fields(),
+        {**_game_fields(), "fixed_params": {"shooters": 0}},
     ),
     "player_totals": (
         "/leagues/{season}/stats/players",
@@ -676,8 +676,9 @@ NOTES = [
     "Older plays are not always complete: in 87 sampled games the running score missed the final score in 16, all "
     "from 2012-13 or earlier (14 of the 24 games from 1997-98 to 2005-06). Trust the box score for totals there.",
     "Shot charts: a chart can file a player under his former club, which can also be the other club of the game. "
-    "kbl_shots, kbl_score_track and kbl_game_leaders therefore make one more request, for the box score, and give each "
-    "player its club. The raw payload keeps the chart's own code in tcodeChart where it differs.",
+    "kbl_shots therefore makes one more request, for the box score, and gives each shooter its club. The raw payload "
+    "keeps the chart's own code in tcodeChart where it differs. kbl_score_track and kbl_game_leaders skip that check: "
+    "in their raw payload the shootLog clubs are the chart's own.",
     "Coverage: box scores and play-by-play from the first season (1997); shot x/y from 2006-07 (an earlier game's shot "
     "chart is empty: a zero-row frame); advanced rates are filled from 1997-98 on (the vendor computes them from the box); "
     "screen assists and deflections are 0 before the recent seasons. fg is TWO-point field goals made (dunks included), "

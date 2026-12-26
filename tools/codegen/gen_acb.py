@@ -150,7 +150,8 @@ _COMP_IDS = _p(
     "competition_ids",
     "competitionIds",
     "int",
-    "Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition.",
+    "Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, "
+    "because the API sends an empty list without an id.",
 )
 
 # --- fixtures -------------------------------------------------------------------------------------------

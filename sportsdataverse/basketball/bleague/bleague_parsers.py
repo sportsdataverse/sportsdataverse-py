@@ -1201,7 +1201,8 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
             kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
         no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
         for side, name in names.items():
-            club = None if no_club else _club(name, by_name)  # _club would take 長崎 UNITED for the club 長崎
+            star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
+            club = None if no_club or star else _club(name, by_name)
             score = li.find("span", cls=f"{side}-score")
             points = _i(score.text()) if score is not None else None
             unknown = kinds[side] == "tbd"
