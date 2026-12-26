@@ -364,6 +364,50 @@ def test_the_full_fixtures_pass_their_own_checks(transport):
 STAGES = {5: "Quarti", 6: "Semifinali", 7: "Finale"}
 
 
+@pytest.mark.parametrize("pandas", [False, True])
+def test_regular_season_and_each_playoff_stage_keep_their_calendar(monkeypatch, pandas):
+    """The stage IDs and playoff game order come from the 2023–24 league calendar."""
+    calendars = [
+        ("602__d1", {"id": 602, "d": 1}),
+        ("529__ph5__cut", {"id": 529, "ph_id": 5}),
+        ("529__ph6__cut", {"id": 529, "ph_id": 6}),
+        ("529__ph7__cut", {"id": 529, "ph_id": 7}),
+    ]
+    pages = [_load(f"full/calendar__{name}.json") for name, _ in calendars]
+    t = Transport(*[_response(body=page) for page in pages])
+    monkeypatch.setattr(requests.Session, "request", t)
+    waits = []
+    monkeypatch.setattr(bb, "_polite_wait", lambda url, interval: waits.append((url, interval)))
+    regular = lba.lba_calendar(championship_id=602, round=1, return_as_pandas=pandas)
+    stages = [lba.lba_calendar(championship_id=529, stage=k, return_as_pandas=pandas) for k in STAGES]
+    route = f"{API}/championships/get-championships-calendar-by-id"
+    assert t.calls == [{"url": route, "params": params} for _, params in calendars]
+    assert waits == [(route, rt.INTERVAL)] * 4
+    assert [len(df) for df in [regular, *stages]] == [8, 17, 7, 4]
+    for frame, page in zip([regular, *stages], pages, strict=True):
+        for key, raw in [
+            ("game_id", "id"),
+            ("day_serial", "day_serial"),
+            ("home_final_score", "home_final_score"),
+            ("visitor_final_score", "visitor_final_score"),
+        ]:
+            assert frame[key].to_list() == [row[raw] for row in page["matches"]]
+    game_ids = [gid for frame in stages for gid in frame["game_id"].to_list()]
+    assert len(set(game_ids)) == 28
+    assert [df["day_name"].to_list()[0].split(" - ")[0] for df in stages] == [
+        "Quarti di Finale",
+        "Semifinali",
+        "Finale",
+    ]
+
+
+def test_empty_calendar_does_not_invent_a_stage(transport):
+    t = transport(_response(body=_load("full/calendar__596.json")))
+    with pytest.raises(NoDataError):
+        lba.lba_calendar(championship_id=596, stage=7)
+    assert [call["params"] for call in t.calls] == [{"id": 596, "ph_id": 7}]
+
+
 def test_a_stage_of_the_playoffs_has_its_games_only(transport):
     page = _load("full/calendar__529__ph5__cut.json")
     transport(_response(body=page))
