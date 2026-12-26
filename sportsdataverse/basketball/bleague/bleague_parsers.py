@@ -1272,6 +1272,8 @@ _STANDINGS_HEADER = [
     "地区優勝",
     "対戦成績",
 ]
+# The season under way has two columns more before the division title: games played (wins + losses) and the share played.
+_STANDINGS_PROGRESS = ["試合数", "試合消化率"]
 _LAST_N = {"過去5試合": 5, "過去10試合": 10}
 _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "ワイルドカード": "Wild card"}
 
@@ -1298,6 +1300,9 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
         elif n.tag == "table" and "table-standings" in n.classes():
             trs = list(n.findall("tr"))
             head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
+            under_way = head[13:15] == _STANDINGS_PROGRESS
+            if under_way:
+                del head[13:15]
             if (
                 len(head) != len(_STANDINGS_HEADER)
                 or any(w is not None and h != w for h, w in zip(head, _STANDINGS_HEADER))
@@ -1308,6 +1313,8 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
             if not body:
                 raise _NotParsed(f"standings table {section!r} has zero rows")
             for c in body:
+                if under_way:
+                    del c[13:15]
                 if len(c) != len(_STANDINGS_HEADER):
                     raise _NotParsed(f"standings row width {len(c)} != {len(_STANDINGS_HEADER)}")
                 a = c[1].find("a", cls="team")
