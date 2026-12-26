@@ -28,9 +28,9 @@ cibacopa_players:
     cibacopa_games.
   weight_kg: Player's weight in kilograms; null when the site has 0.
 cibacopa_standings:
-  games: Games played.
+  games: Games the team has played in this table.
   group: Name of the standings table, e.g. Regular Season.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   phase_id: The site's id of the phase within the season.
   points_against: Points allowed over the season.
   points_for: Points scored over the season.
@@ -40,7 +40,7 @@ cibacopa_standings:
   team_id: The site's text key of the team; joins home_team_id and away_team_id of
     cibacopa_games.
   win_percentage: Share of games won, from 0 to 1.
-  wins: Games won.
+  wins: Games the team has won in this table.
 cibacopa_teams:
   logo_url: URL of the team's logo.
   primary_color: Team color as a hex code.

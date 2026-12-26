@@ -112,10 +112,10 @@ _BOTH = {
     "away_score": "Final points of the away team; null until the game is finished.",
 }
 _BOX = {
-    "points": "Points scored.",
+    "points": "Points scored by the player in the game.",
     "minutes": "Minutes played, rounded by the site to whole minutes; the players' sum on a team row.",
     "fouls": "Personal fouls committed.",
-    "fouls_drawn": "Fouls drawn.",
+    "fouls_drawn": "Opponents' fouls committed on the player in the game.",
     "two_points_made": "Two-point field goals made.",
     "two_points_attempted": "Two-point field goals attempted.",
     "three_points_made": "Three-point field goals made.",
@@ -125,13 +125,20 @@ _BOX = {
     "offensive_rebounds": "Offensive rebounds.",
     "defensive_rebounds": "Defensive rebounds.",
     "rebounds": "Offensive and defensive rebounds together.",
-    "blocks": "Shots blocked.",
+    "blocks": "Opponents' shots blocked by the player in the game.",
     "blocks_received": "Own shots blocked by the opponent.",
     "turnovers": "Turnovers committed.",
     "steals": "Steals credited.",
     "assists": "Assists credited.",
     "valuation": "The league's valuation (index rating).",
     "offensive_efficiency": "The site's OER: points per possession used.",
+}
+#: Descriptions of a team's row, where _BOX has the player's.
+_TEAM_BOX = {
+    **_BOX,
+    "points": "Points scored by the team in the game.",
+    "fouls_drawn": "Opponents' fouls committed on the team's players in the game.",
+    "blocks": "Opponents' shots blocked by the team in the game.",
 }
 _PERSON = {
     "player_id": "The site's player id (A and digits), stable across seasons and clubs; null when the page gives none.",
@@ -160,9 +167,9 @@ LOCAL: Dict[str, Dict[str, str]] = {
         "team_id": "The site's team id; null for a table that only the archive has.",
         "team": _SIDE["team"],
         "points": "Standings points, any penalty included.",
-        "games": "Games played.",
-        "wins": "Games won.",
-        "losses": "Games lost.",
+        "games": "Games the team has played in this table.",
+        "wins": "Games the team has won in this table.",
+        "losses": "Games the team has lost in this table.",
         "win_percentage": "Share of games won, 0 to 100.",
         "points_for": "Points scored over the season.",
         "points_against": "Points allowed over the season.",
@@ -185,7 +192,7 @@ LOCAL: Dict[str, Dict[str, str]] = {
         "away_score": "Points the away team scored in the period.",
     },
     "box_players": {**_KEYS, **_SIDE, **_PERSON, "is_starter": "Whether the player was in the starting five.", **_BOX},
-    "box_teams": {**_KEYS, **_SIDE, **_BOX},
+    "box_teams": {**_KEYS, **_SIDE, **_TEAM_BOX},
     "pbp": {
         **_KEYS,
         **_SIDE,
@@ -211,7 +218,12 @@ LOCAL: Dict[str, Dict[str, str]] = {
         "is_reordered": "Whether the page's rows were out of game order, so they were put back in order by the "
         "clock and the running score was counted again from the plays.",
     },
-    "roster": {**_PERSON, "season": _KEYS["season"], "team_id": "The site's team id.", "team": "Team name."},
+    "roster": {
+        **_PERSON,
+        "season": _KEYS["season"],
+        "team_id": "The site's team id.",
+        "team": "Name of the team as the site writes it.",
+    },
     "player": {
         **_PERSON,
         "team_id": "The site's team id of the player's current club.",
@@ -225,7 +237,10 @@ LOCAL: Dict[str, Dict[str, str]] = {
         "competition_name": "The site's Italian name of the competition.",
         "team_id": "The site's team id, stable across seasons and sponsor names.",
         "team": _SIDE["team"],
-        "games": "Games played.",
+        "games": "Games played by the player for the club in the competition of this row.",
+        "points": "Points scored by the player for the club in the competition of this row.",
+        "blocks": "Opponents' shots blocked by the player for the club in the competition of this row.",
+        "fouls_drawn": "Opponents' fouls committed on the player in the competition of this row.",
         "minutes": "Minutes played over the season.",
     },
 }

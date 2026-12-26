@@ -122,15 +122,15 @@ LOCAL: Dict[str, str] = {
     "slug": "Last part of the page's URL on plk.pl.",
     "attendance": "Attendance; null when the site has 0 (unknown or closed doors).",
     "venue_id": "The site's arena id.",
-    "venue": "Arena name.",
+    "venue": "Name of the arena where the game is played.",
     "venue_city": "City of the arena.",
     "home_coaches": "Home team's coaches, head coach first, joined with a semicolon.",
     "away_coaches": "Away team's coaches, head coach first, joined with a semicolon.",
     "referees": "Names of the referees, joined with a semicolon.",
     "position": "Place in the league table.",
-    "games": "Games played.",
-    "wins": "Games won.",
-    "losses": "Games lost.",
+    "games": "Games the team has played in this table.",
+    "wins": "Games the team has won in this table.",
+    "losses": "Games the team has lost in this table.",
     "home_wins": "Home games won.",
     "home_losses": "Home games lost.",
     "away_wins": "Away games won.",
@@ -153,7 +153,7 @@ LOCAL: Dict[str, str] = {
     "jersey_number": "Shirt number as text (0 and 00 differ).",
     "is_starter": "Whether the player was in the starting five; null when the site marks no starter of the team.",
     "seconds_played": "Time on court in seconds; the sum over the players on a team row.",
-    "points": "Points scored.",
+    "points": "Points scored by the player in the game.",
     "two_points_made": "Two-point field goals made.",
     "two_points_attempted": "Two-point field goals attempted.",
     "three_points_made": "Three-point field goals made.",
@@ -168,7 +168,7 @@ LOCAL: Dict[str, str] = {
     "assists": "Assists credited.",
     "turnovers": "Turnovers committed.",
     "steals": "Steals credited.",
-    "blocks": "Shots blocked.",
+    "blocks": "Opponents' shots blocked by the player in the game.",
     "blocks_received": "Own shots blocked by the opponent; 0 before 2007-08, when it was not scored.",
     "personal_fouls": "Personal fouls committed.",
     "fouls_drawn": "Fouls drawn; 0 before 2007-08, when it was not scored.",
@@ -214,7 +214,9 @@ LOCAL: Dict[str, str] = {
 }
 LOCAL_BY: Dict[str, Dict[str, str]] = {
     "box_teams": {
-        "plus_minus": "Sum of the players' plus-minus: five times the final margin; null where the players have none."
+        "points": "Points scored by the team in the game.",
+        "blocks": "Opponents' shots blocked by the team in the game.",
+        "plus_minus": "Sum of the players' plus-minus: five times the final margin; null where the players have none.",
     },
     "standings": {"points": "League points: 2 for a win, 1 for a loss."},
     "pbp": {

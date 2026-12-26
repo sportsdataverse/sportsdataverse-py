@@ -1,12 +1,12 @@
 lnp_box_players:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player in the game.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the game.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
@@ -24,7 +24,7 @@ lnp_box_players:
   player_id: The site's player id (A and digits), stable across seasons and clubs;
     null when the page gives none.
   player_name: Player name as the page prints it.
-  points: Points scored.
+  points: Points scored by the player in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -39,13 +39,13 @@ lnp_box_players:
   valuation: The league's valuation (index rating).
 lnp_box_teams:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the team in the game.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the team's players in the game.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
@@ -58,7 +58,7 @@ lnp_box_teams:
   offensive_rebounds: Offensive rebounds.
   opponent: Name of the opponent.
   opponent_id: The site's team id of the opponent; null when an old page carries none.
-  points: Points scored.
+  points: Points scored by the team in the game.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -153,20 +153,22 @@ lnp_player:
   weight_kg: Player's weight in kilograms.
 lnp_player_seasons:
   assists: Assists credited.
-  blocks: Shots blocked.
+  blocks: Opponents' shots blocked by the player for the club in the competition of
+    this row.
   blocks_received: Own shots blocked by the opponent.
   competition: The site's competition code; cups and Serie B are listed too.
   competition_name: The site's Italian name of the competition.
   defensive_rebounds: Defensive rebounds.
   fouls: Personal fouls committed.
-  fouls_drawn: Fouls drawn.
+  fouls_drawn: Opponents' fouls committed on the player in the competition of this
+    row.
   free_throws_attempted: Free throws attempted.
   free_throws_made: Free throws made.
-  games: Games played.
+  games: Games played by the player for the club in the competition of this row.
   minutes: Minutes played over the season.
   offensive_rebounds: Offensive rebounds.
   player_id: The site's player id (A and digits), stable across seasons and clubs.
-  points: Points scored.
+  points: Points scored by the player for the club in the competition of this row.
   rebounds: Offensive and defensive rebounds together.
   season: Season END year (2026 = 2025-26).
   steals: Steals credited.
@@ -188,7 +190,7 @@ lnp_roster:
   player_name: Player name as the page prints it.
   position: Playing position in Italian.
   season: Season END year (2026 = 2025-26).
-  team: Team name.
+  team: Name of the team as the site writes it.
   team_id: The site's team id.
   weight_kg: Player's weight in kilograms.
 lnp_schedule:
@@ -222,11 +224,11 @@ lnp_standings:
   away_wins: Away games won.
   competition: The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply;
     part of a game's key.
-  games: Games played.
+  games: Games the team has played in this table.
   home_losses: Home games lost.
   home_wins: Home games won.
   last_five: Record over the last five games as wins-losses.
-  losses: Games lost.
+  losses: Games the team has lost in this table.
   points: Standings points, any penalty included.
   points_against: Points allowed over the season.
   points_for: Points scored over the season.
@@ -235,4 +237,4 @@ lnp_standings:
   team: Team name of that season, sponsor included.
   team_id: The site's team id; null for a table that only the archive has.
   win_percentage: Share of games won, 0 to 100.
-  wins: Games won.
+  wins: Games the team has won in this table.
