@@ -123,11 +123,33 @@ def _sid(season: Optional[int], season_id: Optional[int]) -> int:
     return _season_id_from_payload(_LG, payload, most_recent_season_yr(P.parse_seasons(payload), _LG))
 
 
+@overload
+def pwhl_schedule(
+    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_schedule(season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_schedule(
+    season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_schedule(
+    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_schedule(
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL schedule — one row per game of one season (matches fastRhockey ``pwhl_schedule``).
 
     Args:
@@ -258,11 +280,35 @@ def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
     )
 
 
+@overload
+def pwhl_standings(
+    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_standings(
+    season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_standings(
+    season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_standings(
+    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_standings(
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL standings — one row per team.
 
     Args:
@@ -314,11 +360,33 @@ def pwhl_standings(
     return P.parse_standings(payload, return_as_pandas)
 
 
+@overload
+def pwhl_teams(
+    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_teams(season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_teams(
+    season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_teams(
+    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_teams(
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL teams for a given season.
 
     Args:
@@ -356,12 +424,39 @@ def pwhl_teams(
     return P.parse_teams(hockeytech_api(_LG, "modulekit", "teamsbyseason", {"season": sid}), return_as_pandas)
 
 
+@overload
+def pwhl_team_roster(
+    team_id: int,
+    season: Optional[int] = None,
+    season_id: Optional[int] = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_team_roster(
+    team_id: int, season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_team_roster(
+    team_id: int, season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_team_roster(
+    team_id: int, season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_team_roster(
     team_id: int,
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL team roster for a given team + season.
 
     Args:
