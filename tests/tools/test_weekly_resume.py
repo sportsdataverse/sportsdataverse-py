@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 from tools.live_status import live_report
-from tools.main_checks import REQUIRED, first_integration, history
-from tools.main_checks import jobs as main_jobs
+from tools.main_checks import REQUIRED, first_integration, history, jobs as main_jobs
 from tools.nightly_status import audit_nightly
 from tools.torvik_status import scheduled_result
 from tools.weekly_checks import Audit, coverage, queue, scheduled_exports
+
 
 CI = Path(__file__).parents[1] / "fixtures/ci"
 
