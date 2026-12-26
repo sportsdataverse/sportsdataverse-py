@@ -50,3 +50,8 @@ The third is the size worth taking a rating away from little-used players for. A
 left out (the paper's own comparison), left out against own columns, and the miss in points.
 
 A fail closes the question for these seasons; nothing is adjusted and scored again.
+
+## Added before any scored season was read
+
+December 26, 2026, after the first tuning run in the NBA and WNBA. Both picked the smallest multiple, 0.5, the end of the list. So
+the list now also holds 0.05, 0.1 and 0.2, for every league. The lines, seasons, measure and pass stay as they were.
