@@ -1153,7 +1153,8 @@ INFOBASKET_NOTES = [
     "Errors are HTTP 200: an unknown id answers {MessageType, Message}, an unknown game the string 'BadRequest'; both are "
     "AssetFetchError (a failed fetch), never an empty frame. A body for another game, person, team, competition or "
     "season than the one asked for is AssetFetchError too, as is a game that is not final (box score, plays and header "
-    "need GameStatus 1) and a partial GetTeamStats page. An empty list is NoDataError.",
+    "need GameStatus 1) and a partial GetTeamStats page. Team statistics take one request per 16 clubs and come "
+    "as one body. An empty list is NoDataError.",
     "Coverage: calendars and box scores from 2009-10; play-by-play and shot x/y from 2022-23 and for some 2021-22 games "
     "(other games give an empty pbp frame; a play the scorer canceled is left out), officials in the line-ups from 2022-23. Shot x/y are decimeters from the basket center "
     "(orientation unverified). Counting statistics are null instead of 0 on the wire (the parsers fill 0), percentages "

@@ -643,6 +643,22 @@ def test_unrivaled_standings_balance():
     assert (table["points_for"] - table["points_against"]).to_list() == table["point_differential"].to_list()
 
 
+def test_unrivaled_standings_of_another_season_are_refused():
+    """The page for ``season=2025`` is the one for 2026, down to the byte."""
+    raw, parse = _load("unrivaled", "standings"), _parser("unrivaled", "parse_unrivaled_standings")
+    shown = parse(raw)["season"][0]
+    assert parse({**raw, lf.REQUEST_KEY: {"season": str(shown)}}).height == parse(raw).height
+    with pytest.raises(NoDataError, match=f"the standings of {shown} only, not of {shown - 1}"):
+        parse({**raw, lf.REQUEST_KEY: {"season": str(shown - 1)}})
+    unnamed = json.loads(json.dumps(raw).replace(f"{shown} Standings", "Standings"))
+    assert parse({**unnamed, lf.REQUEST_KEY: {}}).height == parse(raw).height
+    with pytest.raises(AssetFetchError, match="does not say of which season"):
+        parse({**unnamed, lf.REQUEST_KEY: {"season": str(shown)}})
+    other = json.loads(json.dumps(raw).replace(f"{shown} Standings", "Table"))
+    with pytest.raises(AssetFetchError, match="no standings table"):
+        parse({**other, lf.REQUEST_KEY: {"season": str(shown)}})
+
+
 # -- the National Lacrosse League and the amateur golf ranking -------------------------------------------------------
 
 

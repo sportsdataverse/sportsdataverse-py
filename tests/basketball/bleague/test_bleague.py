@@ -171,6 +171,22 @@ def test_schedule_standings_pages_parse_and_match_the_refs_records():
     }
 
 
+def test_the_standings_of_the_season_under_way_have_two_columns_more():
+    page = _html("standings_2026_b1.html.gz")
+    df = P.parse_bleague_standings(P._standings_record(page, 2026, 1))
+    assert df["season"].unique().to_list() == [2027] and df["team_id"].n_unique() == 26
+    assert df.schema == P.SPECS["standings"]
+    assert (df["points_for"] - df["points_against"] == df["point_diff"]).all()
+    # second place was half a game ahead: 21-4, and the leader 19-3
+    assert -0.5 in df["games_behind"].to_list()
+    # the columns after the two left out are still the right ones
+    assert df["streak"].str.contains(r"^[WL]\d+$").all() and df["division_title"].null_count() == df.height
+    with pytest.raises(P._NotParsed, match="header drift"):
+        P._standings_record(page.replace("試合消化率", "別の列"), 2026, 1)
+    with pytest.raises(P._NotParsed, match="is not wins"):  # the cells are not in the header's order
+        P._standings_record(page.replace("<td>24</td>", "<td>99</td>", 1), 2026, 1)
+
+
 def cap_standings() -> Dict[str, Any]:
     return _cap("standings")
 

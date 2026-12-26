@@ -24,7 +24,7 @@ Shapes and their parsers:
   :func:`parse_sportality_standings`.
 * **Stats tables** -- ``stats-info/{module}`` and the athlete career log, a one-item list
   ``[{dataColumns, stats: [...], players: {<genius id>: ...}, teams: {...}, ...}]``:
-  :func:`parse_sportality_stats_info`, one row per ``stats[]`` entry.
+  :func:`parse_sportality_stats_info`, one row per different ``stats[]`` entry.
   :func:`parse_sportality_player_crosswalk` reads the ``players{}`` map instead (Genius person
   id -> athlete uuid).
 * **Directories** -- ``layout-info`` (every ssgt): :func:`parse_sportality_layout`;
@@ -744,11 +744,14 @@ def _stats_info(info: Dict[str, Any]) -> Dict[str, Any]:
 
     Player rows spell the Genius team id ``teamCode`` (an integer) and the team uuid ``teamId``;
     both are renamed to ``teamId`` (Genius) / the existing ``team.uuid``. A team row's ``id`` is
-    its Genius team id and its record is cut to :data:`_TEAM_INFO_KEYS`.
+    its Genius team id and its record is cut to :data:`_TEAM_INFO_KEYS`. A player without a club
+    has null team fields.
     """
     info = {k: v for k, v in info.items() if k != "playerMedia"}  # portrait plumbing
     if isinstance(info.get("teamCode"), int) and not isinstance(info.get("teamCode"), bool):
         info["teamId"] = info.pop("teamCode")  # Genius team id; the old teamId (uuid) repeats team.uuid
+        if info["teamId"] == 0:  # the site gives the player no club, and spells that as a team "0" with a blank name
+            info.update(teamId=None, team=dict.fromkeys(_dict(info.get("team"))))
     elif info.get("type") == "team":
         info = {("teamId" if k == "id" else k): info[k] for k in _TEAM_INFO_KEYS if k in info}
     return info
@@ -759,7 +762,7 @@ def parse_sportality_stats_info(
 ) -> Frame:
     """Parse ``/statistics-v2/stats-info/{module}`` and the athlete career log.
 
-    One row per ``stats[]`` entry. The stat cells are the module's columns (``gp``, ``ppg``,
+    One row per ``stats[]`` entry, repeats aside. The stat cells are the module's columns (``gp``, ``ppg``,
     ``eff``, ...; see the per-module tables in the refs returns doc), ``Float64`` unless a column
     holds non-numeric text (``mins`` ``"09:07"`` stays ``Utf8``). The row's ``info`` record
     becomes ``info_*``: for player modules ``info_uuid`` is the athlete uuid, ``team_id`` the
@@ -769,7 +772,8 @@ def parse_sportality_stats_info(
     ``games_games`` carries ``info_game_id`` (the Genius match id), ``info_home_team_id`` and
     ``info_away_team_id`` and splits ``GameScore`` into ``home_score`` / ``away_score`` /
     ``decided_in``. The placeholder cells ``Rank`` (``standings_standings`` excepted), ``Player``
-    and ``Team`` are dropped. Birth dates are dropped.
+    and ``Team`` are dropped. Birth dates are dropped. A player without a club has null
+    ``info_team_*`` columns. A row the site repeats cell for cell comes once, except in a career log.
 
     Args:
         raw (Any): the decoded JSON body (a one-item list).
@@ -819,7 +823,10 @@ def parse_sportality_stats_info(
         )
         row.update(_flatten(cells))
         row.update(_flatten(info, "info"))
-        rows.append(row)
+        if (
+            body.get("type") == "athlete_single" or row not in rows
+        ):  # a repeat in a table is no second row; two equal lines of a career log may be two
+            rows.append(row)
     return _finish(_frame(rows, stats), columns, return_as_pandas)
 
 
