@@ -1,5 +1,7 @@
 """``tools/models/player_impact_next_season/score.py`` on two seasons small enough to work out by hand."""
 
+import json
+
 import polars as pl
 import pytest
 
@@ -121,3 +123,21 @@ def test_a_missing_rating_takes_the_newcomers_value() -> None:
     values, fill = sc.player_values(now, _ratings(2007, {10: 0.0, 20: 0.0}), ["rapm"])
     assert fill == {"rapm": -1.0}
     assert dict(values.iter_rows()) == {10: 2.0, 20: -1.0, 30: -1.0}
+
+
+@pytest.mark.parametrize(
+    ("name", "failed", "seasons"),
+    [
+        ("nba", {"spm", "bpm"}, 15),
+        ("wnba", {"spm", "bpm"}, 14),
+        ("nba_2014_2026", {"spm"}, 13),
+        ("wnba_2014_2026", {"spm", "bpm", "boban_projected_rating"}, 13),
+    ],
+)
+def test_the_saved_verdicts_follow_from_the_saved_numbers(name: str, failed: set[str], seasons: int) -> None:
+    saved = json.loads((sc.HERE / f"result_{name}.json").read_text())
+    assert set(saved["rule"]) == {*sc.RATINGS, *sc.LATE_RATINGS}
+    assert {c for c, v in saved["rule"].items() if not v["passed"]} == failed
+    for col, verdict in saved["rule"].items():
+        assert sc.passes(saved[verdict["read_on"]]["minus_rival"][col]) is verdict["passed"]
+    assert len(saved["all_seasons"]["seasons"]) == seasons

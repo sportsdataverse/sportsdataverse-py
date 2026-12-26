@@ -29,8 +29,8 @@ T. ``team_margin_minutes`` gives every player a fifth of his or her T team's mar
 minutes over several teams) and the same minutes as the ratings: it knows who moved and who played, and nothing about
 who on a team was good. That is the rival the rule reads.
 
-Seasons. Scored: 1999 to 2013, by ending year. 2014 to 2026 are left alone: they were spent on another rating test,
-and scoring anything more on them is the maintainer's call (``--spent-seasons``).
+Seasons. Scored: 1999 to 2013, by ending year. 2014 to 2026 were left out of that run, because another rating test had
+used them. They were scored later, on the maintainer's yes (below). Both windows are now used up for this question.
 Amended after the NBA run and before any WNBA score: the WNBA starts at 2000, because
 ``boban_projected_rating`` is empty in its 1997 and 1998 files and every rating is read on the same games. The first
 WNBA run was thrown away: its margins missed by 76 points a game, because the WNBA logs also hold a team-total row for
@@ -59,7 +59,7 @@ the two 2007 to 2013 ratings, so their intervals run narrow.
 
 Whatever comes out, no rating changes here, and no rating is tuned on these seasons to pass a second time.
 
-Result, 2026-12-26 (``result_nba.json``, ``result_wnba.json``). The same five ratings pass in both leagues: ``rapm``,
+Result, 1999 to 2013, 2026-12-26 (``result_nba.json``, ``result_wnba.json``). The same five ratings pass in both leagues: ``rapm``,
 ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and ``reml_rapm``. ``spm`` and ``bpm`` fail in both. Root mean
 squared error in points over every scored season, then log loss over every one but the first (16,774 and 2,926 games):
 
@@ -85,6 +85,35 @@ the first two cross 0 when only 2007 to 2013 are read. Among the ratings that pa
 has the lowest log loss on the 2007 to 2013 games in both leagues (0.603 and 0.634); gaps between passing ratings were
 not tested. The rival knows season T alone, while ``adj_rapm``, ``boban_projected_rating``, ``box_prior`` and
 ``reml_rapm`` carry earlier seasons too, so part of their lead may be the extra seasons.
+
+Result, 2014 to 2026, 2026-12-26 (``result_nba_2014_2026.json``, ``result_wnba_2014_2026.json``). ``rapm``, ``adj_rapm``,
+``box_prior`` and ``reml_rapm`` pass in both leagues, as they did on the first window. ``spm`` fails in both again. Two
+ratings split: ``bpm`` passes in the NBA and fails in the WNBA, and ``boban_projected_rating`` passes in the NBA and fails in
+the WNBA. Here all seven ratings are read on every season. Errors over every season, log loss over every one but the first
+(14,439 and 2,655 games), then the 99.29% interval of the squared error against the rival
+and the seasons better:
+
+====================  ============  =====================  ============  =====================
+column                NBA, 15,669   against the rival      WNBA, 2,859   against the rival
+====================  ============  =====================  ============  =====================
+``reml_rapm``         13.42, 0.618  -19.20 to -8.17, 13    12.81, 0.624  -16.01 to -8.48, 13
+``box_prior``         13.44, 0.623  -18.87 to -7.66, 13    12.91, 0.633  -17.54 to -0.94, 10
+``adj_rapm``          13.48, 0.623  -15.54 to -7.95, 13    12.87, 0.630  -14.76 to -6.38, 13
+``rapm``              13.62, 0.630  -12.10 to -4.41, 13    13.05, 0.643  -10.11 to -1.05, 9
+``boban``             13.64, 0.633  -11.42 to -4.14, 13    13.08, 0.646  -9.67 to +0.47, 9
+``bpm``               13.69, 0.627  -12.29 to -0.82, 9     12.99, 0.623  -14.30 to +2.05, 9
+``team_margin_...``   13.91, 0.648                         13.26, 0.657
+``spm``               14.11, 0.663  +1.65 to +9.74, 2      13.34, 0.663  -8.11 to +11.52, 6
+``home_only``         14.51, 0.685                         13.79, 0.689
+====================  ============  =====================  ============  =====================
+
+The passing ratings lead by more than on the first window in the NBA and by less in the WNBA. The NBA pass of ``bpm``
+has nothing to spare (9 of 13 seasons is the least that counts), and it doesn't cancel the first window's fail: its
+spread is still too wide (slope 0.66 NBA, 0.68 WNBA), and that of ``spm`` still far too narrow (3.1 and 2.1). The WNBA
+pass of ``rapm`` is also on the least number of seasons. Over the two windows only ``rapm``, ``adj_rapm``,
+``box_prior`` and ``reml_rapm`` pass everywhere, and only ``adj_rapm`` and ``reml_rapm`` beat the rival in every
+season of both leagues here. The rows are in order of NBA error, but gaps between ratings were not tested. The 2020
+games played at one site keep the home side and the home margin the logs give them.
 
 Traps. An ``nba_stats_player_game_logs`` file is named by the season's STARTING year and its ``season`` column holds
 the ending one; ``nba_player_impact`` uses the ending year for both. The WNBA uses the calendar year throughout.
