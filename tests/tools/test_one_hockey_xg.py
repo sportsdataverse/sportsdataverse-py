@@ -1,5 +1,6 @@
 """``tools/models/one_hockey_xg/study.py`` on released NHL and PWHL plays."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -94,3 +95,9 @@ def test_the_rule_needs_both_leagues(women: float, men: float, passes: bool) -> 
         return {"models": {"both": {"range": [-0.01, top]}}}
 
     assert s.judge(result(women), result(men))["pass"] is passes
+
+
+def test_the_recorded_verdict_is_the_one_the_rule_gives() -> None:
+    result = json.loads((s.HERE / "result.json").read_text(encoding="utf-8"))
+    assert result["verdict"] == s.judge(result["pwhl"], result["nhl"])
+    assert not result["verdict"]["pass"]

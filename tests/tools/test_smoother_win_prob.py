@@ -1,5 +1,7 @@
 """``tools/models/smoother_win_prob/study.py`` on series whose answer is known."""
 
+import json
+
 import numpy as np
 import polars as pl
 import pytest
@@ -68,3 +70,21 @@ def test_choosing_today_fails_and_a_bad_score_rules_a_contender_out() -> None:
     }
     assert s.choose(on_choice) == "averaged"
     assert not s.judge(s.by_game(_games(), ["today"]), "today")["pass"]
+
+
+@pytest.mark.parametrize("league", ["nfl", "cfb"])
+def test_the_recorded_choice_and_verdict_follow_the_rule(league: str) -> None:
+    result = json.loads((s.HERE / f"result_{league}.json").read_text(encoding="utf-8"))
+    for model in result["models"].values():
+        verdict, test = model["verdict"], model["test_seasons"]
+        chosen = verdict["chosen"]
+        assert chosen == s.choose(model["choice_seasons"])
+        assert verdict["smaller_by"]["value"] == pytest.approx(abs(test["today"]["lag1"]) - abs(test[chosen]["lag1"]))
+        assert verdict["log_loss_change"]["value"] == pytest.approx(
+            test[chosen]["log_loss"] - test["today"]["log_loss"]
+        )
+        assert verdict["checks"] == {
+            "misses_less_in_runs": verdict["smaller_by"]["range"][0] > 0,
+            "scores_no_worse": verdict["log_loss_change"]["range"][1] <= s.MAX_WORSE,
+        }
+        assert verdict["pass"] is all(verdict["checks"].values())
