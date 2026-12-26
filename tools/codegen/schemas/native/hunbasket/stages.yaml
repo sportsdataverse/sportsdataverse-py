@@ -1,0 +1,21 @@
+columns:
+- description: ''
+  name: season
+  type: integer
+- description: ''
+  name: league
+  type: character
+- description: ''
+  name: stage
+  type: character
+- description: ''
+  name: stage_name
+  type: character
+- description: ''
+  name: is_league
+  type: logical
+- description: ''
+  name: groups
+  type: integer
+kind: dataframe
+schema: hunbasket_stages
