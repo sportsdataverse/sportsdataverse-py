@@ -51,12 +51,13 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+import warnings
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union, cast
 
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._codegen_runtime import _as_pandas, _from_rows, _page_of
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_dtypes import DTYPES
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_runtime import REQUEST_KEY, end_year
 from sportsdataverse.dl_utils import underscore
@@ -161,6 +162,16 @@ def _minutes(expr: pl.Expr) -> pl.Expr:
     )
 
 
+def _action_ids(ids: pl.Series, page: str = "") -> pl.Series:
+    """``5``, ``5.0``, ``"5"`` and ``"5.0"`` -> 5; anything else is null, with a warning."""
+    number = ids.cast(pl.Float64, strict=False)
+    whole = number.cast(pl.Int64, strict=False).set(number != number.round(), None)
+    out = whole if ids.dtype.is_float() else ids.cast(pl.Int64, strict=False).fill_null(whole)
+    if lost := out.null_count() - ids.null_count():
+        warnings.warn(f"{page}{lost} {_ACTION_ID} value(s) are not a whole number and are null", stacklevel=2)
+    return out
+
+
 def _typed(df: pl.DataFrame) -> pl.DataFrame:
     """Ids -> String, rates and minutes -> Float64, counts -> Int64 (numbers and numeric strings alike)."""
     casts: List[pl.Expr] = []
@@ -169,7 +180,7 @@ def _typed(df: pl.DataFrame) -> pl.DataFrame:
             casts.append(pl.col(col).cast(_dtype_for(col)))
         elif col == _ACTION_ID:
             if dtype != pl.Int64:
-                casts.append(pl.col(col).cast(pl.Int64, strict=False))
+                casts.append(pl.lit(_action_ids(df[col], _page_of(df.head(1).to_dicts()))).alias(col))
         elif _ID_COL.search(col):
             if dtype != pl.String:
                 expr = pl.col(col).cast(pl.Int64, strict=False) if dtype.is_float() else pl.col(col)
@@ -192,10 +203,7 @@ def _frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame:
     rows = [r for r in rows if r]
     if not rows:
         return pl.DataFrame()
-    try:
-        df = pl.from_dicts(list(rows), infer_schema_length=None, strict=False)
-    except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
-        return pl.DataFrame()
+    df = _from_rows(rows)
     return _typed(df)
 
 
@@ -340,10 +348,14 @@ def _parse(
     shape: Callable[[Any], List[Dict[str, Any]]],
 ) -> Frame:
     """Run ``shape`` over the body; a body it cannot read is a zero-row frame, never an exception."""
+    problem = ""
     try:
         rows = shape(raw)
-    except Exception:  # noqa: BLE001 -- malformed input parses to nothing
-        rows = []
+    except Exception as exc:  # noqa: BLE001 -- malformed input parses to nothing
+        rows, problem = [], f"{parser}: the body could not be read, so the table is empty ({type(exc).__name__})"
+    if problem:  # outside the try, so a warning turned into an error is not swallowed
+        sent = _dict(raw).get(REQUEST_KEY)
+        warnings.warn(f"{problem}{f' for {sent}' if sent else ''}", stacklevel=3)
     return _finish(_frame(rows), columns, return_as_pandas, parser)
 
 
@@ -699,7 +711,8 @@ def parse_nbl_rosetta_next_matches(
                 "team_name": team.get("name"),
                 "team_code": team.get("team_code"),
             }
-            head["division"], head["conference"] = team.get("division"), team.get("conference")
+            for k in ("division", "conference"):  # NBL1 sends {"name": "South Men"}
+                head[k] = _dict(team.get(k)).get("name") if isinstance(team.get(k), dict) else team.get(k)
             for nxt in team.get("nextMatches") or [{}]:
                 if not isinstance(nxt, dict):
                     continue
@@ -937,11 +950,23 @@ def _is_datacore(uid: str) -> bool:
     return uid[14:15] == "1"
 
 
+def _is_home(team: Mapping[str, Any], match: Mapping[str, Any]) -> Optional[bool]:
+    """Whether ``team`` is the home team; null when the match body does not tell."""
+    mine = [i for i in (team.get("external_id"), team.get("id")) if i]
+    home, away = match.get("home_team"), match.get("away_team")
+    if not isinstance(home, str):
+        home = _dict(home).get("external_id") or _dict(home).get("id")
+        return (mine[0] == home) if mine and home else None
+    if home in mine:  # not expanded: the id alone
+        return True
+    others = [away] if isinstance(away, str) else [_dict(away).get("external_id"), _dict(away).get("id")]
+    return False if any(i in mine for i in others) else None
+
+
 def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     player = _dict(e.get("player"))
     team = _dict(e.get("team"))
     coords = _dict(e.get("coordinates"))
-    home = (match.get("home_team") or {}).get("external_id") or (match.get("home_team") or {}).get("id")
     team_id = team.get("external_id") or team.get("id") or None
     person = e.get("personId") or player.get("external_id") or None
     rosetta = None
@@ -951,7 +976,7 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
             person = bare
         else:
             rosetta = bare  # NBL1 2021 to 2024: not a DataCore id, and in no other block of the match
-    if person in _NO_PLAYER:
+    if isinstance(person, str) and person in _NO_PLAYER:
         person = None
     return {
         "match_id": e.get("fixtureId") or _match_id(match),
@@ -973,7 +998,7 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
         "team_id": team_id,
         "team_code": team.get("team_code"),
         "team_name": team.get("name"),
-        "is_home": (team_id == home) if team_id and home else None,
+        "is_home": _is_home(team, match),
         "player_id": person,
         "rosetta_player_id": rosetta,
         "player_name": player.get("full_name") or None,
@@ -1033,14 +1058,12 @@ def parse_nbl_rosetta_match_pbp(
 
     def shape(body: Any) -> List[Dict[str, Any]]:
         match, _ = _match_of(body)
-        events: Dict[Any, Dict[str, Any]] = {}
-        for n, e in enumerate(match.get("play_by_play") or []):
-            if isinstance(e, dict):
-                row = _event(e, match)
-                # some 2016-17 backfills list whole periods twice, every field alike: keep one copy
-                events.setdefault(n if row["action_id"] is None else tuple(map(str, row.values())), row)
-        # a backfill's action_id does not follow the periods, so the period sorts first
-        nulls_last = [("period", 0), ("action_id", 0)]
-        return sorted(events.values(), key=lambda r: [(r[k] is None, r[k] or z) for k, z in nulls_last])
+        return [_event(e, match) for e in match.get("play_by_play") or [] if isinstance(e, dict)]
 
-    return _parse(raw, "parse_nbl_rosetta_match_pbp", columns, return_as_pandas, shape)
+    df = cast(pl.DataFrame, _parse(raw, "parse_nbl_rosetta_match_pbp", columns, False, shape))
+    if df.height:
+        # the frame has its dtypes, so 5 and "5" are one number. Some 2016-17 backfills list whole periods twice, every field
+        # alike: keep one copy. A backfill's action_id does not follow the periods, so the period sorts first.
+        repeat = pl.col("action_id").is_not_null() & ~pl.struct(pl.all()).is_first_distinct()
+        df = df.filter(~repeat).sort("period", "action_id", nulls_last=True, maintain_order=True)
+    return _as_pandas(df) if return_as_pandas else df

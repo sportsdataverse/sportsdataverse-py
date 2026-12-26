@@ -46,7 +46,7 @@ IDS = (
     "Games and ids. ``game_id`` is one flat Segev id space across seasons AND competitions: men's Winner League, "
     "Winner Cup, women's, Leumit, youth, school and pre-season games share it, so read ``competition`` from "
     "``ibba_segev_game_info`` (team names do not separate men from women reliably). There is no game list: league "
-    "game ids come from ``ibba_games.segev_game_id`` (2025-26 on), the women's league and Leumit from a scan or "
+    "game ids come from ``ibba_games.segev_game_id`` (filled from 2020-21), the women's league and Leumit from a scan or "
     "Genius Sports org IBBA. Segev team and player ids are stable across seasons (Jaylen Hoard = player 1000 in "
     "games 50 and 419), unlike the IBBA season registrations, and are not IBBA ids."
 )
@@ -126,7 +126,7 @@ _SIDE = (
 )
 LOCAL: Dict[str, str] = {
     "game_id": "Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA "
-    "ibba_games segev_game_id from 2025-26. Not an IBBA game id.",
+    "ibba_games segev_game_id (filled from 2020-21). Not an IBBA game id.",
     "start_time": "Scheduled tip-off in Israel local time as a naive datetime (the feed has no offset; it can differ "
     "from the IBBA tip_off by minutes).",
     "competition": "Competition name ('Winner League', 'Winner Cup', 'Women', 'Leumit', 'Noar', 'School', 'Preparation "

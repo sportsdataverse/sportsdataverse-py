@@ -31280,10 +31280,10 @@ easl_teams:
     the 2026-27 bodies start filling some of these columns, so it is typed from its family (String).'
 feb_game_info:
   address: Venue street address, free text.
-  away_club_code: Away federation club code, 6 digits as a string. Null on 2020-21 games.
+  away_club_code: Away federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.
   away_score: 'Away points: the final score when clock is FINAL, else the live score.'
   away_team: Away team name for the season (sponsor name, uppercase).
-  away_team_code: Away federation team code, 8 digits as a string. Null on 2020-21 games.
+  away_team_code: Away federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.
   away_team_id: 'Away team-season id (key space: FEB team registrations, new every season).'
   clock: '''FINAL'' once the game is over, else the game clock ''mm:ss'' remaining in the period.'
   comp_id: 'Competition id (constant across seasons): 115 Primera FEB (LEB Oro), 118 Segunda FEB, 210 Liga Femenina Endesa,
@@ -31293,10 +31293,10 @@ feb_game_info:
     do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.'
   group_label: 'The game''s group (grupo) label, trimmed: ''Único'' = the single group, ''"A"'' = group A. It is the page''s
     group label, not the site''s menu group number.'
-  home_club_code: Home federation club code, 6 digits as a string. Null on 2020-21 games.
+  home_club_code: Home federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.
   home_score: 'Home points: the final score when clock is FINAL, else the live score.'
   home_team: Home team name for the season (sponsor name, uppercase).
-  home_team_code: Home federation team code, 8 digits as a string. Null on 2020-21 games.
+  home_team_code: Home federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.
   home_team_id: 'Home team-season id (key space: FEB team registrations, new every season).'
   period: Current or last period number; 4 for a finished regulation game.
   referee1: Crew chief (arbitro principal), 'SURNAMES, NAME'.
@@ -31525,7 +31525,7 @@ feb_team_stats:
   bench: 'Bench points. Null on every sampled game: the federation''s stat crews do not fill it.'
   bs: Blocks made (tapones a favor, page column TF; integer as a string).
   club_code: Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable across seasons
-    is unverified. Null on 2020-21 games.
+    is unverified. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.
   fastb: 'Fast-break points. Null on every sampled game: the federation''s stat crews do not fill it.'
   fga: Field goals attempted, 2PT + 3PT (integer as a string).
   fgm: Field goals made, 2PT + 3PT (tiros de campo; integer as a string).
@@ -31559,7 +31559,7 @@ feb_team_stats:
   tc: Shots of this team that were blocked (tapones en contra, page column TC). Null on /TeamStats rows.
   team: 'Team name as registered for the season (sponsor name, uppercase: ''HLA ALICANTE'').'
   team_code: 'Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix (''03058600'').
-    Null on 2020-21 games.'
+    Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.'
   team_id: 'Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26
     and 1008687 in 2026-27). Joins the schedule''s home_team_id / away_team_id; not a club or player id.'
   team_side: 'Side of the game the row belongs to: home or away (the feed''s TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes,
@@ -33549,7 +33549,7 @@ ibba_segev_game_info:
   current_period: Current period, the last one played for a finished game (5+ means overtime).
   finished: True once the game is final (the wrappers read finished games only).
   game_id: 'Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id
-    from 2025-26. Not an IBBA game id.'
+    (filled from 2020-21). Not an IBBA game id.'
   home_short_name: Home team short name in English, upper case.
   home_team: Home team name in English, upper case; some women's teams end in ' (W)', not all.
   home_team_id: 'Home Segev team id (key space: Segev teams, stable across seasons and competitions; Maccabi Tel Aviv = 2).
@@ -33569,7 +33569,7 @@ ibba_segev_pbp:
   free_throw_number: Which free throw of the set (1, 2, 3).
   free_throws_awarded: Free throws in the set.
   game_id: 'Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id
-    from 2025-26. Not an IBBA game id.'
+    (filled from 2020-21). Not an IBBA game id.'
   is_coach_foul: True on a foul charged to the coach or bench (player_id null); null otherwise.
   jersey: Jersey number (a string, not an id) of the acting player; null when none (team rebound, timeout).
   made: 'Shot or free-throw result: made, missed, or blocked (shots only).'
@@ -33602,7 +33602,7 @@ ibba_segev_period_scores:
   away_fouls: Team fouls the away side committed in this period.
   away_points: Points the away side scored IN this period (not cumulative).
   game_id: 'Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id
-    from 2025-26. Not an IBBA game id.'
+    (filled from 2020-21). Not an IBBA game id.'
   home_fouls: Team fouls the home side committed in this period.
   home_points: Points the home side scored IN this period (not cumulative).
   period: Period number (1-4 regulation, 5+ overtime).
@@ -33627,7 +33627,7 @@ ibba_segev_player_box:
   fta: Free throws attempted, derived as made + missed.
   ftm: Free throws made.
   game_id: 'Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id
-    from 2025-26. Not an IBBA game id.'
+    (filled from 2020-21). Not an IBBA game id.'
   jersey_number: Jersey number as an integer.
   minutes: Time played as 'mm:ss'.
   offensive_fouls_drawn: Offensive fouls drawn (charges taken); inferred.
@@ -33657,7 +33657,7 @@ ibba_segev_rosters:
   first_name: First name in English, upper case.
   first_name_local: First name in Hebrew.
   game_id: 'Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id
-    from 2025-26. Not an IBBA game id.'
+    (filled from 2020-21). Not an IBBA game id.'
   in_roster: Roster flag, 0 or 2 in the samples; meaning unverified.
   jersey_number: Jersey number as an integer.
   last_name: Last name in English, upper case.
@@ -33694,7 +33694,7 @@ ibba_segev_team_box:
   fta: Free throws attempted, derived as made + missed.
   ftm: Free throws made.
   game_id: 'Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id
-    from 2025-26. Not an IBBA game id.'
+    (filled from 2020-21). Not an IBBA game id.'
   lead_changes: Lead changes (same value for both sides).
   offensive_fouls_drawn: Offensive fouls drawn (charges taken); inferred.
   oreb: Offensive rebounds.

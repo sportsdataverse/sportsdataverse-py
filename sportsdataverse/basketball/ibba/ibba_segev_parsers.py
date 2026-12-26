@@ -16,7 +16,7 @@ also get ``seconds_played``.
 **Id key spaces** (``Int64``, none interchangeable with the ASMX ids of ``ibba_*``):
 
 * ``game_id``: the Segev game. One flat space across seasons AND competitions (men's Winner League, Winner Cup,
-  women's, Leumit, youth, school, pre-season); ``competition`` says which. For a league game from 2025-26 it is
+  women's, Leumit, youth, school, pre-season); ``competition`` says which. For a league game from 2020-21 it is
   ``ibba_games.external_id`` (``segev_game_id``).
 * ``team_id``: a Segev team, stable across seasons and competitions (Maccabi Tel Aviv = 2). Not an IBBA
   team-season id.

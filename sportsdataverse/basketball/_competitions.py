@@ -58,7 +58,7 @@ def _cached(key: tuple, fetch: Callable[[], Any]) -> Any:
         _CACHE.move_to_end(key)
         return hit[1]
     value = fetch()
-    if getattr(value, "height", 1):  # an empty listing is not worth remembering
+    if value.height if isinstance(value, pl.DataFrame) else value != {}:  # an empty listing or page is asked for again
         _CACHE[key] = (time.monotonic(), value)
         _CACHE.move_to_end(key)
         while len(_CACHE) > _CACHE_MAX:
@@ -402,6 +402,7 @@ def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> Non
                 ) from None
     name = rec.get("competition_name") if isinstance(rec, dict) else None
     if not isinstance(name, str) or not name.strip():
+        _CACHE.pop(("genius-u", org, int(match_id)), None)  # ask again next time
         raise AssetFetchError(
             f"match {match_id}: the /u/{org}/{match_id}/ shell names no competition, so it cannot be checked as a "
             f"{label} game; {unchecked}"

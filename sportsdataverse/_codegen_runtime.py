@@ -58,6 +58,39 @@ def _str_or_null(v: Any) -> Any:
     return None if _is_missing(v) else str(v)
 
 
+def _page_of(rows: Any) -> str:
+    """``"game_id 5: "`` for the rows of one game: Python shows a repeated warning text once, so a loop needs the id."""
+    first = rows[0] if isinstance(rows, (list, tuple)) and rows and isinstance(rows[0], dict) else {}
+    key = next((k for k in ("match_id", "game_id", "game_cms_id") if isinstance(first.get(k), (int, str))), None)
+    return f"{key} {first[key]}: " if key else ""
+
+
+def _from_rows(rows: List[Any]) -> pl.DataFrame:
+    """Rows of a feed -> a frame with every row kept, for a table whose columns are all plain values.
+
+    polars refuses a list among plain values (and an object among numbers nulls the numbers), so one odd value would
+    cost the whole table. A list or object is null instead, with a warning. Rows that still cannot be read are an
+    empty frame, also with a warning.
+
+    Args:
+        rows: row dicts, not necessarily with the same keys.
+
+    Returns:
+        One row per dict.
+    """
+    try:
+        odd = sorted({k for r in rows for k, v in r.items() if isinstance(v, (list, dict))})
+        if odd:
+            rows = [{k: None if isinstance(v, (list, dict)) else v for k, v in r.items()} for r in rows]
+        df = pl.from_dicts(rows, infer_schema_length=None, strict=False)
+        problem = f"a list or object in {odd}, where a plain value belongs, is null" if odd else ""
+    except Exception as exc:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
+        df, problem = pl.DataFrame(), f"the rows could not be read, so the table is empty ({type(exc).__name__})"
+    if problem:  # outside the try, so a warning turned into an error is not swallowed
+        warnings.warn(f"{_page_of(rows)}{problem}", stacklevel=3)
+    return df
+
+
 def _cast_ids_int64(df: pl.DataFrame, cols: List[str], dtype: Any = pl.Int64) -> pl.DataFrame:
     """Canonicalize id columns to ``Int64`` (or ``dtype``) at the loader boundary.
 

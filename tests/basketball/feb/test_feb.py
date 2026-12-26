@@ -183,6 +183,10 @@ def test_leaders_overview_and_roster_ids_are_one_dtype():
         and ov["period_scores"][0] == "16-16;19-16;10-21;14-14"
     )
     assert str(ov["start_time_utc"][0]) == "2026-10-12 09:00:00"
+    raw = _full("overview")
+    quarters = next(g for c in raw["OVERVIEW"]["COMPETITIONS"] for g in c["GAMES"])["Quarters"]
+    del quarters[1]["scoreA"], quarters[3]["scoreB"]  # a missing score leaves its side empty
+    assert P.parse_feb_overview(raw)["period_scores"][0] == "16-16;-16;10-21;14-"
 
 
 def test_2020_21_games_are_text_only_and_the_parsers_keep_the_schema():

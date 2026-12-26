@@ -767,6 +767,35 @@ def test_a_competition_id_that_is_not_the_games_is_out_of_scope(site):
         bnxt_pkg.sportpress_game_box(competition_id=24, game_id=GAME)
 
 
+@pytest.mark.parametrize("fn", ["sportpress_game_box", "sportpress_game_film"])
+def test_a_page_without_content_is_still_checked_against_the_games_competition(site, fn):
+    api = _api(_game_routes())
+    gone = ("/boxscore/", "/film/")
+    adapter = site(lambda req: (204, {}, b"") if any(g in req.url for g in gone) else api(req))
+    with pytest.raises(AssetFetchError, match="game 11295 is of competition 25"):
+        getattr(bnxt_pkg, fn)(competition_id=24, game_id=GAME)
+    assert adapter.api_paths() == [f"/schedule/find/{GAME}"]  # refused before the page itself is asked for
+    assert getattr(bnxt_pkg, fn)(competition_id=COMP, game_id=GAME).height == 0
+    gone = ("/schedule/find/",)  # nothing to check the competition with
+    R._finished.clear()
+    with pytest.raises(AssetFetchError):
+        getattr(bnxt_pkg, fn)(competition_id=COMP, game_id=GAME)
+
+
+def test_a_game_sent_without_its_competition_is_asked_for_again(site):
+    routes = _game_routes()
+    find = next(k for k in routes if "/schedule/find/" in k)
+    whole, bare = routes[find], copy.deepcopy(routes[find])
+    bare["data"]["competition"] = None
+    api, odd = _api(routes), _api({**routes, find: bare})
+    first = [True]
+    site(lambda req: (odd if first[0] else api)(req))
+    with pytest.raises(AssetFetchError, match="game 11295 is of competition None"):
+        bnxt_pkg.sportpress_game_box(competition_id=COMP, game_id=GAME)
+    first[0] = False
+    assert whole["data"]["competition"] and bnxt_pkg.sportpress_game_box(competition_id=COMP, game_id=GAME).height
+
+
 def test_a_box_score_for_other_teams_is_out_of_scope(site):
     box = _full("boxscore__game__competitionId__gameId")
     box["data"][0]["team"]["id"] = 1
@@ -966,3 +995,14 @@ def test_the_runtime_is_on_the_shared_no_redirect_polite_session():
     assert isinstance(R.SESSION, basketball_runtime.PoliteSession)
     assert R.RETRY_STATUSES >= {429, 503} and R.ATTEMPTS == 3
     assert Optional  # typing import kept for the helpers above
+
+
+def test_a_list_for_a_side_costs_that_side_not_the_schedule(monkeypatch):
+    raw = _full("schedule__club__season")
+    want = P.parse_sportpress_schedule(raw)
+    raw["data"][0]["competitors"][0]["side"] = [1]
+    got = P.parse_sportpress_schedule(raw)
+    assert got.height == want.height and got[1:].equals(want[1:])
+    monkeypatch.setitem(P.ITEMS, "schedule", lambda raw: raw["missing"])  # whatever still cannot be read is not silent
+    with pytest.warns(UserWarning, match="the table is empty"):
+        assert P.parse_sportpress_schedule(raw).height == 0

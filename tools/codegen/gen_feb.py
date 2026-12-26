@@ -237,9 +237,9 @@ LOCAL: Dict[str, str] = {
     "2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id.",
     "team": "Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE').",
     "team_code": "Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix "
-    "('03058600'). Null on 2020-21 games.",
+    "('03058600'). Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
     "club_code": "Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable "
-    "across seasons is unverified. Null on 2020-21 games.",
+    "across seasons is unverified. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
     "player_id": "FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). "
     "Joins the box score, play-by-play, shots and leaders; not the per-season licence_id.",
     "shirt_number": "Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter "
@@ -281,13 +281,13 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "status_text": "Game state label in English ('FINISHED'). Null up to 2024-25.",
         "home_team_id": "Home team-season id (key space: FEB team registrations, new every season).",
         "home_team": "Home team name for the season (sponsor name, uppercase).",
-        "home_team_code": "Home federation team code, 8 digits as a string. Null on 2020-21 games.",
-        "home_club_code": "Home federation club code, 6 digits as a string. Null on 2020-21 games.",
+        "home_team_code": "Home federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
+        "home_club_code": "Home federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
         "home_score": "Home points: the final score when clock is FINAL, else the live score.",
         "away_team_id": "Away team-season id (key space: FEB team registrations, new every season).",
         "away_team": "Away team name for the season (sponsor name, uppercase).",
-        "away_team_code": "Away federation team code, 8 digits as a string. Null on 2020-21 games.",
-        "away_club_code": "Away federation club code, 6 digits as a string. Null on 2020-21 games.",
+        "away_team_code": "Away federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
+        "away_club_code": "Away federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
         "away_score": "Away points: the final score when clock is FINAL, else the live score.",
     },
     "period_scores": {

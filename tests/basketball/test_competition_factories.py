@@ -544,6 +544,7 @@ def test_genius_shell_naming_no_competition_is_its_own_error(monkeypatch):
     with pytest.raises(AssetFetchError, match=r"names no competition.*genius_pbp\(match_id=") as err:
         genius_rt.esake_pbp(1)
     assert "None" not in str(err.value)
+    assert not [k for k in C._CACHE if k[0] == "genius-u" and k[2] == 1]  # asked again next time
 
 
 def _transient(msg):
@@ -594,6 +595,13 @@ def test_the_listing_cache_is_bounded_least_recently_used_first(monkeypatch):
     assert C._cached(("k", 0), lambda: pytest.fail("cached")) == 0  # a hit refreshes its place
     C._cached(("k", 3), lambda: 3)
     assert list(C._CACHE) == [("k", 2), ("k", 0), ("k", 3)]  # ("k", 1) was the least recently used
+
+
+@pytest.mark.parametrize("empty", [{}, pl.DataFrame()], ids=["page", "listing"])
+def test_an_empty_answer_is_not_cached(empty):
+    C._CACHE.clear()
+    assert C._cached(("e",), lambda: empty) is empty
+    assert C._cached(("e",), lambda: {"competition_name": "x"}) == {"competition_name": "x"}
 
 
 def _atrium_body(name, site=None):
