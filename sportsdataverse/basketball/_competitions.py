@@ -58,7 +58,7 @@ def _cached(key: tuple, fetch: Callable[[], Any]) -> Any:
         _CACHE.move_to_end(key)
         return hit[1]
     value = fetch()
-    if getattr(value, "height", 1):  # an empty listing is not worth remembering
+    if value.height if isinstance(value, pl.DataFrame) else value != {}:  # an empty listing or page is asked for again
         _CACHE[key] = (time.monotonic(), value)
         _CACHE.move_to_end(key)
         while len(_CACHE) > _CACHE_MAX:

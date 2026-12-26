@@ -596,6 +596,13 @@ def test_the_listing_cache_is_bounded_least_recently_used_first(monkeypatch):
     assert list(C._CACHE) == [("k", 2), ("k", 0), ("k", 3)]  # ("k", 1) was the least recently used
 
 
+@pytest.mark.parametrize("empty", [{}, pl.DataFrame()], ids=["page", "listing"])
+def test_an_empty_answer_is_not_cached(empty):
+    C._CACHE.clear()
+    assert C._cached(("e",), lambda: empty) is empty
+    assert C._cached(("e",), lambda: {"competition_name": "x"}) == {"competition_name": "x"}
+
+
 def _atrium_body(name, site=None):
     path = AFX / "full" / name if (AFX / "full" / name).exists() else AFX / name
     b = json.loads(path.read_text(encoding="utf-8"))
