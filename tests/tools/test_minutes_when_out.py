@@ -1,6 +1,7 @@
 """``tools/models/minutes_when_out/study.py``: which games count, how minutes are shared and the pass rule."""
 
 from datetime import date, timedelta
+from pathlib import Path
 
 import numpy as np
 import polars as pl
@@ -24,7 +25,8 @@ def _grid(listed: bool = True, overtime: bool = False) -> pl.DataFrame:
             out = gone and who in (STAR, HURT)
             rows.append((2020, 7, who, n, date(2020, 1, 1) + timedelta(days=n), value, out and (listed or who == HURT)))
     schema = ["season", "team_id", "player_id", "n", "date", "minutes", "listed_out"]
-    return pl.DataFrame(rows, schema=schema, orient="row").with_columns(played=pl.col("minutes").is_not_null())
+    grid = pl.DataFrame(rows, schema=schema, orient="row")
+    return grid.with_columns(played=pl.col("minutes").is_not_null(), out_any_reason=pl.col("listed_out"))
 
 
 def _rates() -> pl.DataFrame:
@@ -52,6 +54,12 @@ def test_unlisted_absences_and_overtime_are_left_out() -> None:
     assert m.cases(_grid(overtime=True), _rates(), ONE).is_empty()
 
 
+def test_a_teammate_out_for_another_reason_is_not_forecast() -> None:
+    rested = pl.col("out_any_reason") | ((pl.col("player_id") == OTHER) & (pl.col("n") == 10))
+    d = m.cases(_grid().with_columns(out_any_reason=rested), _rates(), ONE)
+    assert set(d["player_id"]) == {TWIN, 99}
+
+
 def test_rates_stop_the_day_before() -> None:
     logs = pl.DataFrame(
         {"season": [2020] * 2, "player_id": [1] * 2, "date": [date(2020, 1, 1), date(2020, 1, 3)], "minutes": [10.0, 30.0],
@@ -74,7 +82,7 @@ def test_missing_minutes_are_shared_up_to_the_cap() -> None:
     full = m.forecast(_block([38.0, 30.0], [0.0] * 2, [0.0] * 2), 1.0, 0.0, 0.0)
     assert np.allclose(full, 42.0)
     over = m.forecast(_block([43.0, 20.0], [0.0] * 2, [0.0] * 2), 1.0, 1.0, 0.0)
-    assert over[0, 0] == 43.0
+    assert over[0, 0] == 42.0  # an average above the cap is held to it
 
 
 def test_likeness_moves_minutes_to_the_likely_one() -> None:
@@ -97,3 +105,20 @@ def test_pass_needs_a_twentieth_of_the_plain_gain() -> None:
     assert good["passes"] and good["share_of_plain_gain"] == pytest.approx(0.1)
     assert small["checks"]["range_above_zero"] and not small["passes"]
     assert not worse["checks"]["range_above_zero"] and not worse["checks"]["better_every_season"]
+
+
+def test_a_missing_season_stops_the_study() -> None:
+    b = _many(0.2)[0]
+    assert m.whole(b, range(2023, 2026)) is b
+    with pytest.raises(SystemExit, match="2022"):
+        m.whole(b, range(2022, 2026))
+
+
+@pytest.mark.parametrize("step", ["tune", "score"])
+def test_a_scored_report_is_never_changed(step: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "result.json"
+    out.write_text('{"tuned": {}, "scored": {}}')
+    monkeypatch.setattr("sys.argv", ["study.py", step, "--out", str(out), "--work", str(tmp_path)])
+    with pytest.raises(SystemExit, match="already scored"):
+        m.main()
+    assert out.read_text() == '{"tuned": {}, "scored": {}}'

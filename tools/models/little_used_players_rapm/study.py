@@ -1,11 +1,11 @@
 """Flags for little-used players in a plus-minus fit, against a column for everyone (rules: PLAN.md, result: RESULT.md).
 
 Example:
-    One league, from the released files to the verdict::
+    One league, from the released files to the verdict, in a fresh report (``result.json`` here is scored and stays)::
 
-        uv run python tools/models/little_used_players_rapm/study.py prepare --league nba --season 2011
-        uv run python tools/models/little_used_players_rapm/study.py tune --league nba
-        uv run python tools/models/little_used_players_rapm/study.py score --league nba --out result.json
+        uv run python tools/models/little_used_players_rapm/study.py prepare --league nba
+        uv run python tools/models/little_used_players_rapm/study.py tune --league nba --out /tmp/result.json
+        uv run python tools/models/little_used_players_rapm/study.py score --league nba --out /tmp/result.json
 """
 
 from __future__ import annotations
@@ -325,6 +325,8 @@ def main() -> None:
         return
     result = json.loads(args.out.read_text()) if args.out.is_file() else {}
     mine = result.setdefault(args.league, {})
+    if args.step != "where" and "scored" in mine:
+        raise SystemExit("already scored: the test seasons are read once. Pass a fresh --out to repeat the study")
     if args.step == "tune":
         mine["tuned"] = tune(args.league, args.work)
     elif args.step == "where":  # added after the scores: a description, not part of the rule
@@ -332,8 +334,6 @@ def main() -> None:
         seasons = [read(args.work / f"{args.league}_{season}.parquet") for season in SCORE[args.league]]
         mine["where"] = where(pl.concat([halves(s, args.league, line, multiple) for s in seasons]))
     else:
-        if "scored" in mine:
-            raise SystemExit("already scored: the test seasons are read once")
         mine["scored"] = score(args.league, args.work, mine["tuned"])
     args.out.write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(mine, indent=1))

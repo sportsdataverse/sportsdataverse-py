@@ -1,9 +1,10 @@
 """When a trailing college team should foul: a rule set on past seasons (rules: PLAN.md, result: RESULT.md).
 
 Example:
-    From the released files to the verdict::
+    From the released files to the rule. ``prepare`` without a season reads every setting season; ``score`` needs the
+    test seasons prepared one by one, and stops while the rule says foul nowhere::
 
-        uv run python tools/models/college_late_fouling/study.py prepare --league mbb --season 2019
+        uv run python tools/models/college_late_fouling/study.py prepare --league mbb
         uv run python tools/models/college_late_fouling/study.py set --league mbb
         uv run python tools/models/college_late_fouling/study.py look --league mbb
 """
@@ -107,14 +108,16 @@ def possessions(plays: list[dict[str, Any]], fouls_needed: int) -> list[dict[str
         lead = play["margin"] if leader else -play["margin"]
         if not (LEADS[0] <= lead <= LEADS[1] and WINDOW[0] <= play["left"] <= WINDOW[1]):
             continue
-        if kind == "turnover":  # an offensive foul can be written after the turnover it caused
-            after = after[_same_foul(play, after) :]
+        behind = charged[not leader]
+        if kind == "turnover":  # an offensive foul can be written after the turnover it caused; it still counts
+            own = _same_foul(play, after)
+            after, behind = after[own:], behind + own
         elif kind == "made" and after and after[0]["kind"] == "foul" and after[0]["home"] is leader:
             if after[0]["left"] == play["left"]:
                 continue  # a basket and a foul: the ball changes hands after the free throw
         elif kind == "free_made" and after and after[0]["kind"].startswith("free") and after[0]["home"] is not leader:
             continue
-        if charged[not leader] < fouls_needed or not after:
+        if behind < fouls_needed or not after:
             continue
         rows.append(
             {
@@ -191,15 +194,19 @@ def prepare(league: str, season: int) -> pl.DataFrame:
         .select(
             pl.col("game_id", "home_id", "away_id").cast(pl.Int64),
             neutral=pl.col("neutral_site").fill_null(False),
-            final=pl.col("home_score").cast(pl.Int64, strict=False) - pl.col("away_score").cast(pl.Int64, strict=False),
+            home_final=pl.col("home_score").cast(pl.Int64, strict=False),
+            away_final=pl.col("away_score").cast(pl.Int64, strict=False),
             done=pl.col("status_type_completed"),
         )
+        .with_columns(final=pl.col("home_final") - pl.col("away_final"))
         .filter((pl.col("done") == True) & pl.col("final").is_not_null() & (pl.col("final") != 0))
         .unique("game_id")
     )
     plays = plays.with_columns(pl.col("game_id").cast(pl.Int64), margin=pl.col("home_score") - pl.col("away_score"))
-    ends = plays.sort("game_id", "order_index").group_by("game_id").agg(last=pl.col("margin").last())
-    kept = ends.join(games, on="game_id").filter(pl.col("last") == pl.col("final"))
+    ends = plays.sort("game_id", "order_index").group_by("game_id").agg(pl.col("home_score", "away_score").last())
+    kept = ends.join(games, on="game_id").filter(
+        pl.col("home_score") == pl.col("home_final"), pl.col("away_score") == pl.col("away_final")
+    )
     late = (
         classify(plays.filter(pl.col("period_number") == LAST_PERIOD[league]).join(kept, on="game_id", how="semi"))
         .with_columns(home=pl.col("team_id") == pl.col("home_team_id"))
@@ -354,11 +361,14 @@ def main() -> None:
     args = parser.parse_args()
     if args.step == "prepare":
         args.work.mkdir(parents=True, exist_ok=True)
-        path = args.work / f"{args.league}_{args.season}.parquet"
-        prepare(args.league, args.season).write_parquet(path)
-        print(path)
+        for season in [args.season] if args.season else SET[args.league]:
+            path = args.work / f"{args.league}_{season}.parquet"
+            prepare(args.league, season).write_parquet(path)
+            print(path, flush=True)
         return
     result = json.loads(args.out.read_text()) if args.out.exists() else {}
+    if args.step != "look" and args.league in result.get("score", {}):
+        raise SystemExit("already scored: the test seasons are read once. Pass a fresh --out to repeat the study")
     if args.step == "set":
         rows = read(args.work, args.league, SET[args.league])
         x = np.column_stack([base(rows), foul_terms(rows, rows["fouled"].to_numpy())])
@@ -379,8 +389,6 @@ def main() -> None:
     else:
         if not any(result["rule"][args.league]["says_foul_seconds_left"].values()):
             raise SystemExit("the rule says foul nowhere, so it can't pass: the test seasons stay unread")
-        if args.league in result.get("score", {}):
-            raise SystemExit("already scored: the test seasons are read once")
         rows = read(args.work, args.league, SCORE[args.league])
         beta = np.array(result["rule"][args.league]["coefficients"])
         going = rows.filter(pl.col("fouled") | pl.col("going"))

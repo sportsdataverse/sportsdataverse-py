@@ -1,11 +1,11 @@
 """Who gets the minutes when a core NBA player is out: a plain share against one that follows likeness (rules: PLAN.md).
 
 Example:
-    From the released files to the verdict::
+    From the released files to the verdict, in a fresh report (``result.json`` here is scored and stays as it is)::
 
         uv run python tools/models/minutes_when_out/study.py prepare
-        uv run python tools/models/minutes_when_out/study.py tune
-        uv run python tools/models/minutes_when_out/study.py score
+        uv run python tools/models/minutes_when_out/study.py tune --out /tmp/minutes_when_out/result.json
+        uv run python tools/models/minutes_when_out/study.py score --out /tmp/minutes_when_out/result.json
 """
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ def cases(grid: pl.DataFrame, rates: pl.DataFrame, spread: dict[str, float]) -> 
         .group_by("season", "team_id", "n")
         .agg(((pl.col(s) * weight).sum() / weight.sum()).alias(f"{s}_out") for s in STATS)
     )
-    mates = g.filter((pl.col("listed_out") == False) & (pl.col("ref") >= REGULARS)).with_columns(scaled)
+    mates = g.filter((pl.col("out_any_reason") == False) & (pl.col("ref") >= REGULARS)).with_columns(scaled)
     apart = pl.sum_horizontal((pl.col(s) - pl.col(f"{s}_out")) ** 2 for s in STATS).sqrt()
     case = ["season", "team_id", "n"]
     return (
@@ -176,9 +176,10 @@ def forecast(b: Block, a: float, power: float, c: float) -> np.ndarray:
     Returns:
         Minutes for each teammate, 0 where there is none.
     """
-    room = np.clip(CAP - b.ref, 0.0, None)
+    start = np.minimum(b.ref, CAP)
+    room = CAP - start
     weight = np.where(b.there, b.ref**a * room**power * np.exp(c * b.likeness), 0.0)
-    left = np.clip(GAME - b.ref.sum(axis=1), 0.0, None)
+    left = np.clip(GAME - start.sum(axis=1), 0.0, None)
     given = np.zeros_like(b.ref)
     for _ in range(b.ref.shape[1]):
         open_weight = np.where(given < room - 1e-9, weight, 0.0)
@@ -189,7 +190,7 @@ def forecast(b: Block, a: float, power: float, c: float) -> np.ndarray:
         left = left - step.sum(axis=1)
         if left.max() < 1e-6 or not step.any():
             break
-    return b.ref + given
+    return start + given
 
 
 def error(b: Block, guess: np.ndarray) -> float:
@@ -216,6 +217,13 @@ def pull(b: Block, plain: np.ndarray) -> float:
     return float((x * y).sum() / (x * x).sum())
 
 
+def whole(b: Block, seasons: range) -> Block:
+    """The cases as they came, once every season asked for has some: a missing file must not pass a check unseen."""
+    if missing := sorted(set(seasons) - set(b.season.tolist())):
+        raise SystemExit(f"no cases in {missing}: run prepare again")
+    return b
+
+
 def compare(b: Block, plain: np.ndarray, role: np.ndarray, draws: int = DRAWS) -> dict[str, Any]:
     """The scored seasons: errors, the role forecast's gain with its range, and the pass rule of PLAN.md."""
     gain = np.where(b.there, np.abs(plain - b.actual) - np.abs(role - b.actual), 0.0).sum(axis=1)
@@ -226,8 +234,8 @@ def compare(b: Block, plain: np.ndarray, role: np.ndarray, draws: int = DRAWS) -
     low, high = np.quantile(gains[pick].sum(axis=1) / sizes[pick].sum(axis=1), [0.025, 0.975])
     by_season = {str(s): float(gain[b.season == s].sum() / size[b.season == s].sum()) for s in np.unique(b.season)}
     errors = {"averages": error(b, b.ref), "plain": error(b, plain), "role": error(b, role)}
-    whole = float(gain.sum() / size.sum())
-    share = whole / (errors["averages"] - errors["plain"])
+    total = float(gain.sum() / size.sum())
+    share = total / (errors["averages"] - errors["plain"])
     checks = {
         "range_above_zero": bool(low > 0),
         "better_every_season": all(v > 0 for v in by_season.values()),
@@ -237,7 +245,7 @@ def compare(b: Block, plain: np.ndarray, role: np.ndarray, draws: int = DRAWS) -
         "cases": len(b.season),
         "teammates": int(size.sum()),
         "error": errors,
-        "gain": whole,
+        "gain": total,
         "range": [float(low), float(high)],
         "share_of_plain_gain": share,
         "gain_by_season": by_season,
@@ -288,12 +296,12 @@ def main() -> None:
         prepare(args.work)
         return
     result = json.loads(args.out.read_text()) if args.out.exists() else {}
+    if "scored" in result:
+        raise SystemExit("already scored: the test seasons are read once. Pass a fresh --out to repeat the study")
     if args.step == "tune":
-        result["tuned"] = tune(block(pl.read_parquet(args.work / "cases_tune.parquet")))
+        result["tuned"] = tune(whole(block(pl.read_parquet(args.work / "cases_tune.parquet")), TUNE))
     else:
-        if "scored" in result:
-            raise SystemExit("already scored: the test seasons are read once")
-        b = block(pl.read_parquet(args.work / "cases_score.parquet"))
+        b = whole(block(pl.read_parquet(args.work / "cases_score.parquet")), SCORE)
         p, r = result["tuned"]["plain"], result["tuned"]["role"]
         plain, role = forecast(b, p["a"], p["b"], 0.0), forecast(b, r["a"], r["b"], r["c"])
         result["scored"] = compare(b, plain, role)

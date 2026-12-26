@@ -1,5 +1,7 @@
 """``tools/models/little_used_players_rapm/study.py``: the split, the three fits and the pass rule."""
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
@@ -114,3 +116,13 @@ def test_the_three_parts_add_up_to_the_gain() -> None:
     parts = s.where(halves)
     assert sum(p["gain"] for p in parts.values()) == pytest.approx(float((whole["own"] ** 2 - flags**2).mean()))
     assert halves["own_with"].abs().max() > 0
+
+
+@pytest.mark.parametrize("step", ["tune", "score"])
+def test_a_scored_report_is_never_changed(step: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "result.json"
+    out.write_text('{"nba": {"scored": {}}}')
+    monkeypatch.setattr("sys.argv", ["study.py", step, "--league", "nba", "--out", str(out), "--work", str(tmp_path)])
+    with pytest.raises(SystemExit, match="already scored"):
+        s.main()
+    assert out.read_text() == '{"nba": {"scored": {}}}'

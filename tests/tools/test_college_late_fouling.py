@@ -69,6 +69,17 @@ def test_an_offensive_foul_written_after_its_turnover_is_not_a_foul_to_stop_the_
     assert not row["fouled"] and row["points"] == 2
 
 
+def test_an_offensive_foul_written_after_its_turnover_counts_toward_the_bonus() -> None:
+    late = [
+        _play("turnover", False, 60.0, 3, "Al Bo"),
+        _play("foul", False, 60.0, 3, "Al Bo"),
+        _play("made", True, 40.0, 5),
+        END,
+    ]
+    assert len(f.possessions([*BONUS[:5], *late], 6)) == 1
+    assert f.possessions([*BONUS[:4], *late], 6) == []
+
+
 def test_and_one_waits_for_the_free_throw() -> None:
     row = _one(
         _play("made", False, 60.0, 4), _play("foul", True, 60.0, 4), _play("free_made", False, 60.0, 3),
@@ -155,3 +166,24 @@ def test_by_time_finds_the_stretch_where_fouling_helps() -> None:
     assert list(out) == ["15 to 29", "30 to 59", "60 to 89", "90 to 119", "120 to 180"]
     assert out["30 to 59"]["effect"] > 0 > out["90 to 119"]["effect"]
     assert sum(v["fouled"] + v["not_fouled"] for v in out.values()) == 12_000
+
+
+def test_a_game_counts_only_when_its_plays_end_on_the_final_score(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sportsdataverse.mbb as mbb
+
+    texts = ["Al Bo made Two Point Layup.", "Foul on Al Bo.", "Cy Do made Free Throw.", "End of Game"]
+    away = {"text": texts, "team_id": [2, 2, 1, None], "home_score": [64, 64, 65, 65], "away_score": [60] * 4}
+    base = {"order_index": range(6, 10), "clock_display_value": ["1:00", "0:55", "0:55", "0:00"], **away}
+    fouls = {"text": ["Foul on Al Bo."] * 6, "team_id": [2] * 6, "home_score": [64] * 6, "away_score": [58] * 6}
+    early = {"order_index": range(6), "clock_display_value": ["9:00"] * 6, **fouls}
+    game = pl.concat([pl.DataFrame(early), pl.DataFrame(base)]).with_columns(home_team_id=1, period_number=2)
+    plays = pl.concat([game.with_columns(game_id=pl.lit(g)) for g in (1, 2)])
+    schedule = pl.DataFrame(
+        {"game_id": [1, 2], "home_id": 1, "away_id": 2, "home_score": [65, 70], "away_score": [60, 65]}
+    )
+    schedule = schedule.with_columns(neutral_site=pl.lit(False), status_type_completed=pl.lit(True))
+    monkeypatch.setattr(mbb, "load_mbb_pbp", lambda _: plays)
+    monkeypatch.setattr(mbb, "load_mbb_schedule", lambda _: schedule)
+    rows = f.prepare("mbb", 2019)
+    assert rows["game_id"].to_list() == [1]  # game 2 ends five apart too, on another score
+    assert rows["fouled"].item() and rows["points"].item() == 1
