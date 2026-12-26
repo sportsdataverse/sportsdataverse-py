@@ -24,7 +24,7 @@ Shapes and their parsers:
   :func:`parse_sportality_standings`.
 * **Stats tables** -- ``stats-info/{module}`` and the athlete career log, a one-item list
   ``[{dataColumns, stats: [...], players: {<genius id>: ...}, teams: {...}, ...}]``:
-  :func:`parse_sportality_stats_info`, one row per ``stats[]`` entry.
+  :func:`parse_sportality_stats_info`, one row per different ``stats[]`` entry.
   :func:`parse_sportality_player_crosswalk` reads the ``players{}`` map instead (Genius person
   id -> athlete uuid).
 * **Directories** -- ``layout-info`` (every ssgt): :func:`parse_sportality_layout`;
@@ -762,7 +762,7 @@ def parse_sportality_stats_info(
 ) -> Frame:
     """Parse ``/statistics-v2/stats-info/{module}`` and the athlete career log.
 
-    One row per ``stats[]`` entry. The stat cells are the module's columns (``gp``, ``ppg``,
+    One row per ``stats[]`` entry, repeats aside. The stat cells are the module's columns (``gp``, ``ppg``,
     ``eff``, ...; see the per-module tables in the refs returns doc), ``Float64`` unless a column
     holds non-numeric text (``mins`` ``"09:07"`` stays ``Utf8``). The row's ``info`` record
     becomes ``info_*``: for player modules ``info_uuid`` is the athlete uuid, ``team_id`` the
@@ -823,7 +823,9 @@ def parse_sportality_stats_info(
         )
         row.update(_flatten(cells))
         row.update(_flatten(info, "info"))
-        if body.get("type") == "athlete_single" or row not in rows:  # the site repeats some players, cell for cell
+        if (
+            body.get("type") == "athlete_single" or row not in rows
+        ):  # a repeat in a table is no second row; two equal lines of a career log may be two
             rows.append(row)
     return _finish(_frame(rows, stats), columns, return_as_pandas)
 

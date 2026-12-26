@@ -408,9 +408,15 @@ def _all_pages(url: str, wire: Mapping[str, Any], body: Any, **kwargs: Any) -> A
         return body
     stats = list(_rows(body.get("Stats")))
     for n in range(1, pages):
-        more = _fetch(url, {**wire, "page": n}, **kwargs)
+        try:  # page 0 held clubs, so nothing on a later page is a part missing, not "no data"
+            with _rt._no_content_unknown(f"{url} (page {n} of {pages})"):
+                more = _fetch(url, {**wire, "page": n}, **kwargs)
+        except NoDataError as exc:
+            raise AssetFetchError(f"{url}: page {n} of {pages} is missing: {exc}") from exc
         if not (isinstance(more, dict) and _same(more.get("Page"), n) and _same(more.get("Count"), body.get("Count"))):
             raise AssetFetchError(f"{url}: asked for page {n} of {pages}, the body is another page or another table")
+        if not _rows(more.get("Stats")):
+            raise AssetFetchError(f"{url}: page {n} of {pages} has no clubs")
         stats += _rows(more.get("Stats"))
     if len({r.get("TeamID") for r in stats}) != len(stats):
         raise AssetFetchError(f"{url}: a club is on two of the {pages} pages")

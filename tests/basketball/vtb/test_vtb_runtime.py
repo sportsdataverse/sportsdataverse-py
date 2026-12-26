@@ -476,12 +476,36 @@ def test_team_stats_over_two_pages_come_as_one_table(transport):
     router = transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=a) for a in answers]})  # fmt: skip
     got = ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
     assert [t["TeamID"] for t in got["Stats"]] == [t["TeamID"] for t in whole["Stats"]]
-    assert len(router.calls) == 3
+    assert [c["params"].get("page") for c in router.calls[1:]] == [0, 1]
     for problem in ("asked for page 1", "asked for page 1", "on two of the", "partial page"):
         with pytest.raises(AssetFetchError, match=problem):
             ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
     with pytest.raises(AssetFetchError, match="partial page"):  # a later page alone is not the season
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 1})
+
+
+@pytest.mark.parametrize("later", [204, 404, "empty"])
+def test_a_missing_later_page_is_unknown_not_no_data(transport, later):
+    whole = raw("vtb_infobasket", "full/team_stats_50714.json.gz")
+    first = {**whole, "Pages": 2, "Stats": whole["Stats"][:7]}
+    second = _response(body={**first, "Page": 1, "Stats": []})
+    if later != "empty":
+        second.status_code, second._content = later, b""
+    transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=first), second]})
+    with pytest.raises(AssetFetchError):
+        ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+
+
+def test_the_later_pages_get_the_callers_options(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        ib,
+        "_fetch",
+        lambda url, wire, **kw: seen.append((wire["page"], kw)) or {"Page": 1, "Count": 2, "Stats": [{"TeamID": 2}]},
+    )
+    page0 = {"Page": 0, "Pages": 2, "Count": 2, "Stats": [{"TeamID": 1}]}
+    assert len(ib._all_pages("u", {"page": 0, "tag": "vtb"}, page0, proxy="p", headers={"a": "b"})["Stats"]) == 2
+    assert seen == [(1, {"proxy": "p", "headers": {"a": "b"}})]
 
 
 # --- personal data ------------------------------------------------------------------------------------------------------

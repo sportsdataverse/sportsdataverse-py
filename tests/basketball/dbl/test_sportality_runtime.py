@@ -304,6 +304,12 @@ def test_a_player_without_a_club_is_read_and_has_no_team(served):
         rt._get(f"{B}/statistics-v2/stats-info/players_summary", {"season": 2026})
 
 
+def test_two_equal_lines_of_a_career_log_stay_two():
+    line = {"GP": 1, "PPG": "2.0", "info": {"uuid": "u1"}}
+    assert parse_sportality_stats_info([{"type": "athlete_single", "stats": [line, dict(line)]}]).height == 2
+    assert parse_sportality_stats_info([{"stats": [line, dict(line)]}]).height == 1
+
+
 def test_a_blank_team_in_a_team_table_is_refused(served):
     routes, _, _ = served
     body = copy.deepcopy(_full("statistics-v2__stats-info__teams_summary__qzw34da6jg.json"))
