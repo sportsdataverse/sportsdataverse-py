@@ -200,4 +200,4 @@ def test_a_rating_fitted_before_gives_the_same_war():
     fitted = nhl_skater_war(pbp, shifts, xg_scored=True)
     assert nhl_skater_war(pbp, shifts, xg_scored=True, _stints=stints, _rapm=rapm).equals(fitted)
     nobody = rapm.with_columns(xg_rapm_off=pl.lit(0.0), xg_rapm_def=pl.lit(0.0))
-    assert not nhl_skater_war(pbp, shifts, _stints=stints, _rapm=nobody).equals(fitted)
+    assert not nhl_skater_war(pbp, shifts, xg_scored=True, _stints=stints, _rapm=nobody).equals(fitted)
