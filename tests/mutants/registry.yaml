@@ -3313,8 +3313,8 @@
   group: codegen-runtime
   finding: A-M13
   file: sportsdataverse/dl_utils.py
-  snippet: '                    if _is_data_body(url, body):'
-  mutant: '                    if True:'
+  snippet: '        if _is_data_body(url, body):'
+  mutant: '        if True:'
   test: tests/test_runtime_body_vocabulary.py -k never_cached
   expected: kill
   note: R880-4, a cached 2xx error envelope or scalar re-raised for the whole TTL
