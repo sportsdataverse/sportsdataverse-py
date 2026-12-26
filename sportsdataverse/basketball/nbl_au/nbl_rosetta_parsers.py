@@ -51,12 +51,12 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union, cast
 
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._codegen_runtime import _as_pandas, _from_rows
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_dtypes import DTYPES
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_runtime import REQUEST_KEY, end_year
 from sportsdataverse.dl_utils import underscore
@@ -193,7 +193,7 @@ def _frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
     try:
-        df = pl.from_dicts(list(rows), infer_schema_length=None, strict=False)
+        df = _from_rows(rows)
     except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
         return pl.DataFrame()
     return _typed(df)
@@ -951,7 +951,7 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
             person = bare
         else:
             rosetta = bare  # NBL1 2021 to 2024: not a DataCore id, and in no other block of the match
-    if person in _NO_PLAYER:
+    if isinstance(person, str) and person in _NO_PLAYER:
         person = None
     return {
         "match_id": e.get("fixtureId") or _match_id(match),
@@ -1033,14 +1033,12 @@ def parse_nbl_rosetta_match_pbp(
 
     def shape(body: Any) -> List[Dict[str, Any]]:
         match, _ = _match_of(body)
-        events: Dict[Any, Dict[str, Any]] = {}
-        for n, e in enumerate(match.get("play_by_play") or []):
-            if isinstance(e, dict):
-                row = _event(e, match)
-                # some 2016-17 backfills list whole periods twice, every field alike: keep one copy
-                events.setdefault(n if row["action_id"] is None else tuple(map(str, row.values())), row)
-        # a backfill's action_id does not follow the periods, so the period sorts first
-        nulls_last = [("period", 0), ("action_id", 0)]
-        return sorted(events.values(), key=lambda r: [(r[k] is None, r[k] or z) for k, z in nulls_last])
+        return [_event(e, match) for e in match.get("play_by_play") or [] if isinstance(e, dict)]
 
-    return _parse(raw, "parse_nbl_rosetta_match_pbp", columns, return_as_pandas, shape)
+    df = cast(pl.DataFrame, _parse(raw, "parse_nbl_rosetta_match_pbp", columns, False, shape))
+    if df.height:
+        # the frame has its dtypes, so 5 and "5" are one number. Some 2016-17 backfills list whole periods twice, every field
+        # alike: keep one copy. A backfill's action_id does not follow the periods, so the period sorts first.
+        repeat = pl.col("action_id").is_not_null() & ~pl.struct(pl.all()).is_first_distinct()
+        df = df.filter(~repeat).sort("period", "action_id", nulls_last=True, maintain_order=True)
+    return _as_pandas(df) if return_as_pandas else df

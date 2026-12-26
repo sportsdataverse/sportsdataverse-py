@@ -702,15 +702,17 @@ def parse_vtb_infobasket_pbp(
     """
     body = F.obj(raw)
     gid = _online_game_id(raw)
-    team_ids = {t.get("TeamNumber"): t.get("TeamID") for t in F.rows(body.get("OnlineTeams")) if t.get("TeamNumber")}
-    slots = {s.get("StartID"): s for s in F.rows(body.get("OnlineStarts")) if s.get("StartID")}
+    team_ids = {F.int_or_none(t.get("TeamNumber")): t.get("TeamID") for t in F.rows(body.get("OnlineTeams"))}
+    slots = {F.int_or_none(s.get("StartID")): s for s in F.rows(body.get("OnlineStarts"))}
     ends = {F.int_or_none(n.get("Period")): F.int_or_none(n.get("Seconds")) for n in F.rows(body.get("OnlinePeriods"))}
     data = []
     for p in F.rows(body.get("OnlinePlays")):
         if p.get("SysStatus") == 0:  # canceled by the scorer: not in the box score or the final score
             continue
-        slot = slots.get(p.get("StartID"), {})
-        tn = slot.get("TeamNumber") if slot.get("StartType") in (0, 1, 3) else None  # team, player, coach
+        start = F.int_or_none(p.get("StartID"))
+        slot = slots.get(start, {}) if start else {}
+        # team, player, coach
+        tn = F.int_or_none(slot.get("TeamNumber")) if slot.get("StartType") in (0, 1, 3) else None
         ptype = F.int_or_none(p.get("PlayTypeID"))
         known = PLAY_TYPES.get(ptype) if ptype is not None else None
         label = known[0] if known else None
@@ -770,12 +772,12 @@ def parse_vtb_infobasket_game_staff(
     """
     body = F.obj(raw)
     gid = _online_game_id(raw)
-    team_ids = {t.get("TeamNumber"): t.get("TeamID") for t in F.rows(body.get("OnlineTeams")) if t.get("TeamNumber")}
+    team_ids = {F.int_or_none(t.get("TeamNumber")): t.get("TeamID") for t in F.rows(body.get("OnlineTeams"))}
     data = []
     for s in F.rows(body.get("OnlineStarts")):
         if s.get("StartType") not in (3, 4):
             continue
-        tn = s.get("TeamNumber")
+        tn = F.int_or_none(s.get("TeamNumber"))
         data.append(
             {
                 "game_id": gid,

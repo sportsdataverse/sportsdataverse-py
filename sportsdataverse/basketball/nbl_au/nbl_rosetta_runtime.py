@@ -208,7 +208,7 @@ def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limi
     if not all(isinstance(r, dict) for r in rows):
         raise AssetFetchError(f"{where}: data rows are not objects")
     if route == "matches" and isinstance(data, list):
-        others = set(ORGS) - {groups.get("org")}
+        others = [o for o in ORGS if o != groups.get("org")]
         stray = [r for r in rows if _dig(r, f"season.{_SHORTCODE}") in others and r.get("match_type") == "preseason"]
         if 0 < len(stray) <= max(2, len(rows) // 100) and len(stray) < len(rows):
             log.info("%s: %d exhibition(s) of another league dropped", where, len(stray))

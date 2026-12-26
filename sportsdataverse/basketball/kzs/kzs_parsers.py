@@ -51,7 +51,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64
+from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64, _from_rows
 from sportsdataverse.basketball.kzs.kzs_dtypes import DTYPES
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
@@ -199,7 +199,7 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
     try:
-        df = pl.from_dicts(rows, infer_schema_length=None, strict=False)
+        df = _from_rows(rows)
     except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
         return pl.DataFrame()
     return _typed(df)

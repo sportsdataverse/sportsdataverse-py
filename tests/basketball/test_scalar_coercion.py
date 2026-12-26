@@ -9,8 +9,13 @@ import pytest
 
 from sportsdataverse.basketball.acb import acb_parsers as acb
 from sportsdataverse.basketball.atrium import atrium_parsers as atrium
+from sportsdataverse.basketball.fiba_hub import fiba_frames as fiba
 from sportsdataverse.basketball.kbl import kbl_parsers as kbl
+from sportsdataverse.basketball.kzs import kzs_parsers as kzs
+from sportsdataverse.basketball.lba import lba_parsers as lba
+from sportsdataverse.basketball.nbl_au import nbl_rosetta_parsers as nbl
 from sportsdataverse.basketball.tbf import tbf_parsers as tbf
+from sportsdataverse.basketball.vtb import vtb_frames as vtb
 
 STRINGIFIERS = [acb._s, atrium._text, tbf._s]
 
@@ -57,3 +62,14 @@ def test_tbf_table_check_survives_python_O():
         check=True,
     )
     assert out.stdout.strip() == "True"
+
+
+@pytest.mark.parametrize("odd", [[1], {"a": 1}], ids=["list", "object"])
+@pytest.mark.parametrize("plain", [[1, 2], ["p", "q"], [1.5, 2.5], [True, False]], ids=["int", "text", "float", "bool"])
+@pytest.mark.parametrize(
+    "fn", [fiba._frame, kzs._frame, lba._frame, nbl._frame, vtb.frame], ids=["fiba", "kzs", "lba", "nbl", "vtb"]
+)
+def test_a_list_or_object_among_plain_values_is_null_and_every_row_stays(fn, plain, odd):
+    with pytest.warns(UserWarning, match=r"\['v'\] is null"):
+        df = fn([{"k": 1, "v": plain[0]}, {"k": 2, "v": odd}, {"k": 3, "v": plain[1]}])
+    assert df["k"].to_list() == [1, 2, 3] and df["v"].to_list() == [plain[0], None, plain[1]]

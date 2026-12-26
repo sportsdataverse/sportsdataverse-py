@@ -1234,7 +1234,8 @@ def parse_feb_overview(raw: Any, *, return_as_pandas: bool = False, columns: Opt
                     "away_club_code": _s(g.get("TeamBClubCode")),
                     "away_abbreviation": _s(g.get("TeamBSlug")),
                     "away_score": _i(g.get("ScoreB")),
-                    "period_scores": ";".join(f"{q.get('scoreA')}-{q.get('scoreB')}" for q in qs) or None,
+                    "period_scores": ";".join(f"{_s(q.get('scoreA')) or ''}-{_s(q.get('scoreB')) or ''}" for q in qs)
+                    or None,
                 }
             )
     return _frame(rows, _OVERVIEW_SPEC, columns, return_as_pandas)

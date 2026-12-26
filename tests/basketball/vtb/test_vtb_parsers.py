@@ -184,6 +184,20 @@ def test_pbp_leaves_out_the_plays_the_scorer_canceled():
     assert bare.height == 1  # a play without the mark stays
 
 
+def test_pbp_one_list_for_a_value_costs_that_value_not_the_plays():
+    raw, pbp, _ = _trimmed_plays()
+    plays = [p for p in raw["OnlinePlays"] if p["SysStatus"] != 0]
+    plays[0]["PlayPeriod"] = [1]
+    with pytest.warns(UserWarning, match="play_period"):
+        odd = PARSERS["vtb_infobasket_pbp"](raw)
+    assert odd["play_period"].to_list() == [None, *pbp["play_period"].to_list()[1:]]
+    assert odd.drop("play_period").equals(pbp.drop("play_period"))
+    plays[0]["PlayPeriod"], plays[0]["StartID"] = pbp["play_period"][0], [1]
+    raw["OnlineTeams"][0]["TeamNumber"] = raw["OnlineStarts"][0]["StartID"] = [1]
+    with pytest.warns(UserWarning, match="start_id"):
+        assert PARSERS["vtb_infobasket_pbp"](raw).height == pbp.height
+
+
 def test_pbp_play_after_the_end_of_its_period_has_no_time():
     raw = body("vtb_infobasket", "trimmed/online_773747.json.gz", {"game_id": 773747})
     pbp = PARSERS["vtb_infobasket_pbp"](raw)

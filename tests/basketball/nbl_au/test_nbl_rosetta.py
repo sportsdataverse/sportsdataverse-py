@@ -12,6 +12,7 @@ import copy
 import json
 import re
 import sys
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -600,6 +601,10 @@ def test_a_cross_league_exhibition_is_dropped_from_a_season(transport):
     _answer(transport, {**good, "data": [*good["data"], stray]})
     with pytest.raises(AssetFetchError, match="out of scope"):
         R._get(url)
+    stray["season"]["competition"]["league"]["organisation"]["shortcode"] = ["nbl1"]  # not a code at all
+    _answer(transport, {**good, "data": [*good["data"], stray]})
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
 
 
 def test_a_row_missing_the_scope_field_is_refused(transport):
@@ -765,6 +770,32 @@ def test_repeated_plays_that_differ_only_in_the_placeholder_id_are_kept_once():
     assert len({json.dumps(e, sort_keys=True) for e in sent}) == len(sent) == 6
     df = P.parse_nbl_rosetta_match_pbp(raw)
     assert df.height == 3 and df["action_id"].is_unique().all()
+
+
+def test_pbp_numbers_sent_as_text_read_like_numbers():
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    want = P.parse_nbl_rosetta_match_pbp(raw)
+    sent = raw["data"][0]["play_by_play"]
+    for key in ("period", "action_id", "score_1"):
+        one = copy.deepcopy(raw)
+        one["data"][0]["play_by_play"][0][key] = str(sent[0][key])
+        assert P.parse_nbl_rosetta_match_pbp(one).equals(want), key
+    as_text = [{**e, "period": str(e["period"]), "action_id": str(e["action_id"])} for e in sent]
+    raw["data"][0]["play_by_play"] = [*sent, *as_text]  # every play twice, once with text for numbers
+    assert P.parse_nbl_rosetta_match_pbp(raw).equals(want)
+    raw["data"][0]["play_by_play"] = [{**sent[0], "action_id": None}] * 2  # no id: nothing says they are one play
+    assert P.parse_nbl_rosetta_match_pbp(raw).height == 2
+
+
+@pytest.mark.parametrize("key", ["period", "action_id", "personId", "fixtureId", "clock"])
+def test_pbp_one_list_for_a_value_costs_that_value_not_the_plays(key):
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    want = P.parse_nbl_rosetta_match_pbp(raw)
+    sent = raw["data"][0]["play_by_play"]
+    sent.append({**sent[0], "action_id": 9999, key: [1]})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        assert P.parse_nbl_rosetta_match_pbp(raw).height == want.height + 1
 
 
 def test_plays_are_in_period_order_when_action_id_is_not():

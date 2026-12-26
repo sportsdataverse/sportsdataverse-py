@@ -58,6 +58,31 @@ def _str_or_null(v: Any) -> Any:
     return None if _is_missing(v) else str(v)
 
 
+def _from_rows(rows: List[Any]) -> pl.DataFrame:
+    """Rows of a feed -> a frame with every row kept.
+
+    polars refuses a list among plain values (and an object among numbers nulls the numbers), so one odd value would
+    cost the whole table. A list or object in a column that also holds plain values is null instead, with a warning.
+
+    Args:
+        rows: row dicts, not necessarily with the same keys.
+
+    Returns:
+        One row per dict.
+    """
+    nested: set[str] = set()
+    plain: set[str] = set()
+    for row in rows:
+        for key, value in row.items():
+            if value is not None:
+                (nested if isinstance(value, (list, dict)) else plain).add(key)
+    odd = nested & plain
+    if odd:
+        warnings.warn(f"a list or object among plain values in {sorted(odd)} is null", stacklevel=2)
+        rows = [{k: None if k in odd and isinstance(v, (list, dict)) else v for k, v in r.items()} for r in rows]
+    return pl.from_dicts(rows, infer_schema_length=None, strict=False)
+
+
 def _cast_ids_int64(df: pl.DataFrame, cols: List[str], dtype: Any = pl.Int64) -> pl.DataFrame:
     """Canonicalize id columns to ``Int64`` (or ``dtype``) at the loader boundary.
 
