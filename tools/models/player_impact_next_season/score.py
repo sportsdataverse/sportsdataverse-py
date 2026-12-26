@@ -21,7 +21,8 @@ Ratings. ``rapm``, ``adj_rapm``, ``spm``, ``bpm`` and ``boban_projected_rating``
 ``box_prior`` and ``reml_rapm`` only where T is 2006 or later: before that their box model was trained on later
 seasons too. What else has seen later seasons, and cannot be undone here: the ridge penalties of ``rapm``,
 ``adj_rapm`` and ``spm`` (one number each per league, picked over all seasons), and the ``bpm`` weights
-(Basketball-Reference's own).
+(Basketball-Reference's own). ``boban_projected_rating`` is not on that list: the
+producers refit its aging curve and noise on the seasons up to T only.
 
 Rivals. ``home_only`` is season T's home margin alone. ``team_margin`` is the gap of the two teams' average margins in
 T. ``team_margin_minutes`` gives every player a fifth of his or her T team's margin per 100 possessions (weighted by
@@ -60,7 +61,7 @@ column                NBA, 17,499       WNBA, 3,182
 ``rapm``              12.14, 0.621      11.85, 0.643
 ``team_margin_...``   12.30, 0.634      12.24, 0.666
 ``spm``               12.50, 0.651      12.06, 0.657
-``bpm``               12.50, 0.631      11.91, 0.642
+``bpm``               12.50, 0.631      11.91, 0.641
 ``home_only``         12.84, 0.672      12.30, 0.671
 ====================  ================  ================
 
