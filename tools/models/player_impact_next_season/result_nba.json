@@ -1,0 +1,644 @@
+{
+  "league": "nba",
+  "targets": [
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013
+  ],
+  "by_season": {
+    "1999": {
+      "games": 725,
+      "pace": 91.37,
+      "home_margin": 2.946,
+      "share_of_minutes_rated": 0.903,
+      "newcomer_value": {
+        "rapm": -0.4679,
+        "adj_rapm": -0.2336,
+        "spm": 0.007,
+        "bpm": -1.6324,
+        "boban_projected_rating": -0.3439,
+        "team_margin_minutes": -0.5321
+      }
+    },
+    "2000": {
+      "games": 1189,
+      "pace": 90.05,
+      "home_margin": 3.434,
+      "share_of_minutes_rated": 0.9012,
+      "newcomer_value": {
+        "rapm": -0.1559,
+        "adj_rapm": -0.0988,
+        "spm": 0.0326,
+        "bpm": -1.6021,
+        "boban_projected_rating": 0.0317,
+        "team_margin_minutes": -0.4539
+      }
+    },
+    "2001": {
+      "games": 1189,
+      "pace": 94.06,
+      "home_margin": 3.54,
+      "share_of_minutes_rated": 0.9171,
+      "newcomer_value": {
+        "rapm": -0.1485,
+        "adj_rapm": -0.1151,
+        "spm": 0.1135,
+        "bpm": -0.7784,
+        "boban_projected_rating": -0.0621,
+        "team_margin_minutes": -0.4009
+      }
+    },
+    "2002": {
+      "games": 1189,
+      "pace": 92.23,
+      "home_margin": 2.916,
+      "share_of_minutes_rated": 0.8946,
+      "newcomer_value": {
+        "rapm": -0.6754,
+        "adj_rapm": -0.4502,
+        "spm": -0.1882,
+        "bpm": -3.0067,
+        "boban_projected_rating": -0.4373,
+        "team_margin_minutes": -0.538
+      }
+    },
+    "2003": {
+      "games": 1189,
+      "pace": 91.45,
+      "home_margin": 3.399,
+      "share_of_minutes_rated": 0.9061,
+      "newcomer_value": {
+        "rapm": -0.1064,
+        "adj_rapm": 0.0227,
+        "spm": 0.0555,
+        "bpm": -1.1623,
+        "boban_projected_rating": 0.0901,
+        "team_margin_minutes": -0.3068
+      }
+    },
+    "2004": {
+      "games": 1189,
+      "pace": 91.92,
+      "home_margin": 3.884,
+      "share_of_minutes_rated": 0.8932,
+      "newcomer_value": {
+        "rapm": -0.5703,
+        "adj_rapm": -0.3417,
+        "spm": -0.0283,
+        "bpm": -2.2748,
+        "boban_projected_rating": -0.3584,
+        "team_margin_minutes": -0.5835
+      }
+    },
+    "2005": {
+      "games": 1230,
+      "pace": 91.19,
+      "home_margin": 3.599,
+      "share_of_minutes_rated": 0.8987,
+      "newcomer_value": {
+        "rapm": -0.3448,
+        "adj_rapm": -0.1888,
+        "spm": 0.0009,
+        "bpm": -1.7044,
+        "boban_projected_rating": -0.1946,
+        "team_margin_minutes": -0.376
+      }
+    },
+    "2006": {
+      "games": 1230,
+      "pace": 91.87,
+      "home_margin": 3.126,
+      "share_of_minutes_rated": 0.9017,
+      "newcomer_value": {
+        "rapm": -0.1319,
+        "adj_rapm": 0.0044,
+        "spm": -0.0283,
+        "bpm": -1.6071,
+        "boban_projected_rating": 0.0627,
+        "team_margin_minutes": -0.403
+      }
+    },
+    "2007": {
+      "games": 1230,
+      "pace": 91.29,
+      "home_margin": 3.368,
+      "share_of_minutes_rated": 0.9102,
+      "newcomer_value": {
+        "rapm": -0.0905,
+        "adj_rapm": 0.0598,
+        "spm": 0.0555,
+        "bpm": -1.3448,
+        "boban_projected_rating": 0.0885,
+        "box_prior": -1.1403,
+        "reml_rapm": -0.8273,
+        "team_margin_minutes": -0.4458
+      }
+    },
+    "2008": {
+      "games": 1230,
+      "pace": 92.58,
+      "home_margin": 2.986,
+      "share_of_minutes_rated": 0.9132,
+      "newcomer_value": {
+        "rapm": 0.0539,
+        "adj_rapm": 0.1512,
+        "spm": -0.1177,
+        "bpm": -1.9767,
+        "boban_projected_rating": 0.1624,
+        "box_prior": -1.016,
+        "reml_rapm": -0.6442,
+        "team_margin_minutes": -0.3605
+      }
+    },
+    "2009": {
+      "games": 1230,
+      "pace": 92.84,
+      "home_margin": 3.406,
+      "share_of_minutes_rated": 0.8858,
+      "newcomer_value": {
+        "rapm": -0.7211,
+        "adj_rapm": -0.5445,
+        "spm": -0.1891,
+        "bpm": -2.528,
+        "boban_projected_rating": -0.6353,
+        "box_prior": -1.3519,
+        "reml_rapm": -1.4388,
+        "team_margin_minutes": -0.571
+      }
+    },
+    "2010": {
+      "games": 1230,
+      "pace": 92.32,
+      "home_margin": 3.251,
+      "share_of_minutes_rated": 0.8859,
+      "newcomer_value": {
+        "rapm": -0.5416,
+        "adj_rapm": -0.3177,
+        "spm": -0.0403,
+        "bpm": -1.476,
+        "boban_projected_rating": -0.3943,
+        "box_prior": -1.1155,
+        "reml_rapm": -1.1146,
+        "team_margin_minutes": -0.4223
+      }
+    },
+    "2011": {
+      "games": 1230,
+      "pace": 93.14,
+      "home_margin": 2.732,
+      "share_of_minutes_rated": 0.9088,
+      "newcomer_value": {
+        "rapm": -0.2813,
+        "adj_rapm": -0.0251,
+        "spm": 0.0182,
+        "bpm": -0.8298,
+        "boban_projected_rating": -0.1556,
+        "box_prior": -1.0376,
+        "reml_rapm": -0.8514,
+        "team_margin_minutes": -0.2563
+      }
+    },
+    "2012": {
+      "games": 990,
+      "pace": 92.54,
+      "home_margin": 3.167,
+      "share_of_minutes_rated": 0.8888,
+      "newcomer_value": {
+        "rapm": -0.9801,
+        "adj_rapm": -0.6473,
+        "spm": -0.0484,
+        "bpm": -1.7687,
+        "boban_projected_rating": -0.8187,
+        "box_prior": -1.112,
+        "reml_rapm": -1.5095,
+        "team_margin_minutes": -0.5085
+      }
+    },
+    "2013": {
+      "games": 1229,
+      "pace": 91.73,
+      "home_margin": 2.82,
+      "share_of_minutes_rated": 0.8857,
+      "newcomer_value": {
+        "rapm": -0.6636,
+        "adj_rapm": -0.4561,
+        "spm": -0.0142,
+        "bpm": -1.5876,
+        "boban_projected_rating": -0.4663,
+        "box_prior": -1.1081,
+        "reml_rapm": -1.2772,
+        "team_margin_minutes": -0.4759
+      }
+    }
+  },
+  "all_seasons": {
+    "seasons": [
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013
+    ],
+    "scores": {
+      "rapm": {
+        "games": 17499.0,
+        "rmse": 12.1437,
+        "r": 0.334401,
+        "margin_slope": 0.806161,
+        "log_loss": 0.621386,
+        "brier": 0.21611,
+        "reliability": 0.000199,
+        "resolution": 0.023214,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 0.95883
+      },
+      "adj_rapm": {
+        "games": 17499.0,
+        "rmse": 12.02171,
+        "r": 0.357585,
+        "margin_slope": 0.840238,
+        "log_loss": 0.613807,
+        "brier": 0.21265,
+        "reliability": 0.000126,
+        "resolution": 0.026395,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 1.000239
+      },
+      "spm": {
+        "games": 17499.0,
+        "rmse": 12.495784,
+        "r": 0.307667,
+        "margin_slope": 2.989961,
+        "log_loss": 0.650958,
+        "brier": 0.22945,
+        "reliability": 0.010512,
+        "resolution": 0.020222,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 3.699824
+      },
+      "bpm": {
+        "games": 17499.0,
+        "rmse": 12.496139,
+        "r": 0.339585,
+        "margin_slope": 0.575727,
+        "log_loss": 0.63061,
+        "brier": 0.216665,
+        "reliability": 0.002241,
+        "resolution": 0.025074,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 0.680704
+      },
+      "boban_projected_rating": {
+        "games": 17499.0,
+        "rmse": 12.14245,
+        "r": 0.327785,
+        "margin_slope": 0.882629,
+        "log_loss": 0.623865,
+        "brier": 0.217231,
+        "reliability": 0.000125,
+        "resolution": 0.02202,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 1.045567
+      },
+      "team_margin_minutes": {
+        "games": 17499.0,
+        "rmse": 12.298179,
+        "r": 0.292189,
+        "margin_slope": 0.843895,
+        "log_loss": 0.633913,
+        "brier": 0.221838,
+        "reliability": 0.000101,
+        "resolution": 0.017292,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 0.994606
+      },
+      "team_margin": {
+        "games": 17499.0,
+        "rmse": 12.506421,
+        "r": 0.302283,
+        "margin_slope": 0.601047,
+        "log_loss": 0.638323,
+        "brier": 0.223485,
+        "reliability": 0.002349,
+        "resolution": 0.017817,
+        "uncertainty": 0.239289,
+        "win_chance_slope": 0.707637
+      },
+      "home_only": {
+        "games": 17499.0,
+        "rmse": 12.84194,
+        "log_loss": 0.671673,
+        "brier": 0.239339,
+        "reliability": 0.000108,
+        "resolution": 6.5e-05,
+        "uncertainty": 0.239289
+      }
+    },
+    "minus_rival": {
+      "rapm": {
+        "delta_mse": -3.775755,
+        "interval": [
+          -7.131191,
+          -0.440404
+        ],
+        "level": 0.9929,
+        "seasons_better": 11,
+        "seasons": 15
+      },
+      "adj_rapm": {
+        "delta_mse": -6.723704,
+        "interval": [
+          -10.790429,
+          -3.190342
+        ],
+        "level": 0.9929,
+        "seasons_better": 14,
+        "seasons": 15
+      },
+      "spm": {
+        "delta_mse": 4.899422,
+        "interval": [
+          0.4541,
+          9.255686
+        ],
+        "level": 0.9929,
+        "seasons_better": 2,
+        "seasons": 15
+      },
+      "bpm": {
+        "delta_mse": 4.90828,
+        "interval": [
+          -4.749222,
+          16.952182
+        ],
+        "level": 0.9929,
+        "seasons_better": 7,
+        "seasons": 15
+      },
+      "boban_projected_rating": {
+        "delta_mse": -3.806122,
+        "interval": [
+          -7.384822,
+          -0.380512
+        ],
+        "level": 0.9929,
+        "seasons_better": 12,
+        "seasons": 15
+      }
+    }
+  },
+  "late_seasons": {
+    "seasons": [
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013
+    ],
+    "scores": {
+      "rapm": {
+        "games": 8369.0,
+        "rmse": 12.361425,
+        "r": 0.348257,
+        "margin_slope": 0.807238,
+        "log_loss": 0.614342,
+        "brier": 0.212914,
+        "reliability": 0.000428,
+        "resolution": 0.027075,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 0.989714
+      },
+      "adj_rapm": {
+        "games": 8369.0,
+        "rmse": 12.249887,
+        "r": 0.368936,
+        "margin_slope": 0.828535,
+        "log_loss": 0.606911,
+        "brier": 0.209521,
+        "reliability": 0.000286,
+        "resolution": 0.030101,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 1.011283
+      },
+      "spm": {
+        "games": 8369.0,
+        "rmse": 12.759558,
+        "r": 0.316785,
+        "margin_slope": 2.957517,
+        "log_loss": 0.64898,
+        "brier": 0.228457,
+        "reliability": 0.012621,
+        "resolution": 0.023699,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 3.880774
+      },
+      "bpm": {
+        "games": 8369.0,
+        "rmse": 12.760066,
+        "r": 0.347144,
+        "margin_slope": 0.578191,
+        "log_loss": 0.605861,
+        "brier": 0.208647,
+        "reliability": 0.000782,
+        "resolution": 0.031833,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 0.883325
+      },
+      "boban_projected_rating": {
+        "games": 8369.0,
+        "rmse": 12.348911,
+        "r": 0.343564,
+        "margin_slope": 0.887994,
+        "log_loss": 0.61635,
+        "brier": 0.213791,
+        "reliability": 0.000498,
+        "resolution": 0.025985,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 1.08629
+      },
+      "box_prior": {
+        "games": 8369.0,
+        "rmse": 12.215632,
+        "r": 0.367875,
+        "margin_slope": 1.038939,
+        "log_loss": 0.608836,
+        "brier": 0.210157,
+        "reliability": 0.001933,
+        "resolution": 0.031145,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 1.335029
+      },
+      "reml_rapm": {
+        "games": 8369.0,
+        "rmse": 12.265539,
+        "r": 0.380711,
+        "margin_slope": 0.745628,
+        "log_loss": 0.60288,
+        "brier": 0.207601,
+        "reliability": 0.000577,
+        "resolution": 0.032739,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 0.925731
+      },
+      "team_margin_minutes": {
+        "games": 8369.0,
+        "rmse": 12.537882,
+        "r": 0.303236,
+        "margin_slope": 0.845684,
+        "log_loss": 0.627745,
+        "brier": 0.218994,
+        "reliability": 0.000423,
+        "resolution": 0.020788,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 1.067945
+      },
+      "team_margin": {
+        "games": 8369.0,
+        "rmse": 12.781729,
+        "r": 0.303402,
+        "margin_slope": 0.60589,
+        "log_loss": 0.633096,
+        "brier": 0.221207,
+        "reliability": 0.00214,
+        "resolution": 0.020371,
+        "uncertainty": 0.239729,
+        "win_chance_slope": 0.745472
+      },
+      "home_only": {
+        "games": 8369.0,
+        "rmse": 13.139279,
+        "log_loss": 0.67282,
+        "brier": 0.239902,
+        "reliability": 0.00053,
+        "resolution": 0.000339,
+        "uncertainty": 0.239729
+      }
+    },
+    "minus_rival": {
+      "rapm": {
+        "delta_mse": -4.393655,
+        "interval": [
+          -9.230282,
+          0.780079
+        ],
+        "level": 0.9929,
+        "seasons_better": 5,
+        "seasons": 7
+      },
+      "adj_rapm": {
+        "delta_mse": -7.138744,
+        "interval": [
+          -13.584638,
+          -1.485984
+        ],
+        "level": 0.9929,
+        "seasons_better": 6,
+        "seasons": 7
+      },
+      "spm": {
+        "delta_mse": 5.607836,
+        "interval": [
+          0.689133,
+          10.654591
+        ],
+        "level": 0.9929,
+        "seasons_better": 1,
+        "seasons": 7
+      },
+      "bpm": {
+        "delta_mse": 5.620809,
+        "interval": [
+          -6.712405,
+          28.215397
+        ],
+        "level": 0.9929,
+        "seasons_better": 3,
+        "seasons": 7
+      },
+      "boban_projected_rating": {
+        "delta_mse": -4.702872,
+        "interval": [
+          -9.462672,
+          0.31091
+        ],
+        "level": 0.9929,
+        "seasons_better": 5,
+        "seasons": 7
+      },
+      "box_prior": {
+        "delta_mse": -7.976822,
+        "interval": [
+          -11.949547,
+          -3.484053
+        ],
+        "level": 0.9929,
+        "seasons_better": 7,
+        "seasons": 7
+      },
+      "reml_rapm": {
+        "delta_mse": -6.755033,
+        "interval": [
+          -13.529992,
+          -0.100293
+        ],
+        "level": 0.9929,
+        "seasons_better": 6,
+        "seasons": 7
+      }
+    }
+  },
+  "rule": {
+    "rapm": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "adj_rapm": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "spm": {
+      "read_on": "all_seasons",
+      "passed": false
+    },
+    "bpm": {
+      "read_on": "all_seasons",
+      "passed": false
+    },
+    "boban_projected_rating": {
+      "read_on": "all_seasons",
+      "passed": true
+    },
+    "box_prior": {
+      "read_on": "late_seasons",
+      "passed": true
+    },
+    "reml_rapm": {
+      "read_on": "late_seasons",
+      "passed": true
+    }
+  }
+}
