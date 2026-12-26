@@ -31,6 +31,11 @@ the Site v2 summary of a mid-season game (January to February, July in the WNBA)
 the cut. The first listed game of the day with more than 150 plays was taken. In `nba_401267363` (2021) one play
 names two different assisters.
 
+`none_source/` holds five of the NBA and WNBA games ESPN marks `playByPlaySource: "none"` and still sends plays for,
+for `tests/test_basketball_score_repair.py`. Copied from hoopR-nba-raw and wehoop-wnba-raw on 2026-12-26 and cut to
+the same six keys. `nba_401161490`, `nba_400578427` and `wnba_290630017` reach the final score; `nba_401810469`
+(129-107 with 14.4 seconds left, final 138-110) and `wnba_401105109` (stops with 2:08 left) do not.
+
 | File | Source | Why |
 |---|---|---|
 | `mbb_401856600.json.gz` | hoopR-mbb-raw, 2026 national championship CONN @ MICH | one pickcenter provider (DraftKings MICH -6.5); a RegularTimeOut |
