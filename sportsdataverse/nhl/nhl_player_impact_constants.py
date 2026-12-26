@@ -191,14 +191,18 @@ _NHL_V2 = replace(
     league_xg_rate_pk=5.00,
 )
 
+#: The shot model each league's impact functions use unless told otherwise.
+DEFAULT_XG_MODEL = {"nhl": "v2", "pwhl": "v1"}
 
-def get_constants(league: str, xg_model: str = "v1") -> ImpactConfig:
+
+def get_constants(league: str, xg_model: str | None = None) -> ImpactConfig:
     """Return the ``ImpactConfig`` for ``league``.
 
     Args:
         league: ``"nhl"`` or ``"pwhl"``.
         xg_model: the shot model the ``xg`` comes from: ``"v1"`` (``nhl_xg``) or ``"v2"`` (``nhl_shot_quality``, NHL
-            only). It moves the league and replacement rates, which are on the model's scale.
+            only). It moves the league and replacement rates, which are on the model's scale. ``None`` is the
+            league's default model: ``"v2"`` for the NHL, ``"v1"`` for the PWHL.
 
     Returns:
         The league's ``ImpactConfig``.
@@ -215,6 +219,8 @@ def get_constants(league: str, xg_model: str = "v1") -> ImpactConfig:
     """
     if league not in LEAGUE_CONSTANTS:
         raise ValueError(f"Unknown league {league!r}; expected one of {sorted(LEAGUE_CONSTANTS)}")
+    if xg_model is None:
+        xg_model = DEFAULT_XG_MODEL[league]
     if xg_model == "v1":
         return LEAGUE_CONSTANTS[league]
     if xg_model == "v2" and league == "nhl":

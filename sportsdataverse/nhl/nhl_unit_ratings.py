@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_shot_value import _positions
@@ -89,7 +89,7 @@ def nhl_unit_ratings(
     min_toi: float = 20.0,
     return_as_pandas: bool = False,
     xg_scored: bool = False,
-    xg_model: str = "v1",
+    xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     strength_states: list[str] | None = _EVEN,
     _stints: pl.DataFrame | None = None,
@@ -108,11 +108,12 @@ def nhl_unit_ratings(
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
         xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
-            With ``xg_scored=True`` it names the model the ``xg`` came from.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
         players: ``load_nhl_rosters``-shaped. Pass it: with the positions a unit is the three
             forwards or the two defencemen on the ice, with their names and the whole xG. Without
             it a unit is any three (or two) skaters, and each stint's xG is split over all of them.
-            ``xg_model="v2"`` also reads the shooters' positions and shooting sides from it.
+            The ``"v2"`` model also reads the shooters' positions and shooting sides from it.
         strength_states: the ``strength_state`` values a unit's time, xG and members' RAPM are read
             from; ``None`` uses every state (a power-play trio then outranks the best 5v5 line).
         _stints: ``build_stints`` output to reuse (not part of the public contract).
@@ -132,7 +133,7 @@ def nhl_unit_ratings(
             from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-            units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+            units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
             print(units.sort("unit_value", descending=True).head(10))
 
         A season's real lines::
@@ -140,6 +141,7 @@ def nhl_unit_ratings(
             from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
             lines = nhl_unit_ratings(load_nhl_pbp_full([2026]), load_nhl_shifts([2026]), players=load_nhl_rosters([2026]))
     """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
     get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     size, want = (3, "F") if unit_type == "forward_line" else (2, "D")
     place = None if players is None else dict(_positions(players).iter_rows())

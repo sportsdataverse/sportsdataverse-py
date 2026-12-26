@@ -25,7 +25,7 @@ import polars as pl
 import scipy.sparse as sp
 
 from sportsdataverse.errors import SchemaDriftWarning
-from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_gsax import _attribute_goalie  # noqa: F401  (re-export convenience)
 from sportsdataverse.nhl.nhl_player_impact_constants import (
     NHL_TEAM_FULLNAME_TO_ABBR,
@@ -432,7 +432,7 @@ def nhl_skater_rapm(
     strength_states: list[str] | None = None,
     return_as_pandas: bool = False,
     xg_scored: bool = False,
-    xg_model: str = "v1",
+    xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
@@ -463,8 +463,9 @@ def nhl_skater_rapm(
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
         xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
-            With ``xg_scored=True`` it names the model the ``xg`` came from.
-        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
         _stints: internal test hook -- inject a pre-built stints frame, bypassing
             ``pbp``/``shifts``/scoring (not part of the public contract).
 
@@ -480,7 +481,7 @@ def nhl_skater_rapm(
             from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-            rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+            rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
             print(rapm.sort("xg_rapm", descending=True).head(10))
 
     See Also:
@@ -489,6 +490,7 @@ def nhl_skater_rapm(
 
     .. _EvolvingHockey: https://evolving-hockey.com
     """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
     cfg = get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if _stints is not None:
         stints = _stints
