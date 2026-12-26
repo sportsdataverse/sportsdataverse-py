@@ -22,6 +22,7 @@ Two real games per league, one from an early season and one from a late one, cut
 | `cfb_pbp` | `espn_cfb_pbp` | 282410024 (2008), 401752665 (2025) | 64, 48 |
 | `nhl_pbp` | `nhl_pbp_full` | 2011020001 (2011-12), 2025020001 (2025-26) | 3, 5 |
 | `mlb_pbp`, `mlb_pitches` | `mlb_pbp`, `mlb_pitches` | 208913 (1995), 822678 (2026) | 15, 8 |
+| `mlb_made_up_pbp`, `mlb_made_up_pitches` | the same two, fetched 2026-12-26 | 480 (1999), 16 innings; `is_placeholder` marks the pitches of 63 of its 147 plate appearances, all late in the game, more than in any other 1999 game | not checked |
 
 Where the final comes from: the team box or schedule release for the NHL and MLB; the feed's own scoreboard for the rest.
 The unit counts in the test are what the module gave on the day; the NBA count is also checked against

@@ -1054,12 +1054,13 @@ def mlb_count_chain_steps(pbp: pl.DataFrame, pitches: pl.DataFrame) -> pl.DataFr
 
     Points are run values: the runs that score plus the change in run expectancy, with run expectancy taken from the
     half-innings in ``pbp`` itself. Pass at least a season, or those expectancies are noise. A plate appearance with no
-    pitches, or whose pitches do not reach the logged result, is left out.
+    pitches, or whose pitches do not reach the logged result, is left out, and so is one whose pitches
+    ``is_placeholder`` marks: some 1988-1999 games have pitches that look made up in MLB's own feed. The run
+    expectancies still use every plate appearance.
 
     Args:
         pbp: ``load_mlb_pbp`` rows. Keep regular-season games (``game_type == "R"``).
-        pitches: the same games' ``load_mlb_pitches`` rows. For 1988-1999, drop the rows where ``is_placeholder`` is
-            true first: those pitches look made up in MLB's own feed.
+        pitches: the same games' ``load_mlb_pitches`` rows. ``is_placeholder`` is read when the frame has it.
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``outs`` and ``runners``.
@@ -1091,6 +1092,9 @@ def mlb_count_chain_steps(pbp: pl.DataFrame, pitches: pl.DataFrame) -> pl.DataFr
     calls = defaultdict(list)
     cols = [pl.col("game_pk").cast(pl.String), "at_bat_index", "call_code", "strikes"]
     key = ["game_pk", "at_bat_index", "pitch_number"]
+    if "is_placeholder" in pitches.columns:
+        made_up = pl.col("is_placeholder").fill_null(False).any().over("game_pk", "at_bat_index")
+        pitches = pitches.filter(made_up == False)
     for g, a, c, strikes in pitches.unique(key, keep="last").sort(key).select(cols).iter_rows():
         calls[g, a].append("S" if c == "L" and strikes == 3 else _CALL.get(c, c))  # a two-strike foul bunt is an out
     out = _Steps({"outs": pl.String, "runners": pl.String})

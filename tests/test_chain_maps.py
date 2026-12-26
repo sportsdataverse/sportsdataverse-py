@@ -425,6 +425,23 @@ def test_mlb_counts_carry_run_values():
     assert walks["node"].str.starts_with("3-").all() and (walks["edge"] == "ball").all()
 
 
+def test_mlb_counts_leave_out_made_up_pitches():
+    p, c = _read("mlb_made_up_pbp"), _read("mlb_made_up_pitches")
+    pa = ["game_pk", "at_bat_index"]
+    marked = c.filter(pl.col("is_placeholder"))
+    assert (c.select(pa).unique().height, marked.select(pa).unique().height) == (147, 63)
+    got, blind = cm.mlb_count_chain_steps(p, c), cm.mlb_count_chain_steps(p, c.drop("is_placeholder"))
+    assert blind["unit"].n_unique() - got["unit"].n_unique() == 63
+    # the feed's made-up pitch for a ball in play is the first one, which put 47 of 147 in play instead of 12 of 84
+    first = [s.filter((pl.col("step") == 0) & (pl.col("edge") == "ball in play")).height for s in (got, blind)]
+    assert first == [12, 47]
+    # dropping the marked rows by hand gives the same plate appearances, with the same run values
+    assert got.equals(cm.mlb_count_chain_steps(p, c.filter(pl.col("is_placeholder") == False)))
+    # one marked pitch is enough to leave its plate appearance out
+    one = c.with_columns(pl.col("is_placeholder") & (pl.col("pitch_number") == pl.col("pitch_number").min().over(pa)))
+    assert got.equals(cm.mlb_count_chain_steps(p, one))
+
+
 def test_mlb_ignores_repeated_rows_and_stops_at_a_walk_off(steps):
     p, c = _read("mlb_pbp"), _read("mlb_pitches")
     assert cm.mlb_inning_chain_steps(pl.concat([p, p])).equals(steps["mlb"])
