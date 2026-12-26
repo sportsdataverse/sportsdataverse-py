@@ -30,6 +30,8 @@ who on a team was good. That is the rival the rule reads.
 
 Seasons. Scored: 1999 to 2013, by ending year. 2014 to 2026 are left alone: they were spent on another rating test,
 and scoring anything more on them is the maintainer's call (``--spent-seasons``).
+Amended after the NBA run and before any WNBA score: the WNBA starts at 2000, because
+``boban_projected_rating`` is empty in its 1997 and 1998 files and every rating is read on the same games.
 
 Pass mark, for each league and rating on its own. Both:
 
@@ -66,7 +68,8 @@ if str(REPO) not in sys.path:
 from tools.models.nba_prediction.train_in_game_wp import calibration_line  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-FIRST_TARGET, LAST_TARGET = 1999, 2013
+FIRST_TARGET = {"nba": 1999, "wnba": 2000}
+LAST_TARGET = 2013
 SPENT = (2014, 2026)
 RATINGS = ("rapm", "adj_rapm", "spm", "bpm", "boban_projected_rating")
 #: only where the frozen season is at least this one (their box model is walk-forward from here)
@@ -325,7 +328,7 @@ def main(argv: Optional[list[str]] = None) -> None:
     ap.add_argument("--league", choices=("nba", "wnba"), default="nba")
     ap.add_argument("--spent-seasons", action="store_true", help="2014 to 2026: only with the maintainer's yes")
     args = ap.parse_args(argv)
-    first, last = SPENT if args.spent_seasons else (FIRST_TARGET, LAST_TARGET)
+    first, last = SPENT if args.spent_seasons else (FIRST_TARGET[args.league], LAST_TARGET)
     res = score(args.league, list(range(first, last + 1)))
     name = f"result_{args.league}{'_2014_2026' if args.spent_seasons else ''}.json"
     (HERE / name).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8", newline="\n")
