@@ -1,7 +1,7 @@
 ---
 title: "Package — additional Python functions — Cache and configuration"
 sidebar_label: "Cache and configuration"
-sidebar_position: 15
+sidebar_position: 16
 description: "Package — additional Python functions — Cache and configuration — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Package — additional Python functions — Cache and configuration

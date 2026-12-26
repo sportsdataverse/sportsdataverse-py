@@ -1710,6 +1710,7 @@ files = [
     "sportsdataverse/soccer/mls/__init__.py",
     "sportsdataverse/soccer/mls/mls_api_parsers.py",
     "sportsdataverse/soccer/mls/mls_api_runtime.py",
+    "sportsdataverse/soccer/mls/mls_match_report.py",
     "sportsdataverse/soccer/nwsl/__init__.py",
     "sportsdataverse/soccer/nwsl/nwsl_api_parsers.py",
     "sportsdataverse/soccer/nwsl/nwsl_api_runtime.py",

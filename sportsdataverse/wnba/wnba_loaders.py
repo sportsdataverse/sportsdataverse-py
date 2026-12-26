@@ -4552,7 +4552,7 @@ def load_wnba_game_stints(seasons, return_as_pandas: bool = False):
         |pf           |Int64   |
 
     Note:
-        One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+        One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player's own box score in it. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -4667,7 +4667,7 @@ def load_wnba_game_units(seasons, return_as_pandas: bool = False):
         |opp_fg3_pct_n  |Int64   |
 
     Note:
-        One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+        One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
