@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 
     import sportsdataverse as sdv
     from sportsdataverse import mlb, nba, nfl
+    from sportsdataverse._codegen_runtime import _as_pandas, _empty_from_schema, _pandas_ids, _str_or_null
     from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
     from sportsdataverse.hockeytech._parsers import parse_player_game_log
     from sportsdataverse.mbb.torvik_timemachine import _read_bundle
@@ -30,6 +31,17 @@ if TYPE_CHECKING:
         assert_type(nfl.load_nfl_adv_rushing(2026, False), pl.DataFrame)
         assert_type(sdv.load_nfl_adv_rushing(2026, return_as_pandas=True), pd.DataFrame)
         assert_type(nfl.load_nfl_adv_rushing(2026, as_pandas), pl.DataFrame | pd.DataFrame)
+
+    def check_runtime_frames(frame: pl.DataFrame, flag: bool, value: object) -> None:
+        assert_type(_str_or_null(value), str | None)
+        assert_type(_as_pandas(frame), pd.DataFrame)
+        assert_type(_pandas_ids(frame), pd.DataFrame)
+        assert_type(_pandas_ids(frame, out=_as_pandas(frame)), pd.DataFrame)
+        assert_type(_empty_from_schema("season_futures"), pl.DataFrame)
+        assert_type(_empty_from_schema("season_futures", False, arrow=True), pl.DataFrame)
+        assert_type(_empty_from_schema("season_futures", True), pd.DataFrame)
+        assert_type(_empty_from_schema("season_futures", return_as_pandas=True, arrow=True), pd.DataFrame)
+        assert_type(_empty_from_schema("season_futures", flag), pl.DataFrame | pd.DataFrame)
 
     def check_parser_frames(frame: pl.DataFrame, flag: bool) -> None:
         assert_type(parse_items({}), pl.DataFrame)
