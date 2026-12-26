@@ -46,6 +46,24 @@ Inputs read on 2026-12-25:
 The first row is in-sample: it says the version is worth testing, not that it is better. The tool refuses seasons
 after 2013 without `--holdout`; that score can be taken once.
 
+### The one score of 2014-2026: run plan, written before it was taken
+
+2026-12-26. The rules are the tool's own, fixed in #1802 and #1973, and nothing is refitted or retuned:
+
+- **Main:** the pooled gain over 2014-2026 is above zero. **Certainty:** so is the low end of its 95% range.
+- **No harm:** the 95% range is not wholly below zero in the first four weeks, for players who changed teams, or for
+  rookies. All five must hold.
+- Box priors: the committed models for 2006-2013, and one model a season for 2014-2026, each trained only on earlier
+  seasons (`models --last 2026`; heights and positions from the 2026 `playerindex`, as the NBA test's training rows).
+- Inputs read 2026-12-26: possessions release files and raw store files 1997-2026, and `box_prior_v2.json` (sha256
+  `134fb3f0028c40c8...`). All are complete regular seasons; the 2018 forfeited game has no possessions.
+- Rehearsal on 2007-2013 with the same inputs gave the numbers in the table above (1.409, 0.702 to 2.195), and models
+  equal to the committed ones.
+- The rebuilt "published" side was compared with the released `wnba_current_impact` on 210 weekly dates: 0.3% of
+  possessions belong to players whose rating differs by more than 0.05. Almost all other differing rows are players
+  with no possession that season. Both sides of the test read the same ages and heights, so this is left as it is.
+- Whatever comes out is recorded here. 2014-2026 is then used up for this rating.
+
 ```sh
 uv run --frozen python tools/fit_stat_memory.py OUT.json --league wnba --poss-dir POSS --raw RAW
 uv run --frozen python tools/fit_box_prior_v2.py panel D38 --league wnba --last 2013 --poss-dir POSS --raw RAW
