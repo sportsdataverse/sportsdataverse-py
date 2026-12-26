@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1313,
+      "value": 1314,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1256,
+      "value": 1257,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1262,6 +1262,7 @@
       "sportsdataverse/nfl/nfl_roster_builder.py",
       "sportsdataverse/nfl/nfl_schedule.py",
       "sportsdataverse/nfl/nfl_scheme_constants.py",
+      "sportsdataverse/nfl/nfl_season_loaders.py",
       "sportsdataverse/nfl/nfl_season_standings.py",
       "sportsdataverse/nfl/nfl_series.py",
       "sportsdataverse/nfl/nfl_simulations.py",
@@ -1718,7 +1719,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,313 explicit mypy targets, including 1,256 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,314 explicit mypy targets, including 1,257 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
