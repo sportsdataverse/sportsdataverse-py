@@ -97,7 +97,7 @@ def test_non_booster_evidence_is_tracked():
     from tools.models.audit_boosters import table_inventory
 
     rows = table_inventory()
-    assert len(rows) == 38
+    assert len(rows) == 39
     for row in rows:
         if row["trainer"]:
             assert row["trainer"] in _tracked()
