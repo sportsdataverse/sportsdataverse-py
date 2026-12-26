@@ -85,6 +85,7 @@ from .mbb_ncaa_pbp_order import (
     _line_score_final,
     _merge_assists,
     _order_series,
+    _orient_scores,
 )
 from .mbb_ncaa_pbp_possessions import _is_bad_foul, _stamp_possessions
 
@@ -762,6 +763,7 @@ def parse_ncaa_bb_game_pbp(
     fix_assists: bool = True,
     fix_ft_trips: bool = True,
     fix_own_goals: bool = True,
+    fix_score_order: bool = True,
     mens: bool = False,
 ) -> pl.DataFrame:
     """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
@@ -821,6 +823,11 @@ def parse_ncaa_bb_game_pbp(
             ``Wrong Basket (2pt Opp. Team)`` whatever its qualifiers. When False, reproduce bigballR
             (``all_functions.R:3179-3238``), which tests ``turnover`` first and so reads
             ``2pt wrongbasket fromturnover;`` as a turnover. Parity tests pass False.
+        fix_score_order: When True (default, and the CORRECT behavior), ``home_score``/``away_score`` belong to
+            the ``home``/``away`` teams on every page. Some pages, nearly all of them neutral-site games since
+            2018-19, write the Score cell home-first, on every row or on the made shots alone; the made shots
+            show which number is whose. When False, reproduce bigballR, which always reads the cell away-first
+            and so gives each team the other's score on those pages. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules (``mbb_ncaa_pbp_order``:
             carried sort score, repair ``oreb_after_missed_last_ft``) and append ``game_play_number`` (1..n),
             ``order_repair`` (the repair that moved the row), the P6 running score ``home_running_score``/
@@ -873,6 +880,8 @@ def parse_ncaa_bb_game_pbp(
     home_team, away_team, n_ot = page.home_team, page.away_team, page.n_ot
     game_date, final = page.game_date, page.final
     rows = _event_rows(page, period_model, fix_own_goals=fix_own_goals)
+    if fix_score_order:
+        _orient_scores(rows, home_team, away_team, _SHOT_VALUES)
 
     rows = _possession_rows(
         rows,

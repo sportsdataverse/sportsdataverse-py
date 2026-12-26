@@ -454,6 +454,7 @@ from sportsdataverse.mbb import lineup_fixer as lineup_fixer  # noqa: F401
 from sportsdataverse.mbb import lineup_stats_bucket as lineup_stats_bucket  # noqa: F401
 from sportsdataverse.mbb import lineup_stats_buckets as lineup_stats_buckets  # noqa: F401
 from sportsdataverse.mbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
+from sportsdataverse.mbb import link_floor_names as link_floor_names  # noqa: F401
 from sportsdataverse.mbb import load_artifact as load_artifact  # noqa: F401
 from sportsdataverse.mbb import load_mbb_coaches as load_mbb_coaches  # noqa: F401
 from sportsdataverse.mbb import load_mbb_event_odds as load_mbb_event_odds  # noqa: F401
@@ -1182,6 +1183,7 @@ __all__ = [
     "lineup_stats_bucket",
     "lineup_stats_buckets",
     "lineup_to_team_report",
+    "link_floor_names",
     "load_artifact",
     "load_mbb_coaches",
     "load_mbb_event_odds",
