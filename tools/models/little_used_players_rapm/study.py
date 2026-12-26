@@ -298,6 +298,8 @@ def main() -> None:
     if args.step == "tune":
         mine["tuned"] = tune(args.league, args.work)
     else:
+        if "scored" in mine:
+            raise SystemExit("already scored: the test seasons are read once")
         mine["scored"] = score(args.league, args.work, mine["tuned"])
     args.out.write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(mine, indent=1))
