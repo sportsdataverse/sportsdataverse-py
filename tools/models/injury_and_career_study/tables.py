@@ -76,6 +76,7 @@ def last_report(folder: Path, seasons: range) -> pl.DataFrame:
             player_id="person_id",
             date="game_date",
             listed_out=(pl.col("current_status") == "Out") & pl.col("injury"),
+            out_any_reason=pl.col("current_status") == "Out",
             words="reason",
             named_injury="injury",
         )
@@ -128,6 +129,7 @@ def player_games(folder: Path, seasons: range) -> pl.DataFrame:
     return grid.with_columns(
         played=pl.col("minutes").is_not_null(),
         listed_out=pl.col("listed_out").fill_null(False),
+        out_any_reason=pl.col("out_any_reason").fill_null(False),
         named_injury=pl.col("named_injury").fill_null(False),
     )
 
