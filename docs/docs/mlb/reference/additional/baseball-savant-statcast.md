@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Baseball Savant (Statcast)"
 sidebar_label: "Baseball Savant (Statcast)"
-sidebar_position: 5
+sidebar_position: 6
 description: "MLB — additional Python functions — Baseball Savant (Statcast) — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Baseball Savant (Statcast)

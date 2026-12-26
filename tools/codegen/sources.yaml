@@ -54,6 +54,8 @@ providers:
       - sportsdataverse.mlb.mlb_game_rosters
       - sportsdataverse.mlb.mlb_espn_parsed
       - sportsdataverse.baseball.college_baseball.college_baseball_espn_parsed
+      - sportsdataverse.mlb.mlb_espn_season_tables
+      - sportsdataverse.baseball.college_baseball.college_baseball_espn_season_tables
       - sportsdataverse.nba.nba_game_rosters
       - sportsdataverse.nfl.nfl_game_rosters
       - sportsdataverse.nhl.nhl_game_rosters

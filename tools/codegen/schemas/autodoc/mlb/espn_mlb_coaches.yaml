@@ -1,0 +1,21 @@
+schema: espn_mlb_coaches
+kind: dataframe
+columns:
+- name: coach_id
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: experience
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''

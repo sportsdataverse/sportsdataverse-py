@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Models and calculators: run_value–spearman_corr"
 sidebar_label: "Models and calculators: run_value–spearman_corr"
-sidebar_position: 12
+sidebar_position: 13
 description: "MLB — additional Python functions — Models and calculators: run_value–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Models and calculators: run_value–spearman_corr
