@@ -77,7 +77,7 @@ Yahoo shangrila persisted query `leagueFiltersData` -> one row per `leagues` ent
 | `current_league_day` | String | JSON-encoded list of the league's current days, each with its `date` and its `games`. |
 | `teams` | String | JSON-encoded list of teams, each with a Yahoo team id. |
 | `current_week` | Int64 | Week number within the league's current season phase, counting from 1. |
-| `current_season_phase` | String | Phase of the season currently in effect (e.g., "season.phase.season", "season.phase.offseason"). |
+| `current_season_phase` | String | Phase the league's season is in, such as `PRESEASON`, `REGULAR_SEASON` or `POSTSEASON`. |
 | `current_season` | Int64 | Season the league is currently playing, as the four-digit starting year. |
 | `current_league_season` | String | JSON-encoded list of the league's current season, with its name, its season and sometimes its start and end dates. |
 | `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
@@ -150,7 +150,7 @@ Yahoo shangrila persisted query `leagueGameIds` -> one row per `leagues` entry
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds?count=20&league=nfl](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds?count=20&league=nfl)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -173,10 +173,11 @@ Yahoo shangrila persisted query `leagueGameIds` -> one row per `leagues` entry
 
 | col_name | type | description |
 |---|---|---|
-| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_navigation_links` | String | JSON-encoded map of navigation links (scores, standings, teams) hanging off the entity's Yahoo alias. |
 | `current_week` | Int64 | Week number within the league's current season phase, counting from 1. |
 | `games` | String | JSON-encoded list of games, each with its Yahoo game id. |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `alias_navigation_links` | String | JSON-encoded list of links from the Yahoo page, such as its schedule, standings and news. |
+| `alias_subpages` | String | JSON-encoded list of subpage aliases (roster, schedule, stats) available beneath the entity's Yahoo page. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -191,22 +192,22 @@ Yahoo shangrila persisted query `leagueGameIds` -> one row per `leagues` entry
 ### Example {#yahoo_league_game_ids-example}
 
 ```python
-yahoo_league_game_ids()
+yahoo_league_game_ids(count='20', league='nfl')
 ```
 
 ## yahoo_league_game_ids_by_date
 
-Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per `leagues` entry
+Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per game
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate?leagues=nfl&dates=2026-12-24](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate?leagues=nfl&dates=2026-12-24)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `leagues` | `leagues` |  |  | `Y` | leagues query parameter. |
 | `week` | `week` |  |  | `Y` | Week number within the season. |
-| `dates` | `dates` |  |  | `Y` | Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD). |
+| `dates` | `dates` |  |  | `Y` | Date (YYYY-MM-DD). |
 | `startRange` | `start_range` |  |  | `Y` | startRange query parameter. |
 | `endRange` | `end_range` |  |  | `Y` | endRange query parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
@@ -223,13 +224,11 @@ Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per `leagues` e
 
 | col_name | type | description |
 |---|---|---|
-| `display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `full_name` | String | Yahoo's key for the league, such as `nfl`. |
-| `name` | String | Full name of the league, such as `National Football League`. |
-| `current_week` | Int64 | Week number within the league's current season phase, counting from 1. |
-| `current_game_season_phase` | String | Season phase of the games the league feed is currently serving. |
-| `current_league_season` | String | JSON-encoded list of the league's current season, with its name, its season and sometimes its start and end dates. |
-| `games` | String | JSON-encoded list of games, each with its Yahoo game id. |
+| `game_id` | String | Yahoo game id, such as `nfl.g.20261224021`. |
+| `start_date` | String | Date it starts, with its UTC offset, such as `2026-11-26-08:00`. |
+| `start_time` | String | Start time, with its UTC offset, such as `2025-06-30T19:05:00-05:00`. |
+| `status` | String | Status, such as `PREGAME` or `FINAL`. |
+| `season_phase` | String | Phase of the season the game is in, such as `REGULAR_SEASON` or `POSTSEASON`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -244,7 +243,7 @@ Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per `leagues` e
 ### Example {#yahoo_league_game_ids_by_date-example}
 
 ```python
-yahoo_league_game_ids_by_date()
+yahoo_league_game_ids_by_date(dates='2026-12-24', leagues='nfl')
 ```
 
 ## yahoo_league_games_by_round
@@ -268,8 +267,8 @@ Yahoo shangrila persisted query `leagueGamesByRound` -> one row per `leagues` en
 | col_name | type | description |
 |---|---|---|
 | `start_date` | String | Date it starts, with its UTC offset, such as `2026-11-26-08:00`. |
-| `away_score` | Float64 | Away team's score. |
-| `home_score` | Float64 | Home team's score. |
+| `away_score` | Int64 | Away team's score. |
+| `home_score` | Int64 | Home team's score. |
 | `broadcast_channels` | String | JSON-encoded list of the channels broadcasting the event. |
 | `tournament_id` | String | Yahoo's number for the tournament the game belongs to; null outside a tournament. |
 | `tournament_round_id` | String | Yahoo's id for the tournament round, such as `FIRST_ROUND`. |
@@ -357,7 +356,7 @@ Yahoo shangrila persisted query `leagueInjuries` -> one row per `leagues.teams` 
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries?leagueId=nfl](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries?leagueId=nfl)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -376,10 +375,10 @@ Yahoo shangrila persisted query `leagueInjuries` -> one row per `leagues.teams` 
 | `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
 | `primary_color` | String | Team's main color, as a hex code without the `#`. |
 | `abbreviation` | String | Team abbreviation, such as `PHI`. |
-| `alias` | String | JSON-encoded Yahoo alias object for the entity, carrying the site URL, path and subpage routing used to build links to its page. |
-| `team_logo_white` | String | JSON-encoded image node for the team's white knockout logo. |
-| `team_logo` | String | Logo of the team; null when Yahoo sends no team. |
-| `players` | String | JSON-encoded list of the team's injured players; null when Yahoo sends no team. |
+| `players` | String | JSON-encoded list of the team's injured players, each with the injury. |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
+| `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -394,7 +393,7 @@ Yahoo shangrila persisted query `leagueInjuries` -> one row per `leagues.teams` 
 ### Example {#yahoo_league_injuries-example}
 
 ```python
-yahoo_league_injuries()
+yahoo_league_injuries(league_id='nfl')
 ```
 
 ## yahoo_league_names
@@ -506,7 +505,7 @@ Yahoo shangrila persisted query `leagueStandings` -> one row per `leagues` entry
 
 | col_name | type | description |
 |---|---|---|
-| `current_season_phase` | String | Phase of the season currently in effect (e.g., "season.phase.season", "season.phase.offseason"). |
+| `current_season_phase` | String | Phase the league's season is in, such as `PRESEASON`, `REGULAR_SEASON` or `POSTSEASON`. |
 | `current_league_season` | String | JSON-encoded list of the league's current season, with its name, its season and sometimes its start and end dates. |
 | `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
 | `teams` | String | JSON-encoded list of teams, each with a Yahoo team id. |
@@ -833,9 +832,9 @@ Yahoo shangrila persisted query `leaguesSeasonStates` -> one row per `leagues` e
 | `short_name` | String | Short name of the league, such as `NFL`. |
 | `full_name` | String | Yahoo's key for the league, such as `nfl`. |
 | `display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `current_season_phase` | String | Phase of the season currently in effect (e.g., "season.phase.season", "season.phase.offseason"). |
-| `current_week` | Float64 | Week number within the league's current season phase, counting from 1. |
-| `current_season` | Float64 | Season the league is currently playing, as the four-digit starting year. |
+| `current_season_phase` | String | Phase the league's season is in, such as `PRESEASON`, `REGULAR_SEASON` or `POSTSEASON`. |
+| `current_week` | Int64 | Week number within the league's current season phase, counting from 1. |
+| `current_season` | Int64 | Season the league is currently playing, as the four-digit starting year. |
 | `stats_season` | String | JSON-encoded list of the season the statistics cover, with its name and season. |
 | `league_weeks` | String | JSON-encoded list of the league's week nodes for the season. |
 | `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |

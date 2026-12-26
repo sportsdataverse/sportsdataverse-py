@@ -56,7 +56,11 @@ from gen_soccer_common import refs_root, write_yaml
 from openapi_params import _query_params
 
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import parse_yahoo_shangrila, parse_yahoo_shangrila_tables
+from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import (
+    parse_yahoo_league_odds,
+    parse_yahoo_shangrila,
+    parse_yahoo_shangrila_tables,
+)
 from sportsdataverse.providers.yahoo.yahoo_tennis_parsers import YAHOO_TENNIS_MATCHES_SCHEMA
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -107,11 +111,55 @@ _NOTES = {
     ),
     "playbook_team": _ONLY_TEAMS,
     "team_stats_leaders_v2": _ONLY_TEAMS,
-    "season_team_stats_football_punting": "Yahoo returned no teams for this query on 2026-12-23 (NFL, 2025 season), "
-    "so the ``leagues`` columns below are those of the kicking, kickoff and return queries, which have the same form.",
+    "playbook_boxscore": "The columns and the two lookup tables depend on the sport. The ones below are from a football "
+    "response (2026-12-26, ``is_football='true'``); an NBA one (``is_pro_basketball='true'``) had "
+    "``pro_basketball_positions`` and ``basketball_stat_types`` instead, and in ``games`` other columns, among them "
+    "``home_bonus`` and ``away_bonus``.",
+    "scoreboard_game": "The columns depend on the sport. The table below is from an NFL response (2026-12-26); an NBA one "
+    "also had ``is_ist``, and no ``week``, ``weather_temperature``, ``rank_polls`` or tie columns.",
+    "playbook_league_odds": "The columns depend on the league. The table below is from an NFL response (2026-12-26); an NBA "
+    "one had no ``rank_polls`` columns, and a college football one no standings records. College football also sends its "
+    "list of conferences, which is not in the table: ``return_parsed=False`` has it.",
+    "league_game_ids_by_date": "A call by ``season`` and ``week`` (college football, 2026-12-26) had ``playoff_series`` in "
+    "place of ``season_phase``.",
+    "season_team_stats_football_punting": "Yahoo names nine statistics here and fills one, games played: on 2026-12-26 "
+    "punts, yards per punt and the other six were null for all 136 college teams of 2025. For the NFL it listed no teams "
+    "(2025 and 2026 seasons).",
 }
-# A query whose own response had no rows, so it is no proof of its columns: read the sibling's response instead.
-_SAME_FORM = {"season_team_stats_football_punting": "season_team_stats_football_kicking"}
+
+#: Queries Yahoo no longer serves (each asked on 2026-12-23 and 2026-12-26).
+_DEAD = {
+    "common_pills": "Yahoo answers HTTP 404 for ``common/pills`` (2026-12-23 and 2026-12-26).",
+    "consensus_rankings_php": "Yahoo answers HTTP 400, ``Unknown Query: consensus-rankings.php`` (2026-12-23 and "
+    "2026-12-26).",
+}
+
+#: The parser of a query that neither shared parser reads right.
+_PARSERS = {"playbook_league_odds": parse_yahoo_league_odds}
+
+#: What one row is, where the key path to the rows does not say it.
+_ROW = {
+    "league_game_ids_by_date": "one row per game",
+    "playbook_league_odds": "one row per game, its bets as JSON",
+}
+
+#: What a parameter takes, where its general description is wrong for this query.
+_PARAM_DOCS = {("league_game_ids_by_date", "dates"): "Date (YYYY-MM-DD)."}
+
+#: A call that answered on 2026-12-26, for the queries whose committed response is that call's.
+_COLLEGE_2025 = {"season": 2025, "league": "ncaaf", "league_structure": "ncaaf.struct.div.1", "count": 25}
+_EXAMPLE_ARGS: Dict[str, Dict[str, Any]] = {
+    "league_game_ids": {"league": "nfl", "count": "20"},
+    "league_game_ids_by_date": {"leagues": "nfl", "dates": "2026-12-24"},
+    "league_injuries": {"league_id": "nfl"},
+    "playbook_boxscore": {"game_id": "nfl.g.20261224021", "is_football": "true"},
+    "playbook_league_odds": {"league": "nfl"},
+    "scoreboard_game": {"game_id": "nfl.g.20261224021"},
+    "season_stats_football_passing_ncaaf": {**_COLLEGE_2025, "sort_stat_id": "PASSING_YARDS"},
+    "season_team_stats_football_punting": {**_COLLEGE_2025, "sort_stat_id": "PUNTS"},
+    "team_roster": {"team_id": "nfl.t.21"},
+    "team_transactions": {"team_id": "nfl.t.21"},
+}
 
 
 def _load(name: str) -> dict:
@@ -213,8 +261,8 @@ def _data_props(op: dict, spec: dict) -> Optional[Dict[str, Any]]:
 
 
 def _capture(short: str) -> Optional[dict]:
-    """The committed real response of a query (or of its ``_SAME_FORM`` sibling), ``None`` when there is none."""
-    path = CAPTURES / f"{_SAME_FORM.get(short, short)}.json"
+    """The committed real response of a query, ``None`` when there is none."""
+    path = CAPTURES / f"{short}.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
@@ -257,7 +305,8 @@ def _captured_doc(short: str, props: Optional[Dict[str, Any]]) -> Optional[Dict[
     spec_cols = {underscore(k): _flat_cols(_descend(k, v)[1]) for k, v in (props or {}).items()}
     if not _is_multi(short, props):
         only = next(iter(spec_cols.values()), [])
-        return {"schema": short, "kind": "dataframe", "columns": _observed_cols(parse_yahoo_shangrila(raw), only)}
+        parse = _PARSERS.get(short, parse_yahoo_shangrila)
+        return {"schema": short, "kind": "dataframe", "columns": _observed_cols(parse(raw), only)}
     frames = []
     for section, df in parse_yahoo_shangrila_tables(raw).items():
         frames.append({"section": section, "columns": _observed_cols(df, spec_cols.get(section, []))})
@@ -404,6 +453,8 @@ def _summary(op: dict, qname: str, props: Optional[Dict[str, Any]]) -> str:
         return spec_summary
     if _is_multi(short, props):
         return f"Yahoo shangrila persisted query `{qname}` -> tables: {', '.join(_tables(short, props))}"
+    if short in _ROW:
+        return f"Yahoo shangrila persisted query `{qname}` -> {_ROW[short]}"
     raw = _capture(short)
     if props is None and raw is not None:
         return f"Yahoo shangrila persisted query `{qname}` -> one row per `{_row_path(raw['data'])}` entry"
@@ -426,7 +477,9 @@ def _shangrila_entries(spec: dict) -> List[Dict[str, Any]]:
             "short": short,
             "summary": _summary(op, qname, props),
             "path": f"/{qname}",
-            "parser": "parse_yahoo_shangrila_tables" if multi else "parse_yahoo_shangrila",
+            "parser": _PARSERS[short].__name__
+            if short in _PARSERS
+            else ("parse_yahoo_shangrila_tables" if multi else "parse_yahoo_shangrila"),
             "returns_schema": f"native/yahoo_shangrila/{short}",
         }
         if multi:
@@ -437,8 +490,15 @@ def _shangrila_entries(spec: dict) -> List[Dict[str, Any]]:
             entry.setdefault("docstring", {})["notes"] = [_NOTES[short]]
         # required="ignore" until the owner rules on A-M23 (57 spec-required params on 19 routes)
         qps = _query_params(op, pytypes=_PYTYPE, skip=_LOCALE_PARAMS, description=None)
+        for param in qps or []:
+            if (short, param["name"]) in _PARAM_DOCS:
+                param["description"] = _PARAM_DOCS[short, param["name"]]
         if qps:
             entry["extra_params"] = qps
+        if short in _EXAMPLE_ARGS:
+            entry["example_args"] = dict(_EXAMPLE_ARGS[short])
+        if short in _DEAD:
+            entry["deprecated"] = {"note": _DEAD[short]}
         _apply_tennis(entry)
         entries.append(entry)
     return entries
