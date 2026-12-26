@@ -19,6 +19,8 @@ ECHL shot tables are in `shot_games/`, with a README of their own. Provenance:
 | pwhl_schedule_8 | pwhl | modulekit/schedule | season_id 8 (2025-26 regular season), all 120 games; live 2026-10-08 via `hockeytech_api`, key redacted |
 | pwhl_pbp_42 | pwhl | statviewfeed/gameCenterPlayByPlay | game_id 42 |
 | pwhl_gameshifts_42 | pwhl | modulekit/gameshifts | game_id 42 |
+| pwhl_gameshifts_339_dec2026 | pwhl | modulekit/gameshifts | game_id 339, live 2026-12-26, untrimmed, key redacted. Its six unclosed shifts now end at 00:00; the reply saved earlier in fastRhockey-pwhl-raw has them empty and is the same in every other shift |
+| pwhl_gameshifts_4_trimmed | pwhl | modulekit/gameshifts | game_id 4, live 2026-12-26, trimmed to goalie 6 and skater 23 (their shifts unmodified), key redacted |
 | pwhl_seasons | pwhl | modulekit/seasons | all as committed 2026-06-09 (#95): ids 1-10, ending at the "2026-27 Pre-Season" (the live feed added id 11, the 2026-27 regular season, later). Kept as a real preseason-before-regular-season snapshot |
 | pwhl_standings_5 | pwhl | statviewfeed/teams | season_id 5 |
 | pwhl_teams_5 | pwhl | modulekit/teamsbyseason | season_id 5 |
