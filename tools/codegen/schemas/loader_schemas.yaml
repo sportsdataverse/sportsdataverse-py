@@ -15051,6 +15051,12 @@ load_mlb_pitches:
   type: String
 - name: hardness
   type: String
+- name: abs_challenge_team_id
+  type: Int64
+- name: abs_challenge_player_id
+  type: Int64
+- name: abs_challenge_overturned
+  type: Boolean
 - name: is_placeholder
   type: Boolean
 load_mlb_re24_matrix:

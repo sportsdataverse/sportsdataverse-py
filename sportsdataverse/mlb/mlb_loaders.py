@@ -400,34 +400,37 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name         |type    |
-        |:----------------|:-------|
-        |game_pk          |Int64   |
-        |at_bat_index     |Int64   |
-        |pitch_number     |Int64   |
-        |batter_id        |Int64   |
-        |pitcher_id       |Int64   |
-        |pitch_type       |String  |
-        |pitch_name       |String  |
-        |call_code        |String  |
-        |call_description |String  |
-        |balls            |Int64   |
-        |strikes          |Int64   |
-        |outs             |Int64   |
-        |start_speed      |Float64 |
-        |end_speed        |Float64 |
-        |spin_rate        |Float64 |
-        |extension        |Float64 |
-        |px               |Float64 |
-        |pz               |Float64 |
-        |sz_top           |Float64 |
-        |sz_bot           |Float64 |
-        |launch_speed     |Float64 |
-        |launch_angle     |Float64 |
-        |total_distance   |Float64 |
-        |trajectory       |String  |
-        |hardness         |String  |
-        |is_placeholder   |Boolean |
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |game_pk                  |Int64   |
+        |at_bat_index             |Int64   |
+        |pitch_number             |Int64   |
+        |batter_id                |Int64   |
+        |pitcher_id               |Int64   |
+        |pitch_type               |String  |
+        |pitch_name               |String  |
+        |call_code                |String  |
+        |call_description         |String  |
+        |balls                    |Int64   |
+        |strikes                  |Int64   |
+        |outs                     |Int64   |
+        |start_speed              |Float64 |
+        |end_speed                |Float64 |
+        |spin_rate                |Float64 |
+        |extension                |Float64 |
+        |px                       |Float64 |
+        |pz                       |Float64 |
+        |sz_top                   |Float64 |
+        |sz_bot                   |Float64 |
+        |launch_speed             |Float64 |
+        |launch_angle             |Float64 |
+        |total_distance           |Float64 |
+        |trajectory               |String  |
+        |hardness                 |String  |
+        |abs_challenge_team_id    |Int64   |
+        |abs_challenge_player_id  |Int64   |
+        |abs_challenge_overturned |Boolean |
+        |is_placeholder           |Boolean |
 
     Note:
         Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,080 games nearly every plate appearance is like that, and about 270 more (mostly 1999) have a long stretch of it or extra innings like that. is_placeholder marks them: leave those rows out of pitch counts. It is a SportsDataverse rule, not an MLB field, and False means the rule did not find the pitch, not that the pitch is real. No pitch from 2000 on is marked.
