@@ -125,23 +125,23 @@ def _sid(season: Optional[int], season_id: Optional[int]) -> int:
 
 @overload
 def pwhl_schedule(
-    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: Literal[False] = False
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
 ) -> pl.DataFrame: ...
 
 
 @overload
-def pwhl_schedule(season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+def pwhl_schedule(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_schedule(
-    season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
 ) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_schedule(
-    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 
@@ -282,25 +282,23 @@ def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
 
 @overload
 def pwhl_standings(
-    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: Literal[False] = False
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
 ) -> pl.DataFrame: ...
 
 
 @overload
+def pwhl_standings(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
 def pwhl_standings(
-    season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
 ) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_standings(
-    season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
-) -> pd.DataFrame: ...
-
-
-@overload
-def pwhl_standings(
-    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 
@@ -362,23 +360,23 @@ def pwhl_standings(
 
 @overload
 def pwhl_teams(
-    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: Literal[False] = False
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
 ) -> pl.DataFrame: ...
 
 
 @overload
-def pwhl_teams(season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+def pwhl_teams(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_teams(
-    season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
 ) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_teams(
-    season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 
@@ -427,27 +425,27 @@ def pwhl_teams(
 @overload
 def pwhl_team_roster(
     team_id: int,
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def pwhl_team_roster(
-    team_id: int, season: Optional[int], season_id: Optional[int], return_as_pandas: Literal[True]
+    team_id: int, season: int | None, season_id: int | None, return_as_pandas: Literal[True]
 ) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_team_roster(
-    team_id: int, season: Optional[int] = None, season_id: Optional[int] = None, *, return_as_pandas: Literal[True]
+    team_id: int, season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
 ) -> pd.DataFrame: ...
 
 
 @overload
 def pwhl_team_roster(
-    team_id: int, season: Optional[int] = None, season_id: Optional[int] = None, return_as_pandas: bool = False
+    team_id: int, season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 

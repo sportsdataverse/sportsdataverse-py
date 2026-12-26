@@ -189,17 +189,17 @@ _SCHEDULE_RENAME = {
 
 @overload
 def parse_schedule(
-    payload: Any, return_as_pandas: Literal[False] = False, season_id: Optional[int] = None
+    payload: Any, return_as_pandas: Literal[False] = False, season_id: int | None = None
 ) -> pl.DataFrame: ...
 
 
 @overload
-def parse_schedule(payload: Any, return_as_pandas: Literal[True], season_id: Optional[int] = None) -> pd.DataFrame: ...
+def parse_schedule(payload: Any, return_as_pandas: Literal[True], season_id: int | None = None) -> pd.DataFrame: ...
 
 
 @overload
 def parse_schedule(
-    payload: Any, return_as_pandas: bool, season_id: Optional[int] = None
+    payload: Any, return_as_pandas: bool, season_id: int | None = None
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 
