@@ -325,8 +325,8 @@
         "margin_slope": 0.416055,
         "log_loss": 0.681949,
         "brier": 0.240073,
-        "reliability": 0.010134,
-        "resolution": 0.008319,
+        "reliability": 0.010106,
+        "resolution": 0.008256,
         "uncertainty": 0.238263,
         "win_chance_slope": 0.407357
       },
@@ -335,8 +335,8 @@
         "rmse": 12.296006,
         "log_loss": 0.67136,
         "brier": 0.239162,
-        "reliability": 0.00131,
-        "resolution": 0.00051,
+        "reliability": 0.001289,
+        "resolution": 0.000421,
         "uncertainty": 0.238263
       }
     },
@@ -507,8 +507,8 @@
         "margin_slope": 0.340983,
         "log_loss": 0.685932,
         "brier": 0.241997,
-        "reliability": 0.012566,
-        "resolution": 0.007612,
+        "reliability": 0.012445,
+        "resolution": 0.007636,
         "uncertainty": 0.236977,
         "win_chance_slope": 0.376503
       },
@@ -517,8 +517,8 @@
         "rmse": 12.62788,
         "log_loss": 0.670072,
         "brier": 0.238518,
-        "reliability": 0.00271,
-        "resolution": 0.001173,
+        "reliability": 0.002495,
+        "resolution": 0.000944,
         "uncertainty": 0.236977
       }
     },

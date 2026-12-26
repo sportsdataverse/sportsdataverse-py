@@ -570,6 +570,10 @@ def test_a_team_that_is_not_known_yet_has_no_club_id():
     star = page.replace("/s/a9.png", "/s/at.png").replace("/s/tbd.png", "/s/a7.png")
     with pytest.raises(P._NotParsed, match="'TOKAI-KANSAI UNITED' not in the club select"):
         P._schedule_record(star, 1, 2026, 2, 1, 15)
+    # an All-Star team named like a club is still no club
+    for name in ("長崎", "長崎 UNITED"):
+        with pytest.raises(P._NotParsed, match=f"away team '{name}' not in the club select"):
+            P._schedule_record(star.replace("TOKAI-KANSAI UNITED", "群馬").replace("未定", name), 1, 2026, 2, 1, 15)
     played = page.replace('<span class="point font-blg">', '<span class="away-score">71</span><span class="point">')
     for points in (71, 0):
         with pytest.raises(P._NotParsed, match="'未定' not in the club select"):

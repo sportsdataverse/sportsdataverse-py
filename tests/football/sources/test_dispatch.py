@@ -208,7 +208,7 @@ def test_alternate_adapter_provenance(nfl_summary, fast_processor, monkeypatch):
     assert prov["served"] == "shield" and prov["fallback"] is False
     assert prov["playByPlaySource"] == "shield" and prov["native_ids"] == {"shield_game_id": "abc"}
     assert prov["notes"] == ["open drive synthesized"]
-    assert prov["lossy_columns"] == list(KNOWN_LOSSY[("nfl", "shield")]) and "air_yards" in prov["lossy_columns"]
+    assert prov["lossy_columns"] == list(KNOWN_LOSSY[("nfl", "shield")]) and "*_player_id" in prov["lossy_columns"]
     assert seen["ctx"].idmap_row is row and seen["ctx"].payload == {"raw": 1}
 
 

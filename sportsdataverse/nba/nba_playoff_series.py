@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
 from sportsdataverse._common.playoff_series import playoff_series_games, playoff_series_players, playoff_series_teams
 
 if TYPE_CHECKING:
@@ -24,7 +25,7 @@ if TYPE_CHECKING:
 __all__ = ["nba_playoff_series", "nba_playoff_series_players", "nba_playoff_series_teams"]
 
 
-def _loaders(league_id: str):  # type: ignore[no-untyped-def]
+def _loaders(league_id: str) -> tuple[str, _SeasonListLoader, _SeasonListLoader, _SeasonListLoader]:
     """``(league, schedule, team box, player box)`` loaders for ``league_id`` (ESPN releases)."""
     if league_id == "10":
         from sportsdataverse.wnba.wnba_loaders import (
@@ -41,7 +42,9 @@ def _loaders(league_id: str):  # type: ignore[no-untyped-def]
     return "nba", load_nba_schedule, load_nba_team_boxscore, load_nba_player_boxscore
 
 
-def _games(seasons: int | list[int], league_id: str) -> tuple[pl.DataFrame, list[int], tuple]:
+def _games(
+    seasons: int | list[int], league_id: str
+) -> tuple[pl.DataFrame, list[int], tuple[_SeasonListLoader, _SeasonListLoader]]:
     league, load_schedule, load_team_box, load_player_box = _loaders(league_id)
     seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
     games = playoff_series_games(load_schedule(seasons_list), league=league)

@@ -895,6 +895,28 @@ def test_a_home_team_sent_as_a_bare_id_is_read():
     assert P.parse_nbl_rosetta_match_pbp(raw)["is_home"].null_count() == want.height
 
 
+def test_a_home_team_is_known_by_either_of_its_ids():
+    """A match can send one id of a team and its plays the other."""
+    raw = _load("full/match__match_id__live__all--nbl_2025.json")
+    want = P.parse_nbl_rosetta_match_pbp(raw)["is_home"]
+    home = raw["data"][0]["home_team"]["id"]
+    for e in raw["data"][0]["play_by_play"]:
+        if (e.get("team") or {}).get("id") == home:
+            e["team"]["external_id"] = "other"
+    assert P.parse_nbl_rosetta_match_pbp(raw)["is_home"].equals(want)
+
+
+def test_a_count_sent_as_text_with_a_decimal_is_that_number():
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    want = P.parse_nbl_rosetta_match_pbp(raw)
+    assert want.schema["period"] == pl.Int64 and want["period"].null_count() == 0
+    for e in raw["data"][0]["play_by_play"]:
+        e["period"] = f"{e['period']}.0"
+    assert P.parse_nbl_rosetta_match_pbp(raw).equals(want)
+    raw["data"][0]["play_by_play"][0]["period"] = "1.5"
+    assert P.parse_nbl_rosetta_match_pbp(raw)["period"].null_count() == 1
+
+
 def test_next_matches_read_the_name_of_a_division_sent_as_an_object():
     raw = _load("next__matches__for__teams__in__org__year--nbl_2026.json")
     for team in raw["data"]:  # as the NBL1 teams page sends them

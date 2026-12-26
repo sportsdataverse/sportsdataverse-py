@@ -384,6 +384,7 @@ wnba:
   espn_wnba_game_rosters: {game_id: 401620238}  # 23 rows x 71 cols
   load_wnba_stats_leaguedash: {family: player_stats_advanced, seasons: 2025}  # 273 rows x 83 cols
   load_wnba_stats_lineups: {seasons: 2025}  # 4506 rows x 98 cols
+  load_wnba_stats_matchups: {seasons: 2025}
   load_wnba_stats_player_season_stats: {seasons: 2025}  # 1638 rows x 211 cols
   load_wnba_stats_standings: {seasons: 2025}  # 13 rows x 94 cols
   load_wnba_stats_team_season_stats: {seasons: 2025}  # 126 rows x 179 cols

@@ -23,10 +23,17 @@ from typing import Callable, Dict, Optional, Tuple
 import pandas as _pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _as_season_list, _read_release_parquet, cli_warn
+from sportsdataverse._codegen_runtime import _as_season_list, _documented_empty, _read_release_parquet, cli_warn
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.config import WNBA_STATS_LEAGUEDASH_URL
-from sportsdataverse.nba.nba_loaders_extra import _load_leaguedash
+from sportsdataverse.nba.nba_loaders_extra import (
+    _PER_MODES,
+    _SEASON_TYPES,
+    _Choice,
+    _load_leaguedash,
+    _load_season_assets,
+    _pick,
+)
 
 __all__ = [
     "WNBA_STATS_LEAGUEDASH_FAMILIES",
@@ -35,6 +42,7 @@ __all__ = [
     "load_wnba_stats_lineups",
     "load_wnba_stats_team_season_stats",
     "load_wnba_stats_standings",
+    "load_wnba_stats_matchups",
 ]
 
 #: Every asset family published on the ``wnba_stats_leaguedash`` release tag,
@@ -391,3 +399,73 @@ def load_wnba_stats_standings(
         cli_warn(f"load_wnba_stats_standings: no data for season(s) {missing} (skipped)")
     out = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+@_documented_empty("autodoc/wnba/load_wnba_stats_matchups", arrow=True)
+def load_wnba_stats_matchups(
+    seasons: int | _Iterable[int],
+    per_mode: _Choice = None,
+    return_as_pandas: bool = False,
+    season_type: _Choice = "regular-season",
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load offensive-vs-defensive player matchups (the ``wnba_stats_matchups`` release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_matchups
+
+    Reads ``leagueseasonmatchups_{season_type}_{per_mode}_{season}.parquet`` from
+    ``wnba_stats_matchups``: one row per (offensive player, defensive player) pair. The
+    regular-season files by default; ``season_type="playoffs"`` reads the playoff files.
+    The WNBA twin of :func:`sportsdataverse.nba.load_nba_stats_matchups`, without the
+    position roll-up, which the release does not carry.
+
+    Args:
+        seasons (int | Iterable[int]): Season(s), one calendar year each. 2023 is the
+            earliest on the tag; stats.wnba.com has no matchups before it.
+        per_mode (str | Iterable[str] | None): ``"pergame"`` and/or ``"totals"``;
+            ``None`` reads both. ``matchup_min`` is ``"MM:SS"`` text in ``totals``
+            files and decimal minutes in ``pergame`` files, so reading both makes it
+            String; counting columns (Int64 in ``totals`` files through 2025,
+            Float64 in 2026 and in ``pergame`` files) widen to Float64. Pass one
+            ``per_mode`` to keep the native dtypes.
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+        season_type (str | Iterable[str] | None): ``"regular-season"`` (the default)
+            and/or ``"playoffs"``, the release's file names; ``None`` reads both.
+            Rows carry the file's ``season_type``.
+
+    Returns:
+        pl.DataFrame: One row per matchup pair per season type and per mode (13,000 to
+        23,000 per regular season and per mode). ``season_id`` is stats.wnba.com's code
+        (``22024``, ``42024`` for playoffs). An empty frame when no requested season is
+        published.
+
+    Raises:
+        ValueError: If ``per_mode`` or ``season_type`` is unknown.
+        SeasonNotFoundError: If any requested season is below 2023.
+        AssetFetchError: If a release asset request fails.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wnba import load_wnba_stats_matchups
+            pairs = load_wnba_stats_matchups(2025, per_mode="totals")
+            print(pairs.shape)
+            playoffs = load_wnba_stats_matchups(2025, per_mode="totals", season_type="playoffs")
+
+        Pipeline next step (who guarded a scorer the most)::
+
+            import polars as pl
+            pairs.filter(pl.col("off_player_id") == 1628932).sort("partial_poss", descending=True).head()
+
+        See Also:
+            * `wehoop <https://wehoop.sportsdataverse.org>`_ -- R sister package for the same release
+            * `nba_api <https://github.com/swar/nba_api>`_ -- the underlying leagueseasonmatchups endpoint
+    """
+    assets = [
+        (f"leagueseasonmatchups_{st}_{pm}", {"season_type": st, "per_mode": pm})
+        for st in _pick("season_type", season_type, _SEASON_TYPES)
+        for pm in _pick("per_mode", per_mode, _PER_MODES)
+    ]
+    return _load_season_assets(
+        "load_wnba_stats_matchups", "wnba_stats_matchups", assets, seasons, 2023, return_as_pandas, league="wnba"
+    )

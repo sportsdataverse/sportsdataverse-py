@@ -13,7 +13,7 @@ import json
 import re
 import zipfile
 
-from tools.main_checks import api, timestamp
+from tools.main_checks import api, attempt_jobs, has_attempt, timestamp
 from tools.torvik_status import scheduled_result
 from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages, scheduled_exports
 
@@ -50,7 +50,7 @@ def parse_summary(log: str) -> dict:
 
 def notebook_result(run, audit):
     # Notebook artifacts have no attempt suffix. Never attribute an earlier log to a rerun.
-    if run["run_attempt"] != 1 or run["status"] != "completed":
+    if not has_attempt(run) or run["run_attempt"] != 1 or run["status"] != "completed":
         return {"unverified": "not a completed first attempt"}
     files = [f for f in pages(f"runs/{run['id']}/artifacts", "artifacts", audit) if f["name"] == "pytest-notebooks-log"]
     if len(files) != 1 or files[0]["expired"]:
@@ -71,25 +71,12 @@ def notebook_result(run, audit):
 def live_report(run, jobs, notebook):
     if run["path"] != ".github/workflows/live-tests-cron.yml":
         raise ValueError("unexpected live workflow")
-    matching = [
-        job
-        for job in jobs
-        if job["run_id"] == run["id"]
-        and job["run_attempt"] == run["run_attempt"]
-        and job["head_sha"] == run["head_sha"]
-        and job["name"].startswith("pytest --live (")
-    ]
+    jobs = attempt_jobs(run, jobs)
+    matching = [job for job in jobs if job["name"].startswith("pytest --live (")]
     result = scheduled_result(run, matching)
     steps = [s for job in matching for s in job["steps"] if s["name"] == "Run remaining live tests"]
     live = steps[0]["conclusion"] if len(steps) == 1 else None
-    separate = [
-        job
-        for job in jobs
-        if job["name"] == "example notebooks"
-        and job["run_id"] == run["id"]
-        and job["run_attempt"] == run["run_attempt"]
-        and job["head_sha"] == run["head_sha"]
-    ]
+    separate = [job for job in jobs if job["name"] == "example notebooks"]
     # Older schedules ran nbmake inside the live job.
     owners = separate or matching
     notebook_steps = [
@@ -99,9 +86,9 @@ def live_report(run, jobs, notebook):
     elapsed = None
     if len(matching) == 1 and matching[0]["completed_at"] and matching[0]["started_at"]:
         elapsed = (timestamp(matching[0]["completed_at"]) - timestamp(matching[0]["started_at"])).total_seconds()
-    repaired = included("77495af7d3b6", run["head_sha"])
+    repaired = included("77495af7d3b6", run.get("head_sha"))
     export = scheduled_exports(run, jobs, matching)
-    includes_wbb = included(WBB_EXPORT_REPAIR, run["head_sha"])
+    includes_wbb = included(WBB_EXPORT_REPAIR, run.get("head_sha"))
     passed = (
         repaired
         and includes_wbb

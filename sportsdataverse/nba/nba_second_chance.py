@@ -16,11 +16,12 @@ had the ball and lost it, which the feed does not say.
 
 * **Second-chance window** -- every play of a possession strictly after its first offensive rebound, to the
   end of the possession (the rebound row itself is not in it). ``is_second_chance_play`` marks the window;
-  a defensive foul or substitution in it is marked but counts nothing.
+  a defensive foul or substitution in it is marked but counts nothing. A technical's free throw after the side's
+  own basket, on a later clock, is not in it: the basket ended the chance (``_after_basket``).
 * **Counted** -- the window's plays by the offense: ``sc_fga`` / ``sc_fgm`` / ``sc_fg3a`` / ``sc_fg3m`` (a
   missed end-of-period heave is no attempt, as the box leaves it out), ``sc_fta`` / ``sc_ftm`` (a free throw
-  by its play type, as some college feeds mark no free throw a shooting play; technical free throws by the
-  offense included), ``sc_fg_pts = 2 * sc_fgm + sc_fg3m``, ``sc_ft_pts = sc_ftm``, and
+  by its play type, as some college feeds mark no free throw a shooting play; the window's technical free throws
+  by the offense included), ``sc_fg_pts = 2 * sc_fgm + sc_fg3m``, ``sc_ft_pts = sc_ftm``, and
   ``sc_ast``: the made field goals whose text credits an assist and that name the passer (``athlete_id_2``).
   The shooter (``athlete_id_1``) gets the field goals and free throws, the passer the assist.
 * **Points** -- a player's ``sc_pts`` is ``sc_fg_pts + sc_ft_pts``. A team's ``sc_pts`` reads the running
@@ -188,13 +189,37 @@ def _told_points() -> pl.Expr:
     return pl.when(text.str.contains(r"(?i)free[\s-]+throw")).then(told).otherwise(1)
 
 
+def _after_basket() -> pl.Expr:
+    """A technical's free throw by a side whose own basket, on an earlier clock, ended its second chance.
+
+    The ball stays with the possession after a technical, so its free throws sit in the window of a side that has
+    just scored; they are no second-chance points. A free throw that only shares a technical foul's clock counts as
+    one too (``_at_tech``: college feeds through 2008-09 type every free throw alike), so a personal foul's own trip
+    at that clock goes with it. At the basket's own clock it may be the and-one, and an offensive rebound since the
+    basket opens a new chance: both stay in the window. stats.ncaa.org, which tags its plays, agrees more often than
+    not: of technical free throws made after a second-chance basket in 2020-21 to 2025-26, men's and women's, it
+    calls 13 of 36 second-chance points on a later clock and 49 of 51 at the basket's.
+    """
+    basket = (pl.col("_fga") == True) & (pl.col("_made") == True) & (pl.col("_team") == pl.col("_offense"))
+    scored = (
+        pl.when(basket)
+        .then(pl.col("_clk").cast(pl.Float64))
+        .when(pl.col("_oreb") == True)
+        .then(-1.0)  # below every clock
+        .forward_fill()
+        .over("game_id", "_poss")
+    )
+    technical = (pl.col("_tech") == True) | (pl.col("_at_tech") == True)
+    return (technical & (pl.col("_team") == pl.col("_offense")) & (scored > pl.col("_clk"))).fill_null(False)
+
+
 def _window(rows: pl.DataFrame) -> pl.DataFrame:
     """:func:`_split_events` rows of one or many games (each in play order) with their second-chance tags.
 
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
-    row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
-    offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot: a free
-    throw's row also counts the offense's other baskets on it) and ``_own_rise`` / ``_opp_rise`` (the rise of the
+    row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``, less :func:`_after_basket`), ``_cnt`` (a
+    window play by the offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted
+    made shot: a free throw's row also counts the offense's other baskets on it) and ``_own_rise`` / ``_opp_rise`` (the rise of the
     offense's and of the other team's kept score: ``_split_events``' ``_dh`` / ``_da``, counted per game). Every
     tag but ``_pts`` is null where the row belongs to no possession.
     """
@@ -210,7 +235,7 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     )
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
     tagged = tagged.with_columns(
-        (pl.col("_chance") >= 2).alias("_win"),
+        ((pl.col("_chance") >= 2) & ~_after_basket()).alias("_win"),
         # a free throw by its play type (_split_events' _ft): some college feeds leave shooting_play false on every
         # free throw
         pl.col("_ft").alias("_ftc"),
@@ -427,7 +452,7 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
         |offense_team_id             |Int32   |The possession's offense (ESPN team id).                     |
         |chance_number               |Int64   |1 + the possession's offensive rebounds before this play.    |
         |is_second_chance_possession |Boolean |The possession has an offensive rebound.                     |
-        |is_second_chance_play       |Boolean |The play is after the possession's first offensive rebound (``chance_number >= 2``). |
+        |is_second_chance_play       |Boolean |The play is after the possession's first offensive rebound (``chance_number >= 2``), and no technical's free throw after the side's own basket. |
         |sc_play_pts                 |Int64   |The offense's points on a counted second-chance make (2, 3 or 1; a free throw's row also counts the offense's other baskets on it: at least 1, less what the other team's score rose there, at most what its own rose), else 0. |
 
     Raises:

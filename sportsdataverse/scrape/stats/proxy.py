@@ -294,7 +294,7 @@ class RoundRobin:
             ``password``), e.g. from :func:`load_proxies`.
     """
 
-    def __init__(self, proxies: list[dict[str, Any]], health: "Optional[ProxyHealth]" = None):
+    def __init__(self, proxies: list[dict[str, Any]], health: "Optional[ProxyHealth]" = None) -> None:
         self._proxies = list(proxies)
         self._order = list(range(len(self._proxies)))
         random.shuffle(self._order)

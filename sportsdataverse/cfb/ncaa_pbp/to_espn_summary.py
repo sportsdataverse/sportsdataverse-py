@@ -47,6 +47,7 @@ Documented divergences from a real ESPN summary (measured, Stage 2 ``s2-ncaa-cfb
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import polars as pl
@@ -54,6 +55,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.cfb.ncaa_pbp.fetch import _espn_team_ids_from_bundle, _has_plays, _ncaa_team_ids
 from sportsdataverse.cfb.yahoo_pbp.to_espn_summary import ESPN_PLAY_TYPES
+from sportsdataverse.football.drive_start import _drive_start
 
 #: ``type.text`` -> ``(type.id, type.abbreviation)``. The shared ESPN table (the Yahoo CFB
 #: adapter enumerated it from 24 captured ESPN college-football summaries) inverted, plus the
@@ -217,6 +219,23 @@ def _parse_bundle(
     return cfbfastr, pbp, linescore, drive_titles
 
 
+def _page_drive_yards(bundle: Mapping[str, Any]) -> Dict[Tuple[Any, Any, Any], int]:
+    """Net yards the page's own drives tab states, keyed on ``(drive number, team, result)``.
+
+    The three together, because the drives tab and the play-by-play number their drives apart by one
+    on some pages: a row that names another club or another ending is a different drive, and the
+    caller measures that one from its spots instead.
+    """
+    from sportsdataverse.cfb.cfb_ncaa_box import parse_cfb_ncaa_drives
+
+    drives = parse_cfb_ncaa_drives(bundle.get("drives") or "", contest_id=bundle.get("contest_id"))
+    return {
+        (d["drive_number"], d["team"], d["end_how"]): int(d["yards"])
+        for d in drives.iter_rows(named=True)
+        if d["end_how"] and d["yards"] is not None
+    }
+
+
 def _clocks(rows: Sequence[Mapping[str, Any]], drive_titles: pl.DataFrame) -> Tuple[List[str], int]:
     """A display clock for every row, and how many of them the page did not state.
 
@@ -338,9 +357,12 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
     still in the OLD offense's frame -- and the club in ``start.team.id`` no longer has the ball.
     Passing both through said the punting team ended **5** yards from scoring right after punting
     it away (``truncated_6386315``; the same contest's complete page states 95, for the receiving
-    team). A kickoff is the exception the mapper documents -- that row already sits with the
-    receiving team, so its spot needs no flip, only its club -- and a safety keeps the old
-    offense's frame by cfbfastR convention.
+    team). A kickoff is the exception the mapper documents -- its spot is already in the receiving
+    team's frame, so it needs no flip, only its club (``_kickoff_frame`` has put the row on the
+    kicking team) -- and a safety keeps the old offense's frame by cfbfastR convention.
+
+    With no next snap to say so, a kickoff's text has to: a fair catch inside the 25 comes out to
+    it, and a return the kicking club recovered is that club's ball where the text says it was.
     """
     start = play["start"]
     to_endzone = play.pop("_yards_to_goal_end", None)
@@ -356,6 +378,11 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
         end_team = str(away_id) if end_team == str(home_id) else str(home_id)
         if not label.startswith("Kickoff"):
             to_endzone = max(0, min(100, 100 - int(to_endzone)))
+        elif _kickers_recovered(play["text"]):
+            end_team = str(start["team"]["id"])
+            to_endzone = _recovery_to_endzone(play["text"], 100 - int(to_endzone))
+        elif "fair catch" in play["text"].lower() and "penalty" not in play["text"].lower():
+            to_endzone = min(int(to_endzone), 75)
     down, distance = _FIXED_END_DOWN.get(label, (start["down"], start["distance"]))
     return {
         "down": down,
@@ -373,6 +400,31 @@ def _yard_line(to_endzone: Optional[int], is_home: bool) -> Optional[int]:
     return (100 - int(to_endzone)) if is_home else int(to_endzone)
 
 
+#: A returned kickoff that was fumbled: the returning club, as its yard lines name it, and what follows the last
+#: "recovered by".
+_FUMBLED_RETURN_RE = re.compile(r"kickoff \d+ yards to the ([^\d]+?) ?\d+ .*\bfumbled by\b.*\brecovered by (.+)$", re.S)
+
+
+def _is_snap(play: Mapping[str, Any]) -> bool:
+    """A scrimmage snap; the page gives a kickoff a down too."""
+    return bool(play["start"]["down"]) and not play["type"]["text"].startswith("Kickoff")
+
+
+def _kickers_recovered(text: str) -> bool:
+    """Whether the kicking club fell on a fumbled kickoff return."""
+    match = _FUMBLED_RETURN_RE.search(text)
+    return match is not None and not match.group(2).startswith(f"{match.group(1)} ")
+
+
+def _recovery_to_endzone(text: str, default: int) -> int:
+    """The kicking club's distance to score from where it fell on the return, else ``default``."""
+    match = _FUMBLED_RETURN_RE.search(text)
+    spot = re.search(r" at ([^\d,]+?) ?(\d+)\b", match.group(2)) if match else None
+    if match is None or spot is None:
+        return default
+    return int(spot.group(2)) if spot.group(1) == match.group(1) else 100 - int(spot.group(2))
+
+
 def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> int:
     """Re-frame every kickoff row onto the **kicking** team, ESPN's convention. Returns the count.
 
@@ -388,8 +440,9 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
 
     The kicking team is derived, never assumed: it is the club that does **not** have the ball
     when play resumes -- the next scrimmage snap's possession -- except on a return touchdown,
-    where the feed names the scorer. A kickoff with neither (the last row of a truncated page)
-    keeps what the mapper said.
+    where the feed names the scorer, and on a fumbled return its text says the kicking club
+    recovered. A kickoff with no snap after it (the newest row of a live page) is the other club's
+    than the mapper's: ``to_cfbfastr`` keeps every kickoff on the receiving team.
     """
     sides = (str(home_id), str(away_id))
 
@@ -407,7 +460,11 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
             kick_team = str(play["_scoring_team"])
         else:
             snap = next((p for p in plays[i + 1 :] if (p["start"]["down"] or 0) >= 1), None)
-            kick_team = other(snap["start"]["team"]["id"]) if snap else None
+            receiving = (snap or play)["start"]["team"]["id"]
+            kick_team = other(receiving) if str(receiving) in sides else None
+            # the page prints the row under the club that was to receive it: two witnesses, since abbreviations vary
+            if snap and str(play["start"]["team"]["id"]) == kick_team and _kickers_recovered(play["text"]):
+                kick_team = str(snap["start"]["team"]["id"])
         if not kick_team or kick_team == str(play["start"]["team"]["id"]):
             continue
         play["start"]["team"]["id"] = kick_team
@@ -450,6 +507,20 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> 
             to_endzone = play.pop("_yards_to_goal_end", None)
             end_team = nxt["start"]["team"]["id"] or play["start"]["team"]["id"]
             if to_endzone is None:
+                to_endzone = nxt["start"]["yardsToEndzone"]
+            elif (
+                play["type"]["text"].startswith("Kickoff")
+                and "fair catch" in play["text"].lower()
+                and not nxt["type"]["text"].startswith("Kickoff")  # the half ended on the catch
+            ):
+                # a kickoff fair caught inside the 25 comes out to it: the text states the catch, the next snap the ball
+                to_endzone = min(to_endzone, nxt["start"]["yardsToEndzone"] or to_endzone)
+            elif (
+                play["type"]["text"].startswith("Kickoff")
+                and str(end_team) == str(play["start"]["team"]["id"])  # the kicking club got the ball back
+                and not nxt["type"]["text"].startswith("Kickoff")
+            ):
+                # the page's end spot is in the returning club's frame, and before the recovery was run back
                 to_endzone = nxt["start"]["yardsToEndzone"]
             down, distance = _FIXED_END_DOWN.get(play["type"]["text"], (nxt["start"]["down"], nxt["start"]["distance"]))
             play["end"] = {
@@ -556,16 +627,31 @@ def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
     ]
 
 
+def _net_yards(start: Mapping[str, Any], plays: Sequence[Mapping[str, Any]]) -> int:
+    """The drive's net yards from its own spots, for a drive the drives page does not cover.
+
+    Measured from the spot the offense took over at to the spot its last snap ended, or to where that
+    snap was taken when the ball then went to the other club or through the uprights (a field goal's
+    ``end`` is already the next kickoff's spot). A drive that is only its kickoff gained nothing.
+    """
+    last = next((p for p in reversed(plays) if p["type"]["text"] not in _STOPPAGE), plays[-1])
+    if last["type"]["text"].startswith("Kickoff"):
+        return 0
+    kept = str(last["end"]["team"]["id"]) == str((start.get("team") or {}).get("id"))
+    spot = last["end"] if kept and "Field Goal" not in last["type"]["text"] else last["start"]
+    if start.get("yardsToEndzone") is None or spot.get("yardsToEndzone") is None:
+        return 0
+    return int(start["yardsToEndzone"]) - int(spot["yardsToEndzone"])
+
+
 def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry; ESPN's drive id is ``{event}{index}``."""
     result = meta.get("result")
     label = meta.get("team")
     # ESPN's drive.yards is the drive's NET yards, and the processor SUMS it, so it has to be a
     # number on every drive: a column of nulls arrives as Utf8 and the box score raises.
-    start_ytg, end = plays[0]["start"]["yardsToEndzone"], plays[-1]["end"]
-    same_team = str(end["team"]["id"]) == str(plays[0]["start"]["team"]["id"])
-    end_ytg = end["yardsToEndzone"] if same_team else plays[-1]["start"]["yardsToEndzone"]
-    yards = int(start_ytg) - int(end_ytg) if None not in (start_ytg, end_ytg) else 0
+    start = _drive_start(plays)
+    yards = int(meta["yards"]) if meta.get("yards") is not None else _net_yards(start, plays)
     return {
         "id": f"{event_id}{index}",
         "description": f"{len(plays)} plays, {yards} yards",
@@ -578,7 +664,7 @@ def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[D
         "start": {
             "period": {"number": plays[0]["period"]["number"], "type": "quarter"},
             "clock": {"displayValue": plays[0]["clock"]["displayValue"]},
-            "yardLine": plays[0]["start"]["yardLine"],
+            "yardLine": start.get("yardLine"),
             "text": plays[0]["start"].get("downDistanceText"),
         },
         "end": {
@@ -732,6 +818,7 @@ def _ncaa_to_espn_summary(
         raise ValueError("no ESPN team ids for both sides: possession cannot be attributed")
 
     notes: List[str] = []
+    page_yards = _page_drive_yards(bundle)
     final = _is_final(pbp)
     # "{school} {mascot}" off the page's own team links, matched to the linescore's school name
     full_names = {
@@ -845,8 +932,11 @@ def _ncaa_to_espn_summary(
             "team": (name_by_id.get(pos) if pos else None) or row.get("pos_team"),
             "result": row.get("drive_result"),
             "scoring": row.get("drive_scoring"),
+            "yards": page_yards.get((row.get("drive_number"), row.get("pos_team"), row.get("drive_result"))),
         }
         if drives and drives[-1][0]["number"] == meta["number"]:
+            if _is_snap(play) and not any(map(_is_snap, drives[-1][1])):
+                drives[-1][0].update(meta)  # the club that snaps it: a kickoff names the one that was to receive it
             drives[-1][1].append(play)
         else:
             drives.append((meta, [play]))

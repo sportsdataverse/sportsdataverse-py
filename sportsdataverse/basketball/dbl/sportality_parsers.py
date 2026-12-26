@@ -194,9 +194,9 @@ _SSGT_KEYS = ("originalSeasonSeriesGameTypeTeams", "seasonSeriesGameTypeTeams")
 
 
 def _ssgts(body: Any) -> List[Any]:
-    """The ssgt list of one layout-info item: the first of ``_SSGT_KEYS`` that holds a list."""
+    """The ssgt list of one layout-info item: the first of ``_SSGT_KEYS`` that holds rows."""
     item = _dict(body)
-    return next((item[k] for k in _SSGT_KEYS if isinstance(item.get(k), list)), [])
+    return next((item[k] for k in _SSGT_KEYS if isinstance(item.get(k), list) and item[k]), [])
 
 
 def _list(v: Any) -> List[Any]:

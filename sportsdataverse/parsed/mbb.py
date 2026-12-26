@@ -455,6 +455,9 @@ from sportsdataverse.mbb import lineup_stats_bucket as lineup_stats_bucket  # no
 from sportsdataverse.mbb import lineup_stats_buckets as lineup_stats_buckets  # noqa: F401
 from sportsdataverse.mbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
 from sportsdataverse.mbb import load_artifact as load_artifact  # noqa: F401
+from sportsdataverse.mbb import load_mbb_coaches as load_mbb_coaches  # noqa: F401
+from sportsdataverse.mbb import load_mbb_event_odds as load_mbb_event_odds  # noqa: F401
+from sportsdataverse.mbb import load_mbb_futures as load_mbb_futures  # noqa: F401
 from sportsdataverse.mbb import load_mbb_game_player_splits as load_mbb_game_player_splits  # noqa: F401
 from sportsdataverse.mbb import load_mbb_game_rosters as load_mbb_game_rosters  # noqa: F401
 from sportsdataverse.mbb import load_mbb_game_team_splits as load_mbb_game_team_splits  # noqa: F401
@@ -1180,6 +1183,9 @@ __all__ = [
     "lineup_stats_buckets",
     "lineup_to_team_report",
     "load_artifact",
+    "load_mbb_coaches",
+    "load_mbb_event_odds",
+    "load_mbb_futures",
     "load_mbb_game_player_splits",
     "load_mbb_game_rosters",
     "load_mbb_game_team_splits",

@@ -446,6 +446,15 @@ def test_a_round_that_several_stages_have_needs_its_stage(transport):
         lba.lba_calendar(championship_id=529, round=1)
 
 
+def test_a_round_that_the_list_of_rounds_lacks_is_refused(transport):
+    """Nothing then tells whether several stages have it."""
+    page = _load("full/calendar__529__d1__cut.json")
+    for days in ([], None, [d for d in page["filters"]["days"] if str(d["code"]) != "1"]):
+        transport(_response(body={**page, "filters": {**page["filters"], "days": days}}))
+        with pytest.raises(AssetFetchError, match="has games but doesn't list round 1"):
+            lba.lba_calendar(championship_id=529, round=1)
+
+
 @pytest.mark.parametrize("phases", [None, [], [{"id": 6, "phase_name": "SEMIFINALI"}], [{"id": 6, "phase_name": ""}]])
 def test_a_shared_round_is_refused_without_a_usable_list_of_stages(transport, phases):
     page = _load("full/calendar__529__d1__cut.json")

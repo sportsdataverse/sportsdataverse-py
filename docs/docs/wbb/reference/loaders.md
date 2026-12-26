@@ -58,6 +58,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wbb_official_seasons` | [espn_womens_college_basketball_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_official_seasons) | — |
 | `load_wbb_game_team_splits` | [espn_womens_college_basketball_game_team_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_team_splits) | — |
 | `load_wbb_game_player_splits` | [espn_womens_college_basketball_game_player_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_player_splits) | — |
+| `load_wbb_coaches` | [espn_wbb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wbb_coaches) | — |
+| `load_wbb_event_odds` | [espn_wbb_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wbb_event_odds) | — |
 
 ## Game
 
@@ -133,3 +135,5 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wbb_group_seasons](loaders/other.md#load_wbb_group_seasons) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_group_seasons.parquet` |
 | [load_wbb_group_aliases](loaders/other.md#load_wbb_group_aliases) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_group_aliases.parquet` |
 | [load_wbb_official_seasons](loaders/other.md#load_wbb_official_seasons) | Release: espn_womens_college_basketball_official_seasons · asset … |
+| [load_wbb_coaches](loaders/other-2.md#load_wbb_coaches) | Release: espn_wbb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wbb_coaches/coaches_{season}.parquet` |
+| [load_wbb_event_odds](loaders/other-2.md#load_wbb_event_odds) | Release: espn_wbb_event_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wbb_event_odds/event_odds_{season}.parquet` |

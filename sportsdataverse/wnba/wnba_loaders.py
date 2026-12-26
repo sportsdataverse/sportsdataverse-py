@@ -70,6 +70,13 @@ __all__ = [
     "load_wnba_game_team_splits",
     "load_wnba_game_player_splits",
     "load_wnba_shot_lineups",
+    "load_wnba_coaches",
+    "load_wnba_futures",
+    "load_wnba_injuries",
+    "load_wnba_transactions",
+    "load_wnba_game_stints",
+    "load_wnba_game_units",
+    "load_wnba_game_on_off",
 ]
 
 
@@ -4240,5 +4247,541 @@ def load_wnba_shot_lineups(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_shot_lineups")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's WNBA head coaches as captured daily: one row per (snapshot day, coach), 13 a day. team_id is null on every row so far, because ESPN's coach record for this league names no team. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_coaches(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_coaches")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's WNBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). The only market so far is the league title, priced by ESPN BET. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_futures(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_futures")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's WNBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_injuries(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_injuries")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_transactions(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type                                      |
+        |:-----------------|:-----------------------------------------|
+        |as_of_date        |Date                                      |
+        |league            |String                                    |
+        |season            |Int64                                     |
+        |transaction_date  |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id           |Int64                                     |
+        |team_abbreviation |String                                    |
+        |team_display_name |String                                    |
+        |description       |String                                    |
+        |transaction_key   |String                                    |
+
+    Note:
+        ESPN's WNBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to early April 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_transactions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_transactions")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_stints(seasons, return_as_pandas: bool = False):
+    """Load wnba_game_stints (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_stints
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name     |type    |
+        |:------------|:-------|
+        |season       |Int64   |
+        |game_id      |String  |
+        |team_id      |Int64   |
+        |opp_team_id  |Int64   |
+        |player_id    |Int64   |
+        |stint_number |Int64   |
+        |period       |Int64   |
+        |clock_in     |Float64 |
+        |clock_out    |Float64 |
+        |seconds      |Float64 |
+        |minutes      |Float64 |
+        |poss         |Int64   |
+        |opp_poss     |Int64   |
+        |pts          |Int64   |
+        |opp_pts      |Int64   |
+        |plus_minus   |Int64   |
+        |points       |Int64   |
+        |fgm          |Int64   |
+        |fga          |Int64   |
+        |fg3m         |Int64   |
+        |fg3a         |Int64   |
+        |ftm          |Int64   |
+        |fta          |Int64   |
+        |oreb         |Int64   |
+        |dreb         |Int64   |
+        |reb          |Int64   |
+        |ast          |Int64   |
+        |stl          |Int64   |
+        |blk          |Int64   |
+        |tov          |Int64   |
+        |pf           |Int64   |
+
+    Note:
+        One row per stint, a stretch of a game with the same ten players on the floor: the lineups, the clock at both ends, points and possessions of each side. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_stints(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_stints/wnba_game_stints_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_stints: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_stints")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_units(seasons, return_as_pandas: bool = False):
+    """Load wnba_game_units (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_units
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |n_players      |Int64   |
+        |lineup_id      |String  |
+        |player_1       |Int64   |
+        |player_2       |Int64   |
+        |player_3       |Int64   |
+        |player_4       |Int64   |
+        |player_5       |Int64   |
+        |minutes        |Float64 |
+        |seconds        |Float64 |
+        |poss           |Int64   |
+        |opp_poss       |Int64   |
+        |pts            |Int64   |
+        |opp_pts        |Int64   |
+        |plus_minus     |Int64   |
+        |off_rtg        |Float64 |
+        |def_rtg        |Float64 |
+        |net_rtg        |Float64 |
+        |efg_pct        |Float64 |
+        |tov_pct        |Float64 |
+        |orb_pct        |Float64 |
+        |ft_rate        |Float64 |
+        |opp_efg_pct    |Float64 |
+        |opp_tov_pct    |Float64 |
+        |opp_orb_pct    |Float64 |
+        |opp_ft_rate    |Float64 |
+        |rim_rate       |Float64 |
+        |mid_rate       |Float64 |
+        |fg3_rate       |Float64 |
+        |rim_pct        |Float64 |
+        |mid_pct        |Float64 |
+        |fg3_pct        |Float64 |
+        |opp_rim_rate   |Float64 |
+        |opp_mid_rate   |Float64 |
+        |opp_fg3_rate   |Float64 |
+        |opp_rim_pct    |Float64 |
+        |opp_mid_pct    |Float64 |
+        |opp_fg3_pct    |Float64 |
+        |off_rtg_n      |Int64   |
+        |def_rtg_n      |Int64   |
+        |net_rtg_n      |Int64   |
+        |efg_pct_n      |Int64   |
+        |tov_pct_n      |Int64   |
+        |orb_pct_n      |Int64   |
+        |ft_rate_n      |Int64   |
+        |opp_efg_pct_n  |Int64   |
+        |opp_tov_pct_n  |Int64   |
+        |opp_orb_pct_n  |Int64   |
+        |opp_ft_rate_n  |Int64   |
+        |rim_rate_n     |Int64   |
+        |mid_rate_n     |Int64   |
+        |fg3_rate_n     |Int64   |
+        |rim_pct_n      |Int64   |
+        |mid_pct_n      |Int64   |
+        |fg3_pct_n      |Int64   |
+        |opp_rim_rate_n |Int64   |
+        |opp_mid_rate_n |Int64   |
+        |opp_fg3_rate_n |Int64   |
+        |opp_rim_pct_n  |Int64   |
+        |opp_mid_pct_n  |Int64   |
+        |opp_fg3_pct_n  |Int64   |
+
+    Note:
+        One row per game, team and five-player unit: its minutes, possessions and points for and against in that game. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_units(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_units/wnba_game_units_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_units: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_units")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_on_off(seasons, return_as_pandas: bool = False):
+    """Load wnba_game_on_off (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_on_off
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |player_id      |Int64   |
+        |minutes_on     |Float64 |
+        |poss_on        |Int64   |
+        |opp_poss_on    |Int64   |
+        |pts_on         |Int64   |
+        |opp_pts_on     |Int64   |
+        |plus_minus_on  |Int64   |
+        |off_rtg_on     |Float64 |
+        |def_rtg_on     |Float64 |
+        |net_rtg_on     |Float64 |
+        |minutes_off    |Float64 |
+        |poss_off       |Int64   |
+        |opp_poss_off   |Int64   |
+        |pts_off        |Int64   |
+        |opp_pts_off    |Int64   |
+        |plus_minus_off |Int64   |
+        |off_rtg_off    |Float64 |
+        |def_rtg_off    |Float64 |
+        |net_rtg_off    |Float64 |
+        |off_rtg_diff   |Float64 |
+        |def_rtg_diff   |Float64 |
+        |net_rtg_diff   |Float64 |
+        |off_rtg_on_n   |Int64   |
+        |def_rtg_on_n   |Int64   |
+        |net_rtg_on_n   |Int64   |
+        |off_rtg_off_n  |Int64   |
+        |def_rtg_off_n  |Int64   |
+        |net_rtg_off_n  |Int64   |
+        |off_rtg_diff_n |Int64   |
+        |def_rtg_diff_n |Int64   |
+        |net_rtg_diff_n |Int64   |
+
+    Note:
+        One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_on_off(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_on_off/wnba_game_on_off_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_on_off: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_on_off")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

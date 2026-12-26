@@ -10,7 +10,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 156 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 75 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 81 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 84 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 6 | none |
@@ -33,7 +33,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 73 |
+| [sportsdataverse-data releases](reference/loaders) | 79 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 2 |
 
 ## MLB Stats API {#mlb-stats-api}

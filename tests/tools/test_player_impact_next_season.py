@@ -1,5 +1,7 @@
 """``tools/models/player_impact_next_season/score.py`` on two seasons small enough to work out by hand."""
 
+import json
+
 import polars as pl
 import pytest
 
@@ -40,6 +42,21 @@ def test_frozen_values_minutes_and_newcomers() -> None:
     assert out["team_margin"].item() == pytest.approx(20 + 10)
     assert out["margin"].item() == -5
     assert info["share_of_minutes_rated"] == 0.5
+
+
+def test_a_game_both_teams_log_as_away_gets_no_home_margin() -> None:
+    ratings = pl.concat([_ratings(2007, {10: 9.0, 20: 9.0}), _ratings(2008, {10: 2.0, 20: 1.0, 30: -1.0})])
+    rows = _game(2008, "a", {10: (120, 60), 30: (120, 50)}, {20: (240, 100)})  # home margin 10
+    rows += _game(2009, "b", {10: (240, 95)}, {20: (240, 90)})
+    rows += [r | {"home": False} for r in _game(2009, "c", {10: (240, 80)}, {20: (240, 90)})]
+    logs = pl.DataFrame(rows, schema_overrides={"min": pl.Float64, "pts": pl.Float64})
+    games = sc.team_games(logs)
+    assert dict(games.select("game_id", "neutral").iter_rows()) == {"a": False, "b": False, "c": True}
+    out, info = sc.predict_season(2009, ratings, logs, games)
+    gap = (2.0 - 1.0) * 5 * info["pace"] / 100
+    assert out["rapm"].to_list() == pytest.approx([gap + 10, gap])
+    assert out["home_only"].to_list() == [10, 0]
+    assert out["margin"].to_list() == [5, -10]
 
 
 def test_paired_counts_seasons_and_signs() -> None:
@@ -106,3 +123,21 @@ def test_a_missing_rating_takes_the_newcomers_value() -> None:
     values, fill = sc.player_values(now, _ratings(2007, {10: 0.0, 20: 0.0}), ["rapm"])
     assert fill == {"rapm": -1.0}
     assert dict(values.iter_rows()) == {10: 2.0, 20: -1.0, 30: -1.0}
+
+
+@pytest.mark.parametrize(
+    ("name", "failed", "seasons"),
+    [
+        ("nba", {"spm", "bpm"}, 15),
+        ("wnba", {"spm", "bpm"}, 14),
+        ("nba_2014_2026", {"spm"}, 13),
+        ("wnba_2014_2026", {"spm", "bpm", "boban_projected_rating"}, 13),
+    ],
+)
+def test_the_saved_verdicts_follow_from_the_saved_numbers(name: str, failed: set[str], seasons: int) -> None:
+    saved = json.loads((sc.HERE / f"result_{name}.json").read_text())
+    assert set(saved["rule"]) == {*sc.RATINGS, *sc.LATE_RATINGS}
+    assert {c for c, v in saved["rule"].items() if not v["passed"]} == failed
+    for col, verdict in saved["rule"].items():
+        assert sc.passes(saved[verdict["read_on"]]["minus_rival"][col]) is verdict["passed"]
+    assert len(saved["all_seasons"]["seasons"]) == seasons

@@ -18,8 +18,10 @@ from sportsdataverse.hockeytech import _canon_adapt as adapter
 from sportsdataverse.hockeytech._canon_adapt import hockeytech_map, hockeytech_record
 from sportsdataverse.hockeytech._parsers import parse_pbp, parse_shifts
 
+from tests.hockeytech.shot_panels import PANELS, ROOT, check_inventory, game_key
+
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "hockeytech"
-SAVED = sorted((FIX / "shot_games").rglob("*.json.gz"))
+SAVED = sorted(ROOT.rglob("*.json.gz"))
 SIDES = ("home", "away")
 THEIRS = {"home": "home", "away": "visitor"}
 
@@ -28,17 +30,35 @@ def _json(name: str) -> Any:
     return json.loads((FIX / name).read_text(encoding="utf-8"))
 
 
+def test_shot_game_inventory():
+    check_inventory(SAVED)
+
+
+@pytest.mark.parametrize("name", PANELS)
+def test_each_panel_detects_a_missing_capture(name):
+    omitted = PANELS[name][0]
+    with pytest.raises(ValueError, match=re.escape(f"{name} missing {omitted.name}")):
+        check_inventory(path for path in SAVED if path != omitted)
+
+
+def test_duplicate_game_is_rejected_across_windows():
+    path = PANELS["original"][0]
+    with pytest.raises(ValueError, match=f"Duplicate {game_key(path)}"):
+        check_inventory([*SAVED, PANELS["december"][0].parent / path.name])
+
+
 @pytest.fixture(scope="module")
 def frames() -> dict[str, tuple[pl.DataFrame, dict[str, Any]]]:
     """Game key to what ``{league}_pbp`` gives for the game, and the league's own box."""
     out = {}
     for path in SAVED:
-        league, number = path.name.split(".")[0].split("_")
+        key = game_key(path)
+        _, league, number = key.split(":")
         saved = json.loads(gzip.decompress(path.read_bytes()))
         plays = parse_pbp(saved["pbp"], pbp_style=LEAGUES[league].pbp_style, game_id=int(number))
         summary = {"GC": {"Gamesummary": saved["summary"]}}
         pbp = enrich_pbp(plays, league, int(number), meta_payload=summary, shifts_payload={})
-        out[f"hockeytech:{league}:{number}"] = (pbp, saved["box"])
+        out[key] = (pbp, saved["box"])
     assert len(out) == len(SAVED), "A capture duplicated a league and game ID"
     return out
 
@@ -60,11 +80,7 @@ def record(records) -> GameRecord:
 def panel(request, records):
     """Keep the first 37 games pinned independently of the 20 December additions."""
     december = request.param == "december"
-    keys = [
-        "hockeytech:" + path.name.split(".")[0].replace("_", ":")
-        for path in SAVED
-        if (path.parent.name == "december") == december
-    ]
+    keys = [game_key(path) for path in PANELS[request.param]]
     assert len(keys) == (20 if december else 37)
     return december, validate_record(concat_records([records[key] for key in keys]))
 
@@ -255,8 +271,7 @@ def test_the_goalie_in_the_net_faces_the_shot(panel):
 
 def test_a_season_is_the_year_it_ends(records):
     for path in SAVED:
-        league, number = path.name.split(".")[0].split("_")
-        game = records[f"hockeytech:{league}:{number}"]["games"].row(0, named=True)
+        game = records[game_key(path)]["games"].row(0, named=True)
         assert game["season"] == (
             2027 if path.parent.name == "2027" else game["game_date"].year + (game["game_date"].month > 8)
         )

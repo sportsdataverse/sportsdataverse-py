@@ -64,3 +64,9 @@ as of 2026-12-15). In the last three the kicking team recovered the kickoff retu
 
 One real play per case of `first_down_created`, with the inputs of the series step: the college plays from the
 `espn_cfb_pbp` release (assets as of 2026-12-12), the NFL ones from games parsed at sdv-py abd28b43.
+
+## `nfl_tie_401772921.parquet`
+
+Every play of a real tie, Green Bay 40, Dallas 40 (2025-09-28, game 401772921), from the `espn_nfl_pbp` release (asset of
+2026-12-19), cut to the columns `football/tendencies.py` reads plus the final score and the two team ids; `pos_team_id` /
+`def_pos_team_id` are renamed `pos_team` / `def_pos_team`, as the processor passes them.

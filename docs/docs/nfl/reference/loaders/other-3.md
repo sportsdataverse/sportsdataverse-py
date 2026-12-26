@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Other: rushing–paper_index"
-sidebar_label: "Other: rushing–paper_index"
-sidebar_position: 15
-description: "NFL dataset loaders — Other: rushing–paper_index — function reference in sdv-py, the SportsDataverse Python package."
+title: "NFL dataset loaders — Other: rushing–special_teams"
+sidebar_label: "Other: rushing–special_teams"
+sidebar_position: 17
+description: "NFL dataset loaders — Other: rushing–special_teams — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: rushing–paper_index
+# NFL dataset loaders — Other: rushing–special_teams
 
 ## load_nfl_rushing
 
@@ -291,4 +291,209 @@ One row per (game, team), two per game: the Paper Index (the win share each team
 
 ```python
 load_nfl_paper_index_games(seasons=2025)
+```
+
+## load_nfl_event_odds
+
+Release: [espn_nfl_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_event_odds) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_event_odds/event_odds_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NFL pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the starting calendar year; the file has no season column.
+:::
+
+### Returns {#load_nfl_event_odds-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). A game still to be played repeats on every snapshot, so filter to one as_of_date, or keep the last one per event_id, before counting games. |
+| `league` | String | League code ("nfl" on every row). |
+| `event_id` | Int64 | ESPN event (game) id (Int64). |
+| `event_date` | Datetime(time_unit='us', time_zone='UTC') | Scheduled start of the game (UTC). |
+| `status_state` | String | State of the game at the snapshot; "pre" (not started) on every row so far. |
+| `provider_id` | Int64 | ESPN id of the sportsbook (Int64; 100 = DraftKings). |
+| `provider_name` | String | Name of the sportsbook; ESPN writes the same book as both "DraftKings" and "Draft Kings", so group on provider_id. |
+| `details` | String | ESPN's short text of the line, naming the favorite (e.g. "CIN -8.5"). |
+| `spread` | Float64 | Current spread from the home team's side, in points: negative when the home team is favored. |
+| `over_under` | Float64 | Current over/under line for the total points. |
+| `home_team_id` | Int64 | ESPN team id of the home team (Int64). |
+| `away_team_id` | Int64 | ESPN team id of the away team (Int64). |
+| `home_favorite` | Boolean | ESPN's flag that the home team is the favorite. |
+| `away_favorite` | Boolean | ESPN's flag that the away team is the favorite. |
+| `home_moneyline_open` | Int64 | American moneyline price on the home team when the book opened the game (Int64). |
+| `home_moneyline_close` | Int64 | American moneyline price on the home team at the snapshot (Int64). ESPN calls the latest price the close, also before the game starts. |
+| `away_moneyline_open` | Int64 | American moneyline price on the away team when the book opened the game (Int64). |
+| `away_moneyline_close` | Int64 | American moneyline price on the away team at the snapshot (Int64). ESPN calls the latest price the close, also before the game starts. |
+| `home_spread_open` | Float64 | Opening spread from the home team's side, in points; negative when the home team was favored. |
+| `home_spread_close` | Float64 | Spread at the snapshot from the home team's side, in points; negative when the home team is favored. |
+| `home_spread_odds_open` | Int64 | American price on the home team's side of the opening spread (Int64). |
+| `home_spread_odds_close` | Int64 | American price on the home team's side of the spread at the snapshot (Int64). |
+| `away_spread_odds_open` | Int64 | American price on the away team's side of the opening spread (Int64). |
+| `away_spread_odds_close` | Int64 | American price on the away team's side of the spread at the snapshot (Int64). |
+| `total_open` | Float64 | Opening over/under line for the total points. |
+| `total_close` | Float64 | Over/under line for the total points at the snapshot. |
+| `over_odds_open` | Int64 | American price on the over of the opening total (Int64). |
+| `over_odds_close` | Int64 | American price on the over of the total at the snapshot (Int64). |
+| `under_odds_open` | Int64 | American price on the under of the opening total (Int64). |
+| `under_odds_close` | Int64 | American price on the under of the total at the snapshot (Int64). |
+
+```python
+load_nfl_event_odds(seasons=2026)
+```
+
+## load_nfl_adjusted_breakdowns
+
+Release: [nfl_adjusted_breakdowns](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_adjusted_breakdowns) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_adjusted_breakdowns/adjusted_breakdowns_{season}.parquet`
+
+:::caution[Coverage]
+One row per team and regular season: EPA per play and success rate by down group and play type on offense and defense, raw and shrunk toward the league mean. The opponent-adjusted columns are null: no NFL breakdown passed the reliability rule. Built by nfl-data from ESPN's play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.
+:::
+
+### Returns {#load_nfl_adjusted_breakdowns-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its starting calendar year; regular season only. |
+| `team_id` | Int64 | Team the row rates: the nflverse abbreviation (posteam / defteam), the character join key. |
+| `pos_team` | String | Team abbreviation, the same value as team_id. |
+| `team_name` | String | Team name, today's rather than the season's (e.g. 'Atlanta Falcons'). |
+| `conference` | String | 'AFC' or 'NFC' (today's alignment). |
+| `division` | String | Division of the team (e.g. 'NFC South'): today's alignment, not re-dated for 1999-2001. |
+| `epa_all_off_raw` | Float64 | Raw EPA per play the offense gained on all downs (pass and rush plays outside garbage time). |
+| `epa_all_off_adj` | Float64 | Always null: EPA per play on all downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_all_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on all downs, shrunk toward the league mean by n / (n + 357.0). |
+| `epa_all_off_n` | UInt32 | Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_all_off_rank` | Float64 | Rank of epa_all_off_shrunk (highest = 1, ties averaged). |
+| `epa_all_def_raw` | Float64 | Raw EPA per play the defense allowed on all downs (pass and rush plays outside garbage time). |
+| `epa_all_def_adj` | Float64 | Always null: EPA per play on all downs for the defense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_all_def_shrunk` | Float64 | Display value: the raw EPA per play the defense allowed on all downs, shrunk toward the league mean by n / (n + 867.2). |
+| `epa_all_def_n` | UInt32 | Plays behind the defense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_all_def_rank` | Float64 | Rank of epa_all_def_shrunk (lowest = 1, ties averaged). |
+| `success_all_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on all downs (pass and rush plays outside garbage time). |
+| `success_all_off_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on all downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `success_all_off_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the offense gained on all downs, shrunk toward the league mean by n / (n + 361.4). |
+| `success_all_off_n` | UInt32 | Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_all_off_rank` | Float64 | Rank of success_all_off_shrunk (highest = 1, ties averaged). |
+| `success_all_def_raw` | Float64 | Raw success rate (share of plays with positive EPA) the defense allowed on all downs (pass and rush plays outside garbage time). |
+| `success_all_def_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on all downs for the defense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `success_all_def_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the defense allowed on all downs, shrunk toward the league mean by n / (n + 976.7). |
+| `success_all_def_n` | UInt32 | Plays behind the defense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_all_def_rank` | Float64 | Rank of success_all_def_shrunk (lowest = 1, ties averaged). |
+| `epa_early_down_off_raw` | Float64 | Raw EPA per play the offense gained on first and second downs (pass and rush plays outside garbage time). |
+| `epa_early_down_off_adj` | Float64 | Always null: EPA per play on first and second downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_early_down_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on first and second downs, shrunk toward the league mean by n / (n + 399.4). |
+| `epa_early_down_off_n` | UInt32 | Plays behind the offense values: its plays on first and second downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_early_down_off_rank` | Float64 | Rank of epa_early_down_off_shrunk (highest = 1, ties averaged). |
+| `epa_early_down_def_raw` | Float64 | Raw EPA per play the defense allowed on first and second downs (pass and rush plays outside garbage time). |
+| `epa_early_down_def_adj` | Float64 | Always null: EPA per play on first and second downs for the defense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_early_down_def_shrunk` | Float64 | Display value: the raw EPA per play the defense allowed on first and second downs, shrunk toward the league mean by n / (n + 951.8). |
+| `epa_early_down_def_n` | UInt32 | Plays behind the defense values: its plays on first and second downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_early_down_def_rank` | Float64 | Rank of epa_early_down_def_shrunk (lowest = 1, ties averaged). |
+| `epa_standard_down_off_raw` | Float64 | Raw EPA per play the offense gained on standard downs (pass and rush plays outside garbage time). |
+| `epa_standard_down_off_adj` | Float64 | Always null: EPA per play on standard downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_standard_down_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on standard downs, shrunk toward the league mean by n / (n + 488.3). |
+| `epa_standard_down_off_n` | UInt32 | Plays behind the offense values: its plays on standard downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_standard_down_off_rank` | Float64 | Rank of epa_standard_down_off_shrunk (highest = 1, ties averaged). |
+| `epa_first_half_off_raw` | Float64 | Raw EPA per play the offense gained on first-half plays (pass and rush plays outside garbage time). |
+| `epa_first_half_off_adj` | Float64 | Always null: EPA per play on first-half plays for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_first_half_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on first-half plays, shrunk toward the league mean by n / (n + 382.5). |
+| `epa_first_half_off_n` | UInt32 | Plays behind the offense values: its first-half plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_first_half_off_rank` | Float64 | Rank of epa_first_half_off_shrunk (highest = 1, ties averaged). |
+| `epa_pass_off_raw` | Float64 | Raw EPA per play the offense gained on pass plays outside garbage time. |
+| `epa_pass_off_adj` | Float64 | Always null: EPA per play on pass plays for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_pass_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on pass plays, shrunk toward the league mean by n / (n + 262.7). |
+| `epa_pass_off_n` | UInt32 | Plays behind the offense values: its pass plays outside garbage time (the n in the shrinkage). |
+| `epa_pass_off_rank` | Float64 | Rank of epa_pass_off_shrunk (highest = 1, ties averaged). |
+| `success_pass_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on pass plays outside garbage time. |
+| `success_pass_off_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on pass plays for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `success_pass_off_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the offense gained on pass plays, shrunk toward the league mean by n / (n + 214.5). |
+| `success_pass_off_n` | UInt32 | Plays behind the offense values: its pass plays outside garbage time (the n in the shrinkage). |
+| `success_pass_off_rank` | Float64 | Rank of success_pass_off_shrunk (highest = 1, ties averaged). |
+| `epa_rush_off_raw` | Float64 | Raw EPA per play the offense gained on rush plays outside garbage time. |
+| `epa_rush_off_adj` | Float64 | Always null: EPA per play on rush plays for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_rush_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on rush plays, shrunk toward the league mean by n / (n + 404.0). |
+| `epa_rush_off_n` | UInt32 | Plays behind the offense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `epa_rush_off_rank` | Float64 | Rank of epa_rush_off_shrunk (highest = 1, ties averaged). |
+| `success_rush_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on rush plays outside garbage time. |
+| `success_rush_off_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on rush plays for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `success_rush_off_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the offense gained on rush plays, shrunk toward the league mean by n / (n + 381.2). |
+| `success_rush_off_n` | UInt32 | Plays behind the offense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `success_rush_off_rank` | Float64 | Rank of success_rush_off_shrunk (highest = 1, ties averaged). |
+| `success_rush_def_raw` | Float64 | Raw success rate (share of plays with positive EPA) the defense allowed on rush plays outside garbage time. |
+| `success_rush_def_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on rush plays for the defense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `success_rush_def_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the defense allowed on rush plays, shrunk toward the league mean by n / (n + 446.5). |
+| `success_rush_def_n` | UInt32 | Plays behind the defense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `success_rush_def_rank` | Float64 | Rank of success_rush_def_shrunk (lowest = 1, ties averaged). |
+| `epa_passing_down_off_raw` | Float64 | Raw EPA per play the offense gained on passing downs (pass and rush plays outside garbage time). |
+| `epa_passing_down_off_adj` | Float64 | Always null: EPA per play on passing downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_passing_down_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on passing downs, shrunk toward the league mean by n / (n + 258.6). |
+| `epa_passing_down_off_n` | UInt32 | Plays behind the offense values: its plays on passing downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_passing_down_off_rank` | Float64 | Rank of epa_passing_down_off_shrunk (highest = 1, ties averaged). |
+| `explosive_rate_off_raw` | Float64 | Raw explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) the offense gained on all downs (pass and rush plays outside garbage time). |
+| `explosive_rate_off_adj` | Float64 | Always null: explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) on all downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `explosive_rate_off_shrunk` | Float64 | Display value: the raw explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) the offense gained on all downs, shrunk toward the league mean by n / (n + 1108.3). |
+| `explosive_rate_off_n` | UInt32 | Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `explosive_rate_off_rank` | Float64 | Rank of explosive_rate_off_shrunk (highest = 1, ties averaged). |
+| `success_late_down_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on third and fourth downs (pass and rush plays outside garbage time). |
+| `success_late_down_off_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on third and fourth downs for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `success_late_down_off_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the offense gained on third and fourth downs, shrunk toward the league mean by n / (n + 187.7). |
+| `success_late_down_off_n` | UInt32 | Plays behind the offense values: its plays on third and fourth downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_late_down_off_rank` | Float64 | Rank of success_late_down_off_shrunk (highest = 1, ties averaged). |
+| `epa_q4_off_raw` | Float64 | Raw EPA per play the offense gained on fourth-quarter plays (pass and rush plays outside garbage time). |
+| `epa_q4_off_adj` | Float64 | Always null: EPA per play on fourth-quarter plays for the offense is published raw. No NFL breakdown passed the pre-registered reliability rule for the opponent adjustment. |
+| `epa_q4_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on fourth-quarter plays, shrunk toward the league mean by n / (n + 281.9). |
+| `epa_q4_off_n` | UInt32 | Plays behind the offense values: its fourth-quarter plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_q4_off_rank` | Float64 | Rank of epa_q4_off_shrunk (highest = 1, ties averaged). |
+
+```python
+load_nfl_adjusted_breakdowns(seasons=2026)
+```
+
+## load_nfl_special_teams_phase
+
+Release: [nfl_special_teams_phase](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_special_teams_phase) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_special_teams_phase/special_teams_phase_{season}.parquet`
+
+:::caution[Coverage]
+One row per team and regular season: EPA by special-teams phase (field goals, punts, kickoffs and their returns) with ranks. Built by nfl-data from ESPN's play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.
+:::
+
+### Returns {#load_nfl_special_teams_phase-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its starting calendar year; regular season only. |
+| `team_id` | Int64 | Team the row rates: the nflverse abbreviation (posteam / defteam), the character join key. |
+| `pos_team` | String | Team abbreviation, the same value as team_id. |
+| `team_name` | String | Team name, today's rather than the season's (e.g. 'Atlanta Falcons'). |
+| `conference` | String | 'AFC' or 'NFC' (today's alignment). |
+| `division` | String | Division of the team (e.g. 'NFC South'): today's alignment, not re-dated for 1999-2001. |
+| `games` | UInt32 | Games the team appears in within the input plays (the per-game denominator): 17 for a full regular season. |
+| `punt_n` | UInt32 | Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none. |
+| `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time. |
+| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 154.1). |
+| `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `punt_rank` | Float64 | Rank of punt_epa_shrunk (highest = 1, ties averaged). |
+| `kickoff_n` | UInt32 | Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none. |
+| `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time. |
+| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 159.3). Its shrunk value was less reliable split-half than the raw value on 2014-2023, so it reads as the noisier phase. |
+| `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk (highest = 1, ties averaged). |
+| `punt_return_n` | UInt32 | Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null when none. |
+| `punt_return_epa_raw` | Float64 | Raw value: the returning team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time. |
+| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 211.5). |
+| `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk (highest = 1, ties averaged). |
+| `kick_return_n` | UInt32 | Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null when none. |
+| `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 933.1). Its shrunk value was less reliable split-half than the raw value on 2014-2023, so it reads as the noisier phase. |
+| `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
+| `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
+| `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
+| `fg_att` | UInt32 | Field-goal attempts rated: attempts outside garbage time with EPA, a kicker id and a make probability. An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model when it has a spot and a season; if that model cannot load it stays unrated (with a warning). |
+| `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 116.0 attempts (n / (n + 116.0)), averaged over the team's kickers by attempts. |
+| `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
+
+```python
+load_nfl_special_teams_phase(seasons=2026)
 ```

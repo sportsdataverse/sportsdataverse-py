@@ -59,6 +59,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mbb_official_seasons` | [espn_mens_college_basketball_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_official_seasons) | — |
 | `load_mbb_game_team_splits` | [espn_mens_college_basketball_game_team_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_team_splits) | — |
 | `load_mbb_game_player_splits` | [espn_mens_college_basketball_game_player_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_game_player_splits) | — |
+| `load_mbb_coaches` | [espn_mbb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_coaches) | — |
+| `load_mbb_futures` | [espn_mbb_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_futures) | — |
+| `load_mbb_event_odds` | [espn_mbb_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_event_odds) | — |
 
 ## Game
 
@@ -135,3 +138,6 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mbb_group_seasons](loaders/other.md#load_mbb_group_seasons) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_group_seasons.parquet` |
 | [load_mbb_group_aliases](loaders/other.md#load_mbb_group_aliases) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_group_aliases.parquet` |
 | [load_mbb_official_seasons](loaders/other.md#load_mbb_official_seasons) | Release: espn_mens_college_basketball_official_seasons · asset … |
+| [load_mbb_coaches](loaders/other.md#load_mbb_coaches) | Release: espn_mbb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_coaches/coaches_{season}.parquet` |
+| [load_mbb_futures](loaders/other-2.md#load_mbb_futures) | Release: espn_mbb_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_futures/futures_{season}.parquet` |
+| [load_mbb_event_odds](loaders/other-2.md#load_mbb_event_odds) | Release: espn_mbb_event_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_event_odds/event_odds_{season}.parquet` |
