@@ -28,6 +28,9 @@ def test_independent_notebooks_required_for_recovery():
         assert f"needs.{job}.result != 'success'" in opened["if"]
     assert "&& needs.notebooks.result == 'success'" in closed["if"]
     assert "&& needs.wbb.result == 'success'" in closed["if"]
+    # A manual dispatch or partial retry cannot verify the scheduled pair.
+    assert "&& github.event_name == 'schedule'" in closed["if"]
+    assert "&& github.run_attempt == 1" in closed["if"]
     assert "||" not in closed["if"]
     assert "!inputs.torvik_only" in jobs["wbb"]["if"]
     assert "||" in opened["if"]

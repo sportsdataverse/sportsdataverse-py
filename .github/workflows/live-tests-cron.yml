@@ -274,9 +274,10 @@ jobs:
       # tracker filled with resolved issues (#416 sat open for a week after
       # d7a8c7829 fixed it).
       - name: Close drift tracking issue on green
-        # main only: a branch dispatch tests that branch, which proves nothing about main.
+        # Match tools.live_status. Partial retries can reuse an earlier job or notebook log.
         if: >-
-          ${{ github.ref == 'refs/heads/main' && needs.live.result == 'success' && needs.notebooks.result == 'success'
+          ${{ github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1
+          && needs.live.result == 'success' && needs.notebooks.result == 'success'
           && needs.wbb.result == 'success' }}
         uses: actions/github-script@v9
         with:
