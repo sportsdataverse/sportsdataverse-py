@@ -1438,6 +1438,7 @@ files = [
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
     "tools/models/cfb_yards_projection/fit.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
+    "tools/models/mbb_prediction/rating_ideas.py",
     "tools/models/cbb_blended_rating/capture_fixtures.py",
     "tools/models/cbb_blended_rating/data.py",
     "tools/models/cbb_blended_rating/fit.py",

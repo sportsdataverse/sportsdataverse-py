@@ -1,0 +1,31 @@
+{
+ "written": "2026-12-26T05:37Z",
+ "mbb": {
+  "2024": {
+   "today": 0.996,
+   "idea_a": 0.99544,
+   "gate": 0.994,
+   "passed": true
+  },
+  "2025": {
+   "today": 0.99616,
+   "idea_a": 0.99516,
+   "gate": 0.9961,
+   "passed": false
+  }
+ },
+ "wbb": {
+  "2024": {
+   "today": 0.99752,
+   "idea_a": 0.99613,
+   "gate": 0.995,
+   "passed": true
+  },
+  "2025": {
+   "today": 0.99352,
+   "idea_a": 0.99253,
+   "gate": 0.9935,
+   "passed": false
+  }
+ }
+}

@@ -15,14 +15,20 @@ Ideas A and B change the size of the rating, so ``em_scale`` moves with it, by t
 over today's) on the same earlier seasons. ``hfa``, ``margin_sd`` and the temperature stay as shipped, so an idea cannot win only
 because its constants were fitted again.
 
-Stages, in order (``--dir`` holds the cache; the two JSON files sit next to this script)::
+Stages, in order (``--dir`` holds the cache; the JSON files sit next to this script)::
 
     uv run python tools/models/mbb_prediction/rating_ideas.py parity --league mbb --season 2020
     uv run python tools/models/mbb_prediction/rating_ideas.py fit                  # -> rating_ideas_frozen.json
     (commit rating_ideas_frozen.json)
     uv run python tools/models/mbb_prediction/rating_ideas.py check                # -> rating_ideas_check.json, once
+    uv run python tools/models/mbb_prediction/rating_ideas.py net                  # -> rating_ideas_net.json
 
 ``check`` refuses to run unless the frozen file is committed and unmodified, and refuses a second pass.
+
+Result (December 26, 2026). B and C failed the check. A passed it for men (-0.00093, 99% range -0.00143 to -0.00044) and women
+(-0.00201, -0.00318 to -0.00084), but with A in every rating the NET estimate falls under its 2025 agreement gate in both leagues,
+because the real NET has no three-point adjustment. Nothing is adopted. A for game forecasts only, with the NET estimate left as it is,
+would be a new decision; games of 2027 after the freeze commit are its only fair test.
 """
 
 from __future__ import annotations
@@ -56,6 +62,7 @@ from sportsdataverse.mbb.mbb_team_ratings import (
 HERE = Path(__file__).resolve().parent
 FROZEN = HERE / "rating_ideas_frozen.json"
 CHECKED = HERE / "rating_ideas_check.json"
+NET = HERE / "rating_ideas_net.json"
 
 LEAGUES = {"mbb": "mens", "wbb": "womens"}
 FIT = (2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2022)
@@ -508,6 +515,60 @@ def check(cache: Path) -> dict[str, object]:
     return out
 
 
+def net_agreement(cache: Path) -> dict[str, object]:
+    """Step 5: how closely the ratings follow the real NET with idea A in every rating, against today's.
+
+    The same inputs and measure as ``tests/mbb/test_mbb_college_season.py`` (Spearman, end of 2024 and of 2025), whose
+    floors are the gates. The committed boxes there have no three-point counts, so those come from ``cache``.
+    """
+    from sportsdataverse.mbb.mbb_college_season import season_inputs
+    from sportsdataverse.mbb.mbb_prediction_constants import spearman_corr
+
+    fixtures = Path(__file__).resolve().parents[3] / "tests" / "fixtures"
+    engine = importlib.import_module("sportsdataverse.mbb.mbb_team_ratings")
+    shipped = engine.raw_game_efficiency
+    frozen = json.loads(FROZEN.read_text())
+    gates = {"mbb": {2024: 0.994, 2025: 0.9961}, "wbb": {2024: 0.995, 2025: 0.9935}}
+    out: dict[str, object] = {}
+    for lg in LEAGUES:
+        threes = pl.concat(
+            [
+                load_season(lg, s, cache).eff.select("game_id", "team_id", "opp_tpa", "opp_tpm")
+                for s in (2023, 2024, 2025)
+            ]
+        )
+        option, k = frozen[lg]["ideas"]["A"]["final"]["option"], frozen[lg]["shrink_attempts"]
+
+        def changed(schedule: pl.DataFrame, box: pl.DataFrame) -> pl.DataFrame:
+            eff = shipped(schedule, box)
+            known = eff.join(threes, on=["game_id", "team_id"], how="left", validate="1:1", maintain_order="left")
+            assert known["opp_tpa"].null_count() == 0
+            return _changed(known, option, k).select(eff.columns)
+
+        season = fixtures / "bb_college_season"
+        first = (
+            pl.read_parquet(season / f"{lg}_schedule_2024.parquet"),
+            pl.read_parquet(fixtures / f"{lg}_prediction" / "team_box_2024.parquet"),
+        )
+        second = tuple(pl.read_parquet(season / f"{lg}_{x}_2025.parquet") for x in ("schedule", "team_box"))
+        years: dict[str, object] = {}
+        for year, (sched, box), prior in ((2024, first, None), (2025, second, first)):
+            real = pl.read_parquet(season / f"{lg}_warrennolan_{year}.parquet").select("team_id", "net_rank")
+            found = {}
+            for name, fn in (("today", shipped), ("idea_a", changed)):
+                setattr(engine, "raw_game_efficiency", fn)
+                try:
+                    r = season_inputs(sched, box, league=LEAGUES[lg], ineligible=None, prior_season=prior).resume
+                finally:
+                    setattr(engine, "raw_game_efficiency", shipped)
+                r = r.join(real, on="team_id")
+                found[name] = round(spearman_corr(r["net_estimate_rank"].to_numpy(), r["net_rank"].to_numpy()), 5)
+            floor = gates[lg][year]
+            years[str(year)] = {**found, "gate": floor, "passed": found["idea_a"] >= floor}
+        out[lg] = years
+    return out
+
+
 def parity(lg: str, season: int, cache: Path) -> float:
     """Largest gap between ``today``'s win probability and the shipped projection's over one season."""
     from sportsdataverse.mbb.mbb_pregame_projection import mbb_pregame_projections
@@ -526,7 +587,7 @@ def parity(lg: str, season: int, cache: Path) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    ap.add_argument("stage", choices=("parity", "fit", "check"))
+    ap.add_argument("stage", choices=("parity", "fit", "check", "net"))
     ap.add_argument("--dir", type=Path, default=Path("rating_ideas_cache"))
     ap.add_argument("--league", choices=list(LEAGUES), default="mbb")
     ap.add_argument("--season", type=int, default=2020)
@@ -539,6 +600,8 @@ def main() -> None:
         if FROZEN.exists():
             sys.exit(f"{FROZEN.name} exists: the choices are already frozen")
         target, result = FROZEN, fit(args.dir)
+    elif args.stage == "net":
+        target, result = NET, net_agreement(args.dir)
     else:
         if CHECKED.exists():
             sys.exit("the check seasons have been scored; they are scored once")
