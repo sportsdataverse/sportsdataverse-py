@@ -4,10 +4,10 @@ columns:
   type: character
 - description: ''
   name: away_score
-  type: numeric
+  type: integer
 - description: ''
   name: home_score
-  type: numeric
+  type: integer
 - description: ''
   name: broadcast_channels
   type: character

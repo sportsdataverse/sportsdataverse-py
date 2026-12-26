@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: motorsport_standings–trending_game"
 sidebar_label: "Other: motorsport_standings–trending_game"
-sidebar_position: 10
+sidebar_position: 11
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: motorsport_standings–trending_game — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -435,7 +435,7 @@ Yahoo shangrila persisted query `scoreboardGame` -> one row per `games` entry
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame?gameId=nfl.g.20261224021](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame?gameId=nfl.g.20261224021)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -454,43 +454,9 @@ Yahoo shangrila persisted query `scoreboardGame` -> one row per `games` entry
 |---|---|---|
 | `game_id` | String | Yahoo composite game id (e.g., "ncaaf.g.202509250099"). |
 | `display_name` | String | Matchup label in "Away @ Home" form (e.g., "Army @ East Carolina"). |
-| `league_name` | String | Display name of the league the game belongs to (e.g., "College Football"). |
-| `league_full_name` | String | Yahoo's key for the league, such as `mlb`, `golf.l.euro` or `motorsports.l.f1`. |
-| `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `league_short_name` | String | Short league code (e.g., "NCAAF"). |
-| `league_sport` | String | Sport the league belongs to (e.g., "football"). |
-| `league_alias` | String | JSON-encoded Yahoo alias object for the league, carrying its site URL and path. |
-| `league_league_logo` | String | JSON-encoded image node for the league's logo. |
-| `partner_url` | String | Partner or affiliate deep link associated with the scoreboard game. |
-| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `partner_url` | String | JSON-encoded list of partner links for the game, each with a `partnerName` and a `partnerUrl`. |
 | `away_team_id` | String | Yahoo composite team id of the away team as carried on the game node (e.g., "ncaaf.t.97"). |
-| `away_team_full_name` | String | Full name of the away team, school or city plus nickname (e.g., "Army Black Knights"). |
-| `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
-| `away_team_display_name` | String | Short display name of the away team as shown on the scoreboard (e.g., "Army"). |
-| `away_team_abbreviation` | String | Uppercase abbreviation of the away team (e.g., "ARMY"). |
-| `away_team_alias` | String | JSON-encoded Yahoo alias object for the away team, carrying its site URL and path. |
-| `away_team_nickname` | String | Nickname of the away team without its school or city (e.g., "Black Knights"). |
-| `away_team_team_logo_white` | String | JSON-encoded image node for the away team's white knockout logo, used on dark backgrounds. |
-| `away_team_team_logo` | String | JSON-encoded image node for the away team's standard logo. |
-| `away_team_team_standings` | String | JSON-encoded standings node for the away team, carrying its record, position and streak. |
-| `away_team_rank_polls` | String | JSON-encoded list of the poll rankings the away team currently holds. |
-| `away_team_playoff_seeds` | String | JSON-encoded list of the away team's playoff-seed entries for the season. |
-| `away_team_record` | String | JSON-encoded record node for the away team, carrying a win-loss display string (e.g., "1-3") and separate win and loss counts. |
 | `home_team_id` | String | Yahoo composite team id of the home team as carried on the game node (e.g., "ncaaf.t.99"). |
-| `home_team_full_name` | String | Full name of the home team, school or city plus nickname (e.g., "East Carolina Pirates"). |
-| `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
-| `home_team_display_name` | String | Short display name of the home team as shown on the scoreboard (e.g., "East Carolina"). |
-| `home_team_abbreviation` | String | Uppercase abbreviation of the home team (e.g., "ECU"). |
-| `home_team_alias` | String | JSON-encoded Yahoo alias object for the home team, carrying its site URL and path. |
-| `home_team_nickname` | String | Nickname of the home team without its school or city (e.g., "Pirates"). |
-| `home_team_team_logo_white` | String | JSON-encoded image node for the home team's white knockout logo, used on dark backgrounds. |
-| `home_team_team_logo` | String | JSON-encoded image node for the home team's standard logo. |
-| `home_team_team_standings` | String | JSON-encoded standings node for the home team, carrying its record, position and streak. |
-| `home_team_rank_polls` | String | JSON-encoded list of the poll rankings the home team currently holds. |
-| `home_team_playoff_seeds` | String | JSON-encoded list of the home team's playoff-seed entries for the season. |
-| `home_team_record` | String | JSON-encoded record node for the home team, carrying a win-loss display string (e.g., "3-2") and separate win and loss counts. |
-| `current_period_overtime` | String | Flag indicating that the period in progress is an overtime period. |
-| `current_period_short_display_name` | String | Abbreviated label for the period in progress (e.g., "4th"). |
 | `away_score` | Int64 | Points scored by the away team in the game so far, or its final total once the game is over. |
 | `home_score` | Int64 | Points scored by the home team in the game so far, or its final total once the game is over. |
 | `start_time` | String | Scheduled start as an ISO 8601 timestamp with UTC offset (e.g., "2025-09-25T18:30:00-05:00"). |
@@ -500,34 +466,74 @@ Yahoo shangrila persisted query `scoreboardGame` -> one row per `games` entry
 | `status_display_name` | String | Short game or event status as shown on the scoreboard (e.g., "Final", "12:00 pm ET"). |
 | `full_status_display_name` | String | Long-form game status label including overtime and date context (e.g., "Final/OT"). |
 | `season` | Int64 | Season year the game belongs to (e.g., 2025). |
-| `season_phase` | String | Phase of the season the game falls in (e.g., "season.phase.season"). |
-| `time_left` | String | Time left in the period in progress; null once the game is final. |
+| `season_phase` | String | Phase of the season the game is in, such as `REGULAR_SEASON` or `POSTSEASON`. |
+| `time_left` | String | Time left in the period in progress; `0:00` or `:00.0` once the game is final. |
 | `tournament_id` | String | Yahoo's number for the tournament the game belongs to; null outside a tournament. |
 | `display_result` | String | Score line written away score first, then home score (e.g., "6-28"). |
 | `playoff_series` | String | JSON-encoded playoff-series node the game belongs to. |
+| `playoff_game_order` | String | Number of the game in its playoff series; null outside the playoffs. |
 | `winning_team_id` | String | Composite Yahoo team id of the side that won the game (e.g., "ncaaf.t.29"). |
 | `broadcast_channels` | String | JSON-encoded list of the channels broadcasting the event. |
+| `brief` | String | Short editorial blurb summarizing the game's state or result. |
+| `event_extended_display_name` | String | Long-form event title used for marquee games, such as a bowl or rivalry name. |
+| `special_event_type` | String | Marker identifying a special framing for the game, such as a bowl game or neutral-site showcase. |
+| `bets` | String | JSON-encoded list of the betting markets offered on the event (spread, moneyline and total). |
+| `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
+| `teams` | String | JSON-encoded list of teams, each with a Yahoo team id. |
+| `week` | Int64 | Week of the season the game is in; null in sports without weeks. |
+| `league_name` | String | Display name of the league the game belongs to (e.g., "College Football"). |
+| `league_full_name` | String | Yahoo's key for the league, such as `mlb`, `golf.l.euro` or `motorsports.l.f1`. |
+| `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
+| `league_short_name` | String | Short league code (e.g., "NCAAF"). |
+| `league_sport_name` | String | Sport the league plays, such as `Baseball`. |
+| `league_alias_url` | String | Yahoo page URL of the league. |
+| `league_alias_subpages` | String | JSON-encoded list of the pages under the league's Yahoo page, each with a `url` and a `type`. |
+| `league_league_logo_url` | String | Image URL of the league's logo. |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `away_team_full_name` | String | Full name of the away team, school or city plus nickname (e.g., "Army Black Knights"). |
+| `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
+| `away_team_display_name` | String | Short display name of the away team as shown on the scoreboard (e.g., "Army"). |
+| `away_team_abbreviation` | String | Uppercase abbreviation of the away team (e.g., "ARMY"). |
+| `away_team_alias_url` | String | Yahoo page URL of the away team. |
+| `away_team_alias_scoreboard_links` | String | JSON-encoded list of scoreboard links for the away team, each with a `url` and a `type`. |
+| `away_team_nickname` | String | Nickname of the away team without its school or city (e.g., "Black Knights"). |
+| `away_team_team_logo_white_url` | String | Image URL of the away team's white logo, for dark backgrounds. |
+| `away_team_team_logo_url` | String | Image URL of the away team's standard logo. |
+| `away_team_team_standings_team_record_display_name` | String | The away team's record in the standings, such as `93-69`. |
+| `away_team_rank_polls` | String | JSON-encoded list of the poll rankings the away team currently holds. |
+| `away_team_playoff_seeds` | String | JSON-encoded list of the away team's playoff-seed entries for the season. |
+| `away_team_record_display_name` | String | Win-loss record Yahoo shows for the away team with this game, such as `36-47`. |
+| `away_team_record_wins` | Int64 | Wins in the record Yahoo shows for the away team with this game. |
+| `away_team_record_losses` | Int64 | Losses in the record Yahoo shows for the away team with this game. |
+| `away_team_record_ties` | Int64 | Ties in the record Yahoo shows for the away team with this game. |
+| `home_team_full_name` | String | Full name of the home team, school or city plus nickname (e.g., "East Carolina Pirates"). |
+| `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
+| `home_team_display_name` | String | Short display name of the home team as shown on the scoreboard (e.g., "East Carolina"). |
+| `home_team_abbreviation` | String | Uppercase abbreviation of the home team (e.g., "ECU"). |
+| `home_team_alias_url` | String | Yahoo page URL of the home team. |
+| `home_team_alias_scoreboard_links` | String | JSON-encoded list of scoreboard links for the home team, each with a `url` and a `type`. |
+| `home_team_nickname` | String | Nickname of the home team without its school or city (e.g., "Pirates"). |
+| `home_team_team_logo_white_url` | String | Image URL of the home team's white logo, for dark backgrounds. |
+| `home_team_team_logo_url` | String | Image URL of the home team's standard logo. |
+| `home_team_team_standings_team_record_display_name` | String | The home team's record in the standings, such as `93-69`. |
+| `home_team_rank_polls` | String | JSON-encoded list of the poll rankings the home team currently holds. |
+| `home_team_playoff_seeds` | String | JSON-encoded list of the home team's playoff-seed entries for the season. |
+| `home_team_record_display_name` | String | Win-loss record Yahoo shows for the home team with this game, such as `36-47`. |
+| `home_team_record_wins` | Int64 | Wins in the record Yahoo shows for the home team with this game. |
+| `home_team_record_losses` | Int64 | Losses in the record Yahoo shows for the home team with this game. |
+| `home_team_record_ties` | Int64 | Ties in the record Yahoo shows for the home team with this game. |
+| `current_period_overtime` | Boolean | Flag indicating that the period in progress is an overtime period. |
+| `current_period_short_display_name` | String | Abbreviated label for the period in progress (e.g., "4th"). |
 | `news_break_subtext` | String | Secondary line of the news-break banner attached to the game. |
 | `news_break_title` | String | Headline of the news-break banner attached to the game. |
 | `news_break_url` | String | URL of the article behind the game's news-break banner. |
 | `news_break_uuid` | String | Yahoo content UUID of the article behind the game's news-break banner. |
 | `news_break_type` | String | Category of the news-break banner, such as an injury note, preview or recap. |
-| `brief` | String | Short editorial blurb summarizing the game's state or result. |
-| `event_extended_display_name` | String | Long-form event title used for marquee games, such as a bowl or rivalry name. |
-| `special_event_type` | String | Marker identifying a special framing for the game, such as a bowl game or neutral-site showcase. |
-| `bets` | String | JSON-encoded list of the betting markets offered on the event (spread, moneyline and total). |
+| `game_odds_summary_favorite_id` | String | Yahoo composite team id of the pregame betting favorite. |
 | `venue_display_name` | String | Name of the venue hosting the event. |
-| `weather` | String | Weather at the game; null when Yahoo sends no forecast. |
-| `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
-| `game_ticket_price` | String | Lowest available ticket price for the game from the Gametime affiliate feed, in US dollars. |
-| `teams` | String | JSON-encoded list of teams, each with a Yahoo team id. |
-| `field_position` | String | Ball spot expressed on Yahoo's 0-100 field scale, measured toward the offense's target goal line. |
-| `field_position_display_name` | String | Ball spot rendered the way a scoreboard shows it (e.g., "MICH 35"). |
-| `team_possessing_ball` | String | Yahoo team id of the side currently possessing the ball. |
-| `week` | Int64 | Week of the season the game is in; null in sports without weeks. |
-| `passing_leader` | String | JSON-encoded leading passer for the game or team, with the statistics that earned the billing. |
-| `rushing_leader` | String | JSON-encoded leading rusher for the game or team, with the statistics that earned the billing. |
-| `receiving_leader` | String | JSON-encoded leading receiver for the game or team, with the statistics that earned the billing. |
+| `weather_temperature` | Int64 | Temperature at the game. |
+| `game_ticket_price_currency_symbol` | String | Currency symbol of the ticket price, such as `$`. |
+| `game_ticket_price_price` | String | Ticket price Yahoo shows for the game, such as 17.00. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -542,7 +548,7 @@ Yahoo shangrila persisted query `scoreboardGame` -> one row per `games` entry
 ### Example {#yahoo_scoreboard_game-example}
 
 ```python
-yahoo_scoreboard_game()
+yahoo_scoreboard_game(game_id='nfl.g.20261224021')
 ```
 
 ## yahoo_trending_event_ids

@@ -1,0 +1,107 @@
+{
+ "data": {
+  "teams": [
+   {
+    "teamId": "nfl.t.21",
+    "nickname": "Eagles",
+    "fullName": "Philadelphia Eagles",
+    "location": "Philadelphia",
+    "displayName": "Philadelphia",
+    "primaryColor": "004851",
+    "abbreviation": "PHI",
+    "alias": {
+     "path": "/nfl/teams/philadelphia/",
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/CcYLsg_HiKH2mS4MFsgMQQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/SztqKu4P79RBoj22GcLlWQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+    },
+    "transactions": [
+     {
+      "transactionDate": "2026-12-25-08:00",
+      "teamFrom": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+       }
+      },
+      "teamTo": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+       }
+      },
+      "type": {
+       "id": "nfl.trans_type.6",
+       "shortName": "pract. squ",
+       "longName": "pract. squad add"
+      },
+      "comment": "The Philadelphia Eagles assigned RB Carson Steele to the practice squad.",
+      "player": {
+       "playerId": "nfl.p.41464",
+       "firstName": "Carson",
+       "lastName": "Steele",
+       "displayName": "Carson Steele",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/41464/"
+       },
+       "positions": [
+        {
+         "positionId": "RUNNING_BACK",
+         "name": "Running Back",
+         "abbreviation": "RB"
+        }
+       ]
+      }
+     },
+     {
+      "transactionDate": "2026-12-25-08:00",
+      "teamFrom": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+       }
+      },
+      "teamTo": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+       }
+      },
+      "type": {
+       "id": "nfl.trans_type.6",
+       "shortName": "pract. squ",
+       "longName": "pract. squad add"
+      },
+      "comment": "The Philadelphia Eagles assigned WR Erik Ezukanma to the practice squad.",
+      "player": {
+       "playerId": "nfl.p.34081",
+       "firstName": "Erik",
+       "lastName": "Ezukanma",
+       "displayName": "Erik Ezukanma",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/34081/"
+       },
+       "positions": [
+        {
+         "positionId": "WIDE_RECEIVER",
+         "name": "Wide Receiver",
+         "abbreviation": "WR"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

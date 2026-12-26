@@ -414,9 +414,11 @@ from sportsdataverse.wbb import lineup_fixer as lineup_fixer  # noqa: F401
 from sportsdataverse.wbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
 from sportsdataverse.wbb import load_artifact as load_artifact  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_blended_rating as load_ncaa_wbb_blended_rating  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_linescore as load_ncaa_wbb_linescore  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_lineups as load_ncaa_wbb_lineups  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_matchup_stints as load_ncaa_wbb_matchup_stints  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_metric_curves as load_ncaa_wbb_metric_curves  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_officials as load_ncaa_wbb_officials  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_pbp as load_ncaa_wbb_pbp  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_player_box as load_ncaa_wbb_player_box  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_possessions as load_ncaa_wbb_possessions  # noqa: F401
@@ -428,6 +430,7 @@ from sportsdataverse.wbb import load_ncaa_wbb_shots as load_ncaa_wbb_shots  # no
 from sportsdataverse.wbb import load_ncaa_wbb_team_box as load_ncaa_wbb_team_box  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_ids as load_ncaa_wbb_team_ids  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_rosters as load_ncaa_wbb_team_rosters  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_team_stats as load_ncaa_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import load_proxybonanza_pool as load_proxybonanza_pool  # noqa: F401
 from sportsdataverse.wbb import load_wbb_coaches as load_wbb_coaches  # noqa: F401
 from sportsdataverse.wbb import load_wbb_event_odds as load_wbb_event_odds  # noqa: F401
@@ -1042,9 +1045,11 @@ __all__ = [
     "lineup_to_team_report",
     "load_artifact",
     "load_ncaa_wbb_blended_rating",
+    "load_ncaa_wbb_linescore",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
     "load_ncaa_wbb_metric_curves",
+    "load_ncaa_wbb_officials",
     "load_ncaa_wbb_pbp",
     "load_ncaa_wbb_player_box",
     "load_ncaa_wbb_possessions",
@@ -1056,6 +1061,7 @@ __all__ = [
     "load_ncaa_wbb_team_box",
     "load_ncaa_wbb_team_ids",
     "load_ncaa_wbb_team_rosters",
+    "load_ncaa_wbb_team_stats",
     "load_proxybonanza_pool",
     "load_wbb_coaches",
     "load_wbb_event_odds",

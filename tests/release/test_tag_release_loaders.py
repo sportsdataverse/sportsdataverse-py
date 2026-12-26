@@ -1,4 +1,4 @@
-"""Contract tests for the loaders over the 175 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 181 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258, ACC-2026-0262).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
@@ -45,7 +45,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 175 tags (one or more loaders per tag).
+# Every loader under test: 181 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -192,6 +192,7 @@ _TAGS = {
         "espn_mens_college_basketball_game_player_splits",
         "ncaa_mbb_blended_rating",
         "ncaa_mbb_metric_curves",
+        *(f"ncaa_mbb_{s}" for s in ("linescore", "officials", "team_stats")),
         "ncaa_tournament_games",
         *(f"espn_mbb_{s}" for s in ("coaches", "event_odds", "futures")),
     ],
@@ -204,6 +205,7 @@ _TAGS = {
         "espn_womens_college_basketball_game_player_splits",
         "ncaa_wbb_blended_rating",
         "ncaa_wbb_metric_curves",
+        *(f"ncaa_wbb_{s}" for s in ("linescore", "officials", "team_stats")),
         "ncaa_tournament_games",
         *(f"espn_wbb_{s}" for s in ("coaches", "event_odds")),
     ],
@@ -244,6 +246,8 @@ _RETIRED = {
         f"downed_by_{c}" for c in ("player_id", "player_ids", "player_name", "player_names", "position_id")
     },
 }
+# The id columns a loader casts from text, by the releases.yaml key that names them.
+_ID_CASTS = {"id_int64": pl.Int64, "id_int32": pl.Int32}
 _DTYPES = {"Datetime(time_unit='us', time_zone='UTC')": pl.Datetime("us", "UTC")}
 # ``ncaa_tournament_games`` holds a men's and a women's file, so it serves two leagues.
 _TAG_LEAGUES = {tag: {lg for lg, ts in _TAGS.items() if tag in ts} for tags in _TAGS.values() for tag in tags}
@@ -303,10 +307,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 175
+    assert len(_TAG_LEAGUES) == 181
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 189
+    assert len(_FNS) == 195
 
 
 @pytest.mark.parametrize("fn", _FNS)
@@ -325,13 +329,13 @@ def test_loader_is_wired_to_its_release(fn: str) -> None:
 def test_declared_schema_matches_the_published_columns(fn: str) -> None:
     """Order and dtype: the declared returns schema is the published parquet's, after the declared id casts."""
     published = dict(_fixture(fn).schema)
-    casts = set(_NEW[fn].get("id_int64", []))
-    expected = {name: (pl.Int64 if name in casts else dtype) for name, dtype in published.items()}
+    casts = {c: t for key, t in _ID_CASTS.items() for c in _NEW[fn].get(key, [])}
+    expected = {name: casts.get(name, dtype) for name, dtype in published.items()}
 
     assert expected == _declared(fn)
     assert list(published) == list(_declared(fn))
     for name in casts:
-        assert name in published, f"{fn}: id_int64 names {name!r}, which the asset does not carry"
+        assert name in published, f"{fn}: an id cast names {name!r}, which the asset does not carry"
 
 
 @pytest.mark.parametrize("fn", _FNS)
@@ -393,17 +397,17 @@ def test_seasons_below_the_floor_raise(fn: str) -> None:
         _loader(fn)(_NEW[fn]["min_season"] - 1)
 
 
-@pytest.mark.parametrize("fn", sorted(fn for fn in _FNS if _NEW[fn].get("id_int64")))
-def test_string_ids_are_cast_to_int64(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    ids = _NEW[fn]["id_int64"]
+@pytest.mark.parametrize(("fn", "key"), [(fn, key) for fn in _FNS for key in _ID_CASTS if _NEW[fn].get(key)])
+def test_string_ids_are_cast_to_integers(fn: str, key: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    ids, dtype = _NEW[fn][key], _ID_CASTS[key]
     as_str = _fixture(fn).with_columns(pl.col(ids).cast(pl.String))
     _stub(monkeypatch, fn, lambda url: as_str)
 
     loader = _loader(fn)
     out = loader(_season(fn)) if fn in _SEASONAL else loader()
 
-    assert all(out.schema[c] == pl.Int64 for c in ids)
-    assert out.select(ids).to_dicts() == _fixture(fn).select(pl.col(ids).cast(pl.Int64)).to_dicts()
+    assert all(out.schema[c] == dtype for c in ids)
+    assert out.select(ids).to_dicts() == _fixture(fn).select(pl.col(ids).cast(dtype)).to_dicts()
 
 
 def test_nba_assets_are_keyed_by_the_season_end_year(monkeypatch: pytest.MonkeyPatch) -> None:

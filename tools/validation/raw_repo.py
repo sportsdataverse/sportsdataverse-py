@@ -192,7 +192,28 @@ def _schedule_paths(repo: RawRepo, path: str) -> list[str]:
     return found
 
 
+def _league_schedule(path: Path) -> pl.DataFrame:
+    """One stats.nba.com / stats.wnba.com ``scheduleleaguev2`` capture, ``{END season}.json``, one row per game."""
+    days = json.loads(path.read_text(encoding="utf-8"))["leagueSchedule"]["gameDates"]
+    rows = [
+        {
+            "game_id": game["gameId"],
+            "season": path.stem,
+            "game_date": game["gameDateEst"],
+            "game_status": game["gameStatus"],
+            # The third character of a game id: 1 preseason, 2 regular season, 3 All-Star, 4 playoffs,
+            # 5 play-in, 6 NBA Cup final. (The WNBA files its Commissioner's Cup final under 5.)
+            "game_type": game["gameId"][2],
+        }
+        for day in days
+        for game in day["games"]
+    ]
+    return pl.DataFrame(rows, schema_overrides={"game_status": pl.Int64})
+
+
 def _read_schedule(path: Path, fmt: str) -> pl.DataFrame:
+    if fmt == "scheduleleaguev2":
+        return _league_schedule(path)
     if fmt == "json":
         return pl.DataFrame(json.loads(path.read_text(encoding="utf-8")), infer_schema_length=None)
     if fmt == "csv":
@@ -220,8 +241,10 @@ def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...
     Args:
         repo: The capture repo.
         spec: The source's ``schedule`` config: ``path`` (with ``{season}`` for one file per season),
-            ``format`` (``parquet``, ``json`` or ``csv``), ``id``, ``season``, ``date``, ``completed``
-            (``column`` with ``in`` or ``starts_with``), and optionally ``keep`` (``column`` + ``in``: the
+            ``format`` (``parquet``, ``json``, ``csv``, or ``scheduleleaguev2`` for the NBA and WNBA stats
+            APIs' season schedule), ``id``, ``season``, ``date``, ``completed``
+            (``column`` with ``in`` or ``starts_with``), and optionally ``newest_files`` (read only that many
+            of the newest season files), ``keep`` (``column`` + ``in``: the
             only rows the scraper captures) and ``yearless_date_start_month`` (the date carries a weekday,
             month and day; the year comes from the season).
         extra_ids: Further id columns some capture family keys on.
@@ -233,7 +256,7 @@ def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...
         OSError, ValueError, KeyError, polars.exceptions.PolarsError: When the schedule
             is missing, unreadable, or lacks a configured column.
     """
-    paths = _schedule_paths(repo, spec["path"])
+    paths = _schedule_paths(repo, spec["path"])[-int(spec.get("newest_files", 0)) :]
     repo.materialize(paths)
     fmt = spec.get("format", "parquet")
     frame = pl.concat([_read_schedule(repo.root / p, fmt) for p in paths], how="diagonal")

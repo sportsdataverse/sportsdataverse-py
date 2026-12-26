@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-GITHUB_RAW = "https://raw.githubusercontent.com/sportsdataverse"
-BRANCH = "main"
+from sportsdataverse.raw_source import BRANCH, GITHUB_RAW
 
 
 def raw_github_url(repo: str, *parts: str) -> str:

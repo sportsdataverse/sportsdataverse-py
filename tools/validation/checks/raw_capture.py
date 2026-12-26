@@ -45,6 +45,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -258,15 +259,21 @@ def scanned_seasons(sched: pl.DataFrame, as_of: dt.date, n: int) -> list[int]:
 
 
 def list_family(repo: RawRepo, fam: dict[str, Any], seasons: list[int]) -> tuple[dict[str, Entry], bool]:
-    """Captures of one family as ``{id: Entry}``, and whether the layout is season-partitioned."""
+    """Captures of one family as ``{id: Entry}``, and whether the layout is season-partitioned.
+
+    A family's optional ``ids`` regex drops captures of games the schedule's ``keep`` leaves out (NBA
+    preseason and All-Star games, saved in some seasons only), which would otherwise read as orphans.
+    """
     suffix = fam["suffix"]
+    wanted = re.compile(fam["ids"]) if "ids" in fam else None
     partitioned = "{season}" in fam["dir"]
     dirs = [fam["dir"].format(season=s) for s in seasons] if partitioned else [fam["dir"]]
     out: dict[str, Entry] = {}
     for d in dirs:
         for e in repo.list_dir(d):
-            if e.name.endswith(suffix):
-                out[e.name[: -len(suffix)]] = e
+            gid = e.name[: -len(suffix)]
+            if e.name.endswith(suffix) and (wanted is None or wanted.match(gid)):
+                out[gid] = e
     return out, partitioned
 
 
