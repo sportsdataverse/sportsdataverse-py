@@ -80,11 +80,21 @@ def weighted_corr(x: np.ndarray, y: np.ndarray, w: np.ndarray) -> float:
     return float((w * x * y).sum() / np.sqrt((w * x * x).sum() * (w * y * y).sum()))
 
 
-def next_season(rating: Rating, target: Rating, moved: pl.DataFrame) -> "dict[str, float | None]":
+def carried(rating: Rating, carry_over: float) -> pl.DataFrame:
+    """``person_id, x``: net rating with each player's gap to his team's average player shrunk to ``carry_over``."""
+    average = pl.col("team_net").fill_null(0.0) / 5
+    return rating.players.select(
+        "person_id", (average + carry_over * (pl.col("orapm") + pl.col("drapm") - average)).alias("x")
+    )
+
+
+def next_season(rating: Rating, target: Rating, moved: pl.DataFrame, carry_over: float) -> "dict[str, float | None]":
     """Point 4: how a season-end rating lines up with the next season's on-court rating, transfers apart.
 
     ``target`` must be fitted on the next season alone. The published recipe pools three seasons, so it would
-    contain the season it is being predicted from. Correlation, weighted by next-season possessions.
+    contain the season it is being predicted from. Correlation, weighted by next-season possessions, after
+    :func:`carried`: a one-season on-court rating shares credit among teammates, so it shows only part of their real
+    differences, and a rating at full spread would be marked down for being right. Every rating gets its own factor.
     """
     t = target.players.select(
         "person_id",
@@ -92,7 +102,7 @@ def next_season(rating: Rating, target: Rating, moved: pl.DataFrame) -> "dict[st
         (pl.col("off_poss") + pl.col("def_poss")).alias("w"),
     )
     j = (
-        rating.players.select("person_id", (pl.col("orapm") + pl.col("drapm")).alias("x"))
+        carried(rating, carry_over)
         .join(t, on="person_id", how="inner")
         .join(moved.select("person_id", "group"), on="person_id", how="left")
     )

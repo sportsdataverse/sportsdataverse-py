@@ -18,6 +18,8 @@ from sportsdataverse.mbb.mbb_ncaa_rapm_input import TEAM_PSEUDO_PLAYER, build_pe
 from tools.models.cbb_blended_rating.identity import SLOTS, link_floor_names, name_id
 
 DATASETS = ("possessions", "player_box", "team_rosters", "schedule")
+#: A fitting season's game counts when this share of its possessions has ten linked players.
+MOSTLY = 0.95
 #: Box columns kept, ``release name -> name player_per100_features expects``.
 BOX = {
     "mins": "minutes",
@@ -74,7 +76,8 @@ def coverage(slots: pl.DataFrame, di_games: int) -> "dict[str, float]":
     """Shares of the season's Division I games whose lineups are complete, two ways.
 
     ``complete``: every possession names five different players on both sides. ``rated``: every one of them is also
-    linked to a roster entry. ``possessions_rated`` is the share of possessions with ten linked players.
+    linked to a roster entry. ``mostly_rated``: that holds for at least ``MOSTLY`` of the game's possessions.
+    ``possessions_rated`` is the share of possessions with ten linked players.
     """
     named = pl.all_horizontal(
         [
@@ -84,11 +87,14 @@ def coverage(slots: pl.DataFrame, di_games: int) -> "dict[str, float]":
         + [pl.col(slot).fill_null(TEAM_PSEUDO_PLAYER) != TEAM_PSEUDO_PLAYER for slot in SLOTS]
     )
     rated = named & pl.all_horizontal([pl.col(f"{slot}_linked") == True for slot in SLOTS])  # noqa: E712
-    games = slots.group_by("contest_id").agg(named.all().alias("named"), rated.all().alias("rated"))
+    games = slots.group_by("contest_id").agg(
+        named.all().alias("named"), rated.all().alias("rated"), (rated.mean() >= MOSTLY).alias("mostly")
+    )
     return {
         "di_games": di_games,
         "complete": float(games["named"].sum()) / di_games,
         "rated": float(games["rated"].sum()) / di_games,
+        "mostly_rated": float(games["mostly"].sum()) / di_games,
         "possessions_rated": float(slots.select(rated.mean()).item()),
     }
 

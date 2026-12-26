@@ -635,6 +635,37 @@ def _penalty_accepted_rows(plays: pl.Series) -> pl.Series:
     ).to_series()
 
 
+def _side_named_by_nickname() -> pl.Expr:
+    """The fouling side ("home" / "away") in 2004's texts, which name it by nickname alone; null for any other text.
+
+    The nickname has to be exactly one team's, today's or its 2004 one (:data:`_NICKNAMES_2004`). When both teams share
+    it (two Tigers) the ball decides: it moved against the side that fouled. Null when neither settles it.
+    """
+
+    def squash(e: pl.Expr) -> pl.Expr:
+        return e.str.to_uppercase().str.replace_all(r"[^A-Z0-9]", "")
+
+    name = squash(pl.col("text").str.extract(_PENALTY_ON_NICKNAME, 1))
+    home, away = (
+        pl.any_horizontal(
+            name == squash(pl.col(f"{side}TeamMascot")),
+            name == pl.col(f"{side}TeamId").replace_strict(_NICKNAMES_2004, default=None, return_dtype=pl.Utf8),
+        ).fill_null(False)
+        for side in ("home", "away")
+    )
+    lost = pl.col("end.yardsToEndzone") - pl.col("start.yardsToEndzone")
+    kept_ball = pl.col("start.pos_team.id") == pl.col("end.pos_team.id")
+    home_ball = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+    return (
+        pl.when(home & ~away)
+        .then(pl.lit("home"))
+        .when(away & ~home)
+        .then(pl.lit("away"))
+        .when(home & away & kept_ball & (lost != 0))
+        .then(pl.when(home_ball == (lost > 0)).then(pl.lit("home")).otherwise(pl.lit("away")))
+    )
+
+
 def _penalty_team_text() -> pl.Expr:
     """The text the penalized-team resolver reads: on a declined / offsetting play that enforces another foul
     (:func:`_penalty_enforced`), that foul's clause, so the team whose foul was enforced is penalized (owner,
@@ -1752,6 +1783,18 @@ _PENALTY_TOKEN_RES = [
     # fallback, which charges a non-defensive foul to the offense.
     (re.compile(r"([A-Z(][\w.&'()-]*(?:\s+[A-Z(][\w.&'()-]*){0,2})\s+penalty\s+-?\d+\s+yard"), "suffix"),
 ]
+
+# 2004 names the fouling team by its nickname alone, last in the text: "15 yard penalty on Sooners."
+_PENALTY_ON_NICKNAME = r"\byard penalty on (?:the )?([A-Z][\w &'-]*)\.?\s*$"
+# The 2004 nicknames ESPN's team records no longer carry, by team id. Each comes from that season's fouls: in every game
+# with the name, the other school's fouls use the nickname it still has (20 games, 144 fouls).
+_NICKNAMES_2004 = {
+    62: "WARRIORS",  # Hawai'i
+    183: "ORANGEMEN",  # Syracuse
+    249: "EAGLES",  # North Texas
+    2032: "INDIANS",  # Arkansas State
+    2433: "INDIANS",  # Louisiana Monroe
+}
 
 _SQUASH_RE = re.compile(r"[^A-Z0-9]")
 
@@ -9781,6 +9824,7 @@ class CFBPlayProcess:
             parse_penalty_team_side=_parse_penalty_team_side,
             parse_penalty_spot=_parse_penalty_spot,
             penalty_team_text=_penalty_team_text(),
+            penalty_side=_side_named_by_nickname(),
             sign_penalty_yards=True,
         )
         if {"pos_fumble_lost", "def_fumble_lost"} <= set(play_df.columns):
