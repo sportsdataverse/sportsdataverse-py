@@ -95,6 +95,10 @@ standard errors on the ``prior_mean`` frame. It is off by default, and two
 things stay outside it: an error SHARED between players (``V0`` is taken as
 independent from one player to the next), and any covariance between ``b0`` and
 the season's points, which a prior built from the same games does have.
+With a box-score prior and one college season it brings split-half coverage of
+the offense rating to about 0.92, where 0.95 is nominal and a fit without the
+term has 0.69 to 0.82, so read those intervals as still slightly narrow
+(``tools/models/cbb_rapm_prior_se/check.py``).
 """
 
 from __future__ import annotations

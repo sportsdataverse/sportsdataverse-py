@@ -647,7 +647,7 @@ parse_team_name(["Kansas"], TeamId("Kansas"), box.team.year, home, away)
 
 ### solve_rapm_league {#solve_rapm_league}
 
-`solve_rapm_league(stints: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, prior_mean: "'pl.DataFrame | None'" = None, prior_variance: 'bool' = False, compute_se: 'bool' = True, return_as_pandas: 'bool' = False) -> "'tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]'"`
+`solve_rapm_league(stints: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, prior_mean: 'pl.DataFrame | None' = None, prior_variance: 'bool' = False, compute_se: 'bool' = True, return_as_pandas: 'bool' = False) -> 'tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]'`
 
 Weighted sparse joint O/D ridge over matchup stints.
 
@@ -693,7 +693,7 @@ players.with_columns(
 
 ### split_half_se_check {#split_half_se_check}
 
-`split_half_se_check(resolved: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, refit: "'Any | None'" = None) -> "'tuple[pl.DataFrame, dict[str, float]]'"`
+`split_half_se_check(resolved: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, refit: 'Any | None' = None) -> 'tuple[pl.DataFrame, dict[str, float]]'`
 
 Odd-vs-even-game refit: are the standard errors on the right scale?
 
@@ -739,7 +739,7 @@ possession_deciles(per_player)
 
 ### stack_seasons {#stack_seasons}
 
-`stack_seasons(per_season: "'dict[int, pl.DataFrame]'", target: 'int', decay: 'float') -> 'pl.DataFrame'`
+`stack_seasons(per_season: 'dict[int, pl.DataFrame]', target: 'int', decay: 'float') -> 'pl.DataFrame'`
 
 Pool several seasons' stints into ONE decayed-weight design for `target`.
 
