@@ -1,3 +1,2 @@
-- `sportsdataverse.raw_source` reads a file of a raw data repo from a local checkout or GitHub
-  (`SDV_RAW_ROOT`, `SDV_RAW_<REPO>`), as `.json` or `.json.gz`. The NBA and WNBA stats raw stores
-  now read either too. (#PRNUM)
+- **NBA and WNBA:** the raw stats stores also read captures saved as `.json.gz`. The new
+  `sportsdataverse.raw_source` reads any raw data repo from a local checkout (`SDV_RAW_ROOT`) or GitHub. (#2106)
