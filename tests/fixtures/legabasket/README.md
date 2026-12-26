@@ -23,6 +23,7 @@ Lega Basket Serie A site API (`https://www.legabasket.it/api`), keyless, used by
 | `full/calendar__602__d1.json` | `get-championships-calendar-by-id?id=602&d=1` |
 | `full/calendar__595__d2001.json` | `get-championships-calendar-by-id?id=595&d=2001` (playoff quarterfinals, game 1; saved 2026-12-25) |
 | `full/calendar__529__ph5__cut.json`, `calendar__529__d1__cut.json` | `get-championships-calendar-by-id?id=529&ph_id=5` and `?id=529&d=1` (2023-24 playoffs, whose stages share their round numbers: all quarterfinals, and "round 1", which has the semifinals only; without officials, venues and logos; saved 2026-12-25) |
+| `full/calendar__529__ph6__cut.json`, `calendar__529__ph7__cut.json` | `get-championships-calendar-by-id?id=529&ph_id=6` and `?id=529&ph_id=7` (all 2023–24 semifinal and final games in source order, saved 2026-12-26 UTC with the same field projection as the quarterfinals) |
 | `full/calendar__596.json` | `get-championships-calendar-by-id?id=596` (a finished regular season: its rounds, no games; saved 2026-12-25) |
 | `full/scores__24681__cut.json`, `scores__24683__cut.json`, `scores__24725__cut.json` | `get-championships-matches-scores-by-id?id=<game>&info=true` (2024-25 games that list a player for both clubs; cut to the ids, surnames, points and minutes; saved 2026-12-25) |
 | `full/matches__25602.json` | `get-championships-matches-by-id?id=25602&sc=1` (header + box score) |
