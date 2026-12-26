@@ -9,6 +9,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import DefaultOddsWarning
 from tools.validation.football_drift import _cfb_evidence, _jersey_match, _reconcile, identities
 
 
@@ -18,7 +19,6 @@ def _store(root: Path, folder: str, game: int, data: dict) -> None:
     path.write_text(json.dumps(data), encoding="utf8")
 
 
-@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
 def test_jersey_match_requires_full_replay_and_preserves_original_observation(tmp_path: Path) -> None:
     game = 292480221
     fixture = Path(__file__).parents[1] / "cfb/fixtures/player_ids/numeric_292480221.json.gz"
@@ -42,7 +42,8 @@ def test_jersey_match_requires_full_replay_and_preserves_original_observation(tm
         },
         schema_overrides={"passer_player_name": pl.String, "passer_player_id": pl.Int64},
     ).write_parquet(release / "model_pbp_2009.parquet")
-    rows = list(identities(tmp_path, tmp_path, college_only=True, reparse=True))
+    with pytest.warns(DefaultOddsWarning, match=r"^CFB game 292480221: no pregame spread is available"):
+        rows = list(identities(tmp_path, tmp_path, college_only=True, reparse=True))
     assert len(rows) == 3 and rows[-1]["count"] == 2
     for entry in rows[:-1]:
         assert entry["released_name"] is None and entry["participant_id"] is None
