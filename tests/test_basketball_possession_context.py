@@ -821,3 +821,12 @@ def test_a_steal_listed_without_its_turnover_hands_the_ball_over(team: int, want
     assert out["is_steal"][at] is True and out["is_turnover"].sum() == 0
     row = out.row(at + 1, named=True)
     assert (row["possession_start_type"], row["seconds_into_possession"], row["is_transition"]) == want
+
+
+def test_the_steal_flag_may_be_left_out_but_the_flags_the_rules_need_may_not() -> None:
+    pbp = pl.read_parquet(FX / "second_chance" / "wbb_260402633_pbp.parquet")
+    flagged = enrich_release_pbp(pbp, {})
+    want = espn_possession_context(flagged)
+    assert espn_possession_context(flagged.drop("is_steal")).equals(want.drop("is_steal"))
+    with pytest.raises(ValueError, match="is_rebound"):
+        espn_possession_context(flagged.drop("is_rebound"))

@@ -372,18 +372,21 @@ def _unseen_turnover(rows: pl.DataFrame) -> pl.Expr:
     quarters (three NBA games of 2001-02 list none, and the league's own count did not back the change there).
 
     A free throw at a technical foul's clock is passed over (``_at_tech``): those games call it a plain free throw,
-    and after a technical the ball stays where it was, so the play before it says who had the ball.
+    and after a technical the ball stays where it was, so the side's play before it decides. A foul's own trip at that
+    clock cannot be told apart, so a turnover after one stays unseen.
     """
     halves = (rows["_clk"].max() or 0) > 900
     mistyped = pl.col("text").cast(pl.String).fill_null("").str.contains(r"(?i)^\s*(?:nan)?\s*$|timeout")
     listed = rows.filter(pl.col("_tov") & ~mistyped).height > 0 or rows["_tov"].sum() > _MISTYPED_TURNOVERS
     if not halves or listed or rows["_fga"].sum() < _FULL_GAME_SHOTS:
         return pl.lit(False)
-    before = (
-        pl.when(~pl.col("_at_tech")).then(pl.struct("_team", "_clk", "_made", "_fga", "_ft")).forward_fill().shift(1)
-    )
-    team, clk, made, fga, ft = (before.struct.field(c) for c in ("_team", "_clk", "_made", "_fga", "_ft"))
-    scored = made & (fga | ft) & (team == pl.col("_team")) & ~pl.col("_at_tech")
+    # plays of one side in a row: the play looked back to is this side's, with none of the other's between
+    moved = [pl.col(c) != pl.col(c).shift(1) for c in ("_team", "period_number")]
+    run = (moved[0] | moved[1]).fill_null(True).cum_sum()
+    fields = ("_run", "_clk", "_made", "_fga", "_ft")
+    before = pl.when(~pl.col("_at_tech")).then(pl.struct(run.alias("_run"), *fields[1:])).forward_fill().shift(1)
+    last, clk, made, fga, ft = (before.struct.field(c) for c in fields)
+    scored = made & (fga | ft) & (last == run) & ~pl.col("_at_tech")
     gone = clk - pl.col("_clk")
     later = gone > pl.when(pl.col("_ft")).then(_OWN_FREE_THROW_SECONDS).otherwise(0)
     # the same trip, its shots logged seconds apart: one shooter, and no foul between them

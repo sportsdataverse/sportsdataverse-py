@@ -601,6 +601,8 @@ def espn_possession_context(
     clocks = [pl.col(c) for c in _CLOCK_COLUMNS if c in pbp.columns]
     if not clocks:
         raise ValueError(f"espn_possession_context: pbp lacks a period clock (one of {list(_CLOCK_COLUMNS)})")
+    if missing := [c for c in _DESCRIPTORS if c not in pbp.columns]:
+        raise ValueError(f"espn_possession_context: missing column(s) {missing}")
     clock = pl.coalesce(*clocks)
     # the play order is the descriptors' and second_chance_plays' (order_index where usable, then
     # game_play_number): _ord numbers the rows in it, frame-wide
@@ -622,6 +624,8 @@ def espn_possession_context(
         *([pl.lit(shot_clock, dtype=pl.Float64).alias("_shot_clock")] if shot_clock is not None else []),
         *([pl.col("athlete_id_1").alias("_player")] if "athlete_id_1" in pbp.columns else []),
     )
+    # callers may leave out the steal flag, as _basketball_game_state lets them
+    ev = ev.with_columns(pl.lit(None, dtype=pl.Boolean).alias(c) for c in ("is_steal",) if c not in ev.columns)
     # two possessions of one side in a row: a turnover the feed does not list came between (_unseen_turnover), so the
     # basket before it did not hand the ball over
     runs = ev.group_by(_G, "_poss").agg(

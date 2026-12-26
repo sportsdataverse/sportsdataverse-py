@@ -610,7 +610,14 @@ def test_a_technicals_free_throw_is_no_basket_the_side_lost_the_ball_after() -> 
     assert _starts([board, *fts, technical, shot])[-1] is False  # listed after its free throws
     assert _starts([board, (560, "Foul on B", 2), *fts, shot])[-1] is True
     # the side's own basket before the technical still says the other side lost the ball
-    assert _starts([(590, "A made Two Point Layup.", 1), technical, *fts, shot])[-3:] == [False, False, True]
+    basket = (590, "A made Two Point Layup.", 1)
+    assert _starts([basket, technical, *fts, shot])[-3:] == [False, False, True]
+    assert _starts([board, (560, "A made Two Point Layup.", 1), technical, *fts, shot])[-1] is True
+    # ... but not once the other side has had free throws of its own there (men's 2007-08, 280362633)
+    theirs = [(560, "Foul on A", 1), *[(560, "B made Free Throw.", 2)] * 2]
+    assert _starts([basket, *theirs, technical, *fts, shot])[-1] is False
+    # a technical at another clock says nothing about these free throws
+    assert _starts([board, (580, "Technical Foul on B", 2), (560, "Foul on B", 2), *fts, shot])[-1] is True
 
 
 def test_a_game_needs_70_shots_and_no_turnover_that_says_so() -> None:
