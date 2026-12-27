@@ -371,7 +371,7 @@ def _int(v: Any) -> Optional[int]:
     if isinstance(v, int):
         return v
     if isinstance(v, float):
-        return int(v) if v == int(v) else None
+        return int(v) if v.is_integer() else None
     if isinstance(v, str) and re.fullmatch(r"\s*-?\d+\s*", v):
         return int(v)
     return None

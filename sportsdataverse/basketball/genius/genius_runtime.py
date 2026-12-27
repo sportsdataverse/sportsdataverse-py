@@ -34,11 +34,12 @@ failure, which means the answer is unknown, not empty:
 * **a body for another scope than the one asked for**: a recent-games window of another competition, a ``/u/``
   shell for another match, a competition chooser or schedule for another ORG or competition, a schedule block whose
   link names another match, a widget whose games belong to another webcast ORG;
-* an unfinished game: ``data.json`` is final only once its play-by-play holds the ``game`` / ``end`` row. A live game
-  is refused so a half-played box score is never read as the result.
+* an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
+  ends the last regulation period or an overtime with the score not tied (a game that was over a moment ago and is not
+  closed yet reads the same). Anything else is refused, so a half-played box score is never read as the result.
 
 ``data.json`` names neither its match nor its competition, so its scope cannot be checked beyond shape and the
-finished-game row; the runtime stamps ``_request`` (the ids asked for) on the body so the frames know their
+finished-game check; the runtime stamps ``_request`` (the ids asked for) on the body so the frames know their
 ``match_id``.
 
 Every attempt waits its turn on :data:`sportsdataverse.basketball.basketball_runtime.SESSION` (at least 1 s per host),
@@ -54,7 +55,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.genius.genius_parsers import _NotParsed, _page_record
+from sportsdataverse.basketball.genius.genius_parsers import _int, _NotParsed, _page_record
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -186,19 +187,22 @@ def _page(kind: str, url: str, text: str) -> Dict[str, Any]:
 
 
 def _finished(body: Dict[str, Any]) -> bool:
-    """True when the play-by-play holds the ``game`` / ``end`` action (pbp is newest first).
+    """A ``game`` / ``end`` row, or a scorer who closed the last period and not the game.
 
-    Some scorers close the last period and never the game. That is a final game too: the newest action ends the fourth
-    period or an overtime, and the score is not tied. A file that stops in the middle of a period stays unfinished.
+    ``pbp`` is newest first. Without the row, the newest play must end the last regulation period or an overtime at
+    0:00, and the score must not be tied. Between that play and the ``game`` / ``end`` row a live game looks the same.
     """
     rows = [r for r in body["pbp"] if isinstance(r, dict)]
     if any(r.get("actionType") == "game" and r.get("subType") == "end" for r in rows):
         return True
-    if not rows or (rows[0].get("actionType"), rows[0].get("subType")) != ("period", "end"):
+    last = rows[0] if rows else {}
+    if (last.get("actionType"), last.get("subType"), last.get("gt")) != ("period", "end", "00:00"):
         return False
-    period = rows[0].get("period")
-    home, away = (body["tm"][tno].get("score") for tno in ("1", "2"))
-    return isinstance(period, int) and period >= 4 and None not in (home, away) and home != away
+    # An overtime counts ``period`` from 1 again: only ``periodType`` tells it.
+    if last.get("periodType") != "OVERTIME" and (_int(last.get("period")) or 0) < (_int(body.get("periodsMax")) or 4):
+        return False
+    home, away = (_int(t.get("score")) if isinstance(t, dict) else None for t in (body["tm"]["1"], body["tm"]["2"]))
+    return None not in (home, away) and home != away
 
 
 def _same(got: Any, want: Any) -> bool:
@@ -243,7 +247,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
             )
         if not _finished(body):
             raise AssetFetchError(
-                f"{_rt._where(url)}: the game is not finished (no pbp game/end row); only final games are read"
+                f"{_rt._where(url)}: the game is not finished (no pbp game/end row, and the newest row does not end the "
+                "last period with a decided score); only final games are read"
             )
         body["_request"] = {"match_id": int(ids[0])}
         return body

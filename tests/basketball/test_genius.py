@@ -485,26 +485,51 @@ def test_data_json_without_both_teams_or_pbp_is_refused(answer):
 def test_an_unfinished_game_is_refused(answer):
     body = _full()
     body.pop("_request")
-    body["pbp"] = [r for r in body["pbp"] if not (r["actionType"] == "game" and r["subType"] == "end")]
+    ends = [i for i, r in enumerate(body["pbp"]) if (r["actionType"], r["subType"]) == ("period", "end")]
+    # a play of the overtime is the newest row, and the end of the fourth period is among the older ones
+    body["pbp"] = body["pbp"][ends[0] + 1 :]
+    assert body["pbp"][0]["periodType"] == "OVERTIME" and len(ends) > 1
     answer(200, json.dumps(body))
     with pytest.raises(AssetFetchError, match="not finished"):
         rt._get(DATA_URL)
 
 
-@pytest.mark.parametrize(
-    ("newest", "score", "final"),
-    [
-        ({"actionType": "period", "subType": "end", "period": 4}, (98, 85), True),
-        ({"actionType": "period", "subType": "end", "period": 5, "periodType": "OVERTIME"}, (98, 101), True),
-        ({"actionType": "period", "subType": "end", "period": 4}, (85, 85), False),  # overtime comes
-        ({"actionType": "period", "subType": "end", "period": 3}, (70, 60), False),
-        ({"actionType": "period", "subType": "end", "period": 4}, (None, None), False),
-        ({"actionType": "freethrow", "subType": "2of2", "period": 4}, (71, 98), False),  # the file stops here
-    ],
-)
-def test_a_closed_last_period_with_a_decided_score_is_a_final_game(answer, newest, score, final):
+def test_an_overtime_game_that_was_never_closed_is_read(answer):
     body = _full()
     body.pop("_request")
+    body["pbp"] = [r for r in body["pbp"] if (r["actionType"], r["subType"]) != ("game", "end")]
+    newest = body["pbp"][0]
+    assert (newest["actionType"], newest["period"], newest["periodType"]) == ("period", 1, "OVERTIME")
+    answer(200, json.dumps(body))
+    assert rt._get(DATA_URL)["pbp"][0] == newest
+
+
+@pytest.mark.parametrize(
+    ("newest", "score", "periods", "final"),
+    [
+        ({"period": 4}, (98, 85), 4, True),
+        ({"period": 1, "periodType": "OVERTIME"}, (98, 101), 4, True),
+        ({"period": "4"}, ("98", 85), 4, True),
+        ({"period": 4}, (98, 85), None, True),  # files of 2014-15 don't say how many periods there are
+        ({"period": 2}, (98, 85), 2, True),
+        ({"period": 1}, (20, 15), None, False),
+        ({"period": 3}, (70, 60), 4, False),
+        ({"period": 4}, (85, 85), 4, False),  # overtime comes
+        ({"period": 4}, (85, "85"), 4, False),
+        ({"period": 4}, (98, None), 4, False),
+        ({"period": 4}, (None, None), 4, False),
+        ({"period": 4}, ("", 5), 4, False),
+        ({"period": 4}, (float("nan"), 5), 4, False),
+        ({"period": 4, "gt": "03:12"}, (60, 50), 4, False),
+        ({"period": 4, "subType": "start", "gt": "10:00"}, (60, 50), 4, False),
+        ({"period": 4, "actionType": "freethrow", "subType": "2of2"}, (71, 98), 4, False),  # the file stops here
+    ],
+)
+def test_a_closed_last_period_with_a_decided_score_is_a_final_game(answer, newest, score, periods, final):
+    newest = {"actionType": "period", "subType": "end", "gt": "00:00"} | newest
+    body = _full()
+    body.pop("_request")
+    body["periodsMax"] = periods
     older = [r for r in body["pbp"] if r["actionType"] not in ("game", "period")]
     body["pbp"] = [newest, *older]
     body["tm"]["1"]["score"], body["tm"]["2"]["score"] = score
