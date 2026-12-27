@@ -192,7 +192,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`roc_auc`](reference/additional/models-and-calculators-3#roc_auc)
 - [`save_artifact`](reference/additional/models-and-calculators-3#save_artifact)
 - [`score_to_tuple`](reference/additional/models-and-calculators-3#score_to_tuple)
-- [`simulate_game`](reference/additional/models-and-calculators-3#simulate_game)
+- [`simulate_game`](reference/additional/models-and-calculators-4#simulate_game)
 - [`slow_regression`](reference/additional/models-and-calculators-4#slow_regression)
 - [`spearman_corr`](reference/additional/models-and-calculators-4#spearman_corr)
 - [`talent_split_mse`](reference/additional/models-and-calculators-4#talent_split_mse)

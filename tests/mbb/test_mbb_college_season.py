@@ -24,7 +24,7 @@ from polars.testing import assert_frame_equal
 from scipy.stats import norm
 
 from sportsdataverse.mbb.mbb_bracketology import project_bracket
-from sportsdataverse.mbb.mbb_ncaa_tournament import _SLOT_OF, _bracket_slots, _play_tournament
+from sportsdataverse.mbb.mbb_ncaa_tournament import _SLOT_OF, _bracket_slots, _play_tournament, _seed_units
 from sportsdataverse.mbb.mbb_college_season import (
     TOURNAMENT_ROUNDS,
     _bracket_order,
@@ -37,6 +37,7 @@ from sportsdataverse.mbb.mbb_college_season import (
     season_prior,
     simulate_season,
     split_season,
+    tournament_field_size,
 )
 from sportsdataverse._common.team_strength import CONFERENCE_MIN_TEAMS, ESPN_INDEPENDENTS_ID
 from sportsdataverse.mbb.mbb_prediction_constants import (
@@ -276,6 +277,87 @@ def test_first_four_seed_structure_and_bubble(corpus):
     assert lfi["at_large_rank"].sort().to_list() == [33, 34, 35, 36]
     # the last four in play in the First Four: they share their seed line in pairs
     assert lfi.group_by("projected_seed").len()["len"].min() >= 2
+
+
+def _as_season(frame: pl.DataFrame, season: int) -> pl.DataFrame:
+    return frame.with_columns(pl.lit(season, dtype=frame.schema["season"]).alias("season"))
+
+
+def test_field_size_by_season():
+    """The NCAA's own dates: men 65 in 2001, 68 in 2011, 76 in 2027; women 68 in 2022, 76 in 2027."""
+    men = {1985: 64, 2000: 64, 2001: 65, 2010: 65, 2011: 68, 2026: 68, 2027: 76}
+    women = {1994: 64, 2021: 64, 2022: 68, 2026: 68, 2027: 76}
+    assert {s: tournament_field_size(s) for s in men} == men
+    assert {s: tournament_field_size(s, "womens") for s in women} == women
+    with pytest.raises(ValueError, match="mens"):
+        tournament_field_size(2027, "wbb")
+
+
+def test_76_team_field_and_its_opening_round(corpus):
+    """2024's résumés under the 2027 format: 44 at-large bids and 12 opening games, six of each kind.
+
+    The NCAA (2026-05-07): the 12 lowest-seeded automatic qualifiers play six Opening Round games and the 12
+    lowest-seeded at-large teams the other six, each against its neighbor on the seed list.
+    """
+    sel = corpus["selection"]
+    br = season_bracketology(_as_season(sel.resume, 2027), sel.auto_bids, league=corpus["league"])
+    field = br.filter(pl.col("bid") == True)  # noqa: E712
+    assert field.height == 76
+    assert field["auto_bid"].sum() == 32
+    # the field of 68 is inside it, and the eight added teams are the next eight at-large
+    old = season_bracketology(sel.resume, sel.auto_bids, league=corpus["league"])
+    assert set(old.filter(pl.col("bid") == True)["team_id"]) < set(field["team_id"])  # noqa: E712
+    assert field["at_large_rank"].max() == 44
+    score, bid, auto = (
+        br[c].fill_null(-9.0 if c == "resume_score" else False).to_numpy() for c in ("resume_score", "bid", "auto_bid")
+    )
+    units = _seed_units(score, bid, auto)
+    assert units is not None and len(units) == 64
+    pairs = [u for u in units if len(u) == 2]
+    assert [sum(bool(auto[a]) for a, _ in pairs), len(pairs)] == [6, 12]
+    for kind in (True, False):
+        order = [i for i in np.argsort(-score, kind="stable") if bid[i] and auto[i] == kind]
+        assert sorted(p for p in pairs if auto[p[0]] == kind) == sorted(
+            order[k : k + 2] for k in range(len(order) - 12, len(order), 2)
+        )
+    # six auto-bid pairs hold the last six slots: all four of the 16 line and two of the 15 line
+    line = field.group_by("projected_seed").len().sort("projected_seed")["len"].to_list()
+    assert len(line) == 16 and line[15] == 8 and line[14] == 6 and sum(line) == 76
+    labels = {
+        k: br.filter(pl.col("bubble") == k)["at_large_rank"].sort().to_list()
+        for k in br["bubble"].drop_nulls().unique()
+    }
+    assert labels == {
+        "last_four_byes": [29, 30, 31, 32],  # ranks 33 to 44 play in the Opening Round
+        "last_four_in": [41, 42, 43, 44],
+        "first_four_out": [45, 46, 47, 48],
+        "next_four_out": [49, 50, 51, 52],
+    }
+
+
+@pytest.mark.parametrize(("season", "size", "last_line"), [(2010, 65, 5), (2000, 64, 4)])
+def test_older_fields(corpus, season, size, last_line):
+    """65 teams is one game between the two lowest auto-bids; 64 has no opening game."""
+    sel = corpus["selection"]
+    br = season_bracketology(_as_season(sel.resume, season), sel.auto_bids, league="mens")
+    field = br.filter(pl.col("bid") == True)  # noqa: E712
+    assert field.height == size
+    line = field.group_by("projected_seed").len().sort("projected_seed")["len"].to_list()
+    assert line == [4] * 15 + [last_line]
+
+
+def test_season_sim_plays_the_76_team_tournament(corpus):
+    inp = corpus["selection"]
+    kw = {"league": corpus["league"], "n_sims": 200, "seed": 3}
+    sims = {
+        s: simulate_season(inp.played, inp.remaining, inp.teams, _as_season(inp.resume, s), **kw) for s in (2027, 2000)
+    }
+    for season, size in ((2027, 76.0), (2000, 64.0)):
+        sim = sims[season]
+        assert abs(sim["bid_prob"].sum() - size) < 1e-9
+        assert abs(sim["champion_prob"].sum() - 1.0) < 1e-9
+        assert abs(sim["reach_s16_prob"].sum() - 16.0) < 1e-9
+        assert (sim["reach_s16_prob"] <= sim["bid_prob"] + 1e-9).all()
 
 
 def test_ineligible_team_gets_no_bid(corpus):

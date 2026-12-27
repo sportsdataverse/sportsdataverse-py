@@ -118,6 +118,8 @@ Real single-game ESPN Core v2 `.../plays` captures, one per league. Captured
 |---|---|---|---|---|
 | `college_baseball_game_plays.json` | 401874444 | 71 | away 3, home 4 | 9-inning game; used by the real-fixture correctness + oracle-gate tests. |
 | `college_softball_game_plays.json` | 401873598 | 59 | away 4, home 5 | 7-inning game (regulation confirmed: max `period.number` observed == 7). |
+| `college_baseball_game_plays_regular_season.json` | 401748961 | 112 | see the test | A regular-season game (2025), whose rows give the state BEFORE each play; the two captures above are tournament games, whose rows give it after. Captured 2026-12-27 from the Core v2 `.../plays?limit=1000` route, trimmed to the `Play Result` and `Start Batter/Pitcher` rows and the fields the reconstruction reads (athlete links dropped). |
+| `college_softball_game_plays_regular_season.json` | 401747287 | 85 | see the test | Same, softball (2025). |
 | `college_baseball_summary.json` | 401874444 | — | — | Site v2 summary capture for the same game; not currently consumed by the RE24/WPA port (state reconstruction only needs `game_plays`). |
 | `college_softball_summary.json` | 401873598 | — | — | Same, softball. |
 

@@ -95,6 +95,10 @@ def add_clock_columns(pbp: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+# where nine junior leagues put goals they have no location for
+_CANVAS_CORNER = (600.0, 300.0)
+
+
 def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     """Add normalized coordinate columns from the raw canvas ``x_coord``/``y_coord``.
 
@@ -137,6 +141,10 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     columns (``x_coord_original`` / ``_neutral`` / ``_fixed`` / ``_right`` and
     ``y_coord_vertical``); a null ``y_coord`` nulls the y-derived ones (and
     ``x_coord_vertical``). The feed gives both or neither.
+    A row at exactly (600, 300), the canvas's corner, has no location: nine junior leagues
+    (AJHL, BCHL, CCHL, GOJHL, KIJHL, MHL, NOJHL, SJHL, VIJHL) locate only goals, all of them there,
+    and none of the PWHL's 39,296 located events of 2025 and 2026 is there. Its
+    coordinate columns are null.
     Rows whose side is unknown (no ``team_id`` / ``home_team_id`` column, or a
     null or empty id in either, as on faceoffs or a game without its summary)
     produce null for the right and vertical columns.
@@ -180,6 +188,9 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     if {"x_coord_original", "y_coord_original"} <= set(pbp.columns):
         ox = pl.coalesce(pl.col("x_coord_original").cast(pl.Float64, strict=False), ox)
         oy = pl.coalesce(pl.col("y_coord_original").cast(pl.Float64, strict=False), oy)
+
+    placeholder = (ox == _CANVAS_CORNER[0]) & (oy == _CANVAS_CORNER[1])
+    ox, oy = (pl.when(placeholder.fill_null(False)).then(None).otherwise(v) for v in (ox, oy))
 
     # Intermediate transformed coordinates (R lines 489-490):
     #   x_coord = (x_coord / 3) - 100

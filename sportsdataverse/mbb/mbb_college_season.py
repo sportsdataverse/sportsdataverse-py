@@ -30,9 +30,10 @@ Sources for the fixed rules (no fitted numbers here):
 * **Quads** are in ``LEAGUE_CONSTANTS[league].quad_thresholds``
   (:mod:`sportsdataverse.mbb.mbb_prediction_constants`), from the NCAA's selection-criteria
   explainer (2025-03-05). The men's and women's ranges differ.
-* **Field.** 68 teams: every conference-tournament champion (the auto-bid) plus the best
-  at-large résumés. The First Four is the last four at-large teams and the four lowest auto-bid
-  teams, two games each, so 64 seed slots fill four per seed line.
+* **Field.** 68 teams, 76 from 2027 (:func:`tournament_field_size`): every conference-tournament
+  champion (the auto-bid) plus the best at-large résumés. The lowest at-large teams and the lowest
+  auto-bid teams, four of each in a 68-team field and 12 in a 76-team field, play the opening games
+  in pairs, so 64 seed slots fill four per seed line.
 
 Fitted numbers (``tools/fit_preseason_prior.py``, in
 :data:`~sportsdataverse.mbb.mbb_prediction_constants.PRESEASON_PRIOR`):
@@ -64,8 +65,8 @@ from scipy.stats import norm
 
 from sportsdataverse._common.league_context import MIN_COHORT_TEAMS, attach_ranks, attach_sample_sizes
 from sportsdataverse.mbb.mbb_ncaa_tournament import (
+    _OPENING_TEAMS,
     _SEED_LINES,
-    FIELD_SIZE,
     TOURNAMENT_ROUNDS,
     _bracket_order,
     _ncaa_tournament_started,
@@ -73,11 +74,11 @@ from sportsdataverse.mbb.mbb_ncaa_tournament import (
     _seed_field,
     _seed_units,
     _tournament_rounds,
+    tournament_field_size,
 )
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
-    "FIELD_SIZE",
     "NET_ESTIMATE_WEIGHTS",
     "RPI_LOCATION_WEIGHTS",
     "RPI_WEIGHTS",
@@ -96,6 +97,7 @@ __all__ = [
     "season_resume",
     "simulate_season",
     "split_season",
+    "tournament_field_size",
     "with_conf_games",
 ]
 
@@ -801,10 +803,15 @@ def _conference_status(results: pl.DataFrame, teams: pl.DataFrame) -> pl.DataFra
 # --- field selection and seeding -----------------------------------------------------------
 
 
-def _bubble_labels(at_large_rank: pl.Expr, slots: int) -> pl.Expr:
-    """Bracketology's bubble: the last four byes / in and the first / next four out."""
+def _bubble_labels(at_large_rank: pl.Expr, slots: int, opening: int) -> pl.Expr:
+    """Bracketology's bubble: the last four byes / in and the first / next four out.
+
+    The last ``opening`` at-large teams play an opening game, so the last four byes are the four above
+    them. With 12 there, the eight between the byes and the last four in carry no label.
+    """
+    byes = slots - max(opening, 4)
     return (
-        pl.when(at_large_rank.is_between(slots - 7, slots - 4))
+        pl.when(at_large_rank.is_between(byes - 3, byes))
         .then(pl.lit("last_four_byes"))
         .when(at_large_rank.is_between(slots - 3, slots))
         .then(pl.lit("last_four_in"))
@@ -841,7 +848,7 @@ BRACKETOLOGY_SCHEMA: dict[str, pl.DataType] = {
 
 
 def season_bracketology(
-    resume: pl.DataFrame, auto_bids: pl.DataFrame, *, league: str = "mens", field_size: int = FIELD_SIZE
+    resume: pl.DataFrame, auto_bids: pl.DataFrame, *, league: str = "mens", field_size: int | None = None
 ) -> pl.DataFrame:
     """The ``bracketology`` table: the projected field, seeds and bubble from one résumé.
 
@@ -849,12 +856,13 @@ def season_bracketology(
         resume: :func:`season_resume` for one season.
         auto_bids: :func:`conference_auto_bids`.
         league: ``"mens"`` or ``"womens"``.
-        field_size: The field (68).
+        field_size: Teams in the field; ``None`` (default) is the season's own (:func:`tournament_field_size`).
 
     Returns:
         One row per Division I team, best ``resume_score`` first. ``at_large_rank`` orders the
         teams without an auto-bid; ``bubble`` labels at-large ranks around the cut
-        (``last_four_byes``, ``last_four_in``, ``first_four_out``, ``next_four_out``).
+        (``last_four_byes``, ``last_four_in``, ``first_four_out``, ``next_four_out``). The last four byes are the
+        last at-large teams that skip the opening games.
 
     Example:
         Quick start::
@@ -864,6 +872,8 @@ def season_bracketology(
     """
     from sportsdataverse.mbb.mbb_bracketology import project_bracket
 
+    if field_size is None:
+        field_size = tournament_field_size(int(resume.get_column("season")[0]), league) if resume.height else 68
     auto_ids = set(auto_bids.get_column("team_id").to_list())
     champs = set(auto_bids.filter(pl.col("champion") == True).get_column("team_id").to_list())  # noqa: E712
     proj = project_bracket(
@@ -880,7 +890,7 @@ def season_bracketology(
         .with_columns(
             pl.col("auto_bid", "bid").fill_null(False),
             pl.col("team_id").is_in(sorted(champs)).alias("conf_champion"),
-            _bubble_labels(pl.col("at_large_rank"), slots).alias("bubble"),
+            _bubble_labels(pl.col("at_large_rank"), slots, _OPENING_TEAMS.get(field_size, (0, 0))[0]).alias("bubble"),
         )
         .select(list(BRACKETOLOGY_SCHEMA))
         .sort("season", "resume_score", descending=[False, True], nulls_last=True)
@@ -1175,7 +1185,9 @@ def _conference_bids(
     return auto
 
 
-def _select_field(score: np.ndarray, auto: np.ndarray, eligible: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def _select_field(
+    score: np.ndarray, auto: np.ndarray, eligible: np.ndarray, field_size: int
+) -> tuple[np.ndarray, np.ndarray]:
     """At-large bids and the field, per sim: the best eligible résumés after the auto-bids."""
     b, n = score.shape
     al_score = np.where(auto | ~eligible[None, :], -np.inf, score)
@@ -1183,7 +1195,7 @@ def _select_field(score: np.ndarray, auto: np.ndarray, eligible: np.ndarray) -> 
     al_rank = np.empty_like(order_al)
     al_rank[np.arange(b)[:, None], order_al] = np.arange(n)[None, :]
     n_auto = auto.sum(axis=1)
-    at_large = (~auto) & eligible[None, :] & (al_rank < (FIELD_SIZE - n_auto)[:, None])
+    at_large = (~auto) & eligible[None, :] & (al_rank < (field_size - n_auto)[:, None])
     return at_large, auto | at_large
 
 
@@ -1266,7 +1278,7 @@ def simulate_season(
     alive seeded by conference record (byes to the top seeds; an ineligible champion passes the
     auto-bid to the runner-up), then rebuilds each team's résumé (WAB and Quad-1 wins move with
     the simulated results; ratings and opponent ranks stay at their as-of values, SoS covers
-    every scheduled game) and selects and seeds the 68-team field as
+    every scheduled game) and selects and seeds the season's field (68 teams, 76 from 2027) as
     :func:`season_bracketology` does, then plays its NCAA tournament (:mod:`~sportsdataverse.mbb.mbb_ncaa_tournament`).
 
     Each simulated season first draws one AdjEM shift per team, the error of its as-of rating
@@ -1303,6 +1315,7 @@ def simulate_season(
     """
     res = resume.sort("team_id")
     n = res.height
+    size = tournament_field_size(int(res.get_column("season")[0]), league)
     idx = {t: i for i, t in enumerate(res.get_column("team_id").to_list())}
     # a team with no rating yet (preseason, or no box score) plays as the weakest rated team
     em_min = res.get_column("adj_em").min()
@@ -1317,7 +1330,7 @@ def simulate_season(
     noise = _rating_noise(col("games"), sched, league, rating_noise)
     t["tau"] = noise["tau"]
     rng, t_rng = np.random.default_rng(seed), np.random.default_rng([seed, 1])
-    # shortcut: null from the First Four on, not conditioned on the real bracket; upgrade when it is an input
+    # shortcut: null from the first tournament game on, not conditioned on the real bracket; upgrade when it is an input
     tourney, n_played = not _ncaa_tournament_started(played), 0
     game_sd = lambda a, b: game_noise_sd(noise["tau"][a], noise["tau"][b], league)  # noqa: E731
     for start in range(0, n_sims, batch):
@@ -1334,7 +1347,7 @@ def simulate_season(
         acc["cwins"] += got[:, n : 2 * n].sum(axis=0)
         auto = _conference_bids(rng, cpct, status, idx, t, acc, league)
         score = _selection_score(base, t, em + shift * noise["moved"][None, :] if rating_noise else None)
-        at_large, bid = _select_field(score, auto, t["eligible"])
+        at_large, bid = _select_field(score, auto, t["eligible"], size)
         units = [_seed_units(score[s], bid[s], auto[s]) for s in range(b)]
         for s in range(b):
             seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s], units[s])] += 1

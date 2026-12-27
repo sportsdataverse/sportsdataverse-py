@@ -9,15 +9,15 @@ description: "sdv-py Genius Sports LiveStats: endpoint references, dataset loade
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [Genius Sports LiveStats](#genius-sports-livestats) | `fibalivestats.dcd.shared.geniussports.com`, `hosted.dcd.shared.geniussports.com`, `widget.wh.geniussports.com` | 59 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 50 | — |
+| [Genius Sports LiveStats](#genius-sports-livestats) | `fibalivestats.dcd.shared.geniussports.com`, `hosted.dcd.shared.geniussports.com`, `widget.wh.geniussports.com` | 89 | none |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 80 | — |
 
 ## Genius Sports LiveStats {#genius-sports-livestats}
 
 | Reference | Functions |
 |---|---:|
 | [Genius Sports LiveStats (fibalivestats.dcd.shared.geniussports.com, 20+ competitions)](reference/genius) | 11 |
-| [Hand-written wrappers](reference/additional/genius-sports-livestats) | 48 |
+| [Hand-written wrappers](reference/additional/genius-sports-livestats) | 78 |
 ## Tools and helpers
 
 ### IDs and crosswalks {#ids-and-crosswalks}

@@ -16,7 +16,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 116 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 118 | — |
 
 ## ESPN {#espn}
 
@@ -72,8 +72,10 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 ### Play-by-play processing {#play-by-play-processing}
 
+- [`nhl_game_pbp`](reference/additional/play-by-play-processing#nhl_game_pbp)
 - [`nhl_microstat_pbp`](reference/additional/play-by-play-processing#nhl_microstat_pbp)
 - [`nhl_pbp_disk`](reference/additional/play-by-play-processing#nhl_pbp_disk)
+- [`nhl_web_pbp_to_full`](reference/additional/play-by-play-processing#nhl_web_pbp_to_full)
 - [`nhl_web_pbp_to_microstat`](reference/additional/play-by-play-processing#nhl_web_pbp_to_microstat)
 
 ### Models and calculators {#models-and-calculators}
@@ -374,6 +376,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`nhl_edge_team_skating_speed_top_10`](reference/nhl_edge/team#nhl_edge_team_skating_speed_top_10) | [`nhl_edge_team_skating_speed_top_10`](https://fastRhockey.sportsdataverse.org/reference/nhl_edge_team_skating_speed_top_10.html) |
 | [`nhl_edge_team_zone_time_details`](reference/nhl_edge/team#nhl_edge_team_zone_time_details) | [`nhl_edge_team_zone_time_details`](https://fastRhockey.sportsdataverse.org/reference/nhl_edge_team_zone_time_details.html) |
 | [`nhl_edge_team_zone_time_top_10`](reference/nhl_edge/team#nhl_edge_team_zone_time_top_10) | [`nhl_edge_team_zone_time_top_10`](https://fastRhockey.sportsdataverse.org/reference/nhl_edge_team_zone_time_top_10.html) |
+| [`nhl_game_pbp`](reference/additional/play-by-play-processing#nhl_game_pbp) | [`nhl_game_pbp`](https://fastRhockey.sportsdataverse.org/reference/nhl_game_pbp.html) |
 | [`nhl_game_story`](reference/additional/analytics#nhl_game_story) | [`nhl_pbp_game_story`](https://fastRhockey.sportsdataverse.org/reference/nhl_pbp_game_story.html) |
 | [`nhl_goalie_gsax`](reference/additional/models-and-calculators#nhl_goalie_gsax) | [`nhl_goalie_gsax`](https://fastRhockey.sportsdataverse.org/reference/nhl_goalie_gsax.html) |
 | [`nhl_goalie_leaders`](reference/nhl_api_web/other#nhl_goalie_leaders) | [`nhl_goalie_stats_leaders`](https://fastRhockey.sportsdataverse.org/reference/nhl_goalie_stats_leaders.html) |

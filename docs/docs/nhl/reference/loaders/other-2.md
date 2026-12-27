@@ -218,7 +218,7 @@ One row per skater and season: goals and wins above replacement, split into even
 | `pens` | Float64 | Goals above replacement from penalties drawn less penalties taken. |
 | `faceoffs` | Float64 | Goals above replacement from faceoffs. |
 | `gar` | Float64 | Goals above replacement: ev_off + ev_def + pp + pk + pens + faceoffs. |
-| `war` | Float64 | Wins above replacement: gar divided by the season's goals per win. |
+| `war` | Float64 | Wins above replacement: gar divided by goals per win, one value for every season (6.596 in the tables published before December 27, 2026). |
 
 ```python
 load_nhl_skater_war(seasons=2026)

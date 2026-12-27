@@ -9,13 +9,10 @@ Two ERA-scale estimators, both compute-on-demand (no bundled artifact):
 - :func:`siera_like` (**experimental / provisional**) — the published SIERA
   functional form
   ``b0 + b1*k_pct + b2*bb_pct + b3*gb_pct + b4*gb_pct**2 + b5*(k_pct*gb_pct)``
-  evaluated with ``mlb_pitching_constants.siera_coef``. Those coefficients are
-  **SEEDED literature placeholders**, identical across seasons, so ``siera_like``
-  should be read as directionally indicative (higher K% lowers it, etc.), not a
-  calibrated ERA estimate: it ran 0.86 runs below the next season's ERA in
-  2024-2026 (``tools/models/mlb_pitching/fit_era_siera.py``, which also holds a
-  fitted set that is not adopted). ``x_era`` is the validated ERA estimator (oracle-gated
-  vs Savant's xERA); prefer it.
+  evaluated with ``mlb_pitching_constants.siera_coef``, fitted on the pitcher's
+  next-season ERA (``tools/models/mlb_pitching/fit_era_siera.py``). One set of
+  coefficients serves every season. It forecasts: read ``x_era``, checked against
+  Savant's xERA, for how a pitcher did.
 
 Follows the published SIERA methodology (cited as a reference; no code
 copied, so no license obligation).
@@ -160,10 +157,16 @@ def siera_like(
     """SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
 
     Evaluates the published SIERA functional form with
-    ``mlb_pitching_constants.siera_coef``, which are **SEEDED literature
-    placeholders**, not fitted. Treat the output as directionally indicative, not
-    a calibrated ERA (it ran 0.86 runs below the 2024-2026 next-season ERA
-    of pitchers with 200 batters faced in both seasons); use :func:`x_era`, checked against Savant's xERA, instead.
+    ``mlb_pitching_constants.siera_coef``, fitted on next-season ERA for pitchers
+    with 200 batters faced in both seasons. On 2024-2026, seasons outside the
+    fit, it misses that ERA by 1.07 runs (RMSE); the average ERA misses by 1.16
+    and last season's own ERA by 1.43. The walk rate adds little to it, and
+    below a ground-ball rate of about 0.36 fewer ground balls lower the estimate.
+    Every pitcher is scored: under about 30 batters faced, which most postseason
+    lines are, the value can be far off and even negative. A pitcher
+    with no batted ball, or a frame without ``bb_type``, is scored at a
+    ground-ball rate of 0, which reads about 1.2 runs too low. Use
+    :func:`x_era`, checked against Savant's xERA, for how a pitcher did.
     The frame is first cut to one season type by Savant's ``game_type``, as in
     :func:`x_era`.
 

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 
 import numpy as np
 import polars as pl
+import pytest
 
 from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent, team_game_xg_rates
 
@@ -260,3 +262,70 @@ def test_adjust_rate_opponent_empty_input():
     out = adjust_rate_opponent(empty, for_col="xgf", against_col="xga", hfa=0.2, avg=2.5, shrink_k=15.0)
     assert out.height == 0
     assert out.schema["team"] == pl.Utf8
+
+
+# --- Early-season ratings: real games, before every team is tied to every other -----------------------------------
+
+SOLVE = {"for_col": "xgf", "against_col": "xga", "hfa": 0.0298, "avg": 2.0, "shrink_k": 15.0}
+
+
+@pytest.fixture(scope="module")
+def early() -> pl.DataFrame:
+    """The even-strength rates of the first 20 game days of 2020-21 and the first 45 of 2024-25."""
+    path = Path(__file__).parents[1] / "fixtures" / "nhl_prediction" / "early_season_game_rates.parquet"
+    return pl.read_parquet(path).with_columns(neutral_site=pl.lit(False))
+
+
+def _net_before_shrinking(ratings: pl.DataFrame) -> dict[str, float]:
+    games = pl.col("games")
+    return dict(ratings.select("team", pl.col("adj_net") * (games + SOLVE["shrink_k"]) / games).iter_rows())
+
+
+def test_two_teams_that_have_only_met_each_other(early):
+    """New Jersey and Buffalo opened 2024-25 with two games in Prague. Until 2026-12-26 both came out league average."""
+    prague = early.filter(pl.col("season") == 2025, pl.col("date") <= dt.date(2024, 10, 5))
+    assert prague.height == 4 and set(prague["team"]) == {"BUF", "NJD"}
+    devils = prague.filter(team="NJD")
+    edge = devils.select((pl.col("xgf") - pl.col("xga")).mean()).item() - SOLVE["hfa"] * (
+        2 * devils["is_home"].mean() - 1
+    )
+    ratings = adjust_rate_opponent(prague, **SOLVE)
+    net = dict(ratings.select("team", "adj_net").iter_rows())
+    # Each game says how far apart they are; each gets half of it, then 2 games against 15 of the league's.
+    assert net["NJD"] == pytest.approx(edge / 2 * 2 / 17, abs=1e-4) and abs(net["NJD"]) > 0.01
+    assert net["BUF"] == pytest.approx(-net["NJD"], abs=1e-4)
+
+
+@pytest.mark.parametrize(("season", "days"), [(2025, range(1, 13)), (2021, range(1, 21))])
+def test_every_early_day_settles(early, season, days):
+    """A team's net rating is its average edge plus its opponents' ratings, on every one of the first days."""
+    games = early.filter(pl.col("season") == season)
+    dates = games["date"].unique().sort()
+    for day in days:
+        played = games.filter(pl.col("date") <= dates[day - 1])
+        net = _net_before_shrinking(adjust_rate_opponent(played, **SOLVE))
+        side = pl.when(pl.col("is_home") == True).then(SOLVE["hfa"]).otherwise(-SOLVE["hfa"])
+        edge = pl.col("xgf") - pl.col("xga") - side + pl.col("opp_team").replace_strict(net, return_dtype=pl.Float64)
+        for team, expected in played.group_by("team").agg(edge.mean()).iter_rows():
+            assert net[team] == pytest.approx(expected, abs=1e-3), (season, day, team)
+
+
+def test_each_group_of_teams_is_centered_on_the_league_average(early):
+    """In 2020-21 no team left its division, so each of the four is a league of its own all season."""
+    games = early.filter(pl.col("season") == 2021)
+    ratings = adjust_rate_opponent(games, **SOLVE)
+    north = ["CGY", "EDM", "MTL", "OTT", "TOR", "VAN", "WPG"]
+    assert set(games.filter(pl.col("team").is_in(north))["opp_team"]) == set(north)
+    for division in (pl.col("team").is_in(north), ~pl.col("team").is_in(north)):
+        part = ratings.filter(division).with_columns(
+            level=(pl.col("adj_for") + pl.col("adj_against") - 2 * SOLVE["avg"]) * (pl.col("games") + SOLVE["shrink_k"])
+        )
+        assert part["level"].sum() / part["games"].sum() == pytest.approx(0, abs=1e-3)
+
+
+def test_later_days_have_not_moved(early):
+    """After 45 game days the old full-step solve had settled: its values, to the solver's tolerance."""
+    ratings = adjust_rate_opponent(early.filter(pl.col("season") == 2025), **SOLVE)
+    before = {"SJS": (1.789036, 2.193901), "TOR": (1.967365, 1.876100), "WPG": (2.023979, 2.008208)}
+    for team, values in before.items():
+        assert ratings.filter(team=team).select("adj_for", "adj_against").row(0) == pytest.approx(values, abs=2e-4)

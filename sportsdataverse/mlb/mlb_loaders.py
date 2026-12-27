@@ -58,6 +58,7 @@ __all__ = [
     "load_ncaa_baseball_team_group_seasons",
     "load_mlb_team_aliases",
     "load_mlb_park_dimensions",
+    "load_mlb_park_outlines",
     "load_mlb_depth_charts",
     "load_ncaa_softball_espn_team_crosswalk",
     "load_ncaa_softball_espn_schools",
@@ -2664,7 +2665,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |notes           |String  |
 
     Note:
-        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
+        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park), and lidar readings of which way Target Field and Truist Park face and of where Sutter Health Park is, are applied and described in notes, which is null on uncorrected rows.
 
     Example:
         Quick start::
@@ -2680,6 +2681,57 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_park_dimensions: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_dimensions")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_park_outlines(return_as_pandas: bool = False):
+    """Load mlb_parks (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |league         |String  |
+        |venue_id       |Int64   |
+        |valid_from     |Int32   |
+        |valid_to       |Int32   |
+        |bearing_deg    |Float64 |
+        |distance_ft    |Float64 |
+        |x_ft           |Float64 |
+        |y_ft           |Float64 |
+        |returns        |Int32   |
+        |survey         |String  |
+        |surveyed_on    |Date    |
+        |left_pole_ft   |Float64 |
+        |right_pole_ft  |Float64 |
+        |home_latitude  |Float64 |
+        |home_longitude |Float64 |
+        |azimuth_deg    |Float64 |
+
+    Note:
+        One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline is one survey, and holds for the seasons around it in which the park's posted distances did not change, valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule.
+
+    Example:
+        Quick start::
+
+            load_mlb_park_outlines()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_outlines.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_park_outlines: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_outlines")
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

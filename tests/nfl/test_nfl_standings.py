@@ -196,3 +196,22 @@ def test_standings_return_as_pandas() -> None:
 def test_standings_emits_deprecation_pointing_to_season_standings() -> None:
     with pytest.warns(DeprecationWarning, match="nfl_season_standings"):
         calculate_nfl_standings(_games(), teams=_teams())
+
+
+def test_seasons_before_2002_take_their_own_divisions(monkeypatch):
+    """Tampa Bay finished third in the 2001 NFC Central and was the sixth seed; Seattle played in the AFC."""
+    from pathlib import Path
+
+    from sportsdataverse.nfl import nfl_loaders
+    from sportsdataverse.nfl.nfl_season_standings import _teams_frame
+
+    today = _teams_frame().rename({"team": "team_abbr", "conf": "team_conf", "division": "team_division"})
+    monkeypatch.setattr(nfl_loaders, "load_nfl_teams", lambda: today)
+    fixture = Path(__file__).resolve().parent.parent / "fixtures" / "seedr" / "games_1999_2001.parquet"
+    games = pl.read_parquet(fixture).filter(pl.col("season") == 2001)
+    out = {r["team"]: r for r in calculate_nfl_standings(games).iter_rows(named=True)}
+    assert (out["TB"]["division"], out["TB"]["div_rank"], out["TB"]["seed"]) == ("NFC Central", 3, 6)
+    assert (out["SEA"]["conf"], out["SEA"]["division"]) == ("AFC", "AFC West")
+    # a caller's own teams frame is used as it is
+    given = {r["team"]: r for r in calculate_nfl_standings(games, teams=today).iter_rows(named=True)}
+    assert given["TB"]["division"] == "NFC South"
