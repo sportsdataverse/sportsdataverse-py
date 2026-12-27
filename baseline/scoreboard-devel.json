@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1368,
+      "value": 1379,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1306,
+      "value": 1317,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -496,6 +496,9 @@
       "sportsdataverse/analytics/metric_curves.py",
       "sportsdataverse/analytics/paper_index.py",
       "sportsdataverse/analytics/rolling_windows.py",
+      "sportsdataverse/aquatics/__init__.py",
+      "sportsdataverse/aquatics/world_aquatics_parsers.py",
+      "sportsdataverse/aquatics/world_aquatics_runtime.py",
       "sportsdataverse/australian_football/__init__.py",
       "sportsdataverse/australian_football/afl_parsers.py",
       "sportsdataverse/australian_football/afl_runtime.py",
@@ -505,6 +508,9 @@
       "sportsdataverse/baseball/_espn_baseball_game_tables.py",
       "sportsdataverse/baseball/_espn_baseball_parsed.py",
       "sportsdataverse/baseball/_espn_baseball_season_tables.py",
+      "sportsdataverse/baseball/ausl/__init__.py",
+      "sportsdataverse/baseball/ausl/ausl_parsers.py",
+      "sportsdataverse/baseball/ausl/ausl_runtime.py",
       "sportsdataverse/baseball/college_baseball/__init__.py",
       "sportsdataverse/baseball/college_baseball/college_baseball_espn_parsed.py",
       "sportsdataverse/baseball/college_baseball/college_baseball_espn_season_tables.py",
@@ -1279,6 +1285,7 @@
       "sportsdataverse/nfl/nfl_participant_slots.py",
       "sportsdataverse/nfl/nfl_pbp.py",
       "sportsdataverse/nfl/nfl_play_participants.py",
+      "sportsdataverse/nfl/nfl_play_text_cpoe.py",
       "sportsdataverse/nfl/nfl_playcall.py",
       "sportsdataverse/nfl/nfl_player_props.py",
       "sportsdataverse/nfl/nfl_player_stats.py",
@@ -1553,6 +1560,10 @@
       "sportsdataverse/volleyball/__init__.py",
       "sportsdataverse/volleyball/fivb_parsers.py",
       "sportsdataverse/volleyball/fivb_runtime.py",
+      "sportsdataverse/volleyball/lovb_parsers.py",
+      "sportsdataverse/volleyball/lovb_runtime.py",
+      "sportsdataverse/volleyball/mlv_parsers.py",
+      "sportsdataverse/volleyball/mlv_runtime.py",
       "sportsdataverse/water_polo/__init__.py",
       "sportsdataverse/wbb/__init__.py",
       "sportsdataverse/wbb/herhoopstats.py",
@@ -1773,7 +1784,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,368 explicit mypy targets, including 1,306 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,379 explicit mypy targets, including 1,317 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

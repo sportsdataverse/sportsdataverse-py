@@ -1,0 +1,1006 @@
+{
+ "items": [
+  {
+   "personId": "dfbc2f92-1f1b-4aa3-997f-5381174a29e5",
+   "rank": 1,
+   "points": 10289.711660737203,
+   "firstName": "Moesha",
+   "lastName": "JOHNSON",
+   "age": 29,
+   "countryCode": "AUS",
+   "details": [
+    {
+     "rank": 1,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "07-11-2026",
+     "points": 985.8697357380291,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 1406.4195682973357,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1286.6854376857623,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "02-05-2026",
+     "points": 1043.2452310705225,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1487.319623548152,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1324.047715365942,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1268.7260129296235,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1487.398336101835,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "7c59b526-c186-4a32-9859-c98639f62034",
+   "rank": 2,
+   "points": 8988.925361672305,
+   "firstName": "Ginevra",
+   "lastName": "TADDEUCCI",
+   "age": 29,
+   "countryCode": "ITA",
+   "details": [
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 1334.2954878718313,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1143.7203890540109,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 6,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1186.1260783486564,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 889.8959597822993,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 783.0296567319298,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "19-07-2025",
+     "points": 942.4552958854702,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1250.0682774453642,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1459.3342165527438,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "a752fce5-38e5-4bde-8787-7a94f88fcdaf",
+   "rank": 3,
+   "points": 8887.641082766286,
+   "firstName": "Ichika",
+   "lastName": "KAJIMOTO",
+   "age": 22,
+   "countryCode": "JPN",
+   "details": [
+    {
+     "rank": 2,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "07-11-2026",
+     "points": 887.2827621642264,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 11,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 1045.7991661698138,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 9,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1000.7553404222597,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 7,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1336.0667804754587,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 11,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1048.2044413313704,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "19-07-2025",
+     "points": 1047.1725509838557,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1231.410541961105,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 8,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1290.9494992581963,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "c8cea461-998a-406f-8a25-b63e09a2ae72",
+   "rank": 4,
+   "points": 8602.801191675077,
+   "firstName": "Angela",
+   "lastName": "MARTINEZ GUILLEN",
+   "age": 22,
+   "countryCode": "ESP",
+   "details": [
+    {
+     "rank": 6,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 1226.1093672335749,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 6,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1107.9791268960732,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1462.11081636937,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1296.4633879624846,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 8,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 749.3860713956203,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 708.4554037098412,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1375.1418579054703,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 1,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 2",
+     "date": "25-04-2025",
+     "points": 677.1551602026419,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    }
+   ]
+  },
+  {
+   "personId": "d527817f-69be-43b5-bee2-fe027c0b6a3b",
+   "rank": 5,
+   "points": 8508.426366472317,
+   "firstName": "Lisa",
+   "lastName": "POU",
+   "age": 27,
+   "countryCode": "MON",
+   "details": [
+    {
+     "rank": 3,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "07-11-2026",
+     "points": 788.6957885904235,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 8,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1036.4966025801975,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1386.484394833023,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1241.2947331555704,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 6,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 796.2227008578467,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 8,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 652.524713943275,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 6,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1175.4373355083278,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1431.2700970036526,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "12b3b851-4711-4c6a-8606-34277908d04c",
+   "rank": 6,
+   "points": 8362.105187104873,
+   "firstName": "Bettina",
+   "lastName": "FABIAN",
+   "age": 22,
+   "countryCode": "HUN",
+   "details": [
+    {
+     "rank": 9,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 1117.9232465953182,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "21-06-2026",
+     "points": 811.894653680236,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1250.9441755278244,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 8,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1310.8579732966764,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 8,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1130.957423541742,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 819.6410155889598,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "19-07-2025",
+     "points": 837.7380407870846,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 11,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1082.1486580870317,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "42611d07-b5a6-4184-afd8-c025889d40be",
+   "rank": 7,
+   "points": 7955.85702321109,
+   "firstName": "Viktoria",
+   "lastName": "MIHALYVARI-FARKAS",
+   "age": 23,
+   "countryCode": "HUN",
+   "details": [
+    {
+     "rank": 2,
+     "disciplineName": "Women's 5km",
+     "eventName": "2026 European Aquatics Championships (50m)",
+     "date": "05-08-2026",
+     "points": 611.3900429901888,
+     "countryCode": "FRA",
+     "city": "Paris"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "2026 European Aquatics Championships (50m)",
+     "date": "04-08-2026",
+     "points": 721.4022171195908,
+     "countryCode": "FRA",
+     "city": "Paris"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1215.2029133698866,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 18,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1058.769901508854,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1268.8790605590275,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 7,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 772.8043861267334,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 7,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1156.7796000240683,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 13,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1150.6289015127404,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "83525863-a063-4086-a3ec-337b609bef6b",
+   "rank": 8,
+   "points": 7559.236728013301,
+   "firstName": "Lea",
+   "lastName": "BOY",
+   "age": 26,
+   "countryCode": "GER",
+   "details": [
+    {
+     "rank": 4,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "21-06-2026",
+     "points": 631.4736195290723,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1179.4616512119487,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "02-05-2026",
+     "points": 730.2716617493656,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1411.6932020118054,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "25-04-2026",
+     "points": 835.5746672938388,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 7,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1158.541750945199,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 866.4776450511861,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 745.7425302208854,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    }
+   ]
+  },
+  {
+   "personId": "60edbea0-a130-47bb-adba-9026cf8b08d1",
+   "rank": 9,
+   "points": 7468.857712921052,
+   "firstName": "Maria",
+   "lastName": "DE VALDES",
+   "age": 28,
+   "countryCode": "ESP",
+   "details": [
+    {
+     "rank": 7,
+     "disciplineName": "Women's 3km Knockout Sprint",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "07-11-2026",
+     "points": 394.34789429521174,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 1298.2334476590793,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 10,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1260.440358939112,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 843.059330320073,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 10,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 615.2375874322306,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1212.7528064768458,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1403.2059774545614,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 12,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 1",
+     "date": "21-02-2025",
+     "points": 441.5803103439388,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    }
+   ]
+  },
+  {
+   "personId": "f0c3fdd0-912a-46cb-a236-222d9205c216",
+   "rank": 10,
+   "points": 7210.595650187574,
+   "firstName": "Klaudia",
+   "lastName": "TARASIEWICZ",
+   "age": 22,
+   "countryCode": "POL",
+   "details": [
+    {
+     "rank": 14,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 937.6130455315572,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 5km",
+     "eventName": "2026 European Aquatics Championships (50m)",
+     "date": "05-08-2026",
+     "points": 560.4408727410064,
+     "countryCode": "FRA",
+     "city": "Paris"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "2026 European Aquatics Championships (50m)",
+     "date": "04-08-2026",
+     "points": 667.965015851473,
+     "countryCode": "FRA",
+     "city": "Paris"
+    },
+    {
+     "rank": 11,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1235.2315517603295,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1213.7104057521133,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 2,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 764.3860934764077,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 25,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 820.9403613074034,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 18,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1010.3083037672843,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    }
+   ]
+  },
+  {
+   "personId": "c9b53b3a-402d-4662-95d5-102b8088d968",
+   "rank": 11,
+   "points": 7037.831830151537,
+   "firstName": "Caroline Laure",
+   "lastName": "JOUISSE",
+   "age": 32,
+   "countryCode": "FRA",
+   "details": [
+    {
+     "rank": 7,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 1072.2378647381354,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 1436.9020091905873,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 12,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 1020.6201139279135,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 14,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 1",
+     "date": "27-03-2026",
+     "points": 608.8761830089417,
+     "countryCode": "EGY",
+     "city": "Somabay"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 4",
+     "date": "10-10-2025",
+     "points": 727.0989669653635,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 12,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1063.4909226027726,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 3,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 3",
+     "date": "14-06-2025",
+     "points": 499.16612553544513,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 6,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 2",
+     "date": "25-04-2025",
+     "points": 609.4396441823778,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    }
+   ]
+  },
+  {
+   "personId": "0cdae217-a2ab-44bd-bce2-f30eced97ab8",
+   "rank": 12,
+   "points": 6698.72361617007,
+   "firstName": "Ines",
+   "lastName": "DELACROIX",
+   "age": 23,
+   "countryCode": "FRA",
+   "details": [
+    {
+     "rank": 21,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026/27 - Stop 1",
+     "date": "06-11-2026",
+     "points": 685.1787640422918,
+     "countryCode": "MEX",
+     "city": "Cancún"
+    },
+    {
+     "rank": 5,
+     "disciplineName": "Women's 5km",
+     "eventName": "2026 European Aquatics Championships (50m)",
+     "date": "05-08-2026",
+     "points": 534.9662876164152,
+     "countryCode": "FRA",
+     "city": "Paris"
+    },
+    {
+     "rank": 19,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 4",
+     "date": "20-06-2026",
+     "points": 643.3427188428811,
+     "countryCode": "POR",
+     "city": "Setubal"
+    },
+    {
+     "rank": 24,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 3",
+     "date": "01-05-2026",
+     "points": 907.5170584361604,
+     "countryCode": "ITA",
+     "city": "Golfo Aranci"
+    },
+    {
+     "rank": 13,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2026 - Stop 2",
+     "date": "24-04-2026",
+     "points": 993.0357865244564,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    },
+    {
+     "rank": 9,
+     "disciplineName": "Women's 5km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "18-07-2025",
+     "points": 1119.46412905555,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 12,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Championships - Singapore 2025",
+     "date": "16-07-2025",
+     "points": 1178.6930210618316,
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    {
+     "rank": 4,
+     "disciplineName": "Women's 10km",
+     "eventName": "World Aquatics Open Water Swimming World Cup 2025 - Stop 2",
+     "date": "25-04-2025",
+     "points": 636.5258505904835,
+     "countryCode": "ESP",
+     "city": "Ibiza"
+    }
+   ]
+  }
+ ],
+ "generatedOn": "2026-12-24T17:30:21.0828022+00:00",
+ "computedOn": "2026-12-20T00:00:00.1941134",
+ "totalRowCount": 189,
+ "_request": {
+  "gender": "F"
+ }
+}

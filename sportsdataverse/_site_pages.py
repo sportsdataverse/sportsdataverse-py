@@ -1,8 +1,8 @@
 """Read the data a league's own web page carries, for leagues whose site has no public JSON route.
 
 A family's runtime owns a :class:`SitePages`, which maps each page's path to one of the readers here:
-:func:`next_props`, :func:`flight`, :func:`tables` or :func:`articles`. A reader turns the page's text into a
-JSON-shaped dict, so parsers and their fixtures work as they do for a JSON feed.
+:func:`next_props`, :func:`flight`, :func:`flights`, :func:`tables` or :func:`articles`. A reader turns the page's text
+into a JSON-shaped dict, so parsers and their fixtures work as they do for a JSON feed.
 """
 
 from __future__ import annotations
@@ -93,22 +93,63 @@ def _objects(node: Any) -> Iterator[dict[str, Any]]:
 
 
 def flight(*keys: str) -> Reader:
-    """Reader of a Next.js app-router page: the first object in its stream with every key, cut to ``keys``."""
+    """Reader of a Next.js app-router page: the first object in its stream with every key, cut to ``keys``.
+
+    A value the stream sends once and points to everywhere else is put in every place, and its ``undefined`` is null.
+    """
 
     def read(html: str) -> dict[str, Any] | None:
-        text = "".join(json.loads(chunk) for chunk in _PUSH.findall(html))
-        decoder = json.JSONDecoder()
-        for row in _ROW.finditer(text):
-            try:
-                tree, _ = decoder.raw_decode(text, row.end())
-            except json.JSONDecodeError:  # a row of another kind: a module reference or plain text
-                continue
-            for node in _objects(tree):
-                if all(k in node for k in keys):
-                    return {k: node[k] for k in keys}
-        return None
+        return next(iter(_flights(html, keys)), None)
 
     return read
+
+
+def flights(*keys: str) -> Reader:
+    """:func:`flight`, for a page that prints one table per group: ``{"blocks": [...]}``, every object with the keys."""
+
+    def read(html: str) -> dict[str, Any] | None:
+        blocks = _flights(html, keys)
+        return {"blocks": blocks} if blocks else None
+
+    return read
+
+
+def _flights(html: str, keys: tuple[str, ...]) -> list[dict[str, Any]]:
+    text = "".join(json.loads(chunk) for chunk in _PUSH.findall(html))
+    decoder = json.JSONDecoder()
+    rows: dict[str, Any] = {}
+    for row in _ROW.finditer(text):
+        # a row of another kind is a module reference or plain text
+        with contextlib.suppress(json.JSONDecodeError):
+            rows[row[0].strip().rstrip(":")] = decoder.raw_decode(text, row.end())[0]
+    found = [node for tree in rows.values() for node in _objects(tree) if all(k in node for k in keys)]
+    try:
+        return [{k: _follow(node[k], rows) for k in keys} for node in found]
+    except (LookupError, TypeError, ValueError):
+        return []  # a reference that leads nowhere: the page changed, so its data is not here
+
+
+_REF = re.compile(r"\$([0-9a-f]+)((?::[^:]+)*)")
+
+
+def _follow(value: Any, rows: Mapping[str, Any], depth: int = 0) -> Any:
+    """``value`` with the stream's back references (``"$8a:1:props:team"``) replaced by what they point to."""
+    if isinstance(value, list):
+        return [_follow(v, rows, depth) for v in value]
+    if isinstance(value, dict):
+        return {k: _follow(v, rows, depth) for k, v in value.items()}
+    if value == "$undefined":
+        return None
+    ref = _REF.fullmatch(value) if isinstance(value, str) else None
+    if not ref or ref[1] not in rows or depth > 5:
+        return value
+    node = rows[ref[1]]
+    for key in ref[2].split(":")[1:]:
+        if isinstance(node, list):
+            node = node[3 if key == "props" else int(key)]  # an element is ["$", tag, key, props]
+        else:
+            node = node[key]
+    return _follow(node, rows, depth + 1)
 
 
 class _Tables(HTMLParser):

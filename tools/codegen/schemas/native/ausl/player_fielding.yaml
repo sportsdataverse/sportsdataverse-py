@@ -1,0 +1,36 @@
+schema: ausl_player_fielding
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: positions
+  type: character
+  description: ''
+- name: putouts
+  type: integer
+  description: ''
+- name: assists
+  type: integer
+  description: ''
+- name: errors
+  type: integer
+  description: ''
+- name: fielding_percentage
+  type: numeric
+  description: ''
+- name: double_plays
+  type: integer
+  description: ''
+- name: stolen_bases_allowed
+  type: integer
+  description: ''
+- name: runners_caught_stealing
+  type: integer
+  description: ''

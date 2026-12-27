@@ -37,6 +37,11 @@ load_nba_stats_schedules(seasons=2025)
 ## load_nba_stats_coaches
 
 Release: [nba_stats_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_coaches/coaches_{season + 1}.parquet`
+
+:::caution[Coverage]
+Each file is the staff list stats.nba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: ``load_nba_stats_coaches(2020)`` lists Ime Udoka at Boston, who took over for 2021-22. Don't use it to say who coached a season's games; ``nba_coach_seasons`` works that out.
+:::
+
 ### Returns {#load_nba_stats_coaches-returns}
 
 | col_name | type | description |
@@ -47,7 +52,7 @@ Release: [nba_stats_coaches](https://github.com/sportsdataverse/sportsdataverse-
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `coach_name` | String | Coach's full name. |
-| `is_assistant` | Int64 | Numeric flag from the NBA Stats API distinguishing assistants from head coaches. |
+| `is_assistant` | Int64 | Staff-role code, not a yes/no flag: 1 head coach, 2 assistant coach (0 in the 1996-97 to 1998-99 files). Higher codes include other coaches (15 interim head coach, 9 associate head coach) and trainers, so filter on coach_type, which names the role. |
 | `coach_type` | String | Coach role description (e.g. "Head Coach", "Assistant Coach"). |
 | `sort_sequence` | Int64 | Sort order of the coach within the team's staff listing. |
 | `sub_sort_sequence` | Int64 | Secondary sort order within the coach type. |

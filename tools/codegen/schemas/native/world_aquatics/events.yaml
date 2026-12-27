@@ -1,0 +1,33 @@
+schema: world_aquatics_events
+kind: dataframe
+columns:
+- name: competition_id
+  type: integer
+  description: ''
+- name: competition
+  type: character
+  description: ''
+- name: sport_code
+  type: character
+  description: ''
+- name: sport
+  type: character
+  description: ''
+- name: event_id
+  type: character
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: gender
+  type: character
+  description: ''
+- name: heats
+  type: integer
+  description: ''
+- name: phases
+  type: list
+  description: ''
+- name: is_official
+  type: logical
+  description: ''

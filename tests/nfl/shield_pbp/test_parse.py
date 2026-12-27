@@ -222,3 +222,51 @@ class TestRealGameParse:
         assert comp["play_type"][0] == "pass"
         assert comp["posteam"][0] == "BAL"
         assert comp["air_yards"][0] is not None
+
+
+# ---------------------------------------------------------------------------
+# The team on END QUARTER rows: nflfastR takes the next row's, within the half
+# ---------------------------------------------------------------------------
+
+# nflverse's posteam on each END QUARTER row of the game, first quarter to last (read 2026-12-26). It writes the Rams
+# as LA in every season; the parser keeps STL, and build_pbp folds it.
+QUARTER_END_TEAMS = {
+    "1999_05_DAL_PHI": ["PHI", None, "DAL"],
+    "2002_16_STL_SEA": ["SEA", None, "STL"],
+    "2003_19_CAR_STL": ["STL", None, "STL", None, "CAR"],  # double overtime: the fifth quarter runs on
+    "2024_01_BAL_KC": ["KC", None, "BAL"],
+    "2024_17_DEN_CIN": ["CIN", None, "CIN", None],
+    "2025_20_BUF_DEN": ["DEN", None, "BUF", None],
+}
+
+
+def _fixture_game(name: str) -> dict:
+    with gzip.open(GAME.with_name(f"{name}.json.gz")) as fh:
+        return json.load(fh)
+
+
+def _quarter_ends(df: pl.DataFrame) -> pl.DataFrame:
+    return df.filter(pl.col("desc").fill_null("").str.contains("END QUARTER"))
+
+
+@pytest.mark.parametrize("name", sorted(QUARTER_END_TEAMS))
+def test_quarter_end_rows_name_nflverses_team(name):
+    ends = _quarter_ends(parse_game(_fixture_game(name)))
+    assert ends["posteam"].to_list() == QUARTER_END_TEAMS[name]
+    # the columns that follow the team move with it
+    for row in ends.iter_rows(named=True):
+        others = {row["home_team"], row["away_team"]} - {row["posteam"]}
+        assert row["defteam"] == (others.pop() if row["posteam"] else None)
+        assert row["home"] == int(row["posteam"] == row["home_team"])
+
+
+@pytest.mark.parametrize(("quarter", "team"), [(1, "KC"), (2, None), (3, "BAL")])
+def test_a_quarter_that_just_ended_live_has_no_next_row(quarter, team):
+    # the real payload cut at the whistle, as a poller sees it before the next quarter's first play
+    game = _fixture_game("2024_01_BAL_KC")
+    chart = game["driveChart"]
+    whistle = next(p["playSequenceNumber"] for p in chart["plays"] if p["playDescription"] == f"END QUARTER {quarter}")
+    chart["plays"] = [p for p in chart["plays"] if p["playSequenceNumber"] <= whistle]
+    last = parse_game(game).tail(1)
+    assert last["desc"].item() == f"END QUARTER {quarter}"
+    assert last["posteam"].item() == team
