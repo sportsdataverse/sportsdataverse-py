@@ -99,6 +99,7 @@ from sportsdataverse.nba.nba_game_page import game_regulation_periods, shot_coor
 from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_second_chance import _SC_COLUMNS
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
+from tools.validation import box_audit
 from tools.validation.checks._parity_floors import grade, refresh
 
 CHECK = "boxscore_parity_bball"
@@ -350,6 +351,25 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     graded = [
         None if box is None else sample(box, league).filter(c("game_date") <= cutoff) for box in (team_box, player_box)
     ]
+    if folder := os.environ.get("SDV_BOX_AUDIT_DIR"):
+        for level, ours, box in zip(("team", "player"), (team, player), graded, strict=True):
+            if box is None:
+                continue
+            with box_audit.optional_detail(league, level):
+                if level == "player":
+                    box = box.filter(~c("did_not_play").fill_null(False))
+                mapping = STATS["espn_" + level]
+                keys = {"game_id": "game_id", "team_id": "team_id"}
+                if level == "player":
+                    keys["player_id"] = "athlete_id"
+                box_audit.review(
+                    Path(folder),
+                    "ESPN " + league,
+                    level,
+                    ours.select(**keys, **{s: a for s, (a, _) in mapping.items()}),
+                    box.select(**keys, **{s: b for s, (_, b) in mapping.items()}),
+                    list(mapping),
+                )
     return measure(team, player, *graded)
 
 

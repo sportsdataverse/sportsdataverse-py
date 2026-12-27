@@ -1,0 +1,212 @@
+"""Reconcile two local, game-level counting-stat files without changing either.
+
+Use --player when the grain is game/team/player. Each side must already
+have one row per key. Supply --expected with a unique game_id per completed
+game to catch games missing on BOTH sides. No network, writes only to --out.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+import polars as pl
+
+c = pl.col
+
+
+@contextmanager
+def optional_detail(source: str, level: str) -> Iterator[None]:
+    """The optional diagnostic must not prevent grading the original data."""
+    try:
+        yield
+    except (Exception, pl.exceptions.PanicException) as exc:  # noqa: BLE001 -- omit only this optional artifact
+        logging.getLogger(__name__).warning("No %s %s detail (%s)", source, level, type(exc).__name__)
+
+
+def _bad_key(keys: list[str], frame: pl.DataFrame) -> pl.Expr:
+    checks = []
+    for key in keys:
+        dtype = frame.get_column(key).dtype
+        if dtype == pl.String:
+            checks.append(c(key).str.strip_chars() == "")
+        elif dtype != pl.Null and not dtype.is_integer():
+            raise TypeError(f"{key} must be text or integer, got {dtype}")
+        checks.append(c(key).is_null())
+    return pl.any_horizontal(checks)
+
+
+def _number(name: str, dtype: pl.DataType) -> pl.Expr:
+    # Integer casts alone silently truncate fractional floating point counts.
+    x = c(name)
+    if dtype.is_float():
+        x = pl.when(x.is_finite() & (x == x.floor())).then(x)
+    elif dtype != pl.Null and dtype != pl.String and not dtype.is_integer():
+        raise TypeError(f"Unsupported count type for {name}: {dtype}")
+    return x.cast(pl.Int64, strict=False)
+
+
+def audit(
+    rebuilt: pl.DataFrame,
+    official: pl.DataFrame,
+    stats: list[str],
+    *,
+    player: bool = False,
+    expected: pl.DataFrame | None = None,
+    sparse: bool = False,
+) -> pl.DataFrame:
+    """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
+
+    Sparse is for NFL player category joins, where an absent category on the
+    official side is normal and the rebuilt side may have materialized zeros.
+    """
+    keys = ["game_id", "team_id"] + (["player_id"] if player else [])
+    if not stats or len(set(stats)) != len(stats) or set(stats).intersection(keys):
+        raise ValueError("Supply distinct counting stats outside the key")
+    parts = []
+
+    def record(rows: pl.DataFrame, kind: str, field: str | None = None) -> None:
+        if not rows.height:
+            return
+        parts.append(
+            rows.select(
+                *(c(k) if k in rows else pl.lit(None).alias(k) for k in keys),
+                kind=pl.lit(kind),
+                stat=pl.lit(field, dtype=pl.String),
+                official=c("_box").cast(pl.String) if field else pl.lit(None, dtype=pl.String),
+                rebuilt=c("_pbp").cast(pl.String) if field else pl.lit(None, dtype=pl.String),
+            )
+        )
+
+    def clean(df: pl.DataFrame, side: str) -> pl.DataFrame:
+        bad = _bad_key(keys, df)
+        record(df.filter(bad), f"invalid_{side}_key")
+        flags = [f"_reported_{s}" for s in stats] if sparse and side == "official" else []
+        valid = df.filter(~bad).select(keys + stats + flags)
+        dup = valid.select(keys).is_duplicated()
+        record(valid.filter(dup).unique(keys), f"duplicate_{side}_key")
+        return valid.filter(~dup)
+
+    left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
+    if expected is not None:
+        if (
+            expected.is_empty()
+            or expected["game_id"].n_unique() != expected.height
+            or expected.filter(_bad_key(["game_id"], expected)).height
+        ):
+            raise ValueError("Expected games must be nonempty with one valid id per final")
+        for side, frame in [("rebuilt", left), ("official", right)]:
+            games = frame.select("game_id").unique()
+            finals = expected.select("game_id")
+            record(finals.join(games, on="game_id", how="anti"), f"missing_{side}_game")
+            record(games.join(finals, on="game_id", how="anti"), f"unexpected_{side}_game")
+    if rebuilt.is_empty() and official.is_empty():
+        raise ValueError("No usable rows on either side")
+    # Exclude all occurrences of ambiguous identities before joining. Never
+    # compare a duplicate to an arbitrary first/last row or fan out the join.
+    for side, one, other in [("official", left, official), ("rebuilt", right, rebuilt)]:
+        record(one.join(other.select(keys), on=keys, how="anti"), f"missing_{side}_row")
+    paired = left.select(*keys, *(c(s).alias(f"_v{i}") for i, s in enumerate(stats))).join(
+        right.select(
+            *keys,
+            *(c(s).alias(f"_r{i}") for i, s in enumerate(stats)),
+            *([f"_reported_{s}" for s in stats] if sparse else []),
+        ),
+        on=keys,
+        how="inner",
+        validate="1:1",
+    )
+    for i, s in enumerate(stats):
+        rows = paired.select(
+            *keys,
+            _reported=c(f"_reported_{s}").fill_null(False) if sparse else pl.lit(True),
+            _pbp=c(f"_v{i}"),
+            _box=c(f"_r{i}"),
+        )
+        actual = _number("_pbp", rows.schema["_pbp"])
+        truth = _number("_box", rows.schema["_box"])
+        missing = c("_box").is_null()
+        if sparse:
+            missing = missing & (c("_reported") | ~(c("_pbp").is_null() | (actual == 0).fill_null(False)))
+        record(rows.filter(missing), "unreported_official", s)
+        record(rows.filter(c("_pbp").is_null() & c("_box").is_not_null()), "unreported_rebuilt", s)
+        record(
+            rows.filter((actual.is_null() & c("_pbp").is_not_null()) | (truth.is_null() & c("_box").is_not_null())),
+            "invalid_count",
+            s,
+        )
+        record(rows.filter(actual != truth), "difference", s)
+    if not parts:
+        return (
+            left.select(keys)
+            .head(0)
+            .with_columns(*(pl.lit(None, dtype=pl.String).alias(k) for k in ("kind", "stat", "official", "rebuilt")))
+        )
+    return pl.concat(parts, how="vertical_relaxed").sort(*keys, "kind", "stat")
+
+
+def save(path: Path, rows: pl.DataFrame) -> dict[str, int]:
+    """Save the full drill-down and return counts for the workflow summary."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows.write_parquet(path)
+    return dict(rows.group_by("kind").len().sort("kind").iter_rows())
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Check aligned local Parquet files, returning 0 clean, 1 findings or 2 invalid input."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rebuilt", type=Path, required=True)
+    parser.add_argument("--official", type=Path, required=True)
+    parser.add_argument("--expected", type=Path)
+    parser.add_argument("--stats", nargs="+", required=True)
+    parser.add_argument("--player", action="store_true")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(argv)
+    if args.out.exists() or args.out.is_symlink():
+        parser.error("choose a new findings path")
+    try:
+        issues = audit(
+            pl.read_parquet(args.rebuilt),
+            pl.read_parquet(args.official),
+            args.stats,
+            player=args.player,
+            expected=pl.read_parquet(args.expected) if args.expected else None,
+        )
+        counts = save(args.out, issues)
+    except (OSError, TypeError, ValueError, pl.exceptions.PolarsError) as error:
+        parser.error(str(error))
+    print(json.dumps({"findings": counts, "schedule_checked": args.expected is not None}))
+    return int(bool(counts))
+
+
+def review(
+    folder: Path,
+    source: str,
+    level: str,
+    rebuilt: pl.DataFrame,
+    official: pl.DataFrame,
+    stats: list[str],
+    *,
+    sparse: bool = False,
+) -> None:
+    """Record a weekly level independently of the established parity rates."""
+    stem = folder / f"{source}-{level}"
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        rows = audit(rebuilt, official, stats, player=level == "player", sparse=sparse)
+        result = {
+            "counts": save(Path(str(stem) + ".parquet"), rows),
+            "official": official.height,
+            "rebuilt": rebuilt.height,
+        }
+    except (pl.exceptions.PolarsError, OSError, TypeError, ValueError, KeyError) as exc:
+        result = {"error": type(exc).__name__}
+    Path(str(stem) + ".json").write_text(json.dumps(result), encoding="utf8")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
