@@ -221,6 +221,23 @@ def _next_play(play_df: pl.DataFrame, suffix: str) -> _NextPlay:
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )
+    # A completed pass or rush followed by a touchdown in the same drive
+    # and the same repaired round still hands off to it (401525529).
+    # A flag before a field goal is insufficient evidence (401404157).
+    if {"period", "period.number", "drive.id", "scoringPlay"} <= set(play_df.columns):
+        period = pl.col("period")
+        same_drive_score = (
+            (pl.col("period.number") >= 5)
+            & (pl.col("period.number") < period)
+            & (pl.col("period.number").shift(-1) == period)
+            & (period.shift(-1) == period)
+            & (pl.col("drive.id") == pl.col("drive.id").shift(-1))
+            & (team == team.shift(-1))
+            & t.is_in(["Rush", "Pass Reception"])
+            & t.shift(-1).str.contains("Touchdown")
+            & pl.col("scoringPlay").shift(-1)
+        )
+        lead_same_stretch = lead_same_stretch | same_drive_score.fill_null(False)
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")

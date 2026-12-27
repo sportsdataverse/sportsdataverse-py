@@ -45,6 +45,10 @@ def test_recover_the_actual_reply_when_the_first_teams_touchdown_was_filed_last(
     assert ot["start.homeScore"].to_list() == [20] * 6 + [28] * 3
     assert ot["start.awayScore"].to_list() == [20] * 9
     assert ot["pos_score_diff_start"].to_list() == [0] * 6 + [-8] * 3
+    # The completion at the 3 and the touchdown share a drive even though
+    # ESPN assigned only the score to period 6.
+    for suffix in ("", "_naive"):
+        assert ot["home_wp_after" + suffix][4] == pytest.approx(ot["home_wp_before" + suffix][5])
 
 
 def test_no_snap_is_created_from_a_drive_result():
